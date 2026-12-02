@@ -230,7 +230,7 @@ def _build_left_bar_buttons(map_screen):
             map_screen.viewing_research_country = ""
             map_screen.change_state("RESEARCH")
 
-    econ_callback = lambda: map_screen.change_state("ECONOMY")
+    econ_callback = spectator_or(spectator_controls.open_spectator_economy_editor, "ECONOMY")
     msgs_callback = spectator_or(spectator_controls.open_spectator_messages, "DIPLOMACY")
 
     # The left-hand bar: one column, one size, one color, one row per entry.

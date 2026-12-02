@@ -152,6 +152,7 @@ class Economy_Screen(Screen):
         super().__init__()
         self.bg_color = (30, 35, 40)
         self.map_screen = None
+        self.econ_cache = None
 
     def on_enter(self, app, previous):
         self.start_economy(app.states["MAP"])
@@ -163,12 +164,13 @@ class Economy_Screen(Screen):
     def refresh_ui(self):
         self.elements = [make_back_button(self.exit_screen)]
         
+        p_data = self.map_screen.world.nation_data.get(self.map_screen.session.player_country)
+        if p_data is None:
+            return
         # Expenses button positioned in the top right corner
         btn_expenses = Button(c.SCREEN_WIDTH - EXPENSES_BTN_OFFSET_X, c.BACK_BTN_TOPLEFT[1], "small", "orange", "Expenses", self.open_expenses_table, sound_kind=None)
         self.elements.append(btn_expenses)
-        
         # Sliders below the resource rows
-        p_data = self.map_screen.world.nation_data[self.map_screen.session.player_country]
         max_conversion = queries.get_max_fuel_conversion(p_data)
         slider_x = c.SCREEN_WIDTH // 2 - SLIDER_WIDTH // 2
         conscription = Slider(slider_x, CONSCRIPTION_SLIDER_Y, SLIDER_WIDTH, "Conscription (Keep Manpower %)", queries.get_conscription_rate(p_data), self.set_conscription, click_track=True)
@@ -218,7 +220,7 @@ class Economy_Screen(Screen):
         self.map_screen.invalidate_map_presentation_cache()
 
     def additional_draw(self, surface):
-        if not self.map_screen: return
+        if not self.map_screen or self.econ_cache is None: return
         
         ui_bars.draw_centered_title(surface, "National Economy", TITLE_Y)
 

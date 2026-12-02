@@ -1,6 +1,8 @@
 from collections import namedtuple
 import re
 
+import pygame
+
 import data.constants as c
 from data import queries
 from ui.dialogs import pickers
@@ -9,10 +11,13 @@ from map_logic.diplomacy.puppet_actions import finalize_spectator_country_remova
 from map_logic.diplomacy import diplomacy_messages, faction_actions, restrictions, war_actions
 from screens.game.research import ResearchCountrySelectScreen
 from ui import dialogs
+from ui.background_styles import EDITOR_PANEL_STYLES
 from ui.navigation import screen_runner
+from ui.navigation.screen import EditorFormScreen, NationListOverlayScreen
 from ui.widgets import text_utils
 from ui.widgets.table_screen import TableColumn, TableScreen
 from ui.widgets.text_detail_screen import TextDetailScreen
+from ui.widgets.ui_elements import Button, TextField
 
 
 def force_war_menu(map_screen): 
@@ -343,3 +348,84 @@ def open_spectator_messages(map_screen):
         map_screen,
         TableScreen(map_screen, "Diplomatic Decisions", columns, all_msgs,
                     empty_message="No decisions recorded.", on_row_click=open_message))
+
+
+class Starting_Economy_Edit_Screen(EditorFormScreen):
+    PANEL_BG, PANEL_BORDER, PANEL_BORDER_WIDTH = c.PANEL_THEME_INFO
+    PANEL_STYLE = EDITOR_PANEL_STYLES["starting_economy"]
+    FIELD_CENTER_OFFSET = -20
+    FIELD_TOP = 90
+    FIELD_GAP = 60
+    ACTION_LABEL = "Save Economy"
+
+    def __init__(self, map_screen, country_id):
+        super().__init__(map_screen, pygame.Rect(0, 0, 400, 360))
+        self.country_id = country_id
+
+        data = map_screen.world.nation_data.get(country_id, {})
+        self.fields = {}
+        for res in c.ECON_RESOURCE_KEYS:
+            self.fields[res] = TextField(0, 0, 160, 40, str(int(data.get(res, 0))), numeric=True,
+                                         label=f"{res.capitalize()}:")
+
+        self.refresh_ui()
+
+    def apply(self):
+        data = self.map_screen.world.nation_data.get(self.country_id)
+        if data is None:
+            return
+        values = {}
+        for resource, text in self.field_values().items():
+            try:
+                values[resource] = int(text)
+            except ValueError:
+                dialogs.show_error("Starting Economy", f"Enter a whole number for {resource.capitalize()}.")
+                return
+        data.update(values)
+        self.map_screen.show_feedback("Saved economy for " + queries.get_country_display_name(
+            self.country_id, self.map_screen.world.nation_data))
+        self.done = True
+
+    def get_panel_title(self):
+        return queries.get_country_display_name(self.country_id, self.map_screen.world.nation_data) + " Economy"
+
+
+class Starting_Economy_List_Screen(NationListOverlayScreen):
+    PANEL_BG, PANEL_BORDER, PANEL_BORDER_WIDTH = c.PANEL_THEME_CONFIRM
+    PANEL_STYLE = EDITOR_PANEL_STYLES["starting_economy_list"]
+    PANEL_TITLE = "Starting Economy Editor"
+    EDIT_SCREEN = Starting_Economy_Edit_Screen
+
+    def list_header_elements(self):
+        p = self.panel_rect
+        return [
+            Button(p.right - 120, p.y + 20, "small", "red", "Reset All", self.reset_all),
+        ]
+
+    def country_button(self, country_id, x, y):
+        is_modified = any(self.map_screen.world.nation_data.get(country_id, {}).get(res, 0) != 0
+                          for res in c.ECON_RESOURCE_KEYS)
+        country_name = self.country_label(country_id)
+        label = f"[MODIFIED] {country_name}" if is_modified else country_name
+        return Button(x, y, "list_row", "blue", label,
+                      lambda cid=country_id: self.edit(cid))
+
+    def reset_all(self):
+        def on_confirm(ok):
+            if not ok:
+                return
+            for cid in self.active_countries:
+                if cid in self.map_screen.world.nation_data:
+                    for res in c.ECON_RESOURCE_KEYS:
+                        self.map_screen.world.nation_data[cid][res] = 0
+            self.map_screen.show_feedback("Reset starting economy for all nations!")
+            self.done = True
+
+        dialogs.ask_yes_no("Confirm Reset", "Are you sure you want to reset every starting economy to 0?", on_confirm)
+
+
+def open_spectator_economy_editor(map_screen):
+    """Open the country economy editor list for Spectator mode."""
+    if not _has_active_countries(map_screen):
+        return
+    screen_runner._run_pygame_sub_screen(map_screen, Starting_Economy_List_Screen(map_screen))
