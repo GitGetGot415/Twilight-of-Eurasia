@@ -78,11 +78,7 @@ def _draw_prerequisite(surface, prerequisite, focus):
 
 
 def open_focus_tree(map_screen):
-    if map_screen.session.is_editor:
-        if queries.can_bulk_edit_map(map_screen):
-            map_screen.change_state("FOCUS_TREE_EDITOR")
-        return
-    if not focus_trees.enabled(map_screen.world):
+    if map_screen.session.is_editor or not focus_trees.enabled(map_screen.world):
         return
     if map_screen.session.player_country == "Spectator":
         country_ids = queries.get_living_nations(map_screen.world.map_data)

@@ -8,16 +8,13 @@ import copy
 from map_logic.system32.time_handler import TimeHandler
 from data.io import country_io, starting_defaults
 import data.constants as c
-from data import migrations, queries
-# Preserve older imports without duplicate conversion rules.
-from data.migrations import repair_faction_rosters
+from data import queries
 from data.map import history_io
 from data.map.map_cache import OPTIONAL_LAYER_FILES
 from data.platform import LoadingSteps
 
 from data.runtime_rules import rebuild
 from data.state_access import BackendState
-from map_logic.random_map import procedural_map_generator
 from map_logic.system32 import unit_events, movement_processor, economy_processor
 from map_logic.diplomacy import (diplomacy_events, diplomacy_lifecycle, faction_records,
                                  faction_leadership, treaty_effects, war_actions)
@@ -26,11 +23,10 @@ from map_logic import focus_trees, tactical_rules
 
 # Each yield in _load_map_asset_steps starts one stage. Keep these totals with that pipeline.
 MAP_ASSET_LOADING_STAGES = 10
-PROCEDURAL_MAP_LOADING_STAGES = 2
 
 
 def map_asset_loading_step_count(load_path):
-    return PROCEDURAL_MAP_LOADING_STAGES if load_path == "PROCEDURAL" else MAP_ASSET_LOADING_STAGES
+    return MAP_ASSET_LOADING_STAGES
 
 
 def _read_save_metadata(load_path):
@@ -67,15 +63,12 @@ def read_scenario_country_selection(load_path, *, legacy_export_settings=None):
         return {}, []
     if not isinstance(save_meta, dict):
         raise ValueError("meta.json must contain an object.")
-    migrations.check_version(save_meta.get("version"))
-    migrations.convert_scenario_interesting_countries(save_meta, legacy_export_settings)
     metadata = queries.normalized_scenario_metadata(save_meta.get("scenario_metadata", {}))
     entries = metadata.get("interesting_countries", [])
     if not entries:
         return {}, []
 
     map_data = _read_saved_provinces(load_path)
-    migrations.upgrade_save(save_meta, map_data)
     queries.overlay_saved_province_data(map_data, save_meta.get("provinces", {}))
     for province in map_data.values():
         province["owner"] = _province_owner(province)
@@ -97,6 +90,12 @@ def restore_scenario_metadata(context, save_meta, scenario_path=None):
         os.path.basename(os.path.normpath(scenario_path)) if session.is_editor and scenario_path else "")
 
 
+def _version_number(version):
+    if isinstance(version, str) and version.strip().startswith("v") and version.strip()[1:].isdigit():
+        return int(version.strip()[1:])
+    return 0
+
+
 def newer_version_message(load_path):
     """Return the update message for a save from a newer game, or None."""
     meta_path = os.path.join(load_path, "meta.json")
@@ -105,11 +104,10 @@ def newer_version_message(load_path):
     try:
         with open(meta_path, "r") as f:
             version = json.load(f).get("version")
-        migrations.check_version(version)
-    except migrations.NewerVersionError as error:
-        return str(error)
+        if _version_number(version) > _version_number(c.GAME_VERSION):
+            return (f"This save was made with game version {version}. "
+                    f"This game is version {c.GAME_VERSION}. Update the game to open it.")
     except (OSError, ValueError, AttributeError):
-        # The full load reports unreadable files with their own errors.
         return None
     return None
 
@@ -120,12 +118,10 @@ def _saved_player_view(save_meta):
 
 
 def _repair_province(province, building_library):
-    """Give a loaded province its queue lists. Clamp out-of-range building levels, built or queued, and drop buildings the active library lacks."""
+    """Give a loaded province its queue lists and keep valid buildings."""
     province.setdefault("unit_queue", [])
     province.setdefault("building_queue", [])
-    migrations.clamp_building_queue(province["building_queue"], building_library)
-    clamped = (migrations.clamp_building_level(name, building_library) for name in province.get("buildings", []))
-    province["buildings"] = [name for name in clamped if name is not None]
+    province["buildings"] = [name for name in province.get("buildings", []) if name in building_library]
     resources = province.get("resources", {})
     province["resources"] = resources if isinstance(resources, dict) else {}
 
@@ -222,24 +218,6 @@ def _store_scenario_settings(context, scenario_settings):
     if session_for(context).selection_mode:
         for key, default in starting_defaults.get_starting_default("game_setup").items():
             world_state.scenario_settings.setdefault(key, default)
-
-
-def _load_procedural_world(context, load_presentation):
-    world_state = world_for(context)
-    session_state = session_for(context)
-    procedural_map_generator.generate_new_world(context)
-
-    # After generating the base geography, setup standard variables
-    session_state.player_country = "None"
-    world_state.loop_map = True
-    world_state.time_manager = TimeHandler(start_year=c.START_YEAR)
-
-    # Load the base nation templates so they are ready for the randomizer
-    replace_mapping(world_state, "nation_data", copy.deepcopy(country_io.load_all_country_data()))
-    _load_default_images(context, scrub_images=load_presentation)
-    context.nation_colors = country_io.nation_colors_from(world_state.nation_data)
-    _apply_map_defaults(context, None)
-    rebuild(context)
 
 
 def _resolve_load_path(load_path):
@@ -494,8 +472,6 @@ def _repair_factions(context, save_meta):
     if save_meta and "factions" in save_meta:
         faction_records.restore(context, save_meta["factions"])
     else:
-        # Preserve the established repair order before converting old country fields.
-        migrations.repair_faction_rosters(dict(world_state.nation_data), world_state.map_data)
         faction_records.restore(context)
     if (queries.get_scenario_flag("disable_factions", c.DEFAULT_DISABLE_FACTIONS, world_state.scenario_settings)
             or queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world_state.scenario_settings)):
@@ -547,31 +523,15 @@ def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_pr
 
     _store_scenario_settings(context, scenario_settings)
 
-    # --- PROCEDURAL INTERCEPT ---
-    if load_path == "PROCEDURAL":
-        yield "Generating Map..."
-        _load_procedural_world(context, load_presentation)
-        return
-
     load_path = _resolve_load_path(load_path)
 
     yield "Loading Map Images..."
     _load_map_images(context, load_path, load_presentation)
 
-    # 2. Read the save and convert it to the current version before any of it is used.
+    # 2. Read the save before any of it is used.
     yield "Reading Game Data..."
     save_meta, raw_map_data, history = read_save_files(load_path)
     yield "Preparing Game Data..."
-    if session_state.selection_mode and isinstance(save_meta, dict):
-        # Standalone export imports this loader as well.
-        from data.io import standalone_game
-        legacy_settings = standalone_game.legacy_export_settings_for_scenario(load_path)
-        if legacy_settings is not None:
-            migrations.convert_scenario_interesting_countries(save_meta, legacy_settings)
-    migrations.upgrade_save(save_meta if save_meta is not None else {}, raw_map_data)
-    # Other snapshots stay in their saved format. Only the selected turn becomes live state.
-    if context.history_turn is not None:
-        migrations.upgrade_history_turn(history.get(str(context.history_turn)), raw_map_data)
     restore_scenario_metadata(context, save_meta, load_path if has_explicit_path else None)
 
     _apply_saved_scenario_settings(context, save_meta)
@@ -588,18 +548,8 @@ def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_pr
 
     replace_mapping(world_state, "history", history)
 
-    if save_meta:
-        # These compare saved research with the active tree, so they run after it is selected.
-        # Every snapshot shares the save's research_years, so this one converts all history.
-        migrations.migrate_infantry_research(save_meta, tech_tree, world_state.history)
-
     if context.history_turn is not None and save_meta:
         _apply_history_snapshot(save_meta, world_state.history, context.history_turn)
-
-    if save_meta:
-        # These change only live state, so they run after a selected turn becomes live.
-        migrations.clamp_research_levels(save_meta, tech_tree)
-        migrations.grant_research_prerequisites(save_meta, tech_tree)
 
     yield "Loading Countries..."
     _load_nation_records(context, save_meta, disabled_tech_keys)

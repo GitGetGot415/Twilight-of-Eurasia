@@ -218,17 +218,12 @@ class Screen(ScrollPaneOwner):
         """Set back_state for a screen that can open over a live game."""
         if previous == app.states["MAP"]:
             self.back_state = "MAP"
-        elif previous is not None and previous == app.states.get("CUSTOM_BATTLE"):
-            # A standalone game registers no CUSTOM_BATTLE screen.
-            # Opened from a tactical battle preview or a running battle; return to that same view.
-            self.back_state = "CUSTOM_BATTLE"
-        # Returning from a Settings sub-screen (e.g. Unit Art, Keybinds)
+        # Returning from a Settings sub-screen (e.g. Keybinds)
         # isn't a fresh entry into Settings -- it must not overwrite the
         # MAP/MENU back_state Settings already picked up when it was
         # first opened, or Back from the sub-screen would dump the
         # player at the menu even when they opened Settings from a live game.
-        elif previous not in (app.states.get("UNIT_ART"), app.states.get("KEYBINDS"),
-                              app.states.get("MOUSE_SETTINGS")):
+        elif previous not in (app.states.get("KEYBINDS"), app.states.get("MOUSE_SETTINGS")):
             self.back_state = "MENU"
 
     def handle_events(self, events):

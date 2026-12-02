@@ -5,8 +5,12 @@ import math
 
 import data.constants as c
 from data import queries
-from map_logic import naval_battle as naval
 from map_logic.system32 import combat_rules
+
+_NAVAL_SHAPES = (
+    "carrack", "ironclad", "destroyer", "pre_dreadnought",
+    "dreadnought", "battleship", "aircraft_carrier", "submarine", "convoy",
+)
 
 # These values translate campaign statistics into a real-time battlefield.
 # They do not change campaign combat or add persistent unit statistics.
@@ -48,7 +52,7 @@ MIN_RANGED_DAMAGE = 0.45
 UNIT_RADIUS = c.TACTICAL_BODIES["infantry"][2]
 
 
-MAX_UNIT_RADIUS = max(body[2] for shape, body in c.TACTICAL_BODIES.items() if shape not in naval.SHAPES)
+MAX_UNIT_RADIUS = max(body[2] for shape, body in c.TACTICAL_BODIES.items() if shape not in _NAVAL_SHAPES)
 
 
 SHOT_SPREAD = math.radians(c.TACTICAL_WEAPONS["rifle"]["spread"])
@@ -311,16 +315,7 @@ AIM = {
 }
 
 
-SUBUNIT_COUNTS.update({shape: 1 for shape in naval.SHAPES})
-
-
-MOBILITY.update({shape: naval.MOBILITY for shape in naval.SHAPES})
-
-
-AIM.update({shape: (None, naval.AIM_SPEED) for shape in naval.SHAPES})
-
-
-CONTACT_MASS.update(naval.CONTACT_MASS)
+SUBUNIT_COUNTS.update({shape: 1 for shape in _NAVAL_SHAPES})
 
 
 def stack_offset():
@@ -433,7 +428,7 @@ def unit_shape(name, library):
     if packed_ship_type(name, library):
         return "motorized"
     if library.get(name, {}).get("naval_unit"):
-        return naval.FAMILY_SHAPES.get(queries.get_unit_metadata(name, library)["family"], "destroyer")
+        return "destroyer"
     stats = library[name]
     family = queries.get_unit_metadata(name, library).get("family", "")
     if family in FAMILY_SHAPES:
@@ -501,18 +496,9 @@ def time_to_shift(distance, speed_change, acceleration):
     return speed_change / acceleration + (distance - ramp) / speed_change
 
 
-def falling_window(shot, hit_height):
-    """Seconds from now until a falling shell drops through ``hit_height``, and until it lands.
-
-    Only that end of its flight can hit a body; before it, the shell passes overhead.
-    """
-    land = shot.remaining
-    return max(0.0, min(land, naval.descending_time(shot.height, shot.vertical_speed, shot.gravity, hit_height))), land
-
-
 @dataclass(frozen=True)
 class DomainConfig:
-    """Arena and contact thresholds shared across land and naval tactical battles."""
+    """Arena and contact thresholds shared across tactical battles."""
     naval: bool
     arena_size: tuple
     front_gap: float
@@ -525,11 +511,8 @@ class DomainConfig:
 LAND_DOMAIN = DomainConfig(
     False, ARENA_SIZE, SPAWN_FRONT_GAP, RANK_GAP, APPROACH_LANE_GAP,
     RAM_APPROACH_RANGE, RAM_SUPPORT_RANGE)
-NAVAL_DOMAIN = DomainConfig(
-    True, naval.ARENA_SIZE, naval.FRONT_GAP, naval.RANK_GAP, naval.LANE_GAP,
-    naval.RAM_APPROACH_RANGE, naval.RAM_SUPPORT_RANGE)
 
 
 def domain_config(is_naval):
-    """Return the tactical domain configuration for land or naval terrain."""
-    return NAVAL_DOMAIN if is_naval else LAND_DOMAIN
+    """Return the tactical domain configuration."""
+    return LAND_DOMAIN

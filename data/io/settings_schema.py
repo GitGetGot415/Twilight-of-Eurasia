@@ -1,12 +1,7 @@
 """Define setting names and current-value conversions in one table.
 
-Writers use current names. Readers accept older names.
-Current keys take priority when both names exist.
-The positional settings order is a compatibility contract. Do not reorder it.
 main.py applies the returned settings through this schema.
-
 Keybinds use the caller's defaults and pygame key names in keybind_io.
-Older names and their conversion rules belong to data.migrations.
 """
 
 from collections import namedtuple
@@ -15,16 +10,13 @@ import math
 
 import data.constants as c
 from data.io import starting_defaults
-from data import migrations
-# Preserve older imports. The rules have one owner in data.migrations.
-from data.migrations import migrate_setting_names
 
 #: name    -- the attribute name on Controller, and the key in the values dict
 #: json_key-- what it is called on disk
 #: default -- a zero-argument callable reading starting_defaults.json;
 #:            live runtime settings never replace the reset or load defaults
 #: coerce  -- applied to whatever comes off disk (JSON has no tuples)
-#: legacy  -- older key names still found in players' settings files
+#: legacy  -- unused compatibility tuple retained in SettingField shape
 SettingField = namedtuple("SettingField", "name json_key default coerce legacy")
 
 
@@ -32,7 +24,7 @@ def _field(name, json_key, coerce=None):
     def default():
         value = starting_defaults.get_starting_value("settings_config.json", json_key)
         return coerce(value) if coerce else value
-    return SettingField(name, json_key, default, coerce, migrations.setting_keys(json_key)[1:])
+    return SettingField(name, json_key, default, coerce, ())
 
 
 def _coerce_music_pitch_timeline(value):
@@ -115,9 +107,9 @@ FIXED_DISPLAY_SETTINGS = {
 
 
 def read_setting(saved, name, default=None):
-    """Read one setting. A current key takes priority over an older key."""
+    """Read one setting from saved JSON."""
     field = _FIELDS_BY_NAME[name]
-    raw = None if name in FIXED_DISPLAY_SETTINGS else migrations.read_setting_value(saved, field.json_key)
+    raw = None if name in FIXED_DISPLAY_SETTINGS else saved.get(field.json_key)
     if raw is None:
         return field.default() if default is None else default
     return field.coerce(raw) if field.coerce else raw
@@ -130,9 +122,8 @@ def defaults():
 
 def _filled_values(values):
     """Fill missing runtime values without applying file-load conversions."""
-    current = migrate_setting_names(dict(values))
     filled = defaults()
-    filled.update({key: value for key, value in current.items() if key in filled})
+    filled.update({key: value for key, value in values.items() if key in filled})
     return filled
 
 
@@ -144,15 +135,14 @@ def to_json_dict(values):
 
 
 def from_json_dict(saved):
-    """Reads a settings file, honouring legacy key names and coercions."""
+    """Reads a settings file and applies field coercions."""
     saved = saved if isinstance(saved, dict) else {}
     return {field.name: read_setting(saved, field.name) for field in SETTINGS_FIELDS}
 
 
 def from_controller(controller):
     """Reads the live settings back off the Controller."""
-    # Older controllers and lightweight test doubles can still have legacy attributes.
-    saved = migrations.controller_setting_values(controller, SETTINGS_ORDER)
+    saved = {name: getattr(controller, name) for name in SETTINGS_ORDER if hasattr(controller, name)}
     return _filled_values(saved)
 
 

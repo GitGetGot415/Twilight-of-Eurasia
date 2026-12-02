@@ -1,15 +1,14 @@
 import os
 import pygame
 import data.constants as c
-from data import migrations, queries
+from data import queries
 from data.io import settings_schema, starting_defaults
 
 CONFIG_PATH = c.SETTINGS_CONFIG_PATH
 
 def save_settings_values(keybind_dict, values):
     """Write named settings and pygame keybinds using the current schema."""
-    values = {name: value for name, value in values.items()
-              if value is not None or name in migrations.LEGACY_SETTINGS_KEYWORD_NAMES}
+    values = {name: value for name, value in values.items() if value is not None}
 
     # ``None`` is an intentional, persistent "unassigned" binding.  Omitting
     # it would make load restore the action's default, which prevents players

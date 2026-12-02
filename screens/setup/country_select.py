@@ -58,19 +58,13 @@ class Country_Select_Screen(Screen):
         if previous is app.states.get("MAP"):
             self.back_state = "MAP"
             self.scenario_path = None
-            self.bg_color = app.states["NEW_GAME"].bg_color
             self.show(previous.world.nation_data, previous.playable_interesting_countries,
                       app.states["MENU"].standalone_settings, initial_country=previous.pending_selection)
             return
         self.scenario_path, nation_data, entries = previous.country_selection
         previous.country_selection = None
-        if previous is app.states.get("NEW_GAME"):
-            self.back_state = "NEW_GAME"
-            self.bg_color = previous.bg_color
-            self.show(nation_data, entries)
-        else:
-            self.back_state = "MENU"
-            self.show(nation_data, entries, previous.standalone_settings)
+        self.back_state = "MENU"
+        self.show(nation_data, entries, previous.standalone_settings)
 
     def show(self, nation_data, entries, settings=None, *, initial_country=None):
         """Show the recommendations with the first country selected."""

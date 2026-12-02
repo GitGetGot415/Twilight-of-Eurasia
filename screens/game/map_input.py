@@ -12,7 +12,6 @@ from ui.bars import flag_renderer, ui_bars
 
 from ui.panels import sidebar_info, diplomatic_popups
 from ui.information import tooltip, ui_info_popup
-from screens.editors.menus import open_convoy_converter, open_unit_transfer
 from screens.game import country_summary
 
 
@@ -602,21 +601,13 @@ def _erase_or_pick_with_brush(map_screen, province, editor_layers, before_change
 
 
 def _place_unit_with_brush(map_screen, province, before_change=None):
-    if map_screen.brush_unit == "None":
-        if province.get("units"):
+    if map_screen.brush_unit in ("None", "----------"):
+        if map_screen.brush_unit == "None" and province.get("units"):
             if before_change:
                 before_change()
             province["units"] = []
             map_screen.show_feedback("Units cleared from province")
             return True
-        return False
-    if map_screen.brush_unit == "Convoy":
-        open_convoy_converter(map_screen, province)
-        return False
-    if map_screen.brush_unit == "Transfer":
-        open_unit_transfer(map_screen, province)
-        return False
-    if map_screen.brush_unit == "----------":
         return False
 
     owner = province.get("owner", "Unclaimed")

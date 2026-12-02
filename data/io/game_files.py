@@ -6,7 +6,7 @@ Keep this module free of game and packaging engine imports.
 """
 
 SOURCE_PACKAGES = ("data", "ui", "screens", "map_logic")
-SOURCE_FILES = ("main.py", "mod_loader.py", "beepbox_audio.py")
+SOURCE_FILES = ("main.py", "mod_loader.py")
 DESKTOP_SOURCE_FILES = SOURCE_FILES + ("soloud.py",)
 NATIVE_BINARIES = ("win64-libsoloud.dll", "mac64-libsoloud.dylib", "lin64-libsoloud.so")
 LICENSE_FILE = "LICENSE"

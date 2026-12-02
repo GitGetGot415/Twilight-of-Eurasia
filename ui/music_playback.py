@@ -1,8 +1,7 @@
 """One interface for the music backends.
 
 The controller holds at most one playback object in `Controller.music`.
-BeepBox and UltraBox songs use BeepBoxPlayback. Other tracks use
-SoLoudPlayback on desktop or PygamePlayback when SoLoud is not available.
+Tracks use SoLoudPlayback on desktop or PygamePlayback when SoLoud is not available.
 Unconverted browser MP3s use WebMP3Playback and the browser's audio decoder.
 The callers do not need to know which backend plays the current track.
 
@@ -21,6 +20,7 @@ import os
 
 import pygame
 
+import data.constants as c
 from data.platform import IS_WEB
 
 
@@ -51,55 +51,18 @@ def sound_file_length(track_path):
     return _SOUND_FILE_LENGTHS[track_path]
 
 
-class BeepBoxPlayback:
-    """A BeepBox or UltraBox song that a synthesizer stream renders."""
+def timeline_seconds_from_source(source_seconds, speed, timeline_mode):
+    """Convert source-track seconds to the selected music timeline."""
+    if timeline_mode == c.MUSIC_PITCH_TIMELINE_DYNAMIC:
+        return source_seconds / speed
+    return source_seconds
 
-    def __init__(self, stream):
-        self.stream = stream
-        self.paused = False
-        self._stopped = False
 
-    @property
-    def speed(self):
-        return self.stream.speed
-
-    @property
-    def error(self):
-        return self.stream.error
-
-    @property
-    def finished(self):
-        # A stopped stream never reports that it finished. Count it as finished,
-        # so that a track that fails to start after it lets the next song play.
-        return self._stopped or self.stream.finished
-
-    def update(self):
-        self.stream.update()
-
-    def pause(self, paused):
-        self.stream.pause(paused)
-        self.paused = paused
-
-    def stop(self):
-        self.stream.stop()
-        self._stopped = True
-
-    def set_volume(self, volume):
-        self.stream.set_volume(volume)
-
-    def set_speed(self, speed):
-        source_position = self.source_position()
-        self.stream.seek(source_position / speed, speed=speed)
-
-    def seek(self, source_seconds):
-        # The stream seeks in seconds of playback at its current speed.
-        self.stream.seek(source_seconds / self.speed)
-
-    def source_position(self):
-        return self.stream.position * self.stream.speed
-
-    def source_length(self):
-        return self.stream.length * self.stream.speed
+def source_seconds_from_timeline(timeline_seconds, speed, timeline_mode):
+    """Convert a scrubber position in the selected timeline to source seconds."""
+    if timeline_mode == c.MUSIC_PITCH_TIMELINE_DYNAMIC:
+        return timeline_seconds * speed
+    return timeline_seconds
 
 
 class SoLoudPlayback:

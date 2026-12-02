@@ -6,8 +6,6 @@ import os
 import pygame
 from data.state_access import world_for
 from data.world_nations import WorldNations
-from data.migrations import (convert_scenario_settings,
-                             normalize_cached_json_names, remove_legacy_game_setup_preferences)
 from data.runtime_rules import ActiveLibrary, for_world
 from data.io import settings_schema, starting_defaults
 from data import queries
@@ -194,9 +192,7 @@ def save_scenario_settings(data):
     cache_obj = queries._JSON_CACHE["scenario_settings"]
 
     preferences = data.copy()
-    remove_legacy_game_setup_preferences(preferences)
-    # Keep references to the current preferences and keep custom turn rates in memory.
-    cache_obj["data"] = data if preferences == data else preferences
+    cache_obj["data"] = data
 
     # Strip map-owned values before writing the local preferences.
     safe_data = preferences.copy()
@@ -241,19 +237,12 @@ def _load_cached_json(cache_key, *, reload=False):
         else:
             default_file = cache_obj.get("default")
             cache_obj["data"] = starting_defaults.get_starting_default(default_file) if default_file else {}
-
-        normalize_cached_json_names(cache_key, cache_obj["data"])
-        if cache_key == "scenario_settings":
-            # The player's file can predate the Use Defaults settings, as saves can.
-            convert_scenario_settings(cache_obj["data"])
-            remove_legacy_game_setup_preferences(cache_obj["data"])
     return cache_obj["data"]
 
 
 def save_cached_json(cache_key, new_data):
     """Saves data to disk AND updates the cache instantly."""
     cache_obj = queries._JSON_CACHE[cache_key]
-    normalize_cached_json_names(cache_key, new_data)
     if cache_key in ("unit_library", "tech_tree"):
         queries.invalidate_unit_metadata()
     cache_obj["data"] = new_data

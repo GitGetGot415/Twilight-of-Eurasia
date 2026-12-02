@@ -138,12 +138,6 @@ def export_files(music, scenario_name, inventory=None):
         if not png.startswith(queries.PNG_SIGNATURE):
             raise ValueError("Import the album icon again; icon.png must be a real PNG image.")
         embedded.append((os.path.join(c.MUSIC_DIR, name, "icon.png"), png))
-    # JSON songs need the existing synthesizers in source and frozen exports.
-    needs_synth = any(path.lower().endswith(".json") and os.path.basename(path) != "volumes.json" for _source, path in copies) or any(song["name"].lower().endswith(".json") for song in music["songs"])
-    if needs_synth:
-        for root in ("assets/beepbox", "assets/ultrabox"):
-            for parent, _directories, names in os.walk(root):
-                copies.extend((os.path.join(parent, filename), os.path.join(parent, filename)) for filename in sorted(names))
     return copies, embedded
 
 

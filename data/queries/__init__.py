@@ -52,8 +52,6 @@ from data.platform import sync_persisted_dir
 from data.platform import download_file
 from datetime import datetime
 import pygame
-from data.migrations import normalize_cached_json_names
-from data.migrations import normalize_air_category
 
 from data.queries.content import *
 from data.queries.geometry import *

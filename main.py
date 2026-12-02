@@ -90,15 +90,13 @@ def _import_project_modules():
     global ANDROID_MIXER_BUFFER_FRAMES, is_android_browser
     global DiplomacyScreen, dispatch_global_keys, synthesize_keybind_mouse_events, keyboard_input_is_captured, fonts, ui_elements, ui_bars, c, queries
     global music_playback, sound_effects, mobile_keyboard, TouchInput
-    global Load_Game, Map, Menu, New_Game, Settings, Credits, Music_Player, View_Assets, Mods, Unit_Art, Keybinds, Mouse_Settings, default_keybinds
-    global Translate
-    global Orders_Screen, Tactical_Orders_Screen, keybind_io, settings_schema, symbol_loader, modal_stack, screen_runner
+    global Load_Game, Map, Menu, Settings, Credits, Music_Player, Keybinds, Mouse_Settings, default_keybinds
+    global Orders_Screen, keybind_io, settings_schema, symbol_loader, modal_stack, screen_runner
     global BattleEditorScreen
-    global CustomBattleScreen, Tactical_Retreat_Screen, standalone_game
-    global Research_Screen, FocusTreeScreen, FocusTreeEditorScreen, Economy_Screen, Production_Screen, Standalone_Export_Screen
+    global standalone_game
+    global Research_Screen, FocusTreeScreen, Economy_Screen, Production_Screen
     global Country_Select_Screen
     global Faction_Screen, Faction_Territories_Screen, Puppets_Screen
-    global Map_Editor_Menu, Select_Base_Map, Random_Setup, Scenario_Settings
 
     # Must run before any other project module is imported below -- see
     # mod_loader's own docstring for why. Applies enabled .py mods in memory
@@ -139,40 +137,25 @@ def _import_project_modules():
     from screens.menus.load_game import Load_Game
     from screens.game.map import Map
     from screens.menus.menu import Menu
-    from screens.setup.new_game import New_Game
     from screens.menus.settings import Settings
     from screens.menus.credits import Credits
-    from screens.menus.translate import Translate
     from screens.menus.music_player import Music_Player
-    from screens.menus.view_assets import View_Assets
-    from screens.menus.mods import Mods
-    from screens.menus.unit_art import Unit_Art
     from screens.menus.keybinds import Keybinds, default_keybinds
     from screens.menus.mouse_settings import Mouse_Settings
     from screens.game.orders import Orders_Screen
     from screens.game.battle_editor import BattleEditorScreen
     from data.io import standalone_game
-    # A standalone game is exported without tactical mode, so these modules are not in its folder.
-    if not standalone_game.IS_STANDALONE:
-        from screens.game.tactical_orders import Tactical_Orders_Screen
-        from screens.game.custom_battle import CustomBattleScreen
-        from screens.game.tactical_retreat import Tactical_Retreat_Screen
     from data.io import keybind_io, settings_schema
     from ui.rendering import symbol_loader
     from ui.navigation import modal_stack, screen_runner
     from ui.navigation.touch_input import TouchInput
     from screens.game.research import Research_Screen
     from screens.game.focus_tree import FocusTreeScreen
-    from screens.editors.focus_tree_editor import FocusTreeEditorScreen
     from screens.game.economy import Economy_Screen
-    from screens.editors.standalone_export import Standalone_Export_Screen
     from screens.setup.country_select import Country_Select_Screen
     from screens.game.production import Production_Screen
     from screens.game.faction import Faction_Screen, Faction_Territories_Screen
     from screens.game.puppets_screen import Puppets_Screen
-    from screens.setup.select_base_map import Map_Editor_Menu, Select_Base_Map
-    from screens.setup.random_setup import Random_Setup
-    from screens.setup.scenario_settings import Scenario_Settings
 
     pygame.display.set_caption(standalone_game.title() if standalone_game.IS_STANDALONE else "Greater Diplomacy 5")
 
@@ -346,53 +329,27 @@ class Controller:
         # real input event in run() on web. Desktop playback waits for its first frame.
         self._web_audio_unlocked = False
 
-        # Say where this game is, for anything that wants to translate a map
-        # into it. Best effort and never fatal -- see map_logic/imports/odtl.py.
-        try:
-            from map_logic.imports import odtl
-            odtl.write_locator()
-        except Exception:
-            pass
-
         self.states = {
             "MENU": Menu(),
-            "NEW_GAME": New_Game(),
-            "RANDOM_SETUP": Random_Setup(),
             "LOAD_GAME": Load_Game(),
             "SETTINGS": Settings(self),
-            "UNIT_ART": Unit_Art(self),
             "KEYBINDS": Keybinds(self),
             "MOUSE_SETTINGS": Mouse_Settings(self),
             "CREDITS": Credits(),
             "MUSIC_PLAYER": Music_Player(self),
-            "VIEW_ASSETS": View_Assets(),
-            "MODS": Mods(),
-            "TRANSLATE": Translate(),
-            "MAP_EDITOR_MENU": Map_Editor_Menu(),
-            "NEW_MAP": Select_Base_Map(choosing_sources=True),
-            "SELECT_BASE_MAP": Select_Base_Map(),
             "MAP": None,
             "PRODUCTION": Production_Screen(),
             "ORDERS": Orders_Screen(),
             "BATTLE_EDITOR": BattleEditorScreen(),
             "RESEARCH": Research_Screen(),
             "FOCUS_TREE": FocusTreeScreen(),
-            "FOCUS_TREE_EDITOR": FocusTreeEditorScreen(),
             "ECONOMY": Economy_Screen(),
-            "STANDALONE_EXPORT": Standalone_Export_Screen(),
             "COUNTRY_SELECT": Country_Select_Screen(),
             "DIPLOMACY": DiplomacyScreen(),
             "FACTION": Faction_Screen(),
             "PUPPETS": Puppets_Screen(),
             "FACTION_TERRITORIES": Faction_Territories_Screen(),
-            "SCENARIO_SETTINGS": Scenario_Settings(),
         }
-        if not standalone_game.IS_STANDALONE:
-            self.states.update({
-                "TACTICAL_ORDERS": Tactical_Orders_Screen(),
-                "CUSTOM_BATTLE": CustomBattleScreen(),
-                "TACTICAL_RETREAT": Tactical_Retreat_Screen(),
-            })
         self.active_state = self.states["MENU"]
 
     def release_map(self):
@@ -436,31 +393,15 @@ class Controller:
         if next_state_name == "MAP" and not previous_state.prepare_map(self):
             return
         next_state = self.states[next_state_name]
-        # Settings and Music opened over a battle keep its song playing; every other exit ends the tactical music.
-        if (previous_state is self.states.get("CUSTOM_BATTLE") and next_state is not previous_state
-                and not previous_state.viewing_overlay):
-            self.set_tactical_battle_music(False)
-            self.set_music_volume_scale(1.0)
         next_state.on_enter(self, previous_state)
         previous_state.done = False
         self.active_state = next_state
 
     def load_music_data(self):
-        import beepbox_audio
         # Scan the hard drive to find whatever is actually there!
         synced_albums = {}
         self.track_start_times = {}
         self.track_volumes = {}
-        # Web uses the bundled BeepBox and UltraBox synths. Desktop needs the
-        # packaged V8 runtime. QuickJS can parse a song but cannot keep dense
-        # tracks synthesized fast enough for real-time playback.
-        prefer_beepbox = IS_WEB or beepbox_audio.is_available()
-        if not prefer_beepbox:
-            print(
-                "BeepBox and UltraBox JSON tracks are unavailable because this Python interpreter "
-                f"has no V8 JavaScript runtime: {sys.executable}. "
-                "Select the project venv or install requirements.txt."
-            )
 
         if os.path.exists(c.MUSIC_DIR):
             for item in os.listdir(c.MUSIC_DIR):
@@ -475,28 +416,11 @@ class Controller:
                     except ValueError as error:
                         # One album's invalid file must not stop the other albums from loading.
                         print(error)
-                    # A key can match a track with the same name and another extension,
-                    # such as a BeepBox song's audio counterpart or a web build's converted MP3.
                     volume_keys_by_stem = {os.path.splitext(name)[0]: name for name in album_volumes}
 
-                    files = os.listdir(album_dir)
-                    beepbox_stems = {
-                        os.path.splitext(file)[0].casefold()
-                        for file in files
-                        if prefer_beepbox and file.lower().endswith(".json")
-                        and beepbox_audio.is_beepbox_song(os.path.join(album_dir, file))
-                    }
-                    for file in files:
-                        file_path = os.path.join(album_dir, file)
-                        track_path = None
-                        if (prefer_beepbox and file.lower().endswith(".json")
-                                and beepbox_audio.is_beepbox_song(file_path)):
-                            track_path = file_path.replace("\\", "/")
-                        elif file.lower().endswith(c.MUSIC_AUDIO_EXTENSIONS):
-                            if prefer_beepbox and os.path.splitext(file)[0].casefold() in beepbox_stems:
-                                continue
+                    for file in os.listdir(album_dir):
+                        if file.lower().endswith(c.MUSIC_AUDIO_EXTENSIONS):
                             track_path = os.path.join(album_dir, file).replace("\\", "/")
-                        if track_path is not None:
                             synced_albums[item].append(track_path)
 
                             key = (file if file in album_volumes
@@ -589,8 +513,6 @@ class Controller:
         songs = getattr(self, self._tactical_song_setting) if self._tactical_song_setting else []
         candidates = []
         for track in songs:
-            if track in self._failed_music_tracks and track.lower().endswith(".json"):
-                track = self._beepbox_audio_fallback(track)
             if track and track not in self._failed_music_tracks and track not in candidates:
                 candidates.append(track)
         return candidates
@@ -645,13 +567,6 @@ class Controller:
 
         self.play_specific_song(track)
 
-    @staticmethod
-    def _beepbox_audio_fallback(song_path):
-        """Find a packaged audio counterpart when a BeepBox synth cannot start."""
-        extensions = (".ogg", ".mp3", ".wav") if IS_WEB else (".mp3", ".wav", ".ogg")
-        stem = os.path.splitext(song_path)[0]
-        return next((stem + ext for ext in extensions if os.path.exists(stem + ext)), None)
-
     def track_volume(self, track_path):
         """The music volume setting times the track's volumes.json multiplier and the screen's volume scale."""
         return self.music_volume * self.track_volumes.get(track_path, 1.0) * self.music_volume_scale
@@ -670,30 +585,12 @@ class Controller:
             start_time = self.track_start_times.get(track_path, 0.0)
             volume = self.track_volume(track_path)
 
-            import beepbox_audio
             speed = 0.5 + self.music_pitch
             # A track that fails to start leaves the stopped playback here. It
             # reports that it finished, so run() moves on to another song.
             if self.music is not None:
                 self.music.stop()
-            if track_path.lower().endswith(".json") and beepbox_audio.is_beepbox_song(track_path):
-                stream_type = (
-                    beepbox_audio.WebBeepBoxStream if IS_WEB
-                    else beepbox_audio.BeepBoxStream
-                )
-                # volumes.json offsets are authored in the source track's seconds.
-                # BeepBox's stream position is elapsed playback seconds, which
-                # differs when the user elected the static source-time timeline.
-                beepbox_start_time = start_time
-                if self.music_pitch_timeline == c.MUSIC_PITCH_TIMELINE_STATIC:
-                    beepbox_start_time /= speed
-                self.music = music_playback.BeepBoxPlayback(stream_type(
-                    track_path,
-                    volume=volume,
-                    speed=speed,
-                    start_time=beepbox_start_time,
-                ))
-            elif (IS_WEB and track_path.lower().endswith('.mp3')
+            if (IS_WEB and track_path.lower().endswith('.mp3')
                   and music_playback.pygame_audio_path(track_path) == track_path):
                 self.music = music_playback.WebMP3Playback(
                     track_path, start_time, volume)
@@ -708,17 +605,8 @@ class Controller:
             self.now_playing = track_path
         except Exception as e:
             print(f"Error playing track {track_path}: {e}")
-            # A failed temporary battle song must not be retried every frame.
-            # Cache the failure before trying its audio counterpart as well.
             self._failed_music_tracks.add(track_path)
             self.music = None
-            if track_path.lower().endswith(".json"):
-                fallback = self._beepbox_audio_fallback(track_path)
-                if fallback and fallback not in self._failed_music_tracks:
-                    extension = os.path.splitext(fallback)[1][1:].upper()
-                    print(f"Falling back to the matching {extension} track.")
-                    self.play_specific_song(fallback)
-                    return
             self.play_random_song()
 
     def _shutdown_audio(self):
@@ -756,33 +644,24 @@ class Controller:
         # Clear any accumulated KEYDOWN events (like F11 being held) that queued up while display was resetting
         pygame.event.clear(pygame.KEYDOWN)
 
-    async def run(self, editor=None):
-        startup_music_pending = not IS_WEB and editor is None
+    async def run(self):
+        startup_music_pending = not IS_WEB
         while True:
             # --- THE MAGIC CPU FIX ---
             self.clock.tick(self.target_fps)
-            if editor is not None and not await editor.update(self):
-                return
 
             # --- SONG END CHECK ---
             music = self.music
             if music is not None:
                 music.update()
                 if music.error is not None:
-                    # Synths and browser MP3 decoding can fail asynchronously.
+                    # Browser MP3 decoding can fail asynchronously.
                     failed_track = self.now_playing
                     music.stop()
                     self.music = None
                     self._failed_music_tracks.add(failed_track)
-                    fallback = (self._beepbox_audio_fallback(failed_track)
-                                if failed_track.lower().endswith('.json') else None)
-                    if fallback:
-                        extension = os.path.splitext(fallback)[1][1:].upper()
-                        print(f"BeepBox playback failed ({music.error}); using the {extension} fallback.")
-                        self.play_specific_song(fallback)
-                    else:
-                        print(f"Music playback failed: {music.error}")
-                        self.play_random_song()
+                    print(f"Music playback failed: {music.error}")
+                    self.play_random_song()
                     if self.active_state == self.states.get("MUSIC_PLAYER"):
                         self.states["MUSIC_PLAYER"].refresh_ui()
                 elif music.finished:
@@ -907,25 +786,12 @@ async def _run_game():
         await restore_persisted_dir(c.SAVES_DIR)
         await restore_persisted_dir(c.SCENARIOS_CUSTOM_DIR)
         await restore_persisted_dir(c.MUSIC_DIR)
-    if not IS_WEB and sys.argv[1:2] == ["--edit"]:
-        from screens.editors.desktop import DesktopEditor
-
-        editor = DesktopEditor()
-        try:
-            game = Controller()
-            source = sys.argv[2] if len(sys.argv) > 2 else (standalone_game.scenario_path() if standalone_game.IS_STANDALONE else None)
-            editor.open_initial(game, source)
-            await game.run(editor)
-        finally:
-            editor.close()
-            pygame.quit()
-    else:
-        game = Controller()
-        if not IS_WEB and sys.argv[1:2] == ["--play"]:
-            if len(sys.argv) != 3:
-                raise SystemExit("Usage: python main.py --play SCENARIO_FOLDER")
-            game.states["MENU"].start_scenario(sys.argv[2])
-        await game.run()
+    game = Controller()
+    if not IS_WEB and sys.argv[1:2] == ["--play"]:
+        if len(sys.argv) != 3:
+            raise SystemExit("Usage: python main.py --play SCENARIO_FOLDER")
+        game.states["MENU"].start_scenario(sys.argv[2])
+    await game.run()
 
 
 async def _bootstrap():

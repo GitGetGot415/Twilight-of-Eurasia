@@ -14,7 +14,7 @@ from ui.widgets.text_utils import fit_text
 from ui.widgets.ui_elements import Button, Slider, make_back_button, make_choice_button, make_info_button
 from ui.rendering.font_manager import fonts
 import data.constants as c
-from beepbox_audio import source_seconds_from_timeline, timeline_seconds_from_source
+from ui.music_playback import source_seconds_from_timeline, timeline_seconds_from_source
 
 from ui import dialogs
 from ui.dialogs import pickers

@@ -32,11 +32,9 @@ from ui.widgets import ui_elements
 from ui import sound_effects
 from ui.widgets.ui_elements import Button
 from ui.panels import diplomatic_popups, army_panel
-from screens.editors import menus as editor_menus
 from ui.camera.camera_handler import MapCamera
 from ui.camera import camera_handler
 from map_logic.diplomacy import guarantees, war_actions
-from map_logic.random_map import random_map_generator
 from ui.rendering import map_renderer, overlay_renderer, refresh_map
 from ui.rendering.font_manager import fonts
 from ui.rendering.country_names import update_country_centers as calc_country_centers
@@ -181,11 +179,6 @@ class Map(StateAccess, Screen):
         self.relations_map = self.id_map.copy()
         self.factions_map = self.id_map.copy()
         self.faction_territories_map = self.id_map.copy()
-
-        # --- 3. RUN THE RANDOMIZER ---
-        if is_random and random_settings:
-            yield "Randomizing Countries..."
-            random_map_generator.randomize_all_provinces(self, random_settings)
 
         # --- 4. REFRESH MAPS ---
         for layer in self.ALL_MAP_LAYERS:
@@ -746,14 +739,7 @@ class Map(StateAccess, Screen):
     def save_map_data(self, save_name=None, *, overwrite=False, save_path=None):
         if self.session.is_saving:
             return # Already saving, ignore duplicate clicks
-        if self.session.is_editor:
-            if not queries.can_bulk_edit_map(self):
-                return
-            if save_name is None and save_path is None:
-                editor_menus.prepare_editor_save(
-                    self, lambda path, replace: self.save_map_data(overwrite=replace, save_path=path))
-                return
-        elif save_name is None and save_path is None:
+        if save_name is None and save_path is None:
             file_exchange.choose_save_destination(
                 os.path.join(c.SAVES_DIR, datetime.now().strftime("%Y-%m-%d_%H-%M-%S")),
                 lambda path, replace: self.save_map_data(overwrite=replace, save_path=path),
@@ -1291,9 +1277,6 @@ class Map(StateAccess, Screen):
                     surface.set_clip(old_clip)
                 else:
                     element.draw(surface)
-
-        if self.session.is_editor and self.btn_ed_stats.visible:
-            map_buttons.draw_editor_brush_label(self, surface)
 
         visible_actions = [button for button in country_actions if button.visible]
         if not visible_actions:

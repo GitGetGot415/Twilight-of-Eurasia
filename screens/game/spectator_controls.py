@@ -1,12 +1,18 @@
 from collections import namedtuple
+import re
 
 import data.constants as c
 from data import queries
 from ui.dialogs import pickers
 
 from map_logic.diplomacy.puppet_actions import finalize_spectator_country_removal
+from map_logic.diplomacy import diplomacy_messages, faction_actions, restrictions, war_actions
+from screens.game.research import ResearchCountrySelectScreen
 from ui import dialogs
-from map_logic.diplomacy import faction_actions, restrictions, war_actions
+from ui.navigation import screen_runner
+from ui.widgets import text_utils
+from ui.widgets.table_screen import TableColumn, TableScreen
+from ui.widgets.text_detail_screen import TextDetailScreen
 
 
 def force_war_menu(map_screen): 
@@ -192,3 +198,148 @@ def open_spectator_action_menu(map_screen, action_type):
         f"{action_type} for " + queries.get_country_display_name(source_nation, map_screen.world.nation_data),
         f"Select Target for {action_type}:",
         queries.country_picker_items(items, map_screen.world.nation_data), cb)
+
+
+def _has_active_countries(map_screen):
+    if not queries.get_living_nations(map_screen.world.map_data):
+        map_screen.show_feedback("No active countries on map!")
+        return False
+    return True
+
+
+def spec_select_research_country(map_screen):
+    """Choose View or Edit and a country for the spectator research tree."""
+    if not _has_active_countries(map_screen):
+        return
+    screen_runner._run_pygame_sub_screen(map_screen, ResearchCountrySelectScreen(map_screen))
+
+
+def open_global_economy(map_screen):
+    """Opens a full-screen sortable table of every active country's detailed income."""
+    if not _has_active_countries(map_screen):
+        return
+
+    active_countries = sorted(queries.get_living_nations(map_screen.world.map_data))
+    all_econ = queries.calculate_all_economies(map_screen.world.map_data, map_screen.world.nation_data, context=map_screen)
+
+    def get_stats(cid, res_key):
+        d = all_econ[cid]
+        bd = d["breakdown"][res_key]
+        cur = int(map_screen.world.nation_data.get(cid, {}).get(res_key, 0))
+        inc = int(bd["core"] + bd["non_core"] + bd["resources"])
+        bld = int(bd["buildings"])
+        upk = int(d["upkeep"][res_key])
+        net = int(d["total_inc"][res_key] - d["upkeep"][res_key])
+        return cur, inc, bld, upk, net
+
+    rows = []
+    for cid in active_countries:
+        if cid not in all_econ:
+            continue
+        row = {"country": queries.get_country_display_name(cid, map_screen.world.nation_data)}
+        for prefix, res_key in (("p", "manpower"), ("m", "materials"), ("f", "fuel")):
+            cur, inc, bld, upk, net = get_stats(cid, res_key)
+            row[f"{prefix}_cur"], row[f"{prefix}_inc"] = cur, inc
+            row[f"{prefix}_bld"], row[f"{prefix}_upk"], row[f"{prefix}_net"] = bld, upk, net
+        rows.append(row)
+
+    columns = [TableColumn("country", "Country", 160, align="left")]
+    for group, prefix in (("Manpower", "p"), ("Materials", "m"), ("Fuel", "f")):
+        for stat, label in (("cur", "Cur"), ("inc", "Inc"), ("bld", "Bld"), ("upk", "Upk"), ("net", "Net")):
+            columns.append(TableColumn(f"{prefix}_{stat}", label, 60, group=group))
+
+    screen_runner._run_pygame_sub_screen(
+        map_screen, TableScreen(map_screen, "Global Economy Overview", columns, rows))
+
+
+def open_spectator_messages(map_screen):
+    """Opens a full-screen sortable table of formal diplomatic notices between active countries."""
+    if not _has_active_countries(map_screen):
+        return
+
+    all_msgs = []
+    seen_notices = set()
+    months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    month_pattern = re.compile(r"\b(?:" + "|".join(months) + r")\b")
+
+    def display_date(value):
+        return month_pattern.sub(lambda match: match.group()[:3].capitalize(), str(value))
+
+    for c_name, data in map_screen.world.nation_data.items():
+        if data.get("is_playable"):
+            inbox = data.get("inbox", [])
+            for msg in inbox:
+                if msg.get("type") != "DIPLOMACY" or diplomacy_messages.is_forwarded(msg):
+                    continue
+                msg["spectator_read"] = True
+                sender = msg.get("sender", "")
+
+                if not sender.startswith("To: "):
+                    is_system = diplomacy_messages.is_system_notice(msg)
+                    key = diplomacy_messages.system_notice_identity(msg, c_name) if is_system else None
+                    if key:
+                        if key in seen_notices:
+                            continue
+                        seen_notices.add(key)
+                    date_str = msg.get("date", "Unknown")
+                    sort_val = 0
+                    try:
+                        if date_str != "Unknown":
+                            parts = date_str.replace(",", "").replace(" AD", "").split(" ")
+                            if len(parts) >= 3:
+                                d = int(parts[0])
+                                m = months.index(parts[1]) if parts[1] in months else 0
+                                y = int(parts[2])
+                                sort_val = (y * 360) + (m * 30) + d
+                    except ValueError:
+                        pass
+
+                    sender_name = queries.get_country_display_name(sender, map_screen.world.nation_data)
+                    receiver_name = queries.get_country_display_name(c_name, map_screen.world.nation_data)
+                    if is_system:
+                        if not diplomacy_messages.is_release_notice(msg):
+                            receiver_name = ", ".join(sorted((sender_name, receiver_name)))
+                        sender_name = diplomacy_messages.message_author_name(msg, map_screen.world.nation_data)
+                    all_msgs.append({
+                        "date": date_str,
+                        "date_sort": sort_val,
+                        "sender": sender_name,
+                        "sender_id": sender,
+                        "receiver": receiver_name,
+                        "receiver_id": c_name,
+                        "type": diplomacy_messages.message_category(msg),
+                        "message": diplomacy_messages.conversation_message_text(msg, c_name, map_screen.world.nation_data),
+                        "system_notice": is_system,
+                        "parameters": msg.get("parameters"),
+                    })
+
+    all_msgs.sort(key=lambda m: m["date_sort"], reverse=True)
+
+    columns = [
+        TableColumn("date", "Date", 130, fmt=display_date, sort_key=lambda r: r["date_sort"]),
+        TableColumn("sender", "Sender", 120),
+        TableColumn("receiver", "Receiver", 120),
+        TableColumn("type", "Type", 100),
+        TableColumn("message", "Message", 700, align="left", fmt=lambda v: text_utils.truncate_chars(v, 90)),
+    ]
+
+    def open_message(row):
+        body = row.get("message", "")
+
+        terms = diplomacy_messages.describe_trade(row.get("parameters"), subject=row["receiver_id"])
+        if terms:
+            body = f"{body}\n\nTerms:\n" + "\n".join(terms)
+
+        marks = [row.get("date", ""), row.get("type", "")]
+        screen_runner._run_pygame_sub_screen(
+            map_screen,
+            TextDetailScreen(
+                map_screen,
+                f"{row.get('sender', '?')} to {row.get('receiver', '?')}",
+                body,
+                subtitle="   |   ".join(m for m in marks if m)))
+
+    screen_runner._run_pygame_sub_screen(
+        map_screen,
+        TableScreen(map_screen, "Diplomatic Decisions", columns, all_msgs,
+                    empty_message="No decisions recorded.", on_row_click=open_message))

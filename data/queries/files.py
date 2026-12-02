@@ -7,12 +7,10 @@ import os
 import re
 import shutil
 import zipfile
-import beepbox_audio
 from data.queries.tech import get_tech_requirements
 from data.queries.countries import get_country_display_name
 from data.queries.saves import normalized_scenario_metadata
 from data import queries
-from data import migrations
 
 
 def read_saved_content_summary(directory):
@@ -28,7 +26,6 @@ def read_saved_content_summary(directory):
             meta = json.load(source)
         if not isinstance(meta, dict):
             raise ValueError("meta.json must contain an object.")
-        migrations.check_version(meta.get("version"))
         metadata = normalized_scenario_metadata(meta.get("scenario_metadata", {}))
     except (OSError, ValueError) as error:
         result["error"] = f"Cannot open this item: {error}"
@@ -108,8 +105,8 @@ def create_album(name):
 def validated_music_file(source_path):
     """Validate an imported song with the same formats used by the music player."""
     extension = os.path.splitext(source_path)[1].lower()
-    if not (extension in c.MUSIC_AUDIO_EXTENSIONS or (extension == ".json" and beepbox_audio.is_beepbox_song(source_path))):
-        raise ValueError("The game plays MP3, WAV, and OGG files, and BeepBox or UltraBox JSON songs.")
+    if extension not in c.MUSIC_AUDIO_EXTENSIONS:
+        raise ValueError("The game plays MP3, WAV, and OGG files.")
     return extension
 
 

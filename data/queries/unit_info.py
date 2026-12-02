@@ -7,11 +7,18 @@ import json
 import re
 import sys
 from data.state_access import world_for
-from data import migrations
-from data.migrations import normalize_air_category
 from data.runtime_rules import ActiveLibrary, for_world
 from data.queries.content import uses_map_defaults
 from data import queries
+
+
+def normalize_air_category(value):
+    """Map older air category spelling to Air."""
+    if value == "Aerospace":
+        return "Air"
+    if value == "AEROSPACE":
+        return "AIR"
+    return value
 
 
 def get_unit_range_defaults(unit_library=None):
@@ -208,7 +215,15 @@ def get_unit_metadata(unit_name, unit_library=None, *, context=None):
     if metadata is not None and _VALIDATED_METADATA.get(id(metadata)) is metadata:
         return metadata
     if "metadata" not in stats:
-        return migrations.legacy_unit_metadata(unit_name, stats)
+        if unit_name in ("Convoy", "Truck") or unit_name.startswith(("Convoy (", "Truck (")):
+            return {
+                "family": unit_name,
+                "tier_order": 0,
+                "research": {"tech": "infantry_type", "level": 0},
+                "requirements": [],
+                "recruitment": {"industry": "basic_factory", "coastal": unit_name.startswith("Convoy")},
+            }
+        raise ValueError(f"Unit {unit_name}: missing metadata.")
     if not isinstance(metadata, dict):
         raise ValueError(f"Unit {unit_name}: metadata must be an object.")
     if not isinstance(metadata.get("family"), str) or not metadata["family"]:
@@ -442,7 +457,7 @@ def classify_unit_group(base_name, stats):
     metadata = stats.get("metadata")
     if isinstance(metadata, dict):
         return normalize_air_category(stats.get("production_group")) or metadata.get("production_group", UNIT_GROUP_INFANTRY)
-    return migrations.legacy_unit_group(base_name, stats)
+    return UNIT_GROUP_INFANTRY
 
 
 #: The buckets the AI balances its army across.
@@ -491,7 +506,7 @@ def get_unit_tech_key(base_name, unit_library=None, *, context=None):
         metadata = stats.get("metadata")
         if isinstance(metadata, dict) and metadata.get("family") == base_name:
             return queries.get_unit_metadata(name, library, context=context)["research"]["tech"]
-    return migrations.legacy_unit_tech_key(base_name)
+    raise ValueError(f"Unknown unit tech track: {base_name}")
 
 
 def roman_to_int(s):

@@ -1,5 +1,6 @@
 import time
 import math
+import re
 from functools import lru_cache
 
 import pygame
@@ -15,7 +16,6 @@ from ui.navigation.screen import Screen
 from ui.widgets.ui_elements import Button
 import data.constants as c
 from data import queries
-from data.migrations import version_number
 from data.io import standalone_game
 from screens.game import map_launch
 from ui.dialogs import pickers
@@ -50,14 +50,6 @@ MENU_MAIN_BUTTON_TABLE = [
         "image": "load_game",
         "text_size": 24,
     },
-    {
-        "attribute": "map_editor_btn",
-        "text": "Map Editor",
-        "color": "orange",
-        "state": "MAP_EDITOR_MENU",
-        "image": "map_editor",
-        "text_size": 24,
-    },
 ]
 
 MENU_BUTTON_TABLE = [
@@ -85,30 +77,6 @@ MENU_BUTTON_TABLE = [
         "image": "credits",
         "text_size": 24,
     },
-    {
-        "attribute": "assets_btn",
-        "text": "Assets",
-        "color": "pink",
-        "state": "VIEW_ASSETS",
-        "image": "brush",
-        "text_size": 24,
-    },
-    {
-        "attribute": "mods_btn",
-        "text": "Mods",
-        "color": "light_blue",
-        "state": "MODS",
-        "image": "mods",
-        "text_size": 24,
-    },
-    {
-        "attribute": "translate_btn",
-        "text": "Translate",
-        "color": "white",
-        "state": "TRANSLATE",
-        "image": "export",
-        "text_size": 24,
-    }
 ]
 
 # A standalone game keeps only these table buttons, in this order below New Game. New Game starts its one scenario.
@@ -120,8 +88,7 @@ STANDALONE_MENU_TEXT_SIZE = 24
 STANDALONE_MENU_BUTTON_COLOR = "grey"
 
 # The sound each table button plays. Other buttons click.
-MENU_BUTTON_SOUNDS = {"MUSIC_PLAYER": "open_music", "SETTINGS": "open_settings", "CREDITS": "paper",
-                      "VIEW_ASSETS": "paper", "MODS": "paper", "TRANSLATE": "paper"}
+MENU_BUTTON_SOUNDS = {"MUSIC_PLAYER": "open_music", "SETTINGS": "open_settings", "CREDITS": "paper"}
 
 
 def _menu_table_rows(table, standalone):
@@ -357,7 +324,7 @@ class Menu(Screen):
             new_game_button_size,
             "green",
             "New Game",
-            self.start_standalone_game if self.is_standalone else lambda: self.go_to("NEW_GAME"),
+            self.start_standalone_game,
             image=ui_elements.UI_ICONS.get("new_game"),
             font_size=new_game_text_size,
         )
@@ -469,17 +436,12 @@ class Menu(Screen):
             )
             self.elements.append(self.exit_btn)
 
-        self.custom_battle_btn = Button(
-            *MENU_CUSTOM_BATTLE_POSITION, (160, 40), "green", "Custom Battle",
-            lambda: self.go_to("CUSTOM_BATTLE"), font_size=20)
-        self.elements.append(self.custom_battle_btn)
-
         # These controls skip the rise-from-bottom cascade below and instead
         # slide in horizontally: the refresh and exit buttons from the right,
         # alongside the sign and in the top corner respectively.
-        right_intro_buttons = [self.refresh_btn, self.custom_battle_btn]
+        right_intro_buttons = [self.refresh_btn]
         if self.is_standalone:
-            # A standalone game has no custom battles, and the GD5 version check would call it outdated
+            # The GD5 version check would call a standalone game outdated
             # whenever GD5 releases. The Refresh button only repeats that check.
             for button in right_intro_buttons:
                 self.elements.remove(button)
@@ -664,8 +626,11 @@ class Menu(Screen):
 
     def _set_version_status(self, fetched_version):
         fetched_version = fetched_version.strip()
-        current_number = version_number(c.GAME_VERSION)
-        fetched_number = version_number(fetched_version)
+        def parse_ver(v):
+            m = re.fullmatch(r"v(\d+)", v.strip()) if isinstance(v, str) else None
+            return int(m.group(1)) if m else 0
+        current_number = parse_ver(c.GAME_VERSION)
+        fetched_number = parse_ver(fetched_version)
         if not current_number or not fetched_number:
             raise ValueError("Invalid game version")
         if current_number == fetched_number:
