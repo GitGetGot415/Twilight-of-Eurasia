@@ -681,10 +681,6 @@ class Controller:
 
             for event in events:
                 if event.type == pygame.QUIT:
-                    if editor is not None:
-                        if editor.confirm_discard():
-                            return
-                        continue
                     self._shutdown_audio()
                     # In a browser, os._exit() isn't meaningful; cleanup above
                     # and stop the game loop instead.
