@@ -2,15 +2,14 @@
 
 Every conversion of older GD5 data lives in this package. See data/migrations/MIGRATIONS.md.
 
-versions.py       Version stamps and the conversion entry points, upgrade_save and upgrade_move.
-conversions.py    Every conversion rule for older saves and moves. Every rule runs on every load.
-validation.py     Shared recovery readers for saves and structural checks for player input.
+versions.py       Version stamps and the conversion entry points, upgrade_save and upgrade_history_turn.
+conversions.py    Every conversion rule for older saves. Every rule runs on every load.
+validation.py     Shared recovery readers for saves.
 released_content.py Generated released names and historical equipment meanings.
 settings.py       Older settings names and mouse-button controls.
 units.py          Older unit identifiers, categories, and unit metadata.
 research.py       Saved research levels, prerequisites, and the active technology tree.
 repairs.py        Load repairs against the active libraries, and faction roster repair.
-tournament.py     Tournament move projections and encrypted-file payloads.
 
 Keep imports from other games in their separate translation modules.
 Loaders own saved-file access. Shared gameplay modules own current rules and validation.
@@ -30,8 +29,6 @@ from data.migrations.versions import (
     check_version,
     upgrade_save,
     upgrade_history_turn,
-    move_version,
-    upgrade_move,
 )
 from data.migrations.settings import (
     SETTING_ALIASES,
@@ -59,7 +56,6 @@ from data.migrations.units import (
     LEGACY_UNIT_NAMES,
     equipment_stage_aliases,
 )
-# Queries import these rules. tournament.py below imports queries, so export the rules first.
 from data.migrations.conversions import (convert_scenario_interesting_countries,
                                          convert_scenario_settings, remove_legacy_game_setup_preferences)
 from data.migrations.repairs import (
@@ -67,10 +63,6 @@ from data.migrations.repairs import (
     clamp_building_queue,
     normalize_production_order,
     repair_faction_rosters,
-)
-from data.migrations.tournament import (
-    tournament_player_intents,
-    decode_saved_json,
 )
 from data.migrations.conversions import (
     LEGACY_RESEARCH_DEFAULT_DAYS,

@@ -131,7 +131,7 @@ class Battle_Screen(ModalScreen):
         if embedded_rect is not None:
             self.panel_rect = pygame.Rect(embedded_rect)
             self.TITLE_Y_OFFSET = EMBEDDED_TITLE_Y_OFFSET
-        # Hotseat and fog of war: the same rule the Orders panel uses. A province you
+        # Fog of war: the same rule the Orders panel uses. A province you
         # cannot see is not one whose order of battle you get to read.
         self.visible = queries.is_province_visible(map_screen, province["id"])
         self.selected_lane = 0
@@ -288,12 +288,9 @@ class Battle_Screen(ModalScreen):
     #                              COMMANDS                              #
     # ------------------------------------------------------------------ #
 
-    def can_edit_realtime(self):
-        return queries.require_realtime_turn_open(self.map_screen, "battle orders")
-
     def send_to_lane(self, unit, lane):
         """Pins a unit to the duel against whoever is on the other side."""
-        if not self.can_command(unit) or not self.can_edit_realtime():
+        if not self.can_command(unit):
             return
         nation = queries.get_unit_combat_owner(unit)
         far = lane.b if nation in lane.a.nations else lane.a
@@ -316,7 +313,7 @@ class Battle_Screen(ModalScreen):
         one has a slot. A held unit can therefore still appear in the front
         column, with its reserve preference shown as HELD.
         """
-        if not self.can_command(unit) or not self.can_edit_realtime():
+        if not self.can_command(unit):
             return
         unit_actions.apply_battle_orders(
             self.map_screen, self.player, self.province,
@@ -325,8 +322,6 @@ class Battle_Screen(ModalScreen):
         self.refresh_ui()
 
     def clear_orders(self):
-        if not self.can_edit_realtime():
-            return
         unit_actions.apply_battle_orders(
             self.map_screen, self.player, self.province,
             [(unit, None, False) for unit in self.my_units()])
@@ -337,8 +332,7 @@ class Battle_Screen(ModalScreen):
         """Opens the battle editor; a player with no units here opens it read-only."""
         if not self.visible:
             return
-        if self.my_units() and (not self.map_screen.can_select_map_units()
-                                or not self.can_edit_realtime()):
+        if self.my_units() and not self.map_screen.can_select_map_units():
             return
         self.origin_screen.battle_editor_overview = self
         self.origin_screen.go_to("BATTLE_EDITOR")

@@ -40,7 +40,7 @@ def preselect_player_country(map_screen, country):
 def can_open_interesting_countries(map_screen):
     session = map_screen.session
     return (session.selection_mode and not session.tactical_mode and not session.is_editor
-            and not session.is_networked and bool(map_screen.playable_interesting_countries))
+            and bool(map_screen.playable_interesting_countries))
 
 
 def open_interesting_countries(map_screen):
@@ -116,7 +116,7 @@ def confirm_player_country(map_screen):
                 map_screen.show_feedback("No eligible division to control")
                 return
         sound_effects.play_ui_sound("start")
-        map_screen.session.active_players.append(map_screen.pending_selection)
+        map_screen.session.player_country = map_screen.pending_selection
         
         # --- TACTICAL UNIT LOCK-IN ---
         if map_screen.session.tactical_mode and hasattr(map_screen, 'pending_unit'):
@@ -129,27 +129,19 @@ def confirm_player_country(map_screen):
         map_screen.hovered_province = None
         map_screen.hover_glow_surf = None
         
-        if len(map_screen.session.active_players) < map_screen.session.num_players:
-            map_screen.show_feedback(f"Player {len(map_screen.session.active_players) + 1}, pick a country!")
-            map_screen.pending_selection = None
-            map_screen.pending_unit = None
+        map_screen.session.selection_mode = False
+        map_screen.pending_selection = None
+        map_screen.pending_unit = None
+        map_screen.set_play_view_defaults()
+        if map_screen.session.tactical_mode:
+            map_screen.focus_camera_on_position(starting_province["center"], animate=True)
         else:
-            # Everyone picked, start with Player 1
-            map_screen.session.current_player_index = 0
-            map_screen.session.player_country = map_screen.session.active_players[0]
-            map_screen.session.selection_mode = False
-            map_screen.pending_selection = None
-            map_screen.pending_unit = None
-            map_screen.set_play_view_defaults()
-            if map_screen.session.tactical_mode:
-                map_screen.focus_camera_on_position(starting_province["center"], animate=True)
-            else:
-                map_screen.focus_camera_on_country(map_screen.session.player_country, animate=True)
-            
-            map_screen.show_feedback(f"Now playing as {map_screen.session.player_country}")
-            from screens.game import map_buttons
-            map_buttons.render_buttons(map_screen)
-            map_screen.refresh_map_layers("relations")
+            map_screen.focus_camera_on_country(map_screen.session.player_country, animate=True)
+        
+        map_screen.show_feedback(f"Now playing as {map_screen.session.player_country}")
+        from screens.game import map_buttons
+        map_buttons.render_buttons(map_screen)
+        map_screen.refresh_map_layers("relations")
 
 def cancel_selection(map_screen, *, sound_kind="back"):
     # Clean up ghost units
@@ -195,8 +187,6 @@ def lose_tactical_unit(map_screen, province):
 
 def start_spectator(map_screen):
     """Initializes spectator mode, giving the player global vision and no direct control."""
-    map_screen.session.active_players = ["Spectator"]
-    map_screen.session.current_player_index = 0
     map_screen.session.player_country = "Spectator"
     map_screen.session.selection_mode = False
     map_screen.pending_selection = None

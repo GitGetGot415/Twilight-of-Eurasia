@@ -56,26 +56,14 @@ def _apply_vision_radius(prov, id_to_province, visible_set, partial_set):
             partial_set.update(n1_prov.get("neighbors", []))
 
 
-def get_viewing_country(context):
-    """Keep visibility identity separate from the participant who can issue orders."""
-    session = session_for(context)
-    return session.viewing_country if session.viewing_country is not None else session.player_country
-
-
 def get_visible_provinces(context):
     """Calculates and returns sets of province IDs currently visible and partially visible to the player."""
     world_state = world_for(context)
     session_state = session_for(context)
-    player_country = get_viewing_country(context)
+    player_country = session_state.player_country
     map_data = world_state.map_data
     nation_data = world_state.nation_data
     id_to_province = world_state.id_to_province
-
-    if player_country == c.TOURNAMENT_SPECTATOR:
-        # This is a deliberately countryless tournament viewer, not the
-        # normal all-seeing Spectator mode. Empty sets use each fog intensity's
-        # normal no-vision rendering behavior.
-        return set(), set()
 
     if player_country in ("Spectator", "Editor", "None") or player_country not in nation_data:
         return None, None # Returns None to signify "Full Visibility / Ignore Fog"
@@ -173,13 +161,10 @@ def viewer_visible_provinces(world, viewer, tactical_unit=None):
 
 
 def get_map_fog_visibility(context):
-    """Apply the map's fog setting and hotseat viewing rules."""
+    """Apply the map's fog setting."""
     session = session_for(context)
     if session.selection_mode or not fog_of_war_enabled(world_for(context).scenario_settings):
         return None, None
-    # Blanket the map during the AI phase so hotseat players cannot see the previous player's view.
-    if session.viewing_ai_moves and len(session.active_players) > 1:
-        return set(), set()
     return queries.get_visible_provinces(context)
 
 
@@ -252,7 +237,7 @@ def can_release_nations_for(context, country_id):
             or session_state.is_editor or session_state.tactical_mode):
         return False
     if session_state.player_country == "Spectator":
-        return not session_state.is_networked
+        return True
     return country_id == session_state.player_country
 
 
@@ -262,30 +247,7 @@ def can_use_spectator_country_actions(context):
     return (session_state.player_country == "Spectator"
             and not (session_state.is_editor or session_state.tactical_mode or session_state.selection_mode
                      or session_state.ai_is_thinking or session_state.viewing_ai_moves
-                     or session_state.is_refreshing or session_state.is_saving
-                     or session_state.is_networked))
-
-
-def realtime_turn_open(context):
-    """Whether the viewer may still change their own draft this turn.
-
-    Outside real-time multiplayer there is no shared turn to close. In a real-time
-    game the player must be in the turn phase, unsubmitted, and not eliminated.
-    """
-    if not session_for(context).is_realtime:
-        return True
-    session = context.realtime_session
-    player = session.players.get(context.realtime_player_id) if session else None
-    return bool(session and session.phase == "TURN" and player
-                and not player.submitted and not player.eliminated)
-
-
-def require_realtime_turn_open(context, subject):
-    """Return realtime_turn_open, and tell the player why when it is closed."""
-    if realtime_turn_open(context):
-        return True
-    context.show_feedback(f"Turn submitted or unavailable; unsubmit to change {subject}.")
-    return False
+                     or session_state.is_refreshing or session_state.is_saving))
 
 
 def _release_cores(province, nation_data):
@@ -442,24 +404,16 @@ def get_active_ai_nations(context, *, randomize=True):
     world_state = world_for(context)
     session_state = session_for(context)
     ai_nations = []
-    # Account for potential hotseat active_players lists or standard player_country setups
-    human_players = session_state.active_players if session_state.active_players else [session_state.player_country]
-    
+
     # --- TACTICAL OVERRIDE ---
     # Give the AI full command of the country's macro strategy
-    if session_state.tactical_mode:
-        human_players = []
-    
+    human_player = None if session_state.tactical_mode else session_state.human_country
+
     # Cross-reference with nations that actually own territory
     living_nations = queries.get_living_nations(world_state.map_data)
-    
-    submitted = context.session.submitted_moves
-    protected = context.session.multiplayer_protected_countries
 
     for name, data in world_state.nation_data.items():
-        if (submitted and name in submitted) or (protected and name in protected):
-            continue
-        if name in living_nations and name not in human_players and name not in c.UNPLAYABLE_NATIONS and data.get("is_playable"):
+        if name in living_nations and name != human_player and name not in c.UNPLAYABLE_NATIONS and data.get("is_playable"):
             ai_nations.append(name)
             
     # Randomize the order the AI processes countries

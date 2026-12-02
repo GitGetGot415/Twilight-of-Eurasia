@@ -136,76 +136,6 @@ def set_air_cargo(context, country_id, plane, base, cargo_ids):
     plane["air_cargo"] = selected
 
 
-def air_transport_commands(context, country_id):
-    """Serialize cargo identities, including empty rosters that release cargo."""
-    world_state = world_for(context)
-    return [{"type": "air_transport", "plane_id": plane["unit_id"],
-             "province_id": base["id"],
-             "cargo_ids": [unit["unit_id"] for unit in plane.get("air_cargo", [])]}
-            for base in world_state.map_data.values() for plane in base.get("units", [])
-            if plane.get("owner") == country_id and air_unit_can_transport(plane, context=context)]
-
-
-def apply_air_transport_commands(context, country_id, commands):
-    """Validate a complete transport draft before applying it to host state."""
-    world_state = world_for(context)
-    if not isinstance(commands, list):
-        raise ValueError("Invalid transport commands.")
-    if not commands:
-        return []
-    draft = copy.copy(context)
-    draft.world.map_data = copy.deepcopy(world_state.map_data)
-    draft.world.id_to_province = {p["id"]: p for p in draft.world.map_data.values()}
-    seen, assigned, canonical = set(), set(), []
-    for command in commands:
-        if not isinstance(command, dict) or not isinstance(command.get("plane_id"), str):
-            raise ValueError("Invalid transport aircraft identity.")
-        uid = command["plane_id"]
-        if uid in seen:
-            raise ValueError("Duplicate transport aircraft command.")
-        seen.add(uid)
-        base = province_for_order(draft, command.get("province_id"))
-        plane = next((u for u in base.get("units", []) if u.get("unit_id") == uid), None)
-        if plane is None:
-            raise ValueError("The transport aircraft is no longer at its base.")
-        cargo_ids = command.get("cargo_ids")
-        if (command.get("type") != "air_transport" or not isinstance(cargo_ids, list)
-                or any(not isinstance(cid, str) or not cid for cid in cargo_ids)
-                or len(set(cargo_ids)) != len(cargo_ids) or assigned.intersection(cargo_ids)):
-            raise ValueError("Invalid or duplicate cargo assignment.")
-        assigned.update(cargo_ids)
-        canonical.append({"type": "air_transport", "plane_id": uid, "province_id": base["id"],
-                          "cargo_ids": list(cargo_ids)})
-    # Release first, so a transfer between carriers is independent of row order.
-    _apply_air_cargo_rosters(draft, country_id, canonical)
-    # All checks completed on a copy. Apply the same changes to live identities.
-    _apply_air_cargo_rosters(context, country_id, canonical)
-    return canonical
-
-
-def _apply_air_cargo_rosters(context, country_id, canonical):
-    world_state = world_for(context)
-    for command in canonical:
-        base = world_state.id_to_province[command["province_id"]]
-        plane = next(u for u in base["units"] if u["unit_id"] == command["plane_id"])
-        retained = [u["unit_id"] for u in plane.get("air_cargo", []) if u["unit_id"] in command["cargo_ids"]]
-        set_air_cargo(context, country_id, plane, base, retained)
-    for command in canonical:
-        base = world_state.id_to_province[command["province_id"]]
-        plane = next(u for u in base["units"] if u["unit_id"] == command["plane_id"])
-        set_air_cargo(context, country_id, plane, base, command["cargo_ids"])
-
-
-def air_transport_draft(context, country_id, commands):
-    """Create a transport projection for order validation without changing state."""
-    world_state = world_for(context)
-    draft = copy.copy(context)
-    draft.world.map_data = copy.deepcopy(world_state.map_data)
-    draft.world.id_to_province = {p["id"]: p for p in draft.world.map_data.values()}
-    canonical = apply_air_transport_commands(draft, country_id, commands)
-    return draft, canonical
-
-
 def air_unit_can_launch(context, unit, base):
     """A mission needs an unpacked aircraft at a land base outside ground combat."""
     world_state = world_for(context)
@@ -448,7 +378,7 @@ def get_air_targets(context, unit, base, kind, *, cache=None, candidate_ids=None
 
 
 def canonical_air_order(context, unit, base, order):
-    """Validate planning/resolution/network air orders against one rule.
+    """Validate planning and resolution air orders against one rule.
 
     Callers enforce controller identity/phase; this validates capabilities, original
     launch base, target, radius, and priority. Old patrols default to WEAKEST.

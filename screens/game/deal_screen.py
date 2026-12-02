@@ -874,10 +874,6 @@ class Deal_Screen(MapOverlayScreen):
         self.verdict_slack = None
         if not self.is_peace:
             self.balance_terms = self._balance_terms(agreement)
-        if self.target_nation in self.map_screen.session.active_players:
-            self.verdict_text = "Another player decides this one for themselves."
-            self.verdict_color = c.UI_TEXT_MUTED
-            return
 
         if (self.map_screen.world.nation_data[self.target_nation].get("scripted_events")
                 and queries.get_scenario_flag(

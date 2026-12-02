@@ -9,7 +9,7 @@ UNIT_PREVIEW_LIMIT = 5
 def _conversion_key(map_screen):
     session = map_screen.session
     if not (session.is_editor or session.tactical_mode or session.selection_mode):
-        return session.mode, session.player_country, queries.get_viewing_country(map_screen), map_screen._presentation_cache_revision
+        return session.mode, session.player_country, map_screen._presentation_cache_revision
 
 
 def prepare_building_yields(map_screen):
@@ -43,10 +43,7 @@ def prepare_building_yields(map_screen):
             map_screen._tooltip_conversions = conversion_key, countries
         if owner not in countries:
             conversions = {}
-            session = map_screen.session
-            # Network projections preserve full province economy inputs for the player.
-            has_source_data = not session.is_networked or owner == session.player_country == queries.get_viewing_country(map_screen)
-            if (has_source_data and queries.can_view_country_economy(map_screen, owner)
+            if (queries.can_view_country_economy(map_screen, owner)
                     and (queries.get_conscription_rate(country) < 1.0 or queries.get_fuel_conversion_rate(country) > 0)):
                 provinces = (tile for tile in world.map_data.values() if tile.get("owner") == owner)
                 conversions = production.income_conversions_by_province(owner, provinces)

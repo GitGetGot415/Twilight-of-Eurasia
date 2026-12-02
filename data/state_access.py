@@ -34,8 +34,6 @@ class StateAccess:
     """Own a context's world and session state. Their fields are reached only through those owners."""
 
     # Rules read these on both map types. An instance value replaces each default.
-    realtime_server_map = None
-    realtime_match_metadata = None
     presentation_enabled = True
     visible_provinces = None
     ai_world = None
@@ -103,7 +101,6 @@ class BackendState(StateAccess):
         self.load_path = None
         self.random_settings = None
         self.visible_provinces = None
-        self.country_economy_summaries = {}
 
     def show_feedback(self, message):
         if self.feedback is not None:

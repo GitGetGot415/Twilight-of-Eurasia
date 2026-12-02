@@ -55,9 +55,6 @@ class Claims_Screen(MapOverlayScreen):
         self.scroll.value = 0
         self.refresh_ui()
 
-    def can_edit_realtime(self):
-        return queries.require_realtime_turn_open(self.map_screen, "claims")
-
     def refresh_ui(self):
         self.elements = [make_back_button(self.exit_screen, style="map")]
 
@@ -174,8 +171,6 @@ class Claims_Screen(MapOverlayScreen):
         return False
 
     def toggle_claim(self, dest):
-        if not self.can_edit_realtime():
-            return
         pid = dest["id"]
         data = self.map_screen.world.nation_data.get(self.player)
         if not data: return
@@ -213,8 +208,6 @@ class Claims_Screen(MapOverlayScreen):
 
     def return_foreign_claim(self, dest):
         """Allows returning territory to foreign nations that hold a core or claim on it."""
-        if not self.can_edit_realtime():
-            return
         pid = dest["id"]
         data = self.map_screen.world.nation_data.get(self.player)
         if not data: return

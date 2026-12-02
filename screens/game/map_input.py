@@ -244,22 +244,6 @@ def _handle_map_unit_selection(map_screen, event, on_ui):
 
 def _handle_blocking_state(map_screen, event, mx, my):
     """Screens that take over the map. Returns True when one of them is showing."""
-    if getattr(event, "mobile_drag", False) and map_screen.show_player_ready_screen:
-        return True
-    # --- HOTSEAT MULTIPLAYER HIJACK ---
-    if map_screen.show_player_ready_screen:
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            if hasattr(map_screen, 'ready_btn_rect') and map_screen.ready_btn_rect.collidepoint(mx, my):
-                map_screen.show_player_ready_screen = False
-
-                # CRITICAL: Re-bake the relations/cores from the perspective of the new player!
-                map_screen.refresh_map_layers("relations", "political", "fog")
-
-                map_screen.show_feedback("Turn started for " + queries.get_country_display_name(
-                    map_screen.session.player_country, map_screen.world.nation_data))
-        return True # Block all other map events!
-
-    # --- SAVING HIJACK ---
     if map_screen.session.is_saving:
         return True # Block all other map events while saving!
 
@@ -434,12 +418,7 @@ def _update_map_hover(map_screen, on_ui, mx, my):
 
 
 def _can_inspect_province(map_screen, province):
-    # Ordinary fog shades ownership. Tournament spectators can inspect only
-    # fully visible tiles, even when Lite fog still gives the map some color.
-    province_id = province["id"]
-    return (province_id not in map_screen.extreme_hidden_provinces
-            and (map_screen.session.player_country != c.TOURNAMENT_SPECTATOR
-                 or queries.is_province_visible(map_screen, province_id)))
+    return province["id"] not in map_screen.extreme_hidden_provinces
 
 
 def _interactive_province(map_screen, pos, *, country_target=False):

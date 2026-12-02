@@ -52,7 +52,7 @@ class AIWorld:
     """Per-turn snapshot of the map, with memoised strength/relation queries."""
 
     def __init__(self, map_data, nation_data, id_to_province, total_turns=0,
-                 human_players=(), scenario_settings=None, *, current_date=None, context=None):
+                 scenario_settings=None, *, current_date=None, context=None):
         self.map_data = map_data
         self.nation_data = nation_data
         if scenario_settings is None:
@@ -132,10 +132,6 @@ class AIWorld:
         self._perceived_econ = {}
         self._perceived_ratio = {}
         self._treaty_fronts = {}
-        #: Who is playing, so "a country the player would notice" can be
-        #: answered. Empty is fine -- a spectator notices everyone equally.
-        self.human_players = list(human_players or ())
-
         self._sweep()
         self.border_graph = queries.build_national_border_graph(map_data, id_to_province)
         self.sea_targets = queries.get_nearby_nations_across_water(map_data, id_to_province)
@@ -743,7 +739,6 @@ def build(context):
 
     return AIWorld(world_state.map_data, world_state.nation_data,
                    world_state.id_to_province, total_turns,
-                   human_players=session_for(context).active_players,
                    scenario_settings=world_state.scenario_settings,
                    current_date=time_manager.get_date_string() if time_manager is not None else None,
                    context=context)

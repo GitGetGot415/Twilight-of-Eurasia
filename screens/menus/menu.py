@@ -51,14 +51,6 @@ MENU_MAIN_BUTTON_TABLE = [
         "text_size": 24,
     },
     {
-        "attribute": "multiplayer_btn",
-        "text": "Multiplayer",
-        "color": "red",
-        "state": "MULTIPLAYER_MENU",
-        "image": "mail",
-        "text_size": 24,
-    },
-    {
         "attribute": "map_editor_btn",
         "text": "Map Editor",
         "color": "orange",

@@ -1,7 +1,6 @@
 """Game version stamps and the conversion entry points.
 
-The version stamp records which game wrote a file. It refuses files from a newer game,
-matches real-time players, and tells a tournament host that a move needs approval.
+The version stamp records which game wrote a file. It refuses files from a newer game.
 Conversion never depends on it. Every rule in conversions.py runs on every load.
 See data/migrations/MIGRATIONS.md.
 """
@@ -56,21 +55,3 @@ def upgrade_save(save_meta, map_data):
 def upgrade_history_turn(snapshot, map_data):
     """Convert one history snapshot to the current format in place, before it becomes live state."""
     conversions.convert_history_turn(snapshot, map_data)
-
-
-def move_version(player_data):
-    """Return a move's version number, or 0 for an unstamped move. Refuse a newer move."""
-    expect(player_data, dict, "move")
-    return check_version(player_data.get("game_version"), "This move")
-
-
-def upgrade_move(player_data):
-    """Convert a tournament move to the current format in place.
-
-    Every conversion rule runs, whatever version wrote the move. The host approves
-    a move from another version first. The move then passes normal validation.
-    """
-    version = move_version(player_data)
-    conversions.convert_move(player_data)
-    player_data["game_version"] = c.GAME_VERSION
-    return version

@@ -1,1 +1,1 @@
-"""Provide complete menu, setup, multiplayer, game, and editor screens."""
+"""Provide complete menu, setup, game, and editor screens."""

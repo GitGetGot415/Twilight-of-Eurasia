@@ -99,10 +99,6 @@ def _import_project_modules():
     global Country_Select_Screen
     global Faction_Screen, Faction_Territories_Screen, Puppets_Screen
     global Map_Editor_Menu, Select_Base_Map, Random_Setup, Scenario_Settings
-    global Multiplayer_Menu, Real_Time_Multiplayer
-    global Multiplayer_Hub, Multiplayer_Host, Multiplayer_Join, Multiplayer_New
-    global Realtime_Host_Setup, Realtime_Scenario_Select, Realtime_Lobby, Realtime_Join, Realtime_Lan_Browser, Realtime_Remote_Lobby
-    global Realtime_Relay_Setup, Realtime_Relay_Provision
 
     # Must run before any other project module is imported below -- see
     # mod_loader's own docstring for why. Applies enabled .py mods in memory
@@ -182,21 +178,6 @@ def _import_project_modules():
     from screens.setup.select_base_map import Map_Editor_Menu, Select_Base_Map
     from screens.setup.random_setup import Random_Setup
     from screens.setup.scenario_settings import Scenario_Settings
-    from screens.multiplayer.multiplayer_menu import Multiplayer_Menu, Real_Time_Multiplayer
-    from screens.multiplayer.multiplayer_hub import Multiplayer_Hub
-    from screens.multiplayer.multiplayer_host import Multiplayer_Host
-    from screens.multiplayer.multiplayer_join import Multiplayer_Join
-    from screens.multiplayer.multiplayer_new import Multiplayer_New
-    from screens.multiplayer.realtime_multiplayer import (
-        Realtime_Host_Setup,
-        Realtime_Scenario_Select,
-        Realtime_Lobby,
-        Realtime_Join,
-        Realtime_Lan_Browser,
-        Realtime_Remote_Lobby,
-        Realtime_Relay_Setup,
-        Realtime_Relay_Provision,
-    )
 
     pygame.display.set_caption(standalone_game.title() if standalone_game.IS_STANDALONE else "Greater Diplomacy 5")
 
@@ -413,20 +394,6 @@ class Controller:
             "PUPPETS": Puppets_Screen(),
             "FACTION_TERRITORIES": Faction_Territories_Screen(),
             "SCENARIO_SETTINGS": Scenario_Settings(),
-            "MULTIPLAYER_MENU": Multiplayer_Menu(),
-            "MULTIPLAYER_HUB": Multiplayer_Hub(),
-            "MULTIPLAYER_HOST": Multiplayer_Host(),
-            "MULTIPLAYER_JOIN": Multiplayer_Join(),
-            "MULTIPLAYER_NEW": Multiplayer_New(),
-            "REAL_TIME_MULTIPLAYER": Real_Time_Multiplayer(),
-            "REALTIME_HOST_SETUP": Realtime_Host_Setup(),
-            "REALTIME_SCENARIO_SELECT": Realtime_Scenario_Select(),
-            "REALTIME_RELAY_SETUP": Realtime_Relay_Setup(),
-            "REALTIME_RELAY_PROVISION": Realtime_Relay_Provision(),
-            "REALTIME_LOBBY": Realtime_Lobby(),
-            "REALTIME_JOIN": Realtime_Join(),
-            "REALTIME_LAN_BROWSER": Realtime_Lan_Browser(),
-            "REALTIME_REMOTE_LOBBY": Realtime_Remote_Lobby(),
         }
         if not standalone_game.IS_STANDALONE:
             self.states.update({
@@ -946,7 +913,6 @@ async def _run_game():
     # in-memory FS otherwise starts every tab empty. See data/platform.py.
     if IS_WEB:
         await restore_persisted_dir(c.SAVES_DIR)
-        await restore_persisted_dir(c.TOURNAMENT_SAVES_DIR)
         await restore_persisted_dir(c.SCENARIOS_CUSTOM_DIR)
         await restore_persisted_dir(c.MUSIC_DIR)
     if not IS_WEB and sys.argv[1:2] == ["--edit"]:

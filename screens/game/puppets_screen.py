@@ -13,7 +13,6 @@ from ui.navigation.screen_runner import _run_pygame_sub_screen
 from ui.widgets.text_utils import fit_text, wrap_text
 
 from data.io import country_io
-from map_logic.diplomacy.player_diplomacy_actions import can_edit_diplomacy
 from map_logic.diplomacy import puppet_actions
 
 
@@ -99,13 +98,12 @@ class Puppets_Screen(Screen):
                 and subject in self.subjects() and data.get("master") == self.player
                 and (not integrated or data.get("puppet_type") == c.PUPPET_TYPE_INTEGRATED))
 
-    def can_edit_realtime(self):
+    def can_edit(self):
         return (not (self.map_screen.session.is_editor or self.map_screen.session.tactical_mode)
-                and self.player == self.map_screen.session.player_country
-                and queries.require_realtime_turn_open(self.map_screen, "subjects"))
+                and self.player == self.map_screen.session.player_country)
 
     def can_edit_subject(self, subject, integrated=False):
-        return self.can_edit_realtime() and self.owns_subject(subject, integrated)
+        return self.can_edit() and self.owns_subject(subject, integrated)
 
     def select_subject(self, subject):
         if subject not in self.subjects() or subject == self.selected_subject:
@@ -122,8 +120,7 @@ class Puppets_Screen(Screen):
                         (self.CREATE_BUTTON_WIDTH, self.CONTROL_HEIGHT),
                         "blue", "Create Nation", self.open_create_puppet)
         editable = (not (self.map_screen.session.is_editor or self.map_screen.session.tactical_mode)
-                    and self.player == self.map_screen.session.player_country
-                    and queries.realtime_turn_open(self.map_screen))
+                    and self.player == self.map_screen.session.player_country)
         create.apply_state(enabled=editable and queries.can_release_nations_for(self.map_screen, self.player), color="blue")
         self.elements.append(create)
         self.master_label = None
@@ -270,7 +267,7 @@ class Puppets_Screen(Screen):
             self.move_puppet(subjects.index(self.selected_subject), direction)
 
     def move_puppet(self, index, direction):
-        if not self.can_edit_realtime():
+        if not self.can_edit():
             return
         puppets = self.subjects()
         new_index = index + direction
@@ -305,7 +302,7 @@ class Puppets_Screen(Screen):
         self.queue_diplomacy_action(puppet, "RELEASE_PUPPET")
 
     def open_create_puppet(self):
-        if (not self.can_edit_realtime()
+        if (not self.can_edit()
                 or not queries.can_release_nations_for(self.map_screen, self.player)):
             return
         screen = Create_Puppet_Screen(self.map_screen)
@@ -377,14 +374,14 @@ class Create_Puppet_Screen(MapOverlayScreen):
         return "Create Nation: " + queries.get_country_display_name(
             self.releasing_country, self.map_screen.world.nation_data)
 
-    def can_edit_realtime(self):
+    def can_edit(self):
         if not queries.can_release_nations_for(self.map_screen, self.releasing_country):
             self.map_screen.show_feedback("You cannot create nations from this country.")
             return False
-        return can_edit_diplomacy(self.map_screen)
+        return True
 
     def set_release_type(self, release_type):
-        if not self.can_edit_realtime():
+        if not self.can_edit():
             return
         if release_type not in c.PUPPET_RELEASE_TYPES:
             raise ValueError("Unknown nation creation type.")
@@ -392,7 +389,7 @@ class Create_Puppet_Screen(MapOverlayScreen):
         self.refresh_ui()
 
     def toggle_keep_cores(self):
-        if not self.can_edit_realtime():
+        if not self.can_edit():
             return
         self.keep_cores = not self.keep_cores
         self.refresh_ui()
@@ -492,7 +489,7 @@ class Create_Puppet_Screen(MapOverlayScreen):
                                                   self.release_type, self.keep_cores, reserved=reserved)
 
     def choose_release_recipient(self, subject, plan):
-        if not self.can_edit_realtime():
+        if not self.can_edit():
             return
 
         def selected(country):
@@ -557,7 +554,7 @@ class Create_Puppet_Screen(MapOverlayScreen):
                 element.rect.y = element.base_y + self.scroll.value
 
     def queue_creation(self, subject, destination=None):
-        if not self.can_edit_realtime():
+        if not self.can_edit():
             return
         country = self.map_screen.world.nation_data[self.releasing_country]
         queue = country.get("release_puppet_queue", [])
@@ -577,7 +574,7 @@ class Create_Puppet_Screen(MapOverlayScreen):
         self.refresh_ui()
 
     def cancel_queue(self, subject):
-        if not self.can_edit_realtime():
+        if not self.can_edit():
             return
         queue = self.map_screen.world.nation_data[self.releasing_country].get("release_puppet_queue", [])
         queue[:] = [entry for entry in queue if entry["core_nation"] != subject]
@@ -616,8 +613,7 @@ Create_Integrated_Puppet_Screen = Create_Puppet_Screen
 
 def open_puppets_menu(map_screen):
     if map_screen.session.player_country == "Spectator":
-        if (map_screen.session.is_networked
-                or map_screen.session.is_editor or map_screen.session.tactical_mode):
+        if map_screen.session.is_editor or map_screen.session.tactical_mode:
             map_screen.show_feedback("Spectators can create nations only in a local strategic game.")
             return
 

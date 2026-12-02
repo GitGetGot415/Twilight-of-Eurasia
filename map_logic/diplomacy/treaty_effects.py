@@ -204,7 +204,7 @@ def _accept_trade(host, action, proposer, accepter, params, escrow):
     # Players may trade with enemies. AI recipients always refuse, including
     # scripted acceptances or offers whose countries went to war while waiting.
     # Return the proposer's payment since the caller has already taken escrow.
-    if (accepter not in session_for(host).active_players
+    if (accepter != session_for(host).human_country
             and queries.are_at_war(proposer, accepter, host.world.nation_data)):
         if escrow:
             deal_effects.release_escrow(host.world.nation_data, escrow, proposer)

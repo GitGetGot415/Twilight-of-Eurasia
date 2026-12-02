@@ -54,38 +54,6 @@ def _is_land(unit, context=None):
     return movement_processor.is_land_unit(unit, queries.get_unit_library(context))
 
 
-def unsent_offers(context, donor):
-    world = world_for(context)
-    pending = world.nation_data[donor].get("pending_diplomacy", {})
-    return {host: mission for host, mission in missions(world.nation_data, donor).items()
-            if mission.get("state") == AWAITING
-            and isinstance(pending.get(host), dict)
-            and pending[host].get("action") == ACTION and pending[host].get("turns", 0) <= 0}
-
-
-def release_draft_reservations(context, donor):
-    """Release unsent reservations before installing a complete replacement draft."""
-    pending = world_for(context).nation_data[donor].get("pending_diplomacy", {})
-    for host in list(unsent_offers(context, donor)):
-        request = pending[host]
-        cancel_offer(context, donor, host)
-        # The lifecycle owner decides whether the request changes or is cancelled.
-        pending[host] = request
-
-
-def draft_context(context, donor, *, always_copy=False):
-    """Restore unsent held units on an isolated world for intent validation."""
-    if not always_copy and not unsent_offers(context, donor):
-        return context
-    world = world_for(context)
-    # Copying a context copies its country data. The map is deep-copied here.
-    draft = copy.copy(context)
-    draft.world.map_data = copy.deepcopy(world.map_data)
-    draft.world.id_to_province = {province["id"]: province for province in draft.world.map_data.values()}
-    release_draft_reservations(draft, donor)
-    return draft
-
-
 def _held_count(mission):
     return len(mission.get("held_units", [])) if isinstance(mission, dict) else 0
 

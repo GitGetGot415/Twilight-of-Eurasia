@@ -4,9 +4,6 @@ import pygame
 from data.platform import run_background
 from map_logic.system32 import turn_processor
 from ui.panels import diplomatic_popups
-from data.session_state import LOCAL_PLAY
-from map_logic.actions.player_actions import PlayerActions, PlayerActionError, collect_map_commands
-import data.constants as c
 
 import traceback
 
@@ -14,8 +11,6 @@ def advance_time(context):
     if world_for(context).time_manager.campaign_ended:
         return
     session_state = session_for(context)
-    if not session_state.viewing_ai_moves and not local_orders_are_valid(context):
-        return
     diplomatic_popups.clear_popups(context)
 
     session_state.turn_start_time = pygame.time.get_ticks()
@@ -36,39 +31,7 @@ def advance_time(context):
         return
 
     # PHASE 1: Prepare the turn and generate AI moves
-    if len(session_state.active_players) > 1:
-        session_state.current_player_index += 1
-        
-        if session_state.current_player_index < len(session_state.active_players):
-            # Next player's turn to issue orders
-            session_state.player_country = session_state.active_players[session_state.current_player_index]
-            context.show_player_ready_screen = True
-        else:
-            # All players have gone, loop back to player 1 and PREPARE the turn!
-            session_state.current_player_index = 0
-            session_state.player_country = "n/a"
-            trigger_ai_thread(context)
-    else:
-        trigger_ai_thread(context)
-        
-def local_orders_are_valid(context):
-    """Check the planning player's orders with the validator that multiplayer submissions use.
-
-    Local play applies orders directly, so this only reports a draft that a host or
-    server would refuse. The turn does not end until the player corrects it.
-    """
-    session_state = session_for(context)
-    country = session_state.player_country
-    # Unplayable countries never hold a seat, so no player submits their orders.
-    if (session_state.mode != LOCAL_PLAY or session_state.tactical_mode
-            or country in c.UNPLAYABLE_NATIONS or country not in world_for(context).nation_data):
-        return True
-    try:
-        PlayerActions(context).validate_draft(country, collect_map_commands(context, country))
-    except PlayerActionError as error:
-        context.show_feedback(f"Order update rejected: {error}")
-        return False
-    return True
+    trigger_ai_thread(context)
 
 
 def trigger_ai_thread(context):
@@ -147,10 +110,6 @@ async def _resolve_turn_and_refresh(context):
 
         session_state.viewing_ai_moves = False
         session_state.is_refreshing = False
-
-        if len(session_state.active_players) > 1:
-            session_state.player_country = session_state.active_players[session_state.current_player_index]
-            context.show_player_ready_screen = True
 
         # map_buttons imports turn_manager. Load its UI helper after both modules initialize.
         from screens.game import map_buttons

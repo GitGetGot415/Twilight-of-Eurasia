@@ -516,7 +516,7 @@ def scripted_event_response_preview(context, nation, sender, action):
 def scripted_event_response_forecast(context, nation, sender, action):
     """Return the scripted response and the rule that determined it."""
     responses = ai_prompts.AI_FALLBACK_RESPONSES
-    if (action == "TRADE" and nation not in session_for(context).active_players
+    if (action == "TRADE" and nation != session_for(context).human_country
             and queries.are_at_war(nation, sender, world_for(context).nation_data)):
         return "NO", responses["TRADE_AT_WAR"]
     response = process_scripted_events(context, preview_request=(nation, sender, action))
@@ -547,8 +547,10 @@ def process_scripted_events(context, preview_request=None):
     if not queries.get_scenario_flag("use_scripted_events", c.DEFAULT_USE_SCRIPTED_EVENTS, world_state.scenario_settings):
         return None
 
+    human_player = session_state.human_country
     run = EventRun(context, world_state, set(queries.get_living_nations(world_state.map_data)),
-                   session_state.active_players, queries.get_total_turns(world_state.time_manager), preview_request)
+                   [human_player] if human_player else [],
+                   queries.get_total_turns(world_state.time_manager), preview_request)
     preview_response = None
     preview_unknown = False
 

@@ -81,15 +81,6 @@ class Declare_Independence_Screen(MapOverlayScreen):
         pickers.open_color_picker(self, "Choose Country Color", tuple(self.new_country_color), on_confirm)
 
     def confirm_independence(self):
-        # Multiplayer identities are fixed: real-time sessions bind a player
-        # to a lobby country and asynchronous tournaments bind their key to a
-        # country id.  A tactical breakaway creates a new id, so accepting it
-        # locally would create an unsendable tournament move (or a client-only
-        # real-time mutation).  Keep the action visibly unavailable rather
-        # than letting either mode appear to accept an ignored command.
-        if self.map_screen.session.is_networked:
-            self.map_screen.show_feedback("Tactical independence is unavailable in multiplayer.")
-            return
         if not self.name_field.text.strip():
             self.map_screen.show_feedback("Please enter a name!")
             return
@@ -165,11 +156,7 @@ class Declare_Independence_Screen(MapOverlayScreen):
         # 5. Escalate to strategic mode as the new leader
         self.map_screen.session.tactical_mode = False
         self.map_screen.session.player_country = new_tag
-        
-        if old_tag in self.map_screen.session.active_players:
-            idx = self.map_screen.session.active_players.index(old_tag)
-            self.map_screen.session.active_players[idx] = new_tag
-            
+
         log_global_event(self.map_screen.world.nation_data, f"{base_tag} has declared its independence from {old_tag}!")
         
         self.map_screen.nation_colors[new_tag] = tuple(self.new_country_color)

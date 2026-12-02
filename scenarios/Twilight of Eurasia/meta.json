@@ -9,8 +9,6 @@
   },
   "loop_map": true,
   "player_country": "Editor",
-  "active_players": [],
-  "current_player_index": 0,
   "tactical_player_unit_id": null,
   "scenario_settings": {
     "fog_of_war": true,

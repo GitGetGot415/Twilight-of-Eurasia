@@ -100,7 +100,7 @@ def entries_for(context):
     """Limit reports to the viewer's units, including casualties no longer on the map."""
     session_state = session_for(context)
     rows = saved_log(context)["events"]
-    if session_state.is_editor or session_state.player_country == c.TOURNAMENT_SPECTATOR:
+    if session_state.is_editor:
         return []
     if session_state.player_country == "Spectator":
         return rows

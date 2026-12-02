@@ -73,18 +73,9 @@ class Automation_Screen(Screen):
             y_pos += ROW_SPACING
 
     def toggle_automation(self, key):
-        if self.can_edit_realtime():
+        if self.is_valid_player:
             val = self.map_screen.world.nation_data[self.player]["automation"].get(key, False)
             self.map_screen.world.nation_data[self.player]["automation"][key] = not val
-            if self.map_screen.session.is_realtime:
-                # The map's regular draft sync runs every frame, but clearing
-                # its fingerprint here makes this visible preference update
-                # send on the very next frame even if the screen was opened
-                # between normal map updates.
-                self.map_screen._realtime_draft_fingerprint = None
-                state = "enabled" if not val else "disabled"
-                self.map_screen.show_feedback(
-                    f"{key.replace('_', ' ').title()} automation {state}; it runs when this timed turn processes.")
             self.refresh_ui()
 
     def confirm_then(self, action, question):
@@ -96,7 +87,7 @@ class Automation_Screen(Screen):
         """
 
         def answered(confirmed):
-            if confirmed and self.can_edit_realtime():
+            if confirmed and self.is_valid_player:
                 clearing_orders = action is clear_player_movement and any(
                     unit.get("owner") == self.player and unit.get("order")
                     for province in self.map_screen.world.map_data.values()
@@ -110,9 +101,6 @@ class Automation_Screen(Screen):
             self.refresh_ui()
 
         ask_yes_no("Automation", question, answered)
-
-    def can_edit_realtime(self):
-        return bool(self.is_valid_player) and queries.realtime_turn_open(self.map_screen)
 
     def additional_draw(self, surface):
         ui_bars.draw_screen_panel(surface, self, "Automation Settings")

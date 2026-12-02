@@ -561,8 +561,6 @@ class Research_Screen(Screen):
                     and queries.can_edit_country_research(self.map_screen, self.subject))
         if self.map_screen.session.tactical_mode:
             return False
-        if not queries.realtime_turn_open(self.map_screen):
-            return False
         return self.subject == self.map_screen.session.player_country
 
     def handle_events(self, events):
@@ -804,7 +802,6 @@ class Research_Screen(Screen):
         self.refresh_ui()
 
     def _mark_draft_changed(self):
-        """Queue a single real-time sync after a research-queue edit."""
         self.map_screen.invalidate_map_presentation_cache()
 
     def refresh_ui(self):

@@ -70,7 +70,6 @@ def _coerce_control_mode(value):
 SETTINGS_FIELDS = (
     _field("sfx_volume", "sfx_volume"),
     _field("music_volume", "music_volume"),
-    _field("num_players", "num_players"),
     _field("music_pitch", "music_pitch"),
     _field("sfx_pitch", "sfx_pitch"),
     _field("target_fps", "target_fps"),
@@ -79,7 +78,6 @@ SETTINGS_FIELDS = (
     _field("custom_scenarios_dir", "custom_scenarios_dir"),
     _field("ocean_light_color", "ocean_light_color", coerce=tuple),
     _field("ocean_dark_color", "ocean_dark_color", coerce=tuple),
-    _field("tournament_saves_dir", "tournament_saves_dir"),
     _field("checkerboard_water", "checkerboard_water"),
     _field("unit_art_style", "unit_art_style"),
     _field("map_navigation_mode", "map_navigation_mode"),

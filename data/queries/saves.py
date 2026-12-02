@@ -5,10 +5,8 @@ import data.constants as c
 from data.io import standalone_music
 from data.state_access import session_for, world_for
 from data.queries.countries import INTERESTING_COUNTRY_RANKS
-from map_logic.ai.ai_personality import LLM_BEHAVIOR_FIELD
-from map_logic.diplomacy import faction_records, diplomacy_lifecycle, diplomacy_messages, peace_scope
+from map_logic.diplomacy import faction_records, diplomacy_lifecycle
 from data.queries.content import get_research_years
-from data.queries.nation_summary import get_shared_country_economy_summaries
 from data import queries
 
 
@@ -257,7 +255,7 @@ def saved_tactical_player_unit_id(context):
     session = session_for(context)
     if not session.tactical_mode:
         return None
-    if (session.is_editor or session.selection_mode or session.is_networked or session.player_unit is None):
+    if session.is_editor or session.selection_mode or session.player_unit is None:
         return None
     unit = session.player_unit
     if unit.get("health", 0) <= 0 or unit.get("owner") != session.player_country:
@@ -279,12 +277,7 @@ def normalize_saved_diplomacy(context):
 
 
 def build_save_dict(context, *, include_provinces=True, compact_nations=False):
-    """Standardize save state; only disk saves opt into country compaction.
-
-    Network snapshots keep complete records for projection and authentication;
-    they do not rely on the recipient having an identical country catalog.
-    Disk saves opt into local display preferences. Network snapshots omit them.
-    """
+    """Standardize save state; only disk saves opt into country compaction."""
     world_state = world_for(context)
     normalize_saved_diplomacy(world_state)
     session_state = session_for(context)
@@ -309,8 +302,6 @@ def build_save_dict(context, *, include_provinces=True, compact_nations=False):
         },
         "loop_map": world_state.loop_map,
         "player_country": session_state.player_country,
-        "active_players": session_state.active_players,
-        "current_player_index": session_state.current_player_index,
         "tactical_player_unit_id": saved_tactical_player_unit_id(context),
         "scenario_settings": scenario_settings,
         "scenario_metadata": normalized_scenario_metadata(world_state.scenario_metadata),
@@ -329,100 +320,8 @@ def build_save_dict(context, *, include_provinces=True, compact_nations=False):
         save_dict["default_focus_tree"] = copy.deepcopy(world_state.default_focus_tree)
     if include_provinces:
         save_dict["provinces"] = {}
-    realtime_metadata = context.realtime_match_metadata
-    if isinstance(realtime_metadata, dict):
-        # Additive metadata keeps the normal save/load format compatible with
-        # old single-player and tournament files.
-        save_dict["realtime_match"] = realtime_metadata
-    
-    if include_provinces:
         for data in world_state.map_data.values():
             save_dict["provinces"][data["json_key"]] = build_saved_province_data(data)
     if compact_nations:
         compact_save_nation_data(save_dict, world_state.map_data)
     return save_dict
-
-
-# Country fields only the country itself may see. Every multiplayer and spectator view removes them.
-PRIVATE_COUNTRY_FIELDS = (
-    "production_queue", "current_research", "research_queue", "research_progress", "research", "inbox",
-    "pending_diplomacy", "diplo_responses", "peace_choices", "queued_ai_actions",
-    "release_puppet_queue", "focus_progress",
-    "orders", "armies", "automation", "materials", "manpower", "fuel", "manpower_pool", "materials_pool",
-    "fuel_pool", "research_funding_slider")
-
-
-def strip_private_unit_orders(unit):
-    # Hold preferences still classify the visible enemy reserve panels.
-    for field in ("order", "lane_target", "repair_trip"):
-        unit.pop(field, None)
-
-
-def player_snapshot_projection(context, snapshot, country_id, *, player_supply=None):
-    """Filter a network save before transmission, including raw map geometry."""
-    world_state = world_for(context)
-    result = copy.deepcopy(snapshot)
-    result.pop("tactical_player_unit_id", None)
-    visible = queries.viewer_visible_provinces(world_state, country_id)
-    result["player_supply"] = queries.SupplySnapshot(context).player_summary(country_id, visible, player_supply)
-    # Only the map editor uses these settings, and a background image can be large.
-    result.pop("standalone_export_settings", None)
-    metadata = result.get("scenario_metadata")
-    if isinstance(metadata, dict):
-        metadata.pop("interesting_countries", None)
-    from map_logic.system32 import unit_events
-    report = unit_events.normalize_log(result.get("unit_event_log"),
-                                      result.get("date", {}).get("total_turns", 0))
-    report["events"] = [row for row in report["events"] if row["owner"] == country_id]
-    result["unit_event_log"] = report
-    result["unit_event_read_turns"] = {
-        owner: turn for owner, turn in result.get("unit_event_read_turns", {}).items()
-        if owner == country_id and turn == report["turn"]}
-    result["country_economy_summaries"] = get_shared_country_economy_summaries(
-        country_id, world_state.map_data, world_state.nation_data, context=context)
-    # New record fields must not bypass the established country visibility policy.
-    result["factions"] = {
-        identity: {key: copy.deepcopy(record[key])
-                   for key in ("name", "leader", "members", "pre_war_borders") if key in record}
-        for identity, record in result.get("factions", {}).items()}
-    for cid, country in result.get("nation_data", {}).items():
-        if not isinstance(country, dict):
-            continue
-        country.pop(LLM_BEHAVIOR_FIELD, None)
-        country.pop(diplomacy_messages.LLM_REPLY_DIAGNOSTICS_FIELD, None)
-        if cid != country_id:
-            peace = country.get("pending_diplomacy", {}).get(country_id, {})
-            for field in PRIVATE_COUNTRY_FIELDS:
-                country.pop(field, None)
-            # A recipient needs the delivered offer and its identity to answer it.
-            # Keep drafts, escrow, and messages addressed to anybody else private.
-            if isinstance(peace, dict) and peace.get("action") in peace_scope.PEACE_ACTIONS and peace.get("turns", 0) > 0:
-                country["pending_diplomacy"] = {country_id: {key: peace[key] for key in (
-                    "action", "turns", "request_id", "parameters", "message", "delivered_turn") if key in peace}}
-    by_key = {p["json_key"]: p for p in world_state.map_data.values()}
-    for key, province in result.get("provinces", {}).items():
-        original = by_key.get(key)
-        if original is None:
-            continue
-        can_see = visible is None or original["id"] in visible
-        province["units"] = [unit for unit in province.get("units", [])
-            if queries.is_unit_visible_on_map(unit, country_id, original, world_state.nation_data, visible)]
-        for unit in queries.units_with_air_cargo(province["units"]):
-            if unit.get("owner") != country_id:
-                strip_private_unit_orders(unit)
-        if original.get("owner") != country_id:
-            for field in ("building_queue", "unit_queue", "orders"):
-                province[field] = []
-        if not can_see:
-            province["resources"] = {}
-            province["buildings"] = []
-    for key, raw in result.get("_raw_map_data", {}).items():
-        projected = result.get("provinces", {}).get(key)
-        if projected is not None:
-            for field in ("units", "building_queue", "unit_queue", "orders", "resources", "buildings"):
-                raw[field] = copy.deepcopy(projected.get(field, []))
-        else:
-            raw["units"] = []
-            raw["building_queue"] = raw["unit_queue"] = raw["orders"] = []
-    result["player_country"] = country_id
-    return result

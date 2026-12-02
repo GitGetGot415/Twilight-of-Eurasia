@@ -550,16 +550,10 @@ class BattleEditorScreen(ScrollPanes, Screen):
 
     def _source_stamp(self):
         map_ref = self.map_screen
-        stamp = (id(map_ref.world.id_to_province.get(self.province['id'])),
-                 map_ref._presentation_cache_revision, map_ref.session.player_country,
-                 map_ref.world.time_manager.total_turns, map_ref.session.tactical_mode,
-                 id(map_ref.session.player_unit))
-        if map_ref.session.is_realtime:
-            session = map_ref.realtime_session
-            player = session.players.get(map_ref.realtime_player_id) if session else None
-            stamp += (session.phase if session else None,
-                      (player.submitted, player.eliminated) if player else None)
-        return stamp
+        return (id(map_ref.world.id_to_province.get(self.province['id'])),
+                map_ref._presentation_cache_revision, map_ref.session.player_country,
+                map_ref.world.time_manager.total_turns, map_ref.session.tactical_mode,
+                id(map_ref.session.player_unit))
 
     def cancel_drag(self):
         self.drag_unit = self.drag_surface = self.drag_rect = self.drag_start = self.drag_stamp = None

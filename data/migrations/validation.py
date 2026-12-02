@@ -1,8 +1,7 @@
-"""Read known saved fields, repairing local saves and checking player input.
+"""Read known saved fields and repair local saves.
 
 Recovery keeps valid entries and unknown extension fields. Unreadable optional
-values use empty defaults; malformed individual entries are dropped. Multiplayer
-commands still use strict readers before the host applies permission checks.
+values use empty defaults; malformed individual entries are dropped.
 """
 
 import math

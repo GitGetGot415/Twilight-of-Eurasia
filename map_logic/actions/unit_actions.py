@@ -52,7 +52,7 @@ def unit_permission(context, country_id, unit, *, authority="player"):
 
 
 def validate_battle_choices(context, unit, stance, target):
-    """Shared local-draft, tournament-host and real-time battle validation."""
+    """Shared battle lane and reserve validation."""
     if stance not in (None, "RESERVE"):
         raise ValueError("Invalid combat stance.")
     nations = world_for(context).nation_data
@@ -64,15 +64,11 @@ def validate_battle_choices(context, unit, stance, target):
 
 
 def apply_battle_orders(context, country_id, province, changes, *, authority="player"):
-    """Validate a group of lane/reserve choices before changing any unit.
-
-    These are the existing saved choices also carried by tournament moves and
-    real-time unit_order commands. Client changes remain local turn drafts.
-    """
+    """Validate a group of lane/reserve choices before changing any unit."""
     world = world_for(context)
     session = session_for(context)
     if authority == "player" and (
-            not queries.realtime_turn_open(context) or session.selection_mode
+            session.selection_mode
             or session.is_editor or session.ai_is_thinking or session.viewing_ai_moves):
         raise ValueError("Battle orders are unavailable right now.")
     if world.id_to_province.get(province["id"]) is not province:
@@ -126,7 +122,7 @@ def prepare_action(context, country_id, province, unit, order):
             # Progress and paid escrow belong to the existing order.
             return UnitActionResult(copy.deepcopy(existing), {}, {}, False)
     canonical = canonical_order(context, country_id, province, unit, order)
-    cost = canonical.pop("realtime_cost", {}) if isinstance(canonical, dict) else {}
+    cost = dict(canonical.get("refund", {})) if isinstance(canonical, dict) and canonical.get("type") == "REPAIR" else {}
     return UnitActionResult(canonical, cost, order_refund(unit), canonical != existing)
 
 
@@ -226,7 +222,7 @@ def maintenance_order(context, country_id, province, unit, kind, *, combat_cache
         if error := repair_site_error(context, country_id, province, combat_cache=combat_cache):
             raise ValueError(error)
         cost = repair_costs(context, unit)
-        return {"type": kind, "turns_left": 1, "refund": cost, "realtime_cost": cost}
+        return {"type": kind, "turns_left": 1, "refund": cost}
 
     source = unit.get("type", "")
     research = world.nation_data.get(country_id, {}).get("research", {})
@@ -270,7 +266,7 @@ def maintenance_order(context, country_id, province, unit, kind, *, combat_cache
 
 
 def canonical_order(context, country_id, province, unit, order):
-    """Host/server validation shared with tournament aircraft commands."""
+    """Validate and normalize a unit order."""
     world_state = world_for(context)
     if queries.unit_is_air_drop_recovering(unit):
         queries.validate_air_drop_recovery_draft(unit, {"order": order})

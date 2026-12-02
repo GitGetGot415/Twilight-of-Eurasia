@@ -1,13 +1,8 @@
 # Standard Library & Third Party
 
-# Load real-time networking inside its callbacks. This map screen also serves local and browser games.
-
 import asyncio
-import copy
 import traceback
-import threading
 import re
-import json
 from datetime import datetime
 from types import MappingProxyType
 
@@ -50,24 +45,13 @@ from map_logic import tactical_campaign
 
 from data.io import country_io
 from ui import dialogs
-from ui.panels import realtime_status_panel, sidebar_info
+from ui.panels import sidebar_info
 from map_logic.diplomacy import diplomacy_lifecycle
 from map_logic.system32 import economy_processor, turn_processor
 from map_logic.actions import unit_actions
 from ui.information import feedback_text, tooltip, ui_info_popup
 
 MAX_Y_TILT_FACTOR = 0.0 # The maximum compression of the Y axis (0.6 = 60% of original height)
-
-
-def _delete_relay_safely(token, droplet_id, firewall_id=None):
-    """Best-effort cleanup must never delay leaving a finished match."""
-    try:
-        from data.multiplayer.realtime.relay import destroy_temporary_relay
-        destroy_temporary_relay(token, droplet_id, firewall_id)
-    except Exception:
-        # The host can still delete the tagged Droplet in DigitalOcean if the
-        # provider API is temporarily unreachable during game shutdown.
-        pass
 
 
 # Map camera and unit-view values. Button layout values are in screens/game/map_buttons.py.
@@ -87,24 +71,6 @@ class Map(StateAccess, Screen):
     _popup_presentation_revision = None
     _resource_hud_economy_key = None
 
-    # Network connection state. main.py and the multiplayer screens attach it
-    # when a networked game starts. Every other game keeps these defaults.
-    realtime_session = None
-    realtime_player_id = None
-    realtime_client = None
-    realtime_server = None
-    realtime_port_mapping = None
-    realtime_temporary_relay = None
-    realtime_relay_token = ""
-    realtime_connection_error = ""
-    realtime_submission_pending = False
-    _realtime_snapshot_turn = None
-    _realtime_snapshot_phase = None
-    _realtime_draft_dirty = True
-    _realtime_draft_fingerprint = None
-    multiplayer_host_mode = False
-    multiplayer_player_key = ""
-
     # Screens and panels set these on first use. Reads before that get these values.
     unit_view_filter = queries.DEFAULT_UNIT_VIEW_FILTER
     unit_view_bar_collapsed = False
@@ -112,7 +78,6 @@ class Map(StateAccess, Screen):
     unit_view_bar_offset = 0
     unit_view_animation_start = None
     unit_view_animation_from = 1.0
-    slider_num_players = None
     btn_unit_view_toggle = None
     _ignore_left_until_release = False
     _ignore_right_until_release = False
@@ -134,7 +99,6 @@ class Map(StateAccess, Screen):
     viewing_research_country = ""
     viewing_focus_country = ""
     viewing_research_mode = "VIEW"
-    btn_realtime_details = None
     brush_resource_type = "Iron"
     brush_resource_amount = 50
     _viewport_scale_cache = None
@@ -166,10 +130,10 @@ class Map(StateAccess, Screen):
             self.econ_cache = queries.get_economy_projections(self.session.player_country, self.world.map_data, self.world.nation_data, context=self)
             self._resource_hud_economy_key = key
 
-    def __init__(self, load_path=None, is_scenario=False, is_random=False, force_editor=False, random_settings=None, map_settings=None, num_players=1, history_turn=None, skip_initial_income=False):
+    def __init__(self, load_path=None, is_scenario=False, is_random=False, force_editor=False, random_settings=None, map_settings=None, history_turn=None, skip_initial_income=False):
         for _ in self._initialize_steps(
                 load_path, is_scenario, is_random, force_editor, random_settings,
-                map_settings, num_players, history_turn, skip_initial_income):
+                map_settings, history_turn, skip_initial_income):
             pass
 
     @classmethod
@@ -193,13 +157,12 @@ class Map(StateAccess, Screen):
 
     def _initialize_steps(self, load_path=None, is_scenario=False, is_random=False,
                           force_editor=False, random_settings=None, map_settings=None,
-                          num_players=1, history_turn=None, skip_initial_income=False):
+                          history_turn=None, skip_initial_income=False):
         yield "Preparing Map..."
         super().__init__()
         self.presentation_enabled = True
 
         self.history_turn = history_turn
-        self.session.num_players = num_players
         self._init_session_state()
         self._init_view_mode(load_path, is_scenario, force_editor)
 
@@ -259,9 +222,6 @@ class Map(StateAccess, Screen):
         self.scroll_state("country_actions").value = 0
         self.country_actions_scroll_max = 0
 
-        self.session.active_players = [] # Usually empty on boot unless loaded from save
-        self.session.current_player_index = 0
-        self.show_player_ready_screen = False
         self.world.unit_event_log = {"turn": 0, "events": []}
         self.session.unit_event_read_turns = {}
         # Local display preferences reset after each completed turn.
@@ -278,7 +238,7 @@ class Map(StateAccess, Screen):
         self.hide_tooltip = False
         self.hide_resource_hud = False
         self.hide_minimap = False
-        # Presentation only: saves and multiplayer snapshots never persist it.
+        # Presentation only: saves never persist it.
         self.unit_view_filter = queries.DEFAULT_UNIT_VIEW_FILTER
         self.unit_view_bar_collapsed = False
         self.unit_view_bar_progress = 1.0
@@ -338,7 +298,7 @@ class Map(StateAccess, Screen):
         # Initialize variables previously hidden by getattr
         self.fog_map = None
         # Transient surfaces keyed by their resolved pixel inputs. Refreshes
-        # reuse unchanged layers; saves and multiplayer state omit these.
+        # reuse unchanged layers; saves omit these.
         self._map_surface_cache = {}
         self._fog_surface_cache = None
         self._relations_viewpoint = None
@@ -461,7 +421,7 @@ class Map(StateAccess, Screen):
 
         Hostile artillery alone cannot fight back: the player wins at once without a battle.
         """
-        if (not self.session.tactical_mode or self.session.player_unit is None or self.session.is_networked
+        if (not self.session.tactical_mode or self.session.player_unit is None
                 or self._tactical_battle_turn == self.world.time_manager.total_turns):
             return
         self._tactical_battle_turn = self.world.time_manager.total_turns
@@ -524,15 +484,6 @@ class Map(StateAccess, Screen):
     @property
     def player_fuel(self):
         return self.world.nation_data.get(self.session.player_country, {}).get("fuel", 0)
-
-    def set_players(self, val):
-        """Update the local player count during country selection."""
-        if self.session.tactical_mode or self.session.active_players:
-            return
-        num_players = max(1, min(8, 1 + int(val * 7)))
-        self.session.num_players = num_players
-        if self.slider_num_players is not None:
-            self.slider_num_players.text = f"Players: {num_players}"
 
     def set_camera_tilt(self, val):
         """Callback for the manual camera tilt slider."""
@@ -765,15 +716,6 @@ class Map(StateAccess, Screen):
 
     # --- Screen Transitions ---
     def change_state(self, next_state):
-        if (self.session.is_realtime
-                and next_state in {"PRODUCTION", "ORDERS", "TACTICAL_ORDERS", "RESEARCH", "ECONOMY",
-                                  "DIPLOMACY", "FACTION", "FACTION_TERRITORIES",
-                                  "AUTOMATION", "CLAIMS", "DECLARE_INDEPENDENCE"}):
-            player = self.realtime_session.players.get(self.realtime_player_id)
-            if (self.realtime_session.phase != "TURN" or not player
-                    or player.submitted or player.eliminated):
-                self.show_feedback("Orders are locked until you explicitly unsubmit.")
-                return
         self.next_state, self.done = next_state, True
 
     def change_state_if_owned(self, next_state, requires_land=False):
@@ -804,31 +746,6 @@ class Map(StateAccess, Screen):
     def save_map_data(self, save_name=None, *, overwrite=False, save_path=None):
         if self.session.is_saving:
             return # Already saving, ignore duplicate clicks
-        if self.session.is_realtime:
-            session = self.realtime_session
-            if session.phase != "GAME_OVER":
-                self.show_feedback("Real-time matches can be saved after they end.")
-                return
-            if save_path is None:
-                default_name = save_name or datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-                file_exchange.choose_save_destination(
-                    os.path.join(c.SAVES_DIR, default_name),
-                    lambda path, replace: self.save_map_data(overwrite=replace, save_path=path),
-                    game_state=self, title="Save Game", directory=True)
-                return
-            authoritative_map = self.realtime_server_map or self
-            authoritative_map.realtime_match_metadata = session.completed_metadata()
-            # The authoritative map is intentionally a countryless server
-            # instance while the match runs. Persisting that internal ``None``
-            # country made an opened result feel broken. Completed matches are
-            # offline spectator replays instead, never resumable sessions.
-            authoritative_map.session.player_country = "Spectator"
-            authoritative_map.session.active_players = []
-            authoritative_map.session.current_player_index = 0
-            authoritative_map.show_feedback = self.show_feedback
-            if authoritative_map is not self:
-                authoritative_map.save_map_data(save_name, overwrite=overwrite, save_path=save_path)
-                return
         if self.session.is_editor:
             if not queries.can_bulk_edit_map(self):
                 return
@@ -889,9 +806,6 @@ class Map(StateAccess, Screen):
         if self.selected_province is not None:
             self.refresh_ui()
         map_renderer.clear_viewport_scale_cache(self)
-        # A real-time draft is a state snapshot, not per-frame presentation.
-        # The next update serializes it once after the action that changed it.
-        self._realtime_draft_dirty = True
         # Classification belongs to this state boundary, not the frame loop.
         overlay_renderer._unit_render_index(self)
 
@@ -976,70 +890,9 @@ class Map(StateAccess, Screen):
         )
 
     def exit_to_menu(self):
-        if self.session.is_realtime:
-            session = self.realtime_session
-            is_host = (self.realtime_player_id == getattr(session, "host_id", None))
-            if not is_host:
-
-                def leave_match(confirmed):
-                    if not confirmed:
-                        return
-                    client = self.realtime_client
-                    if client:
-                        client.close()
-                    self.show_feedback("You left the match. The host and other players continue normally.")
-                    self.change_state("MULTIPLAYER_MENU")
-
-                dialogs.ask_yes_no(
-                    "Leave Real-Time Match",
-                    "Leave this match? This disconnects only you; the host and other players keep playing. "
-                    "You can rejoin with your reconnect code while the match is active.",
-                    leave_match, yes_label="Leave Match", no_label="Stay")
-                return
-
-            if session.phase == "GAME_OVER":
-                if self.realtime_port_mapping:
-                    self.realtime_port_mapping.stop()
-                if self.realtime_server:
-                    self.realtime_server.stop("The host closed this completed real-time match.")
-                self._destroy_temporary_relay()
-                self.change_state("MULTIPLAYER_MENU")
-                return
-
-            def close_match(confirmed):
-                if not confirmed:
-                    return
-                session.end_match(self.realtime_player_id)
-                if self.realtime_port_mapping:
-                    self.realtime_port_mapping.stop()
-                if self.realtime_server:
-                    self.realtime_server.stop(
-                        "The host ended the real-time match. You have been disconnected.")
-                self._destroy_temporary_relay()
-                self.show_feedback(
-                    "Current turn is finishing safely; all guests have been disconnected."
-                    if session.phase == "PROCESSING" else
-                    "Real-time match ended by host. Save the final result before leaving.")
-            dialogs.ask_yes_no("End Real-Time Match",
-                                      "Leaving stops the server for every player. End this match?",
-                                      close_match, yes_label="End Match", no_label="Cancel")
-            return
         dialogs.ask_yes_no("Quit to Main Menu?", "Unsaved progress will be lost.",
                            lambda confirmed: self.confirm_exit() if confirmed else self.cancel_exit(),
                            yes_label="Exit", no_label="Stay", destructive=True)
-
-    def _destroy_temporary_relay(self):
-        """Delete the host-owned, memory-only temporary relay after shutdown."""
-        relay = self.realtime_temporary_relay
-        token = self.realtime_relay_token
-        if not relay or not token:
-            return
-        self.realtime_temporary_relay = None
-        try:
-            from data.multiplayer.realtime.relay import destroy_temporary_relay
-            threading.Thread(target=lambda: _delete_relay_safely(token, relay.droplet_id, relay.firewall_id), daemon=True).start()
-        except (ImportError, AttributeError):
-            pass
 
     def cancel_exit(self):
         self.show_feedback("Exit cancelled")
@@ -1080,7 +933,7 @@ class Map(StateAccess, Screen):
         map_input.handle_map_events(self, event)
 
     def touch_map_at(self, position):
-        if (self.session.thread_error or self.show_player_ready_screen
+        if (self.session.thread_error
                 or self.session.is_saving or self.session.ai_is_thinking
                 or map_input._map_position_is_on_ui(self, position)
                 or army_panel.blocks_map_touch(self, position)):
@@ -1124,13 +977,8 @@ class Map(StateAccess, Screen):
     def can_select_map_units(self):
         if (self.session.selection_mode or self.session.is_editor or self.session.viewing_ai_moves
                 or self.session.ai_is_thinking or self.session.player_country in (
-                    "None", "Spectator", c.TOURNAMENT_SPECTATOR)):
+                    "None", "Spectator")):
             return False
-        if self.session.is_realtime:
-            player = self.realtime_session.players.get(self.realtime_player_id)
-            if (self.realtime_session.phase != "TURN" or not player
-                    or player.submitted or player.eliminated):
-                return False
         return True
 
     def is_unit_selected(self, unit):
@@ -1395,7 +1243,7 @@ class Map(StateAccess, Screen):
         Not gated on owning anything here: both screens read a province you have
         no units in, and refuse to edit units you do not command.
         """
-        if self.session.selection_mode or self.session.player_country == c.TOURNAMENT_SPECTATOR:
+        if self.session.selection_mode:
             return
         map_input.handle_view_mode_keybind(self, "UNITS", "ORDERS")
 
@@ -1405,7 +1253,7 @@ class Map(StateAccess, Screen):
         Keybinds screen's "change screen with this keybind" toggle is on for
         this key -- see handle_orders_key.
         """
-        if self.session.selection_mode or self.session.player_country == c.TOURNAMENT_SPECTATOR:
+        if self.session.selection_mode:
             return
         map_input.handle_view_mode_keybind(self, "ECONOMY", "ECONOMY")
 
@@ -1471,13 +1319,12 @@ class Map(StateAccess, Screen):
     def draw(self, surface):
         super().draw(surface)
         map_renderer.draw_badges(self, surface)
-        if not (self.show_player_ready_screen or self.session.viewing_ai_moves
+        if not (self.session.viewing_ai_moves
                 or self.session.ai_is_thinking or self.session.is_refreshing or self.session.is_saving):
             ui_info_popup.draw_relation_indicators(self, surface)
             if self.selected_province and not self.hide_tooltip:
                 map_buttons.draw_bilateral_response_tooltip(self, surface)
 
-        realtime_status_panel.draw(self, surface)
         army_panel.draw(self, surface)
 
         diplomatic_popups.draw(self, surface)
@@ -1597,24 +1444,6 @@ class Map(StateAccess, Screen):
         self.editor_selection_tool = tool
         map_buttons.update_button_states(self)
 
-    def _apply_host_realtime_snapshot(self):
-        """Read a finished turn from the local session before syncing a draft."""
-        if not self.realtime_server_map or self.realtime_client or not self.realtime_session:
-            return
-        # Keep desktop-only networking off the web import path.
-        from data.multiplayer.realtime.session import apply_realtime_turn_snapshot, realtime_snapshot_is_new
-
-        session = self.realtime_session
-        turn, phase = session.turn_number, session.phase
-        if phase not in ("TURN", "GAME_OVER") or not realtime_snapshot_is_new(self, turn, phase):
-            return
-        with session.lock:
-            if (turn, phase) != (session.turn_number, session.phase):
-                return
-            # Detach live state before releasing the lock. The UI rebuild runs outside it.
-            snapshot = copy.deepcopy(session.public_state().get("game_state"))
-        apply_realtime_turn_snapshot(self, snapshot, turn, phase)
-
     def update(self):
         self._advance_unit_view_animation()
         if (self._unit_selection_turn != self.world.time_manager.total_turns
@@ -1622,64 +1451,6 @@ class Map(StateAccess, Screen):
             self.clear_map_unit_selection()
             self._unit_selection_turn = self.world.time_manager.total_turns
             self._unit_selection_player = self.session.player_country
-        if self.session.is_realtime:
-            self._apply_host_realtime_snapshot()
-            session = self.realtime_session
-            player = session.players.get(self.realtime_player_id)
-            turn = session.turn_number
-            if (session.phase == "TURN" and turn == self._realtime_snapshot_turn
-                    and player and not player.submitted and not player.eliminated
-                    and not self.realtime_submission_pending
-                    and self._realtime_draft_dirty):
-                # Keep the server's last accepted draft current after a real
-                # player/state boundary.  Serializing every province and army
-                # every frame made an idle planning turn do map-wide work just
-                # to rediscover an unchanged draft.
-                from data.multiplayer.realtime.session import collect_map_commands, RealtimeError
-                commands = collect_map_commands(self, self.session.player_country)
-                fingerprint = f"{turn}:" + json.dumps(commands, sort_keys=True, separators=(",", ":"))
-                if fingerprint != self._realtime_draft_fingerprint:
-                    try:
-                        if session.sync_draft(self.realtime_player_id, turn, commands) is not False:
-                            self._realtime_draft_fingerprint = fingerprint
-                    except RealtimeError as error:
-                        self.show_feedback(f"Order update rejected: {error}")
-                self._realtime_draft_dirty = False
-        if self.session.is_realtime and self.realtime_client:
-            from data.multiplayer.realtime.session import apply_realtime_turn_snapshot
-            events = self.realtime_client.poll()
-            # A socket close can be queued next to the host's explicit
-            # shutdown frame.  The latter is the useful reason, so never let
-            # its companion disconnect event replace it.
-            if any(event.get("type") == "shutdown" for event in events):
-                events = [event for event in events if event.get("type") != "disconnected"]
-            for event in events:
-                payload = event.get("payload", {})
-                state = payload if event.get("type") == "state" else payload.get("state")
-                if state:
-                    self.realtime_session.update(state)
-                    player = self.realtime_session.players.get(self.realtime_player_id)
-                    if player and player.submitted:
-                        self.realtime_submission_pending = False
-                    view = self.realtime_session
-                    apply_realtime_turn_snapshot(self, view.snapshot, view.turn_number, view.phase)
-                elif event.get("type") in ("error", "disconnected", "shutdown"):
-                    message = payload.get("message", "Disconnected from real-time server.")
-                    self.realtime_submission_pending = False
-                    if event.get("type") in ("disconnected", "shutdown"):
-                        # Do not keep retrying a draft send after the relay or
-                        # host has gone away. The final authoritative state
-                        # remains visible, but this client is read-only.
-                        self.realtime_connection_error = message
-                        if event.get("type") == "shutdown":
-                            self.realtime_client.close()
-                        self.realtime_client = None
-                        self.show_feedback(
-                            f"Match ended by host: {message} Multiplayer actions are disabled."
-                            if event.get("type") == "shutdown" else
-                            "Connection lost. Multiplayer actions are disabled; rejoin from the menu.")
-                    else:
-                        self.show_feedback(message)
         super().update()
         self.camera.update(self, c.SCREEN_HEIGHT)
 
@@ -1695,7 +1466,6 @@ class Map(StateAccess, Screen):
         # Only spawn popups when the player is fully in control of the current turn
         is_playing = not self.session.viewing_ai_moves and \
                      not self.session.ai_is_thinking and \
-                     not self.show_player_ready_screen and \
                      not self.session.selection_mode
 
         if is_playing:

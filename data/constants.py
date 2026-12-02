@@ -202,13 +202,6 @@ VERSION_CHECK_URL = "https://raw.githubusercontent.com/GitGetGot415/Greater-Dipl
 DEFAULT_FOG_OF_WAR = get_starting_value("scenario_settings.json", "fog_of_war")
 DEFAULT_FOG_OF_WAR_STRENGTH = get_starting_value("scenario_settings.json", "fog_of_war_strength")
 
-# Tournament spectators authenticate with this deliberately public key, but
-# receive the same no-territory fog perspective as a nation with no vision.
-# Keep this distinct from the ordinary all-seeing ``Spectator`` game mode.
-TOURNAMENT_SPECTATOR = "Tournament Spectator"
-TOURNAMENT_SPECTATOR_KEY = "Spectator"
-TOURNAMENT_SPECTATOR_ROLE = "TOURNAMENT_SPECTATOR"
-
 # --- CASUS BELLI ---
 DEFAULT_CASUS_BELLI = get_starting_value("scenario_settings.json", "casus_belli_required")
 
@@ -1136,16 +1129,14 @@ UNDELETABLE_ALBUMS = (
     "Experimental", "Greater Diplomacy 1", "Greater Diplomacy 2", "Greater Diplomacy 3",
     "Greater Diplomacy 4", "Greater Diplomacy 5",
 )
-# These three are rebindable in Settings, so main.py overwrites them at startup
+# These two are rebindable in Settings, so main.py overwrites them at startup
 # with whatever was persisted. The DEFAULT_ forms are the shipped values, and
 # are what settings loading falls back to -- reading the mutable name there
 # would hand back the last value loaded instead of the actual default.
 DEFAULT_SAVES_DIR = get_starting_value("settings_config.json", "saves_dir")
-DEFAULT_TOURNAMENT_SAVES_DIR = get_starting_value("settings_config.json", "tournament_saves_dir")
 DEFAULT_SCENARIOS_CUSTOM_DIR = get_starting_value("settings_config.json", "custom_scenarios_dir")
 
 SAVES_DIR = DEFAULT_SAVES_DIR
-TOURNAMENT_SAVES_DIR = DEFAULT_TOURNAMENT_SAVES_DIR
 SCENARIOS_HISTORICAL_DIR = "scenarios/historical"
 SCENARIOS_ALTERNATE_DIR = "scenarios/alternate"
 SCENARIOS_CUSTOM_DIR = DEFAULT_SCENARIOS_CUSTOM_DIR
@@ -1266,7 +1257,6 @@ RUNTIME_SETTINGS = {
     "custom_scenarios_dir": "SCENARIOS_CUSTOM_DIR",
     "ocean_light_color": "OCEAN_LIGHT_BLUE",
     "ocean_dark_color": "OCEAN_DARK_BLUE",
-    "tournament_saves_dir": "TOURNAMENT_SAVES_DIR",
     "checkerboard_water": "CHECKERBOARD_WATER",
     "checkerboard_gradient_strength": "CHECKERBOARD_GRADIENT_STRENGTH",
     "checkerboard_scroll_speed": "CHECKERBOARD_SCROLL_SPEED",
@@ -1296,6 +1286,6 @@ def apply_runtime_settings(values):
                 if name == "mouse_button_actions" else values[name])
 
 
-# Country identity fields shared by local editors and multiplayer projections.
+# Country identity fields shared by local editors.
 COUNTRY_APPEARANCE_FIELDS = ("name", "adjective", "leader_name", "leader_title",
                              "flag_data", "portrait_data", "color")

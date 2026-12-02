@@ -785,25 +785,15 @@ def apply_supply_attrition(context):
 
 def prepare_presentation_supply(context):
     """Resolve supply at a presentation boundary so drawing only reads values."""
-    projection = getattr(context, "player_supply_projection", None)
     context._supply_presentation = {}
     context._movement_speed_presentation = {}
     if context.session.is_editor:
         return
-    if projection is not None:
-        # The host sends per-resource coverage. The local upkeep rules supply the weights.
-        world = world_for(context)
-        library = queries.get_unit_library(context)
-        units = {identity: unit for province in world.map_data.values() for unit in province.get("units", ())
-                 if (identity := supply_unit_key(unit)) in projection}
-        statuses = {identity: SupplyStatus.from_fractions(projection[identity], queries.get_live_unit_upkeep(unit, library, world.nation_data))
-                    for identity, unit in units.items()}
-    else:
-        snapshot = SupplySnapshot(context)
-        viewer = queries.get_viewing_country(context)
-        visible, _ = queries.get_map_fog_visibility(context)
-        units = snapshot.visible_supply_units(viewer, visible)
-        statuses = {identity: snapshot.status(unit) for identity, unit in units.items()}
+    snapshot = SupplySnapshot(context)
+    viewer = session_for(context).player_country
+    visible, _ = queries.get_map_fog_visibility(context)
+    units = snapshot.visible_supply_units(viewer, visible)
+    statuses = {identity: snapshot.status(unit) for identity, unit in units.items()}
     context._supply_presentation = statuses
     context._movement_speed_presentation = {identity: unit_movement_speed(unit, supply=statuses) for identity, unit in units.items()}
 
@@ -822,13 +812,3 @@ def unit_supply_status(supply, unit):
     if supply is None:
         return None
     return supply.get(supply_unit_key(unit)) if isinstance(supply, dict) else supply.status(unit)
-
-
-def normalize_supply_projection(value):
-    """Read only complete unit ratios from a player snapshot."""
-    if not isinstance(value, dict):
-        return {}
-    return {identity: tuple(ratios) for identity, ratios in value.items()
-            if isinstance(identity, str) and isinstance(ratios, (list, tuple))
-            and len(ratios) == len(c.ECON_RESOURCE_KEYS)
-            and all(isinstance(ratio, (float, int)) and 0 <= ratio <= 1 for ratio in ratios)}

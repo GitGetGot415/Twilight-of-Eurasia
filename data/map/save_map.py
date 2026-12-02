@@ -53,8 +53,7 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
         queries.scrub_default_images(self.world.nation_data)
 
         # 1. Consolidated Data Structure
-        # map_data.json now carries the full current province state. Keep the
-        # separate meta.json province block only in multiplayer snapshots.
+        # map_data.json now carries the full current province state.
         save_dict = queries.build_save_dict(
             self, include_provinces=False, compact_nations=True)
         self.session.progress["save"].completed = 1

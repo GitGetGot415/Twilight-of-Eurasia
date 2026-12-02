@@ -163,13 +163,6 @@ class Production_Screen(Screen):
         if game_map.selected_province:
             self.start_with_province(game_map.selected_province, game_map)
 
-    def can_edit_realtime(self):
-        return queries.require_realtime_turn_open(self.map_screen, "production")
-
-    def _mark_draft_changed(self):
-        """Invalidate presentation and queue one real-time draft sync per edit."""
-        self.map_screen.invalidate_map_presentation_cache()
-
     def exit_screen(self):
         if c.MAP_NAVIGATION_MODE == "CLASSIC":
             # Classic: Back lands on the plain province menu, tile still
@@ -631,8 +624,7 @@ class Production_Screen(Screen):
                 (viewer == "Spectator" and not c.SPECTATOR_CAN_EDIT_PRODUCTION) or
                 (viewer != "Spectator" and viewer != owner)):
             return False
-        return (queries.is_administrative_action_enabled(order_type, self.map_screen.world.scenario_settings)
-                and self.can_edit_realtime())
+        return queries.is_administrative_action_enabled(order_type, self.map_screen.world.scenario_settings)
 
     def start_coring(self):
         if self._can_start_administrative_action("CORE"):
@@ -650,7 +642,7 @@ class Production_Screen(Screen):
         self._submit_production("unit_queue", {"unit_type": unit_name}, f"Production started: {label}")
 
     def _submit_production(self, queue, intent, feedback):
-        if not self.map_screen or not self.can_edit_realtime():
+        if not self.map_screen:
             return
         owner = self.target_province.get("owner")
         try:
@@ -660,13 +652,11 @@ class Production_Screen(Screen):
         except ValueError as error:
             self.map_screen.show_feedback(str(error))
             return
-        self._mark_draft_changed()
+        self.map_screen.invalidate_map_presentation_cache()
         self.map_screen.show_feedback(feedback)
         self.refresh_ui()
 
     def open_custom_unit_manager(self):
-        if not self.can_edit_realtime():
-            return
         if not self.map_screen: return
 
         owner_nation = self.target_province.get("owner")
@@ -707,7 +697,7 @@ class Production_Screen(Screen):
             if picked is None:
                 return
             p_data["custom_production_units"] = picked
-            self._mark_draft_changed()
+            self.map_screen.invalidate_map_presentation_cache()
             self.refresh_ui()
 
         pickers.open_checkbox_list(
@@ -716,15 +706,13 @@ class Production_Screen(Screen):
             items, on_picked, confirm_label="Apply")
 
     def cancel_order(self, index, q_type):
-        if not self.can_edit_realtime():
-            return
         queue = "building_queue" if q_type == "building" else "unit_queue"
         owner = self.target_province.get("owner", "Unclaimed")
         try:
             production_actions.cancel_production(self.map_screen, owner, self.target_province, queue, index)
         except ValueError:
             return
-        self._mark_draft_changed()
+        self.map_screen.invalidate_map_presentation_cache()
         self.map_screen.show_feedback("Cancelled & Refunded")
         self.refresh_ui()
 

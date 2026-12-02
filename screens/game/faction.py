@@ -1,16 +1,14 @@
 import pygame
 from ui.navigation.screen import Screen
 import data.constants as c
-from map_logic.actions.player_actions import rename_player_faction
 from ui.bars import ui_bars
 from ui.widgets.flag_icons import draw_flag_centered
 from ui.widgets.ui_elements import Button, make_back_button
 from ui.rendering.font_manager import fonts
-from map_logic.diplomacy import faction_leadership
+from map_logic.diplomacy import faction_actions, faction_leadership
 from data import queries
 from ui import dialogs
 
-from map_logic.diplomacy import player_diplomacy_actions
 from ui.rendering import country_names
 from screens.game import map_input
 # The roster deliberately ends above the action buttons.  Its content can grow
@@ -160,15 +158,13 @@ class Faction_Screen(Screen):
     def confirm_rename(self, new_name):
         """Applies the popup's answer. Cancel gives None, which changes nothing."""
         if new_name is None or not self.map_screen: return
-        if self.map_screen.session.is_realtime:
-            if not player_diplomacy_actions.can_edit_diplomacy(self.map_screen):
-                return
         player_country = self.map_screen.session.player_country
         old_name = queries.get_country_faction(player_country, self.map_screen.world.nation_data)
         new_name = new_name.strip()
 
         if new_name and old_name and new_name != old_name:
-            renamed = rename_player_faction(self.map_screen, new_name)
+            renamed = faction_actions.rename_faction(
+                self.map_screen.world.nation_data, player_country, old_name, new_name)
             if renamed:
                 self.map_screen.show_feedback(f"Faction renamed to {new_name}")
                 country_names.clear_country_name_cache(self.map_screen)

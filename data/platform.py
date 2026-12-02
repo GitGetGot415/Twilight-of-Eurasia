@@ -392,7 +392,7 @@ _persist_js_defined = False
 # (FS.filesystems === {MEMFS}), confirmed by pulling its main.js from pygbag's
 # own CDN -- IDBFS/NODEFS aren't compiled in, so the usual
 # FS.mount(FS.filesystems.IDBFS, ...) recipe isn't available here. Everything
-# MEMFS writes (saves, tournament exports, ...) lives only in tab memory and
+# MEMFS writes (saves, custom scenarios, ...) lives only in tab memory and
 # is gone the moment the tab closes or reloads.
 #
 # Instead of a real mounted filesystem, this reimplements just enough of it by
@@ -513,7 +513,7 @@ def _persisted_roots():
     # module can't import data.constants back at top level.
     import data.constants as c
     custom_characters_dir = os.path.join(CHARACTERS_DIR, CUSTOM_SUBDIR)
-    return (c.SAVES_DIR, c.TOURNAMENT_SAVES_DIR, c.SCENARIOS_CUSTOM_DIR, c.MODS_DIR,
+    return (c.SAVES_DIR, c.SCENARIOS_CUSTOM_DIR, c.MODS_DIR,
             custom_characters_dir, c.MUSIC_DIR)
 
 
@@ -535,7 +535,7 @@ async def restore_persisted_dir(root):
         return
     import platform
     _ensure_persist_js()
-    # Absolute, not the bare "saves"/"tournament_saves" passed in: pygbag's cwd
+    # Absolute, not the bare "saves" passed in: pygbag's cwd
     # has been observed to drift during play (e.g. while loading an asset by a
     # relative path), confirmed by pulling FS.cwd() mid-session in a real
     # browser -- a relative root here would silently start reading/writing

@@ -115,18 +115,8 @@ def newer_version_message(load_path):
 
 
 def _saved_player_view(save_meta):
-    """Return the offline viewing identity and active-player list for a save.
-
-    Real-time matches save the authoritative server map. That map correctly
-    uses ``None`` during the live session, but a completed result loaded from
-    disk is an ordinary offline spectator replay.
-    """
-    realtime_match = save_meta.get("realtime_match")
-    if isinstance(realtime_match, dict) and realtime_match.get("offline_view") == "spectator":
-        return "Spectator", []
-    player_country = save_meta.get("player_country", "None")
-    loaded_players = save_meta.get("active_players", [player_country])
-    return player_country, [] if loaded_players == ["None"] else loaded_players
+    """Return the saved viewing identity."""
+    return save_meta.get("player_country", "None")
 
 
 def _repair_province(province, building_library):
@@ -197,7 +187,6 @@ def _apply_history_snapshot(save_meta, history, history_turn):
 def _clear_loaded_world(context):
     context._supply_presentation = None
     context._movement_speed_presentation = {}
-    context.player_supply_projection = None
     context.tactical_combat_supply = (None, None)
     world_state = world_for(context)
     session_state = session_for(context)
@@ -207,7 +196,6 @@ def _clear_loaded_world(context):
     replace_mapping(world_state, "nation_data", {})
     world_state.factions = {}
     world_state.factions_initialized = False
-    context.country_economy_summaries = {}
     replace_mapping(world_state, "history", {})
     replace_mapping(world_state, "raw_json_data", {})
     replace_mapping(world_state, "scenario_metadata", {})
@@ -243,8 +231,6 @@ def _load_procedural_world(context, load_presentation):
 
     # After generating the base geography, setup standard variables
     session_state.player_country = "None"
-    session_state.active_players = []
-    session_state.current_player_index = 0
     world_state.loop_map = True
     world_state.time_manager = TimeHandler(start_year=c.START_YEAR)
 
@@ -363,7 +349,6 @@ def _load_nation_records(context, save_meta, disabled_tech_keys):
     # --- 3. Load Nation Data (The Critical Fix) ---
     if save_meta and "nation_data" in save_meta:
         replace_mapping(world_state, "nation_data", save_meta["nation_data"])
-        context.country_economy_summaries = save_meta.get("country_economy_summaries", {})
     else:
         # Fallback to default starting data
         replace_mapping(world_state, "nation_data", {})
@@ -410,17 +395,7 @@ def _restore_session_properties(context, save_meta):
     focus_trees.restore_trees(world_state, save_meta or {})
     # --- 4. Set Player/Map Properties ---
     if save_meta:
-        saved_player_country, saved_active_players = _saved_player_view(save_meta)
-        session_state.player_country = saved_player_country
-
-        # --- HOTSEAT FIX ---
-        # If we are in selection mode (new scenario/random map), we MUST start with an empty list
-        if session_state.selection_mode:
-            session_state.active_players = []
-        else:
-            session_state.active_players = saved_active_players
-
-        session_state.current_player_index = save_meta.get("current_player_index", 0)
+        session_state.player_country = _saved_player_view(save_meta)
         world_state.loop_map = save_meta.get("loop_map", False)
         world_state.default_research = save_meta.get("default_research", None)
         world_state.script_variables = save_meta.get("script_variables", [])
@@ -433,8 +408,6 @@ def _restore_session_properties(context, save_meta):
         world_state.time_manager.total_turns = save_meta["date"].get("total_turns", 0)
     else:
         session_state.player_country = "None"
-        session_state.active_players = []
-        session_state.current_player_index = 0
         world_state.loop_map = True
         world_state.default_research = None
         world_state.script_variables = []
@@ -442,8 +415,6 @@ def _restore_session_properties(context, save_meta):
         world_state.time_manager = TimeHandler(start_year=c.START_YEAR)
 
     local_metadata = {} if session_state.selection_mode or session_state.is_editor else save_meta or {}
-    if "player_supply" in local_metadata:
-        context.player_supply_projection = queries.normalize_supply_projection(local_metadata["player_supply"])
     unit_events.restore(context, local_metadata)
 
     # Loading a scenario supplies its saved/default player metadata, which is
@@ -452,8 +423,6 @@ def _restore_session_properties(context, save_meta):
     # distinct sentinel after both its initial load and a later Load action.
     if session_state.is_editor:
         session_state.player_country = "Editor"
-        session_state.active_players = []
-        session_state.current_player_index = 0
         session_state.selection_mode = False
 
 
@@ -462,7 +431,7 @@ def _restore_tactical_player(context, save_meta):
     session = session_for(context)
     session.tactical_mode = False
     session.player_unit = None
-    if (session.is_editor or session.selection_mode or session.is_networked):
+    if session.is_editor or session.selection_mode:
         return
     unit_id = (save_meta or {}).get("tactical_player_unit_id")
     # Older saves did not record tactical control. Never guess a division.
@@ -481,8 +450,6 @@ def _restore_tactical_player(context, save_meta):
                 return
     # A missing or ineligible division ends tactical control, as when the division dies in play.
     session.player_country = "Spectator"
-    session.active_players = ["Spectator"]
-    session.current_player_index = 0
 
 
 def _province_owner(province):
@@ -711,88 +678,3 @@ def load_backend_state(load_path, *, is_scenario=False, scenario_settings=None, 
     load_map_assets(context, load_path, scenario_settings, load_presentation=False)
     economy_processor.initialize_income(context, skip=skip_initial_income)
     return context
-
-
-def apply_authoritative_snapshot(context, snapshot):
-    """Replace mutable game state on a map with a player's filtered snapshot.
-
-    Real-time clients apply each server broadcast with this, and a tournament
-    player's loaded map applies its own projection. See queries.player_snapshot_projection.
-    """
-    world_state = world_for(context)
-    if not isinstance(snapshot, dict):
-        return
-    if "script_variables" in snapshot:
-        world_state.script_variables = copy.deepcopy(snapshot["script_variables"])
-    context._supply_presentation = None
-    context._movement_speed_presentation = {}
-    context.player_supply_projection = queries.normalize_supply_projection(snapshot.get("player_supply"))
-    world_state.scenario_metadata = queries.normalized_scenario_metadata(snapshot.get("scenario_metadata", {}))
-    settings = snapshot.get("scenario_settings")
-    if isinstance(settings, dict):
-        world_state.scenario_settings = copy.deepcopy(settings)
-        rebuild(context)
-    # Badges are local preferences. Server broadcasts must not mark them unread again.
-    local_event_reads = unit_events.saved_reads(context)
-    clear_selection = getattr(context, "clear_map_unit_selection", None)
-    if clear_selection:
-        clear_selection()
-    # Message read and popup flags are local UI state, not game-state changes.
-    # The server deliberately keeps inbound messages unread so a reconnecting
-    # player can still discover them.  Retain a matching local message's flags
-    # while replacing the authoritative diplomatic/game data, otherwise every
-    # state broadcast makes an already handled offer look new again.
-    local_message_state = {}
-    player_country = context.session.player_country
-    current_player = context.world.nation_data.get(player_country, {})
-    for message in current_player.get("inbox", []) if isinstance(current_player, dict) else []:
-        if not isinstance(message, dict):
-            continue
-        message_id = message.get("message_id")
-        if message_id:
-            local_message_state[message_id] = {
-                key: message[key] for key in ("read", "popup_shown", "spectator_read")
-                if key in message
-            }
-
-    nation_data = copy.deepcopy(snapshot.get("nation_data", world_state.nation_data))
-    if "nation_data" in snapshot:
-        research_snapshot = {"nation_data": nation_data}
-        if "research_years" in snapshot:
-            research_snapshot["research_years"] = snapshot["research_years"]
-        migrations.migrate_infantry_research(research_snapshot, queries.get_tech_tree(context))
-    diplomacy_lifecycle.normalize_diplomatic_records(nation_data)
-    incoming_player = nation_data.get(player_country, {}) if isinstance(nation_data, dict) else {}
-    for message in incoming_player.get("inbox", []) if isinstance(incoming_player, dict) else []:
-        if not isinstance(message, dict):
-            continue
-        saved_state = local_message_state.get(message.get("message_id"))
-        if saved_state:
-            message.update(saved_state)
-    replace_mapping(world_for(context), "nation_data", nation_data)
-    focus_trees.restore_trees(world_state, snapshot)
-    faction_records.restore(context, snapshot.get("factions"))
-    context.country_economy_summaries = copy.deepcopy(snapshot.get("country_economy_summaries", {}))
-    by_json_key = {province.get("json_key"): province for province in world_state.map_data.values()}
-    for json_key, update in snapshot.get("provinces", {}).items():
-        province = by_json_key.get(json_key)
-        if not province or not isinstance(update, dict):
-            continue
-        for key in ("owner", "cores", "units", "building_queue", "unit_queue", "orders", "resources", "buildings"):
-            if key in update:
-                province[key] = copy.deepcopy(update[key])
-    date = snapshot.get("date", {})
-    if isinstance(date, dict):
-        world_state.time_manager.day = date.get("day", world_state.time_manager.day)
-        world_state.time_manager.month_index = date.get("month", world_state.time_manager.month_index)
-        world_state.time_manager.year = date.get("year", world_state.time_manager.year)
-        world_state.time_manager.total_turns = date.get("total_turns", world_state.time_manager.total_turns)
-    unit_events.restore(context, snapshot | {"unit_event_read_turns": local_event_reads})
-    # These are local intent buffers.  The processed server snapshot has now
-    # either applied or rejected them. Start the next turn with fresh drafts.
-    if context.session.is_realtime:
-        context.session.pending_faction_rename = None
-        context.session.pending_subject_appearances = {}
-        context.session.realtime_volunteer_drafts = {}
-    if context.presentation_enabled:
-        context.refresh_all_maps()

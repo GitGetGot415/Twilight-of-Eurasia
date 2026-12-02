@@ -50,8 +50,6 @@ def is_unit_visible_to(unit, viewer_nation, province, nation_data):
     """
     if not is_submarine_unit(unit.get("type", "")):
         return True
-    if viewer_nation == c.TOURNAMENT_SPECTATOR:
-        return False
     if viewer_nation not in nation_data:
         # Spectator/Editor/no-country views ignore fog of war entirely, same as
         # get_visible_provinces -- there's no nation here to keep a secret from.

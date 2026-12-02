@@ -128,7 +128,7 @@ def spawn_popups_for_player(map_screen):
 
     session = map_screen.session
     if session.player_country == "Spectator":
-        if not (session.is_networked or session.is_editor or session.tactical_mode):
+        if not (session.is_editor or session.tactical_mode):
             _spawn_spectator_release_notices(map_screen)
         return
     if session.player_country in ("None", "Editor"):
@@ -215,7 +215,6 @@ def map_message_popups_visible(map_screen):
     return not any((
         map_screen.selected_province,
         map_screen.session.selection_mode,
-        map_screen.show_player_ready_screen,
         map_screen.session.is_saving,
         map_screen.session.thread_error,
     ))

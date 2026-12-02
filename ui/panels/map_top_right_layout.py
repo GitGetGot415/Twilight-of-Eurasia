@@ -13,22 +13,9 @@ CARD_HEIGHT = 42
 TRAY_HEADER_HEIGHT = 23
 
 
-def realtime_status_rect(connection_error=False):
-    """The live-match status reservation beneath the top toolbar."""
-    return pygame.Rect(c.SCREEN_WIDTH - 330, 58, 320,
-                       86 if connection_error else 67)
-
-
 def army_tray_rect(map_screen, army_count=0):
     """Content-sized army tray below all active top-right consumers."""
     top = c.TOP_UI_HEIGHT + PANEL_GAP
-    details = map_screen.btn_realtime_details
-    if map_screen.session.is_realtime:
-        connection_error = bool(map_screen.realtime_connection_error)
-        status = realtime_status_rect(connection_error)
-        top = max(top, status.bottom + PANEL_GAP)
-        if details and details.visible:
-            top = max(top, details.rect.bottom + PANEL_GAP)
     bottom = c.SCREEN_HEIGHT - c.BOT_UI_HEIGHT - PANEL_GAP
     # The army tray shares the right edge with the minimap.  Reserve the
     # minimap's complete rectangle, then let the card list scroll within the

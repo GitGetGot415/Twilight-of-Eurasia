@@ -48,7 +48,7 @@ def process_queues(context):
         current_owner = province.get("owner", "None")
         
         # Freeze AI queues if AI is disabled
-        if ai_disabled and current_owner not in session_state.active_players:
+        if ai_disabled and current_owner != session_state.human_country:
             continue
 
         in_combat = queries.is_province_in_active_combat(province, world_state.nation_data)

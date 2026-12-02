@@ -1,7 +1,6 @@
 
 # Screen helpers import these action callbacks. Load screens inside callbacks to avoid cycles and backend screen dependencies.
 
-from data.state_access import world_for, session_for
 from data import queries
 from map_logic.ai import ai_prompts
 from ui.dialogs import pickers
@@ -23,23 +22,14 @@ def _selected_diplomacy_target(context):
     return target
 
 
-def can_edit_diplomacy(context):
-    """Whether the player can alter their diplomatic draft at this moment."""
-    return queries.require_realtime_turn_open(context, "diplomacy")
-
-
 def _queue_and_report(context, target, action_type, custom_msg):
     """Queue an action and display the result."""
-    if not can_edit_diplomacy(context):
-        return None
     msg = diplomacy_processor.toggle_diplomacy_action(
         context, context.session.player_country, target, action_type, custom_msg)
     context.show_feedback(msg)
 
 
 def handle_declare_war(context):
-    if not can_edit_diplomacy(context):
-        return None
     player = context.session.player_country
     target = _selected_diplomacy_target(context)
     if target is None:
@@ -72,8 +62,6 @@ def open_claims_menu(context):
     open_claims_menu(context)
 
 def handle_ceasefire(context):
-    if not can_edit_diplomacy(context):
-        return None
     target = _selected_diplomacy_target(context)
     if target is None:
         return
@@ -118,8 +106,6 @@ def open_puppets_menu(context):
 
 def handle_specific_action(context, action_type):
     """A clean, generic handler replacing the overloaded faction button logic."""
-    if not can_edit_diplomacy(context):
-        return None
     target = _selected_diplomacy_target(context)
     if target is None:
         return
@@ -221,8 +207,6 @@ def _answer_incoming_request(context, target, verdict, custom_msg):
     Answers live in their own channel, so queueing one never disturbs an offer we
     already have travelling towards the same nation.
     """
-    if not can_edit_diplomacy(context):
-        return None
     action, incoming_turns = queries.get_diplomatic_status(target, context.session.player_country, context.world.nation_data)
     if incoming_turns <= 0 or action not in BILATERAL_ACTIONS:
         return None
@@ -321,8 +305,6 @@ def handle_ratify_treaty(context, accept):
     war with the whole other side on their own. That is what makes the veto a
     decision rather than a formality.
     """
-    if not can_edit_diplomacy(context):
-        return None
     verdict = ratification.RATIFY if accept else ratification.REFUSE
     message = ratification.answer(context.world.nation_data, context.session.player_country, verdict)
     if message:
@@ -336,8 +318,6 @@ def _handle_faction_assist(context, action, at_war_msg, not_allied_msg, leaving_
     differed only in the action string and the wording of each refusal, so the
     wording is now the parameter and the gates are written once.
     """
-    if not can_edit_diplomacy(context):
-        return None
     target = _selected_diplomacy_target(context)
     if target is None:
         return
@@ -371,8 +351,6 @@ def handle_call_to_arms(context):
 
 def handle_send_volunteers(context):
     """Choose a bounded set of land divisions for a volunteer offer."""
-    if not can_edit_diplomacy(context):
-        return None
     from ui.dialogs.checkbox_list_screen import CheckboxItem
 
     donor = context.session.player_country
@@ -398,45 +376,18 @@ def handle_send_volunteers(context):
     def send(keys):
         if not keys:
             return
-        if not can_edit_diplomacy(context):
-            return
         selected = [refs[key] for key in keys if key in refs]
-        if session_for(context).is_realtime:
-            # The client may preview its selection, but reservations belong to
-            # the authoritative server.  Removing the local units here made a
-            # valid offer disappear before the server could identify it.
-            details = {"count": len(selected),
-                       "travel_turns": volunteers.travel_turns(context, donor, host)}
-            refs_for_server = []
-            for province, unit in selected:
-                try:
-                    refs_for_server.append({"province_id": province["id"],
-                                            "unit_index": province["units"].index(unit)})
-                except ValueError:
-                    context.show_feedback("A selected volunteer division is no longer available.")
-                    return
-        else:
-            details, error = volunteers.create_offer(context, donor, host, selected)
-            if error:
-                context.show_feedback(error)
-                return
-            refs_for_server = []
+        details, error = volunteers.create_offer(context, donor, host, selected)
+        if error:
+            context.show_feedback(error)
+            return
         count, turns = details["count"], details["travel_turns"]
         message = (f"We offer {count} volunteer {'division' if count == 1 else 'divisions'}. "
                    f"They are estimated to arrive {turns} {'turn' if turns == 1 else 'turns'} after acceptance.")
         msg = diplomacy_processor.toggle_diplomacy_action(
             context, donor, host, volunteers.ACTION, message,
             parameters=details)
-        if session_for(context).is_realtime:
-            drafts = context.session.realtime_volunteer_drafts
-            if drafts is None:
-                drafts = {}
-                context.session.realtime_volunteer_drafts = drafts
-            if msg.startswith("Message drafted"):
-                drafts[host] = refs_for_server
-            else:
-                drafts.pop(host, None)
-        elif msg.startswith("A diplomatic action is already"):
+        if msg.startswith("A diplomatic action is already"):
             volunteers.cancel_offer(context, donor, host)
         context.show_feedback(msg)
 
@@ -451,8 +402,6 @@ def handle_recall_volunteers(context):
     host = _selected_diplomacy_target(context)
     if host is None:
         return
-    if not can_edit_diplomacy(context):
-        return None
     msg = diplomacy_processor.toggle_diplomacy_action(
         context, donor, host, volunteers.RECALL_ACTION,
         "We are recalling our volunteer divisions.")
@@ -461,8 +410,6 @@ def handle_recall_volunteers(context):
 
 def handle_send_home_foreign_volunteers(context):
     """Queue or undo sending the selected country's volunteers home."""
-    if not can_edit_diplomacy(context):
-        return None
     donor = _selected_diplomacy_target(context)
     if donor is None:
         return
@@ -480,21 +427,9 @@ def handle_send_home_foreign_volunteers(context):
 
 
 def handle_withdraw_volunteer_offer(context):
-    if not can_edit_diplomacy(context):
-        return None
     donor = context.session.player_country
     host = _selected_diplomacy_target(context)
     if host is None:
-        return
-    if session_for(context).is_realtime:
-        # An unsubmitted offer has no server reservation yet.  Undo only the
-        # local draft; the next sync removes it from the authoritative intent.
-        pending = context.world.nation_data.get(donor, {}).get("pending_diplomacy", {})
-        info = pending.get(host, {})
-        if isinstance(info, dict) and info.get("action") == volunteers.ACTION and info.get("turns", 0) == 0:
-            pending.pop(host, None)
-        context.session.realtime_volunteer_drafts.pop(host, None)
-        context.show_feedback("Volunteer offer withdrawn before submission.")
         return
     volunteers.cancel_offer(context, donor, host)
     context.show_feedback("Volunteer offer cancelled; divisions returned.")

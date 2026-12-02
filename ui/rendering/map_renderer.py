@@ -101,22 +101,6 @@ def draw_map_background(map_screen, surface, ocean_color):
 
 
 def draw_map_screen(map_screen, surface):
-    # --- HOTSEAT MULTIPLAYER OVERRIDE ---
-    if map_screen.show_player_ready_screen:
-        surface.fill((10, 10, 15)) # Deep black/blue
-        
-        font = fonts.get("title")
-        display_name = map_screen.world.nation_data.get(map_screen.session.player_country, {}).get("name", map_screen.session.player_country)
-        txt = font.render(f"Player {map_screen.session.current_player_index + 1} ({display_name}) Ready?", True, (255, 255, 255))
-        surface.blit(txt, txt.get_rect(center=(surface.get_width()//2, surface.get_height()//2 - 50)))
-
-        btn_font = fonts.get("heading2")
-        btn_txt = btn_font.render("Click here to start turn", True, (150, 255, 150))
-        map_screen.ready_btn_rect = btn_txt.get_rect(center=(surface.get_width()//2, surface.get_height()//2 + 50))
-        surface.blit(btn_txt, map_screen.ready_btn_rect)
-        
-        return # Skip drawing the map and UI completely!
-
     # --- MULTI-TURN RENDER SKIP OPTIMIZATION ---
     if map_screen.session.progress["multi_turns"].total > 0 and map_screen.session.progress["multi_turns"].completed < map_screen.session.progress["multi_turns"].total:
         surface.fill((10, 10, 15))
@@ -350,10 +334,8 @@ def draw_map_screen(map_screen, surface):
 
     # --- LAYER 5: SELECTION MODE ---
     else:
-        player_prefix = (f"Player {len(map_screen.session.active_players) + 1}: "
-                         if map_screen.session.num_players > 1 else "")
-        prompt_txt = (f"{player_prefix}Select a Unit to Control"
-                      if map_screen.session.tactical_mode else f"{player_prefix}Select a Country to Play As")
+        prompt_txt = ("Select a Unit to Control"
+                      if map_screen.session.tactical_mode else "Select a Country to Play As")
         title_font = fonts.get("heading1")
         title_y = (map_screen.top_ui_height - title_font.get_height()) // 2
         ui_bars.draw_centered_title(surface, prompt_txt, title_y, font_preset="heading1", shadow=True,

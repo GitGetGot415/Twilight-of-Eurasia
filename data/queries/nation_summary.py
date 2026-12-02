@@ -5,7 +5,7 @@ import data.constants as c
 from data.state_access import session_for, world_for
 from data.queries.diplomacy import get_enemies
 from data.queries.factions import are_in_same_faction, get_faction_members
-from data.queries.countries import get_country_display_name, get_viewing_country
+from data.queries.countries import get_country_display_name
 from data.queries.unit_info import units_with_air_cargo
 from data.queries.economy import (get_conscription_rate, get_country_damage_multiplier, get_fuel_conversion_rate,
                                   get_research_funding_rate, get_research_funding_spent)
@@ -49,35 +49,13 @@ def _country_economy_summary(country, income, expenses, breakdown):
     }
 
 
-def get_shared_country_economy_summaries(viewer, map_data, nation_data, *, context=None):
-    """Prepare permitted foreign totals before a network view removes private source data."""
-    if context is None:
-        context = nation_data
-    shared = [country_id for country_id in nation_data
-              if country_id != viewer and shares_country_economy(viewer, country_id, nation_data)]
-    if not shared:
-        return {}
-    # Projection can initialize siphon rates. Do not change the authoritative state.
-    economies = queries.calculate_all_economies(map_data, copy.deepcopy(nation_data), context=context)
-    summaries = {}
-    for country_id in shared:
-        economy = economies[country_id]
-        summaries[country_id] = _country_economy_summary(
-            nation_data[country_id], economy["total_inc"], economy["upkeep"], economy["breakdown"])
-    return summaries
-
-
 def can_view_country_economy(context, country_id):
     """Permit shared economics and unrestricted local inspection."""
     world_state = world_for(context)
     session_state = session_for(context)
-    viewer = get_viewing_country(context)
-    if viewer == c.TOURNAMENT_SPECTATOR:
-        return False
+    viewer = session_state.player_country
     if shares_country_economy(viewer, country_id, world_state.nation_data):
         return True
-    if session_state.is_networked:
-        return False
     if session_state.is_editor or viewer in ("Spectator", "Editor"):
         return True
     return not queries.fog_of_war_enabled(world_state.scenario_settings)
@@ -86,10 +64,8 @@ def can_view_country_economy(context, country_id):
 def can_view_complete_army(context, country_id):
     """Allow private military information to the owner and unrestricted local viewers."""
     session = session_for(context)
-    viewer = get_viewing_country(context)
-    if viewer == c.TOURNAMENT_SPECTATOR:
-        return False
-    if not session.is_networked and (session.is_editor or viewer in ("Spectator", "Editor")):
+    viewer = session.player_country
+    if session.is_editor or viewer in ("Spectator", "Editor"):
         return True
     return country_id == viewer and not session.tactical_mode
 
@@ -109,8 +85,7 @@ def get_country_summary(context, country_id):
     if country_id not in nation_data or country_id in c.UNPLAYABLE_NATIONS:
         raise ValueError("Choose a country to view its summary.")
     country = nation_data[country_id]
-    viewer = get_viewing_country(context)
-    networked = session_state.is_networked
+    viewer = session_state.player_country
     complete_army = can_view_complete_army(context, country_id)
     fog = queries.fog_of_war_enabled(world_state.scenario_settings)
     units = []
@@ -126,18 +101,11 @@ def get_country_summary(context, country_id):
     economy_available = can_view_country_economy(context, country_id)
     economy = {"available": False, "resources": []}
     if economy_available:
-        # Older local maps and test doubles have no network presentation cache.
-        shared_economies = getattr(context, "country_economy_summaries", {})
-        if networked and country_id != viewer and country_id in shared_economies:
-            economy = copy.deepcopy(shared_economies[country_id])
-        elif not (session_state.is_realtime and country_id != viewer
-                  and not context.realtime_server_map):
-            # Remote clients without server totals keep the economy private.
-            # Economy queries can initialize missing siphon rates. Inspection must
-            # not initialize or change any saved country state.
-            income, expenses, breakdown = queries.get_economy_projections(
-                country_id, world_state.map_data, copy.deepcopy(nation_data), context=context)
-            economy = _country_economy_summary(country, income, expenses, breakdown)
+        # Economy queries can initialize missing siphon rates. Inspection must
+        # not initialize or change any saved country state.
+        income, expenses, breakdown = queries.get_economy_projections(
+            country_id, world_state.map_data, copy.deepcopy(nation_data), context=context)
+        economy = _country_economy_summary(country, income, expenses, breakdown)
 
     faction = queries.get_country_faction(country_id, nation_data)
     return {

@@ -7,8 +7,6 @@ from dataclasses import dataclass, field
 # and viewing AI moves are phases within a mode, so they stay separate fields.
 LOCAL_PLAY = "local"
 MAP_EDITOR = "editor"
-TOURNAMENT = "tournament"
-REALTIME = "realtime"
 
 
 @dataclass
@@ -32,11 +30,7 @@ def new_progress():
 
 @dataclass
 class SessionState:
-    num_players: int = 1
-    active_players: list = field(default_factory=list)
-    current_player_index: int = 0
     player_country: str = "None"
-    viewing_country: object = None
     tactical_mode: bool = False
     player_unit: object = None
     mode: str = LOCAL_PLAY
@@ -58,20 +52,6 @@ class SessionState:
     # Created country ID to (ordering country, release country).
     releases_this_turn: dict[tuple[str, str], str] = field(default_factory=dict)
     turn_start_time: int = 0
-    # Tournament host and player state.
-    multiplayer_tournament_dir: object = None
-    multiplayer_master_key: str = ""
-    multiplayer_session_key: object = None
-    multiplayer_keys_dict: dict = field(default_factory=dict)
-    multiplayer_player_enc_cache: dict = field(default_factory=dict)
-    multiplayer_protected_countries: set = field(default_factory=set)
-    multiplayer_pending_key_regen: set = field(default_factory=set)
-    submitted_moves: set = field(default_factory=set)
-    # Shared edits made on a local planning map are sent as explicit commands.
-    pending_faction_rename: str | None = None
-    pending_subject_appearances: dict = field(default_factory=dict)
-    # Real-time client drafts that travel as server-validated commands.
-    realtime_volunteer_drafts: dict = field(default_factory=dict)
     # Map editor undo and redo stacks.
     editor_history: list = field(default_factory=list)
     editor_redo_history: list = field(default_factory=list)
@@ -91,14 +71,8 @@ class SessionState:
         return self.mode == MAP_EDITOR
 
     @property
-    def is_tournament(self):
-        return self.mode == TOURNAMENT
-
-    @property
-    def is_realtime(self):
-        return self.mode == REALTIME
-
-    @property
-    def is_networked(self):
-        """Tournament and real-time play share hidden information and host-validated commands."""
-        return self.mode in (TOURNAMENT, REALTIME)
+    def human_country(self):
+        """The single human-controlled country ID, or None for Spectator/Editor/unstarted."""
+        if not self.player_country or self.player_country in ("None", "Spectator", "Editor"):
+            return None
+        return self.player_country

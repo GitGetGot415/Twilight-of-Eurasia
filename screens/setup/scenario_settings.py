@@ -119,8 +119,6 @@ AI_CHANCE_TOOLTIP = "Chance each turn that an AI meeting the conditions for war 
 
 
 class Scenario_Settings(Screen):
-    _session_bound = False
-    _session_on_close = None
 
     back_state = "NEW_GAME" # Track which screen to return to
     title = "Scenario Settings"
@@ -135,33 +133,8 @@ class Scenario_Settings(Screen):
             self.settings = self.default_settings()
         self.refresh_ui()
 
-    # A real-time lobby owns an in-memory settings dictionary.  Reusing this
-    # screen must not overwrite the player's global scenario_settings.json.
-    pending_session_settings = None
-    pending_session_back_state = None
-    pending_session_on_close = None
-
-    @classmethod
-    def configure_realtime_session(cls, settings, back_state, on_close=None):
-        cls.pending_session_settings = settings
-        cls.pending_session_back_state = back_state
-        cls.pending_session_on_close = on_close
-
-    def _adopt_pending_session(self):
-        if self.__class__.pending_session_settings is None:
-            return
-        self.settings = self.__class__.pending_session_settings
-        self.back_state = self.__class__.pending_session_back_state or "NEW_GAME"
-        self._session_bound = True
-        self._session_on_close = self.__class__.pending_session_on_close
-        self.__class__.pending_session_settings = None
-        self.__class__.pending_session_back_state = None
-        self.__class__.pending_session_on_close = None
-        self.refresh_ui()
-
     def _save_settings(self):
-        if not self._session_bound:
-            queries.save_scenario_settings(self.settings)
+        queries.save_scenario_settings(self.settings)
 
     def default_settings(self):
         """Return starting values for this screen. Keep separate editor settings."""
@@ -315,10 +288,7 @@ class Scenario_Settings(Screen):
         return self.truce_slider
 
     def toggle(self, key, default):
-        if self._session_bound:
-            self.settings[key] = not queries.get_scenario_flag(key, default, self.settings)
-        else:
-            queries.toggle_scenario_flag(self.settings, key, default)
+        queries.toggle_scenario_flag(self.settings, key, default)
         self.refresh_ui()
 
     def toggle_ai_disabled(self):
@@ -327,8 +297,7 @@ class Scenario_Settings(Screen):
     def open_unit_stats_editor(self):
         # Refresh the badge from the shared settings after the modal closes;
         # unsaved edits stay inside the editor draft.
-        unit_stats_editor.open_unit_stats_editor(on_done=lambda screen: self.refresh_ui(), settings=self.settings,
-                               persist=not self._session_bound)
+        unit_stats_editor.open_unit_stats_editor(on_done=lambda screen: self.refresh_ui(), settings=self.settings)
 
     def cycle_days_per_turn(self):
         options = c.DAYS_PER_TURN_OPTIONS
@@ -344,20 +313,7 @@ class Scenario_Settings(Screen):
         self.refresh_ui()
 
     def exit_screen(self):
-        was_session_bound = self._session_bound
-        on_close = self._session_on_close
-        if was_session_bound and on_close:
-            on_close(self.settings)
         super().exit_screen()
-        if was_session_bound:
-            # The controller reuses this screen for ordinary New Game later.
-            self._session_bound = False
-            self._session_on_close = None
-            self.settings = queries.get_scenario_settings() or self.default_settings()
-
-    def update(self):
-        self._adopt_pending_session()
-        super().update()
 
     def additional_draw(self, surface):
 

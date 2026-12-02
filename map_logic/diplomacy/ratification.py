@@ -129,7 +129,7 @@ def open_round(context, signatory, opponent, deal, escrow=None):
     refused, awaiting = [], []
     treaty_id = uuid.uuid4().hex
     for member, binder, other in bound:
-        if member in session_state.active_players:
+        if member == session_state.human_country:
             nation_data.setdefault(member, {})["pending_ratification"] = {
                 "signatory": binder, "opponent": other, "deal": deal, "turns": 0, "treaty_id": treaty_id}
             send_message(context, binder, member,

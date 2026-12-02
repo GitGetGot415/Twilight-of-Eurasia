@@ -440,7 +440,7 @@ def _gather_ai_tasks(context):
 
             # EVERY ACTION NOW EVALUATES ON TURN 1
             if turns == 1:
-                is_human_target = target in session_state.active_players
+                is_human_target = target == session_state.human_country
                 # A self-aimed action (a leadership claim, leaving or disbanding a
                 # faction) has nobody to answer it but its own sender. Asking
                 # anyway is how Turkey wrote "No. Our answer is no." to itself.
@@ -458,7 +458,7 @@ def _gather_ai_tasks(context):
                         fac = queries.get_country_faction(country_name, world_state.nation_data)
                         info["cached_members"] = queries.get_faction_members(fac, world_state.nation_data) if fac else []
                     for m in info["cached_members"]:
-                        if m != country_name and m not in session_state.active_players:
+                        if m != country_name and m != session_state.human_country:
                             ai_tasks.append({"sender": country_name, "target": m, "action": action, "content": custom_msg})
 
     return ai_tasks
@@ -903,8 +903,7 @@ def _send_leadership_claim(send):
                      f"FACTION LEADERSHIP: {send.country} has taken "
                      f"command of {fac} from {old}.")
     faction_leadership.transfer(nation_data, old, send.country)
-    if (send.country not in send.session.active_players
-            and send.country != send.session.player_country):
+    if send.country != send.session.human_country:
         faction_actions.rename_generic_faction_for_leader(nation_data, send.country, fac)
     for member in members:
         if member != send.country:
@@ -1074,13 +1073,13 @@ def _resolve_unilateral_replies(context, ai_results, sender, target, action, inf
                     if action == "DISBAND_FACTION"
                     else ai_prompts.AI_FALLBACK_RESPONSES.get("FACTION_ABANDONED", "We will not forget your abandonment."))
         for member in info.get("cached_members", []):
-            if member != sender and member not in session_state.active_players:
+            if member != sender and member != session_state.human_country:
                 reply_dict = ai_results.get((sender, member, action), {})
                 msg_text = reply_dict.get("message", fallback)
                 send_message(context, member, sender, msg_text, "DIPLOMACY",
                              extra={"action": action})
 
-    elif target != sender and target not in session_state.active_players:
+    elif target != sender and target != session_state.human_country:
         reply_dict = ai_results.get((sender, target, action), {})
         message = reply_dict.get("message", ai_prompts.AI_FALLBACK_RESPONSES.get("GENERIC_MESSAGE", "Message received."))
         send_message(context, target, sender, message, "DIPLOMACY",
@@ -1130,20 +1129,20 @@ def _resolve_ai_answer(context, ai_results, sender, target, action, info):
     return outcome
 
 
-def _accepts_delivered_peace(nation_data, active_players, ai_results, sender, target, request):
+def _accepts_delivered_peace(nation_data, human_country, ai_results, sender, target, request):
     if request.get("action") not in peace_scope.PEACE_ACTIONS or request.get("turns", 0) <= 0:
         return False
     reply = get_response(nation_data, target, sender)
     if lifecycle.response_matches_request(reply, request):
         return reply.get("verdict") == RESPONSE_ACCEPT
-    return (target not in active_players and request["turns"] == 1
+    return (target != human_country and request["turns"] == 1
             and ai_results.get((sender, target, request["action"]), {}).get("accepted", False))
 
 
 def _open_peace_choices(context, ai_results):
     """Turn two acceptances of different terms into one planning turn of choice."""
     nation_data = world_for(context).nation_data
-    players = session_for(context).active_players
+    human_country = session_for(context).human_country
     for sender, country in list(nation_data.items()):
         if not isinstance(country, dict):
             continue
@@ -1151,8 +1150,8 @@ def _open_peace_choices(context, ai_results):
             if sender >= target or get_pending(nation_data, sender, target) is not request:
                 continue
             reverse = get_pending(nation_data, target, sender)
-            if not (_accepts_delivered_peace(nation_data, players, ai_results, sender, target, request)
-                    and _accepts_delivered_peace(nation_data, players, ai_results, target, sender, reverse)):
+            if not (_accepts_delivered_peace(nation_data, human_country, ai_results, sender, target, request)
+                    and _accepts_delivered_peace(nation_data, human_country, ai_results, target, sender, reverse)):
                 continue
 
             first = peace_scope.recorded_offer(sender, target, request, nation_data)
@@ -1201,7 +1200,7 @@ def _ai_peace_choice(context, country, offers):
 def _resolve_peace_choices(context):
     """Resolve the choices collected in the preceding planning turn."""
     nation_data = world_for(context).nation_data
-    players = session_for(context).active_players
+    human_country = session_for(context).human_country
     for country, data in list(nation_data.items()):
         if not isinstance(data, dict):
             continue
@@ -1211,8 +1210,8 @@ def _resolve_peace_choices(context):
                 treaty_effects.close_peace_choice(nation_data, country, opponent)
                 continue
             offers = round_["offers"]
-            selected = round_.get("selected") if country in players else _ai_peace_choice(context, country, offers)
-            other_selected = other.get("selected") if opponent in players else _ai_peace_choice(context, opponent, offers)
+            selected = round_.get("selected") if country == human_country else _ai_peace_choice(context, country, offers)
+            other_selected = other.get("selected") if opponent == human_country else _ai_peace_choice(context, opponent, offers)
             if selected in offers and selected == other_selected:
                 accepter = opponent if selected == country else country
                 winner = round_ if selected == country else other
@@ -1234,7 +1233,7 @@ def _resolve_peace_choices(context):
 
 def _resolve_awaited_action(context, ai_results, sender, target, action, info):
     """Settle an action in its answer turn. Return whether its request is finished."""
-    is_human_target = target in session_for(context).active_players
+    is_human_target = target == session_for(context).human_country
     if action in UNILATERAL_ACTIONS:
         _resolve_unilateral_replies(context, ai_results,
                                     sender, target, action, info)
@@ -1441,8 +1440,8 @@ def reconcile_ai_wartime_access(context):
 def _schedule_conflicting_ai_attache_revocations(context):
     """Record new AI attaché conflicts for processing on the next turn."""
     world_state = world_for(context)
-    human_hosts = set(session_for(context).active_players)
-    human_hosts.add(session_for(context).player_country)
+    human_country = session_for(context).human_country
+    human_hosts = {human_country} if human_country else set()
     military_attaches.schedule_conflict_revocations_for_ai_hosts(
         world_state.nation_data, human_hosts)
 
@@ -1450,8 +1449,8 @@ def _schedule_conflicting_ai_attache_revocations(context):
 def _schedule_conflicting_ai_volunteer_send_homes(context):
     """Record AI volunteer conflicts for processing on the next turn."""
     world_state = world_for(context)
-    human_hosts = set(session_for(context).active_players)
-    human_hosts.add(session_for(context).player_country)
+    human_country = session_for(context).human_country
+    human_hosts = {human_country} if human_country else set()
     volunteers.schedule_conflict_send_homes_for_ai_hosts(
         world_state.nation_data, human_hosts)
 
@@ -1505,8 +1504,7 @@ def _process_diplomacy_turn(context):
 
     # --- PROCESS CLAIM QUEUES ---
     _process_claim_queues(context)
-    # Direct editor/multiplayer state changes can bypass their normal mutation
-    # helpers. Keep temporary diplomatic state valid even on those paths.
+    # Direct editor state changes can bypass their normal mutation helpers.
     guarantees.reconcile(world_state.nation_data)
     war_actions.reconcile_military_access(world_state.nation_data)
     reconcile_ai_wartime_access(context)

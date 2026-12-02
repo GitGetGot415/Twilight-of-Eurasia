@@ -181,7 +181,7 @@ def is_ai_controlled(context, country):
     # Callers that pass only country records act for a human player and carry no session.
     if isinstance(context, dict):
         return False
-    return country not in session_for(context).active_players
+    return country != session_for(context).human_country
 
 
 def forbidden_reason(context, sender, target, action, *, choices=None):

@@ -252,7 +252,7 @@ def _draw_emblem(surface, symbol, custom_symbol, color, rotation, center, size, 
 
 def _save_editor(map_screen):
     state = _editor_state(map_screen)
-    if state is None or not queries.realtime_turn_open(map_screen):
+    if state is None:
         return False
     army = queries.update_army_presentation(
         map_screen.session.player_country, state["army_id"], state["name"],

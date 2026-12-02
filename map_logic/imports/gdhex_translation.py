@@ -463,8 +463,6 @@ def build_save_payload(parsed):
         "date": {"day": 15, "month": month, "year": year, "total_turns": 0},
         "loop_map": False,
         "player_country": player_country,
-        "active_players": ["Player"] if player_country == "Player" else [],
-        "current_player_index": 0,
         "scenario_settings": {"fog_of_war": True, "casus_belli_required": True,
                               "days_per_turn": 30, "use_scripted_events": True,
                               "ai_disabled": False},

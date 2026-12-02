@@ -1469,17 +1469,12 @@ class UnitCommandControls:
             super().draw_background(surface)
 
     def _current_presentation_state(self):
-        """Track map state boundaries, including authoritative multiplayer snapshots."""
+        """Track map state boundaries."""
         map_ref = self.map_screen
         # Lightweight UI test maps can omit the map's cache revision and selection IDs.
-        state = (map_ref._presentation_cache_revision,
-                 map_ref.session.player_country, map_ref.world.time_manager.total_turns,
-                 map_ref.session.tactical_mode, frozenset(map_ref.selected_unit_ids))
-        if map_ref.session.is_realtime:
-            player = map_ref.realtime_session.players.get(map_ref.realtime_player_id)
-            state += (map_ref.realtime_session.phase,
-                      (player.submitted, player.eliminated) if player else None)
-        return state
+        return (map_ref._presentation_cache_revision,
+                map_ref.session.player_country, map_ref.world.time_manager.total_turns,
+                map_ref.session.tactical_mode, frozenset(map_ref.selected_unit_ids))
 
     def update(self):
         super().update()

@@ -215,15 +215,9 @@ class Screen(ScrollPaneOwner):
         return None
 
     def return_to_previous_context(self, app, previous):
-        """Set back_state for a screen that can open over a live game or lobby."""
+        """Set back_state for a screen that can open over a live game."""
         if previous == app.states["MAP"]:
             self.back_state = "MAP"
-        elif previous == app.states["REALTIME_LOBBY"]:
-            # These are convenience overlays while a host waits in the
-            # lobby. Returning must preserve the live server/session.
-            self.back_state = "REALTIME_LOBBY"
-        elif previous == app.states["REALTIME_REMOTE_LOBBY"]:
-            self.back_state = "REALTIME_REMOTE_LOBBY"
         elif previous is not None and previous == app.states.get("CUSTOM_BATTLE"):
             # A standalone game registers no CUSTOM_BATTLE screen.
             # Opened from a tactical battle preview or a running battle; return to that same view.

@@ -474,8 +474,6 @@ def build_save_payload(parsed, base_map_dir=None):
         "generated_at": datetime.now().isoformat(),
         "date": {"day": 15, "month": month, "year": year, "total_turns": 0},
         "loop_map": base_meta.get("loop_map", True), "player_country": player_country,
-        "active_players": [] if player_country == "Spectator" else [player_country],
-        "current_player_index": 0,
         "scenario_settings": {"fog_of_war": True, "casus_belli_required": True,
                               "days_per_turn": 30, "use_scripted_events": True,
                               "ai_disabled": False},

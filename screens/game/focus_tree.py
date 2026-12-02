@@ -143,14 +143,12 @@ class FocusTreeScreen(Screen):
         session = self.map_screen.session
         return (focus_trees.enabled(self.map_screen.world) and self.country_id == session.player_country
                 and not session.tactical_mode and not session.is_editor
-                and not session.ai_is_thinking and not session.selection_mode and queries.realtime_turn_open(self.map_screen))
+                and not session.ai_is_thinking and not session.selection_mode)
 
     def board_data(self):
         world = self.map_screen.world
-        session = self.map_screen.session
-        private = session.is_networked and session.player_country != self.country_id
         return (focus_trees.tree_for(world, self.country_id),
-                {} if private else focus_trees.progress_for(world, self.country_id), not private)
+                focus_trees.progress_for(world, self.country_id), True)
 
     def refresh_ui(self):
         self.tree, self.progress, show_status = self.board_data()

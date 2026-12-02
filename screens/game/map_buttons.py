@@ -12,7 +12,6 @@ import pygame
 import data.constants as c
 from data import queries
 from data.io import standalone_game
-from data.multiplayer.tournament import files as tournament_files
 from map_logic import focus_trees
 from map_logic.ai.ai_evaluation import evaluate_verdict
 from map_logic.ai.scripted_events import scripted_event_response_forecast
@@ -29,8 +28,6 @@ from ui.bars import resource_hud, top_bar_text
 from ui.dialogs import file_exchange, pickers
 from ui.information import tooltip
 from ui.navigation import screen_runner
-from ui.panels import realtime_status_panel
-from ui.panels.multiplayer_host_panel import export_next_turn, manage_keys_panel, manage_players_panel, show_move_rejection
 from ui.rendering.font_manager import fonts
 from ui.widgets import ui_elements
 from ui.widgets.text_utils import fit_text, wrap_text
@@ -99,11 +96,7 @@ SELECTION_MODE_BTN_SIZE = c.SIZES["brick"]
 BTN_TACTICAL_X = LEFT_UI_BAR_X + SELECTION_MODE_BTN_SIZE[0] + 10
 SELECTION_RULES_BTN_SIZE = (210, 50)
 SELECTION_RULES_BTN_GAP = 14
-PLAYER_SLIDER_WIDTH = 300
-PLAYER_SLIDER_RIGHT_MARGIN = 30
-PLAYER_SLIDER_X = c.SCREEN_WIDTH - PLAYER_SLIDER_WIDTH - PLAYER_SLIDER_RIGHT_MARGIN
-PLAYER_SLIDER_Y = c.SCREEN_HEIGHT - 30
-_SELECTION_RULES_CENTER_X = (BTN_TACTICAL_X + SELECTION_MODE_BTN_SIZE[0] + PLAYER_SLIDER_X) // 2
+_SELECTION_RULES_CENTER_X = (BTN_TACTICAL_X + SELECTION_MODE_BTN_SIZE[0] + c.SCREEN_WIDTH - 30) // 2
 BTN_FOCUS_RULES_X = _SELECTION_RULES_CENTER_X - SELECTION_RULES_BTN_SIZE[0] - SELECTION_RULES_BTN_GAP // 2
 BTN_SCRIPTED_RULES_X = _SELECTION_RULES_CENTER_X + SELECTION_RULES_BTN_GAP // 2
 
@@ -126,14 +119,6 @@ AI_RESPONSE_TOOLTIP_WIDTH = 360
 PROVINCE_BTN_X = 280
 BTN_ORDERS_Y = 603
 BTN_PRODUCTION_Y = 543
-
-# --- Multiplayer host strip ---
-MP_HOST_BTN_Y = 15
-MP_HOST_MANAGE_X = 350
-MP_HOST_MANAGE_SIZE = (180, 30)
-MP_HOST_EXPORT_X = MP_HOST_MANAGE_X + MP_HOST_MANAGE_SIZE[0] + TOP_BAR_BUTTON_GAP
-MP_HOST_EXPORT_SIZE = (150, 30)
-MP_HOST_KEYS_X = MP_HOST_EXPORT_X + MP_HOST_EXPORT_SIZE[0] + TOP_BAR_BUTTON_GAP
 
 
 def _sub_screen_opener(map_screen, module_path, class_name):
@@ -256,128 +241,10 @@ def _build_editor_buttons(map_screen):
     map_screen.btn_ed_scripts = Button(LEFT_UI_BAR_X, LEFT_UI_BAR_START_Y + LEFT_UI_BAR_STEP_Y * 10, LEFT_UI_BAR_BUTTON_SIZE, "red", "Scripted Events", lambda: scripted_events_editor.open_scripted_events_editor(map_screen), font_preset="normal")
 
 
-def _submit_realtime_turn(map_screen):
-    from data.multiplayer.realtime.session import collect_map_commands, RealtimeError
-
-    turn = map_screen._realtime_snapshot_turn
-
-    def confirmed(accepted):
-        if not accepted:
-            return
-        try:
-            session = map_screen.realtime_session
-            if turn is None or turn != session.turn_number:
-                map_screen.show_feedback("The turn changed before submission.")
-                return
-            player = map_screen.realtime_player_id
-            commands = collect_map_commands(map_screen, map_screen.session.player_country)
-            is_remote = bool(map_screen.realtime_client)
-            # Set this before the queued socket work begins.  The
-            # confirmation modal can therefore close on this frame
-            # and the map remains interactive while TLS writes and
-            # the host acknowledgement happen in background threads.
-            if is_remote:
-                map_screen.realtime_submission_pending = True
-                map_screen.show_feedback("Submitting turn to the host...")
-            if session.sync_draft(player, turn, commands) is False:
-                map_screen.realtime_submission_pending = False
-                map_screen.show_feedback("Cannot submit: connection to the host was lost.")
-                return
-            if session.submit(player, turn) is False:
-                map_screen.realtime_submission_pending = False
-                map_screen.show_feedback("Cannot submit: connection to the host was lost.")
-                return
-            # A remote client has queued a request, not yet a server
-            # acknowledgement.  Make the short in-flight interval
-            # explicit instead of leaving an apparently live Submit
-            # button on screen.
-            if not is_remote:
-                map_screen.show_feedback("Turn submitted. Unsubmit to edit again.")
-        except RealtimeError as error:
-            map_screen.show_feedback(f"Submission rejected: {error}")
-    dialogs.ask_yes_no("Submit Turn", "Lock these orders for this turn?", confirmed,
-                       yes_label="Submit", no_label="Keep Editing")
-
-
-def _unsubmit_realtime_turn(map_screen):
-    from data.multiplayer.realtime.session import RealtimeError
-
-    def confirmed(accepted):
-        if not accepted:
-            return
-        try:
-            if map_screen.realtime_session.unsubmit(
-                    map_screen.realtime_player_id,
-                    map_screen.realtime_session.turn_number) is False:
-                map_screen.show_feedback("Cannot unsubmit: connection to the host was lost.")
-                return
-            map_screen.show_feedback("Turn unlocked. You may edit orders again.")
-        except RealtimeError as error:
-            map_screen.show_feedback(f"Cannot unsubmit: {error}")
-    dialogs.ask_yes_no("Unsubmit Turn", "Unlock your turn and allow further edits?", confirmed,
-                       yes_label="Unsubmit", no_label="Stay Submitted")
-
-
-def _export_tournament_move(map_screen):
-    turn = map_screen.world.time_manager.total_turns
-    cid = map_screen.session.player_country
-    save_name = f"Turn_{turn}_{cid}.gd5move"
-    export_path = os.path.join(c.TOURNAMENT_SAVES_DIR, save_name)
-    player_key = map_screen.multiplayer_player_key
-
-    def export(path, _overwrite):
-        try:
-            tournament_files.export_move_file(map_screen, path, player_key)
-        except (OSError, ValueError) as error:
-            map_screen.show_feedback(f"Move export failed: {error}")
-            return
-        map_screen.show_feedback(f"Move exported to {path}")
-
-    file_exchange.choose_save_destination(export_path, export, game_state=map_screen,
-                                          title="Export Turn")
-
-
-def _import_tournament_move(map_screen):
-    def on_picked(file_path):
-        if file_path:
-            cid = map_screen.session.player_country
-            player_key = map_screen.multiplayer_player_key
-            keys_dict = {cid: player_key}
-
-            summary = tournament_files.load_move_files(map_screen, [file_path], keys_dict)
-            if not summary["loaded"]:
-                for rejection in summary["rejections"]:
-                    show_move_rejection(map_screen, rejection)
-                map_screen.show_feedback("Move import rejected. See the notification for details.")
-                return
-            map_screen.show_feedback(f"Move imported from {os.path.basename(file_path)}")
-
-            map_screen.refresh_map_layers(
-                "political", "factions", "relations", "cores", "faction_territories")
-            if hasattr(map_screen, 'sync_units_to_data'):
-                map_screen.sync_units_to_data()
-
-    pickers.open_file_browser(map_screen, "Select Move File", c.TOURNAMENT_SAVES_DIR,
-                              extensions=[".gd5move"], on_result=on_picked)
-
-
 def _build_turn_buttons(map_screen):
-    """The bottom-right turn controls, which depend on the multiplayer mode."""
+    """Build the bottom-right turn controls."""
     icons = ui_elements.UI_ICONS
-    # Real-time mode is deliberately checked before the legacy tournament
-    # flag: tournaments remain file-based and untouched.
-    if map_screen.session.is_realtime:
-        map_screen._realtime_submit = lambda: _submit_realtime_turn(map_screen)
-        map_screen._realtime_unsubmit = lambda: _unsubmit_realtime_turn(map_screen)
-        map_screen.btn_next_turn = Button(EDITOR_BOT_BTN_START_X, c.BOTTOM_BAR_UI_CENTER_Y,
-                                          "small", "purple", "Submit Turn", map_screen._realtime_submit)
-        map_screen.btn_import_turn = Button(-1000, -1000, "small", "grey", "Import Turn", lambda: None)
-    elif map_screen.session.is_tournament:
-        map_screen.btn_next_turn = Button(EDITOR_BOT_BTN_START_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "purple", "Export Turn", lambda: _export_tournament_move(map_screen))
-        map_screen.btn_import_turn = Button(EDITOR_BOT_BTN_START_X - EDITOR_BOT_BTN_STEP_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "purple", "Import Turn", lambda: _import_tournament_move(map_screen))
-    else:
-        map_screen.btn_next_turn = Button(EDITOR_BOT_BTN_START_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "purple", "Next Turn", lambda: turn_manager.advance_time(map_screen))
-        map_screen.btn_import_turn = Button(-1000, -1000, "small", "grey", "Import Turn", lambda: None)
+    map_screen.btn_next_turn = Button(EDITOR_BOT_BTN_START_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "purple", "Next Turn", lambda: turn_manager.advance_time(map_screen))
 
     map_screen.btn_skip_ai = Button(EDITOR_BOT_BTN_START_X - EDITOR_BOT_BTN_STEP_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "grey", "Skip AI", map_screen.toggle_skip_ai, font_preset="normal")
     map_screen.btn_multi_turn = Button(EDITOR_BOT_BTN_START_X - EDITOR_BOT_BTN_STEP_X * 2, c.BOTTOM_BAR_UI_CENTER_Y, "small", "blue", "Multi-Turn", map_screen.trigger_multi_turn)
@@ -565,10 +432,7 @@ def _build_province_buttons(map_screen):
 
 
 def _build_general_buttons(map_screen):
-    """The tournament host strip and the remaining fixed controls."""
-    map_screen.btn_spec_mp_manage = Button(MP_HOST_MANAGE_X, MP_HOST_BTN_Y, MP_HOST_MANAGE_SIZE, "blue", "Manage Players", lambda: manage_players_panel(map_screen))
-    map_screen.btn_spec_mp_export = Button(MP_HOST_EXPORT_X, MP_HOST_BTN_Y, MP_HOST_EXPORT_SIZE, "green", "Export Turn", lambda: export_next_turn(map_screen))
-    map_screen.btn_spec_mp_keys = Button(MP_HOST_KEYS_X, MP_HOST_BTN_Y, "keys", "purple", "Keys", lambda: manage_keys_panel(map_screen))
+    """Build the remaining fixed controls."""
 
     def start_spectator_action():
         player_setup.start_spectator(map_screen)
@@ -614,16 +478,8 @@ def _build_general_buttons(map_screen):
         LEFT_UI_BAR_X, c.TOP_BAR_UI_CENTER_Y, INTERESTING_COUNTRIES_BUTTON_SIZE, "blue", "Interesting Countries",
         lambda: player_setup.open_interesting_countries(map_screen), font_preset="button_small")
     map_screen.btn_interesting_countries.fit_text = True
-    num_players = max(1, min(8, map_screen.session.num_players))
-    map_screen.slider_num_players = Slider(
-        PLAYER_SLIDER_X, PLAYER_SLIDER_Y, PLAYER_SLIDER_WIDTH,
-        f"Players: {num_players}", (num_players - 1) / 7.0, map_screen.set_players)
     map_screen.btn_close_info = Button(TOP_RIGHT_BTN_X, c.TOP_BAR_UI_CENTER_Y, "small", "red", "X", map_screen.deselect_province, sound_kind="back")
     map_screen.btn_exit_to_menu = Button(TOP_RIGHT_BTN_X, c.TOP_BAR_UI_CENTER_Y, "small", "red", "Exit", map_screen.exit_to_menu, sound_kind="back")
-    map_screen.btn_realtime_details = Button(TOP_RIGHT_BTN_X + 30, c.TOP_BAR_UI_CENTER_Y + 120,
-                                              "tiny", "blue", "Details",
-                                              lambda: realtime_status_panel.show_details(map_screen),
-                                              sound_kind=None)
 
 
 def render_buttons(map_screen):
@@ -646,7 +502,7 @@ def render_buttons(map_screen):
         map_screen.btn_ed_stats, map_screen.btn_ed_load, map_screen.btn_ed_nation, map_screen.btn_ed_brush, map_screen.btn_ed_paint,
         map_screen.btn_ed_core, map_screen.btn_ed_claim, map_screen.btn_ed_autocore, map_screen.btn_ed_resource, map_screen.btn_ed_building,
         map_screen.btn_ed_unit, map_screen.btn_ed_refresh, map_screen.btn_ed_date, map_screen.btn_ed_diplo, map_screen.btn_ed_personality, map_screen.btn_ed_scripts, map_screen.btn_ed_bulk,
-        map_screen.btn_next_turn, map_screen.btn_import_turn, map_screen.btn_skip_ai, map_screen.btn_multi_turn, map_screen.btn_declare_indep, map_screen.btn_gp_econ, map_screen.btn_gp_rd, map_screen.btn_gp_msgs,
+        map_screen.btn_next_turn, map_screen.btn_skip_ai, map_screen.btn_multi_turn, map_screen.btn_declare_indep, map_screen.btn_gp_econ, map_screen.btn_gp_rd, map_screen.btn_gp_msgs,
         map_screen.btn_gp_save, map_screen.btn_gp_settings, map_screen.btn_gp_music, map_screen.btn_gp_faction, map_screen.btn_gp_claims, map_screen.btn_gp_puppets, map_screen.btn_gp_automation, map_screen.btn_gp_focus,
         map_screen.btn_go_orders, map_screen.btn_go_battle, map_screen.btn_go_production,
         map_screen.btn_declare_war, map_screen.btn_join_wars, map_screen.btn_call_to_arms, map_screen.btn_fac_invite,
@@ -660,10 +516,9 @@ def render_buttons(map_screen):
         map_screen.btn_accept_req, map_screen.btn_reject_req, map_screen.btn_force_war, map_screen.btn_force_peace,
         map_screen.btn_spec_create_fac, map_screen.btn_spec_join_fac, map_screen.btn_spec_invite_fac, map_screen.btn_spec_leave_fac,
         map_screen.btn_spec_disband_fac, map_screen.btn_spec_annex, map_screen.btn_spec_delete,
-        map_screen.btn_spectator, map_screen.btn_tactical, map_screen.btn_setup_focus_trees, map_screen.btn_setup_scripted_events, map_screen.btn_close_info, map_screen.btn_exit_to_menu, map_screen.btn_realtime_details,
+        map_screen.btn_spectator, map_screen.btn_tactical, map_screen.btn_setup_focus_trees, map_screen.btn_setup_scripted_events, map_screen.btn_close_info, map_screen.btn_exit_to_menu,
         map_screen.btn_interesting_countries,
-        map_screen.btn_spec_mp_manage, map_screen.btn_spec_mp_export, map_screen.btn_spec_mp_keys,
-        map_screen.slider_camera_tilt, map_screen.slider_num_players
+        map_screen.slider_camera_tilt
     ]
 
     for el in map_screen.elements:
@@ -727,17 +582,13 @@ def bilateral_response_forecast(map_screen, target, action):
     This is deliberately a view of ``evaluate_verdict`` rather than a second
     set of AI rules. Leadership restrictions produce NO before prediction.
     Matching scripted responses take precedence for legal proposals, as they do
-    when the event runs. Human replies to legal proposals remain unpredictable,
-    including in multiplayer and hotseat.
+    when the event runs.
     """
     if target not in map_screen.world.nation_data:
         return None, ""
     result = availability(map_screen, map_screen.session.player_country, target, action)
     if not result.allowed:
         return "NO", result.reason
-    human_players = set(map_screen.session.active_players or ())
-    if target in human_players:
-        return "MAYBE", ""
 
     scenario_settings = map_screen.world.scenario_settings
     scripted_events_enabled = queries.get_scenario_flag(
@@ -783,7 +634,7 @@ def cached_bilateral_response_forecast(map_screen, target, action):
         return bilateral_response_forecast(map_screen, target, action)
     world = map_screen.world
     stamp = (revision, world.diplomacy_revision, world.runtime_rules.revision,
-             world.time_manager.total_turns, map_screen.session.player_country, tuple(map_screen.session.active_players))
+             world.time_manager.total_turns, map_screen.session.player_country)
     cache = map_screen._bilateral_response_indicator_cache
     if cache is None or cache[0] != stamp:
         cache = (stamp, {})
@@ -840,17 +691,9 @@ def _update_selection_mode_buttons(map_screen):
     # Keep bottom setup controls visible and disabled while confirming a country.
     # A standalone game has no tactical mode.
     show_tactical = not standalone_game.IS_STANDALONE
-    map_screen.slider_num_players.visible = not map_screen.session.active_players
-    map_screen.slider_num_players.disabled = pending or map_screen.session.tactical_mode
-    num_players = max(1, min(8, map_screen.session.num_players))
-    map_screen.slider_num_players.text = f"Players: {num_players}"
-
-    is_multiplayer = map_screen.session.num_players > 1
 
     if not show_tactical:
         map_screen.btn_tactical.visible = False
-    elif is_multiplayer:
-        map_screen.btn_tactical.apply_state(visible=True, enabled=False, text="Tactical: 1P Only")
     elif map_screen.session.tactical_mode:
         map_screen.btn_tactical.apply_state(visible=True, enabled=not pending, text="TACTICAL", color="orange")
     else:
@@ -904,20 +747,8 @@ def _update_unassigned_viewer_buttons(map_screen, is_sel, is_thinking):
     for button in (map_screen.btn_gp_settings, map_screen.btn_gp_music,
                    map_screen.slider_camera_tilt):
         button.visible = not is_sel
-    # Hotseat clears the viewer after the last player's orders. Keep
-    # resolution available without granting that viewer country actions.
-    local_turn_preview = (
-        map_screen.session.player_country == "n/a" and map_screen.session.viewing_ai_moves
-        and len(map_screen.session.active_players) > 1
-        and not map_screen.session.is_tournament
-        and not map_screen.session.is_realtime)
-    set_btn(map_screen.btn_next_turn,
-            local_turn_preview and not is_sel and not is_thinking,
-            not is_thinking, "Resolve Turn", "red")
     map_screen.btn_exit_to_menu.visible = not is_sel
     map_screen.btn_close_info.visible = is_sel
-    map_screen.btn_realtime_details.visible = bool(
-        map_screen.session.is_realtime) and not is_sel
 
 
 def _update_editor_buttons(map_screen, is_sel):
@@ -959,7 +790,6 @@ def _update_editor_buttons(map_screen, is_sel):
         map_screen.btn_ed_load.visible = False
         map_screen.btn_gp_save.visible = False
     map_screen.btn_close_info.visible = is_sel
-    map_screen.btn_realtime_details.visible = False
 
 
 @lru_cache(maxsize=32)
@@ -1006,51 +836,19 @@ def _update_turn_buttons(map_screen, is_sel, is_thinking):
     if map_screen.world.time_manager.campaign_ended:
         map_screen.btn_next_turn.apply_state(enabled=False, text="Campaign Ended")
         map_screen.btn_multi_turn.visible = False
-        map_screen.btn_import_turn.visible = False
         return
     map_screen.btn_next_turn.disabled = False
-    if map_screen.session.is_realtime:
-        session = map_screen.realtime_session
-        player = session.players.get(map_screen.realtime_player_id)
-        submission_pending = bool(map_screen.realtime_submission_pending)
-        locked = (session.phase != "TURN" or not player or player.submitted or player.eliminated)
-        connection_lost = bool(map_screen.realtime_connection_error)
-        map_screen.btn_next_turn.text = ("Submitting..." if submission_pending else
-                                         "Unsubmit Turn" if player and player.submitted else "Submit Turn")
-        map_screen.btn_next_turn.callback = (map_screen._realtime_unsubmit if player and player.submitted
-                                             else map_screen._realtime_submit)
-        map_screen.btn_next_turn.set_palette("blue" if submission_pending else
-                                             "orange" if player and player.submitted else "purple")
-        map_screen.btn_next_turn.apply_state(enabled=not (connection_lost or session.phase == "PROCESSING"
-                                                           or submission_pending or player and player.eliminated))
-    elif map_screen.session.is_tournament:
-        map_screen.btn_next_turn.text = "Export Turn"
-    else:
-        map_screen.btn_next_turn.text = "Resolve Turn" if viewing_ai else "Next Turn"
-
+    map_screen.btn_next_turn.text = "Resolve Turn" if viewing_ai else "Next Turn"
     map_screen.btn_next_turn.set_palette("red" if viewing_ai else "purple")
 
     # Visibility and active color swapping for the skip toggle
-    if map_screen.session.is_realtime:
-        map_screen.btn_skip_ai.visible = False
-        map_screen.btn_import_turn.visible = False
-    elif map_screen.session.is_tournament:
-        map_screen.btn_skip_ai.visible = False
-        map_screen.btn_import_turn.visible = not is_sel and not is_thinking
-    else:
-        map_screen.btn_import_turn.visible = False
-        map_screen.btn_skip_ai.visible = not is_sel and not is_thinking
-        skip_on = map_screen.session.skip_ai_view
-        map_screen.btn_skip_ai.text = "Skip AI: ON" if skip_on else "Skip AI: OFF"
-        map_screen.btn_skip_ai.set_palette("green" if skip_on else "red")
+    map_screen.btn_skip_ai.visible = not is_sel and not is_thinking
+    skip_on = map_screen.session.skip_ai_view
+    map_screen.btn_skip_ai.text = "Skip AI: ON" if skip_on else "Skip AI: OFF"
+    map_screen.btn_skip_ai.set_palette("green" if skip_on else "red")
 
     is_spec = map_screen.session.player_country == "Spectator"
     map_screen.btn_multi_turn.visible = not is_sel and not is_thinking and is_spec
-
-    if is_spec:
-        spec_mp_visible = map_screen.multiplayer_host_mode and not is_sel and not is_thinking
-        for btn in (map_screen.btn_spec_mp_manage, map_screen.btn_spec_mp_export, map_screen.btn_spec_mp_keys):
-            btn.visible = spec_mp_visible
     map_screen.btn_declare_indep.visible = map_screen.session.tactical_mode and not is_sel and not is_thinking
 
 
@@ -1439,8 +1237,7 @@ def update_button_states(map_screen):
     map_screen.btn_unit_events.visible = (
         not map_screen.session.is_editor and not map_screen.hide_resource_hud
         and (has_player_country or map_screen.session.player_country == "Spectator")
-        and not is_thinking and not map_screen.session.viewing_ai_moves
-        and not map_screen.show_player_ready_screen)
+        and not is_thinking and not map_screen.session.viewing_ai_moves)
     map_screen.btn_unit_events.notification_count = map_screen._unit_event_unread
     if (not map_screen.session.is_editor
             and map_screen.session.player_country != "Spectator"
@@ -1459,7 +1256,6 @@ def update_button_states(map_screen):
 
     map_screen.btn_exit_to_menu.visible = not is_sel
     map_screen.btn_close_info.visible = is_sel
-    map_screen.btn_realtime_details.visible = bool(map_screen.session.is_realtime) and not is_sel
     if is_sel:
         owner = map_screen.selected_province.get("owner", "Unclaimed")
         if map_screen.session.player_country == "Spectator":
