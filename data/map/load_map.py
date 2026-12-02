@@ -216,7 +216,6 @@ def _clear_loaded_world(context):
     replace_mapping(world_state, "scenario_metadata", {})
     replace_mapping(world_state, "standalone_export_settings", {})
     world_state.default_focus_tree = {}
-    session_state.conversation_colors = {}
     session_state.editor_scenario_name = ""
     session_state.tactical_mode = False
     session_state.player_unit = None
@@ -376,7 +375,6 @@ def _load_nation_records(context, save_meta, disabled_tech_keys):
     # fully available even when their saved records contain no duplicated data.
     queries.merge_country_templates(world_state.nation_data)
 
-    # queries.get_relation_score derives current opinions from the world state,
     # including the countries' political and economic positions.
     if queries.get_scenario_flag("disable_factions", c.DEFAULT_DISABLE_FACTIONS, world_state.scenario_settings):
         for c_name, c_data in world_state.nation_data.items():
@@ -449,7 +447,6 @@ def _restore_session_properties(context, save_meta):
     local_metadata = {} if session_state.selection_mode or session_state.is_editor else save_meta or {}
     if "player_supply" in local_metadata:
         context.player_supply_projection = queries.normalize_supply_projection(local_metadata["player_supply"])
-    session_state.conversation_colors = queries.normalized_conversation_colors(local_metadata.get("conversation_colors"))
     unit_events.restore(context, local_metadata)
 
     # Loading a scenario supplies its saved/default player metadata, which is

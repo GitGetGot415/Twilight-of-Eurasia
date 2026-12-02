@@ -18,7 +18,6 @@ DIPLOMATIC_SCROLL_STEP = c.SCROLL_STEP
 
 # --- Define the split boxes using the centralized constants ---
 dip_rect = pygame.Rect(*c.PROVINCE_UI["diplomatic_box"])
-mail_rect = pygame.Rect(*c.PROVINCE_UI["mail_box"])
 
 RELATION_ROW_HEIGHT = 20
 RELATION_GAP = 4

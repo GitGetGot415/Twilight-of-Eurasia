@@ -17,7 +17,6 @@ from screens.game import recruit_ui
 from ui.rendering.font_manager import fonts
 from data import queries
 from ui.dialogs import pickers
-from map_logic import politics
 from map_logic.actions import production_actions
 from map_logic.diplomacy import restrictions
 from ui.bars import resource_hud, view_mode_buttons
@@ -355,8 +354,8 @@ class Production_Screen(Screen):
         owner = province.get("owner")
         research = self._owner_research()
         building_queue = province.get("building_queue", [])
-        factory_multiplier = politics.factory_output_multiplier(self.map_screen.world.nation_data, owner)
-        non_core_multiplier = politics.axis_effect(self.map_screen.world.nation_data, owner, "non_core_building_output")
+        factory_multiplier = 1.0
+        non_core_multiplier = c.NON_CORE_BUILDING_OUTPUT
 
         for group_id in ("industry", "fortification", "recruitment"):
             target = queries.next_building_in_group(group_id, province.get("buildings", []), self.building_library)

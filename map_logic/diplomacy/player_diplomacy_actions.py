@@ -29,16 +29,11 @@ def can_edit_diplomacy(context):
 
 
 def _queue_and_report(context, target, action_type, custom_msg):
-    """Hands a validated action to the engine and reports what it said.
-
-    Closing the mail box and echoing the engine's message is the tail of every
-    "queue this offer" path, so it lives here rather than at each caller.
-    """
+    """Queue an action and display the result."""
     if not can_edit_diplomacy(context):
         return None
     msg = diplomacy_processor.toggle_diplomacy_action(
         context, context.session.player_country, target, action_type, custom_msg)
-    context.mail_input_active = False
     context.show_feedback(msg)
 
 
@@ -129,7 +124,7 @@ def handle_specific_action(context, action_type):
     if target is None:
         return
         
-    custom_msg = context.mail_draft_text.strip()
+    custom_msg = ""
     
     # Block puppets from creating/joining factions independently
     if action_type in ["CREATE_FACTION", "JOIN_FACTION_REQ", "FACTION_INVITE", "LEAVE_FACTION", "DISBAND_FACTION", "KICK_FACTION_MEMBER"]:
@@ -242,20 +237,14 @@ def _answer_incoming_request(context, target, verdict, custom_msg):
             context.show_feedback(reason)
             return None
 
-    if custom_msg is None:
-        custom_msg = context.mail_draft_text.strip()
-
     # The terms belong to their offer -- carry them so nothing is lost.
     their_pending = context.world.nation_data.get(target, {}).get("pending_diplomacy", {}).get(context.session.player_country, {})
     params = their_pending.get("parameters")
 
     msg = diplomacy_processor.toggle_diplomatic_response(
         context.world.nation_data, context.session.player_country, target,
-        verdict, action, custom_msg, parameters=params)
+        verdict, action, custom_msg or "", parameters=params)
 
-    if not is_undo:
-        context.mail_draft_text = ""
-        context.mail_input_active = False
     context.refresh_diplomacy_maps()
     context.show_feedback(msg)
     return msg
@@ -365,7 +354,7 @@ def _handle_faction_assist(context, action, at_war_msg, not_allied_msg, leaving_
         context.show_feedback(leaving_msg)
         return
 
-    _queue_and_report(context, target, action, context.mail_draft_text.strip())
+    _queue_and_report(context, target, action, "")
 
 def handle_join_wars(context):
     _handle_faction_assist(context, "JOIN_WARS",

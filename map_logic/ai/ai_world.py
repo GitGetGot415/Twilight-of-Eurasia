@@ -126,7 +126,6 @@ class AIWorld:
         self._transit_distances = {}
         self._core_claim_targets = {}
         self._economies = None
-        self._major_powers = None
         self._visible = {}
         self._land_value = {}
         self._perceived_military = {}
@@ -721,43 +720,6 @@ class AIWorld:
                 groups[key][1].append(prov["id"])
             self._entry_groups = tuple(groups.values())
         return self._entry_groups
-
-    # ------------------------------------------------------------------
-    # Standing
-    # ------------------------------------------------------------------
-
-    @property
-    def major_powers(self):
-        """The nations worth spending a model call on.
-
-        The strongest handful by army, economy and size -- plus everyone whose
-        doings a player would see anyway: who they are fighting, who they
-        border, and whoever leads a bloc. A great power the player will never
-        meet matters less here than the small neighbour they are at war with.
-        """
-        if self._major_powers is None:
-            living = [n for n in self.provs_by_owner
-                      if n not in c.UNPLAYABLE_NATIONS
-                      and isinstance(self.nation_data.get(n), dict)]
-
-            count = int(len(living) * ai_tuning.AI_MAJOR_POWER_FRACTION) + 1
-            count = max(ai_tuning.AI_MAJOR_POWER_MIN, min(ai_tuning.AI_MAJOR_POWER_MAX, count))
-
-            ranked = sorted(living, key=lambda n: (
-                -(self.military(n) + self.econ_power(n) / 100.0
-                  + len(self.provs_by_owner.get(n, ())) * ai_tuning.AI_MAJOR_POWER_PROVINCE_WEIGHT), n))
-
-            notable = set(ranked[:count])
-            for name in living:
-                if queries.is_faction_leader(name, self.nation_data):
-                    notable.add(name)
-                for human in self.human_players:
-                    if human in queries.get_enemies(name, self.nation_data):
-                        notable.add(name)
-                    elif human in self.neighbors.get(name, ()):
-                        notable.add(name)
-            self._major_powers = notable
-        return self._major_powers
 
     # ------------------------------------------------------------------
     # Economy

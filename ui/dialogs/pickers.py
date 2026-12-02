@@ -68,15 +68,6 @@ def open_color_picker(game_state, title, initial_color, on_confirm_callback, *, 
     _run_pygame_sub_screen(game_state, screen)
 
 
-def open_character_picker(game_state, current_path, on_confirm_callback):
-    """In-engine grid picker for choosing a character portrait: shows a
-    thumbnail for every image under assets/characters/."""
-    from ui.dialogs.character_select_screen import CharacterSelectScreen
-    from ui.navigation.screen_runner import _run_pygame_sub_screen
-    screen = CharacterSelectScreen(game_state, current_path, on_confirm_callback)
-    _run_pygame_sub_screen(game_state, screen)
-
-
 def open_file_browser(game_state, title, start_dir=None, mode="open_file", extensions=None,
                       on_confirm_callback=None, on_result=None, initial_name=""):
     """In-engine file/folder picker: replaces filedialog.askopenfilename,

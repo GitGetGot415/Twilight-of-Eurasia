@@ -6,19 +6,15 @@ import data.constants as c
 from ui.camera import camera_handler
 from screens.setup import player_setup
 from data import queries
-from ui.widgets.ui_elements import process_text_input
 from ui import sound_effects
-from map_logic.diplomacy import diplomacy_messages
 from screens.game import battle_screen
 from ui.bars import flag_renderer, ui_bars
 
-from ui.panels import sidebar_info, diplomatic_popups, llm_threads_panel, turn_progress
+from ui.panels import sidebar_info, diplomatic_popups
 from ui.information import tooltip, ui_info_popup
-from map_logic.ai import ai_handler
 from screens.editors.menus import open_convoy_converter, open_unit_transfer
 from screens.game import country_summary
 
-MAX_MAIL_DRAFT_LENGTH = 120
 
 
 # The three panels that sit on the map at fixed screen rects: Buildings/Garrison,
@@ -104,9 +100,6 @@ def _select_map_province(map_screen, position, navigate=True):
     camera_handler.center_camera_on_province(
         map_screen.camera, province["center"], c.SCREEN_WIDTH, c.SCREEN_HEIGHT,
         map_screen.total_ui_h)
-    owner = province.get("owner")
-    map_screen.mail_draft_text = queries.get_message_draft(
-        map_screen.session.player_country, owner, map_screen.world.nation_data)
     if navigate and c.MAP_NAVIGATION_MODE != "CLASSIC":
         navigate_view_mode(map_screen, map_screen.secondary_mode)
     sound_effects.play_ui_sound("click_province")
@@ -272,23 +265,14 @@ def _handle_blocking_state(map_screen, event, mx, my):
 
     # --- AI THINKING HIJACK ---
     if map_screen.session.ai_is_thinking:
-        if (turn_progress.threads_panel_available(map_screen)
-                and llm_threads_panel.handle_event(map_screen, event)):
-            return True
         if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
-                and not getattr(event, "mobile_drag", False)):
-            if hasattr(map_screen, 'force_skip_btn_rect') and map_screen.force_skip_btn_rect.collidepoint(mx, my):
-                map_screen.session.force_skip_llm = True
-
-                # --- IMPORTANT: Set the module-level abort flag so running threads instantly die ---
-                ai_handler.FORCE_SKIP = True
-                ai_handler.abort_ai_generation()
-
-                map_screen.show_feedback("Forcing AI to skip LLM generation...")
-            elif hasattr(map_screen, 'multi_turn_abort_btn_rect') and map_screen.multi_turn_abort_btn_rect.collidepoint(mx, my):
-                if not map_screen.session.multi_turn_abort_requested:
-                    map_screen.session.multi_turn_abort_requested = True
-                    map_screen.show_feedback("Multi-turn processing will stop after this turn...")
+                and not getattr(event, "mobile_drag", False)
+                and getattr(map_screen, "multi_turn_abort_btn_rect", None)
+                and map_screen.multi_turn_abort_btn_rect.collidepoint(mx, my)
+                and map_screen.session.progress["multi_turns"].total > 0):
+            if not map_screen.session.multi_turn_abort_requested:
+                map_screen.session.multi_turn_abort_requested = True
+                map_screen.show_feedback("Multi-turn processing will stop after this turn...")
         return True # Block all other map events while AI is processing!
 
     return False
@@ -779,49 +763,6 @@ def _handle_combat_bubble_click(map_screen, event, on_ui, origin=None):
     return True
 
 
-def _handle_mail_box(map_screen, event):
-    """Direct map message editing for the selected foreign country."""
-    if not map_screen.selected_province:
-        return
-    owner = map_screen.selected_province.get("owner")
-    if not queries.is_foreign_playable(owner, map_screen.session.player_country, map_screen.world.nation_data):
-        return
-
-    # MAIL BOX! MAIL BOX! MAIL BOX!
-
-    mail_rect = pygame.Rect(*c.PROVINCE_UI["mail_box"])
-
-    # 1. Handle clicking the box to activate/deactivate it
-    if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-        if mail_rect.collidepoint(event.pos):
-            if map_screen.session.tactical_mode:
-                map_screen.show_feedback("Tactical Mode: Cannot send messages directly.")
-                map_screen.mail_input_active = False
-            else:
-                map_screen.mail_input_active = True
-        else:
-            map_screen.mail_input_active = False
-
-    # 2. Handle typing and sending if the box is active
-    elif map_screen.mail_input_active:
-        if map_screen.session.tactical_mode:
-            map_screen.mail_input_active = False
-        else:
-            map_screen.mail_draft_text, status = process_text_input(
-                event, map_screen.mail_draft_text, max_length=MAX_MAIL_DRAFT_LENGTH
-            )
-
-            if status == "SUBMIT":
-                draft = map_screen.mail_draft_text.strip()
-                if draft:
-                    msg = diplomacy_messages.queue_text_message(map_screen.world.nation_data, map_screen.session.player_country, owner, draft)
-                    map_screen.show_feedback(msg)
-                else:
-                    diplomacy_messages.cancel_text_message(map_screen.world.nation_data, map_screen.session.player_country, owner)
-                    map_screen.show_feedback("Draft cleared.")
-                map_screen.mail_input_active = False
-
-
 def handle_map_events(map_screen, event):
     """Passes one event through the map's handlers. The order is the priority."""
     event_pos = getattr(event, "pos", None)
@@ -850,7 +791,11 @@ def handle_map_events(map_screen, event):
 
     # Returning here stops editor clicks from reaching province selection below.
     if map_screen.session.is_editor and not on_ui:
-        _handle_editor_brush(map_screen, event)
+        if map_screen.editor_mode == "INSPECT":
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                _select_map_province(map_screen, event.pos, navigate=False)
+        else:
+            _handle_editor_brush(map_screen, event)
         return
 
     if map_screen.session.selection_mode:
@@ -863,9 +808,6 @@ def handle_map_events(map_screen, event):
         return
     if _handle_map_unit_selection(map_screen, event, on_ui):
         return
-
-    # Mail editing stays above standard selection, so a click can do both.
-    _handle_mail_box(map_screen, event)
 
     if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
             and not on_ui):

@@ -1,11 +1,9 @@
 from data.state_access import world_for, session_for
 from map_logic.diplomacy import diplomacy_lifecycle as lifecycle
 from collections import namedtuple
-from map_logic.ai import (ai_candidates, ai_director, ai_evaluation,
-                          ai_handler, ai_letters, ai_llm_runner, ai_opinion,
-                          ai_personality, ai_politics, ai_prompts, ai_unit_eval, ai_world)
-from map_logic.diplomacy import (diplomacy_messages, diplomacy_events,
-                                 faction_leadership, war_actions, war_calls)
+from map_logic.ai import (ai_candidates, ai_opinion, ai_personality, ai_prompts,
+                          ai_unit_eval, ai_world)
+from map_logic.diplomacy import faction_leadership, war_actions, war_calls
 from data import queries
 import data.constants as c
 from map_logic.ai import ai_tuning
@@ -17,172 +15,6 @@ from map_logic.diplomacy import (
 )
 
 
-def _longest_waiting_first(context, jobs):
-    """Puts whoever has gone longest without the model at the front of the queue.
-
-    The batch runs in list order, and that order was nation_data's -- the
-    scenario file's -- so it never varied. Whenever the turn budget could not
-    cover every nation (one thread and a local model is enough to do that with
-    a single call), the same nation won every turn and the rest were never
-    consulted once: the loading bar promised twelve, but the German Reich, the
-    first major power in the file, took the whole budget on turn after turn.
-
-    The stamp lives in nation_data, so it is saved and restored with everything
-    else, and a nation that has never been consulted sorts first.
-    """
-    world_state = world_for(context)
-    turn = queries.get_total_turns(world_state.time_manager)
-
-    def waited(choice):
-        stamp = world_state.nation_data.get(choice["nation"], {}).get("llm_last_turn")
-        return (0 if stamp is None else 1, stamp or 0, choice["nation"])
-
-    ordered = sorted(jobs, key=waited)
-    for choice in ordered:
-        choice["_turn"] = turn
-    return ordered
-
-
-def process_proactive_llm_tasks(context):
-    """Lets each nation's leader choose from the options its staff prepared.
-
-    One request per nation, carrying that nation's whole menu, and the same
-    reply supplies the wording -- so this replaces both the old per-action text
-    batch and the decisions that were made in Python before it ran. Fewer
-    requests per turn than before, deciding considerably more.
-
-    Everything on a menu was built by the ordinary rules, so a reply can only
-    ever pick something the heuristic layer had already judged legal. A nation
-    with nothing to choose between is not asked at all, which on a large map is
-    most of them.
-
-    prepare_turn calls the two halves separately, with research, economy and
-    movement between them; this runs them back to back.
-    """
-    finish_proactive_llm_tasks(context, start_proactive_llm_tasks(context))
-
-
-def start_proactive_llm_tasks(context):
-    """Sends the director requests. Returns the batch, or None with none to send.
-
-    Every prompt is built here, on the turn's own thread, before any request
-    goes out. The workers then only wait on the provider, so they never read
-    nation_data while the rule-based passes after this change it.
-    """
-    world_state = world_for(context)
-    session_state = session_for(context)
-    pending_choices = session_state.proactive_choices or []
-    session_state.proactive_llm_tasks = []
-
-    if not pending_choices:
-        session_state.progress["proactive_llm_tasks"].total = 0
-        session_state.progress["proactive_llm_tasks"].completed = 0
-        return None
-
-    world = ai_world.for_screen(context)
-    mode = ai_handler.get_ai_mode()
-
-    def consulted(choice):
-        # The immersion question comes first now: it is what decides whether
-        # this nation's words are meant to be written at all, and a forced
-        # choice still wants them written.
-        if mode == "OFF":
-            return False
-        wants_prose = not ai_evaluation._use_canned_reply(
-            mode, ai_handler.get_ai_immersion_level(), is_ai_to_ai=True,
-            has_custom_msg=False, nation=choice["nation"], world=world)
-        return wants_prose and ai_director.should_consult(choice["candidates"], wants_prose)
-
-    jobs = [choice for choice in pending_choices if consulted(choice)]
-    jobs = _longest_waiting_first(context, jobs)
-
-    session_state.progress["proactive_llm_tasks"].total = len(jobs)
-    session_state.progress["proactive_llm_tasks"].completed = 0
-    session_state.loading_status_text = f"Directing AI Nations (0/{len(jobs)})..."
-
-    my_turn_id = ai_handler.CURRENT_TURN_ID
-    active_nations = set(queries.get_living_nations(world_state.map_data))
-    current_date = world_state.time_manager.get_date_string()
-
-    for choice in jobs:
-        nation = choice["nation"]
-        note = (f"Your temperament: "
-                f"{ai_personality.describe(world_state.nation_data, nation, world_state.scenario_settings)}.\n")
-        # What the leader wrote down at its desk this turn or before: its view
-        # of the others and what it means to do. Proposals are where those
-        # plans become real, so they are decided with it in view.
-        plans = ai_letters.notebook(world_state.nation_data, nation)
-        if plans:
-            note += f"Your private notebook, which only you read:\n{plans}\n"
-        system, user = ai_director.build_prompt(
-            world, nation, choice["candidates"], ai_tuning.AI_MAX_ACTIONS_PER_TURN, note,
-            nation_data=world_state.nation_data)
-        world_context = ai_evaluation.get_world_context(
-            world_state.nation_data, active_nations, nation, current_date=current_date,
-            world=world)
-        choice["_prompt"] = (system, f"{world_context}\n{user}")
-        choice["_schema"] = ai_director.reply_schema(choice["candidates"],
-                                                     ai_tuning.AI_MAX_ACTIONS_PER_TURN)
-
-    def call(choice):
-        system, user = choice["_prompt"]
-        return ai_handler._run_provider(mode, system, user, my_turn_id, None, raw=True,
-                                        schema=choice["_schema"])
-
-    def record(choice, reply):
-        # Stamped whether or not the reply was usable: the nation cost a call
-        # and had its turn at the model, so it goes to the back of the queue
-        # either way. Stamping only on success would let a nation whose
-        # provider keeps erroring monopolise the front of the line.
-        world_state.nation_data.setdefault(choice["nation"], {})["llm_last_turn"] = choice["_turn"]
-        if not isinstance(reply, dict) or reply.get("error"):
-            return
-        chosen, messages = ai_director.parse(reply, choice["candidates"],
-                                             ai_tuning.AI_MAX_ACTIONS_PER_TURN,
-                                             choice["nation"], world_state.nation_data)
-        choice["chosen"] = chosen
-        choice["messages"] = messages
-
-    def record_fallback(choice):
-        pass    # already holds the heuristic's own pick
-
-    count = ai_llm_runner.make_progress_counter(
-        context, "Directing AI Nations", "proactive_llm_tasks")
-
-    if not jobs:
-        return None
-    return ai_llm_runner.start_llm_batch(
-        jobs, call, record, record_fallback,
-        on_progress=count,
-        should_abort=lambda: session_state.force_skip_llm,
-        max_workers=queries.get_ai_threads(),
-        phase="Directing AI nations",
-        describe=lambda choice: queries.get_country_display_name(
-            choice["nation"], world_state.nation_data))
-
-
-def finish_proactive_llm_tasks(context, batch):
-    """Records the director's answers and carries out every nation's choices.
-
-    `batch` is what start_proactive_llm_tasks returned. A nation whose answer
-    did not come back keeps the heuristic's own pick.
-    """
-    session_state = session_for(context)
-    pending_choices = session_state.proactive_choices or []
-
-    if batch is not None:
-        session_state.loading_status_text = (
-            f"Directing AI Nations ({session_state.progress['proactive_llm_tasks'].completed}/"
-            f"{session_state.progress['proactive_llm_tasks'].total})...")
-        outcome = batch.collect()
-        ai_llm_runner.report_unserved(context, outcome, "Directing AI nations")
-
-    for choice in pending_choices:
-        _execute_candidates(context, choice["nation"], choice["pending"],
-                            choice["chosen"], choice.get("messages"))
-
-    session_state.proactive_choices = []
-
 def process_basic_proactive_ai(context):
     """Hardcoded basic logic for AI to declare war for cores and join faction wars."""
     # This pass queues diplomacy and revokes lapsed military access, but never
@@ -190,7 +22,7 @@ def process_basic_proactive_ai(context):
     # membership half of the diplomatic picture can be resolved once up front.
     # Access itself stays live, since section 0.5 below revokes it as it goes.
     with queries.diplomacy_snapshot(freeze_access=False):
-        _run_basic_proactive_ai(context)
+        return _run_basic_proactive_ai(context)
 
 
 #: One row per proposal the AI opens on its own initiative.
@@ -257,14 +89,8 @@ PROACTIVE_PROPOSALS = {
 
 
 def _queue_proactive_proposal(context, pending, ai_name, target, action,
-                              context_target=None, parameters=None, message=None):
-    """Queues one AI-initiated proposal and books the job that writes its text.
-
-    Every section of the proactive pass builds the same three things -- the
-    prompt context, the entry in pending_diplomacy, and the proactive_llm_tasks
-    job -- and every difference between them that actually matters is a column
-    of PROACTIVE_PROPOSALS.
-    """
+                              context_target=None, parameters=None):
+    """Queue one rules-based proposal with its announcement."""
     world_state = world_for(context)
     spec = PROACTIVE_PROPOSALS[action]
     # Who it is being said to decides how it is said: a nation that knows it is
@@ -281,26 +107,11 @@ def _queue_proactive_proposal(context, pending, ai_name, target, action,
     if "{enemy}" in fallback:
         fallback = spec.fallback
 
-    # What the leader actually says. For every action but one this is also what
-    # gets queued, so it was written straight into `message` and nowhere else.
-    #
-    # A war declaration is the exception: its queued `message` is the wargoal
-    # the rules act on, so it takes that slot and the words had nowhere to go.
-    # Both the model's line and the situational fallback computed just above
-    # were therefore dropped on the floor for the one action a player is most
-    # likely to be reading -- every declaration in the game arrived as the same
-    # hardcoded sentence, and the nine PROACTIVE_DECLARE_WAR lines in
-    # ai_responses.json had never been used once.
-    words = message.strip() if message and message.strip() else fallback
     entry = {
         "action": action,
         "turns": 0,
-        "message": spec.queued_message or words,
-        "prose": words,
-        # The model's line and the canned one used to land in `message`
-        # indistinguishably, which is the whole reason nothing downstream could
-        # tell a leader's own words from the table's.
-        "llm": bool(message and message.strip()),
+        "message": spec.queued_message or fallback,
+        "prose": fallback,
     }
     if parameters:
         entry["parameters"] = parameters
@@ -310,20 +121,13 @@ def _queue_proactive_proposal(context, pending, ai_name, target, action,
         queries.set_ai_diplo_cooldown(ai_name, target, action, world_state.nation_data)
 
 
-def _execute_candidates(context, ai_name, pending, candidates, messages=None):
-    """Turns the chosen candidates into queued proposals.
-
-    `messages` is the leader's own wording per candidate index, when one was
-    generated; without it each proposal carries its canned line, which is what
-    happens with the model off or after a Force Skip.
-    """
-    messages = messages or {}
-    for candidate in candidates:
-        _queue_proactive_proposal(
-            context, pending, ai_name, candidate.target, candidate.action,
-            context_target=candidate.payload.get("context_target"),
-            parameters=candidate.payload.get("parameters"),
-            message=messages.get(candidate.cid))
+def commit_proposals(context, choices):
+    for nation, pending, candidates in choices:
+        for candidate in candidates:
+            _queue_proactive_proposal(
+                context, pending, nation, candidate.target, candidate.action,
+                context_target=candidate.payload.get("context_target"),
+                parameters=candidate.payload.get("parameters"))
 
 
 def _decrement_diplo_cooldowns(data):
@@ -834,58 +638,6 @@ def _declare_war_for_cores_and_claims(bag, context, ai_name, my_enemies, my_mast
                             break
 
 
-def _drain_llm_requests(bag, context, ai_name, data, my_enemies, active_nations, world):
-    """Section 5.5: reconsiders what the leader asked for last turn.
-
-    The model can push for an action while answering a proposal. That used to be
-    executed on the spot, which meant a war declaration skipped the waiting
-    period, the border requirement and the need for a wargoal, and went ahead
-    with WARGOAL_NO_CB against a nation the AI might not be able to reach.
-
-    Requests are now offered here instead, and only if they clear exactly the
-    same checks as anything the staff proposed. A legal one carries a bonus,
-    because the leader wanting it is real information -- an illegal one is
-    dropped, with a rumour in the log so the pressure is still visible.
-    """
-    world_state = world_for(context)
-    requests = data.get("ai_requests") or []
-    if not requests:
-        return
-    data["ai_requests"] = []
-
-    current_turn = queries.get_total_turns(world_state.time_manager)
-    turns_to_wait = int(world_state.scenario_settings.get(
-        "turns_to_wait_before_war", c.TURNS_TO_WAIT_BEFORE_WAR))
-
-    for request in requests:
-        target = request.get("target")
-        action = request.get("action")
-        if action != "WAR_DECLARATION" or target not in active_nations or target == ai_name:
-            continue
-        if current_turn - request.get("turn", 0) > ai_tuning.AI_REQUEST_LIFETIME:
-            continue
-
-        legal = (current_turn >= turns_to_wait
-                 and target not in my_enemies
-                 and target in world.war_targets(ai_name)
-                 and not queries.are_in_same_faction(ai_name, target, world_state.nation_data)
-                 and not queries.has_active_truce(ai_name, target, world_state.nation_data)
-                 and queries.has_wargoal(ai_name, target, world_state.nation_data, world_state.map_data)
-                 and ai_candidates.not_on_cooldown(world_state.nation_data, ai_name, target,
-                                                   "WAR_DECLARATION"))
-        if not legal or not ai_opinion.may_reopen_war(world, ai_name, target):
-            diplomacy_events.log_global_event(
-                world_state.nation_data,
-                f"RUMOR: {ai_name} weighed war with {target} and thought better of it.")
-            continue
-
-        desire = ai_opinion.war_desire(world, ai_name, target, world_state.scenario_settings)
-        bag.add(ai_candidates.make(
-            "WAR_DECLARATION", target, min(1.0, desire + ai_tuning.AI_LLM_REQUEST_BONUS),
-            f"our own government has pressed for this war since {request.get('reason') or 'last season'}",
-            context_target=target))
-
-
 def _invite_friends_to_faction(bag, context, ai_name, data, active_nations, world):
     """Section 6: a faction leader recruits nations it gets on with.
 
@@ -1010,98 +762,6 @@ def _claim_faction_leadership(bag, context, ai_name, world, scenario_settings=No
         "we have outweighed the leader of this faction for six turns running"))
 
 
-def _plans_for_itself(ai_name, world):
-    """Whether a leader, not only its staff, chooses this nation's proposals."""
-    return (ai_handler.get_ai_mode() != "OFF"
-            and ai_evaluation.llm_enabled_for(ai_name, world) is True)
-
-
-def letter_agreements(context, ai_name, recipients, world):
-    """Faction and peace candidates the letter writer may discuss this turn."""
-    state = world_for(context)
-    if queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, state.scenario_settings):
-        return []
-    pending = state.nation_data[ai_name].get("pending_diplomacy", {})
-    bag = ai_candidates.Collector(ai_name, pending, context=context)
-    _add_agreement_initiatives(bag, context, ai_name, pending, recipients, world)
-    return bag.ranked()
-
-
-def _add_agreement_initiatives(bag, context, ai_name, pending, targets, world):
-    state = world_for(context)
-    data = state.nation_data
-    settings = state.scenario_settings
-    asking_already = any(isinstance(info, dict) and info.get("action") in c.FACTION_REQUEST_ACTIONS
-                         for info in pending.values())
-    for other in targets:
-        if not ai_opinion.faction_alignment_refusal(ai_name, other, data, world=world):
-            alliance = ai_opinion.alliance_appetite(world, ai_name, other, settings)
-            reason = f"our staff rate a bloc with them at {alliance:.2f}"
-            actions = ("FACTION_INVITE",) if asking_already else ("FACTION_INVITE", *c.FACTION_REQUEST_ACTIONS)
-            for action in actions:
-                if ai_candidates.not_on_cooldown(data, ai_name, other, action):
-                    bag.add_initiative(ai_candidates.make(action, other, alliance, reason))
-
-        if _may_settle(data, ai_name, other):
-            scope = _white_peace_terms(context, ai_name, other)
-            leverage = war_score.for_treaty(context, ai_name, scope, world, viewer=ai_name)["mine"]
-            appetite = ai_opinion.peace_appetite(world, ai_name, other, settings, agreement=scope)
-            _add_peace_offer(bag, context, ai_name, other,
-                             _proactive_peace_terms(context, ai_name, other, appetite, leverage), appetite,
-                             f"our staff rate our wish for peace at {appetite:.2f}", world, initiative=True)
-
-
-def _offer_own_initiatives(bag, context, ai_name, pending, active_nations, world):
-    """Section 9: proposals no staff rule asked for, to the countries we write to.
-
-    Every section above offers a move only when its own trigger fires, so a
-    leader whose letters had agreed an alliance had no way to propose one
-    unless a rule happened to want it as well. These are the ordinary actions
-    any player could send to the same country, legal under the same checks
-    (Collector.add_initiative). Only the leader picks them: the staff fallback
-    never does (ai_director.top_scored).
-    """
-    world_state = world_for(context)
-    nation_data = world_state.nation_data
-    settings = world_state.scenario_settings
-    enemies = sorted(e for e in queries.get_enemies(ai_name, nation_data) if e in active_nations)
-
-    correspondents = ai_letters.correspondents(nation_data, ai_name, active_nations)
-    _add_agreement_initiatives(bag, context, ai_name, pending, correspondents, world)
-    for other in correspondents:
-        offers = []
-
-        # Access only where it leads to a war. Offered to every correspondent,
-        # it was the free pick on every menu: in the extensive testing save
-        # about half of all access requests went between countries with no
-        # enemy to reach, one "to discuss Germany's aggressive wars".
-        common, _ = war_actions.shared_war_access(ai_name, other, nation_data)
-        reachable = next((e for e in enemies if e in common
-                          and queries.needs_military_access_request(ai_name, other, nation_data)
-                          and world.access_improves_route(ai_name, other, e)), None)
-        if reachable:
-            offers.append(("REQ_MILITARY_ACCESS", 0.0, f"they border {reachable}, our enemy",
-                           {"context_target": reachable}))
-
-        trade = ai_candidates.resource_offer(world, ai_name, other, settings)
-        if trade and not queries.are_at_war(ai_name, other, nation_data):
-            offers.append(("TRADE", 0.0, "an exchange of what each of us lacks",
-                           {"parameters": trade}))
-
-        ours = [e for e in war_calls.unshared_wars(ai_name, other, nation_data) if e in active_nations]
-        if ours:
-            offers.append(("CALL_TO_ARMS", 0.0, f"their help against {ours[0]}",
-                           {"context_target": ours[0]}))
-        theirs = [e for e in ai_opinion.wars_to_join(world, other, ai_name) if e in active_nations]
-        if theirs:
-            offers.append(("JOIN_WARS", 0.0, f"our help against {theirs[0]}",
-                           {"context_target": theirs[0]}))
-
-        for action, score, rationale, payload in offers:
-            if ai_candidates.not_on_cooldown(nation_data, ai_name, other, action):
-                bag.add_initiative(ai_candidates.make(action, other, score, rationale, **payload))
-
-
 def _claim_rank(prov):
     """Sort key putting the province most worth claiming first.
 
@@ -1224,7 +884,7 @@ def _run_basic_proactive_ai(context):
     # holds the reachability graph that used to be built here, plus the
     # per-pair answers each section below would otherwise sweep the map for.
     world = ai_world.for_screen(context)
-    session_state.proactive_choices = []
+    choices = []
 
     for ai_name in ai_nations:
         if ai_name not in active_nations:
@@ -1239,12 +899,6 @@ def _run_basic_proactive_ai(context):
         my_type = data.get("puppet_type", "")
 
         _decrement_diplo_cooldowns(data)
-
-        # Domestic policy, above the Battle Royale early-out below: a nation
-        # still has an army to arm and factories to run in a world with no
-        # diplomacy in it. The player's own country is never in ai_nations, so
-        # this needs no gate of its own.
-        ai_politics.decide(world, ai_name, world_state.nation_data)
 
         # Battle Royale has no diplomacy to run, but the cooldown/access
         # upkeep above still applies to every nation -- this used to `return`
@@ -1293,8 +947,6 @@ def _run_basic_proactive_ai(context):
 
         _declare_war_for_cores_and_claims(bag, context, ai_name, my_enemies, my_master, my_type, is_already_at_war, active_nations, world)
 
-        _drain_llm_requests(bag, context, ai_name, data, my_enemies, active_nations, world)
-
         if not queries.get_scenario_flag("disable_factions", c.DEFAULT_DISABLE_FACTIONS, world_state.scenario_settings):
             _invite_friends_to_faction(bag, context, ai_name, data, active_nations, world)
 
@@ -1304,21 +956,8 @@ def _run_basic_proactive_ai(context):
             _claim_faction_leadership(bag, context, ai_name, world,
                                       world_state.scenario_settings)
 
-        if _plans_for_itself(ai_name, world):
-            _offer_own_initiatives(bag, context, ai_name, pending, active_nations, world)
-
-        # Held rather than executed. The director pass runs next and gives each
-        # nation's leader the chance to pick differently from its staff; without
-        # a model, or after a Force Skip, `chosen` is what actually happens.
         ranked = _prefer_bloc_peace(bag.ranked(), ai_name, world_state.nation_data)
-        if ranked:
-            session_state.proactive_choices.append({
-                "nation": ai_name,
-                "pending": pending,
-                "candidates": ranked,
-                "chosen": ai_director.top_scored(ranked, ai_tuning.AI_MAX_ACTIONS_PER_TURN),
-                "messages": {},
-            })
+        choices.append((ai_name, pending, ranked[:ai_tuning.AI_MAX_ACTIONS_PER_TURN]))
 
         if is_already_at_war and not (my_master and my_type == c.PUPPET_TYPE_INTEGRATED):
             _fabricate_claims_during_war(context, ai_name, data, my_enemies, active_nations)
@@ -1329,3 +968,5 @@ def _run_basic_proactive_ai(context):
         # --- Update Progress Bar ---
         session_state.progress["proactive_tasks"].completed += 1
         session_state.loading_status_text = f"Evaluating AI Grand Strategy ({session_state.progress['proactive_tasks'].completed}/{session_state.progress['proactive_tasks'].total})..."
+
+    return choices

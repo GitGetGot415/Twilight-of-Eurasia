@@ -9,7 +9,7 @@ from typing import Any, Callable
 
 import data.constants as c
 from data.state_access import world_for, session_for
-from map_logic import focus_trees, politics
+from map_logic import focus_trees
 
 from data.game_state import WorldState
 from data.state_access import BackendState
@@ -217,54 +217,25 @@ class PlayerActions:
 
     def _collect_country_preferences(self, country_id):
         country_data = self.world.nation_data.get(country_id, {})
-        return {**{axis["drift_key"]: politics.axis_drift(self.world.nation_data, country_id, axis["id"])
-                   for axis in politics.AXES},
-                "automation": copy.deepcopy(country_data.get("automation", {})),
+        return {"automation": copy.deepcopy(country_data.get("automation", {})),
                 "conscription_slider": queries.get_conscription_rate(country_data),
                 "mat_to_fuel_slider": queries.get_fuel_conversion_rate(country_data),
                 "research_funding_slider": queries.get_research_funding_rate(country_data),
-                "custom_production_units": copy.deepcopy(country_data.get("custom_production_units", [])),
-                politics.POLICY_KEY: politics.policy_draft_projection(
-                    self.world.nation_data, country_id)}
+                "custom_production_units": copy.deepcopy(country_data.get("custom_production_units", []))}
 
     def _apply_country_preferences(self, country_id, command):
         country_data = self.world.nation_data[country_id]
-        # Older moves can omit an axis; its drift on the host stays as it is.
-        for axis in politics.AXES:
-            if axis["drift_key"] in command:
-                politics.set_axis_drift(self.world.nation_data, country_id, axis["id"], command[axis["drift_key"]])
         country_data["automation"] = copy.deepcopy(command["automation"])
         country_data["conscription_slider"] = command["conscription_slider"]
         country_data["mat_to_fuel_slider"] = command["mat_to_fuel_slider"]
         if "research_funding_slider" in command:
             country_data["research_funding_slider"] = command["research_funding_slider"]
         country_data["custom_production_units"] = copy.deepcopy(command["custom_production_units"])
-        stat_policies = politics.unit_stat_policies(self.world.nation_data, country_id)
-        if command[politics.POLICY_KEY]:
-            country_data[politics.POLICY_KEY] = copy.deepcopy(command[politics.POLICY_KEY])
-        else:
-            country_data.pop(politics.POLICY_KEY, None)
-        queries.refresh_policy_unit_stats(self.context, country_id, stat_policies)
-
     def _validate_country_preferences(self, country_id: str, command: dict[str, Any]) -> dict[str, Any]:
-        """Validate politics, automation, economy, and custom unit choices."""
+        """Validate automation, economy, and custom unit choices."""
 
         country = self._country(country_id)
         automation = command.get("automation", {})
-        if set(politics.VALUE_KEYS) & set(command):
-            raise PlayerActionError("The host controls political positions.")
-        # Every move carries the political direction; older moves may omit the others.
-        drifts = {}
-        for axis in politics.AXES:
-            key = axis["drift_key"]
-            if key not in command and axis["id"] != politics.POLITICAL:
-                continue
-            direction = command.get(key, 0)
-            if type(direction) is not int or direction not in (-1, 0, 1):
-                raise PlayerActionError(f"Invalid {axis['name'].lower()} direction.")
-            if not politics.can_shift(politics.axis_value(self.world.nation_data, country_id, axis["id"]), direction):
-                raise PlayerActionError(f"The {axis['name'].lower()} position is already at the end of that direction.")
-            drifts[key] = direction
         if not isinstance(automation, dict) or set(automation) - self._AUTOMATION_KEYS:
             raise PlayerActionError("Invalid automation settings.")
         if any(not isinstance(value, bool) for value in automation.values()):
@@ -293,19 +264,12 @@ class PlayerActions:
         if any(name not in unit_library or not queries.is_unit_unlocked(name, research, context=self.context)
                for name in custom_units):
             raise PlayerActionError("A selected custom unit is not researched.")
-        try:
-            policies = politics.canonicalize_policy_draft(
-                self.world.nation_data, country_id, command.get(politics.POLICY_KEY, {}))
-        except ValueError as exc:
-            raise PlayerActionError(str(exc)) from exc
-        return {**drifts,
-                "automation": {key: bool(automation.get(key, False))
+        return {"automation": {key: bool(automation.get(key, False))
                                for key in self._AUTOMATION_KEYS},
                 "conscription_slider": float(conscription),
                 "mat_to_fuel_slider": float(fuel_conversion),
                 **research_funding,
-                "custom_production_units": list(custom_units),
-                politics.POLICY_KEY: policies}
+                "custom_production_units": list(custom_units)}
 
     def _collect_claim_draft(self, country_id):
         # Send the selected provinces. The host keeps or starts the timers.
@@ -658,8 +622,6 @@ class PlayerActions:
         return {"type": "volunteer_draft", "target": target, "units": canonical}
 
     def _collect_country_diplomacy(self, country_id):
-        # A proposal in transit belongs to the host. Only a queued forward can
-        # add an intent to a travelling proposal.
         country_data = self.world.nation_data.get(country_id, {})
         pending = country_data.get("pending_diplomacy", {})
         if not isinstance(pending, dict):
@@ -667,19 +629,13 @@ class PlayerActions:
         responses = country_data.get("diplo_responses", {})
         if not isinstance(responses, dict):
             responses = {}
-        draft_lists = country_data.get("draft_lists", {})
-        if not isinstance(draft_lists, dict):
-            draft_lists = {}
-        return {"pending": {target: (copy.deepcopy(info) if info.get("turns", 0) <= 0
-                                      else diplomacy_messages.forward_intent(info)) for target, info in pending.items()
-                            if isinstance(target, str) and isinstance(info, dict)
-                            and (info.get("turns", 0) <= 0 or diplomacy_messages.has_queued_forward(info))},
-                "responses": copy.deepcopy(responses),
-                "draft_lists": copy.deepcopy(draft_lists)}
+        return {"pending": {target: copy.deepcopy(info) for target, info in pending.items()
+                            if isinstance(target, str) and isinstance(info, dict) and info.get("turns", 0) <= 0},
+                "responses": copy.deepcopy(responses)}
 
     def _apply_country_diplomacy(self, country_id, command):
         lifecycle.apply_draft(self.world.nation_data, country_id,
-                              command["pending"], command["responses"], command["draft_lists"])
+                              command["pending"], command["responses"])
 
     def _validate_country_diplomacy(self, country_id: str, command: dict[str, Any]) -> dict[str, Any]:
         """Validate only this country's unprocessed diplomatic draft.
@@ -692,10 +648,9 @@ class PlayerActions:
         self._country(country_id)
         pending = command.get("pending", {})
         responses = command.get("responses", {})
-        draft_lists = command.get("draft_lists", {})
-        if not all(isinstance(value, dict) for value in (pending, responses, draft_lists)):
+        if not all(isinstance(value, dict) for value in (pending, responses)):
             raise PlayerActionError("Invalid diplomacy draft.")
-        if any(len(value) > 100 for value in (pending, responses, draft_lists)):
+        if any(len(value) > 100 for value in (pending, responses)):
             raise PlayerActionError("Too many diplomatic actions in one turn.")
         allowed_actions = set(UNILATERAL_ACTIONS) | set(BILATERAL_ACTIONS)
 
@@ -719,9 +674,7 @@ class PlayerActions:
             target_ok(target, action)
             if not isinstance(action, str) or len(action) > 4500:
                 raise PlayerActionError("Invalid diplomatic action.")
-            if action.startswith("MSG:"):
-                text(action[4:], "message")
-            elif action not in allowed_actions:
+            if action not in allowed_actions:
                 raise PlayerActionError("Unknown diplomatic action.")
             leadership_error = queries.faction_request_leadership_error(
                 country_id, target, action, self.world.nation_data)
@@ -741,16 +694,6 @@ class PlayerActions:
                 if len(encoded) > 50_000:
                     raise PlayerActionError("Diplomacy terms are too large.")
                 entry["parameters"] = copy.deepcopy(info["parameters"])
-            if action == diplomacy_messages.FORWARD_ACTION:
-                try:
-                    entry.update(diplomacy_messages.canonical_forward_fields(self.world.nation_data, country_id, info))
-                except ValueError as error:
-                    raise PlayerActionError(str(error)) from error
-                original = diplomacy_messages.get_pending(self.world.nation_data, country_id, target)
-                if original.get("turns", 0) > 0 and original.get("action", "").startswith("MSG:"):
-                    if info.get("request_id") != original["request_id"]:
-                        raise PlayerActionError("That forward refers to an expired message. Reload the current turn.")
-                    entry["request_id"] = original["request_id"]
             canonical_pending[target] = entry
 
         canonical_responses = {}
@@ -796,17 +739,7 @@ class PlayerActions:
                     entry["action"] = peace_scope.action_for(agreement)
                 entry["parameters"] = agreement
 
-        canonical_lists = {}
-        for target, messages in draft_lists.items():
-            target_ok(target)
-            if (not isinstance(messages, list) or
-                    any(not isinstance(message, str) or
-                        any(ord(character) < 32 and character not in "\n\t" for character in message)
-                        for message in messages)):
-                raise PlayerActionError("Invalid diplomatic message draft.")
-            canonical_lists[target] = list(messages)
-        return {"pending": canonical_pending,
-                "responses": canonical_responses, "draft_lists": canonical_lists}
+        return {"pending": canonical_pending, "responses": canonical_responses}
 
     def _province(self, province_id: Any):
         try:

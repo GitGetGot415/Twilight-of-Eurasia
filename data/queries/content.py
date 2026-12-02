@@ -1,7 +1,5 @@
 """Cached game content and settings: JSON cache, libraries, scenario flags, settings, keybinds, music choices, and historical leader timelines."""
 
-import re
-from data.platform import CHARACTERS_DIR, CUSTOM_SUBDIR
 import data.constants as c
 import json
 import os
@@ -26,7 +24,6 @@ _JSON_CACHE = {
     "active_albums": {"path": c.ACTIVE_ALBUMS_PATH, "data": None, "default": "active_albums.json"},
     "shuffle_disabled_tracks": {"path": c.SHUFFLE_DISABLED_TRACKS_PATH, "data": None, "default": "shuffle_disabled_tracks.json"},
     "starting_song": {"path": c.STARTING_SONG_PATH, "data": None, "default": "starting_song.json"},
-    "hildehrand_choice": {"path": c.HILDEHRAND_CHOICE_PATH, "data": None, "default": "hildehrand_choice.json"},
     "historical_leaders": {"path": c.HISTORICAL_LEADERS_PATH, "data": None},
     "ai_responses": {"path": c.AI_RESPONSES_PATH, "data": None},
 }
@@ -284,22 +281,6 @@ def save_global_settings(controller):
     keybind_io.save_settings_values(controller.keybinds, settings_schema.from_controller(controller))
 
 
-def get_ai_threads():
-    """How many LLM requests to keep in flight, defaulting by provider.
-
-    An explicit slider setting always wins. Without one, a hosted provider gets
-    the parallel default and a local Ollama gets one -- four concurrent
-    generations against a single local model make the whole batch slower, not
-    faster.
-    """
-    saved = queries.get_settings().get("ai_threads")
-    if saved:
-        return saved
-
-    from map_logic.ai import ai_settings
-    return c.DEFAULT_AI_THREADS_LOCAL if ai_settings.get_ai_mode() == "OLLAMA" else c.DEFAULT_AI_THREADS
-
-
 def get_settings(): return _load_cached_json("settings")
 
 
@@ -458,98 +439,7 @@ def get_starting_song():
 
 
 #: Fallback portrait -- the game's original default look.
-DEFAULT_PORTRAIT = starting_defaults.get_starting_value("hildehrand_choice.json", "variant")
-DEFAULT_PORTRAIT_DITHERING = starting_defaults.get_starting_value("hildehrand_choice.json", "gradient_dithering")
-
-#: Extensions accepted both when scanning assets/characters/ and when
-#: importing a new custom portrait. Broader than the curated set's plain
-#: .png so a photo dragged in from Downloads doesn't need converting first.
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg")
-
-_DIGIT_RE = re.compile(r"(\d+)")
-# Lower-cased for the comparison in is_custom_portrait() below: Windows'
-# filesystem is case-insensitive, so os.walk() can (and, on at least one
-# real machine, does) hand back the on-disk folder as "custom" even though
-# it was created by writing to a path spelled "Custom" -- a case-sensitive
-# prefix check against CUSTOM_SUBDIR would then silently fail to recognise
-# a real custom portrait as custom at all.
-_CUSTOM_PREFIX_LOWER = f"{CUSTOM_SUBDIR.lower()}/"
-
-
-def _natural_key(path):
-    """Sorts "Hildehrand/F/2.png" before "Hildehrand/F/10.png" -- plain string
-    sorting would put "10" before "2"."""
-    return [int(part) if part.isdigit() else part.lower() for part in _DIGIT_RE.split(path)]
-
-
-def is_custom_portrait(rel_path):
-    """True for anything imported via the "+ Add New" tile (assets/characters/Custom/...).
-
-    Compares case-insensitively -- see the _CUSTOM_PREFIX_LOWER comment above."""
-    return rel_path.replace(os.sep, "/").lower().startswith(_CUSTOM_PREFIX_LOWER)
-
-
-def discover_character_images():
-    """Every image under assets/characters/, recursively, as forward-slash
-    paths relative to CHARACTERS_DIR (e.g. "Hildehrand/F/2.png").
-
-    Custom (user-imported) portraits are sorted first among themselves, ahead
-    of the curated set, so a newly-added photo doesn't get lost several pages
-    into an alphabetical scan."""
-    results = []
-    if not os.path.isdir(CHARACTERS_DIR):
-        return results
-    for dirpath, _dirs, files in os.walk(CHARACTERS_DIR):
-        for name in files:
-            if name.lower().endswith(IMAGE_EXTENSIONS):
-                rel = os.path.relpath(os.path.join(dirpath, name), CHARACTERS_DIR)
-                results.append(rel.replace(os.sep, "/"))
-    custom = sorted((p for p in results if is_custom_portrait(p)), key=_natural_key)
-    curated = sorted((p for p in results if not is_custom_portrait(p)), key=_natural_key)
-    return custom + curated
-
-
-def get_hildehrand_choice():
-    """Returns the remembered menu portrait, as a path relative to
-    assets/characters/. Use the distribution default if unset or if the
-    remembered file no longer exists."""
-    data = _load_cached_json("hildehrand_choice")
-    variant = data.get("variant") if isinstance(data, dict) else None
-    return variant if variant in discover_character_images() else starting_defaults.get_starting_value("hildehrand_choice.json", "variant")
-
-
-def get_hildehrand_gradient():
-    """Returns (enabled, strength, stepped, bands) for the menu portrait's button gradient.
-    Missing saved values use starting_defaults.json."""
-    data = _load_cached_json("hildehrand_choice")
-    if not isinstance(data, dict):
-        data = {}
-    defaults = starting_defaults.get_starting_default("hildehrand_choice.json")
-    strength = data.get("gradient_strength", defaults["gradient_strength"])
-    strength = max(0.0, min(float(strength), c.HILDEHRAND_GRADIENT_MAX_STRENGTH))
-    stepped = bool(data.get("gradient_stepped", defaults["gradient_stepped"]))
-    bands = int(data.get("gradient_bands", defaults["gradient_bands"]))
-    bands = max(c.HILDEHRAND_GRADIENT_MIN_BANDS, min(bands, c.HILDEHRAND_GRADIENT_MAX_BANDS))
-    return bool(data.get("gradient", defaults["gradient"])), strength, stepped, bands
-
-
-def get_hildehrand_dithering():
-    """Read portrait dithering, or use the default when it is not saved."""
-    data = _load_cached_json("hildehrand_choice")
-    default = starting_defaults.get_starting_value("hildehrand_choice.json", "gradient_dithering")
-    return bool(data.get("gradient_dithering", default)) if isinstance(data, dict) else default
-
-
-def save_hildehrand_portrait(variant, gradient, gradient_strength, gradient_stepped,
-                             gradient_bands, *, gradient_dithering=None):
-    """Remembers the menu portrait and its gradient: on or off, strength, and stepped or smooth, and band count."""
-    if gradient_dithering is None:
-        gradient_dithering = starting_defaults.get_starting_value("hildehrand_choice.json", "gradient_dithering")
-    save_cached_json("hildehrand_choice", {"variant": variant, "gradient": gradient,
-                                           "gradient_strength": gradient_strength,
-                                           "gradient_stepped": gradient_stepped,
-                                           "gradient_bands": gradient_bands,
-                                           "gradient_dithering": gradient_dithering})
 
 
 def get_research_years(*, context=None):

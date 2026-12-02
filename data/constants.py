@@ -247,19 +247,6 @@ DEFAULT_FREE_REPAIRS = get_starting_value("scenario_settings.json", "free_repair
 MENU_BOTTOM_TEXT_LINK_COLOR = (150, 200, 255)
 
 
-# AI Default Models
-DEFAULT_GEMINI_MODEL = get_starting_value("settings_config.json", "gemini_model")
-DEFAULT_CHATGPT_MODEL = get_starting_value("settings_config.json", "chatgpt_model")
-DEFAULT_CLAUDE_MODEL = get_starting_value("settings_config.json", "claude_model")
-DEFAULT_OLLAMA_MODEL = get_starting_value("settings_config.json", "ollama_model")
-DEFAULT_DEEPSEEK_MODEL = get_starting_value("settings_config.json", "deepseek_model")
-DEFAULT_KIMI_MODEL = get_starting_value("settings_config.json", "kimi_model")
-DEFAULT_OPENROUTER_MODEL = get_starting_value("settings_config.json", "openrouter_model")
-
-
-# Models that safely support Ollama's strict JSON grammar engine
-OLLAMA_JSON_SUPPORTED_MODELS = ["llama", "mistral", "phi", "gemma"]
-
 # ==========================================
 # STARTING BUILDINGS
 # ==========================================
@@ -327,24 +314,12 @@ BOTTOM_BAR_UI_CENTER_Y = SCREEN_HEIGHT - 50
 # --- Province Menu UI Layout (X, Y, Width, Height) ---
 PROVINCE_UI = {
     # Keep the diplomatic summary compact enough to leave a dedicated button
-    # beneath it for inspecting the selected foreign country's politics.
     "diplomatic_box": (10, 150, 140, 390),
-    "foreign_politics_button": (10, 550, 140, 40),
-    "mail_box": (400, 300, 150, 300)
 }
 
 # ==========================================
 # SETTINGS
 # ==========================================
-
-DEFAULT_AI_MODE = get_starting_value("settings_config.json", "ai_mode") # LLM AI is opt-in; off until the player picks a provider
-AI_MODE_REENABLE_FALLBACK = get_starting_value("ai_defaults", "reenable_mode") # Provider selected when re-enabling AI from OFF with no prior mode
-# How many LLM requests a turn's batch has in flight at once, when the player
-# hasn't moved the slider. A hosted provider answers concurrent requests
-# independently, so fanning out is close to free throughput; a local Ollama is
-# one model on one GPU, and four concurrent generations there just thrash it.
-DEFAULT_AI_THREADS = get_starting_value("settings_config.json", "ai_threads")
-DEFAULT_AI_THREADS_LOCAL = get_starting_value("ai_defaults", "local_threads")
 
 TARGET_FPS = get_starting_value("settings_config.json", "target_fps")
 
@@ -563,7 +538,6 @@ SIZES = {
     "thin": (150, 30),
     "ai_opinion": (100, 30),
     "puppet_option": (100, 30),
-    "edit_portrait": (120, 30),
     "character_portrait_tile": (190, 190),
     "automation_option": (200, 30),
     # Compact Orders roster: three header controls and six icon commands per row.
@@ -978,75 +952,9 @@ AI_WEAK_NEIGHBOR_STRENGTH_RATIO = 0.60 # Target must be this much weaker (e.g. 6
 AI_NEARBY_SEA_TILES = 3 # Longest water crossing considered nearby for AI claims and wars
 
 # ==========================================
-# POLITICS (map_logic/politics.py, map_logic/ai/ai_politics.py)
-# ==========================================
-# Four axes in two groups, each moving independently once per processed turn:
-#   Civilian: Political (libertarian / authoritarian), Economic (planned / market)
-#   Military: Quality (numerous / professional), Strategy (offensive / defensive)
-
-POLITICS_MIN = -10              # libertarian / planned / numerous / offensive
-POLITICS_MAX = 10               # authoritarian / market / professional / defensive
-POLITICS_START = 0              # the centre of every axis
-POLITICS_STEP = 1               # distance per processed turn on each axis
-
-# Every axis effect, as (value at POLITICS_MIN, value at POLITICS_MAX). A
-# position between the ends interpolates linearly. Effect names are unique
-# across axes, so a name alone identifies its axis.
-POLITICS_AXIS_EFFECTS = {
-    "political": {
-        "coring_turns": (10, -10),          # added to the scenario's coring turns
-        "coring_cost": (1.2, 0.8),
-        "remove_core_cost": (1.2, 0.8),     # removing cores keeps its scenario turns
-        "research": (1.5, 0.5),             # normal research; funded research bypasses it
-        "reputation": (10, -10),            # added to every other country's opinion of this one
-    },
-    "economic": {
-        "factory_output": (0.8, 1.2),       # factories (group "industry") only, on any territory
-        "deposit_output": (0.8, 1.2),       # natural resource deposits only
-        "building_cost": (0.7, 1.3),        # every building except forts
-        "non_core_province_output": (2.0, 0.0),  # multiplies NON_CORE_MULTIPLIERS on tiles and deposits; not buildings
-        "non_core_building_output": (0.6, 0.4),  # every building's output on non-core territory
-    },
-    "quality": {
-        "damage": (0.8, 1.2),
-        "tile_manpower": (1.5, 0.5),        # core and non-core province tiles only
-        "unit_upkeep": (0.5, 1.5),          # the whole upkeep bill: manpower, materials and fuel
-        "max_health": (0.8, 1.2),
-        "research_year_months": (-10, 10),  # the ahead-of-time penalty treats the date as this many months later
-    },
-    "strategy": {
-        "aircraft_range": (1.2, 0.8),
-        # Core and non-core damage are separate so two countries with different
-        # strategies each keep their own modifier in either one's territory.
-        "core_territory_damage": (1.0, 1.2),
-        "non_core_territory_damage": (1.0, 0.8),
-        "defense": (0.9, 1.1),              # unit defense and fort defense
-        "fort_cost": (1.5, 0.5),
-    },
-}
-# ==========================================
-# LLM DIRECTOR (map_logic/ai/ai_director.py)
-# ==========================================
-# The immersion levels, in order. MAJOR sits between FULL and ABSOLUTE: the
-# model drives the countries a player actually notices, which is great-power
-# diplomacy at a fraction of what ABSOLUTE costs.
-AI_IMMERSION_LEVELS = ("LITE", "FULL", "MAJOR", "ABSOLUTE")
-
-
-# An action the model pushed for while answering a proposal is filed rather than
-# executed, and reconsidered next turn against the ordinary rules. True restores
-# the old behaviour, where such an action skipped every war prerequisite.
-AI_LLM_DIRECT_RETALIATION = False
-AI_REQUEST_REASON_LENGTH = 120
-
-# ==========================================
-# LETTERS AND NOTEBOOKS
-# (map_logic/ai/ai_letters.py)
-# ==========================================
-# The largest opinion change one letter or one reply can cause, in either
-# direction, on the -200 to 200 relation scale.
-AI_OPINION_CHANGE_MAX = 20
-
+NON_CORE_BUILDING_OUTPUT = 0.5
+CORE_TERRITORY_DAMAGE = 1.1
+NON_CORE_TERRITORY_DAMAGE = 0.9
 
 TURNS_TO_WAIT_BEFORE_WAR = get_starting_value("scenario_settings.json", "turns_to_wait_before_war") # Turns the AI waits before declaring wars
 AI_WAR_DECLARATION_CHANCE = get_starting_value("scenario_settings.json", "ai_war_declaration_chance") # Chance to declare war when conditions are met
@@ -1294,17 +1202,6 @@ SETTINGS_CONFIG_PATH = "data/json/settings_config.json"
 ACTIVE_ALBUMS_PATH = "data/json/active_albums.json"
 SHUFFLE_DISABLED_TRACKS_PATH = "data/json/shuffle_disabled_tracks.json"
 STARTING_SONG_PATH = "data/json/starting_song.json"
-HILDEHRAND_CHOICE_PATH = "data/json/hildehrand_choice.json"
-# Menu portrait gradient: strength 1 matches a standard button; the slider runs 0 to the maximum.
-HILDEHRAND_GRADIENT_DEFAULT_ENABLED = get_starting_value("hildehrand_choice.json", "gradient")
-HILDEHRAND_GRADIENT_DEFAULT_STRENGTH = get_starting_value("hildehrand_choice.json", "gradient_strength")
-HILDEHRAND_GRADIENT_MAX_STRENGTH = 3.0
-# Stepped bands instead of fine smooth bands.
-HILDEHRAND_GRADIENT_DEFAULT_STEPPED = get_starting_value("hildehrand_choice.json", "gradient_stepped")
-# Stepped style: how many color bands the portrait gradient has.
-HILDEHRAND_GRADIENT_DEFAULT_BANDS = get_starting_value("hildehrand_choice.json", "gradient_bands")
-HILDEHRAND_GRADIENT_MIN_BANDS = 2
-HILDEHRAND_GRADIENT_MAX_BANDS = 64
 HISTORICAL_LEADERS_PATH = "data/json/historical_leaders.json"
 HISTORICAL_LEADERS_DEFAULT_PATH = "data/json/historical_leaders_DEFAULT.json"
 

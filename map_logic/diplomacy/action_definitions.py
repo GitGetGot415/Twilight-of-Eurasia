@@ -40,7 +40,6 @@ class ActionDefinition:
     proposal_notice: str | None = None
     send_handler: str | None = None
     acceptance_effect: str | None = None
-    retaliation_handler: str | None = None
 
 
 def _check_existing(context, sender, target, action_type, nation_data, sender_data, target_data):
@@ -185,7 +184,7 @@ def _check_leave_faction(context, sender, target, action_type, nation_data, send
 ACTION_DEFINITIONS = {
     "WAR_DECLARATION": ActionDefinition(
         "unilateral", "send", _check_war_declaration,
-        send_handler="_send_war_declaration", retaliation_handler="_retaliate_war_declaration",
+        send_handler="_send_war_declaration",
         lite_response="BETRAYAL",
         proactive_context="declaring war on {target} to reclaim rightful core territory, you are not negotiating",
         unilateral_notice="{sender} has DECLARED WAR on us!",
@@ -199,21 +198,21 @@ ACTION_DEFINITIONS = {
     ),
     "KICK_FACTION_MEMBER": ActionDefinition(
         "unilateral", "send", _check_faction_control,
-        send_handler="_send_kick_member", retaliation_handler="_retaliate_kick_member",
+        send_handler="_send_kick_member",
         announcement=("KICKED_FROM_FACTION", "We will not forget being expelled from the alliance."),
         lite_response="KICKED_FROM_FACTION",
         unilateral_notice="{sender} has expelled us from the faction!",
     ),
     "LEAVE_FACTION": ActionDefinition(
         "unilateral", "send", _check_leave_faction,
-        send_handler="_send_leave_faction", retaliation_handler="_retaliate_leave_faction",
+        send_handler="_send_leave_faction",
         announcement=("FACTION_DEPARTURE_NOTICE", "We have left the faction."),
         lite_response="FACTION_ABANDONED",
         unilateral_notice="{sender} has abandoned our faction!",
     ),
     "DISBAND_FACTION": ActionDefinition(
         "unilateral", "send", _check_faction_control,
-        send_handler="_send_disband_faction", retaliation_handler="_retaliate_disband_faction",
+        send_handler="_send_disband_faction",
         announcement=("FACTION_DISBANDED", "It is a shame to see our alliance broken."),
         lite_response="FACTION_DISBANDED",
         unilateral_notice="{sender} has disbanded our faction!",
@@ -237,7 +236,6 @@ ACTION_DEFINITIONS = {
         send_handler="_send_revoke_military_access",
         announcement="Your military access through our territory has been revoked.",
     ),
-    "FORWARD_MESSAGE": ActionDefinition("unilateral", "send", _check_existing, send_handler="_send_forward"),
     "RECALL_VOLUNTEERS": ActionDefinition(
         "unilateral", "send", _check_existing,
         send_handler="_send_volunteer_recall",
@@ -262,7 +260,7 @@ ACTION_DEFINITIONS = {
     ),
     "JOIN_WARS": ActionDefinition(
         "bilateral", "reply", _check_join_wars,
-        send_handler="_send_join_wars", acceptance_effect="_accept_war_request", retaliation_handler="_retaliate_join_wars",
+        send_handler="_send_join_wars", acceptance_effect="_accept_war_request",
         announcement=("REQUEST_JOIN_WARS", "We request permission to join your ongoing wars."),
         lite_response="ACCEPTED_HELP",
         proactive_context="mobilizing our forces to join your war against {target}",
@@ -279,7 +277,7 @@ ACTION_DEFINITIONS = {
     ),
     "JOIN_FACTION_REQ": ActionDefinition(
         "bilateral", "reply", _check_join_faction_req,
-        send_handler="_send_offer", acceptance_effect="_accept_join_request", retaliation_handler="_retaliate_join_faction_request",
+        send_handler="_send_offer", acceptance_effect="_accept_join_request",
         announcement="We formally request to join your faction.",
         cancelled_by_war=True,
         proactive_context="requesting to join your faction to stand against our mutual enemies",
@@ -287,7 +285,7 @@ ACTION_DEFINITIONS = {
     ),
     "CEASEFIRE": ActionDefinition(
         "bilateral", "reply", _check_ceasefire,
-        send_handler="_send_offer", acceptance_effect="_accept_peace", retaliation_handler="_retaliate_ceasefire",
+        send_handler="_send_offer", acceptance_effect="_accept_peace",
         announcement="We offer terms for a ceasefire.",
         cancelled_by_war=True,
         proactive_context="offering a ceasefire because our nations cannot physically reach each other",
@@ -295,7 +293,7 @@ ACTION_DEFINITIONS = {
     ),
     "CALL_TO_ARMS": ActionDefinition(
         "bilateral", "reply", _check_join_wars,
-        send_handler="_send_announcement", acceptance_effect="_accept_war_request", retaliation_handler="_retaliate_call_to_arms",
+        send_handler="_send_announcement", acceptance_effect="_accept_war_request",
         announcement="We request your aid in our ongoing conflicts!",
         lite_response="ANSWERED_CALL",
         proactive_context="calling you to arms in our war against {target}",
@@ -303,7 +301,7 @@ ACTION_DEFINITIONS = {
     ),
     "CREATE_FACTION": ActionDefinition(
         "bilateral", "reply", _check_create_faction,
-        send_handler="_send_offer", acceptance_effect="_accept_create_faction", retaliation_handler="_retaliate_create_faction",
+        send_handler="_send_offer", acceptance_effect="_accept_create_faction",
         announcement="We propose establishing a new faction together.",
         cancelled_by_war=True,
         proactive_context="proposing to create a new faction together to combat mutual threats",
@@ -375,8 +373,6 @@ def availability(context, sender, target, action, *, phase="draft", scripted=Fal
         return Availability(False, "one of the countries no longer exists")
     if not isinstance(action, str):
         return Availability(False, "invalid diplomatic action")
-    if action.startswith("MSG:"):
-        return Availability(True)
     definition = ACTION_DEFINITIONS.get(action)
     if definition is None:
         return Availability(False, "unknown diplomatic action")

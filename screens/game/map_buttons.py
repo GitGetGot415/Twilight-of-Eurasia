@@ -23,7 +23,6 @@ from screens.editors import menus as editor_menus
 from screens.editors import scripted_events_editor
 from screens.game import map_input, spectator_controls
 from screens.game.focus_tree import open_focus_tree
-from screens.game.politics_screen import Politics_Screen
 from screens.setup import player_setup
 from ui import dialogs
 from ui.bars import resource_hud, top_bar_text
@@ -241,13 +240,12 @@ def _build_editor_buttons(map_screen):
         ("btn_ed_unit", 5.5, "small_square", "grey", "Unit", lambda: editor_menus.select_unit_brush(map_screen), "unit"),
         ("btn_ed_refresh", 6.5, "small", "purple", "Data Refresh", lambda: editor_menus.confirm_editor_data_refresh(map_screen), None),
         ("btn_ed_date", 7, "small_square", "orange", "Set Date", lambda: editor_menus.open_editor_date(map_screen), "clock"),
-        ("btn_ed_edited", 8, "small", "green", "Edited Countries", lambda: editor_menus.open_edited_countries(map_screen), None),
     )
     for attr, slots, size, color, label, callback, icon in bottom_strip:
         appearance = (dict(image=icons.get(icon), show_text=False) if icon else dict(font_preset="normal"))
         setattr(map_screen, attr, Button(EDITOR_BOT_BTN_START_X - EDITOR_BOT_BTN_STEP_X * slots, c.BOTTOM_BAR_UI_CENTER_Y,
                                          size, color, label, callback,
-                                         sound_kind=None if attr == "btn_ed_edited" else "click", **appearance))
+                                         **appearance))
 
     map_screen.btn_ed_bulk.image = pygame.transform.scale_by(icons["stack"], EDITOR_BULK_ICON_SCALE)
 
@@ -406,13 +404,6 @@ def _build_left_bar_buttons(map_screen):
     """The left-hand bar shared by players, spectators, and the map editor."""
     icons = ui_elements.UI_ICONS
 
-    def open_edit_country_action():
-        if map_screen.session.player_country == "Spectator" or map_screen.session.is_editor:
-            editor_menus.spec_select_edit_country(map_screen)
-        elif map_screen.session.player_country and map_screen.session.player_country != "None":
-            map_screen.editing_country = map_screen.session.player_country
-            map_screen.change_state("EDIT_COUNTRY")
-
     # Deferred to execution time to prevent initialization sequence bugs: whether
     # the player is an editor/spectator isn't settled when the buttons are built.
     def editor_or(editor_action, player_state):
@@ -433,18 +424,6 @@ def _build_left_bar_buttons(map_screen):
             map_screen.viewing_research_country = ""
             map_screen.change_state("RESEARCH")
 
-    def politics_callback():
-        """Steer your own compass or author a country's starting coordinates.
-
-        Same split as research_callback: the map editor sets what a nation
-        *starts* at, a player picks which way their own country is heading.
-        """
-        if map_screen.session.is_editor or map_screen.session.player_country == "Spectator":
-            editor_menus.open_politics_editor(map_screen)
-        else:
-            _sub_screen_opener(map_screen, "screens.game.politics_screen",
-                               "Politics_Screen")()
-
     econ_callback = editor_or(editor_menus.open_starting_economy_editor, "ECONOMY")
 
     def msgs_callback():
@@ -453,18 +432,17 @@ def _build_left_bar_buttons(map_screen):
         elif map_screen.session.player_country == "Spectator":
             editor_menus.open_spectator_messages(map_screen)
         else:
-            map_screen.change_state("MESSAGES")
+            map_screen.change_state("DIPLOMACY")
 
     # The left-hand bar: one column, one size, one color, one row per entry.
     # Claims and Puppets route everyone to the native Pygame screen so they can
     # see the map highlights.
     left_bar_buttons = (
-        ("btn_gp_edit", 1, "Identity", "brush", open_edit_country_action),
         ("btn_gp_econ", 2, "Economy",
          "economy(the_economy_of_a_country_to_be_unusually_specific)", econ_callback),
         ("btn_gp_rd", 3, "R&D", "research", research_callback),
-        ("btn_gp_msgs", 4, "Metadata" if map_screen.session.is_editor else "Mail",
-         "core" if map_screen.session.is_editor else "mail", msgs_callback),
+        ("btn_gp_msgs", 4, "Metadata" if map_screen.session.is_editor else "Diplomacy",
+         "core" if map_screen.session.is_editor else "paper", msgs_callback),
         ("btn_gp_save", 5, "Save", "save", map_screen.save_map_data),
         ("btn_gp_settings", 6, "Settings", "settings", lambda: map_screen.change_state("SETTINGS")),
         ("btn_gp_music", 7, "Music", "music", lambda: map_screen.change_state("MUSIC_PLAYER")),
@@ -475,12 +453,11 @@ def _build_left_bar_buttons(map_screen):
          lambda: player_diplomacy_actions.open_puppets_menu(map_screen)),
         ("btn_gp_automation", 11, "Automation", None,
          _sub_screen_opener(map_screen, "screens.game.automation_screen", "Automation_Screen")),
-        ("btn_gp_politics", 12, "Politics", "tophat", politics_callback),
         ("btn_gp_focus", 13, "Focus Trees", None, lambda: open_focus_tree(map_screen)),
     )
     for attr, row, label, icon_name, action in left_bar_buttons:
         sound_kind = {"btn_gp_music": "open_music", "btn_gp_settings": "open_settings",
-                      "btn_gp_rd": "research", "btn_gp_edit": "paper", "btn_gp_claims": "paper",
+                      "btn_gp_rd": "research", "btn_gp_claims": "paper",
                       "btn_gp_puppets": "puppets"}.get(attr, "click")
         if attr == "btn_gp_msgs":
             if map_screen.session.is_editor:
@@ -592,16 +569,6 @@ def _build_province_buttons(map_screen):
                                    lambda f=menu_fn: getattr(spectator_controls, f)(map_screen))
 
 
-def _open_selected_country_politics(map_screen):
-    """Open the selected foreign country's politics as a read-only view."""
-    province = map_screen.selected_province
-    owner = province.get("owner") if province else None
-    if (not owner or owner == map_screen.session.player_country
-            or owner not in map_screen.world.nation_data):
-        return
-    screen_runner._run_pygame_sub_screen(map_screen, Politics_Screen(map_screen, country_id=owner))
-
-
 def _build_general_buttons(map_screen):
     """The tournament host strip and the remaining fixed controls."""
     map_screen.btn_spec_mp_manage = Button(MP_HOST_MANAGE_X, MP_HOST_BTN_Y, MP_HOST_MANAGE_SIZE, "blue", "Manage Players", lambda: manage_players_panel(map_screen))
@@ -662,10 +629,6 @@ def _build_general_buttons(map_screen):
                                               "tiny", "blue", "Details",
                                               lambda: realtime_status_panel.show_details(map_screen),
                                               sound_kind=None)
-    map_screen.btn_view_foreign_politics = Button(
-        *c.PROVINCE_UI["foreign_politics_button"][:2],
-        c.PROVINCE_UI["foreign_politics_button"][2:], "purple", "View Their Politics",
-        lambda: _open_selected_country_politics(map_screen), font_preset="normal")
 
 
 def render_buttons(map_screen):
@@ -687,9 +650,9 @@ def render_buttons(map_screen):
         map_screen.btn_unit_events,
         map_screen.btn_ed_stats, map_screen.btn_ed_load, map_screen.btn_ed_nation, map_screen.btn_ed_brush, map_screen.btn_ed_paint,
         map_screen.btn_ed_core, map_screen.btn_ed_claim, map_screen.btn_ed_autocore, map_screen.btn_ed_resource, map_screen.btn_ed_building,
-        map_screen.btn_ed_unit, map_screen.btn_ed_refresh, map_screen.btn_ed_edited, map_screen.btn_ed_date, map_screen.btn_ed_diplo, map_screen.btn_ed_personality, map_screen.btn_ed_scripts, map_screen.btn_ed_bulk,
-        map_screen.btn_next_turn, map_screen.btn_import_turn, map_screen.btn_skip_ai, map_screen.btn_multi_turn, map_screen.btn_declare_indep, map_screen.btn_gp_edit, map_screen.btn_gp_econ, map_screen.btn_gp_rd, map_screen.btn_gp_msgs,
-        map_screen.btn_gp_save, map_screen.btn_gp_settings, map_screen.btn_gp_music, map_screen.btn_gp_faction, map_screen.btn_gp_claims, map_screen.btn_gp_puppets, map_screen.btn_gp_automation, map_screen.btn_gp_politics, map_screen.btn_gp_focus,
+        map_screen.btn_ed_unit, map_screen.btn_ed_refresh, map_screen.btn_ed_date, map_screen.btn_ed_diplo, map_screen.btn_ed_personality, map_screen.btn_ed_scripts, map_screen.btn_ed_bulk,
+        map_screen.btn_next_turn, map_screen.btn_import_turn, map_screen.btn_skip_ai, map_screen.btn_multi_turn, map_screen.btn_declare_indep, map_screen.btn_gp_econ, map_screen.btn_gp_rd, map_screen.btn_gp_msgs,
+        map_screen.btn_gp_save, map_screen.btn_gp_settings, map_screen.btn_gp_music, map_screen.btn_gp_faction, map_screen.btn_gp_claims, map_screen.btn_gp_puppets, map_screen.btn_gp_automation, map_screen.btn_gp_focus,
         map_screen.btn_go_orders, map_screen.btn_go_battle, map_screen.btn_go_production,
         map_screen.btn_declare_war, map_screen.btn_join_wars, map_screen.btn_call_to_arms, map_screen.btn_fac_invite,
         map_screen.btn_fac_join_req, map_screen.btn_fac_kick, map_screen.btn_fac_create,
@@ -704,7 +667,6 @@ def render_buttons(map_screen):
         map_screen.btn_spec_disband_fac, map_screen.btn_spec_annex, map_screen.btn_spec_delete,
         map_screen.btn_spectator, map_screen.btn_tactical, map_screen.btn_setup_focus_trees, map_screen.btn_setup_scripted_events, map_screen.btn_close_info, map_screen.btn_exit_to_menu, map_screen.btn_realtime_details,
         map_screen.btn_interesting_countries,
-        map_screen.btn_view_foreign_politics,
         map_screen.btn_spec_mp_manage, map_screen.btn_spec_mp_export, map_screen.btn_spec_mp_keys,
         map_screen.slider_camera_tilt, map_screen.slider_num_players
     ]
@@ -968,13 +930,13 @@ def _update_editor_buttons(map_screen, is_sel):
     map_screen.btn_gp_msgs.text = "Metadata"
     map_screen.btn_gp_msgs.image = ui_elements.UI_ICONS.get("core")
     ed_btns = [
-        map_screen.btn_gp_edit, map_screen.btn_gp_econ, map_screen.btn_gp_rd,
+        map_screen.btn_gp_econ, map_screen.btn_gp_rd,
         map_screen.btn_gp_msgs, map_screen.btn_gp_save, map_screen.btn_gp_claims,
         map_screen.btn_ed_stats, map_screen.btn_ed_load, map_screen.btn_ed_nation, map_screen.btn_ed_brush, map_screen.btn_ed_paint, map_screen.btn_ed_core, map_screen.btn_ed_claim,
         map_screen.btn_ed_autocore, map_screen.btn_ed_resource, map_screen.btn_ed_building,
         map_screen.btn_ed_unit, map_screen.btn_ed_refresh, map_screen.btn_ed_bulk,
-        map_screen.btn_ed_date, map_screen.btn_ed_edited, map_screen.btn_ed_diplo, map_screen.btn_ed_personality, map_screen.btn_ed_scripts,
-        map_screen.btn_gp_settings, map_screen.btn_gp_music, map_screen.btn_gp_politics, map_screen.btn_gp_focus,
+        map_screen.btn_ed_date, map_screen.btn_ed_diplo, map_screen.btn_ed_personality, map_screen.btn_ed_scripts,
+        map_screen.btn_gp_settings, map_screen.btn_gp_music, map_screen.btn_gp_focus,
         map_screen.slider_camera_tilt
     ]
     for btn in ed_btns:
@@ -998,7 +960,10 @@ def _update_editor_buttons(map_screen, is_sel):
     # A painted province may be selected, but the editor is not a player
     # nation.  Do not let that selection fall through into the gameplay
     # diplomacy controls, which require a nation_data player record.
-    map_screen.btn_exit_to_menu.visible = True
+    map_screen.btn_exit_to_menu.visible = not map_screen.desktop_editor
+    if map_screen.desktop_editor:
+        map_screen.btn_ed_load.visible = False
+        map_screen.btn_gp_save.visible = False
     map_screen.btn_close_info.visible = is_sel
     map_screen.btn_realtime_details.visible = False
 
@@ -1090,16 +1055,16 @@ def _update_turn_buttons(map_screen, is_sel, is_thinking):
 
 
 def _update_gameplay_buttons(map_screen, is_sel, is_thinking):
-    map_screen.btn_gp_msgs.text = "Mail"
-    map_screen.btn_gp_msgs.image = ui_elements.UI_ICONS.get("mail")
+    map_screen.btn_gp_msgs.text = "Diplomacy"
+    map_screen.btn_gp_msgs.image = ui_elements.UI_ICONS.get("paper")
     viewing_ai = map_screen.session.viewing_ai_moves
     for btn in (map_screen.btn_gp_settings, map_screen.btn_gp_music, map_screen.slider_camera_tilt):
         btn.visible = not is_sel
     country_visible = not is_sel and not (viewing_ai or is_thinking)
-    for btn in (map_screen.btn_gp_edit, map_screen.btn_gp_econ, map_screen.btn_gp_rd,
+    for btn in (map_screen.btn_gp_econ, map_screen.btn_gp_rd,
                 map_screen.btn_gp_msgs, map_screen.btn_gp_save, map_screen.btn_gp_faction,
                 map_screen.btn_gp_claims, map_screen.btn_gp_puppets,
-                map_screen.btn_gp_automation, map_screen.btn_gp_politics):
+                map_screen.btn_gp_automation):
         btn.visible = country_visible
     country = map_screen.session.player_country
     map_screen.btn_gp_focus.visible = country_visible
@@ -1134,7 +1099,6 @@ def _update_gameplay_buttons(map_screen, is_sel, is_thinking):
             map_screen.btn_gp_automation.notification_count = active_count
         else:
             map_screen.btn_gp_automation.notification_count = 0
-        map_screen.btn_gp_edit.set_palette("pink")
 
 
 def _update_spectator_province_buttons(map_screen, owner):
@@ -1496,13 +1460,6 @@ def update_button_states(map_screen):
     map_screen.btn_exit_to_menu.visible = not is_sel
     map_screen.btn_close_info.visible = is_sel
     map_screen.btn_realtime_details.visible = bool(map_screen.session.is_realtime) and not is_sel
-    selected_owner = (map_screen.selected_province or {}).get("owner")
-    map_screen.btn_view_foreign_politics.visible = bool(
-        is_sel and not map_screen.session.is_editor
-        and selected_owner != map_screen.session.player_country
-        and selected_owner in map_screen.world.nation_data
-        and selected_owner not in c.UNPLAYABLE_NATIONS)
-
     if is_sel:
         owner = map_screen.selected_province.get("owner", "Unclaimed")
         if map_screen.session.player_country == "Spectator":

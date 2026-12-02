@@ -1,15 +1,15 @@
 from data.state_access import world_for, session_for
 import asyncio
 from map_logic.diplomacy import diplomacy_processor, treaty_effects
-from map_logic.ai import (ai_movement, ai_research, ai_construction, ai_diplomacy, ai_letters,
-                          scripted_events, ai_handler, ai_llm_runner, ai_world, automation_logic)
+from map_logic.ai import (ai_movement, ai_research, ai_construction, ai_diplomacy,
+                          scripted_events, ai_world, automation_logic)
 from map_logic.system32 import (
     combat_processor,
     movement_processor,
     economy_processor,
     research_processor,
 )
-from map_logic import focus_trees, politics
+from map_logic import focus_trees
 import data.constants as c
 from data import queries
 
@@ -17,14 +17,10 @@ from map_logic.diplomacy import faction_records
 from map_logic.system32 import unit_events, air_processor
 
 
-def _reset_ai_progress(session_state, ai_total, model_total):
-    totals = {"proactive_tasks": ai_total, "movement_tasks": ai_total,
-              "letters": model_total, "proactive_llm_tasks": model_total,
-              "responsive_tasks": model_total}
-    for phase, total in totals.items():
+def _reset_ai_progress(session_state, ai_total):
+    for phase, total in (("proactive_tasks", ai_total), ("movement_tasks", ai_total), ("responsive_tasks", 0)):
         session_state.progress[phase].total = total
         session_state.progress[phase].completed = 0
-    session_state.proactive_llm_tasks = []
 
 
 def initialize_ai_progress(context, *, multi_turn=False):
@@ -37,8 +33,7 @@ def initialize_ai_progress(context, *, multi_turn=False):
     ai_total = len(queries.get_active_ai_nations(context, randomize=not multi_turn))
     if ai_disabled:
         ai_total = 0
-    model_total = -1 if ai_total and not multi_turn and ai_handler.get_ai_mode() != "OFF" else 0
-    _reset_ai_progress(session_for(context), ai_total, model_total)
+    _reset_ai_progress(session_for(context), ai_total)
 
 
 async def prepare_turn(context):
@@ -55,11 +50,6 @@ async def prepare_turn(context):
     session_state.releases_this_turn = {}
     print("\n" + "="*40)
     print("--- [PHASE 1] AI PREPARATION START ---")
-
-    # The turn's model time starts running here, once, and the three phases
-    # below draw shares from the same clock. They used to ask for the budget
-    # separately, each measuring it from its own start, so `45` bought 135.
-    ai_llm_runner.begin_turn(context)
 
     # --- NEW: Check if AI is turned off ---
     ai_disabled = queries.get_scenario_flag("ai_disabled", c.DEFAULT_AI_DISABLED, world_state.scenario_settings)
@@ -79,24 +69,11 @@ async def prepare_turn(context):
         # the finally so nothing can read a stale one next turn.
         context.ai_world = ai_world.build(context)
 
-        director = None
         try:
-            # --- Letters ---
-            # Before the proactive pass, so each nation decides what to propose
-            # with this turn's letters read and its notebook up to date.
-            session_state.loading_status_text = "Writing Letters..."
-            ai_letters.process_letters(context)
-            await asyncio.sleep(0)
-
             # --- Basic Proactive AI & Grand Strategy ---
             print("[SYSTEM] Running Proactive AI...")
-            ai_diplomacy.process_basic_proactive_ai(context)
+            proposals = ai_diplomacy.process_basic_proactive_ai(context)
             await asyncio.sleep(0)
-
-            # The director's menus are complete now. Its requests wait on the
-            # model while research, economy and movement run, and its answers
-            # are recorded and carried out after movement, as before.
-            director = ai_diplomacy.start_proactive_llm_tasks(context)
 
             session_state.loading_status_text = "Running AI Research..."
             print("[SYSTEM] Running AI Research...")
@@ -115,16 +92,8 @@ async def prepare_turn(context):
             ai_movement.process_ai_unit_orders(context)
             await asyncio.sleep(0)
 
-            session_state.loading_status_text = "Drafting Proactive Responses..."
-            print("[SYSTEM] Drafting Proactive Responses...")
-            ai_diplomacy.finish_proactive_llm_tasks(context, director)
-            director = None
-            await asyncio.sleep(0)
+            ai_diplomacy.commit_proposals(context, proposals)
         finally:
-            # A pass that raised before the director's answers were collected
-            # must not leave its requests running.
-            if director is not None:
-                director.close()
             # --- TACTICAL RESTORE ---
             # In a finally because an AI pass that raises used to leave the
             # player's own unit owned by TACTICAL_HIDDEN for the rest of the game.
@@ -138,7 +107,7 @@ async def prepare_turn(context):
     else:
         print("[SYSTEM] AI is OFF. Skipping standard AI actions...")
 
-        _reset_ai_progress(session_state, 0, 0)
+        _reset_ai_progress(session_state, 0)
 
     # --- Process Scripted Events ---
     # Moved here so AI can't immediately issue orders to units spawned by events this turn
@@ -227,14 +196,6 @@ async def _resolve_turn_logic(context): # Renamed from resolve_turn
     days_to_advance = queries.get_days_per_turn(world_state.scenario_settings)
     world_state.time_manager.process_time(days_to_advance)
 
-    # Resolve every axis before combat, income, and research so all three use
-    # the same new compass position. Players choose directions in Politics.
-    # AI countries choose them in prepare_turn.
-    unit_stats_changed = politics.tick(context)
-    if unit_stats_changed:
-        queries.refresh_unit_stats(world_state.map_data, world_state.nation_data,
-                                   queries.get_unit_library(context), owners=unit_stats_changed)
-    
     print("[SYSTEM] Executing Unit Orders & Combat...")
     unit_events.run_step(context, "Unit maintenance", movement_processor.process_unit_maintenance_orders)
     await asyncio.sleep(0)

@@ -61,30 +61,8 @@ class CountrySummaryScreen(Screen):
             f"{scope} damage output: {military['raw_damage_output']:,.2f} "
             f"x {multiplier:.6g} = {military['damage_output']:,.2f}",
             f"{scope} units: {military['unit_count']:,}",
-            f"Quality and policies: {military['political_damage_multiplier']:.3g}x damage",
             f"Conscription bonus: +{military['conscription_damage_bonus']:.2%}",
         ]
-
-    def _politics_lines(self):
-        politics = self.summary["politics"]
-        lines = [f"Political position: {politics['label']} ({politics['value']:+d})"]
-        if politics["drift"] is not None:
-            direction = {-1: "Liberalising", 0: "Holding", 1: "Centralising"}[politics["drift"]]
-            lines.append(f"Political direction: {direction}")
-        lines += [f"Economic position: {politics['economic_label']} ({politics['economic_value']:+d})",
-                  f"Quality position: {politics['quality_label']} ({politics['quality_value']:+d})",
-                  f"Strategy position: {politics['strategy_label']} ({politics['strategy_value']:+d})",
-                  f"Province manpower: {politics['tile_manpower_multiplier']:.2f}x",
-                  f"Factory output: {politics['factory_multiplier']:.2f}x",
-                  f"Base research modifier: {politics['research_multiplier'] - 1.0:+.2%}"]
-        if not politics["policies"]:
-            lines.append("Policies: None")
-        for policy in politics["policies"]:
-            state = policy["status"].lower().capitalize()
-            remaining = policy["turns_remaining"]
-            suffix = f", {remaining} turns remaining" if remaining else ""
-            lines.append(f"{policy['name']}: {state}{suffix}")
-        return lines
 
     def _diplomacy_lines(self):
         diplomacy = self.summary["diplomacy"]
@@ -168,15 +146,13 @@ class CountrySummaryScreen(Screen):
             self._layout_width = c.SCREEN_WIDTH
             self.card_width = (self.scroll.content_rect.width - COLUMN_GAP) // 2
             military = self._card("Military", self._military_lines())
-            politics = self._card("Politics", self._politics_lines())
             economy_lines = (["Income, expenses, and net are per turn."]
                              if self.summary["economy"]["available"] else
                              ["Income, expenses, and stockpiles are private."])
             economy = self._card("Economy", economy_lines, economy=True)
             diplomacy = self._card("Diplomacy", self._diplomacy_lines(), inline=True)
-            self.cards = [(military, 0, 0), (politics, self.card_width + COLUMN_GAP, 0),
-                          (economy, 0, military.get_height() + CARD_GAP),
-                          (diplomacy, self.card_width + COLUMN_GAP, politics.get_height() + CARD_GAP)]
+            self.cards = [(military, 0, 0), (diplomacy, self.card_width + COLUMN_GAP, 0),
+                          (economy, 0, military.get_height() + CARD_GAP)]
             self.content_height = max(y + card.get_height() for card, _x, y in self.cards)
             font = fonts.get("heading1")
             self.heading = font.render(fit_text(

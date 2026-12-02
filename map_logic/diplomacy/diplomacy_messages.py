@@ -1,6 +1,5 @@
 
-from data.state_access import world_for, session_for
-import copy
+from data.state_access import world_for
 import uuid
 
 import data.constants as c
@@ -246,98 +245,6 @@ def clear_response(nation_data, player_name, sender_name):
     return lifecycle.remove_response(responses, sender_name)
 
 
-def save_text_drafts(nation_data, player_name, target_name, drafts):
-    """Save unsent text without replacing a formal action or a message awaiting a reply."""
-    data = nation_data[player_name]
-    draft_lists = data.setdefault("draft_lists", {})
-    existing = get_pending(nation_data, player_name, target_name)
-    action = existing.get("action", "")
-    unsent_text = action.startswith("MSG:") and existing.get("turns", 0) == 0
-    if drafts:
-        # Keep the stored list separate from the screen's editable list.
-        draft_lists[target_name] = list(drafts)
-        if not action or unsent_text:
-            combined = "\n".join(drafts)
-            # Retain request identity, timers, and fields such as cached_members.
-            extra = dict(existing)
-            extra.pop("action", None)
-            extra["message"] = combined
-            set_pending(nation_data, player_name, target_name, f"MSG:{combined}", **extra)
-    else:
-        draft_lists.pop(target_name, None)
-        if unsent_text:
-            clear_pending(nation_data, player_name, target_name)
-
-
-def queue_text_message(nation_data, player_name, target_name, content):
-    if player_name not in nation_data:
-        return "Cannot send messages as this entity."
-        
-    p_data = nation_data[player_name]
-    current_action = get_pending_action(nation_data, player_name, target_name)
-    cur_list = list(p_data.get("draft_lists", {}).get(target_name, []))
-    if not cur_list:
-        # Text-only pending entries can exist without a separate draft list.
-        draft = queries.get_message_draft(player_name, target_name, nation_data)
-        if draft:
-            cur_list = draft.split("\n")
-    if content and content not in cur_list:
-        cur_list.append(content)
-    save_text_drafts(nation_data, player_name, target_name, cur_list)
-
-    if current_action is not None and not current_action.startswith("MSG:"):
-        return "Message draft saved alongside formal action."
-        
-    return "Message draft saved. Will send at end of turn."
-
-def cancel_text_message(nation_data, player_name, target_name):
-    """Safely clears a drafted text message if it hasn't been sent yet."""
-    if player_name not in nation_data:
-        return "No drafted message to clear."
-        
-    current_action = get_pending_action(nation_data, player_name, target_name)
-    has_drafts = bool(nation_data[player_name].get("draft_lists", {}).get(target_name))
-    if has_drafts or (current_action and current_action.startswith("MSG:")
-                      and get_pending(nation_data, player_name, target_name).get("turns", 0) == 0):
-        save_text_drafts(nation_data, player_name, target_name, [])
-        return "Draft cleared."
-    if current_action and current_action.startswith("MSG:"):
-        return "Cannot undo! Message is already in transit."
-    return "No drafted message to clear."
-
-
-# ==========================================
-# FORWARDED MESSAGE ACCESS
-# ==========================================
-
-FORWARD_ACTION = "FORWARD_MESSAGE"
-
-
-def has_queued_forward(request):
-    """Return whether a request holds an unsent forwarded message."""
-    action = request.get("action", "")
-    return action == FORWARD_ACTION or (action.startswith("MSG:") and "forwarded_message" in request)
-
-
-def forward_intent(request):
-    """Export an attached forward without replacing the request awaiting a reply."""
-    return {"action": FORWARD_ACTION, "turns": 0, "timer": 0,
-            "request_id": request["request_id"],
-            "message": request["forwarded_message"]["content"],
-            "forwarded_message": copy.deepcopy(request["forwarded_message"]),
-            "forwarded_source": request["forwarded_source"]}
-
-
-def cancel_queued_forward(nation_data, player_name, target_name):
-    """Remove an unsent forward while retaining any message awaiting a reply."""
-    request = get_pending(nation_data, player_name, target_name)
-    if request.get("action") == FORWARD_ACTION and request.get("turns", 0) == 0:
-        clear_pending(nation_data, player_name, target_name)
-    elif request.get("action", "").startswith("MSG:"):
-        request.pop("forwarded_message", None)
-        request.pop("forwarded_source", None)
-
-
 def is_forwarded(msg):
     """Whether a message carries the engine's forwarding provenance stamp."""
     return isinstance(msg, dict) and msg.get("forwarded") is True
@@ -415,80 +322,6 @@ def conversation_message_text(msg, viewer, nation_data):
     return content
 
 
-def forwarded_details(msg):
-    """Returns the reader-facing provenance fields for a forwarded message.
-
-    Old saves have no forwarding fields, so callers can use this helper without
-    having to distinguish a missing field from a malformed forwarded record.
-    """
-    if not is_forwarded(msg):
-        return None
-    return {
-        "original_sender": msg.get("original_sender") or "Unknown",
-        "original_receiver": msg.get("original_receiver") or "Unknown",
-        "original_date": msg.get("original_date") or "Unknown",
-        "forwarded_by": msg.get("forwarded_by") or msg.get("sender") or "Unknown",
-        "forwarded_at": msg.get("forwarded_at") or msg.get("date") or "Unknown",
-        "forward_chain": msg.get("forward_chain", []),
-    }
-
-
-def queue_forwarded_message(nation_data, player_name, target_name, source_owner,
-                            original_message):
-    """Queues one authenticated forward for the end-of-turn message pass.
-
-    The original record is copied into the pending entry. The sender cannot
-    rewrite its provenance through the compose box, and the delivery pass later
-    creates a fresh forwarding record with a new message/forward id.
-    """
-    if player_name not in nation_data:
-        return "Cannot forward messages as this entity."
-    if target_name not in nation_data or target_name == player_name:
-        return "That country cannot receive this forwarded message."
-    if not isinstance(original_message, dict) or not original_message.get("content", "") or is_system_notice(original_message):
-        return "This message cannot be forwarded."
-
-    pending = get_pending_map(nation_data, player_name, writable=True)
-    existing = pending.get(target_name)
-    if existing is not None:
-        existing_turns = existing.get("turns", 0)
-        is_text = existing.get("action", "").startswith("MSG:")
-        if is_text and has_queued_forward(existing):
-            return "A forwarded message is already queued for this country."
-        if is_text and existing_turns > 0:
-            existing["forwarded_message"] = copy.deepcopy(original_message)
-            existing["forwarded_source"] = source_owner
-            return "Forward queued. It will be sent at the end of the turn."
-        if existing_turns > 0:
-            return "A diplomatic action is already in transit to this country."
-        if not is_text or existing.get("timer", 0) > 0:
-            return "A diplomatic action is already pending with this country."
-        # Text can travel beside the forward through the existing draft channel.
-        # Copy a text-only pending entry there before replacing its action.
-        draft = queries.get_message_draft(player_name, target_name, nation_data)
-        drafts = nation_data[player_name].setdefault("draft_lists", {})
-        if draft and not drafts.get(target_name):
-            drafts[target_name] = draft.split("\n")
-
-    set_pending(nation_data, player_name, target_name, FORWARD_ACTION,
-                message=original_message.get("content", ""),
-                forwarded_message=copy.deepcopy(original_message), forwarded_source=source_owner)
-    return "Forward queued. It will be sent at the end of the turn."
-
-
-def canonical_forward_fields(nation_data, player_name, request):
-    """Resolve imported forward references against the sender's host-owned inbox."""
-    submitted = request.get("forwarded_message")
-    message_id = submitted.get("message_id") if isinstance(submitted, dict) else None
-    if not isinstance(message_id, str) or not message_id:
-        raise ValueError("A forwarded message must reference a received message.")
-    for message in nation_data[player_name].get("inbox", []):
-        if (message.get("message_id") == message_id
-                and not message.get("sender", "").startswith("To: ") and not is_system_notice(message)):
-            return {"forwarded_message": copy.deepcopy(message), "forwarded_source": player_name}
-    raise ValueError("That message is not in the sender's inbox. Reload the current turn.")
-
-
 def _deliver(nation_data, owner, entry):
     """File the message at the top of the nation's saved conversation history."""
     data = nation_data.get(owner)
@@ -499,8 +332,7 @@ def _deliver(nation_data, owner, entry):
     inbox.insert(0, entry)
 
 
-def send_message(context, sender, receiver, content, msg_type="TEXT", extra=None,
-                 llm=False, llm_diagnostic=""):
+def send_message(context, sender, receiver, content, msg_type="DIPLOMACY", extra=None):
     """Delivers one message to the receiver and files a sent copy for the sender.
 
     `extra` is stamped onto both copies. It exists for the terms of a trade: the
@@ -511,11 +343,6 @@ def send_message(context, sender, receiver, content, msg_type="TEXT", extra=None
     serialized wholesale by build_save_dict. The action a message announced
     rides along the same way, for the same reason.
 
-    `llm` records that a model wrote this line rather than the canned table
-    picking one. The two used to be indistinguishable the moment they left
-    ai_evaluation -- the fallback is substituted by dict.get's default and
-    travels the identical path -- so there was no way to see which of the
-    things a country said it had actually thought of.
     """
     world_state = world_for(context)
     nation_data = world_state.nation_data
@@ -528,8 +355,6 @@ def send_message(context, sender, receiver, content, msg_type="TEXT", extra=None
                  "message_id", "system_notice"}
     stamp = {key: value for key, value in (extra or {}).items()
              if key not in protected}
-    if llm:
-        stamp["llm"] = True
 
     message_id = uuid.uuid4().hex
 
@@ -541,12 +366,6 @@ def send_message(context, sender, receiver, content, msg_type="TEXT", extra=None
     }
     incoming.update(stamp)
     _deliver(nation_data, receiver, incoming)
-    if llm_diagnostic and nation_data.get(receiver):
-        diagnostics = nation_data[receiver].setdefault(LLM_REPLY_DIAGNOSTICS_FIELD, {})
-        if not isinstance(diagnostics, dict):
-            diagnostics = nation_data[receiver][LLM_REPLY_DIAGNOSTICS_FIELD] = {}
-        diagnostics[message_id] = {"turn": world_state.time_manager.total_turns, "reason": llm_diagnostic}
-
     # 2. Save a "Sent" copy to the sender's inbox
     outgoing = {
         "sender": f"To: {receiver}", "content": content, "type": msg_type,
@@ -556,13 +375,6 @@ def send_message(context, sender, receiver, content, msg_type="TEXT", extra=None
     outgoing.update(stamp)
     _deliver(nation_data, sender, outgoing)
     return incoming
-
-
-def llm_reply_diagnostic(country, message):
-    diagnostics = country.get(LLM_REPLY_DIAGNOSTICS_FIELD) or {}
-    record = diagnostics.get(message.get("message_id"), {}) if isinstance(diagnostics, dict) else {}
-    reason = record.get("reason") if isinstance(record, dict) else None
-    return reason if isinstance(reason, str) else ""
 
 
 def _system_notice_entry(world, content, action, related_action):
@@ -589,60 +401,6 @@ def send_release_notice(context, receiver, content, *, action):
     _deliver(world.nation_data, receiver, dict(entry, sender=GAME_NOTICE_CONTACT))
 
 
-def forward_message(context, sender, receiver, original_message, source_owner=None):
-    """Delivers a forwarded copy with immutable, visible provenance metadata.
-
-    `sender` is the country doing the forwarding, while `original_sender` is
-    retained from the first message in the chain. Action/terms/LLM metadata are
-    carried over so a forwarded war declaration or treaty remains machine-
-    readable to the next country.
-    """
-    world_state = world_for(context)
-    if not isinstance(original_message, dict) or is_system_notice(original_message):
-        return None
-    content = original_message.get("content", "")
-    if not content:
-        return None
-
-    source_message_id = original_message["message_id"]
-
-    was_forwarded = is_forwarded(original_message)
-    original_sender = (original_message.get("original_sender")
-                       if was_forwarded else original_message.get("sender")) or "Unknown"
-    original_date = (original_message.get("original_date")
-                     if was_forwarded else original_message.get("date")) or "Unknown"
-    original_receiver = (original_message.get("original_receiver")
-                         if was_forwarded else (source_owner or sender)) or "Unknown"
-
-    forward_chain = copy.deepcopy(original_message.get("forward_chain", [])) if was_forwarded else []
-    if not isinstance(forward_chain, list):
-        forward_chain = []
-    date_str = world_state.time_manager.get_date_string()
-    forward_chain.append({"country": sender, "date": date_str})
-
-    extra = {
-        "forwarded": True,
-        "forward_id": uuid.uuid4().hex,
-        "original_sender": original_sender,
-        "original_receiver": original_receiver,
-        "original_date": original_date,
-        "forwarded_by": sender,
-        "forwarded_at": date_str,
-        "forwarded_from_message_id": source_message_id,
-        "forward_chain": forward_chain,
-    }
-    for key in ("action", "parameters"):
-        if key in original_message:
-            extra[key] = copy.deepcopy(original_message[key])
-
-    return send_message(context, sender, receiver, content,
-                        original_message.get("type", "TEXT"), extra=extra,
-                        llm=bool(original_message.get("llm")))
-
-# ==========================================
-# OUTGOING ANNOUNCEMENTS
-# ==========================================
-
 def announcement_for(action, custom_msg=""):
     """The line an outgoing action announces itself with.
 
@@ -666,7 +424,7 @@ def announcement_for(action, custom_msg=""):
 
 
 def send_treaty_message(context, sender, receiver, action, custom_msg="", parameters=None,
-                        llm=False, note=""):
+                        note=""):
     """Announces an outgoing diplomatic action to its recipient.
 
     A trade's `parameters` ride along on the message so its terms survive the
@@ -688,7 +446,7 @@ def send_treaty_message(context, sender, receiver, action, custom_msg="", parame
     body = announcement_for(action, custom_msg)
     if note:
         body = f"{body}\n\n\"{note}\""
-    send_message(context, sender, receiver, body, "DIPLOMACY", extra=extra, llm=llm)
+    send_message(context, sender, receiver, body, "DIPLOMACY", extra=extra)
 
 
 def message_category(msg):

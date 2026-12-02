@@ -23,7 +23,7 @@ def editor_save_path(name):
     return path
 
 
-async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None):
+async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None, geometry=None):
     """Saves logical data and visual state. Runs as a background coroutine (see
     data.platform.run_background) so a 'Saving...' screen can be shown instead
     of freezing the window while a large history.json/images are written."""
@@ -56,7 +56,7 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
         # map_data.json now carries the full current province state. Keep the
         # separate meta.json province block only in multiplayer snapshots.
         save_dict = queries.build_save_dict(
-            self, include_provinces=False, compact_nations=True, include_local_preferences=True)
+            self, include_provinces=False, compact_nations=True)
         self.session.progress["save"].completed = 1
         await asyncio.sleep(0)
 
@@ -68,8 +68,11 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
         await asyncio.sleep(0)
 
         # Structural map and current province state, so the save is self-contained.
+        if geometry is None:
+            geometry = (queries.build_map_data_save(self), self.id_map)
+        provinces, id_map = geometry
         with open(os.path.join(save_path, "map_data.json"), "w") as f:
-            f.write(history_io.dump_save_text(queries.build_map_data_save(self)))
+            f.write(history_io.dump_save_text(provinces))
         self.session.progress["save"].completed = 3
         await asyncio.sleep(0)
 
@@ -92,7 +95,7 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
         # overwriting an older save, and persist only the required map images.
         remove_optional_layer_files(save_path)
         pygame.image.save(self.terrain_map, os.path.join(save_path, "terrain.png"))
-        pygame.image.save(self.id_map, os.path.join(save_path, "id_map.png"))
+        pygame.image.save(id_map, os.path.join(save_path, "id_map.png"))
         self.session.progress["save"].completed = 5
 
         # Web builds restore both saved games and custom scenarios at startup.

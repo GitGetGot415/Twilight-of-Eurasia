@@ -9,7 +9,7 @@ import data.constants as c
 from data import queries
 from data.state_access import world_for, session_for
 from map_logic import scenario_options, scenario_rules
-from map_logic.ai import ai_handler, ai_prompts
+from map_logic.ai import ai_prompts
 from map_logic.diplomacy import diplomacy_lifecycle as lifecycle
 from map_logic.diplomacy import diplomacy_messages, global_rules, volunteers
 from map_logic.diplomacy.diplomacy_processor import action_is_legal
@@ -151,7 +151,7 @@ def _shared_condition(rule):
     return Condition(evaluate, "scenario_rule", "", rule)
 
 
-SHARED_CONDITION_IDS = ("research_level", "resource_reserve", "political_position", "date",
+SHARED_CONDITION_IDS = ("research_level", "resource_reserve", "date",
                         "owns_province", "has_claim", "owns_building")
 
 
@@ -384,17 +384,6 @@ def _send_request(run, nation, pending, target, act, action):
         "message": custom_message,
         "scripted": True,
     })
-    if act.get("ai_generate", False):
-        # Generated here rather than queued. Scripted events run *after* the LLM
-        # pass, so anything appended to its task list is never picked up. There
-        # are only ever a handful of these in a turn, so an inline call costs
-        # little and makes the option real.
-        generated = ai_handler.generate_proactive_text(
-            run.world.nation_data, run.active_nations, nation, target,
-            ai_prompts.get_proactive_action_context(action, target),
-            run.human_players, ai_handler.CURRENT_TURN_ID,
-            current_date=run.world.time_manager.get_date_string())
-        pending[target]["message"] = generated or custom_message or "We have sent a diplomatic missive."
 
 
 @dataclass(frozen=True)
@@ -448,10 +437,6 @@ def _response(action, verdict, *, help_text=""):
     return Action(_for_each_target(answer), field, help_text, (action, verdict))
 
 
-def _send_custom_message(run, nation, pending, target, act):
-    _send_request(run, nation, pending, target, act, f"MSG:{act.get('message', '')}")
-
-
 def _edit(key, field, *, help_text=""):
     return Action(partial(_edit_field, field=key), field, help_text, edits_identity=True)
 
@@ -468,7 +453,6 @@ ACTIONS = {
     'Accept Proposal': _response(None, diplomacy_messages.RESPONSE_ACCEPT, help_text='Accept / Reject Proposal: Responds to a pending diplomatic request'),
     'Reject Proposal': _response(None, diplomacy_messages.RESPONSE_REJECT),
     'Send Ceasefire': _request("CEASEFIRE", help_text='Send Ceasefire: Offers peace to the target'),
-    'Send Custom Message': Action(_for_each_target(_send_custom_message), "message", help_text='Send Custom Message: Sends a text message to the target'),
     'Queue Claims': Action(_queue_claims, 'provinces', help_text='Queue Claims: Begins fabricating claims on the selected provinces.'),
     'Revoke Claims': Action(_revoke_claims, 'provinces', help_text='Revoke Claims: Removes claims on the selected provinces.'),
     'Revoke All Claims': Action(_revoke_all_claims, 'target', help_text='Revoke All Claims: Removes ALL claims held by the target nation'),

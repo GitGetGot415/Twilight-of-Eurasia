@@ -23,7 +23,6 @@ from data.platform import IS_WEB, browser_fetch_text, run_background
 from ui.rendering.font_manager import fonts
 from ui.rendering.standalone_background import StandaloneBackground
 
-from ui.dialogs.character_select_screen import CHARACTERS_DIR
 from ui import dialogs
 
 MENU_BOTTOM_TEXT_COLOR = (255, 255, 255)
@@ -267,25 +266,12 @@ def _ease_out_expo(t):
 def _lerp(a, b, t):
     return a + (b - a) * t
 
-def _load_scaled_image(path, factor):
-    """Loads a PNG and scales it by `factor` with nearest-neighbour scaling,
-    which keeps pixel art crisp instead of the blur smoothscale would add."""
-    raw = pygame.image.load(path).convert_alpha()
-    size = (int(raw.get_width() * factor), int(raw.get_height() * factor))
-    return pygame.transform.scale(raw, size)
-
 class Menu(Screen):
     # Intro animation timings, in ms. Title drops from above, sign slides in
     # from the right. Center buttons rise together with their panel.
     # Other controls and bottom text keep their separate entrance timings.
     TITLE_INTRO_MS = 900
     SIGN_INTRO_MS = 900
-    # Hildehrand slides in from the left, just slightly after the sign starts
-    # sliding in from the right, so the two don't read as one flat block
-    # arriving together.
-    HILDEHRAND_INTRO_DELAY_MS = 150
-    # Nearest-neighbour upscale applied to whichever character portrait is picked.
-    HILDEHRAND_SCALE = 2
     BUTTON_INTRO_DURATION_MS = 500
     BUTTON_INTRO_CASCADE_MS = 650
     INTRO_SLIDE_START_MARGIN = 40
@@ -320,33 +306,13 @@ class Menu(Screen):
                                     if self.is_standalone else None)
         self.standalone_background = StandaloneBackground(standalone_settings) if self.is_standalone else None
 
-        # Hildehrand stands near the left edge of the screen, scaled the same
-        # nearest-neighbour way as The Sign.png (not smoothscale) so the
-        # pixel art stays crisp instead of blurring. The portrait is anchored
-        # by its BOTTOM-LEFT corner rather than its center: every portrait
-        # grows up-and-right from this one fixed point, so a short/narrow
-        # image never looks like it's floating above the ground, and a
-        # tall/wide one never sinks through the floor or gets cut off past
-        # the edge of the screen.
-        #
-        # --- EDIT THESE TWO NUMBERS TO MOVE HILDEHRAND ---
-        hildehrand_anchor_x = 25   # distance from the left edge of the screen
-        hildehrand_anchor_y = (c.SCREEN_HEIGHT // 2) + 120   # the "floor" line the feet rest on
-        self._hildehrand_anchor_bottomleft = (hildehrand_anchor_x, hildehrand_anchor_y)
-
         if self.is_standalone:
             # A standalone game's menu draws only its chosen background: no sign, ground, or portrait.
             self.sign_image = self.sign_rect = None
             self.right_ground_image = self.right_ground_rect = None
             self.left_ground_image = self.left_ground_rect = None
-            self.hildehrand_image = None
         else:
             self._load_scenery()
-
-        self._hildehrand_draw_pos = (
-            self.hildehrand_image.get_rect(bottomleft=self._hildehrand_anchor_bottomleft).topleft
-            if self.hildehrand_image else self._hildehrand_anchor_bottomleft
-        )
 
         self.title_image = self.title_rect = None
         # A standalone game's menu shows no title. Its Credits screen names Greater Diplomacy 5.
@@ -494,23 +460,6 @@ class Menu(Screen):
         )
         self.elements.append(self.refresh_btn)
 
-        # Small button beneath Hildehrand that opens the portrait editor: the
-        # picker for any portrait under assets/characters/ plus the gradient.
-        # Positioned off a fixed spot, not the image itself, so it never moves
-        # when a taller or shorter portrait gets picked.
-        self.edit_portrait_btn = Button(
-            50,
-            500,
-            "edit_portrait",
-            "purple",
-            "Edit Portrait",
-            lambda: self.go_to("EDIT_PORTRAIT"),
-            font_preset="small",
-        )
-        # A standalone game has no portrait to edit.
-        if not self.is_standalone:
-            self.elements.append(self.edit_portrait_btn)
-
         # Exit lives in the top-right corner on desktop builds and uses the
         # shared modal dialog so the game is never closed accidentally by a
         # single click. Browsers cannot close their own tab, so omit this
@@ -535,8 +484,7 @@ class Menu(Screen):
 
         # These controls skip the rise-from-bottom cascade below and instead
         # slide in horizontally: the refresh and exit buttons from the right,
-        # alongside the sign and in the top corner respectively, and the
-        # portrait edit button from the left, alongside Hildehrand.
+        # alongside the sign and in the top corner respectively.
         right_intro_buttons = [self.refresh_btn, self.custom_battle_btn]
         if self.is_standalone:
             # A standalone game has no custom battles, and the GD5 version check would call it outdated
@@ -549,7 +497,6 @@ class Menu(Screen):
             button._intro_from_right = True
         if self.exit_btn:
             self.exit_btn._intro_start_margin = self.EXIT_INTRO_START_MARGIN
-        self.edit_portrait_btn._intro_from_left = True
 
         # Cascade the rise-in by vertical position: rows near the top of the
         # screen start first, rows near the bottom start last.
@@ -644,19 +591,6 @@ class Menu(Screen):
                     image, strength, stepped=False, start=MENU_SCENERY_GRADIENT_START,
                     end=MENU_SCENERY_GRADIENT_END, brightness=MENU_SCENERY_BRIGHTNESS))
 
-        self.hildehrand_choice = queries.get_hildehrand_choice()
-        (self.hildehrand_gradient, self.hildehrand_gradient_strength,
-         self.hildehrand_gradient_stepped,
-         self.hildehrand_gradient_bands) = queries.get_hildehrand_gradient()
-        self.hildehrand_gradient_dithering = queries.get_hildehrand_dithering()
-        try:
-            self._hildehrand_plain_image = _load_scaled_image(
-                f"{CHARACTERS_DIR}/{self.hildehrand_choice}", self.HILDEHRAND_SCALE)
-        except Exception as e:
-            print(f"Failed to load the Hildehrand image: {e}")
-            self._hildehrand_plain_image = None
-        self._refresh_hildehrand_image()
-
     def _build_standalone_buttons(self):
         """Replace the menu buttons with one centered column: New Game, then STANDALONE_MENU_STATES."""
         rows = {row["state"]: row for row in MENU_MAIN_BUTTON_TABLE + MENU_BUTTON_TABLE}
@@ -675,8 +609,10 @@ class Menu(Screen):
             self.elements.append(button)
 
     def start_standalone_game(self):
-        """Open the country selector if more than one recommendation is playable."""
-        path = standalone_game.scenario_path()
+        self.start_scenario(standalone_game.scenario_path())
+
+    def start_scenario(self, path):
+        """Open the selected scenario, optionally with country recommendations."""
         try:
             nation_data, entries = standalone_game.country_selection(path)
         except (OSError, ValueError) as error:
@@ -686,15 +622,15 @@ class Menu(Screen):
             self.country_selection = path, nation_data, entries
             self.go_to("COUNTRY_SELECT")
         else:
+            self.scenario_to_open = path
             self.go_to("MAP")
 
     def prepare_map(self, app):
-        # Only a standalone game's New Game button opens MAP from the main menu.
-        map_launch.open_saved_map(app, standalone_game.scenario_path())
+        map_launch.open_new_map(app, load_path=self.scenario_to_open, is_scenario=True)
         return True
 
     def prepare_map_steps(self, app):
-        return map_launch.open_saved_map_steps(app, standalone_game.scenario_path())
+        return map_launch.open_new_map_steps(app, load_path=self.scenario_to_open, is_scenario=True)
 
     def _position_center_buttons(self, progress):
         """Move the panel and all center buttons with the same vertical offset."""
@@ -724,62 +660,6 @@ class Menu(Screen):
             sound_effects.play_ui_sound("back")
             # Let the main loop handle cleanup and platform-specific shutdown.
             pygame.event.post(pygame.event.Event(pygame.QUIT))
-
-    def set_hildehrand_choice(self, rel_path):
-        try:
-            image = _load_scaled_image(f"{CHARACTERS_DIR}/{rel_path}", self.HILDEHRAND_SCALE)
-        except Exception as e:
-            print(f"Failed to load the Hildehrand image: {e}")
-            return
-        self.hildehrand_choice = rel_path
-        self._hildehrand_plain_image = image
-        self._refresh_hildehrand_image()
-        self.save_hildehrand_settings()
-
-    def toggle_hildehrand_gradient(self):
-        self.hildehrand_gradient = not self.hildehrand_gradient
-        self._refresh_hildehrand_image()
-        self.save_hildehrand_settings()
-
-    def toggle_hildehrand_gradient_stepped(self):
-        self.hildehrand_gradient_stepped = not self.hildehrand_gradient_stepped
-        self._refresh_hildehrand_image()
-        self.save_hildehrand_settings()
-
-    def toggle_hildehrand_gradient_dithering(self):
-        if not (self.hildehrand_gradient and self.hildehrand_gradient_stepped):
-            return
-        self.hildehrand_gradient_dithering = not self.hildehrand_gradient_dithering
-        self._refresh_hildehrand_image()
-        self.save_hildehrand_settings()
-
-    def set_hildehrand_gradient_bands(self, bands):
-        """Live slider update. The caller saves once the drag ends."""
-        self.hildehrand_gradient_bands = bands
-        self._refresh_hildehrand_image()
-
-    def set_hildehrand_gradient_strength(self, strength):
-        """Live slider update. The caller saves once the drag ends."""
-        self.hildehrand_gradient_strength = strength
-        self._refresh_hildehrand_image()
-
-    def save_hildehrand_settings(self):
-        queries.save_hildehrand_portrait(self.hildehrand_choice, self.hildehrand_gradient,
-                                         self.hildehrand_gradient_strength,
-                                         self.hildehrand_gradient_stepped,
-                                         self.hildehrand_gradient_bands,
-                                         gradient_dithering=self.hildehrand_gradient_dithering)
-
-    def _refresh_hildehrand_image(self):
-        """Builds the drawn portrait from the plain one, shaded when the gradient is on.
-        The anchor is the bottom-left corner, so the image size never moves the feet."""
-        plain = self._hildehrand_plain_image
-        if plain and self.hildehrand_gradient:
-            self.hildehrand_image = ui_elements.apply_button_gradient(
-                plain, self.hildehrand_gradient_strength, self.hildehrand_gradient_stepped,
-                self.hildehrand_gradient_bands, dithering=self.hildehrand_gradient_dithering)
-        else:
-            self.hildehrand_image = plain
 
     def trigger_version_check(self):
         if self.version_status != "Checking version...":
@@ -904,12 +784,6 @@ class Menu(Screen):
             ground_start_x = -self.left_ground_rect.width - self.GROUND_INTRO_START_MARGIN
             self._left_ground_draw_pos = (int(_lerp(ground_start_x, self.left_ground_rect.x, t)), self.left_ground_rect.y)
 
-        if self.hildehrand_image:
-            rest_rect = self.hildehrand_image.get_rect(bottomleft=self._hildehrand_anchor_bottomleft)
-            local_elapsed = elapsed - self.HILDEHRAND_INTRO_DELAY_MS
-            t = _ease_out_expo(local_elapsed / self.SIGN_INTRO_MS) if local_elapsed > 0 else 0.0
-            start_x = -rest_rect.width - self.INTRO_SLIDE_START_MARGIN
-            self._hildehrand_draw_pos = (int(_lerp(start_x, rest_rect.x, t)), rest_rect.y)
 
         rise_start_y = c.SCREEN_HEIGHT + self.BUTTON_INTRO_START_MARGIN
         slide_start_x_right = c.SCREEN_WIDTH + self.INTRO_SLIDE_START_MARGIN
@@ -994,8 +868,6 @@ class Menu(Screen):
         if self.sign_image:
             surface.blit(self.sign_image, self._sign_draw_pos)
 
-        if self.hildehrand_image:
-            surface.blit(self.hildehrand_image, self._hildehrand_draw_pos)
 
         font = fonts.get("heading2")
         mouse_pos = pygame.mouse.get_pos()

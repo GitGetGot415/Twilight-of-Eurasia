@@ -88,14 +88,14 @@ def _import_project_modules():
     """
     global IS_WEB, restore_persisted_dir, platform, pygame
     global ANDROID_MIXER_BUFFER_FRAMES, is_android_browser
-    global Messages_Screen, dispatch_global_keys, synthesize_keybind_mouse_events, keyboard_input_is_captured, fonts, ui_elements, ui_bars, c, queries
+    global DiplomacyScreen, dispatch_global_keys, synthesize_keybind_mouse_events, keyboard_input_is_captured, fonts, ui_elements, ui_bars, c, queries
     global music_playback, sound_effects, mobile_keyboard, TouchInput
-    global Load_Game, Map, Menu, New_Game, Settings, Credits, Music_Player, View_Assets, Mods, Unit_Art, Keybinds, Mouse_Settings, Edit_Portrait, default_keybinds
+    global Load_Game, Map, Menu, New_Game, Settings, Credits, Music_Player, View_Assets, Mods, Unit_Art, Keybinds, Mouse_Settings, default_keybinds
     global Translate, Translation_Menu, Greater_Diplomacy_4_Translation, Greater_Diplomacy_Hex_Translation
     global Orders_Screen, Tactical_Orders_Screen, keybind_io, settings_schema, symbol_loader, modal_stack, screen_runner
     global BattleEditorScreen
     global CustomBattleScreen, Tactical_Retreat_Screen, standalone_game
-    global Research_Screen, FocusTreeScreen, FocusTreeEditorScreen, Economy_Screen, Edit_Country_Screen, Production_Screen, Standalone_Export_Screen
+    global Research_Screen, FocusTreeScreen, FocusTreeEditorScreen, Economy_Screen, Production_Screen, Standalone_Export_Screen
     global Country_Select_Screen
     global Faction_Screen, Faction_Territories_Screen, Puppets_Screen
     global Map_Editor_Menu, Select_Base_Map, Random_Setup, Scenario_Settings
@@ -103,7 +103,6 @@ def _import_project_modules():
     global Multiplayer_Hub, Multiplayer_Host, Multiplayer_Join, Multiplayer_New
     global Realtime_Host_Setup, Realtime_Scenario_Select, Realtime_Lobby, Realtime_Join, Realtime_Lan_Browser, Realtime_Remote_Lobby
     global Realtime_Relay_Setup, Realtime_Relay_Provision
-    global ai_handler
 
     # Must run before any other project module is imported below -- see
     # mod_loader's own docstring for why. Applies enabled .py mods in memory
@@ -126,14 +125,11 @@ def _import_project_modules():
     import platform
     import pygame
 
-    # The macOS Tkinter/NSApplication claim that used to happen here is gone: no
-    # screen the game opens is a Tk window any more, so pygame owns the app outright.
-
     # Tell Python 3.8+ to trust the current folder for DLLs
     if os.name == 'nt':
         os.add_dll_directory(os.path.dirname(os.path.abspath(__file__)))
 
-    from screens.game.messages import Messages_Screen
+    from screens.game.diplomacy import DiplomacyScreen
     from ui.navigation.screen import (dispatch_global_keys, synthesize_keybind_mouse_events,
                            keyboard_input_is_captured)
     from ui.rendering.font_manager import fonts
@@ -162,7 +158,6 @@ def _import_project_modules():
     from screens.menus.unit_art import Unit_Art
     from screens.menus.keybinds import Keybinds, default_keybinds
     from screens.menus.mouse_settings import Mouse_Settings
-    from screens.menus.edit_portrait import Edit_Portrait
     from screens.game.orders import Orders_Screen
     from screens.game.battle_editor import BattleEditorScreen
     from data.io import standalone_game
@@ -179,7 +174,6 @@ def _import_project_modules():
     from screens.game.focus_tree import FocusTreeScreen
     from screens.editors.focus_tree_editor import FocusTreeEditorScreen
     from screens.game.economy import Economy_Screen
-    from screens.editors.edit_country import Edit_Country_Screen
     from screens.editors.standalone_export import Standalone_Export_Screen
     from screens.setup.country_select import Country_Select_Screen
     from screens.game.production import Production_Screen
@@ -203,7 +197,6 @@ def _import_project_modules():
         Realtime_Relay_Setup,
         Realtime_Relay_Provision,
     )
-    from map_logic.ai import ai_handler
 
     pygame.display.set_caption(standalone_game.title() if standalone_game.IS_STANDALONE else "Greater Diplomacy 5")
 
@@ -394,7 +387,6 @@ class Controller:
             "UNIT_ART": Unit_Art(self),
             "KEYBINDS": Keybinds(self),
             "MOUSE_SETTINGS": Mouse_Settings(self),
-            "EDIT_PORTRAIT": Edit_Portrait(self),
             "CREDITS": Credits(),
             "MUSIC_PLAYER": Music_Player(self),
             "VIEW_ASSETS": View_Assets(),
@@ -414,10 +406,9 @@ class Controller:
             "FOCUS_TREE": FocusTreeScreen(),
             "FOCUS_TREE_EDITOR": FocusTreeEditorScreen(),
             "ECONOMY": Economy_Screen(),
-            "EDIT_COUNTRY": Edit_Country_Screen(),
             "STANDALONE_EXPORT": Standalone_Export_Screen(),
             "COUNTRY_SELECT": Country_Select_Screen(),
-            "MESSAGES": Messages_Screen(),
+            "DIPLOMACY": DiplomacyScreen(),
             "FACTION": Faction_Screen(),
             "PUPPETS": Puppets_Screen(),
             "FACTION_TERRITORIES": Faction_Territories_Screen(),
@@ -806,11 +797,13 @@ class Controller:
         # Clear any accumulated KEYDOWN events (like F11 being held) that queued up while display was resetting
         pygame.event.clear(pygame.KEYDOWN)
 
-    async def run(self):
-        startup_music_pending = not IS_WEB
+    async def run(self, editor=None):
+        startup_music_pending = not IS_WEB and editor is None
         while True:
             # --- THE MAGIC CPU FIX ---
             self.clock.tick(self.target_fps)
+            if editor is not None and not await editor.update(self):
+                return
 
             # --- SONG END CHECK ---
             music = self.music
@@ -850,10 +843,10 @@ class Controller:
 
             for event in events:
                 if event.type == pygame.QUIT:
-                    # Ollama runs as its own program, so its model would stay
-                    # loaded after the game closes. This runs before
-                    # _shutdown_audio, which ends a desktop process at once.
-                    ai_handler.unload_ollama_models()
+                    if editor is not None:
+                        if editor.confirm_discard():
+                            return
+                        continue
                     self._shutdown_audio()
                     # In a browser, os._exit() isn't meaningful; cleanup above
                     # and stop the game loop instead.
@@ -956,10 +949,25 @@ async def _run_game():
         await restore_persisted_dir(c.TOURNAMENT_SAVES_DIR)
         await restore_persisted_dir(c.SCENARIOS_CUSTOM_DIR)
         await restore_persisted_dir(c.MUSIC_DIR)
-        from ui.dialogs.character_select_screen import CHARACTERS_DIR, CUSTOM_SUBDIR
-        await restore_persisted_dir(os.path.join(CHARACTERS_DIR, CUSTOM_SUBDIR))
-    game = Controller()
-    await game.run()
+    if not IS_WEB and sys.argv[1:2] == ["--edit"]:
+        from screens.editors.desktop import DesktopEditor
+
+        editor = DesktopEditor()
+        try:
+            game = Controller()
+            source = sys.argv[2] if len(sys.argv) > 2 else (standalone_game.scenario_path() if standalone_game.IS_STANDALONE else None)
+            editor.open_initial(game, source)
+            await game.run(editor)
+        finally:
+            editor.close()
+            pygame.quit()
+    else:
+        game = Controller()
+        if not IS_WEB and sys.argv[1:2] == ["--play"]:
+            if len(sys.argv) != 3:
+                raise SystemExit("Usage: python main.py --play SCENARIO_FOLDER")
+            game.states["MENU"].start_scenario(sys.argv[2])
+        await game.run()
 
 
 async def _bootstrap():

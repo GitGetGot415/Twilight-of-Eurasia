@@ -15,10 +15,9 @@ _FILE_TYPES = {
     "active_albums.json": list,
     "shuffle_disabled_tracks.json": list,
     "starting_song.json": dict,
-    "hildehrand_choice.json": dict,
 }
 PREFERENCE_FILES = tuple(_FILE_TYPES)
-_SECTION_TYPES = dict(_FILE_TYPES, game_setup=dict, random_setup=dict, ai_defaults=dict, country_defaults=dict)
+_SECTION_TYPES = dict(_FILE_TYPES, game_setup=dict, random_setup=dict, country_defaults=dict)
 
 
 def read_starting_defaults(path=_DEFAULT_PATH):

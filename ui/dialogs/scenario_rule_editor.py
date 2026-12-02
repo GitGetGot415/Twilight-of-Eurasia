@@ -2,7 +2,7 @@
 
 import data.constants as c
 from data import queries
-from map_logic import politics, scenario_options, scenario_rules
+from map_logic import scenario_options, scenario_rules
 from screens.game import research
 from ui import dialogs
 from ui.dialogs import province_picker
@@ -92,7 +92,7 @@ def edit_fields(map_screen, country_id, rule, entry, save, back, *, choose, redr
             dialogs.ask_string(rule.label, "Date (YYYY-MM-DD)", accept_date,
                                initial=initial or scenario_options.date_text(map_screen.world.time_manager))
         elif field in scenario_options.NUMBER_MINIMUMS:
-            maximum = c.POLITICS_MAX if field == "position" else None
+            maximum = None
             redraw()
             dialogs.ask_integer(rule.label, label, accept, initial=initial,
                                 minvalue=scenario_options.NUMBER_MINIMUMS[field], maxvalue=maximum)
@@ -129,8 +129,6 @@ def field_choices(world, field):
         return sorted(queries.get_building_library(world))
     if field == "resource":
         return [(resource.title(), resource) for resource in c.ECON_RESOURCE_KEYS]
-    if field == "axis":
-        return [(axis["id"].replace("_", " ").title(), axis["id"]) for axis in politics.AXES]
     if field == "must_control":
         return [("Must Control", True), ("Any Owner", False)]
     if field == "require_leader":

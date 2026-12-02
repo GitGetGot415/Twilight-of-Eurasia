@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import data.constants as c
 from data import queries
-from map_logic import politics, scenario_rules
+from map_logic import scenario_rules
 from map_logic.actions import production_actions, unit_actions
 from map_logic.diplomacy import diplomacy_processor, guarantees, military_attaches, volunteers
 from map_logic.system32 import research_processor
@@ -27,13 +27,13 @@ class Rule:
 FIELD_LABELS = {
     "technology": "Technology", "level": "Research Level", "points": "Research Points",
     "provinces": "Provinces", "country": "Country", "building": "Building", "turns": "Construction Turns",
-    "resource": "Resource", "amount": "Amount", "axis": "Political Axis", "position": "Political Position",
+    "resource": "Resource", "amount": "Amount",
     "variable": "Scenario Variable", "value": "Value", "date": "Date", "turn": "Turn", "operator": "Operator",
     "quantity": "Amount", "must_control": "Must Control",
     "operation": "Operation", "request": "Diplomatic Action", "message": "Message",
     "require_leader": "Require Faction Leader", "unit_type": "Unit Type", "source_country": "Current Unit Owner",
 }
-NUMBER_MINIMUMS = {"level": 1, "points": 1, "turns": 1, "amount": 0, "position": c.POLITICS_MIN,
+NUMBER_MINIMUMS = {"level": 1, "points": 1, "turns": 1, "amount": 0,
                    "turn": 0, "quantity": 1}
 DIPLOMATIC_ACTIONS = {
     "WAR_DECLARATION": "Declare War", "CEASEFIRE": "Send Ceasefire",
@@ -78,11 +78,6 @@ def _country_relationship(label, description, check, *, require_living=True):
         return bool(check(world, actor, country)) == expected
 
     return Rule(label, ("country",), description, apply)
-
-
-def _political_position(world, country, axis, position, operator):
-    actual = politics.axis_value(world.nation_data, country, axis)
-    return scenario_rules.compare_values(actual, operator, position)
 
 
 def _variable_matches(world, _country, variable, value, operator):
@@ -236,7 +231,6 @@ CONDITIONS = {
     "resource_reserve": Rule("Resource Reserve", ("resource", "operator", "amount"), "{resource} {operator} {amount}", _resources),
     "at_war": Rule("At War", ("country",), "Be at war with {country}", lambda ctx, actor, **args: _war_state(ctx, actor, at_war=True, **args)),
     "at_peace": Rule("At Peace", ("country",), "Be at peace with {country}", lambda ctx, actor, **args: _war_state(ctx, actor, at_war=False, **args)),
-    "political_position": Rule("Political Position", ("axis", "operator", "position"), "{axis} {operator} {position}", _political_position),
     "scenario_variable": Rule("Scenario Variable", ("variable", "operator", "value"), "{variable} {operator} {value}", _variable_matches),
     "date": Rule("Date", ("operator", "date"), "Date {operator} {date}", _date),
     "turn": Rule("Turn", ("operator", "turn"), "Turn {operator} {turn}",
@@ -309,8 +303,6 @@ def validate_parameters(rule, parameters):
     for field, value in parameters.items():
         if field in NUMBER_MINIMUMS:
             valid = type(value) is int and value >= NUMBER_MINIMUMS[field]
-            if field == "position":
-                valid = valid and value <= c.POLITICS_MAX
         elif field == "provinces":
             valid = bool(province_ids(parameters))
         elif field in ("must_control", "require_leader"):
@@ -321,8 +313,6 @@ def validate_parameters(rule, parameters):
             valid = isinstance(value, str) and (field in ("value", "message") or bool(value.strip()))
             if field == "resource":
                 valid = valid and value in c.ECON_RESOURCE_KEYS
-            if field == "axis":
-                valid = valid and value in politics.AXES_BY_ID
             if field == "operator":
                 valid = valid and value in scenario_rules.COMPARISON_OPERATORS
             if field == "date":

@@ -142,28 +142,6 @@ def set_authored(nation_data, nation_name, traits, source="editor"):
     return stored
 
 
-def normalize_llm_behavior(value):
-    if not isinstance(value, str):
-        return ""
-    text = " ".join(value.split())
-    return "".join(char for char in text if char.isprintable()).rstrip()
-
-
-def llm_behavior(nation_data, nation_name):
-    """Optional scenario guidance for the model. Older countries have no guidance."""
-    country = (nation_data or {}).get(nation_name) or {}
-    return normalize_llm_behavior(country.get(LLM_BEHAVIOR_FIELD))
-
-
-def set_llm_behavior(nation_data, nation_name, value):
-    country = nation_data[nation_name]
-    text = normalize_llm_behavior(value)
-    if text:
-        country[LLM_BEHAVIOR_FIELD] = text
-    else:
-        country.pop(LLM_BEHAVIOR_FIELD, None)
-
-
 def describe(nation_data, nation_name, scenario_settings=None):
     """A short human phrase for the traits that stand out, for prompts and UI."""
     traits = get(nation_data, nation_name, scenario_settings)

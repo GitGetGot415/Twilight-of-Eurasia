@@ -3,14 +3,12 @@ import pygame
 import data.constants as c
 from ui.rendering.font_manager import fonts
 from ui.bars import ui_bars
-from ui.panels import llm_threads_panel
 from ui.widgets import ui_elements
 
 TURN_PROGRESS_BAR_SIZE = (400, 25)
 TURN_PROGRESS_ROW_GAP = 55
 TURN_PROGRESS_FIRST_ROW_OFFSET = -140
 TURN_PROGRESS_TITLE_OFFSET = -205
-TURN_PROGRESS_SKIP_OFFSET = 190
 
 
 def turn_progress_values(completed, total):
@@ -95,10 +93,8 @@ def draw_turn_loading_screen(map_screen, surface):
 
     # Keep every phase visible and in a fixed position, including phases with no work.
     phases = (
-        ("Writing Letters", "letters"),
         ("Analyzing Global Strategy", "proactive_tasks"),
         ("Generating AI Movement Orders", "movement_tasks"),
-        ("Drafting Proactive Diplomatics", "proactive_llm_tasks"),
         ("Processing Global Responses", "responsive_tasks"),
         ("Re-Rendering World Maps", "refresh_tasks"),
     )
@@ -108,35 +104,3 @@ def draw_turn_loading_screen(map_screen, surface):
         draw_bar(top + spacing * index, f"{index + 1}. {label}", progress.completed, progress.total)
 
     # --- Draw the Force Skip Button ---
-    if has_model_work(session_state):
-        skip_btn_rect = pygame.Rect(center_x - 100, center_y + TURN_PROGRESS_SKIP_OFFSET, 200, 40)
-        ui_elements.draw_pixel_button(surface, skip_btn_rect, (150, 40, 40), hover_color=(200, 60, 60))
-
-        skip_txt = fonts.get("button").render("FORCE SKIP AI", True, (255, 255, 255))
-        surface.blit(skip_txt, skip_txt.get_rect(center=skip_btn_rect.center))
-
-        # Store for the event handler
-        map_screen.force_skip_btn_rect = skip_btn_rect
-
-    if threads_panel_available(map_screen):
-        llm_threads_panel.draw(map_screen, surface)
-
-
-def has_model_work(session_state):
-    """Whether this turn has model work that might get stuck.
-
-    Letters belong in that list. They are the first model work of a turn and
-    run before either of the other two counters has been set, so without them
-    the one phase where nothing else has started yet would have no way out of
-    it. Force Skip stops the wait for the current turn's model requests.
-    """
-    return (session_state.progress["proactive_llm_tasks"].total > 0
-            or session_state.progress["responsive_tasks"].total > 0
-            or session_state.progress["letters"].total > 0)
-
-
-def threads_panel_available(map_screen):
-    """The model threads panel exists while the AI phases with model work run."""
-    session_state = session_for(map_screen)
-    return (session_state.ai_is_thinking and session_state.progress["multi_turns"].total == 0
-            and has_model_work(session_state))

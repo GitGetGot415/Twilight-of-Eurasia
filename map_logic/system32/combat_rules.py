@@ -68,10 +68,11 @@ this module is meant to be safe to import from anywhere.
 from collections import namedtuple
 
 import data.constants as c
+from data import runtime_rules
+from data.world_nations import WorldNations
 
 from data import queries
 from data.runtime_rules import value
-from map_logic import politics
 
 
 #: One nation's contribution to one side of one duel. `slots` is its share of
@@ -773,10 +774,7 @@ def health_defense_multiplier(unit, nation_data=None):
 
 def defense_multiplier(unit, nation_data=None):
     """Scale unit defense by health, Strategy, and active policies."""
-    multiplier = health_defense_multiplier(unit, nation_data)
-    if nation_data:
-        multiplier *= politics.axis_policy_multiplier(nation_data, unit.get("owner"), "defense")
-    return multiplier
+    return health_defense_multiplier(unit, nation_data)
 
 
 def damage_after_defense(unit, attack_per_target, nation_data=None, defense_bonus=0):
@@ -804,7 +802,13 @@ def effective_damage_multiplier(unit, nation_data=None, *, scale_health=True, he
     national = (queries.get_country_damage_multiplier(unit.get("owner"), nation_data)
                 if nation_data else 1.0)
     if nation_data and province is not None:
-        national *= politics.territory_damage_multiplier(nation_data, unit.get("owner"), province)
+        owner = unit.get("owner")
+        cores_disabled = c.DISABLE_CORES
+        if isinstance(nation_data, WorldNations):
+            cores_disabled = runtime_rules.flag(nation_data, "disable_cores", c.DEFAULT_DISABLE_CORES)
+        own_territory = (province.get("owner") == owner if cores_disabled
+                         else owner in province.get("cores", ()))
+        national *= c.CORE_TERRITORY_DAMAGE if own_territory else c.NON_CORE_TERRITORY_DAMAGE
     health = health_damage_multiplier(unit, nation_data, health_floor=health_floor) if scale_health else 1.0
     return health * national * queries.unit_supply_multiplier(unit)
 

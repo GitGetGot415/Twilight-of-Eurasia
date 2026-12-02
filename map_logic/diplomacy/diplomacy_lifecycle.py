@@ -103,29 +103,15 @@ def canonical_response_reference(nation_data, recipient, sender, response):
     return normalize_response_reference(nation_data, recipient, sender, response)
 
 
-def apply_draft(nation_data, sender, pending, responses, draft_lists):
+def apply_draft(nation_data, sender, pending, responses):
     """Install validated intent while retaining server-owned travelling requests."""
-    # Message helpers import the lifecycle module during startup.
-    from map_logic.diplomacy.diplomacy_messages import FORWARD_ACTION
-
     normalize_diplomatic_records(nation_data)
     country = nation_data[sender]
     current = country.setdefault("pending_diplomacy", {})
     in_flight = {target: copy.deepcopy(record) for target, record in current.items()
                  if record.get("turns", 0) > 0}
-    for record in in_flight.values():
-        if record.get("action", "").startswith("MSG:"):
-            record.pop("forwarded_message", None)
-            record.pop("forwarded_source", None)
     for target, intent in pending.items():
         if target in in_flight:
-            original = in_flight[target]
-            if original.get("action", "").startswith("MSG:") and intent.get("action") == FORWARD_ACTION:
-                if intent.get("request_id") != original.get("request_id"):
-                    raise ValueError("That forward refers to an expired message. Reload the current turn.")
-                original["forwarded_message"] = copy.deepcopy(intent["forwarded_message"])
-                original["forwarded_source"] = intent["forwarded_source"]
-                continue
             # Executed unilateral actions can be replaced, as in local play.
             if (in_flight[target].get("action") not in UNILATERAL_ACTIONS
                     or intent.get("turns", 0) > 0):
@@ -150,7 +136,6 @@ def apply_draft(nation_data, sender, pending, responses, draft_lists):
         record = copy.deepcopy(response)
         verdict, action = record.pop("verdict"), record.pop("action")
         put_response(nation_data, sender, target, verdict, action, **record)
-    country["draft_lists"] = copy.deepcopy(draft_lists)
 
 
 def answer_ratification(nation_data, member, verdict, *, treaty_id=None):
@@ -258,7 +243,7 @@ def reset_editor_setup(context):
                    "pending_military_attache_revocations", "pending_volunteer_send_homes",
                    "return_queue", "release_puppet_queue")
     table_fields = ("relations", "wargoals", "temp_modifiers", "pending_diplomacy", "diplo_responses",
-                    "diplo_cooldowns", "truces", "draft_lists", "war_durations",
+                    "diplo_cooldowns", "truces", "war_durations",
                     "military_access_reasons", "volunteer_missions")
     for country, data in world.nation_data.items():
         if country in c.UNPLAYABLE_NATIONS or country == "WAR_PRE_MAPS":

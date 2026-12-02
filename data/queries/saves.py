@@ -5,7 +5,6 @@ import data.constants as c
 from data.io import standalone_music
 from data.state_access import session_for, world_for
 from data.queries.countries import INTERESTING_COUNTRY_RANKS
-from map_logic import politics
 from map_logic.ai.ai_personality import LLM_BEHAVIOR_FIELD
 from map_logic.diplomacy import faction_records, diplomacy_lifecycle, diplomacy_messages, peace_scope
 from data.queries.content import get_research_years
@@ -70,16 +69,6 @@ def normalized_standalone_export_settings(settings):
     result.pop("interesting_countries", None)
     result["music"] = standalone_music.normalized_music(result.get("music"))
     return result
-
-
-def normalized_conversation_colors(value):
-    """Copy valid country RGB preferences at the save boundary."""
-    if not isinstance(value, dict):
-        return {}
-    return {country: list(color) for country, color in value.items()
-            if isinstance(country, str) and country
-            and isinstance(color, (list, tuple)) and len(color) == 3
-            and all(type(channel) is int and 0 <= channel <= 255 for channel in color)}
 
 
 def merge_country_templates(nation_data):
@@ -289,7 +278,7 @@ def normalize_saved_diplomacy(context):
     diplomacy_lifecycle.normalize_diplomatic_records(world_state.nation_data)
 
 
-def build_save_dict(context, *, include_provinces=True, compact_nations=False, include_local_preferences=False):
+def build_save_dict(context, *, include_provinces=True, compact_nations=False):
     """Standardize save state; only disk saves opt into country compaction.
 
     Network snapshots keep complete records for projection and authentication;
@@ -338,8 +327,6 @@ def build_save_dict(context, *, include_provinces=True, compact_nations=False, i
     }
     if world_state.default_focus_tree:
         save_dict["default_focus_tree"] = copy.deepcopy(world_state.default_focus_tree)
-    if include_local_preferences:
-        save_dict["conversation_colors"] = normalized_conversation_colors(session_state.conversation_colors)
     if include_provinces:
         save_dict["provinces"] = {}
     realtime_metadata = context.realtime_match_metadata
@@ -359,10 +346,10 @@ def build_save_dict(context, *, include_provinces=True, compact_nations=False, i
 # Country fields only the country itself may see. Every multiplayer and spectator view removes them.
 PRIVATE_COUNTRY_FIELDS = (
     "production_queue", "current_research", "research_queue", "research_progress", "research", "inbox",
-    "pending_diplomacy", "diplo_responses", "draft_lists", "peace_choices", "queued_ai_actions", "ai_notebook",
+    "pending_diplomacy", "diplo_responses", "peace_choices", "queued_ai_actions",
     "release_puppet_queue", "focus_progress",
     "orders", "armies", "automation", "materials", "manpower", "fuel", "manpower_pool", "materials_pool",
-    "fuel_pool", *politics.DRIFT_KEYS, "research_funding_slider")
+    "fuel_pool", "research_funding_slider")
 
 
 def strip_private_unit_orders(unit):

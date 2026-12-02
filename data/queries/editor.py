@@ -8,6 +8,7 @@ import pygame
 import data.constants as c
 from data.state_access import world_for, session_for
 from data import queries
+from data.io import country_io
 from data.queries.unit_info import get_base_unit_name, units_with_air_cargo
 from data.queries.units import apply_library_stats
 from data.queries.images import load_png_b64
@@ -60,14 +61,14 @@ def _get_current_map_state(context):
         }
         if "building_queue" in prov:
             provinces[color_key]["building_queue"] = copy.deepcopy(prov["building_queue"])
-    countries = {country_id: {key: copy.deepcopy(country[key]) for key in ("claims", "armies") if key in country}
+    countries = {country_id: {key: copy.deepcopy(country[key]) for key in ("claims", "armies", "name", "color") if key in country}
                  for country_id, country in world_state.nation_data.items() if isinstance(country, dict)}
-    return provinces, countries
+    return provinces, countries, context.session.editor_revision
 
 
 def _apply_map_state(context, state):
     world_state = world_for(context)
-    provinces, countries = state
+    provinces, countries, context.session.editor_revision = state
     for color_key, saved_prov in provinces.items():
         prov = world_state.map_data.get(color_key)
         if prov:
@@ -75,13 +76,14 @@ def _apply_map_state(context, state):
     for country_id, saved_country in countries.items():
         country = world_state.nation_data.get(country_id)
         if country is not None:
-            for key in ("claims", "armies"):
+            for key in ("claims", "armies", "name", "color"):
                 if key in saved_country:
                     country[key] = copy.deepcopy(saved_country[key])
                 else:
                     country.pop(key, None)
             
     # Apply the changes visually
+    context.nation_colors = country_io.nation_colors_from(world_state.nation_data)
     context.refresh_all_maps()
 
 
@@ -91,6 +93,7 @@ def save_editor_state(context):
     context.session.editor_redo_history.clear()
         
     context.session.editor_history.append(_get_current_map_state(context))
+    context.session.editor_revision = object()
     
     if len(context.session.editor_history) > MAX_EDITOR_HISTORY:
         context.session.editor_history.pop(0)

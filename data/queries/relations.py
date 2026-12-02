@@ -12,7 +12,6 @@ from data.queries.strength import (
     get_economic_power,
 )
 from data import queries
-from map_logic import politics
 
 COLOR_REL_MAX_POS = (100, 100, 200) # Light blue at 200
 COLOR_REL_POS = (0, 255, 0)         # Green at 100
@@ -21,7 +20,6 @@ COLOR_REL_NEG = (255, 0, 0)         # Red at -100
 COLOR_REL_MAX_NEG = (150, 0, 0)     # Very dark red at -200
 
 
-_AFFINITY_PER_AXIS = 10
 
 
 def _count_disputed_provinces(nation_a, nation_b, nation_data, id_to_province):
@@ -95,18 +93,6 @@ def _relation_factors(nation_a, nation_b, nation_data, claim_count):
     enemies_b = set(get_enemies(nation_b, nation_data))
     if enemies_a & enemies_b:
         yield "shared_enemy", c.REL_MOD_COMMON_ENEMY, None
-
-    for axis, factor in ((politics.POLITICAL, "political_affinity"), (politics.ECONOMIC, "economic_affinity")):
-        distance = abs(politics.axis_value(nation_data, nation_a, axis) - politics.axis_value(nation_data, nation_b, axis))
-        affinity = _AFFINITY_PER_AXIS - distance
-        if affinity:
-            yield factor, affinity, None
-
-    # How everyone sees B: liberty earns goodwill and authority costs it. Only
-    # B's own position counts, so this half of an opinion is one-way.
-    reputation = round(politics.axis_effect(nation_data, nation_b, "reputation"))
-    if reputation:
-        yield "political_reputation", reputation, None
 
     master_a = nation_data.get(nation_a, {}).get("master", "")
     master_b = nation_data.get(nation_b, {}).get("master", "")
@@ -186,24 +172,6 @@ def add_temporary_modifier(nation_a, nation_b, mod_name, value, nation_data,
         mods[mod_name] = value
     else:
         mods[mod_name] = {"value": value, "decay": decay, "turns": turns, "reason": reason}
-
-
-def add_opinion_change(reader, author, amount, nation_data):
-    """Moves `reader`'s opinion of `author` after reading a letter or a reply.
-
-    The model chooses the amount. Anything that is not a number counts as no
-    change, and AI_OPINION_CHANGE_MAX bounds it, so one message cannot swing a
-    relation further than the prompts allow. It adds to the decaying general
-    modifier, like other opinion events. Returns the amount applied.
-    """
-    try:
-        amount = int(amount)
-    except (TypeError, ValueError):
-        return 0
-    amount = max(-c.AI_OPINION_CHANGE_MAX, min(c.AI_OPINION_CHANGE_MAX, amount))
-    if amount and reader != author:
-        add_temporary_modifier(reader, author, "general", amount, nation_data)
-    return amount
 
 
 def lerp_color(c1, c2, t):

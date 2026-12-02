@@ -132,14 +132,6 @@ class Declare_War_Screen(MapOverlayScreen):
             diplomacy_messages.clear_pending(self.map_screen.world.nation_data, self.map_screen.session.player_country,
                                              self.target_nation, only_actions=["WAR_DECLARATION"])
 
-            p_data = self.map_screen.world.nation_data[self.map_screen.session.player_country]
-            draft_lists = p_data.get("draft_lists", {})
-            if self.target_nation in draft_lists:
-                wg_labels = [opt["label"] for opt in self.wargoal_options]
-                draft_lists[self.target_nation] = [d for d in draft_lists[self.target_nation] if d not in wg_labels]
-                if not draft_lists[self.target_nation]:
-                    del draft_lists[self.target_nation]
-
             self.map_screen.show_feedback("War Declaration Cancelled.")
             self.done = True
         else:

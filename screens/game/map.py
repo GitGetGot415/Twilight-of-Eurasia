@@ -41,7 +41,7 @@ from ui.panels import diplomatic_popups, army_panel
 from screens.editors import menus as editor_menus
 from ui.camera.camera_handler import MapCamera
 from ui.camera import camera_handler
-from map_logic.diplomacy import diplomacy_messages, guarantees, war_actions
+from map_logic.diplomacy import guarantees, war_actions
 from map_logic.random_map import random_map_generator
 from ui.rendering import map_renderer, overlay_renderer, refresh_map
 from ui.rendering.font_manager import fonts
@@ -54,7 +54,6 @@ from ui import dialogs
 from ui.panels import realtime_status_panel, sidebar_info
 from map_logic.diplomacy import diplomacy_lifecycle
 from map_logic.system32 import economy_processor, turn_processor
-from map_logic.ai import ai_handler
 from map_logic.actions import unit_actions
 from ui.information import feedback_text, tooltip, ui_info_popup
 
@@ -85,6 +84,7 @@ UNIT_VIEW_ANIMATION_MS = 100
 
 
 class Map(StateAccess, Screen):
+    desktop_editor = False
     _popup_presentation_revision = None
     _resource_hud_economy_key = None
 
@@ -129,10 +129,6 @@ class Map(StateAccess, Screen):
     strategic_unit_fade_states = None
     army_custom_symbol_state = None
     army_panel_visible_in_orders = False
-    # The turn loading screen's model threads panel (ui/panels/llm_threads_panel.py).
-    llm_threads_open = False
-    llm_threads_selected = None
-    llm_threads_scroll = 0
     _army_tray_right_click_active = False
     sidebar_scroll_max = 0
     diplomatic_scroll_max = 0
@@ -315,7 +311,6 @@ class Map(StateAccess, Screen):
         self.session.progress["save"].completed = 0
         self.session.progress["save"].total = 5
         self.session.thread_error = None
-        self.session.force_skip_llm = False
 
         # --- TACTICAL MODE STATE ---
         self.session.tactical_mode = False
@@ -337,16 +332,10 @@ class Map(StateAccess, Screen):
         self.session.progress["proactive_tasks"].completed = 0
         self.session.progress["movement_tasks"].total = 0
         self.session.progress["movement_tasks"].completed = 0
-        self.session.progress["proactive_llm_tasks"].total = 0
-        self.session.progress["proactive_llm_tasks"].completed = 0
-        self.session.proactive_llm_tasks = []
         # Each AI nation's menu of legal moves, held between the proactive
         # pass that builds it and the director pass that picks from it.
-        self.session.proactive_choices = []
         self.session.progress["responsive_tasks"].total = 0
         self.session.progress["responsive_tasks"].completed = 0
-        self.session.progress["letters"].total = 0
-        self.session.progress["letters"].completed = 0
         self.diplomatic_popups = []
 
         # Per-turn AI map snapshot (map_logic/ai/ai_world.py). Only ever set
@@ -364,8 +353,6 @@ class Map(StateAccess, Screen):
         self._relations_hovered_province = None
         self._relations_scores = {}
         self.visible_provinces = None
-        self.mail_draft_text = ""
-        self.mail_input_active = False
 
         # --- NEW REFRESH TRACKERS ---
         self.session.progress["refresh_tasks"].total = 0
@@ -533,10 +520,6 @@ class Map(StateAccess, Screen):
         self.selected_province = temp_prov
 
     # --- Properties ---
-    @property
-    def text_input_active(self):
-        return bool(self.mail_input_active) or super().text_input_active
-
     @property
     def player_manpower(self):
         return self.world.nation_data.get(self.session.player_country, {}).get("manpower", 0)
@@ -732,8 +715,6 @@ class Map(StateAccess, Screen):
     async def _run_multi_turn_thread(self, turns):
 
         try:
-            ai_handler.FORCE_SKIP = True
-            self.session.force_skip_llm = True
             self.session.viewing_ai_moves = True # Prevents PyGame surface edits from background thread
 
             progress = self.session.progress["multi_turns"]
@@ -761,8 +742,6 @@ class Map(StateAccess, Screen):
             self.session.thread_error = traceback.format_exc()
             print(f"MULTI-TURN CRASH CAUGHT:\n{self.session.thread_error}")
         finally:
-            ai_handler.FORCE_SKIP = False
-            self.session.force_skip_llm = False
             self.session.multi_turn_abort_requested = False
             self.session.multi_turn_processing_complete = True
 
@@ -795,8 +774,8 @@ class Map(StateAccess, Screen):
     # --- Screen Transitions ---
     def change_state(self, next_state):
         if (self.session.is_realtime
-                and next_state in {"PRODUCTION", "ORDERS", "TACTICAL_ORDERS", "RESEARCH", "ECONOMY", "EDIT_COUNTRY",
-                                  "MESSAGES", "FACTION", "FACTION_TERRITORIES", "POLITICS",
+                and next_state in {"PRODUCTION", "ORDERS", "TACTICAL_ORDERS", "RESEARCH", "ECONOMY",
+                                  "DIPLOMACY", "FACTION", "FACTION_TERRITORIES",
                                   "AUTOMATION", "CLAIMS", "DECLARE_INDEPENDENCE"}):
             player = self.realtime_session.players.get(self.realtime_player_id)
             if (self.realtime_session.phase != "TURN" or not player
@@ -816,17 +795,6 @@ class Map(StateAccess, Screen):
                 self.change_state(next_state)
 
     def deselect_province(self):
-        if self.selected_province:
-            owner = self.selected_province.get("owner")
-            is_foreign = queries.is_foreign_playable(owner, self.session.player_country, self.world.nation_data)
-            if is_foreign:
-                draft = self.mail_draft_text.strip()
-                if draft:
-                    diplomacy_messages.queue_text_message(self.world.nation_data, self.session.player_country, owner, draft)
-                else:
-                    diplomacy_messages.cancel_text_message(self.world.nation_data, self.session.player_country, owner)
-                self.mail_input_active = False
-
         self.selected_province = None
         self.hovered_province = self.hover_glow_surf = self.last_hovered_id = None
         self._province_sidebar = None

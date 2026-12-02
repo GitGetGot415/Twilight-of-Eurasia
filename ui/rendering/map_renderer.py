@@ -4,7 +4,6 @@ from ui.panels import turn_progress
 from ui.panels import minimap
 from data import queries
 from map_logic.diplomacy import faction_leadership
-from map_logic import politics
 import data.constants as c
 from ui.widgets import flag_icons, ui_elements
 from ui.rendering.font_manager import fonts
@@ -24,7 +23,6 @@ from ui.panels import sidebar_info
 _VIEWPORT_SCALE_CACHE_LIMIT = 16
 MAP_CHECKERBOARD_SCALE = 0.5
 #: Badge on the Politics button while any of the player's axes is moving.
-POLITICS_DRIFT_BADGE = "•"
 
 
 def _scaled_map_region(map_screen, source, source_rect, destination_size):
@@ -407,7 +405,7 @@ def draw_badges(map_screen, surface):
         cached = map_screen._badge_state_cache
         if cached is not None and cached[0] == cache_key:
             (unread_msgs, free_research, incoming_claims,
-             leadership_contested, politics_arrow) = cached[1]
+             leadership_contested) = cached[1]
         else:
             unread_msgs = queries.get_unread_message_count(
                 map_screen.session.player_country, map_screen.world.nation_data)
@@ -422,12 +420,9 @@ def draw_badges(map_screen, surface):
             my_faction = queries.get_country_faction(map_screen.session.player_country, map_screen.world.nation_data)
             leadership_contested = bool(
                 faction_leadership.contenders(map_screen.world.nation_data, my_faction))
-            politics_arrow = (POLITICS_DRIFT_BADGE if any(
-                politics.axis_drift(map_screen.world.nation_data, map_screen.session.player_country, axis["id"])
-                for axis in politics.AXES) else None)
             map_screen._badge_state_cache = (
                 cache_key, (unread_msgs, free_research, incoming_claims,
-                            leadership_contested, politics_arrow))
+                            leadership_contested))
 
         def draw_badge(btn, text):
             if not btn.visible: return
@@ -445,6 +440,3 @@ def draw_badges(map_screen, surface):
 
         if incoming_claims > 0:
             draw_badge(map_screen.btn_gp_claims, incoming_claims)
-
-        if politics_arrow:
-            draw_badge(map_screen.btn_gp_politics, politics_arrow)

@@ -221,7 +221,7 @@ def _clear_country_relationships(nation_data, country):
     list_fields = ("at_war_with", "puppets", "guarantees", "military_attaches",
                    "military_access", "pending_military_attache_revocations", "pending_volunteer_send_homes")
     table_fields = ("relations", "wargoals", "temp_modifiers", "pending_diplomacy", "diplo_responses",
-                    "diplo_cooldowns", "truces", "draft_lists", "war_durations", "volunteer_missions")
+                    "diplo_cooldowns", "truces", "war_durations", "volunteer_missions")
     queue_fields = ("return_queue", "release_puppet_queue", "inbox", "outbox")
     for country_id, record in nation_data.items():
         if country_id in ("GLOBAL_EVENTS", "FACTION_WAR_MAPS", "WAR_PRE_MAPS"):
@@ -524,7 +524,7 @@ def _prepare_released_country(nation_data, master, core_nation, release_type, *,
     color = (master_data.get("color", country_io.DEFAULT_NATION_COLOR) if integrated
              else appearance.get("color", country_io.DEFAULT_NATION_COLOR))
     data.update(name=name, color=list(color), research=copy.deepcopy(master_data.get("research", {})),
-                is_playable=True, at_war_with=[], pending_diplomacy={}, diplo_responses={}, draft_lists={},
+                is_playable=True, at_war_with=[], pending_diplomacy={}, diplo_responses={},
                 claim_queue=[], revoke_queue=[], return_queue=[], release_puppet_queue=[],
                 master="", puppet_type="", spawned_territories=[])
     nation_data[country] = data

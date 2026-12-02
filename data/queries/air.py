@@ -5,7 +5,6 @@ import copy
 import data.constants as c
 import pygame
 from data.state_access import session_for, world_for
-from map_logic import politics
 from data.queries.geometry import is_water_province
 from data.queries.diplomacy import are_at_war
 from data.queries.unit_info import (
@@ -285,17 +284,9 @@ def air_range_preview_kind(context, unit, destination=None):
 
 
 def air_order_radius(unit, kind, *, context=None):
-    """Air drops reserve half the transport's listed movement range for the return.
-
-    Strategy and active policies scale the listed range before mission rules.
-    """
+    """Return the movement radius for an air order."""
     stats = air_unit_stats(unit, context=context)
-    # Type-level callers pass a library context or none, and read the type's
-    # listed range; a game context carries the countries.
-    nation_data = queries.context_nation_data(context)
     radius = stats.get("air_range_px", 0)
-    if nation_data is not None and unit.get("owner"):
-        radius *= politics.axis_policy_multiplier(nation_data, unit["owner"], "aircraft_range")
     if kind == "AIR_DROP":
         return radius / 2
     if kind == "AIR_REPOSITION" and not air_unit_can_transport(unit, context=context):

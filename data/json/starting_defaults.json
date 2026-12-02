@@ -49,20 +49,9 @@
         "sfx_volume": 1.0,
         "music_volume": 1.0,
         "num_players": 1,
-        "ai_mode": "OFF",
-        "gemini_api_key": "",
-        "chatgpt_api_key": "",
-        "claude_api_key": "",
-        "ollama_base_url": "",
-        "gemini_model": "gemini-2.5-flash",
-        "chatgpt_model": "gpt-4o-mini",
-        "claude_model": "claude-haiku-5-5",
-        "ollama_model": "llama3",
-        "ai_immersion_level": "LITE",
         "music_pitch": 0.5,
         "sfx_pitch": 0.5,
         "target_fps": 60,
-        "ai_threads": 4,
         "show_fps": false,
         "show_strategic_intro_popup": true,
         "show_tactical_intro_popup": true,
@@ -80,11 +69,6 @@
         ],
         "tournament_saves_dir": "tournament_saves",
         "checkerboard_water": false,
-        "deepseek_api_key": "",
-        "kimi_api_key": "",
-        "deepseek_model": "deepseek-chat",
-        "kimi_model": "kimi-k2-0711-preview",
-        "ai_turn_budget_seconds": 0,
         "unit_art_style": "classic",
         "map_navigation_mode": "CLASSIC",
         "control_mode": "AUTO",
@@ -117,29 +101,15 @@
         "army_group_animations": true,
         "music_pitch_timeline": "STATIC",
         "show_unclaimed": true,
-        "openrouter_api_key": "",
-        "openrouter_model": "inclusionai/ling-3.0-tiny:free",
         "checkerboard_gradient_strength": 0.0,
         "checkerboard_scroll_speed": 16,
-        "tactical_infantry_songs": [
-
-        ],
-        "tactical_tank_songs": [
-
-        ]
+        "tactical_infantry_songs": [],
+        "tactical_tank_songs": []
     },
     "active_albums.json": [],
     "shuffle_disabled_tracks.json": [],
     "starting_song.json": {
         "track": ""
-    },
-    "hildehrand_choice.json": {
-        "variant": "Hildehrand/F/2.png",
-        "gradient": true,
-        "gradient_strength": 1.0,
-        "gradient_stepped": false,
-        "gradient_bands": 10,
-        "gradient_dithering": false
     },
     "game_setup": {
         "use_scripted_events": true,
@@ -156,11 +126,6 @@
         "map_index": 0,
         "procedural_world": false,
         "procedural_type": "Grid"
-    },
-    "ai_defaults": {
-        "local_threads": 1,
-        "reenable_mode": "OLLAMA",
-        "ollama_url": "http://localhost:11434/api/chat"
     },
     "country_defaults": {
         "conscription_slider": 1.0,

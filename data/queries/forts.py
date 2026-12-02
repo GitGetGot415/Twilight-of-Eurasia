@@ -10,7 +10,6 @@ from data.queries.combat_state import (
 )
 from data.queries.economy import refund_queue_item
 from data import queries
-from map_logic import politics
 
 
 def get_fort_level(province):
@@ -144,4 +143,4 @@ def get_fort_defense_bonus(province, unit, nation_data, combat_active=None):
     if not is_fort_defended_territory(province, unit.get("owner"), nation_data):
         return 0
     # Apply the defending unit's national defense modifier to the fort bonus too.
-    return level * c.FORT_DEFENSE_PER_LEVEL * politics.axis_policy_multiplier(nation_data, unit.get("owner"), "defense")
+    return level * c.FORT_DEFENSE_PER_LEVEL

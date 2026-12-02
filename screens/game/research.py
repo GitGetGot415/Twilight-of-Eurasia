@@ -11,7 +11,6 @@ from ui.rendering import symbol_loader
 from data import queries, research_display
 from ui.bars import ui_bars
 from ui.background_styles import RESEARCH_PANEL_STYLES
-from map_logic import politics
 from ui.widgets.text_utils import wrap_text
 from ui.dialogs.list_select_screen import ListSelectScreen
 from ui.navigation.modal_screen import ModalScreen
@@ -42,8 +41,6 @@ RESEARCH_BREAKDOWN_PADDING = 8
 RESEARCH_BREAKDOWN_GAP = 14
 RESEARCH_BREAKDOWN_LABELS = {
     "base": "Base research",
-    "politics": "Political system",
-    "policies": "Domestic policies",
     "funding": "Research funding",
 }
 
@@ -312,7 +309,7 @@ class ResearchDetailsScreen(ModalScreen):
         self.modal_body_line_step = MODAL_COMPACT_LINE_STEP_Y if compact else MODAL_LINE_STEP_Y
         self.modal_subhead_step = MODAL_COMPACT_LINE_STEP_Y if compact else MODAL_SUBHEAD_STEP_Y
         self.modal_entity_padding = MODAL_COMPACT_ENTITY_PADDING_Y if compact else MODAL_ENTITY_PADDING_Y
-        factory_multiplier = politics.factory_output_multiplier(map_screen.world.nation_data, research.subject)
+        factory_multiplier = 1.0
         self.modal_building_outputs = {
             name: queries.get_building_output(name, research.subject_data.get("research", {}),
                                              self.building_library, context=map_screen, factory_multiplier=factory_multiplier)

@@ -229,61 +229,6 @@ AI_TRADE_EXCHANGE_NEED = 0.35
 AI_TRADE_ROUNDING_LADDER = (1000, 500, 100, 50, 25, 10, 5)
 
 # ==========================================
-# POLITICS (map_logic/politics.py, map_logic/ai/ai_politics.py)
-# ==========================================
-# --- What the AI aims for (map_logic/ai/ai_politics.py) ---
-# The AI picks a target position on each axis and walks toward it, rather than
-# picking a direction and running to the wall. Two nations in the same war end
-# up in different places, and a nation that has arrived stops.
-
-# Political: fully authoritarian, for fast and cheap coring, once this share of
-# its land is uncored. Less uncored land leaves it proportionally nearer the
-# libertarian end, where research is fastest.
-POLITICS_AI_UNCORED_SHARE_FOR_AUTHORITY = 0.5
-
-# Economic: fully planned, where non-core land stays productive, once this
-# share of its land is non-core. Less leaves it proportionally nearer market.
-POLITICS_AI_UNCORED_SHARE_FOR_PLANNING = 0.5
-
-# Quality: how much of `danger` is "this war is going badly"; "there are several
-# of them" takes the rest.
-POLITICS_AI_LOSING_SHARE = 0.65
-
-# Strategy: fully defensive once enemies hold this share of its cores.
-POLITICS_AI_OCCUPIED_SHARE_FOR_DEFENSE = 0.25
-
-# ==========================================
-# LLM DIRECTOR (map_logic/ai/ai_director.py)
-# ==========================================
-# Per-country override of whether a nation is model-driven, stored on
-# nation_data so it saves with everything else. AUTO defers to the global
-# immersion level.
-AI_TIER_AUTO = "AUTO"
-AI_TIER_ALWAYS = "ALWAYS"
-AI_TIER_NEVER = "NEVER"
-
-# Who counts as a major power: the strongest handful, plus everyone whose doings
-# a player would see anyway.
-AI_MAJOR_POWER_FRACTION = 0.15
-AI_MAJOR_POWER_MIN = 6
-AI_MAJOR_POWER_MAX = 12
-AI_MAJOR_POWER_PROVINCE_WEIGHT = 5.0   # size counts, but an army counts more
-
-# The index the model answers with to decline to act. Must not collide with a
-# candidate index, so it is not a number.
-AI_DIRECTOR_NONE_CID = "none"
-
-# A verdict at or above this confidence is stated to the model as settled and
-# cannot be overruled -- those are structural rules, not judgement calls. Below
-# it the recommendation is offered with its reasoning and the leader may differ.
-AI_VERDICT_OVERRIDE_MAX_CONFIDENCE = 0.85
-
-AI_REQUEST_LIFETIME = 3          # turns a filed request stays worth acting on
-
-# How much the leader having asked for it counts. Enough to break a tie, not
-# enough to carry a war the nation has no appetite for.
-AI_LLM_REQUEST_BONUS = 0.25
-
 # How each action reads in a prompt or an event log.
 AI_ACTION_PHRASES = {
     "WAR_DECLARATION": "declare war on",

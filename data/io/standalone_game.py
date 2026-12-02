@@ -18,7 +18,7 @@ from data.map import load_map
 from data.io.game_files import DESKTOP_SOURCE_FILES, EXPORTS_DIR, LICENSE_FILE, NATIVE_BINARIES, SOURCE_PACKAGES
 from data.io.starting_defaults import write_preference_defaults
 from data.io import standalone_music
-from data.platform import CHARACTERS_DIR, LoadingSteps
+from data.platform import LoadingSteps
 
 GAME_FILE = "game.json"
 # Packages keep only Python source, except data/, which also keeps its JSON libraries.
@@ -37,7 +37,7 @@ EXCLUDED_SOURCE_FILES = ("screens/game/custom_battle.py", "screens/game/custom_b
 EXCLUDED_ASSETS = (
     c.MUSIC_DIR, "assets/beepbox", "assets/ultrabox",
     "assets/backgrounds/Title.png", "assets/images/The Sign.png", "assets/images/Left Ground.png",
-    "assets/images/Right Ground.png", CHARACTERS_DIR,
+    "assets/images/Right Ground.png",
     "assets/battles", "assets/art", "assets/copyright", "assets/unused",
 ) + tuple(os.path.join(c.ASSETS_ROOT_DIR, style).replace(os.sep, "/") for style in c.UNIT_ART_STYLES if style != "classic")
 

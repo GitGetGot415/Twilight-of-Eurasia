@@ -1,9 +1,7 @@
 """Unit instances: stats refresh, owner changes, health loss, bombardment, view filters, and settings families."""
 
-import re
 
 import data.constants as c
-from data.state_access import world_for
 from data.queries.unit_info import (
     UNIT_GROUP_TANKS,
     air_unit_mission_icon,
@@ -18,7 +16,6 @@ from data.queries.unit_info import (
     units_with_air_cargo,
 )
 from data import queries
-from map_logic import politics
 
 
 def is_in_transport(unit):
@@ -198,12 +195,7 @@ def load_transport(unit, target, *, context=None):
 def set_unit_owner(unit, country_id, *, context=None):
     """Transfer a unit and all its cargo to the same country."""
     for member in units_with_air_cargo([unit]):
-        old_owner = member.get("owner")
         member["owner"] = country_id
-        if context is not None and country_id != old_owner:
-            nation_data = world_for(context).nation_data
-            if politics.unit_stat_policies(nation_data, old_owner) or politics.unit_stat_policies(nation_data, country_id):
-                apply_library_stats(member, queries.get_unit_library(context), nation_data)
 
 
 def apply_unit_health_loss(unit, damage, *, sources=None, tile=None):
@@ -302,13 +294,6 @@ def refresh_unit_stats(map_data, nation_data, unit_library, owners=None):
             apply_library_stats(unit, unit_library, nation_data)
 
 
-def refresh_policy_unit_stats(context, owner, previous):
-    """Refresh stored stats when a planning change alters the owner's active stat policies."""
-    world = world_for(context)
-    if previous != politics.unit_stat_policies(world.nation_data, owner):
-        refresh_unit_stats(world.map_data, world.nation_data, queries.get_unit_library(context), owners={owner})
-
-
 def library_unit_stats(stats, health_multiplier=1.0):
     """Return the combat fields a unit record copies from its library entry."""
     health = stats.get("health", c.DEFAULT_UNIT_HP)
@@ -318,22 +303,9 @@ def library_unit_stats(stats, health_multiplier=1.0):
             "speed": stats.get("speed", c.DEFAULT_UNIT_SPD)}
 
 
-def max_health_multiplier(nation_data, owner):
-    """Maximum health from Quality and any policies that cover every domain."""
-    return politics.axis_policy_multiplier(nation_data, owner, "max_health") if nation_data is not None else 1.0
-
-
 def country_unit_stats(stats, nation_data, owner, *, transport=False):
     """Derive effective record stats from the library or a transport's own base stats."""
-    land = not (stats.get("naval_unit") or stats.get("air_role"))
-    multiplier = (politics.effect_multiplier(nation_data, owner, "max_health") if transport
-                  else max_health_multiplier(nation_data, owner))
-    if land:
-        multiplier *= politics.effect_multiplier(nation_data, owner, "land_max_health")
-    values = library_unit_stats(stats, multiplier)
-    if land:
-        values["speed"] += politics.effect_bonus(nation_data, owner, "land_speed")
-    return values
+    return library_unit_stats(stats)
 
 
 def _transport_stats(carrier, nation_data, owner):

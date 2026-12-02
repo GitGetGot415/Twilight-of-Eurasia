@@ -91,8 +91,6 @@ HELP_TEXT = "\n".join((
     *("- " + entry.help_text for entry in CONDITIONS.values() if entry.help_text),
     "", "=== ACTIONS ===",
     *("- " + entry.help_text for entry in ACTIONS.values() if entry.help_text),
-    "", """The AI Msg Checkbox means that you can allow the ai to generate custom text for that message
-It will fallback to whatever you manually entered if the llm ai is turned off or otherwise fails""",
 ))
 
 VARIABLES_HELP_TEXT = """Variables hold values that every country's scripted events share. Events check them with the Variable condition and change them with the Set Variable action.
@@ -996,7 +994,6 @@ class _EventEditScreen(_ModalScreen):
         else:
             target_combo()
             message_field()
-            flag_toggle("AI Msg")
 
         els += self._row_controls(self.acts, row, index, y, pin_first=False)
         return els

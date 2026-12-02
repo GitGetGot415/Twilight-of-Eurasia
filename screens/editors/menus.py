@@ -11,7 +11,6 @@ from ui import dialogs
 
 from data.io import country_io
 from screens import editors as editor_screens
-from screens.editors.edit_country import Edit_Country_Screen
 from ui.widgets import text_utils
 from ui.widgets.table_screen import TableScreen, TableColumn
 from screens.game.research import ResearchCountrySelectScreen
@@ -23,10 +22,7 @@ from data.platform import LoadingSteps
 # Row background for a message a model wrote, in the spectator's overview.
 # Deliberately close to the table's own dark ground -- it has to be legible
 # behind bright text and readable at a glance down a column, not shout.
-MESSAGE_LLM_ROW_COLOR = (74, 50, 24)
 # A separate cool-green tint makes forwarding visible even before the detail
-# view is opened. LLM-written forwarded messages keep the LLM tint priority.
-MESSAGE_FORWARDED_ROW_COLOR = (36, 74, 48)
 
 
 # ==========================================
@@ -173,32 +169,6 @@ def select_building_brush(map_screen):
     _select_brush(map_screen, "BUILDING", "brush_building", items,
                   "Select Building", "Select Building to Place:")
 
-def spec_select_edit_country(map_screen):
-    """Choose a country to edit in the map editor or as a spectator."""
-    if not _has_active_countries(map_screen):
-        return
-    country_ids = sorted(queries.get_living_nations(map_screen.world.map_data))
-
-    def refresh_picker():
-        map_screen.refresh_ui()
-        picker.items = queries.country_picker_items(country_ids, map_screen.world.nation_data)
-        picker.refresh_ui()
-
-    def open_country(country_id):
-        map_screen.editing_country = country_id
-        if map_screen.session.is_editor:
-            screen = Edit_Country_Screen()
-            screen.back_state = None
-            screen.start_editor(map_screen)
-            screen_runner._run_pygame_sub_screen(map_screen, screen, on_done=refresh_picker)
-        else:
-            map_screen.next_state, map_screen.done = "EDIT_COUNTRY", True
-
-    items = queries.country_picker_items(country_ids, map_screen.world.nation_data)
-    picker = ListSelectScreen(map_screen, "Select Nation to Edit", "Select Nation to Edit:", items, open_country,
-                              close_on_select=not map_screen.session.is_editor)
-    _launch(map_screen, picker)
-
 def spec_select_research_country(map_screen):
     """Choose View or Edit and a country for the spectator research tree."""
     if not _has_active_countries(map_screen):
@@ -258,7 +228,7 @@ def open_starting_economy_editor(map_screen):
     _launch_editor_screen(map_screen, "Starting_Economy_List_Screen", needs_countries=True)
         
 def open_spectator_messages(map_screen):
-    """Opens a full-screen sortable table of every message sent between active countries."""
+    """Opens a full-screen sortable table of formal diplomatic notices between active countries."""
     if not _has_active_countries(map_screen):
         return
 
@@ -275,6 +245,8 @@ def open_spectator_messages(map_screen):
         if data.get("is_playable"):
             inbox = data.get("inbox", [])
             for msg in inbox:
+                if msg.get("type") != "DIPLOMACY" or diplomacy_messages.is_forwarded(msg):
+                    continue
                 msg["spectator_read"] = True
                 sender = msg.get("sender", "")
 
@@ -318,17 +290,6 @@ def open_spectator_messages(map_screen):
                         "message": diplomacy_messages.conversation_message_text(msg, c_name, map_screen.world.nation_data),
                         "system_notice": is_system,
                         "parameters": msg.get("parameters"),
-                        "llm": bool(msg.get("llm")),
-                        "forwarded": diplomacy_messages.is_forwarded(msg),
-                        "forwarded_by": queries.get_country_display_name(
-                            msg.get("forwarded_by", ""), map_screen.world.nation_data),
-                        "forwarded_at": msg.get("forwarded_at", ""),
-                        "original_sender": queries.get_country_display_name(
-                            msg.get("original_sender", ""), map_screen.world.nation_data),
-                        "original_receiver": queries.get_country_display_name(
-                            msg.get("original_receiver", ""), map_screen.world.nation_data),
-                        "original_receiver_id": msg.get("original_receiver", ""),
-                        "original_date": msg.get("original_date", ""),
                     })
 
     all_msgs.sort(key=lambda m: m["date_sort"], reverse=True)
@@ -340,54 +301,26 @@ def open_spectator_messages(map_screen):
         TableColumn("type", "Type", 100),
         TableColumn("message", "Message", 700, align="left", fmt=lambda v: text_utils.truncate_chars(v, 90)),
     ]
-    hint = "Orange = LLM generated, Green = forwarded."
 
     # The column has to truncate -- there is no width at which some message
     # does not overflow -- so a row opens the whole thing instead.
     def open_message(row):
         body = row.get("message", "")
 
-        # The sent copies are dropped above, so the surviving copy is always
-        # the recipient's -- the terms read from their side, named rather than
-        # called "You", since the reader is neither party. A forwarded treaty
-        # still describes the original recipient's side, not the last relay.
-        terms_subject = row.get("receiver_id", "They")
-        if row.get("forwarded"):
-            terms_subject = row.get("original_receiver_id", terms_subject)
-        terms = diplomacy_messages.describe_trade(row.get("parameters"),
-                                                  subject=terms_subject)
+        terms = diplomacy_messages.describe_trade(row.get("parameters"), subject=row["receiver_id"])
         if terms:
             body = f"{body}\n\nTerms:\n" + "\n".join(terms)
 
         marks = [row.get("date", ""), row.get("type", "")]
-        if not row.get("system_notice"):
-            marks.append("written by the model" if row.get("llm") else "standard response")
-        if row.get("forwarded"):
-            body = (
-                ">> AUTHENTIC FORWARDED MESSAGE\n"
-                f"Originally sent by {row.get('original_sender', 'Unknown')} to "
-                f"{row.get('original_receiver', 'Unknown')} on "
-                f"{row.get('original_date', 'Unknown')}\n"
-                f"Forwarded by {row.get('forwarded_by', 'Unknown')} on "
-                f"{row.get('forwarded_at', 'Unknown')}\n\n" + body
-            )
-            marks.append(f"forwarded by {row.get('forwarded_by', 'Unknown')}")
         _launch(map_screen, TextDetailScreen(
             map_screen,
             f"{row.get('sender', '?')} to {row.get('receiver', '?')}",
             body,
             subtitle="   |   ".join(m for m in marks if m)))
 
-    def tint(row):
-        if row.get("llm"):
-            return MESSAGE_LLM_ROW_COLOR
-        if row.get("forwarded"):
-            return MESSAGE_FORWARDED_ROW_COLOR
-        return None
+    _launch_table(map_screen, "Diplomatic Decisions", columns, all_msgs,
+                  empty_message="No decisions recorded.", on_row_click=open_message)
 
-    _launch_table(map_screen, f"Global Messages Overview  ({hint})", columns, all_msgs,
-                  empty_message="No messages have been sent yet.",
-                  on_row_click=open_message, row_tint=tint)
 
 def open_map_research_editor(map_screen):
     """Opens a native screen to edit research for countries currently existing on the map."""
@@ -456,64 +389,6 @@ def confirm_editor_data_refresh(map_screen):
 def open_personality_editor(map_screen):
     """Opens a native screen to set what each AI nation is like."""
     _launch_editor_screen(map_screen, "Personality_List_Screen", needs_countries=True)
-
-def open_politics_editor(map_screen):
-    """Open the starting politics picker for the map editor or spectator."""
-    _launch_editor_screen(map_screen, "Politics_List_Screen", needs_countries=True)
-
-def open_edited_countries(map_screen):
-    """Opens a full-screen sortable table of countries with edited properties."""
-    default_data = country_io.load_all_country_data()
-
-    rows = []
-    for c_id, current_data in map_screen.world.nation_data.items():
-        if c_id in ["Unclaimed", "Ocean", "Lakes", "The Rot", "Spectator", "GLOBAL_EVENTS", "FACTION_WAR_MAPS"]:
-            continue
-
-        def_country = default_data.get(c_id, {})
-        changes = {}
-
-        # Tracking what differs from default
-        c_name = current_data.get("name", c_id)
-        d_name = def_country.get("name", c_id)
-        if c_name != d_name: changes["name"] = c_name
-
-        c_leader = current_data.get("leader_name", "")
-        d_leader = def_country.get("leader_name", "")
-        if c_leader != d_leader: changes["leader_name"] = c_leader
-
-        c_title = current_data.get("leader_title", "")
-        d_title = def_country.get("leader_title", "")
-        if c_title != d_title: changes["leader_title"] = c_title
-
-        c_flag = current_data.get("flag_data", "DEFAULT")
-        if c_flag != "DEFAULT": changes["flag"] = "CUSTOM"
-
-        c_port = current_data.get("portrait_data", "DEFAULT")
-        if c_port != "DEFAULT": changes["portrait"] = "CUSTOM"
-
-        if changes:
-            rows.append({
-                "id": c_id,
-                "name": changes.get("name", "-"),
-                "leader_name": changes.get("leader_name", "-"),
-                "leader_title": changes.get("leader_title", "-"),
-                "flag": changes.get("flag", "-"),
-                "portrait": changes.get("portrait", "-"),
-            })
-
-    columns = [
-        TableColumn("id", "ID", 150, align="left"),
-        TableColumn("name", "Name", 150),
-        TableColumn("leader_name", "Leader Name", 150),
-        TableColumn("leader_title", "Leader Title", 150),
-        TableColumn("flag", "Flag", 100),
-        TableColumn("portrait", "Portrait", 100),
-    ]
-
-    _launch_table(map_screen, "Edited Countries Overview", columns, rows,
-                  empty_message="No countries have been edited yet.")
-
 
 def open_clear_menu(map_screen):
     """Opens a native screen to clear items from the map based on various criteria."""

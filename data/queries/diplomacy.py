@@ -102,28 +102,12 @@ def get_diplomatic_status(sender, target, nation_data):
     return action, turns
 
 
-def get_message_draft(sender, target, nation_data):
-    """Returns the draft text if one exists and hasn't been sent."""
-    draft_list = nation_data.get(sender, {}).get("draft_lists", {}).get(target, [])
-    if draft_list:
-        return "\n".join(draft_list)
-
-    pending = nation_data.get(sender, {}).get("pending_diplomacy", {}).get(target, {})
-    if isinstance(pending, dict) and pending.get("turns", 0) == 0:
-        action = pending.get("action", "")
-        if isinstance(action, str) and action.startswith("MSG:"):
-            return action[4:]
-        if not action and "message" in pending:
-            return pending["message"]
-    return ""
-
-
 def is_diplomat_busy(sender, target, nation_data):
     """Returns True if the diplomat is currently traveling."""
     action, turns = get_diplomatic_status(sender, target, nation_data)
     is_unilateral = action in action_definitions.UNILATERAL_ACTIONS
 
-    if is_unilateral or action.startswith("MSG:"):
+    if is_unilateral:
         return False
 
     return turns > 0
@@ -210,7 +194,7 @@ def get_unread_message_count(nation, nation_data):
             if n_data.get("is_playable", False):
                 inbox = n_data.get("inbox", [])
                 for msg in inbox:
-                    if msg.get("spectator_read", False):
+                    if msg.get("type") != "DIPLOMACY" or msg.get("spectator_read", False):
                         continue
                     key = system_notice_identity(msg, n_name)
                     if key:
@@ -224,7 +208,7 @@ def get_unread_message_count(nation, nation_data):
     # Standard logic for normal players
     inbox = nation_data.get(nation, {}).get("inbox", [])
     # Ignore messages where the sender is the nation itself
-    unread_count = sum(1 for msg in inbox if not msg.get("read", False) and msg.get("sender") != nation)
+    unread_count = sum(1 for msg in inbox if msg.get("type") == "DIPLOMACY" and not msg.get("read", False) and msg.get("sender") != nation)
     unread_count += len(get_pending_request_senders(nation, nation_data))
 
     return unread_count

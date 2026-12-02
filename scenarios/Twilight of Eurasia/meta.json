@@ -482,8 +482,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 0, 64],
-      "political_value": 3,
-      "economic_value": -5,
       "military_attaches": []
     },
     "Algeria": {
@@ -1423,8 +1421,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 255, 0],
-      "political_value": -1,
-      "economic_value": -3,
       "military_attaches": []
     },
     "Belize": {
@@ -2262,8 +2258,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 0],
-      "political_value": 3,
-      "economic_value": -5,
       "military_attaches": []
     },
     "Burkina Faso": {
@@ -3305,10 +3299,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 0, 0],
-      "political_value": 7,
-      "economic_value": -5,
       "quality_position": 2,
-      "strategy_value": 2,
       "temp_modifiers": {
         "Korea": {
           "Korean partnership": {
@@ -5337,10 +5328,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [159, 255, 255],
-      "political_value": -5,
-      "economic_value": 3,
       "quality_position": 0,
-      "strategy_value": 7,
       "temp_modifiers": {
         "Soviet Union": {
           "Constrained neutrality": {
@@ -5446,8 +5434,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 0, 255],
-      "political_value": -1,
-      "economic_value": -3,
       "war_durations": {
         "French Continuity Council": 0
       },
@@ -5732,8 +5718,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 0, 255],
-      "political_value": -1,
-      "economic_value": -3,
       "military_attaches": []
     },
     "Ghana": {
@@ -5922,8 +5906,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 255, 255],
-      "political_value": 3,
-      "economic_value": -5,
       "military_attaches": []
     },
     "Greenland": {
@@ -6670,8 +6652,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 128, 0],
-      "political_value": 3,
-      "economic_value": -5,
       "military_attaches": []
     },
     "Iceland": {
@@ -6860,10 +6840,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 128, 64],
-      "political_value": -3,
-      "economic_value": -1,
       "quality_position": 0,
-      "strategy_value": 4,
       "military_attaches": []
     },
     "Indonesia": {
@@ -7434,8 +7411,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 255, 0],
-      "political_value": -1,
-      "economic_value": -3,
       "war_durations": {
         "Italian Security Directorate": 0
       },
@@ -10641,8 +10616,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 128, 0],
-      "political_value": -1,
-      "economic_value": -3,
       "military_attaches": []
     },
     "New Zealand": {
@@ -11678,10 +11651,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 0],
-      "political_value": 2,
-      "economic_value": 1,
       "quality_position": 0,
-      "strategy_value": 4,
       "temp_modifiers": {
         "United Kingdom": {
           "Security ties": {
@@ -12448,8 +12418,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 128, 192],
-      "political_value": 3,
-      "economic_value": -5,
       "war_durations": {
         "Polish Security Directorate": 0
       },
@@ -12548,8 +12516,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 0],
-      "political_value": -1,
-      "economic_value": -3,
       "military_attaches": []
     },
     "Puerto Rico": {
@@ -12922,10 +12888,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 0],
-      "political_value": 8,
-      "economic_value": 3,
       "quality_position": 3,
-      "strategy_value": 2,
       "military_attaches": []
     },
     "Republic of the Congo": {
@@ -13112,8 +13075,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 255, 0],
-      "political_value": 3,
-      "economic_value": -5,
       "military_attaches": []
     },
     "Russia": {
@@ -14515,8 +14476,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 255, 0],
-      "political_value": -1,
-      "economic_value": -3,
       "military_attaches": []
     },
     "Sri Lanka": {
@@ -16112,10 +16071,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 128, 0],
-      "political_value": 3,
-      "economic_value": 1,
       "quality_position": 2,
-      "strategy_value": 5,
       "military_attaches": []
     },
     "Turkmenistan": {
@@ -16588,10 +16544,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 0, 128],
-      "political_value": -5,
-      "economic_value": 5,
       "quality_position": 4,
-      "strategy_value": 3,
       "guarantees": ["Pakistan"],
       "temp_modifiers": {
         "Pakistan": {
@@ -17452,8 +17405,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 128, 255],
-      "political_value": 3,
-      "economic_value": -5,
       "military_attaches": []
     },
     "Zambia": {
@@ -17787,10 +17738,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 0, 0],
-      "political_value": 8,
-      "economic_value": -8,
       "quality_position": -2,
-      "strategy_value": -2,
       "war_durations": {
         "Persian SSR": 0,
         "Ukraine": 0,
@@ -17914,8 +17862,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 192],
-      "political_value": 3,
-      "economic_value": -5,
       "military_attaches": []
     },
     "Ottoman Empire": {},
@@ -18246,10 +18192,7 @@
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
-      "political_value": 9,
-      "economic_value": -2,
       "quality_position": 5,
-      "strategy_value": -6,
       "scripted_events": [
         {
           "conditions": [
@@ -19331,10 +19274,7 @@
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
-      "political_value": 6,
-      "economic_value": -6,
       "quality_position": -2,
-      "strategy_value": 6,
       "military_access": ["Communist China"],
       "temp_modifiers": {
         "Communist China": {
@@ -23112,10 +23052,7 @@
         "jet_bomber": 8,
         "jet_transport": 8
       },
-      "political_value": 2,
-      "economic_value": -3,
       "quality_position": -2,
-      "strategy_value": 3,
       "war_durations": {
         "Soviet Union": 0
       },
@@ -23212,10 +23149,7 @@
         "jet_bomber": 8,
         "jet_transport": 8
       },
-      "political_value": 7,
-      "economic_value": -4,
       "quality_position": 2,
-      "strategy_value": 3,
       "war_durations": {
         "Soviet Union": 0
       },
@@ -23312,9 +23246,6 @@
         "jet_bomber": 8,
         "jet_transport": 8
       },
-      "political_value": 9,
-      "economic_value": -8,
-      "strategy_value": 3,
       "war_durations": {
         "France": 0
       },
@@ -23411,9 +23342,6 @@
         "jet_bomber": 8,
         "jet_transport": 8
       },
-      "political_value": 9,
-      "economic_value": -8,
-      "strategy_value": 3,
       "war_durations": {
         "Italy": 0
       },
@@ -23510,9 +23438,6 @@
         "jet_bomber": 8,
         "jet_transport": 8
       },
-      "political_value": 9,
-      "economic_value": -8,
-      "strategy_value": 3,
       "war_durations": {
         "Poland": 0
       },
@@ -24525,6 +24450,5 @@
       "turns": 1,
       "position": [0, 0]
     }
-  },
-  "conversation_colors": {}
+  }
 }

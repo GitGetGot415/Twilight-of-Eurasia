@@ -4,7 +4,6 @@ import pygame
 from data.platform import run_background
 from map_logic.system32 import turn_processor
 from ui.panels import diplomatic_popups
-from map_logic.ai import ai_handler
 from data.session_state import LOCAL_PLAY
 from map_logic.actions.player_actions import PlayerActions, PlayerActionError, collect_map_commands
 import data.constants as c
@@ -75,11 +74,8 @@ def trigger_ai_thread(context):
     session_state = session_for(context)
     session_state.ai_is_thinking = True
     session_state.loading_status_text = "Initializing Turn..."
-    session_state.force_skip_llm = False # Reset the skip flag
     
     # --- IMPORTANT: Reset the module-level abort flag so APIs work again ---
-    ai_handler.FORCE_SKIP = False
-    ai_handler.CURRENT_TURN_ID += 1
         
     turn_processor.initialize_ai_progress(context)
     

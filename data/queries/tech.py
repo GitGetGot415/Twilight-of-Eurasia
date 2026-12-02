@@ -506,9 +506,7 @@ def get_research_year(nation_data, country_id, current_exact_year):
     to ten months later, a numerous one as though it were up to ten months
     earlier. The calendar itself does not move.
     """
-    # Politics imports the query package for its other rules.
-    from map_logic import politics
-    return current_exact_year + politics.axis_effect(nation_data, country_id, "research_year_months") / 12.0
+    return current_exact_year
 
 
 def get_research_multiplier(current_exact_year, target_year):
@@ -523,24 +521,13 @@ def get_research_multiplier(current_exact_year, target_year):
 
 
 def get_unmodified_research_points(days_per_turn):
-    """Points per slot before the economic system, policies, and other modifiers."""
+    """Standard research points per slot."""
     return c.BASE_RESEARCH_POINTS_PER_DAY * days_per_turn
 
 
 def get_base_research_points(nation_data, country_id, days_per_turn):
     """Normal points per slot before project-specific modifiers."""
-    _, _, modified = get_base_research_rates(nation_data, country_id, days_per_turn)
-    return modified
-
-
-def get_base_research_rates(nation_data, country_id, days_per_turn):
-    """Return per-slot points before modifiers, after the political system, and after policy."""
-    # Politics imports the query package for its other rules.
-    from map_logic import politics
-    base = get_unmodified_research_points(days_per_turn)
-    political = base * politics.axis_effect(nation_data, country_id, "research")
-    modified = base * politics.research_multiplier(nation_data, country_id)
-    return base, political, modified
+    return get_unmodified_research_points(days_per_turn)
 
 
 def get_project_research_rate(base_points, nation_data, country_id, tech_name, level):

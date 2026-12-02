@@ -5,11 +5,10 @@ import json
 from math import fsum
 import random
 from data.state_access import session_for, world_for
-from map_logic import politics
 from data.queries.combat_state import is_province_in_active_combat
 from data.queries.content import get_category_setting
 from data.queries.geometry import is_water_province
-from data.queries.tech import get_base_research_rates, get_exact_year, get_normal_research_progress, get_unmodified_research_points
+from data.queries.tech import get_exact_year, get_normal_research_progress, get_unmodified_research_points
 from data.queries.unit_info import (base_item_name_from_text, get_base_item_name, is_naval_unit,
                                    units_with_air_cargo)
 from data import queries
@@ -54,7 +53,7 @@ def get_unit_upkeep(stats, nation_data=None, owner=None, *, unit=None):
     Pass ``nation_data`` and ``owner`` to apply that country's Quality upkeep
     multiplier. Pass a live unit to scale upkeep by its remaining health.
     """
-    multiplier = politics.axis_effect(nation_data, owner, "unit_upkeep") if nation_data is not None else 1.0
+    multiplier = 1.0
     if unit is not None:
         maximum = unit.get("max_health") or stats.get("health") or c.DEFAULT_UNIT_HP
         multiplier *= min(1.0, max(0.0, unit.get("health", maximum) / maximum))
@@ -332,7 +331,7 @@ def province_has_garrison(nation, province):
 
 
 def _core_manpower_cost(nation, map_data):
-    """Manpower to core one more territory, before politics."""
+    """Manpower to core one more territory."""
     core_count = sum(1 for p in map_data.values() if nation in p.get("cores", []))
     return c.CORE_BASE_COST_MANPOWER + (c.CORE_SCALING_COST_MANPOWER * core_count)
 
@@ -345,25 +344,20 @@ def get_core_cost(nation, map_data, scenario_settings, nation_data):
     """
     turns = get_administrative_turns("CORE", scenario_settings)
     return {
-        "cost_manpower": int(round(_core_manpower_cost(nation, map_data)
-                                   * politics.axis_effect(nation_data, nation, "coring_cost"))),
+        "cost_manpower": _core_manpower_cost(nation, map_data),
         "cost_materials": 0,
         "cost_fuel": 0,
-        "time": turns + int(round(politics.axis_effect(nation_data, nation, "coring_turns"))),
+        "time": turns,
         "group": "administration"
     }
 
 
 def get_remove_core_cost(nation, map_data, scenario_settings, nation_data):
-    """Returns the cost dictionary for removing foreign cores.
-
-    The political axis scales the price. The scenario's turns apply unchanged.
-    """
+    """Returns the cost dictionary for removing foreign cores."""
     manpower_cost = max(0, _core_manpower_cost(nation, map_data) // 2)
-    multiplier = politics.axis_effect(nation_data, nation, "remove_core_cost")
     return {
-        "cost_manpower": int(round(manpower_cost * multiplier)),
-        "cost_materials": int(round(max(0, manpower_cost // 2) * multiplier)),
+        "cost_manpower": manpower_cost,
+        "cost_materials": manpower_cost // 2,
         "cost_fuel": 0,
         "time": get_administrative_turns("REMOVE_CORE", scenario_settings),
         "group": "administration"
@@ -482,12 +476,7 @@ def get_building_cost(b_name, nation, map_data, bldg_lib, nation_data, *, contex
         stats["cost_materials"] = x * 2
         stats["cost_manpower"] = x
         stats["cost_fuel"] = 0
-    if nation is None:
-        multiplier = 1.0
-    elif stats.get("group") == "fortification":
-        multiplier = politics.axis_policy_multiplier(nation_data, nation, "fort_cost")
-    else:
-        multiplier = politics.axis_effect(nation_data, nation, "building_cost")
+    multiplier = 1.0
     if research is None:
         research = (nation_data or {}).get(nation, {}).get("research", {})
     if stats and research:
@@ -572,8 +561,7 @@ def get_conscription_damage_bonus(country_data):
 def get_country_damage_multiplier(country_id, nation_data):
     """Return national damage modifiers without any unit health penalty."""
     country = nation_data.get(country_id, {})
-    return (politics.damage_multiplier(nation_data, country_id)
-            * (1.0 + queries.get_conscription_damage_bonus(country)))
+    return 1.0 + queries.get_conscription_damage_bonus(country)
 
 
 def get_siphon_rates(nation_data_block):
@@ -750,7 +738,7 @@ def get_province_building_output(province, research, building_library=None, *, c
     if multipliers is None:
         multipliers = modifiers["multipliers"]
     if non_core_multiplier is None:
-        non_core_multiplier = politics.effect_at("non_core_building_output", c.POLITICS_START)
+        non_core_multiplier = c.NON_CORE_BUILDING_OUTPUT
     territory_mult = 1.0 if queries.has_core(province.get("owner"), province) else non_core_multiplier
     output = {res: 0 for res in c.ECON_RESOURCE_KEYS}
     for name in province.get("buildings", []):
@@ -838,11 +826,11 @@ class ProvinceProduction:
             self.countries[owner] = {
                 "dynamic_yields": {**c.BASE_YIELDS, "manpower": c.BASE_YIELDS["manpower"] + research.get("general_recruitment", 0) * c.GENERAL_RECRUITMENT_BONUS},
                 "resource_mult": 1.0 + research.get("resource_refining", 0) * c.RESOURCE_REFINING_BONUS_PER_LVL,
-                "tile_manpower_multiplier": politics.axis_effect(self.nation_data, owner, "tile_manpower"),
-                "non_core_province_multiplier": politics.axis_effect(self.nation_data, owner, "non_core_province_output"),
-                "deposit_multiplier": politics.axis_effect(self.nation_data, owner, "deposit_output"),
-                "non_core_building_multiplier": politics.axis_effect(self.nation_data, owner, "non_core_building_output"),
-                "factory_multiplier": politics.factory_output_multiplier(self.nation_data, owner),
+                "tile_manpower_multiplier": 1.0,
+                "non_core_province_multiplier": 1.0,
+                "deposit_multiplier": 1.0,
+                "non_core_building_multiplier": c.NON_CORE_BUILDING_OUTPUT,
+                "factory_multiplier": 1.0,
             }
         return self.countries[owner]
 
@@ -996,12 +984,6 @@ def calculate_all_economies(map_data, nation_data, *, context=None):
         data["breakdown"]["materials"]["research_funding"] = -get_research_funding_cost(get_research_funding_rate(n_data), data["gross_materials"])
 
         for res in c.ECON_RESOURCE_KEYS:
-            produced_income = sum(data["breakdown"][res].values())
-            policy_multiplier = politics.resource_multiplier(nation_data, name, res)
-            # A policy changes what the country produces, never standing-army
-            # upkeep.  Store the difference in the same breakdown that powers
-            # the economy panel, so its displayed total matches the turn result.
-            data["breakdown"][res]["policy"] = produced_income * (policy_multiplier - 1.0)
             data["total_inc"][res] = sum(data["breakdown"][res].values())
 
         # --- PUPPET SIPHONING LOGIC ---
@@ -1157,7 +1139,7 @@ def get_projected_research_breakdown(context, country_id):
     nation_data = world.nation_data
     country = nation_data[country_id]
     days = queries.get_days_per_turn(world.scenario_settings)
-    base, political, modified = get_base_research_rates(nation_data, country_id, days)
+    base = get_unmodified_research_points(days)
 
     funding = 0
     if get_research_funding_rate(country):
@@ -1167,8 +1149,6 @@ def get_projected_research_breakdown(context, country_id):
 
     return {
         "base": base,
-        "politics": political - base,
-        "policies": modified - political,
         "funding": funding,
     }
 

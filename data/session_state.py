@@ -19,8 +19,8 @@ class Progress:
 
 
 # The loading bars, in drawing order after save and multi-turn progress.
-PROGRESS_PHASES = ("save", "multi_turns", "letters", "proactive_tasks", "movement_tasks",
-                   "proactive_llm_tasks", "responsive_tasks", "refresh_tasks")
+PROGRESS_PHASES = ("save", "multi_turns", "proactive_tasks", "movement_tasks",
+                   "responsive_tasks", "refresh_tasks")
 SAVE_STAGES = 5
 
 
@@ -46,23 +46,15 @@ class SessionState:
     skip_ai_view: bool = False
     unit_event_read_turns: dict = field(default_factory=dict)
     # Local conversation appearance. Only disk saves include these preferences.
-    conversation_colors: dict = field(default_factory=dict)
     ai_is_thinking: bool = False
     ai_processing_complete: bool = False
     is_refreshing: bool = False
     is_saving: bool = False
     progress: dict = field(default_factory=new_progress)
     thread_error: object = None
-    force_skip_llm: bool = False
     multi_turn_processing_complete: bool = False
     multi_turn_abort_requested: bool = False
     loading_status_text: str = "Waiting..."
-    proactive_llm_tasks: list = field(default_factory=list)
-    proactive_choices: list = field(default_factory=list)
-    # This turn's AI letters as (sender, receiver, text), held for the send phase.
-    queued_letters: list = field(default_factory=list)
-    # [sender, recipient] for each message a recipient's letter sitting answered this turn.
-    letter_answers: list = field(default_factory=list)
     # Created country ID to (ordering country, release country).
     releases_this_turn: dict[tuple[str, str], str] = field(default_factory=dict)
     turn_start_time: int = 0
@@ -83,6 +75,7 @@ class SessionState:
     # Map editor undo and redo stacks.
     editor_history: list = field(default_factory=list)
     editor_redo_history: list = field(default_factory=list)
+    editor_revision: object = field(default_factory=object)
     # Object IDs of units that moved during the current turn.
     _units_with_move_order_this_turn: set = field(default_factory=set)
 
