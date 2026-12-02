@@ -1003,6 +1003,12 @@ def _update_turn_buttons(map_screen, is_sel, is_thinking):
 
     # Hide/disable the button if we are thinking
     map_screen.btn_next_turn.visible = not is_sel and not is_thinking
+    if map_screen.world.time_manager.campaign_ended:
+        map_screen.btn_next_turn.apply_state(enabled=False, text="Campaign Ended")
+        map_screen.btn_multi_turn.visible = False
+        map_screen.btn_import_turn.visible = False
+        return
+    map_screen.btn_next_turn.disabled = False
     if map_screen.session.is_realtime:
         session = map_screen.realtime_session
         player = session.players.get(map_screen.realtime_player_id)

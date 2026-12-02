@@ -108,8 +108,9 @@ def build_unit_data_text():
     for block in sections:
         flat_block = []
         for fam_entries in block:
-            flat_block.extend(fam_entries)
-        flat_sections.append(flat_block)
+            flat_block.extend((name, stats) for name, stats in fam_entries if r.unit_in_era(stats))
+        if flat_block:
+            flat_sections.append(flat_block)
     return render_unit_file(flat_sections)
 
 

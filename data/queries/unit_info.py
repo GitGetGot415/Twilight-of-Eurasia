@@ -1,6 +1,7 @@
 """What a unit type is: names, groups, research requirements, tiers, and aircraft classification."""
 
 import collections
+from bisect import bisect_left
 import data.constants as c
 import json
 import re
@@ -164,17 +165,14 @@ def get_highest_infantry(nation_data_block, tech_tree, unit_library, allow_fuel_
         year = get_infantry_family_year(track, research, tech_tree)
         if year is None:
             continue
+        candidates = []
         for name in unit_library:
             metadata = queries.get_unit_metadata(name, unit_library, context=context)
-            if metadata["research"]["tech"] == track and metadata["tier_order"] == year:
-                return name
-    starting_years = tech_tree.get("infantry_type", {}).get("years", [])
-    for name in unit_library:
-        metadata = queries.get_unit_metadata(name, unit_library, context=context)
-        if (starting_years and metadata["research"]["tech"] == "infantry_type"
-                and metadata["tier_order"] == starting_years[0]):
-            return name
-    return None
+            if metadata["research"]["tech"] == track and metadata["tier_order"] <= year:
+                candidates.append((metadata["tier_order"], name))
+        if candidates:
+            return max(candidates)[1]
+    return get_unit_for_family_year(unit_library, "Infantry Type", c.DEFAULT_EQUIPMENT_YEAR, context=context)
 
 
 def is_warship(unit_type, *, context=None):
@@ -522,7 +520,7 @@ def _unit_research_pair(requirement, *, context=None):
     if "year" in requirement:
         years = queries.get_tech_tree(context).get(tech, {}).get("years", [])
         year = requirement["year"]
-        return tech, years.index(year) + 1 if year in years else 1
+        return tech, bisect_left(years, year) + 1
     return tech, requirement.get("level", 1)
 
 

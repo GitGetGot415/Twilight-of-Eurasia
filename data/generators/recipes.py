@@ -375,9 +375,9 @@ def expanded_equipment_stages(tech):
             raise ValueError(f"{name}: invalid upgrade level count.")
         if type(interval) is not int or interval <= 0:
             raise ValueError(f"{name}: upgrade interval must be a positive integer.")
-        next_year = stages[index + 1][0] if index + 1 < len(stages) else c.END_YEAR + 1
+        next_year = stages[index + 1][0] if index + 1 < len(stages) else float("inf")
         if year + (levels - 1) * interval >= next_year:
-            raise ValueError(f"{name}: upgrades must end before the next stage and within the timeline.")
+            raise ValueError(f"{name}: upgrades must end before the next stage.")
         generators = stage_stats(EQUIPMENT_COLUMNS, values, increases, name=name)
         for level in range(levels):
             stats = [generators[field](level) if callable(generators.get(field)) else generators.get(field)
@@ -762,4 +762,82 @@ def research_recipe(row):
     return key, ordered
 
 
-RESEARCH_SECTIONS = [[research_recipe(row) for row in block] for block in RESEARCH_RECIPES]
+def era_research(key, entry):
+    """Group older dated equipment into the starting tier and omit future levels."""
+    years = entry["years"]
+    last = sum(year <= c.END_YEAR for year in years)
+    if not last:
+        return None
+    first = 0
+    if key in c.DATED_UNIT_RESEARCH_TRACKS:
+        first = sum(year < c.START_YEAR for year in years)
+    entry["years"] = [max(c.START_YEAR, year) for year in years[first:last]]
+    entry["max_lvl"] = last - first
+    for field in ("level_names", "level_icons", "level_reqs"):
+        if field in entry:
+            entry[field] = {str(int(level) - first): value for level, value in entry[field].items()
+                            if first < int(level) <= last}
+    return key, entry
+
+
+
+SOURCE_RESEARCH = [[research_recipe(row) for row in block] for block in RESEARCH_RECIPES]
+SOURCE_YEARS = {key: entry["years"] for block in SOURCE_RESEARCH for key, entry in block}
+
+
+def unit_year(entry):
+    requirement = entry["metadata"]["research"]
+    if "year" in requirement:
+        return requirement["year"]
+    return SOURCE_YEARS[requirement["tech"]][requirement["level"] - 1]
+
+
+def unit_in_era(entry):
+    return c.START_YEAR <= unit_year(entry) <= c.END_YEAR
+
+
+def unit_research_keys():
+    all_keys = set()
+    available = set()
+    for section in UNIT_SECTIONS:
+        for family in section:
+            for _, entry in family.entries():
+                tech = entry["metadata"]["research"]["tech"]
+                all_keys.add(tech)
+                if unit_in_era(entry):
+                    available.add(tech)
+    return all_keys, available
+
+
+def remove_retired_requirements(requirements, retired):
+    kept = {}
+    for key, value in requirements.items():
+        if key in ("AND", "OR"):
+            choices = [remove_retired_requirements(item, retired) for item in value]
+            choices = [item for item in choices if item]
+            if choices:
+                kept[key] = choices
+        elif key not in retired:
+            kept[key] = value
+    return kept
+
+
+def research_sections():
+    equipment, available = unit_research_keys()
+    retired = equipment - available
+    retired.update(key for key, years in SOURCE_YEARS.items() if min(years) > c.END_YEAR)
+    result = []
+    for block in SOURCE_RESEARCH:
+        section = []
+        for key, source in block:
+            if key in retired:
+                continue
+            _, entry = era_research(key, source.copy())
+            entry["req"] = remove_retired_requirements(entry.get("req", {}), retired)
+            section.append((key, entry))
+        if section:
+            result.append(section)
+    return result
+
+
+RESEARCH_SECTIONS = research_sections()

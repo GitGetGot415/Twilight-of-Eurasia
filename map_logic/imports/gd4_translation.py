@@ -392,7 +392,8 @@ def build_save_payload(parsed, base_map_dir=None):
 
     requested_months = int(math.floor(parsed["time"]))
     minimum_months = c.START_YEAR * 12
-    months = max(requested_months, minimum_months)
+    maximum_months = c.END_YEAR * 12 + 11
+    months = min(max(requested_months, minimum_months), maximum_months)
     year, month = divmod(months, 12)
     nation_data, code_to_name = _make_country_names(parsed["countries"], base_meta["nation_data"])
     _apply_diplomacy(nation_data, code_to_name, parsed["wars"])

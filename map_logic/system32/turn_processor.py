@@ -45,6 +45,8 @@ async def prepare_turn(context):
     browser tab/audio scheduling alive instead of freezing for the whole
     turn; on desktop it's a no-op since this runs on its own thread/loop.
     """
+    if world_for(context).time_manager.campaign_ended:
+        return
     world_state = world_for(context)
     session_state = session_for(context)
     session_state.releases_this_turn = {}
@@ -166,6 +168,8 @@ def snapshot_history(context):
     world_state.history[turn_idx] = snapshot
 
 async def resolve_turn_logic(context):
+    if world_for(context).time_manager.campaign_ended:
+        return
     with unit_events.record_turn(context):
         await _resolve_turn_logic(context)
 

@@ -52,7 +52,7 @@ RESEARCH_LAYOUT = research_display.get_config()["layout"]
 NODE_ROW_HALF_HEIGHT = RESEARCH_LAYOUT["row_center_offset"]
 
 # Horizontal scrollbar spanning the full width along the very bottom of the
-# screen, letting the whole START_YEAR..END_YEAR timeline be dragged at once.
+# screen, letting the whole 1990 - 2010 timeline be dragged at once.
 HSCROLLBAR_HEIGHT = 16
 HSCROLLBAR_MARGIN_X = 20
 HSCROLLBAR_MARGIN_BOTTOM = 8
@@ -1249,7 +1249,7 @@ class Research_Screen(Screen):
 
     def draw_timeline_scrollbar(self, surface):
         """Full-width scrollbar along the very bottom of the screen, so the
-        entire START_YEAR..END_YEAR timeline can be dragged in one go instead
+        entire 1990 - 2010 timeline can be dragged in one go instead
         of only via the wheel or a drag on the (much narrower) node area."""
         track_x = HSCROLLBAR_MARGIN_X
         track_y = c.SCREEN_HEIGHT - HSCROLLBAR_MARGIN_BOTTOM - HSCROLLBAR_HEIGHT
@@ -1314,7 +1314,7 @@ class Research_Screen(Screen):
             surface.blit(rendered, position)
 
     def enforce_scroll_bounds(self):
-        """Prevents the timeline from scrolling past the defined START_YEAR or END_YEAR."""
+        """Prevents the timeline from scrolling past the research timeline bounds."""
         if self.map_screen:
             current_year = self.map_screen.world.time_manager.year
             # Negative scroll moves the camera to future years (right), positive to past years (left)

@@ -370,39 +370,11 @@ def get_research_years(*, context=None):
 def get_time_appropriate_research(start_year, *, context=None):
     """Calculates time-appropriate research level mapping for a given start year."""
     struct = queries.get_tech_tree(context)
-    if not struct:
-        return {}
-
-    res_template = {tech: (c.START_YEAR if data.get("max_lvl") == 9999 else 0) for tech, data in struct.items()}
-    if "infantry_type" in res_template: res_template["infantry_type"] = 0
-    if "cavalry" in res_template: res_template["cavalry"] = 0
-
-    tech_timeline = {tech: data.get("years", [1850]) for tech, data in struct.items()}
-    
-    if start_year == c.DEFAULT_EQUIPMENT_YEAR:
-        baseline_tech = {
-            tech: (sum(year <= start_year for year in tech_timeline.get(tech, []))
-                   if struct.get(tech, {}).get("category") == "INFANTRY" else level)
-            for tech, level in c.DEFAULT_1910_TECH.items()}
-    else:
-        baseline_tech = {}
-        for tech, years in tech_timeline.items():
-            is_infantry = struct.get(tech, {}).get("category") == "INFANTRY"
-            if is_infantry:
-                lvl = sum(1 for y in years if y <= start_year)
-            else:
-                lvl = sum(1 for y in years if y < start_year)
-            if lvl > 0:
-                baseline_tech[tech] = lvl
-
-    # The first timeline year needs the factory technology used for army recruitment.
-    if start_year == c.START_YEAR and "basic_factory" in struct:
-        baseline_tech["basic_factory"] = sum(year <= start_year for year in tech_timeline["basic_factory"])
-
-    res = res_template.copy()
-    res.update(baseline_tech)
-    # DEFAULT_1910_TECH is a hardcoded starting kit unaware of per-scenario
-    # disables -- drop anything that isn't actually in the (possibly pruned)
-    # tech tree so a disabled tech's default level doesn't get handed back out
-    # to every randomly generated nation.
-    return {tech: lvl for tech, lvl in res.items() if tech in struct}
+    research = {}
+    for tech, entry in struct.items():
+        inclusive = entry.get("category") == "INFANTRY" or start_year == c.START_YEAR
+        level = sum(year < start_year or (inclusive and year == start_year) for year in entry["years"])
+        if tech in ("infantry_type", "militia"):
+            level = max(1, level)
+        research[tech] = level
+    return research

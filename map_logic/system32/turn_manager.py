@@ -11,6 +11,8 @@ import data.constants as c
 import traceback
 
 def advance_time(context):
+    if world_for(context).time_manager.campaign_ended:
+        return
     session_state = session_for(context)
     if not session_state.viewing_ai_moves and not local_orders_are_valid(context):
         return

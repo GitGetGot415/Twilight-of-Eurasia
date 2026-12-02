@@ -7,7 +7,7 @@ class TimeHandler:
     def __init__(self, start_year=c.START_YEAR):
         self.day = c.DEFAULT_DAYS_PER_TURN
         self.month_index = 0
-        self.year = start_year
+        self.year = max(c.START_YEAR, min(c.END_YEAR, start_year))
         self.total_turns = 0 # Track turns since the scenario started
         
         self.months = [
@@ -15,32 +15,21 @@ class TimeHandler:
             "July", "August", "September", "October", "November", "December"
         ]
 
+    @property
+    def campaign_ended(self):
+        return (self.year, self.month_index, self.day) >= (c.END_YEAR, MONTHS_PER_YEAR - 1, DAYS_PER_MONTH)
+
     def process_time(self, amount=15):
-        """Increments the day and handles overflow into months and years."""
-        self.day += amount
+        """Advance one turn, stopping on the last day of the campaign."""
+        if self.campaign_ended:
+            return
+        days_per_year = DAYS_PER_MONTH * MONTHS_PER_YEAR
+        date = self.year * days_per_year + self.month_index * DAYS_PER_MONTH + self.day - 1
+        last_day = (c.END_YEAR + 1) * days_per_year - 1
+        self.year, day_of_year = divmod(min(date + amount, last_day), days_per_year)
+        self.month_index, day = divmod(day_of_year, DAYS_PER_MONTH)
+        self.day = day + 1
         self.total_turns += 1
-        
-        # Check for Month overflow (30 days per month)
-        if self.day > DAYS_PER_MONTH:
-            added_months = (self.day - 1) // DAYS_PER_MONTH
-            self.day = ((self.day - 1) % DAYS_PER_MONTH) + 1
-            
-            self.month_index += added_months
-            
-            added_years = self.month_index // MONTHS_PER_YEAR
-            self.month_index = self.month_index % MONTHS_PER_YEAR
-            
-            self.year += added_years
-
-        # Cap the year to 5 digits to prevent calculation/UI freezes
-        """if self.year > 99999:
-            self.year = 99999"""
-
-        # Round up to the next 15 or 30 day turn increment
-        """if self.day <= 15:
-            self.day = 15
-        else:
-            self.day = 30"""
 
     def get_date_string(self):
         """Returns a formatted string for the UI."""

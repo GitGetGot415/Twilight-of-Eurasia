@@ -327,8 +327,8 @@ TARGET_FPS = get_starting_value("settings_config.json", "target_fps")
 # STARTING GAME RULES & TIMING
 # ==========================================
 
-START_YEAR = 1800
-END_YEAR = 2200
+START_YEAR = 1990
+END_YEAR = 2010
 
 # --- TACTICAL MODE CONSTANTS ---
 # The stockpile of a country that a tactical division founds with Declare Independence.
@@ -359,18 +359,7 @@ RANDOM_SCENARIO_SINGLE_TILE_START = get_starting_value("random_setup", "single_t
 RANDOM_SCENARIO_DEFAULT_RESOURCE_CHANCE = get_starting_value("random_setup", "resource_chance")
 
 # Equipment year used by the starting package and older default unit choices.
-DEFAULT_EQUIPMENT_YEAR = 1910
-
-# Unlocked tech exception for starting exactly in 1910
-# Infantry entries use equipment dates. Other entries specify starting levels.
-DEFAULT_1910_TECH = {
-    "infantry_type": 1,
-    "cavalry": 1,
-    "militia": 1,
-    "artillery": 1,
-    "destroyer": 1,
-    "basic_factory": 1
-}
+DEFAULT_EQUIPMENT_YEAR = 1992
 
 # Save these year lists so inserted equipment stages preserve completed research.
 DATED_UNIT_RESEARCH_TRACKS = ("infantry_type", "cavalry", "militia", "artillery")

@@ -689,6 +689,8 @@ class Map(StateAccess, Screen):
         return True
 
     def trigger_multi_turn(self):
+        if self.world.time_manager.campaign_ended:
+            return
 
         def on_turns(turns):
             if turns:
@@ -724,7 +726,7 @@ class Map(StateAccess, Screen):
                 # Can't interrupt a turn mid-computation, so the turn that was
                 # running when the user clicked Abort finishes normally, and
                 # simply becomes the last one processed.
-                if self.session.multi_turn_abort_requested:
+                if self.session.multi_turn_abort_requested or self.world.time_manager.campaign_ended:
                     progress.total = progress.completed
                     break
 

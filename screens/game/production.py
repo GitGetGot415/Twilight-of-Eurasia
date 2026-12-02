@@ -470,7 +470,7 @@ class Production_Screen(Screen):
             return
         self._add_variant_row(
             variants, lambda: self.infantry_mode, lambda mode: setattr(self, "infantry_mode", mode),
-            lambda prefix: queries.get_unit_for_family_tier(self.unit_library, prefix or "Infantry Type", base_year,
+            lambda prefix: queries.get_unit_for_family_year(self.unit_library, prefix or "Infantry Type", base_year,
                                                             context=self.map_screen),
             "green")
 
@@ -522,7 +522,7 @@ class Production_Screen(Screen):
             if tech_key in ("infantry_type", "motorized_infantry", "mechanized_infantry", "infantry_fighting_vehicle"):
                 year = queries.get_infantry_family_year(tech_key, research, self.tech_tree)
                 if year is not None:
-                    highest_unlocked = queries.get_unit_for_family_tier(self.unit_library, group_name, year, context=self.map_screen)
+                    highest_unlocked = queries.get_unit_for_family_year(self.unit_library, group_name, year, context=self.map_screen)
             else:
                 highest_unlocked = self._highest_unlocked_tier(group_name)
 

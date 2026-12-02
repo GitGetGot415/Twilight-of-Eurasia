@@ -115,7 +115,7 @@
     },
     "random_setup": {
         "custom_battle_terrain": "plains",
-        "start_year": 1800,
+        "start_year": 1990,
         "num_countries": 20,
         "island_filter": 5,
         "single_tile_start": false,

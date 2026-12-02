@@ -246,6 +246,9 @@ class Editor_Date_Screen(EditorFormScreen):
         if not (0 <= m <= 11):
             dialogs.show_error("Error", "Month must be between 1 and 12.")
             return
+        if not c.START_YEAR <= y <= c.END_YEAR:
+            dialogs.show_error("Invalid Date", f"Choose a year from {c.START_YEAR} to {c.END_YEAR}.")
+            return
         if b_dpt <= 0:
             dialogs.show_error("Error", "Days per turn must be positive.")
             return

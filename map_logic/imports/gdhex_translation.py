@@ -377,7 +377,7 @@ def build_save_payload(parsed):
     # GD5's timeline begins at START_YEAR. Hex Edition can
     # save earlier dates, so clamp them to January; imported saves always use
     # the established mid-month turn date below.
-    months = max(int(math.floor(parsed["time"])), c.START_YEAR * 12)
+    months = min(max(int(math.floor(parsed["time"])), c.START_YEAR * 12), c.END_YEAR * 12 + 11)
     year, month = divmod(months, 12)
     research = queries.get_time_appropriate_research(year)
     width, height = parsed["width"], parsed["height"]

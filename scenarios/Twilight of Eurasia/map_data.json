@@ -1066,7 +1066,7 @@
     "units": [
       {
         "unit_id": "73c2b73385854a6095023cdff23a6153",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Soviet Union",
         "health": 10752.0,
         "max_health": 10752,
@@ -4938,7 +4938,7 @@
       },
       {
         "unit_id": "7f60a7b32a5348f3a3ddc55199774c80",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -4955,7 +4955,7 @@
       },
       {
         "unit_id": "043b8baee4574c2b987ae2b3dae6eba9",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -4972,7 +4972,7 @@
       },
       {
         "unit_id": "3ee8511ff5624835bd9fc9bd26453f74",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -4989,7 +4989,7 @@
       },
       {
         "unit_id": "9230f2b7dfaa43479245ae6a1ab015aa",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Soviet Union",
         "health": 5376.0,
         "max_health": 5376,
@@ -5006,7 +5006,7 @@
       },
       {
         "unit_id": "ab6c4823b61b4ef3b84a609542474eb1",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Soviet Union",
         "health": 5376.0,
         "max_health": 5376,
@@ -5023,7 +5023,7 @@
       },
       {
         "unit_id": "2b7d0835394b483e9ef05d999a815a47",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Soviet Union",
         "health": 5376.0,
         "max_health": 5376,
@@ -5435,7 +5435,7 @@
       },
       {
         "unit_id": "176a6894556b4785933419e2676a5e14",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Alaska",
         "health": 11200,
         "max_health": 11200,
@@ -5452,7 +5452,7 @@
       },
       {
         "unit_id": "92128e6fe2a943bfac3e963a46ec519b",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Alaska",
         "health": 11200,
         "max_health": 11200,
@@ -6160,7 +6160,7 @@
       },
       {
         "unit_id": "daa38e79971242358d1a63aa9e709fad",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Soviet Union",
         "health": 5376.0,
         "max_health": 5376,
@@ -6177,7 +6177,7 @@
       },
       {
         "unit_id": "97f203f130ac42d891e6dbebb8b888c2",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Soviet Union",
         "health": 5376.0,
         "max_health": 5376,
@@ -6194,7 +6194,7 @@
       },
       {
         "unit_id": "02f9af10a99141f58a36119a829f4349",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Soviet Union",
         "health": 10752.0,
         "max_health": 10752,
@@ -8166,7 +8166,7 @@
       },
       {
         "unit_id": "d9f9191a19d1484e95b9abb278d9e965",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -8183,7 +8183,7 @@
       },
       {
         "unit_id": "d99f3b4113fa4b74b7b1896e4cc58b23",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -8507,7 +8507,7 @@
       },
       {
         "unit_id": "9f2b25f791614125a6b513c434b3e56d",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Alaska",
         "health": 5600,
         "max_health": 5600,
@@ -8524,7 +8524,7 @@
       },
       {
         "unit_id": "915b3f08247b4c1ebbd9e258b204f669",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Alaska",
         "health": 5600,
         "max_health": 5600,
@@ -8541,7 +8541,7 @@
       },
       {
         "unit_id": "4aa4be17e3f141d5aa3841651ec0c258",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Alaska",
         "health": 5600,
         "max_health": 5600,
@@ -9453,7 +9453,7 @@
       },
       {
         "unit_id": "5379c7fa27704108987d0063525446de",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "United Kingdom",
         "health": 6048.0,
         "max_health": 6048,
@@ -9470,7 +9470,7 @@
       },
       {
         "unit_id": "415b188916d44600846743ddd820d971",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "United Kingdom",
         "health": 6048.0,
         "max_health": 6048,
@@ -10092,7 +10092,7 @@
       },
       {
         "unit_id": "ee2aecdcf67e454c9b0cf20d35344527",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -10109,7 +10109,7 @@
       },
       {
         "unit_id": "70a9cb4cb9204581b0a0caea1fac7ce1",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -11397,7 +11397,7 @@
     "units": [
       {
         "unit_id": "fec656995c224184ba44ed4ac6fabc83",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Arctic Federation",
         "health": 5600,
         "max_health": 5600,
@@ -12325,7 +12325,7 @@
       },
       {
         "unit_id": "06d83ccfc09b40d3ae622eb7d20be78e",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "United Kingdom",
         "health": 12096.0,
         "max_health": 12096,
@@ -13063,7 +13063,7 @@
       },
       {
         "unit_id": "32dd9507c1db40199c5a857082ce2796",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Soviet Union",
         "health": 10752.0,
         "max_health": 10752,
@@ -13080,7 +13080,7 @@
       },
       {
         "unit_id": "89d4689f61cb4d8a8e90d63741ec460f",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "Soviet Union",
         "health": 3072.0,
         "max_health": 3072,
@@ -13615,7 +13615,7 @@
     "units": [
       {
         "unit_id": "ff3e7ca636434313b55cc12549862256",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "United Kingdom",
         "health": 12096.0,
         "max_health": 12096,
@@ -14428,7 +14428,7 @@
       },
       {
         "unit_id": "98852d586fb244b784fd1f1e5c80f12e",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Far Eastern Command",
         "health": 5824.0,
         "max_health": 5824,
@@ -14445,7 +14445,7 @@
       },
       {
         "unit_id": "d43631f48b3949808bb59252cb941c64",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Far Eastern Command",
         "health": 5824.0,
         "max_health": 5824,
@@ -15047,7 +15047,7 @@
       },
       {
         "unit_id": "42d0154328424e56b1a161ec01b03f5c",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "United Kingdom",
         "health": 12096.0,
         "max_health": 12096,
@@ -16897,7 +16897,7 @@
       },
       {
         "unit_id": "62abce6589f444e7ae9e7d8220813987",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Poland",
         "health": 2800,
         "max_health": 2800,
@@ -16914,7 +16914,7 @@
       },
       {
         "unit_id": "da7cac6a533d43df864aaf3fb2861f22",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Poland",
         "health": 2800,
         "max_health": 2800,
@@ -17052,7 +17052,7 @@
       },
       {
         "unit_id": "524842fab6864a1e84bd5edc1f2fad95",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -17069,7 +17069,7 @@
       },
       {
         "unit_id": "2e62008994954e278b4828292da0b34b",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -17985,7 +17985,7 @@
       },
       {
         "unit_id": "5344f753be164e1bb1bb2b68dd27de68",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Pacific Republic",
         "health": 11200,
         "max_health": 11200,
@@ -18834,7 +18834,7 @@
       },
       {
         "unit_id": "3665e65a06034808be5fa0a971e8b37a",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -18851,7 +18851,7 @@
       },
       {
         "unit_id": "5bc57872ab91434cbce025d96c631bf3",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -18868,7 +18868,7 @@
       },
       {
         "unit_id": "b52c50e0b72a46059f26a80e761be275",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -19385,7 +19385,7 @@
     "units": [
       {
         "unit_id": "32ba4afd56d643da90f1bc9b9ea00172",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "United Kingdom",
         "health": 12096.0,
         "max_health": 12096,
@@ -19491,7 +19491,7 @@
       },
       {
         "unit_id": "4846c6fa095e41b39dda4639c95aedfc",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "United Kingdom",
         "health": 3024.0,
         "max_health": 3024,
@@ -19508,7 +19508,7 @@
       },
       {
         "unit_id": "eac60165e0504036b06cdee66bed3ce5",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "United Kingdom",
         "health": 3024.0,
         "max_health": 3024,
@@ -19525,7 +19525,7 @@
       },
       {
         "unit_id": "eb51ecb975164b91b848a4846ca42eb8",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "United Kingdom",
         "health": 3024.0,
         "max_health": 3024,
@@ -19542,7 +19542,7 @@
       },
       {
         "unit_id": "a417f25ee1bc41739c6f52193e88c4e1",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "United Kingdom",
         "health": 3024.0,
         "max_health": 3024,
@@ -21825,7 +21825,7 @@
       },
       {
         "unit_id": "633fe7dce6294147a7a092e106e2fc8a",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "United Kingdom",
         "health": 12096.0,
         "max_health": 12096,
@@ -22223,7 +22223,7 @@
       },
       {
         "unit_id": "95be76f974254d63bd07ac509dccf5cf",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Far Eastern Command",
         "health": 2912.0,
         "max_health": 2912,
@@ -22240,7 +22240,7 @@
       },
       {
         "unit_id": "e3c9f2139606479da2ab5054da13054a",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Far Eastern Command",
         "health": 2912.0,
         "max_health": 2912,
@@ -22584,7 +22584,7 @@
       },
       {
         "unit_id": "73fbb200758e499a824050a5f9f0eb11",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -22601,7 +22601,7 @@
       },
       {
         "unit_id": "a5253df67d4541edb0f7a7e17c1b8ee8",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -22791,7 +22791,7 @@
       },
       {
         "unit_id": "3fb948debc15404c9634cb24025f1c32",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "United Kingdom",
         "health": 12096.0,
         "max_health": 12096,
@@ -23910,7 +23910,7 @@
       },
       {
         "unit_id": "7890c009fc2b49f7a6d42d92b763ede7",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "United Kingdom",
         "health": 12096.0,
         "max_health": 12096,
@@ -23927,7 +23927,7 @@
       },
       {
         "unit_id": "b6d2610869a244739ee559851d4cf142",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "United Kingdom",
         "health": 3456.0,
         "max_health": 3456,
@@ -25773,7 +25773,7 @@
       },
       {
         "unit_id": "dd5eda22225c4cbe9410f247399fa074",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -25790,7 +25790,7 @@
       },
       {
         "unit_id": "bf9fa9ea41464d1c861da31128e33fc7",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -25807,7 +25807,7 @@
       },
       {
         "unit_id": "a71ab5da8e2c42deb89cccb756b2fef1",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Soviet Union",
         "health": 2688.0,
         "max_health": 2688,
@@ -25910,7 +25910,7 @@
       },
       {
         "unit_id": "d26fec5212154575b9de926fc44114d7",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "France",
         "health": 11200,
         "max_health": 11200,
@@ -28189,7 +28189,7 @@
       },
       {
         "unit_id": "27adc8ea1df94944a94180bf40c74bb2",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "France",
         "health": 2800,
         "max_health": 2800,
@@ -28206,7 +28206,7 @@
       },
       {
         "unit_id": "b20f45b8a8a4479c91394bd0ff7c72c7",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "France",
         "health": 2800,
         "max_health": 2800,
@@ -28223,7 +28223,7 @@
       },
       {
         "unit_id": "a745d082dff443ccbaca43e1d688b440",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "France",
         "health": 2800,
         "max_health": 2800,
@@ -28240,7 +28240,7 @@
       },
       {
         "unit_id": "45d55a24e0344bfda9c27fdbb3c97e5b",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "France",
         "health": 2800,
         "max_health": 2800,
@@ -28531,7 +28531,7 @@
       },
       {
         "unit_id": "20b9abc36bb04e73a0ae50d9043699bb",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "France",
         "health": 11200,
         "max_health": 11200,
@@ -30771,7 +30771,7 @@
       },
       {
         "unit_id": "275c6a2afb234c5b834006c22af53be7",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "France",
         "health": 11200,
         "max_health": 11200,
@@ -32489,7 +32489,7 @@
     "units": [
       {
         "unit_id": "502dd0b0223443fcb0aaa62829d878fc",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Pacific Republic",
         "health": 5600,
         "max_health": 5600,
@@ -32506,7 +32506,7 @@
       },
       {
         "unit_id": "6c905d574aac4a63b025927c1f71355c",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Pacific Republic",
         "health": 5600,
         "max_health": 5600,
@@ -32523,7 +32523,7 @@
       },
       {
         "unit_id": "2b9ec45a2be9492ba1a0fb9bf4486cf6",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "Pacific Republic",
         "health": 3200,
         "max_health": 3200,
@@ -34336,7 +34336,7 @@
       },
       {
         "unit_id": "78731732d54d42f888b761ea56042546",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Soviet Union",
         "health": 5376.0,
         "max_health": 5376,
@@ -34817,7 +34817,7 @@
       },
       {
         "unit_id": "4abec82bbffc4072ae5b855219169012",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "France",
         "health": 11200,
         "max_health": 11200,
@@ -36140,7 +36140,7 @@
       },
       {
         "unit_id": "b86eca00af8a486dbc50fd2944fd12d7",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "France",
         "health": 2800,
         "max_health": 2800,
@@ -36157,7 +36157,7 @@
       },
       {
         "unit_id": "e5461149328243d792dbf331e1babbcf",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "France",
         "health": 2800,
         "max_health": 2800,
@@ -36174,7 +36174,7 @@
       },
       {
         "unit_id": "1ea53fbaa04249fbb6ff525e287f7ac2",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "France",
         "health": 2800,
         "max_health": 2800,
@@ -38350,7 +38350,7 @@
       },
       {
         "unit_id": "d662b50bc8b84802b1921d32b4cd454b",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Italy",
         "health": 2800,
         "max_health": 2800,
@@ -38367,7 +38367,7 @@
       },
       {
         "unit_id": "c2870f24b61b4004b7a0b1df10da0e99",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Italy",
         "health": 2800,
         "max_health": 2800,
@@ -39282,7 +39282,7 @@
       },
       {
         "unit_id": "350f361372fe4778af3554b6fc51d431",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "Republic of New England",
         "health": 3200,
         "max_health": 3200,
@@ -39591,7 +39591,7 @@
       },
       {
         "unit_id": "a8a6ccbfec73449ea0169c094c157724",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "France",
         "health": 3200,
         "max_health": 3200,
@@ -41436,7 +41436,7 @@
       },
       {
         "unit_id": "7cfa359d2f864aa483a5843828116309",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Soviet Union",
         "health": 10752.0,
         "max_health": 10752,
@@ -41453,7 +41453,7 @@
       },
       {
         "unit_id": "a81af41d12084940b57437e7b9a21780",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "Soviet Union",
         "health": 3072.0,
         "max_health": 3072,
@@ -42609,7 +42609,7 @@
       },
       {
         "unit_id": "3ba1e5c88cbe4923b4ede9834d8511ea",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Italy",
         "health": 11200,
         "max_health": 11200,
@@ -43747,7 +43747,7 @@
       },
       {
         "unit_id": "5db2d18b51e74eef86116dc1225f1473",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Yugoslavia",
         "health": 2800,
         "max_health": 2800,
@@ -43833,7 +43833,7 @@
       },
       {
         "unit_id": "29e328c38e5846e8a2074178d934faca",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Maritime Federation",
         "health": 11200,
         "max_health": 11200,
@@ -44880,7 +44880,7 @@
       },
       {
         "unit_id": "15d45f4f78de40799c74a9b1e260145b",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Italy",
         "health": 2800,
         "max_health": 2800,
@@ -44897,7 +44897,7 @@
       },
       {
         "unit_id": "82c965de11754d5abb38490717fe866f",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Italy",
         "health": 2800,
         "max_health": 2800,
@@ -45759,7 +45759,7 @@
       },
       {
         "unit_id": "900658cb624043b58fa1a653ec2c0721",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "France",
         "health": 11200,
         "max_health": 11200,
@@ -46729,7 +46729,7 @@
       },
       {
         "unit_id": "9939bf49a0db4468868703df2579479b",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "French Continuity Council",
         "health": 11200,
         "max_health": 11200,
@@ -46746,7 +46746,7 @@
       },
       {
         "unit_id": "9197a9446e4648708fd84566aee979d5",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "French Continuity Council",
         "health": 5600,
         "max_health": 5600,
@@ -46763,7 +46763,7 @@
       },
       {
         "unit_id": "2cff86f5bfce492d92db0c472c6f7abe",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "French Continuity Council",
         "health": 5600,
         "max_health": 5600,
@@ -47175,7 +47175,7 @@
       },
       {
         "unit_id": "2e377809bdab44c1bfdd2108052fe75b",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Italy",
         "health": 11200,
         "max_health": 11200,
@@ -47658,7 +47658,7 @@
       },
       {
         "unit_id": "9e11faf639b04baca69edd15f9f35a0a",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Far Eastern Command",
         "health": 11648.0,
         "max_health": 11648,
@@ -47675,7 +47675,7 @@
       },
       {
         "unit_id": "26286d6bcf7846d4a20ca5e4eb713abe",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Far Eastern Command",
         "health": 11648.0,
         "max_health": 11648,
@@ -48385,7 +48385,7 @@
       },
       {
         "unit_id": "6371cbb948834e9daf06d6d4bf2e7246",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Columbia Federation",
         "health": 2800,
         "max_health": 2800,
@@ -48402,7 +48402,7 @@
       },
       {
         "unit_id": "98123acaf991441a8a97144d59f3ac55",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Columbia Federation",
         "health": 2800,
         "max_health": 2800,
@@ -48419,7 +48419,7 @@
       },
       {
         "unit_id": "dad70b20925d44e08f19b1076922c1f4",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Columbia Federation",
         "health": 2800,
         "max_health": 2800,
@@ -48436,7 +48436,7 @@
       },
       {
         "unit_id": "4b1f1fa280fd46f8b74101e5e30604d4",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Columbia Federation",
         "health": 2800,
         "max_health": 2800,
@@ -48700,7 +48700,7 @@
     "units": [
       {
         "unit_id": "fdfda0e9e1104a9b96679c8810b1baa7",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "France",
         "health": 11200,
         "max_health": 11200,
@@ -49099,7 +49099,7 @@
     "units": [
       {
         "unit_id": "7c51466c6fd849d5b3ad45386fc57e19",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "France",
         "health": 11200,
         "max_health": 11200,
@@ -50220,7 +50220,7 @@
       },
       {
         "unit_id": "a644c12768e441d38cbe830aa005550d",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Italy",
         "health": 2800,
         "max_health": 2800,
@@ -50237,7 +50237,7 @@
       },
       {
         "unit_id": "b0f8642b7d69428b8bfe48f2b75f1ae2",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Italy",
         "health": 2800,
         "max_health": 2800,
@@ -51009,7 +51009,7 @@
       },
       {
         "unit_id": "170483a45e4a46c196f9021c5714e908",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Korea",
         "health": 2688.0,
         "max_health": 2688,
@@ -51770,7 +51770,7 @@
       },
       {
         "unit_id": "09c67b31a256497d8ab8b81738defbb1",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Republic of New England",
         "health": 11200,
         "max_health": 11200,
@@ -52150,7 +52150,7 @@
       },
       {
         "unit_id": "475786580e804027b8572e5f057b94ce",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "France",
         "health": 11200,
         "max_health": 11200,
@@ -52167,7 +52167,7 @@
       },
       {
         "unit_id": "760d630b22b3491b86e2861ac39fd1ba",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "France",
         "health": 3200,
         "max_health": 3200,
@@ -52184,7 +52184,7 @@
       },
       {
         "unit_id": "9bc725fbade14e2ebd0a74c0d935061e",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "France",
         "health": 3200,
         "max_health": 3200,
@@ -52236,7 +52236,7 @@
       },
       {
         "unit_id": "bb31e532304c4500abbd6e195b9c30c4",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Italy",
         "health": 11200,
         "max_health": 11200,
@@ -55926,7 +55926,7 @@
       },
       {
         "unit_id": "365b283be02347b3b0a79b6270bdff53",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Turkey",
         "health": 5824.0,
         "max_health": 5824,
@@ -55943,7 +55943,7 @@
       },
       {
         "unit_id": "c7633de117bf4dd5a0f2b4c79b5933b4",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Turkey",
         "health": 5824.0,
         "max_health": 5824,
@@ -56097,7 +56097,7 @@
       },
       {
         "unit_id": "c9194b2606c3439db6219685a5f167ad",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Korea",
         "health": 2688.0,
         "max_health": 2688,
@@ -56493,7 +56493,7 @@
       },
       {
         "unit_id": "6024d1246f8a4c9fbf7e3724890a8b8d",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Turkey",
         "health": 2912.0,
         "max_health": 2912,
@@ -58046,7 +58046,7 @@
       },
       {
         "unit_id": "78e7e73f07344e189d30a5c486a4e8d1",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Italian Security Directorate",
         "health": 11200,
         "max_health": 11200,
@@ -58185,7 +58185,7 @@
     "units": [
       {
         "unit_id": "701efdfffa744c7d965f8f13826a1640",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Communist China",
         "health": 11648.0,
         "max_health": 11648,
@@ -58717,7 +58717,7 @@
       },
       {
         "unit_id": "eaba096d84c3409793fe15554de529d9",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Hudson Republic",
         "health": 5600,
         "max_health": 5600,
@@ -58734,7 +58734,7 @@
       },
       {
         "unit_id": "eb3d69b532414f35b545c6531f5d2812",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Hudson Republic",
         "health": 5600,
         "max_health": 5600,
@@ -58888,7 +58888,7 @@
       },
       {
         "unit_id": "6cd2eb98e11f43fba95457f430c0e763",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Korea",
         "health": 5376.0,
         "max_health": 5376,
@@ -58905,7 +58905,7 @@
       },
       {
         "unit_id": "3199c0c4e83a4a64be4c55fbf00c002c",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Korea",
         "health": 5376.0,
         "max_health": 5376,
@@ -60458,7 +60458,7 @@
       },
       {
         "unit_id": "ac872e44a5604dad8997326712f75bc3",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Korea",
         "health": 2688.0,
         "max_health": 2688,
@@ -61719,7 +61719,7 @@
     "units": [
       {
         "unit_id": "e209154e3de64170ae2b1853417a3730",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Portugal",
         "health": 11200,
         "max_health": 11200,
@@ -61873,7 +61873,7 @@
       },
       {
         "unit_id": "8a3efac4cba7465f889f6daae349501f",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Turkey",
         "health": 2912.0,
         "max_health": 2912,
@@ -62375,7 +62375,7 @@
       },
       {
         "unit_id": "905dd398244141eea9ba60e4d30b8357",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Pennsylvania Republic",
         "health": 5600,
         "max_health": 5600,
@@ -62392,7 +62392,7 @@
       },
       {
         "unit_id": "5e276c57bc4845448aac0e19b6d3b183",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Pennsylvania Republic",
         "health": 11200,
         "max_health": 11200,
@@ -62722,7 +62722,7 @@
       },
       {
         "unit_id": "ae46465147e24f38ba97672793def430",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Communist China",
         "health": 11648.0,
         "max_health": 11648,
@@ -62911,7 +62911,7 @@
       },
       {
         "unit_id": "9d6e2ae9fddf4e5e9387877e4cf4f009",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Communist China",
         "health": 2912.0,
         "max_health": 2912,
@@ -62928,7 +62928,7 @@
       },
       {
         "unit_id": "3c35d311599c4f2092ec492d5d6f955c",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Communist China",
         "health": 2912.0,
         "max_health": 2912,
@@ -64134,7 +64134,7 @@
       },
       {
         "unit_id": "6fc9c0ccf8874ddf9bad4a97adfef937",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Spain",
         "health": 11200,
         "max_health": 11200,
@@ -64926,7 +64926,7 @@
       },
       {
         "unit_id": "f44d7a69b98d415891418fd8129d48dd",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "Communist China",
         "health": 3328.0,
         "max_health": 3328,
@@ -64943,7 +64943,7 @@
       },
       {
         "unit_id": "c6b84b5670694a87aaf23b8e223f4a87",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Communist China",
         "health": 5824.0,
         "max_health": 5824,
@@ -64960,7 +64960,7 @@
       },
       {
         "unit_id": "c24564fa7670437ba5fd35ac30d7c0e7",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Communist China",
         "health": 5824.0,
         "max_health": 5824,
@@ -64977,7 +64977,7 @@
       },
       {
         "unit_id": "43ab1e3e09cf425eb679823ef351d8bb",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Communist China",
         "health": 5824.0,
         "max_health": 5824,
@@ -65635,7 +65635,7 @@
       },
       {
         "unit_id": "48ee4f2d1cdc4bd0b6e2712d5e2c7dd7",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "Commonwealth of Virginia",
         "health": 3200,
         "max_health": 3200,
@@ -66704,7 +66704,7 @@
       },
       {
         "unit_id": "07122f599c0749babf78ff336580be39",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Turkey",
         "health": 2912.0,
         "max_health": 2912,
@@ -66721,7 +66721,7 @@
       },
       {
         "unit_id": "32c08ff54ed64774a7cfd70a6d1ad20e",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Turkey",
         "health": 2912.0,
         "max_health": 2912,
@@ -66997,7 +66997,7 @@
       },
       {
         "unit_id": "cc5f7892a46a4919b050b1a8e79d93e7",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Commonwealth of Virginia",
         "health": 2800,
         "max_health": 2800,
@@ -67014,7 +67014,7 @@
       },
       {
         "unit_id": "8a4e4e8fb3c1434794af0e22d026e744",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Commonwealth of Virginia",
         "health": 2800,
         "max_health": 2800,
@@ -67031,7 +67031,7 @@
       },
       {
         "unit_id": "01b2581feb6a4bb598b276f96efd0a6f",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Commonwealth of Virginia",
         "health": 2800,
         "max_health": 2800,
@@ -67048,7 +67048,7 @@
       },
       {
         "unit_id": "b1518a3345364402ad74761e0a62d7bf",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Commonwealth of Virginia",
         "health": 2800,
         "max_health": 2800,
@@ -67100,7 +67100,7 @@
       },
       {
         "unit_id": "ca2caf333ddb4e368da8645305e5908e",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Commonwealth of Virginia",
         "health": 11200,
         "max_health": 11200,
@@ -67168,7 +67168,7 @@
       },
       {
         "unit_id": "0d2ad36113094d47817134d135bb9d21",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Commonwealth of Virginia",
         "health": 5600,
         "max_health": 5600,
@@ -68456,7 +68456,7 @@
     "units": [
       {
         "unit_id": "a4b91e36f64f4678a16432f44361ecf3",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "California Republic",
         "health": 11200,
         "max_health": 11200,
@@ -68868,7 +68868,7 @@
       },
       {
         "unit_id": "0e802f556c4e421d9bc56c6220611841",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Italy",
         "health": 11200,
         "max_health": 11200,
@@ -69298,7 +69298,7 @@
       },
       {
         "unit_id": "0a979111fa7f4502819e82863e9983bc",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Turkey",
         "health": 11648.0,
         "max_health": 11648,
@@ -69470,7 +69470,7 @@
       },
       {
         "unit_id": "d8858c2cf09b43619c6f89097afe2881",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Communist China",
         "health": 2912.0,
         "max_health": 2912,
@@ -69487,7 +69487,7 @@
       },
       {
         "unit_id": "20e73491b5de4c518785cbc648dfd214",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Communist China",
         "health": 2912.0,
         "max_health": 2912,
@@ -69956,7 +69956,7 @@
     "units": [
       {
         "unit_id": "0a2188e449f34bf2a9685b4e50da860f",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Spain",
         "health": 11200,
         "max_health": 11200,
@@ -70265,7 +70265,7 @@
       },
       {
         "unit_id": "67b51ae8ad684997b27cc1ed790f7efd",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Persian SSR",
         "health": 2688.0,
         "max_health": 2688,
@@ -70282,7 +70282,7 @@
       },
       {
         "unit_id": "0fba2885b96e4e048f87fb7f80424708",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Persian SSR",
         "health": 2688.0,
         "max_health": 2688,
@@ -70299,7 +70299,7 @@
       },
       {
         "unit_id": "50d775a2274a435082a30b008296b088",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Persian SSR",
         "health": 2688.0,
         "max_health": 2688,
@@ -70316,7 +70316,7 @@
       },
       {
         "unit_id": "66a9752f852e4170a4bf6ab7f353c0e9",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Persian SSR",
         "health": 2688.0,
         "max_health": 2688,
@@ -72966,7 +72966,7 @@
       },
       {
         "unit_id": "da3eba822ca940f298b24c7a18b58ad5",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Communist China",
         "health": 2912.0,
         "max_health": 2912,
@@ -72983,7 +72983,7 @@
       },
       {
         "unit_id": "95837848aaaf4740bfb0a35d00e72a0d",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Communist China",
         "health": 2912.0,
         "max_health": 2912,
@@ -73586,7 +73586,7 @@
       },
       {
         "unit_id": "79b38dbc14434f839495b7c81a993e13",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Korea",
         "health": 10752,
         "max_health": 10752,
@@ -74484,7 +74484,7 @@
       },
       {
         "unit_id": "a64513d3602442ec8c5865787453a9b7",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Rocky Mountain Federation",
         "health": 2800,
         "max_health": 2800,
@@ -74501,7 +74501,7 @@
       },
       {
         "unit_id": "632566accb1a497eb14d94c2cb6c5cdc",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Rocky Mountain Federation",
         "health": 2800,
         "max_health": 2800,
@@ -74518,7 +74518,7 @@
       },
       {
         "unit_id": "cb1147e31d354b64b10ed8b08b87f7ec",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Rocky Mountain Federation",
         "health": 2800,
         "max_health": 2800,
@@ -74535,7 +74535,7 @@
       },
       {
         "unit_id": "9bb016c5595b41ff8db76255245ddbda",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Rocky Mountain Federation",
         "health": 2800,
         "max_health": 2800,
@@ -76366,7 +76366,7 @@
       },
       {
         "unit_id": "2daffc3bfc074b3dbcc727e313a4f694",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Japanese Empire",
         "health": 12320,
         "max_health": 12320,
@@ -76642,7 +76642,7 @@
     "units": [
       {
         "unit_id": "b897cbe712664fbfb2f9e135981e51ad",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "Carolina Federation",
         "health": 3200,
         "max_health": 3200,
@@ -77214,7 +77214,7 @@
       },
       {
         "unit_id": "d51af41a4d9d462fa47192ececa28e1c",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Japanese Empire",
         "health": 12320.0,
         "max_health": 12320,
@@ -78275,7 +78275,7 @@
       },
       {
         "unit_id": "9c478dd626a24107ac1f2c08363dbb1f",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Japanese Empire",
         "health": 12320,
         "max_health": 12320,
@@ -78585,7 +78585,7 @@
       },
       {
         "unit_id": "4ee3da29c20646a28947c9e9c5568a94",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Communist China",
         "health": 11648.0,
         "max_health": 11648,
@@ -78884,7 +78884,7 @@
     "units": [
       {
         "unit_id": "260df416c0d94a8599c77f52cc7122f5",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "California Republic",
         "health": 11200,
         "max_health": 11200,
@@ -80229,7 +80229,7 @@
       },
       {
         "unit_id": "f3b37117652543d8952ddce4410ab1ac",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Pakistan",
         "health": 2800,
         "max_health": 2800,
@@ -80246,7 +80246,7 @@
       },
       {
         "unit_id": "fe5a52e6aab145108601cb2c9a4f90c7",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Pakistan",
         "health": 2800,
         "max_health": 2800,
@@ -80913,7 +80913,7 @@
       },
       {
         "unit_id": "b18f513817234221b2e622aedae391a4",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Japanese Empire",
         "health": 12320,
         "max_health": 12320,
@@ -81070,7 +81070,7 @@
       },
       {
         "unit_id": "69cb3bd4c81a40c4b123bf729a9c1204",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Communist China",
         "health": 2912.0,
         "max_health": 2912,
@@ -81087,7 +81087,7 @@
       },
       {
         "unit_id": "2886f80d1c1a49ddb435df14356e276c",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Communist China",
         "health": 2912.0,
         "max_health": 2912,
@@ -81463,7 +81463,7 @@
       },
       {
         "unit_id": "ac94283e03ee4e3383bba7fcb7dbe6db",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Japanese Empire",
         "health": 12320,
         "max_health": 12320,
@@ -81480,7 +81480,7 @@
       },
       {
         "unit_id": "500c982700074ccaa89da2b509cf9155",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Japanese Empire",
         "health": 6160,
         "max_health": 6160,
@@ -82324,7 +82324,7 @@
     "units": [
       {
         "unit_id": "ebb06fd8bd934f67b60a15ee390f5505",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Georgia Republic",
         "health": 11200,
         "max_health": 11200,
@@ -82890,7 +82890,7 @@
       },
       {
         "unit_id": "a2d8fceb984b4008b6a8e5cdaef28d4b",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Georgia Republic",
         "health": 2800,
         "max_health": 2800,
@@ -82907,7 +82907,7 @@
       },
       {
         "unit_id": "bcef74b0f0da4fe1af604e9a3cd70289",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Georgia Republic",
         "health": 2800,
         "max_health": 2800,
@@ -82924,7 +82924,7 @@
       },
       {
         "unit_id": "7e7f0522f62a46358c653abbebfd3747",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Georgia Republic",
         "health": 2800,
         "max_health": 2800,
@@ -82941,7 +82941,7 @@
       },
       {
         "unit_id": "2656ed92a0f34b8ea98157e521c8e719",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Georgia Republic",
         "health": 2800,
         "max_health": 2800,
@@ -84171,7 +84171,7 @@
       },
       {
         "unit_id": "3fbae99940e5458188366a94f8b6bd3f",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "United Kingdom",
         "health": 12096.0,
         "max_health": 12096,
@@ -84874,7 +84874,7 @@
       },
       {
         "unit_id": "3a896dcb75b145b4ba54cfdb14cf8b9d",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Communist China",
         "health": 2912.0,
         "max_health": 2912,
@@ -84891,7 +84891,7 @@
       },
       {
         "unit_id": "9259e84c9b1544fda5865d8aeb62dcbd",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Communist China",
         "health": 2912.0,
         "max_health": 2912,
@@ -85134,7 +85134,7 @@
       },
       {
         "unit_id": "d53d12272f89484dae3971e4f9f9c555",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Persian SSR",
         "health": 10752.0,
         "max_health": 10752,
@@ -85702,7 +85702,7 @@
       },
       {
         "unit_id": "c9fd8123c44742dca4266e3fe96625e1",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Iraq",
         "health": 2800,
         "max_health": 2800,
@@ -87032,7 +87032,7 @@
       },
       {
         "unit_id": "9c3c8a13a0084381a7b37ecb3b6d5d87",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Persian SSR",
         "health": 2688.0,
         "max_health": 2688,
@@ -87049,7 +87049,7 @@
       },
       {
         "unit_id": "e5560a83101d404596bca73fc95228a0",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Persian SSR",
         "health": 2688.0,
         "max_health": 2688,
@@ -87066,7 +87066,7 @@
       },
       {
         "unit_id": "20a175cebecd42349a11f360e4b3f622",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Persian SSR",
         "health": 2688.0,
         "max_health": 2688,
@@ -87083,7 +87083,7 @@
       },
       {
         "unit_id": "f0d97d34caab49b388668850b555b712",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Persian SSR",
         "health": 2688.0,
         "max_health": 2688,
@@ -87498,7 +87498,7 @@
     "units": [
       {
         "unit_id": "612f8d9193804fdcadea67f3db35f3fb",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Gulf Republic",
         "health": 5600,
         "max_health": 5600,
@@ -88154,7 +88154,7 @@
       },
       {
         "unit_id": "cde8af01d65f4deeaa9adb3f81ba7e83",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Iraq",
         "health": 2800,
         "max_health": 2800,
@@ -88532,7 +88532,7 @@
     "units": [
       {
         "unit_id": "b2aedfdb76cc4aacb867768e57c38fb1",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Gulf Republic",
         "health": 11200,
         "max_health": 11200,
@@ -88808,7 +88808,7 @@
     "units": [
       {
         "unit_id": "e598d98f9b304d01a500d6473a9751a3",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "Communist China",
         "health": 3328.0,
         "max_health": 3328,
@@ -89272,7 +89272,7 @@
       },
       {
         "unit_id": "61d14f43cabe4a05a9bd3a423da8c141",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Florida Republic",
         "health": 5600,
         "max_health": 5600,
@@ -89289,7 +89289,7 @@
       },
       {
         "unit_id": "e74e8d699a0b45e8a22b8ef5c8baf2ef",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Florida Republic",
         "health": 5600,
         "max_health": 5600,
@@ -89515,7 +89515,7 @@
     "units": [
       {
         "unit_id": "88a66179355f4a47bd01a9a76453936d",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Gulf Republic",
         "health": 11200,
         "max_health": 11200,
@@ -91338,7 +91338,7 @@
     "units": [
       {
         "unit_id": "1ef59e12fe3140c09711d8fb2829159b",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "Republic of Texas",
         "health": 3200,
         "max_health": 3200,
@@ -91820,7 +91820,7 @@
       },
       {
         "unit_id": "c722d9e32d0841bf8e68d35a851eeca9",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Pakistan",
         "health": 2800,
         "max_health": 2800,
@@ -91837,7 +91837,7 @@
       },
       {
         "unit_id": "eb117eb7c5194aaab700f328caaef8a1",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Pakistan",
         "health": 2800,
         "max_health": 2800,
@@ -92272,7 +92272,7 @@
       },
       {
         "unit_id": "5c053593a6cd424d9a349d7ac878c3ae",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Persian SSR",
         "health": 5376.0,
         "max_health": 5376,
@@ -92289,7 +92289,7 @@
       },
       {
         "unit_id": "e68a525a99b34140a63270f0938607dd",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Persian SSR",
         "health": 5376.0,
         "max_health": 5376,
@@ -92445,7 +92445,7 @@
       },
       {
         "unit_id": "68673fe5a51d461daa801a6fc5361290",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Egypt",
         "health": 2800,
         "max_health": 2800,
@@ -92462,7 +92462,7 @@
       },
       {
         "unit_id": "dc6daef9725c4136b7a44b05d92b9c46",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Egypt",
         "health": 2800,
         "max_health": 2800,
@@ -93242,7 +93242,7 @@
       },
       {
         "unit_id": "e56196b573434350afb420208dc90bab",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "Florida Republic",
         "health": 3200,
         "max_health": 3200,
@@ -93917,7 +93917,7 @@
     "units": [
       {
         "unit_id": "9c40d364271449e6bee35675a18325d4",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Persian SSR",
         "health": 10752.0,
         "max_health": 10752,
@@ -94040,7 +94040,7 @@
       },
       {
         "unit_id": "5ac3f362011e4d9abf90c37f48e1cf9d",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Pacific Islands Federation",
         "health": 11200,
         "max_health": 11200,
@@ -94057,7 +94057,7 @@
       },
       {
         "unit_id": "57e4cb97b8494969bb57f41cc23376ef",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Pacific Islands Federation",
         "health": 11200,
         "max_health": 11200,
@@ -95533,7 +95533,7 @@
     "units": [
       {
         "unit_id": "2db5d417a447472eb432a2a6922285c8",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Communist China",
         "health": 11648.0,
         "max_health": 11648,
@@ -96822,7 +96822,7 @@
       },
       {
         "unit_id": "31788b22ffbe4a0799fe107134e570c5",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Pakistan",
         "health": 5600,
         "max_health": 5600,
@@ -96839,7 +96839,7 @@
       },
       {
         "unit_id": "2be7ff6d250448e6a73db31983ebe239",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Pakistan",
         "health": 5600,
         "max_health": 5600,
@@ -96856,7 +96856,7 @@
       },
       {
         "unit_id": "d92a3770ce3d45abaff4634c63e6523f",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Pakistan",
         "health": 5600,
         "max_health": 5600,
@@ -98554,7 +98554,7 @@
       },
       {
         "unit_id": "16a2b966e2b545a79981aaf6cb70b13f",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Pakistan",
         "health": 11200,
         "max_health": 11200,
@@ -98571,7 +98571,7 @@
       },
       {
         "unit_id": "48eb411e5edb4c38b4791c2c8e403029",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Pakistan",
         "health": 11200,
         "max_health": 11200,
@@ -99888,7 +99888,7 @@
       },
       {
         "unit_id": "b1d5036452ff4245b7e80ac043f98a3d",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Communist China",
         "health": 5824.0,
         "max_health": 5824,
@@ -99905,7 +99905,7 @@
       },
       {
         "unit_id": "f362ad9acc154fb4b6133187324bdef5",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Communist China",
         "health": 5824.0,
         "max_health": 5824,
@@ -100713,7 +100713,7 @@
     "units": [
       {
         "unit_id": "3e76b8c4315642afbf80f22cde85c722",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Communist China",
         "health": 5824.0,
         "max_health": 5824,
@@ -100730,7 +100730,7 @@
       },
       {
         "unit_id": "b5184ca65bcd4b048450a9a75f55131f",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Communist China",
         "health": 5824.0,
         "max_health": 5824,
@@ -102208,7 +102208,7 @@
       },
       {
         "unit_id": "790d7a8d9d6a4b6b9a18a08f7fde0373",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Cuba",
         "health": 5600,
         "max_health": 5600,
@@ -102225,7 +102225,7 @@
       },
       {
         "unit_id": "293b5265f37f4693b3a819ed712f393d",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Cuba",
         "health": 5600,
         "max_health": 5600,
@@ -102550,7 +102550,7 @@
       },
       {
         "unit_id": "f6b64c9ecd9747ae99b0c61f244c339b",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Communist China",
         "health": 11648.0,
         "max_health": 11648,
@@ -103376,7 +103376,7 @@
       },
       {
         "unit_id": "14068c0911334ac082b4bce120776cab",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "India",
         "health": 11200,
         "max_health": 11200,
@@ -103873,7 +103873,7 @@
       },
       {
         "unit_id": "dfa4ffbaed1b4f029caebc2b701876eb",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Hawaii",
         "health": 11200,
         "max_health": 11200,
@@ -103890,7 +103890,7 @@
       },
       {
         "unit_id": "bfe06568b222478cb35a86717850f601",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Hawaii",
         "health": 11200,
         "max_health": 11200,
@@ -103907,7 +103907,7 @@
       },
       {
         "unit_id": "182b0232a61d413fb68b5775cc2ff61c",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "Hawaii",
         "health": 3200,
         "max_health": 3200,
@@ -103924,7 +103924,7 @@
       },
       {
         "unit_id": "4662a26cbec84d15acda1457c6aa5349",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "Hawaii",
         "health": 3200,
         "max_health": 3200,
@@ -103941,7 +103941,7 @@
       },
       {
         "unit_id": "08d99fa0fdca447c8a131d7cebf97a9a",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "Hawaii",
         "health": 3200,
         "max_health": 3200,
@@ -104510,7 +104510,7 @@
       },
       {
         "unit_id": "eb655ddb54624fdd96bd53edfea04dcb",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Communist China",
         "health": 11648.0,
         "max_health": 11648,
@@ -104822,7 +104822,7 @@
       },
       {
         "unit_id": "cadadce4e4d24556b00f5b5c475777f1",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Hawaii",
         "health": 11200,
         "max_health": 11200,
@@ -104839,7 +104839,7 @@
       },
       {
         "unit_id": "9d0255552bb34338b6b62f381787cfca",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Hawaii",
         "health": 11200,
         "max_health": 11200,
@@ -105861,7 +105861,7 @@
       },
       {
         "unit_id": "e6c7f494f07d40b18cab0f9cd9798eee",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Cuba",
         "health": 11200,
         "max_health": 11200,
@@ -105999,7 +105999,7 @@
     "units": [
       {
         "unit_id": "e72b9b1e61ac4d5fb0362fc45f19c96d",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "India",
         "health": 11200,
         "max_health": 11200,
@@ -106431,7 +106431,7 @@
       },
       {
         "unit_id": "6517aa885078418fabb4e5ec75fca7b0",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "India",
         "health": 11200,
         "max_health": 11200,
@@ -110674,7 +110674,7 @@
     "units": [
       {
         "unit_id": "893a4d48bf73499cbd17b45a7b214667",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "India",
         "health": 11200,
         "max_health": 11200,
@@ -111211,7 +111211,7 @@
       },
       {
         "unit_id": "12655468ea104480a226f3c7cea364d0",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "India",
         "health": 5600,
         "max_health": 5600,
@@ -111228,7 +111228,7 @@
       },
       {
         "unit_id": "5be5df0b24b34b6e84e385359c28c536",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "India",
         "health": 5600,
         "max_health": 5600,
@@ -112967,7 +112967,7 @@
       },
       {
         "unit_id": "389316fd5bc5406f80078b5175a95bb3",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "France",
         "health": 11200,
         "max_health": 11200,
@@ -112984,7 +112984,7 @@
       },
       {
         "unit_id": "cb17c9da6fe74404a100b51dd03fbfc7",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "France",
         "health": 5600,
         "max_health": 5600,
@@ -118923,7 +118923,7 @@
       },
       {
         "unit_id": "8f02cbc929764a709c6b9eff87ef28c2",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "India",
         "health": 11200,
         "max_health": 11200,
@@ -125644,7 +125644,7 @@
       },
       {
         "unit_id": "94c1b884a6854dcd8a7f9b58efecd537",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "France",
         "health": 11200,
         "max_health": 11200,
@@ -127797,7 +127797,7 @@
       },
       {
         "unit_id": "fe45bd5bbdee433aa052ff3d61d0310d",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Uganda",
         "health": 2800,
         "max_health": 2800,
@@ -127814,7 +127814,7 @@
       },
       {
         "unit_id": "4eb855ef7a514dc783c69f9a0896be37",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Uganda",
         "health": 2800,
         "max_health": 2800,
@@ -132351,7 +132351,7 @@
     "units": [
       {
         "unit_id": "c6853ca300e44b90b4e18435f1b63ebc",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Indonesia",
         "health": 11200,
         "max_health": 11200,
@@ -133284,7 +133284,7 @@
       },
       {
         "unit_id": "96da17f5935a4897a7f9f1e95a067b8c",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Indonesia",
         "health": 5600,
         "max_health": 5600,
@@ -134642,7 +134642,7 @@
       },
       {
         "unit_id": "d8da32a5fdb740dd996b52b5b04c3d64",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Indonesia",
         "health": 11200,
         "max_health": 11200,
@@ -134780,7 +134780,7 @@
       },
       {
         "unit_id": "f23c736a007c49f19b0603534851b961",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Brazil",
         "health": 11200,
         "max_health": 11200,
@@ -136005,7 +136005,7 @@
     "units": [
       {
         "unit_id": "aa57f711bc474dd586e604c206812128",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Burundi",
         "health": 2800,
         "max_health": 2800,
@@ -136453,7 +136453,7 @@
       },
       {
         "unit_id": "bdee6b35ab8848b5b60ab617d5895da5",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Indonesia",
         "health": 11200,
         "max_health": 11200,
@@ -137280,7 +137280,7 @@
       },
       {
         "unit_id": "931851facc474ec8b83ca6ed7e68f64f",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "United Kingdom",
         "health": 12096.0,
         "max_health": 12096,
@@ -138691,7 +138691,7 @@
       },
       {
         "unit_id": "249f30dc923046ab9cecec2d183f1866",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Indonesia",
         "health": 5600,
         "max_health": 5600,
@@ -141201,7 +141201,7 @@
       },
       {
         "unit_id": "c0385de030e8405f91d6dd4482f7fd2e",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Australia",
         "health": 5600,
         "max_health": 5600,
@@ -141218,7 +141218,7 @@
       },
       {
         "unit_id": "ea16234ae08f44cd81ece12db121f415",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "Australia",
         "health": 5600,
         "max_health": 5600,
@@ -143302,7 +143302,7 @@
       },
       {
         "unit_id": "e630777840b1469ebc35ea7834dbb7c8",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Angola",
         "health": 2800,
         "max_health": 2800,
@@ -143319,7 +143319,7 @@
       },
       {
         "unit_id": "ada09dc4a1bf43039c7319efac3216d6",
-        "type": "Armored Car XIX",
+        "type": "Armored Car XX",
         "owner": "Angola",
         "health": 2800,
         "max_health": 2800,
@@ -145451,7 +145451,7 @@
       },
       {
         "unit_id": "e6c17b13414f42e6803026bc222d8185",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Brazil",
         "health": 11200,
         "max_health": 11200,
@@ -145966,7 +145966,7 @@
       },
       {
         "unit_id": "2e4f7f11d0d9459fa8a4cda7ecbac57b",
-        "type": "Aircraft Carrier IV",
+        "type": "Aircraft Carrier XV",
         "owner": "France",
         "health": 1200,
         "max_health": 1200,
@@ -145983,7 +145983,7 @@
       },
       {
         "unit_id": "36059a842f0e4b75b9a681e9ee9e6b1e",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "France",
         "health": 11200,
         "max_health": 11200,
@@ -146000,7 +146000,7 @@
       },
       {
         "unit_id": "ffd6750999f940c8bf2ca5771c6543f6",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "France",
         "health": 11200,
         "max_health": 11200,
@@ -146484,7 +146484,7 @@
       },
       {
         "unit_id": "7e353b4468a7474ab79de54085fdd221",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "France",
         "health": 3200,
         "max_health": 3200,
@@ -146501,7 +146501,7 @@
       },
       {
         "unit_id": "d23ab6f831e94de69f036ac048afc123",
-        "type": "Submarine XXIII",
+        "type": "Submarine XXIV",
         "owner": "France",
         "health": 5600,
         "max_health": 5600,
@@ -150369,7 +150369,7 @@
       },
       {
         "unit_id": "a91a09a6f2854f299ca8126e458d1882",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Australia",
         "health": 11200,
         "max_health": 11200,
@@ -151408,7 +151408,7 @@
     "units": [
       {
         "unit_id": "ac430e37dc1e4984bb1d694e08fdcad4",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Australia",
         "health": 11200,
         "max_health": 11200,
@@ -154369,7 +154369,7 @@
       },
       {
         "unit_id": "607fbfca05224becb0f6199eae13463a",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Argentina",
         "health": 11200,
         "max_health": 11200,
@@ -154711,7 +154711,7 @@
       },
       {
         "unit_id": "2243f6170ee44131a368c303e625e4c9",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "Australia",
         "health": 11200,
         "max_health": 11200,
@@ -155313,7 +155313,7 @@
       },
       {
         "unit_id": "9579ccc011b746e98edff2d37be84942",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "New Zealand",
         "health": 11200,
         "max_health": 11200,
@@ -157882,7 +157882,7 @@
       },
       {
         "unit_id": "f6f8d1986e9d4a6e9922916e6af274cb",
-        "type": "Destroyer XXIII",
+        "type": "Destroyer XXIV",
         "owner": "United Kingdom",
         "health": 12096.0,
         "max_health": 12096,
@@ -157899,7 +157899,7 @@
       },
       {
         "unit_id": "b59e58021b3f43939cb5370d08df2fa9",
-        "type": "Aircraft Carrier XIV",
+        "type": "Aircraft Carrier XV",
         "owner": "United Kingdom",
         "health": 3456.0,
         "max_health": 3456,

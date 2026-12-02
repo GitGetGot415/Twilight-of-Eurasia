@@ -649,6 +649,9 @@ class RealtimeSession:
                 self.game_over_reason = self._end_after_processing
                 self._end_after_processing = None
                 self.phase, self._processing = "GAME_OVER", False
+            elif getattr(self.driver, "campaign_ended", False):
+                self.game_over_reason = "campaign_end"
+                self.phase, self._processing = "GAME_OVER", False
             elif self.turn_number >= self.config.max_turns:
                 self.game_over_reason = "turn_limit"
                 self.phase, self._processing = "GAME_OVER", False
@@ -765,6 +768,10 @@ class MapRealtimeDriver(PlayerActions):
     record: the server derives those values from its own current map before it
     calls the normal turn processor.
     """
+    @property
+    def campaign_ended(self):
+        return self.world.time_manager.campaign_ended
+
     def configure_scenario_settings(self, settings):
         """Apply host lobby rules before snapshots or player commands use them.
 
