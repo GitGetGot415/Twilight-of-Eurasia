@@ -105,7 +105,7 @@ MENU_BUTTON_TABLE = [
         "attribute": "translate_btn",
         "text": "Translate",
         "color": "white",
-        "state": "TRANSLATION_MENU",
+        "state": "TRANSLATE",
         "image": "export",
         "text_size": 24,
     }
@@ -121,7 +121,7 @@ STANDALONE_MENU_BUTTON_COLOR = "grey"
 
 # The sound each table button plays. Other buttons click.
 MENU_BUTTON_SOUNDS = {"MUSIC_PLAYER": "open_music", "SETTINGS": "open_settings", "CREDITS": "paper",
-                      "VIEW_ASSETS": "paper", "MODS": "paper", "TRANSLATION_MENU": "paper"}
+                      "VIEW_ASSETS": "paper", "MODS": "paper", "TRANSLATE": "paper"}
 
 
 def _menu_table_rows(table, standalone):

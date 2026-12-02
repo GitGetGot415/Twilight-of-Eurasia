@@ -165,13 +165,6 @@ def build_map_geometry_save(raw_map_data, saved_provinces):
     }
 
 
-def map_data_with_saved_provinces(map_data, saved_provinces):
-    """Return map geometry with a legacy province snapshot embedded in it."""
-    result = copy.deepcopy(map_data)
-    overlay_saved_province_data(result, saved_provinces)
-    return result
-
-
 # These optional bookkeeping fields have empty defaults at their readers.
 # Do not generalize this to arbitrary empty values: an empty custom field may
 # be an intentional override and must survive a save.

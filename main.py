@@ -91,7 +91,7 @@ def _import_project_modules():
     global DiplomacyScreen, dispatch_global_keys, synthesize_keybind_mouse_events, keyboard_input_is_captured, fonts, ui_elements, ui_bars, c, queries
     global music_playback, sound_effects, mobile_keyboard, TouchInput
     global Load_Game, Map, Menu, New_Game, Settings, Credits, Music_Player, View_Assets, Mods, Unit_Art, Keybinds, Mouse_Settings, default_keybinds
-    global Translate, Translation_Menu, Greater_Diplomacy_4_Translation, Greater_Diplomacy_Hex_Translation
+    global Translate
     global Orders_Screen, Tactical_Orders_Screen, keybind_io, settings_schema, symbol_loader, modal_stack, screen_runner
     global BattleEditorScreen
     global CustomBattleScreen, Tactical_Retreat_Screen, standalone_game
@@ -143,11 +143,6 @@ def _import_project_modules():
     from screens.menus.settings import Settings
     from screens.menus.credits import Credits
     from screens.menus.translate import Translate
-    from screens.menus.translation_menu import (
-        Translation_Menu,
-        Greater_Diplomacy_4_Translation,
-        Greater_Diplomacy_Hex_Translation,
-    )
     from screens.menus.music_player import Music_Player
     from screens.menus.view_assets import View_Assets
     from screens.menus.mods import Mods
@@ -373,9 +368,6 @@ class Controller:
             "VIEW_ASSETS": View_Assets(),
             "MODS": Mods(),
             "TRANSLATE": Translate(),
-            "TRANSLATION_MENU": Translation_Menu(),
-            "TRANSLATE_GD4": Greater_Diplomacy_4_Translation(),
-            "TRANSLATE_GDHEX": Greater_Diplomacy_Hex_Translation(),
             "MAP_EDITOR_MENU": Map_Editor_Menu(),
             "NEW_MAP": Select_Base_Map(choosing_sources=True),
             "SELECT_BASE_MAP": Select_Base_Map(),
