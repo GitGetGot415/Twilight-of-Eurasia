@@ -53,8 +53,6 @@
         "sfx_pitch": 0.5,
         "target_fps": 60,
         "show_fps": false,
-        "show_strategic_intro_popup": true,
-        "show_tactical_intro_popup": true,
         "saves_dir": "saves",
         "custom_scenarios_dir": "scenarios/map_editor",
         "ocean_light_color": [

@@ -89,8 +89,7 @@ UNIT_VIEW_BAR_HEIGHT = (len(queries.UNIT_VIEW_FILTERS) * UNIT_VIEW_BUTTON_HEIGHT
 TOP_BAR_BUTTON_GAP = 5
 TOP_RIGHT_BTN_X = c.SCREEN_WIDTH - 120
 REFRESH_BTN_X = TOP_RIGHT_BTN_X - c.SIZES["small"][0] - TOP_BAR_BUTTON_GAP
-HELP_BTN_X = REFRESH_BTN_X - c.SIZES["tiny"][0] - TOP_BAR_BUTTON_GAP
-GLOBAL_ECON_BTN_X = HELP_BTN_X - c.SIZES["small"][0] - TOP_BAR_BUTTON_GAP
+GLOBAL_ECON_BTN_X = REFRESH_BTN_X - c.SIZES["small"][0] - TOP_BAR_BUTTON_GAP
 EDITOR_STATS_BUTTON_SIZE = (150, 40)
 
 # --- Mode buttons on the country-selection screen ---
@@ -151,10 +150,6 @@ def _sub_screen_opener(map_screen, module_path, class_name):
 def _build_view_buttons(map_screen):
     """The top-bar tools, the bottom-left map view grid, and the unit filter bar."""
     icons = ui_elements.UI_ICONS
-    map_screen.btn_help = ui_elements.make_info_button(HELP_BTN_X, c.TOP_BAR_UI_CENTER_Y, map_screen.show_navigation_tutorial)
-    map_screen.btn_help.rect.midright = (REFRESH_BTN_X - TOP_BAR_BUTTON_GAP, c.TOP_BAR_UI_CENTER_Y + c.SIZES["small"][1] // 2)
-    # The map tutorial has no opening sound, so the button keeps ownership of its click sound.
-    map_screen.btn_help.sound_kind = "click"
     map_screen.btn_refresh_all = Button(REFRESH_BTN_X, c.TOP_BAR_UI_CENTER_Y, "small", "blue", "Refresh Maps", map_screen.refresh_all_maps, font_preset="normal")
     map_screen.btn_global_econ_overview = Button(GLOBAL_ECON_BTN_X, c.TOP_BAR_UI_CENTER_Y, "small", "pink", "Global Economy", lambda: editor_menus.open_editor_economy(map_screen), font_preset="normal", sound_kind=None)
 
@@ -644,7 +639,7 @@ def render_buttons(map_screen):
     map_screen.elements = [
         map_screen.btn_unit_view_toggle,
         *map_screen.unit_view_buttons.values(),
-        map_screen.btn_help, map_screen.btn_refresh_all, map_screen.btn_global_econ_overview,
+        map_screen.btn_refresh_all, map_screen.btn_global_econ_overview,
         map_screen.btn_view_terrain, map_screen.btn_view_political, map_screen.btn_view_relations, map_screen.btn_view_cores, map_screen.btn_view_factions,
         map_screen.btn_view_resources, map_screen.btn_view_blank, map_screen.btn_view_units, map_screen.btn_view_economy, map_screen.btn_toggle_names,
         map_screen.btn_unit_events,
@@ -884,7 +879,6 @@ def _update_selection_mode_buttons(map_screen):
 
 
 def _update_view_toggles(map_screen):
-    map_screen.btn_help.visible = True
     map_screen.btn_refresh_all.visible = True
     map_screen.btn_global_econ_overview.visible = map_screen.session.is_editor or map_screen.session.player_country == "Spectator"
 

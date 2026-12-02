@@ -75,7 +75,6 @@ SETTINGS_FIELDS = (
     _field("sfx_pitch", "sfx_pitch"),
     _field("target_fps", "target_fps"),
     _field("show_fps", "show_fps"),
-    _field("show_strategic_intro_popup", "show_strategic_intro_popup"),
     _field("saves_dir", "saves_dir"),
     _field("custom_scenarios_dir", "custom_scenarios_dir"),
     _field("ocean_light_color", "ocean_light_color", coerce=tuple),
@@ -102,18 +101,12 @@ SETTINGS_FIELDS = (
     _field("tactical_infantry_songs", "tactical_infantry_songs", coerce=_coerce_song_list),
     _field("tactical_tank_songs", "tactical_tank_songs", coerce=_coerce_song_list),
     _field("control_mode", "control_mode", coerce=_coerce_control_mode),
-    _field("show_tactical_intro_popup", "show_tactical_intro_popup"),
 )
 
 SETTINGS_ORDER = tuple(field.name for field in SETTINGS_FIELDS)
 
 
 _FIELDS_BY_NAME = {field.name: field for field in SETTINGS_FIELDS}
-
-
-def intro_popup_setting(tactical_mode):
-    """Return the startup tutorial preference for the current play mode."""
-    return "show_tactical_intro_popup" if tactical_mode else "show_strategic_intro_popup"
 
 
 FIXED_DISPLAY_SETTINGS = {

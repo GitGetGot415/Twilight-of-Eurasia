@@ -9,7 +9,6 @@ from ui import dialogs
 from ui.dialogs import pickers
 from screens.setup import map_refresh
 from screens.setup.scenario_settings import Scenario_Settings
-from screens.editors.historical_leaders_editor import open_historical_leaders_editor
 from ui.dialogs.checkbox_list_screen import CheckboxItem
 
 
@@ -17,8 +16,6 @@ class New_Game(ScenarioLibraryScreen):
     back_state = "MENU"
     title = "NEW GAME"
     content_label = "scenarios"
-    CORNER_BUTTON_SIZE = (220, 40)
-    CORNER_MARGIN = 24
     SORTS = ScenarioLibraryScreen.SORTS[1:] + ScenarioLibraryScreen.SORTS[:1]
 
     # Resolve directory settings when the browser refreshes.
@@ -55,10 +52,6 @@ class New_Game(ScenarioLibraryScreen):
 
     def refresh_ui(self):
         self.build_browser(self.scenario_dir, "No scenarios in this category.")
-        corner_x = c.SCREEN_WIDTH - self.CORNER_MARGIN - self.CORNER_BUTTON_SIZE[0]
-        leaders_button = Button(corner_x, self.CORNER_MARGIN, self.CORNER_BUTTON_SIZE, "blue", "Historical Leaders",
-                                self.open_historical_leaders_editor, font_preset="button_small")
-        leaders_button.apply_state(enabled=self.sub_state == "HISTORICAL", color="blue")
         random_rect = self.category_button_rect(len(self.library_categories))
         random_button = Button(random_rect.x, random_rect.y, random_rect.size, "orange", "Random Scenario",
                                self.start_random_scenario, font_preset="button_small", sound_kind="select_category")
@@ -66,7 +59,6 @@ class New_Game(ScenarioLibraryScreen):
         random_button.fit_single_line = True
         self.elements.extend([
             make_back_button(self.exit_screen),
-            leaders_button,
             random_button,
         ])
         self.add_category_footer_action("Scenario Settings", self.scenario_settings, "pink", slot=1)
@@ -82,9 +74,6 @@ class New_Game(ScenarioLibraryScreen):
     def scenario_settings(self):
         Scenario_Settings.back_state = "NEW_GAME"
         self.go_to("SCENARIO_SETTINGS")
-
-    def open_historical_leaders_editor(self):
-        open_historical_leaders_editor(on_done=lambda screen: self.refresh_ui())
 
     def start_scenario(self, scenario_name, directory):
         self.selected_save_path = os.path.join(directory, scenario_name)

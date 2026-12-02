@@ -1198,12 +1198,10 @@ RESEARCH_TEMPLATE_PATH = "data/json/research_template.json"
 BUILDING_DATA_PATH = "data/json/building_data.json"
 # Everything the AI says when the language model is not consulted.
 AI_RESPONSES_PATH = "data/json/ai_responses.json"
-SETTINGS_CONFIG_PATH = "data/json/settings_config.json"
+SETTINGS_CONFIG_PATH = "data/json/settings.local.json"
 ACTIVE_ALBUMS_PATH = "data/json/active_albums.json"
 SHUFFLE_DISABLED_TRACKS_PATH = "data/json/shuffle_disabled_tracks.json"
 STARTING_SONG_PATH = "data/json/starting_song.json"
-HISTORICAL_LEADERS_PATH = "data/json/historical_leaders.json"
-HISTORICAL_LEADERS_DEFAULT_PATH = "data/json/historical_leaders_DEFAULT.json"
 
 # ==========================================
 # HISTORY & SAVING SETTINGS

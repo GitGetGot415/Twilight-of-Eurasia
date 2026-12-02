@@ -11,13 +11,12 @@ STARTING_DEFAULTS_PATH = "data/json/starting_defaults.json"
 _DEFAULT_PATH = Path(__file__).resolve().parents[2] / STARTING_DEFAULTS_PATH
 _FILE_TYPES = {
     "scenario_settings.json": dict,
-    "settings_config.json": dict,
     "active_albums.json": list,
     "shuffle_disabled_tracks.json": list,
     "starting_song.json": dict,
 }
 PREFERENCE_FILES = tuple(_FILE_TYPES)
-_SECTION_TYPES = dict(_FILE_TYPES, game_setup=dict, random_setup=dict, country_defaults=dict)
+_SECTION_TYPES = dict(_FILE_TYPES, **{"settings_config.json": dict}, game_setup=dict, random_setup=dict, country_defaults=dict)
 
 
 def read_starting_defaults(path=_DEFAULT_PATH):

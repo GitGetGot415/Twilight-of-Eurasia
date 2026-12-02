@@ -80,9 +80,6 @@ def read_scenario_country_selection(load_path, *, legacy_export_settings=None):
     for province in map_data.values():
         province["owner"] = _province_owner(province)
     nation_data = queries.merge_country_templates(save_meta["nation_data"])
-    date = save_meta.get("date", {})
-    if isinstance(date, dict) and all(type(date.get(key)) is int for key in ("year", "month", "day")):
-        _apply_scenario_historical_leaders(load_path, nation_data, date["year"], date["month"], date["day"])
     return nation_data, queries.playable_interesting_countries(entries, map_data, nation_data)
 
 
@@ -560,12 +557,6 @@ def _repair_factions(context, save_meta):
             queries.save_faction_pre_war_map(fac, world_state.map_data, world_state.nation_data)
 
 
-def _apply_scenario_historical_leaders(load_path, nation_data, year, month, day):
-    """Apply timeline appearances to built-in historical scenarios."""
-    if load_path and c.SCENARIOS_HISTORICAL_DIR.replace("\\", "/") in str(load_path).replace("\\", "/"):
-        queries.apply_historical_leader_timeline(nation_data, year, month, day)
-
-
 def load_map_assets(context, load_path, scenario_settings=None, *, load_presentation=True):
     """Load synchronously for backend tools and callers with their own worker."""
     for _ in load_map_asset_steps(context, load_path, scenario_settings,
@@ -656,8 +647,6 @@ def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_pr
         # where the research timeline and the default starting research begin.
         world_state.time_manager.year = c.START_YEAR
 
-    tm = world_state.time_manager
-    _apply_scenario_historical_leaders(load_path, world_state.nation_data, tm.year, tm.month_index, tm.day)
 
     yield "Loading Provinces..."
     _load_provinces(context, raw_map_data, save_meta, disabled_units)

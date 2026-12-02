@@ -71,16 +71,6 @@ def convert_appearance_images(record):
             record[field] = convert_image_text(record[field], size)
 
 
-def convert_historical_leader_images(timeline):
-    """Convert flag and portrait text in the Historical Leaders library."""
-    if not isinstance(timeline, dict):
-        return
-    for entries in timeline.values():
-        for entry in entries if isinstance(entries, list) else ():
-            if isinstance(entry, dict):
-                convert_appearance_images(entry)
-
-
 def remove_legacy_game_setup_preferences(settings):
     """Discard installation preferences for rules chosen per game."""
     if isinstance(settings, dict):

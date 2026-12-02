@@ -20,7 +20,6 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 # Data & Constants
 import data.constants as c
-from data.io import settings_schema
 from data import queries
 from ui.dialogs import pickers
 from ui.dialogs import file_exchange
@@ -270,13 +269,6 @@ class Map(StateAccess, Screen):
         self.unit_event_filter_turn = None
         self._unit_event_view = []
         self._unit_event_unread = 0
-        # Every playable map session, including saves and multiplayer sessions,
-        # gets a chance to show the tutorial after it has finished loading.
-        # The persisted setting is checked when that moment arrives; editor
-        # maps deliberately never arm the player-facing tutorial.
-        self.show_navigation_intro_when_ready = False
-        self.navigation_intro_popup = None
-
        # --- UI DISPLAY OVERRIDES ---
         self.hide_raised_rect = False
         self.hide_top_info = False
@@ -385,8 +377,6 @@ class Map(StateAccess, Screen):
         if self.session.is_editor:
             self.session.player_country = "Editor"
             self.session.selection_mode = False
-        else:
-            self.show_navigation_intro_when_ready = True
 
         if self.session.selection_mode:
             self.set_country_selection_view_defaults()
@@ -963,10 +953,6 @@ class Map(StateAccess, Screen):
         self.update_country_centers()
         self.show_feedback("Maps refreshed!")
 
-    def show_navigation_tutorial(self):
-        """Reopen Help from the persistent Help button, at the topic viewed last."""
-        dialogs.show_navigation_intro(self, resume=True)
-
     def auto_assign_cores(self):
 
         def on_confirm(confirm):
@@ -1098,9 +1084,7 @@ class Map(StateAccess, Screen):
                 or army_panel.blocks_map_touch(self, position)):
             return None
         if diplomatic_popups.map_message_popups_visible(self):
-            popups = self.diplomatic_popups + ([self.navigation_intro_popup]
-                      if self.navigation_intro_popup is not None else [])
-            if any(popup.rect.collidepoint(position) for popup in popups):
+            if any(popup.rect.collidepoint(position) for popup in self.diplomatic_popups):
                 return None
         if any(element.visible and element.rect.collidepoint(position)
                for element in self.elements if isinstance(element, Button)):
@@ -1112,22 +1096,13 @@ class Map(StateAccess, Screen):
         self.editor_stroke_recorded = False
         for popup in self.diplomatic_popups:
             popup.is_dragging = False
-        if self.navigation_intro_popup is not None:
-            self.navigation_intro_popup.is_dragging = False
-            self.navigation_intro_popup.scroll.cancel()
-
     def has_secondary_action_at(self, position):
         return (self.touch_map_at(position) is self
                 and map_input.has_secondary_map_action(self, position))
 
     def handle_events(self, events):
-        """Route the live navigation guide before HUD buttons and map input."""
         for event in events:
             map_input.resolve_map_mouse_gesture_conflict(self, event)
-            popup = self.navigation_intro_popup
-            if (popup is not None and diplomatic_popups.map_message_popups_visible(self)
-                    and popup.handle_event(event)):
-                continue
             if army_panel.handle_event(self, event):
                 continue
             toggle = self.btn_unit_view_toggle
@@ -1505,10 +1480,6 @@ class Map(StateAccess, Screen):
 
         diplomatic_popups.draw(self, surface)
 
-        popup = self.navigation_intro_popup
-        if popup is not None and diplomatic_popups.map_message_popups_visible(self):
-            popup.draw(surface)
-
         if self.session.thread_error:
             surface.fill((150, 0, 0))
             title = fonts.get("heading1").render("FATAL THREAD ERROR", True, (255, 255, 255))
@@ -1732,15 +1703,6 @@ class Map(StateAccess, Screen):
                 != self._presentation_cache_revision):
             diplomatic_popups.spawn_popups_for_player(self)
             self._popup_presentation_revision = self._presentation_cache_revision
-
-        if self.show_navigation_intro_when_ready and is_playing:
-            self.show_navigation_intro_when_ready = False
-            if settings_schema.read_setting(queries.get_settings(), settings_schema.intro_popup_setting(self.session.tactical_mode)):
-                dialogs.show_navigation_intro(self)
-
-        if self.show_player_ready_screen:
-            for el in self.elements: el.visible = False
-            return
 
         if is_playing and not self.session.is_refreshing:
             self.open_tactical_battle()

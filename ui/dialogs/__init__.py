@@ -35,6 +35,5 @@ from ui.dialogs.message_box import (
     show_success,
     show_warning,
     show_error,
-    show_navigation_intro,
 )
 from ui.dialogs.person_info import show_person_info

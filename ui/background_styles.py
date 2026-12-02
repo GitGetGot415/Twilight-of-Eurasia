@@ -147,7 +147,6 @@ EDITOR_PANEL_STYLES = {
     "scripted_event_lists": {"color": (26, 26, 34), "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
     "unit_stats": {"color": c.MODAL_BG, "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
     "unit_stats_row": {"color": (44, 44, 56), "gradient_strength": 0.0},
-    "historical_leader_card": {"color": (35, 45, 35), "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
 }
 
 # The research timeline is shared by play, spectators, and the country editor.
@@ -180,15 +179,6 @@ SLIDER_STYLES = {
     "handle": {"color": COLOR_SLIDER_HANDLE, "gradient_strength": 0.5},
     "locked": {"color": (60, 40, 40), "gradient_strength": 0.5},
     "progress": {"color": (255, 150, 50), "gradient_strength": 0.5},
-}
-
-TUTORIAL_PANEL_STYLES = {
-    "main": {"color": (34, 38, 49), "gradient_strength": 0.3},
-    "keyboard_navigation": {"color": (25, 31, 43), "gradient_strength": 0.0},
-    # The Help category list, its selected topic row, and its open category row.
-    "rail": {"color": (25, 31, 43), "gradient_strength": 0.0},
-    "rail_selected": {"color": (42, 64, 94), "gradient_strength": 0.3},
-    "rail_selected_category": {"color": (82, 112, 150), "gradient_strength": 0.3},
 }
 
 # The main style applies to both the army editor and the custom emblem editor.

@@ -8,7 +8,6 @@ import time
 from data.platform import run_background
 from data.map import history_io
 from data.map.map_cache import remove_optional_layer_files
-from data.queries.content import apply_historical_leader_timeline
 from data.queries.saves import build_map_data_save, build_save_dict
 from data import queries
 from ui import dialogs
@@ -70,14 +69,6 @@ def refresh_map_directories(screen, dirs_to_check, success_message="Data refresh
                 # 2. Execute the official resync pipeline
                 temp_map_context.refresh_nation_data(options=options)
                 print(f"refreshed {name}")
-
-                # Re-apply the historical timeline on top -- refresh_nation_data
-                # just reset name/adjective/leader fields to their generic base
-                # template, which would otherwise blank out anything the
-                # Historical Leaders Editor set for this scenario's date.
-                if c.SCENARIOS_HISTORICAL_DIR.replace("\\", "/") in scenario_dir.replace("\\", "/"):
-                    tm = temp_map_context.world.time_manager
-                    apply_historical_leader_timeline(temp_map_context.world.nation_data, tm.year, tm.month_index, tm.day)
 
                 # Set all playable country resources to 0 before compounding income calculations
                 if options.get("reset_resources", True):

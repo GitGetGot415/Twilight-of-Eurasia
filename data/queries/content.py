@@ -6,7 +6,7 @@ import os
 import pygame
 from data.state_access import world_for
 from data.world_nations import WorldNations
-from data.migrations import (convert_historical_leader_images, convert_scenario_settings,
+from data.migrations import (convert_scenario_settings,
                              normalize_cached_json_names, remove_legacy_game_setup_preferences)
 from data.runtime_rules import ActiveLibrary, for_world
 from data.io import settings_schema, starting_defaults
@@ -24,7 +24,6 @@ _JSON_CACHE = {
     "active_albums": {"path": c.ACTIVE_ALBUMS_PATH, "data": None, "default": "active_albums.json"},
     "shuffle_disabled_tracks": {"path": c.SHUFFLE_DISABLED_TRACKS_PATH, "data": None, "default": "shuffle_disabled_tracks.json"},
     "starting_song": {"path": c.STARTING_SONG_PATH, "data": None, "default": "starting_song.json"},
-    "historical_leaders": {"path": c.HISTORICAL_LEADERS_PATH, "data": None},
     "ai_responses": {"path": c.AI_RESPONSES_PATH, "data": None},
 }
 
@@ -248,14 +247,6 @@ def _load_cached_json(cache_key, *, reload=False):
             # The player's file can predate the Use Defaults settings, as saves can.
             convert_scenario_settings(cache_obj["data"])
             remove_legacy_game_setup_preferences(cache_obj["data"])
-        elif cache_key == "historical_leaders":
-            # Older Historical Leaders Editor files hold raw-pixel flags and portraits.
-            convert_historical_leader_images(cache_obj["data"])
-        if reload and isinstance(previous_data, dict):
-            previous_data.clear()
-            previous_data.update(cache_obj["data"])
-            cache_obj["data"] = previous_data
-            
     return cache_obj["data"]
 
 
@@ -349,78 +340,6 @@ def get_country_data(): return _load_cached_json("country_data")
 
 
 def get_ai_responses(): return _load_cached_json("ai_responses")
-
-
-def get_historical_leader_timeline(): return _load_cached_json("historical_leaders")
-
-
-def save_historical_leader_timeline(data):
-    """Persists the Historical Leaders Editor's data (country -> sorted list of
-    dated {name, adjective, leader_name, leader_title} entries)."""
-    queries.save_cached_json("historical_leaders", data)
-
-
-def _as_int(value, default=0):
-    """Best-effort int coercion for a timeline date component.
-
-    Entry dates are meant to be plain ints on disk (the editor's own Save
-    enforces that), but this is a hot path hit on every historical scenario
-    load -- a stray string (hand-edited JSON, a future format change, a bug
-    upstream) must never crash the whole game with a str/int comparison
-    TypeError. Anything that can't be read as a number quietly falls back to
-    `default` instead.
-    """
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return default
-
-
-def _historical_entry_date(entry):
-    return (_as_int(entry.get("year", 0)), _as_int(entry.get("month", 0)), _as_int(entry.get("day", 0)))
-
-
-def apply_historical_leader_timeline(nation_data, year, month, day):
-    """Overrides name/adjective/color/flag_data/portrait_data/leader_name/
-    leader_title on every nation that has a saved historical timeline entry
-    at or before (year, month, day).
-
-    Called every time a scenario under scenarios/historical loads (including
-    the Data Refresh sync pass), so a country's identity always reflects
-    whatever the Historical Leaders Editor last saved for that scenario's own
-    date -- editing the timeline later re-applies on the next load with no
-    need to touch any scenario file by hand. Each field is resolved
-    independently to the latest entry (at or before the date) that actually
-    set it, so a later entry can change just the leader without blanking out
-    an earlier entry's name/adjective/color/flag/portrait. A country with no
-    color (or flag, or portrait) set on any applicable entry keeps whatever
-    it already had.
-    """
-    timeline = get_historical_leader_timeline()
-    if not timeline:
-        return
-
-    current = (_as_int(year), _as_int(month), _as_int(day))
-    fields = ("name", "adjective", "color", "flag_data", "portrait_data", "leader_name", "leader_title")
-
-    for country, entries in timeline.items():
-        if not entries or country not in nation_data:
-            continue
-
-        applicable = sorted(
-            (e for e in entries if _historical_entry_date(e) <= current),
-            key=_historical_entry_date,
-        )
-        if not applicable:
-            continue
-
-        data = nation_data[country]
-        for field in fields:
-            for entry in reversed(applicable):
-                value = entry.get(field, "")
-                if value:
-                    data[field] = value
-                    break
 
 
 def get_active_albums(): return _load_cached_json("active_albums")
