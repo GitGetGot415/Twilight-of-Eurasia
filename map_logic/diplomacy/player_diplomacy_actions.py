@@ -1,0 +1,511 @@
+
+# Screen helpers import these action callbacks. Load screens inside callbacks to avoid cycles and backend screen dependencies.
+
+from data.state_access import world_for, session_for
+from data import queries
+from map_logic.ai import ai_prompts
+from ui.dialogs import pickers
+from map_logic.diplomacy import diplomacy_messages, diplomacy_processor, global_rules, peace_scope, ratification
+from map_logic.diplomacy import volunteers, war_calls
+from map_logic.diplomacy import guarantees
+from map_logic.diplomacy import military_attaches
+from map_logic.diplomacy.action_definitions import BILATERAL_ACTIONS, availability
+import data.constants as c
+
+
+def _selected_diplomacy_target(context):
+    """Validate the current selection before a country callback uses it."""
+    target = (context.selected_province or {}).get("owner")
+    if (target is None or target in c.UNPLAYABLE_NATIONS
+            or target not in context.world.nation_data):
+        context.show_feedback("Select a country before using diplomacy.")
+        return None
+    return target
+
+
+def can_edit_diplomacy(context):
+    """Whether the player can alter their diplomatic draft at this moment."""
+    return queries.require_realtime_turn_open(context, "diplomacy")
+
+
+def _queue_and_report(context, target, action_type, custom_msg):
+    """Hands a validated action to the engine and reports what it said.
+
+    Closing the mail box and echoing the engine's message is the tail of every
+    "queue this offer" path, so it lives here rather than at each caller.
+    """
+    if not can_edit_diplomacy(context):
+        return None
+    msg = diplomacy_processor.toggle_diplomacy_action(
+        context, context.session.player_country, target, action_type, custom_msg)
+    context.mail_input_active = False
+    context.show_feedback(msg)
+
+
+def handle_declare_war(context):
+    if not can_edit_diplomacy(context):
+        return None
+    player = context.session.player_country
+    target = _selected_diplomacy_target(context)
+    if target is None:
+        return
+
+    # This is also the peace button -- map_buttons.py relabels it "Ceasefire / Peace"
+    # against a nation we are already fighting, without changing the callback.
+    # So the war gates below have to come *after* that hand-off, not before it:
+    # a puppet clicking Ceasefire used to be told it "can only declare war on
+    # their master", which is a true sentence about a thing it was not doing.
+    # Whether it may make peace, and the wording of that refusal, belongs to
+    # peace_scope via handle_ceasefire.
+    if (queries.are_at_war(player, target, context.world.nation_data)
+            or peace_scope.has_settleable_war(player, target, context.world.nation_data)):
+        handle_ceasefire(context)
+        return
+
+    # The shared war rule covers puppets, integrated targets, factions, truces, and scenario rules.
+    available = availability(context, player, target, "WAR_DECLARATION")
+    if not available.allowed:
+        context.show_feedback(f"Cannot declare war: {available.reason}.")
+        return
+
+    # Direct import to bypass __init__.py namespace issues
+    from screens.game.war_screen import open_wargoal_selection_menu
+    open_wargoal_selection_menu(context, target)
+
+def open_claims_menu(context):
+    from screens.game.claims_screen import open_claims_menu
+    open_claims_menu(context)
+
+def handle_ceasefire(context):
+    if not can_edit_diplomacy(context):
+        return None
+    target = _selected_diplomacy_target(context)
+    if target is None:
+        return
+
+    # Puppets, and now blocs: a nation inside a faction at war cannot pick off
+    # one member of the other side, and only a leader speaks for its own. See
+    # map_logic/diplomacy/peace_scope.py for the full set of rules -- the point
+    # of routing every refusal through one function is that the player is told
+    # which one caught them, and by name.
+    reason = peace_scope.refusal_reason(context.session.player_country, target, context.world.nation_data)
+    if reason:
+        context.show_feedback(reason)
+        return
+
+    role = peace_scope.negotiation_role(context.session.player_country, target, context.world.nation_data)
+    if role is None:
+        context.show_feedback("You cannot negotiate this peace.")
+        return
+    if not peace_scope.has_settleable_war(context.session.player_country, target,
+                                          context.world.nation_data):
+        context.show_feedback("There is no active war to settle with that country.")
+        return
+    # Refuse before the player writes terms that could never be sent.
+    available = availability(context, context.session.player_country, target, "PEACE_TREATY")
+    if not available.allowed:
+        context.show_feedback(available.reason)
+        return
+
+    # Guard check: Prevent modifying or opening a peace offer if it has already been sent (turns > 0)
+    pending_action, pending_turns = queries.get_diplomatic_status(context.session.player_country, target, context.world.nation_data)
+    if pending_action in ["PEACE_TREATY", "CEASEFIRE"] and pending_turns > 0:
+        context.show_feedback("You must wait for their response to your peace offer!")
+        return
+        
+    # Direct import to bypass __init__.py namespace issues
+    from screens.game.deal_screen import open_peace_menu
+    open_peace_menu(context, target)
+
+def open_puppets_menu(context):
+    from screens.game.puppets_screen import open_puppets_menu
+    open_puppets_menu(context)
+
+def handle_specific_action(context, action_type):
+    """A clean, generic handler replacing the overloaded faction button logic."""
+    if not can_edit_diplomacy(context):
+        return None
+    target = _selected_diplomacy_target(context)
+    if target is None:
+        return
+        
+    custom_msg = context.mail_draft_text.strip()
+    
+    # Block puppets from creating/joining factions independently
+    if action_type in ["CREATE_FACTION", "JOIN_FACTION_REQ", "FACTION_INVITE", "LEAVE_FACTION", "DISBAND_FACTION", "KICK_FACTION_MEMBER"]:
+        if context.world.nation_data.get(context.session.player_country, {}).get("master"):
+            context.show_feedback("Puppets cannot handle faction diplomacy independently!")
+            return
+
+    # Pre-flight Check: Ensure we don't accidentally leave/disband while an invite is pending
+    if action_type in ["LEAVE_FACTION", "DISBAND_FACTION"]:
+        player_pending = context.world.nation_data.get(context.session.player_country, {}).get("pending_diplomacy", {})
+        has_blocking_action = False
+        invites_to_cancel = []
+        
+        # Scan through the pending diplomacy dict safely
+        for other_nation, info in list(player_pending.items()):
+            act = info.get("action", "") if isinstance(info, dict) else info
+            tns = info.get("turns", 0) if isinstance(info, dict) else 0
+            
+            if act == "FACTION_INVITE":
+                if tns > 0:
+                    has_blocking_action = True
+                else:
+                    invites_to_cancel.append(other_nation)
+            elif act in ["JOIN_WARS", "CALL_TO_ARMS"]:
+                has_blocking_action = True
+        
+        # Block the action entirely if an invite is en route or military action is pending
+        if has_blocking_action:
+            context.show_feedback("Cannot leave with pending invites or military actions!")
+            return
+        
+        # Silently cancel any unsent invites and proceed
+        if invites_to_cancel:
+            for n in invites_to_cancel:
+                del player_pending[n]
+
+    # Pass the validated action down to the engine
+    _queue_and_report(context, target, action_type, custom_msg)
+
+
+def _toggle_commitment(context, rules, undo_action, active_targets):
+    """Queue or undo a commitment, or queue ending one that is already active."""
+    target = _selected_diplomacy_target(context)
+    if target is None:
+        return
+    pending = context.world.nation_data.get(context.session.player_country, {}).get(
+        "pending_diplomacy", {}).get(target, {})
+    pending_action = pending.get("action")
+    if pending_action in (rules.ACTION, undo_action):
+        _queue_and_report(context, target, pending_action, "")
+        return
+    if target in active_targets(context.session.player_country, context.world.nation_data):
+        _queue_and_report(context, target, undo_action, "")
+        return
+    legal, reason = rules.is_eligible(context.session.player_country, target,
+                                      context.world.nation_data)
+    if not legal:
+        context.show_feedback(reason)
+        return
+    _queue_and_report(context, target, rules.ACTION, "")
+
+
+def handle_guarantee(context):
+    """Queue, undo, or revoke a unilateral guarantee."""
+    _toggle_commitment(context, guarantees, guarantees.REVOKE_ACTION,
+                       guarantees.guaranteed_targets)
+
+
+def handle_military_attache(context):
+    """Queue or undo an attaché request after checking the live war state."""
+    _toggle_commitment(context, military_attaches, military_attaches.WITHDRAW_ACTION,
+                       military_attaches.hosts_for)
+
+
+def handle_revoke_foreign_military_attache(context):
+    """Queue or undo revoking the selected country's attaché from us."""
+    sender = _selected_diplomacy_target(context)
+    if sender is None:
+        return
+    host = context.session.player_country
+    pending = context.world.nation_data.get(host, {}).get("pending_diplomacy", {}).get(sender, {})
+    pending_action = pending.get("action")
+    if pending_action == military_attaches.REVOKE_ACTION:
+        _queue_and_report(context, sender, pending_action, "")
+        return
+    if host not in military_attaches.hosts_for(sender, context.world.nation_data):
+        context.show_feedback("That country has no military attaché with you.")
+        return
+    _queue_and_report(context, sender, military_attaches.REVOKE_ACTION, "")
+
+def _answer_incoming_request(context, target, verdict, custom_msg):
+    """Shared plumbing for the Accept / Reject buttons.
+
+    Answers live in their own channel, so queueing one never disturbs an offer we
+    already have travelling towards the same nation.
+    """
+    if not can_edit_diplomacy(context):
+        return None
+    action, incoming_turns = queries.get_diplomatic_status(target, context.session.player_country, context.world.nation_data)
+    if incoming_turns <= 0 or action not in BILATERAL_ACTIONS:
+        return None
+
+    # Re-clicking the same verdict is an undo, handled inside the toggle.
+    queued_verdict, queued_action = diplomacy_messages.get_response_status(
+        context.world.nation_data, context.session.player_country, target)
+    is_undo = (queued_verdict == verdict and queued_action == action)
+    if not is_undo:
+        reason = war_calls.request_block_reason(action, target, context.session.player_country, context.world.nation_data)
+        if reason:
+            context.show_feedback(reason)
+            return None
+
+    if custom_msg is None:
+        custom_msg = context.mail_draft_text.strip()
+
+    # The terms belong to their offer -- carry them so nothing is lost.
+    their_pending = context.world.nation_data.get(target, {}).get("pending_diplomacy", {}).get(context.session.player_country, {})
+    params = their_pending.get("parameters")
+
+    msg = diplomacy_processor.toggle_diplomatic_response(
+        context.world.nation_data, context.session.player_country, target,
+        verdict, action, custom_msg, parameters=params)
+
+    if not is_undo:
+        context.mail_draft_text = ""
+        context.mail_input_active = False
+    context.refresh_diplomacy_maps()
+    context.show_feedback(msg)
+    return msg
+
+
+def handle_accept_req(context, target=None, custom_msg=None):
+    """Processes the execution of accepting an incoming proposal."""
+    if not target:
+        target = _selected_diplomacy_target(context)
+        if target is None:
+            return
+
+    action, _turns = queries.get_diplomatic_status(target, context.session.player_country, context.world.nation_data)
+
+    # Undoing an acceptance needs no eligibility check -- it only removes a queued answer.
+    queued_verdict, queued_action = diplomacy_messages.get_response_status(
+        context.world.nation_data, context.session.player_country, target)
+    if not (queued_verdict == diplomacy_messages.RESPONSE_ACCEPT and queued_action == action):
+        forbidden = global_rules.forbidden_reason(context, target, context.session.player_country, action,
+                                                  choices=(global_rules.Choice(False, accepting=True),))
+        if forbidden:
+            context.show_feedback(f"Cannot accept: {forbidden}.")
+            return
+        my_faction = queries.get_country_faction(context.session.player_country, context.world.nation_data)
+
+        if action == "FACTION_INVITE":
+            if my_faction:
+                context.show_feedback("Must leave your current faction first!")
+                return
+        elif action == "JOIN_FACTION_REQ":
+            # They are joining OUR faction, so having one is a requirement, not a blocker.
+            if not queries.is_faction_leader(context.session.player_country, context.world.nation_data):
+                context.show_feedback("You are no longer the leader, cannot accept!")
+                return
+        elif action == "CREATE_FACTION":
+            if my_faction:
+                context.show_feedback("Must leave your current faction first!")
+                return
+        elif action in ["PEACE_TREATY", "CEASEFIRE"]:
+            reason = peace_scope.refusal_reason(context.session.player_country, target, context.world.nation_data)
+            if reason:
+                context.show_feedback(reason)
+                return
+            request = diplomacy_messages.get_pending(context.world.nation_data, target, context.session.player_country)
+            wars = peace_scope.offer_wars(target, context.session.player_country, request, context.world.nation_data)
+            blocked = peace_scope.settlement_block(wars, context.world.nation_data)
+            if blocked:
+                context.show_feedback(ai_prompts.AI_FALLBACK_RESPONSES[blocked])
+                return
+        elif action == "TRADE":
+            # Check shared availability again when answering an offer.
+            available = availability(context, target, context.session.player_country, action)
+            if not available.allowed:
+                context.show_feedback(f"Cannot accept: {available.reason}.")
+                return
+
+    _answer_incoming_request(context, target, diplomacy_messages.RESPONSE_ACCEPT, custom_msg)
+
+
+def handle_reject_req(context, target=None, custom_msg=None):
+    """Processes the execution of rejecting an incoming proposal."""
+    if not target:
+        target = _selected_diplomacy_target(context)
+        if target is None:
+            return
+
+    _answer_incoming_request(context, target, diplomacy_messages.RESPONSE_REJECT, custom_msg)
+
+
+def handle_ratify_treaty(context, accept):
+    """Answers a treaty the player's leader agreed to on their behalf.
+
+    Refusing is not free: it costs the player their faction and leaves them at
+    war with the whole other side on their own. That is what makes the veto a
+    decision rather than a formality.
+    """
+    if not can_edit_diplomacy(context):
+        return None
+    verdict = ratification.RATIFY if accept else ratification.REFUSE
+    message = ratification.answer(context.world.nation_data, context.session.player_country, verdict)
+    if message:
+        context.show_feedback(message)
+    return message
+
+def _handle_faction_assist(context, action, at_war_msg, not_allied_msg, leaving_msg):
+    """Queues one of the two "help a faction partner fight" requests.
+
+    Join Wars and Call to Arms ran the same three gates in the same order and
+    differed only in the action string and the wording of each refusal, so the
+    wording is now the parameter and the gates are written once.
+    """
+    if not can_edit_diplomacy(context):
+        return None
+    target = _selected_diplomacy_target(context)
+    if target is None:
+        return
+    if queries.are_at_war(context.session.player_country, target, context.world.nation_data):
+        context.show_feedback(at_war_msg)
+        return
+    if not queries.are_in_same_faction(context.session.player_country, target, context.world.nation_data):
+        context.show_feedback(not_allied_msg)
+        return
+
+    # A nation on its way out of the faction cannot commit it to anything.
+    self_action, self_turns = queries.get_diplomatic_status(context.session.player_country, context.session.player_country, context.world.nation_data)
+    if self_action in ["DISBAND_FACTION", "LEAVE_FACTION"]:
+        context.show_feedback(leaving_msg)
+        return
+
+    _queue_and_report(context, target, action, context.mail_draft_text.strip())
+
+def handle_join_wars(context):
+    _handle_faction_assist(context, "JOIN_WARS",
+                           "You cannot join the wars of an enemy!",
+                           "You must be in the same faction to assist them!",
+                           "Cannot join wars while leaving the faction!")
+
+def handle_call_to_arms(context):
+    _handle_faction_assist(context, "CALL_TO_ARMS",
+                           "Cannot call enemies to arms!",
+                           "You must be in the same faction to call them to arms!",
+                           "Cannot call to arms while leaving the faction!")
+
+
+def handle_send_volunteers(context):
+    """Choose a bounded set of land divisions for a volunteer offer."""
+    if not can_edit_diplomacy(context):
+        return None
+    from ui.dialogs.checkbox_list_screen import CheckboxItem
+
+    donor = context.session.player_country
+    host = _selected_diplomacy_target(context)
+    if host is None:
+        return
+    legal, reason = volunteers.is_eligible(donor, host, context.world.nation_data)
+    if not legal:
+        context.show_feedback(reason)
+        return
+    capacity = volunteers.remaining_capacity(context, donor)
+    if capacity <= 0:
+        context.show_feedback("Your volunteer division limit is already in use.")
+        return
+
+    refs, rows = {}, []
+    for number, (province, unit) in enumerate(volunteers.available_units(context, donor), 1):
+        key = str(number)
+        refs[key] = (province, unit)
+        name = unit.get("custom_name") or unit.get("type", "Division")
+        rows.append(CheckboxItem(key, f"{name} — Province {province['id']}"))
+
+    def send(keys):
+        if not keys:
+            return
+        if not can_edit_diplomacy(context):
+            return
+        selected = [refs[key] for key in keys if key in refs]
+        if session_for(context).is_realtime:
+            # The client may preview its selection, but reservations belong to
+            # the authoritative server.  Removing the local units here made a
+            # valid offer disappear before the server could identify it.
+            details = {"count": len(selected),
+                       "travel_turns": volunteers.travel_turns(context, donor, host)}
+            refs_for_server = []
+            for province, unit in selected:
+                try:
+                    refs_for_server.append({"province_id": province["id"],
+                                            "unit_index": province["units"].index(unit)})
+                except ValueError:
+                    context.show_feedback("A selected volunteer division is no longer available.")
+                    return
+        else:
+            details, error = volunteers.create_offer(context, donor, host, selected)
+            if error:
+                context.show_feedback(error)
+                return
+            refs_for_server = []
+        count, turns = details["count"], details["travel_turns"]
+        message = (f"We offer {count} volunteer {'division' if count == 1 else 'divisions'}. "
+                   f"They are estimated to arrive {turns} {'turn' if turns == 1 else 'turns'} after acceptance.")
+        msg = diplomacy_processor.toggle_diplomacy_action(
+            context, donor, host, volunteers.ACTION, message,
+            parameters=details)
+        if session_for(context).is_realtime:
+            drafts = context.session.realtime_volunteer_drafts
+            if drafts is None:
+                drafts = {}
+                context.session.realtime_volunteer_drafts = drafts
+            if msg.startswith("Message drafted"):
+                drafts[host] = refs_for_server
+            else:
+                drafts.pop(host, None)
+        elif msg.startswith("A diplomatic action is already"):
+            volunteers.cancel_offer(context, donor, host)
+        context.show_feedback(msg)
+
+    pickers.open_checkbox_list(
+        context, "Send Volunteers", f"Choose up to {capacity} land divisions for {host}.",
+        rows, send, confirm_label="Send Volunteers", show_select_all=False,
+        footnote="Volunteer divisions are unavailable while this offer and its travel are pending.")
+
+
+def handle_recall_volunteers(context):
+    donor = context.session.player_country
+    host = _selected_diplomacy_target(context)
+    if host is None:
+        return
+    if not can_edit_diplomacy(context):
+        return None
+    msg = diplomacy_processor.toggle_diplomacy_action(
+        context, donor, host, volunteers.RECALL_ACTION,
+        "We are recalling our volunteer divisions.")
+    context.show_feedback(msg)
+
+
+def handle_send_home_foreign_volunteers(context):
+    """Queue or undo sending the selected country's volunteers home."""
+    if not can_edit_diplomacy(context):
+        return None
+    donor = _selected_diplomacy_target(context)
+    if donor is None:
+        return
+    host = context.session.player_country
+    pending = context.world.nation_data.get(host, {}).get("pending_diplomacy", {}).get(donor, {})
+    pending_action = pending.get("action")
+    if pending_action == volunteers.SEND_HOME_ACTION:
+        _queue_and_report(context, donor, pending_action, "")
+        return
+    state = volunteers.mission_state(context.world.nation_data, donor, host)
+    if state not in (volunteers.OUTBOUND, volunteers.DEPLOYED):
+        context.show_feedback("That country has no volunteers assigned to you.")
+        return
+    _queue_and_report(context, donor, volunteers.SEND_HOME_ACTION, "")
+
+
+def handle_withdraw_volunteer_offer(context):
+    if not can_edit_diplomacy(context):
+        return None
+    donor = context.session.player_country
+    host = _selected_diplomacy_target(context)
+    if host is None:
+        return
+    if session_for(context).is_realtime:
+        # An unsubmitted offer has no server reservation yet.  Undo only the
+        # local draft; the next sync removes it from the authoritative intent.
+        pending = context.world.nation_data.get(donor, {}).get("pending_diplomacy", {})
+        info = pending.get(host, {})
+        if isinstance(info, dict) and info.get("action") == volunteers.ACTION and info.get("turns", 0) == 0:
+            pending.pop(host, None)
+        context.session.realtime_volunteer_drafts.pop(host, None)
+        context.show_feedback("Volunteer offer withdrawn before submission.")
+        return
+    volunteers.cancel_offer(context, donor, host)
+    context.show_feedback("Volunteer offer cancelled; divisions returned.")
