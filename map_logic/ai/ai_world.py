@@ -62,6 +62,7 @@ class AIWorld:
         self._relation = {}
         self._core_claim_targets = {}
         self._visible = {}
+        self._sight = None
         self._sweep()
 
     def _sweep(self):
@@ -187,11 +188,38 @@ class AIWorld:
         return strength
 
     def visible_provinces(self, viewer):
-        """Province ids `viewer` sees, or None when it sees everything."""
+        """Province ids `viewer` sees, or None when it sees everything.
+
+        The same view a player's map uses (queries.viewer_visible_provinces),
+        so the AI sees no more and no less: what the viewer and its friends
+        own, and where their units stand plus the provinces next to it. Every
+        viewer's view comes from one sweep, taken when the first is asked for.
+        """
         if viewer not in self._visible:
-            # This builds the same view a player's map uses, so the AI sees no more and no less.
-            self._visible[viewer] = queries.viewer_visible_provinces(self, viewer)
+            if (viewer not in self.nation_data or viewer in c.UNPLAYABLE_NATIONS
+                    or not queries.fog_of_war_enabled(self.scenario_settings)):
+                self._visible[viewer] = queries.viewer_visible_provinces(self, viewer)
+            else:
+                if self._sight is None:
+                    self._sight = self._country_sight()
+                visible = set()
+                for nation in queries.get_all_friendly_nations(viewer, self.nation_data):
+                    visible |= self._sight.get(nation, set())
+                self._visible[viewer] = visible
         return self._visible[viewer]
+
+    def _country_sight(self):
+        """{country: province ids it sees on its own}, in one sweep of the map."""
+        sight = collections.defaultdict(set)
+        for prov in self.map_data.values():
+            prov_id = prov["id"]
+            sight[prov.get("owner", "")].add(prov_id)
+            unit_owners = {unit.get("owner") for unit in prov.get("units", ())}
+            if unit_owners:
+                around = {prov_id, *prov.get("neighbors", ())}
+                for owner in unit_owners:
+                    sight[owner] |= around
+        return sight
 
     # ------------------------------------------------------------------
     # Diplomacy
