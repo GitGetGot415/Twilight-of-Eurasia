@@ -3,7 +3,7 @@ from ui.navigation.screen import Screen
 from ui.widgets.ui_elements import Button, make_back_button, make_info_button
 import data.constants as c
 from data import queries
-from data.io import keybind_io, settings_schema
+from data.io import settings_schema
 # Preserve the screen import used by startup and older callers.
 from data.io.keybind_io import default_keybinds
 from ui import dialogs
@@ -156,7 +156,7 @@ class Keybinds(Screen):
         if self.listening_for == action:
             text = "Press any key..."
         else:
-            key = self.controller.keybinds.get(action, keybind_io.default_keybind(action))
+            key = self.controller.keybinds[action]
             key_name = pygame.key.name(key).upper() if key is not None else "UNASSIGNED"
             text = f"{label} Key: {key_name}"
         self.elements.append(

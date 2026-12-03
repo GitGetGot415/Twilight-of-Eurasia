@@ -121,10 +121,8 @@ class Map(StateAccess, Screen):
             self.econ_cache = queries.get_economy_projections(self.session.player_country, self.world.map_data, self.world.nation_data, context=self)
             self._resource_hud_economy_key = key
 
-    def __init__(self, load_path=None, is_scenario=False, is_random=False, random_settings=None, map_settings=None, history_turn=None, skip_initial_income=False):
-        for _ in self._initialize_steps(
-                load_path, is_scenario, is_random, random_settings,
-                map_settings, history_turn, skip_initial_income):
+    def __init__(self, load_path, is_scenario=False, history_turn=None):
+        for _ in self._initialize_steps(load_path, is_scenario, history_turn):
             pass
 
     @classmethod
@@ -134,21 +132,17 @@ class Map(StateAccess, Screen):
         return LoadingSteps(game_map._load_steps(**settings), cls.loading_step_count(**settings))
 
     @classmethod
-    def loading_step_count(cls, *, load_path=None, is_random=False, random_settings=None, **settings):
+    def loading_step_count(cls, *, load_path, **settings):
         # Initialization, map controls, game controls, country labels, and economy.
         setup_stages = 5
-        randomizing = bool(is_random and random_settings)
-        asset_path = random_settings["map_path"] if randomizing else load_path
-        return (setup_stages + len(cls.ALL_MAP_LAYERS) + int(randomizing)
-                + load_map.map_asset_loading_step_count(asset_path))
+        return (setup_stages + len(cls.ALL_MAP_LAYERS)
+                + load_map.map_asset_loading_step_count(load_path))
 
     def _load_steps(self, **settings):
         yield from self._initialize_steps(**settings)
         return self
 
-    def _initialize_steps(self, load_path=None, is_scenario=False, is_random=False,
-                          random_settings=None, map_settings=None,
-                          history_turn=None, skip_initial_income=False):
+    def _initialize_steps(self, load_path, is_scenario=False, history_turn=None):
         yield "Preparing Map..."
         super().__init__()
         self.presentation_enabled = True
@@ -158,12 +152,7 @@ class Map(StateAccess, Screen):
         self._init_view_mode(load_path, is_scenario)
 
         # --- 2. Data Loading ---
-        if is_random and random_settings:
-            self.random_settings = random_settings
-            yield from load_map.load_map_asset_steps(self, random_settings["map_path"], scenario_settings=map_settings)
-            self.world.time_manager.year = random_settings["year"]
-        else:
-            yield from load_map.load_map_asset_steps(self, load_path, scenario_settings=map_settings)
+        yield from load_map.load_map_asset_steps(self, load_path)
 
         yield "Preparing Map Controls..."
         self._init_ui_layout()
@@ -198,7 +187,7 @@ class Map(StateAccess, Screen):
         # --- 5. INITIALIZE INCOME ---
         # Provide 1 turn of simulated income so nations don't spawn with 0 resources
         yield "Preparing Economy..."
-        economy_processor.initialize_income(self, skip=skip_initial_income)
+        economy_processor.initialize_income(self)
         # Build unit membership after loading, before any planning-frame draw.
         overlay_renderer._unit_render_index(self)
 
@@ -233,7 +222,6 @@ class Map(StateAccess, Screen):
         self.unit_view_animation_from = 1.0
         self.centers_need_update = False
         self.error_copied = False
-        self.random_settings = None
 
         # --- BACKGROUND PROCESSING FLAGS ---
         self.session.ai_is_thinking = False

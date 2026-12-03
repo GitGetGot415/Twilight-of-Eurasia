@@ -46,7 +46,7 @@ TRADE_RESOURCE_KEYS = ("materials", "fuel")
 # Natural resource deposit names (province "resources" keys) and the economy
 # resource each one adds to. Coal and Oil both add fuel, and Wheat and Fish both
 # add manpower: each pair differs only in name and icon. The order here is the
-# order of the editor pickers and the random map generator's choices.
+# order of the editor pickers.
 NATURAL_RESOURCE_OUTPUTS = {
     "Iron": "materials",
     "Coal": "fuel",
@@ -72,7 +72,7 @@ UPKEEP_MODIFIERS = {
 # reminder that base days per turn is the scenario default
 # days per turn is what the game actually does
 # if the days per turn is set to default then it uses the scenario default
-DEFAULT_DAYS_PER_TURN = get_starting_value("random_setup", "base_days_per_turn")
+DEFAULT_DAYS_PER_TURN = get_starting_value("game_setup", "base_days_per_turn")
 DAYS_PER_TURN_OPTIONS = ["Default", 5, 10, 15, 30]
 
 # Non-core penalties
@@ -225,8 +225,6 @@ FUEL_CONVERSION_RATIO = 0.1 # 10 materials -> 1 fuel
 
 USE_SOLOUD = True
 
-DEFAULT_SFX_VOLUME = get_starting_value("settings_config.json", "sfx_volume")
-DEFAULT_MUSIC_VOLUME = get_starting_value("settings_config.json", "music_volume")
 MUSIC_PITCH_TIMELINE_STATIC = "STATIC"
 MUSIC_PITCH_TIMELINE_DYNAMIC = "DYNAMIC"
 DEFAULT_MUSIC_PITCH_TIMELINE = get_starting_value("settings_config.json", "music_pitch_timeline")
@@ -277,18 +275,6 @@ RESEARCH_SLOTS = 3 # Number of techs a nation can research simultaneously
 FACTION_NAME_MAX_LENGTH = 60
 FACTION_RESEARCH_BONUS_PER_MEMBER = 0.10
 FACTION_RESEARCH_BONUS_CAP = 0.50
-
-# Random Scenario Settings
-RANDOM_SCENARIO_SPAWN_UNITS = True
-RANDOM_SCENARIO_MIN_INFANTRY = 3 # Minimum ground army before buying ships/tanks
-# Infantry bought per tank in a random scenario's starting army, multiplied by the
-# country's manpower-to-materials income ratio, so manpower-rich countries field more infantry.
-RANDOM_SCENARIO_INFANTRY_PER_TANK = 1
-RANDOM_SCENARIO_MIN_FACTORIES = 2 # Minimum factories a country should spawn with
-RANDOM_SCENARIO_DEFAULT_ISLAND_FILTER = get_starting_value("random_setup", "island_filter")
-RANDOM_SCENARIO_MAX_ISLAND_FILTER = 50
-RANDOM_SCENARIO_SINGLE_TILE_START = get_starting_value("random_setup", "single_tile_start")
-RANDOM_SCENARIO_DEFAULT_RESOURCE_CHANCE = get_starting_value("random_setup", "resource_chance")
 
 # Equipment year used by the starting package and older default unit choices.
 DEFAULT_EQUIPMENT_YEAR = 1992
@@ -1071,7 +1057,6 @@ SAVES_DIR = DEFAULT_SAVES_DIR
 SCENARIOS_HISTORICAL_DIR = "scenarios/historical"
 SCENARIOS_ALTERNATE_DIR = "scenarios/alternate"
 SCENARIOS_CUSTOM_DIR = DEFAULT_SCENARIOS_CUSTOM_DIR
-BASE_MAPS_DIR = "base_maps"
 
 # Default Map Assets
 DEFAULT_FLAG_PATH = "assets/flags/default_flag.png"

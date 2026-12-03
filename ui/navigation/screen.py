@@ -4,7 +4,6 @@ import math
 import pygame
 import data.constants as c
 from data import queries
-from data.io import keybind_io
 from ui.bars import ui_bars
 
 from ui.information import feedback_text
@@ -28,14 +27,14 @@ KEYBIND_MOUSE_BUTTONS = {
 DEFAULT_BG_COLOR = c.DEFAULT_BG_COLOR
 
 
-def resolve_keybind(state, action, default):
+def resolve_keybind(state, action):
     """Resolves a rebindable action's pygame key code.
 
     Delegates to the persisted settings rather than state.controller -- most
     screens never get a controller reference wired up, so that chain was
-    silently falling back to `default` almost everywhere.
+    silently falling back to a default almost everywhere.
     """
-    return queries.get_keybind(action, default)
+    return queries.get_keybind(action)
 
 
 def host_map_screen(screen):
@@ -61,7 +60,7 @@ def synthesize_keybind_mouse_events(events, keybinds=None, allow_keydown=True, r
     """
     if keybinds is None:
         keybinds = {
-            action: queries.get_keybind(action, None)
+            action: queries.get_keybind(action)
             for action in KEYBIND_MOUSE_BUTTONS
         }
 
@@ -121,7 +120,7 @@ def dispatch_global_keys(state, event):
     # rebound to that key. Lightweight non-Screen callers need no reservation.
     if event.key in getattr(state, "reserved_keys", ()):
         return
-    back_key = resolve_keybind(state, "BACK", keybind_io.default_keybind("BACK"))
+    back_key = resolve_keybind(state, "BACK")
     # Back remains available while editing so a field or screen can offer its
     # normal cancel behavior; the remaining rebindable actions stay reserved
     # for the text bar.
@@ -129,13 +128,13 @@ def dispatch_global_keys(state, event):
         return
     if event.key == back_key:
         state.handle_back_key()
-    elif event.key == resolve_keybind(state, "ORDERS", keybind_io.default_keybind("ORDERS")):
+    elif event.key == resolve_keybind(state, "ORDERS"):
         if hasattr(state, "handle_orders_key"):
             state.handle_orders_key()
-    elif event.key == resolve_keybind(state, "ECONOMY", keybind_io.default_keybind("ECONOMY")):
+    elif event.key == resolve_keybind(state, "ECONOMY"):
         if hasattr(state, "handle_economy_key"):
             state.handle_economy_key()
-    elif event.key == resolve_keybind(state, "CLEAR_ORDERS", keybind_io.default_keybind("CLEAR_ORDERS")):
+    elif event.key == resolve_keybind(state, "CLEAR_ORDERS"):
         if hasattr(state, "handle_clear_orders_key"):
             state.handle_clear_orders_key()
 

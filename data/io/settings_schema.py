@@ -16,15 +16,14 @@ from data.io import starting_defaults
 #: default -- a zero-argument callable reading starting_defaults.json;
 #:            live runtime settings never replace the reset or load defaults
 #: coerce  -- applied to whatever comes off disk (JSON has no tuples)
-#: legacy  -- unused compatibility tuple retained in SettingField shape
-SettingField = namedtuple("SettingField", "name json_key default coerce legacy")
+SettingField = namedtuple("SettingField", "name json_key default coerce")
 
 
 def _field(name, json_key, coerce=None):
     def default():
         value = starting_defaults.get_starting_value("settings_config.json", json_key)
         return coerce(value) if coerce else value
-    return SettingField(name, json_key, default, coerce, ())
+    return SettingField(name, json_key, default, coerce)
 
 
 def _coerce_music_pitch_timeline(value):

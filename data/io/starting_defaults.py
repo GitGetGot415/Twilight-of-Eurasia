@@ -16,7 +16,7 @@ _FILE_TYPES = {
     "starting_song.json": dict,
 }
 PREFERENCE_FILES = tuple(_FILE_TYPES)
-_SECTION_TYPES = dict(_FILE_TYPES, **{"settings_config.json": dict}, game_setup=dict, random_setup=dict, country_defaults=dict)
+_SECTION_TYPES = dict(_FILE_TYPES, **{"settings_config.json": dict}, game_setup=dict, country_defaults=dict)
 
 
 def read_starting_defaults(path=_DEFAULT_PATH):

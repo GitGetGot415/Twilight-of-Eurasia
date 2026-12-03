@@ -267,7 +267,7 @@ def process_queues(context):
                     province["unit_queue"].remove(item)
 
 
-def initialize_income(context, *, skip=False):
+def initialize_income(context):
     """Apply the existing fresh-world income once during construction."""
-    if world_for(context).time_manager.total_turns == 0 and not skip:
+    if world_for(context).time_manager.total_turns == 0:
         process_economy(context)

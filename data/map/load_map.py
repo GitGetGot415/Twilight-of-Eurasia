@@ -26,11 +26,8 @@ def map_asset_loading_step_count(load_path):
 
 
 def _read_save_metadata(load_path):
-    meta_path = os.path.join(load_path, "meta.json")
-    if os.path.exists(meta_path):
-        with open(meta_path, "r") as f:
-            return json.load(f)
-    return None
+    with open(os.path.join(load_path, "meta.json"), "r") as f:
+        return json.load(f)
 
 
 def _read_saved_provinces(load_path):
@@ -44,8 +41,7 @@ def _read_saved_provinces(load_path):
 def read_save_files(load_path):
     """Read meta.json, map_data.json, and the history of one save folder.
 
-    Return (save_meta, map_data, history). save_meta is None for a map without
-    meta.json.
+    Return (save_meta, map_data, history).
     """
     return _read_save_metadata(load_path), _read_saved_provinces(load_path), history_io.read(load_path)
 
@@ -53,8 +49,6 @@ def read_save_files(load_path):
 def read_scenario_country_selection(load_path):
     """Read the nations and playable recommendations needed by the setup screen."""
     save_meta = _read_save_metadata(load_path)
-    if save_meta is None:
-        return {}, []
     if not isinstance(save_meta, dict):
         raise ValueError("meta.json must contain an object.")
     metadata = queries.normalized_scenario_metadata(save_meta.get("scenario_metadata", {}))
@@ -73,7 +67,7 @@ def read_scenario_country_selection(load_path):
 def restore_scenario_metadata(context, save_meta):
     """Load optional author information."""
     replace_mapping(world_for(context), "scenario_metadata", queries.normalized_scenario_metadata(
-        (save_meta or {}).get("scenario_metadata", {})))
+        save_meta.get("scenario_metadata", {})))
 
 
 def _saved_player_view(save_meta):
@@ -136,19 +130,10 @@ def _clear_loaded_world(context):
     world_state.default_focus_tree = {}
 
 
-def _store_scenario_settings(context, scenario_settings):
+def _store_scenario_settings(context):
     world_state = world_for(context)
-    # --- UNIFIED SETTINGS LOADING ---
-    if scenario_settings is None:
-        scenario_settings = queries.get_scenario_settings()
-    # Ensure we always have a dictionary to reference
-    replace_mapping(world_state, "scenario_settings", copy.deepcopy(scenario_settings) if scenario_settings is not None else {
-        "fog_of_war": c.DEFAULT_FOG_OF_WAR,
-        "fog_of_war_strength": c.DEFAULT_FOG_OF_WAR_STRENGTH,
-        "casus_belli_required": c.DEFAULT_CASUS_BELLI,
-        "truce_turns": c.DEFAULT_TRUCE_TURNS,
-        "force_time_appropriate_research": c.DEFAULT_FORCE_TIME_APPROPRIATE_RESEARCH,
-    })
+    # The player's scenario settings, which a save's own settings replace later.
+    replace_mapping(world_state, "scenario_settings", copy.deepcopy(queries.get_scenario_settings()))
     if session_for(context).selection_mode:
         for key, default in starting_defaults.get_starting_default("game_setup").items():
             world_state.scenario_settings.setdefault(key, default)
@@ -156,27 +141,14 @@ def _store_scenario_settings(context, scenario_settings):
 
 def _resolve_load_path(load_path):
     # --- ZIP FILE INTERCEPT ---
-    if load_path and str(load_path).lower().endswith(".zip"):
+    if str(load_path).lower().endswith(".zip"):
         extract_target = str(load_path)[:-4] # Strip the .zip extension
         queries.extract_and_flatten_zip(load_path, extract_target)
         load_path = extract_target
 
-    # --- DEFAULT FALLBACK LOGIC ---
-    # If no path is provided (e.g., on main menu boot), default to the first available base map
-    if not load_path:
-        if os.path.exists(c.BASE_MAPS_DIR):
-            available_maps = [d for d in os.listdir(c.BASE_MAPS_DIR) if os.path.isdir(os.path.join(c.BASE_MAPS_DIR, d))]
-            if available_maps:
-                load_path = os.path.join(c.BASE_MAPS_DIR, available_maps[0])
-
-    if not load_path or not os.path.exists(load_path):
-        raise FileNotFoundError(f"CRITICAL: No valid map found. Make sure {c.BASE_MAPS_DIR} contains at least one map folder.")
+    if not os.path.exists(load_path):
+        raise FileNotFoundError(f"CRITICAL: No map found at {load_path}")
     return load_path
-
-
-def _is_base_map(load_path):
-    """True for a map folder directly inside the base maps directory."""
-    return os.path.dirname(os.path.realpath(load_path)) == os.path.realpath(c.BASE_MAPS_DIR)
 
 
 def _load_map_images(context, load_path, load_presentation):
@@ -209,7 +181,7 @@ def _apply_map_defaults(context, map_settings):
         return
     settings = world_for(context).scenario_settings
     settings.pop(queries.MAP_DEFAULTS_KEY, None)
-    defaults = (map_settings or {}).get(queries.MAP_DEFAULTS_KEY)
+    defaults = map_settings.get(queries.MAP_DEFAULTS_KEY)
     if isinstance(defaults, dict) and defaults:
         settings[queries.MAP_DEFAULTS_KEY] = copy.deepcopy(defaults)
 
@@ -219,31 +191,26 @@ def _apply_saved_scenario_settings(context, save_meta):
     session_state = session_for(context)
     # 3. OVERRIDE: If we are loading an existing save file, prefer settings from inside the save
     # Do NOT override if we are in selection mode (starting a new scenario), so player UI choices are respected.
-    if save_meta and "scenario_settings" in save_meta:
-        if not session_state.selection_mode:
-            # Scenario settings -- including unit/building disables -- only ever
-            # apply when starting a NEW scenario. A save already in progress
-            # keeps exactly what was baked in at creation, full stop; the Unit /
-            # Building Stats editor's current state (whatever it's since been
-            # changed to) must never reach back into an already-played save.
-            replace_mapping(world_state, "scenario_settings", save_meta["scenario_settings"])
-        else:
-            # Inject built-in scenario constants that shouldn't be wiped by the user's UI settings
-            if "base_days_per_turn" in save_meta["scenario_settings"]:
-                world_state.scenario_settings["base_days_per_turn"] = save_meta["scenario_settings"]["base_days_per_turn"]
-            if "force_time_appropriate_research" in save_meta["scenario_settings"]:
-                world_state.scenario_settings["force_time_appropriate_research"] = save_meta["scenario_settings"]["force_time_appropriate_research"]
-    _apply_map_defaults(context, (save_meta or {}).get("scenario_settings"))
+    if not session_state.selection_mode:
+        # Scenario settings -- including unit/building disables -- only ever
+        # apply when starting a NEW scenario. A save already in progress
+        # keeps exactly what was baked in at creation, full stop; the Unit /
+        # Building Stats editor's current state (whatever it's since been
+        # changed to) must never reach back into an already-played save.
+        replace_mapping(world_state, "scenario_settings", save_meta["scenario_settings"])
+    else:
+        # Inject built-in scenario constants that shouldn't be wiped by the user's UI settings
+        if "base_days_per_turn" in save_meta["scenario_settings"]:
+            world_state.scenario_settings["base_days_per_turn"] = save_meta["scenario_settings"]["base_days_per_turn"]
+        if "force_time_appropriate_research" in save_meta["scenario_settings"]:
+            world_state.scenario_settings["force_time_appropriate_research"] = save_meta["scenario_settings"]["force_time_appropriate_research"]
+    _apply_map_defaults(context, save_meta["scenario_settings"])
 
 
 def _load_nation_records(context, save_meta, disabled_tech_keys):
     world_state = world_for(context)
-    # --- 3. Load Nation Data (The Critical Fix) ---
-    if save_meta and "nation_data" in save_meta:
-        replace_mapping(world_state, "nation_data", save_meta["nation_data"])
-    else:
-        # Fallback to default starting data
-        replace_mapping(world_state, "nation_data", {})
+    # --- 3. Load Nation Data ---
+    replace_mapping(world_state, "nation_data", save_meta["nation_data"])
     # Empty saved records refer to the shared country catalog.
     queries.merge_country_templates(world_state.nation_data)
 
@@ -262,9 +229,6 @@ def _load_nation_records(context, save_meta, disabled_tech_keys):
             c_data["puppets"] = []
             c_data["at_war_with"] = [other for other in playable_nations if other != c_name]
 
-    if context.random_settings and "base_days_per_turn" in context.random_settings:
-        world_state.scenario_settings["base_days_per_turn"] = context.random_settings["base_days_per_turn"]
-
     if disabled_tech_keys:
         # Every country template starts with a handful of techs pre-researched
         # (e.g. "infantry_type": 1, so basic Infantry is buildable turn one) --
@@ -282,28 +246,20 @@ def _load_nation_records(context, save_meta, disabled_tech_keys):
 def _restore_session_properties(context, save_meta):
     world_state = world_for(context)
     session_state = session_for(context)
-    focus_trees.restore_trees(world_state, save_meta or {})
+    focus_trees.restore_trees(world_state, save_meta)
     # --- 4. Set Player/Map Properties ---
-    if save_meta:
-        session_state.player_country = _saved_player_view(save_meta)
-        world_state.loop_map = save_meta["loop_map"]
-        world_state.default_research = save_meta["default_research"]
-        world_state.script_variables = save_meta["script_variables"]
-        world_state.global_rules = save_meta["global_rules"]
+    session_state.player_country = _saved_player_view(save_meta)
+    world_state.loop_map = save_meta["loop_map"]
+    world_state.default_research = save_meta["default_research"]
+    world_state.script_variables = save_meta["script_variables"]
+    world_state.global_rules = save_meta["global_rules"]
 
-        world_state.time_manager = TimeHandler(start_year=save_meta["date"]["year"])
-        world_state.time_manager.day = save_meta["date"]["day"]
-        world_state.time_manager.month_index = save_meta["date"]["month"]
-        world_state.time_manager.total_turns = save_meta["date"]["total_turns"]
-    else:
-        session_state.player_country = "None"
-        world_state.loop_map = True
-        world_state.default_research = None
-        world_state.script_variables = []
-        world_state.global_rules = []
-        world_state.time_manager = TimeHandler(start_year=c.START_YEAR)
+    world_state.time_manager = TimeHandler(start_year=save_meta["date"]["year"])
+    world_state.time_manager.day = save_meta["date"]["day"]
+    world_state.time_manager.month_index = save_meta["date"]["month"]
+    world_state.time_manager.total_turns = save_meta["date"]["total_turns"]
 
-    local_metadata = {} if session_state.selection_mode else save_meta or {}
+    local_metadata = {} if session_state.selection_mode else save_meta
     unit_events.restore(context, local_metadata)
 
 
@@ -318,7 +274,7 @@ def _load_provinces(context, raw_map_data, save_meta, disabled_units):
 
     # Saves store province state in map_data.json. A history snapshot carries
     # its turn's province state, which goes over it.
-    if save_meta and "provinces" in save_meta:
+    if "provinces" in save_meta:
         queries.overlay_saved_province_data(
             world_state.raw_json_data, save_meta["provinces"])
 
@@ -341,10 +297,7 @@ def _load_factions(context, save_meta):
     world_state = world_for(context)
     # Runs before the pre-war maps below, which are built off the rosters.
     diplomacy_lifecycle.normalize_diplomacy_channels(world_state.nation_data)
-    if save_meta and "factions" in save_meta:
-        faction_records.restore(context, save_meta["factions"])
-    else:
-        faction_records.restore(context)
+    faction_records.restore(context, save_meta["factions"])
     if (queries.get_scenario_flag("disable_factions", c.DEFAULT_DISABLE_FACTIONS, world_state.scenario_settings)
             or queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world_state.scenario_settings)):
         world_state.factions.clear()
@@ -357,20 +310,20 @@ def _load_factions(context, save_meta):
             queries.save_faction_pre_war_map(fac, world_state.map_data, world_state.nation_data)
 
 
-def load_map_asset_steps(context, load_path, scenario_settings=None, *, load_presentation=True):
+def load_map_asset_steps(context, load_path, *, load_presentation=True):
     return LoadingSteps(
-        _load_map_asset_steps(context, load_path, scenario_settings, load_presentation=load_presentation),
+        _load_map_asset_steps(context, load_path, load_presentation=load_presentation),
         map_asset_loading_step_count(load_path))
 
 
-def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_presentation=True):
+def _load_map_asset_steps(context, load_path, *, load_presentation=True):
     """Load the world in stages so a loading screen can report progress."""
     yield "Preparing Map..."
     world_state = world_for(context)
     session_state = session_for(context)
     _clear_loaded_world(context)
 
-    _store_scenario_settings(context, scenario_settings)
+    _store_scenario_settings(context)
 
     load_path = _resolve_load_path(load_path)
 
@@ -395,7 +348,7 @@ def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_pr
 
     replace_mapping(world_state, "history", history)
 
-    if context.history_turn is not None and save_meta:
+    if context.history_turn is not None:
         _apply_history_snapshot(save_meta, world_state.history, context.history_turn)
 
     yield "Loading Countries..."
@@ -406,11 +359,6 @@ def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_pr
     context.nation_colors = country_io.nation_colors_from(world_state.nation_data)
 
     _restore_session_properties(context, save_meta)
-    if _is_base_map(load_path):
-        # Base maps are templates. Their stored year is ignored so a new map starts
-        # where the research timeline and the default starting research begin.
-        world_state.time_manager.year = c.START_YEAR
-
 
     yield "Loading Provinces..."
     _load_provinces(context, raw_map_data, save_meta, disabled_units)

@@ -235,27 +235,14 @@ def save_global_settings(controller):
 def get_settings(): return _load_cached_json("settings")
 
 
-def get_keybind(action, default):
+def get_keybind(action):
     """Resolves a rebindable action (e.g. "BACK") straight from saved settings.
 
     Reads the persisted keybind rather than any particular screen's in-memory
     controller, since most screens never get a controller reference wired up.
     """
-    # Older preference files may omit an action. Use the distribution binding.
-    names = starting_defaults.get_starting_value("settings_config.json", "keybinds")
-    if action in names:
-        name = names[action]
-        default = pygame.key.key_code(name) if name is not None else None
-    keybinds = queries.get_settings().get("keybinds", {})
-    if action not in keybinds:
-        return default
-    name = keybinds[action]
-    if name is None:
-        return None
-    try:
-        return pygame.key.key_code(name)
-    except (ValueError, TypeError):
-        return default
+    name = queries.get_settings()["keybinds"][action]
+    return pygame.key.key_code(name) if name is not None else None
 
 
 _KEYBIND_CHANGES_SCREEN_KEYS = {

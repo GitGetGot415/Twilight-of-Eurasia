@@ -106,19 +106,8 @@
     },
     "game_setup": {
         "use_scripted_events": true,
-        "use_focus_trees": true
-    },
-    "random_setup": {
-        "custom_battle_terrain": "plains",
-        "start_year": 1990,
-        "num_countries": 20,
-        "island_filter": 5,
-        "single_tile_start": false,
-        "resource_chance": 0.15,
-        "base_days_per_turn": 15,
-        "map_index": 0,
-        "procedural_world": false,
-        "procedural_type": "Grid"
+        "use_focus_trees": true,
+        "base_days_per_turn": 15
     },
     "country_defaults": {
         "conscription_slider": 1.0,

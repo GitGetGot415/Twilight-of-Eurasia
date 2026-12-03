@@ -37,7 +37,6 @@ class StateAccess:
     presentation_enabled = True
     visible_provinces = None
     ai_world = None
-    random_settings = None
     unit_event_filter_turn = None
     _presentation_cache_revision = None
     _bilateral_response_indicator_cache = None
@@ -99,7 +98,6 @@ class BackendState(StateAccess):
         self.nation_colors = {}
         self.ai_world = None
         self.load_path = None
-        self.random_settings = None
         self.visible_provinces = None
 
     def show_feedback(self, message):
