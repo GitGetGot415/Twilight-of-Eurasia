@@ -101,7 +101,7 @@ def _queue_proactive_proposal(context, pending, ai_name, target, action,
     named = action == "REQ_MILITARY_ACCESS" and context_target
     fallback = ai_prompts.resolve(spec.fallback_key, sender=ai_name, target=target,
                                   nation_data=world_state.nation_data,
-                                  map_data=world_state.map_data,
+                                  world=context.ai_world, map_data=world_state.map_data,
                                   default=spec.fallback,
                                   fmt={"enemy": context_target} if named else None)
     if "{enemy}" in fallback:

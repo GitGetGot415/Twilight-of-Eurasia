@@ -1,4 +1,4 @@
-"""Record the latest resolved turn without changing game rules."""
+"""Record the current turn's unit events, day by day, without changing game rules."""
 
 
 from data.state_access import world_for, session_for
@@ -253,9 +253,15 @@ def record_turn(context):
     token = _RECORDER.set(recorder)
     try:
         yield
-        world_state.unit_event_log = {"turn": world_state.time_manager.total_turns, "events": recorder.rows}
-        session_state.unit_event_read_turns = {}
-        set_event_filter(context, None)
+        # A turn's report collects the events of all of its days.
+        turn = world_state.time_manager.total_turns
+        if world_state.unit_event_log.get("turn") == turn:
+            world_state.unit_event_log["events"].extend(recorder.rows)
+        else:
+            world_state.unit_event_log = {"turn": turn, "events": recorder.rows}
+            set_event_filter(context, None)
+        if recorder.rows:
+            session_state.unit_event_read_turns = {}
     finally:
         _RECORDER.reset(token)
 

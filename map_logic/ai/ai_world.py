@@ -741,7 +741,7 @@ def build(context):
 def for_screen(context):
     """This turn's snapshot, or a throwaway one if the caller is outside a turn.
 
-    prepare_turn builds the shared snapshot and clears it again afterwards, so
+    _prepare_day builds the shared snapshot and clears it again afterwards, so
     an AI pass invoked from anywhere else -- Automate This Turn runs three of
     them straight off a button -- would otherwise find nothing there. Building
     one on the spot costs a sweep, which is still what the code did before the

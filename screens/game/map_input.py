@@ -100,6 +100,14 @@ def mouse_button_has_action(button_number, action):
     return bool(button and c.MOUSE_BUTTON_ACTIONS[button].get(action, False))
 
 
+def mouse_button_only_pans(button_number):
+    """True when a mouse button pans the map and does nothing else."""
+    button = next((name for number, name, _label in c.MOUSE_BUTTONS if number == button_number), None)
+    actions = c.MOUSE_BUTTON_ACTIONS.get(button, {})
+    return bool(actions.get("pan_map") and not any(
+        actions.get(action) for action in ("select_units", "box_select_units", "issue_orders")))
+
+
 def mouse_buttons_for_map_panning(in_orders=False):
     """Return pan buttons, optionally respecting their Exclude Orders toggle."""
     return {number for number, button, _label in c.MOUSE_BUTTONS

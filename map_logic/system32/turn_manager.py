@@ -1,122 +1,87 @@
+"""The real-time clock.
+
+The map screen calls update_clock every frame. While the clock runs and the
+current speed's interval has passed, the next in-game day runs on a background
+thread (turn_processor.run_day) and the map keeps drawing. A new day never
+starts before the previous one has finished, so the fastest speeds are limited
+by how long a day takes to process.
+"""
+
 from data.state_access import world_for, session_for
-import asyncio
 import pygame
 from data.platform import run_background
 from map_logic.system32 import turn_processor
-from ui.panels import diplomatic_popups
 
 import traceback
 
-def advance_time(context):
-    if world_for(context).time_manager.campaign_ended:
+# Real seconds per in-game day at each speed. A day takes one to two seconds
+# to process while the map draws, and a day that starts a turn several more.
+SECONDS_PER_DAY = {1: 6.0, 2: 4.0, 3: 2.5, 4: 1.5, 5: 0.0}
+SPEEDS = tuple(SECONDS_PER_DAY)
+
+
+def can_run(context):
+    """The clock needs a playing country (or a spectator) and a campaign that has not ended."""
+    session_state = session_for(context)
+    return (not session_state.selection_mode
+            and session_state.player_country not in ("None", "Editor")
+            and not world_for(context).time_manager.campaign_ended)
+
+
+def toggle_pause(context):
+    session_state = session_for(context)
+    if can_run(context):
+        session_state.clock_paused = not session_state.clock_paused
+
+
+def change_speed(context, step):
+    session_state = session_for(context)
+    session_state.clock_speed = max(SPEEDS[0], min(SPEEDS[-1], session_state.clock_speed + step))
+
+
+def update_clock(context):
+    """Start the next day when it is due, and finish a day the background thread completed."""
+    session_state = session_for(context)
+    if session_state.day_done:
+        _finish_day(context)
+    if (session_state.clock_paused or session_state.day_running or session_state.thread_error
+            or session_state.ai_is_thinking or session_state.is_saving or not can_run(context)):
         return
-    session_state = session_for(context)
-    diplomatic_popups.clear_popups(context)
-
-    session_state.turn_start_time = pygame.time.get_ticks()
-
-    # PHASE 2: Resolve the turn
-    if session_state.viewing_ai_moves:
-        session_state.is_refreshing = True
-        session_state.loading_status_text = "Resolving Orders & Map Refreshes..."
-
-        # Fire-and-forget the heavy work (see run_background's docstring). The
-        # main render loop's own per-frame draw already shows the turn-loading
-        # bar whenever is_refreshing is set (map_renderer.py), so we don't need
-        # to force any draw/flip calls here ourselves -- we just need the
-        # background coroutine below to yield often enough to let that render
-        # loop keep running.
-        run_background(_resolve_turn_and_refresh, context)
+    now = pygame.time.get_ticks()
+    if now - session_state.day_started_at < SECONDS_PER_DAY[session_state.clock_speed] * 1000:
         return
+    session_state.day_started_at = now
+    session_state.day_running = True
+    # Set before the thread starts, so no input slips in as the day begins.
+    session_state.world_busy = True
+    run_background(_run_day, context)
 
-    # PHASE 1: Prepare the turn and generate AI moves
-    trigger_ai_thread(context)
 
-
-def trigger_ai_thread(context):
-    """Helper to lock the UI and start the background thread."""
+async def _run_day(context):
+    """Background body of a day: the simulation, then the map layers it changed."""
     session_state = session_for(context)
-    session_state.ai_is_thinking = True
-    session_state.loading_status_text = "Initializing Turn..."
-    
-    # --- IMPORTANT: Reset the module-level abort flag so APIs work again ---
-        
-    turn_processor.initialize_ai_progress(context)
-    
-    # Map Refresh always executes exactly 7 background render passes now
-    session_state.progress["refresh_tasks"].total = 7
-    session_state.progress["refresh_tasks"].completed = 0
-
-    # Force the loading screen to appear before run_background starts its thread.
-    context.draw(pygame.display.get_surface())
-    pygame.display.flip()
-
-    # Fire and forget the background process
-    run_background(run_ai_processing_thread, context)
-
-async def run_ai_processing_thread(context):
-    """This runs in the background. Pygame keeps running!"""
-    session_state = session_for(context)
+    time_manager = world_for(context).time_manager
     try:
-        await turn_processor.prepare_turn(context)
-    except Exception as e:
-        session_state.thread_error = traceback.format_exc()
-        print(f"BACKGROUND CRASH CAUGHT:\n{session_state.thread_error}")
-    finally:
-        session_state.ai_processing_complete = True # Always signal the main thread we are done
-
-async def _resolve_turn_and_refresh(context):
-    """Background body for advance_time's Phase 2 (see run_background)."""
-    session_state = session_for(context)
-    try:
-        # 1. Run the heavy logic (Combat, Movement, etc.)
-        await turn_processor.resolve_turn_logic(context)
-
-        # --- MULTI-TURN OPTIMIZATION ---
-        is_multi = session_state.progress["multi_turns"].total > 0
-        is_last_multi = not is_multi or (session_state.progress["multi_turns"].completed >= session_state.progress["multi_turns"].total - 1)
-
-        # 2. Define Refresh Tasks
-        # Presentation is invalidated once below, before the first layer rebuild.
-        refresh_steps = [
-            ("Refreshing Political Map...", lambda: context.rebuild_map_layers("political")),
-            ("Refreshing Relations Map...", lambda: context.rebuild_map_layers("relations")),
-            ("Refreshing Factions Map...", lambda: context.rebuild_map_layers("factions")),
-            ("Refreshing Core Map...", lambda: context.rebuild_map_layers("cores")),
-            ("Refreshing Territories...", lambda: context.rebuild_map_layers("faction_territories")),
-            ("Refreshing Fog of War...", lambda: context.rebuild_map_layers("fog")),
-            ("Updating Map Labels...", context.update_country_centers)
-        ]
-
-        session_state.progress["refresh_tasks"].total = len(refresh_steps)
-        session_state.progress["refresh_tasks"].completed = 0
-        if not is_multi or is_last_multi:
-            context.invalidate_map_presentation_cache()
-
-        # 3. Process each refresh step, yielding a frame to the render loop after each
-        for label, func in refresh_steps:
-            session_state.loading_status_text = label
-
-            if is_multi and not is_last_multi:
-                # Skip heavy Numpy visual rebuilds until the final turn
-                session_state.progress["refresh_tasks"].completed += 1
-                continue
-
-            func() # Execute the refresh
-            session_state.progress["refresh_tasks"].completed += 1
-            await asyncio.sleep(0)
-
-        session_state.viewing_ai_moves = False
-        session_state.is_refreshing = False
-
-        # map_buttons imports turn_manager. Load its UI helper after both modules initialize.
-        from screens.game import map_buttons
-        map_buttons.render_buttons(context)
-
-        elapsed_seconds = (pygame.time.get_ticks() - session_state.turn_start_time) / 1000.0
-        context.show_feedback(f"Turn resolved in {elapsed_seconds:.2f}s")
+        turn = time_manager.total_turns
+        await turn_processor.run_day(context)
+        session_state.world_busy = False
+        context.rebuild_map_layers_after_day(time_manager.total_turns != turn)
     except Exception:
         session_state.thread_error = traceback.format_exc()
         print(f"BACKGROUND CRASH CAUGHT:\n{session_state.thread_error}")
-        session_state.viewing_ai_moves = False
-        session_state.is_refreshing = False
+    finally:
+        session_state.world_busy = False
+        session_state.day_done = True
+
+
+def _finish_day(context):
+    """Main-thread end of a day: presentation that the UI reads every frame."""
+    session_state = session_for(context)
+    session_state.day_done = False
+    session_state.day_running = False
+    if session_state.thread_error:
+        return
+    context.invalidate_map_presentation_cache()
+    context.update_country_centers()
+    if world_for(context).time_manager.campaign_ended:
+        session_state.clock_paused = True

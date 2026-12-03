@@ -53,6 +53,9 @@ KEYBIND_ACTIONS = (
     ("ORDERS", "Orders"),
     ("ECONOMY", "Production"),
     ("CLEAR_ORDERS", "Clear Orders"),
+    ("PAUSE", "Pause"),
+    ("SPEED_UP", "Faster"),
+    ("SPEED_DOWN", "Slower"),
 )
 
 # Map-camera bindings get their own left column: they are all related and

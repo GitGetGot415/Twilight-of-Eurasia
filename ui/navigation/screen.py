@@ -137,6 +137,15 @@ def dispatch_global_keys(state, event):
     elif event.key == resolve_keybind(state, "CLEAR_ORDERS"):
         if hasattr(state, "handle_clear_orders_key"):
             state.handle_clear_orders_key()
+    elif event.key == resolve_keybind(state, "PAUSE"):
+        if hasattr(state, "handle_pause_key"):
+            state.handle_pause_key()
+    elif event.key == resolve_keybind(state, "SPEED_UP"):
+        if hasattr(state, "handle_speed_key"):
+            state.handle_speed_key(1)
+    elif event.key == resolve_keybind(state, "SPEED_DOWN"):
+        if hasattr(state, "handle_speed_key"):
+            state.handle_speed_key(-1)
 
 class ScreenLayer:
     """A pseudo-element that defers its drawing to one of its screen's methods.

@@ -548,7 +548,8 @@ class Controller:
             if top_modal is None:
                 # GLOBAL KEYBOARD HANDLING
                 for event in events:
-                    if event.type == pygame.KEYDOWN and not getattr(self.active_state, "listening_for", None):
+                    if (event.type == pygame.KEYDOWN and not getattr(self.active_state, "listening_for", None)
+                            and not getattr(self.active_state, "dispatches_global_keys", False)):
                         dispatch_global_keys(self.active_state, event)
 
                 self.active_state.handle_events(events)
@@ -593,6 +594,11 @@ class Controller:
             await asyncio.sleep(0)
 
 async def _run_game():
+    # The real-time clock runs each day on a background thread
+    # (map_logic/system32/turn_manager.py). Handing the interpreter lock over
+    # more often than the default 5 ms keeps the map drawing smoothly meanwhile,
+    # at some cost to how fast the day finishes.
+    sys.setswitchinterval(0.0005)
     _import_project_modules()
     game = Controller()
     if sys.argv[1:2] == ["--play"]:

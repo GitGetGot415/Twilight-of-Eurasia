@@ -961,7 +961,7 @@ def _reset_orders_and_collect_units(context, ai_nations):
     turn) and buckets units/provinces by owning nation.
 
     Standing multi-turn commitments survive. This pass runs a few lines after
-    ai_construction in prepare_turn, and clearing unconditionally destroyed the
+    ai_construction in _prepare_day, and clearing unconditionally destroyed the
     DISBAND orders construction had just issued -- DISBAND is only executed
     later, in movement_processor, by which point the order was gone. The effect
     was that no AI unit had ever been disbanded: peacetime militia accumulated

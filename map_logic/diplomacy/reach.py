@@ -52,20 +52,29 @@ class Reachability:
     Built once and reused: the two sweeps below are the expensive part and they
     do not depend on who is asking. AIWorld keeps one for the turn, the deal
     screen keeps one for as long as it is open, and prune builds one per treaty.
+    The sweeps read only the map's geography, so every index of the same map
+    shares them (see _geography); what each nation holds is read fresh.
     """
 
     def __init__(self, map_data):
-        self._by_id = {}
-        self._body_of = {}          # water province id -> body id
-        self._touches = {}          # land province id -> frozenset of body ids
-        self._neighbours = {}       # land province id -> tuple of land neighbour ids
         self._seeds = {}            # nation -> (owned ids, bodies, neighbour ids)
+        (self._by_id,               # province id -> province
+         self._body_of,             # water province id -> body id
+         self._touches,             # land province id -> frozenset of body ids
+         self._neighbours,          # land province id -> tuple of land neighbour ids
+         ) = _geography(map_data)
 
+    def _sweep(self, map_data):
+        self._by_id = {}
+        self._body_of = {}
+        self._touches = {}
+        self._neighbours = {}
         for prov in map_data.values():
             self._by_id[int(prov["id"])] = prov
 
         self._find_water_bodies()
         self._map_shores()
+        return self._by_id, self._body_of, self._touches, self._neighbours
 
     # -- construction -------------------------------------------------- #
 
@@ -187,6 +196,18 @@ class Reachability:
             if prov is not None and not self.reachable(nation, prov, pending=pending):
                 out.append(int(pid))
         return out
+
+
+#: (map_data, its sweeps) for the last map indexed. Water and neighbours never
+#: change during a game, and the province records are the live ones.
+_GEOGRAPHY = None
+
+
+def _geography(map_data):
+    global _GEOGRAPHY
+    if _GEOGRAPHY is None or _GEOGRAPHY[0] is not map_data:
+        _GEOGRAPHY = (map_data, Reachability.__new__(Reachability)._sweep(map_data))
+    return _GEOGRAPHY[1]
 
 
 def index(map_data):

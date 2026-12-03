@@ -192,10 +192,13 @@ def is_constructing_building(province):
     return any(q.get("order_type") == "BUILDING" for q in province.get("building_queue", []))
 
 
-def get_factory_count(nation, map_data):
-    """Counts a nation's existing factories and new Basic Factories in progress."""
+def get_factory_count(nation, map_data, *, owned=None):
+    """Counts a nation's existing factories and new Basic Factories in progress.
+
+    `owned` can list the nation's provinces, to skip the sweep of the map.
+    """
     count = 0
-    for prov in map_data.values():
+    for prov in map_data.values() if owned is None else owned:
         if prov.get("owner") == nation:
             for b in prov.get("buildings", []):
                 if "Factory" in b: count += 1
@@ -459,7 +462,10 @@ def get_building_cost(b_name, nation, map_data, bldg_lib, nation_data, *, contex
     """
     stats = bldg_lib.get(b_name, {}).copy()
     if b_name in DYNAMIC_COST_BUILDINGS:
-        count = get_factory_count(nation, map_data)
+        # During the AI's pass its map snapshot already lists each owner's provinces.
+        ai_world = getattr(context, "ai_world", None)
+        count = get_factory_count(nation, map_data, owned=ai_world.provs_by_owner.get(nation, ())
+                                  if ai_world is not None and ai_world.map_data is map_data else None)
         x = c.BASIC_FACTORY_BASE_COST_X + (c.BASIC_FACTORY_COST_MULTIPLIER * count)
         stats["cost_materials"] = x * 2
         stats["cost_manpower"] = x

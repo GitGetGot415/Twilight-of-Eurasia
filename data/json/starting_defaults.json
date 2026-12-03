@@ -44,7 +44,10 @@
             "BACK": "escape",
             "ORDERS": "q",
             "ECONOMY": "w",
-            "CLEAR_ORDERS": "delete"
+            "CLEAR_ORDERS": "delete",
+            "PAUSE": "space",
+            "SPEED_UP": "=",
+            "SPEED_DOWN": "-"
         },
         "sfx_volume": 1.0,
         "music_volume": 1.0,

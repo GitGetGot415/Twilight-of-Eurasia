@@ -86,7 +86,7 @@ def economies_for(context):
     """This turn's economy snapshot, for deal.resource_cap.
 
     Four sources in order of how much they cost. One already computed and
-    hung on the screen wins; then the AI's per-turn cache, because prepare_turn
+    hung on the screen wins; then the AI's per-turn cache, because _prepare_day
     has usually already built it and a treaty executes inside that same turn;
     then the diplomacy pass's shared sweep (see turn_economies); then a fresh
     sweep for a deal executed on its own, outside a diplomacy pass.

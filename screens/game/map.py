@@ -22,7 +22,7 @@ from data.map import load_map, save_map
 from data.platform import LoadingSteps, run_background
 
 # Core Game State & Global UI Elements
-from ui.navigation.screen import Screen
+from ui.navigation.screen import Screen, dispatch_global_keys
 from map_logic.system32 import turn_manager, unit_events
 from screens.game import map_buttons, map_input
 # Game Logic & Rendering Submodules
@@ -225,12 +225,21 @@ class Map(StateAccess, Screen):
 
         # --- BACKGROUND PROCESSING FLAGS ---
         self.session.ai_is_thinking = False
-        self.session.ai_processing_complete = False
         self.session.is_refreshing = False
         self.session.is_saving = False
         self.session.progress["save"].completed = 0
         self.session.progress["save"].total = 5
         self.session.thread_error = None
+
+        # --- REAL-TIME CLOCK ---
+        self.session.clock_paused = True
+        self.session.day_running = False
+        self.session.day_done = False
+        self.session.world_busy = False
+        # Clicks and key presses held back while a day changes the world.
+        self.held_events = []
+        # Map layers not redrawn since the world last changed (see rebuild_map_layers_after_day).
+        self.stale_map_layers = set()
 
         # --- MULTI-TURN FLAGS ---
         self.session.multi_turn_processing_complete = False
@@ -251,7 +260,7 @@ class Map(StateAccess, Screen):
         self.diplomatic_popups = []
 
         # Per-turn AI map snapshot (map_logic/ai/ai_world.py). Only ever set
-        # while the AI passes of prepare_turn are running; None the rest of the
+        # while the AI passes of a day are running; None the rest of the
         # time, which is what stops anything reading last turn's answers.
         self.ai_world = None
 
@@ -297,7 +306,6 @@ class Map(StateAccess, Screen):
             self.set_play_view_defaults()
 
         self.session.viewing_ai_moves = False
-        self.session.skip_ai_view = False
 
     def _init_ui_layout(self):
         # --- 3. Visuals & UI Setup ---
@@ -357,7 +365,6 @@ class Map(StateAccess, Screen):
         self.unassigned_army_country = None
         self._ignore_left_until_release = False
         self._ignore_right_until_release = False
-        self._unit_selection_turn = self.world.time_manager.total_turns
         self._unit_selection_player = self.session.player_country
         self.feedback_text = ""
         self.feedback_timer = 0
@@ -444,11 +451,6 @@ class Map(StateAccess, Screen):
     def toggle_country_names(self):
         self.show_country_names = not self.show_country_names
         self.show_feedback(f"Country Names: {'ON' if self.show_country_names else 'OFF'}")
-
-    def toggle_skip_ai(self):
-        self.session.skip_ai_view = not self.session.skip_ai_view
-        self.show_feedback(f"Skip AI View: {'ON' if self.session.skip_ai_view else 'OFF'}")
-        map_buttons.update_button_states(self)
 
     def set_view_mode(self, mode):
         now = pygame.time.get_ticks()
@@ -563,6 +565,7 @@ class Map(StateAccess, Screen):
 
         def on_turns(turns):
             if turns:
+                self.session.clock_paused = True
                 self.session.progress["multi_turns"].total = turns
                 self.session.progress["multi_turns"].completed = 0
                 self.session.multi_turn_abort_requested = False
@@ -577,14 +580,19 @@ class Map(StateAccess, Screen):
 
         try:
             self.session.viewing_ai_moves = True # Prevents PyGame surface edits from background thread
+            # The clock's day may still be running; the skip starts after it.
+            while self.session.day_running and not self.session.day_done:
+                await asyncio.sleep(0.05)
 
             progress = self.session.progress["multi_turns"]
+            time_manager = self.world.time_manager
             for i in range(turns):
                 self.session.loading_status_text = f"Processing Turn {i+1}/{turns}..."
                 turn_processor.initialize_ai_progress(self, multi_turn=True)
 
-                await turn_processor.prepare_turn(self)
-                await turn_processor.resolve_turn_logic(self)
+                turn = time_manager.total_turns
+                while time_manager.total_turns == turn and not time_manager.campaign_ended:
+                    await turn_processor.run_day(self)
                 progress.completed += 1
                 # Extra yield so the multi-turn progress bar (map_renderer.py)
                 # gets at least one render between turns even if a turn's own
@@ -616,6 +624,7 @@ class Map(StateAccess, Screen):
             self._relations_hovered_province = None
         self.base_layer = layer_name
         self.map_mode = layer_name
+        self.rebuild_stale_map_layers(layer_name.lower())
         layer_map = {
             "TERRAIN": self.terrain_map,
             "POLITICAL": self.political_map,
@@ -751,8 +760,28 @@ class Map(StateAccess, Screen):
                 self.MAP_LAYER_REFRESHERS[layer](self)
             except KeyError as error:
                 raise ValueError(f"Unknown map layer: {layer!r}") from error
+            self.stale_map_layers.discard(layer)
         if "fog" in layers and hasattr(self, "_tooltip_building_stamp"):
             tooltip.prepare_building_yields(self)
+
+    # Redrawn after every day, since ownership and vision change daily, along
+    # with the layer on screen. The other layers are redrawn when a turn starts,
+    # or before then when they are shown (rebuild_stale_map_layers).
+    DAILY_MAP_LAYERS = ("political", "fog")
+
+    def rebuild_map_layers_after_day(self, new_turn):
+        """Redraw the layers a day changed. Layers whose inputs did not change reuse their cached surface."""
+        layers = self.ALL_MAP_LAYERS if new_turn else [
+            layer for layer in self.ALL_MAP_LAYERS
+            if layer in self.DAILY_MAP_LAYERS or layer == self.map_mode.lower()]
+        self.stale_map_layers.update(set(self.ALL_MAP_LAYERS) - set(layers))
+        self.rebuild_map_layers(*layers)
+
+    def rebuild_stale_map_layers(self, *layers):
+        """Redraw any of these layers that a day left out, before they are shown."""
+        stale = [layer for layer in layers if layer in self.stale_map_layers]
+        if stale:
+            self.rebuild_map_layers(*stale)
 
     def refresh_diplomacy_maps(self):
         """Unified helper to quickly refresh only diplomacy-related overlays."""
@@ -829,7 +858,35 @@ class Map(StateAccess, Screen):
         for popup in self.diplomatic_popups:
             popup.is_dragging = False
 
+    # The main loop leaves global keys (Back, Orders, Pause...) to handle_events,
+    # so they wait with the other held input (see _hold_input).
+    dispatches_global_keys = True
+
+    def _hold_input(self, events):
+        """While a day changes the world, hold back the events that could change
+        it too, and pass the rest: camera moves, hovering and the clock keys.
+        The held events replay in order once the day is done."""
+        clock_keys = {queries.get_keybind(action) for action in ("PAUSE", "SPEED_UP", "SPEED_DOWN")}
+        if self.session.world_busy:
+            passed = []
+            for event in events:
+                if event.type in (pygame.KEYDOWN, pygame.KEYUP) and event.key in clock_keys:
+                    passed.append(event)
+                elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEWHEEL) or (
+                        event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP)
+                        and map_input.mouse_button_only_pans(event.button)):
+                    passed.append(event)
+                else:
+                    self.held_events.append(event)
+        else:
+            passed, self.held_events = self.held_events + list(events), []
+        for event in passed:
+            if event.type == pygame.KEYDOWN:
+                dispatch_global_keys(self, event)
+        return passed
+
     def handle_events(self, events):
+        events = self._hold_input(events)
         for event in events:
             map_input.resolve_map_mouse_gesture_conflict(self, event)
             if army_panel.handle_event(self, event):
@@ -1043,6 +1100,14 @@ class Map(StateAccess, Screen):
             return
         map_input.handle_view_mode_keybind(self, "UNITS", "ORDERS")
 
+    def handle_pause_key(self):
+        turn_manager.toggle_pause(self)
+        map_buttons.update_button_states(self)
+
+    def handle_speed_key(self, step):
+        turn_manager.change_speed(self, step)
+        map_buttons.update_button_states(self)
+
     def handle_economy_key(self):
         """W. Sets the view mode to Economy, same as clicking that button;
         also jumps straight into Production for the selected tile when the
@@ -1155,11 +1220,10 @@ class Map(StateAccess, Screen):
 
     def update(self):
         self._advance_unit_view_animation()
-        if (self._unit_selection_turn != self.world.time_manager.total_turns
-                or self._unit_selection_player != self.session.player_country):
+        if self._unit_selection_player != self.session.player_country:
             self.clear_map_unit_selection()
-            self._unit_selection_turn = self.world.time_manager.total_turns
             self._unit_selection_player = self.session.player_country
+        turn_manager.update_clock(self)
         super().update()
         self.camera.update(self, c.SCREEN_HEIGHT)
 
@@ -1167,9 +1231,10 @@ class Map(StateAccess, Screen):
             self.update_country_centers()
             self.centers_need_update = False
 
-        # Only spawn popups when the player is fully in control of the current turn
+        # Only spawn popups when the player is fully in control and no day is changing the world
         is_playing = not self.session.viewing_ai_moves and \
                      not self.session.ai_is_thinking and \
+                     not self.session.world_busy and \
                      not self.session.selection_mode
 
         if is_playing:
@@ -1195,23 +1260,6 @@ class Map(StateAccess, Screen):
             map_buttons.update_button_states(self)
             self.show_feedback(f"Multi-Turn Processing Complete!")
             return
-
-        if self.session.ai_processing_complete:
-            self.session.ai_processing_complete = False
-            self.session.ai_is_thinking = False
-
-            if self.session.thread_error: return
-
-            if self.session.skip_ai_view:
-                self.session.viewing_ai_moves = True
-                turn_manager.advance_time(self)
-            else:
-                self.session.viewing_ai_moves = True
-                self.refresh_map_layers("political", "relations", "fog")
-                map_buttons.render_buttons(self)
-                elapsed_seconds = (pygame.time.get_ticks() - self.session.turn_start_time) / 1000.0
-                self.show_feedback(f"AI Strategy generated in {elapsed_seconds:.2f}s")
-                print(f"[PERFORMANCE] Phase 1 completed in {elapsed_seconds:.2f} seconds.")
 
         self.bg_color = camera_handler.get_dynamic_ocean_color(self.camera, self.min_zoom)
         map_buttons.update_button_states(self)

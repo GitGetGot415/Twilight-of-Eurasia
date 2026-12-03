@@ -36,64 +36,97 @@ def initialize_ai_progress(context, *, multi_turn=False):
     _reset_ai_progress(session_for(context), ai_total)
 
 
-async def prepare_turn(context):
-    """Phase 1: Calculate diplomacy and generate AI movement paths.
+async def run_day(context):
+    """Run one in-game day.
+
+    Every day the AI gives unit orders and units move and fight. On a day that
+    starts a turn (every days_per_turn days), the rest of the old turn runs as
+    well: the AI's diplomacy, research, focus and construction choices,
+    scripted events, diplomacy, production queues, attrition, the economy,
+    research and focuses. Their rates and timers all count turns.
 
     Runs on its own thread through run_background (data/platform.py). The
     `await asyncio.sleep(0)` calls between phases are harmless there.
     """
-    if world_for(context).time_manager.campaign_ended:
+    world_state = world_for(context)
+    if world_state.time_manager.campaign_ended:
         return
+    new_turn = world_state.time_manager.next_day_starts_turn(
+        queries.get_days_per_turn(world_state.scenario_settings))
+    await _prepare_day(context, new_turn)
+    with unit_events.record_turn(context):
+        await _resolve_day(context, new_turn)
+
+
+def _day_ai_nations(context, new_turn):
+    """Every AI nation plans its units when a turn starts. Between turns only
+    the nations at war replan; the rest keep following their orders."""
+    nations = queries.get_active_ai_nations(context)
+    if new_turn:
+        return nations
+    nation_data = world_for(context).nation_data
+    return [name for name in nations if queries.get_enemies(name, nation_data)]
+
+
+async def _prepare_day(context, new_turn):
+    """Phase 1: the AI's decisions, then scripted events and diplomacy on a new turn."""
     world_state = world_for(context)
     session_state = session_for(context)
-    session_state.releases_this_turn = {}
     print("\n" + "="*40)
     print("--- [PHASE 1] AI PREPARATION START ---")
 
     # --- NEW: Check if AI is turned off ---
     ai_disabled = queries.get_scenario_flag("ai_disabled", c.DEFAULT_AI_DISABLED, world_state.scenario_settings)
+    ai_nations = [] if ai_disabled else _day_ai_nations(context, new_turn)
 
-
-    if not ai_disabled:
+    if ai_nations:
         # One sweep of the map answers the border/strength/relation questions
         # every AI pass below would otherwise re-derive per nation, per target.
         # It is torn down in the finally so nothing can read a stale one next turn.
         context.ai_world = ai_world.build(context)
 
         try:
-            # --- Basic Proactive AI & Grand Strategy ---
-            print("[SYSTEM] Running Proactive AI...")
-            proposals = ai_diplomacy.process_basic_proactive_ai(context)
-            await asyncio.sleep(0)
+            if new_turn:
+                # --- Basic Proactive AI & Grand Strategy ---
+                print("[SYSTEM] Running Proactive AI...")
+                proposals = ai_diplomacy.process_basic_proactive_ai(context)
+                await asyncio.sleep(0)
 
-            session_state.loading_status_text = "Running AI Research..."
-            print("[SYSTEM] Running AI Research...")
-            ai_research.process_ai_research(context)
-            focus_trees.queue_ai_focuses(context)
-            await asyncio.sleep(0)
+                session_state.loading_status_text = "Running AI Research..."
+                print("[SYSTEM] Running AI Research...")
+                ai_research.process_ai_research(context)
+                focus_trees.queue_ai_focuses(context)
+                await asyncio.sleep(0)
 
-            session_state.loading_status_text = "Running AI Economy & Construction..."
-            print("[SYSTEM] Running AI Economy & Construction...")
-            ai_construction.process_ai_economy_decisions(context, prioritize_naval_repairs=True)
-            await asyncio.sleep(0)
+                session_state.loading_status_text = "Running AI Economy & Construction..."
+                print("[SYSTEM] Running AI Economy & Construction...")
+                ai_construction.process_ai_economy_decisions(context, prioritize_naval_repairs=True)
+                await asyncio.sleep(0)
 
             session_state.loading_status_text = "Generating AI Movement Orders..."
             print("[SYSTEM] Generating AI Movement Orders...")
 
-            ai_movement.process_ai_unit_orders(context)
+            ai_movement.process_ai_unit_orders(context, countries=ai_nations)
             await asyncio.sleep(0)
 
-            ai_diplomacy.commit_proposals(context, proposals)
+            if new_turn:
+                ai_diplomacy.commit_proposals(context, proposals)
         finally:
 
             # Every AI pass is done. Scripted events below can hand provinces
             # between nations, which would make the cached fronts and strengths
             # wrong, so the snapshot never outlives the passes it was built for.
             context.ai_world = None
-    else:
+    elif ai_disabled:
         print("[SYSTEM] AI is OFF. Skipping standard AI actions...")
 
         _reset_ai_progress(session_state, 0)
+
+    if not new_turn:
+        print("--- [PHASE 1] COMPLETE ---")
+        return
+
+    session_state.releases_this_turn = {}
 
     # --- Process Scripted Events ---
     # Moved here so AI can't immediately issue orders to units spawned by events this turn
@@ -150,18 +183,12 @@ def snapshot_history(context):
         snapshot["provinces"][data["json_key"]] = copy_history_value(saved_province)
     world_state.history[turn_idx] = snapshot
 
-async def resolve_turn_logic(context):
-    if world_for(context).time_manager.campaign_ended:
-        return
-    with unit_events.record_turn(context):
-        await _resolve_turn_logic(context)
-
-
-async def _resolve_turn_logic(context): # Renamed from resolve_turn
-    """Executes time, combat, movement, and economy logic (no refreshes).
+async def _resolve_day(context, new_turn):
+    """Phase 2: the date, unit orders, movement and combat, and on a new turn
+    the economy (no map refreshes).
 
     Yields with `await asyncio.sleep(0)` between the major sub-phases -- see
-    prepare_turn's docstring for why.
+    run_day's docstring for why.
     """
     world_state = world_for(context)
     session_state = session_for(context)
@@ -179,18 +206,21 @@ async def _resolve_turn_logic(context): # Renamed from resolve_turn
         world_state.map_data, world_state.nation_data)
     queries.cleanup_ghost_wars(world_state.nation_data, active_nations)
 
-    focus_trees.start_queued(context)
-    days_to_advance = queries.get_days_per_turn(world_state.scenario_settings)
-    world_state.time_manager.process_time(days_to_advance)
+    if new_turn:
+        focus_trees.start_queued(context)
+    world_state.time_manager.next_day()
+    if new_turn:
+        world_state.time_manager.total_turns += 1
 
     print("[SYSTEM] Executing Unit Orders & Combat...")
     unit_events.run_step(context, "Unit maintenance", movement_processor.process_unit_maintenance_orders)
     await asyncio.sleep(0)
 
-    # Process Queues (Deployments) so new units can defend
-    print("[SYSTEM] Processing Queues (Deployments)...")
-    unit_events.run_step(context, "Deployments", economy_processor.process_queues)
-    await asyncio.sleep(0)
+    if new_turn:
+        # Process Queues (Deployments) so new units can defend
+        print("[SYSTEM] Processing Queues (Deployments)...")
+        unit_events.run_step(context, "Deployments", economy_processor.process_queues)
+        await asyncio.sleep(0)
 
     frozen_supply = queries.freeze_combat_supply(context)
     with queries.combat_supply(frozen_supply):
@@ -222,7 +252,8 @@ async def _resolve_turn_logic(context): # Renamed from resolve_turn
     # Kill orphaned units and ghost wars
     unit_events.run_step(context, "Country removal", movement_processor.process_dead_nations)
     treaty_effects.expire_obsolete_peace(world_state.nation_data)
-    unit_events.run_step(context, "Supply attrition", queries.apply_supply_attrition)
+    if new_turn:
+        unit_events.run_step(context, "Supply attrition", queries.apply_supply_attrition)
     # Disbands, combat losses, captures, and nation death can all change the
     # set of live units.  Armies are organizational metadata, so prune their
     # membership only after authoritative turn resolution has settled.
@@ -235,6 +266,10 @@ async def _resolve_turn_logic(context): # Renamed from resolve_turn
     if queued_target_returns:
         print(f"[SYSTEM] Queued {queued_target_returns} army target-area return order(s).")
     await asyncio.sleep(0)
+
+    if not new_turn:
+        print("--- [PHASE 2] COMPLETE ---")
+        return
 
     print("[SYSTEM] Calculating Economy...")
     economies = queries.calculate_all_economies(world_state.map_data, world_state.nation_data, context=context)

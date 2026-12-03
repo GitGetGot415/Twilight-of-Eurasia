@@ -196,9 +196,14 @@ def _build_view_buttons(map_screen):
 def _build_turn_buttons(map_screen):
     """Build the bottom-right turn controls."""
     icons = ui_elements.UI_ICONS
-    map_screen.btn_next_turn = Button(BOT_BTN_START_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "purple", "Next Turn", lambda: turn_manager.advance_time(map_screen))
+    map_screen.btn_clock = Button(BOT_BTN_START_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "green", "Resume", map_screen.handle_pause_key)
 
-    map_screen.btn_skip_ai = Button(BOT_BTN_START_X - BOT_BTN_STEP_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "grey", "Skip AI", map_screen.toggle_skip_ai, font_preset="normal")
+    # Cycles through the speeds; the Faster and Slower keys step through them too.
+    map_screen.btn_speed = Button(BOT_BTN_START_X - BOT_BTN_STEP_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "blue", "Speed",
+                                  lambda: map_screen.handle_speed_key(
+                                      1 if map_screen.session.clock_speed < turn_manager.SPEEDS[-1]
+                                      else turn_manager.SPEEDS[0] - turn_manager.SPEEDS[-1]),
+                                  font_preset="normal")
     map_screen.btn_multi_turn = Button(BOT_BTN_START_X - BOT_BTN_STEP_X * 2, c.BOTTOM_BAR_UI_CENTER_Y, "small", "blue", "Multi-Turn", map_screen.trigger_multi_turn)
 
     report_rect = resource_hud.unit_event_button_rect()
@@ -407,7 +412,7 @@ def render_buttons(map_screen):
         map_screen.btn_view_terrain, map_screen.btn_view_political, map_screen.btn_view_relations, map_screen.btn_view_cores, map_screen.btn_view_factions,
         map_screen.btn_view_resources, map_screen.btn_view_blank, map_screen.btn_view_units, map_screen.btn_view_economy, map_screen.btn_toggle_names,
         map_screen.btn_unit_events,
-        map_screen.btn_next_turn, map_screen.btn_skip_ai, map_screen.btn_multi_turn, map_screen.btn_gp_econ, map_screen.btn_gp_rd, map_screen.btn_gp_msgs,
+        map_screen.btn_clock, map_screen.btn_speed, map_screen.btn_multi_turn, map_screen.btn_gp_econ, map_screen.btn_gp_rd, map_screen.btn_gp_msgs,
         map_screen.btn_gp_save, map_screen.btn_gp_settings, map_screen.btn_gp_music, map_screen.btn_gp_faction, map_screen.btn_gp_claims, map_screen.btn_gp_puppets, map_screen.btn_gp_automation, map_screen.btn_gp_focus,
         map_screen.btn_go_orders, map_screen.btn_go_battle, map_screen.btn_go_production,
         map_screen.btn_declare_war, map_screen.btn_join_wars, map_screen.btn_call_to_arms, map_screen.btn_fac_invite,
@@ -657,23 +662,19 @@ def _update_unit_view_buttons(map_screen, is_sel, is_thinking):
 
 
 def _update_turn_buttons(map_screen, is_sel, is_thinking):
-    viewing_ai = map_screen.session.viewing_ai_moves
+    session = map_screen.session
 
-    # Hide/disable the button if we are thinking
-    map_screen.btn_next_turn.visible = not is_sel and not is_thinking
+    # Hide the clock controls while a multi-turn skip or a save is running
+    map_screen.btn_clock.visible = not is_sel and not is_thinking
+    map_screen.btn_speed.visible = not is_sel and not is_thinking
+    map_screen.btn_speed.text = f"Speed {session.clock_speed}"
     if map_screen.world.time_manager.campaign_ended:
-        map_screen.btn_next_turn.apply_state(enabled=False, text="Campaign Ended")
+        map_screen.btn_clock.apply_state(enabled=False, text="Campaign Ended")
         map_screen.btn_multi_turn.visible = False
         return
-    map_screen.btn_next_turn.disabled = False
-    map_screen.btn_next_turn.text = "Resolve Turn" if viewing_ai else "Next Turn"
-    map_screen.btn_next_turn.set_palette("red" if viewing_ai else "purple")
-
-    # Visibility and active color swapping for the skip toggle
-    map_screen.btn_skip_ai.visible = not is_sel and not is_thinking
-    skip_on = map_screen.session.skip_ai_view
-    map_screen.btn_skip_ai.text = "Skip AI: ON" if skip_on else "Skip AI: OFF"
-    map_screen.btn_skip_ai.set_palette("green" if skip_on else "red")
+    map_screen.btn_clock.disabled = False
+    map_screen.btn_clock.text = "Resume" if session.clock_paused else "Pause"
+    map_screen.btn_clock.set_palette("green" if session.clock_paused else "red")
 
     is_spec = map_screen.session.player_country == "Spectator"
     map_screen.btn_multi_turn.visible = not is_sel and not is_thinking and is_spec

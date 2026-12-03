@@ -306,6 +306,7 @@ class Faction_Territories_Screen(Screen):
         prev_active = self.map_screen.active_map
         
         self.map_screen.base_layer = "FACTION_TERRITORIES"
+        self.map_screen.rebuild_stale_map_layers("faction_territories")
         self.map_screen.active_map = self.map_screen.faction_territories_map
         
         self.map_screen.draw_clean_map_background(surface)

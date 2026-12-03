@@ -27,11 +27,9 @@ class SessionState:
     player_country: str = "None"
     selection_mode: bool = False
     viewing_ai_moves: bool = False
-    skip_ai_view: bool = False
     unit_event_read_turns: dict = field(default_factory=dict)
     # Local conversation appearance. Only disk saves include these preferences.
     ai_is_thinking: bool = False
-    ai_processing_complete: bool = False
     is_refreshing: bool = False
     is_saving: bool = False
     progress: dict = field(default_factory=new_progress)
@@ -41,7 +39,16 @@ class SessionState:
     loading_status_text: str = "Waiting..."
     # Created country ID to (ordering country, release country).
     releases_this_turn: dict[tuple[str, str], str] = field(default_factory=dict)
-    turn_start_time: int = 0
+    # The real-time clock (map_logic/system32/turn_manager.py). A new game starts paused.
+    clock_paused: bool = True
+    clock_speed: int = 3
+    day_started_at: int = 0
+    # A day is processing on the background thread.
+    day_running: bool = False
+    # The background thread finished its day; the map screen wraps it up.
+    day_done: bool = False
+    # The day is changing the world, so the map holds back clicks and key presses.
+    world_busy: bool = False
     # Object IDs of units that moved during the current turn.
     _units_with_move_order_this_turn: set = field(default_factory=set)
 
