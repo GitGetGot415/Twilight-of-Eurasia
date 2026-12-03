@@ -123,7 +123,8 @@ class MapFolder:
         self.map_data = _read_json(os.path.join(self.path, "map_data.json"))
         self.nations = self.meta["nation_data"]
         self.unit_library = _read_json(c.UNIT_DATA_PATH)
-        self.building_names = list(_read_json(c.BUILDING_DATA_PATH))
+        self.building_library = _read_json(c.BUILDING_DATA_PATH)
+        self.building_names = list(self.building_library)
         self.tech_tree = _read_json(c.RESEARCH_TEMPLATE_PATH)
         self.catalog_countries = set(_read_json(c.COUNTRIES_DATA_PATH))
 

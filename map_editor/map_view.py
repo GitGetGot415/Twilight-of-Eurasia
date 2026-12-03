@@ -27,6 +27,8 @@ PROVINCE_BORDER_ZOOM = 2.0
 OVERLAY_ZOOM = 1.0
 MIN_ZOOM, MAX_ZOOM = 0.1, 16.0
 BUILDING_ICONS_DIR = "assets/buildings"
+# Draw order of building groups, bottom first, as in the game.
+BUILDING_LAYERS = {"fortification": 0, "industry": 1, "recruitment": 2}
 RESOURCE_ICONS_DIR = "assets/images"
 
 
@@ -233,20 +235,42 @@ class MapView(tk.Canvas):
         margin = 40 * self.scale
         visible = (screen_x > -margin) & (screen_x < width + margin) & (screen_y > -margin) & (screen_y < height + margin)
         font = ("Segoe UI", 8, "bold")
+        gap = 9 * self.scale
         for index, x, y in zip(self._overlay_index[visible], screen_x[visible], screen_y[visible]):
             province = world.provinces.get(int(index))
             if province is None:
                 continue
-            row_y = y
-            if "Units" in self.overlays and province["units"]:
-                self._draw_unit_badge(province, x, row_y, font)
-                row_y += 16 * self.scale
+            # Buildings sit on the province center as in the game; the unit
+            # badge goes just above them and resources just below.
+            above = below = y
             if "Buildings" in self.overlays and province["buildings"]:
-                self._draw_icon_row([(_building_icon(name), "") for name in province["buildings"]], x, row_y, font)
-                row_y += 16 * self.scale
+                half = self._draw_building_stack(province["buildings"], x, y)
+                above, below = y - half - gap, y + half + gap
+            if "Units" in self.overlays and province["units"]:
+                self._draw_unit_badge(province, x, above, font)
+                if below == y:
+                    below = y + 2 * gap
             if "Resources" in self.overlays and province["resources"]:
                 self._draw_icon_row([(os.path.join(RESOURCE_ICONS_DIR, f"{name}.png"), str(amount))
-                                     for name, amount in province["resources"].items()], x, row_y, font)
+                                     for name, amount in province["resources"].items()], x, below, font)
+
+    def _draw_building_stack(self, buildings, x, y):
+        """Draw a province's buildings on top of each other, centered on (x, y),
+        in the game's layers: forts at the bottom, industry in the middle and
+        recruitment on top. Forts share the factory sprite's bottom edge, since
+        their sprites grow taller with level. Returns half the factory height."""
+        library = self.world.building_library
+        reference = self._icon(_building_icon("Factory Lvl 1"))
+        half = reference.height() / 2 if reference else 8 * self.scale
+        for name in sorted(buildings, key=lambda name: BUILDING_LAYERS.get(library.get(name, {}).get("group"), 1)):
+            icon = self._icon(_building_icon(name))
+            if icon is None:
+                continue
+            if library.get(name, {}).get("group") == "fortification":
+                self.create_image(x, y + half, image=icon, anchor="s", tags="overlay")
+            else:
+                self.create_image(x, y, image=icon, tags="overlay")
+        return half
 
     def _draw_unit_badge(self, province, x, y, font):
         """A box in the owner's color with the unit count; a second owner's
