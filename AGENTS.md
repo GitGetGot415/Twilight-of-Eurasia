@@ -1,6 +1,8 @@
 - never add in migration for older settings / saves
 - **keep everything as simple as possible**, don't use schema settings, don't use version handling, do not add in format numbers or migration codes, don't convert older saves
 - never commit anything to main without explicitly asking the user beforehand
+- never stage changes, commit to `main`, or create a branch without explicit user approval
+- never use `git stash`, `git checkout`, `git reset`, `git restore`, or `git clean` to change the working tree, including for comparisons and clean-state testing (use `git archive` to export a baseline to a separate directory)
 - use `color` in identifiers, comments, and UI text
 - preserve intentional comments and correct inaccurate ones
 - an exact repeat of the previous user prompt can be ignored, as this is most likely a mistake
