@@ -7,10 +7,13 @@ Apply button, so a map edit never overwrites what is being typed.
 import copy
 import random
 import tkinter as tk
-from tkinter import colorchooser, messagebox, simpledialog, ttk
+from tkinter import colorchooser, filedialog, messagebox, simpledialog, ttk
+
+from PIL import Image, ImageTk
 
 import data.constants as c
-from map_editor.world import DELETE, TERRAIN_COLORS, is_water
+from map_editor import windows
+from map_editor.world import DELETE, TERRAIN_COLORS, country_image, encode_image, is_water
 
 # The game's calendar has 30-day months.
 DAYS_PER_MONTH = 30
@@ -20,8 +23,10 @@ NEW_COUNTRY_FIELDS = {
     "flag_data": "DEFAULT", "portrait_data": "DEFAULT", "at_war_with": [], "faction": "",
     "is_faction_leader": False, "puppets": [], "master": "", "armies": [], "temp_modifiers": {},
     "pending_diplomacy": {}, "diplo_responses": {}, "military_attaches": [], "relations": {},
-    "war_durations": {},
+    "war_durations": {}, "scripted_events": [], "focus_tree": {}, "military_access": [], "guarantees": [],
 }
+RECOMMENDATION_RANKS = ("major", "minor")
+IMAGE_FILES = [("Images", "*.png *.jpg *.jpeg *.bmp *.gif"), ("All files", "*.*")]
 
 
 def _hex(color):
@@ -58,7 +63,8 @@ class ProvincePanel(ttk.Frame):
         self.columnconfigure(1, weight=1)
 
         self.header = ttk.Label(self, text="No province selected", font=("Segoe UI", 10, "bold"))
-        self.header.grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 6))
+        self.header.grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 6))
+        ttk.Button(self, text="Split", command=self._split).grid(row=0, column=2, sticky="e")
 
         self.owner = ttk.Combobox(self, state="readonly")
         self.owner.bind("<<ComboboxSelected>>", lambda e: self._set_owner())
@@ -130,6 +136,16 @@ class ProvincePanel(ttk.Frame):
     def _edit(self, changes):
         if self.province is not None:
             self.app.edit(changes)
+
+    def _split(self):
+        """A new province like this one, ready to be drawn with the Draw tool."""
+        if self.province is None:
+            return
+        index = self.app.world.new_province(self.province)
+        self.app.select(index)
+        self.app.tool.set("draw")
+        self.app.changed()
+        self.app.status.set("New province made. Draw its area over the old one with the Draw tool.")
 
     def _set_owner(self):
         if self.province is not None:
@@ -205,38 +221,63 @@ class CountryPanel(ttk.Frame):
         self.app = app
         self.country = None
         self.color = None
+        self.images = {}
+        self._previews = {}
         self.columnconfigure(1, weight=1)
 
         self.search = tk.StringVar()
         self.search.trace_add("write", lambda *_: self.refresh())
         ttk.Label(self, text="Search").grid(row=0, column=0, sticky="w")
         ttk.Entry(self, textvariable=self.search).grid(row=0, column=1, columnspan=2, sticky="ew", pady=2)
-        list_frame, self.list = _list_box(self, 14)
-        list_frame.grid(row=1, column=0, columnspan=3, sticky="nsew", pady=(2, 6))
+        list_frame, self.list = _list_box(self, 10)
+        list_frame.grid(row=1, column=0, columnspan=3, sticky="nsew", pady=(2, 4))
         self.list.bind("<<ListboxSelect>>", self._on_list_select)
         self._listed = []
+        _buttons = ttk.Frame(self)
+        _buttons.grid(row=2, column=0, columnspan=3, sticky="ew")
+        for text, command in (("New...", self._new_country), ("Rename...", self._rename_country),
+                              ("Delete", self._delete_country)):
+            ttk.Button(_buttons, text=text, command=command).pack(side="left", padx=(0, 4))
 
         self.key_label = ttk.Label(self, font=("Segoe UI", 10, "bold"))
-        self.key_label.grid(row=2, column=0, columnspan=3, sticky="w")
+        self.key_label.grid(row=3, column=0, columnspan=3, sticky="w", pady=(8, 0))
         self.fields = {}
         for row, (field, label) in enumerate((("name", "Name"), ("adjective", "Adjective"),
                                               ("leader_name", "Leader name"), ("leader_title", "Leader title")),
-                                             start=3):
+                                             start=4):
             ttk.Label(self, text=label).grid(row=row, column=0, sticky="w", pady=2)
             self.fields[field] = ttk.Entry(self)
             self.fields[field].grid(row=row, column=1, columnspan=2, sticky="ew", pady=2)
         self.playable = tk.BooleanVar()
-        ttk.Checkbutton(self, text="Playable", variable=self.playable).grid(row=7, column=0, columnspan=2, sticky="w")
-        ttk.Label(self, text="Color").grid(row=8, column=0, sticky="w", pady=2)
+        ttk.Checkbutton(self, text="Playable", variable=self.playable).grid(row=8, column=0, columnspan=2, sticky="w")
+        ttk.Label(self, text="Color").grid(row=9, column=0, sticky="w", pady=2)
         self.swatch = tk.Button(self, width=6, relief="groove", command=self._choose_color)
-        self.swatch.grid(row=8, column=1, sticky="w", pady=2)
-        self.province_count = ttk.Label(self)
-        self.province_count.grid(row=9, column=0, columnspan=3, sticky="w", pady=(4, 0))
+        self.swatch.grid(row=9, column=1, sticky="w", pady=2)
 
-        buttons = ttk.Frame(self)
-        buttons.grid(row=10, column=0, columnspan=3, sticky="ew", pady=(8, 0))
-        ttk.Button(buttons, text="Apply", command=self._apply).pack(side="left")
-        ttk.Button(buttons, text="New country...", command=self._new_country).pack(side="left", padx=4)
+        images = ttk.Frame(self)
+        images.grid(row=10, column=0, columnspan=3, sticky="ew", pady=(6, 0))
+        for column, (field, title) in enumerate((("flag_data", "Flag"), ("portrait_data", "Portrait"))):
+            box = ttk.Frame(images)
+            box.grid(row=0, column=column, sticky="nw", padx=(0, 12))
+            ttk.Label(box, text=title).pack(anchor="w")
+            preview = ttk.Label(box)
+            preview.pack(anchor="w", pady=2)
+            self._previews[field] = preview
+            row = ttk.Frame(box)
+            row.pack(anchor="w")
+            ttk.Button(row, text="Import...", command=lambda f=field: self._import_image(f)).pack(side="left")
+            ttk.Button(row, text="Default", command=lambda f=field: self._default_image(f)).pack(side="left", padx=2)
+
+        self.province_count = ttk.Label(self)
+        self.province_count.grid(row=11, column=0, columnspan=3, sticky="w", pady=(6, 0))
+        apply_row = ttk.Frame(self)
+        apply_row.grid(row=12, column=0, columnspan=3, sticky="ew", pady=(6, 0))
+        ttk.Button(apply_row, text="Apply", command=self._apply).pack(side="left")
+        editors = ttk.Frame(self)
+        editors.grid(row=13, column=0, columnspan=3, sticky="ew", pady=(10, 0))
+        for text, window in (("Research...", windows.ResearchWindow), ("Focus tree...", windows.FocusTreeWindow),
+                             ("Events...", windows.EventsWindow)):
+            ttk.Button(editors, text=text, command=lambda w=window: self._open(w)).pack(side="left", padx=(0, 4))
 
     def refresh(self):
         """Refill the list. The form is left alone (see load_form)."""
@@ -265,7 +306,37 @@ class CountryPanel(ttk.Frame):
         self.playable.set(bool(record and record.get("is_playable")))
         self.color = list(record["color"]) if record and "color" in record else None
         self.swatch.configure(background=_hex(self.color) if self.color else "SystemButtonFace")
+        self.images = {field: record.get(field, "DEFAULT") for field in self._previews} if record else {}
+        self._show_images()
         self.refresh()
+
+    def _show_images(self):
+        for field, label in self._previews.items():
+            if self.country is None:
+                label.configure(image="")
+                continue
+            image = country_image({field: self.images.get(field, "DEFAULT")}, self.country, field)
+            height = round(48 * self.app.scale)
+            width = round(image.width * height / image.height)
+            label.photo = ImageTk.PhotoImage(image.resize((width, height), Image.NEAREST))
+            label.configure(image=label.photo)
+
+    def _import_image(self, field):
+        if self.country is None:
+            return
+        path = filedialog.askopenfilename(parent=self, title="Choose image", filetypes=IMAGE_FILES)
+        if path:
+            try:
+                self.images[field] = encode_image(Image.open(path), field)
+            except OSError as error:
+                messagebox.showerror("Import image", str(error), parent=self)
+                return
+            self._show_images()
+
+    def _default_image(self, field):
+        if self.country is not None:
+            self.images[field] = "DEFAULT"
+            self._show_images()
 
     def _on_list_select(self, _event):
         index = _selected_index(self.list)
@@ -288,16 +359,26 @@ class CountryPanel(ttk.Frame):
         changes.append((record, "is_playable", self.playable.get()))
         if self.color:
             changes.append((record, "color", self.color))
+        changes += [(record, field, value) for field, value in self.images.items()]
         self.app.edit(changes, reload_forms=True)
+
+    def _open(self, window):
+        if self.country is not None:
+            window(self.app, self.country)
+
+    def _ask_name(self, title, prompt, initial=""):
+        name = (simpledialog.askstring(title, prompt, initialvalue=initial, parent=self) or "").strip()
+        if not name:
+            return None
+        if name in self.app.world.nations:
+            messagebox.showerror(title, f"{name} already exists.", parent=self)
+            return None
+        return name
 
     def _new_country(self):
         world = self.app.world
-        key = simpledialog.askstring("New country", "Name of the new country:", parent=self)
-        key = (key or "").strip()
-        if not key:
-            return
-        if key in world.nations:
-            messagebox.showerror("New country", f"{key} already exists.", parent=self)
+        key = self._ask_name("New country", "Name of the new country:")
+        if key is None:
             return
         base = world.nations.get(self.country) or world.nations[next(iter(world.nations))]
         record = copy.deepcopy(base)
@@ -306,8 +387,31 @@ class CountryPanel(ttk.Frame):
                 record[field] = copy.deepcopy(value)
         record.update(name=key, adjective=key, is_playable=True,
                       color=[random.randint(40, 230) for _ in range(3)])
-        self.app.edit([(world.nations, key, record)])
+        world.add_country(key, record)
         self.app.brush_country.set(key)
+        self.app.changed(reload_forms=True)
+
+    def _rename_country(self):
+        if self.country is None:
+            return
+        new = self._ask_name("Rename country", f"New name for {self.country}. Every province, event, "
+                             "focus and relation that names it is updated.", self.country)
+        if new is None:
+            return
+        self.app.world.rename_country(self.country, new)
+        self.app.brush_country.set(new)
+        self.app.changed(reload_forms=True)
+
+    def _delete_country(self):
+        if self.country is None:
+            return
+        if not messagebox.askyesno("Delete country", f"Delete {self.country}? Its provinces become "
+                                   f"{'Unclaimed'}, and its cores, units and every mention of it are removed.",
+                                   parent=self):
+            return
+        self.app.world.delete_country(self.country)
+        self.app.brush_country.set("")
+        self.app.changed(reload_forms=True)
 
 
 class StatesPanel(ttk.Frame):
@@ -346,7 +450,7 @@ class StatesPanel(ttk.Frame):
             self.new_name.insert(0, name)
 
     def _members(self, name):
-        return [p for p in self.app.world.provinces[1:] if p.get("state") == name]
+        return [p for p in self.app.world.provinces.values() if p.get("state") == name]
 
     def _rename(self):
         old, new = self._selected(), self.new_name.get().strip()
@@ -374,24 +478,94 @@ class ScenarioPanel(ttk.Frame):
             ttk.Label(self, text=label).grid(row=row, column=0, sticky="w", pady=2)
             widget.grid(row=row, column=1, sticky="ew" if widget is self.author else "w", pady=2)
         ttk.Label(self, text="Description").grid(row=4, column=0, sticky="nw", pady=2)
-        self.description = tk.Text(self, height=6, width=30, wrap="word")
+        self.description = tk.Text(self, height=5, width=30, wrap="word")
         self.description.grid(row=4, column=1, sticky="ew", pady=2)
         self.loop_map = tk.BooleanVar()
         ttk.Checkbutton(self, text="Map wraps east to west", variable=self.loop_map).grid(
             row=5, column=0, columnspan=2, sticky="w", pady=2)
         ttk.Button(self, text="Apply", command=self._apply).grid(row=6, column=0, sticky="w", pady=(8, 0))
 
+        ttk.Label(self, text="Recommended countries", font=("Segoe UI", 9, "bold")).grid(
+            row=7, column=0, columnspan=2, sticky="w", pady=(14, 2))
+        list_frame, self.recommended = _list_box(self, 7)
+        list_frame.grid(row=8, column=0, columnspan=2, sticky="nsew")
+        self.recommended.bind("<<ListboxSelect>>", lambda e: self._load_recommendation())
+        self.pick_country = ttk.Combobox(self, state="readonly")
+        self.pick_rank = ttk.Combobox(self, state="readonly", values=RECOMMENDATION_RANKS, width=8)
+        self.pick_rank.set("major")
+        self.pick_text = ttk.Entry(self)
+        for row, (label, widget) in enumerate((("Country", self.pick_country), ("Rank", self.pick_rank),
+                                               ("Pitch", self.pick_text)), start=9):
+            ttk.Label(self, text=label).grid(row=row, column=0, sticky="w", pady=2)
+            widget.grid(row=row, column=1, sticky="ew" if widget is not self.pick_rank else "w", pady=2)
+        buttons = ttk.Frame(self)
+        buttons.grid(row=12, column=0, columnspan=2, sticky="w", pady=(4, 0))
+        for text, command in (("Add / update", self._save_recommendation), ("Remove", self._remove_recommendation),
+                              ("Up", lambda: self._move_recommendation(-1)),
+                              ("Down", lambda: self._move_recommendation(1))):
+            ttk.Button(buttons, text=text, command=command).pack(side="left", padx=(0, 4))
+
+    def _metadata(self):
+        return self.app.world.meta.setdefault("scenario_metadata", {})
+
+    def _entries(self):
+        return self._metadata().get("interesting_countries", [])
+
     def load_form(self):
         meta = self.app.world.meta
         date = meta["date"]
         for spinbox, value in ((self.day, date["day"]), (self.month, date["month"] + 1), (self.year, date["year"])):
             spinbox.set(value)
-        metadata = meta.get("scenario_metadata", {})
+        metadata = self._metadata()
         self.author.delete(0, "end")
         self.author.insert(0, metadata.get("author", ""))
         self.description.delete("1.0", "end")
         self.description.insert("1.0", metadata.get("description", ""))
         self.loop_map.set(bool(meta.get("loop_map", True)))
+        self.refresh()
+
+    def refresh(self):
+        self.pick_country.configure(values=self.app.country_names())
+        _fill(self.recommended, [f"{entry['country']} ({entry['rank']})" for entry in self._entries()])
+
+    def _load_recommendation(self):
+        index = _selected_index(self.recommended)
+        if index is None:
+            return
+        entry = self._entries()[index]
+        self.pick_country.set(entry["country"])
+        self.pick_rank.set(entry["rank"])
+        self.pick_text.delete(0, "end")
+        self.pick_text.insert(0, entry.get("description", ""))
+
+    def _set_entries(self, entries, select=None):
+        self.app.edit([(self._metadata(), "interesting_countries", entries)])
+        if select is not None:
+            self.recommended.selection_set(select)
+
+    def _save_recommendation(self):
+        country = self.pick_country.get()
+        if not country:
+            return
+        entry = {"country": country, "rank": self.pick_rank.get() or "major",
+                 "description": self.pick_text.get().strip()}
+        entries = [dict(item) for item in self._entries()]
+        listed = [item["country"] for item in entries]
+        if country in listed:
+            entries[listed.index(country)] = entry
+        else:
+            entries.append(entry)
+        self._set_entries(entries, listed.index(country) if country in listed else len(entries) - 1)
+
+    def _remove_recommendation(self):
+        index = _selected_index(self.recommended)
+        if index is not None:
+            self._set_entries([item for i, item in enumerate(self._entries()) if i != index])
+
+    def _move_recommendation(self, offset):
+        entries, index = windows.move_item(self._entries(), _selected_index(self.recommended), offset)
+        if index is not None and entries is not self._entries():
+            self._set_entries(entries, index)
 
     def _apply(self):
         meta = self.app.world.meta
@@ -403,7 +577,7 @@ class ScenarioPanel(ttk.Frame):
         if not (1 <= day <= DAYS_PER_MONTH and 1 <= month <= 12):
             messagebox.showerror("Scenario", f"Days run 1-{DAYS_PER_MONTH} and months 1-12.", parent=self)
             return
-        metadata = meta.setdefault("scenario_metadata", {})
+        metadata = self._metadata()
         self.app.edit([(meta["date"], "day", day), (meta["date"], "month", month - 1), (meta["date"], "year", year),
                        (metadata, "author", self.author.get().strip()),
                        (metadata, "description", self.description.get("1.0", "end").strip()),

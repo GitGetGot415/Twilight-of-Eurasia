@@ -8,14 +8,17 @@ from tkinter import filedialog, messagebox, ttk
 
 import data.constants as c
 from map_editor import panels
-from map_editor.map_view import MAP_MODES, MapView
+from map_editor.map_view import MAP_MODES, OVERLAYS, MapView
 from map_editor.world import TERRAIN_COLORS, MapFolder
 
 TITLE = "Twilight of Eurasia Map Editor"
 TOOLS = (("Select", "select"), ("Owner", "owner"), ("Add core", "core_add"),
-         ("Remove core", "core_remove"), ("Terrain", "terrain"), ("State", "state"))
-HELP = ("Left: use tool   Ctrl+Left: pick the brush from a province   "
-        "Right/Middle drag: pan   Wheel: zoom   Arrows: pan")
+         ("Remove core", "core_remove"), ("Terrain", "terrain"), ("State", "state"),
+         ("Draw", "draw"), ("Erase", "erase"))
+# Tools that paint pixels rather than whole provinces.
+SHAPE_TOOLS = ("draw", "erase")
+HELP = ("Left: use tool   Ctrl+Left: pick the brush (Draw: the province to draw)   "
+        "Right/Middle drag: pan   Wheel: zoom")
 PAN_STEP = 120
 CONTROL_MASK = 0x0004
 
@@ -33,8 +36,12 @@ class EditorApp:
         self.brush_country = tk.StringVar()
         self.brush_terrain = tk.StringVar(value="plains")
         self.brush_state = tk.StringVar()
+        self.brush_size = tk.IntVar(value=6)
+        self.overlays = {name: tk.BooleanVar(value=False) for name in OVERLAYS}
         self.status = tk.StringVar()
+        self.windows = []
         self._stroke = None
+        self._shape_stroke = None
 
         self._build_menu()
         root.protocol("WM_DELETE_WINDOW", self.quit)
@@ -44,6 +51,10 @@ class EditorApp:
             root.bind(sequence, lambda e, command=command: command())
         self.mode.trace_add("write", lambda *_: self._set_mode())
         self.brush_country.trace_add("write", lambda *_: self._brush_country_changed())
+        self.tool.trace_add("write", lambda *_: self._update_brush_outline())
+        self.brush_size.trace_add("write", lambda *_: self._update_brush_outline())
+        for var in self.overlays.values():
+            var.trace_add("write", lambda *_: self._set_overlays())
         self.open(path)
 
     # --- Window -------------------------------------------------------------
@@ -67,13 +78,21 @@ class EditorApp:
         self.body = ttk.Frame(self.root)
         self.body.pack(fill="both", expand=True)
 
-        toolbar = ttk.Frame(self.body, padding=(6, 4))
+        toolbar = ttk.Frame(self.body, padding=(6, 4, 6, 0))
         toolbar.pack(side="top", fill="x")
         for text, value in TOOLS:
             ttk.Radiobutton(toolbar, text=text, value=value, variable=self.tool,
                             style="Toolbutton").pack(side="left", padx=1)
         ttk.Checkbutton(toolbar, text="Fill", variable=self.fill).pack(side="left", padx=(8, 0))
+        ttk.Label(toolbar, text="Brush size").pack(side="left", padx=(12, 4))
+        ttk.Spinbox(toolbar, from_=1, to=60, width=4, textvariable=self.brush_size).pack(side="left")
         ttk.Separator(toolbar, orient="vertical").pack(side="left", fill="y", padx=8)
+        ttk.Label(toolbar, text="Show").pack(side="left")
+        for name, var in self.overlays.items():
+            ttk.Checkbutton(toolbar, text=name, variable=var).pack(side="left", padx=(4, 0))
+
+        toolbar = ttk.Frame(self.body, padding=(6, 4))
+        toolbar.pack(side="top", fill="x")
         ttk.Label(toolbar, text="Country").pack(side="left")
         self.country_box = ttk.Combobox(toolbar, textvariable=self.brush_country, state="readonly", width=22)
         self.country_box.pack(side="left", padx=(4, 8))
@@ -95,10 +114,12 @@ class EditorApp:
 
         panes = ttk.PanedWindow(self.body, orient="horizontal")
         panes.pack(fill="both", expand=True)
-        self.view = MapView(panes, self.world, on_press=self._press, on_drag=self._drag,
+        self.view = MapView(panes, self.world, scale=self.scale, on_press=self._press, on_drag=self._drag,
                             on_release=self._release, on_hover=self._hover)
         self.view.mode = self.mode.get()
         self.view.focus_country = self.brush_country.get()
+        self._set_overlays()
+        self._update_brush_outline()
         self.view.refresh_colors()
         for key, dx, dy in (("Left", -1, 0), ("Right", 1, 0), ("Up", 0, -1), ("Down", 0, 1)):
             step = PAN_STEP * self.scale
@@ -132,7 +153,9 @@ class EditorApp:
                 self.root.destroy()
             return
         self.root.config(cursor="")
-        # The old map's view and panels go before the brushes reset.
+        # The old map's view, panels and windows go before the brushes reset.
+        for window in list(self.windows):
+            window.destroy()
         if self.body is not None:
             self.body.destroy()
             self.body = None
@@ -204,10 +227,12 @@ class EditorApp:
         painting never overwrites a half-typed Country or Scenario form."""
         self.country_box.configure(values=self.country_names())
         self.state_box.configure(values=sorted(self.world.province_counts("state"), key=str.lower))
+        if self.view.selected not in self.world.provinces:
+            self.view.selected = 0
         self.view.refresh_colors()
-        province = self.world.provinces[self.view.selected] if self.view.selected else None
-        self.province_panel.load(province)
+        self.province_panel.load(self.selected_province())
         self.states_panel.refresh()
+        self.scenario_panel.refresh()
         if reload_forms:
             self.country_panel.load_form()
             self.scenario_panel.load_form()
@@ -239,10 +264,28 @@ class EditorApp:
                 self.view.refresh_colors()
             self.country_panel.load_form()
 
+    def _set_overlays(self):
+        if self.body is not None:
+            self.view.overlays = {name for name, var in self.overlays.items() if var.get()}
+            self.view.request_render()
+
+    def _brush_radius(self):
+        try:
+            return max(1, int(self.brush_size.get()))
+        except (tk.TclError, ValueError):
+            return 1
+
+    def _update_brush_outline(self):
+        if self.body is not None:
+            self.view.brush_outline = self._brush_radius() if self.tool.get() in SHAPE_TOOLS else None
+
     def select(self, index):
         self.view.selected = index
-        self.province_panel.load(self.world.provinces[index] if index else None)
+        self.province_panel.load(self.world.provinces.get(index))
         self.view.request_render()
+
+    def selected_province(self):
+        return self.world.provinces.get(self.view.selected)
 
     # --- Map tools --------------------------------------------------------------
 
@@ -250,17 +293,22 @@ class EditorApp:
         if not index:
             self.status.set(f"Zoom {self.view.zoom:.2f}")
             return
-        province = self.world.provinces[index]
+        province = self.world.provinces.get(index)
+        if province is None:
+            return
         state = province.get("state")
         self.status.set(f"Province {province['id']}  {province['owner']}  {province['terrain']}"
                         f"{'  ' + state if state else ''}   Zoom {self.view.zoom:.2f}")
 
     def _press(self, index, event):
         self.view.focus_set()
+        tool = self.tool.get()
+        if tool in SHAPE_TOOLS:
+            self._shape_press(index, event)
+            return
         if not index:
             return
         province = self.world.provinces[index]
-        tool = self.tool.get()
         if tool == "select":
             self.select(index)
             return
@@ -274,12 +322,21 @@ class EditorApp:
         else:
             self._paint([province])
 
-    def _drag(self, index, _event):
+    def _drag(self, index, event):
+        if self._shape_stroke is not None:
+            self._shape_drag(event)
+            return
         if self._stroke is None or self.fill.get() or not index or index in self._stroke:
             return
         self._paint([self.world.provinces[index]])
 
     def _release(self, _index, _event):
+        if self._shape_stroke is not None:
+            self._shape_stroke = None
+            self.world.finish_shapes()
+            self.world.end_step()
+            self.changed()
+            return
         if self._stroke is not None:
             self._stroke = None
             self.world.end_step()
@@ -302,6 +359,38 @@ class EditorApp:
                 changes += world.state_changes(province, self.brush_state.get().strip())
         if world.apply(changes):
             self.changed()
+
+    # Draw paints the selected province's area; Erase leaves no province.
+
+    def _shape_press(self, index, event):
+        if event.state & CONTROL_MASK:
+            if index:
+                self.select(index)
+            return
+        target = 0 if self.tool.get() == "erase" else self.view.selected
+        if self.tool.get() == "draw" and not target:
+            self.status.set("Ctrl+click the province to draw with, or Split one from the Province tab.")
+            return
+        point = self.view.map_pixel(event.x, event.y)
+        self._shape_stroke = (target, point)
+        self.world.begin_step()
+        self._stamp(target, *point)
+
+    def _shape_drag(self, event):
+        target, (last_x, last_y) = self._shape_stroke
+        x, y = self.view.map_pixel(event.x, event.y)
+        radius = self._brush_radius()
+        distance = max(abs(x - last_x), abs(y - last_y))
+        # Stamps along the path leave no gaps; a jump across the date line is not a path.
+        steps = 1 if distance > self.world.width / 2 else max(1, int(distance / max(1, radius / 2)))
+        for step in range(1, steps + 1):
+            self._stamp(target, round(last_x + (x - last_x) * step / steps),
+                        round(last_y + (y - last_y) * step / steps))
+        self._shape_stroke = (target, (x, y))
+
+    def _stamp(self, target, x, y):
+        self.world.paint_disc(x, y, self._brush_radius(), target)
+        self.view.request_render()
 
     def _same_as(self, province):
         """What Fill spreads through: provinces that match the clicked one."""

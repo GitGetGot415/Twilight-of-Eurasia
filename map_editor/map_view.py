@@ -1,8 +1,10 @@
 """The map canvas. Each frame samples the visible part of the province lookup
 and colors it from a per-province color table, so a redraw costs the same at
-any zoom and an edit only rebuilds the small table.
+any zoom and an edit only rebuilds the small table. Units, buildings and
+resources are drawn over it as canvas items when zoomed in.
 """
 
+import os
 import tkinter as tk
 import zlib
 
@@ -12,6 +14,7 @@ from PIL import Image, ImageTk
 from map_editor.world import TERRAIN_COLORS, is_water
 
 MAP_MODES = ("Political", "Terrain", "Cores", "States")
+OVERLAYS = ("Units", "Buildings", "Resources")
 BACKGROUND_COLOR = (36, 38, 46)
 NO_PROVINCE_COLOR = (20, 20, 24)
 GROUP_BORDER_COLOR = (16, 16, 16)
@@ -20,23 +23,30 @@ UNSET_LAND_COLOR = (92, 92, 92)
 WATER_COLOR = (44, 66, 104)
 # Province borders appear from this zoom (screen pixels per map pixel).
 PROVINCE_BORDER_ZOOM = 2.0
+# Units, buildings and resources appear from this zoom.
+OVERLAY_ZOOM = 1.0
 MIN_ZOOM, MAX_ZOOM = 0.1, 16.0
+BUILDING_ICONS_DIR = "assets/buildings"
+RESOURCE_ICONS_DIR = "assets/images"
 
 
 class MapView(tk.Canvas):
-    def __init__(self, master, world, *, on_press, on_drag, on_release, on_hover):
+    def __init__(self, master, world, *, scale, on_press, on_drag, on_release, on_hover):
         super().__init__(master, background="#24262e", highlightthickness=0)
         self.world = world
-        self.labels = _without_line_pixels(world.labels)
+        self.scale = scale
         self.on_press, self.on_drag, self.on_release, self.on_hover = on_press, on_drag, on_release, on_hover
         self.mode = "Political"
+        self.overlays = set()
         self.focus_country = None
         self.selected = 0
+        self.brush_outline = None
         self.zoom = None
         self.origin_x = self.origin_y = 0.0
         self._pan_start = None
         self._render_pending = False
         self._photo = None
+        self._icons = {}
         self._image_item = self.create_image(0, 0, anchor="nw")
         self.refresh_colors()
 
@@ -47,41 +57,41 @@ class MapView(tk.Canvas):
         for button in (2, 3):
             self.bind(f"<ButtonPress-{button}>", self._pan_begin)
             self.bind(f"<B{button}-Motion>", self._pan_move)
-        self.bind("<Motion>", lambda e: self.on_hover(self.province_at(e.x, e.y)))
+        self.bind("<Motion>", self._on_motion)
+        self.bind("<Leave>", lambda e: self.delete("brush"))
         self.bind("<MouseWheel>", self._on_wheel)
         self.bind("<Button-4>", lambda e: self.zoom_at(e.x, e.y, 1.25))
         self.bind("<Button-5>", lambda e: self.zoom_at(e.x, e.y, 1 / 1.25))
 
     # --- Coordinates ------------------------------------------------------
 
-    @property
-    def loops(self):
-        return bool(self.world.meta.get("loop_map", True))
-
-    def map_point(self, x, y):
-        return self.origin_x + x / self.zoom, self.origin_y + y / self.zoom
+    def map_pixel(self, x, y):
+        """The map pixel under a canvas point, wrapped east to west."""
+        map_x = int((self.origin_x + x / self.zoom) // 1)
+        map_y = int((self.origin_y + y / self.zoom) // 1)
+        if self.world.loops:
+            map_x %= self.world.width
+        return map_x, map_y
 
     def province_at(self, x, y):
         """The province index under a canvas point, 0 for none."""
         if self.zoom is None:
             return 0
-        map_x, map_y = (int(v // 1) for v in self.map_point(x, y))
-        if self.loops:
-            map_x %= self.world.width
+        map_x, map_y = self.map_pixel(x, y)
         if 0 <= map_x < self.world.width and 0 <= map_y < self.world.height:
-            return int(self.labels[map_y, map_x])
+            return int(self.world.areas[map_y, map_x])
         return 0
 
     def zoom_at(self, x, y, factor):
         if self.zoom is None:
             return
-        map_x, map_y = self.map_point(x, y)
+        map_x, map_y = self.origin_x + x / self.zoom, self.origin_y + y / self.zoom
         self.zoom = min(MAX_ZOOM, max(MIN_ZOOM, self.zoom * factor))
         self.origin_x, self.origin_y = map_x - x / self.zoom, map_y - y / self.zoom
         self.request_render()
 
     def center_on(self, index):
-        ys, xs = np.nonzero(self.labels == index)
+        ys, xs = np.nonzero(self.world.areas == index)
         if not len(xs):
             return
         self.origin_x = xs.mean() - self.winfo_width() / 2 / self.zoom
@@ -107,6 +117,10 @@ class MapView(tk.Canvas):
             self._pan_start = (event.x, event.y)
             self.pan_by(last_x - event.x, last_y - event.y)
 
+    def _on_motion(self, event):
+        self._draw_brush(event.x, event.y)
+        self.on_hover(self.province_at(event.x, event.y))
+
     def _on_wheel(self, event):
         self.zoom_at(event.x, event.y, 1.25 if event.delta > 0 else 1 / 1.25)
 
@@ -117,21 +131,30 @@ class MapView(tk.Canvas):
             self.origin_y = -(event.height / self.zoom - self.world.height) / 2
         self.request_render()
 
+    def _draw_brush(self, x, y):
+        """The drawing tools show their brush size around the cursor."""
+        self.delete("brush")
+        if self.brush_outline and self.zoom:
+            radius = self.brush_outline * self.zoom
+            self.create_oval(x - radius, y - radius, x + radius, y + radius,
+                             outline="white", dash=(3, 3), tags="brush")
+
     # --- Colors -----------------------------------------------------------
 
     def refresh_colors(self):
         """Rebuild the per-province color table and border groups for the mode."""
         world = self.world
-        count = len(world.provinces)
-        colors = np.zeros((count, 3), dtype=np.uint8)
-        groups = np.zeros(count, dtype=np.int32)
+        colors = np.zeros((world.next_index, 3), dtype=np.uint8)
+        groups = np.zeros(world.next_index, dtype=np.int32)
         colors[0] = NO_PROVINCE_COLOR
         group_ids = {}
-        for i, province in enumerate(world.provinces[1:], start=1):
+        for i, province in world.provinces.items():
             color, group = self._province_color(province)
             colors[i] = color
             groups[i] = group_ids.setdefault(group, len(group_ids) + 1)
         self._colors, self._groups = colors, groups
+        self._overlay_index = np.array(list(world.provinces), dtype=np.int64)
+        self._overlay_centers = np.array([p["center"] for p in world.provinces.values()], dtype=float).reshape(-1, 2)
         self.request_render()
 
     def _nation_color(self, country):
@@ -176,12 +199,12 @@ class MapView(tk.Canvas):
         rows = np.floor(self.origin_y + (np.arange(height) + 0.5) / self.zoom).astype(np.int64)
         cols = np.floor(self.origin_x + (np.arange(width) + 0.5) / self.zoom).astype(np.int64)
         row_inside = (rows >= 0) & (rows < world.height)
-        if self.loops:
+        if world.loops:
             cols %= world.width
             col_inside = np.ones(width, dtype=bool)
         else:
             col_inside = (cols >= 0) & (cols < world.width)
-        labels = self.labels[np.clip(rows, 0, world.height - 1)[:, None],
+        labels = world.areas[np.clip(rows, 0, world.height - 1)[:, None],
                              np.clip(cols, 0, world.width - 1)[None, :]]
         rgb = self._colors[labels]
 
@@ -195,20 +218,83 @@ class MapView(tk.Canvas):
 
         self._photo = ImageTk.PhotoImage(Image.fromarray(rgb))
         self.itemconfigure(self._image_item, image=self._photo)
+        self._draw_overlays(width, height)
+
+    def _draw_overlays(self, width, height):
+        self.delete("overlay")
+        if not self.overlays or self.zoom < OVERLAY_ZOOM or not len(self._overlay_index):
+            return
+        world = self.world
+        offset_x = self._overlay_centers[:, 0] - self.origin_x
+        if world.loops:
+            offset_x %= world.width
+        screen_x = offset_x * self.zoom
+        screen_y = (self._overlay_centers[:, 1] - self.origin_y) * self.zoom
+        margin = 40 * self.scale
+        visible = (screen_x > -margin) & (screen_x < width + margin) & (screen_y > -margin) & (screen_y < height + margin)
+        font = ("Segoe UI", 8, "bold")
+        for index, x, y in zip(self._overlay_index[visible], screen_x[visible], screen_y[visible]):
+            province = world.provinces.get(int(index))
+            if province is None:
+                continue
+            row_y = y
+            if "Units" in self.overlays and province["units"]:
+                self._draw_unit_badge(province, x, row_y, font)
+                row_y += 16 * self.scale
+            if "Buildings" in self.overlays and province["buildings"]:
+                self._draw_icon_row([(_building_icon(name), "") for name in province["buildings"]], x, row_y, font)
+                row_y += 16 * self.scale
+            if "Resources" in self.overlays and province["resources"]:
+                self._draw_icon_row([(os.path.join(RESOURCE_ICONS_DIR, f"{name}.png"), str(amount))
+                                     for name, amount in province["resources"].items()], x, row_y, font)
+
+    def _draw_unit_badge(self, province, x, y, font):
+        """A box in the owner's color with the unit count; a second owner's
+        units get their own box beside it."""
+        counts = {}
+        for unit in province["units"]:
+            counts[unit.get("owner")] = counts.get(unit.get("owner"), 0) + 1
+        half_w, half_h = 11 * self.scale, 7 * self.scale
+        x -= (len(counts) - 1) * half_w
+        for owner, count in counts.items():
+            color = self._nation_color(owner)
+            text_color = "black" if sum(color) > 380 else "white"
+            self.create_rectangle(x - half_w, y - half_h, x + half_w, y + half_h, fill=_hex(color),
+                                  outline="black", tags="overlay")
+            self.create_text(x, y, text=str(count), fill=text_color, font=font, tags="overlay")
+            x += 2 * half_w + 2
+
+    def _draw_icon_row(self, items, x, y, font):
+        icons = [(self._icon(path), text) for path, text in items]
+        widths = [(icon.width() if icon else 0) + (len(text) * 6 * self.scale if text else 0) + 2
+                  for icon, text in icons]
+        left = x - sum(widths) / 2
+        for (icon, text), item_width in zip(icons, widths):
+            if icon:
+                self.create_image(left, y, image=icon, anchor="w", tags="overlay")
+            if text:
+                self.create_text(left + (icon.width() if icon else 0) + 1, y, text=text, anchor="w",
+                                 fill="white", font=font, tags="overlay")
+            left += item_width
+
+    def _icon(self, path):
+        if path not in self._icons:
+            image = None
+            if os.path.isfile(path):
+                picture = Image.open(path).convert("RGBA")
+                factor = max(1, round(self.scale))
+                picture = picture.resize((picture.width * factor, picture.height * factor), Image.NEAREST)
+                image = ImageTk.PhotoImage(picture)
+            self._icons[path] = image
+        return self._icons[path]
 
 
-def _without_line_pixels(labels):
-    """id_map.png separates provinces with one-pixel lines that belong to no
-    province. Give each line pixel a neighboring province so the view draws its
-    own borders. Wide areas without a province only lose their outer pixel."""
-    filled = labels.copy()
-    empty = filled == 0
-    for axis, shift in ((1, 1), (1, -1), (0, 1), (0, -1)):
-        shifted = np.roll(filled, shift, axis=axis)
-        take = empty & (shifted != 0)
-        filled[take] = shifted[take]
-        empty &= ~take
-    return filled
+def _building_icon(name):
+    return os.path.join(BUILDING_ICONS_DIR, f"{name}.png")
+
+
+def _hex(color):
+    return "#%02x%02x%02x" % tuple(color)
 
 
 def _edges(values):
