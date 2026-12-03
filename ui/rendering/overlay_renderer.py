@@ -2005,8 +2005,7 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
         surface.blit(final_surf, final_surf.get_rect(center=(sx, int(sy))))
         return
 
-    # Keep each donor's volunteers in their own stack. They remain visibly the
-    # donor's divisions even though combat and capture use their host side.
+    # One stack per owner.
     units_by_owner = {}
     for u in units:
         owner = u.get("owner", "Unclaimed")

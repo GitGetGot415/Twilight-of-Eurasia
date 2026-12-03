@@ -1,52 +1,29 @@
 """Everything the AI passes need to know about this turn, computed once.
 
-The strategy AI asks the same few questions over and over: how strong are these
-two nations along the border they share, who borders whom, who is holding land
-we have a claim on. Every one of those was a full sweep of map_data, and
-`ai_thinks_it_can_win` alone is three of them plus one per friendly and one per
-enemy nation. On a large map `_run_basic_proactive_ai` was paying for those
-thousands of times a turn, which is why the AI could not afford to think any
-harder than it did.
+The AI asks the same few questions over and over: how strong are two nations
+along the border they share, who borders whom, who holds whose cores. Each of
+those is a full sweep of map_data, so AIWorld does the sweep once and answers
+from the result. Its cached answers are identical to the `queries` functions
+they stand in for. The UI keeps calling queries.* directly.
 
-AIWorld does the sweeps once and answers from the result. Its cached query
-counterparts are identical to the `queries` functions they stand in for. War
-targeting also uses a bounded sea-neighbor index when no land front exists.
-The UI keeps calling queries.* directly; only the AI knows AIWorld exists.
-
-Validity: one turn, and only for the AI phases. Those queue actions into
-pending_diplomacy rather than moving units or transferring provinces, so
-nothing cached here can go stale underneath them. process_scripted_events,
-which *can* hand territory around, runs after every AI phase. The one thing
-that does change mid-pass is relation modifiers, so call invalidate_relations()
-after writing any.
-
-No requests, no google.genai -- stdlib, `data`, and the pure-Python deal
-valuation -- so it imports under Pyodide alongside the rest of the heuristic AI.
-
-Perception: the perceived_* answers are one country's estimate of another, for
-peace decisions. A country sees its own side exactly, sees enemy units on tiles
-it can see, and guesses the rest from public land. See perceived_military.
+Validity: one AI phase (turn_processor._prepare_day builds and clears it), or
+one call from elsewhere (for_screen). Relation modifiers are the one thing an
+AI pass changes underneath it, so call invalidate_relations() after writing
+any.
 """
 
-from data.state_access import world_for, session_for
-from data.world_nations import WorldNations
 import collections
-import random
 
 import data.constants as c
-from map_logic.ai import ai_tuning
 from data import queries
-from data.queries import supply
-from map_logic.system32 import movement_processor
-from map_logic.ai import ai_personality
-from map_logic.diplomacy import deal as deal_mod
+from data.state_access import world_for
+from data.world_nations import WorldNations
 
 
 class AIWorld:
-    """Per-turn snapshot of the map, with memoised strength/relation queries."""
+    """Snapshot of the map, with memoised strength/relation queries."""
 
-    def __init__(self, map_data, nation_data, id_to_province, total_turns=0,
-                 scenario_settings=None, *, current_date=None, context=None):
+    def __init__(self, map_data, nation_data, id_to_province, scenario_settings=None):
         self.map_data = map_data
         self.nation_data = nation_data
         if scenario_settings is None:
@@ -54,97 +31,49 @@ class AIWorld:
             scenario_settings = nation_data.world.scenario_settings if isinstance(nation_data, WorldNations) else {}
         self.scenario_settings = scenario_settings
         self.id_to_province = id_to_province
-        self.context = context if context is not None else (nation_data.world if isinstance(nation_data, WorldNations) else None)
-        self._relief_supply = None
-        self._allied_relief = {}
-        self.total_turns = total_turns
-        time_manager = nation_data.world.time_manager if isinstance(nation_data, WorldNations) else None
-        self.current_date = current_date or (time_manager.get_date_string() if time_manager is not None else None)
-
-        # Deterministic per-turn randomness for AI decisions. Module-level
-        # `random` stays where it is -- get_active_ai_nations shuffles with it
-        # and other callers depend on that -- so this only covers choices made
-        # through the world.
-        self.rng = random.Random(total_turns * 2654435761 + 1013904223)
 
         #: nation -> [province]. Every province with a truthy owner, including
         #: the unplayable pseudo-owners; callers filter as their query does.
         self.provs_by_owner = collections.defaultdict(list)
-        #: nation -> [(unit, province)].  The movement pass used to rebuild
-        #: this list by scanning every province once per AI nation.  Keep the
-        #: live dictionaries here, rather than copying units, so order writes
-        #: made later in the AI phase remain authoritative.
+        #: nation -> [(unit, province)]. The live dictionaries, not copies, so
+        #: order writes made later in the AI phase remain authoritative.
         self.units_by_owner = collections.defaultdict(list)
-        #: A stable view of the map for passes that only need to inspect a
-        #: subset of provinces.  The tuple is cheap to reuse and avoids
-        #: repeatedly materialising equivalent filtered lists.
-        self.all_provinces = tuple(map_data.values())
         self.water_provinces = []
-        self.coastal_provinces = []
-        self.combat_provinces = []
-        self.water_ids = set()
-        self.neighbor_ids = {
-            prov_id: [neighbor_id for neighbor_id in prov.get("neighbors", ())
-                      if neighbor_id in id_to_province]
-            for prov_id, prov in id_to_province.items()
-        }
         #: nation -> set of bordering nations, unplayable owners excluded
         #: (get_neighboring_nations drops them, so this must too).
         self.neighbors = collections.defaultdict(set)
         #: frozenset({a, b}) -> set of province ids forming their shared front.
         #: Both sides of the border, matching get_border_strength's zone.
         self.border_tiles = collections.defaultdict(set)
-        #: (holder, claimant) -> how many of holder's provinces claimant cores
-        #: or claims. Unfiltered: get_relation_score's claim penalty counts
-        #: every owner, while core_claim_targets drops the unplayable ones.
-        self.claim_pressure = collections.Counter()
+        #: (holder, corer) -> how many of holder's provinces are corer's cores.
+        #: Unfiltered: get_relation_score's dispute penalty counts every owner,
+        #: while core_claim_targets drops the unplayable ones.
+        self.disputes = collections.Counter()
         #: nation -> province ids that touch water / touch another living nation
         self.coast_tiles = collections.defaultdict(set)
         self.land_border_tiles = collections.defaultdict(set)
-        #: province ids where mutually hostile units are stacked
-        self.combat_tiles = set()
 
-        # Memo tables. _military is filled by the sweep itself rather than on
-        # demand -- every nation's total costs the same one pass -- so it has
-        # to exist before _sweep runs; the rest fill in lazily.
+        # Memo tables. _military is filled by the sweep itself, so it has to
+        # exist before _sweep runs; the rest fill in lazily.
         self._military = {}
         self._alliance = {}
         self._econ_power = {}
-        self._distraction = {}
         self._border_strength = {}
         self._relation = {}
-        self._reachable = {}
-        self._transit_distances = {}
         self._core_claim_targets = {}
-        self._economies = None
         self._visible = {}
-        self._land_value = {}
-        self._perceived_military = {}
-        self._perceived_econ = {}
-        self._perceived_ratio = {}
-        self._treaty_fronts = {}
         self._sweep()
-        self.border_graph = queries.build_national_border_graph(map_data, id_to_province)
-        self.sea_targets = queries.get_nearby_nations_across_water(map_data, id_to_province)
-
-    # ------------------------------------------------------------------
-    # Construction
-    # ------------------------------------------------------------------
 
     def _sweep(self):
         """The one pass over map_data that fills every index above."""
-        nation_data = self.nation_data
         id_to_province = self.id_to_province
 
-        for prov in self.all_provinces:
+        for prov in self.map_data.values():
             owner = prov.get("owner")
             prov_id = prov["id"]
 
             if queries.is_water_province(prov):
                 self.water_provinces.append(prov)
-                self.water_ids.add(prov_id)
-            if prov.get("is_coastal", False):
-                self.coastal_provinces.append(prov)
 
             for u in prov.get("units", []):
                 u_owner = u.get("owner")
@@ -154,13 +83,9 @@ class AIWorld:
                                                + sum(queries.calculate_unit_strength(member)
                                                      for member in queries.units_with_air_cargo([u])))
 
-            if queries.is_province_in_active_combat(prov, nation_data):
-                self.combat_tiles.add(prov_id)
-                self.combat_provinces.append(prov)
-
             for cored_by in prov.get("cores", []):
                 if owner and cored_by != owner:
-                    self.claim_pressure[(owner, cored_by)] += 1
+                    self.disputes[(owner, cored_by)] += 1
 
             if not owner:
                 continue
@@ -180,11 +105,7 @@ class AIWorld:
                 if not n_owner or n_owner == owner:
                     continue
 
-                # Both sides of the adjacency, matching get_border_strength's
-                # zone. Adding the far tile is redundant while neighbour lists
-                # are symmetric -- the sweep reaches it from its own side too --
-                # but it is what keeps the front complete if one ever isn't,
-                # and it is how the original builds the zone from one side.
+                # Both sides of the adjacency, matching get_border_strength's zone.
                 pair = frozenset((owner, n_owner))
                 self.border_tiles[pair].add(prov_id)
                 self.border_tiles[pair].add(n_id)
@@ -193,33 +114,12 @@ class AIWorld:
                     self.land_border_tiles[owner].add(prov_id)
                     self.neighbors[owner].add(n_owner)
 
-        # Claims are stored per nation as province id lists, so they are
-        # cheaper to fold in from the other direction than to look up per tile.
-        for nation, data in nation_data.items():
-            if not isinstance(data, dict):
-                continue
-            for prov_id in data.get("claims", []):
-                prov = id_to_province.get(prov_id)
-                if not prov:
-                    continue
-                owner = prov.get("owner")
-                # A core on the same tile already counted this pair, and
-                # get_relation_score counts a tile once however it qualifies.
-                if owner and owner != nation and nation not in prov.get("cores", []):
-                    self.claim_pressure[(owner, nation)] += 1
-
     # ------------------------------------------------------------------
     # Strength
     # ------------------------------------------------------------------
 
     def military(self, nation):
-        """queries.get_military_strength, totalled for every nation in one sweep.
-
-        The query scans the whole map per nation asked about, and
-        alliance_strength asks about every friendly nation in turn, so a single
-        can-we-win check used to cost a sweep per member of both alliances.
-        Summing per owner as the sweep goes makes all of them one pass.
-        """
+        """queries.get_military_strength, totalled for every nation in one sweep."""
         return self._military.get(nation, 0)
 
     def alliance_strength(self, nation):
@@ -237,16 +137,6 @@ class AIWorld:
         if cached is None:
             cached = queries.get_economic_power(nation, self.nation_data)
             self._econ_power[nation] = cached
-        return cached
-
-    def enemy_distraction(self, nation):
-        """queries.get_combined_enemy_strength -- how busy this nation already is."""
-        cached = self._distraction.get(nation)
-        if cached is None:
-            cached = sum(self.military(enemy)
-                         for enemy in queries.get_enemies(nation, self.nation_data)
-                         if enemy in self.nation_data and enemy not in c.UNPLAYABLE_NATIONS)
-            self._distraction[nation] = cached
         return cached
 
     def border_strength(self, nation_a, nation_b):
@@ -268,43 +158,19 @@ class AIWorld:
         self._border_strength[(nation_b, nation_a)] = (result[1], result[0])
         return result
 
-    def _front_strength(self, prov_ids, evaluating_nation, opposing_nation, viewer=None):
-        friendly = queries.get_all_friendly_nations(evaluating_nation, self.nation_data)
-        return self._strength_on_front(prov_ids, friendly, {opposing_nation}, viewer=viewer)
-
-    def treaty_front_strength(self, viewer, mine, theirs):
-        """Perceived strength where the actual sides of a treaty face each other."""
-        friendly, opposing = frozenset(mine), frozenset(theirs)
-        key = (viewer, friendly, opposing)
-        if key not in self._treaty_fronts:
-            tiles = set()
-            for ours in friendly:
-                for foe in opposing:
-                    if queries.are_at_war(ours, foe, self.nation_data):
-                        tiles.update(self.border_tiles.get(frozenset((ours, foe)), ()))
-            self._treaty_fronts[key] = (
-                self._strength_on_front(tiles, friendly, opposing, viewer=viewer),
-                self._strength_on_front(tiles, opposing, friendly, viewer=viewer),
-            )
-        return self._treaty_fronts[key]
-
-    def _strength_on_front(self, prov_ids, friendly, opposing, *, viewer=None):
-        """Count the combat front and relief from the specified countries."""
+    def _front_strength(self, prov_ids, evaluating_nation, opposing_nation):
+        """evaluating_nation's side's strength on these tiles against opposing_nation."""
         nation_data = self.nation_data
-        visible = self.visible_provinces(viewer) if viewer is not None else None
+        friendly = queries.get_all_friendly_nations(evaluating_nation, nation_data)
         strength = 0
 
         for prov_id in prov_ids:
             prov = self.id_to_province.get(prov_id)
             if not prov:
                 continue
-            if visible is not None and prov_id not in visible:
-                continue
 
             units = prov.get("units", [])
-            friendly_units = [u for u in units if u.get("owner") in friendly
-                              and (visible is None
-                                   or queries.is_unit_visible_to(u, viewer, prov, nation_data))]
+            friendly_units = [u for u in units if u.get("owner") in friendly]
             top_units = queries.get_front_and_relief(
                 friendly_units, terrain=prov.get("terrain"))
 
@@ -313,386 +179,66 @@ class AIWorld:
                 owner = u.get("owner")
                 for other_u in units:
                     other_owner = other_u.get("owner")
-                    if (other_owner not in opposing and queries.are_at_war(owner, other_owner, nation_data)
-                            and (visible is None or queries.is_unit_visible_to(other_u, viewer, prov, nation_data))):
+                    if other_owner != opposing_nation and queries.are_at_war(owner, other_owner, nation_data):
                         base_str *= c.AI_BORDER_DISTRACTION_MULTIPLIER
                         break
                 strength += base_str
 
         return strength
 
-    def power_ratio(self, ai_nation, target_nation):
-        """The two quantities ai_thinks_it_can_win thresholds, as numbers.
-
-        Returns (border_ratio, global_ratio). The booleans that gate war today
-        are just these two against AI_WAR_STRENGTH_THRESHOLD and
-        AI_GLOBAL_STRENGTH_THRESHOLD; exposing the ratios lets a caller reason
-        in degrees instead of a yes/no. Phase 3's war_desire is the first
-        caller that needs that.
-        """
-        my_border, target_border = self.border_strength(ai_nation, target_nation)
-        target_border = max(1, target_border)
-
-        my_total = (self.alliance_strength(ai_nation)
-                    + self.econ_power(ai_nation) / 100.0
-                    + self.enemy_distraction(target_nation) * c.AI_ENEMY_DISTRACTION_WEIGHT)
-        target_total = max(1.0, self.alliance_strength(target_nation)
-                           + self.econ_power(target_nation) / 100.0)
-
-        return my_border / target_border, my_total / target_total
-
-    # ------------------------------------------------------------------
-    # Perception: one country's view of another, for peace decisions
-    # ------------------------------------------------------------------
-
     def visible_provinces(self, viewer):
-        """Province ids `viewer` sees this turn, or None when it sees everything."""
+        """Province ids `viewer` sees, or None when it sees everything."""
         if viewer not in self._visible:
             # This builds the same view a player's map uses, so the AI sees no more and no less.
             self._visible[viewer] = queries.viewer_visible_provinces(self, viewer)
         return self._visible[viewer]
-
-    def land_value(self, nation):
-        """What a country's territory is worth, from the public map alone."""
-        cached = self._land_value.get(nation)
-        if cached is None:
-            cached = sum(deal_mod.tile_value(prov) for prov in self.provs_by_owner.get(nation, ()))
-            self._land_value[nation] = cached
-        return cached
-
-    def _knows_exactly(self, viewer, nation):
-        """A country sees its own side; with fog off it sees everyone."""
-        return (nation == viewer
-                or nation in queries.get_all_friendly_nations(viewer, self.nation_data)
-                or self.visible_provinces(viewer) is None)
-
-    def _guess_scale(self, viewer):
-        """How far the viewer's temperament bends a guess about what it cannot see.
-
-        Cautious countries assume the worst about hidden armies and aggressive
-        ones assume the best, by AI_PERCEPTION_SKEW per unit of difference.
-        """
-        person = ai_personality.get(self.nation_data, viewer, self.scenario_settings)
-        return max(0.0, 1.0 + ai_tuning.AI_PERCEPTION_SKEW
-                   * (person.get("caution", 0.5) - person.get("aggression", 0.5)))
-
-    def _hidden_land_share(self, viewer, nation):
-        """The share of `nation`'s land value the viewer cannot see."""
-        total = self.land_value(nation)
-        if total <= 0:
-            return 0.0
-        visible = self.visible_provinces(viewer)
-        hidden = sum(deal_mod.tile_value(prov) for prov in self.provs_by_owner.get(nation, ())
-                     if prov["id"] not in visible)
-        return hidden / total
-
-    def perceived_military(self, viewer, nation):
-        """`viewer`'s estimate of `nation`'s army.
-
-        Exact for the viewer's own side, and for everyone when fog of war is off.
-        Otherwise: the strength of the units the viewer can actually see, plus a
-        guess for the land it cannot. The guess assumes the other country is as
-        militarized, per unit of land value, as the viewer is itself, scaled by
-        the viewer's temperament (_guess_scale). No randomness: two countries
-        disagree because they see different things and think differently.
-        """
-        if self._knows_exactly(viewer, nation):
-            return self.military(nation)
-        key = (viewer, nation)
-        cached = self._perceived_military.get(key)
-        if cached is None:
-            visible = self.visible_provinces(viewer)
-            seen = sum(queries.calculate_unit_strength(member)
-                       for unit, prov in self.units_by_owner.get(nation, ())
-                       if prov["id"] in visible
-                       and queries.is_unit_visible_to(unit, viewer, prov, self.nation_data)
-                       for member in queries.units_with_air_cargo([unit]))
-            per_land = self.military(viewer) / max(1.0, self.land_value(viewer))
-            guess = (self.land_value(nation) * per_land * self._guess_scale(viewer)
-                     * self._hidden_land_share(viewer, nation))
-            cached = seen + guess
-            self._perceived_military[key] = cached
-        return cached
-
-    def perceived_econ(self, viewer, nation):
-        """`viewer`'s estimate of `nation`'s economic power. Stockpiles are private.
-
-        Exact where perceived_military is exact. Otherwise the viewer assumes
-        the other country's economy matches its own per unit of land value.
-        """
-        if self._knows_exactly(viewer, nation):
-            return self.econ_power(nation)
-        key = (viewer, nation)
-        cached = self._perceived_econ.get(key)
-        if cached is None:
-            cached = (self.land_value(nation) * self.econ_power(viewer)
-                      / max(1.0, self.land_value(viewer)))
-            self._perceived_econ[key] = cached
-        return cached
-
-    def perceived_power_ratio(self, viewer, enemy):
-        """power_ratio as `viewer` sees it: (border_ratio, global_ratio).
-
-        The viewer's own side is exact. Every other country's army and economy
-        is the viewer's estimate, and the enemy's front counts only the units
-        the viewer can see on it. power_ratio itself stays exact, because war
-        declarations and other strategy still read it.
-        """
-        key = (viewer, enemy)
-        cached = self._perceived_ratio.get(key)
-        if cached is not None:
-            return cached
-
-        tiles = self.border_tiles.get(frozenset((viewer, enemy)), ())
-        my_border = self.border_strength(viewer, enemy)[0]
-        target_border = max(1, self._front_strength(tiles, enemy, viewer, viewer=viewer))
-
-        enemy_side = queries.get_all_friendly_nations(enemy, self.nation_data)
-        enemy_distraction = sum(self.perceived_military(viewer, other)
-                                for other in queries.get_enemies(enemy, self.nation_data)
-                                if other in self.nation_data and other not in c.UNPLAYABLE_NATIONS)
-        my_total = (self.alliance_strength(viewer)
-                    + self.econ_power(viewer) / 100.0
-                    + enemy_distraction * c.AI_ENEMY_DISTRACTION_WEIGHT)
-        target_total = max(1.0, sum(self.perceived_military(viewer, member) for member in enemy_side)
-                           + self.perceived_econ(viewer, enemy) / 100.0)
-
-        cached = (my_border / target_border, my_total / target_total)
-        self._perceived_ratio[key] = cached
-        return cached
-
-    def war_power_ratio(self, ai_nation, target_nation):
-        """Use overall power when a nearby sea target has no shared land front."""
-        border_ratio, global_ratio = self.power_ratio(ai_nation, target_nation)
-        if (target_nation not in self.neighbors[ai_nation]
-                and target_nation in self.sea_targets.get(ai_nation, {})):
-            return global_ratio, global_ratio
-        return border_ratio, global_ratio
-
-    def war_targets(self, nation):
-        """Countries next door by land or a short navigable sea crossing."""
-        return self.neighbors[nation] | self.sea_targets.get(nation, {}).keys()
-
-    def is_weaker_neighbor(self, ai_nation, target_nation):
-        """queries.is_weaker_neighbor -- note this one ignores the border and distraction."""
-        my_total = self.alliance_strength(ai_nation) + self.econ_power(ai_nation) / 100.0
-        target_total = max(1.0, self.alliance_strength(target_nation)
-                           + self.econ_power(target_nation) / 100.0)
-        return target_total < (my_total * c.AI_WEAK_NEIGHBOR_STRENGTH_RATIO)
 
     # ------------------------------------------------------------------
     # Diplomacy
     # ------------------------------------------------------------------
 
     def relation(self, nation_a, nation_b):
-        """Use the shared score with the world snapshot's indexed claim count."""
+        """queries.get_relation_score, with the snapshot's dispute count."""
         if nation_a == nation_b:
             return 0
 
         key = (nation_a, nation_b)
         cached = self._relation.get(key)
-        if cached is not None:
-            return cached
-
-        contested = self.claim_pressure[(nation_b, nation_a)] + self.claim_pressure[(nation_a, nation_b)]
-        score = queries.get_relation_score(nation_a, nation_b, self.nation_data, claim_count=contested)
-
-        self._relation[key] = score
-        return score
+        if cached is None:
+            contested = self.disputes[(nation_b, nation_a)] + self.disputes[(nation_a, nation_b)]
+            cached = queries.get_relation_score(nation_a, nation_b, self.nation_data, disputes=contested)
+            self._relation[key] = cached
+        return cached
 
     def invalidate_relations(self):
         """Drops memoised relation scores after a pass writes temp_modifiers."""
         self._relation.clear()
 
     def core_claim_targets(self, nation):
-        """queries.get_nations_holding_our_cores_or_claims."""
+        """Playable countries holding some of nation's cores."""
         cached = self._core_claim_targets.get(nation)
         if cached is None:
-            cached = {holder for (holder, claimant), count in self.claim_pressure.items()
-                      if claimant == nation and count > 0
+            cached = {holder for (holder, corer), count in self.disputes.items()
+                      if corer == nation and count > 0
                       and holder != nation and holder not in c.UNPLAYABLE_NATIONS}
             self._core_claim_targets[nation] = cached
         return cached
-
-    def reachable(self, nation_a, target_nation):
-        """queries.is_nation_reachable, reusing the prebuilt border graph."""
-        key = (nation_a, target_nation)
-        cached = self._reachable.get(key)
-        if cached is None:
-            cached = queries.is_nation_reachable(nation_a, target_nation, self.map_data,
-                                                 self.id_to_province, self.nation_data,
-                                                 borders=self.border_graph)
-            self._reachable[key] = cached
-        return cached
-
-    def allied_relief_value(self, nation, contested):
-        """Estimate the value of homeland nearby, supplied faction forces can retake."""
-        if self.context is None:
-            return 0.0
-        key = (nation, frozenset(contested))
-        if key in self._allied_relief:
-            return self._allied_relief[key]
-
-        data = self.nation_data
-        faction = queries.get_country_faction(nation, data)
-        allies = set(queries.get_faction_members(faction, data)) - {nation}
-        visible = self.visible_provinces(nation)
-        contested = {tile: prov for tile, prov in contested.items() if tile in visible}
-        attackers = collections.defaultdict(list)
-        library = queries.get_unit_library(self.context)
-        if allies and contested and self._relief_supply is None:
-            self._relief_supply = supply.SupplySnapshot(self.context)
-
-        for ally in sorted(allies):
-            targets = {tile for tile, prov in contested.items()
-                       if queries.are_at_war(ally, prov["owner"], data)
-                       and queries.get_faction_core_transfer_target(ally, prov, data) == nation}
-            if not targets:
-                continue
-            for unit, origin in self.units_by_owner.get(ally, ()):
-                if (origin["id"] not in visible or unit.get("health", 0) <= 0
-                        or unit.get("type", "").startswith("Convoy")
-                        or not movement_processor.is_land_unit(unit, library)):
-                    continue
-                status = self._relief_supply.status(unit)
-                if status is None or status.readiness <= 0:
-                    continue
-                max_steps = int(supply.unit_movement_speed(unit, supply=self._relief_supply)
-                                * ai_tuning.AI_PEACE_ALLIED_RELIEF_TURNS)
-                routes = queries.find_unit_move_paths_to_destinations(
-                    unit, origin, targets, self.id_to_province, data, context=self.context, max_steps=max_steps)
-                if routes:
-                    tile = min(routes, key=lambda candidate: (len(routes[candidate]), candidate))
-                    attackers[tile].append((unit, status.readiness))
-
-        recovered = 0.0
-        for tile, forces in attackers.items():
-            province = contested[tile]
-            readiness = {id(unit): fraction for unit, fraction in forces}
-            front = queries.get_front_and_relief([unit for unit, _ in forces], terrain=province.get("terrain"))
-            attack = sum(queries.calculate_unit_strength(unit) * readiness[id(unit)] for unit in front)
-            defenders = [unit for unit in province.get("units", ())
-                         if unit.get("health", 0) > 0 and queries.are_at_war(nation, unit.get("owner"), data)
-                         and queries.is_unit_visible_to(unit, nation, province, data)]
-            defense = sum(queries.calculate_unit_strength(unit)
-                          for unit in queries.get_front_and_relief(defenders, terrain=province.get("terrain")))
-            if attack > defense:
-                recovered += (deal_mod.tile_value_between(province, nation, None, data)
-                              * attack / (attack + defense))
-        self._allied_relief[key] = recovered
-        return recovered
-
-    def homeland_border_threatened(self, nation, enemy):
-        """Visible ground combat strength across a border with our core land."""
-        visible = self.visible_provinces(nation)
-        data = self.nation_data
-        library = queries.get_unit_library(data)
-        defenders = queries.get_all_friendly_nations(nation, data)
-        own_tiles, enemy_tiles = set(), set()
-        for province in self.provs_by_owner[nation]:
-            if province["id"] in self.water_ids or nation not in province.get("cores", ()):
-                continue
-            adjacent = [tile for tile in self.neighbor_ids[province["id"]]
-                        if tile in visible and tile not in self.water_ids
-                        and self.id_to_province[tile].get("owner") == enemy]
-            if adjacent:
-                own_tiles.add(province["id"])
-                enemy_tiles.update(adjacent)
-
-        def strength(tiles, owners):
-            return sum(queries.calculate_unit_strength(unit)
-                       for tile in tiles for unit in self.id_to_province[tile].get("units", ())
-                       if unit.get("owner") in owners and unit.get("health", 0) > 0
-                       and not unit.get("naval_unit") and not unit.get("type", "").startswith("Convoy")
-                       and not any(library.get(unit.get("type"), {}).get(tag) for tag in ("air_role", "naval_unit"))
-                       and queries.is_unit_visible_to(unit, nation, self.id_to_province[tile], data))
-
-        return strength(enemy_tiles, {enemy}) > strength(own_tiles, defenders)
-
-    def _enemy_perimeter(self, enemy):
-        return {neighbor for province in self.provs_by_owner[enemy]
-                for neighbor in self.neighbor_ids[province["id"]]
-                if self.id_to_province[neighbor].get("owner") != enemy}
-
-    def can_reach_enemy_front(self, nation, enemy):
-        return any(tile in self._transit_routes(nation, None) for tile in self._enemy_perimeter(enemy))
-
-    def access_improves_route(self, nation, grantor, enemy):
-        """Compare routes to the enemy's perimeter with and without passage."""
-        targets = self._enemy_perimeter(enemy)
-        if not targets:
-            return False
-        existing = self._transit_routes(nation, None)
-        proposed = self._transit_routes(nation, grantor)
-        old_distance = min((existing[tile] for tile in targets if tile in existing), default=float("inf"))
-        return any(proposed.get(tile, float("inf")) < old_distance for tile in targets)
-
-    def _transit_routes(self, nation, grantor):
-        """Distances from our land through permitted land and connected coastal water."""
-        key = (nation, grantor, getattr(getattr(self.nation_data, "world", None), "diplomacy_revision", 0))
-        if key in self._transit_distances:
-            return self._transit_distances[key]
-        enemies = set(queries.get_enemies(nation, self.nation_data))
-        starts = [province["id"] for province in self.provs_by_owner[nation]
-                  if province["id"] not in self.water_ids]
-        distances = dict.fromkeys(starts, 0)
-        frontier = collections.deque(starts)
-        while frontier:
-            current = frontier.popleft()
-            current_province = self.id_to_province[current]
-            for tile in self.neighbor_ids[current]:
-                if tile in distances:
-                    continue
-                province = self.id_to_province[tile]
-                owner = province.get("owner")
-                if tile in self.water_ids:
-                    legal = province.get("terrain") in c.OCEAN_TERRAINS and (
-                        current in self.water_ids or current_province.get("is_coastal"))
-                else:
-                    legal = (owner not in enemies and (owner == grantor or
-                             queries.can_land_units_enter(nation, province, self.nation_data))
-                             and (current not in self.water_ids or province.get("is_coastal")))
-                if legal:
-                    distances[tile] = distances[current] + 1
-                    frontier.append(tile)
-        self._transit_distances[key] = distances
-        return distances
-
-    # ------------------------------------------------------------------
-    # Economy
-    # ------------------------------------------------------------------
-
-    @property
-    def economies(self):
-        """Share one economy sweep across diplomacy and strategic decisions."""
-        if self._economies is None:
-            self._economies = queries.calculate_all_economies(self.map_data, self.nation_data)
-        return self._economies
 
 
 def build(context):
     """Snapshots the map for this turn's AI passes."""
     world_state = world_for(context)
-    total_turns = 0
-    time_manager = world_state.time_manager
-    if time_manager is not None:
-        total_turns = queries.get_total_turns(time_manager)
-
-    return AIWorld(world_state.map_data, world_state.nation_data,
-                   world_state.id_to_province, total_turns,
-                   scenario_settings=world_state.scenario_settings,
-                   current_date=time_manager.get_date_string() if time_manager is not None else None,
-                   context=context)
+    return AIWorld(world_state.map_data, world_state.nation_data, world_state.id_to_province,
+                   scenario_settings=world_state.scenario_settings)
 
 
 def for_screen(context):
     """This turn's snapshot, or a throwaway one if the caller is outside a turn.
 
     _prepare_day builds the shared snapshot and clears it again afterwards, so
-    an AI pass invoked from anywhere else -- Automate This Turn runs three of
-    them straight off a button -- would otherwise find nothing there. Building
-    one on the spot costs a sweep, which is still what the code did before the
-    cache existed, and keeps every AI entry point callable on its own.
+    an AI pass invoked from anywhere else -- a player's request answered by an
+    AI, or a scripted event -- would otherwise find nothing there. Building one
+    on the spot costs a sweep.
     """
     world = context.ai_world
     return world if world is not None else build(context)

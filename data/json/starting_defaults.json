@@ -21,7 +21,6 @@
         "use_default_other": true,
         "building_stat_overrides": {},
         "free_repairs": false,
-        "surprise_attack": false,
         "disable_factions": false,
         "battle_royale": false,
         "bounce_tiebreaker": false,

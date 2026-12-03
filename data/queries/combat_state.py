@@ -7,12 +7,8 @@ from data import queries
 
 
 def get_unit_combat_owner(unit):
-    """The diplomatic side a unit temporarily fights for.
-
-    Volunteer units retain their donor in ``owner`` for commands and vision,
-    while their host supplies their movement, combat, and capture allegiance.
-    """
-    return unit.get("volunteer_host") or unit.get("owner", "")
+    """The side a unit fights for: its owner."""
+    return unit.get("owner", "")
 
 
 def is_province_in_active_combat(province, nation_data):

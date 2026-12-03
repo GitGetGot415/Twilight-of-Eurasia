@@ -40,15 +40,14 @@ class Puppets_Screen(Screen):
     NAME_HEIGHT = 64
     HEADER_FLAG_SIZE = (72, 48)
     HEADER_FLAG_GAP = 16
-    STATUS_HEIGHT = 26
     RESOURCE_TOP = 146
     RESOURCE_ROW_HEIGHT = 56
     SLIDER_WIDTH = 320
     RESOURCE_TOTAL_GAP = 24
     ACTIONS = (
-        ("Release", "RELEASE_PUPPET", "orange", "queue_release"),
-        ("Annex", "ANNEX_PUPPET", "red", "queue_annex"),
-        ("Take Puppets", "TAKE_PUPPETS", "purple", "queue_take_puppets"),
+        ("Release", "RELEASE_PUPPET", "orange", "release"),
+        ("Annex", "ANNEX_PUPPET", "red", "annex"),
+        ("Take Puppets", "TAKE_PUPPETS", "purple", "take_puppets"),
     )
 
     def __init__(self, map_screen=None):
@@ -197,13 +196,6 @@ class Puppets_Screen(Screen):
         info = f"{data.get('puppet_type', c.PUPPET_TYPE_AUTONOMOUS)} | Subjects: {subject_count}"
         self.detail_surface.blit(font.render(info, True, c.COLOR_GOLD_HIGHLIGHT if integrated else c.UI_TEXT_LIGHT),
                                  (0, self.NAME_HEIGHT))
-        pending, turns = queries.get_diplomatic_status(self.player, subject, self.map_screen.world.nation_data)
-        if pending:
-            status = "Pending: " + pending.replace("_", " ").title()
-            if turns:
-                status += f" ({turns} turns)"
-            self.detail_surface.blit(font.render(fit_text(status, font, detail.width), True, c.UI_TEXT_MUTED),
-                                     (0, self.NAME_HEIGHT + self.STATUS_HEIGHT))
 
         if integrated:
             siphon = queries.get_siphon_rates(data)
@@ -219,11 +211,9 @@ class Puppets_Screen(Screen):
         action_width = (detail.width - self.CONTROL_GAP) // 2
         actions_top = detail.bottom - 2 * self.CONTROL_HEIGHT - self.CONTROL_GAP
         for index, (label, action, color, method) in enumerate(self.ACTIONS):
-            undo = action is not None and pending == action
-            text = ("Undo Take" if action == "TAKE_PUPPETS" else "Undo " + label) if undo else label
             button = Button(detail.left + (index % 2) * (action_width + self.CONTROL_GAP),
                             actions_top + (index // 2) * (self.CONTROL_HEIGHT + self.CONTROL_GAP),
-                            (action_width, self.CONTROL_HEIGHT), color, text,
+                            (action_width, self.CONTROL_HEIGHT), color, label,
                             lambda callback=getattr(self, method), nation=subject: callback(nation))
             allowed = self.owns_subject(subject, integrated=label != "Release")
             if action == "TAKE_PUPPETS":
@@ -271,21 +261,23 @@ class Puppets_Screen(Screen):
                 self.list_rect.height - row_top - self.ROW_HEIGHT))
         self.refresh_ui()
 
-    def queue_annex(self, puppet):
+    def annex(self, puppet):
         if not self.can_edit_subject(puppet, integrated=True):
             return
-        self.queue_diplomacy_action(puppet, "ANNEX_PUPPET")
+        self._projection = None
+        self.diplomacy_action(puppet, "ANNEX_PUPPET")
 
-    def queue_take_puppets(self, puppet):
+    def take_puppets(self, puppet):
         if (not self.can_edit_subject(puppet, integrated=True)
                 or not self.map_screen.world.nation_data[puppet].get("puppets")):
             return
-        self.queue_diplomacy_action(puppet, "TAKE_PUPPETS")
+        self.diplomacy_action(puppet, "TAKE_PUPPETS")
 
-    def queue_release(self, puppet):
+    def release(self, puppet):
         if not self.can_edit_subject(puppet):
             return
-        self.queue_diplomacy_action(puppet, "RELEASE_PUPPET")
+        self._projection = None
+        self.diplomacy_action(puppet, "RELEASE_PUPPET")
 
     def open_create_puppet(self):
         if (not self.can_edit()

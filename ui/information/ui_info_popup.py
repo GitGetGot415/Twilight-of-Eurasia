@@ -1,8 +1,7 @@
 import pygame
 import data.constants as c
 from data import queries
-from map_logic.diplomacy import guarantees
-from map_logic.diplomacy import military_attaches
+from map_logic.diplomacy import guarantees, peace
 from ui.bars import ui_bars
 from ui.widgets.text_utils import fit_text
 from ui.widgets.ui_elements import draw_pixel_panel
@@ -45,14 +44,13 @@ RELATION_FACTORS = {
 TEMPORARY_RELATION_FACTORS = {
     "recent_war": "Recent war",
     "recent_faction": "Recent faction departure",
-    "deposed": "Deposed as faction leader",
     "removed_cores": "Removed cores",
     "general": "General opinion",
 }
 
 
 def _relation_factor_text(kind, detail):
-    if kind == "claims":
+    if kind == "disputes":
         return f"Disputed provinces ({detail})"
     if kind == "temporary":
         name, entry = detail
@@ -157,6 +155,19 @@ def draw_relation_indicators(map_screen, surface):
         _draw_relation_breakdown(surface, font, opinions[hovered])
 
 
+#: (country, presentation revision, diplomacy revision) -> surrender progress.
+#: Counting it sweeps the map, so it is not redone every frame.
+_surrender_cache = {}
+
+
+def _surrender_progress(map_screen, country):
+    key = (country, map_screen._presentation_cache_revision, map_screen.world.diplomacy_revision)
+    if key not in _surrender_cache:
+        _surrender_cache.clear()
+        _surrender_cache[key] = peace.surrender_progress(map_screen.world, country)
+    return _surrender_cache[key]
+
+
 def draw_unit_info(map_screen, surface):
     map_screen.scroll_state("diplomatic").content_rect = None
     if not map_screen.selected_province:
@@ -208,19 +219,15 @@ def draw_unit_info(map_screen, surface):
                                  (dip_rect.x + 10, y_offset))
                     y_offset += 20
 
-            hosts = military_attaches.hosts_for(owner, map_screen.world.nation_data)
-            observers = military_attaches.attaches_from(owner, map_screen.world.nation_data)
-            for label, color, nations in (
-                    ("Military Attachés With:", (255, 180, 100), hosts),
-                    ("Hosts Attachés From:", (255, 210, 150), observers)):
-                if not nations:
-                    continue
-                surface.blit(map_screen.small_font.render(label, True, color),
+            wargoals = map_screen.world.nation_data.get(owner, {}).get("wargoals", {})
+            if wargoals:
+                surface.blit(map_screen.small_font.render("War Goals Against:", True, (255, 180, 100)),
                              (dip_rect.x + 10, y_offset))
                 y_offset += 20
-                for nation in nations:
-                    display = map_screen.world.nation_data.get(nation, {}).get("name", nation)
-                    surface.blit(map_screen.small_font.render(f" - {display}", True,
+                for target, days in wargoals.items():
+                    display = map_screen.world.nation_data.get(target, {}).get("name", target)
+                    state = "justified" if days <= 0 else f"{days} days left"
+                    surface.blit(map_screen.small_font.render(f" - {display} ({state})", True,
                                                               c.UI_TEXT_LIGHT),
                                  (dip_rect.x + 10, y_offset))
                     y_offset += 20
@@ -265,6 +272,13 @@ def draw_unit_info(map_screen, surface):
                     w_disp = map_screen.world.nation_data.get(w, {}).get("name", w)
                     surface.blit(map_screen.small_font.render(f" - {w_disp}", True, c.UI_TEXT_LIGHT), (dip_rect.x + 10, y_offset))
                     y_offset += 20
+                # How close the country is to capitulating: the share of its
+                # pre-war land its enemies hold, against the share that ends it.
+                lost = _surrender_progress(map_screen, owner)
+                surface.blit(map_screen.small_font.render(
+                    f"Land lost: {lost:.0%} / {peace.CAPITULATE_AT:.0%}", True, (255, 100, 100)),
+                    (dip_rect.x + 10, y_offset))
+                y_offset += 20
 
             # Truces don't show up anywhere else, but they're the reason a
             # recent enemy can't be attacked again yet.

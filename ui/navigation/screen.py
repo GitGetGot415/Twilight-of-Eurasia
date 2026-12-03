@@ -8,7 +8,7 @@ from ui.bars import ui_bars
 
 from ui.information import feedback_text
 from ui.panels import turn_progress
-from map_logic.diplomacy import diplomacy_processor
+from map_logic.diplomacy import actions
 from ui.widgets.scroll_state import ScrollPaneOwner
 from ui.widgets import text_utils
 from ui.widgets.ui_elements import Button, TextField, make_back_button
@@ -665,17 +665,11 @@ class Screen(ScrollPaneOwner):
         if self.map_screen:
             feedback_text.draw_feedback(self.map_screen, surface)
 
-    def queue_diplomacy_action(self, target, action, params=""):
-        """Toggles a queued diplomatic action and rebuilds this screen.
-
-        Every "queue this for next turn" button on a map-layered screen does
-        the same three things -- toggle, report the returned message, refresh --
-        and each one used to spell them out. They now use the same diplomacy owner.
-        """
-        msg = diplomacy_processor.toggle_diplomacy_action(
-            self.map_screen.world.nation_data, self.map_screen.session.player_country,
-            target, action, params)
-        self.map_screen.show_feedback(msg)
+    def diplomacy_action(self, target, action):
+        """Takes a diplomatic action now, reports what happened and rebuilds this screen."""
+        _done, message = actions.perform(self.map_screen, self.map_screen.session.player_country, target, action)
+        self.map_screen.show_feedback(message)
+        self.map_screen.refresh_diplomacy_maps(land=action in ("ANNEX_PUPPET", "RELEASE_PUPPET"))
         self.refresh_ui()
 
     def additional_draw(self, surface):

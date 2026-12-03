@@ -150,9 +150,6 @@ DEFAULT_FOG_OF_WAR_STRENGTH = get_starting_value("scenario_settings.json", "fog_
 # --- CASUS BELLI ---
 DEFAULT_CASUS_BELLI = get_starting_value("scenario_settings.json", "casus_belli_required")
 
-# --- SURPRISE ATTACK ---
-DEFAULT_SURPRISE_ATTACK = get_starting_value("scenario_settings.json", "surprise_attack")
-
 # --- SCRIPTED EVENTS & AI ---
 DEFAULT_USE_SCRIPTED_EVENTS = get_starting_value("game_setup", "use_scripted_events")
 DEFAULT_USE_FOCUS_TREES = get_starting_value("game_setup", "use_focus_trees")
@@ -283,95 +280,13 @@ DEFAULT_EQUIPMENT_YEAR = 1992
 DATED_UNIT_RESEARCH_TRACKS = ("infantry_type", "cavalry", "militia", "artillery")
 
 # ==========================================
-# WARGOALS & PEACE TREATIES
+# TRUCES
 # ==========================================
 
-CLAIM_TURN_CORE = 1
-CLAIM_TURN_NON_CORE = 2
-
-WARGOAL_TAKE_CLAIMS = "Take Claims"
-WARGOAL_NO_CB = "No Casus Belli"
-WARGOAL_INDEPENDENCE = "Independence"
-WARGOAL_PREEMPTIVE = "Preemptive"
-
-PEACE_SURRENDER = "Surrender"
-PEACE_WHITE_PEACE = "Ceasefire"
-PEACE_DEMAND_CLAIMS = "Demand Claims"
 DEFAULT_TRUCE_TURNS = get_starting_value("scenario_settings.json", "truce_turns")
 MIN_TRUCE_TURNS = 0
 MAX_TRUCE_TURNS = 12
 TRUCE_TURNS = DEFAULT_TRUCE_TURNS
-
-# ==========================================
-# DEAL VALUATION
-# ==========================================
-# What each clause of an itemized deal is worth, in one shared currency, so a
-# demand for six provinces and a demand for two thousand tons of fuel can be
-# compared against the same leverage number. The scale is arbitrary -- only the
-# ratios between these matter.
-
-#: How long a covering note attached to an offer may be, and how many names a
-#: roster prints before it gives up and says "+N more". Both exist because a
-#: bloc-wide treaty has to fit on one screen: the panel title used to join both
-#: sides' full membership and ran off both edges of the window at once.
-DEAL_NOTE_MAX_LEN = 160
-DEAL_NAMES_SHOWN = 3
-
-DEAL_VALUE_TILE_BASE = 250.0        # a bare province with nothing on it
-DEAL_VALUE_BUILDING = 120.0         # per building standing on it
-DEAL_VALUE_RESOURCE_UNIT = 40.0     # per point of any NATURAL_RESOURCE_OUTPUTS deposit
-
-# A nation's own core land is worth far more to it than land it merely holds,
-# and land the receiver already has a claim on is cheaper to ask for -- which is
-# the whole remaining job of the claims system now that it no longer gates the
-# peace screen's buttons.
-DEAL_VALUE_CORE_MULT = 2.0
-DEAL_VALUE_CLAIM_MULT = 0.5
-DEAL_VALUE_OCCUPIED_MULT = 0.6      # already under the receiver's guns
-
-#: What a point of stockpile is worth beside a province, at the peace table only
-#: -- the AI's *trade* pricing is the separate scarcity-based
-#: ai_unit_eval.resource_prices and is not affected by this.
-#:
-#: Quartered from 0.08/0.2/0.12. A stockpile is a short-term gain and a province
-#: is a permanent one, and the old table did not say so: a demand summed land and
-#: goods into one figure, so on the save these were measured from, the German
-#: treasury of 33,000 materials read as 34% of the Netherlands -- about five of
-#: its core provinces -- and 14% of Hungary. A bare province now costs about
-#: 12,500 materials, which is more than most nations hold.
-DEAL_VALUE_RESOURCE_PRICES = {"materials": 0.02, "fuel": 0.05, "manpower": 0.03}
-DEAL_VALUE_VASSAL_FRACTION = 0.75   # of everything the subject owns
-DEAL_VALUE_DEMILITARIZE_PER_TURN = 60.0
-DEAL_DEMILITARIZE_TURNS = 6         # how long a demilitarization clause runs
-DEAL_VALUE_MILITARY_ACCESS = 200.0
-DEAL_VALUE_FACTION_EXIT = 800.0
-DEAL_VALUE_WAR_EXIT = 500.0
-
-#: How many turns of raw output one deal may move, per resource and per payer.
-#:
-#: The number in the box used to mean nothing. Both halves of paying clamped to
-#: the payer's stockpile -- escrow when the offer went out, delivery when it was
-#: signed -- so a promise of 99,999,999 materials was priced at 99,999,999 and
-#: collected at whatever was in the bank. Anything could be bought with money
-#: that did not exist.
-#:
-#: A term is now capped at what a nation actually produces, and collected in
-#: full: see deal.resource_cap and the payment loop in deal_effects.execute.
-#: One turn also bounds the debt that collection can leave behind, because the
-#: income arriving next turn is the same figure that set the ceiling.
-DEAL_MAX_RESOURCE_TURNS = 1
-
-# ==========================================
-# WAR SCORE (LEVERAGE)
-# ==========================================
-# How strong a hand each side is holding at the peace table, 0..1 and summing to
-# 1 across the two. Advisory: it is shown to the player and weighed heavily by
-# the AI, but nothing is forbidden by it -- an outrageous demand is refused
-# rather than disallowed.
-
-
-#: Turns a human faction member has to answer before silence counts as consent.
-RATIFICATION_TURNS = 1
 
 # ==========================================
 # PUPPET SETTINGS
@@ -443,7 +358,6 @@ SIZES = {
     "small": (100, 40),
     "tiny": (80, 30),
     "thin": (150, 30),
-    "ai_opinion": (100, 30),
     "puppet_option": (100, 30),
     "character_portrait_tile": (190, 190),
     "automation_option": (200, 30),
@@ -827,33 +741,6 @@ SPECTATOR_CAN_EDIT_APPEARANCE = True
 
 
 # ==========================================
-# AI PERSONALITY (map_logic/ai/ai_personality.py)
-# ==========================================
-
-# Seed every nation's procedural temperament is derived from. A scenario stores
-# its own on first use, so changing this only affects scenarios that never had
-# one; changing it will not reroll personalities in a save already underway.
-DEFAULT_AI_PERSONALITY_SEED = "greater-diplomacy-5"
-
-
-AI_WAR_STRENGTH_THRESHOLD = 1.2 # AI must be 20% stronger on the shared border to declare war
-AI_GLOBAL_STRENGTH_THRESHOLD = 0.8 # AI must have at least 80% of the target's total alliance + economic power to consider war
-AI_DIPLO_COOLDOWN = 12
-
-# How long an AI must have been in a faction before it will consider walking
-# out. Nothing in the game measured membership at all: the LLM could answer a
-# message with {"action": "LEAVE_FACTION"} and that was the entire process, no
-# war state, no relations, no delay. In saves/"what happened to the allies" the
-# United Kingdom and then the United States each left the Allies that way, ~14
-# turns apart, and each dragged its puppets with it -- which is the whole of how
-# a faction of thirteen became a faction of six with the rest sitting in a rival
-# bloc. Applies to the AI only; a player may still leave whenever they like.
-AI_FACTION_MIN_TENURE = 15 # How many turns before AI can retry a rejected/ignored proactive diplomatic action. -1 means infinite.
-AI_WAR_COOLDOWN = 12
-AI_WEAK_NEIGHBOR_STRENGTH_RATIO = 0.60 # Target must be this much weaker (e.g. 60% of AI's power) to be bullied with claims
-AI_NEARBY_SEA_TILES = 3 # Longest water crossing considered nearby for AI claims and wars
-
-# ==========================================
 NON_CORE_BUILDING_OUTPUT = 0.5
 CORE_TERRITORY_DAMAGE = 1.1
 NON_CORE_TERRITORY_DAMAGE = 0.9
@@ -861,27 +748,6 @@ NON_CORE_TERRITORY_DAMAGE = 0.9
 TURNS_TO_WAIT_BEFORE_WAR = get_starting_value("scenario_settings.json", "turns_to_wait_before_war") # Turns the AI waits before declaring wars
 AI_WAR_DECLARATION_CHANCE = get_starting_value("scenario_settings.json", "ai_war_declaration_chance") # Chance to declare war when conditions are met
 
-# ==========================================
-# FACTION LEADERSHIP
-# ==========================================
-# Who runs a faction was decided once, by whoever founded it, and could never
-# change: a member that grew into the strongest power in its own bloc still had
-# to ask its founder's permission to negotiate, and the founder still spoke for
-# everyone at the peace table. Leadership is now something a member can take.
-#
-# The two numbers are what stop it being a revolving door. A challenger has to
-# outweigh the leader by half again -- not merely edge ahead, which two
-# comparable powers do to each other constantly as units are built and lost --
-# and it has to hold that lead for six consecutive turns, with the count reset
-# by the first turn it does not. See map_logic/diplomacy/faction_leadership.py.
-FACTION_CHALLENGE_MARGIN = 1.5
-FACTION_CHALLENGE_TURNS = 6
-
-
-# Distraction Weight
-# How much the AI values the strength of their target's current enemies. 
-# 0.8 means if the target is fighting someone with 1000 strength, the AI feels 800 points braver.
-AI_ENEMY_DISTRACTION_WEIGHT = 0.8
 AI_BORDER_DISTRACTION_MULTIPLIER = 0.5 # Multiplier for border units actively engaged in combat with a third party
 
 # ==========================================
@@ -944,25 +810,6 @@ AI_UPKEEP_TARGETS = {
 
 
 # ==========================================
-# DIPLOMATIC ACTION CLASSIFICATIONS
-# ==========================================
-
-# Actions that happen instantly and do not require the target's consent
-
-
-# Proposals that require the target to explicitly Accept or Reject
-# Moves a nation makes about itself rather than at somebody. The distinction
-# matters for rate limiting: a diplomatic cooldown is keyed (sender, target,
-# action), and these have no real target, so keying them on whoever the AI
-# happened to be talking to made their cooldown per-interlocutor -- i.e. no
-# cooldown at all. See _process_ai_retaliation.
-SELF_TARGETED_ACTIONS = ("LEAVE_FACTION", "DISBAND_FACTION")
-
-# A country may have only one of these pending at a time, whoever it is aimed at.
-FACTION_REQUEST_ACTIONS = ("CREATE_FACTION", "JOIN_FACTION_REQ")
-
-
-# ==========================================
 # RELATION MODIFIERS & COLORS
 # ==========================================
 
@@ -977,13 +824,9 @@ REL_MOD_COMMON_ENEMY = 20
 REL_MOD_MASTER_OF = 50   # our view of a nation we puppeted
 REL_MOD_PUPPET_OF = 20   # our view of the nation that puppeted us
 
-#: How a deposed faction leader regards the member that took the chair. One-way
-#: on purpose, unlike walking out of a faction: the rest of the bloc did not
-#: lose anything, and did not have a say either.
-REL_MOD_DEPOSED = -40
-
-REL_MOD_PER_CLAIM = -5
-REL_MOD_MAX_CLAIM_PENALTY = -50
+#: Opinion lost per province the other country holds that has our core, and at most.
+REL_MOD_PER_DISPUTE = -5
+REL_MOD_MAX_DISPUTE_PENALTY = -50
 
 REL_MOD_REMOVE_CORE = -30
 REL_MOD_MAX_REMOVE_CORE_PENALTY = -150
@@ -1094,8 +937,6 @@ UNIT_DATA_PATH = "data/json/unit_data.json"
 COUNTRIES_DATA_PATH = "data/json/countries_data.json"
 RESEARCH_TEMPLATE_PATH = "data/json/research_template.json"
 BUILDING_DATA_PATH = "data/json/building_data.json"
-# Everything the AI says when the language model is not consulted.
-AI_RESPONSES_PATH = "data/json/ai_responses.json"
 SETTINGS_CONFIG_PATH = "data/json/settings.local.json"
 ACTIVE_ALBUMS_PATH = "data/json/active_albums.json"
 SHUFFLE_DISABLED_TRACKS_PATH = "data/json/shuffle_disabled_tracks.json"

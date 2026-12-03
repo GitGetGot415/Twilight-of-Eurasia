@@ -1,8 +1,4 @@
-"""Diplomatic status: wars, military access, truces, and pending message state."""
-
-import data.constants as c
-# action_definitions imports queries, so read its tables through the module at call time.
-from map_logic.diplomacy import action_definitions
+"""Diplomatic status: wars, military access, truces, and the player's messages."""
 
 
 def add_nation_list_entry(nation_data, nation, field, entry):
@@ -88,119 +84,11 @@ def get_enemies(nation, nation_data):
     return nation_data.get(nation, {}).get("at_war_with", [])
 
 
-def get_diplomatic_status(sender, target, nation_data):
-    """Safely unpacks the pending diplomacy dictionary. Returns (action_string, turns_int)."""
-    pending = nation_data.get(sender, {}).get("pending_diplomacy", {}).get(target, {})
-    
-    action = pending.get("action", "")
-    turns = pending.get("turns", 0)
-    
-    # Failsafe
-    if isinstance(action, dict): 
-        action = ""
-        
-    return action, turns
-
-
-def get_incoming_justifications_count(nation, nation_data, id_to_province):
-    """Returns the number of active claim justifications against the given nation."""
-    count = 0
-    for other_nation, data in list(nation_data.items()):
-        if other_nation == nation: continue
-        queue = data.get("claim_queue", [])
-        if queue:
-            q = queue[0]  # Only check the active justification
-            if q.get("turns_left", 0) < c.CLAIM_TURN_NON_CORE: # Hide if made this turn
-                prov = id_to_province.get(q["prov_id"])
-                if prov and prov.get("owner") == nation:
-                    count += 1
-    return count
-
-
-def has_unanswered_request(nation, other_nation, nation_data):
-    """True if other_nation has a live proposal waiting on nation's answer.
-
-    The single source of truth for "this contact needs your attention" -- the map
-    badge and the per-contact badge in the messages screen both read it, so they
-    can never disagree about what is outstanding.
-    """
-    country = nation_data.get(nation, {})
-    choice = country.get("peace_choices", {}).get(other_nation, {})
-    if choice and not choice.get("selected"):
-        return True
-    req = nation_data.get(other_nation, {}).get("pending_diplomacy", {}).get(nation)
-    if not isinstance(req, dict):
-        return False
-    if req.get("turns", 0) <= 0 or req.get("action", "") not in action_definitions.BILATERAL_ACTIONS:
-        return False
-
-    # Already answered this turn -- the reply just hasn't been processed yet.
-    my_response = country.get("diplo_responses", {}).get(other_nation)
-    if isinstance(my_response, dict) and my_response.get("verdict"):
-        return False
-    return True
-
-
-def get_pending_request_senders(nation, nation_data):
-    """Every nation currently waiting on an answer from `nation`.
-
-    Iterates a snapshot of the keys: this runs from the badge-drawing path, which
-    can land mid-turn while nation_data is still growing (faction war maps, newly
-    released nations), and a live iterator would blow up there.
-    """
-    return [other for other in list(nation_data)
-            if other != nation and has_unanswered_request(nation, other, nation_data)]
-
-
 def get_unread_message_count(nation, nation_data):
-    """Returns the total number of unread messages and unanswered requests for a nation."""
-    # If the user is the spectator, count unread messages across ALL playable nations
-    if nation == "Spectator":
-        # The message service uses queries for country names and diplomacy state.
-        from map_logic.diplomacy.diplomacy_messages import system_notice_identity
-
-        # Calling get_pending_request_senders() once per playable nation -- as this
-        # used to -- reruns its full nation_data scan every time, which makes the
-        # whole thing O(nations^2). Every pending request lives as one entry in its
-        # sender's own pending_diplomacy dict, so a single pass building a
-        # recipient -> count map does the exact same accounting in O(nations +
-        # pending requests) instead, with identical results.
-        pending_counts = {}
-        for sender, sender_data in nation_data.items():
-            for recipient, req in sender_data.get("pending_diplomacy", {}).items():
-                if not isinstance(req, dict):
-                    continue
-                if req.get("turns", 0) <= 0 or req.get("action", "") not in action_definitions.BILATERAL_ACTIONS:
-                    continue
-                my_response = nation_data.get(recipient, {}).get("diplo_responses", {}).get(sender)
-                if isinstance(my_response, dict) and my_response.get("verdict"):
-                    continue
-                pending_counts[recipient] = pending_counts.get(recipient, 0) + 1
-
-        total_unread = 0
-        unread_notices = set()
-        for n_name, n_data in nation_data.items():
-            if n_data.get("is_playable", False):
-                inbox = n_data.get("inbox", [])
-                for msg in inbox:
-                    if msg.get("type") != "DIPLOMACY" or msg.get("spectator_read", False):
-                        continue
-                    key = system_notice_identity(msg, n_name)
-                    if key:
-                        unread_notices.add(key)
-                    else:
-                        total_unread += 1
-                total_unread += pending_counts.get(n_name, 0)
-                total_unread += sum(not choice.get("selected") for choice in tuple(n_data.get("peace_choices", {}).values()))
-        return total_unread + len(unread_notices)
-
-    # Standard logic for normal players
-    inbox = nation_data.get(nation, {}).get("inbox", [])
-    # Ignore messages where the sender is the nation itself
-    unread_count = sum(1 for msg in inbox if msg.get("type") == "DIPLOMACY" and not msg.get("read", False) and msg.get("sender") != nation)
-    unread_count += len(get_pending_request_senders(nation, nation_data))
-
-    return unread_count
+    """Unread messages in a player's inbox, and requests waiting on their answer."""
+    record = nation_data.get(nation, {})
+    unread = sum(1 for message in record.get("inbox", []) if not message.get("read"))
+    return unread + len(record.get("requests", [])) + len(record.get("peace_conferences", []))
 
 
 def has_active_truce(nation_a, nation_b, nation_data):

@@ -5,15 +5,14 @@ Works alongside puppet_actions.py and faction_actions.py. These modules import
 each other where the concerns interact.
 """
 
-# Faction, subject, and deal mutations call war actions. Keep their imports local to avoid cycles.
+# Faction and subject mutations call war actions. Keep their imports local to avoid cycles.
 
 from data import queries
 from data.world_nations import WorldNations
 from map_logic.diplomacy.diplomacy_events import log_global_event
-from map_logic.diplomacy.diplomacy_messages import clear_pending
 import data.constants as c
 
-from map_logic.diplomacy import guarantees, military_attaches
+from map_logic.diplomacy import guarantees
 
 
 # --- SHARED STATE EDITS ---
@@ -22,7 +21,7 @@ from map_logic.diplomacy import guarantees, military_attaches
 # odd one out was the one that could raise.
 
 def revoke_military_access(nation_data, grantor, grantee):
-    """Remove one grant and its automatic renewal reason."""
+    """Remove one grant."""
     data = nation_data.get(grantor, {})
     if not isinstance(data, dict):
         return False
@@ -32,32 +31,24 @@ def revoke_military_access(nation_data, grantor, grantee):
         access[:] = [country for country in access if country != grantee]
         if isinstance(nation_data, WorldNations):
             nation_data.world.diplomacy_revision += 1
-    reasons = data.get("military_access_reasons")
-    if isinstance(reasons, dict):
-        reasons.pop(grantee, None)
     return removed
 
 
 def sever_military_access(nation_data, a, b):
-    """Drop passage and outstanding requests in both directions."""
+    """Drop passage in both directions."""
     for grantor, grantee in ((a, b), (b, a)):
         revoke_military_access(nation_data, grantor, grantee)
-        clear_pending(nation_data, grantee, grantor, only_actions=["REQ_MILITARY_ACCESS"])
 
 
-def shared_war_access(grantee, grantor, nation_data):
-    """Common enemies that justify AI passage, and the refusal reason if none."""
-    def allies(country):
-        friendly = queries.get_all_friendly_nations(country, nation_data)
+def fights_allies_of(country, other, nation_data):
+    """Whether either of two countries is at war with the other's friends."""
+    def allies(nation):
+        friendly = queries.get_all_friendly_nations(nation, nation_data)
         return friendly | {subject for member in friendly
                            for subject in nation_data.get(member, {}).get("puppets", ())}
 
-    grantee_enemies = set(queries.get_enemies(grantee, nation_data))
-    grantor_enemies = set(queries.get_enemies(grantor, nation_data))
-    if grantee_enemies & allies(grantor) or grantor_enemies & allies(grantee):
-        return set(), "ACCESS_ALLIED_CONFLICT"
-    mutual = grantee_enemies & grantor_enemies
-    return mutual, "" if mutual else "ACCESS_NO_SHARED_ENEMY"
+    return bool(set(queries.get_enemies(country, nation_data)) & allies(other)
+                or set(queries.get_enemies(other, nation_data)) & allies(country))
 
 
 def reconcile_retired_military_access(nation_data, active_nations):
@@ -65,12 +56,7 @@ def reconcile_retired_military_access(nation_data, active_nations):
     for country, data in nation_data.items():
         if not isinstance(data, dict):
             continue
-        targets = set()
-        for field, container in (("military_access", list), ("military_access_reasons", dict)):
-            entries = data.get(field)
-            if isinstance(entries, container):
-                targets.update(target for target in entries if isinstance(target, str))
-        for target in targets:
+        for target in list(data.get("military_access", ())):
             if country not in active_nations or target not in active_nations:
                 sever_military_access(nation_data, country, target)
 
@@ -120,7 +106,7 @@ def reconcile_military_access(nation_data):
 
     Older saves and editor/script mutations can write ``at_war_with`` directly
     instead of using :func:`link_war` or :func:`finalize_war`.  Reconcile the
-    whole state on load and at the end of a diplomacy turn so neither a stale
+    whole state on load so neither a stale
     one-sided war list nor a legacy save can show an impossible access grant.
     """
     enemy_pairs = set()
@@ -139,36 +125,15 @@ def reconcile_military_access(nation_data):
         sever_military_access(nation_data, a, b)
 
 
-def clear_war_call_cooldowns(nation_data, country, other):
-    """Lets `country` ask `other` for help again immediately.
-
-    Both a new war and a newly joined war reset these, so an ally who was
-    turned down last turn can be asked again now the situation has changed.
-    Deliberately one-directional: a new war clears only the belligerent's own
-    cooldowns, while joining a war clears both sides'.
-    """
-    cooldowns = nation_data.get(country, {}).get("diplo_cooldowns", {}).get(other)
-    if cooldowns:
-        cooldowns.pop("CALL_TO_ARMS", None)
-        cooldowns.pop("JOIN_WARS", None)
-
-
 def _break_for_independence(map_data, nation_data, rebel, master, headline):
     """Cuts a puppet loose because the two of them went to war.
 
     Written out twice, once per direction, differing only in the headline: a
     puppet that attacks its master is rebelling, one that is attacked has
-    independence forced on it. Either way the master keeps a claim on every
-    province the rebel holds, which is what gives the war a wargoal.
+    independence forced on it.
     """
     from map_logic.diplomacy.puppet_actions import break_puppet_link
     break_puppet_link(nation_data, master, rebel)
-
-    master_claims = nation_data.setdefault(master, {}).setdefault("claims", [])
-    for prov in map_data.values():
-        if prov.get("owner") == rebel and prov["id"] not in master_claims:
-            master_claims.append(prov["id"])
-
     log_global_event(nation_data, headline)
 
 
@@ -176,14 +141,8 @@ def save_own_pre_war_map(map_data, nation_data, nation):
     """Snapshots one nation's borders as it enters a war, if it is not already
     in one.
 
-    The faction version of this has existed all along, and until peace started
-    handing occupied land back it was enough: the snapshot only ever fed the
-    Faction Territories map and the faction-core capture rule, both of which are
-    about factions by definition. A nation with no faction had no record of where
-    its borders were before the shooting started, so deal_effects had nothing to
-    restore them to and war_score fell back to reading the first core on the
-    tile -- which is a decent guess and wrong for any land held long enough to
-    stop being anybody's core.
+    The pre-war borders are what capitulation is measured against and what
+    peace hands back (peace.py). A faction keeps its own snapshot.
 
     Written once, at the start of the first war, and left alone until the last
     one ends: taking a fresh snapshot per war would quietly ratify every
@@ -248,11 +207,7 @@ def finalize_war(map_data, nation_data, a, b, activate_guarantees=True):
         if not queries.get_country_faction(country, nation_data):
             save_own_pre_war_map(map_data, nation_data, country)
 
-    # Going to war ends passage between the two, both the standing grant and any
-    # request still in flight. This used to inline the grant half only, so a
-    # REQ_MILITARY_ACCESS pending when war was declared survived it and could
-    # still be answered mid-war; the puppet and faction paths, which go through
-    # sever_military_access, always cleared both.
+    # Going to war ends passage between the two.
     sever_military_access(nation_data, a, b)
 
     # The ordinary declaration UI refuses to break a truce, but a defensive
@@ -263,14 +218,8 @@ def finalize_war(map_data, nation_data, a, b, activate_guarantees=True):
 
     for country, other in [(a, b), (b, a)]:
         if add_enemy(nation_data, country, other):
-            # NEW: Track war duration for ceasefire cooldowns
+            # How long the war has lasted, for the AI's white peace.
             nation_data[country].setdefault("war_durations", {})[other] = 0
-
-        # Clear faction war cooldowns so allies can be called in
-        faction = queries.get_country_faction(country, nation_data)
-        if faction:
-            for member in queries.get_faction_members(faction, nation_data):
-                clear_war_call_cooldowns(nation_data, country, member)
 
     # Pull subjects into the fray
     pull_puppets_into_war(a, b, map_data, nation_data)
@@ -294,7 +243,6 @@ def finalize_war(map_data, nation_data, a, b, activate_guarantees=True):
                              f"{guarantor} has honoured its guarantee of {b} against {a}.")
 
     guarantees.reconcile(nation_data)
-    military_attaches.reconcile(nation_data)
 
 def finalize_neutral(nation_data, a, b):
     from map_logic.diplomacy.puppet_actions import pull_puppets_into_peace
@@ -325,4 +273,3 @@ def finalize_neutral(nation_data, a, b):
 
     clear_own_pre_war_map_if_peace(nation_data, a)
     clear_own_pre_war_map_if_peace(nation_data, b)
-    military_attaches.reconcile(nation_data)

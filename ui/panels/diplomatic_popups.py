@@ -4,9 +4,9 @@ from ui.rendering.font_manager import fonts
 from ui.widgets import text_utils
 from ui.widgets import ui_elements
 from data import queries
+from ui import dialogs
 from ui.dialogs import pickers
-from map_logic.diplomacy import diplomacy_messages
-from map_logic.diplomacy.action_definitions import BILATERAL_ACTIONS
+from map_logic.diplomacy import actions, peace
 
 # ==========================================
 # LAYOUT
@@ -25,15 +25,13 @@ POPUP_CLOSE_INSET_X = 30
 POPUP_CLOSE_INSET_Y = 5
 
 class DiplomaticPopup:
-    def __init__(self, sender, text, index, message=None, *, read_key="read"):
+    def __init__(self, sender, text, index, message=None):
         self.width = POPUP_WIDTH
         self.height = POPUP_HEIGHT
         #: The inbox entry this came from, so the popup can tell when it has
-        #: been dealt with. Kept by identity rather than copied: marking the
-        #: message read is what the Messages screen already does, and this reads
-        #: the same object.
+        #: been read. Kept by identity rather than copied: the Diplomacy log
+        #: marks the same object read.
         self.message = message
-        self.read_key = read_key
         
         # Start positions
         start_x = POPUP_START_X
@@ -104,96 +102,80 @@ class DiplomaticPopup:
             y_off += 20
 
 
-def _spawn_spectator_release_notices(map_screen):
-    """Show release notices in the local spectator view of country mail."""
-    nation_data = map_screen.world.nation_data
-    for country, data in nation_data.items():
-        for msg in data.get("inbox", []):
-            if (not diplomacy_messages.is_release_notice(msg)
-                    or msg.get("spectator_read") or msg.get("spectator_popup_shown")):
-                continue
-            name = queries.get_country_display_name(country, nation_data)
-            content = diplomacy_messages.conversation_message_text(msg, country, nation_data)
-            sender = diplomacy_messages.message_author_name(msg, nation_data)
-            popup = DiplomaticPopup(sender, f"To {name}: {content}",
-                                    len(map_screen.diplomatic_popups), message=msg, read_key="spectator_read")
-            map_screen.diplomatic_popups.append(popup)
-            msg["spectator_popup_shown"] = True
-
-
 def spawn_popups_for_player(map_screen):
-    """Show unseen alerts for the current country's inbox or local spectator orders."""
+    """Show unseen messages in the player's inbox."""
     if not hasattr(map_screen, 'diplomatic_popups'):
         map_screen.diplomatic_popups = []
-
-    session = map_screen.session
-    if session.player_country == "Spectator":
-        _spawn_spectator_release_notices(map_screen)
+    player = map_screen.session.human_country
+    if not player:
         return
-    if session.player_country in ("None", "Editor"):
-        return
-
-    p_data = map_screen.world.nation_data.get(map_screen.session.player_country, {})
-    inbox = p_data.get("inbox", [])
-
-    for msg in inbox:
-        if msg.get("type") == "DIPLOMACY" and not msg.get("popup_shown", False):
-            # Don't show popups for messages the player sent themselves
-            if not msg.get("sender", "").startswith("To: "):
-                idx = len(map_screen.diplomatic_popups)
-                is_system = diplomacy_messages.is_system_notice(msg)
-                content = diplomacy_messages.conversation_message_text(msg, map_screen.session.player_country, map_screen.world.nation_data)
-                sender_id = msg.get("sender", "Unknown")
-                sender = diplomacy_messages.message_author_name(msg, map_screen.world.nation_data)
-
-                # Dynamically append instructions if action requires a bilateral response
-                incoming_action, incoming_turns = queries.get_diplomatic_status(
-                    sender_id, map_screen.session.player_country, map_screen.world.nation_data)
-                if not is_system and incoming_turns > 0 and incoming_action in BILATERAL_ACTIONS:
-                    content += "\n(See Messages to accept or decline)"
-
-                popup = DiplomaticPopup(sender, content, idx, message=msg)
-                map_screen.diplomatic_popups.append(popup)
+    nation_data = map_screen.world.nation_data
+    for msg in nation_data.get(player, {}).get("inbox", []):
+        if not msg.get("popup_shown", False):
+            sender = queries.get_country_display_name(msg.get("sender", ""), nation_data)
+            popup = DiplomaticPopup(sender, msg.get("content", ""), len(map_screen.diplomatic_popups), message=msg)
+            map_screen.diplomatic_popups.append(popup)
             msg["popup_shown"] = True
 
 
-def is_spent(map_screen, popup):
-    """Whether this popup has stopped telling the player anything new.
-
-    Two ways it can: the message has been read, or the request it was announcing
-    has been answered. Neither used to close it -- popups were created and then
-    never looked at again, so accepting a trade left its alert sitting on screen
-    until it was dismissed by hand, next to an offer that no longer existed.
-
-    Closing one by hand is deliberately not the same thing: the X leaves the
-    message unread, because dismissing an alert is not reading your mail.
-    """
-    msg = popup.message
-    if msg is None:
-        return False
-    if msg.get(popup.read_key):
-        return True
-
-    sender = msg.get("sender", "")
-    if not sender or sender.startswith("To: ") or diplomacy_messages.is_system_notice(msg):
-        return False
-
-    # Was this announcing a request, and has that request been dealt with?
-    action, turns = queries.get_diplomatic_status(
-        sender, map_screen.session.player_country, map_screen.world.nation_data)
-    if turns > 0 and action in BILATERAL_ACTIONS:
-        answered, _ = diplomacy_messages.get_response_status(
-            map_screen.world.nation_data, map_screen.session.player_country, sender)
-        return bool(answered)
-    return False
-
-
 def close_spent_popups(map_screen):
-    """Drops every popup that has been read or answered. Called each frame."""
+    """Drops every popup whose message has been read. Called each frame.
+
+    Closing one by hand is not the same thing: the X leaves the message unread,
+    because dismissing an alert is not reading your mail.
+    """
     popups = map_screen.diplomatic_popups
-    if not popups:
+    if popups:
+        map_screen.diplomatic_popups = [popup for popup in popups
+                                        if popup.message is None or not popup.message.get("read")]
+
+
+def _after_decision(map_screen, message, *, land):
+    map_screen.show_feedback(message)
+    map_screen.refresh_diplomacy_maps(land=land)
+
+
+def ask_decisions(map_screen):
+    """Ask the player about the first request or peace conference waiting on them.
+
+    The dialog is modal, so the clock stands still until it is answered; the
+    next one is asked on a later frame.
+    """
+    player = map_screen.session.human_country
+    record = map_screen.world.nation_data.get(player) if player else None
+    if not record:
         return
-    map_screen.diplomatic_popups = [p for p in popups if not is_spent(map_screen, p)]
+    nation_data = map_screen.world.nation_data
+    if record.get("peace_conferences"):
+        loser = record["peace_conferences"][0]
+        name = queries.get_country_display_name(loser, nation_data)
+
+        def decide(answer):
+            if loser in record.get("peace_conferences", []):
+                record["peace_conferences"].remove(loser)
+            terms = {True: peace.ANNEX, False: peace.PUPPET}.get(answer, peace.KEEP)
+            peace.conclude(map_screen, loser, player, terms)
+            _after_decision(map_screen, f"Peace conference with {name} concluded.", land=True)
+
+        dialogs.ask_yes_no(
+            f"{name} has capitulated",
+            f"As the leading victor we set the terms. Every victor keeps the land it holds. "
+            f"Do we annex the rest of {name}, make it our puppet, or leave it independent?",
+            decide, yes_label="Annex", no_label="Puppet", back_label="Independent")
+        return
+    if record.get("requests"):
+        request = record["requests"][0]
+        sender = queries.get_country_display_name(request["from"], nation_data)
+        label = actions.ACTIONS[request["action"]].label
+        if request["target"] != player:
+            label += f" ({queries.get_country_display_name(request['target'], nation_data)})"
+
+        def respond(accept):
+            message = actions.respond(map_screen, player, request, bool(accept))
+            _after_decision(map_screen, message, land=request["action"] == "WHITE_PEACE")
+
+        dialogs.ask_yes_no(f"Request from {sender}", f"{sender} proposes: {label}.", respond,
+                           yes_label="Accept", no_label="Decline")
 
 
 def map_message_popups_visible(map_screen):

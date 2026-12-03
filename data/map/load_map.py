@@ -14,7 +14,7 @@ from data.platform import LoadingSteps
 
 from data.runtime_rules import rebuild
 from map_logic.system32 import unit_events
-from map_logic.diplomacy import diplomacy_events, diplomacy_lifecycle, faction_records
+from map_logic.diplomacy import diplomacy_events, faction_records
 from map_logic import focus_trees
 
 # Each yield in _load_map_asset_steps starts one stage. Keep these totals with that pipeline.
@@ -298,7 +298,6 @@ def _load_provinces(context, raw_map_data, save_meta, disabled_units):
 def _load_factions(context, save_meta):
     world_state = world_for(context)
     # Runs before the pre-war maps below, which are built off the rosters.
-    diplomacy_lifecycle.normalize_diplomacy_channels(world_state.nation_data)
     faction_records.restore(context, save_meta["factions"])
     if (queries.get_scenario_flag("disable_factions", c.DEFAULT_DISABLE_FACTIONS, world_state.scenario_settings)
             or queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world_state.scenario_settings)):
@@ -310,6 +309,15 @@ def _load_factions(context, save_meta):
         fac = record["name"]
         if not record["pre_war_borders"] and queries.is_faction_at_war(fac, world_state.nation_data):
             queries.save_faction_pre_war_map(fac, world_state.map_data, world_state.nation_data)
+    # And for countries outside factions starting at war, so white peace and
+    # capitulation know their borders too.
+    for country, record in world_state.nation_data.items():
+        if (isinstance(record, dict) and record.get("at_war_with")
+                and not queries.get_country_faction(country, world_state.nation_data)
+                and country not in world_state.nation_data.get("WAR_PRE_MAPS", {})):
+            world_state.nation_data.setdefault("WAR_PRE_MAPS", {})[country] = {
+                str(province["id"]): country for province in world_state.map_data.values()
+                if province.get("owner") == country}
 
 
 def load_map_asset_steps(context, load_path, *, load_presentation=True):

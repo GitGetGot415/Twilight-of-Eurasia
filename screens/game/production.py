@@ -18,7 +18,6 @@ from ui.rendering.font_manager import fonts
 from data import queries
 from ui.dialogs import pickers
 from map_logic.actions import production_actions
-from map_logic.diplomacy import restrictions
 from ui.bars import resource_hud, view_mode_buttons
 from screens.game import map_input
 from ui.dialogs.checkbox_list_screen import CheckboxItem, SectionHeader

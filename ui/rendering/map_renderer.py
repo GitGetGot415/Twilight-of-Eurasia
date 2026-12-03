@@ -3,7 +3,6 @@ from ui.rendering import hover_renderer, province_select, overlay_renderer, coun
 from ui.panels import turn_progress
 from ui.panels import minimap
 from data import queries
-from map_logic.diplomacy import faction_leadership
 import data.constants as c
 from ui.widgets import flag_icons, ui_elements
 from ui.rendering.font_manager import fonts
@@ -380,25 +379,13 @@ def draw_badges(map_screen, surface):
         cache_key = (revision, map_screen.session.player_country)
         cached = map_screen._badge_state_cache
         if cached is not None and cached[0] == cache_key:
-            (unread_msgs, free_research, incoming_claims,
-             leadership_contested) = cached[1]
+            unread_msgs, free_research = cached[1]
         else:
             unread_msgs = queries.get_unread_message_count(
                 map_screen.session.player_country, map_screen.world.nation_data)
             free_research = queries.has_free_research_slots(
                 map_screen.session.player_country, map_screen.world.nation_data)
-            incoming_claims = queries.get_incoming_justifications_count(
-                map_screen.session.player_country, map_screen.world.nation_data,
-                map_screen.world.id_to_province)
-            # Everyone in the faction sees this, not only the leader and not
-            # only the challenger: a handover changes who negotiates for the
-            # bloc and who can put your provinces on the table.
-            my_faction = queries.get_country_faction(map_screen.session.player_country, map_screen.world.nation_data)
-            leadership_contested = bool(
-                faction_leadership.contenders(map_screen.world.nation_data, my_faction))
-            map_screen._badge_state_cache = (
-                cache_key, (unread_msgs, free_research, incoming_claims,
-                            leadership_contested))
+            map_screen._badge_state_cache = (cache_key, (unread_msgs, free_research))
 
         def draw_badge(btn, text):
             if not btn.visible: return
@@ -411,8 +398,3 @@ def draw_badges(map_screen, surface):
         if free_research:
             draw_badge(map_screen.btn_gp_rd, "!")
 
-        if leadership_contested:
-            draw_badge(map_screen.btn_gp_faction, "!")
-
-        if incoming_claims > 0:
-            draw_badge(map_screen.btn_gp_claims, incoming_claims)

@@ -14,8 +14,7 @@ def combat_winner_from_survivors(units, engaged):
 
     This deliberately does not consult province ownership.  Sea tiles do not
     have an owner, and a land battle's likely winner is not necessarily the
-    country that currently owns the province.  Volunteers are grouped under
-    their temporary combat host, matching the side used by the resolver.
+    country that currently owns the province.
     """
     ranked = queries.rank_combat_nations_by_health([
         unit for unit in units if queries.get_unit_combat_owner(unit) in engaged])

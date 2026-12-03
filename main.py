@@ -48,7 +48,7 @@ def _import_project_modules():
     they're called, after this has run.
     """
     global platform, pygame
-    global DiplomacyScreen, dispatch_global_keys, synthesize_keybind_mouse_events, keyboard_input_is_captured, fonts, ui_elements, ui_bars, c, queries
+    global dispatch_global_keys, synthesize_keybind_mouse_events, keyboard_input_is_captured, fonts, ui_elements, ui_bars, c, queries
     global music_playback, sound_effects
     global Load_Game, Map, Menu, Settings, Credits, Music_Player, Keybinds, Mouse_Settings, default_keybinds
     global Orders_Screen, keybind_io, settings_schema, symbol_loader, modal_stack, screen_runner
@@ -68,7 +68,6 @@ def _import_project_modules():
     if os.name == 'nt':
         os.add_dll_directory(os.path.dirname(os.path.abspath(__file__)))
 
-    from screens.game.diplomacy import DiplomacyScreen
     from ui.navigation.screen import (dispatch_global_keys, synthesize_keybind_mouse_events,
                            keyboard_input_is_captured)
     from ui.rendering.font_manager import fonts
@@ -254,7 +253,6 @@ class Controller:
             "FOCUS_TREE": FocusTreeScreen(),
             "ECONOMY": Economy_Screen(),
             "COUNTRY_SELECT": Country_Select_Screen(),
-            "DIPLOMACY": DiplomacyScreen(),
             "FACTION": Faction_Screen(),
             "PUPPETS": Puppets_Screen(),
             "FACTION_TERRITORIES": Faction_Territories_Screen(),

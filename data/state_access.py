@@ -40,7 +40,6 @@ class StateAccess:
     unit_event_filter_turn = None
     _presentation_cache_revision = None
     _bilateral_response_indicator_cache = None
-    _scripted_response_indicator_cache = None
 
     def __copy__(self):
         result = object.__new__(type(self))

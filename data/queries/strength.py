@@ -94,18 +94,6 @@ def get_military_strength(nation, map_data):
     return strength
 
 
-def get_nations_holding_our_cores_or_claims(nation, map_data, nation_data):
-    """Returns a set of foreign nations that own territory where the given nation has a core or a claim."""
-    targets = set()
-    claims = nation_data.get(nation, {}).get("claims", [])
-    for prov in map_data.values():
-        owner = prov.get("owner")
-        if owner and owner != nation and owner not in c.UNPLAYABLE_NATIONS:
-            if nation in prov.get("cores", []) or prov["id"] in claims:
-                targets.add(owner)
-    return targets
-
-
 def get_border_strength(nation_a, nation_b, map_data, id_to_province, nation_data):
     """Calculates the military strength of both nations localized to their shared border zone."""
     combined_border_provs = set()
@@ -266,9 +254,6 @@ def get_combat_predictions(context):
         for u in defenders + attackers:
             forces_by_owner.setdefault(u["owner"], []).append(u)
             
-        # A donor may volunteer to more than one host.  Do not reduce the
-        # conflict test to the actual owner here: two divisions with the same
-        # donor can have different effective military allegiances.
         all_forces = defenders + attackers
         clash = any(
             are_at_war(get_unit_combat_owner(first),

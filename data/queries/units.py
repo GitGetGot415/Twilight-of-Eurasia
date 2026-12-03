@@ -64,15 +64,6 @@ def remove_units_of_families(province, families):
     province["units"] = [unit for unit in province.get("units", []) if get_stored_unit_family(unit) not in families]
 
 
-def held_volunteer_units(nation_data):
-    for country in nation_data.values():
-        if not isinstance(country, dict):
-            continue
-        for mission in country.get("volunteer_missions", {}).values():
-            for entry in mission.get("held_units", []):
-                yield entry["unit"]
-
-
 def can_bombard(unit_type, *, context=None):
     """Returns True if this unit class can shell a nearby tile instead of moving."""
     return get_bombardment_range(unit_type, context=context) > 0
@@ -261,12 +252,12 @@ def revert_transport(unit, *, context=None):
 
 
 def refresh_unit_stats(map_data, nation_data, unit_library, owners=None):
-    """Apply library stats to every map unit, carried unit, and held volunteer unit.
+    """Apply library stats to every map unit and carried unit.
 
     Runs on load for every unit. The politics step limits refreshes to affected owners.
     """
     units = [unit for province in map_data.values() for unit in units_with_air_cargo(province.get("units", []))]
-    for unit in units + list(held_volunteer_units(nation_data)):
+    for unit in units:
         if owners is None or unit.get("owner") in owners:
             apply_library_stats(unit, unit_library, nation_data)
 

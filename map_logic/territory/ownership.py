@@ -7,7 +7,7 @@ from data.io import country_io
 from ui.rendering import map_utils, refresh_map
 
 from data import queries
-from map_logic.diplomacy import faction_leadership, faction_records
+from map_logic.diplomacy import faction_records
 
 
 def conquest_owner(context, province, new_owner):
@@ -22,19 +22,14 @@ def conquer_province(context, province, new_owner, *, refresh_visuals=True, chec
                      apply_capture_rules=True):
     """Apply ownership. Batch callers can defer visuals and retirement.
 
-    Spectator country removal can bypass capture rerouting and new claims.
+    Spectator country removal can bypass capture rerouting.
     """
     world_state = world_for(context)
     session_state = session_for(context)
     if province:
         if apply_capture_rules:
             new_owner = conquest_owner(context, province, new_owner)
-
-        # --- NEW: If you ever lose a territory, you immediately get a claim on it ---
         old_owner = province.get("owner", "Unclaimed")
-        if (apply_capture_rules and old_owner not in c.UNPLAYABLE_NATIONS
-                and old_owner != new_owner):
-            add_claim(context, province, old_owner)
 
         # 1. Logic Update
         province["owner"] = new_owner
@@ -158,32 +153,16 @@ def retire_landless_nation(context, nation, *, force=False):
 
     # Nobody is still allied with, at war with, or in a bloc with a nation
     # that no longer holds any ground.
-    # Treaty execution can itself capture the last province of a country.
-    from map_logic.diplomacy import peace_scope, treaty_effects, war_actions
-    from map_logic.diplomacy.faction_actions import leave_faction
+    from map_logic.diplomacy import war_actions
+    from map_logic.diplomacy.faction_actions import leave_faction, promote_new_leader
     fac = queries.get_country_faction(nation, world_state.nation_data)
     was_leader = queries.is_faction_leader(nation, world_state.nation_data)
     if fac:
         leave_faction(world_state.nation_data, nation)
-        # A bloc is negotiated with through whoever runs it, so a faction
-        # that loses its leader to a conquest and is given no replacement is
-        # a faction nobody can ever make peace with -- see
-        # faction_leadership.promote. The chair moves the moment the last
-        # province falls rather than waiting for the next tick, because the
-        # player may well be trying to settle with that bloc this turn.
+        # A faction is spoken for by its leader, so one that loses its leader
+        # gets a new one at once.
         if was_leader:
-            faction_leadership.promote(context, fac)
-
-    # Its own proposals die with it. Territory changes hands in phase 2 and
-    # diplomacy resolves in phase 1, so an offer queued before the last
-    # province fell would otherwise still land the turn after -- which is
-    # how a dead Luxembourg founded "The Luxembourg Pact" on turn 15 of a
-    # test run and reappeared on a roster it had just been taken off.
-    data["pending_diplomacy"] = {}
-    data["diplo_responses"] = {}
-    for opponent in list(data.get("peace_choices", {})):
-        treaty_effects.close_peace_choice(world_state.nation_data, nation, opponent)
-        treaty_effects.close_peace_choice(world_state.nation_data, opponent, nation)
+            promote_new_leader(world_state.nation_data, fac)
 
     master = data.get("master", "")
     if master and master in world_state.nation_data:
@@ -196,11 +175,7 @@ def retire_landless_nation(context, nation, *, force=False):
         war_actions.sever_military_access(world_state.nation_data, nation, n_id)
         if nation in n_data.get("at_war_with", []):
             n_data["at_war_with"].remove(nation)
-        peace_offer = n_data.get("pending_diplomacy", {}).get(nation)
-        if isinstance(peace_offer, dict) and peace_offer.get("action") in peace_scope.PEACE_ACTIONS:
-            treaty_effects.withdraw_peace_offer(world_state.nation_data, n_id, nation, peace_offer)
-        for dict_key in ["pending_diplomacy", "diplo_responses", "diplo_cooldowns",
-                         "truces"]:
+        for dict_key in ["truces", "wargoals"]:
             if nation in n_data.get(dict_key, {}):
                 del n_data[dict_key][nation]
 
@@ -288,35 +263,4 @@ def add_core(context, province, nation, *, refresh_visuals=True, primary=True):
         
         if refresh_visuals:
             refresh_core_tint(context, province, cores)
-
-def add_claim(context, province, nation):
-    world_state = world_for(context)
-    if province and nation:
-        prov_id = province["id"]
-        claims = world_state.nation_data.setdefault(nation, {}).setdefault("claims", [])
-        if prov_id not in claims:
-            claims.append(prov_id)
-        # Force a label text realignment
-        context.centers_need_update = True
-
-
-def queue_scenario_claim(world, country_id, province_id, *, require_foreign=False):
-    """Start a claim from a scenario effect and return a reason when it is skipped."""
-    province = world.id_to_province.get(province_id)
-    if province is None:
-        return "Province is unavailable."
-    if require_foreign:
-        if not province or queries.is_water_province(province) or province.get("owner") in c.UNPLAYABLE_NATIONS:
-            return "Province is unavailable."
-        if province.get("owner") == country_id:
-            return "Province is already owned by this country."
-    country = world.nation_data[country_id]
-    if province_id in country.get("claims", []):
-        return "Province is already claimed."
-    queue = country.setdefault("claim_queue", [])
-    if any(item["prov_id"] == province_id for item in queue):
-        return "Claim is already in progress."
-    queue.append({"prov_id": province_id, "turns_left": c.CLAIM_TURN_NON_CORE})
-    return ""
-
 

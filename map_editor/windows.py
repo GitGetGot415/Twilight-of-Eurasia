@@ -19,10 +19,8 @@ from map_logic import focus_trees, scenario_options, scenario_rules
 from map_logic.ai import scripted_events
 
 TRIGGER_TYPES = ("AI Only", "Player Only", "Both")
-# Requests an event can check for with "Received Action".
-RECEIVED_ACTIONS = ("WAR_DECLARATION", "JOIN_WARS", "CALL_TO_ARMS", "CREATE_FACTION", "FACTION_INVITE",
-                    "JOIN_FACTION_REQ", "TRADE", "CEASEFIRE", "REQ_MILITARY_ACCESS", "SEND_MILITARY_ATTACHE",
-                    "SEND_VOLUNTEERS")
+# Requests an event can answer with "Received Action".
+RECEIVED_ACTIONS = ("FACTION_INVITE", "JOIN_FACTION_REQ", "REQ_MILITARY_ACCESS", "WHITE_PEACE")
 # Operators and the value hint for each kind of event condition.
 CONDITION_FIELDS = {
     "country": (["=="], "Country"),
@@ -1034,7 +1032,6 @@ class ActionDialog(Dialog):
                             "The game has no such action, so it does nothing. Choose another action.")
         self.rule_fields = self.target = self.unit_type = self.message = None
         self.must_control = tk.BooleanVar(value=bool(action.get("ai_generate", False)))
-        self.send_up_to = tk.BooleanVar(value=bool(action.get("send_up_to", False)))
         frame = self.fields_frame
         if definition is None:
             self.message = self._row("Message", ttk.Entry(frame))
@@ -1052,7 +1049,7 @@ class ActionDialog(Dialog):
                                                                  values=scenario_rules.VARIABLE_MATH_OPERATORS))
             self.unit_type.set(action.get("unit_type", "Set"))
             self.message = self._row("Value", ttk.Entry(frame))
-        elif field in ("target", "territory", "unit", "volunteers", "message"):
+        elif field in ("target", "territory", "unit"):
             self.target = self._row("Country", ttk.Combobox(frame, values=["None"] + self.app.country_names()))
             self.target.set(action.get("target", "None"))
             if field == "unit":
@@ -1062,13 +1059,6 @@ class ActionDialog(Dialog):
             if field in ("territory", "unit"):
                 self.message = self._row("Provinces", ProvinceIdsEntry(frame, self.app, _safe_ids(action)))
                 self._row("", ttk.Checkbutton(frame, text="Must control the provinces", variable=self.must_control))
-            elif field == "volunteers":
-                self.message = self._row("Divisions", ttk.Entry(frame))
-                self._row("", ttk.Checkbutton(frame, text="Use available capacity", variable=self.send_up_to))
-            elif field == "message":
-                self.message = self._row("Message", ttk.Entry(frame))
-        elif field == "provinces":
-            self.message = self._row("Provinces", ProvinceIdsEntry(frame, self.app, _safe_ids(action)))
         elif field == "text":
             self.message = self._row("Text", ttk.Entry(frame))
         elif field == "color":
@@ -1110,10 +1100,8 @@ class ActionDialog(Dialog):
                 else _province_text(self.message.ids())
         if self.unit_type is not None:
             result["unit_type"] = self.unit_type.get()
-        if self.field in ("territory", "unit", "target", "message", "volunteers"):
+        if self.field in ("territory", "unit", "target"):
             result["ai_generate"] = self.must_control.get()
-        if self.field == "volunteers":
-            result["send_up_to"] = self.send_up_to.get()
         if self.field == "variable" and not result["target"]:
             raise ValueError("Choose a variable.")
         return result

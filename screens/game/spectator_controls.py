@@ -1,5 +1,4 @@
 from collections import namedtuple
-import re
 
 import pygame
 
@@ -8,13 +7,13 @@ from data import queries
 from ui.dialogs import pickers
 
 from map_logic.diplomacy.puppet_actions import finalize_spectator_country_removal
-from map_logic.diplomacy import diplomacy_messages, faction_actions, restrictions, war_actions
+from map_logic.diplomacy import faction_actions, war_actions
+from map_logic.diplomacy.diplomacy_events import global_events
 from screens.game.research import ResearchCountrySelectScreen
 from ui import dialogs
 from ui.background_styles import EDITOR_PANEL_STYLES
 from ui.navigation import screen_runner
 from ui.navigation.screen import EditorFormScreen, NationListOverlayScreen
-from ui.widgets import text_utils
 from ui.widgets.table_screen import TableColumn, TableScreen
 from ui.widgets.text_detail_screen import TextDetailScreen
 from ui.widgets.ui_elements import Button, TextField
@@ -142,15 +141,13 @@ SPECTATOR_ACTIONS = {
     "JOIN_FACTION": SpectatorAction(
         lambda ms, src, living: sorted(
             n for n in ms.world.nation_data
-            if queries.is_faction_leader(n, ms.world.nation_data) and n != src
-            and not restrictions.faction_rejoin_block_reason(n, src, ms.world.nation_data)),
+            if queries.is_faction_leader(n, ms.world.nation_data) and n != src),
         lambda ms, src, tgt: faction_actions.finalize_faction_join(ms.world.map_data, ms.world.nation_data, tgt, src),
         "Forced Join: {src} joined {tgt}"),
     "INVITE_FACTION": SpectatorAction(
         lambda ms, src, living: sorted(
             n for n, d in ms.world.nation_data.items()
-            if d.get("is_playable") and not queries.get_country_faction(n, ms.world.nation_data) and n != src
-            and not restrictions.faction_rejoin_block_reason(src, n, ms.world.nation_data)),
+            if d.get("is_playable") and not queries.get_country_faction(n, ms.world.nation_data) and n != src),
         lambda ms, src, tgt: faction_actions.finalize_faction_join(ms.world.map_data, ms.world.nation_data, src, tgt),
         "Forced Invite: {tgt} joined {src}"),
 }
@@ -188,10 +185,7 @@ def open_spectator_action_menu(map_screen, action_type):
                 return
         if action.apply:
             if action.apply(map_screen, source_nation, target_nation) is False:
-                faction_action = "FACTION_INVITE" if action_type == "INVITE_FACTION" else "JOIN_FACTION_REQ"
-                reason = restrictions.faction_request_block_reason(faction_action, source_nation, target_nation,
-                                                                  map_screen.world.nation_data)
-                map_screen.show_feedback(reason or "The action is no longer available.")
+                map_screen.show_feedback("The action is no longer available.")
                 return
             map_screen.show_feedback(action.feedback.format(
                 src=queries.get_country_display_name(source_nation, map_screen.world.nation_data),
@@ -257,97 +251,22 @@ def open_global_economy(map_screen):
         map_screen, TableScreen(map_screen, "Global Economy Overview", columns, rows))
 
 
-def open_spectator_messages(map_screen):
-    """Opens a full-screen sortable table of formal diplomatic notices between active countries."""
-    if not _has_active_countries(map_screen):
-        return
-
-    all_msgs = []
-    seen_notices = set()
-    months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-    month_pattern = re.compile(r"\b(?:" + "|".join(months) + r")\b")
-
-    def display_date(value):
-        return month_pattern.sub(lambda match: match.group()[:3].capitalize(), str(value))
-
-    for c_name, data in map_screen.world.nation_data.items():
-        if data.get("is_playable"):
-            inbox = data.get("inbox", [])
-            for msg in inbox:
-                if msg.get("type") != "DIPLOMACY" or diplomacy_messages.is_forwarded(msg):
-                    continue
-                msg["spectator_read"] = True
-                sender = msg.get("sender", "")
-
-                if not sender.startswith("To: "):
-                    is_system = diplomacy_messages.is_system_notice(msg)
-                    key = diplomacy_messages.system_notice_identity(msg, c_name) if is_system else None
-                    if key:
-                        if key in seen_notices:
-                            continue
-                        seen_notices.add(key)
-                    date_str = msg.get("date", "Unknown")
-                    sort_val = 0
-                    try:
-                        if date_str != "Unknown":
-                            parts = date_str.replace(",", "").replace(" AD", "").split(" ")
-                            if len(parts) >= 3:
-                                d = int(parts[0])
-                                m = months.index(parts[1]) if parts[1] in months else 0
-                                y = int(parts[2])
-                                sort_val = (y * 360) + (m * 30) + d
-                    except ValueError:
-                        pass
-
-                    sender_name = queries.get_country_display_name(sender, map_screen.world.nation_data)
-                    receiver_name = queries.get_country_display_name(c_name, map_screen.world.nation_data)
-                    if is_system:
-                        if not diplomacy_messages.is_release_notice(msg):
-                            receiver_name = ", ".join(sorted((sender_name, receiver_name)))
-                        sender_name = diplomacy_messages.message_author_name(msg, map_screen.world.nation_data)
-                    all_msgs.append({
-                        "date": date_str,
-                        "date_sort": sort_val,
-                        "sender": sender_name,
-                        "sender_id": sender,
-                        "receiver": receiver_name,
-                        "receiver_id": c_name,
-                        "type": diplomacy_messages.message_category(msg),
-                        "message": diplomacy_messages.conversation_message_text(msg, c_name, map_screen.world.nation_data),
-                        "system_notice": is_system,
-                        "parameters": msg.get("parameters"),
-                    })
-
-    all_msgs.sort(key=lambda m: m["date_sort"], reverse=True)
-
-    columns = [
-        TableColumn("date", "Date", 130, fmt=display_date, sort_key=lambda r: r["date_sort"]),
-        TableColumn("sender", "Sender", 120),
-        TableColumn("receiver", "Receiver", 120),
-        TableColumn("type", "Type", 100),
-        TableColumn("message", "Message", 700, align="left", fmt=lambda v: text_utils.truncate_chars(v, 90)),
-    ]
-
-    def open_message(row):
-        body = row.get("message", "")
-
-        terms = diplomacy_messages.describe_trade(row.get("parameters"), subject=row["receiver_id"])
-        if terms:
-            body = f"{body}\n\nTerms:\n" + "\n".join(terms)
-
-        marks = [row.get("date", ""), row.get("type", "")]
-        screen_runner._run_pygame_sub_screen(
-            map_screen,
-            TextDetailScreen(
-                map_screen,
-                f"{row.get('sender', '?')} to {row.get('receiver', '?')}",
-                body,
-                subtitle="   |   ".join(m for m in marks if m)))
-
+def open_diplomacy_log(map_screen):
+    """A player's messages, then the world news, newest first."""
+    nation_data = map_screen.world.nation_data
+    sections = []
+    player = map_screen.session.human_country
+    if player:
+        lines = []
+        for message in nation_data.get(player, {}).get("inbox", []):
+            message["read"] = True
+            sender = queries.get_country_display_name(message.get("sender", ""), nation_data)
+            date = f"{message['date']}  " if message.get("date") else ""
+            lines.append(f"{date}{sender}: {message.get('content', '')}")
+        sections.append("MESSAGES\n" + ("\n".join(lines) or "No messages."))
+    sections.append("WORLD NEWS\n" + ("\n".join(global_events(nation_data)) or "Nothing has happened yet."))
     screen_runner._run_pygame_sub_screen(
-        map_screen,
-        TableScreen(map_screen, "Diplomatic Decisions", columns, all_msgs,
-                    empty_message="No decisions recorded.", on_row_click=open_message))
+        map_screen, TextDetailScreen(map_screen, "Diplomacy", "\n\n".join(sections)))
 
 
 class Starting_Economy_Edit_Screen(EditorFormScreen):

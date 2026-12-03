@@ -1,15 +1,12 @@
 """Which countries exist, who plays them, and what a viewer can see of them."""
 
-import collections
 import data.constants as c
 import random
 from collections import Counter
-import re
 import unicodedata
 
 from data.state_access import session_for, viewer_context, world_for
 from data.queries.geometry import is_water_province
-from map_logic.diplomacy import faction_records
 from data import queries
 
 
@@ -68,14 +65,7 @@ def get_visible_provinces(context):
     if player_country in ("Spectator", "Editor", "None") or player_country not in nation_data:
         return None, None # Returns None to signify "Full Visibility / Ignore Fog"
         
-    friendly_nations = queries.get_all_friendly_nations(player_country, nation_data)
-    # An attaché shares the host's battlefield intelligence, including what
-    # that host sees through its own faction and imperial family. It does not
-    # grant movement or make either country friendly for any other rule.
-    vision_nations = set(friendly_nations)
-    from map_logic.diplomacy import military_attaches
-    for host in military_attaches.hosts_for(player_country, nation_data):
-        vision_nations.update(queries.get_all_friendly_nations(host, nation_data))
+    vision_nations = set(queries.get_all_friendly_nations(player_country, nation_data))
 
     visible_set = set()
     partial_set = set()
@@ -148,48 +138,6 @@ def get_neighboring_nations(nation, map_data, id_to_province):
                 if n_prov and n_prov.get("owner") not in c.UNPLAYABLE_NATIONS and n_prov.get("owner") != nation:
                     neighbors.add(n_prov.get("owner"))
     return neighbors
-
-
-def get_nearby_nations_across_water(map_data, id_to_province, max_water_tiles=None):
-    """Map each nation to nearby nations and their reachable coastal province IDs.
-
-    Only connected navigable water counts. The bounded search prevents a coast
-    on a shared ocean from making every country on that ocean a war target.
-    """
-    if max_water_tiles is None:
-        max_water_tiles = c.AI_NEARBY_SEA_TILES
-
-    starting_waters = collections.defaultdict(set)
-    for prov in map_data.values():
-        owner = prov.get("owner")
-        if owner in c.UNPLAYABLE_NATIONS or not owner or is_water_province(prov):
-            continue
-        for neighbor_id in prov.get("neighbors", []):
-            neighbor = id_to_province.get(neighbor_id)
-            if neighbor and neighbor.get("terrain") in c.OCEAN_TERRAINS:
-                starting_waters[owner].add(neighbor_id)
-
-    nearby = {}
-    for owner, water_ids in starting_waters.items():
-        targets = collections.defaultdict(set)
-        queue = collections.deque((water_id, 1) for water_id in water_ids)
-        visited = set(water_ids)
-        while queue:
-            water_id, distance = queue.popleft()
-            for neighbor_id in id_to_province[water_id].get("neighbors", []):
-                neighbor = id_to_province.get(neighbor_id)
-                if not neighbor:
-                    continue
-                if neighbor.get("terrain") in c.OCEAN_TERRAINS:
-                    if distance < max_water_tiles and neighbor_id not in visited:
-                        visited.add(neighbor_id)
-                        queue.append((neighbor_id, distance + 1))
-                elif not is_water_province(neighbor):
-                    target = neighbor.get("owner")
-                    if target and target != owner and target not in c.UNPLAYABLE_NATIONS:
-                        targets[target].add(neighbor_id)
-        nearby[owner] = dict(targets)
-    return nearby
 
 
 def can_release_nations_for(context, country_id):
@@ -373,45 +321,3 @@ def get_active_ai_nations(context, *, randomize=True):
         random.shuffle(ai_nations)
     
     return ai_nations
-
-
-def was_original_owner(prov, nation, nation_data):
-    """True if the tile belonged to `nation` before the current war started.
-
-    The shared war border records account for signed cessions. Cores supply
-    the legacy fallback for provinces without a recorded owner.
-    """
-    recorded = faction_records.recorded_pre_war_owner(nation_data, prov["id"])
-    return recorded == nation if recorded else nation in prov.get("cores", [])
-
-
-def parse_peace_frozen_ids(peace_type):
-    """Pulls the explicitly demanded/surrendered province ids out of a peace string."""
-    match = re.search(r'\(Territories (?:demanded|surrendered): ([\d, ]+)', peace_type)
-    if not match:
-        return []
-    return [int(x.strip()) for x in match.group(1).split(",") if x.strip().isdigit()]
-
-
-def get_peace_winner_loser(peace_type, proposer, target):
-    """Returns (winner, loser) for a treaty type, so the preview and the
-    execution can never disagree about which side is taking territory."""
-    return (proposer, target) if peace_type.startswith(c.PEACE_DEMAND_CLAIMS) else (target, proposer)
-
-
-def get_projected_owner(prov, peace_type, proposer, target, nation_data):
-    """Simulates the execution of a peace treaty to find who gets what territory."""
-    curr = prov.get("owner")
-
-    if peace_type.startswith(c.PEACE_WHITE_PEACE):
-        return curr
-
-    frozen_ids = parse_peace_frozen_ids(peace_type)
-    winner, loser = get_peace_winner_loser(peace_type, proposer, target)
-    claims = nation_data.get(winner, {}).get("claims", [])
-
-    if curr == loser and (prov["id"] in frozen_ids or prov["id"] in claims
-                          or was_original_owner(prov, winner, nation_data)):
-        return winner
-
-    return curr

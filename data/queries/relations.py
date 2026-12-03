@@ -1,17 +1,8 @@
-"""Relation scores, temporary modifiers, reachability, and the AI checks for war and peace."""
+"""Relation scores and their colors."""
 
-import collections
 import data.constants as c
-from data.queries.geometry import is_water_province
 from data.queries.diplomacy import are_at_war, get_enemies
-from data.queries.factions import are_in_same_faction, get_faction_members
-from data.queries.strength import (
-    get_alliance_military_strength,
-    get_border_strength,
-    get_combined_enemy_strength,
-    get_economic_power,
-)
-from data import queries
+from data.queries.factions import are_in_same_faction
 
 COLOR_REL_MAX_POS = (100, 100, 200) # Light blue at 200
 COLOR_REL_POS = (0, 255, 0)         # Green at 100
@@ -22,67 +13,54 @@ COLOR_REL_MAX_NEG = (150, 0, 0)     # Very dark red at -200
 
 
 
-def _count_disputed_provinces(nation_a, nation_b, nation_data, id_to_province):
-    claims = {
-        nation_a: set(nation_data.get(nation_a, {}).get("claims", [])),
-        nation_b: set(nation_data.get(nation_b, {}).get("claims", [])),
-    }
+def _count_disputed_provinces(nation_a, nation_b, id_to_province):
+    """Provinces either country owns that the other has a core on."""
     other = {nation_a: nation_b, nation_b: nation_a}
-    count = 0
-    for province in id_to_province.values():
-        claimant = other.get(province.get("owner"))
-        if claimant is not None and (claimant in province.get("cores", []) or province["id"] in claims[claimant]):
-            count += 1
-    return count
+    return sum(1 for province in id_to_province.values()
+               if other.get(province.get("owner")) in province.get("cores", []))
 
 
-def get_relation_score(nation_a, nation_b, nation_data, id_to_province=None, *, claim_count=None):
-    """Calculate a directional opinion, optionally using a preindexed claim count."""
+def get_relation_score(nation_a, nation_b, nation_data, id_to_province=None, *, disputes=None):
+    """A's opinion of B. disputes, the count of disputed provinces, is counted
+    from id_to_province when given."""
     if nation_a == nation_b:
         return 0
     if id_to_province:
-        claim_count = _count_disputed_provinces(nation_a, nation_b, nation_data, id_to_province)
-    return _relation_score(nation_a, nation_b, nation_data, claim_count)
+        disputes = _count_disputed_provinces(nation_a, nation_b, id_to_province)
+    return _relation_score(nation_a, nation_b, nation_data, disputes)
 
 
 def get_mutual_relation_breakdowns(nation_a, nation_b, nation_data, id_to_province):
     """Return the factors for A's opinion of B, then B's opinion of A."""
     if nation_a == nation_b:
         return (), ()
-    claim_count = _count_disputed_provinces(nation_a, nation_b, nation_data, id_to_province)
-    return (tuple(_relation_factors(nation_a, nation_b, nation_data, claim_count)),
-            tuple(_relation_factors(nation_b, nation_a, nation_data, claim_count)))
+    disputes = _count_disputed_provinces(nation_a, nation_b, id_to_province)
+    return (tuple(_relation_factors(nation_a, nation_b, nation_data, disputes)),
+            tuple(_relation_factors(nation_b, nation_a, nation_data, disputes)))
 
 
 def get_relation_scores_from(viewpoint, nations, nation_data, id_to_province=None):
     """One country's opinions of several others, counting disputes in one map scan."""
-    claim_counts = dict.fromkeys(nations, 0)
+    disputes = dict.fromkeys(nations, 0)
     if id_to_province:
-        viewpoint_claims = set(nation_data.get(viewpoint, {}).get("claims", []))
-        claimed_by = collections.defaultdict(set)
-        for nation in claim_counts:
-            for province_id in nation_data.get(nation, {}).get("claims", []):
-                claimed_by[province_id].add(nation)
-
         for prov in id_to_province.values():
             owner = prov.get("owner")
             if owner == viewpoint:
-                for claimant in set(prov.get("cores", [])) | claimed_by.get(prov["id"], set()):
-                    if claimant in claim_counts:
-                        claim_counts[claimant] += 1
-            elif owner in claim_counts:
-                if viewpoint in prov.get("cores", []) or prov["id"] in viewpoint_claims:
-                    claim_counts[owner] += 1
+                for core in set(prov.get("cores", [])):
+                    if core in disputes:
+                        disputes[core] += 1
+            elif owner in disputes and viewpoint in prov.get("cores", []):
+                disputes[owner] += 1
 
     return {nation: 0 if nation == viewpoint else _relation_score(viewpoint, nation, nation_data, count)
-            for nation, count in claim_counts.items()}
+            for nation, count in disputes.items()}
 
 
-def _relation_score(nation_a, nation_b, nation_data, claim_count):
-    return sum(value for _, value, _ in _relation_factors(nation_a, nation_b, nation_data, claim_count))
+def _relation_score(nation_a, nation_b, nation_data, disputes):
+    return sum(value for _, value, _ in _relation_factors(nation_a, nation_b, nation_data, disputes))
 
 
-def _relation_factors(nation_a, nation_b, nation_data, claim_count):
+def _relation_factors(nation_a, nation_b, nation_data, disputes):
     """Yield each rule's name, contribution, and any details for display."""
     if are_at_war(nation_a, nation_b, nation_data):
         yield "war", c.REL_MOD_AT_WAR, None
@@ -101,9 +79,9 @@ def _relation_factors(nation_a, nation_b, nation_data, claim_count):
     elif master_a == nation_b:
         yield "subject", c.REL_MOD_PUPPET_OF, None
 
-    if claim_count:
-        penalty = min(abs(c.REL_MOD_MAX_CLAIM_PENALTY), claim_count * abs(c.REL_MOD_PER_CLAIM))
-        yield "claims", -penalty, claim_count
+    if disputes:
+        penalty = min(abs(c.REL_MOD_MAX_DISPUTE_PENALTY), disputes * abs(c.REL_MOD_PER_DISPUTE))
+        yield "disputes", -penalty, disputes
 
     temp_mods = nation_data.get(nation_a, {}).get("temp_modifiers", {}).get(nation_b, {})
     for name, entry in temp_mods.items():
@@ -195,178 +173,3 @@ def get_relation_color(score):
         return lerp_color(COLOR_REL_NEU, COLOR_REL_NEG, -score / 100.0)
         
     return COLOR_REL_NEU
-
-
-def build_national_border_graph(map_data, id_to_province):
-    """Builds the world adjacency graph is_nation_reachable walks.
-
-    Nodes are nation names, plus one "WATER_<id>" node per sea tile. Derived
-    purely from tile ownership and terrain, so a caller asking about several
-    nations in a row should build this once and pass it to every call rather
-    than paying for a full map sweep each time.
-    """
-    borders = {}
-
-    def add_edge(u, v):
-        if u not in borders: borders[u] = set()
-        if v not in borders: borders[v] = set()
-        borders[u].add(v)
-        borders[v].add(u)
-
-    for prov_id, prov in map_data.items():
-        is_water = is_water_province(prov)
-        owner = prov.get("owner")
-
-        node_u = f"WATER_{prov_id}" if is_water else owner
-        if not node_u: continue
-
-        for n_id in prov.get("neighbors", []):
-            n_prov = id_to_province.get(n_id)
-            if not n_prov: continue
-
-            n_is_water = is_water_province(n_prov)
-            n_owner = n_prov.get("owner")
-
-            node_v = f"WATER_{n_id}" if n_is_water else n_owner
-            if not node_v: continue
-
-            if node_u != node_v:
-                add_edge(node_u, node_v)
-
-    return borders
-
-
-def is_nation_reachable(nation_a, target_nation, map_data, id_to_province, nation_data, borders=None):
-    """Determines if a nation can physically reach another via land borders (including passable nations) or connected water."""
-    friendly_a = queries.get_all_friendly_nations(nation_a, nation_data)
-    at_war_a = set(get_enemies(nation_a, nation_data))
-
-    friendly_b = queries.get_all_friendly_nations(target_nation, nation_data)
-    at_war_b = set(get_enemies(target_nation, nation_data))
-
-    target_faction = queries.get_country_faction(target_nation, nation_data)
-    enemy_nations = {target_nation}
-    if target_faction:
-        enemy_nations.update(get_faction_members(target_faction, nation_data))
-
-    passable_nations = set(friendly_a) | at_war_a | set(friendly_b) | at_war_b | enemy_nations
-
-    if borders is None:
-        borders = build_national_border_graph(map_data, id_to_province)
-
-    visited = set(friendly_a)
-    queue = collections.deque(friendly_a)
-
-    while queue:
-        curr = queue.popleft()
-
-        if curr in enemy_nations:
-            return True
-
-        for neighbor in borders.get(curr, ()):
-            if neighbor not in visited:
-                is_water_node = str(neighbor).startswith("WATER_")
-                if neighbor in enemy_nations:
-                    return True
-                if is_water_node or neighbor in passable_nations:
-                    visited.add(neighbor)
-                    queue.append(neighbor)
-
-    return False
-
-
-def is_ai_diplo_on_cooldown(sender, target, action, nation_data):
-    """Checks if a specific proactive diplomatic action is on cooldown."""
-    cooldowns = nation_data.get(sender, {}).get("diplo_cooldowns", {})
-    target_cooldowns = cooldowns.get(target, {})
-    return target_cooldowns.get(action, 0) != 0
-
-
-def set_ai_diplo_cooldown(sender, target, action, nation_data, duration=None):
-    """Sets a cooldown for a proactive diplomatic action to prevent spamming."""
-    if duration is None:
-        # Check if this is a war declaration to use the specific override
-        if action == "WAR_DECLARATION":
-            duration = c.AI_WAR_COOLDOWN
-        else:
-            duration = c.AI_DIPLO_COOLDOWN
-    
-    cooldowns = nation_data.setdefault(sender, {}).setdefault("diplo_cooldowns", {})
-    target_cooldowns = cooldowns.setdefault(target, {})
-    target_cooldowns[action] = duration
-
-
-def get_valid_claim_targets(nation, target_nation, map_data):
-    """Returns a list of province dicts owned by target_nation that can be claimed."""
-    targets = []
-    for prov in map_data.values():
-        if prov.get("owner") == target_nation:
-            targets.append(prov)
-    return targets
-
-
-def has_wargoal(nation, target_nation, nation_data, map_data=None):
-    """Returns True if the nation has active claims on the target, or a justified wargoal."""
-    if map_data:
-        claims = nation_data.get(nation, {}).get("claims", [])
-        for prov in map_data.values():
-            # If target owns the tile, and the attacker either claimed it or has a core on it
-            if prov.get("owner") == target_nation and (prov["id"] in claims or nation in prov.get("cores", [])):
-                return True
-    return target_nation in nation_data.get(nation, {}).get("wargoals", {})
-
-
-def power_ratio(ai_nation, target_nation, map_data, nation_data, id_to_province=None):
-    """(border_ratio, global_ratio) between two nations.
-
-    The two quantities ai_thinks_it_can_win compares against its thresholds,
-    exposed as numbers so a caller can reason in degrees instead of a yes/no --
-    which is what lets a bold nation gamble on odds a careful one turns down.
-    ai_thinks_it_can_win is written in terms of this so the two cannot drift.
-    """
-    if not id_to_province:
-        id_to_province = {prov["id"]: prov for prov in map_data.values()}
-
-    my_border_str, target_border_str = get_border_strength(ai_nation, target_nation, map_data, id_to_province, nation_data)
-
-    # Prevent division by zero if they have literally no troops on the border
-    target_border_str = max(1, target_border_str)
-
-    # Consider total alliance strength, economy, and distractions
-    my_alliance_str = get_alliance_military_strength(ai_nation, map_data, nation_data)
-    target_alliance_str = get_alliance_military_strength(target_nation, map_data, nation_data)
-
-    my_econ_power = get_economic_power(ai_nation, nation_data) / 100.0
-    target_econ_power = get_economic_power(target_nation, nation_data) / 100.0
-
-    # Factor in how distracted the target is by their existing wars
-    target_distraction_str = get_combined_enemy_strength(target_nation, map_data, nation_data) * (c.AI_ENEMY_DISTRACTION_WEIGHT)
-
-    # Add the target's distraction to our perceived power
-    my_total_power = my_alliance_str + my_econ_power + target_distraction_str
-    target_total_power = max(1.0, target_alliance_str + target_econ_power)
-
-    return my_border_str / target_border_str, my_total_power / target_total_power
-
-
-def ai_thinks_it_can_win(ai_nation, target_nation, map_data, nation_data, id_to_province=None):
-    """Calculates if the AI believes it is strong enough to defeat the target (CTW)."""
-    border_ratio, global_ratio = power_ratio(ai_nation, target_nation, map_data, nation_data, id_to_province)
-
-    # AI needs local border superiority AND overall global viability
-    return border_ratio >= c.AI_WAR_STRENGTH_THRESHOLD and global_ratio >= c.AI_GLOBAL_STRENGTH_THRESHOLD
-
-
-def is_weaker_neighbor(ai_nation, target_nation, map_data, nation_data):
-    """Returns True if the target nation's total power is significantly lower than the AI's."""
-    my_alliance_str = get_alliance_military_strength(ai_nation, map_data, nation_data)
-    my_econ_power = get_economic_power(ai_nation, nation_data) / 100.0
-    my_total_power = my_alliance_str + my_econ_power
-    
-    target_alliance_str = get_alliance_military_strength(target_nation, map_data, nation_data)
-    target_econ_power = get_economic_power(target_nation, nation_data) / 100.0
-    target_total_power = max(1.0, target_alliance_str + target_econ_power)
-    
-    return target_total_power < (my_total_power * c.AI_WEAK_NEIGHBOR_STRENGTH_RATIO)
-
-

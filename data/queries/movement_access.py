@@ -32,27 +32,7 @@ def can_convoy_enter(current_province, target_province):
     return True
 
 
-def has_surprise_attack_entry(moving_nation, target_owner, nation_data):
-    """True when a queued war declaration lets units pre-position inside the target.
-
-    Only applies while the surprise_attack scenario flag is on. Covers both the
-    player's pending_diplomacy entry and the AI's queued_ai_actions list, since
-    the two paths queue a declaration differently.
-    """
-    if not queries.get_scenario_flag("surprise_attack", c.DEFAULT_SURPRISE_ATTACK, queries.get_scenario_settings()):
-        return False
-
-    from map_logic.diplomacy import diplomacy_messages
-    if diplomacy_messages.get_pending_action(nation_data, moving_nation, target_owner) == "WAR_DECLARATION":
-        return True
-
-    queued = nation_data.get(moving_nation, {}).get("queued_ai_actions", [])
-    return any(q.get("target") == target_owner and q.get("action") == "WAR_DECLARATION" for q in queued)
-
-
 def _resolve_owned_tile_entry(moving_nation, target_owner, nation_data):
-    if has_surprise_attack_entry(moving_nation, target_owner, nation_data):
-        return True
     if has_military_access(moving_nation, target_owner, nation_data):
         return True
     return target_owner in friendly_nations_view(moving_nation, nation_data)

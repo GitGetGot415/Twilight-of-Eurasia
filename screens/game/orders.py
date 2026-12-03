@@ -834,8 +834,6 @@ class Orders_Screen(UnitCommandControls, Screen):
         if name != unit_type:
             lines.append(unit_type)
         lines.append(f"{queries.get_country_display_name(owner, nations)} | P{province['id']}")
-        if unit.get("volunteer_host"):
-            lines.append(f"Volunteer: {queries.get_country_display_name(unit['volunteer_host'], nations)}")
 
         lines.extend(self._unit_portrait_stat_lines(unit, province, nations, library))
         if is_own and (order_summary := self._row_order_summaries.get(row_key)):

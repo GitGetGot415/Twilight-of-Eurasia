@@ -6,7 +6,6 @@ from map_logic.ai import ai_tuning
 from data import queries
 from map_logic.actions import unit_actions
 from map_logic.ai import ai_armies, ai_tech_eval, ai_unit_eval, ai_world
-from map_logic.diplomacy import restrictions
 
 
 # ============================================================================ #
@@ -449,9 +448,6 @@ def _panic_build_and_tally_forces(context, ai_name, data, my_provs, unit_library
                 panic_family = (queries.get_base_unit_name(panic_name, context=context)
                                 if panic_name else None)
 
-                if not restrictions.can_raise_units(ai_name, world_state.nation_data):
-                    safe_to_panic = False  # demilitarized by treaty; not even in a panic
-
                 if panic_name and safe_to_panic and (not queue or queries.get_base_unit_name(queue[0].get("unit_type", ""), context=context) != panic_family):
                     # Cancel existing queue
                     while queue:
@@ -602,12 +598,6 @@ def _run_purchase_loop(context, ai_name, data, my_provs, unit_library, tech_tree
     have = dict(state["role_counts"])
 
     if not values:
-        return
-
-    # A treaty can bar this nation from raising anything at all. Checked before
-    # the budget is worked out rather than at the queue, so a demilitarized
-    # nation banks its income instead of computing a shopping list it cannot use.
-    if not restrictions.can_raise_units(ai_name, world_state.nation_data):
         return
 
     best_overall = max((v.score for v in values.values()), default=0.0)

@@ -4,7 +4,7 @@ import copy
 import data.constants as c
 from data.state_access import session_for, world_for
 from data.queries.countries import INTERESTING_COUNTRY_RANKS
-from map_logic.diplomacy import faction_records, diplomacy_lifecycle
+from map_logic.diplomacy import faction_records
 from data.queries.content import get_research_years
 from data import queries
 
@@ -96,10 +96,7 @@ def build_map_data_save(context):
 # Do not generalize this to arbitrary empty values: an empty custom field may
 # be an intentional override and must survive a save.
 _EMPTY_COUNTRY_SAVE_FIELDS = {
-    "pending_diplomacy": {},
     "relations": {},
-    "diplo_responses": {},
-    "military_attaches": [],
     "armies": [],
     "war_durations": {},
 }
@@ -171,11 +168,10 @@ def compact_save_nation_data(save_dict, map_data):
 
 
 def normalize_saved_diplomacy(context):
-    """Canonicalize faction and message identities before exporting live choices."""
+    """Canonicalize faction identities before exporting live choices."""
     world_state = world_for(context)
     if hasattr(world_state, "factions"):
         faction_records.records_for(world_state)
-    diplomacy_lifecycle.normalize_diplomatic_records(world_state.nation_data)
 
 
 def build_save_dict(context, *, include_provinces=True, compact_nations=False):

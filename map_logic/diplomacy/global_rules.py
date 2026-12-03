@@ -19,21 +19,12 @@ decides which choices it binds:
 With bypass_scripted_events on, the rule also binds choices that scripted events make,
 following the strength above. With it off, scripted events may break the rule.
 
-Rules apply only while the scenario's scripted events are enabled. Three shared gates read them:
-
-  * action_definitions.availability refuses to draft or send a forbidden action.
-    The sender chooses.
-  * treaty_effects.apply_treaty_effect refuses to settle a forbidden agreement. The accepter
-    chooses. An offer waits a turn for its answer, and factions and wars can change meanwhile.
-  * ai_evaluation.evaluate_verdict makes an AI country refuse a forbidden proposal, so its
-    answer and the acceptance forecast agree.
-
-Scripted events mark the requests and answers they create with "scripted": True. They run
-and are sent within the host's turn processing, so a player's move never needs that mark.
+Rules apply only while the scenario's scripted events are enabled. actions.check refuses an
+action a rule forbids its sender, and actions.answer makes the country asked refuse one a
+rule forbids it to accept.
 
 A rule judges every country an action binds, not only the two that exchange it. A faction
-leader's peace binds its members. A faction join brings in the joiner's subjects. A call
-to arms puts the country that answers it at war with each of the caller's enemies.
+join brings in the joiner's subjects and ends its wars with the faction's members.
 """
 
 from dataclasses import dataclass
@@ -42,19 +33,17 @@ from data import queries
 import data.constants as c
 from data.state_access import session_for, world_for
 from data.world_nations import WorldNations
-from map_logic.diplomacy import peace_scope, war_calls
 from map_logic.diplomacy.puppet_actions import apply_to_puppets_recursively
 
 DECLARE_WAR = "Declare War On"
 MAKE_PEACE = "Make Peace With"
 SHARE_FACTION = "Be In Faction With"
 GUARANTEE = "Guarantee Independence Of"
-TRADE = "Trade With"
 GRANT_ACCESS = "Grant Military Access To"
 
-RULE_TYPES = [DECLARE_WAR, MAKE_PEACE, SHARE_FACTION, GUARANTEE, TRADE, GRANT_ACCESS]
+RULE_TYPES = [DECLARE_WAR, MAKE_PEACE, SHARE_FACTION, GUARANTEE, GRANT_ACCESS]
 # The two countries in these rules are equal partners, so each rule also covers the reverse order.
-MUTUAL_RULES = {MAKE_PEACE, SHARE_FACTION, TRADE}
+MUTUAL_RULES = {MAKE_PEACE, SHARE_FACTION}
 
 STRONG = "Strong"
 DECENT = "Decent"
@@ -89,16 +78,6 @@ def _granter_pair(sender, target, _nation_data):
     return [target], [sender]
 
 
-def _join_wars_sides(sender, target, nation_data):
-    # The sender joins the target's wars.
-    return [sender], war_calls.unshared_wars(target, sender, nation_data)
-
-
-def _call_to_arms_sides(sender, target, nation_data):
-    # The target answers by joining the sender's wars.
-    return [target], war_calls.unshared_wars(sender, target, nation_data)
-
-
 def _with_subjects(nation, nation_data):
     """A country and every subject that follows it into a faction."""
     family = [nation]
@@ -119,24 +98,15 @@ def _join_request_sides(sender, target, nation_data):
     return _with_subjects(sender, nation_data), _faction_of(target, nation_data)
 
 
-def _create_faction_sides(sender, target, nation_data):
-    return _with_subjects(sender, nation_data), _with_subjects(target, nation_data)
-
-
 # Each action lists the rule types it can break and the two sides each rule compares.
 # A rule's country must be on the first side and its target on the second, unless the rule is mutual.
 # Joining a faction also ends every war between the joiner and the faction's members.
 _ACTION_CHECKS = {
     "WAR_DECLARATION": ((DECLARE_WAR, _pair),),
-    "JOIN_WARS": ((DECLARE_WAR, _join_wars_sides),),
-    "CALL_TO_ARMS": ((DECLARE_WAR, _call_to_arms_sides),),
-    "CEASEFIRE": ((MAKE_PEACE, peace_scope.deal_sides),),
-    "PEACE_TREATY": ((MAKE_PEACE, peace_scope.deal_sides),),
+    "WHITE_PEACE": ((MAKE_PEACE, _pair),),
     "FACTION_INVITE": ((SHARE_FACTION, _invite_sides), (MAKE_PEACE, _invite_sides)),
     "JOIN_FACTION_REQ": ((SHARE_FACTION, _join_request_sides), (MAKE_PEACE, _join_request_sides)),
-    "CREATE_FACTION": ((SHARE_FACTION, _create_faction_sides), (MAKE_PEACE, _create_faction_sides)),
     "GUARANTEE": ((GUARANTEE, _pair),),
-    "TRADE": ((TRADE, _pair),),
     "REQ_MILITARY_ACCESS": ((GRANT_ACCESS, _granter_pair),),
 }
 

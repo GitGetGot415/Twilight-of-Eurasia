@@ -275,10 +275,8 @@ def nearest_owned_province(start_id, owner, id_to_province):
 def send_unit_home(context, province, unit):
     """Teleports one unit off `province` to the nearest tile its owner holds.
 
-    The EU4-style exiled army, lifted out of process_stranded_units so a deal
-    can use it the moment the land changes hands rather than waiting for the
-    end of the turn -- see deal_effects. Returns False, leaving the unit where
-    it is, if its owner has no ground left to stand on.
+    The EU4-style exiled army (process_stranded_units). Returns False, leaving
+    the unit where it is, if its owner has no ground left to stand on.
     """
     world_state = world_for(context)
     home_prov = nearest_owned_province(province["id"], unit["owner"], world_state.id_to_province)
@@ -342,7 +340,7 @@ def process_stranded_units(context):
     """Exiles armies that end up occupying foreign soil without a legal right to be there.
 
     A unit can find itself standing in territory it no longer has any claim to enter
-    (a ceasefire/peace is signed, access is revoked, a faction dissolves) since none of
+    (peace is signed, access is revoked, a faction dissolves) since none of
     those events forcibly move units off the map. Rather than pathfinding a route home
     like a real retreat, we just teleport it to the nearest province it still owns,
     mirroring EU4-style "exiled army" handling.

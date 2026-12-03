@@ -54,7 +54,6 @@ def validate_battle_choices(context, unit, stance, target):
     if stance not in (None, "RESERVE"):
         raise ValueError("Invalid combat stance.")
     nations = world_for(context).nation_data
-    # Volunteers command as their donor, but fight their host's enemies.
     if target is not None and (
             not isinstance(target, str) or target not in nations
             or not queries.are_at_war(queries.get_unit_combat_owner(unit), target, nations)):

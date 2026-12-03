@@ -14,13 +14,13 @@ import uuid
 from data.state_access import world_for, session_for
 from map_logic.territory import ownership
 from data import queries
-from map_logic.diplomacy.diplomacy_events import log_global_event
+from map_logic.diplomacy.diplomacy_events import log_global_event, notify
 from map_logic.diplomacy.war_actions import sever_military_access, link_war, remove_enemy, finalize_neutral
 import data.constants as c
 
 from data.io import country_io
 from map_logic.territory.ownership import retire_landless_nation
-from map_logic.diplomacy import volunteers, faction_leadership, faction_records
+from map_logic.diplomacy import faction_records
 
 
 # --- RECURSIVE PUPPET HELPERS ---
@@ -217,12 +217,10 @@ def _references_country(value, country):
 
 
 def _clear_country_relationships(nation_data, country):
-    """Remove live relations and pending actions. Preserve historical world events."""
-    list_fields = ("at_war_with", "puppets", "guarantees", "military_attaches",
-                   "military_access", "pending_military_attache_revocations", "pending_volunteer_send_homes")
-    table_fields = ("relations", "wargoals", "temp_modifiers", "pending_diplomacy", "diplo_responses",
-                    "diplo_cooldowns", "truces", "war_durations", "volunteer_missions")
-    queue_fields = ("return_queue", "release_puppet_queue", "inbox", "outbox")
+    """Remove live relations and requests. Preserve historical world events."""
+    list_fields = ("at_war_with", "puppets", "guarantees", "military_access", "peace_conferences")
+    table_fields = ("relations", "wargoals", "temp_modifiers", "truces", "war_durations")
+    queue_fields = ("release_puppet_queue", "inbox", "requests")
     for country_id, record in nation_data.items():
         if country_id in ("GLOBAL_EVENTS", "FACTION_WAR_MAPS", "WAR_PRE_MAPS"):
             continue
@@ -264,12 +262,6 @@ def finalize_spectator_country_removal(context, country, annexer=None):
         return False
     from map_logic.diplomacy import faction_actions
     country_name = queries.get_country_display_name(country, nation_data)
-    volunteers.end_country_missions(context, country, annexer)
-    for province in map_data.values():
-        for unit in queries.units_with_air_cargo(province.get("units", [])):
-            if unit.get("owner") == country:
-                unit.pop("volunteer_host", None)
-                unit.pop("volunteer_origin_id", None)
     if annexer is not None:
         # A subject can annex its own ancestor without creating a puppet cycle.
         if would_create_puppet_cycle(annexer, country, nation_data):
@@ -296,7 +288,7 @@ def finalize_spectator_country_removal(context, country, annexer=None):
         deleted = nation_data["GLOBAL_EVENTS"].setdefault("deleted_countries", [])
         if country not in deleted:
             deleted.append(country)
-        faction_leadership.promote(context, faction)
+        faction_actions.promote_new_leader(nation_data, faction)
         if hasattr(context, "nation_colors"):
             context.nation_colors.pop(country, None)
     for province in map_data.values():
@@ -312,9 +304,6 @@ def finalize_spectator_country_removal(context, country, annexer=None):
             for member in queries.units_with_air_cargo([unit]):
                 if member.get("owner") == country and annexer is not None:
                     queries.set_unit_owner(member, annexer, context=context)
-                if member.get("volunteer_host") == country:
-                    member.pop("volunteer_host", None)
-                    member.pop("volunteer_origin_id", None)
             survivors.append(unit)
         province["units"] = survivors
         for field in ("unit_queue", "building_queue", "orders"):
@@ -326,9 +315,7 @@ def finalize_spectator_country_removal(context, country, annexer=None):
         data = nation_data[country]
         queries.set_country_faction(nation_data, country, "")
         data.update(master="", puppet_type="", puppets=[], faction="", is_faction_leader=False,
-                    at_war_with=[], pending_diplomacy={}, diplo_responses={},
-                    volunteer_missions={}, scripted_events=[], armies=[], claim_queue=[],
-                    revoke_queue=[], return_queue=[], release_puppet_queue=[])
+                    at_war_with=[], wargoals={}, scripted_events=[], armies=[], release_puppet_queue=[])
     queries.normalize_armies(nation_data, map_data)
     context.centers_need_update = True
     return True
@@ -524,8 +511,7 @@ def _prepare_released_country(nation_data, master, core_nation, release_type, *,
     color = (master_data.get("color", country_io.DEFAULT_NATION_COLOR) if integrated
              else appearance.get("color", country_io.DEFAULT_NATION_COLOR))
     data.update(name=name, color=list(color), research=copy.deepcopy(master_data.get("research", {})),
-                is_playable=True, at_war_with=[], pending_diplomacy={}, diplo_responses={},
-                claim_queue=[], revoke_queue=[], return_queue=[], release_puppet_queue=[],
+                is_playable=True, at_war_with=[], release_puppet_queue=[],
                 master="", puppet_type="", spawned_territories=[])
     nation_data[country] = data
     return country
@@ -568,3 +554,34 @@ def apply_puppet_release(map_data, nation_data, master, core_nation, context, re
     return country
 
 
+
+
+def process_release_queue(context):
+    """A turn off every queued release of a nation; the ones due are released."""
+    world_state = world_for(context)
+    session_state = session_for(context)
+    for country_name, data in list(world_state.nation_data.items()):
+        if not isinstance(data, dict) or not data.get("release_puppet_queue"):
+            continue
+        release_queue = data["release_puppet_queue"]
+        ready = []
+        for entry in list(release_queue):
+            entry["turns_left"] -= 1
+            if entry["turns_left"] <= 0:
+                release_queue.remove(entry)
+                ready.append(entry)
+        for entry in ready:
+            core_nation = entry["core_nation"]
+            release_type = entry["release_type"]
+            plan = plan_puppet_release(world_state.map_data, world_state.nation_data, country_name, core_nation,
+                                       release_type, entry.get("keep_cores", False), destination=entry.get("destination"))
+            if plan.action:
+                country = apply_puppet_release(world_state.map_data, world_state.nation_data,
+                                               country_name, core_nation, context, release_type, plan)
+                if country_name == session_state.player_country:
+                    name = queries.get_country_display_name(country, world_state.nation_data)
+                    count = len(plan.provinces)
+                    context.show_feedback(f"Transferred {count} {'province' if count == 1 else 'provinces'} to {name}.")
+            else:
+                core_name = queries.get_country_display_name(core_nation, world_state.nation_data, use_library=True)
+                notify(context, country_name, country_name, f"{core_name} could not be released: {plan.reason}")

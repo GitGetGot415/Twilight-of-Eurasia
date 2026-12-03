@@ -1,6 +1,6 @@
 from data.state_access import world_for, session_for
 import asyncio
-from map_logic.diplomacy import diplomacy_processor, treaty_effects
+from map_logic.diplomacy import actions, guarantees, peace, puppet_actions, war_actions
 from map_logic.ai import (ai_armies, ai_research, ai_construction, ai_diplomacy,
                           scripted_events, ai_world, automation_logic)
 from map_logic.system32 import (
@@ -92,7 +92,8 @@ async def run_day(context):
     only those at war otherwise. On a turn's first day the rest of the old turn
     runs as well: the AI's diplomacy, research, focus and construction choices,
     scripted events, diplomacy, production queues, attrition, the economy,
-    research and focuses. Their rates and timers all count turns.
+    research and focuses. Their rates and timers all count turns. War goals
+    are justified, and beaten countries capitulate, day by day.
 
     Runs on its own thread through run_background (data/platform.py). The
     `await asyncio.sleep(0)` calls between phases are harmless there.
@@ -119,7 +120,7 @@ def _day_ai_nations(context, new_turn):
 
 
 async def _prepare_day(context, new_turn):
-    """Phase 1: the AI's decisions, then scripted events and diplomacy on a new turn."""
+    """Phase 1: the AI's decisions, then scripted events and the turn's diplomacy on a new turn."""
     world_state = world_for(context)
     session_state = session_for(context)
     print("\n" + "="*40)
@@ -137,9 +138,8 @@ async def _prepare_day(context, new_turn):
 
         try:
             if new_turn:
-                # --- Basic Proactive AI & Grand Strategy ---
-                print("[SYSTEM] Running Proactive AI...")
-                proposals = ai_diplomacy.process_basic_proactive_ai(context)
+                print("[SYSTEM] Running AI Diplomacy...")
+                ai_diplomacy.process_turn(context)
                 await asyncio.sleep(0)
 
                 session_state.loading_status_text = "Running AI Research..."
@@ -158,9 +158,6 @@ async def _prepare_day(context, new_turn):
 
             ai_armies.process_ai_unit_orders(context, countries=ai_nations)
             await asyncio.sleep(0)
-
-            if new_turn:
-                ai_diplomacy.commit_proposals(context, proposals)
         finally:
 
             # Every AI pass is done. Scripted events below can hand provinces
@@ -176,8 +173,6 @@ async def _prepare_day(context, new_turn):
         print("--- [PHASE 1] COMPLETE ---")
         return
 
-    session_state.releases_this_turn = {}
-
     # --- Process Scripted Events ---
     # Moved here so AI can't immediately issue orders to units spawned by events this turn
     session_state.loading_status_text = "Running Scripted Events..."
@@ -185,10 +180,13 @@ async def _prepare_day(context, new_turn):
     scripted_events.process_scripted_events(context)
     await asyncio.sleep(0)
 
-    # MOVED: Diplomacy is now processed AFTER AI movement generation.
-    session_state.loading_status_text = "Processing Pending Diplomacy..."
-    print("[SYSTEM] Processing Pending Diplomacy...")
-    diplomacy_processor.process_diplomacy_turn(context)
+    session_state.loading_status_text = "Processing Diplomacy..."
+    print("[SYSTEM] Processing Diplomacy...")
+    actions.tick_turn(context)
+    puppet_actions.process_release_queue(context)
+    # Editor changes and scripted events can write wars and guarantees directly.
+    guarantees.reconcile(world_state.nation_data)
+    war_actions.reconcile_military_access(world_state.nation_data)
     await asyncio.sleep(0)
 
     print("--- [PHASE 1] COMPLETE ---")
@@ -301,7 +299,8 @@ async def _resolve_day(context, new_turn):
 
     # Kill orphaned units and ghost wars
     unit_events.run_step(context, "Country removal", movement_processor.process_dead_nations)
-    treaty_effects.expire_obsolete_peace(world_state.nation_data)
+    actions.tick_day(context)
+    peace.check_capitulations(context)
     if new_turn:
         unit_events.run_step(context, "Supply attrition", queries.apply_supply_attrition)
     # Disbands, combat losses, captures, and nation death can all change the
@@ -329,8 +328,6 @@ async def _resolve_day(context, new_turn):
     research_processor.process_national_research(context, economies=economies)
     focus_trees.tick(context)
     await asyncio.sleep(0)
-
-    diplomacy_processor.report_release_territory_losses(context)
 
     if c.RECORD_HISTORY:
         # --- MULTI-TURN OPTIMIZATION ---

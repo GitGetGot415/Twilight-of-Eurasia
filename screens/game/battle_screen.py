@@ -211,9 +211,6 @@ class Battle_Screen(ModalScreen):
     def side_units(side):
         """All units visually contributing to a combat side.
 
-        `side.nations` is intentionally the effective military allegiance, so
-        a volunteer is listed under its host there.  The battle UI instead
-        uses actual owners for its flags and roster identity.
         """
         return list(getattr(side, "front", ())) + list(getattr(side, "reserve", ()))
 

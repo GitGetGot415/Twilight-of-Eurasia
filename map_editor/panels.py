@@ -22,7 +22,7 @@ NEW_COUNTRY_FIELDS = {
     "manpower": 0, "materials": 0, "fuel": 0, "leader_name": "", "leader_title": "",
     "flag_data": "DEFAULT", "portrait_data": "DEFAULT", "at_war_with": [], "faction": "",
     "is_faction_leader": False, "puppets": [], "master": "", "armies": [], "temp_modifiers": {},
-    "pending_diplomacy": {}, "diplo_responses": {}, "military_attaches": [], "relations": {},
+    "requests": [], "peace_conferences": [], "wargoals": {}, "inbox": [], "relations": {},
     "war_durations": {}, "scripted_events": [], "focus_tree": {}, "military_access": [], "guarantees": [],
 }
 RECOMMENDATION_RANKS = ("major", "minor")

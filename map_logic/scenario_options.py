@@ -7,7 +7,7 @@ import data.constants as c
 from data import queries
 from map_logic import scenario_rules
 from map_logic.actions import production_actions, unit_actions
-from map_logic.diplomacy import diplomacy_processor, guarantees, military_attaches, volunteers
+from map_logic.diplomacy import guarantees
 from map_logic.system32 import research_processor
 from map_logic.system32.time_handler import DAYS_PER_MONTH, MONTHS_PER_YEAR
 from map_logic.territory import ownership
@@ -36,10 +36,10 @@ FIELD_LABELS = {
 NUMBER_MINIMUMS = {"level": 1, "points": 1, "turns": 1, "amount": 0,
                    "turn": 0, "quantity": 1}
 DIPLOMATIC_ACTIONS = {
-    "WAR_DECLARATION": "Declare War", "CEASEFIRE": "Send Ceasefire",
-    "CREATE_FACTION": "Create Faction", "JOIN_FACTION_REQ": "Request to Join Faction",
-    "FACTION_INVITE": "Invite to Faction", "GUARANTEE": "Guarantee Independence",
-    "REQ_MILITARY_ACCESS": "Request Military Access", "SEND_MILITARY_ATTACHE": "Send Military Attaché",
+    "JUSTIFY_WARGOAL": "Justify War Goal", "WAR_DECLARATION": "Declare War",
+    "WHITE_PEACE": "Offer White Peace", "CREATE_FACTION": "Create Faction",
+    "JOIN_FACTION_REQ": "Request to Join Faction", "FACTION_INVITE": "Invite to Faction",
+    "GUARANTEE": "Guarantee Independence", "REQ_MILITARY_ACCESS": "Request Military Access",
 }
 
 
@@ -50,10 +50,6 @@ def _research_level(world, country, technology, level, operator):
 
 def _owns_province(world, country, province):
     return world.id_to_province.get(province, {}).get("owner") == country
-
-
-def _has_claim(world, country, province):
-    return province in world.nation_data[country].get("claims", [])
 
 
 def _owns_building(world, country, building):
@@ -107,10 +103,6 @@ def _date(world, _country, date, operator):
     return scenario_rules.compare_values((time.year, time.month_index + 1, time.day), operator, parse_date(date))
 
 
-def _queue_claim(context, country, province):
-    return ownership.queue_scenario_claim(context.world, country, province, require_foreign=True)
-
-
 def _grant_core(context, country, province, must_control=True):
     tile = context.world.id_to_province.get(province)
     if tile is None:
@@ -142,16 +134,27 @@ def grant_resources(context, country_id, resource, quantity):
     return ""
 
 
+def _perform(context, actor, country, action):
+    """A diplomatic action, taken now: "" when done, else why not."""
+    # Imported here: the diplomacy actions reach this module through scripted events.
+    from map_logic.diplomacy import actions
+    done, message = actions.perform(context, actor, country, action, scripted=True)
+    return "" if done else message
+
+
 def _send_diplomacy(context, actor, request, country, message):
     world = context.world
     if country == actor or country not in queries.get_politically_active_nations(world.map_data, world.nation_data):
         return "Choose another active country."
-    return diplomacy_processor.send_diplomacy_action(context, actor, country, request, custom_msg=message)
+    return _perform(context, actor, country, request)
 
 
 def _disband_faction(context, actor, require_leader=True):
-    return diplomacy_processor.send_diplomacy_action(
-        context, actor, actor, "DISBAND_FACTION", allow_member_disband=not require_leader)
+    """Disband actor's faction; with require_leader off, any member may."""
+    nation_data = context.world.nation_data
+    faction = queries.get_country_faction(actor, nation_data)
+    leader = actor if require_leader or not faction else queries.get_faction_leader(faction, nation_data)
+    return _perform(context, leader, leader, "DISBAND_FACTION")
 
 
 def _add_units(context, _actor, province, country, unit_type, quantity):
@@ -182,7 +185,6 @@ def _edit_tile_units(context, _actor, province, source_country, unit_type, quant
     if not selected:
         return "There are no matching units on this province."
 
-    old_owners = {unit["owner"] for unit in selected}
     if country is None:
         removed = {id(unit) for unit in selected}
         units[:] = [unit for unit in units if id(unit) not in removed]
@@ -191,11 +193,9 @@ def _edit_tile_units(context, _actor, province, source_country, unit_type, quant
             queries.set_unit_owner(unit, country, context=context)
             for member in queries.units_with_air_cargo([unit]):
                 member["order"] = {}
-                for field in ("lane_target", "combat_stance", "volunteer_host", "volunteer_origin_id"):
+                for field in ("lane_target", "combat_stance"):
                     member.pop(field, None)
     queries.normalize_armies(world.nation_data, world.map_data)
-    for owner in sorted(old_owners):
-        volunteers.reconcile_deployed_missions(context, owner)
     return ""
 
 
@@ -222,7 +222,6 @@ def _advance_building(context, country, province, building, turns):
 CONDITIONS = {
     "research_level": Rule("Research Level", ("technology", "level", "operator"), "{technology} level {operator} {level}", _research_level),
     "owns_province": Rule("Owns Province", ("provinces",), "Own {provinces}", _owns_province),
-    "has_claim": Rule("Has Claim", ("provinces",), "Hold a claim on {provinces}", _has_claim),
     "owns_building": Rule("Owns Building", ("building",), "Own a province with {building}", _owns_building),
     "resource_reserve": Rule("Resource Reserve", ("resource", "operator", "amount"), "{resource} {operator} {amount}", _resources),
     "at_war": Rule("At War", ("country",), "Be at war with {country}", lambda ctx, actor, **args: _war_state(ctx, actor, at_war=True, **args)),
@@ -248,8 +247,6 @@ CONDITIONS = {
                                                     lambda world, actor, country: queries.has_military_access(country, actor, world.nation_data)),
     "guaranteeing": _country_relationship("Guaranteeing", "Guarantee {country}",
                                           lambda world, actor, country: country in guarantees.guaranteed_targets(actor, world.nation_data)),
-    "has_attache": _country_relationship("Has Military Attaché", "Have a military attaché in {country}",
-                                         lambda world, actor, country: country in military_attaches.hosts_for(actor, world.nation_data)),
 }
 GRANT_RESOURCES = Rule("Grant Resources", ("resource", "quantity"), "Grant {quantity} {resource}", grant_resources)
 
@@ -260,7 +257,6 @@ REWARDS = {
                               lambda ctx, actor, technology, level, points: research_processor.grant_research(ctx, actor, technology, level, points)),
     "research_level": Rule("Grant Research Level", ("technology", "level"), "Complete {technology} level {level}",
                            lambda ctx, actor, technology, level: research_processor.grant_research(ctx, actor, technology, level)),
-    "queue_claim": Rule("Start Claim", ("provinces",), "Start a claim on {provinces}", _queue_claim),
     "grant_core": Rule("Grant Core", ("provinces", "must_control"), "Grant a core on {provinces} ({must_control})",
                        _grant_core, optional_fields=("must_control",)),
     "transfer_province": Rule("Transfer Province", ("provinces", "country"), "Receive {provinces} from {country}", _transfer_province,
@@ -281,7 +277,7 @@ REWARDS = {
     # Keep the stored reward identifier used by existing trees.
     "draft_diplomacy": Rule("Take Diplomatic Action", ("request", "country", "message"), "{request} ({country})", _send_diplomacy),
     "leave_faction": Rule("Leave Faction", (), "Leave the faction",
-                          lambda ctx, actor: diplomacy_processor.send_diplomacy_action(ctx, actor, actor, "LEAVE_FACTION")),
+                          lambda ctx, actor: _perform(ctx, actor, actor, "LEAVE_FACTION")),
     "disband_faction": Rule("Disband Faction", ("require_leader",), "Disband the faction ({require_leader})",
                             _disband_faction, optional_fields=("require_leader",)),
 }

@@ -40,7 +40,6 @@ from screens.setup import player_setup
 
 from ui import dialogs
 from ui.panels import sidebar_info
-from map_logic.diplomacy import diplomacy_lifecycle
 from map_logic.system32 import economy_processor, turn_processor
 from map_logic.actions import unit_actions
 from ui.information import feedback_text, tooltip, ui_info_popup
@@ -173,8 +172,6 @@ class Map(StateAccess, Screen):
             self.world.scenario_metadata.get("interesting_countries", []),
             self.world.map_data, self.world.nation_data) if self.session.selection_mode else []
         map_buttons.render_buttons(self)
-
-        diplomacy_lifecycle.normalize_diplomacy_channels(self.world.nation_data)
 
         # A loaded save may have been written immediately before a faction join
         # or war was resolved. Reconcile once on load so its UI never advertises
@@ -805,9 +802,12 @@ class Map(StateAccess, Screen):
         if stale:
             self.rebuild_map_layers(*stale)
 
-    def refresh_diplomacy_maps(self):
-        """Unified helper to quickly refresh only diplomacy-related overlays."""
-        self.refresh_map_layers("relations", "factions", "faction_territories")
+    def refresh_diplomacy_maps(self, land=False):
+        """Redraw the overlays diplomacy changes; with land, the borders as well."""
+        layers = ("relations", "factions", "faction_territories", "fog")
+        self.refresh_map_layers(*layers, *(("political", "cores") if land else ()))
+        if land:
+            self.update_country_centers()
 
     def refresh_all_maps(self):
         """Unified method to refresh all visual map layers and text at once."""
@@ -1266,6 +1266,8 @@ class Map(StateAccess, Screen):
                 != self._presentation_cache_revision):
             diplomatic_popups.spawn_popups_for_player(self)
             self._popup_presentation_revision = self._presentation_cache_revision
+        if is_playing and not self.session.is_refreshing:
+            diplomatic_popups.ask_decisions(self)
 
         if self.session.multi_turn_processing_complete:
             self.session.multi_turn_processing_complete = False

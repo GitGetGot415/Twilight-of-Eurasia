@@ -9,12 +9,12 @@ import data.constants as c
 from data import queries
 from data.state_access import world_for, session_for
 from map_logic import scenario_options, scenario_rules
-from map_logic.ai import ai_prompts
-from map_logic.diplomacy import diplomacy_lifecycle as lifecycle
-from map_logic.diplomacy import diplomacy_messages, global_rules, volunteers
-from map_logic.diplomacy.diplomacy_processor import action_is_legal
+from map_logic.diplomacy import actions as diplomacy_actions
+from map_logic.diplomacy import global_rules
 from map_logic.territory import ownership
-from map_logic.diplomacy.action_definitions import BILATERAL_ACTIONS
+
+#: A scripted answer to a request.
+ACCEPT, REJECT = "ACCEPT", "REJECT"
 
 
 @dataclass(frozen=True)
@@ -48,31 +48,6 @@ def _variable(run, _nation, condition):
     op, value = condition.get("operator", "=="), condition.get("value", "")
     record = scenario_rules.script_variable(run.world, condition.get("variable", ""))
     return scenario_rules.compare_script_variable(record, op, value)
-
-
-def _volunteers_sent(run, nation, condition):
-    # This count follows the volunteer picker. A division in an outstanding
-    # offer, travelling, or deployed is committed capacity.
-    return scenario_rules.compare_number(volunteers.committed_count(run.context, nation),
-                              condition.get("operator", "=="), condition.get("value", ""), scenario_rules.int_value)
-
-
-def _volunteer_capacity(run, nation, condition):
-    return scenario_rules.compare_number(volunteers.remaining_capacity(run.context, nation),
-                              condition.get("operator", "=="), condition.get("value", ""), scenario_rules.int_value)
-
-
-def _claims_of(run, target):
-    return run.world.nation_data.get(target, {}).get("claims", [])
-
-
-def _owner_of(run, province_id):
-    return run.world.id_to_province.get(province_id, {}).get("owner")
-
-
-def _occupying_all_claims(run, nation, target):
-    claims = _claims_of(run, target)
-    return bool(claims) and all(_owner_of(run, province_id) == nation for province_id in claims)
 
 
 def _living(condition):
@@ -113,12 +88,11 @@ def _target_or_self(rule):
     return lambda run, nation, condition: rule(run, condition.get("value", "") or nation)
 
 
-def _received_action(run, nation, condition):
+def _received_action(run, _nation, condition):
+    # Requests are answered the moment they arrive (see scripted_event_response_preview),
+    # so this is only ever true while one is being answered.
     op, value = condition.get("operator", "=="), condition.get("value", "")
-    if run.preview_request is not None and value == run.preview_request[1]:
-        return op == run.preview_request[2]
-    pending_action, pending_turns = queries.get_diplomatic_status(value, nation, run.world.nation_data)
-    return pending_action == op and pending_turns > 0
+    return run.preview_request is not None and value == run.preview_request[1] and op == run.preview_request[2]
 
 
 def _occupying_core_of(run, nation, condition):
@@ -152,7 +126,7 @@ def _shared_condition(rule):
 
 
 SHARED_CONDITION_IDS = ("research_level", "resource_reserve", "date",
-                        "owns_province", "has_claim", "owns_building")
+                        "owns_province", "owns_building")
 
 
 CONDITIONS = {
@@ -169,13 +143,11 @@ CONDITIONS = {
     'At Peace With': Condition(_all_targets(_living(_negated(_nation_rule(queries.are_at_war)))), 'countries', 'At Peace With: Checks if the nation is explicitly NOT at war with the target(s)'),
     'Is At Peace': Condition(_target_or_self(lambda run, target: len(queries.get_enemies(target, run.world.nation_data)) == 0), 'country_or_self', 'Is At Peace: Checks if the target nation (or self if blank) is in ZERO wars'),
     'Random (0.00 - 1.00)': Condition(_random_value, 'random', 'Random (0.00 - 1.00): Returns a random value between 0.0 and 1.0'),
-    'Received Action': Condition(_received_action, 'received_action', 'Received Action: Checks if a specific diplomatic action is pending from a specific sender'),
+    'Received Action': Condition(_received_action, 'received_action', 'Received Action: True while this country answers that request from that sender; pair it with Accept / Reject Proposal'),
     'Country Exists': Condition(_all_targets(lambda run, _nation, target: target in run.active_nations), 'countries', 'Country Exists: Checks if the target(s) currently hold territory on the map'),
     "Country Doesn't Exist": Condition(_all_targets(lambda run, _nation, target: target not in run.active_nations), 'countries', "Country Doesn't Exist: Checks if the target(s) are completely wiped off the map"),
     'Occupying Core Of': Condition(_occupying_core_of, 'country', 'Occupying Core Of: Checks if the nation occupies any core of the target'),
     'Occupying All Cores Of': Condition(lambda run, nation, condition: queries.is_occupying_all_cores(nation, condition.get("value", ""), run.world.map_data), 'compare_countries', 'Occupying All Cores Of: Checks if the nation occupies EVERY core of the target'),
-    'Occupying Claims Of': Condition(_all_targets(lambda run, nation, target: any(_owner_of(run, province_id) == nation for province_id in _claims_of(run, target))), 'countries', 'Occupying Claims Of: Checks if the nation occupies any claim of the target'),
-    'Occupying All Claims': Condition(_all_targets(_occupying_all_claims), 'countries', 'Occupying All Claims: Checks if the nation occupies EVERY claim of the target'),
     'Occupying Tile': Condition(lambda run, nation, condition: queries.is_occupying_tiles(nation, condition.get("value", ""), run.world.id_to_province), 'compare_tiles', 'Occupying Tile: Checks if the nation occupies all provinces selected on the map.'),
     'Is AI Controlled': Condition(_target_or_self(lambda run, target: target not in run.human_players and target in run.active_nations), 'country_or_self', 'Is AI Controlled: Checks if the target nation (or self if blank) is controlled by AI'),
     'Is Player Controlled': Condition(_target_or_self(lambda run, target: target in run.human_players and target in run.active_nations), 'country_or_self', 'Is Player Controlled: Checks if the target nation (or self if blank) is controlled by a human'),
@@ -183,14 +155,10 @@ CONDITIONS = {
     'Not Bordering': Condition(lambda run, nation, condition: not _borders(run, nation, condition), 'country', ''),
     'Guaranteeing': Condition(_all_targets(_relationship("guaranteeing")), 'countries', 'Guaranteeing / Not Guaranteeing: Checks whether this country guarantees each target country'),
     'Not Guaranteeing': Condition(_all_targets(_relationship("guaranteeing", expected=False)), 'countries', ''),
-    'Has Military Attaché': Condition(_all_targets(_relationship("has_attache")), 'countries', "Has / Doesn't Have Military Attaché: Checks whether this country has an attaché at each target country"),
-    "Doesn't Have Military Attaché": Condition(_all_targets(_relationship("has_attache", expected=False)), 'countries', ''),
     'Has Military Access Through': Condition(_all_targets(_relationship("has_military_access")), 'countries', "Has / Doesn't Have Military Access Through: Checks whether this country can move through each target country's territory"),
     "Doesn't Have Military Access Through": Condition(_all_targets(_relationship("has_military_access", expected=False)), 'countries', ''),
     'Grants Military Access To': Condition(_all_targets(_relationship("grants_military_access")), 'countries', "Grants / Doesn't Grant Military Access To: Checks whether each target country can move through this country's territory"),
     "Doesn't Grant Military Access To": Condition(_all_targets(_relationship("grants_military_access", expected=False)), 'countries', ''),
-    'Volunteer Divisions Sent': Condition(_volunteers_sent, 'count', "Volunteer Divisions Sent: Compares this country's volunteer divisions currently reserved, travelling, or deployed"),
-    'Volunteer Capacity Remaining': Condition(_volunteer_capacity, 'count', 'Volunteer Capacity Remaining: Compares how many more volunteer divisions this country may currently send'),
     'True': Condition(lambda _run, _nation, _condition: True, 'none', ''),
     'False': Condition(lambda _run, _nation, _condition: False, 'none', ''),
     **{rule.label: _shared_condition(rule) for rule in map(scenario_options.CONDITIONS.__getitem__, SHARED_CONDITION_IDS)},
@@ -237,17 +205,13 @@ def _action_targets(act):
     return [target.strip() for target in str(act.get("target", "None")).split(",") if target.strip()]
 
 
-def _message_province_ids(act):
-    return [int(part.strip()) for part in str(act.get("message", "")).split(",") if part.strip().isdigit()]
-
-
-def _edit_field(_run, _nation, data, _pending, act, *, field):
+def _edit_field(_run, _nation, data, act, *, field):
     value = act.get("message", "")
     if value:
         data[field] = value
 
 
-def _edit_color(run, nation, data, _pending, act):
+def _edit_color(run, nation, data, act):
     value = act.get("message", "")
     if not value:
         return
@@ -260,30 +224,6 @@ def _edit_color(run, nation, data, _pending, act):
         if hasattr(run.context, "nation_colors"):
             run.context.nation_colors[nation] = color
         run.context.centers_need_update = True
-
-
-def _queue_claims(run, nation, _data, _pending, act):
-    for province_id in _message_province_ids(act):
-        ownership.queue_scenario_claim(run.world, nation, province_id)
-
-
-def _revoke_claims(_run, _nation, data, _pending, act):
-    province_ids = _message_province_ids(act)
-    queue = data.setdefault("revoke_queue", [])
-    for province_id in province_ids:
-        if not any(item["prov_id"] == province_id for item in queue) and province_id in data.get("claims", []):
-            queue.append({"prov_id": province_id, "turns_left": 1})
-
-
-def _revoke_all_claims(run, _nation, _data, _pending, act):
-    for target in _action_targets(act):
-        if target == "None":
-            continue
-        target_data = run.world.nation_data.get(target, {})
-        queue = target_data.setdefault("revoke_queue", [])
-        for province_id in target_data.get("claims", []):
-            if not any(item["prov_id"] == province_id for item in queue):
-                queue.append({"prov_id": province_id, "turns_left": 1})
 
 
 def _target_provinces(run, act):
@@ -300,13 +240,13 @@ def _target_provinces(run, act):
                 yield target, province
 
 
-def _give_territory(run, nation, _data, _pending, act):
+def _give_territory(run, nation, _data, act):
     controller = nation if act.get("ai_generate", False) else None
     for target, province in _target_provinces(run, act):
         ownership.transfer_scenario_province(run.context, province, target, required_controller=controller)
 
 
-def _spawn_unit(run, nation, _data, _pending, act):
+def _spawn_unit(run, nation, _data, act):
     library = queries.get_unit_library(run.context)
     unit_type = act.get("unit_type") or queries.get_unit_for_family_year(
         library, "Infantry Type", c.DEFAULT_EQUIPMENT_YEAR, context=run.context)
@@ -317,73 +257,16 @@ def _spawn_unit(run, nation, _data, _pending, act):
             queries.create_unit_dict(unit_type, target, library, world_for(run.context).nation_data))
 
 
-def _set_variable(run, _nation, _data, _pending, act):
+def _set_variable(run, _nation, _data, act):
     scenario_rules.update_script_variable(run.world, act.get("target"), act.get("unit_type", "Set"), act.get("message", "0"))
 
 
-def _answer_request(run, nation, target, act, expected_action, verdict):
-    pending_action, pending_turns = queries.get_diplomatic_status(target, nation, run.world.nation_data)
-    if pending_turns > 0 and pending_action == expected_action:
-        request = diplomacy_messages.get_pending(run.world.nation_data, target, nation)
-        # Global rules read the scripted mark when the answer is settled.
-        diplomacy_messages.set_response(run.world.nation_data, nation, target, verdict, expected_action,
-                                        message=act.get("message", ""), parameters=request.get("parameters"),
-                                        scripted=True)
-
-
-def _answer_proposal(run, nation, target, act, verdict):
-    # Answering a proposal is its own channel, not a pending action.
-    pending_action, pending_turns = queries.get_diplomatic_status(target, nation, run.world.nation_data)
-    if pending_turns > 0 and pending_action in BILATERAL_ACTIONS:
-        _answer_request(run, nation, target, act, pending_action, verdict)
-
-
-def _offer_volunteers(run, nation, pending, target, act):
-    # Scripted events cannot open the player's unit picker. Instead, reserve the
-    # requested number of eligible divisions in the stable map order. This creates
-    # the same reversible offer and travel state as the normal picker.
-    if target in pending:
-        return
-    try:
-        count = int(str(act.get("message", "1")).strip() or "1")
-    except ValueError:
-        count = 1
-    count = max(1, count)
-    if act.get("send_up_to", False):
-        count = min(count, volunteers.remaining_capacity(run.context, nation))
-    chosen = volunteers.available_units(run.context, nation)[:count]
-    details, error = volunteers.create_offer(run.context, nation, target, chosen)
-    if not error:
-        lifecycle.put_request(run.world.nation_data, nation, target, **{
-            "action": volunteers.ACTION,
-            "turns": 0,
-            "timer": 0,
-            "message": (f"We offer {details['count']} volunteer "
-                        f"{'division' if details['count'] == 1 else 'divisions'}."),
-            "parameters": details,
-        })
-
-
-def _send_request(run, nation, pending, target, act, action):
-    if target in pending and pending[target].get("action") == action:
-        return
-    # Scripted events bypass the player UI, so they must ask the shared diplomacy
-    # guard before entering pending_diplomacy. This keeps an authored event from
-    # starting an illegal war, faction change, or diplomatic request merely
-    # because the board changed since it was made.
-    legal, reason = action_is_legal(run.context, nation, target, action, scripted=True)
-    if not legal:
-        print(f"[SCRIPTED EVENT] Skipping {action} from {nation} to {target}: {reason}.")
-        return
-    custom_message = act.get("message", "")
-    # Global rules read the scripted mark again when the request is sent.
-    lifecycle.put_request(run.world.nation_data, nation, target, **{
-        "action": action,
-        "turns": 0,
-        "timer": 0,
-        "message": custom_message,
-        "scripted": True,
-    })
+def _send_request(run, nation, target, action):
+    # The same checks as the player's buttons; the scripted mark lets an event
+    # start a war without a war goal, and global rules may treat it differently.
+    done, message = diplomacy_actions.perform(run.context, nation, target, action, scripted=True)
+    if not done:
+        print(f"[SCRIPTED EVENT] Skipping {action} from {nation} to {target}: {message}")
 
 
 @dataclass(frozen=True)
@@ -397,7 +280,7 @@ class Action:
 
 
 def _shared_action(rule):
-    def perform(run, nation, _data, _pending, action):
+    def perform(run, nation, _data, action):
         parameters = action.get("rule_parameters")
         try:
             scenario_options.validate_parameters(rule, parameters)
@@ -413,28 +296,23 @@ def _shared_action(rule):
     return Action(perform, "scenario_rule", option=rule)
 
 
-def _for_each_target(handler):
-    def perform(run, nation, _data, pending, act):
+def _request(action, *, help_text=""):
+    def send(run, nation, _data, act):
         for target in _action_targets(act):
             if target != "None":
-                handler(run, nation, pending, target, act)
-    return perform
+                _send_request(run, nation, target, action)
+    return Action(send, "target", help_text)
 
 
-def _request(action, *, field="message", help_text=""):
-    def send(run, nation, pending, target, act):
-        _send_request(run, nation, pending, target, act, action)
-    return Action(_for_each_target(send), field, help_text)
+def _own_action(action):
+    """An action with no target country, such as founding a faction."""
+    return Action(lambda run, nation, _data, _act: _send_request(run, nation, nation, action), "none")
 
 
 def _response(action, verdict, *, help_text=""):
-    def answer(run, nation, _pending, target, act):
-        if action is None:
-            _answer_proposal(run, nation, target, act, verdict)
-        else:
-            _answer_request(run, nation, target, act, action, verdict)
-    field = "message" if action is None else "target"
-    return Action(_for_each_target(answer), field, help_text, (action, verdict))
+    # Nothing to do when the event fires: the answer is read while a request is
+    # being answered (scripted_event_response_preview).
+    return Action(lambda _run, _nation, _data, _act: None, "target", help_text, (action, verdict))
 
 
 def _edit(key, field, *, help_text=""):
@@ -446,29 +324,22 @@ SHARED_ACTION_IDS = ("research_progress", "research_level", "grant_core", "trans
 
 
 ACTIONS = {
-    'Declare War': _request("WAR_DECLARATION", help_text='Declare War: Declares war on the target'),
-    'Join Faction': _request("JOIN_FACTION_REQ", help_text='Join Faction / Create Faction / Invite to Faction: Modifies faction alignments'),
-    'Create Faction': _request("CREATE_FACTION"),
+    'Justify War Goal': _request("JUSTIFY_WARGOAL", help_text='Justify War Goal / Declare War: Starts justifying a war goal against the target, or declares war on it (an event needs no war goal)'),
+    'Declare War': _request("WAR_DECLARATION"),
+    'Offer White Peace': _request("WHITE_PEACE", help_text='Offer White Peace: Offers the target peace with the pre-war borders'),
+    'Join Faction': _request("JOIN_FACTION_REQ", help_text='Join Faction / Create Faction / Invite to Faction / Leave Faction: Modifies faction alignments'),
+    'Create Faction': _own_action("CREATE_FACTION"),
     'Invite to Faction': _request("FACTION_INVITE"),
-    'Accept Proposal': _response(None, diplomacy_messages.RESPONSE_ACCEPT, help_text='Accept / Reject Proposal: Responds to a pending diplomatic request'),
-    'Reject Proposal': _response(None, diplomacy_messages.RESPONSE_REJECT),
-    'Send Ceasefire': _request("CEASEFIRE", help_text='Send Ceasefire: Offers peace to the target'),
-    'Queue Claims': Action(_queue_claims, 'provinces', help_text='Queue Claims: Begins fabricating claims on the selected provinces.'),
-    'Revoke Claims': Action(_revoke_claims, 'provinces', help_text='Revoke Claims: Removes claims on the selected provinces.'),
-    'Revoke All Claims': Action(_revoke_all_claims, 'target', help_text='Revoke All Claims: Removes ALL claims held by the target nation'),
+    'Leave Faction': _own_action("LEAVE_FACTION"),
+    'Accept Proposal': _response(None, ACCEPT, help_text='Accept / Reject Proposal: While the conditions hold, answers every request from the target(s); Accept / Reject Military Access answers only that request'),
+    'Reject Proposal': _response(None, REJECT),
+    'Accept Military Access': _response("REQ_MILITARY_ACCESS", ACCEPT),
+    'Reject Military Access': _response("REQ_MILITARY_ACCESS", REJECT),
     'Give Territory': Action(_give_territory, 'territory', help_text="Give Territory: Transfers the selected provinces to the target nation. Check 'Must Control' if they must currently control the tiles to transfer them."),
     'Spawn Unit': Action(_spawn_unit, 'unit', help_text="Spawn Unit: Spawns the specified unit type for the target nation on the selected provinces. Check 'Must Control' if they must currently control the tiles to spawn the unit on them."),
     'Set Variable': Action(_set_variable, 'variable', help_text='Set Variable: Modifies a selected global variable by setting, adding, subtracting, multiplying, or dividing it by a static value.'),
-    'Guarantee Independence': _request("GUARANTEE", field="target", help_text="Guarantee Independence: Queues a unilateral guarantee of the selected country's independence."),
-    'Send Military Attaché': _request("SEND_MILITARY_ATTACHE", help_text='Send Military Attaché / Request Military Access: Sends the normal diplomatic request to the selected country.'),
+    'Guarantee Independence': _request("GUARANTEE", help_text="Guarantee Independence / Request Military Access: Guarantees the selected country's independence, or asks it for military access."),
     'Request Military Access': _request("REQ_MILITARY_ACCESS"),
-    'Offer Volunteer Divisions': Action(_for_each_target(_offer_volunteers), "volunteers", help_text="Offer Volunteer Divisions: Sends the selected country the number of available land divisions entered in the message box (default: 1). Enable 'Use Available Capacity' to send fewer if the requested number exceeds the remaining cap. The host must accept the offer."),
-    'Accept Military Attaché': _response("SEND_MILITARY_ATTACHE", diplomacy_messages.RESPONSE_ACCEPT, help_text='Accept / Reject Military Attaché, Military Access, or Volunteer Divisions: Responds only to that matching pending request from the selected country.'),
-    'Reject Military Attaché': _response("SEND_MILITARY_ATTACHE", diplomacy_messages.RESPONSE_REJECT),
-    'Accept Military Access': _response("REQ_MILITARY_ACCESS", diplomacy_messages.RESPONSE_ACCEPT),
-    'Reject Military Access': _response("REQ_MILITARY_ACCESS", diplomacy_messages.RESPONSE_REJECT),
-    'Accept Volunteer Divisions': _response("SEND_VOLUNTEERS", diplomacy_messages.RESPONSE_ACCEPT),
-    'Reject Volunteer Divisions': _response("SEND_VOLUNTEERS", diplomacy_messages.RESPONSE_REJECT),
     'Edit Name': _edit("name", 'text', help_text='Edit Name / Leader / Title: Changes cosmetic names for the event owner'),
     'Edit Leader Name': _edit("leader_name", 'text'),
     'Edit Leader Title': _edit("leader_title", 'text'),
@@ -487,7 +358,7 @@ TURN_OPS = [op for op in NUMERIC_OPS if op != "!="]
 # --- Event processing ------------------------------------------------------------------------
 
 def _scripted_event_response(actions, sender_nation, request_action):
-    """Return the last scripted answer matching this hypothetical request."""
+    """Return the last scripted answer matching this request."""
     response = None
     matched = False
     for action in actions:
@@ -495,11 +366,7 @@ def _scripted_event_response(actions, sender_nation, request_action):
         if definition is None or definition.response is None:
             continue
         expected_action, verdict = definition.response
-        if expected_action is None:
-            if request_action not in BILATERAL_ACTIONS:
-                continue
-            expected_action = request_action
-        if expected_action != request_action:
+        if expected_action not in (None, request_action):
             continue
         if sender_nation in _action_targets(action):
             response = verdict
@@ -508,25 +375,18 @@ def _scripted_event_response(actions, sender_nation, request_action):
 
 
 def scripted_event_response_preview(context, nation, sender, action):
-    """Predict a scripted response without mutating state or consuming RNG."""
-    response, _reason = scripted_event_response_forecast(context, nation, sender, action)
-    return response
+    """How nation's scripted events answer sender's request: "YES", "NO", "MAYBE"
+    (it hangs on a Random condition) or None (no event answers it).
 
-
-def scripted_event_response_forecast(context, nation, sender, action):
-    """Return the scripted response and the rule that determined it."""
-    responses = ai_prompts.AI_FALLBACK_RESPONSES
-    if (action == "TRADE" and nation != session_for(context).human_country
-            and queries.are_at_war(nation, sender, world_for(context).nation_data)):
-        return "NO", responses["TRADE_AT_WAR"]
+    Changes nothing and draws no random numbers. An accepting event cannot
+    break a global rule that binds scripted events.
+    """
     response = process_scripted_events(context, preview_request=(nation, sender, action))
-    # An accepting event cannot break a global rule that binds scripted events.
     if response in ("YES", "MAYBE"):
         choice = global_rules.Choice(global_rules.is_ai_controlled(context, nation), accepting=True, scripted=True)
-        reason = global_rules.forbidden_reason(context, sender, nation, action, choices=(choice,))
-        if reason:
-            return "NO", reason
-    return response, responses["SCRIPTED_RESPONSE_REASON"] if response in ("YES", "NO") else ""
+        if global_rules.forbidden_reason(context, sender, nation, action, choices=(choice,)):
+            return "NO"
+    return response
 
 
 def _event_can_fire(event, index, fired_events, nation, human_players):
@@ -582,19 +442,18 @@ def process_scripted_events(context, preview_request=None):
                 continue
 
             if met:
-                pending = data.setdefault("pending_diplomacy", {})
                 for act in event.get("actions", []):
                     definition = ACTIONS.get(act.get("type"))
                     if definition is not None:
-                        definition.run(run, nation, data, pending, act)
+                        definition.run(run, nation, data, act)
                 if event.get("fire_once", True) and index not in fired_events:
                     fired_events.append(index)
 
     if preview_request is not None:
         if preview_unknown:
             return "MAYBE"
-        if preview_response == diplomacy_messages.RESPONSE_ACCEPT:
+        if preview_response == ACCEPT:
             return "YES"
-        if preview_response == diplomacy_messages.RESPONSE_REJECT:
+        if preview_response == REJECT:
             return "NO"
     return None

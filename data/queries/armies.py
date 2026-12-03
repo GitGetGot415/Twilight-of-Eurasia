@@ -11,7 +11,7 @@ from data.queries.unit_info import (
     unit_is_air_drop_recovering,
     units_with_air_cargo,
 )
-from data.queries.units import country_unit_stats, held_volunteer_units
+from data.queries.units import country_unit_stats
 from data.queries.economy import get_conversion_turns
 from data.queries import movement
 from data import queries
@@ -41,7 +41,7 @@ def create_unit_dict(unit_type, owner, unit_library, nation_data=None):
     }
 
 
-def ensure_unit_ids(map_data, nation_data=None):
+def ensure_unit_ids(map_data):
     """Give every live unit one unique persistent ID and return the IDs added.
 
     Tolerant of missing or duplicate values, so every unit has a usable ID
@@ -50,8 +50,6 @@ def ensure_unit_ids(map_data, nation_data=None):
     seen, added = set(), []
     groups = [units_with_air_cargo(province.get("units", []))
               for province in (map_data or {}).values() if isinstance(province, dict)]
-    if nation_data is not None:
-        groups.append(held_volunteer_units(nation_data))
     for group in groups:
         for unit in group:
             unit_id = unit.get("unit_id")
@@ -65,18 +63,13 @@ def ensure_unit_ids(map_data, nation_data=None):
     return added
 
 
-def _army_unit_ids_by_owner(map_data, *, controllable_only=False, nation_data=None):
+def _army_unit_ids_by_owner(map_data, *, controllable_only=False):
     """Return the live persistent unit IDs indexed by their owning country."""
     owners = {}
     for province in (map_data or {}).values():
         for unit in units_with_air_cargo(province.get("units", [])) if isinstance(province, dict) else ():
             if controllable_only and unit_is_air_drop_recovering(unit):
                 continue
-            owner, unit_id = unit.get("owner"), unit.get("unit_id")
-            if isinstance(owner, str) and isinstance(unit_id, str) and unit_id:
-                owners.setdefault(owner, set()).add(unit_id)
-    if nation_data is not None and not controllable_only:
-        for unit in held_volunteer_units(nation_data):
             owner, unit_id = unit.get("owner"), unit.get("unit_id")
             if isinstance(owner, str) and isinstance(unit_id, str) and unit_id:
                 owners.setdefault(owner, set()).add(unit_id)
@@ -178,8 +171,8 @@ def normalize_armies(nation_data, map_data):
     has no useful UI representation.  This is the canonical cleanup path for
     load, turn resolution, and multiplayer imports.
     """
-    ensure_unit_ids(map_data, nation_data)
-    live_by_owner = _army_unit_ids_by_owner(map_data, nation_data=nation_data)
+    ensure_unit_ids(map_data)
+    live_by_owner = _army_unit_ids_by_owner(map_data)
     for country_id, country in (nation_data or {}).items():
         if (country_id in ("GLOBAL_EVENTS", "FACTION_WAR_MAPS")
                 or country_id in c.UNPLAYABLE_NATIONS or not isinstance(country, dict)):

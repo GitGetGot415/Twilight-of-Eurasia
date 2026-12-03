@@ -37,8 +37,6 @@ class SessionState:
     multi_turn_processing_complete: bool = False
     multi_turn_abort_requested: bool = False
     loading_status_text: str = "Waiting..."
-    # Created country ID to (ordering country, release country).
-    releases_this_turn: dict[tuple[str, str], str] = field(default_factory=dict)
     # The real-time clock (map_logic/system32/turn_manager.py). A new game starts paused.
     clock_paused: bool = True
     clock_speed: int = 3
@@ -60,7 +58,6 @@ class SessionState:
         result = object.__new__(type(self))
         result.__dict__.update(self.__dict__)
         result.progress = {phase: copy.copy(counter) for phase, counter in self.progress.items()}
-        result.releases_this_turn = self.releases_this_turn.copy()
         return result
 
     @property

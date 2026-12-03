@@ -12,10 +12,7 @@ import pygame
 import data.constants as c
 from data import queries
 from map_logic import focus_trees
-from map_logic.ai.ai_evaluation import evaluate_verdict
-from map_logic.ai.scripted_events import scripted_event_response_forecast
-from map_logic.diplomacy import guarantees, military_attaches, peace_scope, player_diplomacy_actions, volunteers
-from map_logic.diplomacy.action_definitions import UNILATERAL_ACTIONS, availability
+from map_logic.diplomacy import actions as diplomacy_actions
 from map_logic.system32 import turn_manager, unit_events
 from screens.game import map_input, spectator_controls
 from screens.game.focus_tree import open_focus_tree
@@ -106,6 +103,21 @@ ACTION_SCROLL_WIDTH = 215
 # The diplomacy buttons are only 30px high, so their response prediction uses
 # a compact image at the right edge and the smaller shared button font.
 AI_RESPONSE_INDICATOR_SIZE = 20
+
+#: The foreign-country column, one button per row: (button attr, color,
+#: actions, fallback). A row shows the first of its actions the player may take
+#: now. When none is allowed it shows the fallback greyed out, with the reason
+#: on its NO icon, or hides when the fallback is None. An AI's answer to a
+#: request shows as a YES or NO icon beside it.
+FOREIGN_ROWS = (
+    ("btn_war", "red", ("WHITE_PEACE", "WAR_DECLARATION", "CANCEL_JUSTIFICATION", "JUSTIFY_WARGOAL"),
+     "WAR_DECLARATION"),
+    ("btn_access", "blue", ("CANCEL_MILITARY_ACCESS", "REQ_MILITARY_ACCESS"), "REQ_MILITARY_ACCESS"),
+    ("btn_revoke_access", "red", ("REVOKE_MILITARY_ACCESS",), None),
+    ("btn_guarantee", "blue", ("REVOKE_GUARANTEE", "GUARANTEE"), "GUARANTEE"),
+    ("btn_faction", "green", ("KICK_FACTION_MEMBER", "FACTION_INVITE", "JOIN_FACTION_REQ"), None),
+    ("btn_fac_create", "blue", ("CREATE_FACTION",), None),
+)
 AI_RESPONSE_TOOLTIP_WIDTH = 360
 
 PROVINCE_BTN_X = 280
@@ -230,34 +242,32 @@ def _build_left_bar_buttons(map_screen):
             map_screen.change_state("RESEARCH")
 
     econ_callback = spectator_or(spectator_controls.open_spectator_economy_editor, "ECONOMY")
-    msgs_callback = spectator_or(spectator_controls.open_spectator_messages, "DIPLOMACY")
+
+    def open_puppets():
+        from screens.game.puppets_screen import open_puppets_menu
+        open_puppets_menu(map_screen)
 
     # The left-hand bar: one column, one size, one color, one row per entry.
-    # Claims and Puppets route everyone to the native Pygame screen so they can
-    # see the map highlights.
+    # Puppets routes everyone to the native Pygame screen so they can see the
+    # map highlights.
     left_bar_buttons = (
         ("btn_gp_econ", 2, "Economy",
          "economy(the_economy_of_a_country_to_be_unusually_specific)", econ_callback),
         ("btn_gp_rd", 3, "R&D", "research", research_callback),
-        ("btn_gp_msgs", 4, "Diplomacy", "paper", msgs_callback),
+        ("btn_gp_msgs", 4, "Diplomacy", "paper", lambda: spectator_controls.open_diplomacy_log(map_screen)),
         ("btn_gp_save", 5, "Save", "save", map_screen.save_map_data),
         ("btn_gp_settings", 6, "Settings", "settings", lambda: map_screen.change_state("SETTINGS")),
         ("btn_gp_music", 7, "Music", "music", lambda: map_screen.change_state("MUSIC_PLAYER")),
         ("btn_gp_faction", 8, "Faction", "faction", lambda: map_screen.change_state("FACTION")),
-        ("btn_gp_claims", 9, "Claims", "paper",
-         lambda: player_diplomacy_actions.open_claims_menu(map_screen)),
-        ("btn_gp_puppets", 10, "Puppets", "puppet",
-         lambda: player_diplomacy_actions.open_puppets_menu(map_screen)),
-        ("btn_gp_automation", 11, "Automation", None,
+        ("btn_gp_puppets", 9, "Puppets", "puppet", open_puppets),
+        ("btn_gp_automation", 10, "Automation", None,
          _sub_screen_opener(map_screen, "screens.game.automation_screen", "Automation_Screen")),
-        ("btn_gp_focus", 13, "Focus Trees", None, lambda: open_focus_tree(map_screen)),
+        ("btn_gp_focus", 12, "Focus Trees", None, lambda: open_focus_tree(map_screen)),
     )
     for attr, row, label, icon_name, action in left_bar_buttons:
         sound_kind = {"btn_gp_music": "open_music", "btn_gp_settings": "open_settings",
-                      "btn_gp_rd": "research", "btn_gp_claims": "paper",
+                      "btn_gp_rd": "research", "btn_gp_msgs": "paper",
                       "btn_gp_puppets": "puppets"}.get(attr, "click")
-        if attr == "btn_gp_msgs":
-            sound_kind = None if map_screen.session.player_country == "Spectator" else "paper"
         image = icons.get(icon_name) if icon_name else None
         if image is not None and image.get_height() > LEFT_UI_BAR_ICON_HEIGHT:
             image = pygame.transform.scale_by(image, LEFT_UI_BAR_ICON_HEIGHT / image.get_height())
@@ -308,39 +318,12 @@ def _build_province_buttons(map_screen):
     map_screen.btn_go_battle = Button(PROVINCE_BTN_X, BTN_ORDERS_Y, "orders", "red", "Manage Battle", lambda: map_input.go_to_battle_screen(map_screen), image=icons.get("battle"), show_text=False)
     map_screen.btn_go_production = Button(PROVINCE_BTN_X, BTN_PRODUCTION_Y, "orders", "orange", "Production", lambda: map_input.go_to_production_screen(map_screen), image=icons.get("industry"), show_text=False)
 
-    # Foreign Set. Rows overlap deliberately -- only one of the buttons sharing
-    # a row is ever visible at a time (e.g. Request vs Cancel Mil. Access).
-    # An entry's last column is either a bare callback or the action string
-    # handle_specific_action should queue.
-    diplo_buttons = (
-        ("btn_declare_war", 0, "red", "Declare War", player_diplomacy_actions.handle_declare_war),
-        ("btn_accept_req", 0, "green", "Accept Request", player_diplomacy_actions.handle_accept_req),
-        ("btn_reject_req", 1, "red", "Reject Request", player_diplomacy_actions.handle_reject_req),
-        ("btn_req_mil_access", 1, "blue", "Request Mil. Access", "REQ_MILITARY_ACCESS"),
-        ("btn_cancel_mil_access", 1, "orange", "Cancel Mil. Access", "CANCEL_MILITARY_ACCESS"),
-        ("btn_revoke_mil_access", 2, "red", "Revoke Mil. Access", "REVOKE_MILITARY_ACCESS"),
-        ("btn_join_wars", 3, "orange", "Join Wars", player_diplomacy_actions.handle_join_wars),
-        ("btn_call_to_arms", 4, "red", "Call to Arms", player_diplomacy_actions.handle_call_to_arms),
-        ("btn_fac_invite", 5, "green", "Invite to Faction", "FACTION_INVITE"),
-        ("btn_fac_join_req", 6, "green", "Req. Join Faction", "JOIN_FACTION_REQ"),
-        ("btn_fac_kick", 7, "red", "Kick from Faction", "KICK_FACTION_MEMBER"),
-        ("btn_fac_create", 8, "blue", "Create Faction", "CREATE_FACTION"),
-        ("btn_volunteers", 9, "purple", "Send Volunteers", player_diplomacy_actions.handle_send_volunteers),
-        ("btn_guarantee", 10, "blue", "Guarantee Independence", player_diplomacy_actions.handle_guarantee),
-        ("btn_military_attache", 11, "orange", "Send Military Attaché", player_diplomacy_actions.handle_military_attache),
-        ("btn_revoke_foreign_military_attache", 12, "red", "Revoke Their Attaché", player_diplomacy_actions.handle_revoke_foreign_military_attache),
-        ("btn_send_home_foreign_volunteers", 13, "red", "Send Their Volunteers Home", player_diplomacy_actions.handle_send_home_foreign_volunteers),
-    )
+    # Foreign Set: one button per row of FOREIGN_ROWS.
     map_screen.ai_response_images = _load_ai_response_images()
-
     map_screen.country_action_buttons = []
-    for attr, row, color, label, handler in diplo_buttons:
-        if isinstance(handler, str):
-            action = (lambda a=handler:
-                      player_diplomacy_actions.handle_specific_action(map_screen, a))
-        else:
-            action = lambda h=handler: h(map_screen)
-        _add_country_action_button(map_screen, attr, DIPLO_BTN_X, row, color, label, action,
+    for row, (attr, color, _actions, _fallback) in enumerate(FOREIGN_ROWS):
+        _add_country_action_button(map_screen, attr, DIPLO_BTN_X, row, color, "",
+                                   lambda a=attr: take_foreign_action(map_screen, a),
                                    font_preset="button_small")
 
     # Spectator God Power Buttons. Same overlapping-row rule as the foreign set:
@@ -413,17 +396,10 @@ def render_buttons(map_screen):
         map_screen.btn_view_resources, map_screen.btn_view_blank, map_screen.btn_view_units, map_screen.btn_view_economy, map_screen.btn_toggle_names,
         map_screen.btn_unit_events,
         map_screen.btn_clock, map_screen.btn_speed, map_screen.btn_multi_turn, map_screen.btn_gp_econ, map_screen.btn_gp_rd, map_screen.btn_gp_msgs,
-        map_screen.btn_gp_save, map_screen.btn_gp_settings, map_screen.btn_gp_music, map_screen.btn_gp_faction, map_screen.btn_gp_claims, map_screen.btn_gp_puppets, map_screen.btn_gp_automation, map_screen.btn_gp_focus,
+        map_screen.btn_gp_save, map_screen.btn_gp_settings, map_screen.btn_gp_music, map_screen.btn_gp_faction, map_screen.btn_gp_puppets, map_screen.btn_gp_automation, map_screen.btn_gp_focus,
         map_screen.btn_go_orders, map_screen.btn_go_battle, map_screen.btn_go_production,
-        map_screen.btn_declare_war, map_screen.btn_join_wars, map_screen.btn_call_to_arms, map_screen.btn_fac_invite,
-        map_screen.btn_fac_join_req, map_screen.btn_fac_kick, map_screen.btn_fac_create,
-        map_screen.btn_volunteers,
-        map_screen.btn_guarantee,
-        map_screen.btn_military_attache,
-        map_screen.btn_revoke_foreign_military_attache,
-        map_screen.btn_send_home_foreign_volunteers,
-        map_screen.btn_req_mil_access, map_screen.btn_cancel_mil_access, map_screen.btn_revoke_mil_access,
-        map_screen.btn_accept_req, map_screen.btn_reject_req, map_screen.btn_force_war, map_screen.btn_force_peace,
+        *(getattr(map_screen, attr) for attr, *_ in FOREIGN_ROWS),
+        map_screen.btn_force_war, map_screen.btn_force_peace,
         map_screen.btn_spec_create_fac, map_screen.btn_spec_join_fac, map_screen.btn_spec_invite_fac, map_screen.btn_spec_leave_fac,
         map_screen.btn_spec_disband_fac, map_screen.btn_spec_annex, map_screen.btn_spec_delete,
         map_screen.btn_spectator, map_screen.btn_setup_focus_trees, map_screen.btn_setup_scripted_events, map_screen.btn_close_info, map_screen.btn_exit_to_menu,
@@ -486,77 +462,87 @@ def layout_country_action_buttons(map_screen):
         button.click_guard = lambda r=rect: r.collidepoint(pygame.mouse.get_pos())
 
 
-def bilateral_response_forecast(map_screen, target, action):
-    """Return the response icon and reason for an outgoing bilateral proposal.
+def _action_label(nation_data, player, owner, action, allowed):
+    """The text of a foreign-country button showing this action."""
+    record = nation_data[player]
+    if action == "CANCEL_JUSTIFICATION":
+        return f"Cancel War Goal ({record['wargoals'][owner]} days)"
+    if action == "WAR_DECLARATION":
+        truce = record.get("truces", {}).get(owner, 0)
+        if not allowed and truce > 0:
+            return f"Truce Active ({truce} turns)"
+        if record.get("master") == owner:
+            return "Independence War"
+    return diplomacy_actions.ACTIONS[action].label
 
-    This is deliberately a view of ``evaluate_verdict`` rather than a second
-    set of AI rules. Leadership restrictions produce NO before prediction.
-    Matching scripted responses take precedence for legal proposals, as they do
-    when the event runs.
-    """
-    if target not in map_screen.world.nation_data:
+
+def _forecast(map_screen, owner, action):
+    """("YES" or "NO", reason) for a request an AI answers; (None, "") otherwise."""
+    player = map_screen.session.player_country
+    asked = diplomacy_actions.who_answers(map_screen.world, player, owner, action)
+    if asked is None or asked == player or diplomacy_actions.is_human(map_screen, asked):
         return None, ""
-    result = availability(map_screen, map_screen.session.player_country, target, action)
-    if not result.allowed:
-        return "NO", result.reason
-
-    scenario_settings = map_screen.world.scenario_settings
-    scripted_events_enabled = queries.get_scenario_flag(
-        "use_scripted_events", c.DEFAULT_USE_SCRIPTED_EVENTS,
-        scenario_settings)
-    if (map_screen.world.nation_data[target].get("scripted_events")
-            and scripted_events_enabled):
-        turns = queries.get_total_turns(map_screen.world.time_manager)
-        events = map_screen.world.nation_data[target]["scripted_events"]
-        fired = tuple(map_screen.world.nation_data[target].get("fired_scripted_events", []))
-        variables = tuple((item["name"], item["type"], item["value"])
-                          for item in map_screen.world.script_variables)
-        cache_stamp = (map_screen._presentation_cache_revision, turns,
-                       tuple(id(event) for event in events), fired, variables,
-                       scripted_events_enabled)
-        cache = map_screen._scripted_response_indicator_cache
-        if cache is None or cache.get("stamp") != cache_stamp:
-            cache = {"stamp": cache_stamp, "responses": {}}
-            map_screen._scripted_response_indicator_cache = cache
-
-        cache_key = (target, map_screen.session.player_country, action)
-        if cache_key not in cache["responses"]:
-            cache["responses"][cache_key] = scripted_event_response_forecast(
-                map_screen, target, map_screen.session.player_country, action)
-        scripted_response = cache["responses"][cache_key]
-        if scripted_response[0] is not None:
-            return scripted_response
-
-    verdict = evaluate_verdict(map_screen.world.nation_data, map_screen.world.map_data,
-                               target, map_screen.session.player_country, action,
-                               scenario_settings=scenario_settings)
-    return ("YES" if verdict.accepted else "NO"), verdict.reason
+    accepted, reason = diplomacy_actions.answer(map_screen, asked, player, action)
+    return ("YES" if accepted else "NO"), reason
 
 
-def cached_bilateral_response_forecast(map_screen, target, action):
-    """Reuse proposal availability and forecasts until input or world state changes."""
-    revision = map_screen._presentation_cache_revision
-    if revision is None or not hasattr(map_screen, "world"):
-        return bilateral_response_forecast(map_screen, target, action)
+def _foreign_rows(map_screen, owner):
+    """{button attr: (action, allowed, label, response, reason)} for the selected country."""
     world = map_screen.world
-    stamp = (revision, world.diplomacy_revision, world.runtime_rules.revision,
-             world.time_manager.total_turns, map_screen.session.player_country)
+    player = map_screen.session.player_country
+    at_war = queries.are_at_war(player, owner, world.nation_data)
+    rows = {}
+    for attr, _color, candidates, fallback in FOREIGN_ROWS:
+        if attr == "btn_war" and at_war:
+            fallback = "WHITE_PEACE"
+        action = next((action for action in candidates
+                       if not diplomacy_actions.check(map_screen, player, owner, action)), None)
+        if action is not None:
+            response, reason = _forecast(map_screen, owner, action)
+            rows[attr] = (action, True, _action_label(world.nation_data, player, owner, action, True),
+                          response, reason)
+        elif fallback is not None:
+            reason = diplomacy_actions.check(map_screen, player, owner, fallback)
+            rows[attr] = (fallback, False, _action_label(world.nation_data, player, owner, fallback, False),
+                          "NO", reason)
+    return rows
+
+
+def cached_foreign_rows(map_screen, owner):
+    """_foreign_rows, reused until the world or the date changes.
+
+    While a day is being processed the world is changing on another thread, so
+    the last answer is shown (or none, for a country not asked about yet).
+    """
+    world = map_screen.world
+    time = world.time_manager
+    stamp = (map_screen._presentation_cache_revision, world.diplomacy_revision, world.runtime_rules.revision,
+             time.year, time.month_index, time.day, map_screen.session.player_country)
     cache = map_screen._bilateral_response_indicator_cache
+    if map_screen.session.world_busy:
+        return cache[1].get(owner, {}) if cache is not None else {}
     if cache is None or cache[0] != stamp:
         cache = (stamp, {})
         map_screen._bilateral_response_indicator_cache = cache
-    key = (target, action)
-    if key not in cache[1]:
-        cache[1][key] = bilateral_response_forecast(map_screen, target, action)
-    return cache[1][key]
+    if owner not in cache[1]:
+        cache[1][owner] = _foreign_rows(map_screen, owner)
+    return cache[1][owner]
 
 
-def set_bilateral_response_indicator(map_screen, button, target, action,
-                                    applicable=True):
-    """Set the response image and its reason together."""
-    response, reason = cached_bilateral_response_forecast(map_screen, target, action) if applicable else (None, "")
-    button.right_image = map_screen.ai_response_images.get(response)
-    button.right_image_tooltip = reason
+def take_foreign_action(map_screen, attr):
+    """The player clicked a foreign-country button."""
+    owner = (map_screen.selected_province or {}).get("owner")
+    row = cached_foreign_rows(map_screen, owner).get(attr) if owner else None
+    if row is None or not row[1]:
+        return
+    action = row[0]
+    _done, message = diplomacy_actions.perform(map_screen, map_screen.session.player_country, owner, action)
+    map_screen.show_feedback(message)
+    map_screen.refresh_diplomacy_maps(land=action == "WHITE_PEACE")
+
+
+def _capitalized(text):
+    return text[:1].upper() + text[1:]
 
 
 @lru_cache(maxsize=32)
@@ -681,15 +667,13 @@ def _update_turn_buttons(map_screen, is_sel, is_thinking):
 
 
 def _update_gameplay_buttons(map_screen, is_sel, is_thinking):
-    map_screen.btn_gp_msgs.text = "Diplomacy"
-    map_screen.btn_gp_msgs.image = ui_elements.UI_ICONS.get("paper")
     viewing_ai = map_screen.session.viewing_ai_moves
     for btn in (map_screen.btn_gp_settings, map_screen.btn_gp_music, map_screen.slider_camera_tilt):
         btn.visible = not is_sel
     country_visible = not is_sel and not (viewing_ai or is_thinking)
     for btn in (map_screen.btn_gp_econ, map_screen.btn_gp_rd,
                 map_screen.btn_gp_msgs, map_screen.btn_gp_save, map_screen.btn_gp_faction,
-                map_screen.btn_gp_claims, map_screen.btn_gp_puppets,
+                map_screen.btn_gp_puppets,
                 map_screen.btn_gp_automation):
         btn.visible = country_visible
     country = map_screen.session.player_country
@@ -705,7 +689,6 @@ def _update_gameplay_buttons(map_screen, is_sel, is_thinking):
     # DISABLE BUTTONS FOR BATTLE ROYALE
     if queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, map_screen.world.scenario_settings):
         map_screen.btn_gp_faction.disabled = True
-        map_screen.btn_gp_claims.disabled = True
 
     if bool(my_faction):
         map_screen.btn_gp_faction.set_palette("pink")
@@ -752,263 +735,26 @@ def _update_spectator_province_buttons(map_screen, owner):
     set_orders_or_battle(map_screen, set_btn, False)
 
 
-def _foreign_action_buttons(map_screen):
-    """Return every country-to-country button."""
-    return (map_screen.btn_declare_war, map_screen.btn_join_wars, map_screen.btn_call_to_arms,
-            map_screen.btn_volunteers, map_screen.btn_guarantee, map_screen.btn_military_attache,
-            map_screen.btn_revoke_foreign_military_attache, map_screen.btn_send_home_foreign_volunteers,
-            map_screen.btn_fac_invite, map_screen.btn_fac_join_req, map_screen.btn_fac_kick,
-            map_screen.btn_fac_create, map_screen.btn_req_mil_access, map_screen.btn_cancel_mil_access,
-            map_screen.btn_revoke_mil_access)
-
-
-def _update_war_button(map_screen, owner, pending_action, pending_turns, at_war):
-    my_master = map_screen.world.nation_data.get(map_screen.session.player_country, {}).get("master", "")
-    t_master = map_screen.world.nation_data.get(owner, {}).get("master", "")
-
-    faction_peace_active = peace_scope.has_settleable_war(
-        map_screen.session.player_country, owner, map_screen.world.nation_data)
-    has_truce = queries.has_active_truce(map_screen.session.player_country, owner, map_screen.world.nation_data)
-
-    # Fetch the exact number of turns remaining ---
-    truce_turns = map_screen.world.nation_data.get(map_screen.session.player_country, {}).get("truces", {}).get(owner, 0)
-
-    # This button is also the peace button, and handle_ceasefire explains a refused peace.
-    # Otherwise it declares war, so it is enabled only when the shared war rule allows that.
-    if at_war or faction_peace_active:
-        dw_enabled = True
-    else:
-        dw_enabled = availability(map_screen, map_screen.session.player_country, owner, "WAR_DECLARATION").allowed
-
-    if pending_action == "PEACE_TREATY" or pending_action == "CEASEFIRE":
-        if pending_turns > 0:
-            dw_text = "Peace Offer Pending"
-            dw_enabled = False
-        else:
-            dw_text = "Edit Peace Offer"
-    elif pending_action == "WAR_DECLARATION":
-        dw_text = "Edit War Declaration"
-    else:
-        if has_truce and not at_war and not faction_peace_active:
-            dw_text = f"Truce Active ({truce_turns})"
-        else:
-            if at_war or faction_peace_active:
-                if queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, map_screen.world.scenario_settings):
-                    dw_text = "Battle Royale (No Peace)"
-                    dw_enabled = False
-                else:
-                    dw_text = "Ceasefire / Peace"
-            elif my_master == owner:
-                dw_text = "Independence war"
-            elif t_master == map_screen.session.player_country:
-                dw_text = "Preemptive war"
-            else:
-                dw_text = "Declare War"
-
-    set_btn(map_screen.btn_declare_war, True, dw_enabled, dw_text, "red")
-
-
-def _set_foreign_revocation_button(button, hosting, pending_action, expected_action, pending_turns,
-                                   undo_label, action_label):
-    pending = (pending_action == expected_action and pending_turns == 0)
-    visible = hosting or pending
-    set_btn(button, visible, visible, undo_label if pending else action_label, "red")
-
-
-def _update_volunteer_buttons(map_screen, owner, pending_action, pending_turns):
-    """Update both volunteer buttons and return this country's mission state."""
-    # A destroyed volunteer has no off-map record to clean up, so
-    # reconcile before deciding whether this is Send or Recall.
-    volunteers.reconcile_deployed_missions(
-        map_screen, map_screen.session.player_country)
-    volunteer_state = volunteers.mission_state(map_screen.world.nation_data, map_screen.session.player_country, owner)
-    if volunteer_state == volunteers.AWAITING:
-        if pending_action == volunteers.ACTION and pending_turns == 0:
-            set_btn(map_screen.btn_volunteers, True, True, "Undo Send Volunteers", "purple")
-            map_screen.btn_volunteers.callback = lambda: player_diplomacy_actions.handle_withdraw_volunteer_offer(map_screen)
-        else:
-            set_btn(map_screen.btn_volunteers, True, False, "Waiting for Answer", "grey")
-    elif volunteer_state in (volunteers.OUTBOUND, volunteers.DEPLOYED):
-        turns_left = map_screen.world.nation_data[map_screen.session.player_country]["volunteer_missions"][owner].get("turns_left")
-        if pending_action == volunteers.RECALL_ACTION and pending_turns == 0:
-            text = "Undo Recall Volunteers"
-        else:
-            text = "Recall Volunteers" if turns_left is None else f"Recall Volunteers ({turns_left}t)"
-        set_btn(map_screen.btn_volunteers, True, True, text, "purple")
-        map_screen.btn_volunteers.callback = lambda: player_diplomacy_actions.handle_recall_volunteers(map_screen)
-    elif volunteer_state == volunteers.RETURNING:
-        turns_left = map_screen.world.nation_data[map_screen.session.player_country]["volunteer_missions"][owner].get("turns_left", 0)
-        set_btn(map_screen.btn_volunteers, True, False, f"Volunteers Returning ({turns_left}t)", "grey")
-    else:
-        legal, _reason = volunteers.is_eligible(map_screen.session.player_country, owner, map_screen.world.nation_data)
-        enabled = legal and volunteers.remaining_capacity(map_screen, map_screen.session.player_country) > 0
-        set_btn(map_screen.btn_volunteers, True, enabled, "Send Volunteers", "purple")
-        map_screen.btn_volunteers.callback = lambda: player_diplomacy_actions.handle_send_volunteers(map_screen)
-
-    foreign_volunteer_state = volunteers.mission_state(
-        map_screen.world.nation_data, owner, map_screen.session.player_country)
-    _set_foreign_revocation_button(
-        map_screen.btn_send_home_foreign_volunteers,
-        foreign_volunteer_state in (volunteers.OUTBOUND, volunteers.DEPLOYED),
-        pending_action, volunteers.SEND_HOME_ACTION, pending_turns,
-        "Undo Send Home", "Send Their Volunteers Home")
-    return volunteer_state
-
-
-def _set_commitment_button(button, legal, active, pending_start, pending_end, texts, color):
-    """Show a commitment button. `texts` is (undo start, undo end, end, start)."""
-    undo_start, undo_end, end, start = texts
-    if pending_start:
-        text = undo_start
-    elif pending_end:
-        text = undo_end
-    elif active:
-        text = end
-    else:
-        text = start
-    set_btn(button, True, pending_start or pending_end or active or (legal and not active), text, color)
-
-
-def _update_guarantee_button(map_screen, owner, pending_action, pending_turns):
-    guarantee_legal, _guarantee_reason = guarantees.is_eligible(
-        map_screen.session.player_country, owner, map_screen.world.nation_data)
-    already_guaranteed = owner in guarantees.guaranteed_targets(
-        map_screen.session.player_country, map_screen.world.nation_data)
-    _set_commitment_button(
-        map_screen.btn_guarantee, guarantee_legal, already_guaranteed,
-        pending_action == guarantees.ACTION and pending_turns == 0,
-        pending_action == guarantees.REVOKE_ACTION and pending_turns == 0,
-        ("Undo Guarantee", "Undo Revoke Guarantee", "Revoke Guarantee", "Guarantee Independence"), "blue")
-
-
-def _update_attache_buttons(map_screen, owner, pending_action, pending_turns):
-    """Update both attaché buttons and return whether an attaché request can be forecast."""
-    attache_legal, _attache_reason = military_attaches.is_eligible(
-        map_screen.session.player_country, owner, map_screen.world.nation_data)
-    attached = owner in military_attaches.hosts_for(
-        map_screen.session.player_country, map_screen.world.nation_data)
-    pending_attache = (pending_action == military_attaches.ACTION
-                       and pending_turns == 0)
-    pending_withdraw_attache = (pending_action == military_attaches.WITHDRAW_ACTION
-                                 and pending_turns == 0)
-    _set_commitment_button(
-        map_screen.btn_military_attache, attache_legal, attached, pending_attache, pending_withdraw_attache,
-        ("Undo Attaché Request", "Undo Attaché Withdrawal", "Withdraw Military Attaché", "Send Military Attaché"),
-        "orange")
-
-    hosting_their_attache = map_screen.session.player_country in military_attaches.hosts_for(
-        owner, map_screen.world.nation_data)
-    _set_foreign_revocation_button(
-        map_screen.btn_revoke_foreign_military_attache,
-        hosting_their_attache, pending_action, military_attaches.REVOKE_ACTION, pending_turns,
-        "Undo Revoke Their Attaché", "Revoke Their Attaché")
-    return not attached and not pending_attache and not pending_withdraw_attache
-
-
-def _update_faction_offer_buttons(map_screen, owner, set_offer, at_war):
-    nations = map_screen.world.nation_data
-    player = map_screen.session.player_country
-    my_faction = queries.get_country_faction(player, nations)
-    target_faction = queries.get_country_faction(owner, nations)
-    factions_enabled = not queries.get_scenario_flag(
-        "disable_factions", c.DEFAULT_DISABLE_FACTIONS, map_screen.world.scenario_settings)
-
-    # For those two membership buttons a click can still explain who has to make the request.
-    explain_invite = bool(factions_enabled and my_faction and not target_faction
-                          and queries.can_choose_own_faction(owner, nations))
-    explain_join = bool(factions_enabled and target_faction and not my_faction
-                        and queries.can_choose_own_faction(player, nations))
-    offers = (
-        (map_screen.btn_fac_invite, "FACTION_INVITE", "INVITE", "Invite to Faction", "green", explain_invite),
-        (map_screen.btn_fac_join_req, "JOIN_FACTION_REQ", "JOIN REQ", "Req. Join Faction", "green", explain_join),
-        (map_screen.btn_fac_create, "CREATE_FACTION", "CREATE", "Create Faction", "blue", False),
-    )
-    set_offer(map_screen.btn_fac_kick, "KICK_FACTION_MEMBER", "KICK", "Kick from Faction", "red",
-              allow_fresh_offer=factions_enabled)
-    return [(button, action, set_offer(button, action, status, label, color,
-                                       allow_fresh_offer=not at_war, explain_leadership=explain))
-            for button, action, status, label, color, explain in offers]
-
-
-def _update_access_buttons(map_screen, owner, set_offer):
-    """Update access buttons and return whether a fresh request can be forecast."""
-    has_access_to_them = queries.has_military_access(map_screen.session.player_country, owner, map_screen.world.nation_data)
-    they_have_access_to_me = queries.has_military_access(owner, map_screen.session.player_country, map_screen.world.nation_data)
-
-    forecast_request = False
-    if has_access_to_them:
-        set_offer(map_screen.btn_cancel_mil_access, "CANCEL_MILITARY_ACCESS", "CANCEL ACCESS", "Cancel Mil. Access", "orange")
-        set_btn(map_screen.btn_req_mil_access, False, False, "", "blue")
-    else:
-        set_btn(map_screen.btn_cancel_mil_access, False, False, "", "orange")
-        forecast_request = set_offer(map_screen.btn_req_mil_access, "REQ_MILITARY_ACCESS", "REQ ACCESS", "Request Mil. Access", "blue")
-
-    if they_have_access_to_me:
-        set_offer(map_screen.btn_revoke_mil_access, "REVOKE_MILITARY_ACCESS", "REVOKE ACCESS", "Revoke Mil. Access", "red")
-    else:
-        set_btn(map_screen.btn_revoke_mil_access, False, False, "", "red")
-    return forecast_request
-
-
 def _update_foreign_country_buttons(map_screen, owner):
-    player = map_screen.session.player_country
-    nations = map_screen.world.nation_data
-    at_war = queries.are_at_war(player, owner, nations)
-    pending_action, pending_turns = queries.get_diplomatic_status(player, owner, nations)
-
-    if pending_action in UNILATERAL_ACTIONS and pending_turns > 0:
-        pending_action = ""
-        pending_turns = 0
-
-    def set_offer(button, action, status, label, color, *, allow_fresh_offer=True, explain_leadership=False):
-        """Show the draft state or use the shared rule for a fresh offer."""
-        if pending_action == action:
-            label = f"UNDO {status}" if pending_turns == 0 else "WAITING..."
-            set_btn(button, True, True, label, color)
-            return False
-        result = availability(map_screen, player, owner, action) if allow_fresh_offer else None
-        allowed = result is not None and result.allowed
-        leadership_error = queries.faction_request_leadership_error(player, owner, action, nations) if explain_leadership else None
-        feedback = result is not None and leadership_error and result.reason == leadership_error
-        set_btn(button, True, bool(allowed or feedback), label, color)
-        return bool(allowed or feedback)
-
-    _update_war_button(map_screen, owner, pending_action, pending_turns, at_war)
-    forecast_join_wars = set_offer(map_screen.btn_join_wars, "JOIN_WARS", "JOIN WARS", "Join Wars", "orange")
-    forecast_call_to_arms = set_offer(map_screen.btn_call_to_arms, "CALL_TO_ARMS", "CALL TO ARMS", "Call to Arms", "red")
-
-    volunteer_state = _update_volunteer_buttons(map_screen, owner, pending_action, pending_turns)
-    _update_guarantee_button(map_screen, owner, pending_action, pending_turns)
-    can_forecast_attache = _update_attache_buttons(map_screen, owner, pending_action, pending_turns)
-
-    faction_forecasts = _update_faction_offer_buttons(map_screen, owner, set_offer, at_war)
-    forecast_access = _update_access_buttons(map_screen, owner, set_offer)
-
-    # Forecast every offer this menu can send to the selected
-    # country. Indicators are hidden while a button is performing
-    # a different follow-up action (undo, recall, withdrawal,
-    # etc.), because those actions do not ask for a fresh reply.
-    predictions = (
-        (map_screen.btn_join_wars, "JOIN_WARS", forecast_join_wars),
-        (map_screen.btn_call_to_arms, "CALL_TO_ARMS", forecast_call_to_arms),
-        *faction_forecasts,
-        (map_screen.btn_req_mil_access, "REQ_MILITARY_ACCESS", forecast_access),
-        (map_screen.btn_volunteers, volunteers.ACTION,
-         volunteer_state not in (volunteers.AWAITING,
-                                 volunteers.OUTBOUND,
-                                 volunteers.DEPLOYED,
-                                 volunteers.RETURNING)),
-        (map_screen.btn_military_attache, military_attaches.ACTION, can_forecast_attache),
-    )
-    for button, action, applicable in predictions:
-        set_bilateral_response_indicator(map_screen, button, owner,
-                                         action, applicable)
-
-    # HIDE ALLIANCE/FACTION BUTTONS IN BATTLE ROYALE
-    if queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, map_screen.world.scenario_settings):
-        for button in _foreign_action_buttons(map_screen):
-            if button is not map_screen.btn_declare_war:
-                button.visible = False
+    rows = cached_foreign_rows(map_screen, owner)
+    battle_royale = queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE,
+                                              map_screen.world.scenario_settings)
+    shown = 0
+    for attr, color, _actions, _fallback in FOREIGN_ROWS:
+        button = getattr(map_screen, attr)
+        row = rows.get(attr)
+        # Battle royale has no diplomacy but war.
+        if row is None or (battle_royale and attr != "btn_war"):
+            button.visible = False
+            continue
+        _action, allowed, label, response, reason = row
+        set_btn(button, True, allowed, label, color)
+        button.right_image = map_screen.ai_response_images.get(response)
+        button.right_image_tooltip = _capitalized(reason)
+        # The shown rows close up, with no gaps for the hidden ones.
+        button.country_action_base_y = ACTION_BTN_START_Y + ACTION_BTN_STEP_Y * shown
+        shown += 1
+    layout_country_action_buttons(map_screen)
 
 
 def _update_player_province_buttons(map_screen, owner):

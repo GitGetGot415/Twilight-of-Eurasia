@@ -5,7 +5,7 @@ from ui.bars import ui_bars
 from ui.widgets.flag_icons import draw_flag_centered
 from ui.widgets.ui_elements import Button, make_back_button
 from ui.rendering.font_manager import fonts
-from map_logic.diplomacy import faction_actions, faction_leadership
+from map_logic.diplomacy import faction_actions
 from data import queries
 from ui import dialogs
 
@@ -54,13 +54,8 @@ class Faction_Screen(Screen):
 
         is_leader = queries.is_faction_leader(player_country, nation_data)
 
-        # Determine if there are pending actions
-        pending_action, _ = queries.get_diplomatic_status(player_country, player_country, nation_data)
-
         # 1. Leave Faction Button
-        leave_text = "Undo Leave" if pending_action == "LEAVE_FACTION" else "Leave Faction"
-        leave_color = "red" if pending_action == "LEAVE_FACTION" else "orange"
-        btn_leave = Button(c.SCREEN_WIDTH // 2 - 250, c.SCREEN_HEIGHT - 100, "medium", leave_color, leave_text, self.leave_faction)
+        btn_leave = Button(c.SCREEN_WIDTH // 2 - 250, c.SCREEN_HEIGHT - 100, "medium", "orange", "Leave Faction", self.leave_faction)
         
         is_puppet = bool(nation_data.get(player_country, {}).get("master", ""))
         
@@ -73,9 +68,7 @@ class Faction_Screen(Screen):
         self.elements.append(btn_leave)
 
         # 2. Disband Faction Button
-        disband_text = "Undo Disband" if pending_action == "DISBAND_FACTION" else "Disband Faction"
-        disband_color = "orange" if pending_action == "DISBAND_FACTION" else "red"
-        btn_disband = Button(c.SCREEN_WIDTH // 2 + 50, c.SCREEN_HEIGHT - 100, "medium", disband_color, disband_text, self.disband_faction)
+        btn_disband = Button(c.SCREEN_WIDTH // 2 + 50, c.SCREEN_HEIGHT - 100, "medium", "red", "Disband Faction", self.disband_faction)
         btn_disband.disabled = not is_leader
         self.elements.append(btn_disband)
 
@@ -88,62 +81,11 @@ class Faction_Screen(Screen):
             btn_rename = Button(c.SCREEN_WIDTH // 2 - 100, c.SCREEN_HEIGHT - 220, "medium", "blue", "Rename Faction", self.start_rename)
             self.elements.append(btn_rename)
 
-        # 5. Claim Leadership Button
-        #
-        # Shown to every member rather than only to one already qualified, so a
-        # player can find out that the chair is takeable at all -- and read how
-        # far off they are. A disabled button carrying its own reason is the
-        # idiom the two above already use.
-        if not is_leader:
-            self.elements.append(self._claim_button(pending_action))
-
-    def _claim_button(self, pending_action):
-        """Take the chair, or the reason you cannot yet.
-
-        The wait is stated as a fact about the world -- "stronger for 3 of 6
-        turns" -- rather than counted down silently, because a mechanic whose
-        only visible symptom is a button that turns on one day is one nobody
-        finds.
-        """
-        player = self.map_screen.session.player_country
-        queued = pending_action == "CLAIM_FACTION_LEADERSHIP"
-        text = "Undo Claim" if queued else "Claim Leadership"
-        btn = Button(c.SCREEN_WIDTH // 2 - 100, c.SCREEN_HEIGHT - 220, "medium",
-                     "red" if queued else "orange", text, self.claim_leadership)
-
-        if queued:
-            return btn
-
-        state = faction_leadership.standing(self.map_screen, player)
-        if state is None:
-            nation_data = self.map_screen.world.nation_data
-            if nation_data.get(player, {}).get("master", ""):
-                btn.apply_state(enabled=False, text="Puppets Cannot Claim")
-            elif not queries.get_faction_leader(
-                    queries.get_country_faction(player, nation_data), nation_data):
-                btn.apply_state(enabled=False, text="Faction Needs A Leader")
-            else:
-                btn.apply_state(enabled=False, text="Cannot Claim Leadership")
-            return btn
-
-        held, needed, ahead = state
-        if held >= needed:
-            return btn
-        if not ahead:
-            btn.apply_state(enabled=False, text=f"Need {c.FACTION_CHALLENGE_MARGIN}x The Leader")
-        else:
-            btn.apply_state(enabled=False, text=f"Stronger For {held} Of {needed} Turns")
-        return btn
-
-    def claim_leadership(self):
-        self.queue_diplomacy_action(self.map_screen.session.player_country,
-                                    "CLAIM_FACTION_LEADERSHIP")
-
     def leave_faction(self):
-        self.queue_diplomacy_action(self.map_screen.session.player_country, "LEAVE_FACTION")
+        self.diplomacy_action(self.map_screen.session.player_country, "LEAVE_FACTION")
 
     def disband_faction(self):
-        self.queue_diplomacy_action(self.map_screen.session.player_country, "DISBAND_FACTION")
+        self.diplomacy_action(self.map_screen.session.player_country, "DISBAND_FACTION")
 
     def view_territories(self):
         self.next_state, self.done = "FACTION_TERRITORIES", True
@@ -213,42 +155,18 @@ class Faction_Screen(Screen):
 
     def _draw_roster(self, surface, nation_data, faction, members,
                      font_heading, font_normal):
-        """Draw a clipped, scrollable faction roster and active challenges."""
-        standings = faction_leadership.contenders(nation_data, faction)
+        """Draw a clipped, scrollable faction roster."""
         left = c.SCREEN_WIDTH // 2 - ROSTER_LEFT_OFFSET
         bottom = c.SCREEN_HEIGHT - ROSTER_BOTTOM_BUTTON_GAP
         self.scroll.content_rect = pygame.Rect(left, ROSTER_TOP_Y,
                                                 ROSTER_WIDTH, bottom - ROSTER_TOP_Y)
 
-        challenge_height = 0
-        if standings:
-            challenge_height = ROSTER_ROW_HEIGHT * (len(standings) + 1) + ROSTER_SECTION_GAP
-        content_height = challenge_height + ROSTER_ROW_HEIGHT * (len(members) + 1)
+        content_height = ROSTER_ROW_HEIGHT * (len(members) + 1)
         self.scroll.limit = min(0, self.scroll.content_rect.height - content_height)
         self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
 
         y = self.scroll.content_rect.top + self.scroll.value
         with ui_bars.clip_scroll_region(surface, self.scroll.content_rect):
-            if standings:
-                heading = font_normal.render("Building a claim on the leadership:", True,
-                                             c.MSG_NOTIFICATION_COLOR)
-                surface.blit(heading, (left, y))
-                y += ROSTER_ROW_HEIGHT
-                for nation, held, needed in standings:
-                    name = queries.get_country_display_name(nation, nation_data)
-                    if held >= needed:
-                        when = "can claim it now"
-                    else:
-                        remaining = needed - held
-                        when = (f"{remaining} more turn"
-                                f"{'' if remaining == 1 else 's'} of holding it")
-                    text_x = draw_flag_centered(surface, nation, nation_data, left + 4,
-                                                 y, ROSTER_ROW_HEIGHT)
-                    line = font_normal.render(f"{name} -- {when}", True, c.UI_TEXT_LIGHT)
-                    surface.blit(line, (text_x, y))
-                    y += ROSTER_ROW_HEIGHT
-                y += ROSTER_SECTION_GAP
-
             surface.blit(font_heading.render("Members:", True, c.UI_TEXT_LIGHT), (left, y))
             y += ROSTER_ROW_HEIGHT
             for member in members:

@@ -582,34 +582,9 @@ def refresh_faction_territories_map(map_screen):
     _refresh_mode(map_screen, "Faction Territories", "faction_territories_map",
                   "FACTION_TERRITORIES", get_data)
 
-#: Everyone who is not party to the deal being previewed.
+
+#: Everyone who is not part of what a map preview shows.
 BYSTANDER_COLOR = (100, 100, 100)
-
-
-def build_deal_preview_map(map_screen, parties, transfers, baseline=None):
-    """The map as a treaty would leave it, with only its signatories colored in.
-
-    Returns a surface; unlike its neighbours it is not cached on the map screen,
-    because it belongs to one open screen and one particular set of terms.
-
-    The projected map used to be blobs -- an ellipse drawn over the ordinary
-    political map for each province that changed hands. On a world map that is a
-    scattering of dots among two hundred countries painted exactly as they always
-    are, which tells you where a treaty bites but nothing about who it is
-    between. This is the Faction Territories treatment instead: the parties in
-    their own colors, everyone else flattened to grey, and the provinces the
-    treaty moves already painted in the color of whoever is about to own them.
-
-    `transfers` is deal.tile_transfers -- the same dict deal_effects acts on --
-    and `baseline` is deal.baseline_owners, the map underneath it if the treaty
-    named no land at all. Together they are exactly what execution does, so the
-    picture and the outcome cannot disagree. Drawn over the *live* map instead,
-    a peace with no demands looked like the front line rather than like the
-    pre-war borders it actually restores, which is the one thing a player needs
-    to see before deciding what to demand.
-    """
-    colors = {party: map_screen.nation_colors.get(party, UNOWNED_COLOR) for party in parties}
-    return build_ownership_preview_map(map_screen, colors, transfers, baseline)
 
 
 def build_ownership_preview_map(map_screen, colors, transfers, baseline=None):
@@ -646,9 +621,6 @@ def draw_ownership_preview_map(surface, map_screen, preview, *, show_names=True)
         map_screen.base_layer = previous_layer
         map_screen.active_map = previous_map
         map_screen.show_country_names = previous_names
-
-
-draw_deal_preview_map = draw_ownership_preview_map
 
 
 def refresh_fog_map(map_screen):

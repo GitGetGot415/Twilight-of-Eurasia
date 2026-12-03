@@ -22,7 +22,6 @@ _JSON_CACHE = {
     "active_albums": {"path": c.ACTIVE_ALBUMS_PATH, "data": None, "default": "active_albums.json"},
     "shuffle_disabled_tracks": {"path": c.SHUFFLE_DISABLED_TRACKS_PATH, "data": None, "default": "shuffle_disabled_tracks.json"},
     "starting_song": {"path": c.STARTING_SONG_PATH, "data": None, "default": "starting_song.json"},
-    "ai_responses": {"path": c.AI_RESPONSES_PATH, "data": None},
 }
 
 
@@ -284,9 +283,6 @@ def get_tech_tree(context=None): return _game_library("tech_tree", context)
 
 
 def get_country_data(): return _load_cached_json("country_data")
-
-
-def get_ai_responses(): return _load_cached_json("ai_responses")
 
 
 def get_active_albums(): return _load_cached_json("active_albums")

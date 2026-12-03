@@ -67,17 +67,9 @@ def process_ai_unit_orders(context, *, countries=None):
 
 
 def _enemies(context, country):
-    """Countries at war with this one, plus (if the scenario allows surprise
-    attacks) those it is about to declare war on."""
+    """Countries at war with this one."""
     world_state = world_for(context)
-    record = world_state.nation_data[country]
-    enemies = set(record.get("at_war_with", []))
-    if queries.get_scenario_flag("surprise_attack", c.DEFAULT_SURPRISE_ATTACK,
-                                 world_state.scenario_settings):
-        enemies.update(action["target"] for action in record.get("queued_ai_actions", [])
-                       if action.get("action") == "WAR_DECLARATION")
-        enemies.update(target for target, info in record.get("pending_diplomacy", {}).items()
-                       if isinstance(info, dict) and info.get("action") == "WAR_DECLARATION")
+    enemies = world_state.nation_data[country].get("at_war_with", [])
     return sorted(enemy for enemy in enemies if enemy in world_state.nation_data)
 
 
@@ -288,9 +280,14 @@ def _air_candidates(context, unit, base, range_cache):
     patrol = (queries.canonical_air_order(context, unit, base,
                                           {"type": "AIR_PATROL", "priority": queries.AIR_DEFAULT_PRIORITY})
               if queries.air_unit_can_patrol(unit, context=context) else None)
+    # get_air_targets is every province in range; a strike needs enemy land or
+    # enemy units the country can see there.
+    world_state = world_for(context)
     strikes = [queries.canonical_air_order(context, unit, base, {"type": "AIR_ATTACK", "target_id": target_id})
                for target_id in sorted(queries.get_air_targets(context, unit, base, "AIR_ATTACK",
-                                                               cache=range_cache))]
+                                                               cache=range_cache))
+               if queries.air_target_is_hostile(unit, world_state.id_to_province[target_id],
+                                                world_state.nation_data, visible_only=True)]
     return patrol, strikes
 
 

@@ -8,7 +8,6 @@ from dataclasses import dataclass
 import data.constants as c
 from data import queries
 from data.state_access import world_for, session_for
-from map_logic.diplomacy import restrictions
 
 
 COST_KEYS = tuple(f"cost_{resource}" for resource in c.ECON_RESOURCE_KEYS)
@@ -90,8 +89,6 @@ def prepare_production(context, country_id, province, queue, intent, *,
             raise ValueError(error)
         if not queries.is_unit_unlocked(name, country.get("research", {}), library, context=context):
             raise ValueError("Required unit research is not complete.")
-        if not restrictions.can_raise_units(country_id, world.nation_data):
-            raise ValueError("That country cannot recruit units under its treaty restrictions.")
         order = canonical_queue_entry(queue, name=name, cost=stats)
         return ProductionResult(queue, order, order["refund"], "recruited", province_id=province.get("id"))
     if queue != "building_queue":

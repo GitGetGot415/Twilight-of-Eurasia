@@ -1270,12 +1270,9 @@ class UnitCommandControls:
                 owner_id = unit.get("owner", "Unknown")
                 summary = queries.get_country_display_name(owner_id, self.map_screen.world.nation_data)
                 summary_color = c.UI_TEXT_MUTED
-            volunteer_note = (" | Volunteer: " + queries.get_country_display_name(
-                                  unit["volunteer_host"], self.map_screen.world.nation_data)
-                              if unit.get("volunteer_host") else "")
             location = f"P{province['id']} | "
             org = int(unit.get("org", c.MAX_ORG) / c.MAX_ORG * 100)
-            status = fit_text(f"{location}HP {int(hp_ratio * 100)}% | Org {org}% | {summary}{volunteer_note}",
+            status = fit_text(f"{location}HP {int(hp_ratio * 100)}% | Org {org}% | {summary}",
                               tiny_font, text_width)
             surface.blit(tiny_font.render(status, True, summary_color),
                          (name_x, row_y + UNIT_STATUS_OFFSET_Y))
