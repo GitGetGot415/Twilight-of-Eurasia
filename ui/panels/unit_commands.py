@@ -20,7 +20,6 @@ from map_logic.actions import unit_actions
 from ui.widgets.text_utils import fit_text, wrap_text
 from ui.rendering import symbol_loader
 from ui.rendering import overlay_renderer
-from ui.panels import map_top_right_layout
 from ui.panels import army_panel
 from screens.game import map_input
 from screens.game import battle_screen
@@ -45,6 +44,7 @@ PANEL_HEIGHT = c.SCREEN_HEIGHT - 70
 PANEL_INSET = 8
 HEADER_HELP_MAX_LINES = 2
 BATTLE_PANEL_GAP = 8
+BATTLE_PANEL_RIGHT_MARGIN = 10
 
 UNIT_ROW_X_OFFSET = 4
 UNIT_ICON_OFFSET_X = 7
@@ -272,7 +272,7 @@ class UnitCommandControls:
     def battle_panel_rect(self):
         """The clear right-hand space beside Orders while a battle is open."""
         x = self.panel_rect.right + BATTLE_PANEL_GAP
-        width = c.SCREEN_WIDTH - map_top_right_layout.PANEL_RIGHT_MARGIN - x
+        width = c.SCREEN_WIDTH - BATTLE_PANEL_RIGHT_MARGIN - x
         # A battle inspector needs room for its lane rows even when Orders is
         # currently compact because the selected roster is short.
         return pygame.Rect(x, self.panel_rect.y, max(1, width), PANEL_HEIGHT)

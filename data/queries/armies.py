@@ -215,6 +215,9 @@ def normalize_armies(nation_data, map_data):
             if not isinstance(name, str) or not name.strip():
                 name = f"Army {len(valid) + 1}"
             defense_area = normalize_army_defense_area(raw.get("defense_area", []), map_data)
+            front = raw.get("front")
+            if front not in nation_data or front == country_id:
+                front = None
             valid.append({"id": army_id, "name": name.strip()[:80],
                           "unit_ids": unit_ids,
                           "symbol": normalize_army_symbol(raw.get("symbol", "")),
@@ -226,7 +229,10 @@ def normalize_armies(nation_data, map_data):
                               raw.get("symbol_flipped")),
                           "custom_symbol": normalize_army_custom_symbol(
                               raw.get("custom_symbol")),
-                          "defense_area": defense_area})
+                          "defense_area": defense_area,
+                          "front": front,
+                          "offensive": (normalize_army_defense_area(raw.get("offensive", []), map_data)
+                                        if front else [])})
         country["armies"] = valid
 
 
@@ -253,7 +259,8 @@ def get_unassigned_army(country_id, nation_data, map_data):
             "symbol": "", "custom_symbol": None,
             "symbol_color": list(c.UNASSIGNED_ARMY_COLOR),
             "symbol_rotation": c.DEFAULT_ARMY_SYMBOL_ROTATION,
-            "symbol_flipped": c.DEFAULT_ARMY_SYMBOL_FLIPPED, "defense_area": []}
+            "symbol_flipped": c.DEFAULT_ARMY_SYMBOL_FLIPPED, "defense_area": [],
+            "front": None, "offensive": []}
 
 
 def _army_name(armies):
@@ -290,7 +297,7 @@ def create_army(country_id, unit_ids, nation_data, map_data):
             "symbol_rotation": c.DEFAULT_ARMY_SYMBOL_ROTATION,
             "symbol_flipped": c.DEFAULT_ARMY_SYMBOL_FLIPPED,
             "custom_symbol": None,
-            "defense_area": []}
+            "defense_area": [], "front": None, "offensive": []}
     armies.append(army)
     normalize_armies(nation_data, map_data)
     return next((item for item in nation_data[country_id]["armies"]
@@ -397,16 +404,50 @@ def update_army_presentation(country_id, army_id, name, symbol, symbol_color, sy
     return army
 
 
-def set_army_defense_area(country_id, army_id, province_ids, nation_data, map_data):
-    """Save one army's selected target tiles and return its canonical record."""
+def _editable_army(country_id, army_id, nation_data, map_data):
     if army_id == c.UNASSIGNED_ARMY_ID:
         return None
     normalize_armies(nation_data, map_data)
-    army = next((item for item in get_armies(country_id, nation_data, map_data)
+    return next((item for item in get_armies(country_id, nation_data, map_data)
                  if item.get("id") == army_id), None)
+
+
+def set_army_defense_area(country_id, army_id, province_ids, nation_data, map_data):
+    """Save one army's selected target tiles and return its canonical record.
+
+    A target area and a front are two ways of placing an army: setting one
+    clears the other.
+    """
+    army = _editable_army(country_id, army_id, nation_data, map_data)
     if army is None:
         return None
     army["defense_area"] = normalize_army_defense_area(province_ids, map_data)
+    if army["defense_area"]:
+        army["front"], army["offensive"] = None, []
+    return army
+
+
+def set_army_front(country_id, army_id, enemy, nation_data, map_data):
+    """Give an army a front against another country (or none, with None).
+
+    Clears its target area and its offensive. Returns the army record, or
+    None when the army or the country is not there.
+    """
+    army = _editable_army(country_id, army_id, nation_data, map_data)
+    if army is None or (enemy is not None and (enemy not in nation_data or enemy == country_id)):
+        return None
+    army["front"], army["offensive"] = enemy, []
+    if enemy is not None:
+        army["defense_area"] = []
+    return army
+
+
+def set_army_offensive(country_id, army_id, province_ids, nation_data, map_data):
+    """Set the provinces an army with a front attacks toward; an empty list halts it."""
+    army = _editable_army(country_id, army_id, nation_data, map_data)
+    if army is None or not army.get("front"):
+        return None
+    army["offensive"] = normalize_army_defense_area(province_ids, map_data)
     return army
 
 

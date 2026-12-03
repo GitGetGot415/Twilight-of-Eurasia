@@ -1,4 +1,10 @@
-"""Top-right persistent army cards for the playable strategic map."""
+"""The army bar: a card for every army along the bottom of the map.
+
+Selecting a whole army (clicking its card) puts its orders above the bar:
+a front against another country, an offensive toward chosen provinces (see
+map_logic/system32/fronts.py), a target area, and the army's name, emblem,
+place in the bar and disbanding.
+"""
 
 import pygame
 
@@ -8,22 +14,36 @@ from ui.background_styles import ARMY_EDITOR_STYLES, ARMY_BUTTON_STYLES, EDITOR_
 from ui.dialogs import pickers
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
-from ui.panels import map_top_right_layout
+from ui.panels import minimap
 from ui.widgets.ui_elements import process_text_input
 from ui.widgets import ui_elements
 
-from screens.game.defense_area_screen import DefenseAreaScreen
+from screens.game.army_picker_screen import ArmyPickerScreen, give_front_orders
 from ui.navigation import screen_runner
 from ui.navigation.modal_screen import ModalScreen
 
 
-TRAY_BG = (15, 22, 42, 225)
-CARD_BG = (38, 67, 112)
-CARD_SELECTED = (62, 112, 175)
-TRAY_CARD_SATURATION = 0.45
-TRAY_CARD_DARKEN = 0.42
-TRAY_SELECTED_LIGHTEN = 0.18
-TRAY_BORDER_LIGHTEN = 0.35
+BAR_BG = (15, 22, 42, 225)
+#: The bar starts right of the date and ends left of the minimap.
+BAR_LEFT = 640
+BAR_GAP = 8
+BAR_PAD = 4
+CARD_WIDTH = 118
+CARD_HEIGHT = 48
+CARD_GAP = 5
+ORDER_HEIGHT = 22
+ORDER_GAP = 6
+ORDER_BUTTON_GAP = 4
+ORDER_STRIP_PAD = 3
+ORDER_BUTTON_COLORS = {"default": (62, 88, 135), "offensive": (140, 50, 45),
+                       "halt": (130, 100, 40), "disband": (130, 45, 45)}
+STATUS_TEXT_COLOR = (170, 200, 235)
+ATTACK_TEXT_COLOR = (255, 150, 135)
+IDLE_TEXT_COLOR = (140, 150, 165)
+CARD_SATURATION = 0.45
+CARD_DARKEN = 0.42
+CARD_SELECTED_LIGHTEN = 0.18
+CARD_BORDER_LIGHTEN = 0.35
 EDITOR_BORDER = (125, 175, 240)
 EDITOR_WIDTH = 540
 EDITOR_MIN_HEIGHT = 390
@@ -59,20 +79,20 @@ def _blend_color(first, second, second_weight):
 
 
 def _muted_army_color(color):
-    """Keep an army RGB's hue while making it suitable for a dark tray card."""
+    """Keep an army RGB's hue while making it suitable for a dark army card."""
     red, green, blue = queries.normalize_army_symbol_color(color)
     neutral = round((red + green + blue) / 3)
     muted = _blend_color((red, green, blue), (neutral, neutral, neutral),
-                          1 - TRAY_CARD_SATURATION)
-    return _blend_color(muted, (0, 0, 0), TRAY_CARD_DARKEN)
+                          1 - CARD_SATURATION)
+    return _blend_color(muted, (0, 0, 0), CARD_DARKEN)
 
 
-def _tray_card_colors(color, selected):
-    """Return muted fill and readable border colors for an army tray card."""
+def _card_colors(color, selected):
+    """Return muted fill and readable border colors for an army card."""
     muted = _muted_army_color(color)
-    fill = (_blend_color(muted, (255, 255, 255), TRAY_SELECTED_LIGHTEN)
+    fill = (_blend_color(muted, (255, 255, 255), CARD_SELECTED_LIGHTEN)
             if selected else muted)
-    return fill, _blend_color(muted, (255, 255, 255), TRAY_BORDER_LIGHTEN)
+    return fill, _blend_color(muted, (255, 255, 255), CARD_BORDER_LIGHTEN)
 
 
 def _editor_rect():
@@ -181,37 +201,6 @@ def _set_color_from_position(state, rect, channel, position):
     bar = _color_bar_rect(rect, channel)
     value = round(255 * max(0, min(1, (position[0] - bar.left) / bar.width)))
     state["symbol_color"][channel] = value
-
-
-def _edit_rect(card):
-    return pygame.Rect(card.right - 47, card.y + 10, 17, 17)
-
-
-def _close_rect(card):
-    return pygame.Rect(card.right - 25, card.y + 10, 17, 17)
-
-
-def _move_up_rect(card):
-    return pygame.Rect(card.right - 91, card.y + 4, 17, 17)
-
-
-def _move_down_rect(card):
-    return pygame.Rect(card.right - 91, card.y + 23, 17, 17)
-
-
-def _target_area_rect(card):
-    """The target-area control sits between vertical reorder arrows and Edit."""
-    return pygame.Rect(card.right - 69, card.y + 10, 17, 17)
-
-
-def _open_target_area(map_screen, army):
-    """Open an editable map picker without allowing submitted turns to mutate."""
-    if army["id"] == c.UNASSIGNED_ARMY_ID:
-        return
-    if not map_screen.can_select_map_units():
-        map_screen.show_feedback("Turn submitted or unavailable; unsubmit to edit target areas.")
-        return
-    screen_runner._run_pygame_sub_screen(map_screen, DefenseAreaScreen(map_screen, army["id"]))
 
 
 def _blank_custom_symbol():
@@ -599,10 +588,10 @@ class _ArmyEditorModal(ModalScreen):
 
 
 def _visible(map_screen, orders_screen=None):
-    """Return whether the army tray may occupy the current map workspace."""
+    """Return whether the army bar may occupy the current map workspace."""
     if orders_screen is not None and getattr(orders_screen, "battle_screen", None) is not None:
         return False
-    # The turn loading screen covers the map, so the tray has nothing to act on.
+    # The turn loading screen covers the map, so the bar has nothing to act on.
     if map_screen.session.ai_is_thinking or map_screen.session.is_refreshing:
         return False
     return (not map_screen.session.selection_mode
@@ -642,20 +631,124 @@ def _armies(map_screen, orders_screen=None):
 
 
 def _layout(map_screen, show_create=False, orders_screen=None):
+    """The bar along the bottom of the map, between the date and the minimap,
+    as wide as its cards up to the room there is; scrolls sideways."""
     armies = _armies(map_screen, orders_screen)
-    row_count = len(armies) + int(show_create)
-    tray = map_top_right_layout.army_tray_rect(map_screen, row_count)
-    content_height = row_count * (map_top_right_layout.CARD_HEIGHT + 5)
-    min_scroll = min(0, tray.height - map_top_right_layout.TRAY_HEADER_HEIGHT - content_height)
-    scroll_y = map_screen.scroll_state("army_panel").value
-    map_screen.scroll_state("army_panel").value = max(min_scroll, min(0, scroll_y))
-    map_screen.army_panel_rect = tray
-    map_screen.scroll_state("army_panel").limit = min_scroll
-    return tray, armies
+    card_count = len(armies) + int(show_create)
+    mini = minimap.minimap_rect(map_screen, c.SCREEN_WIDTH, c.SCREEN_HEIGHT)
+    room = max(CARD_WIDTH + 2 * BAR_PAD, mini.left - BAR_GAP - BAR_LEFT)
+    content_width = card_count * (CARD_WIDTH + CARD_GAP) - CARD_GAP
+    height = CARD_HEIGHT + 2 * BAR_PAD
+    bar = pygame.Rect(BAR_LEFT, c.SCREEN_HEIGHT - c.BOT_UI_HEIGHT - BAR_GAP - height,
+                      min(room, max(CARD_WIDTH, content_width) + 2 * BAR_PAD), height)
+    scroll = map_screen.scroll_state("army_panel")
+    scroll.limit = min(0, bar.width - 2 * BAR_PAD - content_width)
+    scroll.value = max(scroll.limit, min(0, scroll.value))
+    map_screen.army_panel_rect = bar
+    return bar, armies
 
 
-def _create_rect(tray, armies, scroll_y):
-    return map_top_right_layout.card_rect(tray, len(armies), scroll_y)
+def _card_rect(bar, index, scroll_x=0):
+    return pygame.Rect(bar.x + BAR_PAD + index * (CARD_WIDTH + CARD_GAP) + scroll_x,
+                       bar.y + BAR_PAD, CARD_WIDTH, CARD_HEIGHT)
+
+
+def _create_rect(bar, armies, scroll_x):
+    return _card_rect(bar, len(armies), scroll_x)
+
+
+def _focused_army(armies, selected_ids):
+    """The army whose whole membership is the selection: its orders sit above the bar."""
+    if not selected_ids:
+        return None
+    return next((army for army in armies if army["id"] != c.UNASSIGNED_ARMY_ID
+                 and selected_ids == set(army.get("unit_ids", []))), None)
+
+
+def _order_buttons(map_screen, bar, armies, army):
+    """[(key, label, rect, enabled)] of the order strip above the bar."""
+    font = fonts.get("tiny")
+    first = int(armies[0]["id"] == c.UNASSIGNED_ARMY_ID)
+    index = armies.index(army)
+    buttons = [("front", "Front", True),
+               ("offensive", "Offensive", bool(army.get("front"))),
+               ("halt", "Halt", bool(army.get("offensive"))),
+               ("area", "Area", True),
+               ("edit", "Edit", True),
+               ("left", "<", index > first),
+               ("right", ">", index < len(armies) - 1),
+               ("disband", "Disband", True)]
+    x = bar.x
+    y = bar.y - ORDER_GAP - ORDER_HEIGHT
+    rects = []
+    for key, label, enabled in buttons:
+        width = font.size(label)[0] + 14
+        rects.append((key, label, pygame.Rect(x, y, width, ORDER_HEIGHT), enabled))
+        x += width + ORDER_BUTTON_GAP
+    return rects
+
+
+def _strip_rect(buttons):
+    rect = buttons[0][2].unionall([button[2] for button in buttons[1:]])
+    return rect.inflate(2 * ORDER_STRIP_PAD, 2 * ORDER_STRIP_PAD)
+
+
+def _selected_ids(map_screen, selected_ids=None):
+    return set(map_screen.selected_map_unit_ids()) if selected_ids is None else selected_ids
+
+
+def _status(map_screen, army):
+    """The card's third line: what the army has been told to do."""
+    nation_data = map_screen.world.nation_data
+    front = army.get("front")
+    if front:
+        name = nation_data.get(front, {}).get("name", front)
+        if army.get("offensive"):
+            return f"Attacking {name}", ATTACK_TEXT_COLOR
+        return f"Front: {name}", STATUS_TEXT_COLOR
+    if army.get("defense_area"):
+        return f"Area: {len(army['defense_area'])} tiles", STATUS_TEXT_COLOR
+    return "No orders", IDLE_TEXT_COLOR
+
+
+def _fit(font, text, width):
+    """text, cut short with "..." to fit width."""
+    if font.size(text)[0] <= width:
+        return text
+    while text and font.size(text + "...")[0] > width:
+        text = text[:-1]
+    return text + "..."
+
+
+def _open_picker(map_screen, army, kind):
+    """Open the map picker for an army's front, offensive or target area."""
+    if army["id"] == c.UNASSIGNED_ARMY_ID:
+        return
+    if not map_screen.can_select_map_units():
+        map_screen.show_feedback("Armies cannot be given orders right now.")
+        return
+    screen_runner._run_pygame_sub_screen(map_screen, ArmyPickerScreen(map_screen, army["id"], kind))
+
+
+def _order(map_screen, army, key, orders_screen):
+    country = map_screen.session.player_country
+    nation_data, map_data = map_screen.world.nation_data, map_screen.world.map_data
+    if key in ("front", "offensive", "area"):
+        _open_picker(map_screen, army, key)
+    elif key == "halt":
+        queries.set_army_offensive(country, army["id"], [], nation_data, map_data)
+        give_front_orders(map_screen, army["id"])
+        map_screen.show_feedback(f"{army['name']} halts its offensive")
+    elif key == "edit":
+        _open_editor(map_screen, army, orders_screen.refresh_ui if orders_screen is not None else None)
+        return
+    elif key in ("left", "right"):
+        if queries.move_army(country, army["id"], -1 if key == "left" else 1, nation_data, map_data):
+            map_screen.show_feedback(f"Moved {army['name']} {key}")
+    elif key == "disband":
+        if queries.disband_army(country, army["id"], nation_data, map_data):
+            map_screen.show_feedback(f"Disbanded {army['name']}")
+    _refresh_presentation(map_screen)
 
 
 def _orders_can_manage_armies(map_screen, orders_screen):
@@ -668,190 +761,173 @@ def _orders_can_use_selection(map_screen, orders_screen):
             and bool(map_screen.selected_map_unit_ids()))
 
 
-def _assignment_target_at(map_screen, position, tray, armies, orders_screen):
-    if (orders_screen is None or not tray.collidepoint(position)
+def _assignment_target_at(map_screen, position, bar, armies, orders_screen):
+    if (orders_screen is None or not bar.collidepoint(position)
             or not _orders_can_use_selection(map_screen, orders_screen)):
         return None
+    scroll_x = map_screen.scroll_state("army_panel").value
     return next((army for index, army in enumerate(armies)
                  if army["id"] != c.UNASSIGNED_ARMY_ID
-                 and map_top_right_layout.card_rect(tray, index,
-                         map_screen.scroll_state("army_panel").value).collidepoint(position)), None)
+                 and _card_rect(bar, index, scroll_x).collidepoint(position)), None)
+
+
+def _hit_areas(map_screen, orders_screen=None):
+    """The bar and, with an army selected, its order strip; [] while hidden."""
+    if not _visible(map_screen, orders_screen):
+        return []
+    show_create = orders_screen is not None
+    bar, armies = _layout(map_screen, show_create=show_create, orders_screen=orders_screen)
+    if not armies and not show_create:
+        return []
+    army = _focused_army(armies, _selected_ids(map_screen))
+    if army is None:
+        return [bar]
+    return [bar, _strip_rect(_order_buttons(map_screen, bar, armies, army))]
 
 
 def blocks_map_touch(map_screen, position, orders_screen=None):
-    """Keep map pointer actions, such as hover, out of the army tray."""
-    if not _visible(map_screen, orders_screen):
-        return False
-    tray, armies = _layout(map_screen, show_create=orders_screen is not None,
-                            orders_screen=orders_screen)
-    return bool(armies or orders_screen is not None) and tray.collidepoint(position)
+    """Keep map pointer actions, such as hover, out of the army bar."""
+    return any(rect.collidepoint(position) for rect in _hit_areas(map_screen, orders_screen))
 
 
 def handle_event(map_screen, event, orders_screen=None):
     """Consume army-card input before it can select a province underneath."""
     # Orders uses right-button release to issue movement.  A press on an army
     # card is instead an assignment action, so retain it through its matching
-    # release even when the pointer is now over the map behind the tray.
+    # release even when the pointer is now over the map behind the bar.
     if (event.type == pygame.MOUSEBUTTONUP and event.button == 3
-            and map_screen._army_tray_right_click_active):
-        map_screen._army_tray_right_click_active = False
+            and map_screen._army_bar_right_click_active):
+        map_screen._army_bar_right_click_active = False
         return True
     if orders_screen is not None and getattr(orders_screen, "battle_screen", None) is not None:
         return False
     show_create = orders_screen is not None
-    tray, armies = _layout(map_screen, show_create=show_create, orders_screen=orders_screen)
+    bar, armies = _layout(map_screen, show_create=show_create, orders_screen=orders_screen)
     if not armies and not show_create:
         return False
-    if event.type == pygame.MOUSEWHEEL and tray.collidepoint(pygame.mouse.get_pos()):
-        map_screen.scroll_state("army_panel").value = max(
-            map_screen.scroll_state("army_panel").limit,
-            min(0, map_screen.scroll_state("army_panel").value + event.y * 28))
+    scroll = map_screen.scroll_state("army_panel")
+    if event.type == pygame.MOUSEWHEEL and bar.collidepoint(pygame.mouse.get_pos()):
+        scroll.value = max(scroll.limit, min(0, scroll.value + (event.y - event.x) * 40))
         return True
     if event.type != pygame.MOUSEBUTTONDOWN:
         return False
     if event.button == 3:
-        if orders_screen is None or not tray.collidepoint(event.pos):
+        if orders_screen is None or not bar.collidepoint(event.pos):
             return False
-        map_screen._army_tray_right_click_active = True
-        target = _assignment_target_at(map_screen, event.pos, tray, armies, orders_screen)
+        map_screen._army_bar_right_click_active = True
+        target = _assignment_target_at(map_screen, event.pos, bar, armies, orders_screen)
         if target is not None:
             map_screen.assign_selection_to_army(target["id"])
             orders_screen.refresh_ui()
         return True
     if event.button != 1:
         return False
-    if not tray.collidepoint(event.pos):
+    army = _focused_army(armies, _selected_ids(map_screen))
+    if army is not None:
+        buttons = _order_buttons(map_screen, bar, armies, army)
+        if _strip_rect(buttons).collidepoint(event.pos):
+            for key, _label, rect, enabled in buttons:
+                if rect.collidepoint(event.pos) and enabled and map_screen.can_select_map_units():
+                    _order(map_screen, army, key, orders_screen)
+                    if orders_screen is not None:
+                        orders_screen.refresh_ui()
+            return True
+    if not bar.collidepoint(event.pos):
         return False
     if show_create:
-        create_rect = _create_rect(tray, armies, map_screen.scroll_state("army_panel").value)
-        if create_rect.colliderect(tray) and create_rect.collidepoint(event.pos):
+        create_rect = _create_rect(bar, armies, scroll.value)
+        if create_rect.colliderect(bar) and create_rect.collidepoint(event.pos):
             if _orders_can_use_selection(map_screen, orders_screen):
                 map_screen.create_army_from_selection()
                 orders_screen.refresh_ui()
             return True
     for index, army in enumerate(armies):
-        rect = map_top_right_layout.card_rect(tray, index, map_screen.scroll_state("army_panel").value)
-        if not rect.colliderect(tray) or not rect.collidepoint(event.pos):
-            continue
-        if army["id"] == c.UNASSIGNED_ARMY_ID:
+        rect = _card_rect(bar, index, scroll.value)
+        if rect.colliderect(bar) and rect.collidepoint(event.pos):
             map_screen.select_army(army["id"], open_orders=orders_screen is None)
             if orders_screen is not None:
                 orders_screen.refresh_ui()
             return True
-        if not map_screen.can_select_map_units():
-            return True
-        close_rect = _close_rect(rect)
-        if close_rect.collidepoint(event.pos):
-            queries.disband_army(map_screen.session.player_country, army["id"],
-                                  map_screen.world.nation_data, map_screen.world.map_data)
-            _refresh_presentation(map_screen)
-            map_screen.show_feedback(f"Disbanded {army['name']}")
-        elif _move_up_rect(rect).collidepoint(event.pos):
-            if queries.move_army(map_screen.session.player_country, army["id"], -1,
-                                  map_screen.world.nation_data, map_screen.world.map_data):
-                _refresh_presentation(map_screen)
-                map_screen.show_feedback(f"Moved {army['name']} up")
-        elif _move_down_rect(rect).collidepoint(event.pos):
-            if queries.move_army(map_screen.session.player_country, army["id"], 1,
-                                  map_screen.world.nation_data, map_screen.world.map_data):
-                _refresh_presentation(map_screen)
-                map_screen.show_feedback(f"Moved {army['name']} down")
-        elif _target_area_rect(rect).collidepoint(event.pos):
-            _open_target_area(map_screen, army)
-        elif _edit_rect(rect).collidepoint(event.pos):
-            _open_editor(map_screen, army, orders_screen.refresh_ui if orders_screen is not None else None)
-        else:
-            map_screen.select_army(army["id"], open_orders=orders_screen is None)
-            if orders_screen is not None:
-                orders_screen.refresh_ui()
-        return True
     return True
+
+
+def _draw_card(map_screen, surface, army, rect, selected):
+    text_font = fonts.get("tiny")
+    unassigned = army["id"] == c.UNASSIGNED_ARMY_ID
+    card_color, border_color = _card_colors(
+        army.get("symbol_color", c.DEFAULT_ARMY_SYMBOL_COLOR), selected)
+    if unassigned:
+        card_color = c.UNASSIGNED_ARMY_COLOR
+    style = ARMY_BUTTON_STYLES["unassigned" if unassigned else "army_group"]
+    ui_elements.draw_pixel_button(surface, rect, card_color, selected=selected,
+                                  border_color=border_color,
+                                  gradient_strength=style["gradient_strength"])
+    has_emblem = not unassigned and (army.get("symbol") or army.get("custom_symbol"))
+    if has_emblem:
+        _draw_emblem(surface, army.get("symbol", ""), army.get("custom_symbol"),
+                     army.get("symbol_color", c.DEFAULT_ARMY_SYMBOL_COLOR),
+                     army.get("symbol_rotation", c.DEFAULT_ARMY_SYMBOL_ROTATION),
+                     (rect.x + 17, rect.y + 17), 20,
+                     flipped=army.get("symbol_flipped"))
+    text_x = rect.x + (33 if has_emblem else 7)
+    width = rect.right - 5 - text_x
+    lines = [(army["name"], (245, 245, 250)),
+             (f"{len(army.get('unit_ids', []))} units", (205, 220, 235))]
+    if not unassigned:
+        lines.append(_status(map_screen, army))
+    for row, (text, color) in enumerate(lines):
+        line_x = text_x if row < 2 else rect.x + 7
+        line_width = width if row < 2 else rect.width - 12
+        surface.blit(text_font.render(_fit(text_font, text, line_width), True, color),
+                     (line_x, rect.y + 2 + row * 15))
+
+
+def _draw_order_strip(map_screen, surface, bar, armies, army):
+    text_font = fonts.get("tiny")
+    buttons = _order_buttons(map_screen, bar, armies, army)
+    ui_elements.draw_pixel_panel(surface, _strip_rect(buttons), BAR_BG, (100, 145, 215))
+    for key, label, rect, enabled in buttons:
+        color = ORDER_BUTTON_COLORS.get(key, ORDER_BUTTON_COLORS["default"])
+        ui_elements.draw_pixel_button(surface, rect, color, disabled=not enabled)
+        text = text_font.render(label, True, (235, 242, 255) if enabled else (125, 135, 150))
+        surface.blit(text, text.get_rect(center=rect.center))
 
 
 def draw(map_screen, surface, orders_screen=None, selected_ids=None):
     if orders_screen is not None and getattr(orders_screen, "battle_screen", None) is not None:
         return
     show_create = orders_screen is not None
-    tray, armies = _layout(map_screen, show_create=show_create, orders_screen=orders_screen)
+    bar, armies = _layout(map_screen, show_create=show_create, orders_screen=orders_screen)
     if not armies and not show_create:
         return
-    ui_elements.draw_pixel_panel(surface, tray, TRAY_BG, (100, 145, 215))
-    title_font, text_font = fonts.get("tiny"), fonts.get("tiny")
-    title = title_font.render("ARMIES", True, (185, 215, 255))
-    surface.blit(title, (tray.x + 8, tray.y + 5))
+    selected_ids = _selected_ids(map_screen, selected_ids)
+    ui_elements.draw_pixel_panel(surface, bar, BAR_BG, (100, 145, 215))
+    scroll = map_screen.scroll_state("army_panel")
     clip = surface.get_clip()
-    surface.set_clip(tray)
-    if selected_ids is None:
-        selected_ids = set(map_screen.selected_map_unit_ids())
+    surface.set_clip(bar.inflate(-2, -2))
     for index, army in enumerate(armies):
-        rect = map_top_right_layout.card_rect(tray, index, map_screen.scroll_state("army_panel").value)
-        if not rect.colliderect(tray):
-            continue
-        selected = bool(selected_ids) and selected_ids == set(army.get("unit_ids", []))
-        unassigned = army["id"] == c.UNASSIGNED_ARMY_ID
-        card_color, border_color = _tray_card_colors(
-            army.get("symbol_color", c.DEFAULT_ARMY_SYMBOL_COLOR), selected)
-        if unassigned:
-            card_color = c.UNASSIGNED_ARMY_COLOR
-        style = ARMY_BUTTON_STYLES["unassigned" if unassigned else "army_group"]
-        ui_elements.draw_pixel_button(surface, rect, card_color, selected=selected,
-                                      border_color=border_color,
-                                      gradient_strength=style["gradient_strength"])
-        if not unassigned:
-            _draw_emblem(surface, army.get("symbol", ""), army.get("custom_symbol"),
-                         army.get("symbol_color", c.DEFAULT_ARMY_SYMBOL_COLOR),
-                         army.get("symbol_rotation", c.DEFAULT_ARMY_SYMBOL_ROTATION),
-                         (rect.x + 21, rect.centery), 25,
-                         flipped=army.get("symbol_flipped"))
-        name = text_font.render(army["name"], True, (245, 245, 250))
-        count = text_font.render(f"{len(army.get('unit_ids', []))} units", True, (205, 220, 235))
-        text_x = rect.x + (39 if army.get("symbol") or army.get("custom_symbol") else 9)
-        surface.blit(name, (text_x, rect.y + 6))
-        surface.blit(count, (text_x, rect.y + 23))
-        if unassigned:
-            continue
-        first_army_index = int(armies[0]["id"] == c.UNASSIGNED_ARMY_ID)
-        for arrow_rect, label, enabled in (
-                (_move_up_rect(rect), "^", index > first_army_index),
-                (_move_down_rect(rect), "v", index < len(armies) - 1)):
-            ui_elements.draw_pixel_button(surface, arrow_rect, (62, 88, 135), disabled=not enabled)
-            arrow = text_font.render(label, True, (230, 240, 255) if enabled else (120, 130, 145))
-            surface.blit(arrow, arrow.get_rect(center=arrow_rect.center))
-        target_area_rect = _target_area_rect(rect)
-        has_target_area = bool(army.get("defense_area"))
-        style = ARMY_BUTTON_STYLES["T"]
-        ui_elements.draw_pixel_button(surface, target_area_rect,
-                                      style["active_color"] if has_target_area else style["color"],
-                                      gradient_strength=style["gradient_strength"])
-        target_area = text_font.render("T", True, (235, 255, 240))
-        surface.blit(target_area, target_area.get_rect(center=target_area_rect.center))
-        edit_rect = _edit_rect(rect)
-        style = ARMY_BUTTON_STYLES["E"]
-        ui_elements.draw_pixel_button(surface, edit_rect, style["color"],
-                                      gradient_strength=style["gradient_strength"])
-        edit = text_font.render("E", True, (230, 240, 255))
-        surface.blit(edit, edit.get_rect(center=edit_rect.center))
-        close_rect = _close_rect(rect)
-        ui_elements.draw_pixel_button(surface, close_rect, (130, 45, 45))
-        x = text_font.render("X", True, (255, 235, 235))
-        surface.blit(x, x.get_rect(center=close_rect.center))
+        rect = _card_rect(bar, index, scroll.value)
+        if rect.colliderect(bar):
+            selected = bool(selected_ids) and selected_ids == set(army.get("unit_ids", []))
+            _draw_card(map_screen, surface, army, rect, selected)
     if show_create:
-        create_rect = _create_rect(tray, armies, map_screen.scroll_state("army_panel").value)
-        if create_rect.colliderect(tray):
+        create_rect = _create_rect(bar, armies, scroll.value)
+        if create_rect.colliderect(bar):
             enabled = (_orders_can_manage_armies(map_screen, orders_screen)
                        and bool(selected_ids))
             style = ARMY_BUTTON_STYLES["create"]
             ui_elements.draw_pixel_button(surface, create_rect, style["color"], disabled=not enabled,
                                           gradient_strength=style["gradient_strength"])
-            label = text_font.render("+ Create Army", True,
-                                     (235, 250, 240) if enabled else (135, 145, 155))
+            label = fonts.get("tiny").render("+ Create Army", True,
+                                             (235, 250, 240) if enabled else (135, 145, 155))
             surface.blit(label, label.get_rect(center=create_rect.center))
     surface.set_clip(clip)
-    if map_screen.scroll_state("army_panel").limit < 0:
-        track = pygame.Rect(tray.right - 7, tray.y + 4, 6, tray.height - 8)
-        handle_h = max(18, int(track.height * tray.height /
-                               (tray.height - map_screen.scroll_state("army_panel").limit)))
-        travel = track.height - handle_h
-        ratio = map_screen.scroll_state("army_panel").value / map_screen.scroll_state("army_panel").limit
-        handle = pygame.Rect(track.x, track.y + int(travel * ratio), track.width, handle_h)
-        ui_elements.draw_slider(surface, track, handle)
+    if scroll.limit < 0:
+        track = pygame.Rect(bar.x + 4, bar.bottom - 4, bar.width - 8, 3)
+        content = bar.width - scroll.limit
+        handle_w = max(18, int(track.width * bar.width / content))
+        handle_x = track.x + int((track.width - handle_w) * scroll.value / scroll.limit)
+        ui_elements.draw_slider(surface, track, pygame.Rect(handle_x, track.y, handle_w, track.height))
+    army = _focused_army(armies, selected_ids)
+    if army is not None:
+        _draw_order_strip(map_screen, surface, bar, armies, army)

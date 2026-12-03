@@ -9,6 +9,7 @@ from map_logic.system32 import (
     economy_processor,
     research_processor,
     hour_processor,
+    fronts,
 )
 from map_logic.system32.time_handler import HOURS_PER_DAY
 from map_logic import focus_trees
@@ -308,12 +309,12 @@ async def _resolve_day(context, new_turn):
     # membership only after authoritative turn resolution has settled.
     queries.normalize_armies(world_state.nation_data, world_state.map_data)
     queries.finish_air_drop_recovery_turn(recovering_units)
-    # Target-area returns are deliberately queued only after every submitted
-    # movement order has resolved. They therefore become choices for the next
-    # planning phase, never a hidden edit to a turn a player already submitted.
+    # Each day idle army members walk back to their target area, and armies
+    # with a front take their places along it and go on with their offensives.
     queued_target_returns = queries.queue_idle_army_defense_orders(context)
     if queued_target_returns:
         print(f"[SYSTEM] Queued {queued_target_returns} army target-area return order(s).")
+    fronts.order_all_armies(context)
     await asyncio.sleep(0)
 
     if not new_turn:

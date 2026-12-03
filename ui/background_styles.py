@@ -190,8 +190,6 @@ ARMY_EDITOR_STYLES = {
 
 ARMY_BUTTON_STYLES = {
     "create": {"color": (42, 98, 73), "gradient_strength": 0.5},
-    "E": {"color": (62, 88, 135), "gradient_strength": 0.0},
-    "T": {"color": (62, 88, 135), "active_color": (50, 108, 83), "gradient_strength": 0.0},
     # Army cards use each army's symbol color. Unassigned uses constants.UNASSIGNED_ARMY_COLOR.
     "army_group": {"gradient_strength": 0.5},
     "unassigned": {"gradient_strength": 0.0},

@@ -1,5 +1,5 @@
 import pygame
-from ui.rendering import hover_renderer, province_select, overlay_renderer, country_names
+from ui.rendering import hover_renderer, province_select, overlay_renderer, country_names, front_lines
 from ui.panels import turn_progress
 from ui.panels import minimap
 from data import queries
@@ -227,6 +227,8 @@ def draw_map_screen(map_screen, surface):
     # them every frame so zoom, tilt, fog, and stacked owner order stay exact.
     map_screen.unit_stack_hitboxes = []
     map_screen.unit_hover_hitboxes = []
+    if map_screen.secondary_mode == "UNITS":
+        front_lines.draw(map_screen, surface)
     combat_records = overlay_renderer.draw_overlay_content(
         map_screen, surface, draw_combat=False)
     

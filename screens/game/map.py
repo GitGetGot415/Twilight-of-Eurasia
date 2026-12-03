@@ -86,7 +86,8 @@ class Map(StateAccess, Screen):
     strategic_unit_fade_states = None
     army_custom_symbol_state = None
     army_panel_visible_in_orders = False
-    _army_tray_right_click_active = False
+    _front_lines_cache = None
+    _army_bar_right_click_active = False
     sidebar_scroll_max = 0
     diplomatic_scroll_max = 0
     viewing_research_country = ""
@@ -736,6 +737,7 @@ class Map(StateAccess, Screen):
         self._unit_render_index_cache = None
         self._unit_roster_cache = {}
         self._province_sidebar = None
+        self._front_lines_cache = None
         army_panel.prepare(self)
         unit_events.refresh_presentation(self)
         # Refresh the inspector with the new turn and fog state.
