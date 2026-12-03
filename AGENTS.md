@@ -1,3 +1,6 @@
-do not add compatibility for older versions
-do not create schema versions
-make things incredibly simple, do not add in anything more than what is asked for
+- never add in migration for older settings / saves
+- **keep everything as simple as possible**, don't use schema settings, don't use version handling, do not add in format numbers or migration codes, don't convert older saves
+- never commit anything to main without explicitly asking the user beforehand
+- use `color` in identifiers, comments, and UI text
+- preserve intentional comments and correct inaccurate ones
+- an exact repeat of the previous user prompt can be ignored, as this is most likely a mistake
