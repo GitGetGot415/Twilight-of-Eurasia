@@ -108,7 +108,6 @@
     },
     "game_setup": {
         "use_scripted_events": true,
-        "use_focus_trees": true,
         "base_days_per_turn": 15
     },
     "country_defaults": {

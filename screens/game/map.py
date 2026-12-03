@@ -93,7 +93,12 @@ class Map(StateAccess, Screen):
     viewing_focus_country = ""
     viewing_research_mode = "VIEW"
     _viewport_scale_cache = None
-    _minimap_image_cache = None
+    # The docked panel (ui/panels/dock.py): the tab chosen, and whether it shows
+    # the player's own country while no province is selected.
+    dock_tab = "PROVINCE"
+    dock_own_country = False
+    system_menu_open = False
+    system_menu_rect = None
     _hover_glow_scale_cache = None
     _badge_state_cache = None
     _province_sidebar = None
@@ -190,8 +195,7 @@ class Map(StateAccess, Screen):
         overlay_renderer._unit_render_index(self)
 
     def _init_session_state(self):
-        self.scroll_state("country_actions").content_rect = pygame.Rect(
-            map_buttons.DIPLO_BTN_X, map_buttons.ACTION_BTN_START_Y, map_buttons.ACTION_SCROLL_WIDTH, map_buttons.ACTION_SCROLL_HEIGHT)
+        self.scroll_state("country_actions").content_rect = None
         self.scroll_state("country_actions").value = 0
         self.country_actions_scroll_max = 0
 
@@ -203,14 +207,13 @@ class Map(StateAccess, Screen):
         self._unit_event_view = []
         self._unit_event_unread = 0
        # --- UI DISPLAY OVERRIDES ---
-        self.hide_raised_rect = False
-        self.hide_top_info = False
-        # Separate from hide_top_info so map-layered panels can suppress only
-        # the large top-left flag without also removing the country/date text.
+        # The map modes, unit filters and system menu, hidden behind screens drawn over the map.
+        self.hide_hud = False
+        # Separate from hide_hud so map-layered panels can suppress only
+        # the top-left flag without also removing the date.
         self.hide_flag = False
         self.hide_tooltip = False
         self.hide_resource_hud = False
-        self.hide_minimap = False
         # Presentation only: saves never persist it.
         self.unit_view_filter = queries.DEFAULT_UNIT_VIEW_FILTER
         self.unit_view_bar_collapsed = False
@@ -316,13 +319,9 @@ class Map(StateAccess, Screen):
         self.small_font = fonts.get("tiny")
 
         self.top_ui_height = c.TOP_UI_HEIGHT
-        self.bot_ui_height = c.BOT_UI_HEIGHT
         self.total_ui_h = c.TOTAL_UI_HEIGHT
 
         self.top_bar_rect = pygame.Rect(0, 0, c.SCREEN_WIDTH, self.top_ui_height)
-        self.bot_bar_rect = pygame.Rect(0, c.SCREEN_HEIGHT - self.bot_ui_height, c.SCREEN_WIDTH, self.bot_ui_height)
-        self.raised_rect = pygame.Rect(0, 0, c.UI_LEFT_OFFSET, c.SCREEN_HEIGHT)
-        self.ui_background_rect = pygame.Rect(0, c.SCREEN_HEIGHT - self.total_ui_h, 270, self.total_ui_h)
 
         self.world.map_w, self.world.map_h = self.id_map.get_size()
         self.min_zoom = (c.SCREEN_HEIGHT - self.total_ui_h) / self.world.map_h
@@ -371,24 +370,23 @@ class Map(StateAccess, Screen):
         self.feedback_text = ""
         self.feedback_timer = 0
 
-        self.confirm_box_rect = pygame.Rect(0, 0, 400, 200)
-
     def draw_clean_map_background(self, surface):
         """Temporarily hides UI elements and province selection to draw a clean map background."""
         temp_prov = self.selected_province
         self.selected_province = None
 
+        temp_own_country = self.dock_own_country
+        self.dock_own_country = False
+
         # Save previous states to be completely safe
-        prev_raised = self.hide_raised_rect
+        prev_hud = self.hide_hud
         prev_tooltip = self.hide_tooltip
-        prev_hud = self.hide_resource_hud
-        prev_mini = self.hide_minimap
+        prev_resources = self.hide_resource_hud
         prev_flag = self.hide_flag
 
-        self.hide_raised_rect = True
+        self.hide_hud = True
         self.hide_tooltip = True
         self.hide_resource_hud = True
-        self.hide_minimap = True
         # Screens drawn over the map are not about the player's own country.
         self.hide_flag = True
 
@@ -396,11 +394,11 @@ class Map(StateAccess, Screen):
 
         # Restore original states
         self.hide_flag = prev_flag
-        self.hide_raised_rect = prev_raised
+        self.hide_hud = prev_hud
         self.hide_tooltip = prev_tooltip
-        self.hide_resource_hud = prev_hud
-        self.hide_minimap = prev_mini
+        self.hide_resource_hud = prev_resources
         self.selected_province = temp_prov
+        self.dock_own_country = temp_own_country
 
     # --- Properties ---
     @property
@@ -657,8 +655,9 @@ class Map(StateAccess, Screen):
                     return
                 self.change_state(next_state)
 
-    def deselect_province(self):
+    def deselect_province(self, feedback=True):
         self.selected_province = None
+        self.dock_own_country = False
         self.hovered_province = self.hover_glow_surf = self.last_hovered_id = None
         self._province_sidebar = None
         self.scroll_state("sidebar").content_rect = None
@@ -670,7 +669,26 @@ class Map(StateAccess, Screen):
             if isinstance(element, Button):
                 element.is_pressed = False
         map_buttons.update_button_states(self)
-        self.show_feedback("Map Unlocked")
+        if feedback:
+            self.show_feedback("Map Unlocked")
+
+    def close_dock(self):
+        """The docked panel's close button: deselect, or close the own-country panel."""
+        if self.selected_province:
+            self.deselect_province()
+        else:
+            self.dock_own_country = False
+            map_buttons.update_button_states(self)
+
+    def toggle_own_country_panel(self):
+        """The Diplomacy button and the flag: the player's own country in the docked panel."""
+        if self.dock_own_country and not self.selected_province:
+            self.dock_own_country = False
+        else:
+            if self.selected_province:
+                self.deselect_province(feedback=False)
+            self.dock_own_country = True
+        map_buttons.update_button_states(self)
 
     def save_map_data(self, save_name=None, *, overwrite=False, save_path=None):
         if self.session.is_saving:
@@ -911,6 +929,12 @@ class Map(StateAccess, Screen):
         events = self._hold_input(events)
         for event in events:
             map_input.resolve_map_mouse_gesture_conflict(self, event)
+            # A click outside the open system menu, or its Menu button, closes it.
+            if (self.system_menu_open and event.type == pygame.MOUSEBUTTONDOWN
+                    and not self.btn_system_menu.rect.collidepoint(event.pos)
+                    and not (self.system_menu_rect and self.system_menu_rect.collidepoint(event.pos))):
+                self.system_menu_open = False
+                map_buttons.update_button_states(self)
             if army_panel.handle_event(self, event):
                 continue
             toggle = self.btn_unit_view_toggle
@@ -1101,12 +1125,21 @@ class Map(StateAccess, Screen):
         self.change_state(map_input.orders_state(self))
 
     def handle_back_key(self):
+        """Back closes what is open; with nothing open it opens the system menu, as Esc does in HoI4."""
         if self.pending_selection:
             player_setup.cancel_selection(self)
             return
-        if self.selected_province:
-            sound_effects.play_ui_sound("back")
-            self.deselect_province()
+        if self.session.selection_mode:
+            return
+        sound_effects.play_ui_sound("back")
+        if self.system_menu_open:
+            self.system_menu_open = False
+            map_buttons.update_button_states(self)
+        elif self.selected_province or self.dock_own_country:
+            self.close_dock()
+        else:
+            self.system_menu_open = True
+            map_buttons.update_button_states(self)
 
     def handle_orders_key(self):
         """Q. Sets the view mode to Units, same as clicking that button; also
@@ -1198,7 +1231,6 @@ class Map(StateAccess, Screen):
 
     def draw(self, surface):
         super().draw(surface)
-        map_renderer.draw_badges(self, surface)
         if not (self.session.viewing_ai_moves
                 or self.session.ai_is_thinking or self.session.is_refreshing or self.session.is_saving):
             ui_info_popup.draw_relation_indicators(self, surface)

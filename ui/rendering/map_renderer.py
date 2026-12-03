@@ -1,17 +1,17 @@
+import os
+
 import pygame
 from ui.rendering import hover_renderer, province_select, overlay_renderer, country_names, front_lines
-from ui.panels import turn_progress
-from ui.panels import minimap
+from ui.panels import dock, sidebar_info, turn_progress
 from data import queries
 import data.constants as c
-from ui.widgets import flag_icons, ui_elements
+from ui.widgets import flag_icons
+from ui.widgets.text_utils import fit_text
 from ui.rendering.font_manager import fonts
-from ui.bars import flag_renderer
-from ui.information import tooltip, ui_info_popup as unit_info_popup
-from ui.bars import resource_hud, top_bar_text, ui_bars
+from ui.information import tooltip, ui_info_popup
+from ui.bars import flag_renderer, resource_hud, top_bar_text, ui_bars
 from screens.game import recruit_ui
 from screens.menus import menu
-from ui.panels import sidebar_info
 
 
 # The base and fog surfaces are immutable between explicit map-layer refreshes.
@@ -21,7 +21,12 @@ from ui.panels import sidebar_info
 # key deliberately includes every camera-derived input to a transform.
 _VIEWPORT_SCALE_CACHE_LIMIT = 16
 MAP_CHECKERBOARD_SCALE = 0.5
-#: Badge on the Politics button while any of the player's axes is moving.
+
+# The selection screen's country panel, in the top-right corner.
+SELECTION_FLAG_SIZE = (96, 64)
+SELECTION_PORTRAIT_SIZE = 96
+SELECTION_PAD = 10
+SELECTION_PANEL_RGBA = (30, 30, 30, 215)
 
 
 def _scaled_map_region(map_screen, source, source_rect, destination_size):
@@ -209,7 +214,7 @@ def draw_map_screen(map_screen, surface):
             turn_progress.draw_turn_loading_screen(map_screen, surface)
         ui_bars.draw_ui_bars(map_screen, surface)
         if not map_screen.session.selection_mode:
-            top_bar_text.draw_top_text(map_screen, surface, show_country=False)
+            top_bar_text.draw_top_text(map_screen, surface)
         return
 
     # --- LAYER 2: SELECTION & HOVER ---
@@ -298,68 +303,23 @@ def draw_map_screen(map_screen, surface):
     # --- LAYER 3.5: COUNTRY NAMES ---
     country_names.draw_country_names(map_screen, surface)
     
-    # --- LAYER 3.8: PROVINCE MENU OVERLAYS ---
+    # --- LAYER 3.8: SELECTED PROVINCE ---
     if map_screen.selected_province:
-        if not map_screen.session.selection_mode:
-            # Use the custom transparent PNG for the actual province menu
-            # Pass the backgrounds directory to the image loader!
-            province_bg = ui_bars.get_province_menu_background(surface.get_size())
-            surface.blit(province_bg, (0, 0))
-
         province_select.draw_province_select(map_screen, surface)
 
     # --- LAYER 4: UI BARS & HUD ---
     ui_bars.draw_ui_bars(map_screen, surface)
-    
+
     if not map_screen.session.selection_mode:
-        # Call our clean, separated functions instead!
         flag_renderer.draw_flag(map_screen, surface)
         top_bar_text.draw_top_text(map_screen, surface)
-        resource_hud.draw_bottom_text(map_screen, surface)
-        
-        # Note: Sidebar info and minimap logic goes below here just like before
-        if map_screen.selected_province: 
-            sidebar_info.draw_sidebar_info(map_screen, surface)
-            sidebar_info.draw_owner_portrait(map_screen, surface)
-            unit_info_popup.draw_unit_info(map_screen, surface)
-            
-            # Always draw the queue! (Fog of War handles hiding contents)
-            # if self.selected_province.get("owner") == self.player_country or self.player_country == "Spectator":
-            recruit_ui.draw_map_queue_overlay(surface, map_screen.selected_province, map_screen)
-
-        hide_mini = map_screen.hide_minimap or map_screen.selected_province
-        if not hide_mini:
-            minimap.draw_minimap(map_screen, surface, surface.get_width(), surface.get_height())
+        resource_hud.draw_top_resources(map_screen, surface)
+        if dock.is_open(map_screen):
+            _draw_dock(map_screen, surface)
 
     # --- LAYER 5: SELECTION MODE ---
     else:
-        prompt_txt = "Select a Country to Play As"
-        title_font = fonts.get("heading1")
-        title_y = (map_screen.top_ui_height - title_font.get_height()) // 2
-        ui_bars.draw_centered_title(surface, prompt_txt, title_y, font_preset="heading1", shadow=True,
-                                    center_x=surface.get_width() // 2)
-
-        if map_screen.pending_selection:
-            country = map_screen.pending_selection
-            disp_name = queries.get_country_display_name(country, map_screen.world.nation_data)
-            instr_txt = f"Start Game as {disp_name}?"
-            provinces = sum(1 for province in map_screen.world.map_data.values()
-                            if province.get("owner") == country)
-            faction = queries.get_country_faction(country, map_screen.world.nation_data)
-            parts = [f"Provinces: {provinces}"]
-            if faction:
-                parts.append(f"Faction: {faction}")
-            subtitle_txt = "  |  ".join(parts)
-
-            flag_surf = flag_icons.flag_surface(country, map_screen.world.nation_data, c.FLAG_SIZE)
-            box_rect = pygame.Rect(0, 0, 440, 230)
-            box_rect.center = (surface.get_width() // 2, surface.get_height() // 2)
-
-            # Published for screens/game/map_input.py to hit-test -- see draw_confirm_prompt.
-            style = ui_bars.MAP_CONFIRM_STYLES["country"]
-            map_screen.confirm_rect, map_screen.cancel_rect = ui_bars.draw_confirm_prompt(
-                surface, box_rect, instr_txt, subtitle=subtitle_txt, overlay_alpha=140, hover=True,
-                bg=style["color"], gradient_strength=style["gradient_strength"], icon=flag_surf)
+        _draw_selection_hud(map_screen, surface)
 
     # --- LAYER 6: FEEDBACK & TOOLTIPS ---
     show_hover = (not map_screen.selected_province
@@ -369,32 +329,85 @@ def draw_map_screen(map_screen, surface):
         tooltip.draw_tooltip(map_screen, surface)
 
 
-def draw_badges(map_screen, surface):
-    """Draws notification badges on top of buttons after the main UI renders."""
-    if not map_screen.session.selection_mode and not map_screen.hide_raised_rect:
-        # These are derived game-state queries, so keep the answers alongside
-        # the other planning presentation caches instead of asking them again
-        # after every frame's map blits.
-        revision = map_screen._presentation_cache_revision
-        cache_key = (revision, map_screen.session.player_country)
-        cached = map_screen._badge_state_cache
-        if cached is not None and cached[0] == cache_key:
-            unread_msgs, free_research = cached[1]
-        else:
-            unread_msgs = queries.get_unread_message_count(
-                map_screen.session.player_country, map_screen.world.nation_data)
-            free_research = queries.has_free_research_slots(
-                map_screen.session.player_country, map_screen.world.nation_data)
-            map_screen._badge_state_cache = (cache_key, (unread_msgs, free_research))
+def _draw_dock(map_screen, surface):
+    """The docked panel's tab showing. Its buttons are map elements drawn after it."""
+    dock.draw_frame(surface)
+    if dock.tab(map_screen) == "PROVINCE":
+        map_screen.scroll_state("diplomatic").content_rect = None
+        sidebar_info.draw_sidebar_info(map_screen, surface)
+        recruit_ui.draw_map_queue_overlay(surface, map_screen.selected_province, map_screen, dock.QUEUE_RECT)
+        return
+    # Only one tab's scrolling parts may take the wheel.
+    map_screen.scroll_state("sidebar").content_rect = None
+    map_screen.scroll_state("queue").content_rect = None
+    country = dock.country(map_screen)
+    dock.draw_country_header(map_screen, surface, country)
+    actions_rect = map_screen.scroll_state("country_actions").content_rect
+    info_rect = dock.diplomatic_info_rect(ui_info_popup.relations_shown(map_screen), actions_rect)
+    ui_info_popup.draw_diplomatic_info(map_screen, surface, country, info_rect)
 
-        def draw_badge(btn, text):
-            if not btn.visible: return
-            ui_elements.draw_notification_badge(surface, btn.rect, str(text))
 
-        # Draw the badges on the respective buttons
-        if unread_msgs > 0:
-            draw_badge(map_screen.btn_gp_msgs, unread_msgs)
+def _draw_selection_hud(map_screen, surface):
+    """HoI4's start screen: date and scenario at the top, the chosen country at the right."""
+    time_manager = map_screen.world.time_manager
+    centre_x = surface.get_width() // 2
+    date_font, scenario_font = fonts.get("normal"), fonts.get("small")
+    date = date_font.render(f"{time_manager.get_time_string()}, {time_manager.get_date_string()}",
+                            True, c.UI_TEXT_BRIGHT)
+    scenario = scenario_font.render(os.path.basename(os.path.normpath(map_screen.load_path or "")).upper(),
+                                    True, c.UI_TEXT_LIGHT)
+    top = (map_screen.top_ui_height - date.get_height() - scenario.get_height()) // 2
+    surface.blit(date, date.get_rect(midtop=(centre_x, top)))
+    surface.blit(scenario, scenario.get_rect(midtop=(centre_x, top + date.get_height())))
 
-        if free_research:
-            draw_badge(map_screen.btn_gp_rd, "!")
+    ui_bars.draw_translucent_panel(surface, map_screen.selection_start_box, SELECTION_PANEL_RGBA,
+                                   border_color=c.UI_TEXT_LIGHT, border_width=1)
+    country = map_screen.pending_selection
+    if not country:
+        hint = fonts.get("heading2").render("Select a Country to Play As", True, c.UI_TEXT_BRIGHT)
+        rect = hint.get_rect(midbottom=(map_screen.selection_start_box.centerx,
+                                        map_screen.selection_start_box.top - SELECTION_PAD))
+        ui_bars.draw_translucent_panel(surface, rect.inflate(2 * SELECTION_PAD, SELECTION_PAD),
+                                       SELECTION_PANEL_RGBA)
+        surface.blit(hint, rect)
+        return
 
+    nation_data = map_screen.world.nation_data
+    nation = nation_data.get(country, {})
+    panel = map_screen.selection_country_rect
+    ui_bars.draw_translucent_panel(surface, panel, SELECTION_PANEL_RGBA, border_color=c.UI_TEXT_LIGHT,
+                                   border_width=1)
+    x, y = panel.x + SELECTION_PAD, panel.y + SELECTION_PAD
+
+    flag = flag_icons.flag_surface(country, nation_data, SELECTION_FLAG_SIZE)
+    surface.blit(flag, (x, y))
+    pygame.draw.rect(surface, c.UI_TEXT_LIGHT, (x, y, *SELECTION_FLAG_SIZE), 1)
+    name_font = fonts.get("heading2")
+    name_x = x + SELECTION_FLAG_SIZE[0] + SELECTION_PAD
+    name = fit_text(queries.get_country_display_name(country, nation_data), name_font, panel.right - SELECTION_PAD - name_x)
+    surface.blit(name_font.render(name, True, c.UI_TEXT_BRIGHT),
+                 (name_x, y + (SELECTION_FLAG_SIZE[1] - name_font.get_height()) // 2))
+    y += SELECTION_FLAG_SIZE[1] + SELECTION_PAD
+
+    portrait = queries.decode_b64_to_surf(nation.get("portrait_data", "DEFAULT"), c.PORTRAIT_SIZE,
+                                          is_portrait=True, country_name=country)
+    portrait_rect = pygame.Rect(x, y, SELECTION_PORTRAIT_SIZE, SELECTION_PORTRAIT_SIZE)
+    surface.blit(pygame.transform.scale(portrait, portrait_rect.size), portrait_rect)
+    pygame.draw.rect(surface, (200, 200, 200), portrait_rect, 1)
+
+    text_x = portrait_rect.right + SELECTION_PAD
+    text_width = panel.right - SELECTION_PAD - text_x
+    provinces = sum(1 for province in map_screen.world.map_data.values() if province.get("owner") == country)
+    faction = queries.get_country_faction(country, nation_data)
+    lines = (("Leader", nation.get("leader_name", "")),
+             ("Title", nation.get("leader_title", "").strip()),
+             ("Provinces", str(provinces)),
+             ("Faction", faction or "None"))
+    label_font, value_font = fonts.get("small"), fonts.get("normal")
+    for label, value in lines:
+        if not value:
+            continue
+        surface.blit(label_font.render(label, True, c.UI_TEXT_MUTED), (text_x, y))
+        y += label_font.get_height()
+        surface.blit(value_font.render(fit_text(value, value_font, text_width), True, c.UI_TEXT_LIGHT), (text_x, y))
+        y += value_font.get_height() + 2

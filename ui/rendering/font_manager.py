@@ -112,7 +112,6 @@ class FontManager:
             
             # --- NEW: Dedicated UI Fonts ---
             "date_bar": {"size": 24, "bold": False, "path": c.FONT_PATH_DATE},
-            "top_bar_country": {"size": 32, "bold": False, "path": c.FONT_PATH_TOP_COUNTRY},
             "resource_hud": {"size": 18, "bold": False, "path": c.FONT_PATH_RESOURCES},
             # fonts.get("title")
             # --- NEW: Production HUD mapping ---

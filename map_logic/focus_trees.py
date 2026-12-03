@@ -5,15 +5,10 @@ from copy import deepcopy
 
 import data.constants as c
 from data import queries
-from data.queries.content import get_scenario_flag
 from map_logic import focus_rules
 
 
 PREREQUISITE_MODES = {"all": "Require All", "any": "Require Any"}
-
-
-def enabled(world):
-    return get_scenario_flag("use_focus_trees", c.DEFAULT_USE_FOCUS_TREES, world.scenario_settings)
 
 
 def has_trees(world):
@@ -75,8 +70,6 @@ def node_status(tree, progress, node_id, *, world=None, country_id=None):
 
 def validate_selection(world, country_id, node_id):
     """Validate a focus ID against current authoritative country state."""
-    if not enabled(world):
-        raise ValueError("Focus trees are off.")
     if country_id not in queries.get_living_nations(world.map_data):
         raise ValueError("This country has no territory.")
     tree = tree_for(world, country_id)
@@ -104,8 +97,6 @@ def undo_selection(world, country_id):
 
 def queue_ai_focuses(context):
     world = context.world
-    if not enabled(world):
-        return
     for country_id in queries.get_active_ai_nations(context, randomize=False):
         tree = tree_for(world, country_id)
         progress = progress_for(world, country_id)
@@ -119,8 +110,6 @@ def queue_ai_focuses(context):
 def start_queued(context):
     """Start legal choices using the date and turn on which they were queued."""
     world = context.world
-    if not enabled(world):
-        return
     for country_id in sorted(queries.get_living_nations(world.map_data)):
         progress = progress_for(world, country_id)
         queued = progress.pop("queued", None)
@@ -144,8 +133,6 @@ def start_queued(context):
 def tick(context):
     """Advance one resolved turn and award each completed focus once."""
     world = context.world
-    if not enabled(world):
-        return
     for country_id in sorted(queries.get_living_nations(world.map_data)):
         progress = progress_for(world, country_id)
         active = progress.get("active")

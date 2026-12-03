@@ -4,37 +4,28 @@ from functools import lru_cache
 import data.constants as c
 from ui.widgets import flag_icons
 
-FLAG_RECT = pygame.Rect(20, 20, 120, 80)
+# The player's flag in the top-left corner, over the top bar and the menu row.
+FLAG_RECT = pygame.Rect(8, 6, 96, 64)
 FLAG_HOVER_BRIGHTNESS = 35
 
 
-def displayed_country(map_screen):
-    """Use the selected land owner, or the player's country, for the flag."""
-    country = map_screen.session.player_country
-    province = map_screen.selected_province
-    if province and province.get("owner", "Unclaimed") not in c.UNPLAYABLE_NATIONS:
-        country = province.get("owner")
-    return country
-
-
-def summary_country(map_screen):
-    """Return the flag's country only while its summary control is available."""
+def flag_country(map_screen):
+    """The player's country while its flag is shown, otherwise None."""
     session = map_screen.session
-    if session.selection_mode or session.is_saving or session.ai_is_thinking or session.viewing_ai_moves:
+    if session.selection_mode or map_screen.hide_flag:
         return None
-    # Optional attributes support map-input test doubles and older tool screens.
-    blocked = ("hide_top_info", "hide_flag")
-    if any(getattr(map_screen, name, False) for name in blocked):
-        return None
-    country = displayed_country(map_screen)
+    country = session.player_country
     if country in c.UNPLAYABLE_NATIONS or country not in map_screen.world.nation_data:
         return None
     return country
 
 
 def flag_button_rect(map_screen):
-    """Share the visible flag's hitbox between map drawing and input."""
-    return FLAG_RECT.copy() if summary_country(map_screen) is not None else None
+    """The flag's hitbox while clicking it can open the player's country panel."""
+    session = map_screen.session
+    if session.is_saving or session.ai_is_thinking or session.viewing_ai_moves:
+        return None
+    return FLAG_RECT.copy() if flag_country(map_screen) is not None else None
 
 
 @lru_cache(maxsize=64)
@@ -44,16 +35,11 @@ def _highlighted_flag(flag):
     return highlighted
 
 
-def country_header_hidden(map_screen):
-    """True while the flag and the country name beside it are not shown."""
-    return map_screen.hide_flag
-
-
 def draw_flag(map_screen, surface):
-    """Draw the cached flag and highlight its country summary control on hover."""
-    if map_screen.hide_top_info or country_header_hidden(map_screen):
+    """Draw the cached flag and highlight it on hover while it is clickable."""
+    country = flag_country(map_screen)
+    if country is None:
         return
-    country = displayed_country(map_screen)
     flag = flag_icons.flag_surface(country, map_screen.world.nation_data, FLAG_RECT.size)
     button_rect = flag_button_rect(map_screen)
     hovered = button_rect is not None and button_rect.collidepoint(pygame.mouse.get_pos())

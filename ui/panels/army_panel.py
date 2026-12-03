@@ -14,7 +14,8 @@ from ui.background_styles import ARMY_EDITOR_STYLES, ARMY_BUTTON_STYLES, EDITOR_
 from ui.dialogs import pickers
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
-from ui.panels import minimap
+from ui.bars import resource_hud
+from ui.panels import dock
 from ui.widgets.ui_elements import process_text_input
 from ui.widgets import ui_elements
 
@@ -24,8 +25,7 @@ from ui.navigation.modal_screen import ModalScreen
 
 
 BAR_BG = (15, 22, 42, 225)
-#: The bar starts right of the date and ends left of the minimap.
-BAR_LEFT = 640
+#: The bar is centred along the bottom of the map, left of the map modes.
 BAR_GAP = 8
 BAR_PAD = 4
 CARD_WIDTH = 118
@@ -596,7 +596,7 @@ def _visible(map_screen, orders_screen=None):
         return False
     return (not map_screen.session.selection_mode
             and (map_screen.army_panel_visible_in_orders
-                 or not map_screen.selected_province)
+                 or not dock.is_open(map_screen))
             and map_screen.session.player_country not in ("None", "Spectator"))
 
 
@@ -631,16 +631,18 @@ def _armies(map_screen, orders_screen=None):
 
 
 def _layout(map_screen, show_create=False, orders_screen=None):
-    """The bar along the bottom of the map, between the date and the minimap,
-    as wide as its cards up to the room there is; scrolls sideways."""
+    """The bar centred along the bottom of the map, left of the map modes, as
+    wide as its cards up to the room there is; scrolls sideways. In Orders it
+    sits above that screen's resource bar."""
     armies = _armies(map_screen, orders_screen)
     card_count = len(armies) + int(show_create)
-    mini = minimap.minimap_rect(map_screen, c.SCREEN_WIDTH, c.SCREEN_HEIGHT)
-    room = max(CARD_WIDTH + 2 * BAR_PAD, mini.left - BAR_GAP - BAR_LEFT)
+    right = map_screen.map_mode_rect.left - BAR_GAP
+    room = max(CARD_WIDTH + 2 * BAR_PAD, right - BAR_GAP)
     content_width = card_count * (CARD_WIDTH + CARD_GAP) - CARD_GAP
     height = CARD_HEIGHT + 2 * BAR_PAD
-    bar = pygame.Rect(BAR_LEFT, c.SCREEN_HEIGHT - c.BOT_UI_HEIGHT - BAR_GAP - height,
-                      min(room, max(CARD_WIDTH, content_width) + 2 * BAR_PAD), height)
+    bottom = c.SCREEN_HEIGHT - (resource_hud.BAR_HEIGHT if orders_screen is not None else 0) - BAR_GAP
+    width = min(room, max(CARD_WIDTH, content_width) + 2 * BAR_PAD)
+    bar = pygame.Rect((right - width) // 2, bottom - height, width, height)
     scroll = map_screen.scroll_state("army_panel")
     scroll.limit = min(0, bar.width - 2 * BAR_PAD - content_width)
     scroll.value = max(scroll.limit, min(0, scroll.value))

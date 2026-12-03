@@ -5,12 +5,11 @@ import math
 from contextlib import contextmanager
 from functools import lru_cache
 import data.constants as c
-from ui.background_styles import MAP_BAR_STYLES, MAP_CONFIRM_STYLES, MAP_FRAME_COLOR, LEFT_FRAME_COLOR
+from ui.background_styles import MAP_BAR_STYLES
 
 from ui.rendering.font_manager import fonts
 from ui.widgets import text_utils, ui_elements
 
-PROVINCE_BG_FILE = "Province.png"
 # Scrolling checkerboard drawn behind any screen that has no bg_image_path
 # (see Screen.draw_checkerboard_background). The on-disk file is a plain
 # red template -- it exists only to define the light/dark contrast ratio
@@ -18,18 +17,8 @@ PROVINCE_BG_FILE = "Province.png"
 # bg_color instead of being drawn red.
 CHECKERBOARD_TEMPLATE_FILE = "Checkerboard.png"
 
-# Yes/No confirmation buttons: size, and horizontal offset from the box centre.
-CONFIRM_BTN_SIZE = (100, 40)
-CONFIRM_BTN_DX = 130
-
-
 # Cache the images using a tuple (filename, scale, directory) as the key
 _ui_images_cache = {}
-
-# The province-menu artwork is a transparent full-screen PNG. Keep resized
-# copies here as well so rendering and map hit-testing consult identical alpha
-# pixels without scaling the background again for every mouse event.
-_province_menu_background_cache = {}
 
 # Recolored checkerboard tiles, cached by color and gradient strength so each screen only
 # pays the generation cost once
@@ -226,70 +215,6 @@ def _translucent_panel_surface(size, rgba, radius):
     return panel_surf
 
 
-def draw_confirm_prompt(surface, box_rect, question, subtitle=None,
-                        yes_label="CONFIRM", no_label="CANCEL",
-                        yes_color=(0, 150, 0), no_color=(150, 0, 0),
-                        overlay_alpha=180, hover=False,
-                        bg=(40, 40, 40), border=(200, 200, 200), border_width=2,
-                        gradient_strength=1.0, icon=None):
-    """Draws a yes/no prompt in `box_rect` and returns its two button rects.
-
-    For the confirmations the map draws as a render layer rather than as a
-    screen -- picking a country, quitting to the menu -- so that they can keep
-    gating map input through their own flags instead of going on the modal
-    stack. Both carried their own copy of the dim / box / question / two
-    buttons sequence, in different geometry.
-
-    The returned rects are what the click handler must hit-test. Publishing
-    them is the point: re-deriving the same buttons somewhere else is how the
-    quit dialog ended up drawn and clicked in two different coordinate frames.
-
-    `overlay_alpha` stays a parameter because the country picker deliberately
-    dims less -- you are meant to keep seeing the map you are choosing from.
-    """
-
-    draw_fullscreen_overlay(surface, overlay_alpha)
-    draw_modal_box(surface, box_rect, bg_color=bg, border_color=border, border_width=border_width,
-                   gradient_strength=gradient_strength)
-
-    if icon is not None:
-        icon_rect = icon.get_rect(midtop=(box_rect.centerx, box_rect.y + 18))
-        surface.blit(icon, icon_rect)
-        pygame.draw.rect(surface, c.UI_TEXT_LIGHT, icon_rect, 1)
-        question_y = icon_rect.bottom + 24
-        subtitle_y = question_y + 32
-        btn_y = box_rect.bottom - 65
-    else:
-        question_y = box_rect.y + 50
-        subtitle_y = box_rect.y + 85
-        btn_y = box_rect.bottom - 70
-
-    max_text_width = max(40, box_rect.width - 32)
-    font = fonts.get("heading2")
-    head = font.render(text_utils.fit_text(question, font, max_text_width), True, (255, 255, 255))
-    surface.blit(head, head.get_rect(center=(box_rect.centerx, question_y)))
-    if subtitle:
-        sub_font = fonts.get("normal")
-        sub = sub_font.render(text_utils.fit_text(subtitle, sub_font, max_text_width), True, c.UI_TEXT_LIGHT)
-        surface.blit(sub, sub.get_rect(center=(box_rect.centerx, subtitle_y)))
-
-    btn_w, btn_h = CONFIRM_BTN_SIZE
-    yes_rect = pygame.Rect(box_rect.centerx - CONFIRM_BTN_DX, btn_y, btn_w, btn_h)
-    no_rect = pygame.Rect(box_rect.centerx + 30, btn_y, btn_w, btn_h)
-
-    mouse_pos = pygame.mouse.get_pos()
-    btn_font = fonts.get("button")
-    for rect, label, color in ((yes_rect, yes_label, yes_color), (no_rect, no_label, no_color)):
-        # `hover` dims the button until the cursor is on it, which is the
-        # quit dialog's existing feedback; the picker had none.
-        shade = tuple(max(0, ch - 50) for ch in color) if hover and not rect.collidepoint(mouse_pos) else color
-        ui_elements.draw_pixel_button(surface, rect, shade, hover_color=color)
-        text = btn_font.render(label, True, (255, 255, 255))
-        surface.blit(text, text.get_rect(center=rect.center))
-
-    return yes_rect, no_rect
-
-
 # Space kept on each side of a panel title. A longer title ends in an ellipsis.
 PANEL_TITLE_MARGIN = 16
 
@@ -385,25 +310,6 @@ def get_ui_image(filename, scale=1.0, directory=c.ASSETS_DIR):
     return _ui_images_cache[cache_key]
 
 
-def get_province_menu_background(size):
-    """Return the province-menu art at ``size`` for drawing and input masks."""
-    size = tuple(size)
-    if size not in _province_menu_background_cache:
-        background = get_ui_image(PROVINCE_BG_FILE, directory=c.BACKGROUNDS_DIR)
-        if background.get_size() != size:
-            background = pygame.transform.scale(background, size)
-        _province_menu_background_cache[size] = background
-    return _province_menu_background_cache[size]
-
-
-def province_menu_occludes_map_position(position, size):
-    """Whether an opaque province-menu pixel covers a map click position."""
-    background = get_province_menu_background(size)
-    x, y = position
-    if not background.get_rect().collidepoint(x, y):
-        return True
-    return background.get_at((x, y)).a > 0
-
 def get_checkerboard_tile(base_color):
     """Builds (and caches) a checkerboard tile tinted to base_color.
 
@@ -484,7 +390,7 @@ def map_unit_view_toggle_rect(map_screen):
     """Return the visible filter toggle's input area, including when collapsed."""
     # Lightweight screens without filter controls do not construct this button.
     if (not map_screen.unit_view_buttons
-            or map_screen.hide_raised_rect):
+            or map_screen.hide_hud):
         return None
     button = map_screen.btn_unit_view_toggle
     return button.rect if button is not None and button.visible else None
@@ -495,7 +401,7 @@ def map_unit_view_bar_rect(map_screen):
     # Older tools/test doubles do not construct the map's filter controls.
     buttons = map_screen.unit_view_buttons
     if (not any(button.visible for button in buttons.values())
-            or map_screen.hide_raised_rect):
+            or map_screen.hide_hud):
         return None
     rect = map_screen.unit_view_bar_rect
     # Older lightweight screens do not have animation state.
@@ -513,7 +419,6 @@ def _draw_map_bar(surface, rect, style_name):
 def draw_ui_bars(map_screen, surface):
     # --- LAYER 4: UI BARS & HUD ---
     _draw_map_bar(surface, map_screen.top_bar_rect, "top")
-    _draw_map_bar(surface, map_screen.bot_bar_rect, "bottom")
     unit_view_rect = map_unit_view_bar_rect(map_screen)
     if unit_view_rect is not None:
         old_clip = surface.get_clip()
@@ -522,6 +427,7 @@ def draw_ui_bars(map_screen, surface):
         _draw_map_bar(surface, map_screen.unit_view_bar_rect.move(0, offset), "unit_filter")
         surface.set_clip(old_clip)
     
-    if not map_screen.session.selection_mode and not map_screen.hide_raised_rect:
-        _draw_map_bar(surface, map_screen.raised_rect, "left")
-        _draw_map_bar(surface, map_screen.ui_background_rect, "bottom_left")
+    if not map_screen.session.selection_mode and not map_screen.hide_hud:
+        _draw_map_bar(surface, map_screen.map_mode_rect, "map_modes")
+        if map_screen.system_menu_rect is not None:
+            _draw_map_bar(surface, map_screen.system_menu_rect, "system_menu")

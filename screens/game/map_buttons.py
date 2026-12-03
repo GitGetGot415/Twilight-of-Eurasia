@@ -2,10 +2,16 @@
 
 screens/game/map.py builds these buttons with render_buttons and refreshes them with update_button_states.
 Callers reach these helpers through this module so a replaced helper applies to every caller.
+
+The arrangement follows HoI4: the flag in the top-left corner, resources and the
+clock in the top bar, a row of menu buttons and the alerts under it, map modes in
+the bottom-right corner, and a panel docked on the left for a selected province or
+country (ui/panels/dock.py).
 """
 from functools import lru_cache
 from importlib import import_module
 import os
+import random
 
 import pygame
 
@@ -14,51 +20,56 @@ from data import queries
 from map_logic import focus_trees
 from map_logic.diplomacy import actions as diplomacy_actions
 from map_logic.system32 import turn_manager, unit_events
-from screens.game import map_input, spectator_controls
+from screens.game import country_summary, map_input, spectator_controls
 from screens.game.focus_tree import open_focus_tree
 from screens.setup import player_setup
-from ui import dialogs
-from ui.bars import resource_hud, top_bar_text
-from ui.dialogs import file_exchange, pickers
+from ui.bars import flag_renderer, top_bar_text
 from ui.information import tooltip
 from ui.navigation import screen_runner
-from ui.rendering.font_manager import fonts
+from ui.panels import dock
 from ui.widgets import ui_elements
-from ui.widgets.text_utils import fit_text, wrap_text
+from ui.widgets.text_utils import wrap_text
 from ui.widgets.ui_elements import Button, Slider
 
 # ============================================================================ #
 #                                   LAYOUT                                     #
 # ============================================================================ #
 # Map button positions live here, and shared size presets come from c.SIZES.
-# The shared bar center lines (c.TOP_BAR_UI_CENTER_Y / c.BOTTOM_BAR_UI_CENTER_Y)
-# stay in constants.py so other screens can align with them.
+# The clock's positions are in ui/bars/top_bar_text.py, the docked panel's in
+# ui/panels/dock.py.
 
-# --- Map view toggles (bottom-left grid) ---
+# --- Menu row under the top bar, right of the flag ---
+MENU_ROW_X = flag_renderer.FLAG_RECT.right + 10
+MENU_ROW_Y = c.TOP_UI_HEIGHT + 4
+MENU_BUTTON_SIZE = (112, 30)
+MENU_BUTTON_GAP = 4
+MENU_ICON_HEIGHT = MENU_BUTTON_SIZE[1] - 4
 
+# --- Alerts: small icons after the menu row ---
+ALERT_GAP = 6
 
-UP_RIGHT_OFFSET = 3
-VIEW_BTN_START_X = 10 + UP_RIGHT_OFFSET
-VIEW_BTN_STEP_X = 50
-VIEW_BTN_ROW1_Y = c.SCREEN_HEIGHT - (50 + UP_RIGHT_OFFSET)
-VIEW_BTN_ROW2_Y = c.SCREEN_HEIGHT - (100 + UP_RIGHT_OFFSET)
+# --- System menu: opened by the Menu button at the right of the top bar ---
+SYSTEM_MENU_WIDTH = 164
+SYSTEM_MENU_PAD = 8
+SYSTEM_MENU_X = c.SCREEN_WIDTH - 8 - SYSTEM_MENU_WIDTH
+SYSTEM_MENU_Y = c.TOP_UI_HEIGHT + 4
+SYSTEM_MENU_BUTTON_SIZE = (SYSTEM_MENU_WIDTH - 2 * SYSTEM_MENU_PAD, 30)
+SYSTEM_MENU_STEP_Y = SYSTEM_MENU_BUTTON_SIZE[1] + 4
+# The slider label starts 25 pixels above the track; the handle reaches 10 past its ends.
+CAMERA_TILT_SLIDER_GAP = 34
+CAMERA_TILT_SLIDER_WIDTH = SYSTEM_MENU_BUTTON_SIZE[0] - 20
 
-# --- Left vertical bar (Identity / Economy / R&D / ...) ---
-LEFT_UI_BAR_X = 20
-LEFT_UI_BAR_BUTTON_SIZE = (c.SIZES["left_ui_button"][0], 28)
-LEFT_UI_BAR_ICON_HEIGHT = LEFT_UI_BAR_BUTTON_SIZE[1] - 2
-LEFT_UI_BAR_STEP_Y = LEFT_UI_BAR_BUTTON_SIZE[1] + 4
-LEFT_UI_BAR_START_Y = 110 - LEFT_UI_BAR_STEP_Y
-# The slider label starts 25 pixels above the track.
-CAMERA_TILT_SLIDER_GAP = 30
-CAMERA_TILT_SLIDER_WIDTH = 120
+# --- Map modes: two columns in the bottom-right corner ---
+MAP_MODE_BUTTON_SIZE = c.SIZES["small_square"]
+MAP_MODE_GAP = 6
+MAP_MODE_PAD = 6
+MAP_MODE_ROWS = 5
+MAP_MODE_RECT = pygame.Rect(0, 0, 2 * MAP_MODE_BUTTON_SIZE[0] + MAP_MODE_GAP + 2 * MAP_MODE_PAD,
+                            MAP_MODE_ROWS * MAP_MODE_BUTTON_SIZE[1] + (MAP_MODE_ROWS - 1) * MAP_MODE_GAP
+                            + 2 * MAP_MODE_PAD)
+MAP_MODE_RECT.bottomright = (c.SCREEN_WIDTH, c.SCREEN_HEIGHT)
 
-
-# --- Bottom-right button strip (turn controls) ---
-BOT_BTN_START_X = c.SCREEN_WIDTH - 120
-BOT_BTN_STEP_X = 110
-
-# --- Vertical unit filters beside the lower left sidebar ---
+# --- Unit filters: a strip above the map modes ---
 UNIT_VIEW_BUTTON_COLORS = {"NAVAL": "blue", "LAND": "green", "AIR": "red", "ALL": "yellow"}
 UNIT_VIEW_TOGGLE_HEIGHT = 22
 UNIT_VIEW_BUTTON_PADDING_X = 8
@@ -72,43 +83,29 @@ UNIT_VIEW_BAR_HEIGHT = (len(queries.UNIT_VIEW_FILTERS) * UNIT_VIEW_BUTTON_HEIGHT
                         + (len(queries.UNIT_VIEW_FILTERS) - 1) * UNIT_VIEW_BUTTON_GAP_Y
                         + 2 * UNIT_VIEW_BUTTON_PADDING_Y)
 
-# --- Top bar, right-aligned ---
-TOP_BAR_BUTTON_GAP = 5
-TOP_RIGHT_BTN_X = c.SCREEN_WIDTH - 120
-REFRESH_BTN_X = TOP_RIGHT_BTN_X - c.SIZES["small"][0] - TOP_BAR_BUTTON_GAP
-GLOBAL_ECON_BTN_X = REFRESH_BTN_X - c.SIZES["small"][0] - TOP_BAR_BUTTON_GAP
+# --- Country selection: HoI4's start screen ---
+SELECTION_TOP_BUTTON_SIZE = (190, 36)
+SELECTION_TOP_BUTTON_Y = (c.TOP_UI_HEIGHT - SELECTION_TOP_BUTTON_SIZE[1]) // 2
+SELECTION_BOTTOM_BUTTON_SIZE = (150, 36)
+SELECTION_BOTTOM_BUTTON_Y = c.SCREEN_HEIGHT - 8 - SELECTION_BOTTOM_BUTTON_SIZE[1]
+SELECTION_PANEL_WIDTH = 316
+SELECTION_PANEL_X = c.SCREEN_WIDTH - 8 - SELECTION_PANEL_WIDTH
+SELECTION_PANEL_PAD = 8
+SELECTION_RULE_SIZE = (SELECTION_PANEL_WIDTH - 2 * SELECTION_PANEL_PAD, 36)
+SELECTION_START_SIZE = (SELECTION_PANEL_WIDTH - 2 * SELECTION_PANEL_PAD, 46)
+# Rules and Start sit in a box in the bottom-right corner.
+SELECTION_START_BOX = pygame.Rect(
+    SELECTION_PANEL_X, 0, SELECTION_PANEL_WIDTH,
+    SELECTION_RULE_SIZE[1] + SELECTION_START_SIZE[1] + 3 * SELECTION_PANEL_PAD)
+SELECTION_START_BOX.bottom = c.SCREEN_HEIGHT - 8
+# The chosen country's details sit in the top-right corner.
+SELECTION_COUNTRY_RECT = pygame.Rect(SELECTION_PANEL_X, c.TOP_UI_HEIGHT + 8, SELECTION_PANEL_WIDTH, 236)
 
-# --- Mode buttons on the country-selection screen ---
-INTERESTING_COUNTRIES_BUTTON_SIZE = (210, 40)
-BTN_SPECTATOR_Y = c.SCREEN_HEIGHT - 55
-SELECTION_MODE_BTN_SIZE = c.SIZES["brick"]
-BTN_TACTICAL_X = LEFT_UI_BAR_X + SELECTION_MODE_BTN_SIZE[0] + 10
-SELECTION_RULES_BTN_SIZE = (210, 50)
-SELECTION_RULES_BTN_GAP = 14
-_SELECTION_RULES_CENTER_X = (BTN_TACTICAL_X + SELECTION_MODE_BTN_SIZE[0] + c.SCREEN_WIDTH - 30) // 2
-BTN_FOCUS_RULES_X = _SELECTION_RULES_CENTER_X - SELECTION_RULES_BTN_SIZE[0] - SELECTION_RULES_BTN_GAP // 2
-BTN_SCRIPTED_RULES_X = _SELECTION_RULES_CENTER_X + SELECTION_RULES_BTN_GAP // 2
-
-# --- Province action buttons ---
-ACTION_BTN_X = 200          # Spectator god-power column
-DIPLO_BTN_X = 180           # Player diplomacy column
-ACTION_BTN_START_Y = 300
-ACTION_BTN_STEP_Y = 30
-# Country actions live in this clipped pane instead of claiming the whole left
-# side of the map. It has room for several choices at once and scrolls for the
-# rest, leaving the orders and production entry points permanently reachable.
-ACTION_SCROLL_HEIGHT = 300
-ACTION_SCROLL_WIDTH = 215
-
-# The diplomacy buttons are only 30px high, so their response prediction uses
-# a compact image at the right edge and the smaller shared button font.
-AI_RESPONSE_INDICATOR_SIZE = 20
-
-#: The foreign-country column, one button per row: (button attr, color,
-#: actions, fallback). A row shows the first of its actions the player may take
-#: now. When none is allowed it shows the fallback greyed out, with the reason
-#: on its NO icon, or hides when the fallback is None. An AI's answer to a
-#: request shows as a YES or NO icon beside it.
+#: The foreign-country rows of the docked panel's Country tab, one button per row:
+#: (button attr, color, actions, fallback). A row shows the first of its actions
+#: the player may take now. When none is allowed it shows the fallback greyed
+#: out, with the reason on its NO icon, or hides when the fallback is None. An
+#: AI's answer to a request shows as a YES or NO icon beside it.
 FOREIGN_ROWS = (
     ("btn_war", "red", ("WHITE_PEACE", "WAR_DECLARATION", "CANCEL_JUSTIFICATION", "JUSTIFY_WARGOAL"),
      "WAR_DECLARATION"),
@@ -118,11 +115,10 @@ FOREIGN_ROWS = (
     ("btn_faction", "green", ("KICK_FACTION_MEMBER", "FACTION_INVITE", "JOIN_FACTION_REQ"), None),
     ("btn_fac_create", "blue", ("CREATE_FACTION",), None),
 )
+# The diplomacy buttons are only 30px high, so their response prediction uses
+# a compact image at the right edge and the smaller shared button font.
+AI_RESPONSE_INDICATOR_SIZE = 20
 AI_RESPONSE_TOOLTIP_WIDTH = 360
-
-PROVINCE_BTN_X = 280
-BTN_ORDERS_Y = 603
-BTN_PRODUCTION_Y = 543
 
 
 def _sub_screen_opener(map_screen, module_path, class_name):
@@ -136,28 +132,132 @@ def _sub_screen_opener(map_screen, module_path, class_name):
     return open_it
 
 
-def _build_view_buttons(map_screen):
-    """The top-bar tools, the bottom-left map view grid, and the unit filter bar."""
-    icons = ui_elements.UI_ICONS
-    map_screen.btn_refresh_all = Button(REFRESH_BTN_X, c.TOP_BAR_UI_CENTER_Y, "small", "blue", "Refresh Maps", map_screen.refresh_all_maps, font_preset="normal")
-    map_screen.btn_global_econ_overview = Button(GLOBAL_ECON_BTN_X, c.TOP_BAR_UI_CENTER_Y, "small", "pink", "Global Economy", lambda: spectator_controls.open_global_economy(map_screen), font_preset="normal", sound_kind=None)
+def _fitted_icon(name, height):
+    image = ui_elements.UI_ICONS.get(name) if name else None
+    if image is not None and image.get_height() > height:
+        image = pygame.transform.scale_by(image, height / image.get_height())
+    return image
 
-    map_layer_buttons = (
-        ("btn_view_terrain", "Terrain", "TERRAIN", "terrain"),
-        ("btn_view_political", "Political", "POLITICAL", "political"),
-        ("btn_view_relations", "Relations", "RELATIONS", "relations"),
-        ("btn_view_cores", "Cores", "CORES", "core"),
-        ("btn_view_factions", "Factions", "FACTIONS", "faction"),
+
+def toggle_system_menu(map_screen):
+    map_screen.system_menu_open = not map_screen.system_menu_open
+    update_button_states(map_screen)
+
+
+def system_menu_rect(map_screen):
+    """The open system menu's panel, or None while it is closed."""
+    if not map_screen.system_menu_open:
+        return None
+    bottom = map_screen.slider_camera_tilt.rect.bottom + SYSTEM_MENU_PAD + 8
+    return pygame.Rect(SYSTEM_MENU_X, SYSTEM_MENU_Y, SYSTEM_MENU_WIDTH, bottom - SYSTEM_MENU_Y)
+
+
+def _build_top_bar_buttons(map_screen):
+    """The clock and the Menu button in the top bar, and the system menu they open."""
+    size = top_bar_text.CLOCK_BUTTON_SIZE
+    y = top_bar_text.TOP_BUTTON_Y
+    # The pause and Slower buttons move with the date's width; update_button_states places them.
+    map_screen.btn_speed_down = Button(0, y, size, "blue", "-", lambda: map_screen.handle_speed_key(-1))
+    map_screen.btn_clock = Button(0, y, size, "green", ">", map_screen.handle_pause_key)
+    map_screen.btn_speed_up = Button(top_bar_text.SPEED_UP_X, y, size, "blue", "+",
+                                     lambda: map_screen.handle_speed_key(1))
+    map_screen.btn_system_menu = Button(top_bar_text.MENU_BUTTON_X, y, top_bar_text.MENU_BUTTON_SIZE, "grey",
+                                        "Menu", lambda: toggle_system_menu(map_screen), font_preset="normal")
+
+    def closing(action):
+        def run():
+            map_screen.system_menu_open = False
+            action()
+        return run
+
+    x = SYSTEM_MENU_X + SYSTEM_MENU_PAD
+    items = (
+        ("btn_gp_save", "Save", "pink", map_screen.save_map_data, "click"),
+        ("btn_gp_settings", "Settings", "pink", lambda: map_screen.change_state("SETTINGS"), "open_settings"),
+        ("btn_gp_music", "Music", "pink", lambda: map_screen.change_state("MUSIC_PLAYER"), "open_music"),
+        ("btn_refresh_all", "Refresh Maps", "blue", map_screen.refresh_all_maps, "click"),
+        ("btn_exit_to_menu", "Exit to Menu", "red", map_screen.exit_to_menu, "back"),
     )
-    for column, (attr, label, layer, icon) in enumerate(map_layer_buttons):
-        setattr(map_screen, attr, Button(
-            VIEW_BTN_START_X + VIEW_BTN_STEP_X * column, VIEW_BTN_ROW2_Y, "small_square", "green", label,
-            lambda layer=layer: map_screen.set_map_layer(layer), image=icons.get(icon), show_text=False,
-            sound_kind="select_mode"))
+    for index, (attr, label, color, action, sound_kind) in enumerate(items):
+        setattr(map_screen, attr, Button(x, SYSTEM_MENU_Y + SYSTEM_MENU_PAD + index * SYSTEM_MENU_STEP_Y,
+                                         SYSTEM_MENU_BUTTON_SIZE, color, label, closing(action),
+                                         font_preset="normal", sound_kind=sound_kind))
+    slider_y = map_screen.btn_exit_to_menu.rect.bottom + CAMERA_TILT_SLIDER_GAP
+    map_screen.slider_camera_tilt = Slider(x + 10, slider_y, CAMERA_TILT_SLIDER_WIDTH, "Camera Tilt",
+                                           map_screen.camera_tilt_slider_val, map_screen.set_camera_tilt)
 
-    # In Preemptive navigation, clicking one of these while a tile is already
-    # selected jumps straight to that mode's screen for it (Orders for Units,
-    # Production for Economy) instead of just flipping the map overlay.
+
+def _build_menu_row(map_screen):
+    """The row of menu buttons under the top bar, and the alerts after it."""
+    def spectator_or(spectator_action, player_state):
+        return lambda: (spectator_action(map_screen) if map_screen.session.player_country == "Spectator"
+                        else map_screen.change_state(player_state))
+
+    def research_callback():
+        if map_screen.session.player_country == "Spectator":
+            spectator_controls.spec_select_research_country(map_screen)
+        else:
+            map_screen.viewing_research_country = ""
+            map_screen.change_state("RESEARCH")
+
+    def open_puppets():
+        from screens.game.puppets_screen import open_puppets_menu
+        open_puppets_menu(map_screen)
+
+    # Left to right. update_button_states closes the row up around hidden buttons.
+    menu_row = (
+        ("btn_gp_focus", "Focus Tree", None, lambda: open_focus_tree(map_screen), "click"),
+        ("btn_gp_rd", "Research", "research", research_callback, "research"),
+        ("btn_gp_diplomacy", "Diplomacy", "paper", map_screen.toggle_own_country_panel, "paper"),
+        ("btn_gp_econ", "Economy", "economy(the_economy_of_a_country_to_be_unusually_specific)",
+         spectator_or(spectator_controls.open_spectator_economy_editor, "ECONOMY"), "click"),
+        ("btn_gp_faction", "Faction", "faction", lambda: map_screen.change_state("FACTION"), "click"),
+        ("btn_gp_puppets", "Puppets", "puppet", open_puppets, "puppets"),
+        ("btn_gp_automation", "Automation", None,
+         _sub_screen_opener(map_screen, "screens.game.automation_screen", "Automation_Screen"), "click"),
+        ("btn_global_econ_overview", "World Econ.", None,
+         lambda: spectator_controls.open_global_economy(map_screen), None),
+        ("btn_multi_turn", "Multi-Turn", None, map_screen.trigger_multi_turn, "click"),
+    )
+    map_screen.menu_row_buttons = []
+    for attr, label, icon_name, action, sound_kind in menu_row:
+        button = Button(MENU_ROW_X, MENU_ROW_Y, MENU_BUTTON_SIZE, "pink", label, action,
+                        image=_fitted_icon(icon_name, MENU_ICON_HEIGHT), font_preset="button_small",
+                        sound_kind=sound_kind)
+        button.fit_text = True
+        setattr(map_screen, attr, button)
+        map_screen.menu_row_buttons.append(button)
+
+    alerts = (
+        ("btn_unit_events", "Unit events", "mail",
+         _sub_screen_opener(map_screen, "screens.game.unit_events_screen", "UnitEventsScreen"), None),
+        ("btn_news", "Messages and news", "paper", lambda: spectator_controls.open_diplomacy_log(map_screen),
+         "paper"),
+        ("btn_research_alert", "Free research slot", "research", research_callback, "research"),
+    )
+    map_screen.alert_buttons = []
+    for attr, label, icon_name, action, sound_kind in alerts:
+        button = Button(0, MENU_ROW_Y, "tiny_square", "yellow", label, action,
+                        image=_fitted_icon(icon_name, c.SIZES["tiny_square"][1] - 6), show_text=False,
+                        sound_kind=sound_kind)
+        setattr(map_screen, attr, button)
+        map_screen.alert_buttons.append(button)
+    unit_events.refresh_presentation(map_screen)
+
+
+def _build_map_mode_buttons(map_screen):
+    """The map modes in the bottom-right corner and the unit filter strip above them."""
+    icons = ui_elements.UI_ICONS
+    map_screen.map_mode_rect = MAP_MODE_RECT.copy()
+    left = MAP_MODE_RECT.x + MAP_MODE_PAD
+    top = MAP_MODE_RECT.y + MAP_MODE_PAD
+    step_x = MAP_MODE_BUTTON_SIZE[0] + MAP_MODE_GAP
+    step_y = MAP_MODE_BUTTON_SIZE[1] + MAP_MODE_GAP
+
+    # The inner column changes what is drawn over the map, the outer one the map itself.
+    # In Preemptive navigation, clicking one of the inner ones while a tile is
+    # already selected jumps straight to that mode's screen for it (Orders for
+    # Units, Production for Economy) instead of just flipping the map overlay.
     # In Classic navigation it only ever flips the overlay. See
     # screens.game.map_input.navigate_view_mode / data.constants.MAP_NAVIGATION_MODE.
     view_mode_buttons = (
@@ -166,16 +266,29 @@ def _build_view_buttons(map_screen):
         ("btn_view_units", "Units", "UNITS", "unit"),
         ("btn_view_economy", "Economy", "ECONOMY", "industry"),
     )
-    for column, (attr, label, mode, icon) in enumerate(view_mode_buttons):
+    for row, (attr, label, mode, icon) in enumerate(view_mode_buttons):
         setattr(map_screen, attr, Button(
-            VIEW_BTN_START_X + VIEW_BTN_STEP_X * column, VIEW_BTN_ROW1_Y, "small_square", "red", label,
+            left, top + row * step_y, "small_square", "red", label,
             lambda mode=mode: map_input.navigate_view_mode(map_screen, mode), image=icons.get(icon), show_text=False,
             sound_kind="select_view"))
-    map_screen.btn_toggle_names = Button(VIEW_BTN_START_X + VIEW_BTN_STEP_X * 4, VIEW_BTN_ROW1_Y, "small_square", "blue", "Names", map_screen.toggle_country_names, image=icons.get("names"), show_text=False)
+    map_screen.btn_toggle_names = Button(left, top + 4 * step_y, "small_square", "blue", "Names",
+                                         map_screen.toggle_country_names, image=icons.get("names"), show_text=False)
+
+    map_layer_buttons = (
+        ("btn_view_terrain", "Terrain", "TERRAIN", "terrain"),
+        ("btn_view_political", "Political", "POLITICAL", "political"),
+        ("btn_view_relations", "Relations", "RELATIONS", "relations"),
+        ("btn_view_cores", "Cores", "CORES", "core"),
+        ("btn_view_factions", "Factions", "FACTIONS", "faction"),
+    )
+    for row, (attr, label, layer, icon) in enumerate(map_layer_buttons):
+        setattr(map_screen, attr, Button(
+            left + step_x, top + row * step_y, "small_square", "green", label,
+            lambda layer=layer: map_screen.set_map_layer(layer), image=icons.get(icon), show_text=False,
+            sound_kind="select_mode"))
 
     map_screen.unit_view_bar_rect = pygame.Rect(
-        map_screen.raised_rect.right,
-        map_screen.ui_background_rect.top - UNIT_VIEW_BAR_HEIGHT,
+        MAP_MODE_RECT.right - UNIT_VIEW_BAR_WIDTH, MAP_MODE_RECT.top - UNIT_VIEW_BAR_HEIGHT,
         UNIT_VIEW_BAR_WIDTH, UNIT_VIEW_BAR_HEIGHT)
     map_screen.btn_unit_view_toggle = Button(
         map_screen.unit_view_bar_rect.x,
@@ -205,80 +318,6 @@ def _build_view_buttons(map_screen):
             lambda: map_screen.unit_view_animation_start is None)
 
 
-def _build_turn_buttons(map_screen):
-    """Build the bottom-right turn controls."""
-    icons = ui_elements.UI_ICONS
-    map_screen.btn_clock = Button(BOT_BTN_START_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "green", "Resume", map_screen.handle_pause_key)
-
-    # Cycles through the speeds; the Faster and Slower keys step through them too.
-    map_screen.btn_speed = Button(BOT_BTN_START_X - BOT_BTN_STEP_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "blue", "Speed",
-                                  lambda: map_screen.handle_speed_key(
-                                      1 if map_screen.session.clock_speed < turn_manager.SPEEDS[-1]
-                                      else turn_manager.SPEEDS[0] - turn_manager.SPEEDS[-1]),
-                                  font_preset="normal")
-    map_screen.btn_multi_turn = Button(BOT_BTN_START_X - BOT_BTN_STEP_X * 2, c.BOTTOM_BAR_UI_CENTER_Y, "small", "blue", "Multi-Turn", map_screen.trigger_multi_turn)
-
-    report_rect = resource_hud.unit_event_button_rect()
-    map_screen.btn_unit_events = Button(
-        report_rect.x, report_rect.y, "small_square", "yellow", "Unit events",
-        _sub_screen_opener(map_screen, "screens.game.unit_events_screen", "UnitEventsScreen"),
-        image=icons.get("mail"), show_text=False, sound_kind=None)
-    unit_events.refresh_presentation(map_screen)
-
-
-def _build_left_bar_buttons(map_screen):
-    """Build the left-hand bar shared by players and spectators."""
-    icons = ui_elements.UI_ICONS
-
-    def spectator_or(spectator_action, player_state):
-        return lambda: (spectator_action(map_screen) if map_screen.session.player_country == "Spectator"
-                        else map_screen.change_state(player_state))
-
-    def research_callback():
-        if map_screen.session.player_country == "Spectator":
-            spectator_controls.spec_select_research_country(map_screen)
-        else:
-            map_screen.viewing_research_country = ""
-            map_screen.change_state("RESEARCH")
-
-    econ_callback = spectator_or(spectator_controls.open_spectator_economy_editor, "ECONOMY")
-
-    def open_puppets():
-        from screens.game.puppets_screen import open_puppets_menu
-        open_puppets_menu(map_screen)
-
-    # The left-hand bar: one column, one size, one color, one row per entry.
-    # Puppets routes everyone to the native Pygame screen so they can see the
-    # map highlights.
-    left_bar_buttons = (
-        ("btn_gp_econ", 2, "Economy",
-         "economy(the_economy_of_a_country_to_be_unusually_specific)", econ_callback),
-        ("btn_gp_rd", 3, "R&D", "research", research_callback),
-        ("btn_gp_msgs", 4, "Diplomacy", "paper", lambda: spectator_controls.open_diplomacy_log(map_screen)),
-        ("btn_gp_save", 5, "Save", "save", map_screen.save_map_data),
-        ("btn_gp_settings", 6, "Settings", "settings", lambda: map_screen.change_state("SETTINGS")),
-        ("btn_gp_music", 7, "Music", "music", lambda: map_screen.change_state("MUSIC_PLAYER")),
-        ("btn_gp_faction", 8, "Faction", "faction", lambda: map_screen.change_state("FACTION")),
-        ("btn_gp_puppets", 9, "Puppets", "puppet", open_puppets),
-        ("btn_gp_automation", 10, "Automation", None,
-         _sub_screen_opener(map_screen, "screens.game.automation_screen", "Automation_Screen")),
-        ("btn_gp_focus", 12, "Focus Trees", None, lambda: open_focus_tree(map_screen)),
-    )
-    for attr, row, label, icon_name, action in left_bar_buttons:
-        sound_kind = {"btn_gp_music": "open_music", "btn_gp_settings": "open_settings",
-                      "btn_gp_rd": "research", "btn_gp_msgs": "paper",
-                      "btn_gp_puppets": "puppets"}.get(attr, "click")
-        image = icons.get(icon_name) if icon_name else None
-        if image is not None and image.get_height() > LEFT_UI_BAR_ICON_HEIGHT:
-            image = pygame.transform.scale_by(image, LEFT_UI_BAR_ICON_HEIGHT / image.get_height())
-        setattr(map_screen, attr, Button(LEFT_UI_BAR_X, LEFT_UI_BAR_START_Y + LEFT_UI_BAR_STEP_Y * row,
-                                   LEFT_UI_BAR_BUTTON_SIZE, "pink", label, action,
-                                   image=image, show_text=True, sound_kind=sound_kind))
-
-    slider_y = map_screen.btn_gp_focus.rect.bottom + CAMERA_TILT_SLIDER_GAP
-    map_screen.slider_camera_tilt = Slider(LEFT_UI_BAR_X, slider_y, CAMERA_TILT_SLIDER_WIDTH, "Camera Tilt", map_screen.camera_tilt_slider_val, map_screen.set_camera_tilt)
-
-
 def _load_ai_response_images():
     response_images = {}
     for response in ("YES", "NO", "MAYBE"):
@@ -292,42 +331,56 @@ def _load_ai_response_images():
     return response_images
 
 
-def _add_country_action_button(map_screen, attr, x, row, color, label, action, **appearance):
-    base_y = ACTION_BTN_START_Y + ACTION_BTN_STEP_Y * row
-    button = Button(x, base_y, "diplomatic", color, label, action, **appearance)
+def _add_country_action_button(map_screen, attr, row, color, label, action, **appearance):
+    base_y = dock.ACTIONS_TOP + dock.ACTION_ROW_HEIGHT * row
+    button = Button(dock.PAD, base_y, dock.ACTION_BUTTON_SIZE, color, label, action, **appearance)
     button.country_action_base_y = base_y
     button.right_image_tooltip = ""
     setattr(map_screen, attr, button)
     map_screen.country_action_buttons.append(button)
 
 
-def _build_province_buttons(map_screen):
-    """The contextual province menus: domestic, foreign, and spectator actions."""
-    icons = ui_elements.UI_ICONS
-    # Domestic Set. In Preemptive navigation both route through
-    # navigate_view_mode rather than jumping straight to their screen, so
-    # clicking them also swaps the bottom-left view-mode row over to match
-    # (Units for either half of this shared slot, Economy for Production)
-    # instead of leaving it on whatever it last was. In Classic navigation they
-    # jump straight there unconditionally instead. See
-    # screens.game.map_input.go_to_orders_screen/go_to_production_screen.
-    map_screen.btn_go_orders = Button(PROVINCE_BTN_X, BTN_ORDERS_Y, "orders", "blue", "Give Orders", lambda: map_input.go_to_orders_screen(map_screen), image=icons.get("paper"), show_text=False)
-    # Retained as a compatibility object for old callers/layout code. It is
-    # never exposed: a fighting tile enters Orders first, where the lane
-    # manager can be opened after the player has access to all order controls.
-    map_screen.btn_go_battle = Button(PROVINCE_BTN_X, BTN_ORDERS_Y, "orders", "red", "Manage Battle", lambda: map_input.go_to_battle_screen(map_screen), image=icons.get("battle"), show_text=False)
-    map_screen.btn_go_production = Button(PROVINCE_BTN_X, BTN_PRODUCTION_Y, "orders", "orange", "Production", lambda: map_input.go_to_production_screen(map_screen), image=icons.get("industry"), show_text=False)
+def _set_dock_tab(map_screen, tab):
+    map_screen.dock_tab = tab
+    update_button_states(map_screen)
 
-    # Foreign Set: one button per row of FOREIGN_ROWS.
+
+def _build_dock_buttons(map_screen):
+    """The docked panel's tabs and close button, and the buttons of each tab."""
+    tab_x = dock.PAD
+    for attr, label, action in (
+            ("btn_dock_province", "Province", lambda: _set_dock_tab(map_screen, "PROVINCE")),
+            ("btn_dock_country", "Country", lambda: _set_dock_tab(map_screen, "COUNTRY")),
+            ("btn_dock_details", "Details",
+             lambda: country_summary.open_country_summary(map_screen, dock.country(map_screen)))):
+        setattr(map_screen, attr, Button(tab_x, dock.TAB_Y, dock.TAB_SIZE, "grey", label, action,
+                                         font_preset="normal"))
+        tab_x += dock.TAB_SIZE[0] + dock.TAB_GAP
+    map_screen.btn_close_info = Button(dock.CLOSE_X, dock.TAB_Y, dock.CLOSE_SIZE, "red", "X",
+                                       map_screen.close_dock, font_preset="normal", sound_kind="back")
+
+    # Province tab. In Preemptive navigation both route through
+    # navigate_view_mode rather than jumping straight to their screen, so
+    # clicking them also swaps the view mode over to match (Units for Orders,
+    # Economy for Production) instead of leaving it on whatever it last was.
+    # In Classic navigation they jump straight there unconditionally instead.
+    # See screens.game.map_input.go_to_orders_screen/go_to_production_screen.
+    size = dock.PROVINCE_BUTTON_SIZE
+    map_screen.btn_go_orders = Button(dock.PAD, dock.PROVINCE_BUTTON_Y, size, "blue", "Give Orders",
+                                      lambda: map_input.go_to_orders_screen(map_screen), font_preset="normal")
+    map_screen.btn_go_production = Button(dock.PAD + size[0] + dock.PAD, dock.PROVINCE_BUTTON_Y, size, "orange",
+                                          "Production", lambda: map_input.go_to_production_screen(map_screen),
+                                          font_preset="normal")
+
+    # Country tab: the foreign set, one button per row of FOREIGN_ROWS.
     map_screen.ai_response_images = _load_ai_response_images()
     map_screen.country_action_buttons = []
     for row, (attr, color, _actions, _fallback) in enumerate(FOREIGN_ROWS):
-        _add_country_action_button(map_screen, attr, DIPLO_BTN_X, row, color, "",
+        _add_country_action_button(map_screen, attr, row, color, "",
                                    lambda a=attr: take_foreign_action(map_screen, a),
                                    font_preset="button_small")
 
-    # Spectator God Power Buttons. Same overlapping-row rule as the foreign set:
-    # only one of the buttons sharing a row is shown for a given selection.
+    # Spectator god powers. Only one of the buttons sharing a row is shown for a given country.
     spectator_buttons = (
         ("btn_force_war", 0, "red", "Force War", "force_war_menu"),
         ("btn_force_peace", 1, "green", "Force Ceasefire", "force_peace_menu"),
@@ -340,23 +393,34 @@ def _build_province_buttons(map_screen):
         ("btn_spec_delete", 5, "red", "Delete", "spec_delete_country"),
     )
     for attr, row, color, label, menu_fn in spectator_buttons:
-        _add_country_action_button(map_screen, attr, ACTION_BTN_X, row, color, label,
+        _add_country_action_button(map_screen, attr, row, color, label,
                                    lambda f=menu_fn: getattr(spectator_controls, f)(map_screen))
 
 
-def _build_general_buttons(map_screen):
-    """Build the remaining fixed controls."""
+def start_selected_country(map_screen):
+    """The selection screen's Start button: play the chosen country."""
+    if not map_screen.pending_selection:
+        return
+    player_setup.confirm_player_country(map_screen)
+    # Refresh the fog map as soon as the player officially takes control of the country
+    map_screen.refresh_map_layers("fog")
+    map_screen.update_country_centers()
+
+
+def select_random_country(map_screen):
+    countries = queries.playable_start_countries(map_screen.world.map_data, map_screen.world.nation_data)
+    if countries:
+        country = random.choice(sorted(countries))
+        player_setup.preselect_player_country(map_screen, country)
+        map_screen.focus_camera_on_country(country, animate=True)
+
+
+def _build_selection_buttons(map_screen):
+    """The country selection screen: country pickers, rules, Start, Back and Spectator."""
 
     def start_spectator_action():
         player_setup.start_spectator(map_screen)
         map_screen.refresh_map_layers("fog")
-
-    def toggle_focus_trees_action():
-        if not focus_trees.has_trees(map_screen.world):
-            return
-        enabled = queries.toggle_scenario_flag(
-            map_screen.world.scenario_settings, "use_focus_trees", c.DEFAULT_USE_FOCUS_TREES, persist=False)
-        map_screen.show_feedback(f"Focus Trees: {'ON' if enabled else 'OFF'}")
 
     def toggle_scripted_events_action():
         if not queries.scenario_has_scripted_events(map_screen.world.nation_data):
@@ -365,46 +429,66 @@ def _build_general_buttons(map_screen):
             map_screen.world.scenario_settings, "use_scripted_events", c.DEFAULT_USE_SCRIPTED_EVENTS, persist=False)
         map_screen.show_feedback(f"Scripted Events: {'ON' if enabled else 'OFF'}")
 
-    map_screen.btn_spectator = Button(LEFT_UI_BAR_X, BTN_SPECTATOR_Y, SELECTION_MODE_BTN_SIZE, "grey", "Spectator Mode", start_spectator_action)
-    map_screen.btn_spectator.fit_text = True
-    map_screen.btn_setup_focus_trees = Button(BTN_FOCUS_RULES_X, BTN_SPECTATOR_Y, SELECTION_RULES_BTN_SIZE, "green", "Focus Trees: ON", toggle_focus_trees_action, font_preset="button_small")
-    map_screen.btn_setup_focus_trees.fit_text = True
-    map_screen.btn_setup_scripted_events = Button(BTN_SCRIPTED_RULES_X, BTN_SPECTATOR_Y, SELECTION_RULES_BTN_SIZE, "green", "Scripted Events: ON", toggle_scripted_events_action, font_preset="button_small")
+    x = 8
+    for attr, label, action in (
+            ("btn_interesting_countries", "Interesting Countries",
+             lambda: player_setup.open_interesting_countries(map_screen)),
+            ("btn_random_country", "Select Random Country", lambda: select_random_country(map_screen))):
+        button = Button(x, SELECTION_TOP_BUTTON_Y, SELECTION_TOP_BUTTON_SIZE, "blue", label, action,
+                        font_preset="button_small")
+        button.fit_text = True
+        setattr(map_screen, attr, button)
+        x += SELECTION_TOP_BUTTON_SIZE[0] + 8
+
+    map_screen.btn_back_to_menu = Button(8, SELECTION_BOTTOM_BUTTON_Y, SELECTION_BOTTOM_BUTTON_SIZE, "red",
+                                         "Back to Menu", map_screen.exit_to_menu, font_preset="normal",
+                                         sound_kind="back")
+    map_screen.btn_spectator = Button(16 + SELECTION_BOTTOM_BUTTON_SIZE[0], SELECTION_BOTTOM_BUTTON_Y,
+                                      SELECTION_BOTTOM_BUTTON_SIZE, "grey", "Spectator Mode",
+                                      start_spectator_action, font_preset="normal")
+
+    inner_x = SELECTION_START_BOX.x + SELECTION_PANEL_PAD
+    map_screen.btn_setup_scripted_events = Button(
+        inner_x, SELECTION_START_BOX.y + SELECTION_PANEL_PAD, SELECTION_RULE_SIZE, "green", "Scripted Events: ON",
+        toggle_scripted_events_action, font_preset="button_small")
     map_screen.btn_setup_scripted_events.fit_text = True
-    map_screen.btn_interesting_countries = Button(
-        LEFT_UI_BAR_X, c.TOP_BAR_UI_CENTER_Y, INTERESTING_COUNTRIES_BUTTON_SIZE, "blue", "Interesting Countries",
-        lambda: player_setup.open_interesting_countries(map_screen), font_preset="button_small")
-    map_screen.btn_interesting_countries.fit_text = True
-    map_screen.btn_close_info = Button(TOP_RIGHT_BTN_X, c.TOP_BAR_UI_CENTER_Y, "small", "red", "X", map_screen.deselect_province, sound_kind="back")
-    map_screen.btn_exit_to_menu = Button(TOP_RIGHT_BTN_X, c.TOP_BAR_UI_CENTER_Y, "small", "red", "Exit", map_screen.exit_to_menu, sound_kind="back")
+    map_screen.btn_start = Button(
+        inner_x, SELECTION_START_BOX.bottom - SELECTION_PANEL_PAD - SELECTION_START_SIZE[1], SELECTION_START_SIZE,
+        "green", "Start", lambda: start_selected_country(map_screen), sound_kind=None)
 
 
 def render_buttons(map_screen):
     """Initializes and registers all map screen buttons uniformly."""
-    _build_view_buttons(map_screen)
-    _build_turn_buttons(map_screen)
-    _build_left_bar_buttons(map_screen)
-    _build_province_buttons(map_screen)
-    _build_general_buttons(map_screen)
+    _build_top_bar_buttons(map_screen)
+    _build_menu_row(map_screen)
+    _build_map_mode_buttons(map_screen)
+    _build_dock_buttons(map_screen)
+    _build_selection_buttons(map_screen)
+    map_screen.selection_start_box = SELECTION_START_BOX.copy()
+    map_screen.selection_country_rect = SELECTION_COUNTRY_RECT.copy()
 
     # The order here is the draw and click order.
     map_screen.elements = [
         map_screen.btn_unit_view_toggle,
         *map_screen.unit_view_buttons.values(),
-        map_screen.btn_refresh_all, map_screen.btn_global_econ_overview,
-        map_screen.btn_view_terrain, map_screen.btn_view_political, map_screen.btn_view_relations, map_screen.btn_view_cores, map_screen.btn_view_factions,
-        map_screen.btn_view_resources, map_screen.btn_view_blank, map_screen.btn_view_units, map_screen.btn_view_economy, map_screen.btn_toggle_names,
-        map_screen.btn_unit_events,
-        map_screen.btn_clock, map_screen.btn_speed, map_screen.btn_multi_turn, map_screen.btn_gp_econ, map_screen.btn_gp_rd, map_screen.btn_gp_msgs,
-        map_screen.btn_gp_save, map_screen.btn_gp_settings, map_screen.btn_gp_music, map_screen.btn_gp_faction, map_screen.btn_gp_puppets, map_screen.btn_gp_automation, map_screen.btn_gp_focus,
-        map_screen.btn_go_orders, map_screen.btn_go_battle, map_screen.btn_go_production,
-        *(getattr(map_screen, attr) for attr, *_ in FOREIGN_ROWS),
-        map_screen.btn_force_war, map_screen.btn_force_peace,
-        map_screen.btn_spec_create_fac, map_screen.btn_spec_join_fac, map_screen.btn_spec_invite_fac, map_screen.btn_spec_leave_fac,
-        map_screen.btn_spec_disband_fac, map_screen.btn_spec_annex, map_screen.btn_spec_delete,
-        map_screen.btn_spectator, map_screen.btn_setup_focus_trees, map_screen.btn_setup_scripted_events, map_screen.btn_close_info, map_screen.btn_exit_to_menu,
-        map_screen.btn_interesting_countries,
-        map_screen.slider_camera_tilt
+        map_screen.btn_view_terrain, map_screen.btn_view_political, map_screen.btn_view_relations,
+        map_screen.btn_view_cores, map_screen.btn_view_factions,
+        map_screen.btn_view_resources, map_screen.btn_view_blank, map_screen.btn_view_units,
+        map_screen.btn_view_economy, map_screen.btn_toggle_names,
+        *map_screen.menu_row_buttons,
+        *map_screen.alert_buttons,
+        map_screen.btn_speed_down, map_screen.btn_clock, map_screen.btn_speed_up, map_screen.btn_system_menu,
+        map_screen.btn_dock_province, map_screen.btn_dock_country, map_screen.btn_dock_details,
+        map_screen.btn_close_info,
+        map_screen.btn_go_orders, map_screen.btn_go_production,
+        *map_screen.country_action_buttons,
+        map_screen.btn_interesting_countries, map_screen.btn_random_country,
+        map_screen.btn_back_to_menu, map_screen.btn_spectator,
+        map_screen.btn_setup_scripted_events, map_screen.btn_start,
+        # The system menu opens over everything else.
+        map_screen.btn_gp_save, map_screen.btn_gp_settings, map_screen.btn_gp_music,
+        map_screen.btn_refresh_all, map_screen.btn_exit_to_menu,
+        map_screen.slider_camera_tilt,
     ]
 
     for el in map_screen.elements:
@@ -418,15 +502,15 @@ def render_buttons(map_screen):
 def set_orders_or_battle(map_screen, set_btn, has_player_units):
     """Shows the Orders entry point for both quiet and contested tiles.
 
-    Battle management lives inside Orders now, alongside Disband/Repair/
-    Bombard and retreat orders, so selecting a contested tile never skips the
-    order controls.
+    Battle management lives inside Orders, alongside Disband/Repair/Bombard
+    and retreat orders, so selecting a contested tile never skips the order
+    controls.
 
-    Neither needs units of your own to open, and Orders needs no units at all
-    -- an empty tile just opens it blank. Somebody else's battle is worth
-    reading -- it is how you find out whether the front you are about to walk
-    into is already collapsing -- and both screens refuse to edit units you do
-    not command, so viewing costs nothing. What gates them is fog of war.
+    Orders needs no units of your own -- an empty tile just opens it blank.
+    Somebody else's battle is worth reading -- it is how you find out whether
+    the front you are about to walk into is already collapsing -- and Orders
+    refuses to edit units you do not command, so viewing costs nothing. What
+    gates it is fog of war.
     """
     province = map_screen.selected_province
     visible = queries.is_province_visible(map_screen, province["id"])
@@ -434,29 +518,31 @@ def set_orders_or_battle(map_screen, set_btn, has_player_units):
     orders_label = "Give Orders" if has_player_units else "View Units"
     set_btn(map_screen.btn_go_orders, visible, visible,
             orders_label, "blue" if has_player_units else "grey")
-    # Kept as a compatibility object for saved layouts and callers, but no
-    # longer exposed: the Orders screen owns the Battle handoff.
-    set_btn(map_screen.btn_go_battle, False, False, "Battle", "red")
 
 
 def layout_country_action_buttons(map_screen):
-    """Place the fixed country-action stack inside its scroll viewport."""
-    buttons = map_screen.country_action_buttons
-    rect = map_screen.scroll_state("country_actions").content_rect
-    if not buttons or rect is None:
+    """Place the shown country-action buttons inside their scroll viewport.
+
+    The viewport is as tall as its buttons, up to dock.ACTIONS_MAX_HEIGHT, and
+    is None while none is shown.
+    """
+    scroll = map_screen.scroll_state("country_actions")
+    shown = [button for button in map_screen.country_action_buttons if button.visible]
+    if not shown:
+        scroll.content_rect = None
+        map_screen.country_actions_scroll_max = 0
+        scroll.value = 0
         return
 
-    content_bottom = max(button.country_action_base_y + button.rect.height
-                         for button in buttons)
-    map_screen.country_actions_scroll_max = max(
-        0, content_bottom - rect.bottom)
-    map_screen.scroll_state("country_actions").value = max(
-        0, min(map_screen.scroll_state("country_actions").value,
-                   map_screen.country_actions_scroll_max))
+    content_bottom = max(button.country_action_base_y + button.rect.height for button in shown)
+    height = min(dock.ACTIONS_MAX_HEIGHT, content_bottom - dock.ACTIONS_TOP)
+    rect = pygame.Rect(dock.PAD, dock.ACTIONS_TOP, dock.INNER_WIDTH, height)
+    scroll.content_rect = rect
+    map_screen.country_actions_scroll_max = max(0, content_bottom - rect.bottom)
+    scroll.value = max(0, min(scroll.value, map_screen.country_actions_scroll_max))
 
-    for button in buttons:
-        button.rect.y = (button.country_action_base_y
-                         - map_screen.scroll_state("country_actions").value)
+    for button in map_screen.country_action_buttons:
+        button.rect.y = button.country_action_base_y - scroll.value
         # Screen dispatches button events before the map event handler can
         # consume a pane drag. Do not let clipped-away rows receive that click.
         button.click_guard = lambda r=rect: r.collidepoint(pygame.mouse.get_pos())
@@ -573,32 +659,23 @@ def set_btn(btn, visible, enabled, text, color="green"):
 
 def _update_selection_mode_buttons(map_screen):
     pending = bool(map_screen.pending_selection)
-    map_screen.btn_exit_to_menu.apply_state(visible=True, enabled=not pending, color="red")
     map_screen.btn_interesting_countries.visible = player_setup.can_open_interesting_countries(map_screen)
-
-    # Keep bottom setup controls visible and disabled while confirming a country.
-    map_screen.btn_spectator.apply_state(visible=True, enabled=not pending, text="Spectator Mode", color="grey")
-
-    has_trees = focus_trees.has_trees(map_screen.world)
-    trees_enabled = focus_trees.enabled(map_screen.world)
-    map_screen.btn_setup_focus_trees.apply_state(
-        visible=True, enabled=has_trees and not pending,
-        text=f"Focus Trees: {'ON' if trees_enabled else 'OFF'}" if has_trees else "No Focus Trees",
-        color=ui_elements.on_off_color(trees_enabled) if has_trees else "grey")
+    map_screen.btn_random_country.visible = True
+    map_screen.btn_back_to_menu.visible = True
+    map_screen.btn_spectator.visible = True
 
     has_events = queries.scenario_has_scripted_events(map_screen.world.nation_data)
     events_enabled = queries.get_scenario_flag("use_scripted_events", c.DEFAULT_USE_SCRIPTED_EVENTS,
                                                map_screen.world.scenario_settings)
     map_screen.btn_setup_scripted_events.apply_state(
-        visible=True, enabled=has_events and not pending,
+        visible=True, enabled=has_events,
         text=f"Scripted Events: {'ON' if events_enabled else 'OFF'}" if has_events else "No Scripted Events",
         color=ui_elements.on_off_color(events_enabled) if has_events else "grey")
+    map_screen.btn_start.apply_state(visible=True, enabled=pending, text="Start",
+                                     color="green" if pending else "grey")
 
 
 def _update_view_toggles(map_screen):
-    map_screen.btn_refresh_all.visible = True
-    map_screen.btn_global_econ_overview.visible = map_screen.session.player_country == "Spectator"
-
     toggles = [
         (map_screen.btn_view_terrain, map_screen.base_layer == "TERRAIN"),
         (map_screen.btn_view_political, map_screen.base_layer == "POLITICAL"),
@@ -616,18 +693,22 @@ def _update_view_toggles(map_screen):
         btn.is_selected = is_active
 
 
-def _update_unassigned_viewer_buttons(map_screen, is_sel, is_thinking):
-    """Leave map controls and an exit, but expose no country-owned actions."""
-    for button in (map_screen.btn_gp_settings, map_screen.btn_gp_music,
-                   map_screen.slider_camera_tilt):
-        button.visible = not is_sel
-    map_screen.btn_exit_to_menu.visible = not is_sel
-    map_screen.btn_close_info.visible = is_sel
+def _update_system_menu(map_screen, has_player_country):
+    """The Menu button and, while it is open, the system menu's items."""
+    map_screen.btn_system_menu.visible = True
+    map_screen.btn_system_menu.is_selected = map_screen.system_menu_open
+    if not map_screen.system_menu_open:
+        return
+    for button in (map_screen.btn_gp_settings, map_screen.btn_gp_music, map_screen.btn_refresh_all,
+                   map_screen.btn_exit_to_menu, map_screen.slider_camera_tilt):
+        button.visible = True
+    map_screen.btn_gp_save.visible = True
+    map_screen.btn_gp_save.disabled = not has_player_country or map_screen.session.viewing_ai_moves
 
 
-def _update_unit_view_buttons(map_screen, is_sel, is_thinking):
-    """Show or hide the unit filter controls."""
-    unit_view_visible = not is_sel and not is_thinking and not map_screen.hide_raised_rect
+def _update_unit_view_buttons(map_screen, is_thinking):
+    """Show or hide the unit filter controls. The open system menu covers them."""
+    unit_view_visible = not is_thinking and not map_screen.hide_hud and not map_screen.system_menu_open
     if map_screen.unit_view_buttons:
         if map_screen.unit_view_animation_start is None:
             map_screen.unit_view_bar_progress = map_screen._unit_view_bar_target()
@@ -647,92 +728,103 @@ def _update_unit_view_buttons(map_screen, is_sel, is_thinking):
         button.is_selected = view_filter == map_screen.unit_view_filter
 
 
-def _update_turn_buttons(map_screen, is_sel, is_thinking):
+def _update_clock_buttons(map_screen, is_thinking):
+    """The clock buttons beside the date, hidden while a multi-turn skip or a save runs."""
     session = map_screen.session
-
-    # Hide the clock controls while a multi-turn skip or a save is running
-    map_screen.btn_clock.visible = not is_sel and not is_thinking
-    map_screen.btn_speed.visible = not is_sel and not is_thinking
-    map_screen.btn_speed.text = f"Speed {session.clock_speed}"
+    date_rect = top_bar_text.date_rect(map_screen)
+    map_screen.btn_clock.rect.right = date_rect.left - top_bar_text.CLOCK_GAP
+    map_screen.btn_speed_down.rect.right = map_screen.btn_clock.rect.left - top_bar_text.CLOCK_GAP
+    for button in (map_screen.btn_speed_down, map_screen.btn_clock, map_screen.btn_speed_up):
+        button.visible = not is_thinking
+    map_screen.btn_speed_down.disabled = session.clock_speed <= turn_manager.SPEEDS[0]
+    map_screen.btn_speed_up.disabled = session.clock_speed >= turn_manager.SPEEDS[-1]
     if map_screen.world.time_manager.campaign_ended:
-        map_screen.btn_clock.apply_state(enabled=False, text="Campaign Ended")
-        map_screen.btn_multi_turn.visible = False
+        map_screen.btn_clock.apply_state(enabled=False, text=">", color="grey")
         return
-    map_screen.btn_clock.disabled = False
-    map_screen.btn_clock.text = "Resume" if session.clock_paused else "Pause"
-    map_screen.btn_clock.set_palette("green" if session.clock_paused else "red")
-
-    is_spec = map_screen.session.player_country == "Spectator"
-    map_screen.btn_multi_turn.visible = not is_sel and not is_thinking and is_spec
+    map_screen.btn_clock.apply_state(enabled=True, text=">" if session.clock_paused else "||",
+                                     color="green" if session.clock_paused else "red")
 
 
-def _update_gameplay_buttons(map_screen, is_sel, is_thinking):
-    viewing_ai = map_screen.session.viewing_ai_moves
-    for btn in (map_screen.btn_gp_settings, map_screen.btn_gp_music, map_screen.slider_camera_tilt):
-        btn.visible = not is_sel
-    country_visible = not is_sel and not (viewing_ai or is_thinking)
-    for btn in (map_screen.btn_gp_econ, map_screen.btn_gp_rd,
-                map_screen.btn_gp_msgs, map_screen.btn_gp_save, map_screen.btn_gp_faction,
-                map_screen.btn_gp_puppets,
-                map_screen.btn_gp_automation):
-        btn.visible = country_visible
+def _alert_state(map_screen):
+    """(unread messages, free research slot), kept until the presentation changes."""
+    cache_key = (map_screen._presentation_cache_revision, map_screen.session.player_country)
+    cached = map_screen._badge_state_cache
+    if cached is None or cached[0] != cache_key:
+        unread_msgs = queries.get_unread_message_count(
+            map_screen.session.player_country, map_screen.world.nation_data)
+        free_research = queries.has_free_research_slots(
+            map_screen.session.player_country, map_screen.world.nation_data)
+        cached = map_screen._badge_state_cache = (cache_key, (unread_msgs, free_research))
+    return cached[1]
+
+
+def _update_menu_row(map_screen, busy):
+    """The menu buttons and alerts under the top bar, closed up around hidden ones."""
     country = map_screen.session.player_country
-    map_screen.btn_gp_focus.visible = country_visible
-    map_screen.btn_gp_focus.disabled = (not focus_trees.enabled(map_screen.world)
-                                        or not (focus_trees.has_trees(map_screen.world) if country == "Spectator"
-                                                else focus_trees.tree_for(map_screen.world, country)))
+    is_spec = country == "Spectator"
+    for button in map_screen.menu_row_buttons:
+        button.visible = not busy
+    map_screen.btn_gp_diplomacy.visible = not busy and not is_spec
+    map_screen.btn_gp_diplomacy.is_selected = dock.is_open(map_screen) and map_screen.selected_province is None
+    map_screen.btn_global_econ_overview.visible = not busy and is_spec
+    map_screen.btn_multi_turn.visible = (not busy and is_spec
+                                         and not map_screen.world.time_manager.campaign_ended)
 
-    # GREY OUT THE FACTION BUTTON
-    my_faction = queries.get_country_faction(map_screen.session.player_country, map_screen.world.nation_data)
-    map_screen.btn_gp_faction.disabled = not bool(my_faction)
-
-    # DISABLE BUTTONS FOR BATTLE ROYALE
-    if queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, map_screen.world.scenario_settings):
-        map_screen.btn_gp_faction.disabled = True
-
-    if bool(my_faction):
-        map_screen.btn_gp_faction.set_palette("pink")
-    map_screen.btn_gp_puppets.set_palette("pink")
-
-    # --- Update Automation Bubble ---
-    if map_screen.session.player_country in map_screen.world.nation_data and map_screen.session.player_country not in ["Spectator", "None", "Editor"]:
-        p_data = map_screen.world.nation_data.get(map_screen.session.player_country, {})
-        auto = p_data.get("automation", {})
-        active_count = sum(1 for val in auto.values() if val)
-        map_screen.btn_gp_automation.notification_count = active_count
+    map_screen.btn_gp_focus.disabled = not (focus_trees.has_trees(map_screen.world) if is_spec
+                                            else focus_trees.tree_for(map_screen.world, country))
+    my_faction = queries.get_country_faction(country, map_screen.world.nation_data)
+    map_screen.btn_gp_faction.disabled = (not my_faction or queries.get_scenario_flag(
+        "battle_royale", c.DEFAULT_BATTLE_ROYALE, map_screen.world.scenario_settings))
+    if country in map_screen.world.nation_data and not is_spec:
+        auto = map_screen.world.nation_data[country].get("automation", {})
+        map_screen.btn_gp_automation.notification_count = sum(1 for val in auto.values() if val)
     else:
         map_screen.btn_gp_automation.notification_count = 0
 
+    unread_msgs, free_research = _alert_state(map_screen)
+    map_screen.btn_unit_events.visible = not busy and not map_screen.hide_resource_hud
+    map_screen.btn_unit_events.notification_count = map_screen._unit_event_unread
+    map_screen.btn_news.visible = not busy
+    map_screen.btn_news.notification_count = unread_msgs
+    map_screen.btn_research_alert.visible = not busy and bool(free_research) and not is_spec
 
-def _update_spectator_province_buttons(map_screen, owner):
-    if queries.is_playable(owner, map_screen.world.nation_data):
-        can_remove_country = queries.can_use_spectator_country_actions(map_screen)
-        for btn, available, text, color in (
-            (map_screen.btn_force_war, True, "Force War", "red"),
-            (map_screen.btn_force_peace, True, "Force Ceasefire", "green"),
-            (map_screen.btn_spec_annex, can_remove_country, "Annex", "orange"),
-            (map_screen.btn_spec_delete, can_remove_country, "Delete", "red"),
-        ):
-            set_btn(btn, available, available, text, color)
+    x = MENU_ROW_X
+    for button in map_screen.menu_row_buttons:
+        if button.visible:
+            button.rect.x = x
+            x += button.rect.width + MENU_BUTTON_GAP
+    x += ALERT_GAP
+    for button in map_screen.alert_buttons:
+        if button.visible:
+            button.rect.x = x
+            x += button.rect.width + ALERT_GAP
 
-        in_faction = queries.get_country_faction(owner, map_screen.world.nation_data)
-        is_leader = queries.is_faction_leader(owner, map_screen.world.nation_data)
-        if not in_faction:
-            faction_specs = ((map_screen.btn_spec_create_fac, "Create Faction", "blue"),
-                             (map_screen.btn_spec_join_fac, "Join Faction", "green"))
-        elif is_leader:
-            faction_specs = ((map_screen.btn_spec_invite_fac, "Invite to Faction", "blue"),
-                             (map_screen.btn_spec_disband_fac, "Disband Faction", "red"))
-        else:
-            faction_specs = ((map_screen.btn_spec_invite_fac, "Invite to Faction", "blue"),
-                             (map_screen.btn_spec_leave_fac, "Leave Faction", "orange"))
-        for btn, text, color in faction_specs:
-            set_btn(btn, True, True, text, color)
 
-    # Allow Spectator to view production lines
-    is_land = not queries.is_water_province(map_screen.selected_province)
-    set_btn(map_screen.btn_go_production, True, is_land, "View Production", "orange")
-    set_orders_or_battle(map_screen, set_btn, False)
+def _update_spectator_country_buttons(map_screen, owner):
+    if not queries.is_playable(owner, map_screen.world.nation_data):
+        return
+    can_remove_country = queries.can_use_spectator_country_actions(map_screen)
+    for btn, available, text, color in (
+        (map_screen.btn_force_war, True, "Force War", "red"),
+        (map_screen.btn_force_peace, True, "Force Ceasefire", "green"),
+        (map_screen.btn_spec_annex, can_remove_country, "Annex", "orange"),
+        (map_screen.btn_spec_delete, can_remove_country, "Delete", "red"),
+    ):
+        set_btn(btn, available, available, text, color)
+
+    in_faction = queries.get_country_faction(owner, map_screen.world.nation_data)
+    is_leader = queries.is_faction_leader(owner, map_screen.world.nation_data)
+    if not in_faction:
+        faction_specs = ((map_screen.btn_spec_create_fac, "Create Faction", "blue"),
+                         (map_screen.btn_spec_join_fac, "Join Faction", "green"))
+    elif is_leader:
+        faction_specs = ((map_screen.btn_spec_invite_fac, "Invite to Faction", "blue"),
+                         (map_screen.btn_spec_disband_fac, "Disband Faction", "red"))
+    else:
+        faction_specs = ((map_screen.btn_spec_invite_fac, "Invite to Faction", "blue"),
+                         (map_screen.btn_spec_leave_fac, "Leave Faction", "orange"))
+    for btn, text, color in faction_specs:
+        set_btn(btn, True, True, text, color)
 
 
 def _update_foreign_country_buttons(map_screen, owner):
@@ -752,20 +844,51 @@ def _update_foreign_country_buttons(map_screen, owner):
         button.right_image = map_screen.ai_response_images.get(response)
         button.right_image_tooltip = _capitalized(reason)
         # The shown rows close up, with no gaps for the hidden ones.
-        button.country_action_base_y = ACTION_BTN_START_Y + ACTION_BTN_STEP_Y * shown
+        button.country_action_base_y = dock.ACTIONS_TOP + dock.ACTION_ROW_HEIGHT * shown
         shown += 1
-    layout_country_action_buttons(map_screen)
 
 
-def _update_player_province_buttons(map_screen, owner):
-    has_player_units = queries.has_units_in_province(map_screen.session.player_country, map_screen.selected_province)
-    is_land = not queries.is_water_province(map_screen.selected_province)
-
+def _update_province_tab(map_screen):
+    province = map_screen.selected_province
+    owner = province.get("owner", "Unclaimed")
+    is_land = not queries.is_water_province(province)
+    if map_screen.session.player_country == "Spectator":
+        # Allow Spectator to view production lines
+        set_btn(map_screen.btn_go_production, True, is_land, "View Production", "orange")
+        set_orders_or_battle(map_screen, set_btn, False)
+        return
+    has_player_units = queries.has_units_in_province(map_screen.session.player_country, province)
     set_orders_or_battle(map_screen, set_btn, has_player_units)
     if owner == map_screen.session.player_country:
         set_btn(map_screen.btn_go_production, True, is_land, "Production", "orange")
-    elif queries.is_playable(owner, map_screen.world.nation_data):
-        _update_foreign_country_buttons(map_screen, owner)
+
+
+def _update_dock_buttons(map_screen):
+    """The docked panel's tabs, close button and the buttons of the tab showing."""
+    if not dock.is_open(map_screen):
+        return
+    tab = dock.tab(map_screen)
+    country = dock.country(map_screen)
+    map_screen.btn_close_info.visible = True
+    has_province = map_screen.selected_province is not None
+    map_screen.btn_dock_province.visible = has_province
+    map_screen.btn_dock_country.visible = country is not None
+    map_screen.btn_dock_details.visible = country is not None
+    map_screen.btn_dock_province.is_selected = tab == "PROVINCE"
+    map_screen.btn_dock_country.is_selected = tab == "COUNTRY"
+    # The tabs close up when the Province tab is not there.
+    x = dock.PAD
+    for button in (map_screen.btn_dock_province, map_screen.btn_dock_country, map_screen.btn_dock_details):
+        if button.visible:
+            button.rect.x = x
+            x += button.rect.width + dock.TAB_GAP
+
+    if tab == "PROVINCE":
+        _update_province_tab(map_screen)
+    elif map_screen.session.player_country == "Spectator":
+        _update_spectator_country_buttons(map_screen, country)
+    elif country != map_screen.session.player_country and queries.is_playable(country, map_screen.world.nation_data):
+        _update_foreign_country_buttons(map_screen, country)
 
 
 def update_button_states(map_screen):
@@ -773,44 +896,32 @@ def update_button_states(map_screen):
 
     for el in map_screen.elements:
         el.visible = False
-
-    layout_country_action_buttons(map_screen)
-
-    is_sel = bool(map_screen.selected_province)
+    map_screen.system_menu_rect = system_menu_rect(map_screen)
 
     if map_screen.session.selection_mode:
         _update_selection_mode_buttons(map_screen)
+        layout_country_action_buttons(map_screen)
         return
-
-    _update_view_toggles(map_screen)
 
     # A map can briefly be displayed after country selection has ended but
     # before a playable country has been assigned (for example, while a saved
     # or networked session is being handed off).  "None" is a sentinel, not a
     # nation_data key, so it must not enter the player diplomacy UI below.
-    # Leave the map controls and a way to close the selection/exit available,
-    # but expose no country-owned actions until the state has a real owner.
+    # Leave the map controls and the system menu available, but expose no
+    # country-owned actions until the state has a real owner.
     has_player_country = map_screen.session.player_country in map_screen.world.nation_data
     is_thinking = map_screen.session.ai_is_thinking or map_screen.session.is_refreshing or map_screen.session.is_saving
-    map_screen.btn_unit_events.visible = (
-        not map_screen.hide_resource_hud
-        and (has_player_country or map_screen.session.player_country == "Spectator")
-        and not is_thinking and not map_screen.session.viewing_ai_moves)
-    map_screen.btn_unit_events.notification_count = map_screen._unit_event_unread
+    busy = is_thinking or map_screen.session.viewing_ai_moves
+
+    _update_view_toggles(map_screen)
+    _update_system_menu(map_screen, has_player_country)
     if map_screen.session.player_country != "Spectator" and not has_player_country:
-        _update_unassigned_viewer_buttons(map_screen, is_sel, is_thinking)
+        layout_country_action_buttons(map_screen)
         return
 
-    _update_unit_view_buttons(map_screen, is_sel, is_thinking)
-
-    _update_turn_buttons(map_screen, is_sel, is_thinking)
-    _update_gameplay_buttons(map_screen, is_sel, is_thinking)
-
-    map_screen.btn_exit_to_menu.visible = not is_sel
-    map_screen.btn_close_info.visible = is_sel
-    if is_sel:
-        owner = map_screen.selected_province.get("owner", "Unclaimed")
-        if map_screen.session.player_country == "Spectator":
-            _update_spectator_province_buttons(map_screen, owner)
-        else:
-            _update_player_province_buttons(map_screen, owner)
+    _update_unit_view_buttons(map_screen, is_thinking)
+    _update_clock_buttons(map_screen, is_thinking)
+    _update_menu_row(map_screen, busy)
+    if not is_thinking:
+        _update_dock_buttons(map_screen)
+    layout_country_action_buttons(map_screen)

@@ -11,13 +11,6 @@ from ui.background_styles import PRODUCTION_QUEUE_STYLES
 # LAYOUT
 # ==========================================
 
-# --- Read-only queue box drawn on the map, under the Production button ---
-MAP_QUEUE_OVERLAY_WIDTH = 400
-MAP_QUEUE_OVERLAY_X = 400
-MAP_QUEUE_OVERLAY_Y = 80
-MAP_QUEUE_MIN_HEIGHT = 80
-MAP_QUEUE_MAX_HEIGHT = 400
-
 # How fast the mouse wheel scrolls the read-only map queue overlay
 MAP_QUEUE_SCROLL_STEP = c.SCROLL_STEP
 
@@ -103,23 +96,13 @@ def draw_recruitment_overlay(surface, target_province):
     return cancel_buttons
 
 
-def draw_map_queue_overlay(surface, target_province, map_screen=None):
-    """Draws a read-only split queue under the construction button on the map screen."""
+def draw_map_queue_overlay(surface, target_province, map_screen, panel_rect):
+    """Draws a read-only split queue in `panel_rect` of the map's docked panel."""
     b_queue = target_province.get("building_queue", [])
     u_queue = target_province.get("unit_queue", [])
 
     # --- FOG OF WAR VISIBILITY CHECK ---
     is_visible = queries.is_province_visible(map_screen, target_province["id"])
-
-    # Fixed height while fogged (just the hidden text); otherwise sized to the
-    # longer of the two queues, clamped so it never collapses or runs off-screen.
-    if is_visible:
-        rows = max(len(b_queue), len(u_queue))
-        panel_height = max(MAP_QUEUE_MIN_HEIGHT, min(MAP_QUEUE_MAX_HEIGHT, rows * ROW_STEP_Y + 40))
-    else:
-        panel_height = MAP_QUEUE_MIN_HEIGHT
-
-    panel_rect = pygame.Rect(MAP_QUEUE_OVERLAY_X, MAP_QUEUE_OVERLAY_Y, MAP_QUEUE_OVERLAY_WIDTH, panel_height)
 
     style = PRODUCTION_QUEUE_STYLES["map"]
     ui_elements.draw_pixel_panel(surface, panel_rect, style["color"], PANEL_BORDER_COLOR,
@@ -138,7 +121,7 @@ def draw_map_queue_overlay(surface, target_province, map_screen=None):
     if not is_visible:
         if map_screen is not None:
             map_screen.scroll_state("queue").content_rect = None
-        hidden_txt = font.render("(Hidden by Fog of War)", True, MUTED_TEXT_COLOR)
+        hidden_txt = small_font.render("(Hidden by Fog of War)", True, MUTED_TEXT_COLOR)
         for _queue, start_x in columns:
             surface.blit(hidden_txt, (start_x, panel_rect.y + 40))
         return

@@ -3,6 +3,7 @@ import data.constants as c
 from data import queries
 from map_logic.diplomacy import guarantees, peace
 from ui.bars import ui_bars
+from ui.panels import dock
 from ui.widgets.text_utils import fit_text
 from ui.widgets.ui_elements import draw_pixel_panel
 
@@ -15,15 +16,8 @@ DIPLOMATIC_INFO_TITLE = "Diplomatic Info"
 # How fast the mouse wheel scrolls the Diplomatic Info body
 DIPLOMATIC_SCROLL_STEP = c.SCROLL_STEP
 
-# --- Define the split boxes using the centralized constants ---
-dip_rect = pygame.Rect(*c.PROVINCE_UI["diplomatic_box"])
-
-RELATION_ROW_HEIGHT = 20
-RELATION_GAP = 4
-RELATION_ROW_RECTS = (
-    pygame.Rect(dip_rect.x, dip_rect.y - RELATION_GAP - 2 * RELATION_ROW_HEIGHT, dip_rect.width, RELATION_ROW_HEIGHT),
-    pygame.Rect(dip_rect.x, dip_rect.y - RELATION_GAP - RELATION_ROW_HEIGHT, dip_rect.width, RELATION_ROW_HEIGHT),
-)
+# The opinion rows sit in the docked panel's Country tab, under its header.
+RELATION_ROW_RECTS = dock.RELATION_ROW_RECTS
 RELATION_DROPDOWN_WIDTH = 264
 RELATION_PADDING = 7
 RELATION_BG = (40, 30, 40)
@@ -97,10 +91,16 @@ def _relation_indicators(map_screen):
     # Some map input callers use lightweight screens without the province HUD.
     cached = getattr(map_screen, "_relation_indicator_cache", None)
     province = map_screen.selected_province
-    if cached is None or not province or map_screen.session.selection_mode:
+    if (cached is None or not province or map_screen.session.selection_mode
+            or dock.tab(map_screen) != "COUNTRY"):
         return ()
     key = (province.get("owner"), map_screen.session.player_country, map_screen._presentation_cache_revision)
     return cached[1] if cached[0] == key else ()
+
+
+def relations_shown(map_screen):
+    """Whether the opinion rows show in the docked panel's Country tab."""
+    return bool(_relation_indicators(map_screen))
 
 
 def relation_indicator_at_position(map_screen, position):
@@ -120,7 +120,7 @@ def _render_relation_value(font, value):
 def _draw_relation_breakdown(surface, font, opinion):
     title, _, lines = opinion
     line_height = font.get_linesize() + 2
-    rect = pygame.Rect(dip_rect.x, RELATION_ROW_RECTS[-1].bottom, RELATION_DROPDOWN_WIDTH,
+    rect = pygame.Rect(RELATION_ROW_RECTS[-1].x, RELATION_ROW_RECTS[-1].bottom, RELATION_DROPDOWN_WIDTH,
                        2 * RELATION_PADDING + (1 + max(1, len(lines))) * line_height)
     draw_pixel_panel(surface, rect, RELATION_BG, RELATION_BORDER, border_width=1)
     left, right = rect.left + RELATION_PADDING, rect.right - RELATION_PADDING
@@ -168,15 +168,9 @@ def _surrender_progress(map_screen, country):
     return _surrender_cache[key]
 
 
-def draw_unit_info(map_screen, surface):
+def draw_diplomatic_info(map_screen, surface, owner, dip_rect):
+    """The Diplomatic Info box of `owner`, filling `dip_rect` in the docked panel."""
     map_screen.scroll_state("diplomatic").content_rect = None
-    if not map_screen.selected_province:
-        return
-
-    owner = map_screen.selected_province.get("owner", "Unclaimed")
-    is_foreign = queries.is_foreign_playable(owner, map_screen.session.player_country, map_screen.world.nation_data)
-
-    # --- Diplomatic Info (Faction & Wars) ---
     if owner not in c.UNPLAYABLE_NATIONS:
         # Diplomatic Box (Replaced Faction Box)
         pygame.draw.rect(surface, (40, 30, 40), dip_rect)

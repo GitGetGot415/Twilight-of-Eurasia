@@ -13,20 +13,15 @@ COLOR_SLIDER_TRACK = (100, 100, 100)
 COLOR_SLIDER_HANDLE = (200, 200, 200)
 
 MAP_FRAME_COLOR = (50, 80, 50)
-LEFT_FRAME_COLOR = (40, 80, 80)
+MAP_PANEL_COLOR = (40, 80, 80)
 EDITOR_BG = (23, 35, 61, 245)
 
 # Each bar can override the common color and the gradient strength.
 MAP_BAR_STYLES = {
     "top": {"color": MAP_FRAME_COLOR, "gradient_strength": 0.0},
-    "bottom": {"color": MAP_FRAME_COLOR, "gradient_strength": 0.0},
-    "left": {"color": LEFT_FRAME_COLOR, "gradient_strength": 0.0},
     "unit_filter": {"color": (120, 120, 120), "gradient_strength": 0.5},
-    "bottom_left": {"color": LEFT_FRAME_COLOR, "gradient_strength": 0.0},
-}
-
-MAP_CONFIRM_STYLES = {
-    "country": {"color": (40, 40, 40), "gradient_strength": 0.5},
+    "map_modes": {"color": MAP_PANEL_COLOR, "gradient_strength": 0.0},
+    "system_menu": {"color": MAP_PANEL_COLOR, "gradient_strength": 0.0},
 }
 
 TEXT_INPUT_STYLES = {

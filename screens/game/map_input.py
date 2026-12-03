@@ -9,17 +9,15 @@ from ui import sound_effects
 from screens.game import battle_screen
 from ui.bars import flag_renderer, ui_bars
 
-from ui.panels import sidebar_info, diplomatic_popups
+from ui.panels import dock, sidebar_info, diplomatic_popups
 from ui.information import tooltip, ui_info_popup
-from screens.game import country_summary
 
 
 
-# The three panels that sit on the map at fixed screen rects: Buildings/Garrison,
-# Diplomatic Info and the production queue overlay. Each publishes a rect and a
-# scroll ceiling under these attribute prefixes, and all three want identical
-# treatment -- block the map underneath, take the wheel, and be draggable. They
-# were previously three copy-pasted blocks per behaviour, nine in total.
+# The three scrolling parts of the docked panel: Buildings/Garrison, Diplomatic
+# Info and the production queue. Each publishes a rect and a scroll ceiling under
+# these attribute prefixes, and all three want identical treatment -- take the
+# wheel and be draggable.
 MAP_PANELS = ("sidebar", "diplomatic", "queue")
 
 
@@ -28,34 +26,23 @@ def _panel_rect(map_screen, name):
 
 
 def _panels_are_live(map_screen):
-    """The panels only exist while a province is selected outside selection mode."""
-    return bool(map_screen.selected_province) and not map_screen.session.selection_mode
+    """The panels only exist while the docked panel is open."""
+    return dock.is_open(map_screen)
 
 
 def map_ui_bar_at_position(map_screen, position):
-    """Return whether a screen position is covered by one of the map UI bars."""
-    # Optional rects only support lightweight screens used at compatibility/test
-    # boundaries; a live map publishes all four during construction.
-    top_bar = map_screen.top_bar_rect
-    bottom_bar = map_screen.bot_bar_rect
-    unit_view_bar = ui_bars.map_unit_view_bar_rect(map_screen)
-    unit_view_toggle = ui_bars.map_unit_view_toggle_rect(map_screen)
-    flag_rect = flag_renderer.flag_button_rect(map_screen)
-    if ((top_bar and top_bar.collidepoint(position))
-            or (bottom_bar and bottom_bar.collidepoint(position))
-            or (unit_view_bar and unit_view_bar.collidepoint(position))
-            or (unit_view_toggle and unit_view_toggle.collidepoint(position))
-            or (flag_rect and flag_rect.collidepoint(position))):
-        return True
-
-    # Both flags exist on a live Map; Orders unit tests use smaller map doubles.
-    if (map_screen.session.selection_mode
-            or map_screen.hide_raised_rect):
-        return False
-    raised = map_screen.raised_rect
-    background = map_screen.ui_background_rect
-    return bool((raised and raised.collidepoint(position))
-                or (background and background.collidepoint(position)))
+    """Return whether a screen position is covered by one of the map's UI panels."""
+    rects = [map_screen.top_bar_rect,
+             ui_bars.map_unit_view_bar_rect(map_screen),
+             ui_bars.map_unit_view_toggle_rect(map_screen),
+             flag_renderer.flag_button_rect(map_screen)]
+    if map_screen.session.selection_mode:
+        rects.append(map_screen.selection_start_box)
+        if map_screen.pending_selection:
+            rects.append(map_screen.selection_country_rect)
+    elif not map_screen.hide_hud:
+        rects += [map_screen.map_mode_rect, map_screen.system_menu_rect]
+    return any(rect and rect.collidepoint(position) for rect in rects)
 
 
 def _unit_stack_at(map_screen, position):
@@ -80,11 +67,12 @@ def _select_map_province(map_screen, position, navigate=True):
     if province is None or not _can_inspect_province(map_screen, province):
         return False
     map_screen.selected_province = province
+    dock.open_for_province(map_screen, province)
     sidebar_info.prepare_province_sidebar(map_screen, province)
     ui_info_popup.prepare_relation_indicators(map_screen)
     camera_handler.center_camera_on_province(
         map_screen.camera, province["center"], c.SCREEN_WIDTH, c.SCREEN_HEIGHT,
-        map_screen.total_ui_h)
+        map_screen.total_ui_h, x_offset=dock.CAMERA_X_OFFSET)
     if navigate and c.MAP_NAVIGATION_MODE != "CLASSIC":
         navigate_view_mode(map_screen, map_screen.secondary_mode)
     sound_effects.play_ui_sound("click_province")
@@ -252,10 +240,12 @@ def _handle_blocking_state(map_screen, event, mx, my):
 
 
 def _handle_flag_button(map_screen, event, event_pos):
+    """The flag opens the player's own country in the docked panel, as in HoI4."""
     flag_rect = flag_renderer.flag_button_rect(map_screen)
     if flag_rect and flag_rect.collidepoint(event_pos):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            country_summary.open_country_summary(map_screen, flag_renderer.summary_country(map_screen))
+            sound_effects.play_ui_sound("paper")
+            map_screen.toggle_own_country_panel()
             return True
         if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP,
                           pygame.MOUSEMOTION, pygame.MOUSEWHEEL):
@@ -268,24 +258,13 @@ def _map_position_is_on_ui(map_screen, event_pos):
     mx, my = event_pos
     on_ui = map_ui_bar_at_position(map_screen, event_pos)
 
-    # Buildings/Garrison, Diplomatic Info and the queue overlay sit on top of the
-    # map at fixed screen rects, so treat them like any other UI bar: mousedown/
-    # hover/camera-pan shouldn't reach through them to the map underneath.
+    # The docked panel covers the map: mousedown/hover/camera-pan shouldn't
+    # reach through it, nor through the opinion breakdown that drops out of it.
     if _panels_are_live(map_screen):
-        if any((r := _panel_rect(map_screen, name)) and r.collidepoint(mx, my) for name in MAP_PANELS):
+        if dock.RECT.collidepoint(mx, my):
             on_ui = True
         if ui_info_popup.relation_indicator_at_position(map_screen, event_pos) is not None:
             on_ui = True
-        action_rect = map_screen.scroll_state("country_actions").content_rect
-        if action_rect and action_rect.collidepoint(mx, my):
-            on_ui = True
-
-    # The province menu's transparent centre leaves part of the map visible
-    # and interactive. Its opaque artwork still blocks map clicks and combat
-    # bubbles exactly where it covers them.
-    if (map_screen.selected_province and ui_bars.province_menu_occludes_map_position(
-            (mx, my), (c.SCREEN_WIDTH, c.SCREEN_HEIGHT))):
-        on_ui = True
     return on_ui
 
 
@@ -323,6 +302,9 @@ def _handle_panel_scrolling(map_screen, event, mx, my):
                 scroll = map_screen.scroll_state(name)
                 scroll.value = max(0, min(scroll.value - event.y * c.SCROLL_STEP, max_scroll))
                 return True
+        # The rest of the docked panel does not zoom the map underneath it.
+        if dock.RECT.collidepoint(mx, my):
+            return True
 
     # --- SCROLLABLE INFO PANEL DRAG INTERCEPT ---
     # Lets the same three panels be grabbed and dragged directly, alongside the
@@ -341,7 +323,9 @@ def _handle_camera(map_screen, event, on_ui):
     if event.type == pygame.MOUSEWHEEL:
         map_screen.camera.handle_input(event, map_screen, False)
         if map_screen.selected_province and not map_screen.session.selection_mode:
-            camera_handler.center_camera_on_province(map_screen.camera, map_screen.selected_province["center"], c.SCREEN_WIDTH, c.SCREEN_HEIGHT, map_screen.total_ui_h)
+            camera_handler.center_camera_on_province(map_screen.camera, map_screen.selected_province["center"],
+                                                     c.SCREEN_WIDTH, c.SCREEN_HEIGHT, map_screen.total_ui_h,
+                                                     x_offset=dock.CAMERA_X_OFFSET)
         return True
 
     # Full map panning works in every map workspace; the context-limited
@@ -428,24 +412,12 @@ def update_relations_hover(map_screen, *, workspace=None):
     refresh_map.update_relations_view(map_screen, province)
     if map_screen.relations_map is not previous:
         map_renderer.clear_viewport_scale_cache(map_screen)
-        map_screen._minimap_image_cache = None
 
 
 def _handle_country_selection(map_screen, event, mx, my, on_ui):
-    """Choosing a country when a scenario starts."""
+    """Choosing a country when a scenario starts. The Start button confirms it."""
     if event.type != pygame.MOUSEBUTTONDOWN or event.button != 1:
         return
-
-    if map_screen.pending_selection:
-        if hasattr(map_screen, 'confirm_rect') and map_screen.confirm_rect.collidepoint(mx, my):
-            player_setup.confirm_player_country(map_screen)
-            # Refresh the fog map as soon as the player officially takes control of the country
-            map_screen.refresh_map_layers("fog")
-            map_screen.update_country_centers()
-        elif hasattr(map_screen, 'cancel_rect') and map_screen.cancel_rect.collidepoint(mx, my):
-            player_setup.cancel_selection(map_screen)
-        return  # <--- CRITICAL FIX: Stops any clicks on the map behind the popup
-
     if on_ui:
         return
     if not (map_screen.hovered_combat_bubble or map_screen.hovered_unit_stack):
@@ -669,11 +641,6 @@ def go_to_orders_screen(map_screen):
         map_screen.change_state(orders_state(map_screen))
     else:
         navigate_view_mode(map_screen, "UNITS")
-
-
-def go_to_battle_screen(map_screen):
-    """Legacy callback: route the map's old battle action through Orders."""
-    go_to_orders_screen(map_screen)
 
 
 def go_to_production_screen(map_screen):

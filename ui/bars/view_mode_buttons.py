@@ -1,8 +1,8 @@
-"""The four red view-mode toggles (Resources/Blank/Units/Economy) from the
-bottom-left corner of the map screen, reused by the screens layered over it
-(Orders, Production) so switching view types doesn't require backing out to
-the map first. Kept in one place so the row's geometry/icons can't drift
-between the map's own copy and everyone else's.
+"""The four red view-mode toggles (Resources/Blank/Units/Economy) for the
+screens layered over the map (Orders, Production, Battle), in their bottom-left
+corner beside the resource bar, so switching view types doesn't require backing
+out to the map first. Kept in one place so their copies can't drift apart. The
+map itself shows these toggles in its map-mode column (screens/game/map_buttons.py).
 """
 import data.constants as c
 from ui.widgets import ui_elements

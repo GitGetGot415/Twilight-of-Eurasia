@@ -152,7 +152,6 @@ DEFAULT_CASUS_BELLI = get_starting_value("scenario_settings.json", "casus_belli_
 
 # --- SCRIPTED EVENTS & AI ---
 DEFAULT_USE_SCRIPTED_EVENTS = get_starting_value("game_setup", "use_scripted_events")
-DEFAULT_USE_FOCUS_TREES = get_starting_value("game_setup", "use_focus_trees")
 DEFAULT_AI_DISABLED = get_starting_value("scenario_settings.json", "ai_disabled")
 
 # --- RESEARCH ---
@@ -230,25 +229,12 @@ DEFAULT_MUSIC_PITCH_TIMELINE = get_starting_value("settings_config.json", "music
 # UI BARS
 # ==========================================
 
-UI_LEFT_OFFSET = 160
-
 # --- UI Component Heights ---
-TOP_UI_HEIGHT = 60
-BOT_UI_HEIGHT = 60
-TOTAL_UI_HEIGHT = 120
+# The map has only a top bar; everything else floats over the map.
+TOP_UI_HEIGHT = 44
+TOTAL_UI_HEIGHT = TOP_UI_HEIGHT
 
 TOP_BAR_UI_CENTER_Y = 10
-BOTTOM_BAR_UI_CENTER_Y = SCREEN_HEIGHT - 50
-
-# ==========================================
-# PROVINCE MENU
-# ==========================================
-
-# --- Province Menu UI Layout (X, Y, Width, Height) ---
-PROVINCE_UI = {
-    # Keep the diplomatic summary compact enough to leave a dedicated button
-    "diplomatic_box": (10, 150, 140, 390),
-}
 
 # ==========================================
 # SETTINGS
@@ -924,7 +910,6 @@ FONT_PATH_MAP = "assets/fonts/PixelOperatorMonoHB.ttf"
 
 # UI Specific Font Paths
 FONT_PATH_DATE = "assets/fonts/PixelOperatorMonoHB.ttf"
-FONT_PATH_TOP_COUNTRY = "assets/fonts/PixelOperatorMonoHB.ttf"
 FONT_PATH_RESOURCES = "assets/fonts/W95F.otf"
 # Draws words that the fonts above have no glyphs for.
 FONT_PATH_FALLBACK = "assets/fonts/unifont.otf"

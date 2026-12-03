@@ -1,64 +1,68 @@
 import pygame
 import data.constants as c
+from map_logic.system32 import turn_manager
 from ui.rendering.font_manager import fonts
-from ui.bars import flag_renderer, ui_bars
+from ui.bars import ui_bars
 
 # ==========================================
 # LAYOUT
 # ==========================================
 
-TOP_BAR_COUNTRY_X = 180
-TOP_BAR_COUNTRY_Y = 15
-TOP_BAR_TEXT_BG_PADDING = 10
+# The clock sits at the right of the top bar: [-] [pause] date [+], then Menu.
+# screens/game/map_buttons.py places its buttons around date_rect.
+TOP_BUTTON_Y = 6
+CLOCK_BUTTON_SIZE = (32, 32)
+MENU_BUTTON_SIZE = (64, 32)
+CLOCK_GAP = 6
+MENU_BUTTON_X = c.SCREEN_WIDTH - 8 - MENU_BUTTON_SIZE[0]
+SPEED_UP_X = MENU_BUTTON_X - 12 - CLOCK_BUTTON_SIZE[0]
+
+DATE_PAD_X = 10
+DATE_BOX_Y = 3
+DATE_BOX_HEIGHT = c.TOP_UI_HEIGHT - 2 * DATE_BOX_Y
+DATE_TEXT_Y = DATE_BOX_Y + 2
 TOP_BAR_TEXT_BG_ALPHA = 180
 TOP_BAR_TEXT_BG_COLOR = (30, 30, 40)
 TOP_BAR_TEXT_BORDER_COLOR = (100, 100, 100)
 
-# The date sits above the bottom bar rather than in the top one.
-DATE_X = 300
-DATE_Y_OFFSET = -50
+# One pip per clock speed along the bottom of the date box.
+PIP_SIZE = (12, 4)
+PIP_GAP = 3
+PIP_BOTTOM_MARGIN = 4
+PIP_ON_COLOR = (90, 220, 90)
+PIP_PAUSED_COLOR = (220, 90, 90)
+PIP_OFF_COLOR = (70, 70, 80)
 
-def draw_top_text(map_screen, surface, show_country=True):
-    """Draws the current date/time and the 'Playing As' country name.
 
-    The country name follows the flag: it is skipped wherever the flag is hidden.
-    """
-    if map_screen.hide_top_info:
-        return
-
-    def draw_with_bg(surf_text, x, y):
-        """Helper to draw a semi-transparent background box behind text."""
-        bg_rect = pygame.Rect(
-            x - TOP_BAR_TEXT_BG_PADDING, 
-            y - TOP_BAR_TEXT_BG_PADDING // 2, 
-            surf_text.get_width() + TOP_BAR_TEXT_BG_PADDING * 2, 
-            surf_text.get_height() + TOP_BAR_TEXT_BG_PADDING
-        )
-        ui_bars.draw_translucent_panel(surface, bg_rect,
-                                       (*TOP_BAR_TEXT_BG_COLOR, TOP_BAR_TEXT_BG_ALPHA),
-                                       border_color=TOP_BAR_TEXT_BORDER_COLOR, border_width=1)
-        surface.blit(surf_text, (x, y))
-
-    # 1. Draw Date (Centered)
+def _date_text(map_screen):
     time_manager = map_screen.world.time_manager
-    date_str = f"{time_manager.get_time_string()}  {time_manager.get_date_string()}"
-    date_surf = fonts.get("date_bar").render(date_str, True, (255, 255, 255))
-    draw_with_bg(date_surf, DATE_X, c.BOTTOM_BAR_UI_CENTER_Y + DATE_Y_OFFSET)
+    time = "Campaign Ended" if time_manager.campaign_ended else time_manager.get_time_string()
+    return f"{time}  {time_manager.get_date_string()}"
 
-    if not show_country or flag_renderer.country_header_hidden(map_screen):
-        return
 
-    # 2. Draw "Playing As" Name / Selected Province Owner
-    # Check if we have a province selected first, otherwise default to the player country
-    if map_screen.selected_province:
-        display_id = map_screen.selected_province.get("owner", "Unclaimed")
-    else:
-        display_id = map_screen.session.player_country
-    player_display = map_screen.world.nation_data.get(display_id, {}).get("name", display_id)
-    
-    # Grab our new dedicated top bar font preset
-    big_font = fonts.get("top_bar_country")
-    name_surf = big_font.render(f"{player_display}", True, c.UI_TEXT_LIGHT)
+def date_rect(map_screen):
+    """The date box, as wide as the date, ending left of the Faster button."""
+    width = fonts.get("date_bar").size(_date_text(map_screen))[0] + 2 * DATE_PAD_X
+    return pygame.Rect(SPEED_UP_X - CLOCK_GAP - width, DATE_BOX_Y, width, DATE_BOX_HEIGHT)
 
-    # Position it
-    draw_with_bg(name_surf, TOP_BAR_COUNTRY_X, TOP_BAR_COUNTRY_Y)
+
+def draw_top_text(map_screen, surface):
+    """Draws the date and the clock speed pips at the right of the top bar."""
+    rect = date_rect(map_screen)
+    ui_bars.draw_translucent_panel(surface, rect, (*TOP_BAR_TEXT_BG_COLOR, TOP_BAR_TEXT_BG_ALPHA),
+                                   border_color=TOP_BAR_TEXT_BORDER_COLOR, border_width=1)
+    date_surf = fonts.get("date_bar").render(_date_text(map_screen), True, (255, 255, 255))
+    surface.blit(date_surf, (rect.x + DATE_PAD_X, DATE_TEXT_Y))
+
+    session = map_screen.session
+    speeds = turn_manager.SPEEDS
+    pips_width = len(speeds) * PIP_SIZE[0] + (len(speeds) - 1) * PIP_GAP
+    x = rect.centerx - pips_width // 2
+    y = rect.bottom - PIP_BOTTOM_MARGIN - PIP_SIZE[1]
+    for speed in speeds:
+        if speed > session.clock_speed:
+            color = PIP_OFF_COLOR
+        else:
+            color = PIP_PAUSED_COLOR if session.clock_paused else PIP_ON_COLOR
+        pygame.draw.rect(surface, color, (x, y, *PIP_SIZE))
+        x += PIP_SIZE[0] + PIP_GAP
