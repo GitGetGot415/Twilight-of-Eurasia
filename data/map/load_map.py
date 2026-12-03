@@ -104,7 +104,8 @@ def _apply_history_snapshot(save_meta, history, history_turn):
     # silently rewrite the timeline that the player selected.
     for key in ("nation_data", "provinces", "script_variables", "factions"):
         save_meta[key] = copy.deepcopy(snap[key])
-    save_meta["date"] = {"day": snap["day"], "month": snap["month"], "year": snap["year"],
+    # Snapshots are taken at midnight, when a turn starts.
+    save_meta["date"] = {"hour": 0, "day": snap["day"], "month": snap["month"], "year": snap["year"],
                          "total_turns": int(history_turn)}
 
     # Branch the timeline by discarding future turns, as before.
@@ -255,6 +256,7 @@ def _restore_session_properties(context, save_meta):
     world_state.global_rules = save_meta["global_rules"]
 
     world_state.time_manager = TimeHandler(start_year=save_meta["date"]["year"])
+    world_state.time_manager.hour = save_meta["date"]["hour"]
     world_state.time_manager.day = save_meta["date"]["day"]
     world_state.time_manager.month_index = save_meta["date"]["month"]
     world_state.time_manager.total_turns = save_meta["date"]["total_turns"]

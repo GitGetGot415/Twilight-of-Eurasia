@@ -113,7 +113,6 @@ def process_air_orders(context):
                 cargo_units = unit.pop("air_cargo")
                 for cargo in cargo_units:
                     queries.begin_air_drop_recovery(cargo, world_state.scenario_settings)
-                    cargo.pop("_combat_locked", None)
                     cargo["_previous_province_id"] = unit["order"]["base_id"]
                     cargo["_current_province_id"] = target["id"]
                     target.setdefault("units", []).append(cargo)

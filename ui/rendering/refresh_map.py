@@ -1,3 +1,5 @@
+import threading
+
 import pygame
 import numpy as np
 import data.constants as c
@@ -285,10 +287,91 @@ def _map_surface_inputs(map_screen, get_owner_and_color):
     return tuple(inputs)
 
 
+def _changed_windows(pixels, old_inputs, inputs, reach):
+    """Bounding boxes, widened by reach pixels, of the provinces whose inputs
+    changed: [(x0, x1, y0, y1)], ends exclusive. None when the inputs name
+    different provinces, or the boxes cover too much of the map for redrawing
+    them to pay."""
+    if len(old_inputs) != len(inputs):
+        return None
+    width, height = pixels.slots.shape
+    windows = []
+    area = 0
+    for old, new in zip(old_inputs, inputs):
+        if old == new:
+            continue
+        if old[0] != new[0]:
+            return None
+        slot = pixels.slot_for(new[0])
+        if slot is None:
+            continue
+        x0, x1, y0, y1 = pixels.bounds_of(slot)
+        windows.append((x0 - reach, x1 + reach, y0 - reach, y1 + reach))
+        area += (x1 - x0 + 2 * reach) * (y1 - y0 + 2 * reach)
+        if area > width * height * _PATCH_AREA_LIMIT:
+            return None
+    return windows
+
+
+def _window_index(pixels, window):
+    """A box from _changed_windows as a NumPy index, wrapping at the map edges."""
+    width, height = pixels.slots.shape
+    x0, x1, y0, y1 = window
+    return np.ix_(np.arange(x0, x1) % width, np.arange(y0, y1) % height)
+
+
+def _editable(surface):
+    """The surface itself on the main thread. A background thread gets a copy,
+    since the screen may be drawing the original."""
+    return surface if threading.current_thread() is threading.main_thread() else surface.copy()
+
+
+def _patched_map_surface(map_screen, cached, inputs):
+    """The cached layer with only the provinces whose inputs changed redrawn
+    from the color table, or None when a full build is needed instead.
+
+    A pixel's shading depends on owners within _GAP_FILL_REACH +
+    _EDGE_BAND_REACH pixels, so each changed province's box is widened by that.
+    """
+    pixels = province_pixels.for_id_map(map_screen.id_map)
+    windows = _changed_windows(pixels, cached[1], inputs, _GAP_FILL_REACH + _EDGE_BAND_REACH)
+    if windows is None:
+        return None
+    surface = _editable(cached[2])
+    level, mapped = _shaded_colors(map_screen, inputs, surface)
+    target = pygame.surfarray.pixels2d(surface)
+    for window in windows:
+        index = _window_index(pixels, window)
+        slots = level[index].astype(np.uint32)
+        slots *= pixels.slot_count
+        slots += pixels.slots[index]
+        target[index] = mapped[slots]
+    del target  # Unlocks the surface.
+    return surface
+
+
 def _build_map_surface(map_screen, get_owner_and_color, inputs=None):
     """Unified helper to build NumPy map surfaces to prevent array calculation duplication."""
     if inputs is None:
         inputs = _map_surface_inputs(map_screen, get_owner_and_color)
+    pixels = province_pixels.for_id_map(map_screen.id_map)
+    new_surf = pygame.Surface(map_screen.id_map.get_size())
+    level, mapped = _shaded_colors(map_screen, inputs, new_surf)
+    index = level.astype(np.uint32)
+    index *= pixels.slot_count
+    index += pixels.slots
+    pygame.surfarray.blit_array(new_surf, mapped[index])
+
+    # Now that the water is actually (255, 0, 255), this will punch out the transparency mask.
+    new_surf.set_colorkey(c.COLOR_CHROMA_PINK)
+
+    return new_surf
+
+
+def _shaded_colors(map_screen, inputs, surface):
+    """(level, mapped): each pixel's shading level, and the color table: every
+    id-map color at every brightness as surface's pixel values, so a pixel's
+    value is mapped[level * slot_count + slot]."""
     pixels = province_pixels.for_id_map(map_screen.id_map)
     slot_count = pixels.slot_count
 
@@ -322,18 +405,8 @@ def _build_map_surface(map_screen, get_owner_and_color, inputs=None):
 
     # Each slot's color at every brightness, as the screen's own pixel values,
     # read back with one lookup per pixel.
-    new_surf = pygame.Surface(map_screen.id_map.get_size())
     shaded = _SHADE_LUT[:, slot_color].reshape(-1, 1, 3)
-    mapped = pygame.surfarray.map_array(new_surf, shaded).ravel()
-    index = level.astype(np.uint32)
-    index *= slot_count
-    index += pixels.slots
-    pygame.surfarray.blit_array(new_surf, mapped[index])
-
-    # Now that the water is actually (255, 0, 255), this will punch out the transparency mask.
-    new_surf.set_colorkey(c.COLOR_CHROMA_PINK)
-
-    return new_surf
+    return level, pygame.surfarray.map_array(surface, shaded).ravel()
 
 #: Color for a tile nobody owns, in every map mode that draws one.
 UNOWNED_COLOR = (255, 255, 255)
@@ -356,12 +429,13 @@ def _refresh_mode(map_screen, label, attr, mode, get_data):
     if cache is None:
         cache = map_screen._map_surface_cache = {}
     cached = cache.get(attr)
-    if (cached is not None and cached[0] is map_screen.id_map and cached[1] == inputs
+    surface = None
+    if (cached is not None and cached[0] is map_screen.id_map
             and getattr(map_screen, attr, None) is cached[2]):
-        surface = cached[2]
-    else:
+        surface = cached[2] if cached[1] == inputs else _patched_map_surface(map_screen, cached, inputs)
+    if surface is None:
         surface = _build_map_surface(map_screen, get_data, inputs=inputs)
-        cache[attr] = (map_screen.id_map, inputs, surface)
+    cache[attr] = (map_screen.id_map, inputs, surface)
     setattr(map_screen, attr, surface)
     if map_screen.map_mode == mode:
         map_screen.active_map = surface
@@ -636,6 +710,21 @@ def refresh_fog_map(map_screen):
         slot = pixels.slot_for(color_key)
         if slot is not None:
             slot_alpha[slot] = alpha
+
+    # Only the provinces whose fog changed, when they are few.
+    windows = (_changed_windows(pixels, cached[1], inputs, 0)
+               if cached is not None and cached[0] is map_screen.id_map else None)
+    if windows is not None:
+        fog_surf = _editable(cached[2])
+        alpha_array = pygame.surfarray.pixels_alpha(fog_surf)
+        for window in windows:
+            index = _window_index(pixels, window)
+            alpha_array[index] = slot_alpha[pixels.slots[index]]
+        del alpha_array
+        map_screen.fog_map = fog_surf
+        map_screen._fog_surface_cache = (map_screen.id_map, inputs, fog_surf)
+        return
+
     alpha_2d = slot_alpha[pixels.slots]
 
     fog_surf = pygame.Surface(map_screen.id_map.get_size(), pygame.SRCALPHA)

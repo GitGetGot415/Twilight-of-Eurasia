@@ -97,11 +97,28 @@ def ground_move_records(context, records=None, *, step=0):
                    for unit in province.get("units", []))
     return [(unit, province) for unit, province in records
             if unit.get("health", 0) > 0 and queries.unit_movement_speed(unit) > step
-            and not unit.get("_combat_locked") and not unit.get("_skip_remaining_steps")
             and isinstance(unit.get("order"), dict) and unit["order"].get("type") == "MOVE"
             and unit["order"].get("path")
             and not (is_air_unit(unit, context=context)
                      and not air_unit_can_move_on_ground(unit, context=context))]
+
+
+def unit_attacks_across(context, unit, target):
+    """Whether a unit's step into target attacks enemies holding it on land.
+    The unit then fights from where it stands instead of walking in
+    (map_logic/system32/hour_processor.py)."""
+    nation_data = world_for(context).nation_data
+    side = get_unit_combat_owner(unit)
+    return (not is_water_province(target) and not is_air_unit(unit, context=context)
+            and any(other.get("health", 0) > 0 and are_at_war(side, get_unit_combat_owner(other), nation_data)
+                    for other in target.get("units", [])))
+
+
+def move_progress(unit):
+    """How far, from 0 to 1, a unit has walked toward the first province of its route."""
+    order = unit.get("order")
+    path = order.get("path") if isinstance(order, dict) else None
+    return unit.get("move_progress", 0.0) if path and unit.get("move_target") == path[0] else 0.0
 
 
 def move_route_enters_combat(context, unit, *, path=None, step=0, viewer=None):

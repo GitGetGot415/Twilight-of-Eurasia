@@ -1956,11 +1956,10 @@ def _retreat_tile(context, ai_name, unit, prov, friendly_nations, unsafe_waters,
 def _attackers_would_survive(context, ai_name, target_prov, attackers):
     """Whether at least one attacker survives the first exchange at a target.
 
-    A charge that kills every incoming unit is resolved immediately by
-    ``combat_processor.process_pinning``. Ask the same battle builder and
-    projected damage helper here, so the AI does not deliberately issue a move
-    that the resolver will turn into an instant wipeout. A unit that is not in
-    a lane is treated as surviving: it is not actually part of this fight.
+    Ask the battle builder and projected damage helper the battles use, so the
+    AI does not deliberately issue a move that would end in an instant
+    wipeout. A unit that is not in a lane is treated as surviving: it is not
+    actually part of this fight.
     """
     world_state = world_for(context)
     attackers = list(attackers)

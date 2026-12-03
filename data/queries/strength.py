@@ -258,7 +258,11 @@ def get_combat_predictions(context):
                 continue
             order = u.get("order")
             if order and order.get("type") == "MOVE" and order.get("path"):
-                if visible_to is not None and u.get("owner") not in visible_to:
+                # Another nation's plans stay private, but an attack it is
+                # already fighting across a border is there for all to see.
+                target = world_state.id_to_province.get(order["path"][0])
+                if (visible_to is not None and u.get("owner") not in visible_to
+                        and not (target and queries.unit_attacks_across(context, u, target))):
                     continue
                 if not is_spectator and not queries.is_unit_visible_to(u, player_country, prov, nation_data):
                     continue

@@ -8,22 +8,36 @@ from collections import namedtuple
 
 #: What one head-on clash left behind. `survivors1`/`survivors2` are everyone
 #: still alive on each side, which is what tells a caller who died; `fought` is
-#: the id()s of the units that were actually in the battle, which is what tells
-#: it who has to stop here. The two differ whenever somebody crossed the same
-#: edge without a war of their own.
+#: the id()s of the units that were actually in the battle. The two differ
+#: whenever somebody crossed the same edge without a war of their own.
 MeetingResult = namedtuple("MeetingResult", "survivors1 survivors2 fought")
 
-#: Which side of the suicide-charge probe in process_pinning is the charge. The
-#: garrison is handed in first, so it is side 0 and the charge is side 1.
-CHARGE_SIDE = 1
+#: Losing a share of its maximum health costs a unit ORG_LOSS_PER_HEALTH times
+#: that share of its organization (c.MAX_ORG), so a unit breaks after losing a
+#: third of its health in one fight (see hour_processor).
+ORG_LOSS_PER_HEALTH = 3.0
 
 
-def apply_group_damage(total_atk, target_units, defense_bonus_fn=None, *, sources=None, tile=None, nation_data=None):
+def lose_org(unit, health_loss):
+    """Take the organization that losing health_loss costs."""
+    if health_loss <= 0:
+        return
+    max_health = unit.get("max_health") or c.DEFAULT_UNIT_HP
+    org = unit.get("org", c.MAX_ORG) - health_loss / max_health * ORG_LOSS_PER_HEALTH * c.MAX_ORG
+    unit["org"] = max(0.0, org)
+
+
+def apply_group_damage(total_atk, target_units, defense_bonus_fn=None, *, sources=None, tile=None, nation_data=None,
+                       scale=1.0):
     """Distributes attack after health-scaled unit defense and flat bonuses.
 
     Fortification defense is a property of the tile, not the individual unit,
     so it must not be reduced when a unit is wounded.  The callback remains
     generic because it is also useful for other tile-wide defensive effects.
+
+    `scale` is the share of a day the fight lasted: defense is taken off a
+    whole day's attack, and the damage left is then scaled, so an hour of
+    fighting does a twenty-fourth of a day's damage.
     """
     if not target_units: return
     # Simple distribution: Divide total attack by number of units
@@ -31,9 +45,9 @@ def apply_group_damage(total_atk, target_units, defense_bonus_fn=None, *, source
 
     for u in target_units:
         defense_bonus = defense_bonus_fn(u) if defense_bonus_fn else 0
-        actual_dmg = combat_rules.damage_after_defense(u, damage_per_unit, nation_data, defense_bonus)
+        actual_dmg = combat_rules.damage_after_defense(u, damage_per_unit, nation_data, defense_bonus) * scale
 
-        queries.apply_unit_health_loss(u, actual_dmg, sources=sources, tile=tile)
+        lose_org(u, queries.apply_unit_health_loss(u, actual_dmg, sources=sources, tile=tile))
 
 def process_bombardments(context):
     """Resolves artillery fire on nearby tiles.
@@ -137,181 +151,6 @@ def process_bombardments(context):
     for unit in firing_units:
         unit["order"] = {"type": "MOVE", "path": []}
 
-def process_pinning(context):
-    """Resolve doomed ordinary charges before movement confirms incoming pins."""
-    world_state = world_for(context)
-    incoming_attacks = {}
-    for unit, province in queries.ground_move_records(context):
-        dest_id = unit["order"]["path"][0]
-        dest_prov = world_state.id_to_province.get(dest_id)
-        if dest_prov and queries.is_hostile_territory(
-                queries.get_unit_combat_owner(unit), dest_prov.get("owner", "Unclaimed"),
-                world_state.nation_data):
-            incoming_attacks.setdefault(dest_id, []).append((unit, province["id"]))
-
-    # --- NEW: RESOLVE SUICIDE CHARGES ---
-    # If incoming attackers are so weak they'd die instantly, resolve the combat NOW
-    # so they die, deal their damage, and don't pin the defenders.
-    for dest_id, attackers_info in list(incoming_attacks.items()):
-        dest_prov = world_state.id_to_province.get(dest_id)
-        if not dest_prov: continue
-
-        # Warships withdrawing to sea leave on the same step the charge enters.
-        defenders = [unit for unit in dest_prov.get("units", [])
-                     if not queries.warship_withdraws_to_sea(context, unit, dest_prov)]
-        if not defenders: continue
-
-        tile_owner = dest_prov.get("owner", "Unclaimed")
-        if tile_owner in c.UNPLAYABLE_NATIONS: continue
-
-        friendly_defenders = [u for u in defenders if not queries.are_at_war(
-            tile_owner, queries.get_unit_combat_owner(u), world_state.nation_data)]
-        if not friendly_defenders: continue
-
-        hostile_attackers = [
-            info for info in attackers_info
-            if queries.are_at_war(tile_owner, queries.get_unit_combat_owner(info[0]), world_state.nation_data)
-        ]
-
-        if not hostile_attackers: continue
-
-        # "Not at war with the tile's owner" is not the same as "in this fight".
-        # A third country sitting here on military access is at war with neither
-        # side, and used to both add its attack to the defence and eat the
-        # charge's damage. Keep only the defenders these attackers are actually
-        # fighting.
-        friendly_defenders = [
-            u for u in friendly_defenders
-            if any(queries.are_at_war(queries.get_unit_combat_owner(u),
-                                      queries.get_unit_combat_owner(a), world_state.nation_data)
-                   for a, _ in hostile_attackers)
-        ]
-        if not friendly_defenders: continue
-
-        # A charge into a held tile is a head-on clash, so it is resolved by the
-        # same rule as one: the garrison and the charge are the two sides, and
-        # every lane crosses between them. Routing it through build_battle is
-        # what stops the probe and the fight it is predicting from drifting
-        # apart the moment either is tuned.
-        attacker_units_only = [a_unit for a_unit, _ in hostile_attackers]
-        queries.prepare_aircraft_for_ground_combat(friendly_defenders, world_state.nation_data,
-                                                  attacker_units_only, context=context)
-        probe = combat_rules.build_battle(
-            [friendly_defenders, attacker_units_only], world_state.nation_data,
-            terrain=dest_prov.get("terrain"), tiles=(dest_prov, dest_prov))
-
-        # Use the same non-mutating damage projection the AI uses when it
-        # decides whether this charge is worth issuing. The actual exchange is
-        # still applied below, after the survival check, so the probe remains
-        # simultaneous and side-effect free.
-        incoming_on_charge = combat_rules.projected_incoming_damage(
-            probe, world_state.nation_data)
-        shots_at_defenders = []
-        for lane in probe.lanes:
-            for firing, receiving in ((lane.a, lane.b), (lane.b, lane.a)):
-                # Per firing nation, not per side: exactly what exchange() does,
-                # so the probe and the fight it predicts cannot disagree about
-                # who a coalition member is actually shooting at.
-                for member in firing.members:
-                    if not member.targets:
-                        continue
-                    shot = combat_rules.volley(member.front, probe.shares,
-                                               world_state.nation_data, province=dest_prov)
-                    if receiving.side_index != CHARGE_SIDE:
-                        shots_at_defenders.append((member.targets, shot, member.front))
-
-        # A charge deeper than the lane can seat always has survivors, because
-        # the surplus sits in reserve where nothing can reach it. Fifty militia
-        # genuinely cannot all be shot down in one exchange, so the early
-        # resolution below simply stops applying to charges that big.
-        attackers_survive = any(
-            probe.profiles.get(id(a_unit), a_unit).get("health", 1) > 0 and
-            max(0, incoming_on_charge.get(id(a_unit), 0.0)
-                - a_unit.get("defense", 0) * combat_rules.defense_multiplier(a_unit, world_state.nation_data))
-            < a_unit.get("health", 1)
-            for a_unit in attacker_units_only)
-
-        if not attackers_survive:
-            # 1. Attackers are obliterated. Apply their pitiful damage to the defenders.
-            for targets, total_atk, sources in shots_at_defenders:
-                apply_group_damage(
-                    total_atk,
-                    targets,
-                    lambda unit, province=dest_prov: queries.get_fort_defense_bonus(
-                        province, unit, world_state.nation_data, combat_active=True),
-                    sources=[(unit, combat_rules.volley([unit], probe.shares, world_state.nation_data,
-                                                         province=dest_prov))
-                             for unit in sources], tile=dest_id,
-                nation_data=world_state.nation_data)
-
-            # 2. Kill the attackers and remove them from incoming_attacks
-            for a_unit, a_origin_id in hostile_attackers:
-                unit_events.record_damage(a_unit, max(0, a_unit.get("health", 0)),
-                    [(unit, combat_rules.volley([unit], probe.shares, world_state.nation_data,
-                                                province=dest_prov))
-                     for lane in probe.lanes for side in (lane.a, lane.b)
-                     for member in side.members if a_unit in member.targets for unit in member.front],
-                    dest_id)
-                a_unit["health"] = 0
-                incoming_attacks[dest_id] = [info for info in incoming_attacks[dest_id] if info[0] != a_unit]
-
-                # Cleanup dead units from their origin province immediately
-                a_prov = world_state.id_to_province.get(a_origin_id)
-                if a_prov:
-                    a_prov["units"] = [u for u in a_prov["units"] if u.get("health", 0) > 0]
-
-            # 3. Cleanup dead defenders in the destination province (just in case they died to scratch damage)
-            dest_prov["units"] = [u for u in dest_prov["units"] if u.get("health", 0) > 0]
-
-    # Movement keeps offensive routes until an incoming enemy actually arrives.
-    # A surviving charge can still die or be stopped in a crossing before then.
-
-def resolve_meeting_engagement(prov1, prov2, units1, units2, nation_data):
-    """Fights one meeting engagement: units1 (crossing into prov2) against
-    units2 (crossing into prov1). Removes the dead from their provinces and
-    combat-locks survivors only when both sides have survivors -- a one-sided
-    result leaves the winners free to keep advancing this turn.
-
-    The two sides are gathered by direction of travel, not by flag, so either
-    of them can hold several nations at once and not all of them are in the
-    fight. Who duels whom is combat_rules.build_battle's answer, the same one
-    the tile fight uses, with the clash's two directions of travel as its two
-    sides -- so a lane always crosses the divide, and a nation crossing
-    alongside a belligerent without a war of its own is neither shot at nor
-    stopped.
-
-    Shared by the turn-start pass (combat_processor.process_meeting_engagements,
-    using combat_rules.find_meeting_pairs) and the mid-movement pass
-    (movement_processor.process_movement), since a swap is the same fight
-    whichever step of the turn it happens on.
-
-    Returns a MeetingResult. `survivors1`/`survivors2` are every living unit on
-    each side, bystanders included -- the movement pass subtracts them from what
-    it handed in to find the dead. `fought` is the id()s of the units that were
-    actually in a firing line, which is what the callers gate "stop here" on.
-    """
-    unit_events.set_locations(prov1, units1)
-    unit_events.set_locations(prov2, units2)
-    result = resolve_meeting_volley(prov1, prov2, units1, units2, nation_data)
-
-    # Only lock them in combat if the enemy survived -- and only the ones who
-    # were fighting. A bystander crossing at the same moment walks on.
-    fighters1 = [u for u in result.survivors1 if id(u) in result.fought]
-    fighters2 = [u for u in result.survivors2 if id(u) in result.fought]
-
-    if fighters2:
-        for u in fighters1:
-            u["_combat_locked"] = True
-    if fighters1:
-        for u in fighters2:
-            u["_combat_locked"] = True
-
-    prov1["units"] = [u for u in prov1["units"] if u.get("health", 0) > 0]
-    prov2["units"] = [u for u in prov2["units"] if u.get("health", 0) > 0]
-
-    return result
-
-
 def resolve_meeting_volley(prov1, prov2, units1, units2, nation_data):
     """Apply a single simultaneous crossing volley to the supplied units."""
     queries.prepare_aircraft_for_ground_combat(units1, nation_data, units2,
@@ -359,25 +198,8 @@ def resolve_meeting_volley(prov1, prov2, units1, units2, nation_data):
     return MeetingResult(surviving_units1, surviving_units2, fought)
 
 
-def process_meeting_engagements(context):
-    """Resolve hostile crossings."""
-    world_state = world_for(context)
-    # Which tiles swapped garrisons is decided by combat_rules, the same rule
-    # the prediction bubbles are drawn from. The sides are read per pair, as we
-    # get to them: a unit killed in one engagement must not still be counted in
-    # the next engagement its province takes part in.
-    for pair in combat_rules.find_meeting_pairs(world_state.map_data, world_state.nation_data):
-        prov1, prov2, units1, units2 = combat_rules.meeting_sides(world_state.id_to_province, pair)
-        pinned = queries.find_movement_pins(context)
-        eligible = {id(unit) for unit, _province in queries.ground_move_records(context)} - pinned
-        units1 = [unit for unit in units1 if id(unit) in eligible]
-        units2 = [unit for unit in units2 if id(unit) in eligible]
-        if not units1 or not units2:
-            continue
-        resolve_meeting_engagement(prov1, prov2, units1, units2, world_state.nation_data)
-
-def process_combat(context):
-    """Fights everyone sharing a province, lane by lane.
+def process_combat(context, scale=1.0):
+    """Fights everyone sharing a province, lane by lane, for `scale` of a day.
 
     The tile splits into duels -- one per pair of hostile powers standing on it
     -- and terrain-adjusted combat-width front slots are divided among them.
@@ -399,7 +221,7 @@ def process_combat(context):
     world_state = world_for(context)
     for province in world_state.map_data.values():
         units = province.get("units", [])
-        if len(units) < 2:
+        if not queries.is_province_in_active_combat(province, world_state.nation_data):
             continue
 
         is_land = not queries.is_water_province(province)
@@ -428,7 +250,7 @@ def process_combat(context):
                 lambda unit, province=province: queries.get_fort_defense_bonus(
                     province, unit, world_state.nation_data, combat_active=True),
                 sources=sources, tile=province["id"],
-                nation_data=world_state.nation_data)
+                nation_data=world_state.nation_data, scale=scale)
 
         # Remove dead units (HP <= 0) BEFORE checking if we should wipe paths
         surviving_units = [u for u in units if u.get("health", 0) > 0]
@@ -464,14 +286,17 @@ def check_for_post_combat_captures(context):
     """Assigns province ownership to units standing in an undefended enemy province."""
     world_state = world_for(context)
     for province in world_state.map_data.values():
-        if queries.is_water_province(province):
+        if queries.is_water_province(province) or not province.get("units"):
+            continue
+        current_owner = province.get("owner", "Unclaimed")
+        turn_start_owner = province.get("_turn_start_owner", current_owner)
+        # Nothing can change hands where only the unchanged owner stands.
+        if current_owner == turn_start_owner and all(
+                queries.get_unit_combat_owner(unit) == current_owner for unit in province["units"]):
             continue
         units = [unit for unit in province.get("units", []) if not queries.is_air_unit(unit, context=context)]
         if not units:
             continue
-
-        current_owner = province.get("owner", "Unclaimed")
-        turn_start_owner = province.get("_turn_start_owner", current_owner)
 
         # Get a list of unique owners of units currently in the tile
         unit_owners = list(set(queries.get_unit_combat_owner(u) for u in units))

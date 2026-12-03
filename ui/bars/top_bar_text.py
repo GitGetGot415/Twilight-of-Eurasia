@@ -40,7 +40,8 @@ def draw_top_text(map_screen, surface, show_country=True):
         surface.blit(surf_text, (x, y))
 
     # 1. Draw Date (Centered)
-    date_str = map_screen.world.time_manager.get_date_string()
+    time_manager = map_screen.world.time_manager
+    date_str = f"{time_manager.get_time_string()}  {time_manager.get_date_string()}"
     date_surf = fonts.get("date_bar").render(date_str, True, (255, 255, 255))
     draw_with_bg(date_surf, DATE_X, c.BOTTOM_BAR_UI_CENTER_Y + DATE_Y_OFFSET)
 

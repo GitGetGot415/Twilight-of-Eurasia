@@ -189,6 +189,7 @@ def build_save_dict(context, *, include_provinces=True, compact_nations=False):
     save_dict = {
         "generated_at": queries.datetime.now().isoformat(),
         "date": {
+            "hour": world_state.time_manager.hour,
             "day": world_state.time_manager.day,
             "month": world_state.time_manager.month_index,
             "year": world_state.time_manager.year,

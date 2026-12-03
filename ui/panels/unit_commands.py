@@ -1273,7 +1273,8 @@ class UnitCommandControls:
                                   unit["volunteer_host"], self.map_screen.world.nation_data)
                               if unit.get("volunteer_host") else "")
             location = f"P{province['id']} | "
-            status = fit_text(f"{location}HP {int(hp_ratio * 100)}% | {summary}{volunteer_note}",
+            org = int(unit.get("org", c.MAX_ORG) / c.MAX_ORG * 100)
+            status = fit_text(f"{location}HP {int(hp_ratio * 100)}% | Org {org}% | {summary}{volunteer_note}",
                               tiny_font, text_width)
             surface.blit(tiny_font.render(status, True, summary_color),
                          (name_x, row_y + UNIT_STATUS_OFFSET_Y))
@@ -1505,7 +1506,8 @@ class UnitCommandControls:
             if path:
                 overlay_renderer.draw_split_movement_path(
                     surface, self.map_screen, origin, path,
-                    queries.presentation_move_speed(self.map_screen, unit), owner_color, force_visible=True)
+                    queries.presentation_move_speed(self.map_screen, unit), owner_color, force_visible=True,
+                    progress=queries.move_progress(unit))
             elif order.get("type") == "BOMBARD":
                 target_id = order.get("target_id")
                 bomb_range = queries.get_bombardment_range(unit.get("type", ""), context=self.map_screen)

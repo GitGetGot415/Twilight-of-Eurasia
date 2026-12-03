@@ -607,6 +607,9 @@ DEFAULT_UNIT_HP = 100
 DEFAULT_UNIT_ATK = 5
 DEFAULT_UNIT_DEF = 0
 DEFAULT_UNIT_SPD = 1
+# Organization, a unit's will to keep fighting. A unit without an "org" key
+# has all of it (map_logic/system32/hour_processor.py).
+MAX_ORG = 100.0
 
 #: The roman numeral alphabet, largest first. Both directions of the conversion
 #: read it, so they cannot disagree about which symbols exist: data/queries/unit_info.py's

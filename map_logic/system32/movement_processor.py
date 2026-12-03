@@ -6,7 +6,6 @@ from collections import deque
 
 import data.constants as c
 from data import queries
-from map_logic.system32 import combat_processor
 from map_logic.territory import ownership
 from map_logic.diplomacy import war_actions
 from map_logic.diplomacy.diplomacy_events import log_global_event
@@ -139,96 +138,18 @@ def process_unit_maintenance_orders(context, order_types=None):
         province["units"] = units_to_keep
 
 
-def _resolve_step_swaps(context, moving_units, step, pinned_units, *, eligible_ids=None):
-    """Fights same-step tile swaps that combat_rules.find_meeting_pairs can't see.
-
-    That check only compares turn-start positions against a unit's very first
-    step, so two hostile units that only become adjacent partway through the
-    turn (e.g. a 2-speed unit catching up to one that moved last step) could
-    otherwise step straight through each other unfought. Active movers are
-    detached together before taking the step, so the ordinary destination
-    defender check alone cannot detect two opponents exchanging tiles.
-
-    Re-runs the same swap check for the units about to take this step, and
-    resolves any hits with the shared combat_processor.resolve_meeting_engagement.
-    Returns moving_units with anyone killed in the process removed.
+def arrive(context, arriving):
+    """Move units into the first province of their paths, all at once, under
+    the normal movement rules. Each unit's "_current_province_id" names the
+    province it stands in. A unit that may not enter keeps standing there; one
+    whose route became illegal also loses the route.
     """
     world_state = world_for(context)
-    eligible = [
-        u for u in moving_units
-        if not u.get("_skip_remaining_steps", False)
-        and not u.get("_combat_locked") and u.get("health", 0) > 0
-        and id(u) not in pinned_units
-        and (eligible_ids is None or id(u) in eligible_ids)
-        and u.get("order", {}).get("path")
-        and step < queries.unit_movement_speed(u)
-    ]
-    by_origin = {}
-    for u in eligible:
-        by_origin.setdefault(u["_current_province_id"], []).append(u)
-
-    seen_edges = set()
-    dead_ids = set()
-    for u in eligible:
-        origin = u["_current_province_id"]
-        dest = u["order"]["path"][0]
-        edge = tuple(sorted([origin, dest]))
-        if edge in seen_edges:
-            continue
-
-        opposing = any(
-            o["order"]["path"][0] == origin
-            and queries.are_at_war(queries.get_unit_combat_owner(u),
-                                    queries.get_unit_combat_owner(o), world_state.nation_data)
-            for o in by_origin.get(dest, [])
-        )
-        if not opposing:
-            continue
-        seen_edges.add(edge)
-
-        prov1 = world_state.id_to_province.get(origin)
-        prov2 = world_state.id_to_province.get(dest)
-        if not prov1 or not prov2:
-            continue
-
-        units1 = [m for m in by_origin.get(origin, []) if m["order"]["path"][0] == dest]
-        units2 = [m for m in by_origin.get(dest, []) if m["order"]["path"][0] == origin]
-
-        if not units1 or not units2:
-            continue
-        result = combat_processor.resolve_meeting_engagement(
-            prov1, prov2, units1, units2, world_state.nation_data)
-        survivors = result.survivors1 + result.survivors2
-        survivor_ids = {id(m) for m in survivors}
-        dead_ids.update(id(m) for m in units1 + units2 if id(m) not in survivor_ids)
-
-        # A mutual standoff digs both sides in for the rest of this turn; a
-        # one-sided win leaves the winners free to keep advancing. Only the
-        # units that were actually in the battle are held -- somebody crossing
-        # the same edge without a war of their own keeps marching.
-        for m in survivors:
-            m.pop("_combat_locked", None)
-        fighters1 = [m for m in result.survivors1 if id(m) in result.fought]
-        fighters2 = [m for m in result.survivors2 if id(m) in result.fought]
-        if fighters1 and fighters2:
-            for m in fighters1 + fighters2:
-                m["_skip_remaining_steps"] = True
-
-    if not dead_ids:
-        return moving_units
-    return [u for u in moving_units if id(u) not in dead_ids]
-
-def _move_step(context, moving_units, step, active_ids):
-    """Apply and commit one batch of simultaneous arrivals using the normal movement rules."""
-    world_state = world_for(context)
+    arriving_ids = {id(unit) for unit in arriving}
     for province in world_state.map_data.values():
-        province["units"] = [unit for unit in province.get("units", []) if id(unit) not in active_ids]
+        province["units"] = [unit for unit in province.get("units", []) if id(unit) not in arriving_ids]
 
-    for unit in moving_units:
-        # Explicitly check if this individual unit has run out of moves or is skipping
-        if id(unit) not in active_ids:
-            continue
-
+    for unit in arriving:
         order = unit.get("order")
         if not order or not order.get("path"): continue
 
@@ -247,9 +168,8 @@ def _move_step(context, moving_units, step, active_ids):
 
         # --- Combat Lock (Execution Check) ---
         curr_prov = world_state.id_to_province.get(unit["_current_province_id"])
-        if curr_prov and not queries.can_unit_leave_current_combat(context, unit, curr_prov, step=step):
-            # Stop advancing for this turn, but DO NOT wipe the queue!
-            unit["_skip_remaining_steps"] = True
+        if curr_prov and not queries.can_unit_leave_current_combat(context, unit, curr_prov):
+            # Held by the fight, but keeps its route.
             continue
         # ------------------------------------------
 
@@ -322,118 +242,17 @@ def _move_step(context, moving_units, step, active_ids):
                         # faction core transfer stuff
                         true_owner = queries.get_faction_core_transfer_target(capturer, target_prov, world_state.nation_data)
                         ownership.conquer_province(context, target_prov, true_owner)
-
-            # Stop if an enemy was present
-            if defenders:
-                # Stop advancing for this turn, but DO NOT wipe the queue!
-                unit["_skip_remaining_steps"] = True
         else:
             order["path"] = []
 
-    # Commit the simultaneous arrivals before checking contact. Two enemies
-    # entering the same tile must stop even when both had another step.
-    for unit in moving_units:
+    # Commit the simultaneous arrivals. Enemies who entered the same province
+    # fight there next hour.
+    for unit in arriving:
         if unit.get("health", 0) <= 0:
             continue
         prov = world_state.id_to_province.get(unit["_current_province_id"])
         if not any(u is unit for u in prov["units"]):
             prov["units"].append(unit)
-
-def process_movement(context):
-    world_state = world_for(context)
-    moving_units = []
-    # Defense areas only reassign units that began this turn idle.  Keep this
-    # evidence on the live map controller rather than unit dictionaries so it
-    # can never leak into a save or a multiplayer unit snapshot.
-    context.session._units_with_move_order_this_turn = set()
-    for province in world_state.map_data.values():
-        units_to_keep = []
-        for unit in province.get("units", []):
-
-            # --- Check and clear the combat lock flag ---
-            if unit.pop("_combat_locked", False):
-                units_to_keep.append(unit)
-                continue
-
-            order = unit.get("order")
-            if queries.is_air_unit(unit, context=context) and not queries.air_unit_can_move_on_ground(unit, context=context):
-                units_to_keep.append(unit)
-                continue
-            if order and order.get("type") == "MOVE" and order.get("path"):
-                if queries.is_air_unit(unit, context=context) or queries.is_air_transport(unit, context=context):
-                    try:
-                        queries.canonical_unit_order(context, unit["owner"], province, unit, order)
-                    except ValueError:
-                        unit["order"] = {"type": "MOVE", "path": []}
-                        units_to_keep.append(unit)
-                        continue
-                context.session._units_with_move_order_this_turn.add(id(unit))
-                unit["_current_province_id"] = province["id"]
-                unit["_skip_remaining_steps"] = False
-                moving_units.append(unit)
-                # Keep the complete step-start positions available to pinning.
-                # Active movers are detached together just before taking a step.
-                units_to_keep.append(unit)
-            else:
-                units_to_keep.append(unit)
-        province["units"] = units_to_keep
-
-    if not moving_units: return
-
-    if not hasattr(context, 'cached_unit_library'):
-        context.cached_unit_library = queries.get_unit_library(context)
-
-    max_speed = max(queries.unit_movement_speed(unit) for unit in moving_units)
-
-    for step in range(max_speed):
-        pinned = queries.find_movement_pins(context, ((unit, world_state.id_to_province[unit["_current_province_id"]]) for unit in moving_units), step=step)
-        while True:
-            moving_units = _resolve_step_swaps(context, moving_units, step, pinned)
-            remaining_pins = queries.find_movement_pins(context, ((unit, world_state.id_to_province[unit["_current_province_id"]]) for unit in moving_units), step=step)
-            if remaining_pins == pinned:
-                break
-            # Crossings can destroy or hold an incoming attacker. Reconsider its
-            # intended pin before moving anyone or consuming a movement step.
-            pinned = remaining_pins
-
-        # Moving units take this step simultaneously. Finished, pinned, and
-        # combat-held units stay visible as defenders throughout later steps.
-        active_ids = {id(unit) for unit, _province in
-                      queries.ground_move_records(context, (
-                          (unit, world_state.id_to_province[unit["_current_province_id"]])
-                          for unit in moving_units), step=step) if id(unit) not in pinned}
-        _move_step(context, moving_units, step, active_ids)
-
-        released = set()
-        for unit in moving_units:
-            if id(unit) not in pinned:
-                continue
-            province = world_state.id_to_province[unit["_current_province_id"]]
-            if queries.is_nation_in_combat_here(queries.get_unit_combat_owner(unit), province, world_state.nation_data):
-                unit["order"]["path"] = []
-                unit["_skip_remaining_steps"] = True
-            else:
-                released.add(id(unit))
-
-        if released:
-            # A failed arrival costs the defender no movement. Use the same
-            # crossing and movement rules for the released units on this step.
-            moving_units = _resolve_step_swaps(context, moving_units, step, set(), eligible_ids=released)
-            active_ids = {id(unit) for unit, _province in queries.ground_move_records(context, ((unit, world_state.id_to_province[unit["_current_province_id"]]) for unit in moving_units), step=step) if id(unit) in released}
-            _move_step(context, moving_units, step, active_ids)
-
-        for unit in moving_units:
-            province = world_state.id_to_province[unit["_current_province_id"]]
-            if queries.is_nation_in_combat_here(
-                    queries.get_unit_combat_owner(unit), province, world_state.nation_data):
-                if id(unit) in pinned:
-                    unit["order"]["path"] = []
-                unit["_skip_remaining_steps"] = True
-
-    # Clean up the temporary tracking flag so it doesn't pollute the save files!
-    for unit in moving_units:
-        if "_skip_remaining_steps" in unit:
-            del unit["_skip_remaining_steps"]
 
 def nearest_owned_province(start_id, owner, id_to_province):
     """BFS over the province graph for the closest tile owned by `owner`, the start included."""
@@ -495,9 +314,10 @@ def process_beached_units(context):
 
     Written for saves/HOW DO YOU LAUNCH ARTILLERY FROM THE OCEAN, where a
     meeting engagement fought across a shoreline unpacked three convoys that
-    were still at sea (see combat_processor.resolve_meeting_engagement, now
-    fixed). This is the net under that: it heals the saves the old rule already
-    damaged, and closes off any other route to the same state.
+    were still at sea (a rule since fixed, and meeting engagements since
+    replaced by hour_processor's border battles). This is the net under that:
+    it heals the saves the old rule already damaged, and closes off any other
+    route to the same state.
     """
     world_state = world_for(context)
     unit_library = queries.get_unit_library(context)

@@ -351,8 +351,12 @@ def combat_bubble_records(map_screen):
         sides = [[unit for units in prediction["forces"].values() for unit in units]]
         current_unit_ids = {id(unit) for unit in province.get("units", [])}
         battle_unit_ids = {id(unit) for side in sides for unit in side}
+        # Fought inside the province, or across its border by attackers
+        # still standing next to it (hour_processor).
         actual_battle = queries.is_province_in_active_combat(
-            province, map_screen.world.nation_data)
+            province, map_screen.world.nation_data) or any(
+            id(unit) not in current_unit_ids and queries.unit_attacks_across(map_screen, unit, province)
+            for unit in sides[0])
         with queries.combat_supply(queries.presentation_supply(map_screen)):
             combat_estimate = _simulate_combat(sides, map_screen.world.nation_data, province=province)
         information_available = _combat_information_available(
@@ -774,8 +778,12 @@ def draw_midpoint_bounces(map_screen, surface):
             surface.blit(rotated, rotated.get_rect(center=mid))
 
 
-def draw_movement_path(surface, map_screen, start_province, path_ids, color=(255, 255, 0), alpha=255, force_visible=False):
-    """Draws a multi-segment path with lines underneath circles and a triangle at the end."""
+def draw_movement_path(surface, map_screen, start_province, path_ids, color=(255, 255, 0), alpha=255, force_visible=False,
+                       progress=0.0):
+    """Draws a multi-segment path with lines underneath circles and a triangle at the end.
+
+    `progress` (0 to 1) marks how far along the first segment the unit has walked.
+    """
     if not path_ids: return
 
     cam = map_screen.camera
@@ -918,6 +926,20 @@ def draw_movement_path(surface, map_screen, start_province, path_ids, color=(255
                     radius_x = max(3, int(4 * cam.zoom))
                     radius_y = int(radius_x * cam.tilt_factor) if APPLY_TILT_TO_ARROWS else radius_x
                     pygame.draw.ellipse(surface, color, pygame.Rect(int(end_pos[0]) - radius_x, int(end_pos[1]) - radius_y, radius_x*2, radius_y*2))
+
+    # PASS 3: How far along the first segment the unit has walked.
+    if progress > 0 and is_segment_visible(nodes[0], nodes[1]):
+        p1 = list(nodes[0]["center"])
+        p2 = list(nodes[1]["center"])
+        p2[0] = queries.get_wrapped_x(p1[0], p2[0], map_screen.world.map_w, map_screen.world.loop_map)
+        point = (p1[0] + (p2[0] - p1[0]) * progress, p1[1] + (p2[1] - p1[1]) * progress)
+        # The size of the path's own node markers.
+        radius = max(2, (circle_img.get_width() // 3) if circle_img else int(3 * cam.zoom))
+        for offset in offsets:
+            pos = queries.world_to_screen(point, map_screen, offset)
+            if -radius < pos[0] < surface.get_width() + radius:
+                pygame.draw.circle(surface, (255, 255, 255), pos, radius + 1)
+                pygame.draw.circle(surface, color, pos, radius)
 
 def draw_overlay_content(map_screen, surface, draw_combat=True):
     """Orchestrates what icons/symbols to draw over the map."""
@@ -2225,15 +2247,20 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
         current_sy += row_height + gap
 
 
-def draw_split_movement_path(surface, map_screen, start_prov, path, speed, base_color, force_visible=False):
-    """Standardized helper to draw multi-segment movement paths with queued opacity."""
+def draw_split_movement_path(surface, map_screen, start_prov, path, speed, base_color, force_visible=False,
+                             progress=0.0):
+    """Standardized helper to draw multi-segment movement paths with queued opacity.
+
+    The first `speed` provinces are a day's march; `progress` marks the walk
+    toward the first one."""
     if not path: return
     
     immediate_path = path[:speed]
     queued_path = path[speed:]
     
     if immediate_path:
-        draw_movement_path(surface, map_screen, start_prov, immediate_path, color=base_color, force_visible=force_visible)
+        draw_movement_path(surface, map_screen, start_prov, immediate_path, color=base_color, force_visible=force_visible,
+                           progress=progress)
         
     if queued_path:
         bright_color = (min(255, base_color[0] + 150), min(255, base_color[1] + 150), min(255, base_color[2] + 150))

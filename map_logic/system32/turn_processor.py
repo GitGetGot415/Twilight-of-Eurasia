@@ -8,7 +8,9 @@ from map_logic.system32 import (
     movement_processor,
     economy_processor,
     research_processor,
+    hour_processor,
 )
+from map_logic.system32.time_handler import HOURS_PER_DAY
 from map_logic import focus_trees
 import data.constants as c
 from data import queries
@@ -36,12 +38,58 @@ def initialize_ai_progress(context, *, multi_turn=False):
     _reset_ai_progress(session_for(context), ai_total)
 
 
-async def run_day(context):
-    """Run one in-game day.
+def run_hour(context):
+    """One hour of battle and movement (hour_processor), then the next hour.
 
-    Every day the AI gives unit orders and units move and fight. On a day that
-    starts a turn (every days_per_turn days), the rest of the old turn runs as
-    well: the AI's diplomacy, research, focus and construction choices,
+    Returns (provinces that changed owner, whether any unit moved, fought or
+    died). The clock runs every hour but a day's last on the main thread;
+    run_day runs the last one itself.
+    """
+    world_state = world_for(context)
+    active = _resolve_hour(context)
+    changed = [province for province in world_state.map_data.values()
+               if province.get("owner", "Unclaimed") != province["_turn_start_owner"]]
+    for province in changed:
+        province["_turn_start_owner"] = province.get("owner", "Unclaimed")
+    world_state.time_manager.hour += 1
+    return changed, active
+
+
+def _hour_step(context):
+    with unit_events.record_phase("Battle"):
+        hour_processor.process_battles(context)
+    hour_processor.process_movement(context)
+    combat_processor.check_for_post_combat_captures(context)
+
+
+def _resolve_hour(context):
+    world_state = world_for(context)
+    # Capture rules judge a province by its owner when the hour began.
+    for prov in world_state.map_data.values():
+        prov["_turn_start_owner"] = prov.get("owner", "Unclaimed")
+    if context.day_supply is None:
+        context.day_supply = queries.freeze_combat_supply(context)
+    with (unit_events.record_turn(context, visibility=context.day_visibility) as recorder,
+          queries.combat_supply(context.day_supply)):
+        unit_events.run_step(context, "Movement", _hour_step)
+    return bool(recorder.rows)
+
+
+async def run_rest_of_day(context):
+    """The hours left in the day, then the day itself. For running many days at once."""
+    time_manager = world_for(context).time_manager
+    while time_manager.hour < HOURS_PER_DAY - 1 and not time_manager.campaign_ended:
+        run_hour(context)
+    await run_day(context)
+
+
+async def run_day(context):
+    """Run the last hour of a day and the next day's start.
+
+    The hour's battles and movement run first. Then the AI gives unit orders:
+    every AI nation on a day that starts a turn (every days_per_turn days),
+    only those at war otherwise. On a turn's first day the rest of the old turn
+    runs as well: the AI's diplomacy, research, focus and construction choices,
     scripted events, diplomacy, production queues, attrition, the economy,
     research and focuses. Their rates and timers all count turns.
 
@@ -51,6 +99,7 @@ async def run_day(context):
     world_state = world_for(context)
     if world_state.time_manager.campaign_ended:
         return
+    _resolve_hour(context)
     new_turn = world_state.time_manager.next_day_starts_turn(
         queries.get_days_per_turn(world_state.scenario_settings))
     await _prepare_day(context, new_turn)
@@ -184,8 +233,9 @@ def snapshot_history(context):
     world_state.history[turn_idx] = snapshot
 
 async def _resolve_day(context, new_turn):
-    """Phase 2: the date, unit orders, movement and combat, and on a new turn
-    the economy (no map refreshes).
+    """Phase 2: the date, maintenance, air missions and bombardment, and on a
+    new turn deployments and the economy (no map refreshes). Movement and
+    battles run hourly (run_hour).
 
     Yields with `await asyncio.sleep(0)` between the major sub-phases -- see
     run_day's docstring for why.
@@ -222,14 +272,13 @@ async def _resolve_day(context, new_turn):
         unit_events.run_step(context, "Deployments", economy_processor.process_queues)
         await asyncio.sleep(0)
 
-    frozen_supply = queries.freeze_combat_supply(context)
-    with queries.combat_supply(frozen_supply):
+    # Supply stays as it is now through the day's hours, and so does the unit
+    # report's view of who can see what.
+    context.day_supply = queries.freeze_combat_supply(context)
+    context.day_visibility = {}
+    with queries.combat_supply(context.day_supply):
         unit_events.run_step(context, "Air missions", air_processor.process_air_orders)
         unit_events.run_step(context, "Bombardment", combat_processor.process_bombardments)
-        unit_events.run_step(context, "Pinning", combat_processor.process_pinning)
-        unit_events.run_step(context, "Meeting engagements", combat_processor.process_meeting_engagements)
-        unit_events.run_step(context, "Movement", movement_processor.process_movement)
-        unit_events.run_step(context, "Ground combat", combat_processor.process_combat)
         combat_processor.check_for_post_combat_captures(context)
     await asyncio.sleep(0)
 

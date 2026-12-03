@@ -236,8 +236,12 @@ class Map(StateAccess, Screen):
         self.session.day_running = False
         self.session.day_done = False
         self.session.world_busy = False
+        self.session.hours_unshown = None
         # Clicks and key presses held back while a day changes the world.
         self.held_events = []
+        # Supply and vision as they stood when the day began, for the day's hours (turn_processor).
+        self.day_supply = None
+        self.day_visibility = {}
         # Map layers not redrawn since the world last changed (see rebuild_map_layers_after_day).
         self.stale_map_layers = set()
 
@@ -592,7 +596,7 @@ class Map(StateAccess, Screen):
 
                 turn = time_manager.total_turns
                 while time_manager.total_turns == turn and not time_manager.campaign_ended:
-                    await turn_processor.run_day(self)
+                    await turn_processor.run_rest_of_day(self)
                 progress.completed += 1
                 # Extra yield so the multi-turn progress bar (map_renderer.py)
                 # gets at least one render between turns even if a turn's own
@@ -708,11 +712,25 @@ class Map(StateAccess, Screen):
         layer during a planning turn.  State-changing UI actions and visual
         layer refreshes converge here so their caches cannot drift apart.
         """
-        self._presentation_cache_revision = (
-            self._presentation_cache_revision + 1)
         # Lightweight map doubles may not initialize hover presentation state.
         if hasattr(self, "_tooltip_building_stamp"):
             tooltip.prepare_building_yields(self)
+        queries.prepare_presentation_supply(self)
+        self.invalidate_unit_presentation()
+        map_renderer.clear_viewport_scale_cache(self)
+
+        # THIS IS INTENTIONALLY COMMENTED OUT FOR A REASON
+        # refreshing the map takes about a second
+        # by removing this we can prioritize speed over making the country appear perfect
+        # if the player really wants to they can hit the refresh maps button in the top right corner
+        # self.refresh_map_layers(*layers)
+
+    def invalidate_unit_presentation(self):
+        """The part of invalidate_map_presentation_cache that an hour of battle
+        and movement changes: where units stand and how they fare. Supply and
+        building yields wait for the day."""
+        self._presentation_cache_revision = (
+            self._presentation_cache_revision + 1)
         self._combat_bubble_records_cache = None
         self._combat_unit_view_cache = None
         self._unit_render_index_cache = None
@@ -720,19 +738,11 @@ class Map(StateAccess, Screen):
         self._province_sidebar = None
         army_panel.prepare(self)
         unit_events.refresh_presentation(self)
-        queries.prepare_presentation_supply(self)
         # Refresh the inspector with the new turn and fog state.
         if self.selected_province is not None:
             self.refresh_ui()
-        map_renderer.clear_viewport_scale_cache(self)
         # Classification belongs to this state boundary, not the frame loop.
         overlay_renderer._unit_render_index(self)
-
-        # THIS IS INTENTIONALLY COMMENTED OUT FOR A REASON
-        # refreshing the map takes about a second
-        # by removing this we can prioritize speed over making the country appear perfect
-        # if the player really wants to they can hit the refresh maps button in the top right corner
-        # self.refresh_map_layers(*layers)
 
     def refresh_map_layers(self, *layers):
         """Rebuilds named visual layers in the caller-supplied order.
@@ -764,10 +774,20 @@ class Map(StateAccess, Screen):
         if "fog" in layers and hasattr(self, "_tooltip_building_stamp"):
             tooltip.prepare_building_yields(self)
 
-    # Redrawn after every day, since ownership and vision change daily, along
-    # with the layer on screen. The other layers are redrawn when a turn starts,
-    # or before then when they are shown (rebuild_stale_map_layers).
+    # Redrawn after every day, and every hour in which a province changed
+    # hands, along with the layer on screen. The other layers are redrawn when
+    # a turn starts, or before then when they are shown (rebuild_stale_map_layers).
     DAILY_MAP_LAYERS = ("political", "fog")
+
+    def refresh_after_hour(self, changed_provinces):
+        """Show hours of battle and movement. Vision follows the units; the
+        other layers only change where provinces changed hands, and
+        refresh_map redraws just those parts."""
+        self.invalidate_unit_presentation()
+        if changed_provinces:
+            self.rebuild_map_layers_after_day(False)
+        else:
+            self.rebuild_map_layers("fog")
 
     def rebuild_map_layers_after_day(self, new_turn):
         """Redraw the layers a day changed. Layers whose inputs did not change reuse their cached surface."""

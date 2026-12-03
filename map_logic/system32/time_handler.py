@@ -3,9 +3,11 @@ import data.constants as c
 DAYS_PER_MONTH = 30
 MONTHS_PER_YEAR = 12
 DAYS_PER_YEAR = DAYS_PER_MONTH * MONTHS_PER_YEAR
+HOURS_PER_DAY = 24
 
 class TimeHandler:
     def __init__(self, start_year=c.START_YEAR):
+        self.hour = 0
         self.day = c.DEFAULT_DAYS_PER_TURN
         self.month_index = 0
         self.year = max(c.START_YEAR, min(c.END_YEAR, start_year))
@@ -30,9 +32,10 @@ class TimeHandler:
         return (self._date_index() + 1) % days_per_turn == 0
 
     def next_day(self):
-        """Advance one day, stopping on the last day of the campaign."""
+        """Advance to midnight of the next day, stopping on the last day of the campaign."""
         if self.campaign_ended:
             return
+        self.hour = 0
         self.year, day_of_year = divmod(self._date_index() + 1, DAYS_PER_YEAR)
         self.month_index, day = divmod(day_of_year, DAYS_PER_MONTH)
         self.day = day + 1
@@ -41,3 +44,6 @@ class TimeHandler:
         """Returns a formatted string for the UI."""
         month_name = self.months[self.month_index]
         return f"{self.day} {month_name}, {self.year} AD"
+
+    def get_time_string(self):
+        return f"{self.hour:02d}:00"

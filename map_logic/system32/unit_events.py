@@ -1,4 +1,4 @@
-"""Record the current turn's unit events, day by day, without changing game rules."""
+"""Record the current turn's unit events, day by day and hour by hour, without changing game rules."""
 
 
 from data.state_access import world_for, session_for
@@ -99,7 +99,10 @@ def event_filter_for(context):
 def entries_for(context):
     """Limit reports to the viewer's units, including casualties no longer on the map."""
     session_state = session_for(context)
-    rows = saved_log(context)["events"]
+    world_state = world_for(context)
+    # The live report is already well formed; saved_log is for save and network boundaries.
+    log = world_state.unit_event_log
+    rows = log["events"] if log.get("turn") == world_state.time_manager.total_turns else []
     if session_state.player_country == "Spectator":
         return rows
     return [row for row in rows if row["owner"] == session_state.player_country]
@@ -145,14 +148,17 @@ def _state(context):
 
 
 class _TurnRecorder:
-    def __init__(self, context):
+    def __init__(self, context, visibility=None):
         world_state = world_for(context)
         self.context = context
         queries.ensure_unit_ids(world_state.map_data)
         self.state = _state(context)
         self.locations = {identity: state[1] for identity, state in self.state.items()}
         self.rows = []
-        self.visibility = {}
+        # Each viewer's visible provinces, for hiding where a counterpart
+        # stands. A caller-supplied cache outlives the recorder unchanged.
+        self.keep_visibility = visibility is not None
+        self.visibility = {} if visibility is None else visibility
         self.phase = "Turn resolution"
         self.damage_seen = set()
         self.loss_tiles = {}
@@ -238,25 +244,50 @@ class _TurnRecorder:
                 self.add(unit, "DEPLOYED", tile)
         self.state = current
         self.locations = {identity: state[1] for identity, state in current.items()}
-        self.visibility.clear()
+        if not self.keep_visibility:
+            self.visibility.clear()
         self.damage_seen.clear()
         self.loss_tiles.clear()
         self.loss_phases.clear()
         self.expended.clear()
 
 
+_SUMMED_EVENTS = ("DAMAGE_RECEIVED", "DAMAGE_DEALT")
+
+
+def _summed_key(row):
+    return row["owner"], row["unit_id"], row["event"], row["tile_id"], row["details"]
+
+
+def _add_rows(events, rows):
+    """Append rows to a report. Damage a unit takes or deals hour after hour
+    in the same fight adds up in one row."""
+    summed = {_summed_key(row): row for row in events if row["event"] in _SUMMED_EVENTS}
+    for row in rows:
+        if row["event"] in _SUMMED_EVENTS:
+            key = _summed_key(row)
+            if key in summed:
+                summed[key]["amount"] += row["amount"]
+                continue
+            summed[key] = row
+        events.append(row)
+
+
 @contextmanager
-def record_turn(context):
+def record_turn(context, visibility=None):
+    """Record unit events into the current turn's report. `visibility` is a
+    cache of each viewer's visible provinces to use and keep, which an hour
+    passes so vision is worked out once a day rather than every hour."""
     world_state = world_for(context)
     session_state = session_for(context)
-    recorder = _TurnRecorder(context)
+    recorder = _TurnRecorder(context, visibility)
     token = _RECORDER.set(recorder)
     try:
-        yield
-        # A turn's report collects the events of all of its days.
+        yield recorder
+        # A turn's report collects the events of all of its days and hours.
         turn = world_state.time_manager.total_turns
         if world_state.unit_event_log.get("turn") == turn:
-            world_state.unit_event_log["events"].extend(recorder.rows)
+            _add_rows(world_state.unit_event_log["events"], recorder.rows)
         else:
             world_state.unit_event_log = {"turn": turn, "events": recorder.rows}
             set_event_filter(context, None)
@@ -300,9 +331,12 @@ def set_locations(province, units):
     """Update combat locations during movement without losing the initial position."""
     recorder = _RECORDER.get()
     if recorder is not None:
+        moved = False
         for unit in queries.units_with_air_cargo(units):
+            moved = moved or recorder.locations.get(id(unit)) != province["id"]
             recorder.locations[id(unit)] = province["id"]
-        recorder.visibility.clear()
+        if moved and not recorder.keep_visibility:
+            recorder.visibility.clear()
 
 
 def record_expended(unit, tile):

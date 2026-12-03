@@ -107,7 +107,6 @@ def set_air_cargo(context, country_id, plane, base, cargo_ids):
     for cargo in previous:
         if cargo["unit_id"] not in selected_ids:
             cargo["order"] = {"type": "MOVE", "path": []}
-            cargo.pop("_combat_locked", None)
             base["units"].append(cargo)
     base["units"][:] = [unit for unit in base["units"] if unit["unit_id"] not in selected_ids]
     for cargo in selected:

@@ -42,7 +42,11 @@ class SessionState:
     # The real-time clock (map_logic/system32/turn_manager.py). A new game starts paused.
     clock_paused: bool = True
     clock_speed: int = 3
-    day_started_at: int = 0
+    hour_started_at: int = 0
+    # Provinces that changed hands in hours the map does not show yet, or None
+    # when it shows them all (turn_manager).
+    hours_unshown: list | None = None
+    map_refreshed_at: int = 0
     # A day is processing on the background thread.
     day_running: bool = False
     # The background thread finished its day; the map screen wraps it up.
