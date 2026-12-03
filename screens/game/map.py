@@ -370,8 +370,12 @@ class Map(StateAccess, Screen):
         self.feedback_text = ""
         self.feedback_timer = 0
 
-    def draw_clean_map_background(self, surface):
-        """Temporarily hides UI elements and province selection to draw a clean map background."""
+    def draw_clean_map_background(self, surface, top_hud=False):
+        """Temporarily hides UI elements and province selection to draw a clean map background.
+
+        top_hud keeps the flag and resources in the top bar, for the menu panels
+        docked beside the map (DockedPanelScreen).
+        """
         temp_prov = self.selected_province
         self.selected_province = None
 
@@ -386,9 +390,9 @@ class Map(StateAccess, Screen):
 
         self.hide_hud = True
         self.hide_tooltip = True
-        self.hide_resource_hud = True
         # Screens drawn over the map are not about the player's own country.
-        self.hide_flag = True
+        self.hide_resource_hud = not top_hud
+        self.hide_flag = not top_hud
 
         self.additional_draw(surface)
 

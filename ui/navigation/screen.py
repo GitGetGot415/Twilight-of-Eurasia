@@ -7,7 +7,7 @@ from data import queries
 from ui.bars import ui_bars
 
 from ui.information import feedback_text
-from ui.panels import turn_progress
+from ui.panels import dock, turn_progress
 from map_logic.diplomacy import actions
 from ui.widgets.scroll_state import ScrollPaneOwner
 from ui.widgets import text_utils
@@ -944,6 +944,142 @@ class MapOverlayScreen(Screen):
     def draw_content(self, surface):
         """Hook for highlights and panels drawn between the map and the buttons."""
         pass
+
+
+class DockedPanelScreen(Screen):
+    """A menu panel docked on the left of the live map, as in HoI4.
+
+    The map stays visible beside the panel, and the map's top bar and menu row
+    stay on top and clickable: another menu button opens its panel in place of
+    this one, and this panel's own button closes it. The game clock does not
+    run while a panel is open, so the clock buttons are not shown.
+
+    A subclass sets PANEL_WIDTH, STATE (its name in main.Controller.states),
+    MENU_BUTTON (the map's attribute for its menu-row button) and PANEL_TITLE,
+    calls open_panel from on_enter, and lays out its elements in panel_rect
+    below CONTENT_TOP. Its elements and additional_draw are clipped to the panel.
+    """
+    back_state = "MAP"
+    PANEL_WIDTH = dock.WIDTH
+    STATE = None
+    MENU_BUTTON = None
+    PANEL_TITLE = ""
+    # Production is the selected province's panel, so it keeps the selection.
+    KEEPS_PROVINCE = False
+    PAD = dock.PAD
+    CONTENT_TOP = dock.CONTENT_TOP
+    # The band above the panel: the map's top bar and menu row.
+    HUD_RECT = pygame.Rect(0, 0, c.SCREEN_WIDTH, dock.TOP)
+
+    def __init__(self):
+        super().__init__()
+        self.map_screen = None
+        self.panel_rect = pygame.Rect(0, dock.TOP, self.PANEL_WIDTH, c.SCREEN_HEIGHT - dock.TOP)
+
+    def open_panel(self, map_screen):
+        """The panel replaces the map's own docked panel, as HoI4 shows one at a time."""
+        self.map_screen = map_screen
+        if not self.KEEPS_PROVINCE:
+            map_screen.deselect_province(feedback=False)
+        map_screen.system_menu_open = False
+        map_screen.hovered_province = map_screen.hover_glow_surf = map_screen.last_hovered_id = None
+        self.refresh_menu_row()
+
+    def refresh_menu_row(self):
+        """Lays out the menu row and alerts for the current game state."""
+        # The map package imports the screens built on this one.
+        from screens.game import map_buttons
+        map_buttons.update_button_states(self.map_screen)
+
+    def get_panel_title(self):
+        return self.PANEL_TITLE
+
+    def make_close_button(self):
+        """The X at the top-right of the panel, like the map's docked panel."""
+        return Button(self.panel_rect.right - self.PAD - dock.CLOSE_SIZE[0], dock.TAB_Y, dock.CLOSE_SIZE,
+                      "red", "X", self.exit_screen, font_preset="normal", sound_kind="back")
+
+    def hud_buttons(self):
+        return [*self.map_screen.menu_row_buttons, *self.map_screen.alert_buttons]
+
+    def own_menu_button(self):
+        return getattr(self.map_screen, self.MENU_BUTTON) if self.MENU_BUTTON else None
+
+    def handle_events(self, events):
+        map_screen = self.map_screen
+        for event in events:
+            pos = getattr(event, "pos", None)
+            if event.type == pygame.MOUSEWHEEL:
+                pos = pygame.mouse.get_pos()
+            on_panel = pos is not None and self.panel_rect.collidepoint(pos)
+            on_hud = pos is not None and self.HUD_RECT.collidepoint(pos)
+
+            # The map's menu row. A button that changes the map's state opens
+            # that panel or screen from here instead.
+            before = (map_screen.selected_province, map_screen.dock_own_country)
+            for button in self.hud_buttons():
+                button.handle_event(event)
+            if map_screen.done:
+                target = map_screen.next_state
+                map_screen.done, map_screen.next_state = False, None
+                if target != self.STATE:
+                    self.go_to(target)
+                    return
+                # This panel's own button closes it; its alert leaves it open.
+                if self.own_menu_button().rect.collidepoint(pos):
+                    self.go_to("MAP")
+                    return
+            if (map_screen.selected_province, map_screen.dock_own_country) != before:
+                # Diplomacy opened the map's own country panel.
+                self.go_to("MAP")
+                return
+
+            # Off the panel the map pans and zooms; a click there does nothing.
+            if event.type in (pygame.MOUSEWHEEL, pygame.MOUSEMOTION, pygame.KEYDOWN):
+                if event.type != pygame.MOUSEWHEEL or not (on_panel or on_hud):
+                    map_screen.camera.handle_input(event, map_screen, on_panel or on_hud)
+            if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEWHEEL) and not on_panel:
+                continue
+            for el in self.elements:
+                el.handle_event(event)
+            self.additional_events(event)
+
+    def update(self):
+        self.map_screen.camera.update(self.map_screen, c.SCREEN_HEIGHT)
+        if self.map_screen.session.ai_is_thinking and not self.done:
+            # Multi-Turn runs on the map, which shows its progress.
+            self.go_to("MAP")
+
+    def draw_background(self, surface):
+        """The map with its top bar, the menu row, then the panel's frame and header."""
+        map_screen = self.map_screen
+        map_screen.draw_background(surface)
+        map_screen.draw_clean_map_background(surface, top_hud=True)
+        own = self.own_menu_button()
+        for button in self.hud_buttons():
+            selected = button.is_selected
+            button.is_selected = button is own
+            button.draw(surface)
+            button.is_selected = selected
+
+        dock.draw_frame(surface, self.panel_rect)
+        title = self.get_panel_title()
+        if title:
+            font = fonts.get("heading2")
+            close_left = self.panel_rect.right - self.PAD - dock.CLOSE_SIZE[0]
+            text = text_utils.fit_text(title, font, close_left - self.PAD - (self.panel_rect.x + self.PAD))
+            surface.blit(font.render(text, True, c.UI_TEXT_BRIGHT),
+                         (self.panel_rect.x + self.PAD,
+                          dock.TAB_Y + (dock.CLOSE_SIZE[1] - font.get_height()) // 2))
+
+    def draw(self, surface):
+        self.draw_background(surface)
+        old_clip = surface.get_clip()
+        surface.set_clip(self.panel_rect)
+        self.additional_draw(surface)
+        self.draw_elements(surface)
+        surface.set_clip(old_clip)
+        self.draw_feedback(surface)
 
 
 class EditorOverlayScreen(MapOverlayScreen):

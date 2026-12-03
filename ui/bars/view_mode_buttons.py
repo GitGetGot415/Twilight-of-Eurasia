@@ -16,10 +16,10 @@ MODES = ("RESOURCES", "BLANK", "UNITS", "ECONOMY")
 _LABELS = {"RESOURCES": "Resources", "BLANK": "Blank", "UNITS": "Units", "ECONOMY": "Economy"}
 _ICONS = {"RESOURCES": "resource", "BLANK": "blank", "UNITS": "unit", "ECONOMY": "industry"}
 
-# Right edge of the row plus a margin. Orders/Production draw the full-width
-# bottom resource bar (ui.bars.resource_hud.draw_resource_bar) right where
-# this row now also sits, so they start that bar here instead of at its
-# default x so the two don't overlap.
+# Right edge of the row plus a margin. Orders draws the full-width bottom
+# resource bar (ui.bars.resource_hud.draw_resource_bar) right where this row
+# also sits, and Production a province owner's resources, so they start there
+# instead of at their default x so the two don't overlap.
 RESOURCE_BAR_OFFSET_X = START_X + STEP_X * len(MODES) + 40
 
 

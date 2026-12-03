@@ -1,5 +1,5 @@
 import pygame
-from ui.navigation.screen import Screen
+from ui.navigation.screen import DockedPanelScreen, Screen
 import data.constants as c
 from ui.bars import ui_bars
 from ui.widgets.flag_icons import draw_flag_centered
@@ -11,23 +11,29 @@ from ui import dialogs
 
 from ui.rendering import country_names
 from screens.game import map_input
+# The panel docked on the left of the map (DockedPanelScreen): the leader, the
+# roster, then the faction's buttons in two columns along the bottom.
+PANEL_WIDTH = 480
+PAD = DockedPanelScreen.PAD
+LEADER_Y = DockedPanelScreen.CONTENT_TOP
+BUTTON_HEIGHT = 36
+BUTTON_GAP = 8
+BUTTON_ROWS = 2
 # The roster deliberately ends above the action buttons.  Its content can grow
 # freely; this fixed viewport, rather than a growing sequence of row positions,
 # is what keeps a large faction usable at every screen height.
-ROSTER_LEFT_OFFSET = 300
-ROSTER_WIDTH = 600
-ROSTER_TOP_Y = 160
-ROSTER_BOTTOM_BUTTON_GAP = 245
+ROSTER_TOP_Y = LEADER_Y + 40
+ROSTER_BOTTOM = c.SCREEN_HEIGHT - PAD - BUTTON_ROWS * (BUTTON_HEIGHT + BUTTON_GAP)
 ROSTER_ROW_HEIGHT = 30
 ROSTER_SECTION_GAP = 16
 
-class Faction_Screen(Screen):
-    back_state = "MAP"
+class Faction_Screen(DockedPanelScreen):
+    STATE = "FACTION"
+    MENU_BUTTON = "btn_gp_faction"
+    PANEL_WIDTH = PANEL_WIDTH
 
     def __init__(self):
         super().__init__()
-        self.bg_color = (30, 35, 40)
-        self.map_screen = None
         self.scroll.value = 0
         self.scroll.limit = 0
         self.scroll.content_rect = None
@@ -36,12 +42,18 @@ class Faction_Screen(Screen):
         self.start_faction(app.states["MAP"])
 
     def start_faction(self, map_ref):
-        self.map_screen = map_ref
+        self.open_panel(map_ref)
         self.scroll.value = 0
         self.refresh_ui()
 
+    def get_panel_title(self):
+        if not self.map_screen:
+            return "Faction"
+        faction = queries.get_country_faction(self.map_screen.session.player_country, self.map_screen.world.nation_data)
+        return f"Faction: {faction}" if faction else "No Faction"
+
     def refresh_ui(self):
-        self.elements = [make_back_button(self.exit_screen)]
+        self.elements = [self.make_close_button()]
 
         if not self.map_screen: return
 
@@ -53,33 +65,42 @@ class Faction_Screen(Screen):
             return
 
         is_leader = queries.is_faction_leader(player_country, nation_data)
+        width = (self.panel_rect.width - 2 * PAD - BUTTON_GAP) // 2
+        size = (width, BUTTON_HEIGHT)
+        left = self.panel_rect.x + PAD
+        right = left + width + BUTTON_GAP
+        top = c.SCREEN_HEIGHT - PAD - BUTTON_ROWS * BUTTON_HEIGHT - (BUTTON_ROWS - 1) * BUTTON_GAP
+        bottom = top + BUTTON_HEIGHT + BUTTON_GAP
 
-        # 1. Leave Faction Button
-        btn_leave = Button(c.SCREEN_WIDTH // 2 - 250, c.SCREEN_HEIGHT - 100, "medium", "orange", "Leave Faction", self.leave_faction)
-        
+        # 1. Faction Territories Button
+        btn_territories = Button(left, top, size, "blue", "Faction Territories", self.view_territories)
+        self.elements.append(btn_territories)
+
+        # 2. Rename Faction Button
+        if is_leader:
+            btn_rename = Button(right, top, size, "blue", "Rename Faction", self.start_rename)
+            self.elements.append(btn_rename)
+
+        # 3. Leave Faction Button
+        btn_leave = Button(left, bottom, size, "orange", "Leave Faction", self.leave_faction)
+
         is_puppet = bool(nation_data.get(player_country, {}).get("master", ""))
-        
+
         if is_leader:
             btn_leave.disabled = True
             btn_leave.text = "Leaders Cannot Leave"
         elif is_puppet:
             btn_leave.apply_state(enabled=False, text="Puppets Cannot Leave")
-            
+
         self.elements.append(btn_leave)
 
-        # 2. Disband Faction Button
-        btn_disband = Button(c.SCREEN_WIDTH // 2 + 50, c.SCREEN_HEIGHT - 100, "medium", "red", "Disband Faction", self.disband_faction)
+        # 4. Disband Faction Button
+        btn_disband = Button(right, bottom, size, "red", "Disband Faction", self.disband_faction)
         btn_disband.disabled = not is_leader
         self.elements.append(btn_disband)
 
-        # 3. Faction Territories Button
-        btn_territories = Button(c.SCREEN_WIDTH // 2 - 100, c.SCREEN_HEIGHT - 160, "medium", "blue", "Faction Territories", self.view_territories)
-        self.elements.append(btn_territories)
-        
-        # 4. Rename Faction Button
-        if is_leader:
-            btn_rename = Button(c.SCREEN_WIDTH // 2 - 100, c.SCREEN_HEIGHT - 220, "medium", "blue", "Rename Faction", self.start_rename)
-            self.elements.append(btn_rename)
+        for button in self.elements[1:]:
+            button.fit_text = True
 
     def leave_faction(self):
         self.diplomacy_action(self.map_screen.session.player_country, "LEAVE_FACTION")
@@ -127,14 +148,13 @@ class Faction_Screen(Screen):
         nation_data = self.map_screen.world.nation_data
         my_faction = queries.get_country_faction(player_country, nation_data)
 
-        font_heading = fonts.get("heading1")
+        font_heading = fonts.get("heading2")
         font_normal = fonts.get("normal")
 
         if not my_faction:
-            ui_bars.draw_centered_title(surface, "No Faction", 100, font_preset="title", color=(150, 150, 150))
+            text = font_normal.render("You are not in a faction.", True, (150, 150, 150))
+            surface.blit(text, (self.panel_rect.x + PAD, LEADER_Y))
             return
-
-        ui_bars.draw_centered_title(surface, f"Faction: {my_faction}", 40, font_preset="title")
 
         # Alphabetize what the player reads, not the internal nation IDs.  The
         # latter can differ after a rename or imported save and should never
@@ -148,7 +168,7 @@ class Faction_Screen(Screen):
 
         leader_name = queries.get_country_display_name(leader, nation_data)
         leader_txt = font_heading.render(f"Leader: {leader_name}", True, c.COLOR_GOLD_HIGHLIGHT)
-        surface.blit(leader_txt, (c.SCREEN_WIDTH // 2 - leader_txt.get_width() // 2, 120))
+        surface.blit(leader_txt, (self.panel_rect.x + PAD, LEADER_Y))
 
         self._draw_roster(surface, nation_data, my_faction, members,
                           font_heading, font_normal)
@@ -156,10 +176,9 @@ class Faction_Screen(Screen):
     def _draw_roster(self, surface, nation_data, faction, members,
                      font_heading, font_normal):
         """Draw a clipped, scrollable faction roster."""
-        left = c.SCREEN_WIDTH // 2 - ROSTER_LEFT_OFFSET
-        bottom = c.SCREEN_HEIGHT - ROSTER_BOTTOM_BUTTON_GAP
-        self.scroll.content_rect = pygame.Rect(left, ROSTER_TOP_Y,
-                                                ROSTER_WIDTH, bottom - ROSTER_TOP_Y)
+        left = self.panel_rect.x + PAD
+        self.scroll.content_rect = pygame.Rect(left, ROSTER_TOP_Y, self.panel_rect.width - 2 * PAD,
+                                               ROSTER_BOTTOM - ROSTER_TOP_Y)
 
         content_height = ROSTER_ROW_HEIGHT * (len(members) + 1)
         self.scroll.limit = min(0, self.scroll.content_rect.height - content_height)

@@ -14,12 +14,9 @@ from ui.background_styles import PRODUCTION_QUEUE_STYLES
 # How fast the mouse wheel scrolls the read-only map queue overlay
 MAP_QUEUE_SCROLL_STEP = c.SCROLL_STEP
 
-# --- Interactive queue panel on the Production screen ---
-PANEL_WIDTH = 460
-PANEL_MARGIN_X = 20
-PANEL_TOP = 100
-PANEL_BOTTOM_MARGIN = 200
-PANEL_COLUMN_SPLIT = 230
+# --- Interactive queue box at the top of the Production panel ---
+QUEUE_HEADER_HEIGHT = 34
+CANCEL_BOX_MARGIN = 10
 
 # --- Shared row metrics for both panels ---
 ROW_STEP_Y = 35
@@ -66,32 +63,39 @@ def draw_cancel_box(surface, font, x, y):
     return rect
 
 
-def draw_recruitment_overlay(surface, target_province):
-    """Draws the separated building and unit queues."""
+def queue_rows_shown(panel_rect):
+    """How many rows of each queue fit in the Production panel's queue box."""
+    return max(1, (panel_rect.height - QUEUE_HEADER_HEIGHT) // ROW_STEP_Y)
+
+
+def draw_recruitment_overlay(surface, target_province, panel_rect, first_row=0):
+    """Draws the separated building and unit queues in panel_rect, from row
+    first_row on, and returns the cancel boxes as (rect, index, queue type)."""
     cancel_buttons = []
 
-    panel_rect = pygame.Rect(c.SCREEN_WIDTH - PANEL_WIDTH - PANEL_MARGIN_X, PANEL_TOP,
-                             PANEL_WIDTH, c.SCREEN_HEIGHT - PANEL_BOTTOM_MARGIN)
     style = PRODUCTION_QUEUE_STYLES["production"]
     ui_elements.draw_pixel_panel(surface, panel_rect, style["color"], PANEL_BORDER_COLOR,
                                  gradient_strength=style["gradient_strength"])
-    split_x = panel_rect.x + PANEL_COLUMN_SPLIT
+    split_x = panel_rect.centerx
     pygame.draw.line(surface, PANEL_BORDER_COLOR, (split_x, panel_rect.y), (split_x, panel_rect.bottom), 2)
 
-    font = fonts.get("heading1")
+    font = fonts.get("heading2")
     small_font = fonts.get("button")
+    rows = queue_rows_shown(panel_rect)
 
-    surface.blit(font.render("Buildings", True, (255, 255, 255)), (panel_rect.x + 20, panel_rect.y + 20))
-    surface.blit(font.render("Units", True, (255, 255, 255)), (panel_rect.x + 250, panel_rect.y + 20))
+    def render_half(title, queue_list, q_type, start_x, end_x):
+        # The count shows how much of a long queue the wheel scrolls through.
+        surface.blit(font.render(f"{title} ({len(queue_list)})", True, (255, 255, 255)),
+                     (start_x, panel_rect.y + 6))
+        for i in range(first_row, min(len(queue_list), first_row + rows)):
+            y_pos = panel_rect.y + QUEUE_HEADER_HEIGHT + (i - first_row) * ROW_STEP_Y
+            surface.blit(small_font.render(get_queue_entry_text(queue_list[i]), True, QUEUE_TEXT_COLOR), (start_x, y_pos))
+            box_x = end_x - CANCEL_BOX_MARGIN - CANCEL_BOX_SIZE
+            cancel_buttons.append((draw_cancel_box(surface, small_font, box_x, y_pos), i, q_type))
 
-    def render_half(queue_list, q_type, start_x):
-        for i, item in enumerate(queue_list):
-            y_pos = panel_rect.y + 70 + (i * ROW_STEP_Y)
-            surface.blit(small_font.render(get_queue_entry_text(item), True, QUEUE_TEXT_COLOR), (start_x, y_pos))
-            cancel_buttons.append((draw_cancel_box(surface, small_font, start_x + 185, y_pos), i, q_type))
-
-    render_half(target_province.get("building_queue", []), "building", panel_rect.x + 10)
-    render_half(target_province.get("unit_queue", []), "unit", panel_rect.x + 240)
+    render_half("Buildings", target_province.get("building_queue", []), "building",
+                panel_rect.x + 10, split_x)
+    render_half("Units", target_province.get("unit_queue", []), "unit", split_x + 10, panel_rect.right)
 
     return cancel_buttons
 

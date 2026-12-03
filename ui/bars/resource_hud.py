@@ -13,7 +13,7 @@ from ui.background_styles import RESOURCE_BAR_STYLES
 TOP_RESOURCES_X = 116
 TOP_RESOURCES_SPACING = 200
 
-# --- Full-width bar (Production / Orders / diplomacy sub-screens) ---
+# --- Full-width bar (Orders) ---
 BAR_HEIGHT = 60
 BAR_LINE_COLOR = (100, 100, 100)
 BAR_START_X = 50
@@ -34,14 +34,10 @@ def draw_top_resources(map_screen, surface):
 def draw_resource_bar(surface, map_screen, target_nation=None, start_x=None):
     """Draws the full-width resource bar pinned to the bottom of a sub-screen.
 
-    The Production and Orders screens both show this exact bar; keeping it
-    here means a tweak to its height or spacing lands on both at once instead
-    of the two copies drifting apart.
-
-    `start_x` overrides where the first resource is drawn -- Production and
-    Orders pass ui.bars.view_mode_buttons.RESOURCE_BAR_OFFSET_X so their copy
-    of the view-mode button row (drawn at the same bottom-left corner) doesn't
-    sit under the first entry or two.
+    `start_x` overrides where the first resource is drawn -- Orders passes
+    ui.bars.view_mode_buttons.RESOURCE_BAR_OFFSET_X so its copy of the
+    view-mode button row (drawn at the same bottom-left corner) doesn't sit
+    under the first entry or two.
     """
     bar_rect = pygame.Rect(0, c.SCREEN_HEIGHT - BAR_HEIGHT, c.SCREEN_WIDTH, BAR_HEIGHT)
     style = RESOURCE_BAR_STYLES["full_width"]

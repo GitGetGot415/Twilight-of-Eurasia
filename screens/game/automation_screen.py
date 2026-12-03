@@ -1,11 +1,8 @@
-import pygame
 import data.constants as c
 from data import queries
-from ui.widgets.ui_elements import Button, make_back_button
+from ui.widgets.ui_elements import Button
 from ui.rendering.font_manager import fonts
-from ui.navigation.screen import Screen
-from ui.background_styles import AUTOMATION_PANEL_STYLES
-from ui.bars import ui_bars
+from ui.navigation.screen import DockedPanelScreen
 from ui import sound_effects
 from map_logic.ai.automation_logic import (
     automate_player_construction, clear_player_construction,
@@ -25,24 +22,27 @@ AUTOMATION_OPTIONS = (
     ("Research", "research", automate_player_research, clear_player_research),
 )
 
-ROW_SPACING = 150
+# The panel docked on the left of the map (DockedPanelScreen): per option, its
+# name and then its three buttons in a row.
+PANEL_WIDTH = 480
+PAD = DockedPanelScreen.PAD
+ROW_TOP = DockedPanelScreen.CONTENT_TOP
+ROW_SPACING = 90
+BUTTON_OFFSET_Y = 30
+BUTTON_HEIGHT = 30
+BUTTON_GAP = 8
 
 
-class Automation_Screen(Screen):
-    PANEL_STYLE = AUTOMATION_PANEL_STYLES["main"]
-    PANEL_BORDER = c.COLOR_DIM_BORDER
-    PANEL_BORDER_WIDTH = 3
-    TITLE_PRESET = "title"
-    TITLE_Y_OFFSET = 20
+class Automation_Screen(DockedPanelScreen):
+    STATE = "AUTOMATION"
+    MENU_BUTTON = "btn_gp_automation"
+    PANEL_WIDTH = PANEL_WIDTH
+    PANEL_TITLE = "Automation Settings"
+    is_valid_player = False
 
-    def __init__(self, map_screen):
-        super().__init__()
-        # Dark red background
-        self.bg_color = (60, 20, 20)
-        self.map_screen = map_screen
-        self.player = map_screen.session.player_country
-        self.panel_rect = pygame.Rect(c.SCREEN_WIDTH//2 - 400, 100, 800, c.SCREEN_HEIGHT - 200)
-
+    def on_enter(self, app, previous):
+        self.open_panel(app.states["MAP"])
+        self.player = self.map_screen.session.player_country
         self.is_valid_player = self.player in self.map_screen.world.nation_data and self.player not in ["Spectator", "None", "Editor"]
 
         # Initialize automation state if not exists
@@ -54,21 +54,25 @@ class Automation_Screen(Screen):
         self.refresh_ui()
 
     def refresh_ui(self):
-        self.elements = [make_back_button(self.exit_screen, style="map")]
+        self.elements = [self.make_close_button()]
 
         if not self.is_valid_player:
             return
 
-        y_pos = self.panel_rect.y + 100
+        width = (self.panel_rect.width - 2 * PAD - 2 * BUTTON_GAP) // 3
+        x_positions = [self.panel_rect.x + PAD + column * (width + BUTTON_GAP) for column in range(3)]
+        y_pos = ROW_TOP + BUTTON_OFFSET_Y
         for name, key, auto_func, clear_func in AUTOMATION_OPTIONS:
             is_checked = self.map_screen.world.nation_data[self.player]["automation"].get(key, False)
             chk_col = "green" if is_checked else "grey"
-            btn_chk = Button(self.panel_rect.x + 50, y_pos, "automation_option", chk_col, "Automate Next Turn", lambda k=key: self.toggle_automation(k), font_preset="normal")
+            btn_chk = Button(x_positions[0], y_pos, (width, BUTTON_HEIGHT), chk_col, "Automate Next Turn", lambda k=key: self.toggle_automation(k), font_preset="button_small")
 
-            btn_clr = Button(self.panel_rect.x + 300, y_pos, "automation_option", "orange", "Clear", lambda f=clear_func: self.confirm_then(f, "Clear moves? This will refund/pause everything."), font_preset="normal")
+            btn_clr = Button(x_positions[1], y_pos, (width, BUTTON_HEIGHT), "orange", "Clear", lambda f=clear_func: self.confirm_then(f, "Clear moves? This will refund/pause everything."), font_preset="button_small")
 
-            btn_run = Button(self.panel_rect.x + 550, y_pos, "automation_option", "blue", "Automate This Turn", lambda f=auto_func: self.confirm_then(f, "Automate this turn? May overwrite your current queue/moves."), font_preset="normal")
+            btn_run = Button(x_positions[2], y_pos, (width, BUTTON_HEIGHT), "blue", "Automate This Turn", lambda f=auto_func: self.confirm_then(f, "Automate this turn? May overwrite your current queue/moves."), font_preset="button_small")
 
+            for button in (btn_chk, btn_clr, btn_run):
+                button.fit_text = True
             self.elements.extend([btn_chk, btn_clr, btn_run])
             y_pos += ROW_SPACING
 
@@ -76,6 +80,8 @@ class Automation_Screen(Screen):
         if self.is_valid_player:
             val = self.map_screen.world.nation_data[self.player]["automation"].get(key, False)
             self.map_screen.world.nation_data[self.player]["automation"][key] = not val
+            # The menu button counts the options turned on.
+            self.refresh_menu_row()
             self.refresh_ui()
 
     def confirm_then(self, action, question):
@@ -103,17 +109,15 @@ class Automation_Screen(Screen):
         ask_yes_no("Automation", question, answered)
 
     def additional_draw(self, surface):
-        ui_bars.draw_screen_panel(surface, self, "Automation Settings")
-
         if not self.is_valid_player:
             msg_font = fonts.get("normal")
             msg_surf = msg_font.render("Automation is not available in Spectator Mode.", True, (255, 150, 150))
-            surface.blit(msg_surf, (self.panel_rect.centerx - msg_surf.get_width()//2, self.panel_rect.centery))
+            surface.blit(msg_surf, (self.panel_rect.x + PAD, ROW_TOP))
             return
 
-        normal_font = fonts.get("normal")
-        y_pos = self.panel_rect.y + 70
+        heading_font = fonts.get("heading2")
+        y_pos = ROW_TOP
         for name, _key, _auto, _clear in AUTOMATION_OPTIONS:
-            lbl_surf = normal_font.render(name, True, c.UI_TEXT_LIGHT)
-            surface.blit(lbl_surf, (self.panel_rect.centerx - lbl_surf.get_width()//2, y_pos))
+            lbl_surf = heading_font.render(name, True, c.UI_TEXT_LIGHT)
+            surface.blit(lbl_surf, (self.panel_rect.x + PAD, y_pos))
             y_pos += ROW_SPACING

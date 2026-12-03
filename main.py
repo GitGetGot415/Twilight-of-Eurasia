@@ -55,7 +55,7 @@ def _import_project_modules():
     global BattleEditorScreen
     global Research_Screen, FocusTreeScreen, Economy_Screen, Production_Screen
     global Country_Select_Screen
-    global Faction_Screen, Faction_Territories_Screen, Puppets_Screen
+    global Faction_Screen, Faction_Territories_Screen, Puppets_Screen, Automation_Screen
 
     # A frozen build keeps its assets next to the executable.
     if getattr(sys, 'frozen', False):
@@ -97,6 +97,7 @@ def _import_project_modules():
     from screens.game.production import Production_Screen
     from screens.game.faction import Faction_Screen, Faction_Territories_Screen
     from screens.game.puppets_screen import Puppets_Screen
+    from screens.game.automation_screen import Automation_Screen
 
     pygame.display.set_caption(c.GAME_TITLE)
 
@@ -255,6 +256,7 @@ class Controller:
             "COUNTRY_SELECT": Country_Select_Screen(),
             "FACTION": Faction_Screen(),
             "PUPPETS": Puppets_Screen(),
+            "AUTOMATION": Automation_Screen(),
             "FACTION_TERRITORIES": Faction_Territories_Screen(),
         }
         self.active_state = self.states["MENU"]

@@ -1,7 +1,8 @@
 import math
 
 import pygame
-from ui.navigation.screen import Screen, ScreenLayer
+from ui.navigation.screen import DockedPanelScreen, ScreenLayer
+from ui.panels import dock
 import data.constants as c
 from ui.widgets import ui_elements
 from ui.widgets.ui_elements import (Button, draw_resource_string, draw_combat_stats, draw_bombardment_stats,
@@ -11,7 +12,7 @@ from ui.rendering import symbol_loader
 from data import queries, research_display
 from ui.bars import ui_bars
 from ui.background_styles import RESEARCH_PANEL_STYLES
-from ui.widgets.text_utils import wrap_text
+from ui.widgets.text_utils import fit_text, wrap_text
 from ui.dialogs.list_select_screen import ListSelectScreen
 from ui.navigation.modal_screen import ModalScreen
 from ui.navigation.screen_runner import _run_pygame_sub_screen
@@ -27,16 +28,16 @@ MAX_RESEARCH_TURN_SIMULATION = 5000
 # ==========================================
 
 LARGE_ICON_BUILDING_GROUPS = ["industry", "recruitment"]
-EXIT_BTN_POS = (20, 10)
-CATEGORY_BTN_START_X = 180
-CATEGORY_BTN_GAP = 5
-CATEGORY_BTN_RIGHT_MARGIN = 20
-CATEGORY_BTN_Y = 10
 
-HEADER_HEIGHT = 70
-HEADER_TITLE_Y = 75
-HEADER_OUTPUT_Y = 85
-HEADER_OUTPUT_MARGIN_X = 30
+# The panel docked on the left of the map (DockedPanelScreen). The header row
+# holds the title, the research output and the close button.
+PANEL_WIDTH = 780
+PANEL_PAD = DockedPanelScreen.PAD
+HEADER_OUTPUT_GAP = 12        # Between the output and the close button
+CATEGORY_BTN_GAP = 5
+CATEGORY_BTN_HEIGHT = 30
+CATEGORY_BTN_Y = DockedPanelScreen.CONTENT_TOP
+
 RESEARCH_BREAKDOWN_PADDING = 8
 RESEARCH_BREAKDOWN_GAP = 14
 RESEARCH_BREAKDOWN_LABELS = {
@@ -44,35 +45,31 @@ RESEARCH_BREAKDOWN_LABELS = {
     "funding": "Research funding",
 }
 
-TIMELINE_AXIS_Y = 180
+# Active research slots, side by side in a strip under the categories, as in HoI4.
+SLOTS_Y = CATEGORY_BTN_Y + CATEGORY_BTN_HEIGHT + 6
+SLOTS_HEIGHT = 40
+SLOT_GAP = 6
+SLOT_TEXT_PAD = 6
+SPECTATOR_HELP_LINES = ("EDIT COUNTRY RESEARCH:", "Click a tech to add it and its prerequisites.",
+                        "Click researched tech to remove it and dependents.",
+                        "Exit opens Save, Don't save, or Go back.")
+
+# The timeline below the slots. research_display.json places the node rows for
+# an axis at y 180, so they move down with the axis.
+TIMELINE_TOP = SLOTS_Y + SLOTS_HEIGHT
+TIMELINE_AXIS_Y = 246
+NODE_ROW_OFFSET_Y = TIMELINE_AXIS_Y - 180
 TIMELINE_TICK_HALF = 10
 TIMELINE_YEAR_LABEL_OFFSET_Y = -40
 TIMELINE_YEAR_PADDING = 5     # Extra years drawn either side of the viewport
 RESEARCH_LAYOUT = research_display.get_config()["layout"]
 NODE_ROW_HALF_HEIGHT = RESEARCH_LAYOUT["row_center_offset"]
 
-# Horizontal scrollbar spanning the full width along the very bottom of the
-# screen, letting the whole 1990 - 2010 timeline be dragged at once.
+# Horizontal scrollbar along the bottom of the panel, letting the whole
+# 1990 - 2010 timeline be dragged at once.
 HSCROLLBAR_HEIGHT = 16
 HSCROLLBAR_MARGIN_X = 20
 HSCROLLBAR_MARGIN_BOTTOM = 8
-
-# Active research slots box, bottom-left over the timeline. Sits above the
-# scrollbar's footprint (height + bottom margin) plus a small gap, so its
-# whole box is shifted up rather than merely clipped at the bottom.
-HUD_SLOT_STEP_Y = 25
-HUD_BASE_HEIGHT = 80
-HUD_X = 20
-HUD_WIDTH = 400
-HUD_BOTTOM_PAD = 20
-HUD_SCROLLBAR_CLEARANCE = HSCROLLBAR_HEIGHT + HSCROLLBAR_MARGIN_BOTTOM + 10
-HUD_TITLE_X = 30
-HUD_TITLE_OFFSET_Y = 10
-HUD_SLOT_TEXT_X = 40
-HUD_FIRST_SLOT_OFFSET_Y = 40
-SPECTATOR_HELP_LINES = ("EDIT COUNTRY RESEARCH:", "Click a tech to add it and its prerequisites.",
-                        "Click researched tech to remove it and dependents.",
-                        "Exit opens Save, Don't save, or Go back.")
 
 # Tech detail modal
 MODAL_WIDTH = 800
@@ -99,11 +96,10 @@ MODAL_ACTION_BTN_X = 50
 MODAL_CANCEL_BTN_X = 650
 
 # Completed-tech text list
-COMPLETED_START_Y = 150
+COMPLETED_START_Y = SLOTS_Y
 COMPLETED_COLUMN_WIDTH = 320
-COMPLETED_START_X = 10
 COMPLETED_HEADER_STEP_Y = 40
-COMPLETED_ROW_STEP_Y = 28
+COMPLETED_ROW_STEP_Y = 24
 COMPLETED_INDENT_X = 10
 COMPLETED_RIGHT_MARGIN = 10
 
@@ -475,15 +471,15 @@ class ResearchDetailsScreen(ModalScreen):
             y_off += self.modal_entity_padding
 
 
-class Research_Screen(Screen):
-    back_state = "MAP"
+class Research_Screen(DockedPanelScreen):
+    STATE = "RESEARCH"
+    MENU_BUTTON = "btn_gp_rd"
+    PANEL_WIDTH = PANEL_WIDTH
     picking_node = False
     initial_node = None
 
     def __init__(self):
         super().__init__()
-        self.bg_color = (20, 20, 30)
-        self.map_screen = None
         self.spectator_research_mode = "VIEW"
         self.spectator_draft = None
         self.research_edit_original = None
@@ -506,7 +502,8 @@ class Research_Screen(Screen):
         self.scroll_x = 0
         self.min_scroll_x = self.max_scroll_x = 0
         self.pixels_per_year = RESEARCH_LAYOUT["pixels_per_year"]
-        self.timeline_scroll.content_rect = pygame.Rect(0, HEADER_HEIGHT, c.SCREEN_WIDTH, c.SCREEN_HEIGHT - HEADER_HEIGHT)
+        self.timeline_scroll.content_rect = pygame.Rect(self.panel_rect.x, TIMELINE_TOP, self.panel_rect.width,
+                                                        self.panel_rect.bottom - TIMELINE_TOP)
 
         self.setup_nodes()
 
@@ -545,11 +542,10 @@ class Research_Screen(Screen):
                     and queries.can_edit_country_research(self.map_screen, self.subject))
         return self.subject == self.map_screen.session.player_country
 
-    def handle_events(self, events):
-        for event in events:
-            for el in self.elements:
-                el.handle_event(event)
-            self.additional_events(event)
+    def get_panel_title(self):
+        if not self.map_screen or self.subject == self.map_screen.session.player_country:
+            return "Research"
+        return f"{queries.get_country_display_name(self.subject, self.map_screen.world.nation_data)} Research"
 
     def setup_nodes(self):
         """Dynamically positions nodes based on their associated year."""
@@ -580,29 +576,24 @@ class Research_Screen(Screen):
                         "key": tech_key,
                         "lvl": lvl,
                         "year": year,
-                        "base_y": row_y
+                        "base_y": row_y + NODE_ROW_OFFSET_Y
                     })
 
-    def hud_slots_rect(self):
-        """Screen-space rect of the ACTIVE RESEARCH SLOTS box drawn over the timeline."""
-        hud_height = HUD_BASE_HEIGHT + (c.RESEARCH_SLOTS * HUD_SLOT_STEP_Y)
-        if self.editing_research_levels:
-            hud_height = max(hud_height, HUD_TITLE_OFFSET_Y + len(SPECTATOR_HELP_LINES) * HUD_SLOT_STEP_Y + HUD_BOTTOM_PAD)
-        top_y = c.SCREEN_HEIGHT - hud_height - HUD_SCROLLBAR_CLEARANCE
-        return pygame.Rect(HUD_X, top_y, HUD_WIDTH, hud_height - HUD_BOTTOM_PAD)
+    def slots_rect(self):
+        """The strip of active research slots under the categories."""
+        return pygame.Rect(self.panel_rect.x + PANEL_PAD, SLOTS_Y,
+                           self.panel_rect.width - 2 * PANEL_PAD, SLOTS_HEIGHT)
 
     def _sync_tech_node_positions(self):
-        """Slides tech-node buttons with the timeline scroll. They stay visible
-        (ResearchHudOverlay draws the slots box over them once they slide behind
-        it -- tall nodes like railroad guns/landkreuzers can reach that corner)
-        but a click only registers while clear of the HUD, so no sfx sneaks through."""
-        hud_rect = self.hud_slots_rect()
+        """Slides tech-node buttons with the timeline scroll. A node partly past
+        the panel's edge stays visible, clipped, but a click only registers on
+        the part inside the timeline, so no sfx sneaks through."""
+        timeline = self.timeline_scroll.content_rect
         for el in self.elements:
             if getattr(el, 'is_tech_node', False):
                 el.rect.x = el.base_x + self.scroll_x
-                # Checked against the click position, not the whole button rect, so the
-                # still-visible sliver of a node only partly behind the HUD stays clickable.
-                el.click_guard = lambda hr=hud_rect: not hr.collidepoint(pygame.mouse.get_pos())
+                # Checked against the click position, not the whole button rect.
+                el.click_guard = lambda: timeline.collidepoint(pygame.mouse.get_pos())
 
     def update(self):
         super().update()
@@ -734,14 +725,14 @@ class Research_Screen(Screen):
         """Screen x of a year on the timeline. The node buttons position
         themselves before the scroll offset is applied, hence the flag."""
         current_year = self.map_screen.world.time_manager.year
-        x = (year - current_year) * self.pixels_per_year + (c.SCREEN_WIDTH // 2)
+        x = (year - current_year) * self.pixels_per_year + self.panel_rect.centerx
         return x + self.scroll_x if include_scroll else x
 
     def tech_cost(self, tech_key):
         return self.tech_tree.get(tech_key, {}).get("cost", DEFAULT_TECH_COST)
 
     def start_research(self, map_ref):
-        self.map_screen = map_ref
+        self.open_panel(map_ref)
         # Picker modes are display state. Old saves and direct callers default to View.
         self.spectator_research_mode = "VIEW" if self.picking_node else map_ref.viewing_research_mode
         self.done = False
@@ -793,46 +784,38 @@ class Research_Screen(Screen):
         res_levels = player_data.setdefault("research", {})
         queue = player_data.setdefault("research_queue", [])
         self.cache_header()
-        
-        self.elements.append(Button(*EXIT_BTN_POS, "small", "red", "Cancel" if self.picking_node else "Exit",
-                                    self.exit_screen, sound_kind="back"))
 
-        category_width, category_height = c.SIZES["medium"]
-        available_width = c.SCREEN_WIDTH - CATEGORY_BTN_START_X - CATEGORY_BTN_RIGHT_MARGIN
-        category_width = min(category_width,
-                             (available_width - CATEGORY_BTN_GAP * (len(self.categories) - 1)) // len(self.categories))
+        self.elements.append(self.make_close_button())
+
+        left = self.panel_rect.x + PANEL_PAD
+        available_width = self.panel_rect.width - 2 * PANEL_PAD
+        category_width = (available_width - CATEGORY_BTN_GAP * (len(self.categories) - 1)) // len(self.categories)
         for i, cat in enumerate(self.categories):
-            self.elements.append(make_choice_button(
-                CATEGORY_BTN_START_X + i * (category_width + CATEGORY_BTN_GAP), CATEGORY_BTN_Y,
-                (category_width, category_height), cat, self.current_category == cat,
-                lambda c=cat: self.set_category(c), sound_kind="select_category"))
+            button = make_choice_button(
+                left + i * (category_width + CATEGORY_BTN_GAP), CATEGORY_BTN_Y,
+                (category_width, CATEGORY_BTN_HEIGHT), cat, self.current_category == cat,
+                lambda c=cat: self.set_category(c), sound_kind="select_category", font_preset="button_small")
+            button.fit_text = True
+            self.elements.append(button)
 
         if self.current_category == "COMPLETED":
             self.cache_completed_text_list(res_levels)
         else:
             self.draw_tech_nodes(res_levels, queue)
             self.cache_connections(res_levels)
-            # Drawn last so it covers any tech-node button still sliding past it.
-            if not self.picking_node:
-                self.elements.append(ScreenLayer(self, "draw_hud_slots"))
             self.elements.append(ScreenLayer(self, "draw_timeline_scrollbar"))
             self._sync_tech_node_positions()
 
     def cache_header(self):
-        """Prepare the country title, output, and editor instructions after changes."""
-        font = fonts.get("heading1")
-        category = self.current_category
-        name = queries.get_country_display_name(self.subject, self.map_screen.world.nation_data)
-        prefix = f"{name} -- " if self.subject != self.map_screen.session.player_country else ""
-        self.header_title_surface = font.render(f"{prefix}VIEWING: {category}", True, (255, 255, 255))
+        """Prepare the output and editor instructions after changes."""
         self.header_output_rect = None
         if self.editing_research_levels:
-            hud_font = fonts.get("button")
-            lines = SPECTATOR_HELP_LINES
+            # Two lines in each half of the slots strip.
+            font = fonts.get("small")
+            width = (self.slots_rect().width - SLOT_GAP) // 2 - 2 * SLOT_TEXT_PAD
             self.editor_help_surfaces = []
-            width = HUD_WIDTH - (HUD_TITLE_X - HUD_X) * 2
-            for line in lines:
-                rendered = hud_font.render(line, True, c.UI_TEXT_LIGHT)
+            for line in SPECTATOR_HELP_LINES:
+                rendered = font.render(line, True, c.UI_TEXT_LIGHT)
                 if rendered.get_width() > width:
                     height = max(1, round(rendered.get_height() * width / rendered.get_width()))
                     rendered = pygame.transform.smoothscale(rendered, (width, height))
@@ -840,8 +823,11 @@ class Research_Screen(Screen):
         else:
             breakdown = queries.get_projected_research_breakdown(self.map_screen, self.subject)
             points = max(0, sum(breakdown.values()))
-            self.header_output_surface = font.render(f"RESEARCH: {points:,.2f} pts/turn", True, (0, 255, 255))
-            self.header_output_rect = self.header_output_surface.get_rect(topright=(c.SCREEN_WIDTH - HEADER_OUTPUT_MARGIN_X, HEADER_OUTPUT_Y))
+            self.header_output_surface = fonts.get("normal").render(
+                f"{points:,.2f} pts/turn", True, (0, 255, 255))
+            close_left = self.panel_rect.right - PANEL_PAD - dock.CLOSE_SIZE[0]
+            self.header_output_rect = self.header_output_surface.get_rect(
+                midright=(close_left - HEADER_OUTPUT_GAP, dock.TAB_Y + dock.CLOSE_SIZE[1] // 2))
             self.header_breakdown_surface = self._render_research_breakdown(breakdown)
 
     def _render_research_breakdown(self, breakdown):
@@ -1090,11 +1076,13 @@ class Research_Screen(Screen):
         current_year = self.map_screen.world.time_manager.year
         axis_y = TIMELINE_AXIS_Y
 
-        pygame.draw.line(surface, (150, 150, 150), (0, axis_y), (c.SCREEN_WIDTH, axis_y), 3)
+        panel = self.panel_rect
+        pygame.draw.line(surface, (150, 150, 150), (panel.left, axis_y), (panel.right, axis_y), 3)
         year_font = fonts.get("heading2")
 
-        start_year = int((-self.scroll_x - (c.SCREEN_WIDTH // 2)) / self.pixels_per_year) + current_year - TIMELINE_YEAR_PADDING
-        end_year = int((c.SCREEN_WIDTH - self.scroll_x - (c.SCREEN_WIDTH // 2)) / self.pixels_per_year) + current_year + TIMELINE_YEAR_PADDING
+        half_width = panel.width // 2
+        start_year = int((-self.scroll_x - half_width) / self.pixels_per_year) + current_year - TIMELINE_YEAR_PADDING
+        end_year = int((half_width - self.scroll_x) / self.pixels_per_year) + current_year + TIMELINE_YEAR_PADDING
 
         # --- Clamp the visual tick marks ---
         start_year = max(c.START_YEAR, start_year)
@@ -1181,40 +1169,51 @@ class Research_Screen(Screen):
             if arrow:
                 pygame.draw.polygon(surface, color, [(x + self.scroll_x, y) for x, y in arrow])
 
-    def draw_hud_slots(self, surface):
-        hud_rect = self.hud_slots_rect()
+    def draw_slots(self, surface):
+        """One box per active research slot, side by side; the editor's help in edit mode."""
+        strip = self.slots_rect()
         style = RESEARCH_PANEL_STYLES["slots"]
-        ui_elements.draw_pixel_panel(surface, hud_rect, style["color"], (200, 200, 200),
-                                     gradient_strength=style["gradient_strength"])
+        line_font = fonts.get("small")
+        line_h = line_font.get_linesize()
+        text_top = strip.top + (strip.height - 2 * line_h) // 2
         if self.editing_research_levels:
-            for index, rendered in enumerate(self.editor_help_surfaces):
-                surface.blit(rendered, (HUD_TITLE_X, hud_rect.top + HUD_TITLE_OFFSET_Y + index * HUD_SLOT_STEP_Y))
-            return
-        hud_font = fonts.get("button")
-        surface.blit(hud_font.render("ACTIVE RESEARCH SLOTS:", True, (255, 255, 0)), (HUD_TITLE_X, hud_rect.top + HUD_TITLE_OFFSET_Y))
+            halves = 2
+            lines = [self.editor_help_surfaces[i:i + 2] for i in range(0, len(self.editor_help_surfaces), 2)]
+        else:
+            halves = c.RESEARCH_SLOTS
+            lines = []
+            queue = self.subject_data.get("research_queue", [])
+            for i in range(c.RESEARCH_SLOTS):
+                if i < len(queue):
+                    p = queue[i]
+                    tech_name = queries.get_tech_display_name(p['tech_name'])
+                    pts_left = p.get('points_remaining', 0)
+                    total_cost = self.tech_cost(p['tech_name'])
+                    progress_pct = int((1 - (pts_left / total_cost)) * 100)
+                    texts = ((tech_name, c.COLOR_SUCCESS_GREEN),
+                             (f"{pts_left} pts left | {progress_pct}%", c.UI_TEXT_LIGHT))
+                else:
+                    texts = ((f"Slot {i + 1}", c.UI_TEXT_MUTED), ("[EMPTY]", c.UI_TEXT_MUTED))
+                lines.append(texts)
 
-        queue = self.subject_data.get("research_queue", [])
-        for i in range(c.RESEARCH_SLOTS):
-            y_off = hud_rect.top + HUD_FIRST_SLOT_OFFSET_Y + (i * HUD_SLOT_STEP_Y)
-            if i < len(queue):
-                p = queue[i]
-                tech_name = queries.get_tech_display_name(p['tech_name'])
-                pts_left = p.get('points_remaining', 0)
-                total_cost = self.tech_cost(p['tech_name'])
-                progress_pct = int((1 - (pts_left / total_cost)) * 100)
-                
-                txt = f"Slot {i+1}: {tech_name} ({pts_left} pts left | {progress_pct}%)"
-                surface.blit(hud_font.render(txt, True, c.COLOR_SUCCESS_GREEN), (HUD_SLOT_TEXT_X, y_off))
-            else:
-                surface.blit(hud_font.render(f"Slot {i+1}: [EMPTY]", True, c.UI_TEXT_MUTED), (HUD_SLOT_TEXT_X, y_off))
+        box_w = (strip.width - SLOT_GAP * (halves - 1)) // halves
+        for i in range(halves):
+            box = pygame.Rect(strip.x + i * (box_w + SLOT_GAP), strip.y, box_w, strip.height)
+            ui_elements.draw_pixel_panel(surface, box, style["color"], (200, 200, 200),
+                                         gradient_strength=style["gradient_strength"])
+            for row, line in enumerate(lines[i] if i < len(lines) else ()):
+                if isinstance(line, tuple):
+                    text, color = line
+                    line = line_font.render(fit_text(text, line_font, box_w - 2 * SLOT_TEXT_PAD), True, color)
+                surface.blit(line, (box.x + SLOT_TEXT_PAD, text_top + row * line_h))
 
     def draw_timeline_scrollbar(self, surface):
-        """Full-width scrollbar along the very bottom of the screen, so the
-        entire 1990 - 2010 timeline can be dragged in one go instead
+        """Scrollbar along the bottom of the panel, so the entire
+        1990 - 2010 timeline can be dragged in one go instead
         of only via the wheel or a drag on the (much narrower) node area."""
-        track_x = HSCROLLBAR_MARGIN_X
+        track_x = self.panel_rect.x + HSCROLLBAR_MARGIN_X
         track_y = c.SCREEN_HEIGHT - HSCROLLBAR_MARGIN_BOTTOM - HSCROLLBAR_HEIGHT
-        track_w = c.SCREEN_WIDTH - (2 * HSCROLLBAR_MARGIN_X)
+        track_w = self.panel_rect.width - (2 * HSCROLLBAR_MARGIN_X)
 
         # See snap_timeline_scroll for why this is negated/swapped.
         self.timeline_scroll.track, self.timeline_scroll.handle = ui_bars.draw_standard_scrollbar_horizontal(
@@ -1224,7 +1223,7 @@ class Research_Screen(Screen):
     def cache_completed_text_list(self, res_levels):
         """Lay out the completed overview at the input/state boundary."""
         self.completed_text_surfaces = []
-        text_font = fonts.get("button")
+        text_font = fonts.get("small")
         label_font = fonts.get("heading2")
         
         organized = {cat: [] for cat in self.categories if cat != "COMPLETED"}
@@ -1233,8 +1232,9 @@ class Research_Screen(Screen):
             lvl = res_levels.get(tech_id, 0)
             organized[cat].append((tech_id, lvl, data["max_lvl"]))
 
+        start_x = self.panel_rect.x + PANEL_PAD
         column_width = min(COMPLETED_COLUMN_WIDTH,
-                           (c.SCREEN_WIDTH - COMPLETED_START_X - COMPLETED_RIGHT_MARGIN) // max(1, len(organized)))
+                           (self.panel_rect.right - start_x - COMPLETED_RIGHT_MARGIN) // max(1, len(organized)))
 
         def cache_text(text, font, color, x, y, width):
             rendered = font.render(text, True, color)
@@ -1244,7 +1244,7 @@ class Research_Screen(Screen):
             self.completed_text_surfaces.append((rendered, (x, y)))
 
         for i, (cat_name, techs) in enumerate(organized.items()):
-            curr_x = COMPLETED_START_X + (i * column_width)
+            curr_x = start_x + (i * column_width)
             curr_y = COMPLETED_START_Y
             
             cache_text(cat_name, label_font, c.COLOR_GOLD_HIGHLIGHT, curr_x, curr_y,
@@ -1288,27 +1288,16 @@ class Research_Screen(Screen):
     def additional_draw(self, surface):
         if not self.map_screen: return
         
-        # --- Axis Rendering ---
-        self.draw_timeline_axis(surface)
-        
-        # --- Standard Header ---
-        ui_elements.draw_pixel_background(surface, pygame.Rect(0, 0, c.SCREEN_WIDTH, HEADER_HEIGHT),
-                                          RESEARCH_PANEL_STYLES["header"])
-        pygame.draw.line(surface, (200, 200, 200), (0, HEADER_HEIGHT), (c.SCREEN_WIDTH, HEADER_HEIGHT), 2)
-
-        ts = self.header_title_surface
-        surface.blit(ts, (c.SCREEN_WIDTH//2 - ts.get_width()//2, HEADER_TITLE_Y))
-
         if self.header_output_rect is not None:
             surface.blit(self.header_output_surface, self.header_output_rect)
 
         if self.current_category == "COMPLETED":
             self.render_completed_text_list(surface)
         else:
+            if not self.picking_node:
+                self.draw_slots(surface)
+            self.draw_timeline_axis(surface)
             self.draw_connections(surface)
-
-        # ACTIVE RESEARCH SLOTS is now drawn by ResearchHudOverlay (appended last
-        # in refresh_ui), so it renders on top of any scrolled tech-node button.
 
     def draw(self, surface):
         super().draw(surface)

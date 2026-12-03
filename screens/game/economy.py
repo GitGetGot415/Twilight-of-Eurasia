@@ -1,8 +1,8 @@
 import pygame
-from ui.navigation.screen import Screen
+from ui.navigation.screen import DockedPanelScreen
 import data.constants as c
-from ui.bars import ui_bars
-from ui.widgets.ui_elements import Button, Slider, make_back_button
+from ui.widgets.ui_elements import Button, Slider
+from ui.widgets.text_utils import fit_text, wrap_text
 from ui.rendering.font_manager import fonts
 from data import queries
 from ui.widgets.table_screen import TableScreen, TableColumn
@@ -16,22 +16,26 @@ from ui.navigation import screen_runner
 # LAYOUT
 # ==========================================
 
-TITLE_Y = 40
-EXPENSES_BTN_OFFSET_X = 120 # Measured in from the right edge
+# The panel docked on the left of the map (DockedPanelScreen).
+PANEL_WIDTH = 480
+PAD = DockedPanelScreen.PAD
+EXPENSES_BTN_SIZE = (100, 28)
+EXPENSES_BTN_GAP = 8          # Between the Expenses and close buttons
 
-# Resource rows
-ROW_START_Y = 120
-ROW_STEP_Y = 120
-ROW_WIDTH = 1200
-ROW_HEIGHT = 100
+# Resource blocks: amount and net, income and upkeep, then the income details
+ROW_START_Y = DockedPanelScreen.CONTENT_TOP
+ROW_STEP_Y = 116
+ROW_HEIGHT = 108
+ROW_TEXT_PAD = 8
+DETAIL_MAX_LINES = 2
 
 # Sliders below the rows
-SLIDER_WIDTH = 400
-CONSCRIPTION_SLIDER_Y = 530
+SLIDER_WIDTH = 300
+CONSCRIPTION_SLIDER_Y = ROW_START_Y + 3 * ROW_STEP_Y + 30
 CONVERSION_SLIDER_Y = CONSCRIPTION_SLIDER_Y + 70
 RESEARCH_FUNDING_SLIDER_Y = CONVERSION_SLIDER_Y + 70
 SLIDER_CAPTION_OFFSET_Y = 25
-SLIDER_SIDE_CAPTION_GAP = 20
+SLIDER_SIDE_CAPTION_GAP = 12
 
 CONSCRIPTION_DAMAGE_COLOR_STOPS = (
     (0.0, c.UI_ACCENT_BLUE),
@@ -145,34 +149,38 @@ class ExpensesTableScreen(TableScreen):
                                         color, label, lambda value=grouped: self.set_grouped(value),
                                         font_preset="button_small"))
 
-class Economy_Screen(Screen):
-    back_state = "MAP"
+class Economy_Screen(DockedPanelScreen):
+    STATE = "ECONOMY"
+    MENU_BUTTON = "btn_gp_econ"
+    PANEL_WIDTH = PANEL_WIDTH
+    PANEL_TITLE = "National Economy"
 
     def __init__(self):
         super().__init__()
-        self.bg_color = (30, 35, 40)
-        self.map_screen = None
         self.econ_cache = None
 
     def on_enter(self, app, previous):
         self.start_economy(app.states["MAP"])
 
     def start_economy(self, map_ref):
-        self.map_screen = map_ref
+        self.open_panel(map_ref)
         self.refresh_ui()
 
     def refresh_ui(self):
-        self.elements = [make_back_button(self.exit_screen)]
-        
+        close = self.make_close_button()
+        self.elements = [close]
+
         p_data = self.map_screen.world.nation_data.get(self.map_screen.session.player_country)
         if p_data is None:
             return
-        # Expenses button positioned in the top right corner
-        btn_expenses = Button(c.SCREEN_WIDTH - EXPENSES_BTN_OFFSET_X, c.BACK_BTN_TOPLEFT[1], "small", "orange", "Expenses", self.open_expenses_table, sound_kind=None)
+        # Expenses sits beside the close button
+        btn_expenses = Button(close.rect.x - EXPENSES_BTN_GAP - EXPENSES_BTN_SIZE[0], close.rect.y,
+                              EXPENSES_BTN_SIZE, "orange", "Expenses", self.open_expenses_table,
+                              font_preset="button_small", sound_kind=None)
         self.elements.append(btn_expenses)
         # Sliders below the resource rows
         max_conversion = queries.get_max_fuel_conversion(p_data)
-        slider_x = c.SCREEN_WIDTH // 2 - SLIDER_WIDTH // 2
+        slider_x = self.panel_rect.x + PAD
         conscription = Slider(slider_x, CONSCRIPTION_SLIDER_Y, SLIDER_WIDTH, "Conscription (Keep Manpower %)", queries.get_conscription_rate(p_data), self.set_conscription, click_track=True)
         self.conscription_slider = conscription
         conversion = Slider(slider_x, CONVERSION_SLIDER_Y, SLIDER_WIDTH, "Convert % Mats to Fuel", queries.get_fuel_conversion_rate(p_data, max_conversion=max_conversion), self.set_conversion, visual_max=c.MAX_CONVERSION_SLIDER_VAL, allowed_max=max_conversion, click_track=True)
@@ -192,7 +200,9 @@ class Economy_Screen(Screen):
             caption = "No Materials income"
         else:
             caption = f"Materials budget {format_amount(spent)}   |   Bonus research +{bonus:,.2f} pts/turn"
-        self.research_funding_caption = fonts.get("normal").render(caption, True, c.COLOR_GOLD_HIGHLIGHT)
+        font = fonts.get("small")
+        self.research_funding_caption = font.render(fit_text(caption, font, self.panel_rect.width - 2 * PAD),
+                                                    True, c.COLOR_GOLD_HIGHLIGHT)
         bonus = queries.get_conscription_damage_bonus(country)
         self.conscription_damage_caption = f"dmg modifier: +{bonus:.2%}"
         self.conscription_damage_color = conscription_damage_color(bonus)
@@ -219,45 +229,47 @@ class Economy_Screen(Screen):
 
     def additional_draw(self, surface):
         if not self.map_screen or self.econ_cache is None: return
-        
-        ui_bars.draw_centered_title(surface, "National Economy", TITLE_Y)
 
         total_inc, upkeep, breakdown = self.econ_cache
 
-        font_large = fonts.get("heading1")
-        font_med = fonts.get("heading2")
-        font_small = fonts.get("normal")
-        
+        font_large = fonts.get("heading2")
+        font_med = fonts.get("normal")
+        font_small = fonts.get("small")
+
         y_offset = ROW_START_Y
         resources = [
             ("manpower", "Manpower", self.map_screen.player_manpower, c.COLOR_RESOURCE_MANPOWER),
             ("materials", "Materials", self.map_screen.player_materials, c.COLOR_RESOURCE_MATERIALS),
             ("fuel", "Fuel", self.map_screen.player_fuel, c.COLOR_RESOURCE_FUEL)
         ]
-        
+
         for res_key, name, current, color in resources:
             inc = total_inc[res_key]
             exp = upkeep[res_key]
-            
-            # Row Background (Made taller to fit details)
-            row_rect = pygame.Rect(c.SCREEN_WIDTH // 2 - ROW_WIDTH // 2, y_offset, ROW_WIDTH, ROW_HEIGHT)
+
+            row_rect = pygame.Rect(self.panel_rect.x + PAD, y_offset, self.panel_rect.width - 2 * PAD, ROW_HEIGHT)
             style = ECONOMY_PANEL_STYLES["resource"]
             ui_elements.draw_pixel_panel(surface, row_rect, style["color"], (100, 100, 100),
                                          border_width=1, gradient_strength=style["gradient_strength"])
-            
-            # Current Resource Amount
-            surface.blit(font_large.render(f"{name}: {format_amount(current)}", True, color), (row_rect.x + 20, row_rect.y + 15))
+            inner_width = row_rect.width - 2 * ROW_TEXT_PAD
+            x = row_rect.x + ROW_TEXT_PAD
+            y = row_rect.y + ROW_TEXT_PAD
 
-            main_breakdown = (f"Total Income: {format_amount(inc, signed=True)}   |   Upkeep: -{format_amount(exp)}   |   "
-                              f"Net: {format_amount(inc - exp, signed=True)}")
-            detail_breakdown = income_detail_text(breakdown[res_key])
+            # Current amount, and the net change at the right
+            surface.blit(font_large.render(f"{name}: {format_amount(current)}", True, color), (x, y))
+            net = font_large.render(f"Net: {format_amount(inc - exp, signed=True)}", True, c.UI_TEXT_LIGHT)
+            surface.blit(net, net.get_rect(topright=(row_rect.right - ROW_TEXT_PAD, y)))
+            y += font_large.get_linesize()
 
-            # Stats Breakdown (Main)
-            surface.blit(font_med.render(main_breakdown, True, c.UI_TEXT_LIGHT), (row_rect.x + 350, row_rect.y + 18))
-            
-            # Detailed Breakdown
-            surface.blit(font_small.render(detail_breakdown, True, c.UI_TEXT_MUTED), (row_rect.x + 0, row_rect.y + 60))
-            
+            main_breakdown = f"Total Income: {format_amount(inc, signed=True)}   |   Upkeep: -{format_amount(exp)}"
+            surface.blit(font_med.render(fit_text(main_breakdown, font_med, inner_width), True, c.UI_TEXT_LIGHT), (x, y))
+            y += font_med.get_linesize() + 2
+
+            for line in wrap_text(income_detail_text(breakdown[res_key]), font_small, inner_width,
+                                  max_lines=DETAIL_MAX_LINES, ellipsis="..."):
+                surface.blit(font_small.render(line, True, c.UI_TEXT_MUTED), (x, y))
+                y += font_small.get_linesize()
+
             y_offset += ROW_STEP_Y
 
         damage_txt = font_small.render(self.conscription_damage_caption, True, self.conscription_damage_color)
@@ -266,20 +278,22 @@ class Economy_Screen(Screen):
             self.conscription_slider.rect.centery)))
 
         # Draw dynamic conversion info below sliders.
+        caption_x = self.panel_rect.x + PAD
+        caption_width = self.panel_rect.width - 2 * PAD
         man_lost = -breakdown["manpower"]["conscription"]
         mat_gained = breakdown["materials"]["conscription"]
         if man_lost > 0:
-            cons_txt = font_small.render(f"Converting {format_amount(man_lost)} Manpower -> {format_amount(mat_gained)} Materials", True, c.COLOR_GOLD_HIGHLIGHT)
-            surface.blit(cons_txt, (c.SCREEN_WIDTH // 2 - cons_txt.get_width() // 2,
-                                   CONSCRIPTION_SLIDER_Y + SLIDER_CAPTION_OFFSET_Y))
+            text = f"Converting {format_amount(man_lost)} Manpower -> {format_amount(mat_gained)} Materials"
+            surface.blit(font_small.render(fit_text(text, font_small, caption_width), True, c.COLOR_GOLD_HIGHLIGHT),
+                         (caption_x, CONSCRIPTION_SLIDER_Y + SLIDER_CAPTION_OFFSET_Y))
 
         mat_lost = -breakdown["materials"]["conversion"]
         fuel_gained = breakdown["fuel"]["conversion"]
         if mat_lost > 0:
-            conv_txt = font_small.render(f"Converting {format_amount(mat_lost)} Materials -> {format_amount(fuel_gained)} Fuel", True, c.COLOR_GOLD_HIGHLIGHT)
-            surface.blit(conv_txt, (c.SCREEN_WIDTH // 2 - conv_txt.get_width() // 2, CONVERSION_SLIDER_Y + SLIDER_CAPTION_OFFSET_Y))
-        caption = self.research_funding_caption
-        surface.blit(caption, (c.SCREEN_WIDTH // 2 - caption.get_width() // 2, RESEARCH_FUNDING_SLIDER_Y + SLIDER_CAPTION_OFFSET_Y))
+            text = f"Converting {format_amount(mat_lost)} Materials -> {format_amount(fuel_gained)} Fuel"
+            surface.blit(font_small.render(fit_text(text, font_small, caption_width), True, c.COLOR_GOLD_HIGHLIGHT),
+                         (caption_x, CONVERSION_SLIDER_Y + SLIDER_CAPTION_OFFSET_Y))
+        surface.blit(self.research_funding_caption, (caption_x, RESEARCH_FUNDING_SLIDER_Y + SLIDER_CAPTION_OFFSET_Y))
 
     def open_expenses_table(self):
         if not self.map_screen: return

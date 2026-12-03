@@ -3,7 +3,7 @@ import data.constants as c
 from data import queries
 from ui.dialogs import pickers
 from ui.widgets import flag_icons
-from ui.navigation.screen import MapOverlayScreen, Screen
+from ui.navigation.screen import DockedPanelScreen, MapOverlayScreen
 from ui.widgets.ui_elements import Button, Slider, make_back_button, make_toggle_button, on_off_color
 from ui.rendering.font_manager import fonts
 from ui.rendering import refresh_map
@@ -16,34 +16,32 @@ from data.io import country_io
 from map_logic.diplomacy import puppet_actions
 
 
-class Puppets_Screen(Screen):
-    back_state = "MAP"
-    PANEL_BG, PANEL_BORDER, PANEL_BORDER_WIDTH = c.PANEL_THEME_INFO
-    PANEL_STYLE = PUPPET_PANEL_STYLES["subjects"]
-    TITLE_PRESET = "heading1"
-    TITLE_Y_OFFSET = 20
-    PANEL_SIZE = (960, 520)
-    PADDING = 24
-    HEADER_HEIGHT = 84
-    LIST_WIDTH = 280
-    COLUMN_GAP = 24
-    CONTROL_GAP = 16
-    CONTROL_HEIGHT = 40
-    CREATE_BUTTON_WIDTH = 180
-    ROW_HEIGHT = 60
+class Puppets_Screen(DockedPanelScreen):
+    """The subjects list on top, then the selected subject's details below it."""
+    STATE = "PUPPETS"
+    MENU_BUTTON = "btn_gp_puppets"
+    PANEL_WIDTH = 520
+    PANEL_TITLE = "Puppets"
+    PADDING = DockedPanelScreen.PAD
+    MASTER_LABEL_HEIGHT = 24
+    LIST_ROWS = 3
+    CONTROL_GAP = 8
+    CONTROL_HEIGHT = 36
+    CREATE_BUTTON_SIZE = (130, 28)
+    ROW_HEIGHT = 48
     ROW_GAP = 6
     ROW_TEXT_PADDING = 24
     ROW_FLAG_SIZE = (30, 20)
     ROW_FLAG_GAP = 10
     SCROLLBAR_WIDTH = 12
     SCROLLBAR_GAP = 8
-    NAME_HEIGHT = 64
-    HEADER_FLAG_SIZE = (72, 48)
-    HEADER_FLAG_GAP = 16
-    RESOURCE_TOP = 146
-    RESOURCE_ROW_HEIGHT = 56
-    SLIDER_WIDTH = 320
-    RESOURCE_TOTAL_GAP = 24
+    NAME_HEIGHT = 56
+    HEADER_FLAG_SIZE = (60, 40)
+    HEADER_FLAG_GAP = 12
+    RESOURCE_TOP = 104
+    RESOURCE_ROW_HEIGHT = 48
+    SLIDER_WIDTH = 280
+    RESOURCE_TOTAL_GAP = 16
     ACTIONS = (
         ("Release", "RELEASE_PUPPET", "orange", "release"),
         ("Annex", "ANNEX_PUPPET", "red", "annex"),
@@ -53,17 +51,15 @@ class Puppets_Screen(Screen):
     def __init__(self, map_screen=None):
         super().__init__()
         self.player = None
-        self.bg_color = (25, 30, 40)
-        self.panel_rect = pygame.Rect((0, 0), self.PANEL_SIZE)
-        self.panel_rect.center = (c.SCREEN_WIDTH // 2, c.SCREEN_HEIGHT // 2)
-        inner = self.panel_rect.inflate(-2 * self.PADDING, -2 * self.PADDING)
-        body_top = self.panel_rect.top + self.HEADER_HEIGHT
-        self.list_rect = pygame.Rect(inner.left, body_top, self.LIST_WIDTH,
-                                     inner.bottom - body_top - self.CONTROL_HEIGHT - self.CONTROL_GAP)
+        p = self.panel_rect
+        left = p.left + self.PADDING
+        width = p.width - 2 * self.PADDING
+        self.list_rect = pygame.Rect(left, self.CONTENT_TOP + self.MASTER_LABEL_HEIGHT, width,
+                                     self.LIST_ROWS * self.ROW_HEIGHT)
         self.scroll.content_rect = self.list_rect
-        detail_left = self.list_rect.right + self.COLUMN_GAP
-        self.detail_rect = pygame.Rect(detail_left, body_top, inner.right - detail_left,
-                                      inner.bottom - body_top)
+        self.move_buttons_y = self.list_rect.bottom + self.CONTROL_GAP
+        detail_top = self.move_buttons_y + self.CONTROL_HEIGHT + 2 * self.CONTROL_GAP
+        self.detail_rect = pygame.Rect(left, detail_top, width, p.bottom - self.PADDING - detail_top)
         self.selected_subject = None
         self.scroll.value = 0
         self._projection = None
@@ -75,7 +71,7 @@ class Puppets_Screen(Screen):
         self.start_puppets(app.states["MAP"])
 
     def start_puppets(self, map_screen):
-        self.map_screen = map_screen
+        self.open_panel(map_screen)
         self.player = map_screen.session.player_country
         self.selected_subject = None
         self.scroll.value = 0
@@ -106,11 +102,12 @@ class Puppets_Screen(Screen):
 
     def refresh_ui(self):
         p = self.panel_rect
-        header_y = p.top + self.TITLE_Y_OFFSET
-        self.elements = [make_back_button(self.exit_screen, pos=(p.left + self.PADDING, header_y))]
-        create = Button(p.right - self.PADDING - self.CREATE_BUTTON_WIDTH, header_y,
-                        (self.CREATE_BUTTON_WIDTH, self.CONTROL_HEIGHT),
-                        "blue", "Create Nation", self.open_create_puppet)
+        close = self.make_close_button()
+        self.elements = [close]
+        # Create Nation sits beside the close button
+        create = Button(close.rect.x - self.CONTROL_GAP - self.CREATE_BUTTON_SIZE[0], close.rect.y,
+                        self.CREATE_BUTTON_SIZE, "blue", "Create Nation", self.open_create_puppet,
+                        font_preset="button_small")
         editable = self.player == self.map_screen.session.player_country
         create.apply_state(enabled=editable and queries.can_release_nations_for(self.map_screen, self.player), color="blue")
         self.elements.append(create)
@@ -155,7 +152,7 @@ class Puppets_Screen(Screen):
         width = (self.list_rect.width - self.CONTROL_GAP) // 2
         for column, (label, direction) in enumerate((("Move Up", -1), ("Move Down", 1))):
             button = Button(self.list_rect.left + column * (width + self.CONTROL_GAP),
-                            self.detail_rect.bottom - self.CONTROL_HEIGHT, (width, self.CONTROL_HEIGHT),
+                            self.move_buttons_y, (width, self.CONTROL_HEIGHT),
                             "blue", label, lambda step=direction: self.move_selected(step), font_preset="normal")
             index = subjects.index(self.selected_subject) if self.selected_subject else -1
             button.apply_state(enabled=editable and self.owns_subject(self.selected_subject)
@@ -296,10 +293,8 @@ class Puppets_Screen(Screen):
         self.handle_list_scroll(event, content=True)
 
     def additional_draw(self, surface):
-        ui_bars.draw_screen_panel(surface, self, "Puppets")
         if self.master_label:
-            surface.blit(self.master_label, self.master_label.get_rect(
-                midtop=(self.panel_rect.centerx, self.list_rect.top - self.PADDING)))
+            surface.blit(self.master_label, (self.list_rect.left, self.CONTENT_TOP))
         surface.blit(self.detail_surface, self.detail_rect)
         for index, label in enumerate(self.resource_totals):
             surface.blit(label, (self.detail_rect.left + self.SLIDER_WIDTH + self.RESOURCE_TOTAL_GAP,

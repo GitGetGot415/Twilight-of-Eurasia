@@ -3,7 +3,9 @@
 It shows a selected province (Province tab) or a country (Country tab): the
 selected province's owner, or the player's own country when opened from the
 Diplomacy button or the flag. The modules that fill it take their positions
-from here, and map_renderer draws it.
+from here, and map_renderer draws it. The menu panels (Research, Production,
+Economy, ...) dock in the same place with the same top edge, header and frame;
+see DockedPanelScreen.
 """
 import pygame
 
@@ -100,8 +102,9 @@ def diplomatic_info_rect(relations_shown, actions_rect):
     return pygame.Rect(PAD, top, INNER_WIDTH, BOTTOM - top)
 
 
-def draw_frame(surface):
-    ui_bars.draw_translucent_panel(surface, RECT, PANEL_RGBA, border_color=c.UI_TEXT_LIGHT, border_width=1)
+def draw_frame(surface, rect=RECT):
+    """The panel's background. The menu panels (DockedPanelScreen) pass their wider rect."""
+    ui_bars.draw_translucent_panel(surface, rect, PANEL_RGBA, border_color=c.UI_TEXT_LIGHT, border_width=1)
 
 
 def draw_country_header(map_screen, surface, country_id):

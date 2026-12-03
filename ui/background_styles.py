@@ -46,7 +46,6 @@ MESSAGE_PANEL_STYLES = {
 
 # Game panels retain their borders and layout in their screen modules.
 PUPPET_PANEL_STYLES = {
-    "subjects": {"color": c.PANEL_THEME_INFO[0], "gradient_strength": 0.5},
     "release_nations": {"color": c.PANEL_THEME_INFO_OVER_MAP[0], "gradient_strength": 0.5},
 }
 
@@ -109,10 +108,6 @@ POLITICS_PANEL_STYLES = {
     "policy_card": {"color": (27, 31, 49), "gradient_strength": 0.5},
 }
 
-AUTOMATION_PANEL_STYLES = {
-    "main": {"color": (40, 45, 50), "gradient_strength": 0.5},
-}
-
 ECONOMY_PANEL_STYLES = {
     "resource": {"color": (40, 40, 50), "gradient_strength": 1.0},
 }
@@ -148,7 +143,6 @@ EDITOR_PANEL_STYLES = {
 RESEARCH_PANEL_STYLES = {
     "slots": {"color": (40, 40, 60), "gradient_strength": 1.0},
     "details": {"color": (30, 30, 40), "gradient_strength": 1.0},
-    "header": {"color": (40, 40, 50), "gradient_strength": 1.0},
 }
 
 MUSIC_PANEL_STYLES = {

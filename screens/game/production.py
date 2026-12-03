@@ -1,6 +1,6 @@
 import pygame
 import data.constants as c
-from ui.navigation.screen import Screen
+from ui.navigation.screen import DockedPanelScreen
 from ui.bars import ui_bars
 from ui.background_styles import PRODUCTION_PANEL_STYLES
 from ui.widgets import ui_elements
@@ -11,14 +11,13 @@ from ui.widgets.ui_elements import (
     draw_bombardment_stats,
     draw_time_stat,
     draw_stat_separator,
-    make_back_button,
 )
 from screens.game import recruit_ui
 from ui.rendering.font_manager import fonts
 from data import queries
 from ui.dialogs import pickers
 from map_logic.actions import production_actions
-from ui.bars import resource_hud, view_mode_buttons
+from ui.bars import view_mode_buttons
 from screens.game import map_input
 from ui.dialogs.checkbox_list_screen import CheckboxItem, SectionHeader
 
@@ -28,8 +27,19 @@ from ui.dialogs.checkbox_list_screen import CheckboxItem, SectionHeader
 # ==========================================
 
 
+# The panel docked on the left of the map (DockedPanelScreen): the province's
+# queues at the top, the scrolling build list, then the view-mode row.
+DOCK_WIDTH = 780
+QUEUE_RECT = pygame.Rect(DockedPanelScreen.PAD, DockedPanelScreen.CONTENT_TOP,
+                         DOCK_WIDTH - 2 * DockedPanelScreen.PAD, 150)
+QUEUE_SCROLL_ROWS = 1         # Queue rows per wheel notch
+
+# The province owner's resources beside the view-mode row, when not the player's
+OWNER_RESOURCES_X = view_mode_buttons.RESOURCE_BAR_OFFSET_X
+OWNER_RESOURCES_SPACING = 170
+
 # Scrolling list of buttons + their stat bars
-LIST_X = 50
+LIST_X = 30
 ROW_STEP_Y = 40
 SECTION_SPACING = 60
 
@@ -78,23 +88,20 @@ def resolve_variant(mode, variants):
     return "normal", None
 
 # Colored section panels drawn behind each group of rows
-PANEL_X = 30
+PANEL_X = 10
 PANEL_WIDTH = 750
 PANEL_PAD_TOP = 15
-PANEL_LABEL_X = 40
+PANEL_LABEL_X = 20
 PANEL_LABEL_OFFSET_Y = -45
 
-# Fixed chrome (drawn over the scrolling content)
-HEADER_HEIGHT = 80
-HEADER_TITLE_POS = (150, 25)
-SCROLL_BOTTOM_PAD = 150
-# Keep the first category's title fully below the fixed header at zero scroll.
-LIST_START_Y = HEADER_HEIGHT - PANEL_LABEL_OFFSET_Y + PANEL_PAD_TOP
-
-# Clicks only register between the header band and the resource bar, so a
+# The list scrolls between the queues and the view-mode row.
+SCROLL_BOTTOM_PAD = 20
+# Clicks only register between the queues and the view-mode row, so a
 # button that has scrolled behind either one stays visible but inert.
-CLICK_GUARD_TOP = HEADER_HEIGHT
-CLICK_GUARD_BOTTOM = c.SCREEN_HEIGHT - resource_hud.BAR_HEIGHT
+CLICK_GUARD_TOP = QUEUE_RECT.bottom + 8
+CLICK_GUARD_BOTTOM = view_mode_buttons.ROW_Y - 8
+# Keep the first category's title fully below the queues at zero scroll.
+LIST_START_Y = CLICK_GUARD_TOP - PANEL_LABEL_OFFSET_Y + PANEL_PAD_TOP
 
 # Scroll feel
 SCROLL_WHEEL_STEP = 50
@@ -117,16 +124,17 @@ BAR_BORDER_COLOR = (100, 100, 100)
 BAR_YIELD_COLOR = (150, 255, 150)
 BAR_STAT_COLOR = (200, 200, 200)
 
-class Production_Screen(Screen):
-    back_state = "MAP"
+class Production_Screen(DockedPanelScreen):
+    STATE = "PRODUCTION"
+    PANEL_WIDTH = DOCK_WIDTH
+    KEEPS_PROVINCE = True
 
     def __init__(self):
         super().__init__()
-        self.bg_color = (25, 25, 25)
         self.target_province = None
-        self.map_screen = None
         self.btn_back = None
         self.cancel_hitboxes = []
+        self.queue_first_row = 0
         
         self.unit_library = queries.get_unit_library(self.map_screen)
         self.building_library = queries.get_building_library(self.map_screen)
@@ -179,9 +187,6 @@ class Production_Screen(Screen):
             self.map_screen.deselect_province()
         super().exit_screen()
 
-    def handle_events(self, events):
-        super().handle_events(events)
-
     def handle_orders_key(self):
         """Q. Same as clicking the Units button in the view-mode row; also
         jumps screens when the Keybinds screen's per-key toggle is on -- see
@@ -196,7 +201,8 @@ class Production_Screen(Screen):
 
     def start_with_province(self, province, map_ref):
         self.target_province = province
-        self.map_screen = map_ref
+        self.open_panel(map_ref)
+        self.queue_first_row = 0
         self.scroll_y = 0
         self.scroll.value = 0
         self.infantry_mode = "normal"
@@ -215,10 +221,9 @@ class Production_Screen(Screen):
         if abs(self.scroll_y - self.scroll.value) > 0.5:
             self.scroll_y += (self.scroll.value - self.scroll_y) * SCROLL_LERP
 
-        # Keep scrollable buttons pinned to the list. They stay visible (the
-        # ProductionChromeOverlay draws over them once they slide behind the
-        # header/resource-HUD bars) but a click only registers while the click
-        # itself lands clear of those bars, so a still-visible sliver of a
+        # Keep scrollable buttons pinned to the list. They are clipped to the
+        # list, and a click only registers while the click itself lands between
+        # the queues and the view-mode row, so a still-visible sliver of a
         # button stays clickable and no sfx sneaks through on the hidden part.
         for el in self.elements:
             if getattr(el, 'is_scrollable', False):
@@ -234,8 +239,15 @@ class Production_Screen(Screen):
         self.elements.append(btn)
         return btn
 
+    def get_panel_title(self):
+        if not self.target_province:
+            return "Production"
+        owner_nation = self.target_province.get("owner", "Unclaimed")
+        owner_name = self.map_screen.world.nation_data.get(owner_nation, {}).get("name", owner_nation)
+        return f"{owner_name} Production"
+
     def refresh_ui(self):
-        self.btn_back = make_back_button(self.exit_screen)
+        self.btn_back = self.make_close_button()
         self.view_mode_buttons = view_mode_buttons.build(
             lambda mode: map_input.navigate_view_mode(self.map_screen, mode, origin=self))
         view_mode_buttons.sync_highlight(self.view_mode_buttons, self.map_screen.secondary_mode)
@@ -260,9 +272,9 @@ class Production_Screen(Screen):
 
         # Calculate maximum scroll distance
         # Negative floor, matching ScrollState.limit -- see enforce_scroll_bounds.
-        self.scroll.limit = min(0, c.SCREEN_HEIGHT - SCROLL_BOTTOM_PAD - self._list_y)
+        self.scroll.limit = min(0, CLICK_GUARD_BOTTOM - SCROLL_BOTTOM_PAD - self._list_y)
 
-        self.scroll.content_rect = pygame.Rect(0, CLICK_GUARD_TOP, c.SCREEN_WIDTH, CLICK_GUARD_BOTTOM - CLICK_GUARD_TOP)
+        self.scroll.content_rect = pygame.Rect(0, CLICK_GUARD_TOP, DOCK_WIDTH, CLICK_GUARD_BOTTOM - CLICK_GUARD_TOP)
 
     def _spectator_locked(self):
         return self.map_screen.session.player_country == "Spectator" and not c.SPECTATOR_CAN_EDIT_PRODUCTION
@@ -701,6 +713,10 @@ class Production_Screen(Screen):
         self.refresh_ui()
 
     def additional_events(self, event):
+        if event.type == pygame.MOUSEWHEEL and QUEUE_RECT.collidepoint(pygame.mouse.get_pos()):
+            # draw_chrome keeps the last rows in view.
+            self.queue_first_row = max(0, self.queue_first_row - event.y * QUEUE_SCROLL_ROWS)
+            return
         if event.type == pygame.MOUSEWHEEL:
             self.scroll.value += event.y * SCROLL_WHEEL_STEP
             self.enforce_scroll_bounds()
@@ -725,7 +741,7 @@ class Production_Screen(Screen):
     def additional_draw(self, surface):
         if not self.target_province: return
 
-        # Fixed header + resource HUD, drawn first now that the scrolling content
+        # Fixed queues + owner resources, drawn first now that the scrolling content
         # below is genuinely clipped to the list pane's content rect instead of needing a
         # chrome layer painted over it afterwards to hide whatever slid behind it.
         self.draw_chrome(surface)
@@ -799,20 +815,22 @@ class Production_Screen(Screen):
                         surface.blit(air_damage_label, (x + AIR_DAMAGE_LABEL_GAP, text_y))
 
     def draw_chrome(self, surface):
-        """Fixed header + resource HUD."""
+        """The queues, and the owner's resources when they are not the player's."""
         if not self.target_province: return
 
-        pygame.draw.rect(surface, self.bg_color, (0, 0, c.SCREEN_WIDTH, HEADER_HEIGHT))
-        title_font = fonts.get("heading1")
-
-        # Determine the name to display at the top of the production queue!
         owner_nation = self.target_province.get("owner", "Unclaimed")
-        owner_name = self.map_screen.world.nation_data.get(owner_nation, {}).get("name", owner_nation).upper()
-        surface.blit(title_font.render(f"{owner_name} PRODUCTION", True, (255, 255, 255)), HEADER_TITLE_POS)
-
-        resource_hud.draw_resource_bar(surface, self.map_screen, target_nation=owner_nation,
-                                       start_x=view_mode_buttons.RESOURCE_BAR_OFFSET_X)
+        if owner_nation != self.map_screen.session.player_country:
+            font = fonts.get("normal")
+            y = view_mode_buttons.ROW_Y + (c.SIZES["small_square"][1] - font.get_height()) // 2
+            resources = queries.get_resource_hud_strings(self.map_screen, include_net=False,
+                                                         target_nation=owner_nation)
+            for i, (text, color) in enumerate(resources):
+                surface.blit(font.render(text, True, color), (OWNER_RESOURCES_X + i * OWNER_RESOURCES_SPACING, y))
 
         # Draw Queue (Returns hitbox rectangles for the event handler)
-        self.cancel_hitboxes = recruit_ui.draw_recruitment_overlay(surface, self.target_province)
-
+        longest = max(len(self.target_province.get("building_queue", [])),
+                      len(self.target_province.get("unit_queue", [])))
+        self.queue_first_row = min(self.queue_first_row,
+                                   max(0, longest - recruit_ui.queue_rows_shown(QUEUE_RECT)))
+        self.cancel_hitboxes = recruit_ui.draw_recruitment_overlay(surface, self.target_province, QUEUE_RECT,
+                                                                   self.queue_first_row)
