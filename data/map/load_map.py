@@ -281,6 +281,8 @@ def _load_provinces(context, raw_map_data, save_meta, disabled_units):
         color_tuple = tuple(map(int, k.strip("()").split(",")))
 
         v["owner"] = _province_owner(v)
+        # Hours keep this in step with the owner (turn_processor.run_hour).
+        v["_turn_start_owner"] = v["owner"]
 
         v["cores"] = v.get("cores", [])
         # Remove disabled units from provinces and transport cargo.

@@ -143,7 +143,7 @@ def process_bombardments(context):
     for unit in firing_units:
         unit["order"] = {"type": "MOVE", "path": []}
 
-def process_combat(context, scale=1.0):
+def process_combat(context, provinces, scale=1.0):
     """Fights everyone sharing a province, lane by lane, for `scale` of a day.
 
     The tile splits into duels -- one per pair of hostile powers standing on it
@@ -163,11 +163,12 @@ def process_combat(context, scale=1.0):
     Not just no damage: its convoys stay loaded, its orders survive, and its
     ships are not scuttled by other people's war.
 
+    Looks only at provinces, which must hold every province with units.
     Returns whether any province had a fight.
     """
     world_state = world_for(context)
     fought = False
-    for province in world_state.map_data.values():
+    for province in provinces:
         units = province.get("units", [])
         if not queries.is_province_in_active_combat(province, world_state.nation_data):
             continue
@@ -233,7 +234,7 @@ def check_for_post_combat_captures(context):
     """Assigns province ownership to units standing in an undefended enemy province."""
     world_state = world_for(context)
     for province in world_state.map_data.values():
-        if queries.is_water_province(province) or not province.get("units"):
+        if not province.get("units") or queries.is_water_province(province):
             continue
         current_owner = province.get("owner", "Unclaimed")
         turn_start_owner = province.get("_turn_start_owner", current_owner)

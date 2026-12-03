@@ -30,6 +30,9 @@ class WorldState:
     default_focus_tree: dict = field(default_factory=dict)
     time_manager: TimeHandler = field(default_factory=TimeHandler)
     loop_map: bool = False
+    # Provinces whose owner changed since the last hour began
+    # (turn_processor.run_hour).
+    owner_changes: list = field(default_factory=list)
     map_w: int = 0
     map_h: int = 0
 

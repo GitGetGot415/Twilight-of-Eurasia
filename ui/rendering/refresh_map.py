@@ -183,6 +183,13 @@ class _Layout:
         levels = base_levels.copy()
         trim = slice(_EDGE_BAND_REACH, -_EDGE_BAND_REACH)
         for x0, x1, y0, y1 in windows:
+            if x0 - margin >= 0 and y0 - margin >= 0 and x1 + margin <= width and y1 + margin <= height:
+                # Away from the map edges a window is a plain slice, which
+                # costs nothing; wrapping take() copies whole rows of the map.
+                window = filled[x0 - margin:x1 + margin, y0 - margin:y1 + margin]
+                patch = _shading_levels(self.slot_owner[window], self.slot_land[window])
+                levels[x0 - reach:x1 + reach, y0 - reach:y1 + reach] = patch[trim, trim]
+                continue
             # mode="wrap" matches the wrap-around of the full pass at map edges.
             xs = np.arange(x0 - margin, x1 + margin)
             ys = np.arange(y0 - margin, y1 + margin)

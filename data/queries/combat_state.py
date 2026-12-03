@@ -17,10 +17,11 @@ def is_province_in_active_combat(province, nation_data):
     if len(units) < 2:
         return False
         
-    owners_present = list(set(get_unit_combat_owner(u) for u in units
-                              if get_unit_combat_owner(u)))
-    
-    # Optimized check using itertools
+    owners_present = {get_unit_combat_owner(u) for u in units}
+    owners_present.discard(None)
+    owners_present.discard("")
+    if len(owners_present) < 2:
+        return False
     return any(are_at_war(o1, o2, nation_data) for o1, o2 in itertools.combinations(owners_present, 2))
 
 

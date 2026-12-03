@@ -26,15 +26,21 @@ ORG_REGEN_PER_HOUR = 2.0
 HOUR = 1 / HOURS_PER_DAY
 
 
-def _orders(context):
-    """(unit, province) for every unit with a route it can walk this hour.
+def _occupied(world_state):
+    """The provinces with units in them, the only ones an hour's battles and
+    movement look at."""
+    return [province for province in world_state.map_data.values() if province.get("units")]
+
+
+def _orders(context, provinces):
+    """(unit, province) for every unit in provinces with a route it can walk
+    this hour.
 
     A unit without a route forgets the progress it had toward one.
     """
-    world_state = world_for(context)
     movers = []
-    for province in world_state.map_data.values():
-        for unit in province.get("units", []):
+    for province in provinces:
+        for unit in province["units"]:
             order = unit.get("order")
             if not (isinstance(order, dict) and order.get("type") == "MOVE" and order.get("path")):
                 unit.pop("move_target", None)
@@ -132,11 +138,13 @@ def process_battles(context):
     retreats. True when there was any battle."""
     world_state = world_for(context)
     nation_data = world_state.nation_data
+    # Battles move no unit until the retreats at the end.
+    occupied = _occupied(world_state)
     org_before = {id(unit): unit.get("org", MAX_ORG)
-                  for province in world_state.map_data.values() for unit in province.get("units", [])}
+                  for province in occupied for unit in province["units"]}
 
     attacks = {}
-    for unit, province in _orders(context):
+    for unit, province in _orders(context, occupied):
         target = world_state.id_to_province.get(unit["order"]["path"][0])
         if target is None or not queries.unit_attacks_across(context, unit, target):
             continue
@@ -150,14 +158,12 @@ def process_battles(context):
         attackers = [unit for unit, _province in records]
         attacking.update(id(unit) for unit in attackers)
         defending.update(id(unit) for unit in _fight_border_battle(context, target, attackers))
-    fought = combat_processor.process_combat(context, scale=HOUR)
+    fought = combat_processor.process_combat(context, occupied, scale=HOUR)
 
     # Read every broken unit before moving any, so a retreat is not judged twice.
     broken = []
-    for province in world_state.map_data.values():
-        units = province.get("units")
-        if not units:
-            continue
+    for province in occupied:
+        units = province["units"]
         units[:] = [unit for unit in units if unit.get("health", 0) > 0]
         if not queries.is_water_province(province):
             broken.extend((unit, province) for unit in units
@@ -167,9 +173,12 @@ def process_battles(context):
             _retreat(context, unit, province)
         elif id(unit) in attacking:
             _call_off(unit)
+    if broken:
+        # Retreats moved units into provinces that may have been empty.
+        occupied = _occupied(world_state)
 
     # Units that lost no organization this hour regain some.
-    for province in world_state.map_data.values():
+    for province in occupied:
         for unit in province.get("units", []):
             if "org" in unit and unit["org"] >= org_before.get(id(unit), MAX_ORG):
                 unit["org"] = min(MAX_ORG, unit["org"] + ORG_REGEN_PER_HOUR)
@@ -184,7 +193,7 @@ def process_movement(context):
     world_state = world_for(context)
     moved = context.session._units_with_move_order_this_turn
     arriving = []
-    for unit, province in _orders(context):
+    for unit, province in _orders(context, _occupied(world_state)):
         moved.add(id(unit))
         target = world_state.id_to_province.get(unit["order"]["path"][0])
         if (target is None or queries.unit_attacks_across(context, unit, target)

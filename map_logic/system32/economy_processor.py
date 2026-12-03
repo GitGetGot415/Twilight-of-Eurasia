@@ -81,6 +81,7 @@ def process_queues(context):
                     
                     # Remove all foreign cores, solidify player core
                     province["cores"] = [current_owner]
+                    context.centers_need_update = True
                     
                     # Use the first foreign core for flag/color inheritance
                     primary_core = foreign_cores[0] if foreign_cores else None

@@ -32,6 +32,11 @@ def conquer_province(context, province, new_owner, *, refresh_visuals=True, chec
         old_owner = province.get("owner", "Unclaimed")
 
         # 1. Logic Update
+        if new_owner != old_owner:
+            # Capture rules read the owner the hour began with
+            # (turn_processor._resolve_hour), noted here on the first change.
+            province.setdefault("_turn_start_owner", old_owner)
+            world_state.owner_changes.append(province)
         province["owner"] = new_owner
         
         # --- BUGFIX: Clear coring progress on capture ---
@@ -195,6 +200,7 @@ def retire_landless_nation(context, nation, *, force=False):
         if nation in p.get("cores", []):
             p["cores"].remove(nation)
             refresh_core_tint(context, p, p["cores"])
+            context.centers_need_update = True
 
     for n_id, n_data in list(world_state.nation_data.items()):
         if not isinstance(n_data, dict):
@@ -260,6 +266,8 @@ def add_core(context, province, nation, *, refresh_visuals=True, primary=True):
                 cores.insert(0, nation)
             else:
                 cores.append(nation)
+            # The core labels follow each province's first core.
+            context.centers_need_update = True
         
         if refresh_visuals:
             refresh_core_tint(context, province, cores)

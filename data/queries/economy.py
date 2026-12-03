@@ -944,14 +944,21 @@ class ProvinceProduction:
         return {resource: amount * multiplier for resource, amount in output.items()} if multiplier != 1.0 else output
 
 
-def calculate_all_economies(map_data, nation_data, *, context=None):
-    """Standardized economy calculator. Single source of truth for UI and Turn Processor."""
+def calculate_all_economies(map_data, nation_data, *, context=None, only=None):
+    """Standardized economy calculator. Single source of truth for UI and Turn Processor.
+
+    `only` limits the work to those countries. A country's own numbers are
+    exact when `only` also holds its master and the integrated puppets that
+    pay it (economy_circle).
+    """
     if context is None:
         context = nation_data
     unit_library = queries.get_unit_library(context)
     production = ProvinceProduction(nation_data, context)
     econ_data = {}
     for name, n_data in list(nation_data.items()):
+        if only is not None and name not in only:
+            continue
         research = n_data.get("research", {})
         bergius_bonus = c.BERGIUS_FUEL_BONUS if research.get("bergius_process", 0) > 0 else 0
         breakdown = empty_income_breakdown()
@@ -1081,11 +1088,20 @@ def get_resource_hud_strings(context, include_net=False, target_nation=None):
     return hud_strings
 
 
+def economy_circle(country, nation_data):
+    """The countries whose economies a country's own one depends on: itself,
+    its master (which receives its puppet payments) and the puppets that pay it."""
+    master = nation_data.get(country, {}).get("master", "")
+    return {country, master} | {name for name, record in nation_data.items()
+                                if isinstance(record, dict) and record.get("master") == country}
+
+
 def get_economy_projections(target_nation, map_data, nation_data, *, context=None):
     """Pulls a specific nation's UI data from the unified calculator."""
     if context is None:
         context = nation_data
-    all_econ = queries.calculate_all_economies(map_data, nation_data, context=context)
+    all_econ = queries.calculate_all_economies(map_data, nation_data, context=context,
+                                               only=economy_circle(target_nation, nation_data))
     p_econ = all_econ.get(target_nation, {})
     
     if not p_econ:

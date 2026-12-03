@@ -35,7 +35,7 @@ from ui.camera import camera_handler
 from map_logic.diplomacy import guarantees, war_actions
 from ui.rendering import map_renderer, overlay_renderer, refresh_map
 from ui.rendering.font_manager import fonts
-from ui.rendering.country_names import update_country_centers as calc_country_centers
+from ui.rendering.country_names import update_country_centers as calc_country_centers, refresh_name_text
 from screens.setup import player_setup
 
 from ui import dialogs
@@ -627,6 +627,14 @@ class Map(StateAccess, Screen):
         self.centers_need_update = False
         self._centers_updated_at = pygame.time.get_ticks()
 
+    def refresh_country_labels(self):
+        """Day end: new label shapes only when land or cores changed; otherwise
+        just the name text, in case a name or faction changed."""
+        if self.centers_need_update:
+            self.update_country_centers()
+        else:
+            refresh_name_text(self)
+
     def set_map_layer(self, layer_name):
         """Unified map layer setter."""
         if layer_name != "RELATIONS":
@@ -729,18 +737,21 @@ class Map(StateAccess, Screen):
     }
     ALL_MAP_LAYERS = tuple(MAP_LAYER_REFRESHERS)
 
-    def invalidate_map_presentation_cache(self):
+    def invalidate_map_presentation_cache(self, supply=True):
         """Discard state-derived map presentation after a player/world change.
 
         Rendering remains free to position cached pixels as the camera moves,
         but it must not derive combat forecasts or rescale an unchanged map
         layer during a planning turn.  State-changing UI actions and visual
         layer refreshes converge here so their caches cannot drift apart.
+        A day's end passes supply=False: the day's thread already prepared
+        the supply view.
         """
         # Lightweight map doubles may not initialize hover presentation state.
         if hasattr(self, "_tooltip_building_stamp"):
             tooltip.prepare_building_yields(self)
-        queries.prepare_presentation_supply(self)
+        if supply:
+            queries.prepare_presentation_supply(self)
         self._economy_revision += 1
         self.invalidate_unit_presentation()
         map_renderer.clear_viewport_scale_cache(self)
@@ -1304,8 +1315,9 @@ class Map(StateAccess, Screen):
         self.camera.update(self, c.SCREEN_HEIGHT)
 
         # While the clock runs, captures every hour would redo the labels
-        # every few frames; once a second is enough to follow them.
-        if self.centers_need_update and (
+        # every few frames; once a second is enough to follow them. A day's
+        # thread is changing the world, and the day's end redoes them anyway.
+        if self.centers_need_update and not self.session.day_running and (
                 self.session.clock_paused
                 or pygame.time.get_ticks() - self._centers_updated_at >= CENTERS_UPDATE_MS):
             self.update_country_centers()

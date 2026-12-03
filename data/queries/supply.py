@@ -772,16 +772,18 @@ def apply_supply_attrition(context):
 
 
 def prepare_presentation_supply(context):
-    """Resolve supply at a presentation boundary so drawing only reads values."""
-    context._supply_presentation = {}
-    context._movement_speed_presentation = {}
+    """Resolve supply at a presentation boundary so drawing only reads values.
+
+    A day's thread runs this while the map still draws, so the new view is
+    built aside and replaces the old one only when complete."""
     snapshot = SupplySnapshot(context)
     viewer = session_for(context).player_country
     visible, _ = queries.get_map_fog_visibility(context)
     units = snapshot.visible_supply_units(viewer, visible)
     statuses = {identity: snapshot.status(unit) for identity, unit in units.items()}
+    speeds = {identity: unit_movement_speed(unit, supply=statuses) for identity, unit in units.items()}
     context._supply_presentation = statuses
-    context._movement_speed_presentation = {identity: unit_movement_speed(unit, supply=statuses) for identity, unit in units.items()}
+    context._movement_speed_presentation = speeds
 
 
 def presentation_supply(context):

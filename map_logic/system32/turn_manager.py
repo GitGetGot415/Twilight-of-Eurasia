@@ -15,6 +15,7 @@ faster speeds several hours pass between two refreshes worth seeing.
 from data.state_access import world_for, session_for
 import pygame
 from data.platform import run_background
+from data import queries
 from map_logic.system32 import turn_processor
 from map_logic.system32.time_handler import HOURS_PER_DAY
 
@@ -108,6 +109,9 @@ async def _run_day(context):
     session_state = session_for(context)
     try:
         await turn_processor.run_day(context)
+        # The new day's supply view is worked out here, before input opens
+        # again, so the day's end on the main thread only swaps it in.
+        queries.prepare_presentation_supply(context)
         session_state.world_busy = False
         context.rebuild_map_layers_after_day()
     except Exception:
@@ -125,7 +129,7 @@ def _finish_day(context):
     session_state.day_running = False
     if session_state.thread_error:
         return
-    context.invalidate_map_presentation_cache()
-    context.update_country_centers()
+    context.invalidate_map_presentation_cache(supply=False)
+    context.refresh_country_labels()
     if world_for(context).time_manager.campaign_ended:
         session_state.clock_paused = True

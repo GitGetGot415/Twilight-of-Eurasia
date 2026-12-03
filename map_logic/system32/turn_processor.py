@@ -48,10 +48,14 @@ def run_hour(context):
     """
     world_state = world_for(context)
     active = _resolve_hour(context)
-    changed = [province for province in world_state.map_data.values()
-               if province.get("owner", "Unclaimed") != province["_turn_start_owner"]]
-    for province in changed:
-        province["_turn_start_owner"] = province.get("owner", "Unclaimed")
+    changed = []
+    for province in world_state.owner_changes:
+        owner = province.get("owner", "Unclaimed")
+        # A province taken twice is listed twice; the first one syncs it.
+        if owner != province["_turn_start_owner"]:
+            province["_turn_start_owner"] = owner
+            changed.append(province)
+    world_state.owner_changes.clear()
     world_state.time_manager.hour += 1
     return changed, active
 
@@ -66,9 +70,11 @@ def _hour_step(context):
 
 def _resolve_hour(context):
     world_state = world_for(context)
-    # Capture rules judge a province by its owner when the hour began.
-    for prov in world_state.map_data.values():
+    # Capture rules judge a province by its owner when the hour began. Only
+    # the provinces that changed hands since the last hour can be out of date.
+    for prov in world_state.owner_changes:
         prov["_turn_start_owner"] = prov.get("owner", "Unclaimed")
+    world_state.owner_changes.clear()
     if context.day_supply is None:
         context.day_supply = queries.freeze_combat_supply(context)
     with queries.combat_supply(context.day_supply):
@@ -292,6 +298,7 @@ async def _resolve_day(context, new_turn):
     # newly-conquered province because the pre-conquest owner isn't an enemy.
     for prov in world_state.map_data.values():
         prov["_turn_start_owner"] = prov.get("owner", "Unclaimed")
+    world_state.owner_changes.clear()
 
     # Kill orphaned units and ghost wars
     movement_processor.process_dead_nations(context)

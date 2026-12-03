@@ -34,6 +34,24 @@ def clear_country_name_cache(map_screen):
         delattr(map_screen, '_country_name_blob_sort_cache')
 
 
+def _name_text(map_screen):
+    """The name and faction text of every country that has a label."""
+    nation_data = map_screen.world.nation_data
+    placed = {blob["owner"] for blob in map_screen.country_text_blobs}
+    placed.update(blob["owner"] for blob in map_screen.core_text_blobs)
+    return {c_id: (nation_data[c_id].get("name", c_id),
+                   queries.get_country_faction(c_id, nation_data))
+            for c_id in placed if c_id in nation_data}
+
+
+def refresh_name_text(map_screen):
+    """Drops the rendered names when a name or faction changed but no land
+    changed hands, so the labels stay where they are."""
+    if (hasattr(map_screen, 'country_text_blobs')
+            and getattr(map_screen, '_country_name_text', None) != _name_text(map_screen)):
+        clear_country_name_cache(map_screen)
+
+
 def _transformed_name_surfaces(map_screen, surf, shadow, blob):
     """Return cached transformed text for a label at the current camera view."""
     cache = getattr(map_screen, '_country_name_transform_cache', None)
@@ -90,6 +108,7 @@ def draw_country_names(map_screen, surface):
             if not hasattr(map_screen, 'country_name_surfs'):
                 map_screen.country_name_surfs = {}
                 map_screen.faction_name_surfs = {} # Cache faction text globally
+                map_screen._country_name_text = _name_text(map_screen)
                 placed = {blob["owner"] for blob in map_screen.country_text_blobs}
                 placed.update(blob["owner"] for blob in map_screen.core_text_blobs)
 
