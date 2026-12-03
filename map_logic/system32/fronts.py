@@ -16,8 +16,9 @@ after a win, are hour_processor's border battles. Once the front's country
 holds none of the targets, the offensive is over and the army holds its new
 front.
 
-Runs every day (turn_processor._resolve_day), and for one army when the player
-gives it a front or an offensive.
+Runs every day for every army (turn_processor._resolve_day), the AI's
+included (map_logic/ai/ai_armies.py), and for one army when the player gives
+it a front or an offensive.
 """
 
 import collections
@@ -34,11 +35,28 @@ ATTACK_MIN_ORG = 30.0
 THREAT_WEIGHT = 2.0
 
 
-def front_provinces(world_state, country, enemy):
+class Index:
+    """Land provinces and the units on them, by owner: read once for a day's
+    armies rather than once per army."""
+
+    def __init__(self, world_state):
+        self.provinces = collections.defaultdict(list)
+        self.units = collections.defaultdict(list)
+        for province in world_state.map_data.values():
+            if queries.is_water_province(province):
+                continue
+            self.provinces[province.get("owner")].append(province)
+            for unit in province.get("units", []):
+                self.units[unit.get("owner")].append((unit, province))
+
+
+def front_provinces(world_state, country, enemy, index=None):
     """{province id: sorted enemy neighbour ids} for every land province country
     owns next to land enemy owns."""
     front = {}
-    for province in world_state.map_data.values():
+    provinces = (index.provinces.get(country, ()) if index is not None
+                 else world_state.map_data.values())
+    for province in provinces:
         if province.get("owner") != country or queries.is_water_province(province):
             continue
         across = []
@@ -52,25 +70,22 @@ def front_provinces(world_state, country, enemy):
     return front
 
 
-def _divisions(context, world_state, country, army):
+def is_division(context, unit):
+    """Whether a unit is a land division a front can place: alive, on its feet,
+    and not busy with an order that keeps it where it is."""
+    order = unit.get("order")
+    return not (unit.get("health", 0) <= 0 or queries.unit_is_air_drop_recovering(unit)
+                or queries.is_air_unit(unit, context=context)
+                or queries.is_naval_unit(unit.get("type", ""), context=context)
+                or queries.unit_movement_speed(unit) <= 0
+                or (isinstance(order, dict) and order.get("type") in c.ORDERS_BLOCKING_MOVEMENT))
+
+
+def _divisions(context, index, country, army):
     """(unit, province) for the army's land divisions able to take a front order."""
     members = set(army.get("unit_ids", []))
-    divisions = []
-    for province in world_state.map_data.values():
-        if queries.is_water_province(province):
-            continue
-        for unit in province.get("units", []):
-            if unit.get("owner") != country or unit.get("unit_id") not in members:
-                continue
-            order = unit.get("order")
-            if (unit.get("health", 0) <= 0 or queries.unit_is_air_drop_recovering(unit)
-                    or queries.is_air_unit(unit, context=context)
-                    or queries.is_naval_unit(unit.get("type", ""), context=context)
-                    or queries.unit_movement_speed(unit) <= 0
-                    or (isinstance(order, dict) and order.get("type") in c.ORDERS_BLOCKING_MOVEMENT)):
-                continue
-            divisions.append((unit, province))
-    return divisions
+    return [(unit, province) for unit, province in index.units.get(country, ())
+            if unit.get("unit_id") in members and is_division(context, unit)]
 
 
 def _threats(world_state, country, enemy, front):
@@ -93,21 +108,21 @@ def _threats(world_state, country, enemy, front):
     return threats
 
 
-def _quotas(threats, count):
-    """How many divisions each front province gets: count split by weight,
-    whole numbers by largest remainder."""
+def quotas(threats, count):
+    """How many of count divisions each key (a front province, or for the AI a
+    front) gets: split by weight, more where the threat is greater, in whole
+    numbers by largest remainder."""
     strongest = max(threats.values(), default=0.0)
-    weights = {province_id: 1.0 + (THREAT_WEIGHT * threat / strongest if strongest else 0.0)
-               for province_id, threat in threats.items()}
+    weights = {key: 1.0 + (THREAT_WEIGHT * threat / strongest if strongest else 0.0)
+               for key, threat in threats.items()}
     total = sum(weights.values())
-    exact = {province_id: count * weight / total for province_id, weight in weights.items()}
-    quotas = {province_id: int(share) for province_id, share in exact.items()}
-    left = count - sum(quotas.values())
-    by_remainder = sorted(exact, key=lambda province_id: (
-        quotas[province_id] - exact[province_id], -weights[province_id], province_id))
-    for province_id in by_remainder[:left]:
-        quotas[province_id] += 1
-    return quotas
+    exact = {key: count * weight / total for key, weight in weights.items()}
+    counts = {key: int(share) for key, share in exact.items()}
+    left = count - sum(counts.values())
+    by_remainder = sorted(exact, key=lambda key: (counts[key] - exact[key], -weights[key], key))
+    for key in by_remainder[:left]:
+        counts[key] += 1
+    return counts
 
 
 def _route(unit):
@@ -117,11 +132,11 @@ def _route(unit):
     return []
 
 
-def _hold(context, world_state, country, divisions, front, quotas):
+def _hold(context, world_state, country, divisions, front, shares):
     """Send every division to a front province; returns the (unit, province)
     pairs that stand on the front province they were given."""
     nation_data = world_state.nation_data
-    room = dict(quotas)
+    room = dict(shares)
     standing, unplaced = [], []
     for unit, province in divisions:
         route = _route(unit)
@@ -205,20 +220,22 @@ def _attack(context, world_state, country, enemy, army, front, standing):
     return True
 
 
-def order_army(context, country, army):
+def order_army(context, country, army, index=None):
     """Give one army's divisions their places on its front, and its attacks."""
     world_state = world_for(context)
     enemy = army.get("front")
     if not enemy:
         return
-    front = front_provinces(world_state, country, enemy)
+    if index is None:
+        index = Index(world_state)
+    front = front_provinces(world_state, country, enemy, index)
     if not front:
         return
-    divisions = _divisions(context, world_state, country, army)
+    divisions = _divisions(context, index, country, army)
     if not divisions:
         return
-    quotas = _quotas(_threats(world_state, country, enemy, front), len(divisions))
-    standing = _hold(context, world_state, country, divisions, front, quotas)
+    shares = quotas(_threats(world_state, country, enemy, front), len(divisions))
+    standing = _hold(context, world_state, country, divisions, front, shares)
     # Standing divisions stop whatever else they were doing; attackers are
     # given their target again below, so an attack under way keeps its progress.
     for unit, _province in standing:
@@ -230,9 +247,11 @@ def order_army(context, country, army):
 
 def order_all_armies(context):
     """The day's front orders for every army that has a front."""
-    for country, record in world_for(context).nation_data.items():
+    world_state = world_for(context)
+    index = Index(world_state)
+    for country, record in world_state.nation_data.items():
         if not isinstance(record, dict):
             continue
         for army in record.get("armies", []):
             if isinstance(army, dict) and army.get("front"):
-                order_army(context, country, army)
+                order_army(context, country, army, index)

@@ -85,14 +85,6 @@ AI_RATIFY_STRICTNESS = 0.8
 AI_PEACE_DEMAND_LEVERAGE = 0.55
 
 # ==========================================
-# AI CONFIGURATION
-# ==========================================
-# --- NEW: Expeditionary Force Weight ---
-# A higher number means the AI prefers defending its own borders over helping allies.
-# 5 means it will secure its own borders with at least 5 units before sending units away.
-AI_EXPEDITION_WEIGHT = 5
-
-# ==========================================
 # AI PERSONALITY (map_logic/ai/ai_personality.py)
 # ==========================================
 # What counts as a trait worth mentioning when describing a nation: at least
@@ -320,35 +312,24 @@ AI_CLAIM_LEADERSHIP_AMBITION = 0.45
 # AI UNIT VALUATION (map_logic/ai/ai_unit_eval.py)
 # ==========================================
 # Same "wounded" line, spent on repairing instead of rotating: below this share
-# of health and out of combat, the AI sends a unit to repair -- see
-# ai_movement._assign_maintenance_orders. Matches AI_ROTATE_HEALTH_FRACTION by
+# of health and out of combat, an AI unit repairs where it stands when it can --
+# see ai_armies._repair. Matches AI_ROTATE_HEALTH_FRACTION by
 # default since it is the same judgement (a unit this hurt deals reduced
 # damage -- see combat_rules.health_damage_multiplier -- and is worth less in a
 # fight than it would be back at full health), kept as its own constant so the
 # two can be tuned apart.
 AI_REPAIR_HEALTH_FRACTION = 0.4
 
-# The same judgement made for a unit that is already standing somewhere it can
-# be repaired. Walking a division home costs it several turns of marching, so
-# that needs a badly hurt unit to be worth it; sitting on the factory already,
-# the turn costs nothing but the turn. Anything short of full health was
-# arguably right here, but a unit at 95% is not worth a turn out of the line.
+# The same judgement made for a warship docked in peacetime at a port it can be
+# repaired in (ai_armies.repair_docked_warships): sitting there already, the
+# repair costs nothing but the time, but a ship at 95% is not worth it.
 AI_REPAIR_ON_SITE_FRACTION = 0.8
 
-# Share of a nation's ground and naval units that may be on a repair trip at
-# once (at least one). The repair trip is the only order in the AI that
-# deliberately moves a unit AWAY from the war, so it is capped rather than
-# trusted: without this a bad turn at the front would rout an entire army into
-# the rear as a maintenance decision. A share rather than a count, because a
-# fixed two let a hundred-division army fix two divisions at a time.
-AI_MAX_REPAIR_TRIP_SHARE = 0.15
-
 # How many exchanges ahead the AI looks when deciding a battle is lost (see
-# ai_movement.tile_is_lost), and so whether a new fight is worth starting: the
-# strike planner only starts one this check would not call lost next turn
-# (ai_movement.strike_forecast_turns). The forecast is the shared one Manage Battle
-# shows. Longer sees a slow defeat sooner but also gives up fights a
-# reinforcement could still have turned, and starts fewer.
+# ai_armies.tile_is_lost), which makes construction refund the queues on a tile
+# about to fall. The forecast is the shared one Manage Battle shows. Longer
+# sees a slow defeat sooner but also gives up fights reinforcements could still
+# have turned.
 AI_RETREAT_FORECAST_TURNS = 3
 
 # What a unit contributes, given how combat actually resolves:
@@ -459,23 +440,6 @@ AI_DISBAND_RUNWAY_TURNS = 8
 AI_WAR_UPKEEP_MULTIPLIER = 1.5
 
 AI_NAVY_PER_COAST_TILE = 0.5 # Warships wanted per coastal tile, as a role target
-AI_CONVOY_ESCORT_WEIGHT = 1 # Negative weight to pull pathing warships towards convoys
-AI_CONVOY_COMBAT_WEIGHT = 50 # MASSIVE priority to escort convoys actively being attacked
-AI_CONVOY_DANGER_SHIP_WEIGHT = 25 # Priority for convoys near enemy ships
-AI_CONVOY_DANGER_COAST_WEIGHT = 10 # Priority for convoys near enemy borders/coasts
-
-AI_SEA_PATH_PENALTY_MULTIPLIER = 2.0 # Land troops prefer land routes unless sea is this much faster (2.0 = 2x faster)
-
-AI_REINFORCE_COMBAT_WEIGHT = 20 # Pulls eligible units toward active battles
-AI_REAR_GUARD_PENALTY = 50 # Pushes units off a quiet border once one is standing there
-AI_COAST_GARRISON_TURNS = 3  # Stage coastal guards or patrols from this many turns away.
-AI_SUPPLY_SEA_CANDIDATES = 12  # Limit alternate-route projections per country and order pass.
-AI_SUPPLY_LAND_CANDIDATES = 10
-AI_SUPPLY_LAND_PAIR_CANDIDATES = 6
-AI_SUPPLY_CUT_CANDIDATES_PER_TILE = 4
-AI_SUPPLY_CUT_MAX_VOLLEYS = 2
-AI_SUPPLY_CUT_COMMITMENT_COST = 0.25  # Fraction of unit health charged for diverting it from other targets.
-AI_SUPPLY_CUT_FOLLOWUP_WEIGHT = 2
 
 AI_MIN_COAST_FOR_NAVY = 8 # Tiles needed to justify building a navy
 

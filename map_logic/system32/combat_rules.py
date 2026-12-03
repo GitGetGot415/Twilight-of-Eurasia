@@ -348,27 +348,20 @@ def _availability(columns, profiles=None):
     return available
 
 
-def _caps(coalition_groups, duels, lanes_of, available, slots, eager=()):
+def _caps(coalition_groups, duels, lanes_of, available, slots):
     """{(column, duel): slots} -- each side's allowance split among its members.
 
     The split is max-min fair (see share_slots), so allies pool their width
     instead of quartering it. A member's demand is simply how many units it
     brought: asking for more than that would take width off an ally that has
     bodies for it.
-
-    `eager` names columns to weigh as if they had brought a full rank instead.
-    Nothing in a real fight passes it -- a nation cannot seat men who are not
-    there -- but the AI's "how much room is there for me here?" is a question
-    about the fight it would be in after marching, not the one it is standing in
-    now, and answering that with today's headcount is what made a battle tile
-    look full to the very reserves it needed. See nation_front_capacity.
     """
     caps = {}
     for duel_index, groups in enumerate(duels):
         for group_index in groups:
             members = [i for i in coalition_groups[group_index]
                        if duel_index in lanes_of.get(i, ())]
-            demands = [slots if i in eager else len(available[i]) for i in members]
+            demands = [len(available[i]) for i in members]
             for i, allowance in zip(members, share_slots(demands, slots)):
                 caps[(i, duel_index)] = allowance
     return caps
@@ -509,21 +502,7 @@ def _lane_shares(seats):
     return shares
 
 
-def single_attacker_signature(unit):
-    """Inputs to a one-unit charge preview against a fixed defender stack.
-
-    Keep this beside the battle/volley rules that consume these fields. Identity,
-    cosmetic text and movement orders do not affect that preview. The caller
-    must scope cached verdicts to unchanged defenders, terrain and nation rules.
-    """
-    return (unit.get("owner"), unit.get("volunteer_host"),
-            unit.get("attack", c.DEFAULT_UNIT_ATK), unit.get("defense", 0),
-            unit.get("health"), unit.get("max_health") or c.DEFAULT_UNIT_HP,
-            unit.get("combat_stance"), unit.get("lane_target"),
-            queries.unit_is_air_drop_recovering(unit), queries.unit_supply_multiplier(unit))
-
-
-def build_battle(sides, nation_data, width=None, full_rank_for=None, terrain=None, air_combat=False,
+def build_battle(sides, nation_data, width=None, terrain=None, air_combat=False,
                  convert_aircraft=True, grounded_sides=None, air_mission_sides=None, tiles=()):
     """Who duels whom, and who is in the front rank, for one fight.
 
@@ -539,10 +518,6 @@ def build_battle(sides, nation_data, width=None, full_rank_for=None, terrain=Non
     them rather than abandoning either -- see _lane_shares. The dissolve below is
     therefore a guard rather than a rule: it can only fire if a column turned up
     with no units at all.
-
-    `full_rank_for` is a nation whose *allowance* is worked out as though it had
-    brought a full rank -- see _caps. It changes no unit's seat, only the width
-    that nation is credited with, and exists for nation_front_capacity.
 
     `terrain` selects the tile's shared width; an explicit `width` overrides it.
     Missing or unknown terrain uses the global default.
@@ -620,9 +595,7 @@ def build_battle(sides, nation_data, width=None, full_rank_for=None, terrain=Non
             profile = dict(profiles.get(id(unit), unit))
             profile["attack"] = profile.get("attack", c.DEFAULT_UNIT_ATK) * efficiency
             profiles[id(unit)] = profile
-    eager = ({i for i, col in enumerate(columns) if col[1] == full_rank_for}
-             if full_rank_for else ())
-    caps = _caps(groups, duels, lanes_of, available, slots, eager)
+    caps = _caps(groups, duels, lanes_of, available, slots)
     seats = _seat(columns, duels, lanes_of, foes, caps, available)
     _topup(groups, duels, lanes_of, available, slots, seats)
     # Flying units share their volley across hostile lanes. None wait in reserve.
@@ -854,33 +827,6 @@ def damage_shots(units, targets, shares=None, nation_data=None, attack_field="at
     return shots
 
 
-def projected_incoming_damage(battle, nation_data=None, defense_bonus_fn=None):
-    """Returns the damage each unit would take in ``battle``.
-
-    This is the non-mutating counterpart to the damage arithmetic in
-    ``combat_processor.apply_group_damage``. AI planning needs to ask whether
-    a hypothetical charge leaves anyone alive, and using the same lane volley,
-    health-scaled defense, and country damage rules keeps that prediction in
-    step with the resolver.
-
-    ``defense_bonus_fn`` is optional so callers that model a fortified tile can
-    include its bonus without making fortification part of the general combat
-    rules.
-    """
-    incoming = {unit_id: profile.get("max_health", 1)
-                for unit_id, profile in battle.profiles.items() if profile.get("health", 1) <= 0}
-    for targets, total_attack in exchange(battle, nation_data):
-        if not targets:
-            continue
-        damage_per_unit = total_attack / len(targets)
-        for unit in targets:
-            profile = battle.profiles.get(id(unit), unit)
-            defense_bonus = defense_bonus_fn(profile) if defense_bonus_fn else 0
-            damage = damage_after_defense(profile, damage_per_unit, nation_data, defense_bonus)
-            incoming[id(unit)] = incoming.get(id(unit), 0.0) + damage * unit.get("max_health", 1) / max(1, profile.get("max_health", 1))
-    return incoming
-
-
 def slots_held(battle, nation):
     """How many front slots `nation` was given across this whole fight.
 
@@ -893,29 +839,3 @@ def slots_held(battle, nation):
                for side in (lane.a, lane.b)
                for member in side.members
                if member.nation == nation)
-
-
-def nation_front_capacity(nation, province, nation_data, width=None):
-    """How many front slots `nation` could fill on this tile.
-
-    What the AI needs to answer "is this tile full for me?". A tile with no
-    fight on it answers with a typical lane, since that is what would open if
-    one started.
-
-    Could fill, not does fill. This used to hand back slots_held, which _caps
-    bounds by the units already standing here -- so a lone defender was told its
-    tile seats one, ai_movement doubled that for the relief rank, and a province
-    with five empty slots in front of it sorted as full against a quiet border
-    worth twelve. One man held the line while seven reserves next door marched
-    somewhere else, every turn: saves/THEYRE NOT PUTTING IN THEIR RESERVES.
-    Asking instead for the allowance a full rank would be given still splits the
-    width fairly against allies who are actually here; it only stops our own
-    absence from being the thing that makes the tile look full.
-    """
-    if width is None:
-        width = combat_width_for_terrain(province.get("terrain"))
-    battle = build_battle([list(province.get("units", ()))], nation_data, width,
-                          full_rank_for=nation)
-    typical_slots = lane_slots(1, width)
-    return slots_held(battle, nation) or typical_slots
-

@@ -171,15 +171,6 @@ def can_unit_leave_current_combat(context, unit, province, *, step=0):
             or (step == 0 and not move_route_enters_combat(context, unit, step=step)))
 
 
-def move_is_pinned(context, unit, path, incoming, *, step=0):
-    """Whether an attack into the mover's starting tile can pin this route."""
-    nation_data = world_for(context).nation_data
-    side = get_unit_combat_owner(unit)
-    return (bool(path) and any(origin != path[0] and are_at_war(side, get_unit_combat_owner(attacker), nation_data)
-                for attacker, origin in incoming)
-            and move_route_enters_combat(context, unit, path=path, step=step))
-
-
 def find_unit_move_path(unit, start_province, destination_id, id_to_province, nation_data, *, context=None):
     """Return a deterministic shortest legal route, or ``None`` if blocked.
 

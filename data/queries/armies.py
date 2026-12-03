@@ -291,17 +291,23 @@ def create_army(country_id, unit_ids, nation_data, map_data):
         army["unit_ids"] = [unit_id for unit_id in army.get("unit_ids", [])
                              if unit_id not in member_set]
     armies[:] = [army for army in armies if army.get("unit_ids")]
-    army = {"id": uuid.uuid4().hex, "name": _army_name(armies),
-            "unit_ids": members, "symbol": queries.random_army_symbol(),
+    army = new_army(armies, members)
+    armies.append(army)
+    normalize_armies(nation_data, map_data)
+    return next((item for item in nation_data[country_id]["armies"]
+                 if item["id"] == army["id"]), None)
+
+
+def new_army(armies, unit_ids):
+    """A new army record for these unit IDs, named after the armies already
+    there, with a random emblem and color. The caller adds it to the roster."""
+    return {"id": uuid.uuid4().hex, "name": _army_name(armies),
+            "unit_ids": list(unit_ids), "symbol": queries.random_army_symbol(),
             "symbol_color": list(random.choice(c.ARMY_SYMBOL_COLOR_CHOICES)),
             "symbol_rotation": c.DEFAULT_ARMY_SYMBOL_ROTATION,
             "symbol_flipped": c.DEFAULT_ARMY_SYMBOL_FLIPPED,
             "custom_symbol": None,
             "defense_area": [], "front": None, "offensive": []}
-    armies.append(army)
-    normalize_armies(nation_data, map_data)
-    return next((item for item in nation_data[country_id]["armies"]
-                 if item["id"] == army["id"]), None)
 
 
 def assign_units_to_army(country_id, army_id, unit_ids, nation_data, map_data):

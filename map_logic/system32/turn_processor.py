@@ -1,7 +1,7 @@
 from data.state_access import world_for, session_for
 import asyncio
 from map_logic.diplomacy import diplomacy_processor, treaty_effects
-from map_logic.ai import (ai_movement, ai_research, ai_construction, ai_diplomacy,
+from map_logic.ai import (ai_armies, ai_research, ai_construction, ai_diplomacy,
                           scripted_events, ai_world, automation_logic)
 from map_logic.system32 import (
     combat_processor,
@@ -156,7 +156,7 @@ async def _prepare_day(context, new_turn):
             session_state.loading_status_text = "Generating AI Movement Orders..."
             print("[SYSTEM] Generating AI Movement Orders...")
 
-            ai_movement.process_ai_unit_orders(context, countries=ai_nations)
+            ai_armies.process_ai_unit_orders(context, countries=ai_nations)
             await asyncio.sleep(0)
 
             if new_turn:

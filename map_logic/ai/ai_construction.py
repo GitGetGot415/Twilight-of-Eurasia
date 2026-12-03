@@ -5,7 +5,7 @@ import data.constants as c
 from map_logic.ai import ai_tuning
 from data import queries
 from map_logic.actions import unit_actions
-from map_logic.ai import ai_movement, ai_tech_eval, ai_unit_eval, ai_world
+from map_logic.ai import ai_armies, ai_tech_eval, ai_unit_eval, ai_world
 from map_logic.diplomacy import restrictions
 
 
@@ -392,7 +392,6 @@ def _panic_build_and_tally_forces(context, ai_name, data, my_provs, unit_library
     role_counts = {}
     land_border_count = 0
     sea_border_count = 0
-    own_units = None
 
     for prov in my_provs:
         in_combat = queries.is_nation_in_combat_here(ai_name, prov, world_state.nation_data)
@@ -402,15 +401,10 @@ def _panic_build_and_tally_forces(context, ai_name, data, my_provs, unit_library
         # keeps its queues (only coring is dropped), and the captor finishes
         # them -- so this refunds what the enemy would otherwise be handed. A
         # tile that will hold keeps its queue: production only pauses in combat.
-        # Asked of the same forecast movement retreats by, with the same
-        # reinforcements, so the two passes agree about which tiles are lost.
+        # Asked of the shared battle forecast (ai_armies.tile_is_lost).
         if in_combat:
             friendly_nations = queries.get_all_friendly_nations(ai_name, world_state.nation_data)
-            if own_units is None:
-                # Looked up once: outside a turn for_screen builds a snapshot.
-                own_units = ai_world.for_screen(context).units_by_owner.get(ai_name, ())
-            reinforcements = ai_movement.available_reinforcements(context, ai_name, prov, own_units)
-            if ai_movement.tile_is_lost(context, ai_name, prov, friendly_nations, reinforcements):
+            if ai_armies.tile_is_lost(context, ai_name, prov, friendly_nations):
                 for queue in ("unit_queue", "building_queue"):
                     while prov.get(queue):
                         production_actions.cancel_production(
@@ -924,7 +918,7 @@ def process_ai_economy_decisions(context, *, countries=None, prioritize_naval_re
                                        state["disband_deficits"], unit_library, all_values)
 
         if prioritize_naval_repairs and not state["at_war"]:
-            ai_movement.repair_docked_warships(context, ai_name, world.units_by_owner.get(ai_name, ()))
+            ai_armies.repair_docked_warships(context, ai_name, world.units_by_owner.get(ai_name, ()))
 
         # --- Panic Builds & Combat Queue Clearing ---
         force_tally = _panic_build_and_tally_forces(
