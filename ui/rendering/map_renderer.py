@@ -292,7 +292,6 @@ def draw_map_screen(map_screen, surface):
                                                                   progress=queries.move_progress(unit))
 
     if map_screen.secondary_mode == "UNITS":
-        overlay_renderer.draw_midpoint_bounces(map_screen, surface)
         overlay_renderer.draw_combat_bubbles(map_screen, surface, combat_records)
 
     # --- LAYER 3.5: COUNTRY NAMES ---

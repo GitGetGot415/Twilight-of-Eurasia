@@ -5,7 +5,6 @@ import data.constants as c
 from data import queries
 from ui.rendering import map_utils, symbol_loader
 from ui.rendering.font_manager import fonts
-from map_logic.system32 import combat_forecast, combat_rules
 # The battle forecast is shared with the rule-based AI, so it lives in system32.
 # These names stay importable from here for the map, battle screen and tests.
 from map_logic.system32.combat_forecast import (
@@ -33,10 +32,6 @@ CONVERSION_ICONS = {
     "Truck": ICON_CONVERTING_TO_TRUCK,
     "Ship": ICON_CONVERTING_TO_SHIP,
 }
-ICON_MIDPOINT_BOUNCE = "Midpoint Bounce"
-ICON_MIDPOINT_OVERRUN = "Midpoint Overrun"
-# Scale of the marker shown halfway along a hostile head-on movement swap.
-MIDPOINT_BOUNCE_SCALE = 1.0
 OVERLAY_STATUS_ICON_SCALE = 0.6
 OVERLAY_STATUS_ICON_ALPHA = 180  # 0 to 255 transparency scale
 BUILDING_ICON_SCALE = 1.0
@@ -342,9 +337,6 @@ def combat_bubble_records(map_screen):
     records = []
 
     for prediction in queries.get_combat_predictions(map_screen):
-        if prediction["type"] == "meeting":
-            continue
-
         province = map_screen.world.id_to_province[prediction["loc"]]
         if not _combat_is_visible(map_screen, [province["id"]]):
             continue
@@ -644,138 +636,6 @@ def draw_bombardment_arrow(surface, map_screen, start_province, target_id,
             # Fallback until the barrage sprite is present in assets/images
             pygame.draw.line(surface, (255, 200, 0), start_pos, end_pos,
                              max(2, int(3 * cam.zoom)))
-
-
-def _midpoint_meetings(map_screen):
-    """Return unpinned hostile crossings whose orders are knowable here.
-
-    During the AI-move viewing phase all orders are deliberately rendered, so
-    the marker must use the full board just like the movement arrows do. During
-    ordinary play, only the local player's orders are known; limiting the
-    resolver query prevents an enemy order from leaking through this preview.
-    Spectators and the editor can inspect the whole board at any time.
-    """
-    if not strategic_detail_markers_are_visible(map_screen):
-        return []
-
-    player = map_screen.session.player_country
-    full_board = (map_screen.session.viewing_ai_moves
-                  or player in ("Spectator", "Editor"))
-    visible_to = None if full_board else {player}
-    records = [(unit, province) for province in map_screen.world.map_data.values()
-               for unit in province.get("units", [])
-               if visible_to is None or unit.get("owner") in visible_to]
-    with queries.combat_supply(queries.presentation_supply(map_screen)):
-        pinned = queries.find_movement_pins(map_screen, records)
-    meetings = []
-    for pair in combat_rules.find_meeting_pairs(
-            map_screen.world.map_data, map_screen.world.nation_data, visible_to):
-        prov_a, prov_b, side_a, side_b = combat_rules.meeting_sides(
-            map_screen.world.id_to_province, pair, visible_to)
-        side_a = [unit for unit in side_a if id(unit) not in pinned]
-        side_b = [unit for unit in side_b if id(unit) not in pinned]
-        if side_a and side_b:
-            meetings.append((pair, prov_a, prov_b, side_a, side_b, pinned))
-    return meetings
-
-
-def midpoint_bounce_outcomes(map_screen):
-    """Describe each predicted swap and whether it becomes an immediate overrun.
-
-    A meeting engagement exchanges one volley before movement continues. If a
-    side is completely destroyed by that first exchange, the stronger side
-    does not actually bounce; it keeps moving into the other province. Slower
-    fights still use the ordinary bounce marker because both sides survive the
-    first exchange and are stopped there for the turn.
-    """
-    outcomes = []
-    for pair, prov_a, prov_b, side_a, side_b, pinned in _midpoint_meetings(map_screen):
-        with queries.combat_supply(queries.presentation_supply(map_screen)):
-            winner_side = combat_forecast.meeting_overrun_side(
-                prov_a, prov_b, side_a, side_b, map_screen.world.nation_data)
-        is_overrun = winner_side is not None
-
-        if winner_side == 1:
-            origin_id, target_id = prov_b["id"], prov_a["id"]
-        else:
-            origin_id, target_id = prov_a["id"], prov_b["id"]
-
-        outcomes.append({
-            "pair": pair,
-            "origin_id": origin_id,
-            "target_id": target_id,
-            "overrun": is_overrun,
-        })
-    return outcomes
-
-
-def draw_midpoint_bounces(map_screen, surface):
-    """Draw a rotated bounce or overrun marker halfway between hostile swaps.
-
-    The marker is placed from the same shortest wrapped edge used by movement
-    paths, then rotated in the direction the relevant side is moving. This
-    keeps the art aligned with the actual edge even when the map loops
-    horizontally.
-    """
-    if not map_screen.session.viewing_ai_moves and map_screen.session.player_country not in ("Spectator", "Editor"):
-        return
-
-    outcomes = midpoint_bounce_outcomes(map_screen)
-    if not outcomes:
-        return
-
-    cam = map_screen.camera
-
-    allowed = None
-    visible_provinces = map_screen.visible_provinces
-    if visible_provinces is not None:
-        partial = map_screen.partial_visible_provinces or set()
-        allowed = visible_provinces.union(partial)
-
-    offsets = [0, -map_screen.world.map_w, map_screen.world.map_w] if map_screen.world.loop_map else [0]
-    for outcome in outcomes:
-        start_province = map_screen.world.id_to_province.get(outcome["origin_id"])
-        end_province = map_screen.world.id_to_province.get(outcome["target_id"])
-        if not start_province or not end_province:
-            continue
-
-        icon_name = (ICON_MIDPOINT_OVERRUN
-                     if outcome["overrun"] else ICON_MIDPOINT_BOUNCE)
-        bounce_img = symbol_loader.get_symbol(
-            icon_name, cam.zoom * MIDPOINT_BOUNCE_SCALE)
-        if bounce_img is None:
-            continue
-
-        # Match movement-path fog behavior: a visible endpoint is enough to
-        # show the edge, while two hidden endpoints reveal nothing.
-        if allowed is not None and not (
-                start_province["id"] in allowed or end_province["id"] in allowed):
-            continue
-
-        p1 = list(start_province["center"])
-        p2 = list(end_province["center"])
-        p2[0] = queries.get_wrapped_x(
-            p1[0], p2[0], map_screen.world.map_w, map_screen.world.loop_map)
-
-        for offset in offsets:
-            start_pos = queries.world_to_screen(p1, map_screen, offset)
-            end_pos = queries.world_to_screen(p2, map_screen, offset)
-            mid = ((start_pos[0] + end_pos[0]) / 2,
-                   (start_pos[1] + end_pos[1]) / 2)
-
-            if (mid[0] < -CULL_MARGIN or mid[0] > surface.get_width() + CULL_MARGIN
-                    or mid[1] < -CULL_MARGIN or mid[1] > surface.get_height() + CULL_MARGIN):
-                continue
-
-            dx = end_pos[0] - start_pos[0]
-            dy = end_pos[1] - start_pos[1]
-            if dx == 0 and dy == 0:
-                continue
-            angle = math.degrees(math.atan2(-dy, dx))
-            rotated = pygame.transform.rotate(bounce_img, angle)
-            rotated = map_utils.apply_tilt(
-                rotated, cam.tilt_factor, APPLY_TILT_TO_ARROWS)
-            surface.blit(rotated, rotated.get_rect(center=mid))
 
 
 def draw_movement_path(surface, map_screen, start_province, path_ids, color=(255, 255, 0), alpha=255, force_visible=False,

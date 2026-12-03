@@ -1135,7 +1135,8 @@ class UnitCommandControls:
         if not self._has_active_order(order):
             return "Ready", c.UI_TEXT_MUTED
 
-        path = order.get("path", [])
+        # A copy: the panel draws while a day's thread changes routes.
+        path = list(order.get("path", []))
         if path:
             step_word = "step" if len(path) == 1 else "steps"
             return f"Move: {len(path)} {step_word} to P{path[-1]}", (255, 225, 80)

@@ -118,7 +118,8 @@ def move_progress(unit):
     """How far, from 0 to 1, a unit has walked toward the first province of its route."""
     order = unit.get("order")
     path = order.get("path") if isinstance(order, dict) else None
-    return unit.get("move_progress", 0.0) if path and unit.get("move_target") == path[0] else 0.0
+    # Sliced rather than indexed: the map draws while a day's thread changes routes.
+    return unit.get("move_progress", 0.0) if path and path[:1] == [unit.get("move_target")] else 0.0
 
 
 def move_route_enters_combat(context, unit, *, path=None, step=0, viewer=None):
@@ -156,7 +157,9 @@ def warship_withdraws_to_sea(context, unit, province, *, viewer=None):
     if not ground_move_records(context, [(unit, province)]):
         return False
     world = world_for(context)
-    destination = world.id_to_province.get(unit["order"]["path"][0])
+    # Read once: the map draws while a day's thread changes routes.
+    first_step = unit["order"].get("path", [])[:1]
+    destination = world.id_to_province.get(first_step[0]) if first_step else None
     return (destination is not None and is_water_province(destination)
             and can_unit_move_step(unit, province, destination, world.nation_data, context=context)
             and not move_route_enters_combat(context, unit, viewer=viewer))
@@ -175,26 +178,6 @@ def move_is_pinned(context, unit, path, incoming, *, step=0):
     return (bool(path) and any(origin != path[0] and are_at_war(side, get_unit_combat_owner(attacker), nation_data)
                 for attacker, origin in incoming)
             and move_route_enters_combat(context, unit, path=path, step=step))
-
-
-def find_movement_pins(context, records=None, *, step=0):
-    """Return provisional pins from this step's incoming hostile movers.
-
-    Read all intentions before canceling any, so iteration order cannot change
-    the result. Hostility belongs to units, regardless of who owns their tiles.
-    Opposite moves on the same edge are left to meeting-engagement resolution;
-    an attack from any other tile pins an offensive route before that crossing.
-    Execution cancels a route only after a living hostile unit actually arrives.
-    """
-    records = ground_move_records(context, records, step=step)
-    incoming = collections.defaultdict(list)
-    for unit, province in records:
-        if not can_unit_leave_current_combat(context, unit, province, step=step):
-            continue
-        incoming[unit["order"]["path"][0]].append((unit, province["id"]))
-    return {id(unit) for unit, province in records
-            if (attackers := incoming.get(province["id"]))
-            and move_is_pinned(context, unit, unit["order"]["path"], attackers, step=step)}
 
 
 def find_unit_move_path(unit, start_province, destination_id, id_to_province, nation_data, *, context=None):

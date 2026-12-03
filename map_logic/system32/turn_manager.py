@@ -55,6 +55,10 @@ def update_clock(context):
     if (session_state.hours_unshown is not None
             and (session_state.clock_paused or now - session_state.map_refreshed_at >= MAP_REFRESH_MS)):
         _show_hours(context, now)
+        # Draw what was refreshed before the clock goes on. Battle bubbles are
+        # worked out when first drawn, and must be ready before a day's thread
+        # starts changing the units they read.
+        return
     if (session_state.clock_paused or session_state.day_running or session_state.thread_error
             or session_state.ai_is_thinking or session_state.is_saving or not can_run(context)):
         return

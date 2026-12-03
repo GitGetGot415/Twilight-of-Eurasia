@@ -4,13 +4,6 @@ from data import queries
 from map_logic.system32 import combat_rules, unit_events
 from map_logic.territory import ownership
 import random # Imported for the random tiebreaker
-from collections import namedtuple
-
-#: What one head-on clash left behind. `survivors1`/`survivors2` are everyone
-#: still alive on each side, which is what tells a caller who died; `fought` is
-#: the id()s of the units that were actually in the battle. The two differ
-#: whenever somebody crossed the same edge without a war of their own.
-MeetingResult = namedtuple("MeetingResult", "survivors1 survivors2 fought")
 
 #: Losing a share of its maximum health costs a unit ORG_LOSS_PER_HEALTH times
 #: that share of its organization (c.MAX_ORG), so a unit breaks after losing a
@@ -150,53 +143,6 @@ def process_bombardments(context):
     # Guns stay put; the order has to be reissued next turn
     for unit in firing_units:
         unit["order"] = {"type": "MOVE", "path": []}
-
-def resolve_meeting_volley(prov1, prov2, units1, units2, nation_data):
-    """Apply a single simultaneous crossing volley to the supplied units."""
-    queries.prepare_aircraft_for_ground_combat(units1, nation_data, units2,
-                                             on_land=not queries.is_water_province(prov1), context=nation_data)
-    queries.prepare_aircraft_for_ground_combat(units2, nation_data, units1,
-                                             on_land=not queries.is_water_province(prov2), context=nation_data)
-    # The narrower endpoint limits the fight, regardless of travel direction.
-    battle = combat_rules.build_battle(
-        [units1, units2], nation_data,
-        width=combat_rules.meeting_combat_width(prov1, prov2),
-        grounded_sides={index for index, province in enumerate((prov1, prov2))
-                        if not queries.is_water_province(province)},
-        # Each side is still in its own province, so that is where it fights.
-        tiles=(prov1, prov2))
-
-    # Front *and* reserve. `fought` is what stops a unit here, and a reserve that
-    # walked on through the tile its own army is fighting over would be absurd --
-    # it is in the battle, it just is not in the front rank of it.
-    fought = {id(u)
-              for lane in battle.lanes
-              for side in (lane.a, lane.b)
-              for u in side.front + side.reserve}
-
-    # Unpack Convoys Caught in Land Engagements -- only those in the fight, and
-    # only the ones actually standing on land. Each side is still in its own
-    # province here, so that is the tile that decides it. The old test asked
-    # whether *either* end of the swap was land, which unpacked a convoy at sea
-    # whenever the enemy came from the shore: that is how three loaded divisions
-    # became land units floating in the middle of province 620 in
-    # saves/HOW DO YOU LAUNCH ARTILLERY FROM THE OCEAN, from where one of them
-    # went on to shell Spain. process_combat has always read it this way.
-    for side_units, side_prov in ((units1, prov1), (units2, prov2)):
-        if queries.is_water_province(side_prov):
-            continue
-        for u in side_units:
-            if id(u) in fought and u.get("type", "").startswith("Convoy"):
-                queries.revert_transport(u, context=nation_data)
-
-    # Measured before any of it lands, so the exchange is simultaneous.
-    for targets, total_atk, sources in combat_rules.exchange(battle, nation_data, with_sources=True):
-        apply_group_damage(total_atk, targets, sources=sources, nation_data=nation_data)
-
-    surviving_units1 = [u for u in units1 if u.get("health", 0) > 0]
-    surviving_units2 = [u for u in units2 if u.get("health", 0) > 0]
-    return MeetingResult(surviving_units1, surviving_units2, fought)
-
 
 def process_combat(context, scale=1.0):
     """Fights everyone sharing a province, lane by lane, for `scale` of a day.

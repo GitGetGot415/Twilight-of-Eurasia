@@ -210,7 +210,8 @@ def get_front_and_relief(units, count=None, terrain=None):
 
 
 def get_combat_predictions(context):
-    """Generates predictions for meeting engagements and province clashes."""
+    """Generates predictions for province clashes: everyone in a province, and
+    everyone attacking into it."""
     world_state = world_for(context)
     session_state = session_for(context)
     map_data = world_state.map_data
@@ -221,10 +222,8 @@ def get_combat_predictions(context):
     
     predictions = []
 
-    # 1. Meeting engagements: use the same rule as the turn resolver, but only
-    #    with movement orders the player is allowed to know. Faction and
-    #    alliance membership does not disclose another nation's plans.
-    from map_logic.system32 import combat_rules
+    # Only movement orders the player is allowed to know count. Faction and
+    # alliance membership does not disclose another nation's plans.
     visible_to = None if is_spectator else {player_country}
     viewer = None if is_spectator else player_country
 
@@ -235,45 +234,31 @@ def get_combat_predictions(context):
             return units
         return queries.filter_visible_units(units, player_country, prov, nation_data)
 
-    meeting_unit_ids = set()
-    for pair in combat_rules.find_meeting_pairs(map_data, nation_data, visible_to):
-        prov_a, prov_b, side1, side2 = combat_rules.meeting_sides(
-            world_state.id_to_province, pair, visible_to)
-        # A head-on swap is resolved between its two origin tiles, so it has no
-        # province bubble of its own. Keep those movers out of the ordinary
-        # incoming/static pass below to avoid duplicate endpoint bubbles.
-        meeting_unit_ids.update(id(unit) for unit in side1 + side2)
-        predictions.append({
-            "type": "meeting",
-            "loc": pair,
-            "side1": sub_visible(side1, prov_a),
-            "side2": sub_visible(side2, prov_b)
-        })
-
-    # 2. Incoming movements, for the province clashes below.
+    # 1. Incoming movements, for the province clashes below.
     incoming = {}
     for prov in map_data.values():
         for u in prov.get("units", []):
-            if (is_air_unit(u, context=context) and not air_unit_can_move_on_ground(u, context=context)) or id(u) in meeting_unit_ids:
+            if is_air_unit(u, context=context) and not air_unit_can_move_on_ground(u, context=context):
                 continue
             order = u.get("order")
-            if order and order.get("type") == "MOVE" and order.get("path"):
+            # Read once: the map draws while a day's thread changes routes.
+            first_step = order.get("path", [])[:1] if order and order.get("type") == "MOVE" else []
+            if first_step:
                 # Another nation's plans stay private, but an attack it is
                 # already fighting across a border is there for all to see.
-                target = world_state.id_to_province.get(order["path"][0])
+                target = world_state.id_to_province.get(first_step[0])
                 if (visible_to is not None and u.get("owner") not in visible_to
                         and not (target and queries.unit_attacks_across(context, u, target))):
                     continue
                 if not is_spectator and not queries.is_unit_visible_to(u, player_country, prov, nation_data):
                     continue
-                incoming.setdefault(order["path"][0], []).append((u, prov["id"]))
+                incoming.setdefault(first_step[0], []).append((u, prov["id"]))
 
-    # 3. Find Province Clashes (Static Defenders vs Incoming Attackers)
+    # 2. Find Province Clashes (Static Defenders vs Incoming Attackers)
     for prov in map_data.values():
         prov_id = prov["id"]
         defenders = sub_visible([unit for unit in prov.get("units", [])
-                                 if id(unit) not in meeting_unit_ids
-                                 and not ((visible_to is None or unit.get("owner") in visible_to)
+                                 if not ((visible_to is None or unit.get("owner") in visible_to)
                                           and queries.warship_withdraws_to_sea(context, unit, prov, viewer=viewer))], prov)
         attackers = [u for u, o in incoming.get(prov_id, [])]
         
