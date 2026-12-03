@@ -47,21 +47,13 @@ def draw_top_text(map_screen, surface, show_country=True):
     if not show_country or flag_renderer.country_header_hidden(map_screen):
         return
 
-    # 2. Draw "Playing As" Name / Selected Province Owner / Tactical Unit Name
-    if map_screen.session.tactical_mode and map_screen.session.player_unit:
-        if map_screen.selected_province:
-            display_id = map_screen.selected_province.get("owner", "Unclaimed")
-            player_display = map_screen.world.nation_data.get(display_id, {}).get("name", display_id)
-        else:
-            player_display = map_screen.session.player_unit.get("custom_name", map_screen.session.player_unit.get("type", "Unknown Unit"))
+    # 2. Draw "Playing As" Name / Selected Province Owner
+    # Check if we have a province selected first, otherwise default to the player country
+    if map_screen.selected_province:
+        display_id = map_screen.selected_province.get("owner", "Unclaimed")
     else:
-        # Check if we have a province selected first, otherwise default to the player country
-        if map_screen.selected_province:
-            display_id = map_screen.selected_province.get("owner", "Unclaimed")
-        else:
-            display_id = map_screen.session.player_country
-            
-        player_display = map_screen.world.nation_data.get(display_id, {}).get("name", display_id)
+        display_id = map_screen.session.player_country
+    player_display = map_screen.world.nation_data.get(display_id, {}).get("name", display_id)
     
     # Grab our new dedicated top bar font preset
     big_font = fonts.get("top_bar_country")

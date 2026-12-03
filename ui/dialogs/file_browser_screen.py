@@ -10,9 +10,7 @@ with sortable columns, and file name and file type rows above Open and Cancel.
 The clickable path bar comes from later Windows versions. The colors and
 bevels are the game's own.
 
-run_file_browser() is the blocking entry point. It works with no pygame display
-already up (the standalone scripts/maps tools) by opening its own window, the
-same trick ui/dialogs/ uses.
+run_file_browser() is the entry point. It opens the browser on the modal stack.
 """
 
 # Keep ctypes imports inside the Windows-only drive helpers.
@@ -1163,17 +1161,14 @@ class FileBrowserScreen(ModalScreen):
 
 
 # ---------------------------------------------------------------------- #
-#                            BLOCKING ENTRY POINT                        #
+#                               ENTRY POINT                              #
 # ---------------------------------------------------------------------- #
 
 def run_file_browser(title, start_dir=None, mode="open_file", extensions=None,
                      confirm_label=None, game_state=None, on_result=None, initial_name=""):
     """Answers on_result(path) -- or (list of paths), or None if cancelled.
 
-    Usable from the game (a display is already up, so this hands off to the
-    modal stack and returns immediately) and from the standalone scripts/maps
-    tools (a window is created for the duration and on_result fires
-    synchronously before this returns -- see run_screen).
+    Hands off to the modal stack and returns immediately.
     """
 
     result = {}
@@ -1181,5 +1176,4 @@ def run_file_browser(title, start_dir=None, mode="open_file", extensions=None,
                                          lambda picked: result.setdefault("picked", picked),
                                          mode=mode, extensions=extensions,
                                          confirm_label=confirm_label, initial_name=initial_name),
-               on_done=lambda screen: on_result(result.get("picked")) if on_result else None,
-               caption=title)
+               on_done=lambda screen: on_result(result.get("picked")) if on_result else None)

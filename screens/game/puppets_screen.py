@@ -46,7 +46,6 @@ class Puppets_Screen(Screen):
     SLIDER_WIDTH = 320
     RESOURCE_TOTAL_GAP = 24
     ACTIONS = (
-        ("Edit", None, "blue", "edit_puppet"),
         ("Release", "RELEASE_PUPPET", "orange", "queue_release"),
         ("Annex", "ANNEX_PUPPET", "red", "queue_annex"),
         ("Take Puppets", "TAKE_PUPPETS", "purple", "queue_take_puppets"),
@@ -74,12 +73,7 @@ class Puppets_Screen(Screen):
             self.start_puppets(map_screen)
 
     def on_enter(self, app, previous):
-        map_screen = app.states["MAP"]
-        if (previous is app.states["EDIT_COUNTRY"] and self.map_screen is map_screen
-                and self.player == map_screen.session.player_country):
-            self.return_from_release()
-        else:
-            self.start_puppets(map_screen)
+        self.start_puppets(app.states["MAP"])
 
     def start_puppets(self, map_screen):
         self.map_screen = map_screen
@@ -99,8 +93,7 @@ class Puppets_Screen(Screen):
                 and (not integrated or data.get("puppet_type") == c.PUPPET_TYPE_INTEGRATED))
 
     def can_edit(self):
-        return (not (self.map_screen.session.is_editor or self.map_screen.session.tactical_mode)
-                and self.player == self.map_screen.session.player_country)
+        return self.player == self.map_screen.session.player_country
 
     def can_edit_subject(self, subject, integrated=False):
         return self.can_edit() and self.owns_subject(subject, integrated)
@@ -119,8 +112,7 @@ class Puppets_Screen(Screen):
         create = Button(p.right - self.PADDING - self.CREATE_BUTTON_WIDTH, header_y,
                         (self.CREATE_BUTTON_WIDTH, self.CONTROL_HEIGHT),
                         "blue", "Create Nation", self.open_create_puppet)
-        editable = (not (self.map_screen.session.is_editor or self.map_screen.session.tactical_mode)
-                    and self.player == self.map_screen.session.player_country)
+        editable = self.player == self.map_screen.session.player_country
         create.apply_state(enabled=editable and queries.can_release_nations_for(self.map_screen, self.player), color="blue")
         self.elements.append(create)
         self.master_label = None
@@ -278,12 +270,6 @@ class Puppets_Screen(Screen):
             self.scroll.value = min(-row_top, max(self.scroll.value,
                 self.list_rect.height - row_top - self.ROW_HEIGHT))
         self.refresh_ui()
-
-    def edit_puppet(self, puppet):
-        if not self.can_edit_subject(puppet, integrated=True):
-            return
-        self.map_screen.editing_country = puppet
-        self.go_to("EDIT_COUNTRY")
 
     def queue_annex(self, puppet):
         if not self.can_edit_subject(puppet, integrated=True):
@@ -607,16 +593,8 @@ class Create_Puppet_Screen(MapOverlayScreen):
                                  self.scroll.content_rect.height, width=10)
 
 
-# Preserve the older screen name for callers and mods.
-Create_Integrated_Puppet_Screen = Create_Puppet_Screen
-
-
 def open_puppets_menu(map_screen):
     if map_screen.session.player_country == "Spectator":
-        if map_screen.session.is_editor or map_screen.session.tactical_mode:
-            map_screen.show_feedback("Spectators can create nations only in a local strategic game.")
-            return
-
         def selected(country_id):
             if queries.can_release_nations_for(map_screen, country_id):
                 _run_pygame_sub_screen(map_screen, Create_Puppet_Screen(map_screen, country_id))

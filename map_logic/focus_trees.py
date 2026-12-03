@@ -262,17 +262,6 @@ def _has_compatible_path(tree, prerequisites, exclusive, node_id):
     return False
 
 
-def store_tree(world, country_id, tree):
-    """Save a map editor tree. An empty country tree restores inheritance."""
-    validate_tree(tree)
-    if country_id is None:
-        world.default_focus_tree = deepcopy(tree)
-    elif tree:
-        world.nation_data[country_id]["focus_tree"] = deepcopy(tree)
-    else:
-        world.nation_data[country_id].pop("focus_tree", None)
-
-
 def restore_trees(world, save_data):
     """Restore the map default after loading and validate all authored trees."""
     default = save_data.get("default_focus_tree", {})

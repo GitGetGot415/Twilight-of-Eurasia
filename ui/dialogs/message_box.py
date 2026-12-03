@@ -136,7 +136,7 @@ class _MessageModal(DialogScreen):
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.scroll.press_scrollbar(event.pos):
                 self._set_scroll(self.scroll.value)
-            elif not getattr(event, "mobile_drag", False) and self.content_rect.collidepoint(event.pos):
+            elif self.content_rect.collidepoint(event.pos):
                 self.handle_content_click(event.pos)
 
     def handle_content_click(self, pos):

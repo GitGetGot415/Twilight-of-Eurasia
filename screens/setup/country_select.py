@@ -10,7 +10,6 @@ from screens.menus.menu import (MENU_BUTTON_PANEL_BORDER_COLOR, MENU_BUTTON_PANE
 from screens.setup import player_setup
 from ui.navigation.screen import Screen
 from ui.rendering.font_manager import fonts
-from ui.rendering.standalone_background import StandaloneBackground
 from ui.widgets import text_utils
 from ui.widgets.ui_elements import Button, draw_pixel_panel, make_back_button, toggle_color
 
@@ -39,9 +38,8 @@ class Country_Select_Screen(Screen):
     back_state = "MENU"
     title = "SELECT COUNTRY"
 
-    def __init__(self, *, preview=False):
+    def __init__(self):
         super().__init__()
-        self.preview = preview
         self.scenario_path = None
         self.nation_data = {}
         self.entries = []
@@ -49,8 +47,6 @@ class Country_Select_Screen(Screen):
         self.chosen_country = None
         self.clear_pending_country = False
         self.images = {}
-        # The main menu's background. None before the selector first opens.
-        self.background = None
         # The panel behind the title and country buttons. refresh_ui sizes it.
         self.panel_rect = pygame.Rect(0, 0, 0, 0)
 
@@ -59,16 +55,15 @@ class Country_Select_Screen(Screen):
             self.back_state = "MAP"
             self.scenario_path = None
             self.show(previous.world.nation_data, previous.playable_interesting_countries,
-                      app.states["MENU"].standalone_settings, initial_country=previous.pending_selection)
+                      initial_country=previous.pending_selection)
             return
         self.scenario_path, nation_data, entries = previous.country_selection
         previous.country_selection = None
         self.back_state = "MENU"
-        self.show(nation_data, entries, previous.standalone_settings)
+        self.show(nation_data, entries)
 
-    def show(self, nation_data, entries, settings=None, *, initial_country=None):
+    def show(self, nation_data, entries, *, initial_country=None):
         """Show the recommendations with the first country selected."""
-        self.background = StandaloneBackground(settings) if settings is not None else None
         self.nation_data, self.entries = nation_data, entries
         self.images = {entry["country"]: self._images(entry["country"]) for entry in self.entries}
         self.selected = self.entries[0]["country"] if self.entries else None
@@ -124,7 +119,7 @@ class Country_Select_Screen(Screen):
         other = Button(x, MAJOR_TOP, (card_width, MAJOR_CARD_SIZE[1]), "blue", "Other Countries",
                        self.choose_on_map)
         other.fit_text = True
-        other.apply_state(enabled=not self.preview, color="blue")
+        other.apply_state(enabled=True, color="blue")
         self.elements.append(other)
 
         per_row = max(1, (available + CARD_GAP) // (MINOR_BUTTON_SIZE[0] + CARD_GAP))
@@ -142,7 +137,7 @@ class Country_Select_Screen(Screen):
         select_height = c.SIZES["medium"][1]
         select = Button("centered", c.SCREEN_HEIGHT - SELECT_BUTTON_BOTTOM_MARGIN - select_height, "medium",
                         "green", "Select Country", self.start)
-        select.apply_state(enabled=self.selected is not None and not self.preview, color="green")
+        select.apply_state(enabled=self.selected is not None, color="green")
         self.elements.append(select)
 
         # The main menu's button panel sits behind the title and every country button.
@@ -159,15 +154,11 @@ class Country_Select_Screen(Screen):
 
     def start(self):
         """Open the map with the selected country ready to confirm."""
-        if self.preview:
-            return
         self.chosen_country = self.selected
         self.go_to("MAP")
 
     def choose_on_map(self):
         """Go to the map so the player can choose any playable country."""
-        if self.preview:
-            return
         self.chosen_country = None
         self.clear_pending_country = self.back_state == "MAP"
         self.go_to("MAP")
@@ -198,10 +189,7 @@ class Country_Select_Screen(Screen):
         return LoadingSteps(load_then_preselect(), steps.total)
 
     def draw_background(self, surface):
-        if self.background is None:
-            super().draw_background(surface)
-        else:
-            self.background.draw(surface)
+        surface.fill(c.DEFAULT_BG_COLOR)
         # Drawn here, before the title, so the title and buttons sit on the panel.
         draw_pixel_panel(surface, self.panel_rect, MENU_BUTTON_PANEL_COLOR, MENU_BUTTON_PANEL_BORDER_COLOR,
                          gradient_strength=MENU_BUTTON_PANEL_GRADIENT_STRENGTH,

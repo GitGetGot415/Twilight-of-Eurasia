@@ -742,20 +742,17 @@ def build_battle(sides, nation_data, width=None, full_rank_for=None, terrain=Non
                   shares, profiles, air_combat, tuple(tiles))
 
 
-def health_damage_multiplier(unit, nation_data=None, *, health_floor=None):
+def health_damage_multiplier(unit, nation_data=None):
     """Scale attack linearly from the scenario health floor to full attack.
 
     World-owned country mappings supply their own scenario settings.
-    Standalone callers retain the constant-based compatibility behavior.
-    Tactical combat can supply its own zero-health attack multiplier.
+    Without them the constant applies.
     """
     max_hp = unit.get("max_health") or c.DEFAULT_UNIT_HP
     frac = max(0.0, min(1.0, unit.get("health", 0) / max_hp))
-    floor = health_floor
-    if floor is None:
-        floor = c.DAMAGE_AT_ZERO_HEALTH
-        if nation_data is not None and hasattr(nation_data, "world"):
-            floor = value(nation_data.world, "damage_at_zero_health", c.DEFAULT_DAMAGE_AT_ZERO_HEALTH)
+    floor = c.DAMAGE_AT_ZERO_HEALTH
+    if nation_data is not None and hasattr(nation_data, "world"):
+        floor = value(nation_data.world, "damage_at_zero_health", c.DEFAULT_DAMAGE_AT_ZERO_HEALTH)
     return floor + (1.0 - floor) * frac
 
 
@@ -763,7 +760,7 @@ def health_defense_multiplier(unit, nation_data=None):
     """Scale defense linearly from the scenario health floor to full defense.
 
     World-owned country mappings supply their own scenario settings.
-    Standalone callers retain the constant-based compatibility behavior."""
+    Without them the constant applies."""
     max_hp = unit.get("max_health") or c.DEFAULT_UNIT_HP
     frac = max(0.0, min(1.0, unit.get("health", 0) / max_hp))
     floor = c.DEFENSE_AT_ZERO_HEALTH
@@ -783,7 +780,7 @@ def damage_after_defense(unit, attack_per_target, nation_data=None, defense_bonu
     return max(0, attack_per_target - defense)
 
 
-def effective_damage_multiplier(unit, nation_data=None, *, scale_health=True, health_floor=None, province=None):
+def effective_damage_multiplier(unit, nation_data=None, *, province=None):
     """Scale damage by health, politics, and conscription.
 
     Combat resolution and unit panels must use the same product.
@@ -792,9 +789,7 @@ def effective_damage_multiplier(unit, nation_data=None, *, scale_health=True, he
     Omit it when comparing raw unit types for production or research.
     Pass `province`, the tile the unit fights on, to add Strategy's
     territory damage.
-    Health scaling still applies without country data, unless `scale_health`
-    is disabled. `health_floor` overrides the campaign's zero-health multiplier
-    for tactical sub-units. Other damage restrictions still apply.
+    Health scaling still applies without country data.
     """
 
     if queries.unit_is_air_drop_recovering(unit):
@@ -809,7 +804,7 @@ def effective_damage_multiplier(unit, nation_data=None, *, scale_health=True, he
         own_territory = (province.get("owner") == owner if cores_disabled
                          else owner in province.get("cores", ()))
         national *= c.CORE_TERRITORY_DAMAGE if own_territory else c.NON_CORE_TERRITORY_DAMAGE
-    health = health_damage_multiplier(unit, nation_data, health_floor=health_floor) if scale_health else 1.0
+    health = health_damage_multiplier(unit, nation_data)
     return health * national * queries.unit_supply_multiplier(unit)
 
 
@@ -859,13 +854,12 @@ def exchange(battle, nation_data=None, *, with_sources=False):
 
 
 def damage_shots(units, targets, shares=None, nation_data=None, attack_field="attack", profiles=None,
-                 air_to_air=False, *, with_sources=False, scale_health=True, health_floor=None, province=None):
+                 air_to_air=False, *, with_sources=False, province=None):
     """Pool equally affected targets while preserving the shared damage divisor.
 
     Tank immunity and fighter bonuses require source/target attribution. A mixed
     stack still divides its volley across the original front, even when one
     target is immune; that damage is not redirected to its neighbors.
-    Tactical sub-units supply their own health floor while keeping these target rules.
     """
     groups = {}
     for target in targets:
@@ -879,7 +873,6 @@ def damage_shots(units, targets, shares=None, nation_data=None, attack_field="at
                      (profiles or {}).get(id(unit), unit).get("attack", c.DEFAULT_UNIT_ATK))
                      / (shares or {}).get(id(unit), 1)
                      * effective_damage_multiplier((profiles or {}).get(id(unit), unit), nation_data,
-                                                   scale_health=scale_health, health_floor=health_floor,
                                                    province=province) * multiplier)
                      for unit, multiplier in zip(units, multipliers)]
         attack = sum(contributions)

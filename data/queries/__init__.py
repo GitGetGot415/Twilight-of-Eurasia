@@ -46,10 +46,6 @@ import os
 import random
 import subprocess
 import sys
-from data.platform import IS_WEB
-from data.platform import downloads_dir
-from data.platform import sync_persisted_dir
-from data.platform import download_file
 from datetime import datetime
 import pygame
 
@@ -75,7 +71,6 @@ from data.queries.nation_summary import *
 from data.queries.saves import *
 from data.queries.images import *
 from data.queries.files import *
-from data.queries.editor import *
 
 # Star imports omit private names.
 from data.queries.content import _JSON_CACHE, _load_cached_json

@@ -2,7 +2,6 @@
 
 import asyncio
 import traceback
-import re
 from datetime import datetime
 from types import MappingProxyType
 
@@ -19,7 +18,6 @@ from data import queries
 from ui.dialogs import pickers
 from ui.dialogs import file_exchange
 from data.state_access import StateAccess
-from data.session_state import LOCAL_PLAY, MAP_EDITOR
 from data.map import load_map, save_map
 from data.platform import LoadingSteps, run_background
 
@@ -39,9 +37,7 @@ from ui.rendering import map_renderer, overlay_renderer, refresh_map
 from ui.rendering.font_manager import fonts
 from ui.rendering.country_names import update_country_centers as calc_country_centers
 from screens.setup import player_setup
-from map_logic import tactical_campaign
 
-from data.io import country_io
 from ui import dialogs
 from ui.panels import sidebar_info
 from map_logic.diplomacy import diplomacy_lifecycle
@@ -65,7 +61,6 @@ UNIT_VIEW_ANIMATION_MS = 100
 
 
 class Map(StateAccess, Screen):
-    desktop_editor = False
     _popup_presentation_revision = None
     _resource_hud_economy_key = None
 
@@ -97,8 +92,6 @@ class Map(StateAccess, Screen):
     viewing_research_country = ""
     viewing_focus_country = ""
     viewing_research_mode = "VIEW"
-    brush_resource_type = "Iron"
-    brush_resource_amount = 50
     _viewport_scale_cache = None
     _minimap_image_cache = None
     _hover_glow_scale_cache = None
@@ -119,7 +112,7 @@ class Map(StateAccess, Screen):
         self._refresh_resource_hud_economy()
 
     def _refresh_resource_hud_economy(self):
-        if self.session.is_editor or self.session.tactical_mode or self.session.player_country not in self.world.nation_data:
+        if self.session.player_country not in self.world.nation_data:
             self.econ_cache = None
             self._resource_hud_economy_key = None
             return
@@ -128,9 +121,9 @@ class Map(StateAccess, Screen):
             self.econ_cache = queries.get_economy_projections(self.session.player_country, self.world.map_data, self.world.nation_data, context=self)
             self._resource_hud_economy_key = key
 
-    def __init__(self, load_path=None, is_scenario=False, is_random=False, force_editor=False, random_settings=None, map_settings=None, history_turn=None, skip_initial_income=False):
+    def __init__(self, load_path=None, is_scenario=False, is_random=False, random_settings=None, map_settings=None, history_turn=None, skip_initial_income=False):
         for _ in self._initialize_steps(
-                load_path, is_scenario, is_random, force_editor, random_settings,
+                load_path, is_scenario, is_random, random_settings,
                 map_settings, history_turn, skip_initial_income):
             pass
 
@@ -154,7 +147,7 @@ class Map(StateAccess, Screen):
         return self
 
     def _initialize_steps(self, load_path=None, is_scenario=False, is_random=False,
-                          force_editor=False, random_settings=None, map_settings=None,
+                          random_settings=None, map_settings=None,
                           history_turn=None, skip_initial_income=False):
         yield "Preparing Map..."
         super().__init__()
@@ -162,7 +155,7 @@ class Map(StateAccess, Screen):
 
         self.history_turn = history_turn
         self._init_session_state()
-        self._init_view_mode(load_path, is_scenario, force_editor)
+        self._init_view_mode(load_path, is_scenario)
 
         # --- 2. Data Loading ---
         if is_random and random_settings:
@@ -239,12 +232,6 @@ class Map(StateAccess, Screen):
         self.unit_view_animation_start = None
         self.unit_view_animation_from = 1.0
         self.centers_need_update = False
-        # Editor brushes may touch many provinces in one drag.  Queue the
-        # expensive derived map surfaces and rebuild each affected layer once
-        # when the stroke ends, while invalidating the displayed cache at the
-        # first changed tile so it can never keep showing old pixels.
-        self._editor_visual_refresh_layers = set()
-        self.editor_stroke_recorded = False
         self.error_copied = False
         self.random_settings = None
 
@@ -256,14 +243,6 @@ class Map(StateAccess, Screen):
         self.session.progress["save"].completed = 0
         self.session.progress["save"].total = 5
         self.session.thread_error = None
-
-        # --- TACTICAL MODE STATE ---
-        self.session.tactical_mode = False
-        self.session.player_unit = None
-        # (province, friendly roster, enemy roster) handed to the tactical preview, and the
-        # last turn whose battle was offered, so one turn opens at most one preview.
-        self.tactical_battle_request = None
-        self._tactical_battle_turn = None
 
         # --- MULTI-TURN FLAGS ---
         self.session.multi_turn_processing_complete = False
@@ -304,15 +283,11 @@ class Map(StateAccess, Screen):
         self.session.progress["refresh_tasks"].completed = 0
         self.loading_spinner_angle = 0
 
-        self.brush_building = "None"
-        self.brush_unit = "None"
-        self.editor_mode = "NATION"
-
         # Country selection keeps country names visible, but still shows units
         # so the player can assess the nation they are about to command.
         self.show_country_names = True
 
-    def _init_view_mode(self, load_path, is_scenario, force_editor):
+    def _init_view_mode(self, load_path, is_scenario):
         # --- 1. Basic State Variables ---
         self.camera_tilt_slider_val = 0.0 # Starts fully top-down
         self.session.selection_mode = is_scenario
@@ -326,21 +301,13 @@ class Map(StateAccess, Screen):
         self.base_layer = "POLITICAL"
         self.load_path = load_path
 
-        self.session.mode = MAP_EDITOR if force_editor or (self.load_path is None and not is_scenario) else LOCAL_PLAY
-        if self.session.is_editor:
-            self.session.player_country = "Editor"
-            self.session.selection_mode = False
-
         if self.session.selection_mode:
             self.set_country_selection_view_defaults()
-        elif self.load_path and not self.session.is_editor:
+        elif self.load_path:
             # A resumed game is already operational; it should not reopen in
             # the country-selection presentation.
             self.set_play_view_defaults()
 
-        self.painting_active = False
-        self.editor_selection_tool = "BRUSH"
-        self.brush_nation = "Unclaimed"
         self.session.viewing_ai_moves = False
         self.session.skip_ai_view = False
 
@@ -362,7 +329,7 @@ class Map(StateAccess, Screen):
         self.world.map_w, self.world.map_h = self.id_map.get_size()
         self.min_zoom = (c.SCREEN_HEIGHT - self.total_ui_h) / self.world.map_h
         self.camera = MapCamera(self.min_zoom)
-        if self.load_path and not self.session.selection_mode and not self.session.is_editor:
+        if self.load_path and not self.session.selection_mode:
             self.focus_camera_on_country(self.session.player_country)
 
         self.active_map = self.political_map if self.base_layer == "POLITICAL" else self.terrain_map
@@ -408,30 +375,6 @@ class Map(StateAccess, Screen):
         self.feedback_timer = 0
 
         self.confirm_box_rect = pygame.Rect(0, 0, 400, 200)
-
-    def open_tactical_battle(self):
-        """Once per turn, put a tactical player whose unit is fighting into battle preview.
-
-        Hostile artillery alone cannot fight back: the player wins at once without a battle.
-        """
-        if (not self.session.tactical_mode or self.session.player_unit is None
-                or self._tactical_battle_turn == self.world.time_manager.total_turns):
-            return
-        self._tactical_battle_turn = self.world.time_manager.total_turns
-        province = next((tile for tile in self.world.map_data.values()
-                         if any(unit is self.session.player_unit for unit in tile.get("units", []))), None)
-        if province is None:
-            return
-        library = queries.get_unit_library(self)
-        forces = tactical_campaign.campaign_forces(self.session.player_unit, province, self.world.nation_data, library)
-        if forces is None:
-            return
-        if not forces[1]:
-            tactical_campaign.win_against_artillery(self.session.player_unit, province, self.world.nation_data, library)
-            player_setup.settle_tactical_tile(self, province)
-            return
-        self.tactical_battle_request = (province, *forces)
-        self.go_to("CUSTOM_BATTLE")
 
     def draw_clean_map_background(self, surface):
         """Temporarily hides UI elements and province selection to draw a clean map background."""
@@ -594,12 +537,6 @@ class Map(StateAccess, Screen):
         self.secondary_mode = "BLANK"
         self.show_country_names = True
 
-    def set_tactical_view_defaults(self):
-        """Apply the unit-focused view used while choosing or playing tactically."""
-        self.sec_idx = self.secondary_modes.index("UNITS")
-        self.secondary_mode = "UNITS"
-        self.show_country_names = False
-
     def focus_camera_on_country(self, country_id, animate=False):
         """Frame a country's core-territory center at the unit-visible zoom."""
         center = queries.get_country_map_center(
@@ -750,8 +687,7 @@ class Map(StateAccess, Screen):
         self.session.progress["save"].completed = 0
         self.session.progress["save"].total = 5
 
-        # Force the loading screen to actually appear before run_background either
-        # spawns a thread (desktop) or, on web, blocks the frame running synchronously.
+        # Force the loading screen to appear before run_background starts its thread.
         self.draw(pygame.display.get_surface())
         pygame.display.flip()
 
@@ -795,17 +731,6 @@ class Map(StateAccess, Screen):
         # Classification belongs to this state boundary, not the frame loop.
         overlay_renderer._unit_render_index(self)
 
-    def queue_editor_visual_refresh(self, *layers):
-        """Record editor changes for one post-stroke visual-layer rebuild."""
-        self.invalidate_map_presentation_cache()
-        self._editor_visual_refresh_layers.update(layers)
-
-    def flush_editor_visual_refresh(self):
-        """Rebuild the visual layers changed by an editor stroke, once."""
-        if not self._editor_visual_refresh_layers:
-            return
-        layers = tuple(self._editor_visual_refresh_layers)
-        self._editor_visual_refresh_layers.clear()
         # THIS IS INTENTIONALLY COMMENTED OUT FOR A REASON
         # refreshing the map takes about a second
         # by removing this we can prioritize speed over making the country appear perfect
@@ -855,26 +780,6 @@ class Map(StateAccess, Screen):
         self.update_country_centers()
         self.show_feedback("Maps refreshed!")
 
-    def auto_assign_cores(self):
-
-        def on_confirm(confirm):
-            if confirm:
-                for province in self.world.map_data.values():
-                    owner = province.get("owner", "Unclaimed")
-                    province["cores"] = [owner] if owner not in c.OWNERLESS_OWNERS else []
-                self.show_feedback("Auto-assigned all cores!")
-                if self.map_mode == "CORES":
-                    self.refresh_map_layers("cores")
-            else:
-                self.show_feedback("Auto-core cancelled.")
-
-        # Ask for confirmation first before doing anything destructive
-        dialogs.ask_yes_no(
-            "Confirm Auto-Core",
-            "Are you sure you want to auto-assign all cores?\nThis will overwrite existing core data for every province on the map based on current ownership.",
-            on_confirm
-        )
-
     def exit_to_menu(self):
         dialogs.ask_yes_no("Quit to Main Menu?", "Unsaved progress will be lost.",
                            lambda confirmed: self.confirm_exit() if confirmed else self.cancel_exit(),
@@ -896,8 +801,7 @@ class Map(StateAccess, Screen):
     def additional_events(self, event):
         # Intercept inputs if the game has crashed
         if self.session.thread_error:
-            if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
-                    and not getattr(event, "mobile_drag", False)):
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 btn_rect = pygame.Rect(c.SCREEN_WIDTH - 240, c.SCREEN_HEIGHT - 80, 220, 60)
                 if btn_rect.collidepoint(event.pos):
                     if pickers.copy_to_clipboard(self.session.thread_error):
@@ -934,12 +838,8 @@ class Map(StateAccess, Screen):
 
     def cancel_pointer_input(self):
         super().cancel_pointer_input()
-        self.editor_stroke_recorded = False
         for popup in self.diplomatic_popups:
             popup.is_dragging = False
-    def has_secondary_action_at(self, position):
-        return (self.touch_map_at(position) is self
-                and map_input.has_secondary_map_action(self, position))
 
     def handle_events(self, events):
         for event in events:
@@ -961,7 +861,7 @@ class Map(StateAccess, Screen):
     # --- Map-level unit selection and movement ---------------------------------
 
     def can_select_map_units(self):
-        if (self.session.selection_mode or self.session.is_editor or self.session.viewing_ai_moves
+        if (self.session.selection_mode or self.session.viewing_ai_moves
                 or self.session.ai_is_thinking or self.session.player_country in (
                     "None", "Spectator")):
             return False
@@ -989,8 +889,6 @@ class Map(StateAccess, Screen):
             return
         previous_selection = self.selected_unit_ids.copy()
         eligible = [unit for unit in units if unit.get("owner") == self.session.player_country]
-        if self.session.tactical_mode:
-            eligible = [unit for unit in eligible if unit is self.session.player_unit]
         if not additive:
             self.selected_unit_ids.clear()
         queries.ensure_unit_ids(self.world.map_data)
@@ -1010,8 +908,6 @@ class Map(StateAccess, Screen):
         if not self.can_select_map_units():
             return False
         eligible = [unit for unit in units if unit.get("owner") == self.session.player_country]
-        if self.session.tactical_mode:
-            eligible = [unit for unit in eligible if unit is self.session.player_unit]
         if not eligible:
             return False
 
@@ -1060,21 +956,6 @@ class Map(StateAccess, Screen):
         self.invalidate_map_presentation_cache()
         self.show_feedback(f"{len(choices)} unit{'s' if len(choices) != 1 else ''} routed to province {destination['id']}")
         return True
-
-    def can_issue_selected_move_orders(self, destination, append=False):
-        """Preview meaningful movement without changing orders, resources, or feedback."""
-        if not self.can_select_map_units() or not destination:
-            return False
-        try:
-            choices = queries.plan_unit_move_orders(self, self.selected_unit_records(), destination, append)
-            prepared = []
-            for unit, origin, order in choices:
-                if not unit_actions.unit_permission(self, self.session.player_country, unit):
-                    return False
-                prepared.append(unit_actions.prepare_action(self, self.session.player_country, origin, unit, order))
-        except ValueError:
-            return False
-        return any(result.changed for result in prepared)
 
     def selected_map_unit_ids(self):
         """Persistent IDs for the currently commandable selection."""
@@ -1151,65 +1032,6 @@ class Map(StateAccess, Screen):
         self.selected_province = province
         self._orders_return_to_province_menu = return_to_province_menu
         self.change_state(map_input.orders_state(self))
-
-    def sync_units_to_data(self):
-        unit_library = queries.get_unit_library(self)
-        building_library = queries.get_building_library(self)
-        if not unit_library:
-            self.show_feedback("Error: unit library not found!")
-            return
-
-        updated_count = 0
-        removed_count = 0
-
-        for province in self.world.map_data.values():
-            # 1. Clean Units
-            units_to_keep = []
-            for unit in province.get("units", []):
-                u_type = unit.get("type", "")
-                base_type = unit.get("original_type", u_type)
-
-                # Handle dynamic transport names
-                if base_type.startswith("Convoy (") or base_type.startswith("Truck ("):
-                    match = re.search(r'\((.*?)\)', base_type)
-                    if match:
-                        base_type = match.group(1).strip()
-
-                # Check if the unit is still valid
-                if base_type in unit_library or base_type in ["Convoy", "Truck"]:
-                    if queries.apply_library_stats(unit, unit_library, self.world.nation_data):
-                        updated_count += 1
-                    units_to_keep.append(unit)
-                else:
-                    removed_count += 1 # It's obsolete, drop it!
-
-            province["units"] = units_to_keep
-
-            # 2. Clean Buildings
-            if "buildings" in province:
-                original_b_count = len(province["buildings"])
-                province["buildings"] = [b for b in province["buildings"] if b in building_library]
-                removed_count += (original_b_count - len(province["buildings"]))
-
-            # 3. Clean Queues
-            for queue_key in ["building_queue", "unit_queue"]:
-                if queue_key in province:
-                    valid_queue = []
-                    for q in province[queue_key]:
-                        is_valid = True
-                        if q.get("order_type") == "BUILDING" and q.get("item_name") not in building_library:
-                            is_valid = False
-                        elif "unit_type" in q and q.get("unit_type") not in unit_library:
-                            is_valid = False
-
-                        if is_valid:
-                            valid_queue.append(q)
-                        else:
-                            removed_count += 1
-                    province[queue_key] = valid_queue
-
-        army_panel.prepare(self)
-        print(f"[MAP SCRUBBER] {updated_count} entities updated, {removed_count} obsolete entities vaporized.")
 
     def handle_back_key(self):
         if self.pending_selection:
@@ -1343,90 +1165,6 @@ class Map(StateAccess, Screen):
 
         feedback_text.draw_feedback(self, surface)
 
-    def refresh_nation_data(self, options=None):
-        if options is None:
-            options = {
-                "reset_names": True,
-                "reset_adjectives": True,
-                "reset_leaders": True,
-                "reset_flags": True,
-                "reset_colors": True,
-            }
-
-        new_data = country_io.load_all_country_data()
-        added_count = 0
-        updated_count = 0
-
-        for country, data in new_data.items():
-            if country not in self.world.nation_data:
-                self.world.nation_data[country] = data
-                added_count += 1
-            else:
-                # SYNC FIX: Merge any missing top-level keys from the base template
-                for base_key, base_val in data.items():
-                    if base_key not in self.world.nation_data[country]:
-                        self.world.nation_data[country][base_key] = base_val
-
-                if "color" in data and options.get("reset_colors", True) and self.world.nation_data[country].get("color") != data["color"]:
-                    self.world.nation_data[country]["color"] = data["color"]
-                    updated_count += 1
-                if "name" in data and options.get("reset_names", True):
-                    self.world.nation_data[country]["name"] = data["name"]
-                if "adjective" in data and options.get("reset_adjectives", True):
-                    self.world.nation_data[country]["adjective"] = data["adjective"]
-                if "leader" in data and options.get("reset_leaders", True):
-                    self.world.nation_data[country]["leader"] = data["leader"]
-                if "leader_title" in data and options.get("reset_leaders", True):
-                    self.world.nation_data[country]["leader_title"] = data["leader_title"]
-
-                if "research" in data:
-                    current_res = self.world.nation_data[country].setdefault("research", {})
-                    for tech_key, start_val in data["research"].items():
-                        if tech_key not in current_res:
-                            current_res[tech_key] = start_val
-                            updated_count += 1
-
-        # --- NEW: AUTO-RESET ASSETS TO DISK DEFAULTS ---
-        if options.get("reset_flags", True):
-            # By setting to DEFAULT, we force the rendering engine to search the disk again.
-            queries.clear_image_cache()
-            for c_name, n_data in self.world.nation_data.items():
-                n_data["flag_data"] = "DEFAULT"
-                n_data["portrait_data"] = "DEFAULT"
-
-            # Clean up obsolete research for EVERY nation currently on the map
-        tech_tree = queries.get_tech_tree(self)
-        for country, data in self.world.nation_data.items():
-            if "research" in data:
-                obsolete_keys = [k for k in data["research"].keys() if k not in tech_tree]
-                for k in obsolete_keys:
-                    del data["research"][k]
-                    updated_count += 1
-
-        # --- NEW: Scrub the map's default template too! ---
-        if self.world.default_research is not None:
-            obsolete_defaults = [k for k in self.world.default_research.keys() if k not in tech_tree]
-            for k in obsolete_defaults:
-                del self.world.default_research[k]
-                updated_count += 1
-
-        self.nation_colors = country_io.nation_colors_from(self.world.nation_data)
-        self.refresh_map_layers("political", "relations")
-
-        # Merge the unit sync into this function
-        self.sync_units_to_data()
-
-        self.show_feedback(f"Data Resynced! Added {added_count}, Updated {updated_count}. Objects Synced.")
-
-    def set_editor_selection_tool(self, tool):
-        """Select the local territory and core painting tool."""
-        if not self.session.is_editor or not queries.editor_brush_supports_fill(self.editor_mode):
-            return
-        if tool not in ("BRUSH", "PAINT"):
-            raise ValueError("Unknown editor selection tool.")
-        self.editor_selection_tool = tool
-        map_buttons.update_button_states(self)
-
     def update(self):
         self._advance_unit_view_animation()
         if (self._unit_selection_turn != self.world.time_manager.total_turns
@@ -1437,14 +1175,9 @@ class Map(StateAccess, Screen):
         super().update()
         self.camera.update(self, c.SCREEN_HEIGHT)
 
-        # Defer editor map label/layer updates until either brush button is up.
-        editor_mouse_buttons = pygame.mouse.get_pressed()
-        editor_stroke_active = (editor_mouse_buttons[0] or editor_mouse_buttons[2])
-        if self.centers_need_update and not editor_stroke_active:
+        if self.centers_need_update:
             self.update_country_centers()
             self.centers_need_update = False
-        if self.session.is_editor and not editor_stroke_active:
-            self.flush_editor_visual_refresh()
 
         # Only spawn popups when the player is fully in control of the current turn
         is_playing = not self.session.viewing_ai_moves and \
@@ -1458,9 +1191,6 @@ class Map(StateAccess, Screen):
                 != self._presentation_cache_revision):
             diplomatic_popups.spawn_popups_for_player(self)
             self._popup_presentation_revision = self._presentation_cache_revision
-
-        if is_playing and not self.session.is_refreshing:
-            self.open_tactical_battle()
 
         if self.session.multi_turn_processing_complete:
             self.session.multi_turn_processing_complete = False

@@ -91,10 +91,6 @@ def condition_operators(world, variable=None):
     return scenario_rules.variable_operators(scenario_rules.script_variable(world, variable))
 
 
-def date_text(time_manager):
-    return f"{time_manager.year:04d}-{time_manager.month_index + 1:02d}-{time_manager.day:02d}"
-
-
 def parse_date(value):
     try:
         year, month, day = map(int, value.split("-"))

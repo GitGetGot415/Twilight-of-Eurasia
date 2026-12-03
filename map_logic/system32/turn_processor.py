@@ -39,11 +39,8 @@ def initialize_ai_progress(context, *, multi_turn=False):
 async def prepare_turn(context):
     """Phase 1: Calculate diplomacy and generate AI movement paths.
 
-    Yields with `await asyncio.sleep(0)` between phases so run_background
-    (data/platform.py) can interleave this with the main render loop -- on
-    web that's what actually lets the loading bar animate and keeps the
-    browser tab/audio scheduling alive instead of freezing for the whole
-    turn; on desktop it's a no-op since this runs on its own thread/loop.
+    Runs on its own thread through run_background (data/platform.py). The
+    `await asyncio.sleep(0)` calls between phases are harmless there.
     """
     if world_for(context).time_manager.campaign_ended:
         return
@@ -58,17 +55,9 @@ async def prepare_turn(context):
 
 
     if not ai_disabled:
-        # --- TACTICAL HIDE ---
-        # Mask the player unit so the AI handler doesn't touch it during ANY phase
-        is_tactical = session_state.tactical_mode and session_state.player_unit
-        if is_tactical:
-            session_state.player_unit["owner"] = "TACTICAL_HIDDEN"
-
         # One sweep of the map answers the border/strength/relation questions
         # every AI pass below would otherwise re-derive per nation, per target.
-        # Built after the tactical hide so the masked unit is excluded from
-        # strength exactly as it is from every other AI query, and torn down in
-        # the finally so nothing can read a stale one next turn.
+        # It is torn down in the finally so nothing can read a stale one next turn.
         context.ai_world = ai_world.build(context)
 
         try:
@@ -96,11 +85,6 @@ async def prepare_turn(context):
 
             ai_diplomacy.commit_proposals(context, proposals)
         finally:
-            # --- TACTICAL RESTORE ---
-            # In a finally because an AI pass that raises used to leave the
-            # player's own unit owned by TACTICAL_HIDDEN for the rest of the game.
-            if is_tactical:
-                session_state.player_unit["owner"] = session_state.player_country
 
             # Every AI pass is done. Scripted events below can hand provinces
             # between nations, which would make the cached fronts and strengths
@@ -153,7 +137,6 @@ def snapshot_history(context):
         "year": world_state.time_manager.year,
         "nation_data": nation_snap,
         "script_variables": copy_history_value(world_state.script_variables),
-        "tactical_player_unit_id": queries.saved_tactical_player_unit_id(context),
         "factions": copy_history_value(world_state.factions) if hasattr(world_state, "factions")
                     else faction_records.canonical_records(world_state.nation_data),
         "provinces": {}
@@ -210,8 +193,6 @@ async def _resolve_turn_logic(context): # Renamed from resolve_turn
     await asyncio.sleep(0)
 
     frozen_supply = queries.freeze_combat_supply(context)
-    if session_state.tactical_mode:
-        context.tactical_combat_supply = (world_state.time_manager.total_turns, frozen_supply)
     with queries.combat_supply(frozen_supply):
         unit_events.run_step(context, "Air missions", air_processor.process_air_orders)
         unit_events.run_step(context, "Bombardment", combat_processor.process_bombardments)

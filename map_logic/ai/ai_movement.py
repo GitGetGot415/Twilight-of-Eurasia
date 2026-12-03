@@ -312,15 +312,6 @@ def _assign_air_orders(context, country, units_info, *, factories=None, known_su
     strike_cover = {}
     protection_scores = {}
     strike_scores = {}
-    for unit, base in units_info:
-        if not queries.is_tactical_player_unit(context, unit):
-            continue
-        order = unit.get("order") or {}
-        if order.get("type") == "AIR_PATROL":
-            for target_id in queries.get_air_targets(context, unit, base, "AIR_PATROL", cache=range_cache):
-                patrol_cover.setdefault(target_id, []).append(unit)
-        elif order.get("type") == "AIR_ATTACK":
-            strike_cover.setdefault(order["target_id"], []).append(unit)
 
     enemy_ids = frozenset(province["id"] for province in enemies)
     home_ids = frozenset(province["id"] for province in world_state.map_data.values() if province.get("owner") == country)
@@ -368,8 +359,6 @@ def _assign_air_orders(context, country, units_info, *, factories=None, known_su
     # --- 1. Housekeeping ----------------------------------------------------
     pool = []  # (unit, base, candidates) free for a mission
     for unit, base in units_info:
-        if queries.is_tactical_player_unit(context, unit):
-            continue
         if queries.is_air_transport(unit, context=context):
             if not queries.is_nation_in_combat_here(country, base, world_state.nation_data):
                 original = {"type": unit["original_type"]}
@@ -697,8 +686,7 @@ def _assign_air_transport(context, country, plane, base, repositions, units_info
         limit = queries.air_transport_capacity(plane, context=context)
         if base["id"] in guards:
             limit = min(limit, max(0, len(ground) - 1))
-        selected = sorted((unit for unit in ground if not queries.is_tactical_player_unit(context, unit)
-                           and not queries.unit_has_active_order(unit)),
+        selected = sorted((unit for unit in ground if not queries.unit_has_active_order(unit)),
                           key=queries.calculate_unit_strength, reverse=True)[:limit]
     if not selected:
         return False
@@ -965,8 +953,7 @@ def _build_shared_pathing_caches(context):
 
 def _can_replan_unit(context, unit):
     order = unit.get("order")
-    return (not queries.is_tactical_player_unit(context, unit)
-            and not (isinstance(order, dict) and order.get("type") in c.MULTI_TURN_ORDER_TYPES))
+    return not (isinstance(order, dict) and order.get("type") in c.MULTI_TURN_ORDER_TYPES)
 
 
 def _reset_orders_and_collect_units(context, ai_nations):
@@ -2937,7 +2924,6 @@ def _rotate_damaged_units(context, ai_name, active_battles):
             continue
 
         mine = [u for u in province.get("units", ()) if u.get("owner") == ai_name
-                and not queries.is_tactical_player_unit(context, u)
                 and not queries.unit_is_air_drop_recovering(u)]
         if len(mine) < 2:
             continue

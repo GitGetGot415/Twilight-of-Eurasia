@@ -85,18 +85,6 @@ class MapCamera:
                        / (self.zoom * self.tilt_factor))
         self.target_pos = pygame.Vector2(self.pos)
 
-    def pan_by(self, current_pos, previous_pos):
-        """Pan a touch gesture without depending on physical mouse bindings."""
-        self.focus_animation = False
-        self._pan_from_drag(current_pos, previous_pos)
-
-    def zoom_at(self, factor, anchor, self_map):
-        """Zoom around an explicit touch position using the ordinary camera limits."""
-        self.focus_animation = False
-        self._touch_zoom_anchor = anchor
-        self.target_zoom = max(self_map.min_zoom, min(
-            self.target_zoom * factor, c.MAX_CAMERA_ZOOM))
-
     def _pan_with_arrow_keys(self, left, right, up, down, screen_distance):
         """Move the camera target by a screen-space keyboard distance."""
         self.focus_animation = False

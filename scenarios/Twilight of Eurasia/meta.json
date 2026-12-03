@@ -90,19 +90,6 @@
       }
     ]
   },
-  "standalone_export_settings": {
-    "background_color": [30, 30, 30],
-    "background_image": "",
-    "image_fit": "fill",
-    "image_smoothing": true,
-    "music": {
-      "album_name": "",
-      "starting_song": "",
-      "icon": "",
-      "songs": [],
-      "base_albums": []
-    }
-  },
   "script_variables": [
     {
       "name": "Korean appeal",

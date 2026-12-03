@@ -24,10 +24,6 @@ and an autonomous puppet, whose wars are by definition its master's already,
 could call its own master to arms in them. It had picked the wrong one of the
 pair: what it meant was "let us join you", and the fix is to send that instead
 of the reverse of it.
-
-Deliberately its own module rather than an addition to data/queries/ -- a mod
-may ship its own copy of one of those files and shadow it wholesale, taking a new
-function down with it. Same reasoning as map_logic/diplomacy/restrictions.py.
 """
 
 from data import queries
@@ -83,16 +79,6 @@ def recently_settled(nation, enemy, nation_data):
     """Whether the existing postwar relation marker is still active."""
     entry = nation_data[nation].get("temp_modifiers", {}).get(enemy, {}).get("recent_war", 0)
     return bool(queries.modifier_value(entry))
-
-
-def intended_action(caller, target, nation_data):
-    """Prefer asking for help when either direction would be legal."""
-    return next((action for action in WAR_REQUESTS
-                 if is_honest(action, caller, target, nation_data)), None)
-
-
-def is_honest(action, caller, target, nation_data):
-    return action not in WAR_REQUESTS or not request_block_reason(action, caller, target, nation_data)
 
 
 def request_block_reason(action, proposer, recipient, nation_data):

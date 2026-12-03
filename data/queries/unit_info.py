@@ -8,7 +8,6 @@ import re
 import sys
 from data.state_access import world_for
 from data.runtime_rules import ActiveLibrary, for_world
-from data.queries.content import uses_map_defaults
 from data import queries
 
 
@@ -75,21 +74,6 @@ def get_unit_range_overrides(settings, defaults):
         if changed:
             overrides[family] = changed
     return overrides
-
-
-def scenario_has_unit_stat_customizations(settings):
-    """Report the player's range and building stat changes for the Edit Unit / Building Stats badge.
-
-    A category that uses the map's defaults ignores the player's values, so they do not count.
-    """
-    if not settings:
-        return False
-    if (settings.get("unit_range_overrides") and not uses_map_defaults(settings, "range")
-            and get_unit_range_overrides(settings, queries.get_unit_range_defaults())):
-        return True
-    raw = settings.get("building_stat_overrides")
-    return bool(raw and not uses_map_defaults(settings, "buildings")
-                and queries.get_building_stat_overrides(raw, queries.get_building_stat_defaults()))
 
 
 def apply_unit_range_overrides(unit_library, settings, *, context=None):
@@ -163,25 +147,6 @@ def get_unit_for_family_year(unit_library, family, year, *, context=None):
     return max(candidates)[1] if candidates else None
 
 
-def get_highest_infantry(nation_data_block, tech_tree, unit_library, allow_fuel_units=True, *, context=None):
-    """Preserve vehicle preference and the starting infantry fallback."""
-    research = nation_data_block.get("research", {})
-    tracks = (["infantry_fighting_vehicle", "mechanized_infantry", "motorized_infantry"]
-              if allow_fuel_units else []) + ["infantry_type"]
-    for track in tracks:
-        year = get_infantry_family_year(track, research, tech_tree)
-        if year is None:
-            continue
-        candidates = []
-        for name in unit_library:
-            metadata = queries.get_unit_metadata(name, unit_library, context=context)
-            if metadata["research"]["tech"] == track and metadata["tier_order"] <= year:
-                candidates.append((metadata["tier_order"], name))
-        if candidates:
-            return max(candidates)[1]
-    return get_unit_for_family_year(unit_library, "Infantry Type", c.DEFAULT_EQUIPMENT_YEAR, context=context)
-
-
 def is_warship(unit_type, *, context=None):
     """Returns True if the unit is a combat naval vessel."""
     return is_naval_unit(unit_type, context=context) and not unit_type.startswith("Convoy")
@@ -249,9 +214,6 @@ def get_unit_metadata(unit_name, unit_library=None, *, context=None):
         raise ValueError(f"Unit {unit_name}: metadata.recruitment.industry must be industry, basic_factory, or none.")
     if not isinstance(recruitment.get("coastal"), bool):
         raise ValueError(f"Unit {unit_name}: metadata.recruitment.coastal must be boolean.")
-    for field in ("tactical_primary", "tactical_support"):
-        if field in metadata and (not isinstance(metadata[field], str) or metadata[field] not in c.TACTICAL_WEAPONS):
-            raise ValueError(f"Unit {unit_name}: metadata.{field} must name a weapon in TACTICAL_WEAPONS.")
     if len(_VALIDATED_METADATA) >= _VALIDATED_METADATA_LIMIT:
         _VALIDATED_METADATA.clear()
     _VALIDATED_METADATA[id(metadata)] = metadata
@@ -352,12 +314,6 @@ def get_unit_display_name(unit_name, unit_library=None, *, context=None):
         if unit_name.startswith(prefix) and unit_name.endswith(")"):
             return prefix + get_unit_display_name(unit_name[len(prefix):-1], library, context=context) + ")"
     return unit_name
-
-
-def unit_picker_items(unit_names, unit_library=None, *, context=None):
-    """Return visible labels with canonical unit identifiers as picker values."""
-    library = queries.get_unit_library(context) if unit_library is None else unit_library
-    return [(get_unit_display_name(name, library, context=context), name) for name in unit_names]
 
 
 def get_condensed_unit_name(unit_name, unit_library=None, *, context=None):
@@ -578,46 +534,13 @@ def get_unit_tier(unit_name, unit_library=None, *, context=None):
     return queries.get_unit_metadata(unit_name, unit_library, context=context)["tier_order"]
 
 
-def get_unit_research_year(unit_name, unit_library=None, *, context=None):
-    """Read an equipment date directly or resolve its numbered research level."""
-    if context is None and isinstance(unit_library, ActiveLibrary):
-        context = unit_library
-    requirement = queries.get_unit_metadata(unit_name, unit_library, context=context)["research"]
-    for key in ("year", "minimum_year"):
-        if key in requirement:
-            return requirement[key]
-    years = queries.get_tech_tree(context).get(requirement["tech"], {}).get("years", [])
-    level = requirement["level"]
-    return years[level - 1] if 1 <= level <= len(years) else None
-
-
-def get_latest_units_for_year(unit_library, year, *, context=None):
-    """Return each family's highest tier whose research is available by this year."""
-    if context is None and isinstance(unit_library, ActiveLibrary):
-        context = unit_library
-    tree = queries.get_tech_tree(context)
-    # A date ceiling includes research from the selected year. Scenario starting
-    # research has separate starting-kit rules and intentionally different cutoffs.
-    research = {tech: sum(date <= year for date in info.get("years", []))
-                for tech, info in tree.items()}
-    latest = {}
-    for name in unit_library:
-        if not queries.is_unit_unlocked(name, research, unit_library, context=context):
-            continue
-        metadata = queries.get_unit_metadata(name, unit_library, context=context)
-        family, tier = metadata["family"], metadata["tier_order"]
-        if family not in latest or tier > latest[family][0]:
-            latest[family] = (tier, name)
-    return [name for tier, name in latest.values()]
-
-
 _UNIT_RESEARCH_INDEX_CACHE = None
 
 
 def get_unit_research_index(unit_library, *, context=None):
     """Families with tiers and canonical unlock rules, parsed once per schema.
 
-    The library's names and the rules' contents detect in-place editor/mod
+    The library's names and the rules' contents detect in-place
     changes, not just replacement dictionaries. Retain the library itself to
     avoid recycled id() values. JSON refresh also discards the index. Sorted
     tiers are stable: equal-tier names retain the library's original priority.

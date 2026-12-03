@@ -129,8 +129,7 @@ def load_symbols():
         if style != "classic":
             load_style_symbols(style)
 
-    # A mod can add or replace art, and both caches below are keyed on names
-    # that were resolved against the old set.
+    # Both caches below are keyed on names resolved against the loaded set.
     clear_caches()
 
 
@@ -201,12 +200,7 @@ def _load_variant(style, style_dir, name_key, entry, cultures=None):
     except pygame.error as e:
         # Same posture as the missing-file branch above: one art file the
         # running platform can't decode shouldn't take the entire game down.
-        # Which formats load is platform-dependent, so this is not a
-        # theoretical guard -- desktop SDL_image reads WebP while the
-        # pygbag/WASM build does not, so a file that opens fine on the dev's
-        # machine can still be fatal in the browser build (that exact case,
-        # WebP saved as .png under assets/hanskolmer/, crashed the web build
-        # on startup). Mods can also ship arbitrary art.
+        # Which formats load depends on the platform's SDL_image build.
         print(f"Warning: {style} unit art '{name_key}' -> '{filename}' "
               f"could not be loaded ({e}); skipping")
         return None
@@ -397,39 +391,6 @@ def _load_research_display(style, style_dir):
         "button_scale": config.get("button_scale", 1.0),
         "button_scale_overrides": config.get("button_scale_overrides", {}),
     }
-
-
-def style_countries(style):
-    """Every country id with at least one dedicated art variant in `style`,
-    sorted. Drives the per-country tabs on the Unit Art settings screen."""
-    countries = set()
-    for variants in STYLE_SYMBOLS.get(style, {}).values():
-        for variant in variants:
-            if variant["countries"]:
-                countries.update(variant["countries"])
-    return sorted(countries)
-
-
-def style_cultures(style):
-    """Culture group names (from unit_art.json's "_cultures") that have at
-    least one member country with dedicated art in this style, sorted.
-    Drives the culture tabs on the Unit Art settings screen -- countries in
-    the same culture always share art (a restricted entry names the whole
-    culture, never an individual country), so browsing by culture collapses
-    e.g. Germany/German Reich/German Empire into one "Germanic" tab instead
-    of one per country."""
-    countries_with_art = set(style_countries(style))
-    return sorted(name for name, members in STYLE_CULTURES.get(style, {}).items()
-                  if countries_with_art.intersection(members))
-
-
-def culture_representative(style, name):
-    """The country id to resolve/draw art against for culture `name` in
-    `style` -- the group's first listed member, since every country in a
-    culture is defined to share identical art. None if `name` isn't a known
-    culture for this style."""
-    members = STYLE_CULTURES.get(style, {}).get(name)
-    return members[0] if members else None
 
 
 def _pick_variant_entry(variants, country):
@@ -813,17 +774,6 @@ def _resolved_base_img(name, style, country):
     else:
         base_img = _pick_variant(STYLE_SYMBOLS[source_style][base_name], country)
     return base_img, source_style, base_name
-
-
-def get_family_symbols(library, fit_size):
-    """Prepare one icon per family from its first library entry and the active art style."""
-
-    icons = {}
-    for name in library:
-        family = get_base_item_name(name)
-        if family not in icons:
-            icons[family] = get_symbol(name, zoom=1, fit_size=fit_size)
-    return icons
 
 
 def get_native_size(name, style=None, country=None):

@@ -7,20 +7,6 @@ import data.constants as c
 from data import queries
 from data.map import history_io
 from data.map.map_cache import remove_optional_layer_files
-from data.platform import sync_persisted_dir
-from data.state_access import session_for
-
-
-def editor_save_path(name):
-    """Resolve a scenario folder inside the configured custom scenario directory."""
-    name = queries.validated_scenario_name(name)
-    if not name:
-        raise ValueError("Choose a scenario name before resolving its folder.")
-    root = os.path.realpath(c.SCENARIOS_CUSTOM_DIR)
-    path = os.path.join(root, name)
-    if os.path.commonpath((root, os.path.realpath(path))) != root:
-        raise ValueError("The scenario folder must be inside the custom scenarios directory.")
-    return path
 
 
 async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None, geometry=None):
@@ -33,15 +19,6 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
             # Only the UI's explicit destination choice bypasses the default roots.
             save_path = os.path.abspath(save_path)
             save_name = os.path.basename(save_path)
-            if self.session.is_editor:
-                queries.validated_scenario_name(save_name)
-            os.makedirs(save_path, exist_ok=overwrite)
-        elif self.session.is_editor:
-            if not save_name:
-                save_name = session_for(self).editor_scenario_name or (
-                    "MapExport_" + datetime.now().strftime("%Y-%m-%d_%H-%M-%S"))
-            save_path = editor_save_path(save_name)
-            # Creating the directory here also rejects a collision after the UI check.
             os.makedirs(save_path, exist_ok=overwrite)
         else:
             # Standard Game Save
@@ -97,12 +74,7 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
         pygame.image.save(id_map, os.path.join(save_path, "id_map.png"))
         self.session.progress["save"].completed = 5
 
-        # Web builds restore both saved games and custom scenarios at startup.
-        sync_persisted_dir(c.SCENARIOS_CUSTOM_DIR if self.session.is_editor else c.SAVES_DIR)
-        if self.session.is_editor:
-            session_for(self).editor_scenario_name = os.path.basename(save_path)
-
-        self.show_feedback(f"Exported: {save_name} to {save_path}" if self.session.is_editor else f"Saved: {save_name} to {save_path}")
+        self.show_feedback(f"Saved: {save_name} to {save_path}")
         return save_path
     except Exception as e:
         print(f"SAVE FAILED:\n{traceback.format_exc()}")

@@ -1,6 +1,6 @@
-"""Per-unit command controls shared by the Orders and Tactical Orders screens.
+"""Per-unit command controls for the Orders screen.
 
-Both screens list unit rows over the live map. A row shows one unit's icon,
+The screen lists unit rows over the live map. A row shows one unit's icon,
 name, health, and current order. A commandable row also gets the icon commands
 (convert, disband, repair, rename, upgrade, and bombard or air mission) and a
 cancel box. This module owns those rows, the rules each command checks before
@@ -338,12 +338,9 @@ class UnitCommandControls:
         return True
 
     def _command_blocked_silent(self, unit):
-        """True if tactical mode forbids acting on this unit.
+        """True if the player may not give this unit orders.
 
-        A tactical player pilots one specific unit, not their whole nation, so
-        other units they own in the same stack must be rejected the same way
-        foreign units are -- every order-issuing method needs this check, not
-        just the buttons that call it.
+        Every order-issuing method needs this check, not just the buttons that call it.
         """
         # Lightweight UI test doubles omit optional mode/controller hooks.
         map_ref = self.map_screen
@@ -354,9 +351,7 @@ class UnitCommandControls:
         if unit.get("owner") != map_ref.session.player_country:
             return True
         can_command = getattr(map_ref, "can_select_map_units", None)
-        if can_command and not can_command():
-            return True
-        return map_ref.session.tactical_mode and unit is not map_ref.session.player_unit
+        return bool(can_command and not can_command())
 
     def _command_blocked(self, unit):
         """Like _command_blocked_silent, but also surfaces feedback to the player."""
@@ -364,7 +359,7 @@ class UnitCommandControls:
             self.map_screen.show_feedback(
                 "This unit is recovering from an air drop and cannot be controlled."
                 if queries.unit_is_air_drop_recovering(unit) else
-                "Tactical Mode: You can only command your specific unit!")
+                "You cannot command this unit right now.")
             return True
         return False
 
@@ -427,7 +422,6 @@ class UnitCommandControls:
         is_convoy = unit_name.startswith("Convoy")
         is_truck = unit_name.startswith("Truck")
         is_naval = queries.is_naval_unit(unit_name, context=self.map_screen)
-        is_tactical = self.map_screen.session.tactical_mode
         buttons = []
         combat_cache = {}
 
@@ -475,9 +469,6 @@ class UnitCommandControls:
         if order_type == "DISBAND":
             btn_disband = add(ACTION_COL_DISBAND, "red", "Cancel disband order",
                               lambda idx=index, p=province: self.cancel_unit_order(idx, p), "Disbanding", sound_kind=None)
-        elif is_tactical and unit is self.map_screen.session.player_unit:
-            btn_disband = add(ACTION_COL_DISBAND, "grey", "Disband: unavailable in tactical mode",
-                              lambda: None, "Disbanding", enabled=False)
         elif unit.get("air_cargo"):
             btn_disband = add(ACTION_COL_DISBAND, "grey", "Disband: release cargo first",
                               lambda: None, "Disbanding", enabled=False)
@@ -939,20 +930,6 @@ class UnitCommandControls:
         if self.map_screen is not None:
             self.map_screen.cancel_pointer_input()
 
-    def _secondary_input_blocked(self):
-        return self.map_screen is None
-
-    def has_secondary_action_at(self, position):
-        if self._secondary_input_blocked():
-            return False
-        if army_panel.has_secondary_action_at(self.map_screen, position, orders_screen=self):
-            return True
-        # Armed targeting already accepts an ordinary click at the destination.
-        if self.read_only or self.bombarding_unit_index is not None:
-            return False
-        return (self.touch_map_at(position) is self.map_screen
-                and map_input.has_secondary_map_action(self.map_screen, position))
-
     def handle_events(self, events):
         for event in events:
             # Opening a combat bubble consumes its release even if the new
@@ -995,8 +972,7 @@ class UnitCommandControls:
                     self.rename_text, _ = process_text_input(event, self.rename_text, max_length=UNIT_NAME_MAX_LENGTH)
                 return
 
-            if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
-                    and not getattr(event, "mobile_drag", False)):
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 # Guarded to the visible panel so a cancel box scrolled behind
                 # the panel's edge (clipped, no longer drawn) can't fire.
                 panel_rect = self._cancel_box_region()
@@ -1053,18 +1029,13 @@ class UnitCommandControls:
         event_pos = getattr(event, "pos", (mx, my))
         on_ui = (panel_rect.collidepoint(event_pos)
                  or map_input.map_ui_bar_at_position(self.map_screen, event_pos))
-        if getattr(event, "mobile_drag", False):
-            # Scroll helpers have already armed their drag. Do not interpret
-            # the initial drag press as a click on a map-targeting control.
-            return
-
         # Exclude Orders turns a map-pan binding into main-map-only panning,
         # leaving that button free for the normal Orders move gesture.
         pan_buttons = map_input.mouse_buttons_for_map_panning(in_orders=True)
         # ``camera`` is optional only for lightweight Orders test doubles;
         # every playable map supplies it.
         camera = self.map_screen.camera
-        if (camera is not None and not getattr(event, "mobile_touch", False)
+        if (camera is not None
                 and not (event.type == pygame.MOUSEWHEEL and on_ui)):
             camera.handle_input(event, self.map_screen, on_ui, pan_buttons=pan_buttons)
             if (event.type == pygame.MOUSEBUTTONUP
@@ -1474,7 +1445,7 @@ class UnitCommandControls:
         # Lightweight UI test maps can omit the map's cache revision and selection IDs.
         return (map_ref._presentation_cache_revision,
                 map_ref.session.player_country, map_ref.world.time_manager.total_turns,
-                map_ref.session.tactical_mode, frozenset(map_ref.selected_unit_ids))
+                frozenset(map_ref.selected_unit_ids))
 
     def update(self):
         super().update()

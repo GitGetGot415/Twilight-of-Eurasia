@@ -269,5 +269,5 @@ def process_queues(context):
 
 def initialize_income(context, *, skip=False):
     """Apply the existing fresh-world income once during construction."""
-    if world_for(context).time_manager.total_turns == 0 and not session_for(context).is_editor and not skip:
+    if world_for(context).time_manager.total_turns == 0 and not skip:
         process_economy(context)

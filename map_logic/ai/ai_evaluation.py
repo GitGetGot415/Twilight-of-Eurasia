@@ -99,60 +99,6 @@ def war_origin(nation_data, nation, enemy, current_date=None, days_per_turn=None
     return None
 
 
-def _standing(nation_data, active_nations, nation, world=None, current_date=None):
-    """The country's own neighbors, faction, wars, master, and puppets, stated outright.
-
-    The politics block holds the alliances for every country, but a small model
-    has to match two of its lines to see that a faction member is already its
-    ally. In the halla save it did not: Austria-Hungary wrote to the German
-    Empire offering a defense agreement inside the Central Powers.
-
-    Neighbors come from the turn's AIWorld, which found them in its one sweep of
-    the map. Without geography, Belgium named Austria-Hungary as its neighbor.
-    A caller without a world, such as a scripted event's line, omits them.
-    """
-    data = nation_data.get(nation, {})
-    lines = []
-    if world is not None:
-        land = sorted(n for n in world.neighbors.get(nation, ()) if n in active_nations)
-        sea = sorted(n for n in world.sea_targets.get(nation, {})
-                     if n in active_nations and n != nation and n not in land)
-        lines.append(f"Your neighbors: {', '.join(land)}." if land else "You border no country by land.")
-        if sea:
-            lines.append(f"Across nearby water: {', '.join(sea)}.")
-    faction = queries.get_country_faction(nation, nation_data)
-    if faction:
-        allies = [m for m in sorted(queries.get_faction_members(faction, nation_data))
-                  if m != nation and m in active_nations]
-        # "Allies" alone did not stop Italy, in the Axis, from proposing a
-        # mutual defense treaty to the German Reich: say what a faction is.
-        lines.append(f"Your faction: '{faction}'. " + (
-            f"Its other members are already your allies: {', '.join(allies)}. "
-            f"Members are bound to defend each other, so no treaty between you is needed."
-            if allies else "You are its only member."))
-    else:
-        lines.append("You are in no faction.")
-    wars = [w for w in sorted(queries.get_enemies(nation, nation_data)) if w in active_nations]
-    days_per_turn = queries.get_days_per_turn(getattr(world, "scenario_settings", None))
-    named = []
-    for enemy in wars:
-        origin = war_origin(nation_data, nation, enemy, current_date, days_per_turn)
-        if origin is None:
-            named.append(enemy)
-        elif origin[0] == "they":
-            named.append(f"{enemy} (it declared war on you on {origin[1]})")
-        else:
-            named.append(f"{enemy} (you declared war on it on {origin[1]})")
-    lines.append(f"You are at war with: {', '.join(named)}." if wars else "You are at war with nobody.")
-    master = data.get("master", "")
-    if master:
-        lines.append(f"You are a puppet state of {master}.")
-    puppets = [p for p in sorted(data.get("puppets", [])) if p in active_nations]
-    if puppets:
-        lines.append(f"Your puppet states: {', '.join(puppets)}.")
-    return "\n".join(lines) + "\n"
-
-
 #: What the AI decided about an incoming proposal, and how firmly.
 #:
 #: `confidence` is 1.0 for every path today, which is what makes the extraction

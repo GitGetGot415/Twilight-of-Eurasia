@@ -132,16 +132,6 @@ def trait(nation_data, nation_name, name, scenario_settings=None):
                        0.0, 1.0, _DEFAULT)
 
 
-def set_authored(nation_data, nation_name, traits, source="editor"):
-    """Pins traits so nothing regenerates them. Used by the scenario editor."""
-    block = nation_data.setdefault(nation_name, {})
-    stored = {t: clamp_float(traits.get(t, _DEFAULT), 0.0, 1.0, _DEFAULT) for t in TRAITS}
-    stored["_source"] = source if source in AUTHORED_SOURCES else "editor"
-    stored["_seed"] = block.get("personality", {}).get("_seed", "")
-    block["personality"] = stored
-    return stored
-
-
 def describe(nation_data, nation_name, scenario_settings=None):
     """A short human phrase for the traits that stand out, for prompts and UI."""
     traits = get(nation_data, nation_name, scenario_settings)

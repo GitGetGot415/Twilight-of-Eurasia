@@ -2,7 +2,6 @@
 
 import copy
 import data.constants as c
-from data.io import standalone_music
 from data.state_access import session_for, world_for
 from data.queries.countries import INTERESTING_COUNTRY_RANKS
 from map_logic.diplomacy import faction_records, diplomacy_lifecycle
@@ -35,39 +34,6 @@ def normalized_interesting_countries(value):
         entries.append(dict(copy.deepcopy(entry), description=description if isinstance(description, str) else ""))
         listed.add(entry["country"])
     return entries
-
-#: How the standalone background image fits the screen, in the order the export screen offers them.
-#: fill covers the screen without stretching and crops the edges. stretch matches the screen exactly.
-#: actual keeps the image's own size, centered.
-STANDALONE_IMAGE_FITS = ("fill", "stretch", "actual")
-
-
-def _is_rgb(value):
-    return (isinstance(value, list) and len(value) == 3
-            and all(type(channel) is int and 0 <= channel <= 255 for channel in value))
-
-
-def normalized_standalone_export_settings(settings):
-    """Copy standalone export settings. Missing or unreadable values use the defaults.
-
-    The standalone menu fills background_color, an RGB list. background_image is Base64 text
-    of a PNG file, or empty. The menu draws it over the background color.
-    image_fit is one of STANDALONE_IMAGE_FITS. image_smoothing chooses smooth or nearest-pixel scaling.
-    Unknown fields are kept. Maps saved before these settings existed use the default color.
-    """
-    result = copy.deepcopy(settings) if isinstance(settings, dict) else {}
-    if not _is_rgb(result.get("background_color")):
-        result["background_color"] = list(c.DEFAULT_BG_COLOR)
-    if not isinstance(result.get("background_image"), str):
-        result["background_image"] = ""
-    if result.get("image_fit") not in STANDALONE_IMAGE_FITS:
-        result["image_fit"] = STANDALONE_IMAGE_FITS[0]
-    if not isinstance(result.get("image_smoothing"), bool):
-        result["image_smoothing"] = True
-    result.pop("interesting_countries", None)
-    result["music"] = standalone_music.normalized_music(result.get("music"))
-    return result
-
 
 def merge_country_templates(nation_data):
     """Restore catalog countries and add missing fields in place.
@@ -152,19 +118,6 @@ def build_map_data_save(context):
     }
 
 
-def build_map_geometry_save(raw_map_data, saved_provinces):
-    """Keep map geometry without fields already stored in the province snapshot.
-
-    Preserve unknown fields and provinces without a matching state record.
-    The loader restores current state through overlay_saved_province_data.
-    """
-    return {
-        key: {field: copy.deepcopy(value) for field, value in province.items()
-              if field not in saved_provinces.get(key, {})}
-        for key, province in raw_map_data.items()
-    }
-
-
 # These optional bookkeeping fields have empty defaults at their readers.
 # Do not generalize this to arbitrary empty values: an empty custom field may
 # be an intentional override and must survive a save.
@@ -243,24 +196,6 @@ def compact_save_nation_data(save_dict, map_data):
     return save_dict
 
 
-def saved_tactical_player_unit_id(context):
-    """Identify the live tactical division without saving a second copy of the unit."""
-    session = session_for(context)
-    if not session.tactical_mode:
-        return None
-    if session.is_editor or session.selection_mode or session.player_unit is None:
-        return None
-    unit = session.player_unit
-    if unit.get("health", 0) <= 0 or unit.get("owner") != session.player_country:
-        return None
-    world = world_for(context)
-    if not any(other is unit for province in world.map_data.values()
-               for other in queries.units_with_air_cargo(province.get("units", []))):
-        return None
-    queries.ensure_unit_ids(world.map_data)
-    return unit["unit_id"]
-
-
 def normalize_saved_diplomacy(context):
     """Canonicalize faction and message identities before exporting live choices."""
     world_state = world_for(context)
@@ -285,7 +220,6 @@ def build_save_dict(context, *, include_provinces=True, compact_nations=False):
     )
 
     save_dict = {
-        "version": c.GAME_VERSION,
         "generated_at": queries.datetime.now().isoformat(),
         "date": {
             "day": world_state.time_manager.day,
@@ -295,10 +229,8 @@ def build_save_dict(context, *, include_provinces=True, compact_nations=False):
         },
         "loop_map": world_state.loop_map,
         "player_country": session_state.player_country,
-        "tactical_player_unit_id": saved_tactical_player_unit_id(context),
         "scenario_settings": scenario_settings,
         "scenario_metadata": normalized_scenario_metadata(world_state.scenario_metadata),
-        "standalone_export_settings": normalized_standalone_export_settings(world_state.standalone_export_settings),
         "script_variables": world_state.script_variables,
         "global_rules": world_state.global_rules,
         "default_research": world_state.default_research,

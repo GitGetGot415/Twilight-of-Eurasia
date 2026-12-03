@@ -240,12 +240,6 @@ def get_administrative_turn_limits(order_type):
     return getattr(c, low), getattr(c, high)
 
 
-def get_administrative_library():
-    """Editor rows and historical durations from the canonical core constants."""
-    return {name: {"time": getattr(c, constant)}
-            for name, constant in ADMINISTRATIVE_ACTIONS.values()}
-
-
 def get_administrative_turns(order_type, scenario_settings=None):
     """The scenario's turns for one administrative action, within its limits.
 
@@ -277,12 +271,6 @@ def get_conversion_turns(action, scenario_settings=None):
     if type(raw) is not int:
         raw = getattr(c, constant)
     return max(c.MIN_CONVERSION_TURNS, min(c.MAX_CONVERSION_TURNS, raw))
-
-
-def get_conversion_library():
-    """Supply editor rows from the shared timing defaults."""
-    return {name: {"time": get_conversion_turns(action)}
-            for action, (name, _constant) in CONVERSION_ACTIONS.items()}
 
 
 def truck_ship_conversion_order(unit, scenario_settings=None, *, context=None):
@@ -1053,10 +1041,6 @@ def get_resource_hud_strings(context, include_net=False, target_nation=None):
 
     if target_nation is None:
         target_nation = session_state.player_country
-
-    # A tactical division manages no resources, so its host country's stockpile is not shown.
-    if session_state.tactical_mode and session_state.player_unit and target_nation == session_state.player_country:
-        return []
 
     n_data = world_state.nation_data.get(target_nation, {})
     manpower = int(n_data.get("manpower", 0))

@@ -27,7 +27,7 @@ def process_basic_proactive_ai(context):
 
 #: One row per proposal the AI opens on its own initiative.
 #: fallback_key  -- entry in ai_prompts.AI_FALLBACK_RESPONSES
-#: fallback      -- the same line again, so a mod that trims that table gets a
+#: fallback      -- the same line again, so a key missing from that table gets a
 #:                  sensible message instead of a KeyError. Two of the seven
 #:                  sections used to index the table directly and would crash.
 #: queued_message-- overrides what is stored on the queued action itself; only

@@ -27,22 +27,6 @@ def is_in_transport(unit):
     return "original_type" in unit or unit.get("type", "").startswith(("Convoy (", "Truck ("))
 
 
-def get_transport_mode(unit):
-    """Return 'convoy', 'truck', or None for the unit's active transport mode."""
-    if not isinstance(unit, dict):
-        return None
-    mode = unit.get("transport_mode")
-    if mode:
-        return mode.lower()
-    t = unit.get("type", "")
-    if "original_type" in unit or t.startswith(("Convoy (", "Truck (")):
-        if t.startswith("Convoy ("):
-            return "convoy"
-        if t.startswith("Truck ("):
-            return "truck"
-    return None
-
-
 def get_base_unit_type(unit):
     """Return the underlying unit type, stripping any Convoy/Truck transport wrapper."""
     if isinstance(unit, str):
@@ -69,13 +53,6 @@ def get_stored_unit_family(unit):
     """
     unit_type = get_base_unit_type(unit)
     return queries.get_base_item_name(unit_type)
-
-
-def find_units_of_families(map_data, families):
-    """Return (province, unit) for each unit and carried aircraft whose settings family is in `families`."""
-    return [(province, unit) for province in map_data.values()
-            for unit in units_with_air_cargo(province.get("units", []))
-            if get_stored_unit_family(unit) in families]
 
 
 def remove_units_of_families(province, families):

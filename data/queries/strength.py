@@ -217,7 +217,7 @@ def get_combat_predictions(context):
     nation_data = world_state.nation_data
 
     player_country = session_state.player_country
-    is_spectator = player_country == "Spectator" or session_state.is_editor
+    is_spectator = player_country == "Spectator"
     
     predictions = []
 

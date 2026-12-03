@@ -128,18 +128,9 @@ def spawn_popups_for_player(map_screen):
 
     session = map_screen.session
     if session.player_country == "Spectator":
-        if not (session.is_editor or session.tactical_mode):
-            _spawn_spectator_release_notices(map_screen)
+        _spawn_spectator_release_notices(map_screen)
         return
     if session.player_country in ("None", "Editor"):
-        return
-
-    if session.tactical_mode:
-        # Mark the host country's alerts shown so they stay closed after independence.
-        map_screen.diplomatic_popups = []
-        for msg in map_screen.world.nation_data.get(map_screen.session.player_country, {}).get("inbox", []):
-            if msg.get("type") == "DIPLOMACY":
-                msg["popup_shown"] = True
         return
 
     p_data = map_screen.world.nation_data.get(map_screen.session.player_country, {})

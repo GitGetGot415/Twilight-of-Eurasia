@@ -329,7 +329,7 @@ def draw_screen_panel(surface, screen, title):
 
 
 def set_display_mode(size, flags=0):
-    """Create an opaque display surface for the game and standalone tools."""
+    """Create an opaque display surface for the game."""
     if sys.platform == "darwin":
         # The default Metal window surface on macOS has an alpha channel.
         # Most blits set that alpha to zero. Later blits with set_alpha, and
@@ -342,30 +342,6 @@ def set_display_mode(size, flags=0):
     # Zero destination alpha can turn text into white rectangles.
     surface.set_alpha(None)
     return surface
-
-
-def acquire_surface(size=None, caption=None):
-    """Returns (surface, owns_display), creating a window only when none exists.
-
-    Used by the standalone paths -- the dev tools in scripts/editors and
-    scripts/maps run outside the game's main loop, with no display up yet.
-    """
-    surface = pygame.display.get_surface()
-    if surface is not None:
-        return surface, False
-
-    if not pygame.get_init():
-        pygame.init()
-    surface = set_display_mode(size or (c.SCREEN_WIDTH, c.SCREEN_HEIGHT))
-    if caption:
-        pygame.display.set_caption(caption)
-    return surface, True
-
-
-def release_surface(owns_display):
-    """Tears down a display acquire_surface created, and only that one."""
-    if owns_display:
-        pygame.display.quit()
 
 
 def draw_centered_title(surface, text, y_pos, font_preset="heading1", color=(255, 255, 255), shadow=False,

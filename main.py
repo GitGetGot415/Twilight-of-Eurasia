@@ -1,14 +1,3 @@
-# /// script
-# dependencies = [
-#   "numpy",
-# ]
-# ///
-# The block above is PEP 723 metadata read by pygbag: it pre-fetches numpy's
-# WASM wheel before running this script. Without it, pygbag only discovers the
-# missing import mid-execution and retries via a path it marks buggy for
-# non-interactive scripts (main.py), which hangs instead of resuming. Harmless
-# comment for desktop Python.
-
 import random
 
 import asyncio
@@ -24,14 +13,12 @@ def _relaunch_with_project_venv():
     """Run source launches with this checkout's dependency-complete venv.
 
     macOS commonly opens a ``.py`` file with the framework ``python3`` rather
-    than VS Code's selected project interpreter.  That Python can launch most
-    of GD5 but lacks the optional native BeepBox runtimes, making every JSON
-    album appear empty.  Re-exec before importing project modules so opening
-    or running main.py directly behaves the same as ``venv/bin/python main.py``.
-    Frozen desktop builds and the web build have no source-tree venv and are
-    deliberately left alone.
+    than VS Code's selected project interpreter, which may lack the game's
+    dependencies.  Re-exec before importing project modules so opening or
+    running main.py directly behaves the same as ``venv/bin/python main.py``.
+    Frozen desktop builds have no source-tree venv and are left alone.
     """
-    if getattr(sys, "frozen", False) or os.environ.get("GD5_VENV_REEXEC"):
+    if getattr(sys, "frozen", False) or os.environ.get("TWILIGHT_VENV_REEXEC"):
         return
 
     project_root = os.path.dirname(os.path.abspath(__file__))
@@ -47,74 +34,32 @@ def _relaunch_with_project_venv():
         return
 
     environment = os.environ.copy()
-    environment["GD5_VENV_REEXEC"] = "1"
+    environment["TWILIGHT_VENV_REEXEC"] = "1"
     os.execve(venv_python, [venv_python, os.path.abspath(__file__), *sys.argv[1:]], environment)
 
 
 if __name__ == "__main__":
     _relaunch_with_project_venv()
 
-# Only the module object, not install() -- see _import_project_modules()
-# below for why that call had to move.
-import mod_loader
-
-
 def _import_project_modules():
-    """Calls mod_loader.install() and imports every other project module --
-    deferred from plain top-level code (where all of this used to live) into
-    a function called from _bootstrap(), after that function has awaited
-    mod_loader.restore_mods_dir_from_indexeddb().
+    """Import every project module after the working directory is the game folder.
 
-    On web, mod_loader.install() has to run after mods/ has actually been
-    pulled back out of IndexedDB into pygbag's in-memory filesystem, or it
-    permanently mistakes "player has no mods" for "player's mod hasn't been
-    restored into the virtual filesystem yet" -- and that pull is
-    unavoidably asynchronous (no synchronous browser API for IndexedDB
-    exists). But nothing async can actually complete during a script's own
-    top-level synchronous execution: control has to return to the browser's
-    event loop at least once first (single-threaded JS, same as any other
-    browser context) -- see restore_mods_dir_from_indexeddb()'s docstring for
-    how this was confirmed. So install(), and every project module below (it
-    has to run before them too, per install()'s own docstring, or none of
-    them could ever be patched), waits for _bootstrap() to actually be
-    running as a task the browser's own frame loop is driving, past its
-    first real `await`.
-
-    Moving these here doesn't change what any of them do: Controller's
-    methods only look these names up in this module's globals when they're
-    actually called, well after this function has already run -- Python
-    resolves free variables in a function/method body at call time, not when
-    the enclosing class statement first executes.
+    Controller's methods look these names up in this module's globals only when
+    they're called, after this has run.
     """
-    global IS_WEB, restore_persisted_dir, platform, pygame
-    global ANDROID_MIXER_BUFFER_FRAMES, is_android_browser
+    global platform, pygame
     global DiplomacyScreen, dispatch_global_keys, synthesize_keybind_mouse_events, keyboard_input_is_captured, fonts, ui_elements, ui_bars, c, queries
-    global music_playback, sound_effects, mobile_keyboard, TouchInput
+    global music_playback, sound_effects
     global Load_Game, Map, Menu, Settings, Credits, Music_Player, Keybinds, Mouse_Settings, default_keybinds
     global Orders_Screen, keybind_io, settings_schema, symbol_loader, modal_stack, screen_runner
     global BattleEditorScreen
-    global standalone_game
     global Research_Screen, FocusTreeScreen, Economy_Screen, Production_Screen
     global Country_Select_Screen
     global Faction_Screen, Faction_Territories_Screen, Puppets_Screen
 
-    # Must run before any other project module is imported below -- see
-    # mod_loader's own docstring for why. Applies enabled .py mods in memory
-    # only; nothing on disk is touched.
-    mod_loader.install()
-
-    from data.platform import ANDROID_MIXER_BUFFER_FRAMES, IS_WEB, is_android_browser, restore_persisted_dir
-
-    # py2app / PyInstaller bundle fix: set working directory.
-    #
-    # mod_loader.BASE_DIR is already the answer -- it is the game folder for
-    # every build shape, worked out once with the packaging caveats spelled out
-    # in its docstring. This used to restate the same frozen/PyInstaller/py2app
-    # branch with a py2app arm written a different way (dirname(__file__)),
-    # which happens to land in the same place only because py2app leaves this
-    # script loose in Contents/Resources rather than zipping it.
+    # A frozen build keeps its assets next to the executable.
     if getattr(sys, 'frozen', False):
-        os.chdir(mod_loader.BASE_DIR)
+        os.chdir(os.path.dirname(sys.executable))
 
     import platform
     import pygame
@@ -130,7 +75,6 @@ def _import_project_modules():
     from ui.widgets import ui_elements
     from ui import sound_effects
     from ui import music_playback
-    from ui import mobile_keyboard
     from ui.bars import ui_bars
     import data.constants as c
     from data import queries
@@ -144,11 +88,9 @@ def _import_project_modules():
     from screens.menus.mouse_settings import Mouse_Settings
     from screens.game.orders import Orders_Screen
     from screens.game.battle_editor import BattleEditorScreen
-    from data.io import standalone_game
     from data.io import keybind_io, settings_schema
     from ui.rendering import symbol_loader
     from ui.navigation import modal_stack, screen_runner
-    from ui.navigation.touch_input import TouchInput
     from screens.game.research import Research_Screen
     from screens.game.focus_tree import FocusTreeScreen
     from screens.game.economy import Economy_Screen
@@ -157,7 +99,7 @@ def _import_project_modules():
     from screens.game.faction import Faction_Screen, Faction_Territories_Screen
     from screens.game.puppets_screen import Puppets_Screen
 
-    pygame.display.set_caption(standalone_game.title() if standalone_game.IS_STANDALONE else "Greater Diplomacy 5")
+    pygame.display.set_caption(c.GAME_TITLE)
 
 
 class Controller:
@@ -170,12 +112,6 @@ class Controller:
     def __init__(self):
         sound_effects.load_sound_volumes()
         pygame.init()
-        if IS_WEB:
-            # pygame.init() auto-inits the mixer subsystem as one of its defaults,
-            # which creates the browser AudioContext immediately -- before any
-            # click ever happens. Undo that here so init_web_audio() (called from
-            # the first real user gesture in run()) is the actual first mixer init.
-            pygame.mixer.quit()
         pygame.key.set_repeat(KEY_REPEAT_DELAY, KEY_REPEAT_INTERVAL)
 
         self.clock = pygame.time.Clock()
@@ -223,10 +159,7 @@ class Controller:
                 c.USE_SOLOUD = False # Fallback triggered!
 
         # If SoLoud is disabled, or if it failed the try/except block above, boot Pygame.
-        # On web, defer this entirely to the first real user gesture (see run()) --
-        # calling pygame.mixer.init() at boot creates the browser AudioContext before
-        # any click, and it never resumes even after later clicks.
-        if not c.USE_SOLOUD and not IS_WEB:
+        if not c.USE_SOLOUD:
             pygame.mixer.init()
             sound_effects.load_pygame_ui_sounds()
 
@@ -266,29 +199,13 @@ class Controller:
             "puppet": symbol_loader.get_symbol("Pawn", 2),
             "music": symbol_loader.get_symbol("Music", 1),
             "settings": symbol_loader.get_symbol("Gear", 1.0),
-            "tophat": symbol_loader.get_symbol("Tophat", 1.0),
             "names": symbol_loader.get_symbol("Text", 0.5),
-            "paint": symbol_loader.get_symbol("Paint", 1.5),
             "brush": symbol_loader.get_symbol("Brush", 1.5),
             "stack": pygame.image.load("assets/images/Stack.png").convert_alpha(),
-            "eraser": symbol_loader.get_symbol("Eraser", 1.5),
-            "colors": symbol_loader.get_symbol("Colors", 2),
-            "red_line": symbol_loader.get_symbol("Red Line", 1.5),
-            "color_picker": symbol_loader.get_symbol("Color Picker", 1.5),
-            "export": symbol_loader.get_symbol("Export", 1.5),
-            "import": symbol_loader.get_symbol("Import", 1.5),
-            "circle": symbol_loader.get_symbol("Circle", 1.5),
-            "triangle": symbol_loader.get_symbol("Triangle", 1.5),
-            "line": symbol_loader.get_symbol("Line", 1.5),
             "paper": symbol_loader.get_symbol("Paper", 3),
             "battle": symbol_loader.get_symbol("Attack", 2),
             "economy(the_economy_of_a_country_to_be_unusually_specific)": symbol_loader.get_symbol("Money", 0.5),
-            "load_game": symbol_loader.get_symbol("Load Game", 1),
             "new_game": symbol_loader.get_symbol("New Game", 1),
-            "map_editor": symbol_loader.get_symbol("Map Editor", 1),
-            "credits": symbol_loader.get_symbol("Credits", 1),
-            "clock": symbol_loader.get_symbol("Clock", 1.6),
-            "mods": symbol_loader.get_symbol("Hammer", 1.5),
         }
 
         # 1. Define Hardcoded Defaults
@@ -300,7 +217,6 @@ class Controller:
         settings = loaded_data.values
         settings_schema.apply_to_controller(self, settings)
         c.apply_runtime_settings(settings)
-        self.touch_input = TouchInput()
 
         # 3. Apply volume to global sounds on boot
         sound_effects.global_sfx_volume = self.sfx_volume
@@ -313,21 +229,14 @@ class Controller:
         self.now_playing = "None"
         self._failed_music_tracks = set()
         self.starting_song = None
-        # The settings name of the tactical song list that is playing, or None.
-        self._tactical_song_setting = None
         # Each album's volumes.json sets these per track, in the same format as assets/sounds/volumes.json.
         self.track_start_times = {}
         self.track_volumes = {}
-        # Screens can lower music for a moment, such as actual tactical combat. Never saved.
+        # Screens can lower music for a moment. Never saved.
         self.music_volume_scale = 1.0
 
+        # Playback starts after the first frame is drawn, in run().
         self.load_music_data()
-        # Browsers block audio until it starts from within a genuine user gesture
-        # (per pygbag's own guidance: "remove startup sounds and/or wait for a
-        # mouse click"). Playing immediately at boot means the browser silently
-        # ignores it and the AudioContext never resumes. Deferred to the first
-        # real input event in run() on web. Desktop playback waits for its first frame.
-        self._web_audio_unlocked = False
 
         self.states = {
             "MENU": Menu(),
@@ -358,8 +267,7 @@ class Controller:
         A map's surfaces take hundreds of megabytes. The map's reference cycles
         keep that memory until the cyclic garbage collector runs, and screens
         layered on the map keep their own reference. Without this, the old map
-        and the new map's first frame are in memory together, which runs the
-        Android build out of memory.
+        and the new map's first frame are in memory together.
         """
         old_map = self.states["MAP"]
         if old_map is None:
@@ -487,53 +395,12 @@ class Controller:
     def save_starting_song(self):
         queries.save_cached_json("starting_song", {"track": self.starting_song})
 
-    def set_tactical_battle_music(self, active, tanks=False):
-        """Switch between tactical battle songs and normal playlist selection.
-
-        A battle where the enemy has any tank uses the tank songs. Any other
-        battle uses the infantry songs. Friendly tanks do not count.
-        An empty song list keeps normal playlist selection.
-        """
-        setting = None
-        if active:
-            setting = "tactical_tank_songs" if tanks else "tactical_infantry_songs"
-            if not getattr(self, setting):
-                setting = None
-        if self._tactical_song_setting == setting:
-            return
-        self._tactical_song_setting = setting
-        self.play_random_song()
-
-    def tactical_song_candidates(self):
-        """Playable songs of the active tactical song list.
-
-        Tactical songs ignore active albums and shuffle exclusions. A missing
-        file fails once when played and is skipped afterward.
-        """
-        songs = getattr(self, self._tactical_song_setting) if self._tactical_song_setting else []
-        candidates = []
-        for track in songs:
-            if track and track not in self._failed_music_tracks and track not in candidates:
-                candidates.append(track)
-        return candidates
-
     def play_startup_song(self):
         """Plays the pinned starting song if one is set, else falls back to random."""
         if self.starting_song:
             self.play_specific_song(self.starting_song)
         else:
             self.play_random_song()
-
-    def init_web_audio(self):
-        """Deferred pygame.mixer bootstrap for web -- see the IS_WEB guard in __init__."""
-        if is_android_browser():
-            # The large buffer keeps mixer music free of gaps but delays every
-            # mixer sound, so the browser plays the effects: ui/browser_sound_effects.py.
-            pygame.mixer.init(buffer=ANDROID_MIXER_BUFFER_FRAMES)
-            sound_effects.load_browser_ui_sounds()
-        else:
-            pygame.mixer.init()
-            sound_effects.load_pygame_ui_sounds()
 
     def build_playlist(self):
         self.playlist = []
@@ -543,7 +410,7 @@ class Controller:
 
     def play_random_song(self, playlist=None):
         # Preview can browse its own albums while sharing normal shuffle and failure rules.
-        available_tracks = (self.tactical_song_candidates() if playlist is None else []) or [
+        available_tracks = [
             track for track in (self.playlist if playlist is None else playlist)
             if (track not in self._failed_music_tracks
                 and not self.is_shuffle_disabled(track))
@@ -571,14 +438,6 @@ class Controller:
         """The music volume setting times the track's volumes.json multiplier and the screen's volume scale."""
         return self.music_volume * self.track_volumes.get(track_path, 1.0) * self.music_volume_scale
 
-    def set_music_volume_scale(self, scale):
-        """Scale music for the current screen and apply it to the playing song at once."""
-        if scale == self.music_volume_scale:
-            return
-        self.music_volume_scale = scale
-        if self.music is not None:
-            self.music.set_volume(self.track_volume(self.now_playing))
-
     def play_specific_song(self, track_path):
         try:
             # The album's volumes.json offset, or the start of the track.
@@ -590,11 +449,7 @@ class Controller:
             # reports that it finished, so run() moves on to another song.
             if self.music is not None:
                 self.music.stop()
-            if (IS_WEB and track_path.lower().endswith('.mp3')
-                  and music_playback.pygame_audio_path(track_path) == track_path):
-                self.music = music_playback.WebMP3Playback(
-                    track_path, start_time, volume)
-            elif c.USE_SOLOUD:
+            if c.USE_SOLOUD:
                 self.music = music_playback.SoLoudPlayback(
                     self.soloud, self.music_stream, track_path,
                     start_time, volume, speed)
@@ -610,18 +465,9 @@ class Controller:
             self.play_random_song()
 
     def _shutdown_audio(self):
-        if not IS_WEB:
-            # Desktop audio backends can block while synchronously stopping
-            # their audio thread. This process already exits with os._exit, so
-            # skip teardown that can deadlock and terminate directly instead.
-            os._exit(0)
-
-        if self.music is not None:
-            self.music.stop()
-        if c.USE_SOLOUD and self.soloud is not None:
-            self.soloud.deinit()
-        elif not c.USE_SOLOUD:
-            pygame.mixer.quit()
+        # Desktop audio backends can block while synchronously stopping
+        # their audio thread, so skip teardown that can deadlock and exit directly.
+        os._exit(0)
 
     def toggle_fullscreen(self):
         current_time = pygame.time.get_ticks()
@@ -645,7 +491,7 @@ class Controller:
         pygame.event.clear(pygame.KEYDOWN)
 
     async def run(self):
-        startup_music_pending = not IS_WEB
+        startup_music_pending = True
         while True:
             # --- THE MAGIC CPU FIX ---
             self.clock.tick(self.target_fps)
@@ -655,7 +501,6 @@ class Controller:
             if music is not None:
                 music.update()
                 if music.error is not None:
-                    # Browser MP3 decoding can fail asynchronously.
                     failed_track = self.now_playing
                     music.stop()
                     self.music = None
@@ -669,21 +514,11 @@ class Controller:
                     if self.active_state == self.states.get("MUSIC_PLAYER"):
                         self.states["MUSIC_PLAYER"].refresh_ui()
 
-            events = pygame.event.get() + mobile_keyboard.typed_events()
-
-            if IS_WEB and not self._web_audio_unlocked:
-                for event in events:
-                    if event.type in (pygame.MOUSEBUTTONDOWN, pygame.FINGERDOWN, pygame.KEYDOWN):
-                        self._web_audio_unlocked = True
-                        self.init_web_audio()
-                        self.play_startup_song()
-                        break
+            events = pygame.event.get()
 
             for event in events:
                 if event.type == pygame.QUIT:
                     self._shutdown_audio()
-                    # In a browser, os._exit() isn't meaningful; cleanup above
-                    # and stop the game loop instead.
                     return
 
             # MODAL STACK: dialogs/prompts/sub-screens (ui/navigation/modal_stack.py) take over
@@ -699,7 +534,6 @@ class Controller:
             # top -- gated on *that* screen's listening_for, same as modal_stack.push
             # resolves the real screen out of a _ScreenModal wrapper.
             listening_screen = self.active_state if top_modal is None else getattr(top_modal, "screen", top_modal)
-            events = self.touch_input.process_events(events, listening_screen, self.control_mode)
             events = synthesize_keybind_mouse_events(
                 events, self.keybinds,
                 allow_keydown=not keyboard_input_is_captured(listening_screen),
@@ -751,87 +585,34 @@ class Controller:
                 fps_surface = self.fps_font.render(f"FPS: {int(self.clock.get_fps())}", True, (255, 255, 255))
                 self.screen.blit(fps_surface, (c.SCREEN_WIDTH - 75, 10))
 
-            overlay_modal = modal_stack.active()
-            overlay_owner = (self.active_state if overlay_modal is None
-                             else getattr(overlay_modal, "screen", overlay_modal))
-            self.touch_input.draw(self.screen, overlay_owner, self.control_mode)
-            mobile_keyboard.sync(self.touch_input.is_mobile(self.control_mode))
             pygame.display.flip()
             if startup_music_pending:
                 startup_music_pending = False
                 if self.now_playing == "None":
                     self.play_startup_song()
-            await asyncio.sleep(0)  # yield to the browser tab / event loop every frame
+            await asyncio.sleep(0)
 
 async def _run_game():
-    # Web only: pull mods/ back out of IndexedDB before mod_loader.install()
-    # (called from _import_project_modules() below) decides what to patch --
-    # this has to be a real `await`, inside a coroutine _bootstrap() is
-    # actually driving, not a second asyncio.run() call from synchronous code
-    # (which silently never completes on web). See
-    # mod_loader.restore_mods_dir_from_indexeddb()'s docstring.
-    if sys.platform == "emscripten":
-        await mod_loader.restore_mods_dir_from_indexeddb()
-
     _import_project_modules()
-
-    # Web only: pull saves back out of IndexedDB before anything reads them
-    # (Load_Game's directory listing, a save overwrite check, ...) -- pygbag's
-    # in-memory FS otherwise starts every tab empty. See data/platform.py.
-    if IS_WEB:
-        await restore_persisted_dir(c.SAVES_DIR)
-        await restore_persisted_dir(c.SCENARIOS_CUSTOM_DIR)
-        await restore_persisted_dir(c.MUSIC_DIR)
     game = Controller()
-    if not IS_WEB and sys.argv[1:2] == ["--play"]:
+    if sys.argv[1:2] == ["--play"]:
         if len(sys.argv) != 3:
             raise SystemExit("Usage: python main.py --play SCENARIO_FOLDER")
         game.states["MENU"].start_scenario(sys.argv[2])
     await game.run()
 
 
-async def _bootstrap():
-    # Pygbag schedules asyncio.run() and returns immediately. Catch failures
-    # inside the task; a synchronous handler around asyncio.run() misses them.
-    try:
-        await _run_game()
-    except Exception:
-        if sys.platform != "emscripten":
-            raise
-        _report_web_crash()
-
-
-def _report_web_crash():
-    # Keep crash reporting independent of project imports: startup may fail
-    # before IS_WEB or the UI modules have been initialized.
-    import traceback
-
-    traceback.print_exc()
-    try:
-        import platform  # Pygbag supplies platform.window in the browser.
-
-        platform.window.console.error(
-            "[gd5] fatal error during startup:\n" + traceback.format_exc()
-        )
-        # Pygbag's terminal normally stays hidden outside #debug. Reveal the
-        # existing traceback so a failed startup does not leave a blank canvas.
-        platform.window.pyconsole.hidden = False
-    except Exception:
-        # A logging failure must never replace the original traceback.
-        pass
-
-
 def _write_crash_log(crash_log_path=None):
     """Writes a crash report and tells the player where it is.
 
-    Reports normally go to ``~/GD5_crash.log``.  ``crash_log_path`` is an
+    Reports normally go to ``~/Twilight_of_Eurasia_crash.log``.  ``crash_log_path`` is an
     internal test hook that lets callers choose a writable location without
     changing the player's crash-report location.
 
     Deliberately self-contained (own imports, no reliance on project
     modules) since this runs from the top-level except block, which can be
     reached before _import_project_modules() has set anything up -- e.g. if
-    mod_loader.install() itself raised.
+    a project import itself raised.
     """
     import datetime
     import platform as _platform
@@ -846,28 +627,24 @@ def _write_crash_log(crash_log_path=None):
     # folder layout.
     build_path_re = re.compile(
         r'(?P<prefix>[A-Za-z]:\\Users\\|/Users/|/home/)[^\\/]+'
-        r'(?:[\\/][^\\/\r\n]+)*?(?P<sep>[\\/])Greater-Diplomacy-5(?P<sep2>[\\/])'
+        r'(?:[\\/][^\\/\r\n]+)*?(?P<sep>[\\/])Twilight-of-Eurasia(?P<sep2>[\\/])'
     )
 
     def _scrub_build_paths(text):
         return build_path_re.sub(
-            lambda m: f"{m.group('prefix')}...{m.group('sep')}Greater-Diplomacy-5{m.group('sep2')}",
+            lambda m: f"{m.group('prefix')}...{m.group('sep')}Twilight-of-Eurasia{m.group('sep2')}",
             text,
         )
 
     if crash_log_path is None:
-        crash_log_path = os.path.expanduser("~/GD5_crash.log")
+        crash_log_path = os.path.expanduser("~/Twilight_of_Eurasia_crash.log")
 
     header_lines = [
-        "Greater Diplomacy 5 crash report",
+        "Twilight of Eurasia crash report",
         f"Time: {datetime.datetime.now().isoformat(timespec='seconds')}",
         f"OS: {_platform.platform()}",
         f"Python: {sys.version}",
     ]
-    try:
-        header_lines.append(f"Version: {sys.modules['data.constants'].GAME_VERSION}")
-    except Exception:
-        pass
     try:
         header_lines.append(f"Pygame: {sys.modules['pygame'].version.ver}")
     except Exception:
@@ -893,7 +670,7 @@ def _write_crash_log(crash_log_path=None):
         root = tkinter.Tk()
         root.withdraw()
         messagebox.showerror(
-            "Greater Diplomacy 5 crashed",
+            "Twilight of Eurasia crashed",
             "Sorry, the game ran into an error and had to close.\n\n"
             f"A crash report was saved to:\n{crash_log_path}\n\n"
             "Please send this file to the developer so they can figure out what went wrong."
@@ -905,14 +682,7 @@ def _write_crash_log(crash_log_path=None):
 
 if __name__ == "__main__":
     try:
-        asyncio.run(_bootstrap())
+        asyncio.run(_run_game())
     except Exception:
-        # sys.platform, not IS_WEB -- if _import_project_modules() itself
-        # blew up (e.g. mod_loader.install() raised), IS_WEB was never set,
-        # and referencing it here would mask the real exception with a
-        # NameError.
-        if sys.platform == "emscripten":
-            _report_web_crash()
-        else:
-            _write_crash_log()
-            raise
+        _write_crash_log()
+        raise

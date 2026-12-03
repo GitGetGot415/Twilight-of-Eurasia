@@ -100,15 +100,9 @@ def entries_for(context):
     """Limit reports to the viewer's units, including casualties no longer on the map."""
     session_state = session_for(context)
     rows = saved_log(context)["events"]
-    if session_state.is_editor:
-        return []
     if session_state.player_country == "Spectator":
         return rows
-    rows = [row for row in rows if row["owner"] == session_state.player_country]
-    if session_state.tactical_mode:
-        unit = session_state.player_unit
-        rows = [row for row in rows if unit and row["unit_id"] == unit.get("unit_id")]
-    return rows
+    return [row for row in rows if row["owner"] == session_state.player_country]
 
 
 def refresh_presentation(context):
@@ -184,10 +178,7 @@ class _TurnRecorder:
         tile = self.tile(unit)
         if unit.get("owner") != viewer:
             if viewer not in self.visibility:
-                session = self.context.session
-                tactical = session.tactical_mode and viewer == session.player_country and session.player_unit
-                self.visibility[viewer] = queries.viewer_visible_provinces(
-                    self.context.world, viewer, session.player_unit if tactical else None)
+                self.visibility[viewer] = queries.viewer_visible_provinces(self.context.world, viewer)
             visible = self.visibility[viewer]
             province = self.context.world.id_to_province.get(tile)
             if (province is None or visible is not None and tile not in visible

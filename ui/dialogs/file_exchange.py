@@ -1,14 +1,12 @@
 """Export and import helpers that ask the player for a file and report the result."""
 
-import data.constants as c
 import json
 import os
-import shutil
 import zipfile
 import pygame
 from pathlib import Path
 from data.map import history_io
-from data.platform import IS_WEB, download_file, downloads_dir, sync_persisted_dir
+from data.platform import downloads_dir
 from data.queries.files import extract_and_flatten_zip, read_saved_content_summary
 from ui import dialogs
 from ui.dialogs import pickers
@@ -34,11 +32,7 @@ def export_with_overwrite_confirmation(file_path, export):
 
 def choose_save_destination(default_path, on_ready, *, game_state=None,
                             title="Save As", directory=False, allow_copy=False):
-    """Choose a destination before writing. on_ready receives (path, overwrite).
-
-    Browser builds retain virtual storage and browser-managed downloads because
-    the in-game browser cannot select destinations on the host filesystem.
-    """
+    """Choose a destination before writing. on_ready receives (path, overwrite)."""
     def picked(path):
         if not path:
             return
@@ -62,8 +56,6 @@ def choose_save_destination(default_path, on_ready, *, game_state=None,
         exists = os.path.lexists(path)
         return export_with_overwrite_confirmation(path, lambda: on_ready(path, exists))
 
-    if IS_WEB:
-        return picked(default_path)
     extension = os.path.splitext(default_path)[1]
     return pickers.open_file_browser(
         game_state, title, os.path.dirname(default_path),
@@ -73,29 +65,14 @@ def choose_save_destination(default_path, on_ready, *, game_state=None,
 
 
 def export_file(file_name, produce, *, game_state=None):
-    """Choose an export destination, starting in Downloads, then produce the file.
-
-    Web exports use the existing browser download bridge and virtual filesystem.
-    """
-    default_path = file_name if IS_WEB else os.path.join(downloads_dir(), file_name)
-
-    def downloaded(status, error):
-        if status == "error":
-            dialogs.show_error("Export Error", error)
-        elif status in ("saved", "downloaded"):
-            action = "exported" if status == "saved" else "downloaded"
-            dialogs.show_success("Export Success", f"{file_name} {action}.")
+    """Choose an export destination, starting in Downloads, then produce the file."""
+    default_path = os.path.join(downloads_dir(), file_name)
 
     def export(dest_path, _overwrite):
         try:
-            if not IS_WEB:
-                os.makedirs(os.path.dirname(os.path.abspath(dest_path)), exist_ok=True)
+            os.makedirs(os.path.dirname(os.path.abspath(dest_path)), exist_ok=True)
             produce(dest_path)
-
-            if IS_WEB:
-                download_file(dest_path, on_result=downloaded)
-            else:
-                dialogs.show_success("Export Success", f"Exported to {dest_path}")
+            dialogs.show_success("Export Success", f"Exported to {dest_path}")
             return dest_path
         except (OSError, ValueError, pygame.error, zipfile.BadZipFile, zipfile.LargeZipFile) as e:
             dialogs.show_error("Export Error", str(e))
@@ -150,12 +127,6 @@ def export_dir_as_zip(source_dir, zip_name, *, game_state=None):
     return export_file(zip_name, zip_it, game_state=game_state)
 
 
-def export_json_file(source_path, file_name, *, game_state=None):
-    """Copy a JSON file to the chosen export destination."""
-    return export_file(file_name, lambda dest: shutil.copy2(source_path, dest),
-                       game_state=game_state)
-
-
 def open_saved_content_folder(game_state, title, start_dir, on_selected):
     """Browse outside the library using the library's existing load checks."""
     def picked(path):
@@ -168,27 +139,6 @@ def open_saved_content_folder(game_state, title, start_dir, on_selected):
         on_selected(path)
 
     pickers.open_file_browser(game_state, title, start_dir, mode="select_folder", on_result=picked)
-
-
-def import_json_file(game_state, title, on_loaded):
-    """Prompts for a .json file, parses it, and hands the parsed object to
-    on_loaded(data). Validating the shape and writing it anywhere is left to
-    the caller -- different JSON files have different schemas, this just
-    covers the shared "pick a file, parse it, report a read error" part.
-    """
-    def _after_pick(file_path):
-        if not file_path:
-            return
-        try:
-            with open(file_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-        except Exception as e:
-            dialogs.show_error("Import Error", f"Couldn't read that file as JSON: {e}")
-            return
-        on_loaded(data)
-
-    pickers.open_file_browser(game_state, title, downloads_dir(),
-                      extensions=[".json"], on_result=_after_pick)
 
 
 def import_zip_to_dir(game_state, target_parent_dir, on_success=None):
@@ -205,9 +155,6 @@ def import_zip_to_dir(game_state, target_parent_dir, on_success=None):
             target_dir += "_imported"
         try:
             extract_and_flatten_zip(file_path, target_dir)
-            # Web only: mirror the imported save into IndexedDB (no-op unless
-            # target_parent_dir is one of the persisted directories).
-            sync_persisted_dir(target_parent_dir)
             dialogs.show_success("Import Success", "Imported successfully.")
             if on_success:
                 on_success()
@@ -216,59 +163,3 @@ def import_zip_to_dir(game_state, target_parent_dir, on_success=None):
 
     pickers.open_file_browser(game_state, "Select Zip File", downloads_dir(),
                       extensions=[".zip"], on_result=_after_pick)
-
-
-def import_mod_file(game_state, on_success=None):
-    """Prompts for a .py mod file and copies it into mods/, after a warning that
-    it can run arbitrary code with the user's own permissions on next launch --
-    a mod's first line just names the whole Python module it replaces (see
-    mod_loader.py). Picking one isn't a fully sandboxed action even though the
-    file itself looks like ordinary source: mods are sandboxed by *default*
-    (mod_loader.is_mod_sandboxed falls back to True for anything with no entry
-    yet, matching the Mods screen's default for a freshly imported mod), which
-    blocks filesystem/process access but is a best-effort guard, not a
-    hardened security boundary -- see mod_loader.py's "Sandboxing" section.
-
-    The mod is disabled by default (mod_loader.is_mod_enabled falls back to
-    False for anything with no entry yet) and has to be enabled on the Mods
-    screen. Even then it doesn't take effect until the game is restarted -- Python only imports a module once per process, so
-    anything already running has already loaded the unmodded version.
-    """
-    def _do_copy(file_path):
-        target_name = os.path.basename(file_path)
-        os.makedirs(c.MODS_DIR, exist_ok=True)
-        dest = os.path.join(c.MODS_DIR, target_name)
-        if os.path.exists(dest):
-            stem, ext = os.path.splitext(target_name)
-            dest = os.path.join(c.MODS_DIR, f"{stem}_imported{ext}")
-        try:
-            shutil.copy2(file_path, dest)
-            sync_persisted_dir(c.MODS_DIR)
-            dialogs.show_success("Import Success",
-                "Mod imported. It is off for now. Turn it on in the Mods screen, then restart the game.")
-            if on_success:
-                on_success()
-        except Exception as e:
-            dialogs.show_error("Import Error", str(e))
-
-    def _after_pick(file_path):
-        if not file_path:
-            return
-        if IS_WEB:
-            sandbox_note = ("On the web build there is no sandbox. The mod can use "
-                            "everything your browser session can.")
-        else:
-            sandbox_note = ("It will run sandboxed by default (no file or process "
-                            "access, see the Mods screen to change that) -- but "
-                            "sandboxing is a best-effort guard, not a hard "
-                            "security boundary.")
-        dialogs.ask_yes_no(
-            "Install Mod?",
-            "This mod replaces part of the game's own code. "
-            f"{sandbox_note}\n\n"
-            "Only install mods from sources you trust.",
-            lambda confirmed: _do_copy(file_path) if confirmed else None,
-        )
-
-    pickers.open_file_browser(game_state, "Select Mod (.py) File", downloads_dir(),
-                      extensions=[".py"], on_result=_after_pick)

@@ -290,16 +290,12 @@ class SupplySnapshot:
         cached = self.unit_facts.get(key)
         if cached is not None and cached[0] == roster:
             return cached[1], cached[2]
-        session = session_for(context)
-        player_unit = session.player_unit
         facts = []
         for unit in units:
             if unit.get("health", 0) <= 0:
                 continue
             owner = queries.get_unit_combat_owner(unit)
             display_owner = unit.get("owner")
-            if owner == "TACTICAL_HIDDEN" and unit is player_unit:
-                owner = display_owner = session.player_country
             unit_type = unit.get("type", "")
             stats = library.get(unit_type, {})
             base_stats = library.get(queries.get_base_unit_type(unit), stats)
@@ -726,14 +722,6 @@ class SupplySnapshot:
         return {identity: data.unit for identity, data in self.unit_data.items()
                 if is_unit_visible_on_map(data.unit, viewer, self.provinces[data.province], self.nations, visible_provinces)}
 
-    def player_summary(self, player, visible_provinces, previous=None):
-        """Share authoritative coverage for visible units, filling older owner-only projections."""
-        previous = previous or {}
-        return {identity: previous[identity] if identity in previous else self.fractions(unit)
-                for identity, unit in self.visible_supply_units(player, visible_provinces).items()
-                if isinstance(identity, str)}
-
-
 @contextmanager
 def combat_supply(supply):
     """Keep each phase's supply inputs scoped to that combat or forecast."""
@@ -745,7 +733,7 @@ def combat_supply(supply):
 
 
 def unit_supply_multiplier(unit):
-    # Tactical sub-units and simulated combat copies carry their parent's value.
+    # Simulated combat copies carry their parent's value.
     if "_supply_multiplier" in unit:
         return unit["_supply_multiplier"]
     supply = _COMBAT_SUPPLY.get()
@@ -787,8 +775,6 @@ def prepare_presentation_supply(context):
     """Resolve supply at a presentation boundary so drawing only reads values."""
     context._supply_presentation = {}
     context._movement_speed_presentation = {}
-    if context.session.is_editor:
-        return
     snapshot = SupplySnapshot(context)
     viewer = session_for(context).player_country
     visible, _ = queries.get_map_fog_visibility(context)

@@ -75,8 +75,8 @@ def _transformed_name_surfaces(map_screen, surf, shadow, blob):
 
 def draw_country_names(map_screen, surface):
     # --- LAYER 3.5: COUNTRY NAMES ---
-    # Keep tactical unit selection clear; active games follow the Names toggle.
-    if map_screen.show_country_names and not (map_screen.session.tactical_mode and map_screen.session.selection_mode):
+    # Active games follow the Names toggle.
+    if map_screen.show_country_names:
 
         # 2 & 3. Draw the names at full opacity whenever the player has
         # enabled them.  Zoom changes their scale, never their visibility.

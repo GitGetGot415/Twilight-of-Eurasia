@@ -123,26 +123,25 @@ def uses_map_defaults(settings, category):
                              settings or {})
 
 
-def get_category_setting(settings, key, default, *, map_editor=False):
-    """Return the value of one editor setting that applies: the map's default or the player's value.
+def get_category_setting(settings, key, default):
+    """Return the value of one category setting that applies: the map's default or the player's value.
 
-    The map editor always edits and shows the map's own defaults.
     A value that the map does not set uses `default`, which means the library value.
     """
     settings = settings or {}
-    if map_editor or uses_map_defaults(settings, _SETTING_CATEGORIES[key]):
+    if uses_map_defaults(settings, _SETTING_CATEGORIES[key]):
         settings = settings.get(MAP_DEFAULTS_KEY)
         if not isinstance(settings, dict):
             return default
     return settings.get(key, default)
 
 
-def effective_scenario_settings(settings, *, map_editor=False):
-    """Return a copy of settings whose editor settings hold the values that apply."""
+def effective_scenario_settings(settings):
+    """Return a copy of settings whose category settings hold the values that apply."""
     effective = dict(settings or {})
     for key in _SETTING_CATEGORIES:
         effective.pop(key, None)
-        value = get_category_setting(settings, key, None, map_editor=map_editor)
+        value = get_category_setting(settings, key, None)
         if value is not None:
             effective[key] = value
     return effective
@@ -150,11 +149,6 @@ def effective_scenario_settings(settings, *, map_editor=False):
 
 def get_scenario_settings(): 
     return _load_cached_json("scenario_settings")
-
-
-def get_default_scenario_settings():
-    """Return editable starting rules without changing saved world settings."""
-    return starting_defaults.get_starting_default("scenario_settings.json")
 
 
 def get_days_per_turn(scenario_settings):
@@ -175,19 +169,6 @@ def get_days_per_turn(scenario_settings):
 _STAT_SETTINGS = ("unit_range_overrides", "building_stat_overrides")
 
 
-def scenario_has_construction_customizations(settings):
-    """True if the player's construction turns or enabled families differ from their defaults.
-
-    A category that uses the map's defaults does not count.
-    The Edit Unit / Building Stats badge in Scenario Settings uses this with
-    scenario_has_unit_stat_customizations."""
-    if not settings:
-        return False
-    return any(settings.get(key) for category, keys in EDITOR_CATEGORY_SETTINGS.items()
-               if not uses_map_defaults(settings, category)
-               for key in keys if key not in _STAT_SETTINGS)
-
-
 def save_scenario_settings(data):
     cache_obj = queries._JSON_CACHE["scenario_settings"]
 
@@ -205,16 +186,6 @@ def save_scenario_settings(data):
             json.dump(safe_data, f, indent=c.LIBRARY_JSON_INDENT)
     except Exception as e:
         print(f"Error saving {cache_obj['path']}: {e}")
-
-
-def clear_json_caches():
-    """Forces the game to fetch the updated files on the next read."""
-    queries.invalidate_unit_metadata()
-    for key in queries._JSON_CACHE:
-        # Prevent the Data Refresh button from wiping active session configurations
-        if key not in ["settings", "scenario_settings"]:
-            queries._JSON_CACHE[key]["data"] = None
-    print("[SYSTEM] JSON Memory Caches Cleared.")
 
 
 def _load_cached_json(cache_key, *, reload=False):

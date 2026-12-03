@@ -2,10 +2,6 @@
 
 Each restriction stores a turn countdown. Faction rejoin keys include the
 faction ID so each former faction can have its own expiry.
-
-Deliberately not in data/queries/: a mod may ship its own copy of one of those files
-and shadow it wholesale, which would take a brand new function with it. See the
-note in map_logic/ai/ai_world.py.
 """
 
 from data import queries

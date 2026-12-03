@@ -200,7 +200,7 @@ def peace_appetite(world, nation, enemy, scenario_settings=None, *, agreement=No
 #: this war; 59% of the leverage is ours" and took the 59% for their own. The
 #: numbers agreed all along; only the pronouns did not.
 #: `detail` defaults to empty so anything that built a three-field Peace -- a
-#: test, a mod -- still can, and reason_about falls back to `reason` for it.
+#: test -- still can, and reason_about falls back to `reason` for it.
 Peace = collections.namedtuple("Peace", "accepted slack reason detail",
                                defaults=("",))
 
@@ -457,8 +457,8 @@ def _peace_reason(slack, demand, war_prize, leverage_share, occupied):
 def accepts_peace(world, nation, proposer, agreement, scenario_settings=None):
     """Whether this nation takes the offered terms.
 
-    The yes/no half of peace_verdict, kept because it is what the engine, the
-    screens and any mod already call.
+    The yes/no half of peace_verdict, kept because it is what the engine and
+    the screens already call.
     """
     return peace_verdict(world, nation, proposer, agreement, scenario_settings).accepted
 
@@ -509,24 +509,6 @@ def _goods_flow(world, nation, sender, receive, give, prices, scenario_settings=
 
     goodwill = (world.relation(nation, sender) / 200.0) * person.get("trust", 0.5)
     return gained, lost * (1.0 - ai_tuning.AI_TRADE_GOODWILL_DISCOUNT * goodwill)
-
-
-def trade_appetite(world, nation, sender, receive, give, prices, scenario_settings=None):
-    """What this nation makes of a trade, as a net value in its own price terms.
-
-    `receive` and `give` are {resource: amount}. Priced by scarcity, so a
-    fuel-starved nation will genuinely overpay for fuel, and shaded by how much
-    it likes the other side -- a friend gets a better rate, an enemy does not
-    get one at all. The old rule accepted a trade only if the AI gave literally
-    nothing, which is why no AI ever agreed to a deal a player would call fair.
-
-    Goods only. Territory goes through trade_balance, which is what actually
-    weighs a trade now; a friend gets a better rate on fuel and nobody gets a
-    discount on a province.
-    """
-    gained, lost = _goods_flow(world, nation, sender, receive, give, prices,
-                               scenario_settings)
-    return gained - lost
 
 
 def _trade_prices(world, nation):

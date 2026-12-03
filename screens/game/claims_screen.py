@@ -43,7 +43,7 @@ class Claims_Screen(MapOverlayScreen):
         self.is_picker = target_nation is not None
 
         # Determine if we have global viewing privileges
-        self.is_global_viewer = (map_screen.session.is_editor or self.player in ["Spectator", "None"]) \
+        self.is_global_viewer = (self.player in ["Spectator", "None"]) \
             and not self.is_picker
         self.view_mode = "YOURS" if self.is_picker else (
             "GLOBAL" if self.is_global_viewer else "YOURS")
@@ -139,10 +139,6 @@ class Claims_Screen(MapOverlayScreen):
         super().additional_events(event)
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not self.is_over_ui():
-            if self.map_screen.session.tactical_mode:
-                self.map_screen.show_feedback("Tactical Mode: Cannot modify claims.")
-                return
-
             dest = self.get_clicked_province(event.pos)
             if not dest or dest.get("owner") in c.UNPLAYABLE_NATIONS:
                 self.map_screen.show_feedback("Can only edit claims on valid nations.")

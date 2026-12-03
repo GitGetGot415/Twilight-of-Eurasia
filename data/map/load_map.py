@@ -14,12 +14,11 @@ from data.map.map_cache import OPTIONAL_LAYER_FILES
 from data.platform import LoadingSteps
 
 from data.runtime_rules import rebuild
-from data.state_access import BackendState
-from map_logic.system32 import unit_events, movement_processor, economy_processor
+from map_logic.system32 import unit_events, movement_processor
 from map_logic.diplomacy import (diplomacy_events, diplomacy_lifecycle, faction_records,
                                  faction_leadership, treaty_effects, war_actions)
 from map_logic.territory import ownership
-from map_logic import focus_trees, tactical_rules
+from map_logic import focus_trees
 
 # Each yield in _load_map_asset_steps starts one stage. Keep these totals with that pipeline.
 MAP_ASSET_LOADING_STAGES = 10
@@ -56,7 +55,7 @@ def read_save_files(load_path):
     return _read_save_metadata(load_path), _read_saved_provinces(load_path), history_io.read(load_path)
 
 
-def read_scenario_country_selection(load_path, *, legacy_export_settings=None):
+def read_scenario_country_selection(load_path):
     """Read the nations and playable recommendations needed by the setup screen."""
     save_meta = _read_save_metadata(load_path)
     if save_meta is None:
@@ -76,40 +75,10 @@ def read_scenario_country_selection(load_path, *, legacy_export_settings=None):
     return nation_data, queries.playable_interesting_countries(entries, map_data, nation_data)
 
 
-def restore_scenario_metadata(context, save_meta, scenario_path=None):
-    """Load optional author information and standalone export settings.
-
-    Derive the editor name from its folder.
-    """
+def restore_scenario_metadata(context, save_meta):
+    """Load optional author information."""
     replace_mapping(world_for(context), "scenario_metadata", queries.normalized_scenario_metadata(
         (save_meta or {}).get("scenario_metadata", {})))
-    replace_mapping(world_for(context), "standalone_export_settings", queries.normalized_standalone_export_settings(
-        (save_meta or {}).get("standalone_export_settings")))
-    session = session_for(context)
-    session.editor_scenario_name = (
-        os.path.basename(os.path.normpath(scenario_path)) if session.is_editor and scenario_path else "")
-
-
-def _version_number(version):
-    if isinstance(version, str) and version.strip().startswith("v") and version.strip()[1:].isdigit():
-        return int(version.strip()[1:])
-    return 0
-
-
-def newer_version_message(load_path):
-    """Return the update message for a save from a newer game, or None."""
-    meta_path = os.path.join(load_path, "meta.json")
-    if not os.path.exists(meta_path):
-        return None
-    try:
-        with open(meta_path, "r") as f:
-            version = json.load(f).get("version")
-        if _version_number(version) > _version_number(c.GAME_VERSION):
-            return (f"This save was made with game version {version}. "
-                    f"This game is version {c.GAME_VERSION}. Update the game to open it.")
-    except (OSError, ValueError, AttributeError):
-        return None
-    return None
 
 
 def _saved_player_view(save_meta):
@@ -164,7 +133,6 @@ def _apply_history_snapshot(save_meta, history, history_turn):
         save_meta["factions"] = copy.deepcopy(snap["factions"])
     else:
         save_meta.pop("factions", None)
-    save_meta["tactical_player_unit_id"] = snap.get("tactical_player_unit_id")
 
     if "date" not in save_meta:
         save_meta["date"] = {}
@@ -183,7 +151,6 @@ def _apply_history_snapshot(save_meta, history, history_turn):
 def _clear_loaded_world(context):
     context._supply_presentation = None
     context._movement_speed_presentation = {}
-    context.tactical_combat_supply = (None, None)
     world_state = world_for(context)
     session_state = session_for(context)
     # Ensure no residual data from a previous map persists during the load
@@ -195,11 +162,7 @@ def _clear_loaded_world(context):
     replace_mapping(world_state, "history", {})
     replace_mapping(world_state, "raw_json_data", {})
     replace_mapping(world_state, "scenario_metadata", {})
-    replace_mapping(world_state, "standalone_export_settings", {})
     world_state.default_focus_tree = {}
-    session_state.editor_scenario_name = ""
-    session_state.tactical_mode = False
-    session_state.player_unit = None
 
 
 def _store_scenario_settings(context, scenario_settings):
@@ -392,42 +355,8 @@ def _restore_session_properties(context, save_meta):
         world_state.global_rules = []
         world_state.time_manager = TimeHandler(start_year=c.START_YEAR)
 
-    local_metadata = {} if session_state.selection_mode or session_state.is_editor else save_meta or {}
+    local_metadata = {} if session_state.selection_mode else save_meta or {}
     unit_events.restore(context, local_metadata)
-
-    # Loading a scenario supplies its saved/default player metadata, which is
-    # deliberately ``None`` for an unstarted map.  The editor is not an
-    # unstarted player session, though: it owns no nation and must retain its
-    # distinct sentinel after both its initial load and a later Load action.
-    if session_state.is_editor:
-        session_state.player_country = "Editor"
-        session_state.selection_mode = False
-
-
-def _restore_tactical_player(context, save_meta):
-    """Bind saved tactical control to the repaired map's live unit identity."""
-    session = session_for(context)
-    session.tactical_mode = False
-    session.player_unit = None
-    if session.is_editor or session.selection_mode:
-        return
-    unit_id = (save_meta or {}).get("tactical_player_unit_id")
-    # Older saves did not record tactical control. Never guess a division.
-    if not isinstance(unit_id, str) or not unit_id:
-        return
-    library = queries.get_unit_library(context)
-    for province in world_for(context).map_data.values():
-        for unit in queries.units_with_air_cargo(province.get("units", [])):
-            # Land divisions aboard convoys, ships packed into trucks, and warships retain control.
-            if (unit.get("unit_id") == unit_id and unit.get("health", 0) > 0
-                    and unit.get("owner") == session.player_country
-                    and (tactical_rules.packed_ship_type(unit.get("type"), library)
-                         or tactical_rules.tactical_unit_eligible(unit.get("original_type", unit.get("type")), library))):
-                session.player_unit = unit
-                session.tactical_mode = True
-                return
-    # A missing or ineligible division ends tactical control, as when the division dies in play.
-    session.player_country = "Spectator"
 
 
 def _province_owner(province):
@@ -481,12 +410,11 @@ def _repair_factions(context, save_meta):
     # A saved game can be written immediately after the last territorial
     # faction member falls. Do not revive that exhausted bloc on load: without
     # a member that owns land, its exiles have no path back into the world.
-    if not session_state.is_editor:
-        exhausted_factions = ownership.retire_exhausted_factions(context)
-        if exhausted_factions:
-            # Retiring a normal nation removes its diplomacy immediately; this
-            # completes the other half of ordinary cleanup for former exiles.
-            movement_processor.process_dead_nations(context)
+    exhausted_factions = ownership.retire_exhausted_factions(context)
+    if exhausted_factions:
+        # Retiring a normal nation removes its diplomacy immediately; this
+        # completes the other half of ordinary cleanup for former exiles.
+        movement_processor.process_dead_nations(context)
 
     # A faction needs a chair before any screen, peace negotiation, or AI can
     # reason about it.  Turn processing heals this state too, but a loaded save
@@ -500,13 +428,6 @@ def _repair_factions(context, save_meta):
             queries.save_faction_pre_war_map(fac, world_state.map_data, world_state.nation_data)
 
 
-def load_map_assets(context, load_path, scenario_settings=None, *, load_presentation=True):
-    """Load synchronously for backend tools and callers with their own worker."""
-    for _ in load_map_asset_steps(context, load_path, scenario_settings,
-                                  load_presentation=load_presentation):
-        pass
-
-
 def load_map_asset_steps(context, load_path, scenario_settings=None, *, load_presentation=True):
     return LoadingSteps(
         _load_map_asset_steps(context, load_path, scenario_settings, load_presentation=load_presentation),
@@ -514,12 +435,11 @@ def load_map_asset_steps(context, load_path, scenario_settings=None, *, load_pre
 
 
 def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_presentation=True):
-    """Load the same world in stages that the browser can run between frames."""
+    """Load the world in stages so a loading screen can report progress."""
     yield "Preparing Map..."
     world_state = world_for(context)
     session_state = session_for(context)
     _clear_loaded_world(context)
-    has_explicit_path = bool(load_path)
 
     _store_scenario_settings(context, scenario_settings)
 
@@ -532,7 +452,7 @@ def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_pr
     yield "Reading Game Data..."
     save_meta, raw_map_data, history = read_save_files(load_path)
     yield "Preparing Game Data..."
-    restore_scenario_metadata(context, save_meta, load_path if has_explicit_path else None)
+    restore_scenario_metadata(context, save_meta)
 
     _apply_saved_scenario_settings(context, save_meta)
 
@@ -542,9 +462,7 @@ def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_pr
     unit_lib = runtime.libraries["unit_library"]
     tech_tree = runtime.libraries["tech_tree"]
     disabled_tech_keys = runtime.disabled_tech_keys
-    # The map editor applies the map's own defaults. See queries.get_category_setting.
-    disabled_units = set(queries.get_category_setting(
-        world_state.scenario_settings, "unit_disabled", [], map_editor=session_state.is_editor))
+    disabled_units = set(queries.get_category_setting(world_state.scenario_settings, "unit_disabled", []))
 
     replace_mapping(world_state, "history", history)
 
@@ -581,7 +499,7 @@ def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_pr
 
     yield "Preparing Diplomacy..."
     _repair_factions(context, save_meta)
-    if save_meta and not (session_state.is_editor or session_state.selection_mode):
+    if save_meta and not session_state.selection_mode:
         active_nations = queries.get_politically_active_nations(world_state.map_data, world_state.nation_data)
         war_actions.reconcile_retired_military_access(world_state.nation_data, active_nations)
     treaty_effects.expire_obsolete_peace(world_state.nation_data)
@@ -599,7 +517,6 @@ def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_pr
     # provinces.  Repair both ends together after every map load, including
     # legacy maps which need persistent unit IDs generated for the first time.
     queries.normalize_armies(world_state.nation_data, world_state.map_data)
-    _restore_tactical_player(context, save_meta)
 
     # --- FORCE TIME-APPROPRIATE RESEARCH ---
     # Only when actually starting a fresh game from a scenario (selection_mode) --
@@ -618,13 +535,3 @@ def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_pr
         diplomacy_events.clear_global_events(world_state.nation_data)
 
 
-def load_backend_state(load_path, *, is_scenario=False, scenario_settings=None, history_turn=None,
-                       skip_initial_income=False, feedback=None):
-    """Load the same world rules without surfaces, widgets, or a map screen."""
-    context = BackendState(feedback=feedback)
-    context.load_path = load_path
-    context.history_turn = history_turn
-    context.session.selection_mode = is_scenario
-    load_map_assets(context, load_path, scenario_settings, load_presentation=False)
-    economy_processor.initialize_income(context, skip=skip_initial_income)
-    return context

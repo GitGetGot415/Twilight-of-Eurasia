@@ -30,8 +30,6 @@ def production_permission(context, country_id, province, *, authority="player"):
     if authority in ("ai", "server", "setup"):
         return True
     session = session_for(context)
-    if session.tactical_mode:
-        return False
     return (session.player_country == country_id or
             (session.player_country == "Spectator" and c.SPECTATOR_CAN_EDIT_PRODUCTION))
 

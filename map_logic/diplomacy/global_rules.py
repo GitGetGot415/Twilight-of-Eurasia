@@ -159,12 +159,6 @@ def names(rule, country, target):
     return pair == (country, target) or (rule["rule"] in MUTUAL_RULES and pair == (target, country))
 
 
-def find_rule(rules, rule_type, country, target):
-    """The existing rule of this type that names these two countries, or None."""
-    return next((rule for rule in rules
-                 if rule["rule"] == rule_type and names(rule, country, target)), None)
-
-
 def describe(rule, nation_data):
     country = queries.get_country_display_name(rule["country"], nation_data)
     target = queries.get_country_display_name(rule["target"], nation_data)

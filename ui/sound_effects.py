@@ -1,7 +1,7 @@
 """Sound effects: loading, volume and pitch settings, and playback on every audio backend.
 
-play_ui_sound is the one entry point for UI and battle effects. The SoLoud, pygame.mixer,
-and browser backends share the volume, pitch, and start-offset settings kept here.
+play_ui_sound is the one entry point for UI and battle effects. The SoLoud and pygame.mixer
+backends share the volume, pitch, and start-offset settings kept here.
 """
 import json
 import math
@@ -13,7 +13,7 @@ import pygame
 
 import data.constants as c
 from data.io import starting_defaults
-from ui import browser_sound_effects, music_playback
+from ui import music_playback
 
 soloud_engine = None
 click_sound = None
@@ -90,7 +90,7 @@ _soloud_battle_voices = {group: deque() for group in BATTLE_SFX_VOICE_LIMITS}
 _pygame_battle_voices = {group: deque() for group in BATTLE_SFX_VOICE_LIMITS}
 
 # pygame.mixer has no playback-rate control.  UI sounds are short, so keeping a
-# few resampled PCM copies gives the web build the same pitch response as the
+# few resampled PCM copies gives the pygame fallback the same pitch response as the
 # native SoLoud path without doing audio work every time a button is clicked.
 PYGAME_SFX_PITCH_CACHE_SIZE = 24
 _pygame_sfx_pitch_cache = {
@@ -195,12 +195,6 @@ def load_pygame_ui_sounds():
     load_music_ui_sounds(_load_pygame_ui_sound)
 
 
-def load_browser_ui_sounds():
-    """Give every effect to the browser, which then plays all UI sounds."""
-    browser_sound_effects.load({
-        "click": c.SOUND_CLICK_PATH, "slider": c.SOUND_SLIDER_PATH, **MUSIC_UI_SOUND_PATHS})
-
-
 def _soloud_battle_slot(group):
     """Reclaim the oldest effect in this group, leaving a native slot for music."""
     global _soloud_battle_engine
@@ -261,12 +255,7 @@ def play_ui_sound(kind="click", volume_scale=1.0):
         return
     battle_group = BATTLE_SFX_GROUPS.get(kind)
 
-    if browser_sound_effects.active:
-        browser_sound_effects.play(
-            kind, volume, 0.5 + global_sfx_pitch,
-            sound_start_offsets.get(_ui_sound_filename(kind), 0.0),
-            battle_group, BATTLE_SFX_VOICE_LIMITS.get(battle_group, 0))
-    elif c.USE_SOLOUD:
+    if c.USE_SOLOUD:
         sound = (click_sound if kind == "click" else slider_sound if kind == "slider"
                  else music_ui_sounds.get(kind))
         if sound and soloud_engine:

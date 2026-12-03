@@ -5,7 +5,7 @@ from functools import lru_cache
 
 import pygame
 try:
-    # Not available in pygame-ce's WASM build; clipboard calls elsewhere already
+    # Not available in every pygame-ce build; clipboard calls elsewhere already
     # guard against pygame.scrap being missing with their own try/except.
     import pygame.scrap
 except Exception:
@@ -13,7 +13,7 @@ except Exception:
 import data.constants as c
 from data import queries
 from ui.background_styles import SLIDER_STYLES, TEXT_INPUT_STYLES
-from ui import mobile_keyboard, sound_effects
+from ui import sound_effects
 from ui.rendering.font_manager import fonts
 from ui.rendering import symbol_loader
 from ui.widgets.text_utils import wrap_paragraph_spans, wrap_text
@@ -116,56 +116,6 @@ def _button_background(size, color, pressed, border_width, gradient_strength=1.0
         background.fill(bottom_right, (inner.x, inner.bottom - bevel, inner.width, bevel))
         background.fill(bottom_right, (inner.right - bevel, inner.y, bevel, inner.height))
     return background
-
-
-@lru_cache(maxsize=32)
-def _gradient_overlay(size, gradient_strength, stepped, bands, dithering=True,
-                      start=0.0, end=1.0, brightness=0):
-    """Cached (add, subtract) shade surfaces holding the button gradient for a size.
-    Stepped uses the button layout with optional dithered edges: `bands` color bands, or the
-    count a button of this height picks (one per `_BUTTON_SHADE_HEIGHT` pixels) when
-    `bands` is None. Smooth gives every pixel step its own shade and no dithering."""
-    width, height = size
-    shade_count, boundaries = _band_layout(height, bands if stepped else height)
-    light = round(_BUTTON_HIGHLIGHT * gradient_strength)
-    dark = round(_BUTTON_SHADOW * gradient_strength)
-    deltas = []
-    for i in range(shade_count):
-        position = i / max(1, shade_count - 1)
-        progress = max(0.0, min(1.0, (position - start) / (end - start)))
-        deltas.append(round(light + (-dark - light) * progress + brightness))
-    add, sub = pygame.Surface(size), pygame.Surface(size)
-
-    def paint(delta, rect):
-        delta = max(-255, min(255, delta))
-        add.fill((max(delta, 0),) * 3, rect)
-        sub.fill((max(-delta, 0),) * 3, rect)
-
-    for i, delta in enumerate(deltas):
-        paint(delta, (0, boundaries[i], width, boundaries[i + 1] - boundaries[i]))
-    if stepped and dithering and gradient_strength and _dithers(width, height, shade_count):
-        for x, y, band, checker in _dither_squares(width, boundaries):
-            paint(deltas[band - 1 + checker],
-                  (x, y, min(_BUTTON_PIXEL_SIZE, width - x), _BUTTON_PIXEL_SIZE))
-    return add, sub
-
-
-def apply_button_gradient(image, gradient_strength=1.0, stepped=True, bands=None, *, dithering=True,
-                          start=0.0, end=1.0, brightness=0):
-    """Return a copy of `image` with the button's top-light to bottom-dark shading.
-    RGB-only blends keep the image's transparency intact."""
-    if gradient_strength < 0:
-        raise ValueError("Gradient strength must be zero or greater.")
-    if not 0 <= start < end <= 1:
-        raise ValueError("Gradient positions must satisfy 0 <= start < end <= 1.")
-    if not -255 <= brightness <= 255:
-        raise ValueError("Brightness must be between -255 and 255.")
-    add, sub = _gradient_overlay(image.get_size(), gradient_strength, stepped, bands, dithering,
-                                 start, end, brightness)
-    shaded = image.copy()
-    shaded.blit(add, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
-    shaded.blit(sub, (0, 0), special_flags=pygame.BLEND_RGB_SUB)
-    return shaded
 
 
 def draw_color_gradient(surface, rect, colors, *, stepped=True, bands=None, dithering=True):
@@ -550,8 +500,6 @@ class Button:
         if not self.visible or self.disabled: return
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            if getattr(event, "mobile_drag", False):
-                return
             if self.rect.collidepoint(event.pos) and (self.click_guard is None or self.click_guard()):
                 self.is_pressed = True
 
@@ -615,12 +563,6 @@ def make_choice_button(x, y, size_preset, label, is_selected, on_click, *, enabl
 def checkbox_label(text, is_checked):
     """The text of a list row that is ticked or not ticked."""
     return f"{'[X]' if is_checked else '[  ]'} {text}"
-
-
-def make_on_off_button(x, y, is_on, on_click):
-    """The small ON/OFF button in a list row."""
-    return Button(x, y, "tiny_square", on_off_color(is_on), "ON" if is_on else "OFF", on_click,
-                  font_preset="button_small")
 
 
 def make_toggle_button(x, y, size_preset, label, is_on, on_click, **button_options):
@@ -755,7 +697,7 @@ class Slider:
             self.dragging = False
 
         elif event.type == pygame.MOUSEMOTION and self.dragging:
-            if not (getattr(event, "mobile_touch", False) or pygame.mouse.get_pressed()[0]):
+            if not pygame.mouse.get_pressed()[0]:
                 # The button-up event was missed (e.g. a focus hiccup) -- don't
                 # let the handle keep free-following the cursor forever.
                 self.dragging = False
@@ -791,13 +733,7 @@ def _text_box_text_x(rect, inner, text_width, pad_x, active):
 
 def draw_text_input_background(surface, rect, active=False, *, style_name=None,
                                bg_color=None, border_color=None, gradient_strength=None):
-    """Draw a text-entry background from the editable style settings.
-
-    Every text box draws through here, so an active box also asks for the
-    phone's on-screen keyboard.
-    """
-    if active:
-        mobile_keyboard.request()
+    """Draw a text-entry background from the editable style settings."""
     style = TEXT_INPUT_STYLES[style_name if style_name is not None else
                               "active" if active else "inactive"]
     if bg_color is None:
@@ -905,11 +841,6 @@ class TextField:
 
     def handle_event(self, event):
         if not self.visible:
-            return
-
-        if event.type == mobile_keyboard.KEYBOARD_DISMISSED:
-            self.active = False
-            self.cancel_pointer_input()
             return
 
         if event.type == pygame.WINDOWFOCUSLOST:

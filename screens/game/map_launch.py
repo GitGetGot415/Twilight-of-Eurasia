@@ -41,12 +41,10 @@ def _open_new_map_steps(app, **settings):
     return True
 
 
-def open_saved_map_steps(app, path, *, force_editor=False, history_turn=None):
+def open_saved_map_steps(app, path, *, history_turn=None):
     return open_new_map_steps(
-        app, load_path=path, is_scenario="scenarios" in path,
-        force_editor=force_editor, history_turn=history_turn)
+        app, load_path=path, is_scenario="scenarios" in path, history_turn=history_turn)
 
 
-def open_saved_map(app, path, *, force_editor=False, history_turn=None):
-    open_new_map(app, load_path=path, is_scenario="scenarios" in path,
-                 force_editor=force_editor, history_turn=history_turn)
+def open_saved_map(app, path, *, history_turn=None):
+    open_new_map(app, load_path=path, is_scenario="scenarios" in path, history_turn=history_turn)

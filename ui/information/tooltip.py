@@ -8,8 +8,8 @@ UNIT_PREVIEW_LIMIT = 5
 
 def _conversion_key(map_screen):
     session = map_screen.session
-    if not (session.is_editor or session.tactical_mode or session.selection_mode):
-        return session.mode, session.player_country, map_screen._presentation_cache_revision
+    if not session.selection_mode:
+        return session.player_country, map_screen._presentation_cache_revision
 
 
 def prepare_building_yields(map_screen):

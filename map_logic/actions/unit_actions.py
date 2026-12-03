@@ -46,8 +46,6 @@ def unit_permission(context, country_id, unit, *, authority="player"):
     if authority in ("ai", "server", "setup"):
         return True
     session = session_for(context)
-    if session.tactical_mode:
-        return unit is session.player_unit
     return session.player_country == country_id
 
 
@@ -69,7 +67,7 @@ def apply_battle_orders(context, country_id, province, changes, *, authority="pl
     session = session_for(context)
     if authority == "player" and (
             session.selection_mode
-            or session.is_editor or session.ai_is_thinking or session.viewing_ai_moves):
+            or session.ai_is_thinking or session.viewing_ai_moves):
         raise ValueError("Battle orders are unavailable right now.")
     if world.id_to_province.get(province["id"]) is not province:
         raise ValueError("This battle has changed. Reopen it before editing.")
@@ -184,9 +182,7 @@ def apply_batch(context, country_id, choices, *, authority="player"):
 
 def repair_costs(context, unit, unit_library=None):
     world = world_for(context)
-    # The tactical division's repairs are free, and its host country does not pay for them.
-    if (queries.get_scenario_flag("free_repairs", c.DEFAULT_FREE_REPAIRS, world.scenario_settings)
-            or queries.is_tactical_player_unit(context, unit)):
+    if queries.get_scenario_flag("free_repairs", c.DEFAULT_FREE_REPAIRS, world.scenario_settings):
         return dict.fromkeys(COST_KEYS, 0)
     library = queries.get_unit_library(context) if unit_library is None else unit_library
     stats = library.get(queries.get_base_unit_type(unit), {})

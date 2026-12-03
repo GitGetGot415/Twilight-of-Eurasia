@@ -1,34 +1,26 @@
 """Non-blocking runner for pygame screens and dialogs.
 
-run_screen() covers screens layered on the live map, dialogs opened from the menus,
-and the standalone scripts/maps tools, which may run with no pygame display up at all.
+run_screen() covers screens layered on the live map and dialogs opened from the menus.
 
 run_screen() takes an on_done(screen) callback instead of returning the finished
-screen, and either pushes the screen onto ui/navigation/modal_stack.py (the normal in-game
-case, where main.py's loop is already pumping frames) or -- only when there's no
-display yet at all, i.e. a standalone dev tool with no main loop running -- falls
-back to a short-lived blocking loop of its own and calls on_done() right before
-returning. See ui/navigation/modal_stack.py's docstring for why the non-blocking path exists.
+screen, and pushes the screen onto ui/navigation/modal_stack.py, where main.py's
+loop pumps its frames. See ui/navigation/modal_stack.py's docstring for why this
+path does not block.
 """
 
 from threading import Event
 
 import pygame
-import data.constants as c
-from ui.navigation.screen import (dispatch_global_keys, synthesize_keybind_mouse_events,
-                       keyboard_input_is_captured)
+from ui.navigation.screen import dispatch_global_keys
 from ui.navigation import modal_stack
-from ui.navigation.touch_input import TouchInput
-from ui.bars import ui_bars
 from ui.panels import turn_progress
-from data.platform import IS_WEB, run_background
+from data.platform import run_background
 
 
 class _LoadingModal:
     """Run staged loading with the normal event loop owning the display.
 
-    Desktop work runs on one worker while the UI draws only a frozen background.
-    Web advances one stage per frame because its runtime has no worker threads.
+    Work runs on one worker while the UI draws only a frozen background.
     Completion and error callbacks always run on the UI thread.
     """
 
@@ -84,9 +76,7 @@ class _LoadingModal:
             elif self.on_done:
                 self.on_done(self.result)
             return
-        if IS_WEB:
-            self._advance()
-        elif not self.started:
+        if not self.started:
             self.started = True
             run_background(self._run)
 
@@ -141,60 +131,14 @@ class _ScreenModal:
         self.screen.draw(surface)
 
 
-def _run_screen_standalone(screen, on_done, surface):
-    """No main loop is pumping frames here, so resolve with our own blocking loop.
-
-    Closing the window ends only this screen. The screen keeps whatever answer
-    it had, so a dialog answers its cancel value.
-    """
-    screen.done = False
-    clock = pygame.time.Clock()
-    touch_input = TouchInput()
-
-    try:
-        while not screen.done:
-            events = pygame.event.get()
-            if any(event.type == pygame.QUIT for event in events):
-                break
-            events = touch_input.process_events(events, screen, c.CONTROL_MODE)
-            events = synthesize_keybind_mouse_events(
-                events, allow_keydown=not keyboard_input_is_captured(screen))
-            for event in events:
-                dispatch_global_keys(screen, event)
-            screen.handle_events(events)
-            screen.update()
-            screen.draw(surface)
-            touch_input.draw(surface, screen, c.CONTROL_MODE)
-            pygame.display.flip()
-            clock.tick(c.TARGET_FPS)
-    finally:
-        ui_bars.release_surface(True)
-
-    if on_done:
-        on_done(screen)
-
-
-def run_screen(screen_or_factory, on_done=None, caption=None, size=None,
-               clear_hover_for=None, pass_screen=True):
+def run_screen(screen_or_factory, on_done=None, clear_hover_for=None, pass_screen=True):
     """Runs a screen until it marks itself done, then calls on_done(screen).
 
-    Pass a zero-argument factory rather than a screen when the screen's
-    constructor needs a display to exist (anything that reads the current
-    surface or builds fonts) -- it is called after the window is up.
-
-    Closing the window cancels just this screen when the call created the
-    window (the standalone path below), and exits the game when it did not,
-    matching the main loop's own QUIT handling.
+    A zero-argument factory works in place of a screen; it is called right away.
+    main.py's loop is already running, so this hands off to the modal stack
+    instead of blocking.
     """
-    surface, owns_display = ui_bars.acquire_surface(size, caption)
     screen = screen_or_factory() if callable(screen_or_factory) else screen_or_factory
-
-    if owns_display:
-        _run_screen_standalone(screen, on_done, surface)
-        return
-
-    # Embedded case: main.py's loop is already running, so hand off to the modal
-    # stack instead of blocking.
     modal_stack.push(_ScreenModal(screen, on_done, clear_hover_for, pass_screen))
 
 

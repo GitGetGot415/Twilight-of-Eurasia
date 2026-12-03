@@ -25,8 +25,7 @@ def advance_time(context):
         # bar whenever is_refreshing is set (map_renderer.py), so we don't need
         # to force any draw/flip calls here ourselves -- we just need the
         # background coroutine below to yield often enough to let that render
-        # loop keep running, which is what actually fixes the "loading bar
-        # never shows up, tab just freezes" bug on web.
+        # loop keep running.
         run_background(_resolve_turn_and_refresh, context)
         return
 
@@ -48,8 +47,7 @@ def trigger_ai_thread(context):
     session_state.progress["refresh_tasks"].total = 7
     session_state.progress["refresh_tasks"].completed = 0
 
-    # Force the loading screen to actually appear before run_background either
-    # spawns a thread (desktop) or, on web, blocks the frame running synchronously.
+    # Force the loading screen to appear before run_background starts its thread.
     context.draw(pygame.display.get_surface())
     pygame.display.flip()
 

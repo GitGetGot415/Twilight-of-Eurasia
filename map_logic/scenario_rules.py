@@ -49,14 +49,6 @@ def script_variable(world, name):
     return next((item for item in world.script_variables if item["name"] == name), None)
 
 
-def script_variable_names(world):
-    return [record["name"] for record in world.script_variables]
-
-
-def variable_math_operators(record):
-    return VARIABLE_MATH_OPERATORS if record and record["type"] in ("int", "double") else ("Set",)
-
-
 def update_script_variable(world, name, op, value):
     """Apply the shared scenario variable operation and return its result."""
     record = script_variable(world, name)

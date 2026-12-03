@@ -70,11 +70,9 @@ HUD_TITLE_X = 30
 HUD_TITLE_OFFSET_Y = 10
 HUD_SLOT_TEXT_X = 40
 HUD_FIRST_SLOT_OFFSET_Y = 40
-EDITOR_HELP_LINES = ("EDIT STARTING RESEARCH:", "Click a tech to add it and its prerequisites.",
-                     "Click researched tech to remove it and dependents.", "Changes apply immediately to this country.",
-                     "Default level: purple = missing, pink = researched.")
-SPECTATOR_HELP_LINES = ("EDIT COUNTRY RESEARCH:",) + EDITOR_HELP_LINES[1:3] + (
-    "Exit opens Save, Don't save, or Go back.",)
+SPECTATOR_HELP_LINES = ("EDIT COUNTRY RESEARCH:", "Click a tech to add it and its prerequisites.",
+                        "Click researched tech to remove it and dependents.",
+                        "Exit opens Save, Don't save, or Go back.")
 
 # Tech detail modal
 MODAL_WIDTH = 800
@@ -340,8 +338,7 @@ class ResearchDetailsScreen(ModalScreen):
             # The one slot the action button lives in, so an onlooker has no
             # route to start or pause research at all rather than a
             # disabled-looking button that still fires.
-            label = "Tactical: Read Only" if research.map_screen.session.tactical_mode else "Spectator: Read Only"
-            return label, "grey", lambda: None
+            return "Spectator: Read Only", "grey", lambda: None
         status = self.node["status"]
         if status == "AVAILABLE":
             if len(research.subject_data.get("research_queue", [])) >= c.RESEARCH_SLOTS:
@@ -487,7 +484,6 @@ class Research_Screen(Screen):
         super().__init__()
         self.bg_color = (20, 20, 30)
         self.map_screen = None
-        self.editor_country = ""
         self.spectator_research_mode = "VIEW"
         self.spectator_draft = None
         self.research_edit_original = None
@@ -522,23 +518,14 @@ class Research_Screen(Screen):
         """Whose research this screen is showing.
 
         A player sees their own. A spectator picks a nation first, and it
-        arrives on the map screen as `viewing_research_country` -- the same
-        hand-off channel `editing_country` already uses for the identity
-        editor, rather than a second mechanism doing the same job.
+        arrives on the map screen as `viewing_research_country`.
         """
-        if self.editor_country:
-            return self.editor_country
         chosen = self.map_screen.viewing_research_country
         return chosen or self.map_screen.session.player_country
 
     @property
-    def editing_starting_research(self):
-        return bool(self.editor_country)
-
-    @property
     def editing_research_levels(self):
-        return self.editing_starting_research or (
-            self.map_screen.session.player_country == "Spectator" and self.spectator_research_mode == "EDIT")
+        return self.map_screen.session.player_country == "Spectator" and self.spectator_research_mode == "EDIT"
 
     @property
     def subject_data(self):
@@ -550,17 +537,12 @@ class Research_Screen(Screen):
     def can_edit(self):
         """Whether this viewer may change what the subject researches.
 
-        Tactical mode has always been read-only here. A spectator is the same
-        kind of onlooker, gated by its own switch so a host can hand out the
+        A spectator is gated by its own switch so a host can hand out the
         view without the power.
         """
-        if self.editing_starting_research:
-            return queries.can_edit_starting_research(self.map_screen, self.subject)
         if self.map_screen.session.player_country == "Spectator":
             return (self.spectator_research_mode == "EDIT"
                     and queries.can_edit_country_research(self.map_screen, self.subject))
-        if self.map_screen.session.tactical_mode:
-            return False
         return self.subject == self.map_screen.session.player_country
 
     def handle_events(self, events):
@@ -571,7 +553,7 @@ class Research_Screen(Screen):
 
     def setup_nodes(self):
         """Dynamically positions nodes based on their associated year."""
-        # Keep JSON category order for mod and scenario content.
+        # Keep JSON category order for scenario content.
         # Place Air before Industry when both categories are present.
         self.categories = list(dict.fromkeys(data["category"] for data in self.tech_tree.values()))
         if "AIR" in self.categories and "INDUSTRY" in self.categories:
@@ -605,8 +587,7 @@ class Research_Screen(Screen):
         """Screen-space rect of the ACTIVE RESEARCH SLOTS box drawn over the timeline."""
         hud_height = HUD_BASE_HEIGHT + (c.RESEARCH_SLOTS * HUD_SLOT_STEP_Y)
         if self.editing_research_levels:
-            lines = EDITOR_HELP_LINES if self.editing_starting_research else SPECTATOR_HELP_LINES
-            hud_height = max(hud_height, HUD_TITLE_OFFSET_Y + len(lines) * HUD_SLOT_STEP_Y + HUD_BOTTOM_PAD)
+            hud_height = max(hud_height, HUD_TITLE_OFFSET_Y + len(SPECTATOR_HELP_LINES) * HUD_SLOT_STEP_Y + HUD_BOTTOM_PAD)
         top_y = c.SCREEN_HEIGHT - hud_height - HUD_SCROLLBAR_CLEARANCE
         return pygame.Rect(HUD_X, top_y, HUD_WIDTH, hud_height - HUD_BOTTOM_PAD)
 
@@ -759,11 +740,8 @@ class Research_Screen(Screen):
     def tech_cost(self, tech_key):
         return self.tech_tree.get(tech_key, {}).get("cost", DEFAULT_TECH_COST)
 
-    def start_research(self, map_ref, editor_country=""):
-        if editor_country and not queries.can_edit_starting_research(map_ref, editor_country):
-            raise ValueError("Country research editing requires the local map editor.")
+    def start_research(self, map_ref):
         self.map_screen = map_ref
-        self.editor_country = editor_country
         # Picker modes are display state. Old saves and direct callers default to View.
         self.spectator_research_mode = "VIEW" if self.picking_node else map_ref.viewing_research_mode
         self.done = False
@@ -773,7 +751,7 @@ class Research_Screen(Screen):
         self.spectator_draft = None
         self.research_edit_original = None
         self.research_edit_country = ""
-        if not editor_country and map_ref.session.player_country == "Spectator" and self.spectator_research_mode == "EDIT":
+        if map_ref.session.player_country == "Spectator" and self.spectator_research_mode == "EDIT":
             self.research_edit_country = self.subject
             self.research_edit_original = queries.country_research_edit_state(map_ref.world.nation_data[self.subject])
             self.spectator_draft = queries.country_research_edit_state(map_ref.world.nation_data[self.subject])
@@ -845,12 +823,12 @@ class Research_Screen(Screen):
         font = fonts.get("heading1")
         category = self.current_category
         name = queries.get_country_display_name(self.subject, self.map_screen.world.nation_data)
-        prefix = f"{name} -- " if self.editing_starting_research or self.subject != self.map_screen.session.player_country else ""
+        prefix = f"{name} -- " if self.subject != self.map_screen.session.player_country else ""
         self.header_title_surface = font.render(f"{prefix}VIEWING: {category}", True, (255, 255, 255))
         self.header_output_rect = None
         if self.editing_research_levels:
             hud_font = fonts.get("button")
-            lines = EDITOR_HELP_LINES if self.editing_starting_research else SPECTATOR_HELP_LINES
+            lines = SPECTATOR_HELP_LINES
             self.editor_help_surfaces = []
             width = HUD_WIDTH - (HUD_TITLE_X - HUD_X) * 2
             for line in lines:
@@ -894,7 +872,6 @@ class Research_Screen(Screen):
 
     def draw_tech_nodes(self, res_levels, queue):
         unit_unlocks = queries.get_unit_unlock_index(self.map_screen)
-        map_defaults = queries.get_map_default_research(self.map_screen) if self.editing_starting_research else {}
         for node in self.nodes.get(self.current_category, []):
             tech_key = node["key"]
             lvl = node["lvl"]
@@ -938,7 +915,7 @@ class Research_Screen(Screen):
                 else:
                     status = "LOCKED"
                     
-            btn_color = self.tech_button_color(tech_key, lvl, status, map_defaults)
+            btn_color = STATUS_COLORS[status]
 
             icon_scale = presentation["icon_scale"]
             # Use the resolved image's style, including country variants and Classic fallbacks.
@@ -982,12 +959,6 @@ class Research_Screen(Screen):
         # about whether a tech is available.
         return queries.check_tech_requirements(res_levels, reqs, target_lvl)
 
-    def tech_button_color(self, tech_key, level, status, map_defaults):
-        """Mark map-default levels only in the map research editor."""
-        if self.editing_starting_research and map_defaults.get(tech_key, 0) == level:
-            return "pink" if status == "COMPLETED" else "purple"
-        return STATUS_COLORS[status]
-
     def open_modal(self, node_info):
         if self.editing_research_levels:
             self.toggle_editor_tech(node_info["tech_key"], node_info["level"])
@@ -1004,44 +975,37 @@ class Research_Screen(Screen):
         if not self.editing_research_levels or self.done or self.research_confirmation_pending:
             return
         try:
-            if self.editing_starting_research:
-                queries.toggle_starting_research(self.map_screen, self.subject, tech_key, level)
+            if not self.can_edit or self.subject != self.research_edit_country or self.spectator_draft is None:
+                raise ValueError("Research editing requires a permitted local spectator.")
+            preview, lost_projects = queries.preview_country_research_edit(self.spectator_draft, tech_key, level, context=self.map_screen)
+            token = self.research_edit_token
+            before = self.spectator_draft
+
+            def apply_edit(accepted):
+                if token is not self.research_edit_token:
+                    return
+                self.research_confirmation_pending = False
+                if not accepted or self.done or self.spectator_draft is not before:
+                    return
+                if not self.can_edit or self.subject != self.research_edit_country:
+                    self.map_screen.show_feedback("Research editing is no longer permitted for this country.")
+                    return
+                self.spectator_draft = preview
+                self.refresh_ui()
+
+            if lost_projects:
+                names = ", ".join(queries.get_tech_display_name(key, context=self.map_screen) for key in sorted(lost_projects))
+                message = (f"This edit affects research in progress: {names}.\n"
+                           "The affected projects and their progress will be lost.\n"
+                           "Changing technologies back will not restore this progress.\n"
+                           "Cancel the entire edit to keep the original research and progress.\n"
+                           "Continue with this change?")
+                self.research_confirmation_pending = True
+                dialogs.ask_yes_no("Discard Research Progress?", message, apply_edit)
             else:
-                if not self.can_edit or self.subject != self.research_edit_country or self.spectator_draft is None:
-                    raise ValueError("Research editing requires a permitted local spectator.")
-                preview, lost_projects = queries.preview_country_research_edit(self.spectator_draft, tech_key, level, context=self.map_screen)
-                token = self.research_edit_token
-                before = self.spectator_draft
-
-                def apply_edit(accepted):
-                    if token is not self.research_edit_token:
-                        return
-                    self.research_confirmation_pending = False
-                    if not accepted or self.done or self.spectator_draft is not before:
-                        return
-                    if not self.can_edit or self.subject != self.research_edit_country:
-                        self.map_screen.show_feedback("Research editing is no longer permitted for this country.")
-                        return
-                    self.spectator_draft = preview
-                    self.refresh_ui()
-
-                if lost_projects:
-                    names = ", ".join(queries.get_tech_display_name(key, context=self.map_screen) for key in sorted(lost_projects))
-                    message = (f"This edit affects research in progress: {names}.\n"
-                               "The affected projects and their progress will be lost.\n"
-                               "Changing technologies back will not restore this progress.\n"
-                               "Cancel the entire edit to keep the original research and progress.\n"
-                               "Continue with this change?")
-                    self.research_confirmation_pending = True
-                    dialogs.ask_yes_no("Discard Research Progress?", message, apply_edit)
-                else:
-                    apply_edit(True)
-                return
+                apply_edit(True)
         except ValueError as error:
             self.map_screen.show_feedback(str(error))
-            return
-        self._mark_draft_changed()
-        self.refresh_ui()
 
     def confirm_research_edit(self):
         if self.spectator_draft is None or self.done or self.research_confirmation_pending:
@@ -1354,52 +1318,3 @@ class Research_Screen(Screen):
             surface.blit(panel, panel.get_rect(topright=anchor.bottomright))
 
 
-class ResearchNodePicker(Research_Screen):
-    """Use the scenario's actual tree to choose a technology and level."""
-
-    picking_node = True
-
-    def __init__(self, map_screen, country_id=None, initial=None):
-        super().__init__()
-        self.country_id = country_id
-        self.initial_node = initial
-        self.selected_node = None
-        self.start_research(map_screen)
-        if initial is not None and initial in self.tech_years:
-            tech_key, _level = initial
-            self.set_category(self.tech_tree[tech_key]["category"])
-            offset = c.SCREEN_WIDTH // 2 - self.year_to_x(self.tech_years[initial], include_scroll=False)
-            self.timeline_scroll.value = self.scroll_x = offset
-            self.enforce_scroll_bounds()
-            self._sync_tech_node_positions()
-
-    @property
-    def subject(self):
-        return self.country_id
-
-    @property
-    def subject_data(self):
-        if self.country_id is None:
-            research = queries.get_map_default_research(self.map_screen)
-        else:
-            research = self.map_screen.world.nation_data[self.country_id].get("research", {})
-        return {"research": research}
-
-    @property
-    def can_edit(self):
-        return False
-
-    def hud_slots_rect(self):
-        return pygame.Rect(0, 0, 0, 0)
-
-    def cache_header(self):
-        font = fonts.get("heading1")
-        self.header_title_surface = font.render(f"Select Research Level - {self.current_category}", True, c.UI_TEXT_BRIGHT)
-
-
-def pick_research_node(map_screen, on_result, *, country_id=None, initial=None):
-    if not queries.get_tech_tree(map_screen):
-        dialogs.show_info("Select Research Level", "This map has no research levels.", on_result=lambda: on_result(None))
-        return
-    screen = ResearchNodePicker(map_screen, country_id, initial)
-    _run_pygame_sub_screen(map_screen, screen, on_done=lambda: on_result(screen.selected_node))

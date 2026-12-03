@@ -181,32 +181,18 @@ class Production_Screen(Screen):
         super().exit_screen()
 
     def handle_events(self, events):
-        # Override to block all interaction
-        if self.map_screen.session.tactical_mode:
-            for event in events:
-                if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                    if self.btn_back and self.btn_back.rect.collidepoint(event.pos):
-                        self.exit_screen() # Allow back button explicitly
-                    else:
-                        self.map_screen.show_feedback("Tactical Mode: Cannot interact with national production.")
-            return
-
         super().handle_events(events)
 
     def handle_orders_key(self):
         """Q. Same as clicking the Units button in the view-mode row; also
         jumps screens when the Keybinds screen's per-key toggle is on -- see
         screens.game.map_input.handle_view_mode_keybind."""
-        if self.map_screen.session.tactical_mode:
-            return
         map_input.handle_view_mode_keybind(self.map_screen, "UNITS", "ORDERS", origin=self)
 
     def handle_economy_key(self):
         """W. Same as clicking the Economy button in the view-mode row; also
         jumps screens when the Keybinds screen's per-key toggle is on -- see
         screens.game.map_input.handle_view_mode_keybind."""
-        if self.map_screen.session.tactical_mode:
-            return
         map_input.handle_view_mode_keybind(self.map_screen, "ECONOMY", "ECONOMY", origin=self)
 
     def start_with_province(self, province, map_ref):
@@ -620,8 +606,7 @@ class Production_Screen(Screen):
     def _can_start_administrative_action(self, order_type):
         owner = self.target_province.get("owner")
         viewer = self.map_screen.session.player_country
-        if (self.map_screen.session.tactical_mode or
-                (viewer == "Spectator" and not c.SPECTATOR_CAN_EDIT_PRODUCTION) or
+        if ((viewer == "Spectator" and not c.SPECTATOR_CAN_EDIT_PRODUCTION) or
                 (viewer != "Spectator" and viewer != owner)):
             return False
         return queries.is_administrative_action_enabled(order_type, self.map_screen.world.scenario_settings)

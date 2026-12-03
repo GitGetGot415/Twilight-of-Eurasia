@@ -11,7 +11,6 @@ from ui.rendering.font_manager import fonts
 from ui.panels import map_top_right_layout
 from ui.widgets.ui_elements import process_text_input
 from ui.widgets import ui_elements
-from ui import mobile_keyboard
 
 from screens.game.defense_area_screen import DefenseAreaScreen
 from ui.navigation import screen_runner
@@ -368,9 +367,6 @@ def _handle_editor_event(map_screen, event, cancel_editor):
     if state is None:
         return False
     rect = _editor_rect()
-    if event.type == mobile_keyboard.KEYBOARD_DISMISSED:
-        state["name_active"] = False
-        return True
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_RETURN:
             _save_editor(map_screen)
@@ -610,11 +606,9 @@ def _visible(map_screen, orders_screen=None):
     if map_screen.session.ai_is_thinking or map_screen.session.is_refreshing:
         return False
     return (not map_screen.session.selection_mode
-            and not map_screen.session.is_editor
             and (map_screen.army_panel_visible_in_orders
                  or not map_screen.selected_province)
-            and map_screen.session.player_country not in ("None", "Spectator")
-            and not map_screen.session.tactical_mode)
+            and map_screen.session.player_country not in ("None", "Spectator"))
 
 
 def prepare(map_screen):
@@ -674,15 +668,6 @@ def _orders_can_use_selection(map_screen, orders_screen):
             and bool(map_screen.selected_map_unit_ids()))
 
 
-def blocks_map_touch(map_screen, position, orders_screen=None):
-    """Keep map gestures out of the army tray."""
-    if not _visible(map_screen, orders_screen):
-        return False
-    tray, armies = _layout(map_screen, show_create=orders_screen is not None,
-                            orders_screen=orders_screen)
-    return bool(armies or orders_screen is not None) and tray.collidepoint(position)
-
-
 def _assignment_target_at(map_screen, position, tray, armies, orders_screen):
     if (orders_screen is None or not tray.collidepoint(position)
             or not _orders_can_use_selection(map_screen, orders_screen)):
@@ -693,15 +678,13 @@ def _assignment_target_at(map_screen, position, tray, armies, orders_screen):
                          map_screen.scroll_state("army_panel").value).collidepoint(position)), None)
 
 
-def has_secondary_action_at(map_screen, position, orders_screen=None):
-    """Whether a hold on this card can assign selected units to a different army."""
-    if map_screen is None or not _visible(map_screen, orders_screen):
+def blocks_map_touch(map_screen, position, orders_screen=None):
+    """Keep map pointer actions, such as hover, out of the army tray."""
+    if not _visible(map_screen, orders_screen):
         return False
     tray, armies = _layout(map_screen, show_create=orders_screen is not None,
                             orders_screen=orders_screen)
-    target = _assignment_target_at(map_screen, position, tray, armies, orders_screen)
-    return bool(target is not None and any(unit_id not in target["unit_ids"]
-                for unit_id in map_screen.selected_map_unit_ids()))
+    return bool(armies or orders_screen is not None) and tray.collidepoint(position)
 
 
 def handle_event(map_screen, event, orders_screen=None):
@@ -723,13 +706,6 @@ def handle_event(map_screen, event, orders_screen=None):
         map_screen.scroll_state("army_panel").value = max(
             map_screen.scroll_state("army_panel").limit,
             min(0, map_screen.scroll_state("army_panel").value + event.y * 28))
-        return True
-    if getattr(event, "mobile_touch", False):
-        scroll = map_screen.scroll_state("army_panel")
-        scroll.content_rect = map_screen.army_panel_rect
-        if map_screen.handle_content_drag(event, scroll, refresh=False):
-            return True
-    if getattr(event, "mobile_drag", False) and tray.collidepoint(event.pos):
         return True
     if event.type != pygame.MOUSEBUTTONDOWN:
         return False

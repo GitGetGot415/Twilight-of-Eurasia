@@ -5,7 +5,6 @@ import pygame
 import data.constants as c
 from data import queries
 from data.io import keybind_io
-from data.platform import sync_persisted_dir
 from ui.bars import ui_bars
 
 from ui.information import feedback_text
@@ -239,10 +238,6 @@ class Screen(ScrollPaneOwner):
         """Return a map only where this screen exposes an interactive map workspace."""
         return None
 
-    def has_secondary_action_at(self, position):
-        """Whether holding here offers an action distinct from an ordinary click."""
-        return False
-
     def cancel_pointer_input(self):
         """Release UI drag state when touch loses focus or its screen changes."""
         self.cancel_active_drags()
@@ -444,27 +439,6 @@ class Screen(ScrollPaneOwner):
 
     def refresh_ui(self):
         pass
-
-    def sync_entries(self):
-        """Pulls live text out of on-screen fields before they get rebuilt or saved.
-
-        Two ways to tag a field, both read here so no screen has to write this
-        loop again: `entry_ref` (the dict it edits) plus `entry_key` writes the
-        text straight back, and `entry_apply` hands the text to a callable for
-        anything whose storage isn't a plain dict slot.
-
-        Four editors each had their own copy of this keyed on a different
-        marker attribute -- entry_ref, tech_key, turn_key -- which meant a field
-        tagged for one screen was silently invisible to the others.
-        """
-        for el in self.elements:
-            apply = getattr(el, "entry_apply", None)
-            if apply is not None:
-                apply(el.text)
-                continue
-            entry = getattr(el, "entry_ref", None)
-            if entry is not None:
-                entry[el.entry_key] = el.text
 
     # ---------------------------------------------------------------- #
     #                     STANDARD VERTICAL LISTS                      #
@@ -752,21 +726,6 @@ class MenuListScreen(Screen):
     def has_menu_list(self):
         return True
 
-    def layout_menu_list(self, count):
-        """Publishes the menu list's clip area and yields (index, y) for visible rows."""
-        self.scroll.content_rect = pygame.Rect(0, self.MENU_LIST_CLIP_TOP, c.SCREEN_WIDTH,
-                                               self.MENU_LIST_BOTTOM - self.MENU_LIST_CLIP_TOP)
-        return self.layout_list_rows(count, self.MENU_LIST_ROW_HEIGHT, self.MENU_LIST_TOP,
-                                     pad=self.MENU_LIST_PAD, cull_top=self.MENU_LIST_CLIP_TOP,
-                                     cull_bottom=self.MENU_LIST_BOTTOM)
-
-    def add_menu_list(self, rows, on_pick):
-        """Builds a centered button for each (label, value) row. A click passes the value to on_pick."""
-        for i, y in self.layout_menu_list(len(rows)):
-            label, value = rows[i]
-            self.add_list_row(Button("centered", y, "new_game", "blue", label, lambda v=value: on_pick(v),
-                                     sound_kind="select_sub_category"))
-
     def additional_events(self, event):
         if self.has_menu_list():
             self.handle_list_scroll(event, content=True)
@@ -830,13 +789,6 @@ class FolderListState(Screen):
     def managed_dir(self):
         raise NotImplementedError
 
-    def list_folders(self, directory=None):
-        """Lists a directory's entries, creating it first if it is missing."""
-        directory = self.managed_dir if directory is None else directory
-        if not os.path.exists(directory):
-            os.makedirs(directory)
-        return os.listdir(directory)
-
     # ---------------------------------------------------------------- #
     #                         RENAME / DELETE                          #
     # ---------------------------------------------------------------- #
@@ -862,7 +814,6 @@ class FolderListState(Screen):
             new_path = os.path.join(self.managed_dir, name)
             if not os.path.exists(new_path):
                 os.rename(old_path, new_path)
-                sync_persisted_dir(self.managed_dir)
         self.refresh_ui()
 
     def start_delete(self, name):
@@ -877,7 +828,6 @@ class FolderListState(Screen):
         path = os.path.join(self.managed_dir, name)
         if os.path.exists(path):
             shutil.rmtree(path)
-            sync_persisted_dir(self.managed_dir)
         self.refresh_ui()
 
 
@@ -1056,51 +1006,6 @@ class EditorFormScreen(EditorOverlayScreen):
             make_back_button(self.exit_screen, style="map"),
             self.action_button,
         ] + list(self.fields.values())
-
-
-class EditorSliderScreen(EditorOverlayScreen):
-    """Editor tool window with labelled sliders, Reset, and Save.
-
-    A subclass returns (slider, low label, high label) rows from slider_rows and
-    implements reset and save. Each label sits at one end of its slider.
-    """
-    PANEL_BG, PANEL_BORDER, PANEL_BORDER_WIDTH = c.PANEL_THEME_SPECIAL
-    SLIDER_X = 150
-    SLIDER_W = 300
-    POLE_LABEL_X = 30
-    POLE_LABEL_GAP = 14
-    POLE_LABEL_Y_OFFSET = -2
-    FOOTER_Y_OFFSET = 55
-    RESET_X = 30
-    SAVE_RIGHT_OFFSET = 230
-    RESET_LABEL = "Reset"
-
-    def slider_rows(self):
-        raise NotImplementedError
-
-    def reset(self):
-        raise NotImplementedError
-
-    def save(self):
-        raise NotImplementedError
-
-    def refresh_ui(self):
-        p = self.panel_rect
-        self.rows = self.slider_rows()
-        footer_y = p.bottom - self.FOOTER_Y_OFFSET
-        self.elements = [
-            make_back_button(self.exit_screen, style="map"),
-            Button(p.x + self.RESET_X, footer_y, "medium", "grey", self.RESET_LABEL, self.reset),
-            Button(p.right - self.SAVE_RIGHT_OFFSET, footer_y, "medium", "green", "Save", self.save),
-        ] + [slider for slider, _low, _high in self.rows]
-
-    def draw_content(self, surface):
-        self.draw_panel(surface)
-        small = fonts.get("small")
-        for slider, low, high in self.rows:
-            y = slider.rect.y + self.POLE_LABEL_Y_OFFSET
-            surface.blit(small.render(low, True, c.UI_TEXT_MUTED), (self.panel_rect.x + self.POLE_LABEL_X, y))
-            surface.blit(small.render(high, True, c.UI_TEXT_MUTED), (slider.rect.right + self.POLE_LABEL_GAP, y))
 
 
 class NationListOverlayScreen(EditorOverlayScreen):

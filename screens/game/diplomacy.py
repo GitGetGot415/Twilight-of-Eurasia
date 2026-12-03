@@ -72,9 +72,8 @@ class DiplomacyScreen(Screen):
             return
         name = queries.get_country_display_name(target, world.nation_data)
         self.rows.append((30, 175, name))
-        if not self.map_screen.session.tactical_mode:
-            self.elements.append(Button(510, 105, (190, 40), "blue", "Propose Trade",
-                                        lambda: open_trade_menu(self.map_screen, target)))
+        self.elements.append(Button(510, 105, (190, 40), "blue", "Propose Trade",
+                                    lambda: open_trade_menu(self.map_screen, target)))
         y = 222
         offers = self._open_offers()
         if not offers:
@@ -133,7 +132,7 @@ class DiplomacyScreen(Screen):
         nation_data = self.map_screen.world.nation_data
         player = self.map_screen.session.player_country
         target = self.selected_recipient
-        editable = not self.map_screen.session.tactical_mode
+        editable = True
         offers = []
 
         choice = peace_scope.pending_choice(nation_data, player, target)
@@ -218,22 +217,15 @@ class DiplomacyScreen(Screen):
         return offers
 
     def choose_peace_offer(self, opponent, round_id, proposer):
-        if self.map_screen.session.tactical_mode:
-            return
         peace_scope.choose_offer(self.map_screen.world.nation_data, self.map_screen.session.player_country, opponent, round_id, proposer)
         self.refresh_ui()
 
     def answer_ratification(self, accept):
-        if self.map_screen.session.tactical_mode:
-            return
         player_diplomacy_actions.handle_ratify_treaty(self.map_screen, accept)
         self.refresh_ui()
 
     def clear_ratification(self):
         """Takes back an answer, while the leader is still waiting on it."""
-        if self.map_screen.session.tactical_mode:
-            return
-
         ratification.pending_for(self.map_screen.world.nation_data,
                                  self.map_screen.session.player_country).pop("verdict", None)
         self.refresh_ui()

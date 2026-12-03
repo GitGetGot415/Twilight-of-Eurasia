@@ -177,8 +177,6 @@ class Economy_Screen(Screen):
         self.conscription_slider = conscription
         conversion = Slider(slider_x, CONVERSION_SLIDER_Y, SLIDER_WIDTH, "Convert % Mats to Fuel", queries.get_fuel_conversion_rate(p_data, max_conversion=max_conversion), self.set_conversion, visual_max=c.MAX_CONVERSION_SLIDER_VAL, allowed_max=max_conversion, click_track=True)
         funding = Slider(slider_x, RESEARCH_FUNDING_SLIDER_Y, SLIDER_WIDTH, "Research Funding", queries.get_research_funding_rate(p_data), self.set_research_funding, click_track=True)
-        for slider in (conscription, conversion, funding):
-            slider.disabled = self.map_screen.session.tactical_mode
         self.elements.extend((conscription, conversion, funding))
         self.refresh_economy_preview()
 
@@ -212,7 +210,7 @@ class Economy_Screen(Screen):
 
     def set_slider_rate(self, key, val, maximum=1.0):
         """Store one economy slider through the shared validation and refresh path."""
-        if not self.map_screen or self.map_screen.session.tactical_mode: return
+        if not self.map_screen: return
         if not queries.valid_slider_rate(val): return
         # The slider computes its value in floating point and can land just past a research limit.
         self.map_screen.world.nation_data[self.map_screen.session.player_country][key] = min(val, maximum)

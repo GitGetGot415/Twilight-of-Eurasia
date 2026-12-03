@@ -229,7 +229,7 @@ def unit_pain(stats, prices):
 #: Scanning the 602-entry library is regex-heavy and was 89% of the whole
 #: economy pass -- but most nations in a scenario start on identical research,
 #: so a map of fifty countries usually asks only a handful of distinct
-#: questions. Keyed on the library object too, so a mod swapping it invalidates.
+#: questions. Keyed on the library object too, so swapping it invalidates.
 _BUILDABLE_CACHE = {}
 _BUILDABLE_CACHE_LIBRARY = None
 
@@ -562,14 +562,6 @@ def pick_next(values, have, targets, affordable=None):
         if m > best_marginal:
             best, best_marginal = value, m
     return best, best_marginal
-
-
-def best_by_role(values, role):
-    """Highest-scoring unit filling a given role, ignoring what is already built."""
-    candidates = [v for v in values.values() if v.role == role]
-    if not candidates:
-        return None
-    return max(candidates, key=lambda v: (v.score, v.name)).name
 
 
 def threat_profile(world, nation, unit_library, candidates):

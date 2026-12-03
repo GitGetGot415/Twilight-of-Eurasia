@@ -4,7 +4,7 @@ import collections
 import copy
 import data.constants as c
 import pygame
-from data.state_access import session_for, world_for
+from data.state_access import world_for
 from data.queries.geometry import is_water_province
 from data.queries.diplomacy import are_at_war
 from data.queries.unit_info import (
@@ -28,11 +28,6 @@ from data.queries.units import (
     unit_target_damage_multiplier,
 )
 from data import queries
-
-
-def is_tactical_player_unit(context, unit):
-    session_state = session_for(context)
-    return bool(session_state.tactical_mode and unit is session_state.player_unit)
 
 
 def air_stack_attack_efficiency(aircraft_count):
@@ -113,8 +108,6 @@ def set_air_cargo(context, country_id, plane, base, cargo_ids):
         cargo = available.get(uid)
         if cargo is None or not air_cargo_is_eligible(plane, cargo, context=context):
             raise ValueError("Cargo must be your ground unit on the aircraft's tile.")
-        if is_tactical_player_unit(context, cargo):
-            raise ValueError("The tactical player's division cannot be loaded by another unit.")
         selected.append(cargo)
     selected_ids = set(cargo_ids)
     for cargo in selected:

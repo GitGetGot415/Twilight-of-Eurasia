@@ -24,7 +24,7 @@ RELEASE_NOTICE_ACTIONS = (RELEASE_FAILED_ACTION, RELEASE_LOST_TERRITORY_ACTION)
 # display, which is why a spectator's overview used to be a column of the word
 # DIPLOMACY with a trade, a war and a faction invite all indistinguishable.
 #
-# An action with no entry reads DIPLOMACY, so a mod adding one is unlabelled
+# An action with no entry reads DIPLOMACY, so a new one is unlabelled
 # rather than broken.
 MESSAGE_CATEGORIES = {
     "WAR_DECLARATION": "WAR",

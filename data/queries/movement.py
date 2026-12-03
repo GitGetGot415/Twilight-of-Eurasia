@@ -14,7 +14,7 @@ from data.queries.unit_info import (
     unit_is_air_drop_recovering,
 )
 from data.queries.combat_state import get_unit_combat_owner, is_hostile_territory
-from data.queries.diplomacy import are_at_war, get_enemies
+from data.queries.diplomacy import are_at_war
 from data.queries.factions import friendly_nations_view
 from data.queries.movement_access import can_convoy_enter, can_land_units_enter, can_ships_enter
 from data.queries.air import (
@@ -240,26 +240,6 @@ def find_unit_move_paths_to_destinations(unit, start_province, destination_ids,
             cursor = previous[cursor]
         paths[destination_id] = path[::-1]
     return paths
-
-
-def find_retreat_routes(unit, province, id_to_province, nation_data, *, context=None):
-    """One-step routes, keyed by tile id, from ``province`` to neighbors the unit may enter
-    that are not hostile land and hold no units hostile to the unit's side (the AI's retreat rule)."""
-    if context is None:
-        context = nation_data
-    enemies = get_enemies(get_unit_combat_owner(unit), nation_data)
-    routes = {}
-    for neighbor_id in sorted(province.get("neighbors", []), key=str):
-        destination = id_to_province.get(neighbor_id)
-        if destination is None or any(get_unit_combat_owner(other) in enemies
-                                      for other in destination.get("units", [])):
-            continue
-        if not is_water_province(destination) and is_hostile_territory(
-                get_unit_combat_owner(unit), destination.get("owner", "Unclaimed"), nation_data):
-            continue
-        if can_unit_move_step(unit, province, destination, nation_data, context=context):
-            routes[neighbor_id] = [neighbor_id]
-    return routes
 
 
 def air_move_order(context, unit, base, destination, mission=None):

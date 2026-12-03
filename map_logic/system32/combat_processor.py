@@ -1,8 +1,7 @@
-from data.state_access import world_for, session_for
+from data.state_access import world_for
 import data.constants as c
 from data import queries
 from map_logic.system32 import combat_rules, unit_events
-from map_logic import tactical_campaign
 from map_logic.territory import ownership
 import random # Imported for the random tiebreaker
 from collections import namedtuple
@@ -162,13 +161,6 @@ def process_pinning(context):
                      if not queries.warship_withdraws_to_sea(context, unit, dest_prov)]
         if not defenders: continue
 
-        # Recognize the encounter before preparing aircraft, building a battle,
-        # or projecting damage. Tactical combat, including a seemingly doomed
-        # attack in either direction, must be fought on the battlefield.
-        if tactical_campaign.tactical_encounter(context, {
-                "units": [*defenders, *(unit for unit, _ in attackers_info)]}) is not None:
-            continue
-
         tile_owner = dest_prov.get("owner", "Unclaimed")
         if tile_owner in c.UNPLAYABLE_NATIONS: continue
 
@@ -274,30 +266,6 @@ def process_pinning(context):
     # Movement keeps offensive routes until an incoming enemy actually arrives.
     # A surviving charge can still die or be stopped in a crossing before then.
 
-def defer_tactical_meeting(context, prov1, prov2, units1, units2, *, mid_movement=False, pinned_units=None):
-    """Hold tactical opponents at the destination; return other movers for ordinary crossing combat."""
-    winner = tactical_campaign.tactical_meeting_side(
-        context, prov1, prov2, units1, units2, pinned_units=pinned_units)
-    if winner is None:
-        return None
-    sides = units1, units2
-    destination = (prov1, prov2)[1 - winner]
-    player = session_for(context).player_unit
-    country = queries.get_unit_combat_owner(player)
-    flag = "_skip_remaining_steps" if mid_movement else "_combat_locked"
-    deferred = {id(player)}
-    for opponent in sides[1 - winner]:
-        if not queries.are_at_war(country, queries.get_unit_combat_owner(opponent), world_for(context).nation_data):
-            continue
-        opponent[flag] = True
-        deferred.add(id(opponent))
-        # Mid-step movers normally sit outside province lists. Put held defenders
-        # back now so arrivals stop here and cannot capture the tile before combat.
-        if not any(other is opponent for other in destination["units"]):
-            destination["units"].append(opponent)
-    return tuple([unit for unit in side if id(unit) not in deferred] for side in sides)
-
-
 def resolve_meeting_engagement(prov1, prov2, units1, units2, nation_data):
     """Fights one meeting engagement: units1 (crossing into prov2) against
     units2 (crossing into prov1). Removes the dead from their provinces and
@@ -392,7 +360,7 @@ def resolve_meeting_volley(prov1, prov2, units1, units2, nation_data):
 
 
 def process_meeting_engagements(context):
-    """Resolve hostile crossings, or defer a tactical crossing to its destination tile."""
+    """Resolve hostile crossings."""
     world_state = world_for(context)
     # Which tiles swapped garrisons is decided by combat_rules, the same rule
     # the prediction bubbles are drawn from. The sides are read per pair, as we
@@ -404,9 +372,6 @@ def process_meeting_engagements(context):
         eligible = {id(unit) for unit, _province in queries.ground_move_records(context)} - pinned
         units1 = [unit for unit in units1 if id(unit) in eligible]
         units2 = [unit for unit in units2 if id(unit) in eligible]
-        remaining = defer_tactical_meeting(context, prov1, prov2, units1, units2, pinned_units=pinned)
-        if remaining is not None:
-            units1, units2 = remaining
         if not units1 or not units2:
             continue
         resolve_meeting_engagement(prov1, prov2, units1, units2, world_state.nation_data)
@@ -439,29 +404,6 @@ def process_combat(context):
 
         is_land = not queries.is_water_province(province)
         unit_events.set_locations(province, units)
-
-        # No automatic battle calculation precedes an eligible tactical fight.
-        # Cancel only the routes of actual belligerents, preserving bystanders.
-        if tactical_campaign.tactical_encounter(context, province) is not None:
-            # Aircraft cannot join the tactical battlefield, and warships join only
-            # naval battles. Keep their existing ground-exposure rules without
-            # simulating the armies.
-            queries.prepare_aircraft_for_ground_combat(
-                units, world_state.nation_data, on_land=is_land, context=context)
-            province["units"] = [unit for unit in units if unit.get("health", 0) > 0]
-            units = province["units"]
-            for unit in units:
-                if queries.is_nation_in_combat_here(
-                        queries.get_unit_combat_owner(unit), province, world_state.nation_data):
-                    if is_land and unit.get("type", "").startswith("Convoy"):
-                        queries.revert_transport(unit, context=context)
-                    if is_land and queries.is_warship(unit.get("type", ""), context=context):
-                        unit["health"] = 0
-                    order = unit.get("order")
-                    if isinstance(order, dict) and "path" in order:
-                        order["path"] = []
-            province["units"] = [unit for unit in units if unit.get("health", 0) > 0]
-            continue
 
         queries.prepare_aircraft_for_ground_combat(units, world_state.nation_data, on_land=is_land, context=context)
 
@@ -524,10 +466,6 @@ def check_for_post_combat_captures(context):
     for province in world_state.map_data.values():
         if queries.is_water_province(province):
             continue
-        # Ownership and capture bounces wait for the tactical result too.
-        if tactical_campaign.tactical_encounter(context, province) is not None:
-            continue
-
         units = [unit for unit in province.get("units", []) if not queries.is_air_unit(unit, context=context)]
         if not units:
             continue

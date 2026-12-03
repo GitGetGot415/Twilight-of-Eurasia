@@ -9,15 +9,9 @@ thousands of times a turn, which is why the AI could not afford to think any
 harder than it did.
 
 AIWorld does the sweeps once and answers from the result. Its cached query
-counterparts are identical to the `queries` functions they stand in for --
-tests/test_ai_world.py asserts that pairwise. War targeting also uses a bounded
-sea-neighbor index when no land front exists.
-
-Why the cached versions live here rather than as `world=` arguments on
-data/queries/: mod_loader replaces whole files by path, so a mod shipping its
-own copy of a queries module would break the moment core code passed it an argument
-its version had never heard of. The UI keeps calling queries.* exactly as
-before; only the AI knows AIWorld exists.
+counterparts are identical to the `queries` functions they stand in for. War
+targeting also uses a bounded sea-neighbor index when no land front exists.
+The UI keeps calling queries.* directly; only the AI knows AIWorld exists.
 
 Validity: one turn, and only for the AI phases. Those queue actions into
 pending_diplomacy rather than moving units or transferring provinces, so

@@ -1,4 +1,4 @@
-from data.state_access import world_for, session_for
+from data.state_access import world_for
 from map_logic.actions import production_actions
 import random
 import data.constants as c
@@ -70,26 +70,7 @@ def _short_of_runway(deficits, upkeep, income, stockpiles):
     return short
 
 
-def tactical_player_unit(context):
-    """The division a tactical-mode player *is*, or None.
-
-    Their host country is run by the AI on purpose -- get_active_ai_nations
-    empties the human player list in tactical mode so the country still makes
-    its own strategy -- which means the two passes below are the AI deciding
-    what to do with the player's own unit. Standing down peacetime militia or
-    culling for a deficit would delete the player out of their own game, and
-    from their side it looks like the unit simply vanished.
-
-    Both passes skip it at selection rather than refusing to disband at the end,
-    so the host still balances its books; it just gives up the next unit along.
-    """
-    session_state = session_for(context)
-    if not session_state.tactical_mode:
-        return None
-    return session_state.player_unit
-
-
-def _disband_peacetime_militia(ai_name, my_provs, at_war, protected=None, *, context):
+def _disband_peacetime_militia(ai_name, my_provs, at_war, *, context):
     """Militia are for wars. At peace, stand them down.
 
     Runs after the purchase loop rather than before it, and skips any type on
@@ -97,9 +78,6 @@ def _disband_peacetime_militia(ai_name, my_provs, at_war, protected=None, *, con
     own valuation rates them worth buying -- so from the other side of the pass
     this rule was scrapping militia the nation had just paid for. Reading the
     queue beforehand would have read last turn's.
-
-    `protected` is the tactical player's own unit, which is never given up --
-    playing as a militiaman at peace would otherwise end the game a turn in.
     """
     if at_war:
         return
@@ -108,7 +86,6 @@ def _disband_peacetime_militia(ai_name, my_provs, at_war, protected=None, *, con
     for prov in my_provs:
         for u in prov.get("units", []):
             if (u.get("owner") == ai_name
-                    and u is not protected
                     and not queries.unit_is_air_drop_recovering(u)
                     and queries.get_base_unit_name(u.get("type", ""), context=context) == "Militia"
                     and u.get("type", "") not in on_order
@@ -297,8 +274,6 @@ def _disband_worst_unit_if_deficit(context, data, my_provs, ai_name, deficits,
         losing the war costs more than the deficit does.
       - delete a type this nation is currently producing. Whatever the scores
         say, paying for a unit and scrapping its twin in one turn is incoherent.
-      - delete the unit a tactical-mode player is playing as. See
-        tactical_player_unit.
 
     And a third, which is the same principle read one scale up. The clause above
     protects the unit standing at the front; this protects the whole army while
@@ -320,7 +295,6 @@ def _disband_worst_unit_if_deficit(context, data, my_provs, ai_name, deficits,
         return
 
     values = values or {}
-    protected = tactical_player_unit(context)
     on_order = {q.get("unit_type") for prov in my_provs
                 for q in prov.get("unit_queue", []) if q.get("unit_type")}
 
@@ -340,7 +314,7 @@ def _disband_worst_unit_if_deficit(context, data, my_provs, ai_name, deficits,
                 continue
             if u.get("air_cargo"):
                 continue
-            if u is protected or queries.unit_is_air_drop_recovering(u):
+            if queries.unit_is_air_drop_recovering(u):
                 continue
             u_type = u.get("type", "")
             if u_type in on_order:
@@ -971,8 +945,7 @@ def process_ai_economy_decisions(context, *, countries=None, prioritize_naval_re
         recruitment_reserve = _run_purchase_loop(context, ai_name, data, my_provs, unit_library, tech_tree, state)
 
         # After the purchases, so it can see what was actually ordered.
-        _disband_peacetime_militia(ai_name, my_provs, state["at_war"],
-                                   protected=tactical_player_unit(context), context=context)
+        _disband_peacetime_militia(ai_name, my_provs, state["at_war"], context=context)
 
         # --- AI CORING PRIORITY ---
         _apply_coring_priority(context, ai_name, data, my_provs, recruitment_reserve=recruitment_reserve)

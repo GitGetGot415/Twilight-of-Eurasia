@@ -9,12 +9,8 @@ own update() -- right before invoking whatever completion callback it was given.
 
 This exists so blocking UI (confirm dialogs, text prompts, sub-screens layered
 on the map) can resolve without ever running their own nested `while` event
-loop. A nested loop never returns control to main.py's `await asyncio.sleep(0)`,
-which is exactly the thing that freezes the browser tab under pygbag -- there's
-no real OS thread to fall back to like there is for background AI processing
-(see data/platform.py's run_background). Routing everything through one stack
-that the existing async loop already drives sidesteps that without requiring
-every screen class to become async itself.
+loop. One loop in main.py keeps drawing, playing music, and watching background
+work (see data/platform.py's run_background) no matter which modal is open.
 """
 
 _stack = []
@@ -45,5 +41,3 @@ def active():
     return _stack[-1] if _stack else None
 
 
-def is_empty():
-    return not _stack

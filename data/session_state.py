@@ -3,12 +3,6 @@
 import copy
 from dataclasses import dataclass, field
 
-# Play modes. Each session has exactly one. Tactical control, country selection,
-# and viewing AI moves are phases within a mode, so they stay separate fields.
-LOCAL_PLAY = "local"
-MAP_EDITOR = "editor"
-
-
 @dataclass
 class Progress:
     """Completed and total work for one loading bar. A total of -1 means an earlier phase is still counting."""
@@ -31,10 +25,6 @@ def new_progress():
 @dataclass
 class SessionState:
     player_country: str = "None"
-    tactical_mode: bool = False
-    player_unit: object = None
-    mode: str = LOCAL_PLAY
-    editor_scenario_name: str = ""
     selection_mode: bool = False
     viewing_ai_moves: bool = False
     skip_ai_view: bool = False
@@ -52,10 +42,6 @@ class SessionState:
     # Created country ID to (ordering country, release country).
     releases_this_turn: dict[tuple[str, str], str] = field(default_factory=dict)
     turn_start_time: int = 0
-    # Map editor undo and redo stacks.
-    editor_history: list = field(default_factory=list)
-    editor_redo_history: list = field(default_factory=list)
-    editor_revision: object = field(default_factory=object)
     # Object IDs of units that moved during the current turn.
     _units_with_move_order_this_turn: set = field(default_factory=set)
 
@@ -65,10 +51,6 @@ class SessionState:
         result.progress = {phase: copy.copy(counter) for phase, counter in self.progress.items()}
         result.releases_this_turn = self.releases_this_turn.copy()
         return result
-
-    @property
-    def is_editor(self):
-        return self.mode == MAP_EDITOR
 
     @property
     def human_country(self):

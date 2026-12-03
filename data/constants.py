@@ -1,4 +1,3 @@
-from data.platform import IS_WEB
 from data import research_display
 from data.io.starting_defaults import get_starting_value
 
@@ -21,57 +20,6 @@ UNPLAYABLE_NATIONS = ["None", "Unclaimed", "The Rot", "Ocean", "Lakes", "Spectat
 # Width and Height
 SCREEN_WIDTH = 1280
 SCREEN_HEIGHT = 720
-
-# Tactical weapon pacing is independent of campaign attack and defense. Damage
-# multipliers apply after the shared target restrictions and tactical defense.
-# interval is between shots; reload follows the last round in a magazine/burst.
-TACTICAL_WEAPONS = {
-    "rifle": dict(label="Rifle",                            interval=2.0, rounds=1, reload=2.0, speed=1000.0, spread=1.5, damage=1.0, penetration=0.0, shell=False, soft_only=False),
-    "musket": dict(label="Musket",                          interval=6.0, rounds=1, reload=6.0, speed=850.0, spread=2.8, damage=2.0, penetration=0.0, shell=False, soft_only=False),
-    "rifle_musket": dict(label="Rifle-musket",              interval=5.0, rounds=1, reload=5.0, speed=950.0, spread=1.8, damage=2.0, penetration=0.0, shell=False, soft_only=False),
-    "breech_rifle": dict(label="Breech-loading rifle",      interval=3.0, rounds=1, reload=3.0, speed=1100.0, spread=1.5, damage=1.5, penetration=0.0, shell=False, soft_only=False),
-    "magazine_rifle": dict(label="Magazine rifle",          interval=0.9, rounds=5, reload=3.0, speed=1250.0, spread=1.2, damage=1.0, penetration=0.0, shell=False, soft_only=False),
-    "semi_auto_rifle": dict(label="Semi-automatic rifle",   interval=0.5, rounds=8, reload=2.5, speed=1300.0, spread=1.2, damage=1.0, penetration=0.0, shell=False, soft_only=False),
-    "assault_rifle": dict(label="Assault rifle",            interval=0.12, rounds=3, reload=1.1, speed=1350.0, spread=1.8, damage=0.5, penetration=0.0, shell=False, soft_only=False),
-    "support_mg": dict(label="Support machine gun",         interval=0.12, rounds=6, reload=1.8, speed=1350.0, spread=2.4, damage=0.5, penetration=0.0, shell=False, soft_only=True),
-    "vehicle_mg": dict(label="Machine gun",                 interval=0.12, rounds=8, reload=2.0, speed=1350.0, spread=2.8, damage=0.2, penetration=0.0, shell=False, soft_only=True),
-    "light_cannon": dict(label="Light cannon",              interval=4.5, rounds=1, reload=4.5, speed=1900.0, spread=1.0, damage=1.8, penetration=2.0, shell=True, soft_only=False),
-    "cannon": dict(label="Cannon",                          interval=6.0, rounds=1, reload=6.0, speed=2300.0, spread=0.8, damage=2.5, penetration=3.0, shell=True, soft_only=False),
-    "heavy_cannon": dict(label="Heavy cannon",              interval=8.0, rounds=1, reload=8.0, speed=2500.0, spread=0.8, damage=3.4, penetration=4.0, shell=True, soft_only=False),
-    "autocannon": dict(label="Autocannon",                  interval=0.3, rounds=3, reload=2.8, speed=1800.0, spread=1.5, damage=1.0, penetration=1.0, shell=True, soft_only=False),
-    "artillery_shell": dict(label="Artillery shells",       interval=8.0, rounds=1, reload=8.0, speed=700.0, spread=1.0, damage=1.0, penetration=0.0, shell=True, soft_only=False, projectile="artillery_shell", range=2800.0, gravity=300.0),
-    "torpedo": dict(label="Torpedoes",                      interval=0.5, rounds=4, reload=8.0, speed=300.0, spread=0.5, damage=1.0, penetration=0.0, shell=False, soft_only=False, projectile="torpedo", range=3000.0),
-    "convoy_gun": dict(label="Convoy guns",                 interval=2.0, rounds=1, reload=2.0, speed=1000.0, spread=1.5, damage=1.0, penetration=0.0, shell=False, soft_only=False, projectile="bullet", range=600.0),
-}
-TACTICAL_VEHICLE_WEAPONS = {
-    "armored_car": ("light_cannon", "vehicle_mg"),
-    "light_tank": ("light_cannon", "vehicle_mg"),
-    "tank": ("cannon", "vehicle_mg"),
-    "heavy_tank": ("heavy_cannon", "vehicle_mg"),
-    "ifv": ("autocannon", "vehicle_mg"),
-}
-# Body width, height, collision radius, and resistance to a passing shell.
-# The renderer and all simulation clearance checks read the same dimensions.
-TACTICAL_BODIES = {
-    "infantry": (15, 15, 8.0, 1.0), "cavalry": (22, 16, 11.0, 1.0),
-    "motorized": (30, 20, 15.0, 1.5), "mechanized": (34, 24, 17.0, 2.0),
-    "ifv": (38, 26, 19.0, 2.5), "armored_car": (30, 20, 15.0, 2.0),
-    "light_tank": (34, 24, 17.0, 3.0), "tank": (40, 28, 20.0, 4.0),
-    "heavy_tank": (48, 34, 24.0, 5.0),
-    "carrack": (50, 26, 28.2, 3.0), "ironclad": (62, 26, 33.7, 4.0),
-    "destroyer": (124, 26, 63.4, 4.0), "pre_dreadnought": (124, 26, 63.4, 5.0),
-    "dreadnought": (182, 46, 93.9, 6.0), "battleship": (182, 46, 93.9, 6.0),
-    "aircraft_carrier": (208, 48, 106.8, 5.0), "submarine": (180, 24, 90.8, 3.0),
-    "convoy": (50, 26, 28.2, 2.0),
-}
-TACTICAL_PENETRATION_DAMAGE_RETAINED = 0.6
-TACTICAL_NAVAL_HULL_HEIGHT = 24.0
-TACTICAL_MOVING_SPREAD = 1.5  # Extra degrees at full movement speed.
-TACTICAL_TURNING_SPREAD = 1.0  # Extra degrees at full hull turn speed.
-TACTICAL_SHELL_SPREAD_MULTIPLIER = 0.35  # Shell spread, including movement and turning, relative to bullets.
-TACTICAL_MUZZLE_SECONDS = 0.12
-TACTICAL_IMPACT_SECONDS = 0.18
-
 
 # --- Text Input Limits ---
 COUNTRY_NAME_MAX_LENGTH = 50
@@ -163,10 +111,6 @@ CHECKERBOARD_WATER = get_starting_value("settings_config.json", "checkerboard_wa
 DEFAULT_MAP_NAVIGATION_MODE = get_starting_value("settings_config.json", "map_navigation_mode")
 MAP_NAVIGATION_MODE = DEFAULT_MAP_NAVIGATION_MODE
 
-CONTROL_MODES = ("AUTO", "MOBILE", "DESKTOP")
-DEFAULT_CONTROL_MODE = get_starting_value("settings_config.json", "control_mode")
-CONTROL_MODE = DEFAULT_CONTROL_MODE
-
 # How active battles are presented in the map's Units view.  COMPACT preserves
 # the original presentation, hiding units beneath an opaque combat bubble;
 # FULL leaves the units visible beneath a translucent bubble.
@@ -191,8 +135,9 @@ DEFAULT_UNIT_ART_STYLE = get_starting_value("settings_config.json", "unit_art_st
 UNIT_ART_STYLE = DEFAULT_UNIT_ART_STYLE
 UNIT_ART_STYLES = ("classic", "hanskolmer")
 
-GAME_VERSION = "v53"
-VERSION_CHECK_URL = "https://raw.githubusercontent.com/GitGetGot415/Greater-Diplomacy-5/main/version.txt"
+GAME_TITLE = "Twilight of Eurasia"
+# The one scenario that New Game starts.
+SCENARIO_PATH = "scenarios/Twilight of Eurasia"
 
 # ==========================================
 # SCENARIO SETTINGS
@@ -278,7 +223,7 @@ FUEL_CONVERSION_RATIO = 0.1 # 10 materials -> 1 fuel
 # ==========================================
 
 
-USE_SOLOUD = not IS_WEB # SoLoud has no browser build; Pygame Mixer is forced on web
+USE_SOLOUD = True
 
 DEFAULT_SFX_VOLUME = get_starting_value("settings_config.json", "sfx_volume")
 DEFAULT_MUSIC_VOLUME = get_starting_value("settings_config.json", "music_volume")
@@ -322,12 +267,6 @@ TARGET_FPS = get_starting_value("settings_config.json", "target_fps")
 
 START_YEAR = 1990
 END_YEAR = 2010
-
-# --- TACTICAL MODE CONSTANTS ---
-# The stockpile of a country that a tactical division founds with Declare Independence.
-TACTICAL_INDEPENDENCE_STOCKPILE = {"manpower": 1000, "materials": 1000, "fuel": 1000}
-
-TACTICAL_DEFAULT_YEAR = START_YEAR
 
 BASE_RESEARCH_POINTS_PER_DAY = 10
 RESEARCH_SLOTS = 3 # Number of techs a nation can research simultaneously
@@ -488,7 +427,7 @@ OBSOLESCENCE_RULES = {
 # ==========================================
 
 # Screens draw their checkerboard from this color unless they set their own.
-# It is also the default standalone menu background color.
+# Menus fill their background with it.
 DEFAULT_BG_COLOR = (30, 30, 30)
 
 UI_COLORS = {
@@ -682,14 +621,6 @@ DEFAULT_UNIT_HP = 100
 DEFAULT_UNIT_ATK = 5
 DEFAULT_UNIT_DEF = 0
 DEFAULT_UNIT_SPD = 1
-
-# Each army deploys in at most this many columns (ranks), each holding one or two divisions.
-# The battlefield size (ARENA_SIZE in map_logic/tactical_rules.py and map_logic/naval_battle.py)
-# is derived from the column count so two full armies fit.
-CUSTOM_BATTLE_MAX_COLUMNS_PER_SIDE = 16
-CUSTOM_BATTLE_UNITS_PER_COLUMN = 2
-# Most divisions per army in a tactical battle.
-CUSTOM_BATTLE_MAX_UNITS_PER_SIDE = CUSTOM_BATTLE_MAX_COLUMNS_PER_SIDE * CUSTOM_BATTLE_UNITS_PER_COLUMN
 
 #: The roman numeral alphabet, largest first. Both directions of the conversion
 #: read it, so they cannot disagree about which symbols exist: data/queries/unit_info.py's
@@ -1141,7 +1072,6 @@ SCENARIOS_HISTORICAL_DIR = "scenarios/historical"
 SCENARIOS_ALTERNATE_DIR = "scenarios/alternate"
 SCENARIOS_CUSTOM_DIR = DEFAULT_SCENARIOS_CUSTOM_DIR
 BASE_MAPS_DIR = "base_maps"
-MODS_DIR = "mods"
 
 # Default Map Assets
 DEFAULT_FLAG_PATH = "assets/flags/default_flag.png"
@@ -1262,7 +1192,6 @@ RUNTIME_SETTINGS = {
     "checkerboard_scroll_speed": "CHECKERBOARD_SCROLL_SPEED",
     "unit_art_style": "UNIT_ART_STYLE",
     "map_navigation_mode": "MAP_NAVIGATION_MODE",
-    "control_mode": "CONTROL_MODE",
     "battle_display_mode": "BATTLE_DISPLAY_MODE",
     "army_group_animations": "ARMY_GROUP_ANIMATIONS",
     "show_unclaimed": "SHOW_UNCLAIMED",

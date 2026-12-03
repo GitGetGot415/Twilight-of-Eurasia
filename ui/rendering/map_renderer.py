@@ -255,10 +255,8 @@ def draw_map_screen(map_screen, surface):
                                                     map_screen.session.viewing_ai_moves):
                     continue
 
-                # --- NEW: Tell the renderer to bypass Fog of War if the player owns this specific unit ---
-                # Fix for tactical mode: only force visible if it's the specific tactical unit
-                is_tactical = map_screen.session.tactical_mode and map_screen.session.player_unit
-                force_vis = (unit is map_screen.session.player_unit) if is_tactical else is_current_player_unit
+                # Bypass Fog of War for the player's own units.
+                force_vis = is_current_player_unit
 
                 if order.get("type") == "BOMBARD":
                     target_id = order.get("target_id")
@@ -334,8 +332,7 @@ def draw_map_screen(map_screen, surface):
 
     # --- LAYER 5: SELECTION MODE ---
     else:
-        prompt_txt = ("Select a Unit to Control"
-                      if map_screen.session.tactical_mode else "Select a Country to Play As")
+        prompt_txt = "Select a Country to Play As"
         title_font = fonts.get("heading1")
         title_y = (map_screen.top_ui_height - title_font.get_height()) // 2
         ui_bars.draw_centered_title(surface, prompt_txt, title_y, font_preset="heading1", shadow=True,
@@ -344,19 +341,14 @@ def draw_map_screen(map_screen, surface):
         if map_screen.pending_selection:
             country = map_screen.pending_selection
             disp_name = queries.get_country_display_name(country, map_screen.world.nation_data)
-            if map_screen.session.tactical_mode and getattr(map_screen, "pending_unit", None):
-                unit_name = queries.get_unit_display_name(map_screen.pending_unit.get("type"), context=map_screen)
-                instr_txt = f"Start Game as {unit_name}?"
-                subtitle_txt = disp_name
-            else:
-                instr_txt = f"Start Game as {disp_name}?"
-                provinces = sum(1 for province in map_screen.world.map_data.values()
-                                if province.get("owner") == country)
-                faction = queries.get_country_faction(country, map_screen.world.nation_data)
-                parts = [f"Provinces: {provinces}"]
-                if faction:
-                    parts.append(f"Faction: {faction}")
-                subtitle_txt = "  |  ".join(parts)
+            instr_txt = f"Start Game as {disp_name}?"
+            provinces = sum(1 for province in map_screen.world.map_data.values()
+                            if province.get("owner") == country)
+            faction = queries.get_country_faction(country, map_screen.world.nation_data)
+            parts = [f"Provinces: {provinces}"]
+            if faction:
+                parts.append(f"Faction: {faction}")
+            subtitle_txt = "  |  ".join(parts)
 
             flag_surf = flag_icons.flag_surface(country, map_screen.world.nation_data, c.FLAG_SIZE)
             box_rect = pygame.Rect(0, 0, 440, 230)

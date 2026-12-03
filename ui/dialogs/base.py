@@ -2,8 +2,7 @@
 for the overview.
 
 DialogScreen is a ModalScreen sized to its message and centred on the surface it
-opens over. open_dialog runs one through screen_runner.run_screen: on the modal
-stack in game, or in its own window for the standalone dev tools.
+opens over. open_dialog runs one on the modal stack through screen_runner.run_screen.
 """
 import pygame
 import data.constants as c
@@ -16,11 +15,6 @@ from ui.rendering.font_manager import fonts
 from ui import sound_effects
 from ui.widgets import text_utils
 from ui.widgets.ui_elements import Button
-
-# The window a standalone tool opens for one dialog.
-_STANDALONE_SIZE = (520, 320)
-_STANDALONE_CAPTION = "Confirm"
-
 
 def _lighten(color, amount=40):
     """Hover tint for a dialog action button."""
@@ -47,7 +41,7 @@ class DialogScreen(ModalScreen):
     TEXT_MARGIN = 20
     #: Whether on_result takes the answer. The message popups just signal "closed".
     PASSES_RESULT = True
-    #: The answer when a standalone tool's window is closed instead of the dialog being answered.
+    #: The answer when the dialog is dismissed without a choice.
     DEFAULT_RESULT = None
 
     # These dialogs keep their own darker, higher-contrast look rather than the
@@ -157,5 +151,4 @@ def open_dialog(make_dialog, on_result):
             else:
                 on_result()
 
-    screen_runner.run_screen(lambda: make_dialog(pygame.display.get_surface()), deliver,
-                             caption=_STANDALONE_CAPTION, size=_STANDALONE_SIZE)
+    screen_runner.run_screen(lambda: make_dialog(pygame.display.get_surface()), deliver)

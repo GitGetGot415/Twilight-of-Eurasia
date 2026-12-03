@@ -31,20 +31,6 @@ def apply_time_appropriate_research_to_map(context, year):
     return time_app_res
 
 
-def get_map_default_research(context):
-    """Return a copy of the map's default starting research for the current tech tree.
-
-    Maps without a saved default use a fresh template. A saved default keeps its
-    levels for current techs and takes template levels for techs it lacks.
-    Reading never changes the saved default; editors store a default only when the player saves one.
-    """
-    fresh_template = {tech: (c.START_YEAR if data["max_lvl"] == 9999 else 0) for tech, data in queries.get_tech_tree(context).items()}
-    if "infantry_type" in fresh_template: fresh_template["infantry_type"] = 1
-    if "cavalry" in fresh_template: fresh_template["cavalry"] = 1
-    saved = world_for(context).default_research or {}
-    return {tech: saved.get(tech, level) for tech, level in fresh_template.items()}
-
-
 def get_total_turns(time_manager):
     """Calculates the total number of turns elapsed since the start of the scenario."""
     return time_manager.total_turns
@@ -183,46 +169,6 @@ def get_best_preferred_unit(player_research, unit_library, preference_list, *, c
     return None
 
 
-def _best_unit_for_role(player_research, unit_library, role, preference_list, *, context=None):
-    """Highest-scoring unlocked unit filling a role, by stats rather than by name.
-
-    These two used to walk a hand-written list in constants.py backwards, so the
-    last entry won: Main Battle Tanks and Destroyers the moment either was
-    researched, whatever they cost, and Heavy Tanks, Artillery, Submarines and
-    Carriers never. They keep their signatures because the random map generator
-    seeds starting armies with them and mods may call them, but the answer now
-    comes from map_logic.ai.ai_unit_eval like every other unit decision.
-
-    The old preference list survives as the fallback for a caller with no
-    research at all, where there is nothing to score.
-    """
-    from map_logic.ai import ai_unit_eval
-
-    candidates = ai_unit_eval.buildable_units(player_research, unit_library)
-    if candidates:
-        prices = {res: 1.0 for res in ai_unit_eval.RESOURCES}
-        ctx = ai_unit_eval.context(prices, volley=1000.0, stack=c.LANE_SLOTS_TYPICAL)
-        best = ai_unit_eval.best_by_role(
-            ai_unit_eval.evaluate(candidates, unit_library, ctx), role)
-        if best:
-            return best
-    return get_best_preferred_unit(player_research, unit_library, preference_list, context=context)
-
-
-def get_best_offensive_unit(player_research, unit_library, *, context=None):
-    """Finds the best offensive unit the nation has unlocked."""
-    from map_logic.ai import ai_unit_eval
-    return _best_unit_for_role(player_research, unit_library,
-                               ai_unit_eval.ROLE_ASSAULT, c.AI_OFFENSIVE_UNIT_PREFERENCE, context=context)
-
-
-def get_best_naval_unit(player_research, unit_library, *, context=None):
-    """Finds the best naval unit the nation has unlocked."""
-    from map_logic.ai import ai_unit_eval
-    return _best_unit_for_role(player_research, unit_library,
-                               ai_unit_eval.ROLE_NAVAL, c.AI_NAVAL_UNIT_PREFERENCE, context=context)
-
-
 REQ_GROUP_KEYS = ("OR", "AND")
 
 
@@ -346,42 +292,15 @@ def edited_research_levels(research, tech_key, level, researched, tech_tree=None
     return result
 
 
-def can_edit_starting_research(context, country_id):
-    """Starting research edits belong to a local map editor and a living country."""
-    return bool(session_for(context).is_editor
-                and can_edit_country_research(context, country_id))
-
-
 def can_edit_country_research(context, country_id):
-    """Allow direct research changes in a local editor or permitted spectator game."""
+    """Allow direct research changes in a permitted spectator game."""
     world_state = world_for(context)
     session_state = session_for(context)
-    return bool((session_state.is_editor
-                 or (session_state.player_country == "Spectator"
-                     and c.SPECTATOR_CAN_EDIT_RESEARCH))
-                and not session_state.tactical_mode
+    return bool(session_state.player_country == "Spectator"
+                and c.SPECTATOR_CAN_EDIT_RESEARCH
                 and isinstance(country_id, str)
                 and country_id in world_state.nation_data
                 and country_id in queries.get_living_nations(world_state.map_data))
-
-
-def toggle_starting_research(context, country_id, tech_key, level):
-    """Apply a map editor click through the shared country research editor."""
-    if not can_edit_starting_research(context, country_id):
-        raise ValueError("Starting research can only be changed for a country in the local map editor.")
-    return toggle_country_research(context, country_id, tech_key, level)
-
-
-def toggle_country_research(context, country_id, tech_key, level):
-    """Apply a permitted click and clear projects invalidated by changed research."""
-    world_state = world_for(context)
-    if not can_edit_country_research(context, country_id):
-        raise ValueError("Research editing requires a local map editor or permitted spectator.")
-    country = world_state.nation_data[country_id]
-    state, _ = preview_country_research_edit(country, tech_key, level, context=context)
-    changed = {key for key, value in state["research"].items() if value != country.get("research", {}).get(key, 0)}
-    _apply_country_research_state(country, state)
-    return changed
 
 
 RESEARCH_EDIT_FIELDS = ("research", "research_queue", "research_progress", "current_research")
@@ -443,7 +362,6 @@ def confirm_country_research_edit(context, country_id, original, draft):
     world_state = world_for(context)
     session_state = session_for(context)
     if (session_state.player_country != "Spectator"
-            or session_state.is_editor
             or not can_edit_country_research(context, country_id)):
         raise ValueError("Research editing requires a permitted local spectator.")
     country = world_state.nation_data[country_id]

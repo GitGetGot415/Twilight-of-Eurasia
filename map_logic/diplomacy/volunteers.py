@@ -200,18 +200,6 @@ def end_country_missions(context, country, successor=None):
             del donor_missions[host]
 
 
-def end_all_missions(context):
-    """Return all volunteer divisions immediately during a map editor diplomacy reset."""
-    for donor, data in world_for(context).nation_data.items():
-        donor_missions = data.get("volunteer_missions", {})
-        for host, mission in list(donor_missions.items()):
-            if mission.get("state") == DEPLOYED:
-                _recall_deployed(context, donor, host, mission)
-            for entry in mission.get("held_units", []):
-                _restore_to_origin(context, donor, entry)
-            del donor_missions[host]
-
-
 def create_offer(context, donor, host, chosen):
     """Remove selected units and create the off-map offer mission.
 

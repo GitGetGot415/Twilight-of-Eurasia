@@ -98,7 +98,6 @@ def create_album(name):
         os.makedirs(album_dir)
     except OSError as error:
         raise ValueError(f"Could not create the album: {error}") from error
-    queries.sync_persisted_dir(c.MUSIC_DIR)
     return name
 
 
@@ -130,7 +129,6 @@ def add_song_to_album(source_path, album):
         shutil.copy2(source_path, os.path.join(album_dir, file_name))
     except OSError as error:
         raise ValueError(f"Could not add the song: {error}") from error
-    queries.sync_persisted_dir(c.MUSIC_DIR)
     return file_name
 
 
@@ -154,7 +152,6 @@ def delete_song(track_path):
         os.remove(track_path)
     except OSError as error:
         raise ValueError(f"Could not delete the song: {error}") from error
-    queries.sync_persisted_dir(c.MUSIC_DIR)
 
 
 def delete_album(album):
@@ -168,13 +165,12 @@ def delete_album(album):
         shutil.rmtree(os.path.join(c.MUSIC_DIR, album))
     except OSError as error:
         raise ValueError(f"Could not delete the album: {error}") from error
-    queries.sync_persisted_dir(c.MUSIC_DIR)
 
 
 def extract_and_flatten_zip(zip_path, extract_target_dir):
     """
     Extracts a zip file and flattens it if the archiver created a redundant root directory.
-    This fixes the issue where importing a map/mod creates folder/folder/data.json.
+    This fixes the issue where importing a zip creates folder/folder/data.json.
     """
     # Ensure the target directory exists before unpacking
     os.makedirs(extract_target_dir, exist_ok=True)
@@ -287,19 +283,3 @@ def canonical_research_selection(country_data, requested, tech_tree=None, *, con
             "research_progress": progress}
 
 
-def country_appearance_draft(country):
-    """Copy the fields a player can edit in a country or subject's appearance."""
-    defaults = {"color": [], "flag_data": "DEFAULT", "portrait_data": "DEFAULT"}
-    return {key: copy.deepcopy(country.get(key, defaults.get(key, ""))) for key in c.COUNTRY_APPEARANCE_FIELDS}
-
-
-def apply_country_appearance(nation_data, country_id, appearance):
-    """Apply identity fields after the caller validates its mode and authority."""
-    if country_id not in nation_data or not isinstance(appearance, dict):
-        raise ValueError("Invalid country appearance target or data.")
-    if set(appearance) - set(c.COUNTRY_APPEARANCE_FIELDS):
-        raise ValueError("Country appearance cannot change gameplay fields.")
-    country = nation_data[country_id]
-    changed = tuple(key for key, value in appearance.items() if country.get(key) != value)
-    country.update(copy.deepcopy(appearance))
-    return changed

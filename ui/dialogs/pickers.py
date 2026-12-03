@@ -6,8 +6,6 @@ Dialog screens call these helpers back, so each function imports its screen loca
 import pygame
 import subprocess
 import sys
-from data.platform import IS_WEB, pick_upload_file
-from ui import dialogs
 
 
 def open_listbox_selector(game_state, title, prompt, items, on_confirm_callback, *, is_enabled=None,
@@ -19,15 +17,6 @@ def open_listbox_selector(game_state, title, prompt, items, on_confirm_callback,
                               is_enabled=is_enabled, close_on_select=close_on_select,
                               background_draw=background_draw, selected_value=selected_value)
     _run_pygame_sub_screen(game_state, screen)
-
-
-def open_attribute_picker(screen, attr, title, prompt, items):
-    """Opens a listbox that stores the picked value on screen.attr and rebuilds the screen."""
-    def on_pick(value):
-        setattr(screen, attr, value)
-        screen.refresh_ui()
-    open_listbox_selector(screen.map_screen, title, prompt, items, on_pick,
-                          selected_value=getattr(screen, attr))
 
 
 def _clear_phantom_hover(game_state):
@@ -57,15 +46,7 @@ def open_checkbox_list(game_state, title, prompt, items, on_result, confirm_labe
                                           show_select_all=show_select_all,
                                           extra_buttons=extra_buttons, footnote=footnote,
                                           confirm_sound=confirm_sound),
-               on_done=_on_done, caption=title)
-
-
-def open_color_picker(game_state, title, initial_color, on_confirm_callback, *, on_reset=None):
-    """In-engine RGB/hex color picker: replaces tkinter.colorchooser.askcolor."""
-    from ui.dialogs.color_picker_screen import ColorPickerScreen
-    from ui.navigation.screen_runner import _run_pygame_sub_screen
-    screen = ColorPickerScreen(game_state, title, initial_color, on_confirm_callback, on_reset=on_reset)
-    _run_pygame_sub_screen(game_state, screen)
+               on_done=_on_done)
 
 
 def open_file_browser(game_state, title, start_dir=None, mode="open_file", extensions=None,
@@ -85,17 +66,6 @@ def open_file_browser(game_state, title, start_dir=None, mode="open_file", exten
         _clear_phantom_hover(game_state)
         if on_result:
             on_result(picked)
-
-    if IS_WEB:
-        if mode == "select_folder" or mode.startswith("save_"):
-            # There's no native browser equivalent of "pick a folder on my
-            # real disk" (a browser sandbox has no notion of an arbitrary
-            # host path) -- not supported on web.
-            dialogs.show_error("Not Available", "Choosing a destination folder isn't supported in the browser build.")
-            _on_result(None)
-            return
-        pick_upload_file(_on_result, extensions=extensions, multiple=(mode == "open_files"))
-        return
 
     from ui.dialogs.file_browser_screen import run_file_browser
     run_file_browser(title, start_dir, mode=mode, extensions=extensions,
@@ -131,15 +101,3 @@ def play_click_sound():
     sound_effects.play_ui_sound("click")
 
 
-def ask_directory(game_state, title, initialdir, on_result):
-    """Native folder picker; answers on_result with the chosen path, or None if cancelled."""
-    open_file_browser(game_state, title, initialdir, mode="select_folder", on_result=on_result)
-
-
-def ask_color(game_state, title, initial, on_result):
-    """Native color picker; answers on_result with an (r, g, b) tuple, or None if cancelled."""
-    from ui.dialogs.color_picker_screen import ColorPickerScreen
-    from ui.navigation.screen_runner import _run_pygame_sub_screen
-    result = {}
-    screen = ColorPickerScreen(game_state, title, initial, lambda color: result.setdefault("color", color))
-    _run_pygame_sub_screen(game_state, screen, on_done=lambda: on_result(result.get("color")))

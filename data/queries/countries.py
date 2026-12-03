@@ -73,19 +73,14 @@ def get_visible_provinces(context):
     # that host sees through its own faction and imperial family. It does not
     # grant movement or make either country friendly for any other rule.
     vision_nations = set(friendly_nations)
-    if not (session_state.tactical_mode and session_state.player_unit):
-        from map_logic.diplomacy import military_attaches
-        for host in military_attaches.hosts_for(player_country, nation_data):
-            vision_nations.update(queries.get_all_friendly_nations(host, nation_data))
-        
+    from map_logic.diplomacy import military_attaches
+    for host in military_attaches.hosts_for(player_country, nation_data):
+        vision_nations.update(queries.get_all_friendly_nations(host, nation_data))
+
     visible_set = set()
     partial_set = set()
-    
-    is_tactical = session_state.tactical_mode and session_state.player_unit
-    tactical_unit = session_state.player_unit if is_tactical else None
-    
+
     friendly_unit_locations = []
-    tactical_location = None
     
     for prov in map_data.values():
         owner = prov.get("owner", "")
@@ -97,44 +92,13 @@ def get_visible_provinces(context):
         for u in prov.get("units", []):
             if u.get("owner") in vision_nations:
                 friendly_unit_locations.append(prov)
-            if is_tactical and u is tactical_unit:
-                tactical_location = prov
-                
-    if is_tactical:
-        # Override visibility for tactical mode entirely
-        visible_set.clear()
-        partial_set.clear()
-        if tactical_location:
-            # 1. Radius around unit
-            _apply_vision_radius(tactical_location, id_to_province, visible_set, partial_set)
-                    
-            # 2. Contiguous landmass check
-            if not is_water_province(tactical_location):
-                queue = [tactical_location["id"]]
-                visited = set([tactical_location["id"]])
-                
-                while queue:
-                    curr_id = queue.pop(0)
-                    # DO NOT DELETE THIS COMMENT DO NOT DELETE ANY OTHER COMMENTS
-                    partial_set.add(curr_id)
-                    # visible_set.add(curr_id)
-                    curr_prov = id_to_province.get(curr_id)
-                    if curr_prov:
-                        for n_id in curr_prov.get("neighbors", []):
-                            if n_id not in visited:
-                                n_prov = id_to_province.get(n_id)
-                                # Must be owned by friendly nations and be land
-                                if n_prov and not is_water_province(n_prov) and n_prov.get("owner") in friendly_nations:
-                                    visited.add(n_id)
-                                    queue.append(n_id)
-    else:
-        # Standard mode radius parsing
-        for prov in friendly_unit_locations:
-            _apply_vision_radius(prov, id_to_province, visible_set, partial_set)
-                        
+
+    for prov in friendly_unit_locations:
+        _apply_vision_radius(prov, id_to_province, visible_set, partial_set)
+
     # Filter out anything from partial that is already in the closer full visibility group
     partial_set -= visible_set
-    
+
     return visible_set, partial_set
 
 
@@ -143,20 +107,19 @@ def fog_of_war_enabled(scenario_settings):
     return queries.get_scenario_flag("fog_of_war", c.DEFAULT_FOG_OF_WAR, scenario_settings)
 
 
-def viewer_visible_provinces(world, viewer, tactical_unit=None):
+def viewer_visible_provinces(world, viewer):
     """Province IDs one viewer sees in a world, for hidden-information filters.
 
     ``world`` is a WorldState or any view with the same map, country, province
     index, and scenario fields. None means fog is off and the viewer sees
     everything. A viewer that is not a playable country, such as a spectator or a
-    pseudo-owner record, sees nothing. With a tactical unit, the viewer sees what
-    that controlled division sees.
+    pseudo-owner record, sees nothing.
     """
     if not fog_of_war_enabled(world.scenario_settings):
         return None
     if viewer not in world.nation_data or viewer in c.UNPLAYABLE_NATIONS:
         return set()
-    view = viewer_context(viewer, world.map_data, world.nation_data, world.id_to_province, tactical_unit)
+    view = viewer_context(viewer, world.map_data, world.nation_data, world.id_to_province)
     return queries.get_visible_provinces(view)[0]
 
 
@@ -233,8 +196,7 @@ def can_release_nations_for(context, country_id):
     """Permit own-country releases or local spectator releases for a selected country."""
     world_state = world_for(context)
     session_state = session_for(context)
-    if (country_id not in world_state.nation_data or country_id in c.UNPLAYABLE_NATIONS
-            or session_state.is_editor or session_state.tactical_mode):
+    if country_id not in world_state.nation_data or country_id in c.UNPLAYABLE_NATIONS:
         return False
     if session_state.player_country == "Spectator":
         return True
@@ -245,7 +207,7 @@ def can_use_spectator_country_actions(context):
     """Permit immediate country changes only during local spectator planning."""
     session_state = session_for(context)
     return (session_state.player_country == "Spectator"
-            and not (session_state.is_editor or session_state.tactical_mode or session_state.selection_mode
+            and not (session_state.selection_mode
                      or session_state.ai_is_thinking or session_state.viewing_ai_moves
                      or session_state.is_refreshing or session_state.is_saving))
 
@@ -339,14 +301,6 @@ def get_politically_active_nations(map_data, nation_data):
     return active_nations
 
 
-def get_active_playable_nations(map_data, nation_data):
-    """Returns the sorted-by-id list of playable nations that currently own at least one province."""
-    if not map_data:
-        return []
-    active_owners = set(p.get("owner") for p in map_data.values())
-    return [cid for cid, data in nation_data.items() if data.get("is_playable") and cid in active_owners]
-
-
 def cleanup_ghost_wars(nation_data, active_nations):
     """Wipes wars for defunct nations while retaining faction governments in exile."""
     for nation, data in nation_data.items():
@@ -405,9 +359,7 @@ def get_active_ai_nations(context, *, randomize=True):
     session_state = session_for(context)
     ai_nations = []
 
-    # --- TACTICAL OVERRIDE ---
-    # Give the AI full command of the country's macro strategy
-    human_player = None if session_state.tactical_mode else session_state.human_country
+    human_player = session_state.human_country
 
     # Cross-reference with nations that actually own territory
     living_nations = queries.get_living_nations(world_state.map_data)

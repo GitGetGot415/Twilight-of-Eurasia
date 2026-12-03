@@ -552,8 +552,7 @@ class BattleEditorScreen(ScrollPanes, Screen):
         map_ref = self.map_screen
         return (id(map_ref.world.id_to_province.get(self.province['id'])),
                 map_ref._presentation_cache_revision, map_ref.session.player_country,
-                map_ref.world.time_manager.total_turns, map_ref.session.tactical_mode,
-                id(map_ref.session.player_unit))
+                map_ref.world.time_manager.total_turns)
 
     def cancel_drag(self):
         self.drag_unit = self.drag_surface = self.drag_rect = self.drag_start = self.drag_stamp = None

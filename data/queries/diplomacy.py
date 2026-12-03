@@ -102,17 +102,6 @@ def get_diplomatic_status(sender, target, nation_data):
     return action, turns
 
 
-def is_diplomat_busy(sender, target, nation_data):
-    """Returns True if the diplomat is currently traveling."""
-    action, turns = get_diplomatic_status(sender, target, nation_data)
-    is_unilateral = action in action_definitions.UNILATERAL_ACTIONS
-
-    if is_unilateral:
-        return False
-
-    return turns > 0
-
-
 def get_incoming_justifications_count(nation, nation_data, id_to_province):
     """Returns the number of active claim justifications against the given nation."""
     count = 0

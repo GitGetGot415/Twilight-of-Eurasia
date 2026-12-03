@@ -33,7 +33,7 @@ from ui.navigation import screen_runner
 # The reference layout gets its density from a compact command header and one
 # narrow roster row per unit. The second header row holds the unambiguous batch
 # commands which operate on the current map selection. Row and command icon
-# layout is shared with Tactical Orders in ui.panels.unit_commands.
+# layout lives in ui.panels.unit_commands.
 PANEL_BOTTOM_INSET = 8
 HEADER_TITLE_OFFSET_Y = 7
 HEADER_META_OFFSET_Y = 36
@@ -114,19 +114,13 @@ class Orders_Screen(UnitCommandControls, Screen):
         # already has. The panel shows every unit there and edits none of them.
         self.read_only = not any(u.get("owner") == self.map_screen.session.player_country for u in units)
 
-        if self.map_screen.session.tactical_mode:
-            # TACTICAL MODE: Lock to player unit
-            player_unit_indices = [i for i, u in enumerate(units) if u is self.map_screen.session.player_unit]
-            self.selected_unit_index = player_unit_indices[0] if player_unit_indices else None
+        player_unit_indices = [i for i, u in enumerate(units) if u.get("owner") == self.map_screen.session.player_country]
+        if len(player_unit_indices) > 1:
+            self.selected_unit_index = "ALL"
+        elif len(player_unit_indices) == 1:
+            self.selected_unit_index = player_unit_indices[0]
         else:
-            player_unit_indices = [i for i, u in enumerate(units) if u.get("owner") == self.map_screen.session.player_country]
-
-            if len(player_unit_indices) > 1:
-                self.selected_unit_index = "ALL"
-            elif len(player_unit_indices) == 1:
-                self.selected_unit_index = player_unit_indices[0]
-            else:
-                self.selected_unit_index = None
+            self.selected_unit_index = None
 
         if self.read_only:
             self.selected_unit_index = None
@@ -183,14 +177,6 @@ class Orders_Screen(UnitCommandControls, Screen):
     def _secondary_row_enabled(row):
         return (not row.disabled and (row.click_guard is None or row.click_guard())
                 and (row.secondary_guard is None or row.secondary_guard()))
-
-    def has_secondary_action_at(self, position):
-        if self._secondary_input_blocked():
-            return False
-        row = self._secondary_row_at(position)
-        if row is not None:
-            return self._secondary_row_enabled(row)
-        return super().has_secondary_action_at(position)
 
     def _handle_panel_event(self, event):
         if army_panel.handle_event(self.map_screen, event, orders_screen=self):
@@ -275,7 +261,7 @@ class Orders_Screen(UnitCommandControls, Screen):
         """Runs the same action as the Clear Orders button.
 
         The shortcut is deliberately unavailable everywhere the button is:
-        foreign/read-only rosters and tactical mode. A key press also belongs
+        foreign/read-only rosters. A key press also belongs
         to the rename field while that field is active, even if the player has
         rebound Clear Orders to a printable character.
 
@@ -284,17 +270,13 @@ class Orders_Screen(UnitCommandControls, Screen):
         """
         if (self.renaming_unit_index is not None
                 or self.read_only
-                or not self.map_screen
-                or self.map_screen.session.tactical_mode):
+                or not self.map_screen):
             return
         if not self.clear_all_orders():
             sound_effects.play_ui_sound("cancel_orders")
 
     def select_unit(self, index):
         if self.read_only:
-            return
-        if self.map_screen.session.tactical_mode:
-            self.map_screen.show_feedback("Tactical Mode: You can only command your specific unit!")
             return
         units = self.target_province.get("units", [])
         if index == "ALL":
@@ -604,7 +586,6 @@ class Orders_Screen(UnitCommandControls, Screen):
         self.action_buttons = []
         self.unit_row_icons = {}
 
-        is_tactical = self.map_screen.session.tactical_mode
         player_country = self.map_screen.session.player_country
         rows = initial_rows
         player_units = [unit for _key, unit, _province, _index in rows
@@ -668,13 +649,11 @@ class Orders_Screen(UnitCommandControls, Screen):
             button_x = self.PANEL_X + PANEL_INSET
             all_selected = bool(all_player_units) and all(
                 self.map_screen.is_unit_selected(unit) for unit in all_player_units)
-            all_color = "grey" if is_tactical else (
-                "blue" if all_selected else "grey")
+            all_color = "blue" if all_selected else "grey"
             btn_all = Button(button_x, PANEL_Y + TOP_BTN_ROW_OFFSET_Y,
                              "orders_header_button", all_color, "Select All",
                              lambda: self.select_unit("ALL"), font_preset="tiny", sound_kind=None)
-            btn_all.disabled = is_tactical
-            btn_all.is_selected = all_selected and not is_tactical
+            btn_all.is_selected = all_selected
             self.elements.append(btn_all)
             button_x = btn_all.rect.right + TOP_BTN_GAP_X
 
@@ -682,7 +661,6 @@ class Orders_Screen(UnitCommandControls, Screen):
                                "orders_clear_button", "red",
                                "Clear ALL Orders", self.clear_all_orders,
                                font_preset="tiny", sound_kind=None)
-            btn_clear.disabled = is_tactical
             self.elements.append(btn_clear)
             button_x = btn_clear.rect.right + TOP_BTN_GAP_X
 
@@ -778,10 +756,8 @@ class Orders_Screen(UnitCommandControls, Screen):
                     tiny_font.render(line, True, c.UI_TEXT_BRIGHT)
                     for text in lines for line in wrap_text(text, tiny_font, UNIT_TOOLTIP_TEXT_WIDTH))
 
-            # Not this player's unit, or (Tactical Mode) one of their own
-            # units that isn't the one they're piloting -- still listed with
-            # its icon/name/health, just nothing to click and no command
-            # column to the right of it.
+            # Not this player's unit -- still listed with its icon/name/health,
+            # just nothing to click and no command column to the right of it.
             selectable = (unit.get("owner") == player_country
                          and not self._command_blocked_silent(unit))
             if not selectable:

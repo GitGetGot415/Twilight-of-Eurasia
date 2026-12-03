@@ -3,7 +3,6 @@ import math
 import numpy as np
 import data.constants as c
 from data import queries
-from map_logic import tactical_campaign
 from ui.rendering import map_utils, symbol_loader
 from ui.rendering.font_manager import fonts
 from map_logic.system32 import combat_forecast, combat_rules
@@ -554,9 +553,8 @@ def status_icon(map_screen, name):
     Four call sites wrote this out identically, each ending in set_alpha on what
     get_symbol handed back. That surface is now shared between every caller
     asking for the same picture at the same size, so the fade has to be part of
-    the request rather than something done to the result: "Hammer" at 1.5x is
-    both this badge and the main menu's mods button, and whichever drew last
-    would have decided how solid the other one looked.
+    the request rather than something done to the result, or whichever caller
+    drew last would decide how solid the others look.
     """
     icon = symbol_loader.get_symbol(name, map_screen.camera.zoom * OVERLAY_STATUS_ICON_SCALE,
                                     alpha=OVERLAY_STATUS_ICON_ALPHA)
@@ -658,8 +656,7 @@ def _midpoint_meetings(map_screen):
 
     player = map_screen.session.player_country
     full_board = (map_screen.session.viewing_ai_moves
-                  or player in ("Spectator", "Editor")
-                  or map_screen.session.is_editor)
+                  or player in ("Spectator", "Editor"))
     visible_to = None if full_board else {player}
     records = [(unit, province) for province in map_screen.world.map_data.values()
                for unit in province.get("units", [])
@@ -678,11 +675,6 @@ def _midpoint_meetings(map_screen):
     return meetings
 
 
-def midpoint_bounce_pairs(map_screen):
-    """Return hostile crossings that survive the shared pinning check."""
-    return [meeting[0] for meeting in _midpoint_meetings(map_screen)]
-
-
 def midpoint_bounce_outcomes(map_screen):
     """Describe each predicted swap and whether it becomes an immediate overrun.
 
@@ -690,17 +682,10 @@ def midpoint_bounce_outcomes(map_screen):
     side is completely destroyed by that first exchange, the stronger side
     does not actually bounce; it keeps moving into the other province. Slower
     fights still use the ordinary bounce marker because both sides survive the
-    first exchange and are stopped there for the turn. Tactical crossings show
-    the player's advance instead; the resulting tile battle is still undecided.
+    first exchange and are stopped there for the turn.
     """
     outcomes = []
     for pair, prov_a, prov_b, side_a, side_b, pinned in _midpoint_meetings(map_screen):
-        tactical_side = tactical_campaign.tactical_meeting_side(
-            map_screen, prov_a, prov_b, side_a, side_b, pinned_units=pinned)
-        if tactical_side is not None:
-            origin, target = ((prov_a, prov_b) if tactical_side == 0 else (prov_b, prov_a))
-            outcomes.append({"pair": pair, "origin_id": origin["id"], "target_id": target["id"], "overrun": True})
-            continue
         with queries.combat_supply(queries.presentation_supply(map_screen)):
             winner_side = combat_forecast.meeting_overrun_side(
                 prov_a, prov_b, side_a, side_b, map_screen.world.nation_data)
@@ -728,9 +713,7 @@ def draw_midpoint_bounces(map_screen, surface):
     keeps the art aligned with the actual edge even when the map loops
     horizontally.
     """
-    if not map_screen.session.viewing_ai_moves and not (
-            map_screen.session.player_country in ("Spectator", "Editor")
-            or map_screen.session.is_editor):
+    if not map_screen.session.viewing_ai_moves and map_screen.session.player_country not in ("Spectator", "Editor"):
         return
 
     outcomes = midpoint_bounce_outcomes(map_screen)
@@ -1366,8 +1349,7 @@ def _space_compact_groups(groups):
 
 def uses_compact_army_icons(map_screen):
     """Whether the current strategic zoom replaces army stacks with icons."""
-    return (not map_screen.session.tactical_mode
-            and map_screen.camera.zoom <= ARMY_GROUP_ICON_MAX_ZOOM)
+    return map_screen.camera.zoom <= ARMY_GROUP_ICON_MAX_ZOOM
 
 
 def strategic_unit_fade_alphas(map_screen):
@@ -1396,8 +1378,8 @@ def _cache_box(key, build):
     return box
 
 
-#: The border + colorized symbol art for one (unit type, nation color,
-#: inverted) combination, before the per-turn unit count is drawn on top.
+#: The border + colorized symbol art for one (unit type, nation color)
+#: combination, before the per-turn unit count is drawn on top.
 #: Unlike UNIT_BOXES this key excludes `count` and `size` -- a stack's count
 #: changes almost every turn on an active front, which used to invalidate the
 #: whole box (colorize the symbol, draw the border, fit it to width) even
@@ -1407,8 +1389,8 @@ _BOX_TEMPLATES = {}
 _BOX_TEMPLATE_CACHE_LIMIT = 500
 
 
-def _get_box_template(symbol_name, border_color, inverted, owner=None):
-    key = (symbol_name, tuple(border_color), inverted, c.UNIT_ART_STYLE, owner)
+def _get_box_template(symbol_name, border_color, owner=None):
+    key = (symbol_name, tuple(border_color), c.UNIT_ART_STYLE, owner)
     cached = _BOX_TEMPLATES.get(key)
     if cached is not None:
         return cached
@@ -1417,16 +1399,10 @@ def _get_box_template(symbol_name, border_color, inverted, owner=None):
     internal_h = UNIT_BOX_HEIGHT
     box_surf = pygame.Surface((internal_w, internal_h), pygame.SRCALPHA)
 
-    if inverted:
-        box_surf.fill((255, 255, 255))
-        pygame.draw.rect(box_surf, (0, 0, 0), box_surf.get_rect(), 4)
-        symbol = (symbol_loader.get_symbol(symbol_name, 2.5, color=(0, 0, 0), country=owner)
-                  if symbol_name else None)
-    else:
-        box_surf.fill(UNIT_BOX_BG_COLOR)
-        pygame.draw.rect(box_surf, border_color, box_surf.get_rect(), 4)
-        symbol = (symbol_loader.get_symbol(symbol_name, 2.5, color=border_color, country=owner)
-                  if symbol_name else None)
+    box_surf.fill(UNIT_BOX_BG_COLOR)
+    pygame.draw.rect(box_surf, border_color, box_surf.get_rect(), 4)
+    symbol = (symbol_loader.get_symbol(symbol_name, 2.5, color=border_color, country=owner)
+              if symbol_name else None)
 
     text_x = 10
     if symbol:
@@ -1447,27 +1423,20 @@ def _get_box_template(symbol_name, border_color, inverted, owner=None):
     return result
 
 
-def unit_box(symbol_name, border_color, count, inverted, size, owner=None):
+def unit_box(symbol_name, border_color, count, size, owner=None):
     """One nation's box: its color, the unit it leads with, and how many.
 
     Drawn at UNIT_BOX_WIDTH x UNIT_BOX_HEIGHT and supersampled down to `size`,
-    which is what keeps it crisp at any zoom. `inverted` is the tactical-mode
-    player's own division, drawn black on white so they can find themselves.
-    `owner` is the stack's nation id, so a style with nation-specific art
+    which is what keeps it crisp at any zoom. `owner` is the stack's nation id, so a style with nation-specific art
     (see symbol_loader.py) draws the right one.
     """
     def build():
         internal_h = UNIT_BOX_HEIGHT
         internal_w = UNIT_BOX_WIDTH
-        template, text_x = _get_box_template(symbol_name, border_color, inverted, owner)
+        template, text_x = _get_box_template(symbol_name, border_color, owner)
         box_surf = template.copy()
-
-        if inverted:
-            text_color = (0, 0, 0)
-            shadow_color = (255, 255, 255)
-        else:
-            text_color = UNIT_BOX_TEXT_COLOR
-            shadow_color = (0, 0, 0)
+        text_color = UNIT_BOX_TEXT_COLOR
+        shadow_color = (0, 0, 0)
 
         # Draw Unit Count Text
         font = fonts.get("button")
@@ -1494,7 +1463,7 @@ def unit_box(symbol_name, border_color, count, inverted, size, owner=None):
         # Supersampling/Anti-aliasing final stretch down
         return pygame.transform.smoothscale(box_surf, size)
 
-    return _cache_box((symbol_name, tuple(border_color), count, inverted, size,
+    return _cache_box((symbol_name, tuple(border_color), count, size,
                        c.UNIT_ART_STYLE, owner), build)
 
 
@@ -2181,16 +2150,6 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
     unit_index = _unit_render_index(map_screen)
     split_stacks = []
     for owner, army, stack_units in unit_stacks:
-        # During tactical play only the player's one division is drawn apart;
-        # every other division stays in its normal stack. Before play starts
-        # (selection_mode) the unit picker needs the normal stacks unchanged.
-        if map_screen.session.tactical_mode and not map_screen.session.selection_mode:
-            if any(unit is map_screen.session.player_unit for unit in stack_units):
-                split_stacks.append((owner, army, [map_screen.session.player_unit]))
-                stack_units = [unit for unit in stack_units
-                               if unit is not map_screen.session.player_unit]
-                if not stack_units:
-                    continue
         for _key, records in _split_display_records(((unit, province) for unit in stack_units),
                                                     unit_index, include_missions=not compact):
             selected_units = [unit for unit, _province in records if is_selected(unit)]
@@ -2213,15 +2172,9 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
     # Start drawing from the top of the stack and move down.
     current_sy = sy - (total_stack_height // 2) + (row_height // 2)
 
-    # Sort selected stacks above their unselected neighbours, while keeping a
-    # tactical player's one controllable division above everything else.
-    is_tactical = map_screen.session.tactical_mode
-    player_unit = map_screen.session.player_unit
-    
+    # Sort selected stacks above their unselected neighbours.
     def get_stack_sort_weight(stack):
         _owner, _army, owner_units = stack
-        if is_tactical and any(u is player_unit for u in owner_units):
-            return (2, 0)
         return (1 if any(is_selected(unit) for unit in owner_units) else 0,
                 sum(u.get("health", 0) for u in owner_units))
 
@@ -2229,10 +2182,7 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
 
     for owner, army, owner_units in sorted_stacks:
         
-        if is_tactical and any(u is player_unit for u in owner_units):
-            best_unit = player_unit
-        else:
-            best_unit = queries.get_best_unit_by_defense_then_attack_then_speed(owner_units)
+        best_unit = queries.get_best_unit_by_defense_then_attack_then_speed(owner_units)
         
         if not best_unit:
             continue
@@ -2240,11 +2190,8 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
         unit_count = len(owner_units)
         owner_color = map_screen.nation_colors.get(owner, (200, 200, 200))
 
-        # --- TACTICAL MODE INVERSION ---
-        is_player_tactical = map_screen.session.tactical_mode and map_screen.session.player_unit is best_unit
-
         final_surf = unit_box(unit_symbol_name(best_unit), owner_color, unit_count,
-                              is_player_tactical, (scaled_w, scaled_h), owner=owner)
+                              (scaled_w, scaled_h), owner=owner)
         rect = final_surf.get_rect(center=(sx, int(current_sy)))
         if alpha < 255:
             icon_surface = pygame.Surface(final_surf.get_size(), pygame.SRCALPHA)

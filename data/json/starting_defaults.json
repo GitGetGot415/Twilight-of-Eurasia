@@ -67,7 +67,6 @@
         "checkerboard_water": false,
         "unit_art_style": "classic",
         "map_navigation_mode": "CLASSIC",
-        "control_mode": "AUTO",
         "orders_key_changes_screen": true,
         "economy_key_changes_screen": true,
         "battle_display_mode": "FULL",
@@ -98,9 +97,7 @@
         "music_pitch_timeline": "STATIC",
         "show_unclaimed": true,
         "checkerboard_gradient_strength": 0.0,
-        "checkerboard_scroll_speed": 16,
-        "tactical_infantry_songs": [],
-        "tactical_tank_songs": []
+        "checkerboard_scroll_speed": 16
     },
     "active_albums.json": [],
     "shuffle_disabled_tracks.json": [],

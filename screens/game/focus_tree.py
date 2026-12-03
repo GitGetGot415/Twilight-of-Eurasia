@@ -78,7 +78,7 @@ def _draw_prerequisite(surface, prerequisite, focus):
 
 
 def open_focus_tree(map_screen):
-    if map_screen.session.is_editor or not focus_trees.enabled(map_screen.world):
+    if not focus_trees.enabled(map_screen.world):
         return
     if map_screen.session.player_country == "Spectator":
         country_ids = queries.get_living_nations(map_screen.world.map_data)
@@ -138,7 +138,6 @@ class FocusTreeScreen(Screen):
     def can_select(self):
         session = self.map_screen.session
         return (focus_trees.enabled(self.map_screen.world) and self.country_id == session.player_country
-                and not session.tactical_mode and not session.is_editor
                 and not session.ai_is_thinking and not session.selection_mode)
 
     def board_data(self):

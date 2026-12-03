@@ -1,6 +1,6 @@
 import pygame
 import data.constants as c
-from ui import mobile_keyboard, sound_effects
+from ui import sound_effects
 from ui.widgets import ui_elements
 from ui.widgets import text_utils
 from ui.navigation.modal_screen import ModalScreen
@@ -52,13 +52,8 @@ class ListSelectScreen(ModalScreen):
 
     @property
     def search_active(self):
-        """Whether typing filters the list.
-
-        Without the phone keyboard, the search box is the screen's only text
-        target, so typing always filters. With the phone keyboard, a focused box
-        opens the keyboard, so the box is focused only after the player taps it.
-        """
-        return self.search_focused or not mobile_keyboard.uses_phone_keyboard()
+        """Whether typing filters the list: the search box is the screen's only text target."""
+        return True
 
     def select(self, item):
         if self.done or not self._item_enabled(item):
@@ -145,9 +140,6 @@ class ListSelectScreen(ModalScreen):
             self.refresh_ui()
 
     def additional_events(self, event):
-        if event.type == mobile_keyboard.KEYBOARD_DISMISSED:
-            self.search_focused = False
-            return
         # Before the list scroll, which consumes the press that starts a drag.
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             self.search_focused = self.search_rect.collidepoint(event.pos)

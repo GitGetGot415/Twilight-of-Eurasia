@@ -56,7 +56,7 @@ def can_view_country_economy(context, country_id):
     viewer = session_state.player_country
     if shares_country_economy(viewer, country_id, world_state.nation_data):
         return True
-    if session_state.is_editor or viewer in ("Spectator", "Editor"):
+    if viewer in ("Spectator", "Editor"):
         return True
     return not queries.fog_of_war_enabled(world_state.scenario_settings)
 
@@ -65,9 +65,9 @@ def can_view_complete_army(context, country_id):
     """Allow private military information to the owner and unrestricted local viewers."""
     session = session_for(context)
     viewer = session.player_country
-    if session.is_editor or viewer in ("Spectator", "Editor"):
+    if viewer in ("Spectator", "Editor"):
         return True
-    return country_id == viewer and not session.tactical_mode
+    return country_id == viewer
 
 
 def get_country_summary(context, country_id):

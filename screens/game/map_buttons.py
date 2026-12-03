@@ -11,7 +11,6 @@ import pygame
 
 import data.constants as c
 from data import queries
-from data.io import standalone_game
 from map_logic import focus_trees
 from map_logic.ai.ai_evaluation import evaluate_verdict
 from map_logic.ai.scripted_events import scripted_event_response_forecast
@@ -58,13 +57,9 @@ CAMERA_TILT_SLIDER_GAP = 30
 CAMERA_TILT_SLIDER_WIDTH = 120
 
 
-# --- Bottom-right button strip (editor tools, turn controls) ---
-EDITOR_BOT_BTN_START_X = c.SCREEN_WIDTH - 120
-EDITOR_BOT_BTN_STEP_X = 110
-EDITOR_BULK_ICON_SCALE = 2
-EDITOR_SELECTION_TOOL_X = EDITOR_BOT_BTN_START_X - EDITOR_BOT_BTN_STEP_X * 0.5
-EDITOR_SELECTION_TOOL_GAP = 15
-EDITOR_SELECTION_TOOL_STEP_X = c.SIZES["small_square"][0] + EDITOR_SELECTION_TOOL_GAP
+# --- Bottom-right button strip (turn controls) ---
+BOT_BTN_START_X = c.SCREEN_WIDTH - 120
+BOT_BTN_STEP_X = 110
 
 # --- Vertical unit filters beside the lower left sidebar ---
 UNIT_VIEW_BUTTON_COLORS = {"NAVAL": "blue", "LAND": "green", "AIR": "red", "ALL": "yellow"}
@@ -85,7 +80,6 @@ TOP_BAR_BUTTON_GAP = 5
 TOP_RIGHT_BTN_X = c.SCREEN_WIDTH - 120
 REFRESH_BTN_X = TOP_RIGHT_BTN_X - c.SIZES["small"][0] - TOP_BAR_BUTTON_GAP
 GLOBAL_ECON_BTN_X = REFRESH_BTN_X - c.SIZES["small"][0] - TOP_BAR_BUTTON_GAP
-EDITOR_STATS_BUTTON_SIZE = (150, 40)
 
 # --- Mode buttons on the country-selection screen ---
 INTERESTING_COUNTRIES_BUTTON_SIZE = (210, 40)
@@ -202,10 +196,10 @@ def _build_view_buttons(map_screen):
 def _build_turn_buttons(map_screen):
     """Build the bottom-right turn controls."""
     icons = ui_elements.UI_ICONS
-    map_screen.btn_next_turn = Button(EDITOR_BOT_BTN_START_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "purple", "Next Turn", lambda: turn_manager.advance_time(map_screen))
+    map_screen.btn_next_turn = Button(BOT_BTN_START_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "purple", "Next Turn", lambda: turn_manager.advance_time(map_screen))
 
-    map_screen.btn_skip_ai = Button(EDITOR_BOT_BTN_START_X - EDITOR_BOT_BTN_STEP_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "grey", "Skip AI", map_screen.toggle_skip_ai, font_preset="normal")
-    map_screen.btn_multi_turn = Button(EDITOR_BOT_BTN_START_X - EDITOR_BOT_BTN_STEP_X * 2, c.BOTTOM_BAR_UI_CENTER_Y, "small", "blue", "Multi-Turn", map_screen.trigger_multi_turn)
+    map_screen.btn_skip_ai = Button(BOT_BTN_START_X - BOT_BTN_STEP_X, c.BOTTOM_BAR_UI_CENTER_Y, "small", "grey", "Skip AI", map_screen.toggle_skip_ai, font_preset="normal")
+    map_screen.btn_multi_turn = Button(BOT_BTN_START_X - BOT_BTN_STEP_X * 2, c.BOTTOM_BAR_UI_CENTER_Y, "small", "blue", "Multi-Turn", map_screen.trigger_multi_turn)
 
     report_rect = resource_hud.unit_event_button_rect()
     map_screen.btn_unit_events = Button(
@@ -258,12 +252,7 @@ def _build_left_bar_buttons(map_screen):
                       "btn_gp_rd": "research", "btn_gp_claims": "paper",
                       "btn_gp_puppets": "puppets"}.get(attr, "click")
         if attr == "btn_gp_msgs":
-            if map_screen.session.is_editor:
-                sound_kind = "paper"
-            elif map_screen.session.player_country == "Spectator":
-                sound_kind = None
-            else:
-                sound_kind = "paper"
+            sound_kind = None if map_screen.session.player_country == "Spectator" else "paper"
         image = icons.get(icon_name) if icon_name else None
         if image is not None and image.get_height() > LEFT_UI_BAR_ICON_HEIGHT:
             image = pygame.transform.scale_by(image, LEFT_UI_BAR_ICON_HEIGHT / image.get_height())
@@ -374,20 +363,6 @@ def _build_general_buttons(map_screen):
         player_setup.start_spectator(map_screen)
         map_screen.refresh_map_layers("fog")
 
-    def toggle_tactical_action():
-        map_screen.session.tactical_mode = not map_screen.session.tactical_mode
-
-        # Tactical selection needs division boxes, while strategic country
-        # selection remains a clean political view for choosing a nation.
-        if map_screen.session.tactical_mode:
-            map_screen.set_tactical_view_defaults()
-        elif map_screen.session.selection_mode:
-            map_screen.set_country_selection_view_defaults()
-        else:
-            map_screen.set_play_view_defaults()
-
-        map_screen.show_feedback(f"Mode: {'TACTICAL' if map_screen.session.tactical_mode else 'STRATEGIC'}")
-
     def toggle_focus_trees_action():
         if not focus_trees.has_trees(map_screen.world):
             return
@@ -404,8 +379,6 @@ def _build_general_buttons(map_screen):
 
     map_screen.btn_spectator = Button(LEFT_UI_BAR_X, BTN_SPECTATOR_Y, SELECTION_MODE_BTN_SIZE, "grey", "Spectator Mode", start_spectator_action)
     map_screen.btn_spectator.fit_text = True
-    map_screen.btn_tactical = Button(BTN_TACTICAL_X, BTN_SPECTATOR_Y, SELECTION_MODE_BTN_SIZE, "orange", "Tactical Mode", toggle_tactical_action)
-    map_screen.btn_tactical.fit_text = True
     map_screen.btn_setup_focus_trees = Button(BTN_FOCUS_RULES_X, BTN_SPECTATOR_Y, SELECTION_RULES_BTN_SIZE, "green", "Focus Trees: ON", toggle_focus_trees_action, font_preset="button_small")
     map_screen.btn_setup_focus_trees.fit_text = True
     map_screen.btn_setup_scripted_events = Button(BTN_SCRIPTED_RULES_X, BTN_SPECTATOR_Y, SELECTION_RULES_BTN_SIZE, "green", "Scripted Events: ON", toggle_scripted_events_action, font_preset="button_small")
@@ -448,7 +421,7 @@ def render_buttons(map_screen):
         map_screen.btn_accept_req, map_screen.btn_reject_req, map_screen.btn_force_war, map_screen.btn_force_peace,
         map_screen.btn_spec_create_fac, map_screen.btn_spec_join_fac, map_screen.btn_spec_invite_fac, map_screen.btn_spec_leave_fac,
         map_screen.btn_spec_disband_fac, map_screen.btn_spec_annex, map_screen.btn_spec_delete,
-        map_screen.btn_spectator, map_screen.btn_tactical, map_screen.btn_setup_focus_trees, map_screen.btn_setup_scripted_events, map_screen.btn_close_info, map_screen.btn_exit_to_menu,
+        map_screen.btn_spectator, map_screen.btn_setup_focus_trees, map_screen.btn_setup_scripted_events, map_screen.btn_close_info, map_screen.btn_exit_to_menu,
         map_screen.btn_interesting_countries,
         map_screen.slider_camera_tilt
     ]
@@ -555,10 +528,6 @@ def bilateral_response_forecast(map_screen, target, action):
     return ("YES" if verdict.accepted else "NO"), verdict.reason
 
 
-def bilateral_response_indicator(map_screen, target, action):
-    return bilateral_response_forecast(map_screen, target, action)[0]
-
-
 def cached_bilateral_response_forecast(map_screen, target, action):
     """Reuse proposal availability and forecasts until input or world state changes."""
     revision = map_screen._presentation_cache_revision
@@ -575,10 +544,6 @@ def cached_bilateral_response_forecast(map_screen, target, action):
     if key not in cache[1]:
         cache[1][key] = bilateral_response_forecast(map_screen, target, action)
     return cache[1][key]
-
-
-def cached_bilateral_response_indicator(map_screen, target, action):
-    return cached_bilateral_response_forecast(map_screen, target, action)[0]
 
 
 def set_bilateral_response_indicator(map_screen, button, target, action,
@@ -621,21 +586,7 @@ def _update_selection_mode_buttons(map_screen):
     map_screen.btn_interesting_countries.visible = player_setup.can_open_interesting_countries(map_screen)
 
     # Keep bottom setup controls visible and disabled while confirming a country.
-    # A standalone game has no tactical mode.
-    show_tactical = not standalone_game.IS_STANDALONE
-
-    if not show_tactical:
-        map_screen.btn_tactical.visible = False
-    elif map_screen.session.tactical_mode:
-        map_screen.btn_tactical.apply_state(visible=True, enabled=not pending, text="TACTICAL", color="orange")
-    else:
-        map_screen.btn_tactical.apply_state(visible=True, enabled=not pending, text="STRATEGIC", color="green")
-
-    # --- BUGFIX: Disable Spectator Mode while in Tactical Mode ---
-    if map_screen.session.tactical_mode:
-        map_screen.btn_spectator.apply_state(visible=True, enabled=False, text="Disabled in Tactical")
-    else:
-        map_screen.btn_spectator.apply_state(visible=True, enabled=not pending, text="Spectator Mode", color="grey")
+    map_screen.btn_spectator.apply_state(visible=True, enabled=not pending, text="Spectator Mode", color="grey")
 
     has_trees = focus_trees.has_trees(map_screen.world)
     trees_enabled = focus_trees.enabled(map_screen.world)
@@ -655,7 +606,7 @@ def _update_selection_mode_buttons(map_screen):
 
 def _update_view_toggles(map_screen):
     map_screen.btn_refresh_all.visible = True
-    map_screen.btn_global_econ_overview.visible = map_screen.session.is_editor or map_screen.session.player_country == "Spectator"
+    map_screen.btn_global_econ_overview.visible = map_screen.session.player_country == "Spectator"
 
     toggles = [
         (map_screen.btn_view_terrain, map_screen.base_layer == "TERRAIN"),
@@ -684,7 +635,7 @@ def _update_unassigned_viewer_buttons(map_screen, is_sel, is_thinking):
 
 
 def _update_unit_view_buttons(map_screen, is_sel, is_thinking):
-    """Share unit filter controls between the game and map editor."""
+    """Show or hide the unit filter controls."""
     unit_view_visible = not is_sel and not is_thinking and not map_screen.hide_raised_rect
     if map_screen.unit_view_buttons:
         if map_screen.unit_view_animation_start is None:
@@ -755,24 +706,18 @@ def _update_gameplay_buttons(map_screen, is_sel, is_thinking):
         map_screen.btn_gp_faction.disabled = True
         map_screen.btn_gp_claims.disabled = True
 
-    # --- TACTICAL MODE LOCKDOWNS ---
-    if map_screen.session.tactical_mode:
-        for btn in (map_screen.btn_gp_faction, map_screen.btn_gp_puppets, map_screen.btn_gp_edit,
-                    map_screen.btn_gp_econ, map_screen.btn_gp_automation):
-            btn.apply_state(enabled=False)
-    else:
-        if bool(my_faction):
-            map_screen.btn_gp_faction.set_palette("pink")
-        map_screen.btn_gp_puppets.set_palette("pink")
+    if bool(my_faction):
+        map_screen.btn_gp_faction.set_palette("pink")
+    map_screen.btn_gp_puppets.set_palette("pink")
 
-        # --- Update Automation Bubble ---
-        if map_screen.session.player_country in map_screen.world.nation_data and map_screen.session.player_country not in ["Spectator", "None", "Editor"]:
-            p_data = map_screen.world.nation_data.get(map_screen.session.player_country, {})
-            auto = p_data.get("automation", {})
-            active_count = sum(1 for val in auto.values() if val)
-            map_screen.btn_gp_automation.notification_count = active_count
-        else:
-            map_screen.btn_gp_automation.notification_count = 0
+    # --- Update Automation Bubble ---
+    if map_screen.session.player_country in map_screen.world.nation_data and map_screen.session.player_country not in ["Spectator", "None", "Editor"]:
+        p_data = map_screen.world.nation_data.get(map_screen.session.player_country, {})
+        auto = p_data.get("automation", {})
+        active_count = sum(1 for val in auto.values() if val)
+        map_screen.btn_gp_automation.notification_count = active_count
+    else:
+        map_screen.btn_gp_automation.notification_count = 0
 
 
 def _update_spectator_province_buttons(map_screen, owner):
@@ -807,7 +752,7 @@ def _update_spectator_province_buttons(map_screen, owner):
 
 
 def _foreign_action_buttons(map_screen):
-    """Return every country-to-country button. Each one is disabled together in tactical mode."""
+    """Return every country-to-country button."""
     return (map_screen.btn_declare_war, map_screen.btn_join_wars, map_screen.btn_call_to_arms,
             map_screen.btn_volunteers, map_screen.btn_guarantee, map_screen.btn_military_attache,
             map_screen.btn_revoke_foreign_military_attache, map_screen.btn_send_home_foreign_volunteers,
@@ -1068,21 +1013,11 @@ def _update_foreign_country_buttons(map_screen, owner):
 def _update_player_province_buttons(map_screen, owner):
     has_player_units = queries.has_units_in_province(map_screen.session.player_country, map_screen.selected_province)
     is_land = not queries.is_water_province(map_screen.selected_province)
-    is_tactical = map_screen.session.tactical_mode
 
     set_orders_or_battle(map_screen, set_btn, has_player_units)
     if owner == map_screen.session.player_country:
-        if is_tactical:
-            set_btn(map_screen.btn_go_production, True, False, "Tactical: Disabled", "grey")
-        else:
-            set_btn(map_screen.btn_go_production, True, is_land, "Production", "orange")
+        set_btn(map_screen.btn_go_production, True, is_land, "Production", "orange")
     elif queries.is_playable(owner, map_screen.world.nation_data):
-        if is_tactical:
-            # Disable all foreign interactions
-            for button in _foreign_action_buttons(map_screen):
-                set_bilateral_response_indicator(map_screen, button, owner, None, applicable=False)
-                set_btn(button, True, False, "Tactical: Disabled", "grey")
-            return
         _update_foreign_country_buttons(map_screen, owner)
 
 
@@ -1111,22 +1046,15 @@ def update_button_states(map_screen):
     has_player_country = map_screen.session.player_country in map_screen.world.nation_data
     is_thinking = map_screen.session.ai_is_thinking or map_screen.session.is_refreshing or map_screen.session.is_saving
     map_screen.btn_unit_events.visible = (
-        not map_screen.session.is_editor and not map_screen.hide_resource_hud
+        not map_screen.hide_resource_hud
         and (has_player_country or map_screen.session.player_country == "Spectator")
         and not is_thinking and not map_screen.session.viewing_ai_moves)
     map_screen.btn_unit_events.notification_count = map_screen._unit_event_unread
-    if (not map_screen.session.is_editor
-            and map_screen.session.player_country != "Spectator"
-            and not has_player_country):
+    if map_screen.session.player_country != "Spectator" and not has_player_country:
         _update_unassigned_viewer_buttons(map_screen, is_sel, is_thinking)
         return
 
     _update_unit_view_buttons(map_screen, is_sel, is_thinking)
-
-    if map_screen.session.is_editor:
-        map_screen.btn_exit_to_menu.visible = not map_screen.desktop_editor
-        map_screen.btn_close_info.visible = is_sel
-        return
 
     _update_turn_buttons(map_screen, is_sel, is_thinking)
     _update_gameplay_buttons(map_screen, is_sel, is_thinking)

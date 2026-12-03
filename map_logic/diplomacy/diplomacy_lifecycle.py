@@ -4,14 +4,11 @@ The existing turns field remains the canonical request age. State is derived
 from that age and the action. Responses have no travelling request age.
 """
 
-import copy
 from enum import Enum
 import json
 import uuid
 
-import data.constants as c
-from data.state_access import world_for
-from map_logic.diplomacy.action_definitions import BILATERAL_ACTIONS, UNILATERAL_ACTIONS
+from map_logic.diplomacy.action_definitions import BILATERAL_ACTIONS
 
 
 class RequestState(Enum):
@@ -98,46 +95,6 @@ def response_matches_request(response, request):
             and response.get("action") == request.get("action"))
 
 
-def canonical_response_reference(nation_data, recipient, sender, response):
-    """Adapt supported older input and check references against host-owned requests."""
-    return normalize_response_reference(nation_data, recipient, sender, response)
-
-
-def apply_draft(nation_data, sender, pending, responses):
-    """Install validated intent while retaining server-owned travelling requests."""
-    normalize_diplomatic_records(nation_data)
-    country = nation_data[sender]
-    current = country.setdefault("pending_diplomacy", {})
-    in_flight = {target: copy.deepcopy(record) for target, record in current.items()
-                 if record.get("turns", 0) > 0}
-    for target, intent in pending.items():
-        if target in in_flight:
-            # Executed unilateral actions can be replaced, as in local play.
-            if (in_flight[target].get("action") not in UNILATERAL_ACTIONS
-                    or intent.get("turns", 0) > 0):
-                continue
-        old = current.get(target)
-        record = copy.deepcopy(intent)
-        # Keep the host identity of an unchanged unsent draft. Client identities
-        # are references and cannot establish a new authoritative identity.
-        comparable = lambda entry: {key: value for key, value in entry.items() if key != "request_id"}
-        identity = (old.get("request_id") if old is not None
-                    and comparable(old) == comparable(record) else None)
-        record.pop("request_id", None)
-        action = record.pop("action")
-        if identity:
-            record["request_id"] = identity
-        in_flight[target] = put_request(nation_data, sender, target, action, **record)
-    current.clear()
-    current.update(in_flight)
-    answer_map = country.setdefault("diplo_responses", {})
-    answer_map.clear()
-    for target, response in responses.items():
-        record = copy.deepcopy(response)
-        verdict, action = record.pop("verdict"), record.pop("action")
-        put_response(nation_data, sender, target, verdict, action, **record)
-
-
 def answer_ratification(nation_data, member, verdict, *, treaty_id=None):
     request = nation_data.get(member, {}).get("pending_ratification")
     if not isinstance(request, dict):
@@ -149,26 +106,6 @@ def answer_ratification(nation_data, member, verdict, *, treaty_id=None):
     else:
         request["verdict"] = verdict
     return True
-
-
-def normalize_response_reference(nation_data, recipient, sender, response):
-    """Bind omitted older references and validate supplied references against host state."""
-    request = nation_data.get(sender, {}).get("pending_diplomacy", {}).get(recipient)
-    if request is not None:
-        request = normalize_diplomatic_request(copy.deepcopy(request), sender, recipient)
-    reference = response.get("request_id")
-    if reference is not None:
-        if (not isinstance(reference, str) or request is None
-                or reference != request.get("request_id") or response.get("action") != request.get("action")):
-            raise ValueError("That response refers to an expired diplomatic request.")
-        return {"request_id": reference}
-    existing = nation_data.get(recipient, {}).get("diplo_responses", {}).get(sender)
-    if isinstance(existing, dict) and existing.get("legacy_unmatched") and response == existing:
-        return {"legacy_unmatched": True}
-    if request is not None and response.get("action") == request.get("action"):
-        return {"request_id": request["request_id"]}
-    # Older files can contain standalone responses with copied treaty terms.
-    return {"legacy_unmatched": True}
 
 
 def normalize_diplomatic_request(entry, sender, target):
@@ -231,38 +168,3 @@ def normalize_diplomacy_channels(nation_data):
     return normalize_diplomatic_records(nation_data)
 
 
-def reset_editor_setup(context):
-    """Remove live diplomatic setup and refund held offers. Preserve historical records."""
-    # These effect owners import lifecycle helpers. Load them after module initialization.
-    from map_logic.diplomacy import deal_effects, faction_records, treaty_effects, volunteers
-
-    world = world_for(context)
-    volunteers.end_all_missions(context)
-    faction_records.restore(context, {})
-    list_fields = ("at_war_with", "puppets", "guarantees", "military_attaches", "military_access",
-                   "pending_military_attache_revocations", "pending_volunteer_send_homes",
-                   "return_queue", "release_puppet_queue")
-    table_fields = ("relations", "wargoals", "temp_modifiers", "pending_diplomacy", "diplo_responses",
-                    "diplo_cooldowns", "truces", "war_durations",
-                    "military_access_reasons", "volunteer_missions")
-    for country, data in world.nation_data.items():
-        if country in c.UNPLAYABLE_NATIONS or country == "WAR_PRE_MAPS":
-            continue
-        for request in data.get("pending_diplomacy", {}).values():
-            deal_effects.release_escrow(world.nation_data, request.get("escrow"), country)
-        treaty = data.get("pending_treaty", {})
-        deal_effects.release_escrow(world.nation_data, treaty.get("escrow"), country)
-        for opponent in list(data.get("peace_choices", {})):
-            treaty_effects.close_peace_choice(world.nation_data, country, opponent)
-        for field in list_fields:
-            if field in data:
-                data[field] = []
-        for field in table_fields:
-            if field in data:
-                data[field] = {}
-        data["master"] = ""
-        data["puppet_type"] = ""
-        for field in ("faction_pressure", "faction_tenure", "is_created_integrated_puppet",
-                      "pending_treaty", "pending_ratification"):
-            data.pop(field, None)
-    world.nation_data.pop("WAR_PRE_MAPS", None)

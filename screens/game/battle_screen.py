@@ -35,7 +35,6 @@ import pygame
 import data.constants as c
 from data import queries
 from map_logic.system32 import combat_rules
-from map_logic.actions import unit_actions
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
 from ui.panels import sidebar_info
@@ -230,18 +229,9 @@ class Battle_Screen(ModalScreen):
         return nations or list(side.nations)
 
     def my_units(self):
-        """The units on this tile the player may actually give orders to.
-
-        In tactical mode a player commands one division, not a country, so the
-        lane manager has to narrow to it the same way the Orders screen does --
-        otherwise the one screen you open in the middle of a battle is the one
-        that hands you the whole army back.
-        """
-        mine = [u for u in self.province.get("units", [])
+        """The units on this tile the player may actually give orders to."""
+        return [u for u in self.province.get("units", [])
                 if u.get("owner") == self.player and not queries.unit_is_air_drop_recovering(u)]
-        if self.map_screen.session.tactical_mode:
-            return [u for u in mine if u is self.map_screen.session.player_unit]
-        return mine
 
     def can_command(self, unit):
         """Whether this particular unit takes orders from the player."""
@@ -265,10 +255,6 @@ class Battle_Screen(ModalScreen):
         they are what steps into the front rank as it dies, so a side that looks
         outnumbered three to six may be nothing of the kind. Showing only our
         own made every fight look like we were holding it alone.
-
-        "Everyone else" includes our own nation's other divisions in tactical
-        mode, where the player commands one of them and the rest are the host's
-        -- the same units the front column already lists without giving away.
         """
         seated = self.seated()
         mine = self.bench()
@@ -287,46 +273,6 @@ class Battle_Screen(ModalScreen):
     # ------------------------------------------------------------------ #
     #                              COMMANDS                              #
     # ------------------------------------------------------------------ #
-
-    def send_to_lane(self, unit, lane):
-        """Pins a unit to the duel against whoever is on the other side."""
-        if not self.can_command(unit):
-            return
-        nation = queries.get_unit_combat_owner(unit)
-        far = lane.b if nation in lane.a.nations else lane.a
-        # A pin names an enemy nation; build_battle resolves it back to whichever
-        # lane has that nation on the other side.
-        target = next((enemy for enemy in far.nations
-                       if queries.are_at_war(nation, enemy, self.map_screen.world.nation_data)), None)
-        if target is None:
-            return
-        unit_actions.apply_battle_orders(
-            self.map_screen, self.player, self.province, [(unit, target, False)])
-        self.map_screen.invalidate_map_presentation_cache()
-        self.refresh_ui()
-
-    def toggle_stance(self, unit):
-        """Moves a unit to the back of its nation's queue for the front rank.
-
-        Not out of the fight: combat_rules._availability reorders on this flag
-        rather than filtering on it, so a held unit is seated once every unheld
-        one has a slot. A held unit can therefore still appear in the front
-        column, with its reserve preference shown as HELD.
-        """
-        if not self.can_command(unit):
-            return
-        unit_actions.apply_battle_orders(
-            self.map_screen, self.player, self.province,
-            [(unit, None, unit.get("combat_stance") != "RESERVE")])
-        self.map_screen.invalidate_map_presentation_cache()
-        self.refresh_ui()
-
-    def clear_orders(self):
-        unit_actions.apply_battle_orders(
-            self.map_screen, self.player, self.province,
-            [(unit, None, False) for unit in self.my_units()])
-        self.map_screen.invalidate_map_presentation_cache()
-        self.refresh_ui()
 
     def open_editor(self):
         """Opens the battle editor; a player with no units here opens it read-only."""
