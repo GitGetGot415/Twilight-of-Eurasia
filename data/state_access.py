@@ -37,7 +37,6 @@ class StateAccess:
     presentation_enabled = True
     visible_provinces = None
     ai_world = None
-    unit_event_filter_turn = None
     _presentation_cache_revision = None
     _bilateral_response_indicator_cache = None
 
@@ -63,26 +62,18 @@ class StateAccess:
             raise AttributeError(f"{name} belongs to {owner}. Set {owner}.{name} instead.")
         super().__setattr__(name, value)
 
-    @property
-    def world(self):
-        # Map.__new__ is used by older callers and tests before construction.
-        if "_world" not in self.__dict__:
-            self._world = WorldState()
-        return self._world
-
-    @world.setter
-    def world(self, value):
-        self._world = value
-
-    @property
-    def session(self):
-        if "_session" not in self.__dict__:
-            self._session = SessionState()
-        return self._session
-
-    @session.setter
-    def session(self, value):
-        self._session = value
+    def __getattr__(self, name):
+        # Only reached while world or session is still unset: Map.__new__ is
+        # used by older callers and tests before construction. Once set, both
+        # are plain attributes, which rules read millions of times a day.
+        if name == "world":
+            value = WorldState()
+        elif name == "session":
+            value = SessionState()
+        else:
+            raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
+        object.__setattr__(self, name, value)
+        return value
 
 
 class BackendState(StateAccess):

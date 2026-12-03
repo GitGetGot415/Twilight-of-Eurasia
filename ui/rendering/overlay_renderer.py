@@ -100,6 +100,13 @@ class _UnitRenderIndex:
         self.records = tuple(records)
         self.view_records = tuple(view_records)
         self.view_unit_object_ids = {id(unit) for unit, _province in view_records}
+        # Shown units whose order arrows the viewer may see; map_renderer reads
+        # their orders every frame.
+        self.order_records = tuple(
+            (unit, province) for unit, province in view_records
+            if player_country is None or queries.can_view_unit_orders(unit, player_country, viewing_ai_moves))
+        self.player_country = player_country
+        self._organized_unit_object_ids = None
         self.live_by_object_id = {
             id(unit): (unit, province) for unit, province in self.records
         }
@@ -110,6 +117,25 @@ class _UnitRenderIndex:
             self.centers = self.centers.reshape((-1, 2))
         self.unit_counts = np.asarray(counts, dtype=np.int32)
         self.total_units = int(self.unit_counts.sum(dtype=np.int64))
+
+    def organized_unit_object_ids(self, map_screen):
+        """The viewer's units that belong to an army. Army edits invalidate
+        the presentation, so this lasts as long as the index."""
+        if self._organized_unit_object_ids is None:
+            organized_unit_ids = {
+                unit_id
+                for army in queries.get_armies(
+                    map_screen.session.player_country, map_screen.world.nation_data, map_screen.world.map_data)
+                for unit_id in army.get("unit_ids", [])
+                if isinstance(unit_id, str)
+            }
+            self._organized_unit_object_ids = {
+                id(unit)
+                for unit, _province in self.records
+                if (unit.get("owner") == map_screen.session.player_country
+                    and unit.get("unit_id") in organized_unit_ids)
+            }
+        return self._organized_unit_object_ids
 
     def culled_candidates(self, map_screen, surface):
         """Return unit or training provinces whose centers are near this viewport."""
@@ -819,19 +845,7 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
     # pass even when the final map layer is not the unit layer.
     unit_index = _unit_render_index(map_screen)
     army_groups = compact_army_groups(map_screen, combat_unit_ids)
-    organized_unit_ids = {
-        unit_id
-        for army in queries.get_armies(
-            map_screen.session.player_country, map_screen.world.nation_data, map_screen.world.map_data)
-        for unit_id in army.get("unit_ids", [])
-        if isinstance(unit_id, str)
-    }
-    organized_unit_object_ids = {
-        id(unit)
-        for unit, _province in unit_index.records
-        if (unit.get("owner") == map_screen.session.player_country
-            and unit.get("unit_id") in organized_unit_ids)
-    }
+    organized_unit_object_ids = unit_index.organized_unit_object_ids(map_screen)
     area_groups = compact_area_unit_groups(
         map_screen, combat_unit_ids, organized_unit_object_ids)
     desired_groups = [*army_groups, *area_groups]

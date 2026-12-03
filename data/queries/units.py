@@ -166,16 +166,13 @@ def set_unit_owner(unit, country_id, *, context=None):
         member["owner"] = country_id
 
 
-def apply_unit_health_loss(unit, damage, *, sources=None, tile=None):
+def apply_unit_health_loss(unit, damage):
     """Cargo loses the same fraction of current health as its carrier."""
-    from map_logic.system32 import unit_events
     health = max(0, unit.get("health", 0))
     loss = min(health, max(0, damage))
-    unit_events.record_damage(unit, loss, sources, tile)
     if health:
         for cargo in unit.get("air_cargo", []):
-            apply_unit_health_loss(cargo, cargo.get("health", 0) * loss / health,
-                                   sources=sources, tile=tile)
+            apply_unit_health_loss(cargo, cargo.get("health", 0) * loss / health)
     unit["health"] = health - loss
     return loss
 

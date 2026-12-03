@@ -775,7 +775,7 @@ def volley(units, shares=None, nation_data=None, profiles=None, *, province=None
                for u in units)
 
 
-def exchange(battle, nation_data=None, *, with_sources=False):
+def exchange(battle, nation_data=None):
     """[(targets, total_attack)] for every nation in every lane.
 
     One shot per member rather than one per side, because a side is a coalition
@@ -795,12 +795,12 @@ def exchange(battle, nation_data=None, *, with_sources=False):
                     shots.extend(damage_shots(member.front, member.targets,
                                               battle.shares, nation_data, profiles=battle.profiles,
                                               air_to_air=battle.air_combat,
-                                              with_sources=with_sources, province=battle_tile(battle, side)))
+                                              province=battle_tile(battle, side)))
     return shots
 
 
 def damage_shots(units, targets, shares=None, nation_data=None, attack_field="attack", profiles=None,
-                 air_to_air=False, *, with_sources=False, province=None):
+                 air_to_air=False, *, province=None):
     """Pool equally affected targets while preserving the shared damage divisor.
 
     Tank immunity and fighter bonuses require source/target attribution. A mixed
@@ -822,8 +822,7 @@ def damage_shots(units, targets, shares=None, nation_data=None, attack_field="at
                                                    province=province) * multiplier)
                      for unit, multiplier in zip(units, multipliers)]
         attack = sum(contributions)
-        shot = (group, attack * len(group) / len(targets))
-        shots.append(shot + (list(zip(units, contributions)),) if with_sources else shot)
+        shots.append((group, attack * len(group) / len(targets)))
     return shots
 
 

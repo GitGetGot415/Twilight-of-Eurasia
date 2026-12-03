@@ -32,7 +32,6 @@ class WorldState:
     loop_map: bool = False
     map_w: int = 0
     map_h: int = 0
-    unit_event_log: dict = field(default_factory=lambda: {"turn": 0, "events": []})
 
     def __setattr__(self, name, value):
         if name == "nation_data":

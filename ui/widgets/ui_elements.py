@@ -393,31 +393,40 @@ class Button:
         which is what lets every layout branch below share one blit path.
         `max_width` shrinks, then wraps, the text until it fits (down to a readable minimum).
         """
-        font = self.font
-        if max_width:
-            font, text = self.fit_label(text, max_width)
-        if "\n" in text:
-            lines = [(line, font.render(line, True, (255, 255, 255)))
-                     for line in text.splitlines()]
+        lines = self._label_lines(text, max_width)
+        if len(lines) > 1:
             block_rect = pygame.Rect(0, 0,
-                                     max(line.get_width() for _text, line in lines),
-                                     sum(line.get_height() for _text, line in lines))
+                                     max(line.get_width() for line, _shadow in lines),
+                                     sum(line.get_height() for line, _shadow in lines))
             anchor_name, anchor_value = next(iter(anchor.items()))
             setattr(block_rect, anchor_name, anchor_value)
             y = block_rect.y
-            for line_text, line in lines:
+            for line, shadow in lines:
                 line_rect = (line.get_rect(left=block_rect.left, y=y) if self.text_align == "left"
                              else line.get_rect(centerx=block_rect.centerx, y=y))
-                shadow = font.render(line_text, True, (0, 0, 0))
                 surface.blit(shadow, (line_rect.x + 1, line_rect.y + 1))
                 surface.blit(line, line_rect)
                 y += line.get_height()
             return block_rect
-        text_surf = font.render(text, True, (255, 255, 255))
+        text_surf, shadow = lines[0]
         text_rect = text_surf.get_rect(**anchor)
-        surface.blit(font.render(text, True, (0, 0, 0)), (text_rect.x + 1, text_rect.y + 1))
+        surface.blit(shadow, (text_rect.x + 1, text_rect.y + 1))
         surface.blit(text_surf, text_rect)
         return text_rect
+
+    def _label_lines(self, text, max_width):
+        """(text, shadow) surfaces for each line of the fitted label. Kept
+        until the text, width or font changes, since buttons draw every frame."""
+        key = (text, max_width, self.font)
+        cached = getattr(self, "_label_cache", None)
+        if cached is None or cached[0] != key:
+            font = self.font
+            if max_width:
+                font, text = self.fit_label(text, max_width)
+            lines = [(font.render(line, True, (255, 255, 255)), font.render(line, True, (0, 0, 0)))
+                     for line in (text.splitlines() if "\n" in text else [text])]
+            cached = self._label_cache = (key, lines)
+        return cached[1]
 
     def right_image_rect(self):
         if self.right_image is not None:

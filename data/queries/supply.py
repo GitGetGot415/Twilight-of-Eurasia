@@ -768,7 +768,7 @@ def apply_supply_attrition(context):
               for data in snapshot.unit_data.values()]
     for data, loss in losses:
         if loss > 0:
-            queries.apply_unit_health_loss(data.unit, loss, tile=data.province)
+            queries.apply_unit_health_loss(data.unit, loss)
 
 
 def prepare_presentation_supply(context):

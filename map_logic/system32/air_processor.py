@@ -2,7 +2,7 @@
 from data.state_access import world_for, session_for
 import random
 from data import queries
-from map_logic.system32 import combat_rules, combat_processor, unit_events
+from map_logic.system32 import combat_rules, combat_processor
 
 
 def _cleanup(context):
@@ -93,15 +93,14 @@ def process_air_orders(context):
         force = [unit for unit in missions[key] if unit.get("health", 0) > 0]
         defenders = defenders_for(key)
         if defenders and force:
-            with unit_events.record_phase("Interception"):
-                # One side contains every participant: the standard coalition lanes
-                # retain three-or-more-side fights. Aircraft have no width limit.
-                battle = combat_rules.build_battle([force + defenders], world_state.nation_data,
-                                                   air_combat=True,
-                                                   tiles=(world_state.id_to_province[key[0]],))
-                for targets, attack, sources in combat_rules.exchange(battle, world_state.nation_data, with_sources=True):
-                    combat_processor.apply_group_damage(attack, targets, sources=sources, tile=key[0], nation_data=world_state.nation_data)
-                _cleanup(context)
+            # One side contains every participant: the standard coalition lanes
+            # retain three-or-more-side fights. Aircraft have no width limit.
+            battle = combat_rules.build_battle([force + defenders], world_state.nation_data,
+                                               air_combat=True,
+                                               tiles=(world_state.id_to_province[key[0]],))
+            for targets, attack in combat_rules.exchange(battle, world_state.nation_data):
+                combat_processor.apply_group_damage(attack, targets, nation_data=world_state.nation_data)
+            _cleanup(context)
 
         survivors = [unit for unit in force if unit.get("health", 0) > 0]
         target = world_state.id_to_province[key[0]]
@@ -116,7 +115,6 @@ def process_air_orders(context):
                     cargo["_previous_province_id"] = unit["order"]["base_id"]
                     cargo["_current_province_id"] = target["id"]
                     target.setdefault("units", []).append(cargo)
-                unit_events.set_locations(target, cargo_units)
                 unit["order"] = {"type": "MOVE", "path": []}
             else:
                 strike_survivors.append(unit)
@@ -138,11 +136,11 @@ def process_air_orders(context):
                 terrain=target.get("terrain"), convert_aircraft=False, air_mission_sides={0},
                 tiles=(target, target))
             garrison_ids = {id(u) for u in garrison}
-            for targets, attack, sources in combat_rules.exchange(battle, world_state.nation_data, with_sources=True):
+            for targets, attack in combat_rules.exchange(battle, world_state.nation_data):
                 combat_processor.apply_group_damage(attack, targets, lambda unit:
                     queries.get_fort_defense_bonus(target, unit, world_state.nation_data,
                                                   combat_active=True)
-                    if id(unit) in garrison_ids else 0, sources=sources, tile=target["id"], nation_data=world_state.nation_data)
+                    if id(unit) in garrison_ids else 0, nation_data=world_state.nation_data)
 
         # Preserve fort damage even on an empty tile: each capable wing that
         # reaches the target removes one level, after the fort protects this
@@ -156,7 +154,6 @@ def process_air_orders(context):
         for unit in survivors:
             unit["order"] = {"type": "MOVE", "path": []}
             if queries.air_unit_stats(unit, context=context).get("air_consumable"):
-                unit_events.record_expended(unit, target["id"])
                 unit["health"] = 0
         _cleanup(context)
 

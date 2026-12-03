@@ -143,23 +143,28 @@ def normalize_army_custom_symbol(custom_symbol):
                               for row in normalized for pixel in row) else None)
 
 
-def normalize_army_defense_area(province_ids, map_data):
+def map_province_ids(map_data):
+    """The IDs of the map's provinces, for normalize_army_defense_area."""
+    return {province.get("id") for province in (map_data or {}).values()
+            if isinstance(province, dict)}
+
+
+def normalize_army_defense_area(province_ids, valid_ids):
     """Return a unique, live list of province IDs for an army target area.
 
     Army records are saved on countries, while province records own the map's
-    IDs.  Keeping this validation beside the rest of the army schema means old
-    saves, multiplayer rosters, and normal play all agree about what an area
-    may contain.
+    IDs (valid_ids, from map_province_ids).  Keeping this validation beside the
+    rest of the army schema means old saves, multiplayer rosters, and normal
+    play all agree about what an area may contain.
     """
     if not isinstance(province_ids, list):
         return []
-    valid_ids = {province.get("id") for province in (map_data or {}).values()
-                 if isinstance(province, dict)}
-    normalized = []
+    normalized, seen = [], set()
     for province_id in province_ids:
         if (isinstance(province_id, int) and not isinstance(province_id, bool)
-                and province_id in valid_ids and province_id not in normalized):
+                and province_id in valid_ids and province_id not in seen):
             normalized.append(province_id)
+            seen.add(province_id)
     return normalized
 
 
@@ -173,6 +178,7 @@ def normalize_armies(nation_data, map_data):
     """
     ensure_unit_ids(map_data)
     live_by_owner = _army_unit_ids_by_owner(map_data)
+    valid_ids = map_province_ids(map_data)
     for country_id, country in (nation_data or {}).items():
         if (country_id in ("GLOBAL_EVENTS", "FACTION_WAR_MAPS")
                 or country_id in c.UNPLAYABLE_NATIONS or not isinstance(country, dict)):
@@ -207,7 +213,7 @@ def normalize_armies(nation_data, map_data):
             name = raw.get("name")
             if not isinstance(name, str) or not name.strip():
                 name = f"Army {len(valid) + 1}"
-            defense_area = normalize_army_defense_area(raw.get("defense_area", []), map_data)
+            defense_area = normalize_army_defense_area(raw.get("defense_area", []), valid_ids)
             front = raw.get("front")
             if front not in nation_data or front == country_id:
                 front = None
@@ -224,7 +230,7 @@ def normalize_armies(nation_data, map_data):
                               raw.get("custom_symbol")),
                           "defense_area": defense_area,
                           "front": front,
-                          "offensive": (normalize_army_defense_area(raw.get("offensive", []), map_data)
+                          "offensive": (normalize_army_defense_area(raw.get("offensive", []), valid_ids)
                                         if front else [])})
         country["armies"] = valid
 
@@ -420,7 +426,7 @@ def set_army_defense_area(country_id, army_id, province_ids, nation_data, map_da
     army = _editable_army(country_id, army_id, nation_data, map_data)
     if army is None:
         return None
-    army["defense_area"] = normalize_army_defense_area(province_ids, map_data)
+    army["defense_area"] = normalize_army_defense_area(province_ids, map_province_ids(map_data))
     if army["defense_area"]:
         army["front"], army["offensive"] = None, []
     return army
@@ -446,7 +452,7 @@ def set_army_offensive(country_id, army_id, province_ids, nation_data, map_data)
     army = _editable_army(country_id, army_id, nation_data, map_data)
     if army is None or not army.get("front"):
         return None
-    army["offensive"] = normalize_army_defense_area(province_ids, map_data)
+    army["offensive"] = normalize_army_defense_area(province_ids, map_province_ids(map_data))
     return army
 
 

@@ -42,6 +42,13 @@ class Index:
     def __init__(self, world_state):
         self.provinces = collections.defaultdict(list)
         self.units = collections.defaultdict(list)
+        # For the divisions' route search (_land_paths), which only gives
+        # orders and so changes none of these: whether an owner's land units
+        # may enter a province, each province's neighbours in search order,
+        # and whether an owner's land is hostile to a country.
+        self.enter = {}
+        self.neighbors = {}
+        self.hostile = {}
         for province in world_state.map_data.values():
             if queries.is_water_province(province):
                 continue
@@ -132,7 +139,58 @@ def _route(unit):
     return []
 
 
-def _hold(context, world_state, country, divisions, front, shares):
+def _land_paths(index, world_state, owner, start, destination_ids):
+    """queries.find_unit_move_paths_to_destinations for a land division of
+    owner: the same search and the same routes, with each step's entry rule
+    read once a day from index rather than worked out for every division."""
+    id_to_province = world_state.id_to_province
+    nation_data = world_state.nation_data
+    destinations = dict.fromkeys(destination_id for destination_id in destination_ids
+                                 if destination_id in id_to_province)
+    remaining = set(destinations)
+    start_id = start.get("id")
+    remaining.discard(start_id)
+
+    frontier = collections.deque([start_id])
+    previous = {start_id: None}
+    while frontier and remaining:
+        current_id = frontier.popleft()
+        neighbors = index.neighbors.get(current_id)
+        if neighbors is None:
+            current = id_to_province.get(current_id)
+            if not current:
+                continue
+            neighbors = index.neighbors[current_id] = tuple(sorted(current.get("neighbors", []), key=str))
+        for neighbor_id in neighbors:
+            if neighbor_id in previous:
+                continue
+            allowed = index.enter.get((owner, neighbor_id))
+            if allowed is None:
+                neighbor = id_to_province.get(neighbor_id)
+                allowed = index.enter[owner, neighbor_id] = bool(
+                    neighbor and queries.can_land_units_enter(owner, neighbor, nation_data))
+            if not allowed:
+                continue
+            previous[neighbor_id] = current_id
+            remaining.discard(neighbor_id)
+            if not remaining:
+                break
+            frontier.append(neighbor_id)
+
+    paths = {}
+    for destination_id in destinations:
+        if destination_id not in previous:
+            continue
+        path = []
+        cursor = destination_id
+        while cursor != start_id:
+            path.append(cursor)
+            cursor = previous[cursor]
+        paths[destination_id] = path[::-1]
+    return paths
+
+
+def _hold(context, world_state, index, country, divisions, front, shares):
     """Send every division to a front province; returns the (unit, province)
     pairs that stand on the front province they were given."""
     nation_data = world_state.nation_data
@@ -148,18 +206,26 @@ def _hold(context, world_state, country, divisions, front, shares):
         else:
             unplaced.append((unit, province))
 
+    def hostile(step):
+        owner = world_state.id_to_province[step].get("owner", "Unclaimed")
+        if (country, owner) not in index.hostile:
+            index.hostile[country, owner] = queries.is_hostile_territory(country, owner, nation_data)
+        return index.hostile[country, owner]
+
     def safe(path):
         # A division walks to the front through land its side holds, not
         # through the enemy's.
-        return not any(queries.is_hostile_territory(
-            country, world_state.id_to_province[step].get("owner", "Unclaimed"), nation_data)
-            for step in path[:-1])
+        return not any(hostile(step) for step in path[:-1])
 
     routes = []
     for unit, province in unplaced:
-        paths = queries.find_unit_move_paths_to_destinations(
-            unit, province, [province_id for province_id in sorted(room) if room[province_id] > 0],
-            world_state.id_to_province, nation_data, context=context)
+        wanted = [province_id for province_id in sorted(room) if room[province_id] > 0]
+        if unit.get("type", "").startswith("Convoy") or queries.is_in_transport(unit):
+            # Transported units follow the convoy and air-transport rules.
+            paths = queries.find_unit_move_paths_to_destinations(
+                unit, province, wanted, world_state.id_to_province, nation_data, context=context)
+        else:
+            paths = _land_paths(index, world_state, queries.get_unit_combat_owner(unit), province, wanted)
         paths = {province_id: path for province_id, path in paths.items() if safe(path)}
         if paths:
             routes.append((unit, paths))
@@ -235,7 +301,7 @@ def order_army(context, country, army, index=None):
     if not divisions:
         return
     shares = quotas(_threats(world_state, country, enemy, front), len(divisions))
-    standing = _hold(context, world_state, country, divisions, front, shares)
+    standing = _hold(context, world_state, index, country, divisions, front, shares)
     # Standing divisions stop whatever else they were doing; attackers are
     # given their target again below, so an attack under way keeps its progress.
     for unit, _province in standing:

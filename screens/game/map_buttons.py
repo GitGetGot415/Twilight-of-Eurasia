@@ -9,7 +9,6 @@ the bottom-right corner, and a panel docked on the left for a selected province 
 country (ui/panels/dock.py).
 """
 from functools import lru_cache
-from importlib import import_module
 import os
 import random
 
@@ -19,13 +18,12 @@ import data.constants as c
 from data import queries
 from map_logic import focus_trees
 from map_logic.diplomacy import actions as diplomacy_actions
-from map_logic.system32 import turn_manager, unit_events
+from map_logic.system32 import turn_manager
 from screens.game import country_summary, map_input, spectator_controls
 from screens.game.focus_tree import open_focus_tree
 from screens.setup import player_setup
 from ui.bars import flag_renderer, top_bar_text
 from ui.information import tooltip
-from ui.navigation import screen_runner
 from ui.panels import dock
 from ui.widgets import ui_elements
 from ui.widgets.text_utils import wrap_text
@@ -119,17 +117,6 @@ FOREIGN_ROWS = (
 # a compact image at the right edge and the smaller shared button font.
 AI_RESPONSE_INDICATOR_SIZE = 20
 AI_RESPONSE_TOOLTIP_WIDTH = 360
-
-
-def _sub_screen_opener(map_screen, module_path, class_name):
-    """A click callback that late-imports a screen and runs it over the map.
-
-    The import has to stay inside the callback: these screens import the
-    map package, which is the module currently being built.
-    """
-    def open_it():
-        screen_runner._run_pygame_sub_screen(map_screen, getattr(import_module(module_path), class_name)(map_screen))
-    return open_it
 
 
 def _fitted_icon(name, height):
@@ -228,8 +215,6 @@ def _build_menu_row(map_screen):
         map_screen.menu_row_buttons.append(button)
 
     alerts = (
-        ("btn_unit_events", "Unit events", "mail",
-         _sub_screen_opener(map_screen, "screens.game.unit_events_screen", "UnitEventsScreen"), None),
         ("btn_news", "Messages and news", "paper", lambda: spectator_controls.open_diplomacy_log(map_screen),
          "paper"),
         ("btn_research_alert", "Free research slot", "research", research_callback, "research"),
@@ -241,7 +226,6 @@ def _build_menu_row(map_screen):
                         sound_kind=sound_kind)
         setattr(map_screen, attr, button)
         map_screen.alert_buttons.append(button)
-    unit_events.refresh_presentation(map_screen)
 
 
 def _build_map_mode_buttons(map_screen):
@@ -781,8 +765,6 @@ def _update_menu_row(map_screen, busy):
         map_screen.btn_gp_automation.notification_count = 0
 
     unread_msgs, free_research = _alert_state(map_screen)
-    map_screen.btn_unit_events.visible = not busy and not map_screen.hide_resource_hud
-    map_screen.btn_unit_events.notification_count = map_screen._unit_event_unread
     map_screen.btn_news.visible = not busy
     map_screen.btn_news.notification_count = unread_msgs
     map_screen.btn_research_alert.visible = not busy and bool(free_research) and not is_spec

@@ -27,7 +27,6 @@ class SessionState:
     player_country: str = "None"
     selection_mode: bool = False
     viewing_ai_moves: bool = False
-    unit_event_read_turns: dict = field(default_factory=dict)
     # Local conversation appearance. Only disk saves include these preferences.
     ai_is_thinking: bool = False
     is_refreshing: bool = False

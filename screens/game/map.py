@@ -23,7 +23,7 @@ from data.platform import LoadingSteps, run_background
 
 # Core Game State & Global UI Elements
 from ui.navigation.screen import Screen, dispatch_global_keys
-from map_logic.system32 import turn_manager, unit_events
+from map_logic.system32 import turn_manager
 from screens.game import map_buttons, map_input
 # Game Logic & Rendering Submodules
 from ui.widgets import ui_elements
@@ -57,6 +57,8 @@ ORDERS_PANEL_CAMERA_X_OFFSET = 0
 COUNTRY_FOCUS_UNIT_ZOOM_MARGIN = 0.1
 
 UNIT_VIEW_ANIMATION_MS = 100
+# While the clock runs, country labels are redone at most this often.
+CENTERS_UPDATE_MS = 1000
 
 
 class Map(StateAccess, Screen):
@@ -121,7 +123,7 @@ class Map(StateAccess, Screen):
             self.econ_cache = None
             self._resource_hud_economy_key = None
             return
-        key = (self.session.player_country, self.world.time_manager.total_turns, self._presentation_cache_revision)
+        key = (self.session.player_country, self.world.time_manager.total_turns, self._economy_revision)
         if key != self._resource_hud_economy_key:
             self.econ_cache = queries.get_economy_projections(self.session.player_country, self.world.map_data, self.world.nation_data, context=self)
             self._resource_hud_economy_key = key
@@ -140,7 +142,8 @@ class Map(StateAccess, Screen):
     def loading_step_count(cls, *, load_path, **settings):
         # Initialization, map controls, game controls, country labels, and economy.
         setup_stages = 5
-        return (setup_stages + len(cls.ALL_MAP_LAYERS)
+        # A map opens in the political mode, so only the daily layers are drawn.
+        return (setup_stages + len(cls.DAILY_MAP_LAYERS)
                 + load_map.map_asset_loading_step_count(load_path))
 
     def _load_steps(self, **settings):
@@ -168,7 +171,11 @@ class Map(StateAccess, Screen):
         self.faction_territories_map = self.id_map.copy()
 
         # --- 4. REFRESH MAPS ---
-        for layer in self.ALL_MAP_LAYERS:
+        # Only the layers on screen; the others are drawn the first time they
+        # are shown (rebuild_stale_map_layers).
+        layers = self._shown_map_layers()
+        self.stale_map_layers.update(set(self.ALL_MAP_LAYERS) - set(layers))
+        for layer in layers:
             yield f"Rendering {layer.replace('_', ' ').title()} Map..."
             self.refresh_map_layers(layer)
 
@@ -199,13 +206,6 @@ class Map(StateAccess, Screen):
         self.scroll_state("country_actions").value = 0
         self.country_actions_scroll_max = 0
 
-        self.world.unit_event_log = {"turn": 0, "events": []}
-        self.session.unit_event_read_turns = {}
-        # Local display preferences reset after each completed turn.
-        self.unit_event_filter = None
-        self.unit_event_filter_turn = None
-        self._unit_event_view = []
-        self._unit_event_unread = 0
        # --- UI DISPLAY OVERRIDES ---
         # The map modes, unit filters and system menu, hidden behind screens drawn over the map.
         self.hide_hud = False
@@ -222,6 +222,7 @@ class Map(StateAccess, Screen):
         self.unit_view_animation_start = None
         self.unit_view_animation_from = 1.0
         self.centers_need_update = False
+        self._centers_updated_at = 0
         self.error_copied = False
 
         # --- BACKGROUND PROCESSING FLAGS ---
@@ -240,9 +241,8 @@ class Map(StateAccess, Screen):
         self.session.hours_unshown = None
         # Clicks and key presses held back while a day changes the world.
         self.held_events = []
-        # Supply and vision as they stood when the day began, for the day's hours (turn_processor).
+        # Supply as it stood when the day began, for the day's hours (turn_processor).
         self.day_supply = None
-        self.day_visibility = {}
         # Map layers not redrawn since the world last changed (see rebuild_map_layers_after_day).
         self.stale_map_layers = set()
 
@@ -352,11 +352,14 @@ class Map(StateAccess, Screen):
         # order boundary.  Render helpers use this revision instead of
         # re-running simulations on every planning frame.
         self._presentation_cache_revision = 0
+        # The top bar's economy is redone when this changes: once a day and
+        # after player actions, not with every hour's unit movement.
+        self._economy_revision = 0
         self._combat_bubble_records_cache = None
         self._combat_unit_view_cache = None
         self._unit_render_index_cache = None
         self._unit_roster_cache = {}
-        unit_events.refresh_presentation(self)
+        self._selected_records_cache = None
         self.unit_selection_drag = None
         self.army_group_transition_states = {}
         # Army-card editing is local UI state like selection.  The edited
@@ -621,6 +624,8 @@ class Map(StateAccess, Screen):
     def update_country_centers(self):
         """Calculates new label centers and text blobs for the map."""
         calc_country_centers(self)
+        self.centers_need_update = False
+        self._centers_updated_at = pygame.time.get_ticks()
 
     def set_map_layer(self, layer_name):
         """Unified map layer setter."""
@@ -736,6 +741,7 @@ class Map(StateAccess, Screen):
         if hasattr(self, "_tooltip_building_stamp"):
             tooltip.prepare_building_yields(self)
         queries.prepare_presentation_supply(self)
+        self._economy_revision += 1
         self.invalidate_unit_presentation()
         map_renderer.clear_viewport_scale_cache(self)
 
@@ -758,7 +764,6 @@ class Map(StateAccess, Screen):
         self._province_sidebar = None
         self._front_lines_cache = None
         army_panel.prepare(self)
-        unit_events.refresh_presentation(self)
         # Refresh the inspector with the new turn and fog state.
         if self.selected_province is not None:
             self.refresh_ui()
@@ -797,7 +802,7 @@ class Map(StateAccess, Screen):
 
     # Redrawn after every day, and every hour in which a province changed
     # hands, along with the layer on screen. The other layers are redrawn when
-    # a turn starts, or before then when they are shown (rebuild_stale_map_layers).
+    # they are next shown (rebuild_stale_map_layers).
     DAILY_MAP_LAYERS = ("political", "fog")
 
     def refresh_after_hour(self, changed_provinces):
@@ -806,15 +811,18 @@ class Map(StateAccess, Screen):
         refresh_map redraws just those parts."""
         self.invalidate_unit_presentation()
         if changed_provinces:
-            self.rebuild_map_layers_after_day(False)
+            self.rebuild_map_layers_after_day()
         else:
             self.rebuild_map_layers("fog")
 
-    def rebuild_map_layers_after_day(self, new_turn):
+    def _shown_map_layers(self):
+        """The daily layers and the one on screen."""
+        return [layer for layer in self.ALL_MAP_LAYERS
+                if layer in self.DAILY_MAP_LAYERS or layer == self.map_mode.lower()]
+
+    def rebuild_map_layers_after_day(self):
         """Redraw the layers a day changed. Layers whose inputs did not change reuse their cached surface."""
-        layers = self.ALL_MAP_LAYERS if new_turn else [
-            layer for layer in self.ALL_MAP_LAYERS
-            if layer in self.DAILY_MAP_LAYERS or layer == self.map_mode.lower()]
+        layers = self._shown_map_layers()
         self.stale_map_layers.update(set(self.ALL_MAP_LAYERS) - set(layers))
         self.rebuild_map_layers(*layers)
 
@@ -1022,7 +1030,15 @@ class Map(StateAccess, Screen):
         return all(self.is_unit_selected(unit) for unit in eligible)
 
     def selected_unit_records(self):
-        """Return selected units with their current provinces, pruning stale IDs."""
+        """Return selected units with their current provinces, pruning stale IDs.
+
+        The army bar asks every frame, so the scan is kept until the units
+        (the presentation revision) or the selection change.
+        """
+        key = (self._presentation_cache_revision, self.session.player_country,
+               frozenset(self.selected_unit_ids))
+        if self._selected_records_cache is not None and self._selected_records_cache[0] == key:
+            return list(self._selected_records_cache[1])
         records, live_ids = [], set()
         for province in self.world.map_data.values():
             for unit in province.get("units", []):
@@ -1033,7 +1049,9 @@ class Map(StateAccess, Screen):
                     if unit.get("owner") == self.session.player_country:
                         records.append((unit, province))
         self.selected_unit_ids.intersection_update(live_ids)
-        return records
+        self._selected_records_cache = ((self._presentation_cache_revision, self.session.player_country,
+                                         frozenset(self.selected_unit_ids)), records)
+        return list(records)
 
     def issue_selected_move_orders(self, destination, append=False):
         """Atomically give every selected unit its own route to a destination."""
@@ -1285,9 +1303,12 @@ class Map(StateAccess, Screen):
         super().update()
         self.camera.update(self, c.SCREEN_HEIGHT)
 
-        if self.centers_need_update:
+        # While the clock runs, captures every hour would redo the labels
+        # every few frames; once a second is enough to follow them.
+        if self.centers_need_update and (
+                self.session.clock_paused
+                or pygame.time.get_ticks() - self._centers_updated_at >= CENTERS_UPDATE_MS):
             self.update_country_centers()
-            self.centers_need_update = False
 
         # Only spawn popups when the player is fully in control and no day is changing the world
         is_playing = not self.session.viewing_ai_moves and \

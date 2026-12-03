@@ -242,60 +242,53 @@ def draw_map_screen(map_screen, surface):
         # layer, in which case no unit is compacted.
         compacted_units = map_screen.compact_army_unit_object_ids
         unit_index = overlay_renderer._unit_render_index(map_screen)
-        for province in unit_index.occupied_provinces:
-            for unit in unit_index.view_units_by_province[id(province)]:
-                if id(unit) in compacted_units:
-                    continue
-                order = unit.get("order")
-                if not order:
-                    continue
+        for unit, province in unit_index.order_records:
+            if id(unit) in compacted_units:
+                continue
+            order = unit.get("order")
+            if not order:
+                continue
 
-                owner = unit.get("owner")
+            owner = unit.get("owner")
 
-                # Only show the arrows for the CURRENT player taking their turn!
-                is_current_player_unit = (owner == map_screen.session.player_country)
+            # Only show the arrows for the CURRENT player taking their turn!
+            is_current_player_unit = (owner == map_screen.session.player_country)
 
-                # Hide the arrows if it's not the current player's unit, the player isn't spectating,
-                # and the game isn't actively resolving AI/global turns.
-                if not queries.can_view_unit_orders(unit, map_screen.session.player_country,
-                                                    map_screen.session.viewing_ai_moves):
-                    continue
+            # Bypass Fog of War for the player's own units.
+            force_vis = is_current_player_unit
 
-                # Bypass Fog of War for the player's own units.
-                force_vis = is_current_player_unit
+            if order.get("type") == "BOMBARD":
+                target_id = order.get("target_id")
+                if target_id is not None:
+                    bomb_range = queries.get_bombardment_range(unit.get("type", ""), context=map_screen)
+                    overlay_renderer.draw_bombardment_arrow(
+                        surface, map_screen, province, target_id, bomb_range,
+                        force_visible=force_vis)
 
-                if order.get("type") == "BOMBARD":
-                    target_id = order.get("target_id")
-                    if target_id is not None:
-                        bomb_range = queries.get_bombardment_range(unit.get("type", ""), context=map_screen)
-                        overlay_renderer.draw_bombardment_arrow(
-                            surface, map_screen, province, target_id, bomb_range,
-                            force_visible=force_vis)
+            elif order.get("type") in queries.AIR_TARGET_MISSION_TYPES.values():
+                target_id = order.get("target_id")
+                if target_id is not None:
+                    overlay_renderer.draw_split_movement_path(surface, map_screen, province,
+                        [target_id], 1, map_screen.nation_colors.get(owner, (255, 255, 0)),
+                        force_visible=force_vis)
+            elif order.get("type") == "MOVE":
+                path = order.get("path", [])
+                if path:
+                    speed = queries.presentation_move_speed(map_screen, unit)
 
-                elif order.get("type") in queries.AIR_TARGET_MISSION_TYPES.values():
-                    target_id = order.get("target_id")
-                    if target_id is not None:
-                        overlay_renderer.draw_split_movement_path(surface, map_screen, province,
-                            [target_id], 1, map_screen.nation_colors.get(owner, (255, 255, 0)),
-                            force_visible=force_vis)
-                elif order.get("type") == "MOVE":
-                    path = order.get("path", [])
-                    if path:
-                        speed = queries.presentation_move_speed(map_screen, unit)
+                    # If we are resolving global turns (viewing_ai_moves), hide future queued moves
+                    # by truncating the path to only what happens this turn to prevent hotseat leaks
+                    if map_screen.session.viewing_ai_moves:
+                        path = path[:speed]
+                        if not path:
+                            continue
 
-                        # If we are resolving global turns (viewing_ai_moves), hide future queued moves
-                        # by truncating the path to only what happens this turn to prevent hotseat leaks
-                        if map_screen.session.viewing_ai_moves:
-                            path = path[:speed]
-                            if not path:
-                                continue
+                    # Dynamically pull the color of the unit's owner (fallback to yellow)
+                    owner_color = map_screen.nation_colors.get(
+                        unit.get("owner", "Unclaimed"), (255, 255, 0))
 
-                        # Dynamically pull the color of the unit's owner (fallback to yellow)
-                        owner_color = map_screen.nation_colors.get(
-                            unit.get("owner", "Unclaimed"), (255, 255, 0))
-
-                        overlay_renderer.draw_split_movement_path(surface, map_screen, province, path, speed, owner_color, force_visible=force_vis,
-                                                                  progress=queries.move_progress(unit))
+                    overlay_renderer.draw_split_movement_path(surface, map_screen, province, path, speed, owner_color, force_visible=force_vis,
+                                                              progress=queries.move_progress(unit))
 
     if map_screen.secondary_mode == "UNITS":
         overlay_renderer.draw_combat_bubbles(map_screen, surface, combat_records)

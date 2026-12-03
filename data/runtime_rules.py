@@ -78,14 +78,14 @@ class RuntimeRules:
 
 def for_world(context):
     """Initialize world content lazily. A library carries the rules of the world it came from."""
-    from data import queries
-    from data.state_access import world_for
-
     if isinstance(context, ActiveLibrary):
         return context.runtime_rules
-    world = world_for(context)
+    # state_access.world_for, inlined: this runs for every unit-library lookup,
+    # and an import here on every call cost more than the lookup itself.
+    world = getattr(context, "world", context)
     runtime = world.runtime_rules
     if not runtime.libraries:
+        from data import queries
         runtime.rebuild(world.scenario_settings, {
             name: queries._load_cached_json(name)
             for name in ('unit_library', 'building_library', 'tech_tree')})

@@ -1,7 +1,7 @@
 from data.state_access import world_for
 import data.constants as c
 from data import queries
-from map_logic.system32 import combat_rules, unit_events
+from map_logic.system32 import combat_rules
 from map_logic.territory import ownership
 import random # Imported for the random tiebreaker
 
@@ -20,8 +20,7 @@ def lose_org(unit, health_loss):
     unit["org"] = max(0.0, org)
 
 
-def apply_group_damage(total_atk, target_units, defense_bonus_fn=None, *, sources=None, tile=None, nation_data=None,
-                       scale=1.0):
+def apply_group_damage(total_atk, target_units, defense_bonus_fn=None, *, nation_data=None, scale=1.0):
     """Distributes attack after health-scaled unit defense and flat bonuses.
 
     Fortification defense is a property of the tile, not the individual unit,
@@ -40,7 +39,7 @@ def apply_group_damage(total_atk, target_units, defense_bonus_fn=None, *, source
         defense_bonus = defense_bonus_fn(u) if defense_bonus_fn else 0
         actual_dmg = combat_rules.damage_after_defense(u, damage_per_unit, nation_data, defense_bonus) * scale
 
-        lose_org(u, queries.apply_unit_health_loss(u, actual_dmg, sources=sources, tile=tile))
+        lose_org(u, queries.apply_unit_health_loss(u, actual_dmg))
 
 def process_bombardments(context):
     """Resolves artillery fire on nearby tiles.
@@ -120,14 +119,14 @@ def process_bombardments(context):
             # isn't capped by combat width, since each shot was ordered by hand.
             # "bombard_attack" is a separate stat from melee "attack" (falls
             # back to attack for any family that doesn't define it).
-            for hit_targets, total_atk, sources in combat_rules.damage_shots(
+            for hit_targets, total_atk in combat_rules.damage_shots(
                     guns, targets, nation_data=world_state.nation_data, attack_field="bombard_attack",
-                    with_sources=True, province=target_prov):
+                    province=target_prov):
                 apply_group_damage(
                     total_atk, hit_targets,
                     lambda unit, province=target_prov: queries.get_fort_defense_bonus(
                         province, unit, world_state.nation_data, combat_active=True),
-                    sources=sources, tile=target_id, nation_data=world_state.nation_data)
+                    nation_data=world_state.nation_data)
 
             # Resolve the fort damage after this volley has been calculated so
             # the fort's current level protects against the shells that hit it.
@@ -163,15 +162,18 @@ def process_combat(context, scale=1.0):
     access, or at war with somebody who is not standing here -- takes no part.
     Not just no damage: its convoys stay loaded, its orders survive, and its
     ships are not scuttled by other people's war.
+
+    Returns whether any province had a fight.
     """
     world_state = world_for(context)
+    fought = False
     for province in world_state.map_data.values():
         units = province.get("units", [])
         if not queries.is_province_in_active_combat(province, world_state.nation_data):
             continue
 
+        fought = True
         is_land = not queries.is_water_province(province)
-        unit_events.set_locations(province, units)
 
         queries.prepare_aircraft_for_ground_combat(units, world_state.nation_data, on_land=is_land, context=context)
 
@@ -188,14 +190,12 @@ def process_combat(context, scale=1.0):
         # Every volley is measured before any of it lands, so the fight is
         # simultaneous: a nation wiped out this turn still fires this turn, and
         # nobody's share depends on who happened to be resolved first.
-        for targets, total_atk, sources in combat_rules.exchange(
-                battle, world_state.nation_data, with_sources=True):
+        for targets, total_atk in combat_rules.exchange(battle, world_state.nation_data):
             apply_group_damage(
                 total_atk,
                 targets,
                 lambda unit, province=province: queries.get_fort_defense_bonus(
                     province, unit, world_state.nation_data, combat_active=True),
-                sources=sources, tile=province["id"],
                 nation_data=world_state.nation_data, scale=scale)
 
         # Remove dead units (HP <= 0) BEFORE checking if we should wipe paths
@@ -227,6 +227,7 @@ def process_combat(context, scale=1.0):
 
             # Filter dead ships out
             province["units"] = [u for u in surviving_units if u.get("health", 0) > 0]
+    return fought
 
 def check_for_post_combat_captures(context):
     """Assigns province ownership to units standing in an undefended enemy province."""

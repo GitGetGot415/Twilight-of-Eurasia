@@ -153,8 +153,8 @@ class _Layout:
         """These levels, recomputed only around provinces that changed owner.
 
         `base` is a cached (_Layout, levels) over the same provinces. Returns
-        None when the changes cover too much of the map for a patch to save
-        time. A pixel's level depends on owners within
+        None when the changes cover too much of the map, or too many
+        provinces, for a patch to save time. A pixel's level depends on owners within
         _GAP_FILL_REACH + _EDGE_BAND_REACH pixels, so only pixels that close to
         a changed province can change, and recomputing each of those windows
         with _EDGE_BAND_REACH pixels of margin reproduces the full pass exactly.
@@ -176,7 +176,7 @@ class _Layout:
                 return None
             windows.append((x0, x1, y0, y1))
             area += (x1 - x0 + 2 * margin) * (y1 - y0 + 2 * margin)
-            if area > width * height * _PATCH_AREA_LIMIT:
+            if area > width * height * _PATCH_AREA_LIMIT or len(windows) > _PATCH_WINDOW_LIMIT:
                 return None
 
         filled = self.filled()
@@ -208,6 +208,9 @@ _LEVEL_CACHE_PIXELS = None
 _LEVEL_CACHE_LIMIT = 6
 # Patching beyond this share of the map costs about as much as a full sweep.
 _PATCH_AREA_LIMIT = 0.25
+# So does patching more than this many provinces, however small: each window
+# costs about a hundredth of a full sweep.
+_PATCH_WINDOW_LIMIT = 40
 
 
 def _cached_shading_levels(layout, layout_key):

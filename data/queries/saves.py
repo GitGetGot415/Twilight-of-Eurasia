@@ -179,7 +179,6 @@ def build_save_dict(context, *, include_provinces=True, compact_nations=False):
     world_state = world_for(context)
     normalize_saved_diplomacy(world_state)
     session_state = session_for(context)
-    from map_logic.system32 import unit_events
     scenario_settings = world_state.scenario_settings or {}
 
     save_dict = {
@@ -202,8 +201,6 @@ def build_save_dict(context, *, include_provinces=True, compact_nations=False):
         "nation_data": faction_records.saved_country_projection(world_state.nation_data),
         "factions": copy.deepcopy(world_state.factions) if hasattr(world_state, "factions")
                     else faction_records.canonical_records(world_state.nation_data),
-        "unit_event_log": unit_events.saved_log(context),
-        "unit_event_read_turns": unit_events.saved_reads(context),
     }
     if world_state.default_focus_tree:
         save_dict["default_focus_tree"] = copy.deepcopy(world_state.default_focus_tree)

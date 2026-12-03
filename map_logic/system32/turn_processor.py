@@ -17,7 +17,7 @@ import data.constants as c
 from data import queries
 
 from map_logic.diplomacy import faction_records
-from map_logic.system32 import unit_events, air_processor
+from map_logic.system32 import air_processor
 
 
 def _reset_ai_progress(session_state, ai_total):
@@ -57,10 +57,11 @@ def run_hour(context):
 
 
 def _hour_step(context):
-    with unit_events.record_phase("Battle"):
-        hour_processor.process_battles(context)
-    hour_processor.process_movement(context)
+    """An hour of battles and movement; True when any unit fought or arrived."""
+    fought = hour_processor.process_battles(context)
+    moved = hour_processor.process_movement(context)
     combat_processor.check_for_post_combat_captures(context)
+    return fought or moved
 
 
 def _resolve_hour(context):
@@ -70,10 +71,8 @@ def _resolve_hour(context):
         prov["_turn_start_owner"] = prov.get("owner", "Unclaimed")
     if context.day_supply is None:
         context.day_supply = queries.freeze_combat_supply(context)
-    with (unit_events.record_turn(context, visibility=context.day_visibility) as recorder,
-          queries.combat_supply(context.day_supply)):
-        unit_events.run_step(context, "Movement", _hour_step)
-    return bool(recorder.rows)
+    with queries.combat_supply(context.day_supply):
+        return _hour_step(context)
 
 
 async def run_rest_of_day(context):
@@ -105,8 +104,7 @@ async def run_day(context):
     new_turn = world_state.time_manager.next_day_starts_turn(
         queries.get_days_per_turn(world_state.scenario_settings))
     await _prepare_day(context, new_turn)
-    with unit_events.record_turn(context):
-        await _resolve_day(context, new_turn)
+    await _resolve_day(context, new_turn)
 
 
 def _day_ai_nations(context, new_turn):
@@ -262,31 +260,29 @@ async def _resolve_day(context, new_turn):
         world_state.time_manager.total_turns += 1
 
     print("[SYSTEM] Executing Unit Orders & Combat...")
-    unit_events.run_step(context, "Unit maintenance", movement_processor.process_unit_maintenance_orders)
+    movement_processor.process_unit_maintenance_orders(context)
     await asyncio.sleep(0)
 
     if new_turn:
         # Process Queues (Deployments) so new units can defend
         print("[SYSTEM] Processing Queues (Deployments)...")
-        unit_events.run_step(context, "Deployments", economy_processor.process_queues)
+        economy_processor.process_queues(context)
         await asyncio.sleep(0)
 
-    # Supply stays as it is now through the day's hours, and so does the unit
-    # report's view of who can see what.
+    # Supply stays as it is now through the day's hours.
     context.day_supply = queries.freeze_combat_supply(context)
-    context.day_visibility = {}
     with queries.combat_supply(context.day_supply):
-        unit_events.run_step(context, "Air missions", air_processor.process_air_orders)
-        unit_events.run_step(context, "Bombardment", combat_processor.process_bombardments)
+        air_processor.process_air_orders(context)
+        combat_processor.process_bombardments(context)
         combat_processor.check_for_post_combat_captures(context)
     await asyncio.sleep(0)
 
     # Exile any units left standing on foreign soil without a legal right to be there
-    unit_events.run_step(context, "Return from foreign territory", movement_processor.process_stranded_units)
+    movement_processor.process_stranded_units(context)
 
     # ...and re-embark anything left standing in the sea, which is the other way
     # a unit ends the turn somewhere it could never legally have moved to.
-    unit_events.run_step(context, "Naval transport", movement_processor.process_beached_units)
+    movement_processor.process_beached_units(context)
 
     # Re-sync the turn-start snapshot to the now-settled owner. It must stay stale
     # (pre-capture) through combat/stranding above so order-of-execution doesn't
@@ -298,11 +294,11 @@ async def _resolve_day(context, new_turn):
         prov["_turn_start_owner"] = prov.get("owner", "Unclaimed")
 
     # Kill orphaned units and ghost wars
-    unit_events.run_step(context, "Country removal", movement_processor.process_dead_nations)
+    movement_processor.process_dead_nations(context)
     actions.tick_day(context)
     peace.check_capitulations(context)
     if new_turn:
-        unit_events.run_step(context, "Supply attrition", queries.apply_supply_attrition)
+        queries.apply_supply_attrition(context)
     # Disbands, combat losses, captures, and nation death can all change the
     # set of live units.  Armies are organizational metadata, so prune their
     # membership only after authoritative turn resolution has settled.

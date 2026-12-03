@@ -1,3 +1,4 @@
+import collections
 import pygame
 import math
 import data.constants as c
@@ -214,12 +215,12 @@ def update_country_centers(map_screen):
             if prov_id not in visited:
                 comp = []
                 unwrapped_centers = []
-                queue = [(prov, prov["center"][0], prov["center"][1])]
+                queue = collections.deque([(prov, prov["center"][0], prov["center"][1])])
                 visited.add(prov_id)
                 
                 # Flood-fill to find all connected provinces with the SAME grouping key
                 while queue:
-                    curr, uw_x, uw_y = queue.pop(0)
+                    curr, uw_x, uw_y = queue.popleft()
                     comp.append(curr)
                     unwrapped_centers.append((uw_x, uw_y))
                     

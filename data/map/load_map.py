@@ -13,7 +13,6 @@ from data.map import history_io
 from data.platform import LoadingSteps
 
 from data.runtime_rules import rebuild
-from map_logic.system32 import unit_events
 from map_logic.diplomacy import diplomacy_events, faction_records
 from map_logic import focus_trees
 
@@ -261,8 +260,6 @@ def _restore_session_properties(context, save_meta):
     world_state.time_manager.month_index = save_meta["date"]["month"]
     world_state.time_manager.total_turns = save_meta["date"]["total_turns"]
 
-    local_metadata = {} if session_state.selection_mode else save_meta
-    unit_events.restore(context, local_metadata)
 
 
 def _province_owner(province):

@@ -434,10 +434,7 @@ def prepare_aircraft_for_ground_combat(units, nation_data, opponents=None, on_la
             revert_transport(unit, context=context)
     for unit in units:
         if queries.aircraft_caught_in_ground_combat(unit, enemies, nation_data, context=context):
-            sources = [(enemy, 1) for enemy in enemies if enemy is not unit
-                       and are_at_war(
-                get_unit_combat_owner(unit), get_unit_combat_owner(enemy), nation_data)]
-            apply_unit_health_loss(unit, unit.get("health", 0), sources=sources)
+            apply_unit_health_loss(unit, unit.get("health", 0))
             unit["order"] = {"type": "MOVE", "path": []}
 
 

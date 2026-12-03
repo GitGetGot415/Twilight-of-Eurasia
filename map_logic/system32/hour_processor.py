@@ -42,9 +42,10 @@ def _orders(context):
                 continue
             if unit.get("health", 0) <= 0:
                 continue
-            if queries.is_air_unit(unit, context=context) and not queries.air_unit_can_move_on_ground(unit, context=context):
+            is_air = queries.is_air_unit(unit, context=context)
+            if is_air and not queries.air_unit_can_move_on_ground(unit, context=context):
                 continue
-            if queries.is_air_unit(unit, context=context) or queries.is_air_transport(unit, context=context):
+            if is_air or queries.is_air_transport(unit, context=context):
                 try:
                     queries.canonical_unit_order(context, unit["owner"], province, unit, order)
                 except ValueError:
@@ -120,14 +121,15 @@ def _fight_border_battle(context, target, attackers):
         return queries.get_fort_defense_bonus(target, unit, nation_data, combat_active=True)
 
     # Every volley is measured before any lands, so the hour is simultaneous.
-    for targets, total_atk, sources in combat_rules.exchange(battle, nation_data, with_sources=True):
-        combat_processor.apply_group_damage(total_atk, targets, fort_bonus, sources=sources,
+    for targets, total_atk in combat_rules.exchange(battle, nation_data):
+        combat_processor.apply_group_damage(total_atk, targets, fort_bonus,
                                             nation_data=nation_data, scale=HOUR)
     return defenders
 
 
 def process_battles(context):
-    """An hour of every battle: across borders, then inside provinces, then retreats."""
+    """An hour of every battle: across borders, then inside provinces, then
+    retreats. True when there was any battle."""
     world_state = world_for(context)
     nation_data = world_state.nation_data
     org_before = {id(unit): unit.get("org", MAX_ORG)
@@ -148,7 +150,7 @@ def process_battles(context):
         attackers = [unit for unit, _province in records]
         attacking.update(id(unit) for unit in attackers)
         defending.update(id(unit) for unit in _fight_border_battle(context, target, attackers))
-    combat_processor.process_combat(context, scale=HOUR)
+    fought = combat_processor.process_combat(context, scale=HOUR)
 
     # Read every broken unit before moving any, so a retreat is not judged twice.
     broken = []
@@ -173,10 +175,12 @@ def process_battles(context):
                 unit["org"] = min(MAX_ORG, unit["org"] + ORG_REGEN_PER_HOUR)
                 if unit["org"] >= MAX_ORG:
                     del unit["org"]
+    return bool(attacks) or fought
 
 
 def process_movement(context):
-    """Walk every unit an hour along its route, and move in those that arrive."""
+    """Walk every unit an hour along its route, and move in those that arrive.
+    True when any unit arrived."""
     world_state = world_for(context)
     moved = context.session._units_with_move_order_this_turn
     arriving = []
@@ -193,7 +197,7 @@ def process_movement(context):
             unit["_current_province_id"] = province["id"]
             arriving.append(unit)
     if not arriving:
-        return
+        return False
 
     if not hasattr(context, "cached_unit_library"):
         context.cached_unit_library = queries.get_unit_library(context)
@@ -204,3 +208,4 @@ def process_movement(context):
             # Arrived, or the route was refused: start afresh toward the next province.
             unit.pop("move_target", None)
             unit.pop("move_progress", None)
+    return True

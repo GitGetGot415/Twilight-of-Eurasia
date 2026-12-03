@@ -2,7 +2,8 @@
 
 The map screen calls update_clock every frame. While the clock runs and the
 current speed's interval has passed, the next in-game hour of battle and
-movement runs (turn_processor.run_hour), on the main thread between frames.
+movement runs (turn_processor.run_hour), on the main thread between frames;
+at the fastest speed, as many hours as fit in FAST_HOURS_MS.
 The last hour of a day runs on a background thread together with the next
 day's start (turn_processor.run_day), and the map keeps drawing; the clock
 waits for it before the next hour.
@@ -19,11 +20,13 @@ from map_logic.system32.time_handler import HOURS_PER_DAY
 
 import traceback
 
-# Real seconds per in-game hour at each speed; the fastest runs an hour every
-# frame. A day's start adds about a second, and a turn's first day several.
+# Real seconds per in-game hour at each speed; the fastest runs as many hours
+# as fit in FAST_HOURS_MS every frame. A day's start adds about a second, and
+# a turn's first day several.
 SECONDS_PER_HOUR = {1: 0.25, 2: 0.12, 3: 0.06, 4: 0.03, 5: 0.0}
 SPEEDS = tuple(SECONDS_PER_HOUR)
 MAP_REFRESH_MS = 250
+FAST_HOURS_MS = 8
 
 
 def can_run(context):
@@ -51,6 +54,8 @@ def update_clock(context):
     session_state = session_for(context)
     if session_state.day_done:
         _finish_day(context)
+        # Finishing a day is a frame's work already; the next hour waits a frame.
+        return
     now = pygame.time.get_ticks()
     if (session_state.hours_unshown is not None
             and (session_state.clock_paused or now - session_state.map_refreshed_at >= MAP_REFRESH_MS)):
@@ -65,18 +70,24 @@ def update_clock(context):
     if now - session_state.hour_started_at < SECONDS_PER_HOUR[session_state.clock_speed] * 1000:
         return
     session_state.hour_started_at = now
-    if world_for(context).time_manager.hour < HOURS_PER_DAY - 1:
-        # world_busy keeps captures from painting the map one province at a
-        # time; _show_hours redraws the changed layers.
-        session_state.world_busy = True
-        try:
-            changed, units_changed = turn_processor.run_hour(context)
-        finally:
-            session_state.world_busy = False
-        if changed or units_changed:
-            unshown = session_state.hours_unshown or []
-            session_state.hours_unshown = unshown + changed
-        return
+    time_manager = world_for(context).time_manager
+    if time_manager.hour < HOURS_PER_DAY - 1:
+        fastest = SECONDS_PER_HOUR[session_state.clock_speed] == 0
+        while True:
+            # world_busy keeps captures from painting the map one province at a
+            # time; _show_hours redraws the changed layers.
+            session_state.world_busy = True
+            try:
+                changed, units_changed = turn_processor.run_hour(context)
+            finally:
+                session_state.world_busy = False
+            if changed or units_changed:
+                unshown = session_state.hours_unshown or []
+                session_state.hours_unshown = unshown + changed
+            # The day's last hour runs with the day, on the next frame.
+            if (not fastest or time_manager.hour >= HOURS_PER_DAY - 1
+                    or pygame.time.get_ticks() - now >= FAST_HOURS_MS):
+                return
     # The day redraws everything the hours changed.
     session_state.hours_unshown = None
     session_state.day_running = True
@@ -95,12 +106,10 @@ def _show_hours(context, now):
 async def _run_day(context):
     """Background body of a day: the simulation, then the map layers it changed."""
     session_state = session_for(context)
-    time_manager = world_for(context).time_manager
     try:
-        turn = time_manager.total_turns
         await turn_processor.run_day(context)
         session_state.world_busy = False
-        context.rebuild_map_layers_after_day(time_manager.total_turns != turn)
+        context.rebuild_map_layers_after_day()
     except Exception:
         session_state.thread_error = traceback.format_exc()
         print(f"BACKGROUND CRASH CAUGHT:\n{session_state.thread_error}")
