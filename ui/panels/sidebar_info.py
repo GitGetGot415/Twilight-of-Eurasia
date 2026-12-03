@@ -6,7 +6,7 @@ import data.constants as c
 from data import queries
 from ui.bars import ui_bars
 from ui.panels import dock
-from ui.widgets.ui_elements import ICON_SPEED, RESOURCE_ICONS, draw_bombardment_stats, draw_combat_stats, draw_icon_row
+from ui.widgets.ui_elements import draw_bombardment_stats, draw_combat_stats
 from ui.widgets import flag_icons
 from ui.widgets.text_utils import fit_text
 from map_logic.system32 import combat_rules
@@ -23,8 +23,6 @@ SIDEBAR_SCROLL_STEP = c.SCROLL_STEP
 # LAYOUT
 # ==========================================
 
-SUPPLY_HIGHLIGHT_COLOR = (158, 58, 104, 160)
-FUEL_HIGHLIGHT_COLOR = (102, 61, 166, 160)
 CARGO_HIGHLIGHT_COLOR = (170, 42, 42, 160)
 DETAIL_HIGHLIGHT_PADDING = 4
 DETAIL_HIGHLIGHT_RIGHT_INSET = 10
@@ -67,32 +65,6 @@ def unit_roster_row(profile, province, nation_data, is_combat, *, library=None):
     }
 
 
-def format_supply_percentage(fraction):
-    percent = f"{fraction:.0%}"
-    return "<100%" if fraction < 1 and percent == "100%" else percent
-
-
-def unit_fuel_readout(unit, fuel, speed, library, nation_data):
-    if queries.get_live_unit_upkeep(unit, library, nation_data)["fuel"] > 0:
-        return format_supply_percentage(fuel), speed - unit.get("speed", c.DEFAULT_UNIT_SPD)
-    return None
-
-
-def unit_supply_shortage_details(unit, status, speed, library, nation_data):
-    """Supply and fuel details shown when visible coverage falls short."""
-    details = {}
-    if status is None:
-        return details
-    manpower, materials, fuel = status.fractions
-    if manpower < 1 or materials < 1:
-        entries = ((RESOURCE_ICONS["manpower"], format_supply_percentage(manpower)),
-                   (RESOURCE_ICONS["materials"], format_supply_percentage(materials)))
-        details["supply"] = f"Supply {format_supply_percentage(status.readiness)}   ", entries
-    if fuel < 1 and (fuel_readout := unit_fuel_readout(unit, fuel, speed, library, nation_data)):
-        details["fuel"] = fuel_readout
-    return details
-
-
 def prepare_unit_roster(map_screen, province):
     """Cache one province's ground battle and stats at a selection/state boundary."""
     units = queries.filter_visible_units(
@@ -101,17 +73,13 @@ def prepare_unit_roster(map_screen, province):
     battle = combat_rules.build_battle(
         [units], map_screen.world.nation_data, terrain=province.get("terrain"), tiles=(province,))
     rows = {}
-    supply = queries.presentation_supply(map_screen)
     library = queries.get_unit_library(map_screen)
-    with queries.combat_supply(supply):
-        for unit in units:
-            profile = battle.profiles.get(id(unit), unit)
-            row = rows[id(unit)] = unit_roster_row(profile, province, map_screen.world.nation_data, is_combat, library=library)
-            if cargo := unit.get("air_cargo"):
-                row["cargo"] = [(member.get("custom_name") or queries.get_condensed_unit_name(member["type"], library, context=map_screen),
-                                 queries.format_health_percent(member)) for member in cargo]
-            status = queries.unit_supply_status(supply, unit)
-            row.update(unit_supply_shortage_details(unit, status, row["speed"], library, map_screen.world.nation_data))
+    for unit in units:
+        profile = battle.profiles.get(id(unit), unit)
+        row = rows[id(unit)] = unit_roster_row(profile, province, map_screen.world.nation_data, is_combat, library=library)
+        if cargo := unit.get("air_cargo"):
+            row["cargo"] = [(member.get("custom_name") or queries.get_condensed_unit_name(member["type"], library, context=map_screen),
+                             queries.format_health_percent(member)) for member in cargo]
     # Standalone UI fixtures may not have Map's presentation cache yet.
     cache = map_screen._unit_roster_cache
     if cache is None:
@@ -142,26 +110,9 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
     def draw_detail_lines(row, row_x, y):
         font = map_screen.small_font
         height = font.get_height()
-        icon_size = max(1, height - 2)
         end_y = y
         highlight_x = row_x - DETAIL_HIGHLIGHT_PADDING
         highlight_width = right_edge - DETAIL_HIGHLIGHT_RIGHT_INSET - highlight_x
-        supply = row.get("supply")
-        if supply:
-            label, entries = supply
-            ui_bars.draw_translucent_panel(surface, pygame.Rect(highlight_x, end_y, highlight_width, height), SUPPLY_HIGHLIGHT_COLOR)
-            draw_icon_row(surface, font, label, entries, row_x, end_y, c.UI_TEXT_BRIGHT, icon_size=icon_size)
-            end_y += height
-        fuel = row.get("fuel")
-        if fuel:
-            percent, speed_change = fuel
-            ui_bars.draw_translucent_panel(surface, pygame.Rect(highlight_x, end_y, highlight_width, height), FUEL_HIGHLIGHT_COLOR)
-            end_x = draw_icon_row(surface, font, "Fuel: ", ((RESOURCE_ICONS["fuel"], percent),),
-                                  row_x, end_y, c.UI_TEXT_BRIGHT, icon_size=icon_size)
-            if speed_change < 0:
-                draw_icon_row(surface, font, f"{speed_change:+g} ", ((ICON_SPEED, ""),),
-                              end_x, end_y, c.UI_TEXT_BRIGHT, icon_size=icon_size)
-            end_y += height
         for name, health in row.get("cargo", ()):
             ui_bars.draw_translucent_panel(surface, pygame.Rect(highlight_x, end_y, highlight_width, height), CARGO_HIGHLIGHT_COLOR)
             name_width = highlight_width - 2 * DETAIL_HIGHLIGHT_PADDING - font.size(f" {health}")[0]
@@ -232,7 +183,7 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
                 profile = row["profile"]
                 u_name = queries.get_condensed_unit_name(profile.get("type", "Unit"))
                 has_bombard = row["bombard"] is not None
-                detail_lines = sum(key in row for key in ("supply", "fuel")) + len(row.get("cargo", ()))
+                detail_lines = len(row.get("cargo", ()))
                 row_height = 20 + (18 if has_bombard else 0) + map_screen.small_font.get_height() * detail_lines
 
                 in_front = id(u) in engaged_ids

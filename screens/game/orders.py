@@ -2,7 +2,6 @@ import pygame
 import data.constants as c
 from ui.navigation.screen import Screen
 from ui.widgets.ui_elements import Button
-from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from data import queries
 from map_logic.actions import unit_actions
@@ -13,7 +12,7 @@ from ui.panels import army_panel
 from ui.panels.unit_commands import (
     UnitCommandControls, _AirMissionSelectScreen,
     PANEL_Y, PANEL_HEIGHT, PANEL_INSET, PANEL_BORDER_COLOR, SCROLLBAR_WIDTH,
-    UNIT_ROW_X_OFFSET, UNIT_ICON_SIZE, ACTION_START_OFFSET_X, MAP_CLICK_DRAG_THRESHOLD,
+    UNIT_ROW_X_OFFSET, ACTION_START_OFFSET_X, MAP_CLICK_DRAG_THRESHOLD,
     AIR_MISSION_CHOICES, AIR_MISSION_ICONS,
 )
 from screens.game import map_input
@@ -42,8 +41,6 @@ HEADER_HELP_OFFSET_Y = 151
 HEADER_HELP_LINE_GAP = 2
 LIST_TOP_OFFSET_Y = 185
 UNIT_TOOLTIP_TEXT_WIDTH = 380
-SUPPLY_WARNING_SIZE = UNIT_ICON_SIZE - 4
-SUPPLY_WARNING_ALPHA = 175
 
 TOP_BTN_GAP_X = 6
 BATCH_LABEL_INSET = 4
@@ -86,7 +83,6 @@ class Orders_Screen(UnitCommandControls, Screen):
         # every member.
         self._roster_rows = []
         self._row_portrait_tooltips = {}
-        self._row_icon_overlays = {}
         self._selected_display_records = []
         self._selected_display_ids = frozenset()
         self._panel_title_text = "ORDERS | MAP COMMAND"
@@ -617,7 +613,6 @@ class Orders_Screen(UnitCommandControls, Screen):
             for key, unit, _province, _index in rows
             if unit.get("owner") == player_country}
         self._row_portrait_tooltips = {}
-        self._row_icon_overlays = {}
         self._presentation_state = self._current_presentation_state()
 
         # Battle is deliberately a child of Orders.  Keep this available for
@@ -730,11 +725,6 @@ class Orders_Screen(UnitCommandControls, Screen):
                 self.elements.append(mission_button)
 
         tiny_font = fonts.get("tiny")
-        supply = queries.presentation_supply(self.map_screen)
-        unit_library = queries.get_unit_library(self.map_screen)
-        nation_data = self.map_screen.world.nation_data
-        warning = symbol_loader.get_symbol("Warning", zoom=1, alpha=SUPPLY_WARNING_ALPHA, style="classic",
-                                           fit_size=(SUPPLY_WARNING_SIZE, SUPPLY_WARNING_SIZE))
         for display_index, (row_key, unit, province, index) in enumerate(rows):
             row_y = self.panel_top + (display_index * self.row_height) + self.scroll.value
             row_rect = pygame.Rect(
@@ -747,10 +737,6 @@ class Orders_Screen(UnitCommandControls, Screen):
 
             self._cache_row_icon(row_key, unit)
             if self.unit_row_icons.get(row_key) is not None:
-                status = queries.unit_supply_status(supply, unit)
-                speed = queries.presentation_move_speed(self.map_screen, unit)
-                if warning is not None and sidebar_info.unit_supply_shortage_details(unit, status, speed, unit_library, nation_data):
-                    self._row_icon_overlays[row_key] = warning
                 lines = self._unit_portrait_tooltip_lines(row_key, unit, province)
                 self._row_portrait_tooltips[row_key] = tuple(
                     tiny_font.render(line, True, c.UI_TEXT_BRIGHT)
@@ -848,11 +834,8 @@ class Orders_Screen(UnitCommandControls, Screen):
         return lines
 
     def _unit_portrait_stat_lines(self, unit, province, nations, library, *, embarked=False):
-        map_screen = self.map_screen
-        supply = queries.presentation_supply(map_screen)
-        with queries.combat_supply(supply):
-            active = not embarked and queries.is_province_in_active_combat(province, nations)
-            stats = sidebar_info.unit_roster_row(unit, province, nations, active, library=library)
+        active = not embarked and queries.is_province_in_active_combat(province, nations)
+        stats = sidebar_info.unit_roster_row(unit, province, nations, active, library=library)
         hp, max_hp = self._unit_row_health(unit)
         lines = [f"HP {hp:,.0f} / {max_hp:,.0f}"]
         number = queries.format_number
@@ -863,21 +846,6 @@ class Orders_Screen(UnitCommandControls, Screen):
         if stats["bombard"] is not None:
             damage, attack_range = stats["bombard"]
             lines.append(f"Bombardment {number(damage)} | Range {number(attack_range)}")
-
-        if embarked:
-            lines.append("Supply: N/A (embarked)")
-            return lines
-
-        status = queries.unit_supply_status(supply, unit)
-        if status is not None:
-            percent = sidebar_info.format_supply_percentage
-            manpower, materials, fuel = status.fractions
-            lines.append(f"Supply {percent(status.readiness)} | Manpower {percent(manpower)} | Materials {percent(materials)}")
-            fuel_readout = sidebar_info.unit_fuel_readout(unit, fuel, stats["speed"], library, nations)
-            if fuel_readout:
-                fuel_percent, speed_change = fuel_readout
-                speed_note = f" | Speed {speed_change:+g}" if speed_change else ""
-                lines.append(f"Fuel: {fuel_percent}{speed_note}")
         return lines
 
     def _hovered_portrait_tooltip(self, position):
@@ -994,8 +962,7 @@ class Orders_Screen(UnitCommandControls, Screen):
                         self._draw_unit_row(
                             surface, row_key, unit, province, unit_index, y_pos, display_index,
                             owner_color, small_font, tiny_font,
-                            self.map_screen.is_unit_selected(unit),
-                            icon_overlay=self._row_icon_overlays.get(row_key))
+                            self.map_screen.is_unit_selected(unit))
 
         self.draw_list_scrollbar(
             surface, self.panel_rect.right - SCROLLBAR_WIDTH, self.panel_top,

@@ -115,8 +115,6 @@ def _apply_history_snapshot(save_meta, history, history_turn):
 
 
 def _clear_loaded_world(context):
-    context._supply_presentation = None
-    context._movement_speed_presentation = {}
     world_state = world_for(context)
     # Ensure no residual data from a previous map persists during the load
     replace_mapping(world_state, "map_data", {})

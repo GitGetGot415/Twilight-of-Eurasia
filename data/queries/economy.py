@@ -802,7 +802,7 @@ def group_yields(province, target, research, building_library, *, context=None, 
 
 
 class ProvinceProduction:
-    """Gross province output shared by national income and local supply."""
+    """Gross province output shared by national income and the province tooltips."""
 
     def __init__(self, nation_data, context):
         self.nation_data = nation_data
@@ -914,7 +914,7 @@ class ProvinceProduction:
             local_materials[key] = land_materials[key] + mat_delta
 
         # National base materials have no local source; spread their fuel across owned land
-        # and charge local supply only for local and conscription-attributed materials.
+        # and charge each province only for local and conscription-attributed materials.
         national_mat_share = max(0, gross_materials - fsum(local_materials.values())) / tile_count if gross_materials > 0 else 0
         conversions = {}
         for key, mat_amount in local_materials.items():

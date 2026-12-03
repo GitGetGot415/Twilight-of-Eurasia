@@ -14,11 +14,10 @@ The submodules are layered. A module imports only from modules earlier in this l
     unit_info       What a unit type is: names, groups, research requirements, tiers, and aircraft classification.
     combat_state    Where combat is taking place and which units a nation can see.
     movement_access Whether a unit class may enter a tile, before path-finding.
-    units           Unit instances: stats refresh, owner changes, health loss, bombardment, and view filters.
+    units           Unit instances: stats refresh, owner changes, health loss, bombardment, movement speed, and view filters.
     air             Aircraft rules: missions, ranges, transport cargo, air drops, and ground-combat interaction.
     tech            Technology and research queries, unit unlock lookups, and research-edit previews.
     economy         Resources, costs, production output, administrative actions, and economy projections.
-    supply          Connected province production and unit supply.
     forts           Fort levels, fort defense bonuses, and fort damage.
     movement        Unit move steps, path-finding, and air move orders.
     strength        Military and economic strength, attacker ranking, and combat predictions.
@@ -61,7 +60,6 @@ from data.queries.units import *
 from data.queries.air import *
 from data.queries.tech import *
 from data.queries.economy import *
-from data.queries.supply import *
 from data.queries.forts import *
 from data.queries.movement import *
 from data.queries.strength import *

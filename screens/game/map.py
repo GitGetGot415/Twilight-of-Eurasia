@@ -113,7 +113,6 @@ class Map(StateAccess, Screen):
             ui_info_popup.prepare_relation_indicators(self)
 
     def on_enter(self, app, previous):
-        queries.prepare_presentation_supply(self)
         self.refresh_ui()
         self._resource_hud_economy_key = None
         self._refresh_resource_hud_economy()
@@ -241,8 +240,6 @@ class Map(StateAccess, Screen):
         self.session.hours_unshown = None
         # Clicks and key presses held back while a day changes the world.
         self.held_events = []
-        # Supply as it stood when the day began, for the day's hours (turn_processor).
-        self.day_supply = None
         # Map layers not redrawn since the world last changed (see rebuild_map_layers_after_day).
         self.stale_map_layers = set()
 
@@ -737,21 +734,17 @@ class Map(StateAccess, Screen):
     }
     ALL_MAP_LAYERS = tuple(MAP_LAYER_REFRESHERS)
 
-    def invalidate_map_presentation_cache(self, supply=True):
+    def invalidate_map_presentation_cache(self):
         """Discard state-derived map presentation after a player/world change.
 
         Rendering remains free to position cached pixels as the camera moves,
         but it must not derive combat forecasts or rescale an unchanged map
         layer during a planning turn.  State-changing UI actions and visual
         layer refreshes converge here so their caches cannot drift apart.
-        A day's end passes supply=False: the day's thread already prepared
-        the supply view.
         """
         # Lightweight map doubles may not initialize hover presentation state.
         if hasattr(self, "_tooltip_building_stamp"):
             tooltip.prepare_building_yields(self)
-        if supply:
-            queries.prepare_presentation_supply(self)
         self._economy_revision += 1
         self.invalidate_unit_presentation()
         map_renderer.clear_viewport_scale_cache(self)
@@ -764,8 +757,8 @@ class Map(StateAccess, Screen):
 
     def invalidate_unit_presentation(self):
         """The part of invalidate_map_presentation_cache that an hour of battle
-        and movement changes: where units stand and how they fare. Supply and
-        building yields wait for the day."""
+        and movement changes: where units stand and how they fare. Building
+        yields wait for the day."""
         self._presentation_cache_revision = (
             self._presentation_cache_revision + 1)
         self._combat_bubble_records_cache = None
@@ -796,7 +789,7 @@ class Map(StateAccess, Screen):
 
         For a sequence of one-layer steps that yield frames between them, such
         as the turn-end refresh: invalidate_map_presentation_cache re-derives
-        supply, armies and the selected roster from game state, so running it
+        armies and the selected roster from game state, so running it
         once before the first step gives what running it before every step
         gave. Each step still drops the scaled pixels a frame may have cached
         from the old image.

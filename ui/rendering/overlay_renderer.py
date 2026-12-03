@@ -375,8 +375,7 @@ def combat_bubble_records(map_screen):
             province, map_screen.world.nation_data) or any(
             id(unit) not in current_unit_ids and queries.unit_attacks_across(map_screen, unit, province)
             for unit in sides[0])
-        with queries.combat_supply(queries.presentation_supply(map_screen)):
-            combat_estimate = _simulate_combat(sides, map_screen.world.nation_data, province=province)
+        combat_estimate = _simulate_combat(sides, map_screen.world.nation_data, province=province)
         information_available = _combat_information_available(
             map_screen, province["id"])
         winner_nation = combat_estimate["winner_nation"]

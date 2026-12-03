@@ -75,10 +75,7 @@ def _resolve_hour(context):
     for prov in world_state.owner_changes:
         prov["_turn_start_owner"] = prov.get("owner", "Unclaimed")
     world_state.owner_changes.clear()
-    if context.day_supply is None:
-        context.day_supply = queries.freeze_combat_supply(context)
-    with queries.combat_supply(context.day_supply):
-        return _hour_step(context)
+    return _hour_step(context)
 
 
 async def run_rest_of_day(context):
@@ -96,7 +93,7 @@ async def run_day(context):
     every AI nation on a day that starts a turn (every days_per_turn days),
     only those at war otherwise. On a turn's first day the rest of the old turn
     runs as well: the AI's diplomacy, research, focus and construction choices,
-    scripted events, diplomacy, production queues, attrition, the economy,
+    scripted events, diplomacy, production queues, the economy,
     research and focuses. Their rates and timers all count turns. War goals
     are justified, and beaten countries capitulate, day by day.
 
@@ -275,12 +272,9 @@ async def _resolve_day(context, new_turn):
         economy_processor.process_queues(context)
         await asyncio.sleep(0)
 
-    # Supply stays as it is now through the day's hours.
-    context.day_supply = queries.freeze_combat_supply(context)
-    with queries.combat_supply(context.day_supply):
-        air_processor.process_air_orders(context)
-        combat_processor.process_bombardments(context)
-        combat_processor.check_for_post_combat_captures(context)
+    air_processor.process_air_orders(context)
+    combat_processor.process_bombardments(context)
+    combat_processor.check_for_post_combat_captures(context)
     await asyncio.sleep(0)
 
     # Exile any units left standing on foreign soil without a legal right to be there
@@ -304,8 +298,6 @@ async def _resolve_day(context, new_turn):
     movement_processor.process_dead_nations(context)
     actions.tick_day(context)
     peace.check_capitulations(context)
-    if new_turn:
-        queries.apply_supply_attrition(context)
     # Disbands, combat losses, captures, and nation death can all change the
     # set of live units.  Armies are organizational metadata, so prune their
     # membership only after authoritative turn resolution has settled.

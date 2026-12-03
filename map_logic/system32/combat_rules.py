@@ -751,7 +751,7 @@ def effective_damage_multiplier(unit, nation_data=None, *, province=None):
                          else owner in province.get("cores", ()))
         national *= c.CORE_TERRITORY_DAMAGE if own_territory else c.NON_CORE_TERRITORY_DAMAGE
     health = health_damage_multiplier(unit, nation_data)
-    return health * national * queries.unit_supply_multiplier(unit)
+    return health * national
 
 
 def battle_tile(battle, side):
