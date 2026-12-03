@@ -4,8 +4,7 @@ Disk history uses compact JSON and compares two compressed representations.
 The writer stores full snapshots or snapshot changes, whichever is smaller.
 A list change can carry an offset when entries were inserted at its front.
 Reading restores independent full snapshots for all existing callers.
-Legacy full snapshots remain supported in plain and compressed files.
-Use read for history files. It prefers the compressed file.
+Use read for history files.
 Use read_turn_dates for the menu. It does not retain full snapshots.
 Buffered text writes avoid json.dump's many small writes.
 """
@@ -19,16 +18,8 @@ import tempfile
 
 import data.constants as c
 
-#: The compressed form is written; the plain form is only ever read, for saves
-#: made before compression existed.
 GZ_NAME = "history.json.gz"
-PLAIN_NAME = "history.json"
 DELTA_FORMAT = "gd5-history-delta-v1"
-
-
-def dump_text(obj, indent=None):
-    """Serialize in one buffered write rather than json.dump's many small ones."""
-    return json.dumps(obj, indent=indent)
 
 
 def dump_compact_text(obj):
@@ -166,7 +157,7 @@ def _restore_delta(previous, delta):
         return result
     if operation == "list" and len(delta) in (3, 4) and isinstance(previous, list):
         # The optional offset means current[index] is compared with
-        # previous[index - offset]. Older files have no offset.
+        # previous[index - offset]. Without one it is zero.
         length, changes = delta[1:3]
         offset = delta[3] if len(delta) == 4 else 0
         if (type(length) is not int or length < 0 or type(offset) is not int
@@ -184,16 +175,6 @@ def _restore_delta(previous, delta):
             result[index] = _restore_delta(result[index], change)
         return result
     raise ValueError("invalid history delta operation")
-
-
-def encode_history(history):
-    """Store one initial snapshot and the changes for each later turn."""
-    previous = None
-    turns = []
-    for turn, snapshot in history.items():
-        turns.append([str(turn), _snapshot_delta(previous, snapshot)])
-        previous = snapshot
-    return {"_history_format": DELTA_FORMAT, "turns": turns}
 
 
 def decode_history(payload, *, dates_only=False):
@@ -231,7 +212,7 @@ def decode_history(payload, *, dates_only=False):
             history[turn] = snapshot.get("date_str", f"Turn {turn}")
             previous = snapshot
         else:
-            # Timeline edits or save migrations must not change another turn.
+            # Timeline edits must not change another turn.
             previous = history[turn] = copy.deepcopy(snapshot)
     return history
 
@@ -282,42 +263,22 @@ def _write_compressed_history(save_path, history):
     return target
 
 
-def write(save_path, history, compress=True):
-    """Writes the history into `save_path`, returning the file actually written.
+def write(save_path, history):
+    """Writes the history into `save_path`, returning the file written.
 
-    Removes the other form so a folder never holds a stale plain history beside
-    a fresh compressed one -- `read` prefers the compressed file, and a leftover
-    would otherwise sit there confusing anyone looking at the folder. Empty
-    history has no timeline to preserve, so it is represented by no file.
+    Empty history has no timeline to preserve, so it is represented by no file.
     """
     if not history:
-        for filename in (GZ_NAME, PLAIN_NAME):
-            try:
-                os.remove(os.path.join(save_path, filename))
-            except FileNotFoundError:
-                pass
-        return None
-
-    if compress:
-        target = _write_compressed_history(save_path, history)
-        stale = os.path.join(save_path, PLAIN_NAME)
-    else:
-        payload = dump_text(encode_history(history), indent=c.HISTORY_INDENT)
-        target, stale = os.path.join(save_path, PLAIN_NAME), os.path.join(save_path, GZ_NAME)
-        with open(target, "w") as f:
-            f.write(payload)
-
-    if os.path.exists(stale):
         try:
-            os.remove(stale)
-        except OSError:
-            pass  # A stale file is untidy, not a failed save.
-
-    return target
+            os.remove(os.path.join(save_path, GZ_NAME))
+        except FileNotFoundError:
+            pass
+        return None
+    return _write_compressed_history(save_path, history)
 
 
 def read(load_path):
-    """Load independent full snapshots, compressed or plain."""
+    """Load independent full snapshots."""
     return _read(load_path, dates_only=False)
 
 
@@ -332,21 +293,13 @@ def _read(load_path, *, dates_only):
     A corrupt or unreadable history costs the timeline, not the save, so this
     reports and returns empty rather than raising into the load path.
     """
-    gz_path = os.path.join(load_path, GZ_NAME)
-    plain_path = os.path.join(load_path, PLAIN_NAME)
-
-    for path, opener in ((gz_path, lambda p: gzip.open(p, "rt", encoding="utf-8")),
-                         (plain_path, lambda p: open(p, "r", encoding="utf-8"))):
-        if not os.path.exists(path):
-            continue
-        try:
-            with opener(path) as f:
-                payload = json.load(f)
-            return decode_history(payload, dates_only=dates_only)
-        except (OSError, EOFError, UnicodeError, ValueError) as e:
-            print(f"Error loading {os.path.basename(path)}: {e}")
-            # A partially written compressed file should not hide a valid
-            # legacy history.json beside it.  Try the next supported format.
-            continue
-
-    return {}
+    path = os.path.join(load_path, GZ_NAME)
+    if not os.path.exists(path):
+        return {}
+    try:
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            payload = json.load(f)
+        return decode_history(payload, dates_only=dates_only)
+    except (OSError, EOFError, UnicodeError, ValueError) as e:
+        print(f"Error loading {os.path.basename(path)}: {e}")
+        return {}

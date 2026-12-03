@@ -185,30 +185,6 @@ def promote(context, faction, world=None):
     return heir
 
 
-def repair_leaderless_factions(context, world=None):
-    """Give every surviving faction exactly one leader.
-
-    A normal turn calls :func:`tick`, which repairs an orphaned chair before it
-    measures challenges.  Saves, however, are playable before their first turn
-    and older/edited saves can contain a faction with no leader at all.  Repair
-    those immediately after loading as well, so the diplomacy UI never has to
-    guess whether a member is a puppet merely because there is no chair to
-    challenge.
-
-    Returns the factions whose roster changed.  The deterministic order keeps
-    load migration stable when several old factions need repair at once.
-    """
-    world_state = world_for(context)
-    nation_data = world_state.nation_data
-    factions = queries.get_faction_names(nation_data)
-    repaired = []
-    for faction in factions:
-        if not queries.get_faction_leader(faction, nation_data):
-            promote(context, faction, world)
-            repaired.append(faction)
-    return repaired
-
-
 def tick(context, world=None):
     """Ages every member's claim on its faction's leadership by one turn.
 

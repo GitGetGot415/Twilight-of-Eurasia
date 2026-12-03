@@ -1,5 +1,4 @@
 {
-  "version": "v53",
   "generated_at": "2026-12-01T22:51:27.236587",
   "date": {
     "day": 15,
@@ -9,7 +8,6 @@
   },
   "loop_map": true,
   "player_country": "Editor",
-  "tactical_player_unit_id": null,
   "scenario_settings": {
     "fog_of_war": true,
     "casus_belli_required": true,

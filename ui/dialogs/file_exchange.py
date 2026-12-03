@@ -1,11 +1,9 @@
 """Export and import helpers that ask the player for a file and report the result."""
 
-import json
 import os
 import zipfile
 import pygame
 from pathlib import Path
-from data.map import history_io
 from data.platform import downloads_dir
 from data.queries.files import extract_and_flatten_zip, read_saved_content_summary
 from ui import dialogs
@@ -81,33 +79,11 @@ def export_file(file_name, produce, *, game_state=None):
     return choose_save_destination(default_path, export, game_state=game_state, title="Export File")
 
 
-def _readable_json_payload(file_path):
-    """Return a pretty JSON export payload, or ``None`` for other/unreadable files.
-
-    Existing scenarios and saves may still contain compact JSON. Formatting the
-    entry while building the ZIP makes those exports readable too, without
-    rewriting the user's source folder just to change whitespace.
-    """
-    # Current histories are gzip files. Leave legacy plain history.json alone
-    # so exporting an old, potentially very large timeline stays streaming and
-    # does not require loading the whole history just to change whitespace.
-    if (not file_path.lower().endswith(".json")
-            or os.path.basename(file_path).lower() == "history.json"):
-        return None
-    try:
-        with open(file_path, "r", encoding="utf-8") as file:
-            value = json.load(file)
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        return None
-    return history_io.dump_save_text(value).encode("utf-8")
-
-
 def export_dir_as_zip(source_dir, zip_name, *, game_state=None):
     """Zips a folder and sends it to the user.
 
     Counterpart to extract_and_flatten_zip, and the single implementation
-    behind every "Export" button (saves, scenarios). JSON entries are formatted
-    in the archive so older compact saves are readable too.
+    behind every "Export" button (saves, scenarios).
     """
     def zip_it(dest_path):
         destination = os.path.realpath(dest_path)
@@ -117,12 +93,7 @@ def export_dir_as_zip(source_dir, zip_name, *, game_state=None):
                     full = os.path.join(root_dir, file)
                     if os.path.realpath(full) == destination:
                         continue
-                    archive_name = os.path.relpath(full, source_dir)
-                    readable_json = _readable_json_payload(full)
-                    if readable_json is None:
-                        zipf.write(full, archive_name)
-                    else:
-                        zipf.writestr(archive_name, readable_json)
+                    zipf.write(full, os.path.relpath(full, source_dir))
 
     return export_file(zip_name, zip_it, game_state=game_state)
 

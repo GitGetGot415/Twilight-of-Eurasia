@@ -10,14 +10,11 @@ from data.io import country_io, starting_defaults
 import data.constants as c
 from data import queries
 from data.map import history_io
-from data.map.map_cache import OPTIONAL_LAYER_FILES
 from data.platform import LoadingSteps
 
 from data.runtime_rules import rebuild
-from map_logic.system32 import unit_events, movement_processor
-from map_logic.diplomacy import (diplomacy_events, diplomacy_lifecycle, faction_records,
-                                 faction_leadership, treaty_effects, war_actions)
-from map_logic.territory import ownership
+from map_logic.system32 import unit_events
+from map_logic.diplomacy import diplomacy_events, diplomacy_lifecycle, faction_records
 from map_logic import focus_trees
 
 # Each yield in _load_map_asset_steps starts one stage. Keep these totals with that pipeline.
@@ -48,10 +45,8 @@ def read_save_files(load_path):
     """Read meta.json, map_data.json, and the history of one save folder.
 
     Return (save_meta, map_data, history). save_meta is None for a map without
-    meta.json. The files are not converted. See migrations.upgrade_save.
+    meta.json.
     """
-    # Prefers the compressed form, falls back to the plain history.json that
-    # every save made before compression still carries.
     return _read_save_metadata(load_path), _read_saved_provinces(load_path), history_io.read(load_path)
 
 
@@ -86,14 +81,6 @@ def _saved_player_view(save_meta):
     return save_meta.get("player_country", "None")
 
 
-def _repair_province(province, building_library):
-    """Give a loaded province its queue lists and keep valid buildings."""
-    province.setdefault("unit_queue", [])
-    province.setdefault("building_queue", [])
-    province["buildings"] = [name for name in province.get("buildings", []) if name in building_library]
-    resources = province.get("resources", {})
-    province["resources"] = resources if isinstance(resources, dict) else {}
-
 def _load_default_images(context, *, scrub_images=True):
     """Helper to ensure image data keys exist."""
     os.makedirs(c.FLAGS_DIR, exist_ok=True)
@@ -117,29 +104,14 @@ def _apply_history_snapshot(save_meta, history, history_turn):
         return False
 
     snap = history[turn_key]
-    if not isinstance(snap, dict):
-        return False
 
     # Keep the selected turn immutable.  Loading a snapshot adds defaults and
     # may later resolve a turn, so sharing these objects with history would
     # silently rewrite the timeline that the player selected.
-    if isinstance(snap.get("nation_data"), dict):
-        save_meta["nation_data"] = copy.deepcopy(snap["nation_data"])
-    if isinstance(snap.get("provinces"), dict):
-        save_meta["provinces"] = copy.deepcopy(snap["provinces"])
-    if "script_variables" in snap:
-        save_meta["script_variables"] = copy.deepcopy(snap["script_variables"])
-    if "factions" in snap:
-        save_meta["factions"] = copy.deepcopy(snap["factions"])
-    else:
-        save_meta.pop("factions", None)
-
-    if "date" not in save_meta:
-        save_meta["date"] = {}
-    save_meta["date"]["day"] = snap.get("day", save_meta["date"].get("day", 1))
-    save_meta["date"]["month"] = snap.get("month", save_meta["date"].get("month", 0))
-    save_meta["date"]["year"] = snap.get("year", save_meta["date"].get("year", c.START_YEAR))
-    save_meta["date"]["total_turns"] = int(history_turn)
+    for key in ("nation_data", "provinces", "script_variables", "factions"):
+        save_meta[key] = copy.deepcopy(snap[key])
+    save_meta["date"] = {"day": snap["day"], "month": snap["month"], "year": snap["year"],
+                         "total_turns": int(history_turn)}
 
     # Branch the timeline by discarding future turns, as before.
     keys_to_delete = [key for key in history if int(key) > int(history_turn)]
@@ -152,7 +124,6 @@ def _clear_loaded_world(context):
     context._supply_presentation = None
     context._movement_speed_presentation = {}
     world_state = world_for(context)
-    session_state = session_for(context)
     # Ensure no residual data from a previous map persists during the load
     replace_mapping(world_state, "map_data", {})
     replace_mapping(world_state, "id_to_province", {})
@@ -220,17 +191,9 @@ def _load_map_images(context, load_path, load_presentation):
         world_state.map_w, world_state.map_h = context.id_map.get_size()
         context.min_zoom = (c.SCREEN_HEIGHT - 120) / world_state.map_h
 
-        try:
-            context.political_map = pygame.image.load(
-                os.path.join(load_path, OPTIONAL_LAYER_FILES["political"])).convert()
-        except Exception:
-            context.political_map = pygame.image.load(os.path.join(load_path, "id_map.png")).convert()
-
-        try:
-            context.cores_map = pygame.image.load(
-                os.path.join(load_path, OPTIONAL_LAYER_FILES["cores"])).convert()
-        except Exception:
-            context.cores_map = context.id_map.copy()
+        # The political and cores layers are drawn from map data after loading.
+        context.political_map = context.id_map.copy()
+        context.cores_map = context.id_map.copy()
 
     else:
         with open(os.path.join(load_path, "id_map.png"), "rb") as stream:
@@ -270,19 +233,7 @@ def _apply_saved_scenario_settings(context, save_meta):
                 world_state.scenario_settings["base_days_per_turn"] = save_meta["scenario_settings"]["base_days_per_turn"]
             if "force_time_appropriate_research" in save_meta["scenario_settings"]:
                 world_state.scenario_settings["force_time_appropriate_research"] = save_meta["scenario_settings"]["force_time_appropriate_research"]
-    elif save_meta and not session_state.selection_mode:
-        # Saves from before scenario settings must not inherit new range or building preferences.
-        for key in ("unit_range_overrides", "building_stat_overrides", queries.MAP_DEFAULTS_KEY):
-            world_state.scenario_settings.pop(key, None)
     _apply_map_defaults(context, (save_meta or {}).get("scenario_settings"))
-
-    # Base maps and older scenarios may not have stored this setting yet. Add
-    # the effective default to the live settings so an editor save writes it
-    # explicitly to the new map's meta.json.
-    world_state.scenario_settings.setdefault(
-        "force_time_appropriate_research",
-        c.DEFAULT_FORCE_TIME_APPROPRIATE_RESEARCH,
-    )
 
 
 def _load_nation_records(context, save_meta, disabled_tech_keys):
@@ -293,9 +244,7 @@ def _load_nation_records(context, save_meta, disabled_tech_keys):
     else:
         # Fallback to default starting data
         replace_mapping(world_state, "nation_data", {})
-    # Restore empty template references and retain the legacy missing-field/
-    # research migration through one shared path. Editor countries remain
-    # fully available even when their saved records contain no duplicated data.
+    # Empty saved records refer to the shared country catalog.
     queries.merge_country_templates(world_state.nation_data)
 
     # including the countries' political and economic positions.
@@ -337,16 +286,15 @@ def _restore_session_properties(context, save_meta):
     # --- 4. Set Player/Map Properties ---
     if save_meta:
         session_state.player_country = _saved_player_view(save_meta)
-        world_state.loop_map = save_meta.get("loop_map", False)
-        world_state.default_research = save_meta.get("default_research", None)
-        world_state.script_variables = save_meta.get("script_variables", [])
-        # Saves written before global rules existed have none.
-        world_state.global_rules = save_meta.get("global_rules", [])
+        world_state.loop_map = save_meta["loop_map"]
+        world_state.default_research = save_meta["default_research"]
+        world_state.script_variables = save_meta["script_variables"]
+        world_state.global_rules = save_meta["global_rules"]
 
         world_state.time_manager = TimeHandler(start_year=save_meta["date"]["year"])
         world_state.time_manager.day = save_meta["date"]["day"]
         world_state.time_manager.month_index = save_meta["date"]["month"]
-        world_state.time_manager.total_turns = save_meta["date"].get("total_turns", 0)
+        world_state.time_manager.total_turns = save_meta["date"]["total_turns"]
     else:
         session_state.player_country = "None"
         world_state.loop_map = True
@@ -367,11 +315,9 @@ def _load_provinces(context, raw_map_data, save_meta, disabled_units):
     world_state = world_for(context)
     # --- 5. Province Processing ---
     replace_mapping(world_state, "raw_json_data", raw_map_data)
-    bldg_lib = queries.get_building_library(context)
 
-    # Older saves kept mutable province values in meta.json. New saves store
-    # those values directly in map_data.json; this overlay remains for old saves
-    # and history snapshots that still include a per-turn province block.
+    # Saves store province state in map_data.json. A history snapshot carries
+    # its turn's province state, which goes over it.
     if save_meta and "provinces" in save_meta:
         queries.overlay_saved_province_data(
             world_state.raw_json_data, save_meta["provinces"])
@@ -384,7 +330,6 @@ def _load_provinces(context, raw_map_data, save_meta, disabled_units):
         v["cores"] = v.get("cores", [])
         # Remove disabled units from provinces and transport cargo.
         queries.remove_units_of_families(v, disabled_units)
-        _repair_province(v, bldg_lib)
 
         v["json_key"], v["map_color"] = k, color_tuple
 
@@ -392,10 +337,8 @@ def _load_provinces(context, raw_map_data, save_meta, disabled_units):
         world_state.id_to_province[v["id"]] = v
 
 
-def _repair_factions(context, save_meta):
+def _load_factions(context, save_meta):
     world_state = world_for(context)
-    session_state = session_for(context)
-    # --- REPAIR FACTION ROSTERS ---
     # Runs before the pre-war maps below, which are built off the rosters.
     diplomacy_lifecycle.normalize_diplomacy_channels(world_state.nation_data)
     if save_meta and "factions" in save_meta:
@@ -406,20 +349,6 @@ def _repair_factions(context, save_meta):
             or queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world_state.scenario_settings)):
         world_state.factions.clear()
         faction_records.project(context)
-
-    # A saved game can be written immediately after the last territorial
-    # faction member falls. Do not revive that exhausted bloc on load: without
-    # a member that owns land, its exiles have no path back into the world.
-    exhausted_factions = ownership.retire_exhausted_factions(context)
-    if exhausted_factions:
-        # Retiring a normal nation removes its diplomacy immediately; this
-        # completes the other half of ordinary cleanup for former exiles.
-        movement_processor.process_dead_nations(context)
-
-    # A faction needs a chair before any screen, peace negotiation, or AI can
-    # reason about it.  Turn processing heals this state too, but a loaded save
-    # must already be internally consistent before its first turn.
-    faction_leadership.repair_leaderless_factions(context)
 
     # Init Pre-War Maps for Factions starting at war
     for record in world_state.factions.values():
@@ -489,7 +418,6 @@ def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_pr
     # Units always take their stats from the active library.
     yield "Preparing Units..."
     queries.refresh_unit_stats(world_state.map_data, world_state.nation_data, unit_lib)
-    queries.normalize_air_orders(world_state.map_data)
     yield "Preparing Map Geometry..."
     if load_presentation:
         queries.build_air_geometry(context)
@@ -498,13 +426,7 @@ def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_pr
         queries.build_air_geometry(context, pygame.image.load(os.path.join(load_path, "id_map.png")))
 
     yield "Preparing Diplomacy..."
-    _repair_factions(context, save_meta)
-    if save_meta and not session_state.selection_mode:
-        active_nations = queries.get_politically_active_nations(world_state.map_data, world_state.nation_data)
-        war_actions.reconcile_retired_military_access(world_state.nation_data, active_nations)
-    treaty_effects.expire_obsolete_peace(world_state.nation_data)
-
-    queries.repair_spawned_territories(world_state.nation_data, world_state.map_data)
+    _load_factions(context, save_meta)
 
     # --- AUTO NAME STARTING UNITS ---
     unit_counters = {}
@@ -513,23 +435,16 @@ def _load_map_asset_steps(context, load_path, scenario_settings=None, *, load_pr
             if not unit.get("custom_name"):
                 unit["custom_name"] = queries.generate_unit_custom_name(unit, unit_counters, context=context)
 
-    # Army rosters are saved on countries while their members live in
-    # provinces.  Repair both ends together after every map load, including
-    # legacy maps which need persistent unit IDs generated for the first time.
-    queries.normalize_armies(world_state.nation_data, world_state.map_data)
-
     # --- FORCE TIME-APPROPRIATE RESEARCH ---
     # Only when actually starting a fresh game from a scenario (selection_mode) --
     # never on a save already in progress, where research has since moved on
-    # through normal play, and never on an editor load, which drives this itself
-    # (see research_screens.py / date_economy_screens.py) so manual per-nation
-    # edits between those triggers aren't clobbered on every re-open.
+    # through normal play.
     if session_state.selection_mode and queries.get_scenario_flag(
             "force_time_appropriate_research", c.DEFAULT_FORCE_TIME_APPROPRIATE_RESEARCH,
             world_state.scenario_settings):
         queries.apply_time_appropriate_research_to_map(context, world_state.time_manager.year)
 
-    # A new game starts with no world events. This runs after the load repairs
+    # A new game starts with no world events. This runs after the load steps
     # above, whose notes would otherwise be the new game's first news.
     if session_state.selection_mode:
         diplomacy_events.clear_global_events(world_state.nation_data)

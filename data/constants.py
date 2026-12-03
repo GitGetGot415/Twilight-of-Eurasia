@@ -1118,8 +1118,6 @@ STARTING_SONG_PATH = "data/json/starting_song.json"
 # ==========================================
 
 RECORD_HISTORY = True
-# Plain history exports use indentation. Compressed history uses compact JSON.
-HISTORY_INDENT = 4
 # Library files in data/json/ keep four-space indentation.
 LIBRARY_JSON_INDENT = 4
 # Save and map JSON (meta.json, map_data.json) indents nested dicts and

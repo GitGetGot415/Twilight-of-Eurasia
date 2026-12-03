@@ -44,9 +44,8 @@ def create_unit_dict(unit_type, owner, unit_library, nation_data=None):
 def ensure_unit_ids(map_data, nation_data=None):
     """Give every live unit one unique persistent ID and return the IDs added.
 
-    Old maps never had unit IDs.  This migration is intentionally tolerant of
-    malformed or duplicate values: the loaded map becomes safe before any
-    army roster can refer to it, and the repaired IDs are saved normally.
+    Tolerant of missing or duplicate values, so every unit has a usable ID
+    before any army roster can refer to it.
     """
     seen, added = set(), []
     groups = [units_with_air_cargo(province.get("units", []))
@@ -64,17 +63,6 @@ def ensure_unit_ids(map_data, nation_data=None):
                 added.append(unit_id)
             seen.add(unit_id)
     return added
-
-
-def repair_spawned_territories(nation_data, map_data):
-    """Restore missing starting territory lists for Integrated puppets.
-
-    Editor scenarios can create an Integrated puppet without this list, so this runs on every load.
-    """
-    for name, country in nation_data.items():
-        if country.get("puppet_type") == c.PUPPET_TYPE_INTEGRATED and "spawned_territories" not in country:
-            country["spawned_territories"] = [province["id"] for province in map_data.values()
-                                               if province.get("owner") == name]
 
 
 def _army_unit_ids_by_owner(map_data, *, controllable_only=False, nation_data=None):
@@ -122,7 +110,7 @@ def normalize_army_symbol(symbol):
 
 
 def normalize_army_symbol_color(color):
-    """Return a JSON-safe RGB army-emblem color, with a safe legacy default."""
+    """Return a JSON-safe RGB army-emblem color, with a safe default."""
     if (isinstance(color, (list, tuple)) and len(color) == 3
             and all(isinstance(channel, int) and not isinstance(channel, bool)
                     and 0 <= channel <= 255 for channel in color)):
@@ -131,7 +119,7 @@ def normalize_army_symbol_color(color):
 
 
 def normalize_army_symbol_rotation(rotation):
-    """Return a supported emblem rotation, defaulting old saves to upright."""
+    """Return a supported emblem rotation, defaulting to upright."""
     if (isinstance(rotation, int) and not isinstance(rotation, bool)
             and rotation in c.ARMY_SYMBOL_ROTATIONS):
         return rotation

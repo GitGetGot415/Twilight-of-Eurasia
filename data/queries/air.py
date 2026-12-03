@@ -7,19 +7,7 @@ import pygame
 from data.state_access import world_for
 from data.queries.geometry import is_water_province
 from data.queries.diplomacy import are_at_war
-from data.queries.unit_info import (
-    AIR_CONVERT_TURNS,
-    AIR_DEFAULT_PRIORITY,
-    AIR_INTERCEPTION_PRIORITIES,
-    AIR_ORDER_TYPES,
-    air_unit_stats,
-    is_air_transport,
-    is_air_unit,
-    province_for_order,
-    unit_display_domain,
-    unit_is_air_drop_recovering,
-    units_with_air_cargo,
-)
+from data.queries.unit_info import AIR_CONVERT_TURNS, AIR_DEFAULT_PRIORITY, AIR_INTERCEPTION_PRIORITIES, AIR_ORDER_TYPES, air_unit_stats, is_air_transport, is_air_unit, province_for_order, unit_display_domain, unit_is_air_drop_recovering
 from data.queries.combat_state import get_unit_combat_owner
 from data.queries.movement_access import _can_enter_owned_tile
 from data.queries.units import (
@@ -454,23 +442,3 @@ def prepare_aircraft_for_ground_combat(units, nation_data, opponents=None, on_la
             unit["order"] = {"type": "MOVE", "path": []}
 
 
-def normalize_air_orders(map_data):
-    """Repair saved recovery timers and aircraft orders. Old units need no recovery."""
-    for province in map_data.values():
-        for unit in units_with_air_cargo(province.get("units", [])):
-            order = unit.get("order")
-            if isinstance(order, dict) and order.get("type") == "AIR_DROP_RECOVERY":
-                if not unit_is_air_drop_recovering(unit):
-                    unit["order"] = {"type": "MOVE", "path": []}
-                continue
-            if not is_air_unit(unit) or not isinstance(order, dict):
-                continue
-            if isinstance(order.get("type"), str) and order["type"] in AIR_ORDER_TYPES:
-                order.setdefault("base_id", province["id"])
-                if order["type"] == "AIR_PATROL":
-                    order.setdefault("priority", AIR_DEFAULT_PRIORITY)
-            elif order.get("type") == "MOVE" and not air_unit_can_move_on_ground(unit):
-                order["path"] = []
-            elif order.get("type") == "CONVERT" and order.get("to") == "Truck":
-                unit["order"] = (air_conversion_order(unit) if province.get("is_coastal", False)
-                                 else {"type": "MOVE", "path": []})

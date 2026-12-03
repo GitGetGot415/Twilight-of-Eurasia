@@ -86,8 +86,7 @@ class Load_Game(ContentBrowserScreen):
 
         def show_turns(turn_dates):
             if not turn_dates:
-                has_file = any(os.path.exists(os.path.join(save_dir, name))
-                               for name in (history_io.GZ_NAME, history_io.PLAIN_NAME))
+                has_file = os.path.exists(os.path.join(save_dir, history_io.GZ_NAME))
                 dialogs.show_info("No History", "History file is empty." if has_file
                                          else "No history available for this save.")
                 return

@@ -6,7 +6,6 @@ from datetime import datetime
 import data.constants as c
 from data import queries
 from data.map import history_io
-from data.map.map_cache import remove_optional_layer_files
 
 
 async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None, geometry=None):
@@ -67,9 +66,7 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
         await asyncio.sleep(0)
 
         # Political and cores surfaces are derived from map/province data and
-        # regenerated during Map initialization. Remove stale cache files when
-        # overwriting an older save, and persist only the required map images.
-        remove_optional_layer_files(save_path)
+        # regenerated during Map initialization, so only these images are saved.
         pygame.image.save(self.terrain_map, os.path.join(save_path, "terrain.png"))
         pygame.image.save(id_map, os.path.join(save_path, "id_map.png"))
         self.session.progress["save"].completed = 5

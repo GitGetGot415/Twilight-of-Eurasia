@@ -36,7 +36,7 @@ def normalized_interesting_countries(value):
     return entries
 
 def merge_country_templates(nation_data):
-    """Restore catalog countries and add missing fields in place.
+    """Restore catalog countries in place.
 
     Empty save records are references to the shared country catalog. Filling
     them in place preserves the saved iteration order, including custom IDs,
@@ -52,41 +52,15 @@ def merge_country_templates(nation_data):
         if country not in nation_data:
             nation_data[country] = copy.deepcopy(template)
             continue
-        current = nation_data[country]
-        # SYNC FIX: Merge missing top-level and research keys from the base
-        # template so old saves immediately get new fields and tech keys.
-        for key, value in template.items():
-            if key not in current:
-                current[key] = copy.deepcopy(value)
-        if "research" in template:
-            research = current.setdefault("research", {})
-            for key, value in template["research"].items():
-                if key not in research:
-                    research[key] = copy.deepcopy(value)
+        if not nation_data[country]:
+            nation_data[country].update(copy.deepcopy(template))
     return nation_data
 
 
 def overlay_saved_province_data(map_data, saved_provinces):
-    """Apply legacy or history province overlays to their map-data records."""
-    malformed_resources = 0
+    """Apply a history snapshot's province state to its map-data records."""
     for json_key, saved_province in saved_provinces.items():
-        province = map_data.get(json_key)
-        if province is not None and saved_province:
-            if not isinstance(saved_province, dict):
-                continue
-            # A pre-fix history snapshot could contain resource names as a
-            # list: snapshot_history used a list copier on the resources dict.
-            # Do not replace a valid current resource mapping with that known
-            # malformed value.  There is no amount data to recover from it,
-            # but preserving the current mapping avoids silent resource loss.
-            overlay = copy.deepcopy(saved_province)
-            resources = overlay.get("resources")
-            if "resources" in overlay and not isinstance(resources, dict):
-                malformed_resources += 1
-                del overlay["resources"]
-            province.update(overlay)
-    if malformed_resources:
-        print(f"[WARN] Ignored malformed saved resources in {malformed_resources} province overlay(s).")
+        map_data[json_key].update(copy.deepcopy(saved_province))
 
 
 def build_saved_province_data(data):
@@ -211,13 +185,6 @@ def build_save_dict(context, *, include_provinces=True, compact_nations=False):
     session_state = session_for(context)
     from map_logic.system32 import unit_events
     scenario_settings = world_state.scenario_settings or {}
-    # Keep this setting explicit in every new save. Older base maps omit it,
-    # but their effective default is OFF and that default should survive the
-    # editor's copy/save path instead of disappearing from meta.json.
-    scenario_settings.setdefault(
-        "force_time_appropriate_research",
-        c.DEFAULT_FORCE_TIME_APPROPRIATE_RESEARCH,
-    )
 
     save_dict = {
         "generated_at": queries.datetime.now().isoformat(),
