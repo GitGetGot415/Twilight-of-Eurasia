@@ -108,7 +108,7 @@ class FactoryMap:
     def site_at(self, map_screen, position, left=0):
         """Resolve an accessible factory site from a label or its state footprint."""
         if self.label_view == self.view_key(map_screen, left):
-            for rect, site in self.label_hitboxes:
+            for rect, site in reversed(self.label_hitboxes):
                 if rect.collidepoint(position) and _show_site(map_screen, site):
                     return site
 
@@ -148,6 +148,11 @@ class FactoryMap:
     def draw_labels(self, map_screen, surface, viewport, hovered):
         self.label_view = self.view_key(map_screen, viewport.left)
         self.label_hitboxes.clear()
+        clip = viewport.clip(surface.get_clip())
+        if not clip:
+            return
+        target = surface.subsurface(clip)
+        search_area = clip.inflate(200, 100)
         world = map_screen.world
         offsets = (0, -world.map_w, world.map_w) if self.loop_map else (0,)
         hovered_state = (hovered or {}).get("state")
@@ -156,20 +161,18 @@ class FactoryMap:
                 continue
             for offset in offsets:
                 center = queries.world_to_screen(site["center"], map_screen, offset)
-                if not viewport.collidepoint(center):
+                if not search_area.collidepoint(center):
                     continue
                 civilian, military, queued, maximum = queries.get_factory_capacity(
                     map_screen, site["owner"], site)
                 label = _label(civilian + military, queued, maximum)
-                rect = label.get_rect(center=center)
-                if (not viewport.contains(rect)
-                        or any(rect.colliderect(previous.inflate(8, 6))
-                               for previous, _site in self.label_hitboxes)):
+                rect = label.get_rect(center=center).move(-clip.x, -clip.y)
+                visible_rect = target.blit(label, rect)
+                if not visible_rect:
                     continue
-                surface.blit(label, rect)
-                self.label_hitboxes.append((rect, site))
+                self.label_hitboxes.append((visible_rect.move(clip.topleft), site))
                 if site["state"] == hovered_state:
-                    pygame.draw.rect(surface, LABEL_HOVER_COLOR, rect, 2, border_radius=5)
+                    pygame.draw.rect(target, LABEL_HOVER_COLOR, rect, 2, border_radius=5)
 
 
 def for_map(map_screen):
