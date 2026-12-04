@@ -26,17 +26,20 @@ PROVINCE_BORDER_ZOOM = 2.0
 # Units and buildings appear from this zoom.
 OVERLAY_ZOOM = 1.0
 MIN_ZOOM, MAX_ZOOM = 0.1, 16.0
+# A right press that moves less than this many screen pixels is a click, not a pan.
+CLICK_SLOP = 4
 BUILDING_ICONS_DIR = "assets/buildings"
 # Draw order of building groups, bottom first, as in the game.
 # The highest "Factory Lvl N" sprite in assets/buildings
 FACTORY_ART_MAX_LEVEL = 25
 
 class MapView(tk.Canvas):
-    def __init__(self, master, world, *, scale, on_press, on_drag, on_release, on_hover):
+    def __init__(self, master, world, *, scale, on_press, on_drag, on_release, on_hover, on_right_click):
         super().__init__(master, background="#24262e", highlightthickness=0)
         self.world = world
         self.scale = scale
         self.on_press, self.on_drag, self.on_release, self.on_hover = on_press, on_drag, on_release, on_hover
+        self.on_right_click = on_right_click
         self.mode = "Political"
         self.overlays = set()
         self.focus_country = None
@@ -45,6 +48,7 @@ class MapView(tk.Canvas):
         self.zoom = None
         self.origin_x = self.origin_y = 0.0
         self._pan_start = None
+        self._right_press = None
         self._render_pending = False
         self._photo = None
         self._icons = {}
@@ -58,6 +62,8 @@ class MapView(tk.Canvas):
         for button in (2, 3):
             self.bind(f"<ButtonPress-{button}>", self._pan_begin)
             self.bind(f"<B{button}-Motion>", self._pan_move)
+        self.bind("<ButtonPress-3>", self._right_begin, add="+")
+        self.bind("<ButtonRelease-3>", self._right_end)
         self.bind("<Motion>", self._on_motion)
         self.bind("<Leave>", lambda e: self.delete("brush"))
         self.bind("<MouseWheel>", self._on_wheel)
@@ -109,6 +115,18 @@ class MapView(tk.Canvas):
             last_x, last_y = self._pan_start
             self._pan_start = (event.x, event.y)
             self.pan_by(last_x - event.x, last_y - event.y)
+
+    def _right_begin(self, event):
+        self._right_press = (event.x, event.y)
+
+    def _right_end(self, event):
+        """A right click that did not pan picks the province under it."""
+        if self._right_press is None:
+            return
+        x, y = self._right_press
+        self._right_press = None
+        if max(abs(event.x - x), abs(event.y - y)) < CLICK_SLOP * self.scale:
+            self.on_right_click(self.province_at(event.x, event.y))
 
     def _on_motion(self, event):
         self._draw_brush(event.x, event.y)

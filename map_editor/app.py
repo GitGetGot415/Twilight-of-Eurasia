@@ -10,7 +10,7 @@ import data.constants as c
 from map_editor import panels
 from map_editor.choice_box import ChoiceBox
 from map_editor.map_view import MAP_MODES, OVERLAYS, MapView
-from map_editor.world import TERRAIN_COLORS, MapFolder
+from map_editor.world import TERRAIN_COLORS, MapFolder, is_water
 
 TITLE = "Twilight of Eurasia Map Editor"
 # Painting changes whole provinces: who owns them, their cores, terrain or
@@ -41,8 +41,8 @@ COUNTRY_TOOLS = ("owner", "owner_core", "core_add", "core_remove")
 # What one click paints: the province, the connected provinces that match it
 # (same owner, or same terrain or state for those tools), or its whole state.
 FILL_MODES = ("Off", "Connected", "State")
-HELP = ("Left: use tool, drag to paint   Ctrl+Left: pick the brush (Draw: the province to draw)   "
-        "Right/Middle drag: pan   Wheel: zoom")
+HELP = ("Left: use tool, drag to paint   Right click: paint with that country   "
+        "Ctrl+Left: pick the brush (Draw: the province to draw)   Right/Middle drag: pan   Wheel: zoom")
 PAN_STEP = 120
 CONTROL_MASK = 0x0004
 
@@ -155,7 +155,7 @@ class EditorApp:
         panes = ttk.PanedWindow(self.body, orient="horizontal")
         panes.pack(fill="both", expand=True)
         self.view = MapView(panes, self.world, scale=self.scale, on_press=self._press, on_drag=self._drag,
-                            on_release=self._release, on_hover=self._hover)
+                            on_release=self._release, on_hover=self._hover, on_right_click=self._right_click)
         self.view.mode = self.mode.get()
         self.view.focus_country = self.brush_country.get()
         self._set_overlays()
@@ -453,6 +453,17 @@ class EditorApp:
     def _stamp(self, target, x, y):
         self.world.paint_disc(x, y, self._brush_radius(), target)
         self.view.request_render()
+
+    def _right_click(self, index):
+        """Make the clicked land province's owner the brush country."""
+        province = self.world.provinces.get(index)
+        if province is None or is_water(province):
+            return
+        if province["owner"] in self.world.nations:
+            self.brush_country.set(province["owner"])
+            self.status.set(f"Brush country: {province['owner']}")
+        else:
+            self.status.set(f"{province['owner']} is not a country.")
 
     def _same_as(self, province):
         """What Fill spreads through: provinces that match the clicked one."""
