@@ -6,59 +6,6 @@ from ui.rendering import overlay_renderer
 UNIT_PREVIEW_LIMIT = 5
 
 
-def _conversion_key(map_screen):
-    session = map_screen.session
-    if not session.selection_mode:
-        return session.player_country, map_screen._presentation_cache_revision
-
-
-def prepare_building_yields(map_screen):
-    """Cache visible tile, building, and conversion yields at hover or state changes."""
-    province = map_screen.hovered_province
-    visible = bool(province and map_screen.secondary_mode == "ECONOMY"
-                   and queries.is_province_visible(map_screen, province["id"]))
-    conversion_key = _conversion_key(map_screen) if visible else None
-    stamp = (id(province), map_screen._presentation_cache_revision, map_screen.secondary_mode, visible, conversion_key)
-    if map_screen._tooltip_building_stamp == stamp:
-        return
-    map_screen._tooltip_building_stamp = stamp
-    map_screen._tooltip_building_yields = []
-    map_screen._tooltip_tile_yields = None
-    map_screen._tooltip_tile_is_core = True
-    map_screen._tooltip_output_multiplier = 1.0
-    if not visible:
-        return
-    owner = province.get("owner", "Unclaimed")
-    world = map_screen.world
-    country = world.nation_data.get(owner, {})
-    production = queries.ProvinceProduction(world.nation_data, map_screen)
-    map_screen._tooltip_output_multiplier = production.output_multiplier(province)
-    is_core, _territory, tile_yields = production.tile_yield(province)
-    map_screen._tooltip_tile_is_core = is_core
-    map_screen._tooltip_tile_yields = tile_yields
-    if conversion_key:
-        cached_key, countries = getattr(map_screen, "_tooltip_conversions", (None, {}))
-        if conversion_key != cached_key:
-            countries = {}
-            map_screen._tooltip_conversions = conversion_key, countries
-        if owner not in countries:
-            conversions = {}
-            if (queries.can_view_country_economy(map_screen, owner)
-                    and (queries.get_conscription_rate(country) < 1.0 or queries.get_fuel_conversion_rate(country) > 0)):
-                provinces = (tile for tile in world.map_data.values() if tile.get("owner") == owner)
-                conversions = production.income_conversions_by_province(owner, provinces)
-            countries[owner] = conversions
-    for name in province.get("buildings", []):
-        building_province = dict(province, buildings=[name], building_queue=[])
-        output = production.building_output(building_province)
-        map_screen._tooltip_building_yields.append((name, output))
-    for project in province.get("building_queue", []):
-        if project.get("item_name") == "Basic Factory":
-            construction_province = dict(province, buildings=[], building_queue=[project])
-            output = production.building_output(construction_province)
-            map_screen._tooltip_building_yields.append(("Basic Factory (Under Construction)", output))
-
-
 def _province_tooltip_lines(map_screen, prov):
     # --- FOG OF WAR VISIBILITY CHECK ---
     show_details = (map_screen.secondary_mode == "ECONOMY"
@@ -165,59 +112,26 @@ def _province_tooltip_lines(map_screen, prov):
 
     elif map_screen.secondary_mode == "ECONOMY":
         if not is_visible:
-            lines.append("Tile Yield: (Hidden by Fog of War)")
+            lines.append("Manpower: (Hidden by Fog of War)")
         else:
-            output_multiplier = map_screen._tooltip_output_multiplier
-            if output_multiplier != 1.0:
-                lines.append(f"{output_multiplier:.0%} output during battle")
-            tile_yields = getattr(map_screen, "_tooltip_tile_yields", None)
-            if tile_yields is None:
-                is_core, _territory, tile_yields = queries.ProvinceProduction(map_screen.world.nation_data, map_screen).tile_yield(prov)
-            else:
-                is_core = getattr(map_screen, "_tooltip_tile_is_core", queries.has_core(owner_id, prov))
-            lines.append(
-                f"Tile Yield: +{queries.format_number(tile_yields['manpower'])}Man, "
-                f"+{queries.format_number(tile_yields['materials'])}Mat, "
-                f"+{queries.format_number(tile_yields['fuel'])}Fuel"
-            )
-            if not is_core and owner_id not in c.UNPLAYABLE_NATIONS:
-                lines.append("  *(Non-Core Penalties Applied)*")
-
-            cached_key, countries = getattr(map_screen, "_tooltip_conversions", (None, {}))
-            if cached_key and cached_key == _conversion_key(map_screen):
-                conversion = countries.get(owner_id, {}).get(prov["id"])
-                if conversion:
-                    for key, title, fields in (
-                        ("conscription", "Conscription", (("manpower", "Manpower"), ("materials", "Materials"))),
-                        ("conversion", "Fuel conversion", (("materials", "Materials"), ("fuel", "Fuel"))),
-                    ):
-                        entry = conversion.get(key, {})
-                        amounts = []
-                        for resource, label in fields:
-                            if amount := entry.get(resource):
-                                formatted = f"{amount:+,.2f}".rstrip("0").rstrip(".")
-                                if round(amount, 2) == 0:
-                                    formatted = f"{amount:+.2g}"
-                                amounts.append(f"{formatted} {label}")
-                        if amounts:
-                            lines.append(f"{title}: {', '.join(amounts)}")
+            lines.append(f"Manpower: +{queries.format_number(queries.get_province_manpower(prov))}/day")
+            if not queries.has_core(owner_id, prov) and owner_id not in c.UNPLAYABLE_NATIONS and not is_water:
+                lines.append(f"  *(Non-core: {c.NON_CORE_MANPOWER_SHARE:.0%} of the manpower)*")
 
         lines.append("--- Buildings ---")
         if not is_visible:
             lines.append("(Hidden by Fog of War)")
         else:
-            for b, output in map_screen._tooltip_building_yields:
-                p_mat = output['materials']
-                p_man = output['manpower']
-                p_fuel = output['fuel']
-
-                yields = []
-                if p_man > 0: yields.append(f"+{queries.format_number(p_man)}Man")
-                if p_mat > 0: yields.append(f"+{queries.format_number(p_mat)}Mat")
-                if p_fuel > 0: yields.append(f"+{queries.format_number(p_fuel)}Fuel")
-
-                prod_hint = f"({', '.join(yields)})" if yields else ""
-                lines.append(f"- {b} {prod_hint}")
+            buildings = prov.get("buildings", [])
+            for name in dict.fromkeys(buildings):
+                count = buildings.count(name)
+                lines.append(f"- {name}" + (f" x{count}" if count > 1 else ""))
+            projects = map_screen.world.nation_data.get(owner_id, {}).get("construction", [])
+            for project in projects:
+                if project["province"] == prov["id"]:
+                    cost = queries.get_building_cost(project["building"], map_screen)
+                    percent = int(100 * project["progress"] / cost) if cost else 100
+                    lines.append(f"- {project['building']} (Under Construction, {percent}%)")
 
     return lines
 

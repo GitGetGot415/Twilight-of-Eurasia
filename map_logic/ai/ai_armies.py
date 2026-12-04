@@ -20,10 +20,10 @@ has a land front like any other. Divisions that cannot reach their front over
 land are shipped the same way to a coastal province on it. Either kind of
 trip is an army with "invasion" on its record (_sail), one at a time.
 
-The other units follow short rules: badly wounded units repair where they
-stand when they can; warships at war attack enemy ships close by when together
-they outweigh them by AI_ATTACK_RATIO; and land units at sea make for the
-nearest coast of their own.
+The other units follow short rules: warships at war attack enemy ships close
+by when together they outweigh them by AI_ATTACK_RATIO; and land units at sea
+make for the nearest coast of their own. Damaged units reinforce by themselves
+(industry_processor).
 
 The AI sees what fog of war lets it see.
 """
@@ -35,8 +35,8 @@ import data.constants as c
 from data import queries
 from data.state_access import world_for, session_for
 from map_logic.actions import unit_actions
-from map_logic.ai import ai_tuning, ai_world
-from map_logic.system32 import combat_forecast, combat_rules, fronts
+from map_logic.ai import ai_world
+from map_logic.system32 import combat_rules, fronts
 
 #: An army attacks once its strength is this many times what faces it...
 AI_ATTACK_RATIO = 1.3
@@ -75,7 +75,6 @@ def process_ai_unit_orders(context, *, countries=None):
             if not units:
                 continue
             enemies = _enemies(context, country)
-            _repair(context, country, units)
             _organize_armies(context, world, index, country, enemies, units)
             if enemies:
                 _navy(context, world, country, units)
@@ -93,10 +92,6 @@ def _enemies(context, country):
 def _busy(unit):
     order = unit.get("order")
     return isinstance(order, dict) and order.get("type") in c.MULTI_TURN_ORDER_TYPES
-
-
-def _health_fraction(unit):
-    return unit.get("health", 0) / max(1.0, unit.get("max_health", 1))
 
 
 def _apply(context, country, province, unit, order):
@@ -163,7 +158,7 @@ def _center(provinces):
 def _targets(index, enemy):
     """Where an offensive against enemy heads: its factories, or all its land."""
     land = index.provinces.get(enemy, ())
-    factories = [province["id"] for province in land if queries.has_basic_factory(province)]
+    factories = [province["id"] for province in land if queries.has_factory(province)]
     return sorted(factories or [province["id"] for province in land])
 
 
@@ -492,51 +487,6 @@ def _sail(context, index, country, enemies, trip, units):
                     keep.append(unit["unit_id"])
     trip["unit_ids"] = keep
     return bool(keep)
-
-
-# --- Repairs -----------------------------------------------------------------
-
-def _repair(context, country, units):
-    """Badly wounded units out of combat repair where they stand, if they can there."""
-    sites = {}
-    for unit, province in units:
-        if (unit.get("health", 0) <= 0 or _busy(unit)
-                or _health_fraction(unit) >= ai_tuning.AI_REPAIR_HEALTH_FRACTION
-                or queries.is_province_in_active_combat(context, province)):
-            continue
-        if province["id"] not in sites:
-            sites[province["id"]] = unit_actions.repair_site_error(context, country, province) is None
-        if sites[province["id"]]:
-            _apply(context, country, province, unit, {"type": "REPAIR"})
-
-
-def repair_docked_warships(context, country, units):
-    """Book affordable peacetime naval repairs before recruitment spends the stockpile."""
-    sites = {}
-    for unit, province in units:
-        if (province.get("owner") != country or not province.get("is_coastal", False) or _busy(unit)
-                or not 0 < _health_fraction(unit) < ai_tuning.AI_REPAIR_ON_SITE_FRACTION
-                or not queries.is_warship(unit.get("type", ""), context=context)):
-            continue
-        if province["id"] not in sites:
-            sites[province["id"]] = unit_actions.repair_site_error(context, country, province) is None
-        if sites[province["id"]]:
-            _apply(context, country, province, unit, {"type": "REPAIR"})
-
-
-def tile_is_lost(context, country, province, friendly_nations):
-    """Whether the battle for this province is going against country, by the
-    shared battle forecast (combat_forecast) the map's battle bubbles use."""
-    battle = combat_rules.battle_at(context, province)
-    if battle is None:
-        return False
-    ours = next((index for index, side in enumerate(battle.sides)
-                 if any(nation in friendly_nations for nation in side.nations)), None)
-    if ours is None:
-        return False
-    outcome = combat_forecast.simulate_battle(
-        battle, world_for(context).nation_data, max_days=ai_tuning.AI_RETREAT_FORECAST_TURNS)
-    return outcome["winner_side"] == 1 - ours
 
 
 # --- Warships and units at sea -------------------------------------------------

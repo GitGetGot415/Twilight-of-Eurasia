@@ -109,8 +109,7 @@ def process_bombardments(context):
                 # fort damage even when there are no enemy units to receive
                 # the volley.
                 for _ in range(fort_hits):
-                    queries.damage_fort(
-                        target_prov, world_state.nation_data, world_state.map_data, context=context)
+                    queries.damage_fort(target_prov)
                 continue
 
             # Every gun that aimed here contributes; unlike a stack fight this
@@ -129,8 +128,7 @@ def process_bombardments(context):
             # Resolve the fort damage after this volley has been calculated so
             # the fort's current level protects against the shells that hit it.
             for _ in range(fort_hits):
-                queries.damage_fort(
-                    target_prov, world_state.nation_data, world_state.map_data, context=context)
+                queries.damage_fort(target_prov)
 
     # Clear the casualties out before movement and combat run
     for province in world_state.map_data.values():

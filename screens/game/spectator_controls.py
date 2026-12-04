@@ -218,34 +218,33 @@ def open_global_economy(map_screen):
     if not _has_active_countries(map_screen):
         return
 
-    active_countries = sorted(queries.get_living_nations(map_screen.world.map_data))
-    all_econ = queries.calculate_all_economies(map_screen.world.map_data, map_screen.world.nation_data, context=map_screen)
-
-    def get_stats(cid, res_key):
-        d = all_econ[cid]
-        bd = d["breakdown"][res_key]
-        cur = int(map_screen.world.nation_data.get(cid, {}).get(res_key, 0))
-        inc = int(bd["core"] + bd["non_core"] + bd["resources"])
-        bld = int(bd["buildings"])
-        upk = int(d["upkeep"][res_key])
-        net = int(d["total_inc"][res_key] - d["upkeep"][res_key])
-        return cur, inc, bld, upk, net
+    world = map_screen.world
+    active_countries = sorted(queries.get_living_nations(world.map_data))
+    manpower = queries.calculate_manpower(world.map_data, world.nation_data)
+    factories = queries.count_factories(world.map_data)
 
     rows = []
     for cid in active_countries:
-        if cid not in all_econ:
+        if cid not in manpower:
             continue
-        row = {"country": queries.get_country_display_name(cid, map_screen.world.nation_data)}
-        for prefix, res_key in (("p", "manpower"), ("m", "materials"), ("f", "fuel")):
-            cur, inc, bld, upk, net = get_stats(cid, res_key)
-            row[f"{prefix}_cur"], row[f"{prefix}_inc"] = cur, inc
-            row[f"{prefix}_bld"], row[f"{prefix}_upk"], row[f"{prefix}_net"] = bld, upk, net
-        rows.append(row)
+        industry = queries.get_industry(cid, world.nation_data, factories.get(cid))
+        rows.append({
+            "country": queries.get_country_display_name(cid, world.nation_data),
+            "p_cur": int(world.nation_data.get(cid, {}).get("manpower", 0)),
+            "p_inc": int(manpower[cid]["total"]),
+            "civ": industry["civilian"],
+            "civ_free": industry["available_civilian"],
+            "mil": industry["military"],
+            "mil_used": industry["assigned_military"],
+        })
 
-    columns = [TableColumn("country", "Country", 160, align="left")]
-    for group, prefix in (("Manpower", "p"), ("Materials", "m"), ("Fuel", "f")):
-        for stat, label in (("cur", "Cur"), ("inc", "Inc"), ("bld", "Bld"), ("upk", "Upk"), ("net", "Net")):
-            columns.append(TableColumn(f"{prefix}_{stat}", label, 60, group=group))
+    columns = [TableColumn("country", "Country", 160, align="left"),
+               TableColumn("p_cur", "Cur", 80, group="Manpower"),
+               TableColumn("p_inc", "Day", 80, group="Manpower"),
+               TableColumn("civ", "Civ", 60, group="Factories"),
+               TableColumn("civ_free", "Free", 60, group="Factories"),
+               TableColumn("mil", "Mil", 60, group="Factories"),
+               TableColumn("mil_used", "Used", 60, group="Factories")]
 
     screen_runner._run_pygame_sub_screen(
         map_screen, TableScreen(map_screen, "Global Economy Overview", columns, rows))

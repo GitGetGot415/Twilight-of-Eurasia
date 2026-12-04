@@ -10,7 +10,7 @@ from screens.game import battle_screen
 from ui.bars import flag_renderer, ui_bars
 
 from ui.panels import dock, sidebar_info, diplomatic_popups
-from ui.information import tooltip, ui_info_popup
+from ui.information import ui_info_popup
 
 
 
@@ -345,7 +345,6 @@ def _update_map_hover(map_screen, on_ui, mx, my):
         map_screen.hovered_province = map_screen.hovered_combat_bubble = None
         map_screen.hovered_unit_stack = None
         map_screen.hover_glow_surf = None
-        tooltip.prepare_building_yields(map_screen)
         return
 
     # Combat bubbles sit above the map's province hit map. Resolve them
@@ -378,7 +377,6 @@ def _update_map_hover(map_screen, on_ui, mx, my):
     else:
         map_screen.last_hovered_id = None
         map_screen.hover_glow_surf = None
-    tooltip.prepare_building_yields(map_screen)
 
 
 def _can_inspect_province(map_screen, province):

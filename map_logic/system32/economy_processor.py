@@ -1,3 +1,5 @@
+"""Coring orders: the administrative orders in each province's building queue."""
+
 import random
 
 from data.state_access import world_for, session_for
@@ -6,33 +8,10 @@ from data import queries
 
 from data.io import country_io
 from map_logic.territory import ownership
-def process_economy(context, *, economies=None):
-    """Calculates income, applies building yields, and deducts unit upkeep."""
-    world_state = world_for(context)
-    session_state = session_for(context)
 
-    if economies is None:
-        economies = queries.calculate_all_economies(world_state.map_data, world_state.nation_data, context=context)
-
-    for name, stats in world_state.nation_data.items():
-        if not queries.has_turn_economy(name, economies):
-            continue
-
-        econ = economies[name]
-
-        # Safely .get() the resource so it initializes to 0 if missing
-        stats["manpower"] = stats.get("manpower", 0) + econ["total_inc"]["manpower"] - econ["upkeep"]["manpower"]
-        stats["materials"] = stats.get("materials", 0) + econ["total_inc"]["materials"] - econ["upkeep"]["materials"]
-        stats["fuel"] = stats.get("fuel", 0) + econ["total_inc"]["fuel"] - econ["upkeep"]["fuel"]
-
-        # Prevent negative resources
-        for res in c.ECON_RESOURCE_KEYS:
-            stats[res] = max(0, stats[res])
-
-    return world_state.nation_data.get(session_state.player_country, {}).get("manpower", 0)
 
 def process_queues(context):
-    """Processes only the VERY FIRST item in the unit and building queues sequentially."""
+    """Advances the first coring order of each province's building queue by a turn."""
     world_state = world_for(context)
     session_state = session_for(context)
     # REPLACE DISK I/O WITH CACHED QUERIES
@@ -41,7 +20,7 @@ def process_queues(context):
     # --- NEW: Check if AI is disabled to freeze their queues ---
     ai_disabled = queries.get_scenario_flag("ai_disabled", c.DEFAULT_AI_DISABLED, world_state.scenario_settings)
     
-    # --- Build active unit counters once per turn for new deployments ---
+    # --- Build active unit counters once per turn to name rebellion militia ---
     active_unit_counters = queries.build_active_unit_counters(world_state.map_data, context=context)
 
     for province in world_state.map_data.values():
@@ -133,9 +112,7 @@ def process_queues(context):
                             "puppet_type": "",
                             "faction": "",
                             "is_faction_leader": False,
-                            "manpower": 0,
-                            "materials": 0,
-                            "fuel": 0
+                            "manpower": 0
                         }
                         world_state.nation_data[reb_id] = reb_data
                         
@@ -201,68 +178,9 @@ def process_queues(context):
                         context.show_feedback(f"CORES REMOVED: Rebellion Sparked in {province.get('id')}!")
                         
                         
-                else:
-                    b_name = item.get("item_name")
-                    if b_name:
-                        # Ensure higher levels overwrite lower levels of the same type
-                        is_industrial = "Workshop" in b_name or "Factory" in b_name
-                        is_refinery = "Refinery" in b_name
-                        is_recruitment = "Recruitment" in b_name
-                        is_fort = "Fort Lvl" in b_name
-                        
-                        new_buildings = []
-                        for b in province.get("buildings", []):
-                            keep = True
-                            if is_industrial and ("Workshop" in b or "Factory" in b):
-                                keep = False
-                            if is_refinery and "Refinery" in b:
-                                keep = False
-                            if is_recruitment and "Recruitment" in b:
-                                keep = False
-                            if is_fort and "Fort Lvl" in b:
-                                keep = False
-                            
-                            if keep:
-                                new_buildings.append(b)
-                                
-                        province["buildings"] = new_buildings
-                        province["buildings"].append(b_name)
-                        
-                        if current_owner == session_state.player_country:
-                            context.show_feedback(f"CONSTRUCTED: {b_name}")
-        
+
                 # --- CRITICAL FIX: Safely remove the item, accounting for list replacement ---
                 if item in b_queue:
                     b_queue.remove(item)
                 if item in province.get("building_queue", []):
                     province["building_queue"].remove(item)
-
-        # --- UNIT QUEUE ---
-        u_queue = province.get("unit_queue", [])
-        if u_queue and not in_combat:
-            item = u_queue[0]
-            
-            item["turns_remaining"] -= 1
-            
-            if item["turns_remaining"] <= 0:
-                unit_type = item["unit_type"]
-                new_unit_data = queries.create_unit_dict(unit_type, current_owner, unit_library, world_state.nation_data)
-                
-                # Apply dynamic custom name for standard unit recruitment
-                new_unit_data["custom_name"] = queries.generate_unit_custom_name(new_unit_data, active_unit_counters, context=context)
-                
-                province["units"].append(new_unit_data)
-                if current_owner == session_state.player_country:
-                    context.show_feedback(f"DEPLOYED: {unit_type}")
-        
-                # --- CRITICAL FIX: Safely remove the item, accounting for list replacement ---
-                if item in u_queue:
-                    u_queue.remove(item)
-                if item in province.get("unit_queue", []):
-                    province["unit_queue"].remove(item)
-
-
-def initialize_income(context):
-    """Apply the existing fresh-world income once during construction."""
-    if world_for(context).time_manager.total_turns == 0:
-        process_economy(context)

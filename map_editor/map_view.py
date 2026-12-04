@@ -28,7 +28,8 @@ OVERLAY_ZOOM = 1.0
 MIN_ZOOM, MAX_ZOOM = 0.1, 16.0
 BUILDING_ICONS_DIR = "assets/buildings"
 # Draw order of building groups, bottom first, as in the game.
-BUILDING_LAYERS = {"fortification": 0, "industry": 1, "recruitment": 2}
+# The highest "Factory Lvl N" sprite in assets/buildings
+FACTORY_ART_MAX_LEVEL = 25
 RESOURCE_ICONS_DIR = "assets/images"
 
 
@@ -256,13 +257,18 @@ class MapView(tk.Canvas):
 
     def _draw_building_stack(self, buildings, x, y):
         """Draw a province's buildings on top of each other, centered on (x, y),
-        in the game's layers: forts at the bottom, industry in the middle and
-        recruitment on top. Forts share the factory sprite's bottom edge, since
-        their sprites grow taller with level. Returns half the factory height."""
+        as the game draws them: forts at the bottom and one factory sprite on top,
+        whose level is the province's factory count. Forts share the factory
+        sprite's bottom edge, since their sprites grow taller with level.
+        Returns half the factory height."""
         library = self.world.building_library
         reference = self._icon(_building_icon("Factory Lvl 1"))
         half = reference.height() / 2 if reference else 8 * self.scale
-        for name in sorted(buildings, key=lambda name: BUILDING_LAYERS.get(library.get(name, {}).get("group"), 1)):
+        shown = [name for name in buildings if library.get(name, {}).get("group") != "industry"]
+        factories = len(buildings) - len(shown)
+        if factories:
+            shown.append(f"Factory Lvl {min(factories, FACTORY_ART_MAX_LEVEL)}")
+        for name in shown:
             icon = self._icon(_building_icon(name))
             if icon is None:
                 continue

@@ -6,8 +6,7 @@ from data.state_access import session_for, world_for
 from data.queries.diplomacy import get_enemies
 from data.queries.factions import are_in_same_faction, get_faction_members
 from data.queries.countries import get_country_display_name
-from data.queries.economy import (get_conscription_rate, get_country_damage_multiplier, get_fuel_conversion_rate,
-                                  get_research_funding_rate, get_research_funding_spent)
+from data.queries.economy import get_conscription_rate, get_country_damage_multiplier
 from data import queries
 
 
@@ -34,17 +33,13 @@ def shares_country_economy(viewer, country_id, nation_data):
             or nation_data[viewer].get("master") == country_id)
 
 
-def _country_economy_summary(country, income, expenses, breakdown):
+def _country_economy_summary(country, projections):
     return {
         "available": True,
         "conscription": get_conscription_rate(country),
-        "conversion": get_fuel_conversion_rate(country),
-        "research_funding_rate": get_research_funding_rate(country),
-        "research_funding_spent": get_research_funding_spent(breakdown),
-        "resources": [{"resource": resource, "stockpile": country.get(resource, 0),
-                       "income": income[resource], "expenses": expenses[resource],
-                       "net": income[resource] - expenses[resource]}
-                      for resource in c.ECON_RESOURCE_KEYS],
+        "industry": projections["industry"],
+        "resources": [{"resource": "manpower", "stockpile": country.get("manpower", 0),
+                       "income": projections["manpower"]["total"]}],
     }
 
 
@@ -102,9 +97,9 @@ def get_country_summary(context, country_id):
     if economy_available:
         # Economy queries can initialize missing siphon rates. Inspection must
         # not initialize or change any saved country state.
-        income, expenses, breakdown = queries.get_economy_projections(
+        projections = queries.get_economy_projections(
             country_id, world_state.map_data, copy.deepcopy(nation_data), context=context)
-        economy = _country_economy_summary(country, income, expenses, breakdown)
+        economy = _country_economy_summary(country, projections)
 
     faction = queries.get_country_faction(country_id, nation_data)
     return {

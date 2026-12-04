@@ -4,7 +4,7 @@ from data.state_access import world_for, session_for
 from data import queries
 
 
-def process_national_research(context, *, economies=None):
+def process_national_research(context):
     world_state = world_for(context)
     session_state = session_for(context)
     template = queries.get_tech_tree(context)
@@ -16,18 +16,12 @@ def process_national_research(context, *, economies=None):
         if not queue: continue
 
         normal = queries.get_normal_research_progress(world_state.nation_data, country_name, template, days_per_turn, current_exact_year)
-        bonus = {}
-        if economies and queries.has_turn_economy(country_name, economies):
-            # The economy step already deducted these Materials with the rest of the income.
-            spent = queries.get_research_funding_spent(economies[country_name]["breakdown"])
-            bonus = queries.get_research_funding_awards(country_data, spent, normal, days_per_turn=days_per_turn)
 
         # We iterate backwards through the queue so we can safely remove items
         for i in range(len(queue) - 1, -1, -1):
             project = queue[i]
             tech_key = project["tech_name"]
             project["points_remaining"] -= normal[tech_key]
-            project["points_remaining"] -= bonus.get(tech_key, 0)
 
             if project["points_remaining"] <= 0:
                 _finish_research_level(country_data, tech_key)

@@ -335,8 +335,7 @@ class Orders_Screen(UnitCommandControls, Screen):
     def _batch_command_candidates(self, command, records=None):
         """Return selected units which can use one batch command.
 
-        Repair, upgrade, and disband replace current orders.
-        Return reserved repair resources before replacing an order.
+        Upgrade and disband replace current orders.
         """
         candidates = []
         combat_cache = {}
@@ -348,14 +347,13 @@ class Orders_Screen(UnitCommandControls, Screen):
                 continue
             if command == "DISBAND":
                 candidates.append((unit, province))
-            elif command in ("REPAIR", "UPGRADE"):
+            elif command == "UPGRADE":
                 try:
                     order = unit_actions.maintenance_order(
                         self.map_screen, unit["owner"], province, unit, command, combat_cache=combat_cache)
                 except ValueError:
                     continue
-                candidate = (unit, province, order["target_type"]) if command == "UPGRADE" else (unit, province)
-                candidates.append(candidate)
+                candidates.append((unit, province, order["target_type"]))
         return candidates
 
     def _selected_units_with_order(self, order_type, records=None):
@@ -390,16 +388,6 @@ class Orders_Screen(UnitCommandControls, Screen):
         unit_actions.apply_batch(self.map_screen, self.map_screen.session.player_country,
             [(unit, province, {"type": "DISBAND"}) for unit, province in candidates])
         self._finish_batch_command("Disband", len(candidates))
-
-    def repair_selected_units(self):
-        candidates = self._batch_command_candidates("REPAIR")
-        try:
-            unit_actions.apply_batch(self.map_screen, self.map_screen.session.player_country,
-                [(unit, province, {"type": "REPAIR"}) for unit, province in candidates])
-        except ValueError as error:
-            self.map_screen.show_feedback(str(error))
-            return
-        self._finish_batch_command("Repair", len(candidates))
 
     def upgrade_selected_units(self):
         candidates = self._batch_command_candidates("UPGRADE")
@@ -593,7 +581,6 @@ class Orders_Screen(UnitCommandControls, Screen):
             if len(player_units) > 1:
                 batch_actions = (
                     ("Disband", "DISBAND", self.disband_selected_units),
-                    ("Repair", "REPAIR", self.repair_selected_units),
                     ("Upgrade", "UPGRADE", self.upgrade_selected_units),
                 )
                 batch_count = len(batch_actions)
@@ -606,8 +593,8 @@ class Orders_Screen(UnitCommandControls, Screen):
                     active_ids = {id(unit) for unit, _province in active_orders}
                     action_scope_ids = active_ids | {
                         id(candidate[0]) for candidate in candidates}
-                    # A mixed selection can include units which cannot repair
-                    # or upgrade. Once every unit that this action covers is
+                    # A mixed selection can include units which cannot
+                    # upgrade. Once every unit that this action covers is
                     # already carrying it, offer the matching batch cancel.
                     is_active_for_every_selection = bool(active_ids) and all(
                         unit_id in active_ids for unit_id in action_scope_ids)

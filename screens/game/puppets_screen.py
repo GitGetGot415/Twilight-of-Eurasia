@@ -225,7 +225,7 @@ class Puppets_Screen(DockedPanelScreen):
         if self._projection is None:
             self._projection = queries.get_economy_projections(
                 self.selected_subject, self.map_screen.world.map_data, self.map_screen.world.nation_data, context=self.map_screen)
-        _, _, breakdown = self._projection
+        breakdown = self._projection
         font = fonts.get("normal")
         width = self.detail_rect.width - self.SLIDER_WIDTH - self.RESOURCE_TOTAL_GAP
         self.resource_totals = [font.render(fit_text(

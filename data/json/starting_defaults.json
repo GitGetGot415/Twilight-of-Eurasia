@@ -5,9 +5,7 @@
         "days_per_turn": "Default",
         "ai_disabled": false,
         "force_time_appropriate_research": false,
-        "unit_turn_overrides": {},
         "unit_disabled": [],
-        "building_turn_overrides": {},
         "building_disabled": [],
         "administrative_turn_overrides": {},
         "administrative_disabled": [],
@@ -19,8 +17,6 @@
         "use_default_buildings": true,
         "use_default_range": true,
         "use_default_other": true,
-        "building_stat_overrides": {},
-        "free_repairs": false,
         "disable_factions": false,
         "battle_royale": false,
         "bounce_tiebreaker": false,
@@ -111,8 +107,6 @@
         "base_days_per_turn": 15
     },
     "country_defaults": {
-        "conscription_slider": 1.0,
-        "mat_to_fuel_slider": 0.0,
-        "research_funding_slider": 0.0
+        "conscription_slider": 1.0
     }
 }

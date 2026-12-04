@@ -1,5 +1,6 @@
 from data.state_access import world_for, session_for
 import data.queries as queries
+from map_logic.actions import production_actions
 from map_logic.ai import ai_construction, ai_armies, ai_research
 
 # --- AUTOMATE THIS TURN ---
@@ -27,23 +28,25 @@ def run_enabled_automation(context, automation):
 # --- CLEAR ---
 
 def clear_player_construction(context):
-    """Empties the player's build and recruit queues, refunding what was paid.
+    """Empties the player's construction, deployment and coring queues.
 
-    Both queues go through the same refund rule the Production screen's Cancel
-    button uses, which honours the "refund" each entry recorded at purchase.
+    Deployments hand back their equipment and manpower, and coring orders
+    what they paid, as the Production screen's Cancel buttons do.
     """
     world_state = world_for(context)
-    session_state = session_for(context)
-    player = session_state.player_country
+    player = session_for(context).player_country
     player_data = world_state.nation_data[player]
 
+    player_data["construction"] = []
+    for item in player_data.get("deployments", []):
+        production_actions.refund_deployment(context, player_data, item)
+    player_data["deployments"] = []
     for prov in world_state.map_data.values():
         if prov.get("owner") != player:
             continue
-        for queue_key in ("building_queue", "unit_queue"):
-            for item in prov.get(queue_key, []):
-                queries.refund_queue_item(player_data, item, player, world_state.map_data, context=context)
-            prov[queue_key] = []
+        for item in prov.get("building_queue", []):
+            queries.refund_queue_item(player_data, item)
+        prov["building_queue"] = []
 
 def clear_player_movement(context):
     world_state = world_for(context)

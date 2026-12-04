@@ -40,9 +40,9 @@ from screens.setup import player_setup
 
 from ui import dialogs
 from ui.panels import sidebar_info
-from map_logic.system32 import economy_processor, turn_processor
+from map_logic.system32 import turn_processor
 from map_logic.actions import unit_actions
-from ui.information import feedback_text, tooltip, ui_info_popup
+from ui.information import feedback_text, ui_info_popup
 
 MAX_Y_TILT_FACTOR = 0.0 # The maximum compression of the Y axis (0.6 = 60% of original height)
 
@@ -123,7 +123,9 @@ class Map(StateAccess, Screen):
             self.econ_cache = None
             self._resource_hud_economy_key = None
             return
-        key = (self.session.player_country, self.world.time_manager.total_turns, self._economy_revision)
+        time_manager = self.world.time_manager
+        key = (self.session.player_country, time_manager.year, time_manager.month_index, time_manager.day,
+               self._economy_revision)
         if key != self._resource_hud_economy_key:
             self.econ_cache = queries.get_economy_projections(self.session.player_country, self.world.map_data, self.world.nation_data, context=self)
             self._resource_hud_economy_key = key
@@ -195,10 +197,6 @@ class Map(StateAccess, Screen):
         yield "Preparing Country Labels..."
         self.update_country_centers()
 
-        # --- 5. INITIALIZE INCOME ---
-        # Provide 1 turn of simulated income so nations don't spawn with 0 resources
-        yield "Preparing Economy..."
-        economy_processor.initialize_income(self)
         # Build unit membership after loading, before any planning-frame draw.
         overlay_renderer._unit_render_index(self)
 
@@ -333,11 +331,6 @@ class Map(StateAccess, Screen):
 
     def _init_selection_state(self):
         self.selected_province = self.hovered_province = self.last_hovered_id = None
-        self._tooltip_building_stamp = None
-        self._tooltip_building_yields = []
-        self._tooltip_tile_yields = None
-        self._tooltip_tile_is_core = True
-        self._tooltip_output_multiplier = 1.0
         self._relation_indicator_cache = None
         self.hover_glow_surf = self.hover_glow_rect = None
         self.hovered_unit_stack = None
@@ -414,14 +407,6 @@ class Map(StateAccess, Screen):
     def player_manpower(self, value):
         if self.session.player_country in self.world.nation_data: self.world.nation_data[self.session.player_country]["manpower"] = value
 
-    @property
-    def player_materials(self):
-        return self.world.nation_data.get(self.session.player_country, {}).get("materials", 0)
-
-    @property
-    def player_fuel(self):
-        return self.world.nation_data.get(self.session.player_country, {}).get("fuel", 0)
-
     def set_camera_tilt(self, val):
         """Callback for the manual camera tilt slider."""
         self.camera_tilt_slider_val = val
@@ -465,7 +450,6 @@ class Map(StateAccess, Screen):
         self.secondary_mode = mode
         if self._unit_view_bar_target() != previous_target:
             self._start_unit_view_animation(now)
-        tooltip.prepare_building_yields(self)
         self.show_feedback(f"View: {mode}")
 
     def _unit_view_bar_target(self):
@@ -747,9 +731,6 @@ class Map(StateAccess, Screen):
         layer during a planning turn.  State-changing UI actions and visual
         layer refreshes converge here so their caches cannot drift apart.
         """
-        # Lightweight map doubles may not initialize hover presentation state.
-        if hasattr(self, "_tooltip_building_stamp"):
-            tooltip.prepare_building_yields(self)
         self._economy_revision += 1
         self.invalidate_unit_presentation()
         map_renderer.clear_viewport_scale_cache(self)
@@ -806,8 +787,6 @@ class Map(StateAccess, Screen):
             except KeyError as error:
                 raise ValueError(f"Unknown map layer: {layer!r}") from error
             self.stale_map_layers.discard(layer)
-        if "fog" in layers and hasattr(self, "_tooltip_building_stamp"):
-            tooltip.prepare_building_yields(self)
 
     # Redrawn after every day, and every hour in which a province changed
     # hands, along with the layer on screen. The other layers are redrawn when

@@ -2,7 +2,7 @@
 
 The screen lists unit rows over the live map. A row shows one unit's icon,
 name, health, and current order. A commandable row also gets the icon commands
-(convert, disband, repair, rename, upgrade, and bombard) and a
+(convert, disband, rename, upgrade, and bombard) and a
 cancel box. This module owns those rows, the rules each command checks before
 it calls ``map_logic.actions.unit_actions``, map targeting for bombardment,
 the embedded battle panel, and the map input that both screens share.
@@ -52,17 +52,17 @@ UNIT_STATUS_OFFSET_Y = 20
 UNIT_HEALTH_BAR_OFFSET_Y = 35
 UNIT_HEALTH_BAR_HEIGHT = 3
 
-# Six tightly packed icon commands: convert, disband, repair, rename, upgrade,
+# Five tightly packed icon commands: convert, disband, rename, upgrade,
 # bombard. Live status appears in the hovered header.
-ACTION_START_OFFSET_X = 242
+ACTION_START_OFFSET_X = 270
 ACTION_BUTTON_STEP_X = 28
 ACTION_BUTTON_OFFSET_Y = 6
 ACTION_COL_CONVERT = 0
 ACTION_COL_DISBAND = 1
-ACTION_COL_REPAIR = 2
-ACTION_COL_RENAME = 3
-ACTION_COL_UPGRADE = 4
-ACTION_COL_BOMBARD = 5
+ACTION_COL_RENAME = 2
+ACTION_COL_UPGRADE = 3
+ACTION_COL_BOMBARD = 4
+ACTION_COLUMNS = 5
 ACTION_ICON_INSET = 2
 
 RENAME_BOX_OFFSET_X = UNIT_NAME_OFFSET_X
@@ -384,9 +384,6 @@ class UnitCommandControls:
             btn_disband = add(ACTION_COL_DISBAND, "red", "Disband unit",
                               lambda idx=index, p=province: self.disband_unit(idx, p), "Disbanding")
 
-        add_maintenance("REPAIR", ACTION_COL_REPAIR, "Repairing", "orange", "green", "repair order",
-                        lambda _: ("Repair unit", lambda: self.repair_unit(index, province)))
-
         if self.renaming_unit_index == row_key:
             btn_rename = add(ACTION_COL_CONVERT, "green", "Save unit name (Enter)",
                              lambda idx=index, p=province: self.save_unit_name(idx, p), "Text")
@@ -452,10 +449,6 @@ class UnitCommandControls:
         self.renaming_unit_province = None
         self.renaming_unit_actual_index = None
         self.refresh_ui()
-
-    def repair_unit(self, index, province=None):
-        self._apply_maintenance(index, province, {"type": "REPAIR"},
-                                lambda order: f"Repair ordered ({order['turns_left']} turn).")
 
     def upgrade_unit(self, index, target_type, province=None):
         name = queries.get_unit_display_name(target_type, self.unit_library)
@@ -815,8 +808,6 @@ class UnitCommandControls:
             return f"Convert to {order.get('to', '?')}{turn_suffix}", (100, 180, 255)
         if order_type == "UPGRADE":
             return f"Upgrade to {queries.get_unit_display_name(order.get('target_type', '?'))}{turn_suffix}", (255, 170, 70)
-        if order_type == "REPAIR":
-            return f"Repairing{turn_suffix}", (100, 255, 120)
         if order_type == "DISBAND":
             return f"Disbanding{turn_suffix}", (255, 100, 100)
         if order_type:
@@ -947,7 +938,7 @@ class UnitCommandControls:
         if (show_actions and is_own and has_order
                 and not self._command_blocked_silent(unit)):
             cancel_x = (self.PANEL_X + ACTION_START_OFFSET_X
-                        + (6 * ACTION_BUTTON_STEP_X) + CANCEL_BOX_GAP_X)
+                        + (ACTION_COLUMNS * ACTION_BUTTON_STEP_X) + CANCEL_BOX_GAP_X)
             cancel_rect = pygame.Rect(cancel_x, row_y + CANCEL_BOX_OFFSET_Y,
                                       CANCEL_BOX_SIZE, CANCEL_BOX_SIZE)
             pygame.draw.rect(surface, (145, 25, 25), cancel_rect)

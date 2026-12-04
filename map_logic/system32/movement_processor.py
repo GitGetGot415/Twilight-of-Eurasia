@@ -51,17 +51,16 @@ def process_dead_nations(context):
             log_global_event(world_state.nation_data, f"{nation} has achieved independence following the collapse of {master}!")
 
 def process_unit_maintenance_orders(context, order_types=None):
-    """Processes 1-turn timers for maintenance orders (conversions, disbands, repairs, upgrades).
+    """Processes 1-turn timers for maintenance orders (conversions, disbands, upgrades).
 
-    Consolidates the four individual maintenance passes into a single sweep over provinces and units.
+    Consolidates the individual maintenance passes into a single sweep over provinces and units.
     """
     world_state = world_for(context)
     unit_library = queries.get_unit_library(context)
-    allowed_types = {"DISBAND", "UPGRADE", "REPAIR", "CONVERT"} if order_types is None else set(order_types)
+    allowed_types = {"DISBAND", "UPGRADE", "CONVERT"} if order_types is None else set(order_types)
 
     for province in world_state.map_data.values():
         units_to_keep = []
-        has_factory = None
         for unit in province.get("units", []):
             order = unit.get("order")
             if not isinstance(order, dict):
@@ -74,36 +73,29 @@ def process_unit_maintenance_orders(context, order_types=None):
                 continue
 
             # 1. Validation & pre-decrement checks
-            if order_type == "UPGRADE":
-                if has_factory is None:
-                    has_factory = queries.has_industry(province)
-                if not has_factory or queries.get_unit_tier(unit.get("type", ""), context=context) <= 0:
-                    unit["order"] = {"type": "MOVE", "path": []}
-                    units_to_keep.append(unit)
-                    continue
+            if order_type == "UPGRADE" and queries.get_unit_tier(unit.get("type", ""), context=context) <= 0:
+                unit["order"] = {"type": "MOVE", "path": []}
+                units_to_keep.append(unit)
+                continue
 
             # 2. Timer decrement
             order["turns_left"] -= 1
 
             if order["turns_left"] <= 0:
                 # 3. Completion execution
+                country = world_state.nation_data.get(unit.get("owner"), {})
                 if order_type == "DISBAND":
-                    p_data = world_state.nation_data.get(unit.get("owner"))
-                    if p_data:
-                        u_type = unit.get("original_type", unit.get("type"))
-                        stats = unit_library.get(u_type, {})
-                        queries.refund_resources(p_data, stats)
-                    # Dropped from province units
+                    # The unit's equipment and manpower return, as much as its health has left.
+                    _return_to_stockpile(country, unit, unit_library)
                     continue
                 elif order_type == "UPGRADE":
                     target_type = order.get("target_type")
-                    if target_type and target_type in unit_library:
+                    stockpile = country.get("stockpile", {})
+                    if target_type in unit_library and stockpile.get(target_type, 0) >= 1:
+                        stockpile[target_type] -= 1
+                        _return_to_stockpile(country, unit, unit_library, manpower=False)
                         unit["type"] = target_type
                         queries.apply_library_stats(unit, unit_library, world_state.nation_data)
-                    unit["order"] = {"type": "MOVE", "path": []}
-                elif order_type == "REPAIR":
-                    unit["health"] = unit.get("max_health", c.DEFAULT_UNIT_HP)
-                    unit.pop("repair_trip", None)
                     unit["order"] = {"type": "MOVE", "path": []}
                 elif order_type == "CONVERT":
                     target = order.get("to")
@@ -116,6 +108,16 @@ def process_unit_maintenance_orders(context, order_types=None):
             units_to_keep.append(unit)
 
         province["units"] = units_to_keep
+
+
+def _return_to_stockpile(country, unit, unit_library, *, manpower=True):
+    """A unit's equipment, and its manpower, back to its owner in proportion to its health."""
+    unit_type = queries.get_base_unit_type(unit)
+    share = max(0.0, min(1.0, unit.get("health", 0) / max(1, unit.get("max_health", 1))))
+    stockpile = country.setdefault("stockpile", {})
+    stockpile[unit_type] = stockpile.get(unit_type, 0) + share
+    if manpower:
+        country["manpower"] = country.get("manpower", 0) + share * unit_library.get(unit_type, {}).get("cost_manpower", 0)
 
 
 def arrive(context, arriving):

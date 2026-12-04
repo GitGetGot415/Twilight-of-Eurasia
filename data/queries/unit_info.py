@@ -146,7 +146,7 @@ def get_unit_metadata(unit_name, unit_library=None, *, context=None):
                 "tier_order": 0,
                 "research": {"tech": "infantry_type", "level": 0},
                 "requirements": [],
-                "recruitment": {"industry": "basic_factory", "coastal": unit_name.startswith("Convoy")},
+                "recruitment": {"coastal": unit_name.startswith("Convoy")},
             }
         raise ValueError(f"Unit {unit_name}: missing metadata.")
     if not isinstance(metadata, dict):
@@ -170,9 +170,7 @@ def get_unit_metadata(unit_name, unit_library=None, *, context=None):
         value = requirement[next(iter(keys))]
         if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             raise ValueError(f"Unit {unit_name}: requirement values must be nonnegative integers.")
-    if not isinstance(recruitment, dict) or recruitment.get("industry") not in ("industry", "basic_factory", "none"):
-        raise ValueError(f"Unit {unit_name}: metadata.recruitment.industry must be industry, basic_factory, or none.")
-    if not isinstance(recruitment.get("coastal"), bool):
+    if not isinstance(recruitment, dict) or not isinstance(recruitment.get("coastal"), bool):
         raise ValueError(f"Unit {unit_name}: metadata.recruitment.coastal must be boolean.")
     if len(_VALIDATED_METADATA) >= _VALIDATED_METADATA_LIMIT:
         _VALIDATED_METADATA.clear()
@@ -298,34 +296,31 @@ def get_condensed_unit_name(unit_name, unit_library=None, *, context=None):
 
 
 # Word-for-word shorthand used ONLY by get_condensed_building_name, mirroring
-# CONDENSED_UNIT_NAME_WORDS. "Building" is dropped as a connector word the
-# same way "Type" is for units (e.g. "Recruitment Building Lvl 3" -> "Rcrt
-# Lvl 3"); "Lvl" is kept since it's already short.
+# CONDENSED_UNIT_NAME_WORDS (e.g. "Civilian Factory" -> "Civ Fac"); "Lvl" is
+# kept since it's already short.
 CONDENSED_BUILDING_NAME_WORDS = {
-    "Building": "",
-    "Recruitment": "Rcrt",
+    "Civilian": "Civ",
+    "Military": "Mil",
     "Factory": "Fac",
-    "Center": "Ctr",
-    "Refinery": "Rfn",
-    "Workshop": "Wkshp",
 }
 
 
 def get_condensed_building_name(building_name):
     """Shortens a building name via CONDENSED_BUILDING_NAME_WORDS for the same
-    space-constrained displays as get_condensed_unit_name. e.g. 'Basic
-    Recruitment Center' -> 'Basic Rcrt Ctr', 'Factory Lvl 5' -> 'Fac Lvl 5'.
+    space-constrained displays as get_condensed_unit_name. e.g. 'Military
+    Factory' -> 'Mil Fac'.
     Names with no recognized words (e.g. "Core Territory") pass through
     unchanged. Everywhere else should keep showing the full name."""
     return _condense_words(building_name, CONDENSED_BUILDING_NAME_WORDS)
 
 
 def get_base_item_name(name, *, context=None):
-    """Collapses a unit OR building name down to the family the turn overrides key off.
+    """Collapses a unit OR building name down to the family the scenario settings key off
+    (for example the disabled-content lists).
 
     Unlike get_base_unit_name this also folds the tier separators away, so
-    "Infantry Type 1936" and "Factory Lvl 3" both come back as "Infantry" and
-    "Factory". The trailing-numeral test runs through roman_to_int rather than a
+    "Infantry Type 1936" and "Fort Lvl 3" both come back as "Infantry" and
+    "Fort". The trailing-numeral test runs through roman_to_int rather than a
     hardcoded numeral list, so it keeps working past whatever tier someone adds.
     """
     library = queries.get_unit_library(context)

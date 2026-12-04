@@ -8,7 +8,6 @@ from data.queries.combat_state import (
     COMBAT_LOCATION_GENERIC,
     COMBAT_LOCATION_OFFENSE,
 )
-from data.queries.economy import refund_queue_item
 from data import queries
 
 
@@ -65,18 +64,11 @@ def get_combat_location_category(battle, perspective_nation, nation_data):
     return COMBAT_LOCATION_GENERIC
 
 
-def damage_fort(province, nation_data, map_data=None, *, context=None):
-    """Removes one fort level and cancels/refunds queued fort upgrades.
-
-    The queue belongs to the province, while its construction cost was paid by
-    the current tile owner.  Queue entries record the exact amount paid, so
-    using ``refund_queue_item`` also keeps old saves and any applicable cost
-    modifiers correct.
+def damage_fort(province):
+    """Removes one fort level. A fort under construction here goes on building.
 
     Returns the new fort level, or ``None`` when the province had no fort.
     """
-    if context is None:
-        context = nation_data
     current_level = get_fort_level(province)
     if current_level <= 0:
         return None
@@ -87,23 +79,6 @@ def damage_fort(province, nation_data, map_data=None, *, context=None):
     ]
     if current_level > 1:
         province["buildings"].append(f"Fort Lvl {current_level - 1}")
-
-    queue = province.get("building_queue", [])
-    if queue:
-        owner = province.get("owner")
-        owner_data = nation_data.get(owner, {}) if owner else {}
-        kept_queue = []
-        cancelled = False
-        for item in queue:
-            if (item.get("order_type") == "BUILDING"
-                    and re.fullmatch(r"Fort Lvl (\d+)", item.get("item_name", ""))):
-                refund_queue_item(owner_data, item, owner, map_data, context=context)
-                cancelled = True
-            else:
-                kept_queue.append(item)
-        if cancelled:
-            province["building_queue"] = kept_queue
-
     return current_level - 1
 
 

@@ -36,7 +36,7 @@ def _validate_settings(settings, config):
         raise ValueError("Research display settings must be JSON objects.")
     if "button_size" in settings:
         button_dimensions(settings["button_size"], config)
-    for field in ("icon_scale", "large_icon_scale"):
+    for field in ("icon_scale",):
         if field in settings:
             _positive(settings[field], field)
 
@@ -56,7 +56,7 @@ def get_config(path=CONFIG_PATH):
                 raise ValueError("button_sizes presets must contain [width, height] pixel pairs.")
             button_dimensions(size, config)
         _validate_settings(config["defaults"], config)
-        for field in ("button_size", "icon_scale", "large_icon_scale"):
+        for field in ("button_size", "icon_scale"):
             config["defaults"][field]
         for settings in config.get("categories", {}).values():
             _validate_settings(settings, config)
@@ -101,12 +101,10 @@ def technology_row_y(tech_key):
     return layout["default_row_y"] if row is None else layout["row_y"][row - 1]
 
 
-def node_settings(tech_key, category, level, *, large_icon=False):
+def node_settings(tech_key, category, level):
     """Apply defaults, category, technology, then exact-level settings."""
     config = get_config()
     settings = dict(config["defaults"])
-    if large_icon:
-        settings["icon_scale"] = settings["large_icon_scale"]
     settings.update(config.get("categories", {}).get(category, {}))
     technology = config.get("technologies", {}).get(tech_key, {})
     settings.update({key: value for key, value in technology.items() if key not in ("levels", "row")})

@@ -1,13 +1,11 @@
-"""Prepare and apply unit orders with shared payment and cancellation rules."""
+"""Prepare and apply unit orders."""
 
 import copy
 from dataclasses import dataclass
 
-import data.constants as c
 from data import queries
 from data.state_access import world_for, session_for
 
-COST_KEYS = tuple("cost_" + resource for resource in c.ECON_RESOURCE_KEYS)
 # Only local commands can ask the server-side rule to choose the conversion target.
 AUTO_CONVERSION_TARGET = object()
 
@@ -15,14 +13,7 @@ AUTO_CONVERSION_TARGET = object()
 @dataclass(frozen=True)
 class UnitActionResult:
     order: object
-    cost: dict
-    refund: dict
     changed: bool
-
-
-def order_refund(unit):
-    order = unit.get("order")
-    return dict(order.get("refund", {})) if isinstance(order, dict) else {}
 
 
 def place_units(context, province, country, unit_type, quantity=1, *, before_change=None):
@@ -47,7 +38,7 @@ def unit_permission(context, country_id, unit, *, authority="player"):
 
 
 def prepare_action(context, country_id, province, unit, order):
-    """Derive an order and payment delta without modifying the unit or resources."""
+    """Derive an order without modifying the unit."""
     if unit.get("owner") != country_id:
         raise ValueError("Players may only order their own units.")
     existing = unit.get("order")
@@ -56,35 +47,30 @@ def prepare_action(context, country_id, province, unit, order):
         if not isinstance(kind, str):
             raise ValueError("Invalid unit order type.")
         identity_keys = {"UPGRADE": ("target_type",), "CONVERT": ("to",)}.get(kind, ())
-        if (kind in ("REPAIR", "UPGRADE", "CONVERT", "DISBAND") and existing.get("type") == kind
+        if (kind in ("UPGRADE", "CONVERT", "DISBAND") and existing.get("type") == kind
                 and all(existing.get(key) == order.get(key) for key in identity_keys)):
-            # Progress and paid escrow belong to the existing order.
-            return UnitActionResult(copy.deepcopy(existing), {}, {}, False)
+            # Progress belongs to the existing order.
+            return UnitActionResult(copy.deepcopy(existing), False)
     canonical = canonical_order(context, country_id, province, unit, order)
-    cost = dict(canonical.get("refund", {})) if isinstance(canonical, dict) and canonical.get("type") == "REPAIR" else {}
-    return UnitActionResult(canonical, cost, order_refund(unit), canonical != existing)
+    return UnitActionResult(canonical, canonical != existing)
 
 
-def apply_action(context, country_id, province, unit, order, *, authority="player", payment_settled=False):
-    """Recheck authority, state, and affordability before replacing an order."""
+def _set_order(unit, result):
+    if result.changed:
+        if result.order is None:
+            unit.pop("order", None)
+        else:
+            unit["order"] = copy.deepcopy(result.order)
+
+
+def apply_action(context, country_id, province, unit, order, *, authority="player"):
+    """Recheck authority and state before replacing an order."""
     if not unit_permission(context, country_id, unit, authority=authority):
         raise ValueError("You cannot command that unit.")
     if not any(current is unit for current in province.get("units", [])):
         raise ValueError("The unit is no longer in that province.")
     result = prepare_action(context, country_id, province, unit, order)
-    account = world_for(context).nation_data[country_id] if result.cost or result.refund else {}
-    available = dict(account)
-    queries.refund_resources(available, result.refund)
-    if not payment_settled and not queries.can_afford(available, result.cost):
-        raise ValueError("Cannot afford this unit order.")
-    if result.changed:
-        if not payment_settled:
-            queries.refund_resources(account, result.refund)
-            queries.deduct_resources(account, result.cost)
-        if result.order is None:
-            unit.pop("order", None)
-        else:
-            unit["order"] = copy.deepcopy(result.order)
+    _set_order(unit, result)
     return result
 
 
@@ -93,7 +79,7 @@ def cancel_action(context, country_id, province, unit, *, authority="player"):
 
 
 def apply_batch(context, country_id, choices, *, authority="player"):
-    """Preserve aggregate repair affordability and refund-before-payment order."""
+    """Check every order before giving any of them."""
     prepared = []
     for unit, province, order in choices:
         if not unit_permission(context, country_id, unit, authority=authority):
@@ -101,35 +87,9 @@ def apply_batch(context, country_id, choices, *, authority="player"):
         if not any(current is unit for current in province.get("units", [])):
             raise ValueError("The selected unit moved.")
         prepared.append((unit, prepare_action(context, country_id, province, unit, order)))
-    if not prepared:
-        return []
-    account = world_for(context).nation_data[country_id]
-    cost = {key: sum(result.cost.get(key, 0) for _, result in prepared) for key in COST_KEYS}
-    refund = {key: sum(result.refund.get(key, 0) for _, result in prepared) for key in COST_KEYS}
-    available = dict(account)
-    queries.refund_resources(available, refund)
-    if not queries.can_afford(available, cost):
-        raise ValueError("Cannot afford repairs for all selected units!")
-    queries.refund_resources(account, refund)
-    queries.deduct_resources(account, cost)
     for unit, result in prepared:
-        if result.changed:
-            if result.order is None:
-                unit.pop("order", None)
-            else:
-                unit["order"] = copy.deepcopy(result.order)
+        _set_order(unit, result)
     return [result for _, result in prepared]
-
-
-def repair_costs(context, unit, unit_library=None):
-    world = world_for(context)
-    if queries.get_scenario_flag("free_repairs", c.DEFAULT_FREE_REPAIRS, world.scenario_settings):
-        return dict.fromkeys(COST_KEYS, 0)
-    library = queries.get_unit_library(context) if unit_library is None else unit_library
-    stats = library.get(queries.get_base_unit_type(unit), {})
-    maximum = unit.get("max_health", 1)
-    missing = (maximum - unit.get("health", 0)) / max(1, maximum)
-    return {key: int(stats.get(key, 0) * missing) for key in COST_KEYS}
 
 
 def _in_combat(context, country_id, province, cache):
@@ -142,25 +102,9 @@ def _in_combat(context, country_id, province, cache):
     return result
 
 
-def repair_site_error(context, country_id, province, *, combat_cache=None):
-    if _in_combat(context, country_id, province, combat_cache):
-        return "Repair: unavailable in combat"
-    if not queries.has_industry(province):
-        return "Repair: requires a factory"
-    return ""
-
-
 def maintenance_order(context, country_id, province, unit, kind, *, combat_cache=None):
-    """Return the new repair, upgrade, or conversion order offered at this location."""
+    """Return the new upgrade or conversion order offered at this location."""
     world = world_for(context)
-    if kind == "REPAIR":
-        if unit.get("health", 0) >= unit.get("max_health", 1):
-            raise ValueError("Repair: unit is at full HP")
-        if error := repair_site_error(context, country_id, province, combat_cache=combat_cache):
-            raise ValueError(error)
-        cost = repair_costs(context, unit)
-        return {"type": kind, "turns_left": 1, "refund": cost}
-
     source = unit.get("type", "")
     research = world.nation_data.get(country_id, {}).get("research", {})
     in_combat = _in_combat(context, country_id, province, combat_cache)
@@ -171,9 +115,11 @@ def maintenance_order(context, country_id, province, unit, kind, *, combat_cache
             raise ValueError("Upgrade: maximum level reached")
         if in_combat:
             raise ValueError("Upgrade: unavailable in combat")
-        if not queries.has_industry(province):
-            raise ValueError("Upgrade: requires a factory")
-        return {"type": kind, "turns_left": 1, "target_type": target, "refund": {}}
+        if province.get("owner") != country_id:
+            raise ValueError("Upgrade: requires your own province")
+        if world.nation_data.get(country_id, {}).get("stockpile", {}).get(target, 0) < 1:
+            raise ValueError("Upgrade: no equipment in the stockpile")
+        return {"type": kind, "turns_left": 1, "target_type": target}
 
     if kind != "CONVERT":
         raise ValueError("Unknown maintenance order.")
@@ -234,7 +180,7 @@ def canonical_order(context, country_id, province, unit, order):
         return {"type": "BOMBARD", "target_id": target["id"]}
     if kind == "DISBAND":
         return {"type": "DISBAND", "turns_left": 1}
-    if kind in ("REPAIR", "UPGRADE", "CONVERT"):
+    if kind in ("UPGRADE", "CONVERT"):
         proposed = maintenance_order(context, country_id, province, unit, kind)
         if kind == "UPGRADE" and order.get("target_type") != proposed["target_type"]:
             raise ValueError("Invalid unit upgrade.")

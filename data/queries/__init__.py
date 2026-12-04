@@ -17,8 +17,9 @@ The submodules are layered. A module imports only from modules earlier in this l
     movement_access Whether a unit class may enter a tile, before path-finding.
     units           Unit instances: stats refresh, owner changes, health loss, bombardment, movement speed, and view filters.
     tech            Technology and research queries, unit unlock lookups, and research-edit previews.
-    economy         Resources, costs, production output, administrative actions, and economy projections.
+    economy         Manpower, conscription, administrative actions, and coring costs.
     forts           Fort levels, fort defense bonuses, and fort damage.
+    industry        Factories, construction, production lines, the equipment stockpile, and deployments.
     movement        Unit move steps and path-finding.
     strength        Military and economic strength, attacker ranking, and combat predictions.
     armies          Army groups, army symbols, defense-area orders, and unit creation.
@@ -61,6 +62,7 @@ from data.queries.units import *
 from data.queries.tech import *
 from data.queries.economy import *
 from data.queries.forts import *
+from data.queries.industry import *
 from data.queries.movement import *
 from data.queries.strength import *
 from data.queries.armies import *

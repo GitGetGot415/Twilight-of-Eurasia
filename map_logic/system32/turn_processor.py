@@ -7,6 +7,7 @@ from map_logic.system32 import (
     combat_processor,
     movement_processor,
     economy_processor,
+    industry_processor,
     research_processor,
     hour_processor,
     fronts,
@@ -99,7 +100,8 @@ async def run_day(context):
     runs as well: the AI's diplomacy, research, focus and construction choices,
     scripted events, diplomacy, production queues, the economy,
     research and focuses. Their rates and timers all count turns. War goals
-    are justified, and beaten countries capitulate, day by day.
+    are justified, beaten countries capitulate, and manpower, construction,
+    production, deployments and reinforcement run, day by day.
 
     Runs on its own thread through run_background (data/platform.py). The
     `await asyncio.sleep(0)` calls between phases are harmless there.
@@ -155,7 +157,7 @@ async def _prepare_day(context, new_turn):
 
                 session_state.loading_status_text = "Running AI Economy & Construction..."
                 print("[SYSTEM] Running AI Economy & Construction...")
-                ai_construction.process_ai_economy_decisions(context, prioritize_naval_repairs=True)
+                ai_construction.process_ai_economy_decisions(context)
                 await asyncio.sleep(0)
 
             session_state.loading_status_text = "Generating AI Movement Orders..."
@@ -237,8 +239,8 @@ def snapshot_history(context):
     world_state.history[turn_idx] = snapshot
 
 async def _resolve_day(context, new_turn):
-    """Phase 2: the date, maintenance and bombardment, and on a
-    new turn deployments and the economy (no map refreshes). Movement and
+    """Phase 2: the date, maintenance, the day's economy and bombardment, and
+    on a new turn coring and research (no map refreshes). Movement and
     battles run hourly (run_hour).
 
     Yields with `await asyncio.sleep(0)` between the major sub-phases -- see
@@ -267,11 +269,12 @@ async def _resolve_day(context, new_turn):
     movement_processor.process_unit_maintenance_orders(context)
     await asyncio.sleep(0)
 
+    # Construction, production and deployments, so new units can defend
+    industry_processor.process_day(context)
     if new_turn:
-        # Process Queues (Deployments) so new units can defend
-        print("[SYSTEM] Processing Queues (Deployments)...")
+        print("[SYSTEM] Processing Coring Orders...")
         economy_processor.process_queues(context)
-        await asyncio.sleep(0)
+    await asyncio.sleep(0)
 
     combat_processor.process_bombardments(context)
     combat_processor.check_for_post_combat_captures(context)
@@ -314,12 +317,7 @@ async def _resolve_day(context, new_turn):
         print("--- [PHASE 2] COMPLETE ---")
         return
 
-    print("[SYSTEM] Calculating Economy...")
-    economies = queries.calculate_all_economies(world_state.map_data, world_state.nation_data, context=context)
-    economy_processor.process_economy(context, economies=economies)
-    await asyncio.sleep(0)
-
-    research_processor.process_national_research(context, economies=economies)
+    research_processor.process_national_research(context)
     focus_trees.tick(context)
     await asyncio.sleep(0)
 

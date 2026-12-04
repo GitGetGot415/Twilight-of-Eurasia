@@ -23,10 +23,8 @@ resolves rather than from a general notion of "good stats":
     many of them are worth buying.
   - Terrain never affects combat, so it is not scored.
 
-Cost is priced against the nation's own scarcity rather than in absolute
-numbers, which is what replaces the old `fuel_shortage` boolean: a nation with
-no fuel income prices fuel near the cap, so every fuel-burning unit falls to the
-bottom on its own, and recovers on its own when the oil starts flowing.
+Cost is the production points a unit's equipment takes plus its manpower,
+weighted by AI_MANPOWER_PRICE.
 
 Stdlib and `data` only, so it imports under Pyodide with the rest of the
 heuristic AI.
@@ -42,8 +40,6 @@ from data.runtime_rules import ActiveLibrary
 from map_logic.system32 import combat_rules
 
 
-RESOURCES = ("manpower", "materials", "fuel")
-
 ROLE_ASSAULT = "ASSAULT"    # holds a front slot and does the killing
 ROLE_LINE = "LINE"          # the relief rank: holds the tile, rotates into the front as it dies
 ROLE_BOMBARD = "BOMBARD"    # shells past the front line, the only thing that reaches a reserve
@@ -53,8 +49,7 @@ LAND_ROLES = (ROLE_ASSAULT, ROLE_LINE, ROLE_BOMBARD)
 ALL_ROLES = LAND_ROLES + (ROLE_NAVAL,)
 
 #: One unit's worth to one nation this turn.
-#: `score` is value per unit of resource pain; `pain` is what it costs in those
-#: terms, so a caller that has to check affordability separately still can.
+#: `score` is value per point of pain; `pain` is what it costs (unit_pain).
 #: `quality` is the front-slot factor already folded into `score`, and `weight`
 #: is how much of its role one unit fills; both are 1.0 outside the assault
 #: role. See _apply_slot_quality.
@@ -63,7 +58,6 @@ UnitValue = collections.namedtuple(
     defaults=(1.0, 1.0))
 
 #: What the valuation is relative to -- the war this nation is actually fighting.
-#: prices      -- pain per point of each resource, from resource_prices()
 #: volley      -- the attack this nation's stacks expect to eat in one exchange
 #: stack       -- how many friendly units typically share that volley
 #: enemy_def   -- mean defense of the units being shot at, which is subtracted
@@ -71,35 +65,25 @@ UnitValue = collections.namedtuple(
 #: enemy_stack -- how many enemy bodies a volley gets divided between
 #: frontline   -- tiles that need holding, which caps how many hitters can fire
 #: coast       -- coastal tiles, which sets the naval target
-#: budget      -- total pain this nation can afford to commit, which is what the
-#:                role targets actually divide up
+#: budget      -- total pain this nation can commit, which is what the role
+#:                targets actually divide up
 Context = collections.namedtuple(
-    "Context", "prices volley stack enemy_def enemy_stack frontline coast budget")
+    "Context", "volley stack enemy_def enemy_stack frontline coast budget")
 
 
-def context(prices, volley=1.0, stack=5.0, enemy_def=0.0, enemy_stack=5.0,
+def context(volley=1.0, stack=5.0, enemy_def=0.0, enemy_stack=5.0,
             frontline=1.0, coast=0.0, budget=0.0):
     """Context with defaults, so callers only name what they know."""
-    return Context(prices=prices, volley=float(volley), stack=float(stack),
+    return Context(volley=float(volley), stack=float(stack),
                    enemy_def=float(enemy_def), enemy_stack=float(enemy_stack),
                    frontline=float(frontline), coast=float(coast),
                    budget=float(budget))
 
 
-def spending_budget(econ, stockpile, prices):
-    """Total pain this nation could commit to new units before upkeep bites.
-
-    Its stockpile plus the income it has spare under the upkeep targets, over
-    the same horizon a unit's upkeep is charged against. Priced in the same
-    scarcity terms as the units themselves so the two are comparable.
-    """
-    total = 0.0
-    for res in RESOURCES:
-        income = float(econ.get("total_inc", {}).get(res, 0))
-        upkeep = float(econ.get("upkeep", {}).get(res, 0))
-        spare = max(0.0, income * c.AI_UPKEEP_TARGETS[res] - upkeep)
-        total += prices[res] * (float(stockpile.get(res, 0)) + spare * ai_tuning.AI_UPKEEP_HORIZON)
-    return total
+def spending_budget(military_factories):
+    """Production points this nation's military factories make over
+    AI_PRODUCTION_HORIZON_DAYS, which is what the role targets divide up."""
+    return float(military_factories) * c.MILITARY_FACTORY_OUTPUT * ai_tuning.AI_PRODUCTION_HORIZON_DAYS
 
 
 def effective_attack(attack, ctx):
@@ -131,43 +115,9 @@ def effective_attack(attack, ctx):
 # Pricing
 # ----------------------------------------------------------------------------
 
-def resource_prices(econ, stockpile):
-    """Pain per point of each resource, for this nation, right now.
-
-    Cheap when there is headroom under the upkeep target and a stockpile to draw
-    on; expensive as either runs out. A nation with no fuel income and no fuel in
-    the bank prices fuel at the cap, which is what makes every fuel-burning unit
-    score near zero without a special case anywhere.
-    """
-    prices = {}
-    for res in RESOURCES:
-        income = float(econ.get("total_inc", {}).get(res, 0))
-        upkeep = float(econ.get("upkeep", {}).get(res, 0))
-
-        # Fraction of this nation's income still unspoken for. Zero income means
-        # zero headroom -- measuring it as a fraction of a denominator clamped to
-        # 1 instead reported a broke nation as having the full upkeep target
-        # spare, which made fuel look cheap to a nation with no oil at all.
-        if income > 0:
-            headroom = max(0.0, income * c.AI_UPKEEP_TARGETS[res] - upkeep) / income
-        else:
-            headroom = 0.0
-
-        # Turns of reserve in the bank, capped at ten so a hoard isn't infinite
-        # slack. A nation with no income but a full warehouse is still fine today.
-        buffer = min(10.0, max(0.0, float(stockpile.get(res, 0))) / max(1.0, income)) / 10.0
-
-        slack = 0.5 * headroom + 0.5 * buffer
-        prices[res] = 1.0 / max(ai_tuning.AI_MIN_RESOURCE_SLACK, slack)
-    return prices
-
-
-def unit_pain(stats, prices):
-    """What buying and then keeping this unit costs, in scarcity-weighted terms."""
-    upkeep = queries.get_unit_upkeep(stats)
-    build = sum(prices[res] * stats.get(f"cost_{res}", 0) for res in RESOURCES)
-    running = sum(prices[res] * upkeep.get(res, 0) for res in RESOURCES) * ai_tuning.AI_UPKEEP_HORIZON
-    return build + running
+def unit_pain(stats):
+    """What one unit costs: its production points and its weighted manpower."""
+    return float(stats.get("cost", 0)) + float(stats.get("cost_manpower", 0)) * ai_tuning.AI_MANPOWER_PRICE
 
 
 # ----------------------------------------------------------------------------
@@ -324,11 +274,8 @@ def evaluate(names, unit_library, ctx):
         else:
             role = ROLE_LINE
 
-        # A division that lands after the front has collapsed is worth less than
-        # two that land now.
-        timed = combat / max(1.0, float(stats.get("production_time", 1))) ** ai_tuning.AI_TIME_EXPONENT
-        pain = unit_pain(stats, ctx.prices)
-        score = timed / pain if pain > 0 else 0.0
+        pain = unit_pain(stats)
+        score = combat / pain if pain > 0 else 0.0
 
         values[name] = UnitValue(name=name, role=role, score=score, combat=combat,
                                  offense=offense, durability=durability, soak=health,
@@ -382,24 +329,6 @@ def _cheapest_pain(values, role):
     return min(pains) if pains else 0.0
 
 
-def reprice(values, prices):
-    """Rescores an existing valuation after the stockpile moved.
-
-    Only cost changes when a purchase drains the treasury -- what a unit does in
-    a fight is the same as it was a moment ago. Re-running evaluate() per
-    purchase instead re-derives and re-normalises the whole set, which was
-    comfortably the most expensive thing this module added to a turn.
-    """
-    out = {}
-    for name, value in values.items():
-        pain = unit_pain(value.stats, prices)
-        timed = value.combat / max(
-            1.0, float(value.stats.get("production_time", 1))) ** ai_tuning.AI_TIME_EXPONENT
-        out[name] = value._replace(
-            pain=pain, score=(timed / pain * value.quality if pain > 0 else 0.0))
-    return out
-
-
 def role_targets(ctx, naval_need, values=None):
     """How many of each role this nation wants, from its budget and its geography.
 
@@ -422,6 +351,8 @@ def role_targets(ctx, naval_need, values=None):
       - depth and guns take their share by *spend*, because a heavy tank costs
         seventeen infantry and a count-based split silently commits the whole
         budget to armour
+      - the navy wants a warship per few coastal tiles, but no more than
+        AI_NAVAL_SPEND_SHARE of the budget buys
 
     `values` is optional only so targets can be asked for before a valuation
     exists; without one it falls back to plain counts.
@@ -457,7 +388,12 @@ def role_targets(ctx, naval_need, values=None):
 
     targets[ROLE_ASSAULT] = min(targets[ROLE_ASSAULT], width_cap)
     targets[ROLE_LINE] = min(targets[ROLE_LINE], depth_cap)
-    targets[ROLE_NAVAL] = max(0.0, naval_need)
+    naval = max(0.0, naval_need)
+    naval_pain = _cheapest_pain(values, ROLE_NAVAL)
+    if naval > 0 and naval_pain > 0:
+        naval = min(naval, max(ai_tuning.AI_MIN_ROLE_TARGET,
+                               ctx.budget * ai_tuning.AI_NAVAL_SPEND_SHARE / naval_pain))
+    targets[ROLE_NAVAL] = naval
     return targets
 
 

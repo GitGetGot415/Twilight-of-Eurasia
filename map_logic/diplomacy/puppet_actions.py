@@ -277,7 +277,6 @@ def finalize_spectator_country_removal(context, country, annexer=None):
                 ownership.conquer_province(
                     context, province, "Unclaimed", refresh_visuals=False,
                     check_landless=False, apply_capture_rules=False)
-                province["unit_queue"] = []
                 province["building_queue"] = []
                 province["orders"] = []
             province["cores"] = [core for core in province.get("cores", []) if core != country]
@@ -300,7 +299,7 @@ def finalize_spectator_country_removal(context, country, annexer=None):
                 queries.set_unit_owner(unit, annexer, context=context)
             survivors.append(unit)
         province["units"] = survivors
-        for field in ("unit_queue", "building_queue", "orders"):
+        for field in ("building_queue", "orders"):
             if field in province:
                 province[field] = [entry for entry in province[field]
                                     if not _references_country(entry, country)]

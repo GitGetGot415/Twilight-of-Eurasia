@@ -17,15 +17,19 @@ from map_editor.world import DELETE, TERRAIN_COLORS, country_image, encode_image
 
 # The game's calendar has 30-day months.
 DAYS_PER_MONTH = 30
-# Reset on a new country copied from another, so it starts with no relations.
+# Reset on a new country copied from another, so it starts with no relations
+# and no industry orders.
 NEW_COUNTRY_FIELDS = {
-    "manpower": 0, "materials": 0, "fuel": 0, "leader_name": "", "leader_title": "",
+    "manpower": 0, "construction": [], "production": [], "stockpile": {}, "deployments": [],
+    "leader_name": "", "leader_title": "",
     "flag_data": "DEFAULT", "portrait_data": "DEFAULT", "at_war_with": [], "faction": "",
     "is_faction_leader": False, "puppets": [], "master": "", "armies": [], "temp_modifiers": {},
     "requests": [], "peace_conferences": [], "wargoals": {}, "inbox": [], "relations": {},
     "war_durations": {}, "scripted_events": [], "focus_tree": {}, "military_access": [], "guarantees": [],
 }
 RECOMMENDATION_RANKS = ("major", "minor")
+# Province resources are shown on the map only; they produce nothing.
+RESOURCE_NAMES = ("Iron", "Coal", "Oil", "Wheat", "Fish")
 IMAGE_FILES = [("Images", "*.png *.jpg *.jpeg *.bmp *.gif"), ("All files", "*.*")]
 
 
@@ -82,7 +86,7 @@ class ProvincePanel(ttk.Frame):
             ("Add brush country", self._add_core), ("Remove", self._remove_core)))
         self.buildings = self._section(6, "Buildings", world.building_names, (
             ("Add", self._add_building), ("Remove", self._remove_building)))
-        self.resources = self._section(8, "Resources", list(c.NATURAL_RESOURCE_OUTPUTS), (
+        self.resources = self._section(8, "Resources", list(RESOURCE_NAMES), (
             ("Set", self._set_resource), ("Remove", self._remove_resource)))
         self.resource_amount = ttk.Spinbox(self.resources.controls, from_=0, to=10000, increment=50, width=6)
         self.resource_amount.set(50)

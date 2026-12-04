@@ -5,7 +5,7 @@ from ui.navigation.screen import DockedPanelScreen, ScreenLayer
 from ui.panels import dock
 import data.constants as c
 from ui.widgets import ui_elements
-from ui.widgets.ui_elements import (Button, draw_resource_string, draw_combat_stats, draw_bombardment_stats,
+from ui.widgets.ui_elements import (Button, draw_cost_string, draw_combat_stats, draw_bombardment_stats,
                                     make_choice_button)
 from ui.rendering.font_manager import fonts
 from ui.rendering import symbol_loader
@@ -27,8 +27,6 @@ MAX_RESEARCH_TURN_SIMULATION = 5000
 # LAYOUT
 # ==========================================
 
-LARGE_ICON_BUILDING_GROUPS = ["industry", "recruitment"]
-
 # The panel docked on the left of the map (DockedPanelScreen). The header row
 # holds the title, the research output and the close button.
 PANEL_WIDTH = 780
@@ -37,13 +35,6 @@ HEADER_OUTPUT_GAP = 12        # Between the output and the close button
 CATEGORY_BTN_GAP = 5
 CATEGORY_BTN_HEIGHT = 30
 CATEGORY_BTN_Y = DockedPanelScreen.CONTENT_TOP
-
-RESEARCH_BREAKDOWN_PADDING = 8
-RESEARCH_BREAKDOWN_GAP = 14
-RESEARCH_BREAKDOWN_LABELS = {
-    "base": "Base research",
-    "funding": "Research funding",
-}
 
 # Active research slots, side by side in a strip under the categories, as in HoI4.
 SLOTS_Y = CATEGORY_BTN_Y + CATEGORY_BTN_HEIGHT + 6
@@ -82,7 +73,6 @@ MODAL_ICON_BOX = RESEARCH_LAYOUT["modal_icon_box"]
 MODAL_TEXT_X = 200          # Left edge of every text column in the modal
 MODAL_COST_Y = 100
 MODAL_WARNING_Y = 130
-MODAL_FUNDING_Y = MODAL_WARNING_Y + 20
 MODAL_BODY_START_Y = 170
 MODAL_LINE_STEP_Y = 30
 MODAL_SUBHEAD_STEP_Y = 25
@@ -117,9 +107,6 @@ YEAR_TIER_TECHS = {
 # Tech keys whose display name is fixed and unrelated to their level.
 FIXED_TECH_NAMES = {
     "civilian_car": "Civilian Car",
-    "bergius_process": "Bergius Process",
-    "basic_factory": "Basic Factory",
-    "basic_recruitment": "Basic Recruitment Center",
     "trucks": "Trucks",
     "armored_personnel_carriers": "Armored Personnel Carriers",
     "infantry_fighting_vehicle": "Infantry Fighting Vehicle",
@@ -130,18 +117,12 @@ FIXED_TECH_NAMES = {
 # Trucks/APCs unlock a *capability* rather than a directly-buildable unit of the
 # same name, so they borrow the closest existing unit icon.
 TECH_ICON_OVERRIDES = {
-    "resource_refining": "Iron",
     "trucks": "Truck",
     "armored_personnel_carriers": "Mechanized Infantry",
 }
 
 # Tech keys displayed as "<Name> Lvl <n>" instead of a roman numeral.
 LEVEL_SUFFIX_TECHS = {
-    "recruitment_buildings": "Recruitment Building",
-    "general_recruitment": "General Recruitment",
-    "resource_refining": "Resource Refining",
-    "factory": "Factory",
-    "fuel_refining": "Fuel Refining",
 }
 
 DEFAULT_TECH_COST = 300
@@ -219,7 +200,6 @@ class ResearchDetailsScreen(ModalScreen):
         self.research = research
         self.node = node
         self.unit_library = research.unit_library
-        self.building_library = research.building_library
         self._cache_icon()
         self._cache_forecast()
         self._cache_unlocks()
@@ -244,16 +224,6 @@ class ResearchDetailsScreen(ModalScreen):
         faction_bonus = queries.get_faction_research_bonus(subject, tech_key, level, map_screen.world.nation_data)
         pts_per_turn = queries.get_project_research_rate(base_points, map_screen.world.nation_data, subject, tech_key, level)
 
-        self.funding_surface = None
-        if self.node["status"] == "RESEARCHING" and not self.research.editing_research_levels:
-            awards = queries.get_projected_research_funding_awards(map_screen, subject)
-            bonus = awards.get(tech_key, 0)
-            if bonus:
-                self.funding_surface = fonts.get("normal").render(
-                    f"Next turn research funding +{bonus:,.2f} pts", True, c.COLOR_GOLD_HIGHLIGHT)
-
-        # This estimate covers normal research. The next turn's funding is
-        # shown separately because income and the queue can change each turn.
         base_time = (cost / pts_per_turn) if pts_per_turn > 0 else 0
         time_txt = f"{max(1, int(base_time))} turns" if pts_per_turn > 0 else "normal research halted"
         sharing_text = (f"; faction sharing +{int(faction_bonus * 100)}%"
@@ -297,23 +267,11 @@ class ResearchDetailsScreen(ModalScreen):
             self.node["tech_key"], self.node["level"], context=map_screen)
         self.modal_entities = list(dict.fromkeys(
             name for name in [self.entity_name, *self.modal_unlocks]
-            if name in self.unit_library or name in self.building_library))
+            if name in self.unit_library))
         compact = len(self.modal_entities) > 1
         self.modal_body_line_step = MODAL_COMPACT_LINE_STEP_Y if compact else MODAL_LINE_STEP_Y
         self.modal_subhead_step = MODAL_COMPACT_LINE_STEP_Y if compact else MODAL_SUBHEAD_STEP_Y
         self.modal_entity_padding = MODAL_COMPACT_ENTITY_PADDING_Y if compact else MODAL_ENTITY_PADDING_Y
-        factory_multiplier = 1.0
-        self.modal_building_outputs = {
-            name: queries.get_building_output(name, research.subject_data.get("research", {}),
-                                             self.building_library, context=map_screen, factory_multiplier=factory_multiplier)
-            for name in [self.entity_name, *self.modal_unlocks]
-            if name in self.building_library}
-        self.modal_building_costs = {
-            name: (queries.get_building_cost(name, research.subject, map_screen.world.map_data, self.building_library,
-                                             map_screen.world.nation_data)
-                   if research.subject in map_screen.world.nation_data
-                   else self.building_library[name])
-            for name in self.modal_building_outputs}
         self.modal_body_font = fonts.get("small" if compact else "normal")
         font = self.modal_body_font
         width = MODAL_WIDTH - MODAL_TEXT_X - MODAL_TEXT_RIGHT_MARGIN
@@ -384,8 +342,6 @@ class ResearchDetailsScreen(ModalScreen):
                 surface.blit(self.warning_icon, (warn_x, panel_rect.y + MODAL_WARNING_Y + 2))
                 warn_x += self.warning_icon_size + 5
             surface.blit(self.warning_surface, (warn_x, panel_rect.y + MODAL_WARNING_Y))
-        if self.funding_surface:
-            surface.blit(self.funding_surface, (text_x, panel_rect.y + MODAL_FUNDING_Y))
 
         y_off = panel_rect.y + MODAL_BODY_START_Y # Shifted down to make room for the warning text
 
@@ -435,34 +391,17 @@ class ResearchDetailsScreen(ModalScreen):
                     )
                     y_off += self.modal_body_line_step
 
-                draw_resource_string(
-                    surface, font_small, "Production Cost:   ",
-                    s.get('cost_materials', 0), s.get('cost_manpower', 0), s.get('cost_fuel', 0),
-                    text_x, y_off, (200, 200, 200)
+                cost_label = font_small.render("Cost:   ", True, (200, 200, 200))
+                surface.blit(cost_label, (text_x, y_off))
+                draw_cost_string(
+                    surface, font_small, ((ui_elements.ICON_PRODUCTION, s.get('cost', 0)),
+                                          (ui_elements.RESOURCE_ICONS["manpower"], s.get('cost_manpower', 0))),
+                    text_x + cost_label.get_width(), y_off, (200, 200, 200)
                 )
                 y_off += self.modal_body_line_step
 
-            elif entity in self.building_library:
-                s = self.modal_building_costs[entity]
-
-                txt1 = f"Construction Time: {max(1, s.get('time',0) // 1)} turns"
+                txt1 = f"Training Time: {max(1, s.get('training_days', 1))} days"
                 surface.blit(font_small.render(txt1, True, c.UI_TEXT_LIGHT), (text_x, y_off))
-                y_off += self.modal_body_line_step
-
-                draw_resource_string(
-                    surface, font_small, "Yield (Per Turn):   ",
-                    self.modal_building_outputs[entity]["materials"],
-                    self.modal_building_outputs[entity]["manpower"],
-                    self.modal_building_outputs[entity]["fuel"],
-                    text_x, y_off, (150, 255, 150), is_yield=True
-                )
-                y_off += self.modal_body_line_step
-
-                draw_resource_string(
-                    surface, font_small, "Construction Cost:   ",
-                    s.get('cost_materials', 0), s.get('cost_manpower', 0), s.get('cost_fuel', 0),
-                    text_x, y_off, (200, 200, 200)
-                )
                 y_off += self.modal_body_line_step
 
             y_off += self.modal_entity_padding
@@ -489,7 +428,6 @@ class Research_Screen(DockedPanelScreen):
         # REPLACED DISK I/O WITH CACHED QUERIES
         self.tech_tree = queries.get_tech_tree(self.map_screen)
         self.unit_library = queries.get_unit_library(self.map_screen)
-        self.building_library = queries.get_building_library(self.map_screen)
         
         #: The open details window, cleared when it closes.
         self.details_screen = None
@@ -741,7 +679,6 @@ class Research_Screen(DockedPanelScreen):
             self.spectator_draft = queries.country_research_edit_state(map_ref.world.nation_data[self.subject])
         self.tech_tree = queries.get_tech_tree(map_ref)
         self.unit_library = queries.get_unit_library(map_ref)
-        self.building_library = queries.get_building_library(map_ref)
         self.current_category = "INFANTRY"
         self.details_screen = None
         self.scroll_x = 0
@@ -814,43 +751,15 @@ class Research_Screen(DockedPanelScreen):
                     rendered = pygame.transform.smoothscale(rendered, (width, height))
                 self.editor_help_surfaces.append(rendered)
         else:
-            breakdown = queries.get_projected_research_breakdown(self.map_screen, self.subject)
-            points = max(0, sum(breakdown.values()))
+            days = queries.get_days_per_turn(self.map_screen.world.scenario_settings)
+            points = queries.get_unmodified_research_points(days)
             self.header_output_surface = fonts.get("normal").render(
                 f"{points:,.2f} pts/turn", True, (0, 255, 255))
             close_left = self.panel_rect.right - PANEL_PAD - dock.CLOSE_SIZE[0]
             self.header_output_rect = self.header_output_surface.get_rect(
                 midright=(close_left - HEADER_OUTPUT_GAP, dock.TAB_Y + dock.CLOSE_SIZE[1] // 2))
-            self.header_breakdown_surface = self._render_research_breakdown(breakdown)
-
-    def _render_research_breakdown(self, breakdown):
-        font = fonts.get("normal")
-        title = font.render("Research per slot per turn", True, c.UI_TEXT_BRIGHT)
-        rows = []
-        for key, points in breakdown.items():
-            if not points and key not in {"base", "funding"}:
-                continue
-            label = font.render(RESEARCH_BREAKDOWN_LABELS[key], True, c.UI_TEXT_LIGHT)
-            color = c.COLOR_SUCCESS_GREEN if points > 0 and key != "base" else c.UI_TEXT_LIGHT
-            if points < 0:
-                color = (240, 125, 125)
-            value = font.render(f"{points:+,.2f}" if points and key != "base" else f"{points:,.2f}", True, color)
-            rows.append((label, value))
-        pad = RESEARCH_BREAKDOWN_PADDING
-        line_height = font.get_linesize() + 2
-        rows_width = max((label.get_width() + RESEARCH_BREAKDOWN_GAP + value.get_width() for label, value in rows), default=0)
-        width = max(title.get_width(), rows_width) + 2 * pad
-        panel = pygame.Surface((width, (len(rows) + 1) * line_height + 2 * pad))
-        ui_elements.draw_pixel_panel(panel, panel.get_rect(), RESEARCH_PANEL_STYLES["details"]["color"], c.UI_TEXT_LIGHT, border_width=1)
-        panel.blit(title, (pad, pad))
-        for index, (label, value) in enumerate(rows, start=1):
-            y = pad + index * line_height
-            panel.blit(label, (pad, y))
-            panel.blit(value, value.get_rect(topright=(width - pad, y)))
-        return panel
 
     def draw_tech_nodes(self, res_levels, queue):
-        unit_unlocks = queries.get_unit_unlock_index(self.map_screen)
         for node in self.nodes.get(self.current_category, []):
             tech_key = node["key"]
             lvl = node["lvl"]
@@ -859,11 +768,8 @@ class Research_Screen(DockedPanelScreen):
             
             display_name = self.get_display_name(tech_key, lvl)
             entity_name = self.get_entity_name(tech_key, lvl)
-            unlocks = queries.get_tech_unlocks(tech_key, lvl, context=self.map_screen, unit_unlocks=unit_unlocks)
-            is_large = (self.building_library.get(tech_key, {}).get("group") in LARGE_ICON_BUILDING_GROUPS or
-                        any(self.building_library.get(u, {}).get("group") in LARGE_ICON_BUILDING_GROUPS for u in unlocks))
             presentation = research_display.node_settings(
-                tech_key, self.current_category, lvl, large_icon=is_large)
+                tech_key, self.current_category, lvl)
             raw_btn_w, raw_btn_h = research_display.button_dimensions(presentation["button_size"])
             icon_name = self.tech_tree[tech_key].get("level_icons", {}).get(
                 str(lvl), TECH_ICON_OVERRIDES.get(tech_key, entity_name))
@@ -1292,11 +1198,5 @@ class Research_Screen(DockedPanelScreen):
             self.draw_timeline_axis(surface)
             self.draw_connections(surface)
 
-    def draw(self, surface):
-        super().draw(surface)
-        anchor = self.header_output_rect
-        if anchor is not None and anchor.collidepoint(pygame.mouse.get_pos()):
-            panel = self.header_breakdown_surface
-            surface.blit(panel, panel.get_rect(topright=anchor.bottomright))
 
 

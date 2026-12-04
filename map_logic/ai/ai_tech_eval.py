@@ -3,40 +3,26 @@
 The AI used to order its research by `(years overdue, is it new, cost)`. Every
 already-historical tech ties at zero on the first term, so in practice it
 researched whichever brand-new tech was cheapest -- with no notion of whether
-the thing it unlocked was any use. An island power researched armour, a nation
-being overrun by tanks researched recruitment buildings, and neither ever
+the thing it unlocked was any use. An island power researched armour and never
 noticed.
 
-Value here is what the tech changes about the choices the nation has:
+Value here is what the tech changes about the choices the nation has: a tech
+that unlocks a unit is worth how much better that unit is than the best thing
+already available for the same job, scored by ai_unit_eval against the war the
+nation is actually in. So the same tech is worth more to a nation whose fronts
+are collapsing than to one at peace, and armour research is worth more when the
+enemy is armoured.
 
-  - a tech that unlocks a unit is worth how much better that unit is than the
-    best thing already available for the same job, scored by ai_unit_eval and so
-    priced against this nation's own scarcity and the war it is actually in
-  - a tech that unlocks a building is worth the yield it adds, priced the same way
-  - a flat economic tech is worth its bonus, priced the same way
-
-Which means the answer moves with the situation: the same tech is worth more to
-a nation whose fronts are collapsing than to one at peace, and armour research
-is worth more when the enemy is armoured.
-
-`get_tech_unlocks` in data/queries/tech.py cannot be used for this -- it returns display
-strings like "+100 Base Fuel/Turn" for the research screen.
+`get_tech_unlocks` in data/queries/tech.py cannot be used for this -- it returns
+display strings for the research screen.
 """
 
 import collections
 
-import data.constants as c
 from map_logic.ai import ai_tuning
 from data import queries
 from map_logic.ai import ai_unit_eval
 
-
-#: Techs whose whole effect is a flat economic bonus per level, mapped to the
-#: resource and the per-level amount. Building output upgrades use research data.
-FLAT_ECONOMY_TECHS = {
-    "general_recruitment": ("manpower", float(c.GENERAL_RECRUITMENT_BONUS)),
-    "bergius_process": ("fuel", float(c.BERGIUS_FUEL_BONUS)),
-}
 
 #: Memo for "which units does one more level of this tech unlock", which depends
 #: only on the research -- not on prices, wars or geography. Nations in a
@@ -79,62 +65,6 @@ def units_unlocked_by(tech_key, research, unit_library, *, research_index=None):
     return result
 
 
-def buildings_unlocked_by(tech_key, level, building_library):
-    """Buildings that one more level of `tech_key` would make available."""
-    unlocked = []
-    for name in building_library:
-        req_tech, req_lvl = queries.get_building_required_tech(name)
-        if req_tech == tech_key and req_lvl == level:
-            unlocked.append(name)
-    return unlocked
-
-
-def _replaced_building(name, building_library):
-    """The building in the same group this one supersedes, if any.
-
-    An upgrade replaces the previous building in its group.
-    The req field identifies the previous building.
-    """
-    req = (building_library.get(name) or {}).get("req")
-    if not req or req == "null" or req not in building_library:
-        return None
-    return req
-
-
-def building_net_value(gain, cost):
-    """What a building is worth per turn: its priced output gain, net of its
-    priced cost spread over the period a building is given to earn that back.
-
-    It keeps producing long after the twenty turns a division is costed against.
-    Research reads it to value the level that unlocks a building, and
-    construction to choose which building to put up, so the two agree.
-    """
-    return gain - cost / ai_tuning.AI_BUILDING_PAYBACK_TURNS
-
-
-def _build_cost(name, building_library, prices, *, research=None, context=None):
-    """Price the first build in a neutral economy with the given research."""
-    stats = queries.get_building_cost(name, None, {}, building_library, {}, context=context, research=research)
-    return sum(prices[res] * stats.get(f"cost_{res}", 0) for res in ai_unit_eval.RESOURCES)
-
-
-def _conversion_gain(level, prices, income):
-    """What one more level of fuel_refining is worth.
-
-    It raises the ceiling on how much of a nation's materials income it may
-    convert into fuel, at FUEL_CONVERSION_RATIO. So it is worth something only
-    where fuel is scarcer than the ten materials it takes to make a unit of it
-    -- which is precisely the trade the slider offers, and can be negative.
-
-    No building carries this tech, so the building branch found nothing to score
-    and a fifty-level tech was worth exactly zero to every AI in the game.
-    """
-    if level * c.FUEL_REFINING_CONVERSION_PER_LVL > c.MAX_CONVERSION_SLIDER_VAL:
-        return 0.0   # Past the slider's ceiling; further levels do nothing.
-    freed = max(0.0, float(income.get("materials", 0))) * c.FUEL_REFINING_CONVERSION_PER_LVL
-    return prices["fuel"] * freed * c.FUEL_CONVERSION_RATIO - prices["materials"] * freed
-
-
 class UnitGains:
     """Per-tech unit value, scored in one pass over every reachable unit.
 
@@ -163,11 +93,7 @@ class UnitGains:
                 self._best_now[value.role] = max(self._best_now[value.role], value.score)
 
     def best_score(self):
-        """Combat per unit of resource pain from the best thing we can build.
-
-        The exchange rate between resources and fighting power, which is what
-        makes an economic tech comparable to a military one.
-        """
+        """Combat per point of pain from the best thing we can build."""
         return max((v.score for n, v in self._values.items() if n in self._current),
                    default=0.0)
 
@@ -191,115 +117,6 @@ class UnitGains:
             baseline = self._best_now.get(value.role) or self.best_score()
             best = max(best, value.score - baseline)
         return max(0.0, best)
-
-
-def built_levels(provinces, building_library):
-    """The highest level of each building chain this nation has actually put up.
-
-    Researching a building level does not make it buildable: a province can only
-    ever queue the next item in its chain, so a nation whose factories are all at
-    Lvl 1 cannot touch Lvl 9 until it has built seven upgrades at twelve turns
-    each. Without this, research runs off ahead of construction and never comes
-    back -- which is how a nation ends up holding factory level 8 with nothing
-    above Lvl 1 anywhere on the map.
-
-    A chain nobody has started is simply absent, which reads as level 0 -- so
-    the first level of a ladder is always allowed and the second is not until
-    the first is standing somewhere.
-    """
-    best = {}
-    for prov in provinces or ():
-        for name in prov.get("buildings", ()):
-            if name not in building_library:
-                continue
-            tech_key, level = queries.get_building_required_tech(name)
-            if tech_key:
-                best[tech_key] = max(best.get(tech_key, 0), level)
-    return best
-
-
-def economy_gain(tech_key, level, prices, building_library, income, built=None, *,
-                 research=None, provinces=(), context=None, factory_multiplier=1.0, non_core_multiplier=None):
-    """Per-turn economic value of a tech that unlocks a building or a flat bonus.
-
-    Priced with the same scarcity vector as units, so a refinery is worth more
-    to a nation that has run dry than to one sitting on a fuel mountain.
-
-    Value only the output added by this level.
-    Building upgrades subtract the replaced building's output and include completed research bonuses.
-    Output research uses the nation's existing buildings and construction projects.
-    """
-    if context is None:
-        context = building_library
-    research = research or {}
-    if queries.get_tech_tree(context).get(tech_key, {}).get("building_output_bonuses"):
-        ahead = dict(research, **{tech_key: level})
-        before_modifiers = queries.get_building_output_modifiers(research, building_library, context=context)
-        after_modifiers = queries.get_building_output_modifiers(ahead, building_library, context=context)
-        gain = 0.0
-        for province in provinces:
-            before = queries.get_province_building_output(province, research, building_library,
-                                                         context=context, modifiers=before_modifiers, factory_multiplier=factory_multiplier,
-                                                         non_core_multiplier=non_core_multiplier)
-            after = queries.get_province_building_output(province, ahead, building_library,
-                                                        context=context, modifiers=after_modifiers, factory_multiplier=factory_multiplier,
-                                                        non_core_multiplier=non_core_multiplier)
-            gain += sum(prices[res] * (after[res] - before[res]) for res in ai_unit_eval.RESOURCES)
-        return max(0.0, gain)
-
-    flat = FLAT_ECONOMY_TECHS.get(tech_key)
-    if flat:
-        resource, amount = flat
-        return max(0.0, prices[resource] * amount)
-
-    if tech_key == "resource_refining":
-        # A percentage multiplier, so its worth scales with what is already
-        # coming in rather than being a fixed amount.
-        return max(0.0, c.RESOURCE_REFINING_BONUS_PER_LVL * sum(
-            prices[res] * max(0.0, float(income.get(res, 0))) for res in ai_unit_eval.RESOURCES))
-
-    if tech_key == "fuel_refining":
-        return max(0.0, _conversion_gain(level, prices, income))
-
-    # A level the nation could not start building for decades is not worth
-    # researching now, however good it would eventually be. This is what stops
-    # research running away from construction -- the USA in the save that
-    # prompted this held factory level 8 with nothing above Lvl 1 on the map,
-    # seven twelve-turn upgrades away from being able to use any of it.
-    if built is not None and level > built.get(tech_key, 0) + ai_tuning.AI_MAX_BUILDING_RESEARCH_LEAD:
-        return 0.0
-
-    best = 0.0
-    for name in buildings_unlocked_by(tech_key, level, building_library):
-        # What the province gains, net of what the level below it stops
-        # producing the moment this one is built on top.
-        output = queries.get_building_output(name, research, building_library, context=context, factory_multiplier=factory_multiplier)
-        gain = sum(prices[res] * output[res] for res in ai_unit_eval.RESOURCES)
-        replaced = _replaced_building(name, building_library)
-        if replaced:
-            old_output = queries.get_building_output(replaced, research, building_library, context=context, factory_multiplier=factory_multiplier)
-            gain -= sum(prices[res] * old_output[res] for res in ai_unit_eval.RESOURCES)
-
-        cost = _build_cost(name, building_library, prices, research=research, context=context)
-        best = max(best, building_net_value(gain, cost))
-
-    # A gate has value when it enables the next reachable building research.
-    tree = queries.get_tech_tree(context)
-    ahead = dict(research, **{tech_key: level})
-    for target, target_level in queries.get_tech_level_gate_unlocks(tech_key, level, context=context):
-        if target_level != research.get(target, 0) + 1:
-            continue
-        requirements = queries.get_tech_requirements(tree[target], target_level)
-        if (queries.check_tech_requirements(research, requirements, target_level)
-                or not queries.check_tech_requirements(ahead, requirements, target_level)):
-            continue
-        gain = economy_gain(target, target_level, prices, building_library, income, built,
-                            research=ahead, provinces=provinces, context=context, factory_multiplier=factory_multiplier,
-                            non_core_multiplier=non_core_multiplier)
-        # Include both research projects when comparing value per point.
-        gate_cost = tree[tech_key]["cost"]
-        best = max(best, gain * gate_cost / (gate_cost + tree[target]["cost"]))
-    return max(0.0, best)
 
 
 def schedule_pressure(current_year, target_year):
@@ -326,9 +143,7 @@ def schedule_pressure(current_year, target_year):
     return 1.0 + ai_tuning.AI_TECH_OVERDUE_WEIGHT * overdue
 
 
-def rank_available(available, research, unit_library, building_library, ctx,
-                   current_names, current_year, income, built=None, *, provinces=(), research_index=None, factory_multiplier=1.0,
-                   non_core_multiplier=None):
+def rank_available(available, research, unit_library, ctx, current_names, current_year, *, research_index=None):
     """Orders candidate techs best-first.
 
     `available` is (tech_key, target_year, cost, is_new). Value per point of
@@ -349,29 +164,12 @@ def rank_available(available, research, unit_library, building_library, ctx,
     gains = UnitGains([entry[0] for entry in available], research, unit_library,
                       ctx, current_names, research_index=research_index)
 
-    # Unit gain and economy gain are not natively comparable: one is an
-    # improvement in combat-per-cost, the other is resources per turn. Bridging
-    # them through the value of what those resources would buy puts both in the
-    # same units -- combat this nation ends up fielding -- so the weight below
-    # is a genuine preference dial rather than a number that silently makes one
-    # side always win. Without this the economy side was larger by ~10^7 and no
-    # military tech was ever researched by anyone.
-    buy_rate = gains.best_score()          # combat per unit of resource pain
-    horizon = float(ai_tuning.AI_TECH_ECONOMY_HORIZON)
-
     def priority(entry):
         tech_key, target_year, cost, _is_new = entry
-        level = research.get(tech_key, 0) + 1
-
         # Applied across the army this nation can afford, not to one unit.
         military = gains.gain(tech_key) * max(1.0, ctx.budget)
-        economic = (economy_gain(tech_key, level, ctx.prices, building_library, income, built,
-                                 research=research, provinces=provinces, context=building_library, factory_multiplier=factory_multiplier,
-                                 non_core_multiplier=non_core_multiplier)
-                    * buy_rate * horizon * ai_tuning.AI_TECH_ECONOMY_WEIGHT)
-
         pace = schedule_pressure(current_year, target_year)
-        worth = (military + economic) * pace / max(1.0, float(cost))
+        worth = military * pace / max(1.0, float(cost))
         # Anything further ahead than the early horizon sorts behind everything
         # that is actually reachable, however the arithmetic came out. It is
         # still ranked rather than dropped, so a nation with nothing else on

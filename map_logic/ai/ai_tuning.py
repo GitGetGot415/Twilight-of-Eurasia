@@ -4,31 +4,8 @@ AI values that other systems also read stay in data/constants.py.
 """
 
 # ==========================================
-# STARTING GAME RULES & TIMING
-# ==========================================
-AI_RESEARCH_FUNDING_RATE = 0.10
-
-# ==========================================
 # AI UNIT VALUATION (map_logic/ai/ai_unit_eval.py)
 # ==========================================
-# Below this share of health and out of combat, an AI unit repairs where it
-# stands when it can -- see ai_armies._repair. A unit this hurt deals reduced
-# damage (see combat_rules.health_damage_multiplier) and is worth less in a
-# fight than it would be back at full health.
-AI_REPAIR_HEALTH_FRACTION = 0.4
-
-# The same judgement made for a warship docked in peacetime at a port it can be
-# repaired in (ai_armies.repair_docked_warships): sitting there already, the
-# repair costs nothing but the time, but a ship at 95% is not worth it.
-AI_REPAIR_ON_SITE_FRACTION = 0.8
-
-# How many exchanges ahead the AI looks when deciding a battle is lost (see
-# ai_armies.tile_is_lost), which makes construction refund the queues on a tile
-# about to fall. The forecast is the shared one the battle panel shows. Longer
-# sees a slow defeat sooner but also gives up fights reinforcements could still
-# have turned.
-AI_RETREAT_FORECAST_TURNS = 3
-
 # What a unit contributes, given how combat actually resolves:
 #  - only a battle's front line deals damage -- COMBAT_WIDTH of them in an
 #    ordinary battle -- so offence is raw attack
@@ -51,16 +28,13 @@ AI_W_BOMBARD = 0.6      # bombardment reaches past the front line and takes no r
 # infinitely; with it, stacking defense has strong but finite returns.
 AI_MIN_DAMAGE_FRACTION = 0.10
 
-# A unit that takes ten turns to build is worth less than the same value
-# arriving now. 0.5 = value scales with the square root of build time.
-AI_TIME_EXPONENT = 0.5
+# What one point of manpower costs a unit, in production points
+# (ai_unit_eval.unit_pain).
+AI_MANPOWER_PRICE = 1.0
 
-# Turns of upkeep counted against a unit's purchase price.
-AI_UPKEEP_HORIZON = 20
-
-# Floor on how scarce a resource can get, so pricing saturates instead of
-# dividing by zero when a nation has no income and no stockpile of something.
-AI_MIN_RESOURCE_SLACK = 0.05
+# Days of military factory output the role targets divide up
+# (ai_unit_eval.spending_budget).
+AI_PRODUCTION_HORIZON_DAYS = 90
 
 # Army composition. Targets are per frontline tile; a role at its target is
 # multiplied by AI_ROLE_DIMINISH, so roles trade off against each other instead
@@ -105,76 +79,40 @@ AI_ASSAULT_OFFENSE_SHARE = 0.45
 # rather than the score becomes the limit.
 AI_SLOT_QUALITY_EXPONENT = 1.25
 
-# Stop buying when the best remaining option is worth less than this fraction of
-# the best option overall -- the AI has better uses for the resources.
-AI_MARGINAL_FLOOR = 0.15
-
-# Saving up. If the best unit the nation cannot yet afford is worth more than
-# this much more than the best it can, it banks the turn's budget instead --
-# but only when income after upkeep closes the gap. In war, wait only if the
-# preferred unit is expected to be affordable next turn.
-AI_SAVE_UP_THRESHOLD = 0.6
-AI_SAVE_UP_TURNS = 4
-AI_WAR_SAVE_UP_TURNS = 1
-
 # Fallback for how hard the enemy hits when a nation is at peace and has no
 # frontline to measure, expressed as a multiple of the mean buildable attack.
 AI_PEACETIME_THREAT_MULTIPLIER = 3.0
 
-# How few turns of stockpile a resource must be down to before the AI will give
-# up a unit over it. AI_UPKEEP_TARGETS is a ratio of upkeep to income, which
-# says nothing about whether a nation can actually pay -- and a nation losing a
-# war fails it by definition, because the income is what the enemy is taking.
-# France in saves/"france disbanding their tanks despite losing" was 36% over
-# its materials target with 20,526 materials banked, about 25 turns of reserve,
-# and scrapped a unit every turn of the invasion. Ratio says overspending;
-# runway says running out. Only the second one is worth an army for.
-AI_DISBAND_RUNWAY_TURNS = 8
-
-AI_WAR_UPKEEP_MULTIPLIER = 1.5
-
 AI_NAVY_PER_COAST_TILE = 0.5 # Warships wanted per coastal tile, as a role target
+# The naval target is also capped at what this share of the production budget
+# buys, as the land roles are capped by theirs. Without it a long coast asked
+# for more warships than the budget pays for, and once the army met its targets
+# warships took nearly every military factory.
+AI_NAVAL_SPEND_SHARE = 0.2
 
 AI_MIN_COAST_FOR_NAVY = 8 # Tiles needed to justify building a navy
 
-# Construction. Each turn the AI puts up the buildings worth the most to it
-# (ai_tech_eval.building_net_value), at most this many, one per province.
-AI_MAX_BUILDINGS_PER_TURN = 2
-# What a building may not eat into: after paying, every resource must still
-# have at least this many turns of runway (stockpile over net drain, see
-# ai_construction._runway). It replaces a flat materials threshold, which was
-# years of income to a small nation and loose change to a great power. Tied to
-# the runway below which the AI starts giving units up, so a building never
-# leaves the nation short enough to disband over it.
-AI_CONSTRUCTION_RESERVE_TURNS = AI_DISBAND_RUNWAY_TURNS
-
 AI_SURPLUS_MANPOWER_FOR_CORING = 2000 # Manpower above this triggers AI to prioritize coring uncored provinces
 
-# Stock thresholds for the AI's two economy conversions, conscription (manpower into
-# materials) and fuel conversion (materials into fuel). A conversion is wanted when the
-# product is short, the source is spare, and the source stock exceeds "min". It is an
-# emergency when the source stock exceeds "panic" while the product stock is below
-# "panic_product", or when the source stock exceeds "emergency" on its own.
-AI_RESOURCE_CONVERSIONS = {
-    "conscription": {"source": "manpower", "product": "materials", "min": 5000, "panic": 10000, "panic_product": 1000, "emergency": 50000},
-    "fuel": {"source": "materials", "product": "fuel", "min": 500, "panic": 5000, "panic_product": 500, "emergency": 50000},
-}
+# ==========================================
+# AI ECONOMY (map_logic/ai/ai_construction.py)
+# ==========================================
+# At peace the AI builds civilian factories while they are less than this share
+# of all its factories, and military factories after. At war it builds only
+# military factories.
+AI_CIVILIAN_FACTORY_SHARE = 0.6
 
-# How much an economic tech's per-turn yield counts against a military tech's
-# one-off improvement to the units on offer. The two are in different units --
-# income per turn versus a better division -- so this is the exchange rate
-# between them, and raising it makes the AI build its economy before its army.
-AI_TECH_ECONOMY_WEIGHT = 1.0
+# How many units the AI's shopping list holds when it splits its military
+# factories between production lines.
+AI_PRODUCTION_PICKS = 20
+
+# Equipment the AI keeps in the stockpile for reinforcement rather than
+# deploying, per unit of that type it already fields.
+AI_REINFORCEMENT_RESERVE = 0.1
 
 # How many of the RESEARCH_SLOTS are held for a tech that unlocks a unit.
-# Economic techs are repeatable and compound, so on value alone they take every
-# slot forever -- true enough about this economy, and a terrible way to fight a
-# war. Which military tech fills the slot still comes from the valuation.
+# Which military tech fills the slot still comes from the valuation.
 AI_RESEARCH_MILITARY_SLOTS = 1
-
-# How many turns of extra income an economic tech is credited with. Longer means
-# more willingness to invest in industry before army.
-AI_TECH_ECONOMY_HORIZON = 30.0
 
 # How hard a tech the world has already had pulls at an AI that has not got it.
 #
@@ -201,18 +139,3 @@ AI_TECH_OVERDUE_CAP = 20
 # beat an on-schedule tech, which it could when the on-schedule one happened to
 # be worth exactly zero and this one was worth an epsilon.
 AI_TECH_EARLY_HORIZON = 8
-
-# How long a BUILDING gets to earn back what it cost to put up. A separate
-# number from the one above, which they used to share: that one scales an
-# income stream against an army, while this one is a payback period, and a
-# building keeps producing long after the thirty turns a division is costed
-# against. At thirty every building in the game -- including the first Basic
-# Factory -- read as a loss, which is the opposite of the error it was meant
-# to correct. Sixty turns is roughly when a factory upgrade breaks even.
-AI_BUILDING_PAYBACK_TURNS = 60.0
-
-# How many building levels the AI will research ahead of what it has actually
-# constructed. A province can only ever queue the next item in its chain, so
-# research further ahead than this buys nothing it can act on for many turns.
-# One spare level keeps the pipeline full without letting it run away.
-AI_MAX_BUILDING_RESEARCH_LEAD = 1

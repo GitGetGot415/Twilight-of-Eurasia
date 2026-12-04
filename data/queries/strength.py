@@ -10,8 +10,6 @@ from data import queries
 
 # Used in data/queries/strength.py to estimate a nation's total economic power
 ECONOMY_WEIGHT_MANPOWER = 1
-ECONOMY_WEIGHT_MATERIALS = 10
-ECONOMY_WEIGHT_FUEL = 20
 
 # Used in data/queries/strength.py to calculate military strength (Attack + Defense + (Health / DIVISOR))
 MILITARY_STRENGTH_HEALTH_DIVISOR = 10.0
@@ -71,12 +69,8 @@ def get_combined_enemy_strength(target_nation, map_data, nation_data):
 
 
 def get_economic_power(nation, nation_data):
-    """Estimates a nation's economic power based on its resource stockpiles."""
-    data = nation_data.get(nation, {})
-    manpower_val = data.get("manpower", 0) * ECONOMY_WEIGHT_MANPOWER
-    materials_val = data.get("materials", 0) * ECONOMY_WEIGHT_MATERIALS
-    fuel_val = data.get("fuel", 0) * ECONOMY_WEIGHT_FUEL
-    return manpower_val + materials_val + fuel_val
+    """Estimates a nation's economic power from its stored manpower."""
+    return nation_data.get(nation, {}).get("manpower", 0) * ECONOMY_WEIGHT_MANPOWER
 
 
 def get_alliance_military_strength(nation, map_data, nation_data):

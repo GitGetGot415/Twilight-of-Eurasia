@@ -40,21 +40,12 @@ class RuntimeRules:
         buildings = active['building_library']
         tree = active['tech_tree']
         queries.apply_unit_range_overrides(units, settings)
-        queries.apply_building_stat_overrides(buildings, settings)
-        for library, key, time_key in (
-                (units, 'unit_turn_overrides', 'production_time'),
-                (buildings, 'building_turn_overrides', 'time')):
-            for name, stats in library.items():
-                family = queries.get_base_item_name(name)
-                if family in settings.get(key, {}):
-                    stats[time_key] = settings[key][family]
         disabled = set()
         for library, key in ((units, 'unit_disabled'), (buildings, 'building_disabled')):
             for name in list(library):
                 if queries.get_base_item_name(name) not in settings.get(key, []):
                     continue
-                tech = (queries.get_unit_research_requirement(name, library)[0]
-                        if library is units else queries.get_building_required_tech(name)[0])
+                tech = queries.get_unit_research_requirement(name, library)[0] if library is units else None
                 if tech:
                     disabled.add(tech)
                 del library[name]

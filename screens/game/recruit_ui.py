@@ -22,44 +22,76 @@ CANCEL_BOX_MARGIN = 10
 ROW_STEP_Y = 35
 ROW_NAME_MAX_CHARS = 13
 CANCEL_BOX_SIZE = 25
+CANCEL_BOX_GAP = 5
 
 PANEL_BORDER_COLOR = c.HUD_PANEL_BORDER
 QUEUE_TEXT_COLOR = (255, 200, 50)
 MUTED_TEXT_COLOR = (150, 150, 150)
 CANCEL_BOX_COLOR = (150, 0, 0)
+PRIORITY_BOX_COLOR = (40, 90, 160)
 
 # Long-winded item names shortened so they fit a queue column.
 NAME_ABBREVIATIONS = {"Chadian ": "", "Synthetic ": "Syn. "}
 
 
-def get_queue_entry_text(item):
-    """Renders one queue row as "<short name> (Nt)".
-
-    Both queue panels (the interactive one on the Production screen and the
-    read-only one on the map) show the exact same string, so the abbreviating,
-    truncating and turn lookup all happen here once.
-    """
-    raw_name = item.get("unit_type", item.get("item_name", "Unknown Order"))
+def _short_name(name, is_unit):
     for old, new in NAME_ABBREVIATIONS.items():
-        raw_name = raw_name.replace(old, new)
-
-    if "unit_type" in item:
-        raw_name = queries.get_condensed_unit_name(raw_name)
-    else:
-        raw_name = queries.get_condensed_building_name(raw_name)
-
-    raw_name = text_utils.truncate_chars(raw_name, ROW_NAME_MAX_CHARS)
-
-    turns = item["turns_remaining"]
-    return f"{raw_name} ({turns}t)"
+        name = name.replace(old, new)
+    name = queries.get_condensed_unit_name(name) if is_unit else queries.get_condensed_building_name(name)
+    return text_utils.truncate_chars(name, ROW_NAME_MAX_CHARS)
 
 
-def draw_cancel_box(surface, font, x, y):
-    """Draws the red "X" cancel square and returns its rect for hit-testing."""
+def project_text(project, context):
+    """A construction project as "<short name> 40%"."""
+    cost = queries.get_building_cost(project["building"], context)
+    percent = int(100 * project["progress"] / cost) if cost else 100
+    return f"{_short_name(project['building'], False)} {percent}%"
+
+
+def administration_text(order):
+    """A coring order as "<name> (Nt)"."""
+    return f"{_short_name(order['item_name'], False)} ({order['turns_remaining']}t)"
+
+
+def deployment_text(item):
+    """A unit in training as "<short name> (Nd)"."""
+    return f"{_short_name(item['unit'], True)} ({item['days_left']}d)"
+
+
+def stockpile_text(unit, amount):
+    """Stockpiled equipment as "<short name> x3"."""
+    return f"{_short_name(unit, True)} x{int(amount)}"
+
+
+def construction_columns(context, province):
+    """The Construction tab's queue box: the owner's national construction
+    queue, which can be cancelled and moved to the front, and this province's
+    coring orders, which can be cancelled."""
+    country = context.world.nation_data.get(province.get("owner"), {})
+    projects = [(project_text(project, context), {"cancel": ("construction", i), "top": ("construction", i)})
+                for i, project in enumerate(country.get("construction", []))]
+    orders = [(administration_text(order), {"cancel": ("administration", i)})
+              for i, order in enumerate(province.get("building_queue", []))]
+    return (("Construction", projects), ("Coring", orders))
+
+
+def deployment_columns(context, province):
+    """The Production and Deployment tabs' queue box: the owner's units in
+    training, which can be cancelled, and its stockpile."""
+    country = context.world.nation_data.get(province.get("owner"), {})
+    deployments = [(deployment_text(item), {"cancel": ("deployment", i)})
+                   for i, item in enumerate(country.get("deployments", []))]
+    stockpile = [(stockpile_text(unit, amount), {})
+                 for unit, amount in sorted(country.get("stockpile", {}).items()) if amount >= 1]
+    return (("Training", deployments), ("Stockpile", stockpile))
+
+
+def _draw_box(surface, font, x, y, color, label):
+    """Draws a small labelled square and returns its rect for hit-testing."""
     rect = pygame.Rect(x, y, CANCEL_BOX_SIZE, CANCEL_BOX_SIZE)
-    ui_elements.draw_pixel_button(surface, rect, CANCEL_BOX_COLOR)
-    label = font.render("X", True, (255, 255, 255))
-    surface.blit(label, label.get_rect(center=rect.center))
+    ui_elements.draw_pixel_button(surface, rect, color)
+    text = font.render(label, True, (255, 255, 255))
+    surface.blit(text, text.get_rect(center=rect.center))
     return rect
 
 
@@ -68,10 +100,11 @@ def queue_rows_shown(panel_rect):
     return max(1, (panel_rect.height - QUEUE_HEADER_HEIGHT) // ROW_STEP_Y)
 
 
-def draw_recruitment_overlay(surface, target_province, panel_rect, first_row=0):
-    """Draws the separated building and unit queues in panel_rect, from row
-    first_row on, and returns the cancel boxes as (rect, index, queue type)."""
-    cancel_buttons = []
+def draw_queue_box(surface, columns, panel_rect, first_row=0):
+    """Draws two queue columns in panel_rect, from row first_row on, and
+    returns the row buttons as (rect, action, (list, index)): action is
+    "cancel" (red X) or "top" (move to the front)."""
+    hitboxes = []
 
     style = PRODUCTION_QUEUE_STYLES["production"]
     ui_elements.draw_pixel_panel(surface, panel_rect, style["color"], PANEL_BORDER_COLOR,
@@ -83,27 +116,38 @@ def draw_recruitment_overlay(surface, target_province, panel_rect, first_row=0):
     small_font = fonts.get("button")
     rows = queue_rows_shown(panel_rect)
 
-    def render_half(title, queue_list, q_type, start_x, end_x):
+    for (title, entries), (start_x, end_x) in zip(columns, ((panel_rect.x + 10, split_x),
+                                                            (split_x + 10, panel_rect.right))):
         # The count shows how much of a long queue the wheel scrolls through.
-        surface.blit(font.render(f"{title} ({len(queue_list)})", True, (255, 255, 255)),
+        surface.blit(font.render(f"{title} ({len(entries)})", True, (255, 255, 255)),
                      (start_x, panel_rect.y + 6))
-        for i in range(first_row, min(len(queue_list), first_row + rows)):
+        for i in range(first_row, min(len(entries), first_row + rows)):
+            text, actions = entries[i]
             y_pos = panel_rect.y + QUEUE_HEADER_HEIGHT + (i - first_row) * ROW_STEP_Y
-            surface.blit(small_font.render(get_queue_entry_text(queue_list[i]), True, QUEUE_TEXT_COLOR), (start_x, y_pos))
+            surface.blit(small_font.render(text, True, QUEUE_TEXT_COLOR), (start_x, y_pos))
             box_x = end_x - CANCEL_BOX_MARGIN - CANCEL_BOX_SIZE
-            cancel_buttons.append((draw_cancel_box(surface, small_font, box_x, y_pos), i, q_type))
+            if "cancel" in actions:
+                hitboxes.append((_draw_box(surface, small_font, box_x, y_pos, CANCEL_BOX_COLOR, "X"),
+                                 "cancel", actions["cancel"]))
+            # The first entry is already at the front.
+            if "top" in actions and i > 0:
+                box_x -= CANCEL_BOX_SIZE + CANCEL_BOX_GAP
+                hitboxes.append((_draw_box(surface, small_font, box_x, y_pos, PRIORITY_BOX_COLOR, "^"),
+                                 "top", actions["top"]))
 
-    render_half("Buildings", target_province.get("building_queue", []), "building",
-                panel_rect.x + 10, split_x)
-    render_half("Units", target_province.get("unit_queue", []), "unit", split_x + 10, panel_rect.right)
-
-    return cancel_buttons
+    return hitboxes
 
 
 def draw_map_queue_overlay(surface, target_province, map_screen, panel_rect):
-    """Draws a read-only split queue in `panel_rect` of the map's docked panel."""
-    b_queue = target_province.get("building_queue", [])
-    u_queue = target_province.get("unit_queue", [])
+    """Draws a read-only split queue in `panel_rect` of the map's docked panel:
+    what the owner is building here (projects and coring orders) and the units
+    training here."""
+    country = map_screen.world.nation_data.get(target_province.get("owner"), {})
+    here = target_province["id"]
+    b_queue = [project_text(project, map_screen) for project in country.get("construction", [])
+               if project["province"] == here]
+    b_queue += [administration_text(order) for order in target_province.get("building_queue", [])]
+    u_queue = [deployment_text(item) for item in country.get("deployments", []) if item["province"] == here]
 
     # --- FOG OF WAR VISIBILITY CHECK ---
     is_visible = queries.is_province_visible(map_screen, target_province["id"])
@@ -154,7 +198,7 @@ def draw_map_queue_overlay(surface, target_province, map_screen, panel_rect):
 
             for i, item in enumerate(queue_list):
                 y_pos = body_top - scroll_offset + (i * ROW_STEP_Y)
-                surface.blit(small_font.render(get_queue_entry_text(item), True, QUEUE_TEXT_COLOR), (start_x, y_pos))
+                surface.blit(small_font.render(item, True, QUEUE_TEXT_COLOR), (start_x, y_pos))
 
             content_bottom = max(content_bottom, body_top + len(queue_list) * ROW_STEP_Y)
 

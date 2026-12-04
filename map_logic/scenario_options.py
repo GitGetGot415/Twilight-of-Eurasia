@@ -213,7 +213,7 @@ def _advance_building(context, country, province, building, turns):
     tile = context.world.id_to_province.get(province)
     if tile is None:
         return "Province is unavailable."
-    return production_actions.advance_building(country, tile, building, turns)
+    return production_actions.advance_building(context, country, tile, building, turns)
 
 
 CONDITIONS = {
@@ -259,7 +259,7 @@ REWARDS = {
     "transfer_province": Rule("Transfer Province", ("provinces", "country"), "Receive {provinces} from {country}", _transfer_province,
                               allow_any_owner=True),
     "give_province": Rule("Give Territory", ("provinces", "country", "must_control"), "Give {provinces} to {country} ({must_control})", _give_province),
-    "queue_building": Rule("Queue Construction", ("provinces", "building"), "Queue {building} in {provinces} at no cost", _grant_building),
+    "queue_building": Rule("Queue Construction", ("provinces", "building"), "Queue {building} in {provinces}", _grant_building),
     "advance_building": Rule("Advance Construction", ("provinces", "building", "turns"), "Advance {building} in {provinces} by {turns} turns", _advance_building),
     "add_units": Rule("Add Units", ("provinces", "country", "unit_type", "quantity"),
                       "Add {quantity} × {unit_type} for {country} in {provinces}", _add_units),

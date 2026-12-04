@@ -486,7 +486,7 @@ def render_buttons(map_screen):
 def set_orders_or_battle(map_screen, set_btn, has_player_units):
     """Shows the Orders entry point for both quiet and contested tiles.
 
-    Battle management lives inside Orders, alongside Disband/Repair/Bombard
+    Battle management lives inside Orders, alongside Disband/Upgrade/Bombard
     and retreat orders, so selecting a contested tile never skips the order
     controls.
 

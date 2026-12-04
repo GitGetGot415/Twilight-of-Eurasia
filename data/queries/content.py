@@ -100,8 +100,8 @@ def toggle_scenario_flag(scenario_settings, flag_name, default=False, *, persist
 
 #: The scenario settings that each Unit / Building Stats category owns.
 EDITOR_CATEGORY_SETTINGS = {
-    "units": ("unit_turn_overrides", "unit_disabled"),
-    "buildings": ("building_stat_overrides", "building_turn_overrides", "building_disabled"),
+    "units": ("unit_disabled",),
+    "buildings": ("building_disabled",),
     "range": ("unit_range_overrides",),
     "other": ("administrative_turn_overrides", "administrative_disabled", "conversion_turn_overrides"),
 }
@@ -162,10 +162,6 @@ def get_days_per_turn(scenario_settings):
         return int(val)
     except ValueError:
         return c.DEFAULT_DAYS_PER_TURN
-
-
-#: Editor settings that scenario_has_unit_stat_customizations checks against library values.
-_STAT_SETTINGS = ("unit_range_overrides", "building_stat_overrides")
 
 
 def save_scenario_settings(data):

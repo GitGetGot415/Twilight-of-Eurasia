@@ -1,8 +1,7 @@
 {
     "defaults": {
         "button_size": "tech_square",
-        "icon_scale": 2,
-        "large_icon_scale": 4
+        "icon_scale": 2
     },
     "button_sizes": {
         "tech_square": [60, 60],
@@ -65,37 +64,8 @@
         "super_heavy_tank": {"row": 4},
         "electromagnetic_launcher": {"row": 6},
         "destroyer": {"row": 1},
-        "workshop": {"row": 1},
-        "basic_factory": {"row": 1},
-        "waltham_system": {"row": 1},
-        "bessemer_process": {"row": 1},
-        "electricity": {"row": 1},
-        "lightbulb": {"row": 1},
-        "industrial_air_compressor": {"row": 1},
-        "diesel_engine": {"row": 1},
-        "continuous_assembly_line": {"row": 1},
-        "mechanical_reaper": {"row": 1},
-        "metal_shaper": {"row": 1},
-        "steam_hammer": {"row": 1},
-        "machine_tools": {"row": 1},
-        "industrial_robot": {"row": 1},
-        "stanford_arm": {"row": 1},
-        "asea_irb_6": {"row": 1},
-        "computer_numerical_control": {"row": 1},
-        "3d_printing": {"row": 1},
-        "internet_of_things": {"row": 1},
         "industry_4_0": {"row": 1},
-        "industry_5_0": {"row": 1},
-        "assembly_line": {"row": 1},
-        "conveyor_belt": {"row": 1},
-        "just_in_time_manufacturing": {"row": 1},
-        "factory": {"row": 1},
-        "bergius_process": {"row": 4},
-        "fuel_refining": {"row": 4},
-        "basic_recruitment": {"row": 2},
-        "recruitment_buildings": {"row": 2},
-        "general_recruitment": {"row": 3},
-        "resource_refining": {"row": 5}
+        "industry_5_0": {"row": 1}
     },
     "layout": {
         "row_y": [200, 270, 340, 410, 480, 550],

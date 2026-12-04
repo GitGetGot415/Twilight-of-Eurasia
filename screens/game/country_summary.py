@@ -28,7 +28,7 @@ HEADER_FLAG_POS = (165, 25)
 HEADER_FLAG_SIZE = (96, 64)
 HEADER_TEXT_X = HEADER_FLAG_POS[0] + HEADER_FLAG_SIZE[0] + 24
 ECONOMY_ROW_HEIGHT = 27
-ECONOMY_COLUMN_FRACTIONS = (0.36, 0.56, 0.76, 0.96)
+ECONOMY_COLUMN_FRACTIONS = (0.6, 0.96)
 
 
 class CountrySummaryScreen(Screen):
@@ -92,14 +92,10 @@ class CountrySummaryScreen(Screen):
         if economy and economy_data["available"]:
             height += ECONOMY_ROW_HEIGHT * (len(economy_data["resources"]) + 1)
             details_y = height + CARD_PADDING
+            industry = economy_data["industry"]
             details = [f"Conscription (manpower kept): {economy_data['conscription']:.0%}",
-                       f"Materials to fuel: {economy_data['conversion']:.0%}"]
-            # Older multiplayer summaries may omit the amount or the rate.
-            if (spent := economy_data.get("research_funding_spent")) is not None:
-                funding = f"{spent:,} materials per turn"
-                if (rate := economy_data.get("research_funding_rate")) is not None:
-                    funding = f"{rate:.0%} ({funding})"
-                details.append(f"Research Funding: {funding}")
+                       f"Civilian factories: {industry['civilian']} ({industry['consumer_goods']} on consumer goods)",
+                       f"Military factories: {industry['military']} ({industry['assigned_military']} on production lines)"]
             economy_details = [font.render(line, True, c.UI_TEXT_BRIGHT) for text in details for line in wrap_text(text, font, width)]
             height = details_y + sum(line.get_height() + LINE_GAP for line in economy_details) + CARD_PADDING
         card = pygame.Surface((self.card_width, height), pygame.SRCALPHA)
@@ -126,14 +122,14 @@ class CountrySummaryScreen(Screen):
         font = fonts.get("normal")
         right_edges = [int(self.card_width * fraction) for fraction in ECONOMY_COLUMN_FRACTIONS]
         card.blit(font.render("Resource", True, c.UI_TEXT_MUTED), (CARD_PADDING, top))
-        for title, right in zip(("Stock", "Income", "Expenses", "Net"), right_edges):
+        for title, right in zip(("Stock", "Per Day"), right_edges):
             rendered = font.render(title, True, c.UI_TEXT_MUTED)
             card.blit(rendered, rendered.get_rect(topright=(right, top)))
         for index, row in enumerate(self.summary["economy"]["resources"], 1):
             y = top + index * ECONOMY_ROW_HEIGHT
             card.blit(font.render(row["resource"].title(), True, c.UI_TEXT_BRIGHT), (CARD_PADDING, y))
-            for key, right in zip(("stockpile", "income", "expenses", "net"), right_edges):
-                text = f"{row[key]:+,.1f}" if key == "net" else f"{row[key]:,.1f}"
+            for key, right in zip(("stockpile", "income"), right_edges):
+                text = f"{row[key]:+,.1f}" if key == "income" else f"{row[key]:,.1f}"
                 rendered = font.render(text, True, c.UI_TEXT_BRIGHT)
                 card.blit(rendered, rendered.get_rect(topright=(right, y)))
 
@@ -146,9 +142,9 @@ class CountrySummaryScreen(Screen):
             self._layout_width = c.SCREEN_WIDTH
             self.card_width = (self.scroll.content_rect.width - COLUMN_GAP) // 2
             military = self._card("Military", self._military_lines())
-            economy_lines = (["Income, expenses, and net are per turn."]
+            economy_lines = (["Manpower income is per day."]
                              if self.summary["economy"]["available"] else
-                             ["Income, expenses, and stockpiles are private."])
+                             ["Income, stockpiles, and industry are private."])
             economy = self._card("Economy", economy_lines, economy=True)
             diplomacy = self._card("Diplomacy", self._diplomacy_lines(), inline=True)
             self.cards = [(military, 0, 0), (diplomacy, self.card_width + COLUMN_GAP, 0),

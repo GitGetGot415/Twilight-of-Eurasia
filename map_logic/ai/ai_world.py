@@ -132,7 +132,7 @@ class AIWorld:
         return cached
 
     def econ_power(self, nation):
-        """queries.get_economic_power (stockpile-weighted, not income)."""
+        """queries.get_economic_power (stored manpower, not income)."""
         cached = self._econ_power.get(nation)
         if cached is None:
             cached = queries.get_economic_power(nation, self.nation_data)

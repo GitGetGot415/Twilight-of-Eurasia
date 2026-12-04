@@ -21,7 +21,10 @@ from ui.widgets.text_utils import wrap_paragraph_spans, wrap_text
 BACK_BTN_MAP_CENTER = (50, c.TOP_BAR_UI_CENTER_Y)
 ICON_SPEED = "Lightning"
 ICON_BOMBARD_RANGE = "Target"
-RESOURCE_ICONS = {"materials": "Iron", "manpower": "Infantry", "fuel": "Oil"}
+RESOURCE_ICONS = {"manpower": "Infantry"}
+# Construction points (civilian factories) and production points (military factories)
+ICON_CONSTRUCTION = "Hammer"
+ICON_PRODUCTION = "Gear"
 
 PROGRESS_FILL_COLOR = (80, 160, 80)
 PROGRESS_DISABLED_FILL_COLOR = (100, 100, 100)
@@ -1267,47 +1270,21 @@ def get_bombardment_stat_entries(dmg, rng, labeled=True):
     return [(c.ICON_BOMBARDMENT, queries.format_number(dmg)),
             (ICON_BOMBARD_RANGE, queries.format_number(rng))]
 
-def draw_resource_string(surface, font, base_text, mat, man, fuel, x, y, color, is_yield=False,
-                         *, previous_values=None, previous_color=None):
-    """Resource row, optionally comparing previous and new values per resource.
-
-    Resources are omitted when both their previous and new values are zero.
-    """
-    entries = []
-    for resource, val in (("materials", mat), ("manpower", man), ("fuel", fuel)):
-        try:
-            numeric = float(val)
-        except (ValueError, TypeError):
-            continue
-        previous = 0 if previous_values is None else previous_values[resource]
-        if numeric == 0 and previous == 0:
-            continue
-
-        values = (val,) if previous_values is None else (previous, val)
-        formatted = []
-        for value in values:
-            text = queries.format_number(value)
-            if is_yield and float(value) > 0 and not text.startswith("+"):
-                text = f"+{text}"
-            formatted.append(text)
-        display_val = formatted[0] if previous_values is None else (
-            (f"{formatted[0]} -> ", color if previous_color is None else previous_color),
-            (formatted[1], color))
-        entries.append((RESOURCE_ICONS[resource], display_val))
-
+def draw_cost_string(surface, font, costs, x, y, color):
+    """Cost row from (icon name, amount) pairs; zero amounts are left out."""
+    entries = [(icon, queries.format_number(amount)) for icon, amount in costs if amount]
     # 16px icons and a 20px step, rather than the font-height sizing the stat
     # rows use, keeps the resource glyphs at their long-standing HUD size.
-    return draw_icon_row(surface, font, base_text, entries, x, y, color,
-                          icon_size=16, icon_gap=4,
-                          empty_text="None" if is_yield else "Free")
+    return draw_icon_row(surface, font, "", entries, x, y, color,
+                          icon_size=16, icon_gap=4, empty_text="Free")
 
 def draw_combat_stats(surface, font, base_text, atk, df, hp, spd, x, y, color,
                       labeled=True, defense_bonus=0):
     """Attack/defense/health/speed row.
 
     Defense is hidden entirely when both base defense and its optional tile
-    bonus are 0, the same way a free resource cost is hidden in
-    draw_resource_string.  A tile bonus is shown separately as ``base + bonus``
+    bonus are 0, the same way a free cost is hidden in
+    draw_cost_string.  A tile bonus is shown separately as ``base + bonus``
     (for example ``0 + 50`` for infantry on a level-5 fort).
     `labeled=False` drops the "ATK:"-style prefixes and shows bare numbers
     next to each icon, for compact single-line layouts.
@@ -1321,10 +1298,10 @@ def draw_bombardment_stats(surface, font, dmg, rng, x, y, color, base_text="Bomb
     entries = get_bombardment_stat_entries(dmg, rng, labeled)
     return draw_icon_row(surface, font, base_text, entries, x, y, color)
 
-def draw_time_stat(surface, font, turns, x, y, color, icon_name="Clock"):
-    """Single 'clock icon + turn count' stat, used where a full "Build Time:
-    N turns" label would take up too much space (e.g. compact list rows)."""
-    return draw_icon_row(surface, font, "", [(icon_name, str(turns))], x, y, color,
+def draw_time_stat(surface, font, value, x, y, color, icon_name="Clock"):
+    """Single 'clock icon + count' stat, used where a full "Build Time:
+    N days" label would take up too much space (e.g. compact list rows)."""
+    return draw_icon_row(surface, font, "", [(icon_name, str(value))], x, y, color,
                           icon_size=16, icon_gap=4)
 
 def draw_stat_separator(surface, font, x, y, color=(130, 130, 130)):

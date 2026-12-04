@@ -15,7 +15,6 @@ BOMBARDMENT_ARROW_SCALE = 1.0
 ICON_TRAINING = "Training"
 ICON_CONSTRUCTION = "Hammer"
 ICON_DISBANDING = "Disbanding"
-ICON_REPAIRING = "Repairing"
 ICON_UPGRADING = "Upgrading"
 ICON_CONVERTING_TO_CONVOY = "Convoying"
 ICON_CONVERTING_TO_LAND = "Unconvoying"
@@ -31,6 +30,8 @@ CONVERSION_ICONS = {
 OVERLAY_STATUS_ICON_SCALE = 0.6
 OVERLAY_STATUS_ICON_ALPHA = 180  # 0 to 255 transparency scale
 BUILDING_ICON_SCALE = 1.0
+# The highest "Factory Lvl N" sprite in assets/buildings
+FACTORY_ART_MAX_LEVEL = 25
 UNIT_BOX_WIDTH = 80
 UNIT_BOX_HEIGHT = 40
 UNIT_BOX_BG_COLOR = (80, 80, 80, 200)
@@ -53,26 +54,29 @@ class _UnitRenderIndex:
     in one vectorized operation before the per-stack drawing code runs.
     """
 
-    def __init__(self, map_data, view_filter=queries.DEFAULT_UNIT_VIEW_FILTER,
+    def __init__(self, world, view_filter=queries.DEFAULT_UNIT_VIEW_FILTER,
                  player_country=None, viewing_ai_moves=False):
+        # Unit types in training, by the province they will deploy in.
+        deploying = {}
+        for country in world.nation_data.values():
+            for item in country.get("deployments", ()):
+                deploying.setdefault(item["province"], []).append(item["unit"])
         occupied = []
         records = []
         centers = []
         counts = []
         self.view_units_by_province = {}
         self.training_province_object_ids = set()
-        self.producing_unit_province_object_ids = set()
         self.stack_keys = {}
         view_records = []
 
-        for province in map_data.values():
+        for province in world.map_data.values():
             units = province.get("units", [])
-            producing_units = queries.is_training_troops(province)
-            if producing_units:
-                self.producing_unit_province_object_ids.add(id(province))
-            training = producing_units and (
+            training_types = deploying.get(province["id"], ())
+            training = bool(training_types) and (
                 view_filter == queries.DEFAULT_UNIT_VIEW_FILTER
-                or queries.is_training_troops(province, view_filter))
+                or any(queries.unit_matches_view_filter({"type": unit_type}, view_filter)
+                       for unit_type in training_types))
             if training:
                 self.training_province_object_ids.add(id(province))
             if not units and not training:
@@ -197,14 +201,14 @@ def _unit_render_index(map_screen):
     # doubles do not, so rebuild for them and reflect direct list mutations
     # rather than retaining stale unit references.
     if revision is None:
-        return _UnitRenderIndex(map_screen.world.map_data, view_filter, player_country, viewing_ai_moves)
+        return _UnitRenderIndex(map_screen.world, view_filter, player_country, viewing_ai_moves)
 
     cached = map_screen._unit_render_index_cache
     cache_key = (revision, view_filter, player_country, viewing_ai_moves)
     if cached is not None and cached[0] == cache_key:
         return cached[1]
 
-    index = _UnitRenderIndex(map_screen.world.map_data, view_filter, player_country, viewing_ai_moves)
+    index = _UnitRenderIndex(map_screen.world, view_filter, player_country, viewing_ai_moves)
     map_screen._unit_render_index_cache = (cache_key, index)
     return index
 
@@ -969,13 +973,6 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                             rect = disband_sym.get_rect(center=(sx, sy))
                             surface.blit(disband_sym, rect)
 
-                    # --- Repair Indicator ---
-                    if not is_partial and any(u.get("order", {}).get("type") == "REPAIR" for u in status_units):
-                        repair_sym = status_icon(map_screen, ICON_REPAIRING)
-                        if repair_sym:
-                            rect = repair_sym.get_rect(center=(sx, sy))
-                            surface.blit(repair_sym, rect)
-
                     # --- Upgrade Indicator ---
                     if not is_partial and any(u.get("order", {}).get("type") == "UPGRADE" for u in status_units):
                         upgrade_sym = status_icon(map_screen, ICON_UPGRADING)
@@ -1005,7 +1002,7 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                 elif map_screen.secondary_mode == "ECONOMY":
                     if is_partial:
                         # Show an unknown building marker if any infrastructure exists
-                        if province.get("buildings") or province.get("building_queue"):
+                        if province.get("buildings"):
                             sym = symbol_loader.get_symbol("Unknown Building", map_screen.camera.zoom * BUILDING_ICON_SCALE)
                             if sym:
                                 sym = map_utils.apply_tilt(sym, map_screen.camera.tilt_factor, getattr(c, 'APPLY_TILT_TO_OVERLAYS', True))
@@ -1014,26 +1011,17 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                                 surface.blit(sym, (draw_x, draw_y))
                         continue # Hide specific economy details in partial vision
                     
-                    # Draw Buildings
-                    buildings = province.get("buildings", []).copy()
-                    
-                    # --- NEW: Inject transitional workshop building ---
-                    b_queue = province.get("building_queue", [])
-                    if b_queue and b_queue[0].get("item_name") == "Basic Factory":
-                        rem = b_queue[0].get("turns_remaining", c.BASIC_FACTORY_TURNS)
-                        lvl = 1 if rem >= 17 else 2 if rem >= 13 else 3 if rem >= 9 else 4 if rem >= 5 else 5
-                        buildings.append(f"Workshop Lvl {lvl}")
+                    # Draw Buildings: the forts, and one factory sprite whose
+                    # level is the province's factory count.
+                    buildings = [name for name in province.get("buildings", []) if name not in c.FACTORY_BUILDINGS]
+                    factory_count = len(province.get("buildings", [])) - len(buildings)
+                    if factory_count:
+                        buildings.append(f"Factory Lvl {min(factory_count, FACTORY_ART_MAX_LEVEL)}")
 
-                    # Forts form the bottom layer, with factories/workshops in
-                    # the middle and recruitment centers on top.  The sprites
-                    # share a visual baseline even though fort sprites grow in
-                    # height with their level.
+                    # Forts form the bottom layer, with the factory on top.  The
+                    # sprites share a visual baseline even though fort sprites
+                    # grow in height with their level.
                     b_lib = queries.get_building_library(map_screen)
-                    layer_order = {"fortification": 0, "industry": 1, "recruitment": 2}
-                    buildings = sorted(
-                        buildings,
-                        key=lambda b: layer_order.get(b_lib.get(b, {}).get("group"), 1),
-                    )
 
                     # Match the baseline to the exact factory sprite that the
                     # existing centered-building path uses, including zoom and
@@ -1054,11 +1042,7 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                         offset_x = 0
                         offset_y = 0
                         
-                        sym_name = b_name
-                        busy_factory = (
-                            b_lib.get(b_name, {}).get("group") == "industry"
-                            and id(province) in unit_index.producing_unit_province_object_ids)
-                        symbol = symbol_loader.get_symbol(sym_name, building_zoom, grayscale=busy_factory)
+                        symbol = symbol_loader.get_symbol(b_name, building_zoom)
                         
                         if symbol:
                             symbol = map_utils.apply_tilt(symbol, map_screen.camera.tilt_factor, c.APPLY_TILT_TO_OVERLAYS)
@@ -1075,10 +1059,7 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                             surface.blit(symbol, (draw_x, draw_y))
                         else:
                             # Fallback colored squares for different types
-                            color = (150, 150, 150) # Grey for workshop
-                            if "Factory" in b_name and not busy_factory:
-                                color = (100, 100, 200) # Blue-ish for an idle factory
-                            if "Refinery" in b_name: color = (200, 100, 100) # Red-ish for refinery
+                            color = (100, 100, 200) # Blue-ish for a factory
                             if "Fort" in b_name: color = (120, 120, 120) # Grey for fort
                             
                             w_scaled = int(12 * map_screen.camera.zoom)
@@ -1099,7 +1080,7 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                             pygame.draw.rect(surface, (255, 255, 255), rect, 1) # Border
                     
                     # Draw Construction Hammer
-                    if queries.is_constructing_building(province):
+                    if queries.is_constructing_building(province, context=map_screen):
                         hammer_sym = status_icon(map_screen, ICON_CONSTRUCTION)
                         if hammer_sym:
                             rect = hammer_sym.get_rect(center=(sx, sy))

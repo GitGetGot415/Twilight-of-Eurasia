@@ -26,61 +26,43 @@ COUNTRY_NAME_MAX_LENGTH = 50
 
 
 # Economy Data
-BASE_YIELDS = {
-    "manpower": 100,
-    "materials": 10,
-    "fuel": 2
-}
-CONTESTED_PROVINCE_OUTPUT_MULTIPLIER = 0.5
+# Manpower each owned province adds per day, before the conscription slider.
+# A province its owner has no core on adds NON_CORE_MANPOWER_SHARE of it.
+MANPOWER_PER_PROVINCE = 20
+NON_CORE_MANPOWER_SHARE = 0.1
 
-GENERAL_RECRUITMENT_BONUS = 5 # Add this
+# The resources a country stores. Integrated puppets pay a share of each to
+# their master (the Puppets screen sliders).
+ECON_RESOURCE_KEYS = ("manpower",)
 
-RESOURCE_REFINING_BONUS_PER_LVL = 0.1 # +10% natural resource income per level
-
-# Shared resource ordering used across economy and UI calculations.
-# ECON_RESOURCE_KEYS is the canonical order for anything that touches all three;
-# TRADE_RESOURCE_KEYS is the subset nations can actually hand to each other.
-ECON_RESOURCE_KEYS = ("manpower", "materials", "fuel")
-TRADE_RESOURCE_KEYS = ("materials", "fuel")
-
-# Natural resource deposit names (province "resources" keys) and the economy
-# resource each one adds to. Coal and Oil both add fuel, and Wheat and Fish both
-# add manpower: each pair differs only in name and icon. The order here is the
-# order of the editor pickers.
-NATURAL_RESOURCE_OUTPUTS = {
-    "Iron": "materials",
-    "Coal": "fuel",
-    "Oil": "fuel",
-    "Wheat": "manpower",
-    "Fish": "manpower",
-}
-
-COUNTRY_BASE_YIELDS = {
-    "manpower": 200,
-    "materials": 100,
-    "fuel": 0
-}
-
-BERGIUS_FUEL_BONUS = 100
-
-UPKEEP_MODIFIERS = {
-    "manpower": 0.10,
-    "materials": 0.05,
-    "fuel": 0.40
-}
+# --- Industry (data/queries/industry.py) ---
+CIVILIAN_FACTORY = "Civilian Factory"
+MILITARY_FACTORY = "Military Factory"
+FACTORY_BUILDINGS = (CIVILIAN_FACTORY, MILITARY_FACTORY)
+# How many factories a state can hold, per province of the state its owner holds.
+FACTORY_SLOTS_PER_PROVINCE = 2
+# Share of all factories that make consumer goods: that many civilian
+# factories do no construction.
+CONSUMER_GOODS_SHARE = 0.3
+# Construction points one civilian factory adds per day, and how many
+# civilian factories can work on one project.
+CONSTRUCTION_PER_FACTORY = 5
+MAX_FACTORIES_PER_PROJECT = 15
+# Production points one military factory adds per day at full efficiency.
+MILITARY_FACTORY_OUTPUT = 150
+# A production line's efficiency starts low and grows each day to its cap.
+LINE_START_EFFICIENCY = 0.1
+LINE_EFFICIENCY_GAIN = 0.01
+LINE_MAX_EFFICIENCY = 1.0
+# Share of its maximum health a damaged unit regains per day, paid for from
+# the stockpile and manpower in proportion.
+REINFORCE_PER_DAY = 0.1
 
 # reminder that base days per turn is the scenario default
 # days per turn is what the game actually does
 # if the days per turn is set to default then it uses the scenario default
 DEFAULT_DAYS_PER_TURN = get_starting_value("game_setup", "base_days_per_turn")
 DAYS_PER_TURN_OPTIONS = ["Default", 5, 10, 15, 30]
-
-# Non-core penalties
-NON_CORE_MULTIPLIERS = {
-    "manpower": 0.1,
-    "materials": 0.5,
-    "fuel": 0.5
-}
 
 CORE_BASE_COST_MANPOWER = 1000
 CORE_SCALING_COST_MANPOWER = 500
@@ -169,12 +151,6 @@ DEFAULT_DISABLE_FACTIONS = get_starting_value("scenario_settings.json", "disable
 DISABLE_CORES = get_starting_value("scenario_settings.json", "disable_cores")
 DEFAULT_DISABLE_CORES = get_starting_value("scenario_settings.json", "disable_cores")
 
-# --- REPAIRS ---
-# Whether repairing a damaged unit costs nothing at all. Off makes repair cost
-# materials/manpower/fuel proportional to missing health -- see
-# screens.game.orders.Orders_Screen.repair_unit.
-DEFAULT_FREE_REPAIRS = get_starting_value("scenario_settings.json", "free_repairs")
-
 # ==========================================
 # DEFAULTS & ASSETS
 # ==========================================
@@ -183,16 +159,8 @@ MENU_BOTTOM_TEXT_LINK_COLOR = (150, 200, 255)
 
 
 # ==========================================
-# STARTING BUILDINGS
+# FORTS
 # ==========================================
-
-DEFAULT_STARTING_FACTORY = "Basic Factory"
-BASIC_FACTORY_BASE_COST_X = 4000
-BASIC_FACTORY_COST_MULTIPLIER = 1000
-BASIC_FACTORY_TURNS = 20
-
-# controls how much material income a Basic Factory produces while it is still being built
-BASIC_FACTORY_CONSTRUCTION_OUTPUT_FRACTIONS = (0.16, 0.32, 0.48, 0.64, 0.8)
 
 # Forts are available independently of the research tree.  Their level is
 # also the amount of defense they provide to friendly units during combat on
@@ -205,15 +173,7 @@ FORT_DEFENSE_PER_LEVEL = 10
 # ==========================================
 
 DEFAULT_CONSCRIPTION_RATE = get_starting_value("country_defaults", "conscription_slider")
-DEFAULT_FUEL_CONVERSION_RATE = get_starting_value("country_defaults", "mat_to_fuel_slider")
-DEFAULT_RESEARCH_FUNDING_RATE = get_starting_value("country_defaults", "research_funding_slider")
-
-FUEL_REFINING_CONVERSION_PER_LVL = 0.01
-
-MAX_CONVERSION_SLIDER_VAL = 0.50
-CONSCRIPTION_RATIO = 0.2 # 5 manpower -> 1 material
 CONSCRIPTION_MAX_DAMAGE_BONUS = 0.20
-FUEL_CONVERSION_RATIO = 0.1 # 10 materials -> 1 fuel
 
 # ==========================================
 # AUDIO DEFAULTS
@@ -382,8 +342,8 @@ COLOR_SUCCESS_GREEN = (100, 255, 100)
 COLOR_DIM_BORDER = (100, 100, 100)
 
 COLOR_RESOURCE_MANPOWER = (100, 200, 255)
-COLOR_RESOURCE_MATERIALS = (180, 180, 180)
-COLOR_RESOURCE_FUEL = (200, 100, 255)
+COLOR_RESOURCE_CIVILIAN = (230, 200, 120)
+COLOR_RESOURCE_MILITARY = (220, 130, 110)
 
 COLOR_CHROMA_PINK = (255, 0, 255)
 
@@ -609,7 +569,7 @@ MAX_REMOVE_CORE_TURNS = 9
 # not a plan to be re-derived. The AI wipes its units' orders every turn so it
 # can rethink its movement; these are the ones it must NOT wipe, or the order
 # is destroyed before the turn processor ever sees it.
-MULTI_TURN_ORDER_TYPES = ("CONVERT", "DISBAND", "REPAIR", "UPGRADE")
+MULTI_TURN_ORDER_TYPES = ("CONVERT", "DISBAND", "UPGRADE")
 # The above plus bombardment, which occupies the unit's turn even though it
 # resolves within it. A unit doing any of these cannot also move.
 ORDERS_BLOCKING_MOVEMENT = MULTI_TURN_ORDER_TYPES + ("BOMBARD",)
@@ -686,7 +646,6 @@ SPECTATOR_CAN_EDIT_APPEARANCE = True
 
 
 # ==========================================
-NON_CORE_BUILDING_OUTPUT = 0.5
 CORE_TERRITORY_DAMAGE = 1.1
 NON_CORE_TERRITORY_DAMAGE = 0.9
 
@@ -711,7 +670,6 @@ AI_BORDER_DISTRACTION_MULTIPLIER = 0.5 # Multiplier for border units actively en
 # Submarines or Carriers at all -- three of those aren't even on the lists.
 AI_OFFENSIVE_UNIT_PREFERENCE = [
     "Cavalry",
-    # the stuff below requires fuel, make sure the ai can handle it
     "WW1 Armored Car",
     "WW1 Tank",
     "Light Tank",
@@ -739,13 +697,6 @@ AI_NAVAL_UNIT_PREFERENCE = [
 # which is the single biggest difference from the model this replaced, where
 # every extra body thinned the volley for the whole stack.
 AI_RESERVE_DEPTH = 2.0
-
-
-AI_UPKEEP_TARGETS = {
-    "manpower": 0.80,
-    "materials": 0.60,
-    "fuel": 0.70
-}
 
 
 # ==========================================

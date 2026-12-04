@@ -11,7 +11,7 @@ from ui.background_styles import RESOURCE_BAR_STYLES
 
 # --- Map screen: resources along the top bar, right of the flag ---
 TOP_RESOURCES_X = 116
-TOP_RESOURCES_SPACING = 200
+TOP_RESOURCES_GAP = 40           # Between one entry's end and the next
 
 # --- Full-width bar (Orders) ---
 BAR_HEIGHT = 60
@@ -27,8 +27,11 @@ def draw_top_resources(map_screen, surface):
         return
     hud_font = fonts.get("resource_hud")
     y = (c.TOP_UI_HEIGHT - hud_font.get_height()) // 2
-    for i, (text, color) in enumerate(queries.get_resource_hud_strings(map_screen, include_net=True)):
-        surface.blit(hud_font.render(text, True, color), (TOP_RESOURCES_X + i * TOP_RESOURCES_SPACING, y))
+    x = TOP_RESOURCES_X
+    for text, color in queries.get_resource_hud_strings(map_screen, include_net=True):
+        rendered = hud_font.render(text, True, color)
+        surface.blit(rendered, (x, y))
+        x += rendered.get_width() + TOP_RESOURCES_GAP
 
 
 def draw_resource_bar(surface, map_screen, target_nation=None, start_x=None):
