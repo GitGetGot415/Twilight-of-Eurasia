@@ -5,10 +5,10 @@ from ui.widgets.ui_elements import Button, Slider
 from ui.widgets.text_utils import fit_text, wrap_text
 from data import queries
 from map_logic.actions import production_actions
-from screens.game import map_input
 from ui.background_styles import ECONOMY_PANEL_STYLES
 from ui.bars import ui_bars
 from ui.camera import camera_handler
+from ui.navigation.map_placement import MapPlacement
 from ui.information import tooltip
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
@@ -22,8 +22,6 @@ from ui.widgets import ui_elements
 # The panel docked on the left of the map (DockedPanelScreen).
 PANEL_WIDTH = 500
 PAD = DockedPanelScreen.PAD
-MAP_RECT = pygame.Rect(PANEL_WIDTH, DockedPanelScreen.HUD_RECT.bottom,
-                       c.SCREEN_WIDTH - PANEL_WIDTH, c.SCREEN_HEIGHT - DockedPanelScreen.HUD_RECT.bottom)
 
 # Blocks: manpower, then factories
 ROW_START_Y = DockedPanelScreen.CONTENT_TOP
@@ -54,7 +52,6 @@ FACTORIES_X = QUEUE_RECT.right - 104
 PRIORITY_X = QUEUE_RECT.right - 67
 LOCATION_SIZE = (120, 28)
 ACTION_SIZE = (28, 28)
-MAP_CLICK_DISTANCE = 5
 FORT_TOOL = "Fort"
 BUILD_TOOLS = (
     (c.CIVILIAN_FACTORY, "orange"),
@@ -105,7 +102,7 @@ def building_icon(building, size):
     return symbol_loader.get_symbol(name, 1, color, fit_size=(size, size))
 
 
-class Economy_Screen(DockedPanelScreen):
+class Economy_Screen(MapPlacement, DockedPanelScreen):
     STATE = "ECONOMY"
     MENU_BUTTON = "btn_gp_econ"
     PANEL_WIDTH = PANEL_WIDTH
@@ -114,8 +111,8 @@ class Economy_Screen(DockedPanelScreen):
     def __init__(self):
         super().__init__()
         self.econ_cache = None
-        self.build_tool = None
-        self.build_press = None
+        self.placement_item = None
+        self.placement_press = None
         self.placement_preview = None
         self.build_buttons = {}
         self.panel_elements = []
@@ -135,8 +132,8 @@ class Economy_Screen(DockedPanelScreen):
     def start_economy(self, map_ref):
         self.open_panel(map_ref)
         self.econ_cache = None
-        self.build_tool = None
-        self.build_press = None
+        self.placement_item = None
+        self.placement_press = None
         self.placement_preview = None
         self.build_buttons.clear()
         self.scroll.cancel()
@@ -216,10 +213,10 @@ class Economy_Screen(DockedPanelScreen):
             map_screen.total_ui_h, x_offset=self.PANEL_WIDTH // 2)
 
     def select_build_tool(self, tool):
-        self.build_tool = None if self.build_tool == tool else tool
+        self.placement_item = None if self.placement_item == tool else tool
         for name, button in self.build_buttons.items():
-            button.is_selected = name == self.build_tool
-        self.build_press = None
+            button.is_selected = name == self.placement_item
+        self.placement_press = None
         self.placement_preview = None
 
     def change_project(self, action, project):
@@ -249,9 +246,9 @@ class Economy_Screen(DockedPanelScreen):
         province = queries.get_clicked_province(position, self.map_screen)
         if province is None:
             return None, None, "Choose a land province."
-        key = (province["id"], self.build_tool)
+        key = (province["id"], self.placement_item)
         if self.placement_preview is None or self.placement_preview[0] != key:
-            building = self.build_tool
+            building = self.placement_item
             if building == FORT_TOOL:
                 building = (queries.next_fort(province) if province.get("owner") == self.country_id
                             else "Fort Lvl 1")
@@ -261,9 +258,6 @@ class Economy_Screen(DockedPanelScreen):
         _, building, error = self.placement_preview
         return province, building, error
 
-    def over_map(self, position):
-        return MAP_RECT.collidepoint(position)
-
     def handle_events(self, events):
         for event in events:
             if self.done:
@@ -271,42 +265,15 @@ class Economy_Screen(DockedPanelScreen):
             if ((event.type != pygame.MOUSEWHEEL or QUEUE_SCROLL_RECT.collidepoint(pygame.mouse.get_pos()))
                     and self.handle_list_scroll(event, speed=QUEUE_ROW_HEIGHT)):
                 continue
-
             super().handle_events([event])
-            if not self.done and event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
-                self.handle_map_pointer(event)
 
-    def handle_map_pointer(self, event):
-        map_screen = self.map_screen
-        over_map = self.over_map(event.pos)
-        pressed = event.type == pygame.MOUSEBUTTONDOWN
-        if over_map or not pressed:
-            map_screen.camera.handle_input(event, map_screen, not over_map,
-                                           pan_buttons=map_input.mouse_buttons_for_map_panning())
-        if pressed:
-            if event.button == 1:
-                self.build_press = event.pos if over_map and self.build_tool else None
-            return
-
-        panned = map_screen.camera.finish_pan_drag(event.button)
-        if event.button != 1:
-            return
-        start, self.build_press = self.build_press, None
-        if (start is None or not over_map or panned
-                or pygame.Vector2(start).distance_to(event.pos) > MAP_CLICK_DISTANCE):
-            return
-        province, building, error = self.placement_target(event.pos)
+    def place_at(self, position):
+        province, building, error = self.placement_target(position)
         if error:
-            map_screen.show_feedback(error)
+            self.map_screen.show_feedback(error)
         else:
             self.apply_construction(production_actions.queue_construction, province, building,
                                     feedback=f"Queued {building}")
-
-    def cancel_pointer_input(self):
-        super().cancel_pointer_input()
-        self.build_press = None
-        for button in map_input.mouse_buttons_for_map_panning():
-            self.map_screen.camera.finish_pan_drag(button)
 
     def draw_background(self, surface):
         # Show the industry overlay while this panel draws without changing the map's own view.
@@ -367,7 +334,7 @@ class Economy_Screen(DockedPanelScreen):
         font = fonts.get("small")
         title = fonts.get("heading2").render("Construction", True, c.UI_TEXT_BRIGHT)
         surface.blit(title, (PAD, CONSTRUCTION_Y))
-        hint = f"Click a province to build {self.build_tool.lower()}." if self.build_tool else "Choose a build tool."
+        hint = f"Click a province to build {self.placement_item.lower()}." if self.placement_item else "Choose a build tool."
         hint_text = fonts.get("tiny").render(hint, True, c.UI_TEXT_MUTED)
         surface.blit(hint_text, hint_text.get_rect(midleft=(PAD + title.get_width() + 10,
                                                            CONSTRUCTION_Y + title.get_height() // 2)))
@@ -405,7 +372,7 @@ class Economy_Screen(DockedPanelScreen):
         tool = next((name for name, button in self.build_buttons.items() if button.rect.collidepoint(pos)), None)
         if tool:
             text = f"Build {tool}"
-        elif self.build_tool and self.over_map(pos):
+        elif self.placement_item and self.over_map(pos):
             _, building, error = self.placement_target(pos)
             text = error or f"Build {building}"
         else:

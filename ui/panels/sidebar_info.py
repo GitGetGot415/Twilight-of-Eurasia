@@ -8,6 +8,7 @@ from ui.bars import ui_bars
 from ui.panels import dock
 from ui.widgets.ui_elements import draw_bombardment_stats, draw_combat_stats
 from ui.widgets import flag_icons
+from map_logic.actions import production_actions
 from map_logic.system32 import combat_rules
 
 TERRAINS_DIR = "assets/terrains"
@@ -25,6 +26,8 @@ SIDEBAR_SCROLL_STEP = c.SCROLL_STEP
 
 # The province details fill the docked panel's Province tab above its queues.
 info_rect = pygame.Rect(dock.RECT.x, dock.CONTENT_TOP, dock.WIDTH, dock.DETAILS_BOTTOM - dock.CONTENT_TOP)
+ADMIN_BUTTON_SIZE = (155, 28)
+ADMIN_BUTTON_GAP = 6
 
 
 class _Blits(list):
@@ -40,6 +43,7 @@ class _ProvinceSidebar:
     header: list
     rows: list
     scroll_rect: pygame.Rect
+    administration: dict
 
 
 def unit_roster_row(profile, province, nation_data, is_combat, *, library=None):
@@ -315,6 +319,9 @@ def prepare_province_sidebar(map_screen, province):
         header.blit(font.render(line, True, (255, 255, 255)), (x, y))
         y += 25
 
+    administration = _administration_options(map_screen, province, x, y)
+    if administration:
+        y += ADMIN_BUTTON_SIZE[1] + 4
     y += 10
     scroll_rect = pygame.Rect(info_rect.x, y, info_rect.width, info_rect.bottom - y)
     rows.blit(map_screen.font.render("--- BUILDINGS ---", True, (255, 255, 255)), (x, y))
@@ -331,7 +338,7 @@ def prepare_province_sidebar(map_screen, province):
 
     bottom = draw_unit_roster(map_screen, rows, province, units, visible, info_rect.x, y + 10, info_rect.width)
     scroll_max = max(0, bottom - scroll_rect.bottom)
-    presentation = _ProvinceSidebar(province, header, rows, scroll_rect)
+    presentation = _ProvinceSidebar(province, header, rows, scroll_rect, administration)
     map_screen._province_sidebar = presentation
     map_screen.sidebar_scroll_max = scroll_max
     scroll = map_screen.scroll_state("sidebar")
@@ -340,7 +347,43 @@ def prepare_province_sidebar(map_screen, province):
     return presentation
 
 
-def _selected_sidebar(map_screen):
+def _administration_options(map_screen, province, x, y):
+    owner = province.get("owner")
+    world = map_screen.world
+    if (not queries.is_playable(owner, world.nation_data) or queries.is_water_province(province)
+            or not production_actions.production_permission(map_screen, owner)):
+        return {}
+
+    queued = {item.get("order_type") for item in province.get("building_queue", [])}
+    candidates = (
+        ("CORE", "Core Territory", "Cancel Coring", "purple", not queries.has_core(owner, province)),
+        ("REMOVE_CORE", "Remove Cores", "Cancel Core Removal", "red",
+         any(core != owner for core in province.get("cores", []))),
+    )
+    options = {}
+    for order_type, label, cancel_label, color, applicable in candidates:
+        if order_type in queued:
+            label, color, enabled, message = cancel_label, "red", True, "Cancel and refund this order."
+        elif applicable and queries.is_administrative_action_enabled(order_type, world.scenario_settings):
+            enabled = False
+            try:
+                order = production_actions.administrative_order(map_screen, owner, province, order_type)
+            except ValueError as error:
+                message = str(error)
+            else:
+                enabled = queries.can_afford(world.nation_data[owner], order["refund"])
+                cost = queries.format_number(order["refund"].get("cost_manpower", 0))
+                turns = order["turns_remaining"]
+                message = f"{cost} manpower · {turns} turns" if enabled else f"Requires {cost} manpower."
+        else:
+            continue
+        rect = pygame.Rect((x, y), ADMIN_BUTTON_SIZE)
+        options[order_type] = (rect, label, color, enabled, message)
+        x += rect.width + ADMIN_BUTTON_GAP
+    return options
+
+
+def selected_sidebar(map_screen):
     province = map_screen.selected_province
     if province is None:
         return None
@@ -353,7 +396,7 @@ def _selected_sidebar(map_screen):
 
 def draw_sidebar_info(map_screen, surface):
     """Draw the cached province header and scrollable details."""
-    presentation = _selected_sidebar(map_screen)
+    presentation = selected_sidebar(map_screen)
     if presentation is None:
         return
     surface.blits(presentation.header, doreturn=False)

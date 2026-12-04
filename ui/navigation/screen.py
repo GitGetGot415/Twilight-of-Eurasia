@@ -964,8 +964,6 @@ class DockedPanelScreen(Screen):
     STATE = None
     MENU_BUTTON = None
     PANEL_TITLE = ""
-    # Production is the selected province's panel, so it keeps the selection.
-    KEEPS_PROVINCE = False
     PAD = dock.PAD
     CONTENT_TOP = dock.CONTENT_TOP
     # The band above the panel: the map's top bar and menu row.
@@ -979,8 +977,7 @@ class DockedPanelScreen(Screen):
     def open_panel(self, map_screen):
         """The panel replaces the map's own docked panel, as HoI4 shows one at a time."""
         self.map_screen = map_screen
-        if not self.KEEPS_PROVINCE:
-            map_screen.deselect_province(feedback=False)
+        map_screen.deselect_province(feedback=False)
         map_screen.system_menu_open = False
         map_screen.hovered_province = map_screen.hover_glow_surf = map_screen.last_hovered_id = None
         self.refresh_menu_row()
@@ -1052,9 +1049,12 @@ class DockedPanelScreen(Screen):
 
     def draw_background(self, surface):
         """The map with its top bar, the menu row, then the panel's frame and header."""
+        from screens.game import map_buttons
+
         map_screen = self.map_screen
         map_screen.draw_background(surface)
         map_screen.draw_clean_map_background(surface, top_hud=True)
+        map_buttons.draw_alert_divider(map_screen, surface)
         own = self.own_menu_button()
         for button in self.hud_buttons():
             selected = button.is_selected
@@ -1073,6 +1073,8 @@ class DockedPanelScreen(Screen):
                           dock.TAB_Y + (dock.CLOSE_SIZE[1] - font.get_height()) // 2))
 
     def draw(self, surface):
+        from screens.game import map_buttons
+
         self.draw_background(surface)
         old_clip = surface.get_clip()
         surface.set_clip(self.panel_rect)
@@ -1080,6 +1082,7 @@ class DockedPanelScreen(Screen):
         self.draw_elements(surface)
         surface.set_clip(old_clip)
         self.draw_feedback(surface)
+        map_buttons.draw_hud_button_tooltip(self.map_screen, surface, self.hud_buttons())
 
 
 class EditorOverlayScreen(MapOverlayScreen):

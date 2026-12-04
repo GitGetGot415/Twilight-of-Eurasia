@@ -55,7 +55,7 @@ def _import_project_modules():
     global music_playback, sound_effects
     global Load_Game, Map, Menu, Settings, Credits, Music_Player, Keybinds, Mouse_Settings, default_keybinds
     global Orders_Screen, keybind_io, settings_schema, symbol_loader, modal_stack, screen_runner
-    global Research_Screen, FocusTreeScreen, Economy_Screen, Production_Screen
+    global Research_Screen, FocusTreeScreen, Economy_Screen, Production_Screen, DeploymentScreen
     global Country_Select_Screen
     global Faction_Screen, Faction_Territories_Screen, Puppets_Screen, Automation_Screen
 
@@ -96,6 +96,7 @@ def _import_project_modules():
     from screens.game.economy import Economy_Screen
     from screens.setup.country_select import Country_Select_Screen
     from screens.game.production import Production_Screen
+    from screens.game.deployment import DeploymentScreen
     from screens.game.faction import Faction_Screen, Faction_Territories_Screen
     from screens.game.puppets_screen import Puppets_Screen
     from screens.game.automation_screen import Automation_Screen
@@ -186,6 +187,8 @@ class Controller:
             "all": symbol_loader.get_symbol("All", 2),
             "unit": symbol_loader.get_symbol("Infantry", 2),
             "industry": symbol_loader.get_symbol("Factory", 2),
+            "production": symbol_loader.get_symbol("Machine Tools", 1),
+            "deployment": symbol_loader.get_symbol("General Recruitment", 1),
             "blank": symbol_loader.get_symbol("Nothing", 1),
             "terrain": symbol_loader.get_symbol("Mountains", 1.5),
             "political": symbol_loader.get_symbol("Flag", 1.5),
@@ -249,6 +252,7 @@ class Controller:
             "MUSIC_PLAYER": Music_Player(self),
             "MAP": None,
             "PRODUCTION": Production_Screen(),
+            "DEPLOYMENT": DeploymentScreen(),
             "ORDERS": Orders_Screen(),
             "RESEARCH": Research_Screen(),
             "FOCUS_TREE": FocusTreeScreen(),

@@ -2,8 +2,10 @@ import pygame
 import data.constants as c
 from ui.navigation.screen import DockedPanelScreen
 from ui.bars import ui_bars
+from screens.game.industry_panel import CountryIndustryPanel
 from ui.background_styles import PRODUCTION_PANEL_STYLES
 from ui.widgets import ui_elements
+from ui.widgets.text_utils import fit_text
 from ui.widgets.ui_elements import (
     Button,
     draw_cost_string,
@@ -13,13 +15,11 @@ from ui.widgets.ui_elements import (
     draw_stat_separator,
     draw_icon_row,
 )
-from screens.game import recruit_ui
+from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from data import queries
 from ui.dialogs import pickers
 from map_logic.actions import production_actions
-from ui.bars import view_mode_buttons
-from screens.game import map_input
 from ui.dialogs.checkbox_list_screen import CheckboxItem, SectionHeader
 
 
@@ -28,19 +28,12 @@ from ui.dialogs.checkbox_list_screen import CheckboxItem, SectionHeader
 # ==========================================
 
 
-# The panel docked on the left of the map (DockedPanelScreen): the tabs, the
-# queue box, the scrolling list, then the view-mode row.
-DOCK_WIDTH = 780
-TAB_SIZE = (150, 30)
-TAB_GAP = 8
-TABS = (("construction", "Construction"), ("production", "Production"), ("deployment", "Deployment"))
-QUEUE_RECT = pygame.Rect(DockedPanelScreen.PAD, DockedPanelScreen.CONTENT_TOP + TAB_SIZE[1] + TAB_GAP,
-                         DOCK_WIDTH - 2 * DockedPanelScreen.PAD, 150)
-QUEUE_SCROLL_ROWS = 1         # Queue rows per wheel notch
-
-# The province owner's resources beside the view-mode row, when not the player's
-OWNER_RESOURCES_X = view_mode_buttons.RESOURCE_BAR_OFFSET_X
-OWNER_RESOURCES_GAP = 30          # Between one entry's end and the next
+# The factory summary and Add Line control stay above the scrolling list.
+DOCK_WIDTH = 740
+HEADER_Y = DockedPanelScreen.CONTENT_TOP
+HEADER_HEIGHT = 36
+CATALOG_BUTTON_X = DOCK_WIDTH - 130
+COUNTRY_BUTTON_X = CATALOG_BUTTON_X - 148
 
 # Scrolling list of buttons + their stat bars
 LIST_X = 30
@@ -48,7 +41,7 @@ ROW_STEP_Y = 40
 SECTION_SPACING = 60
 
 BAR_OFFSET_X = 140
-BAR_WIDTH = 570
+BAR_WIDTH = DOCK_WIDTH - LIST_X - BAR_OFFSET_X - 26
 BAR_HEIGHT = 30
 BAR_TEXT_PAD_X = 15
 
@@ -92,18 +85,15 @@ def resolve_variant(mode, variants):
 
 # Colored section panels drawn behind each group of rows
 PANEL_X = 10
-PANEL_WIDTH = 750
+PANEL_WIDTH = DOCK_WIDTH - 20
 PANEL_PAD_TOP = 15
 PANEL_LABEL_X = 20
 PANEL_LABEL_OFFSET_Y = -45
 
-# The list scrolls between the queues and the view-mode row.
-SCROLL_BOTTOM_PAD = 20
-# Clicks only register between the queues and the view-mode row, so a
-# button that has scrolled behind either one stays visible but inert.
-CLICK_GUARD_TOP = QUEUE_RECT.bottom + 8
-CLICK_GUARD_BOTTOM = view_mode_buttons.ROW_Y - 8
-# Keep the first category's title fully below the queues at zero scroll.
+# Clip list rows to the space below the fixed factory summary.
+SCROLL_BOTTOM_PAD = 8
+CLICK_GUARD_TOP = HEADER_Y + HEADER_HEIGHT + 8
+CLICK_GUARD_BOTTOM = c.SCREEN_HEIGHT - 10
 LIST_START_Y = CLICK_GUARD_TOP - PANEL_LABEL_OFFSET_Y + PANEL_PAD_TOP
 
 # Scroll feel
@@ -114,10 +104,7 @@ SCROLL_LERP = 0.15
 # Each entry paints one colored block behind its rows. Adding a section means
 # adding a row here plus the matching self.<prefix>_start_y / _end_y markers.
 SECTION_PANELS = [
-    ("admin",    "ADMINISTRATION",     (150, 100, 200), (200, 150, 255), "admin"),
-    ("other",    "CONSTRUCTION",       (200, 100, 30),  (255, 150, 50),  "other"),
     ("lines",    "PRODUCTION LINES",   (200, 100, 30),  (255, 150, 50),  "other"),
-    ("stock",    "STOCKPILE",          (200, 100, 30),  (255, 150, 50),  "other"),
     ("infantry", "INFANTRY",           (50, 150, 50),   c.COLOR_SUCCESS_GREEN, "infantry"),
     ("tank",     "TANKS",              (40, 120, 40),   (80, 200, 80),   "tank"),
     ("navy",     "NAVAL FORCES",       (50, 50, 150),   (100, 150, 255), "navy"),
@@ -127,100 +114,37 @@ SECTION_PANELS = [
 BAR_BORDER_COLOR = (100, 100, 100)
 BAR_YIELD_COLOR = (150, 255, 150)
 BAR_STAT_COLOR = (200, 200, 200)
-BAR_FULL_COLOR = (255, 110, 110)
 
-class Production_Screen(DockedPanelScreen):
+class Production_Screen(CountryIndustryPanel):
     STATE = "PRODUCTION"
+    MENU_BUTTON = "btn_gp_production"
     PANEL_WIDTH = DOCK_WIDTH
-    KEEPS_PROVINCE = True
+    PANEL_TITLE = "Production"
 
     def __init__(self):
         super().__init__()
-        self.target_province = None
-        self.btn_back = None
-        self.cancel_hitboxes = []
-        self.queue_first_row = 0
-        self.tab = "construction"
-
-        self.unit_library = queries.get_unit_library(self.map_screen)
-        self.building_library = queries.get_building_library(self.map_screen)
-        self.tech_tree = queries.get_tech_tree(self.map_screen)
-
-        # Use the centralized query
-        (self.infantry_groups, self.tank_groups,
-         self.navy_groups) = queries.get_ordered_unit_groups(self.unit_library, context=self.map_screen)
         self.active_bars = []
-
-        # Scroll variables
         self.scroll_y = 0
-        self.scroll.value = 0
-        self.scroll.limit = 0
 
-        # Which variant the single combined Infantry row currently builds -
-        # "normal", "motorized", or "mechanized". Purely a UI selection, not
-        # game state, so it isn't persisted - see start_with_province.
-        self.infantry_mode = "normal"
+    def reset_panel(self):
+        super().reset_panel()
+        self.unit_library = queries.get_unit_library(self.map_screen)
+        self.tech_tree = queries.get_tech_tree(self.map_screen)
+        self.infantry_groups, self.tank_groups, self.navy_groups = queries.get_ordered_unit_groups(
+            self.unit_library, context=self.map_screen)
+        self.military_factories = (queries.get_country_industry(self.map_screen, self.country_id)["military"]
+                                   if self.country_id else 0)
+        self.show_catalog = False
+        self.scroll_y = 0
 
-        # Each custom infantry stage has its own vehicle toggle.
-        # custom_production_units stores the regular infantry stage name.
+        # These toggles select vehicle variants for the combined unit rows.
+        self.infantry_mode = self.artillery_mode = "normal"
         self.custom_infantry_modes = {}
-
-        # Mirrors infantry_mode/custom_infantry_modes above, but for the single
-        # Artillery/Heavy Artillery toggle - "normal" or "heavy".
-        self.artillery_mode = "normal"
         self.custom_artillery_modes = {}
 
-    def on_enter(self, app, previous):
-        game_map = app.states["MAP"]
-        if game_map.selected_province:
-            self.start_with_province(game_map.selected_province, game_map)
-
-    def exit_screen(self):
-        if c.MAP_NAVIGATION_MODE == "CLASSIC":
-            # Classic: Back lands on the plain province menu, tile still
-            # selected. (The view-mode row only ever switches the map overlay
-            # in Classic -- see navigate_view_mode -- so this is the only path
-            # that leaves Production at all.)
-            super().exit_screen()
-            return
-
-        # Preemptive: Back means leaving this province's screens entirely --
-        # land on the bare map, not back on its province menu. (Resources/Blank
-        # in the view-mode row go through navigate_view_mode instead, which
-        # keeps the tile selected -- that's the "regular province menu" path.)
-        if self.map_screen:
-            self.map_screen.deselect_province()
-        super().exit_screen()
-
-    def handle_orders_key(self):
-        """Q. Same as clicking the Units button in the view-mode row; also
-        jumps screens when the Keybinds screen's per-key toggle is on -- see
-        screens.game.map_input.handle_view_mode_keybind."""
-        map_input.handle_view_mode_keybind(self.map_screen, "UNITS", "ORDERS", origin=self)
-
-    def handle_economy_key(self):
-        """W. Same as clicking the Economy button in the view-mode row; also
-        jumps screens when the Keybinds screen's per-key toggle is on -- see
-        screens.game.map_input.handle_view_mode_keybind."""
-        map_input.handle_view_mode_keybind(self.map_screen, "ECONOMY", "ECONOMY", origin=self)
-
-    def start_with_province(self, province, map_ref):
-        self.target_province = province
-        self.open_panel(map_ref)
-        self.queue_first_row = 0
-        self.scroll_y = 0
-        self.scroll.value = 0
-        self.infantry_mode = "normal"
-        self.custom_infantry_modes = {}
-        self.artillery_mode = "normal"
-        self.custom_artillery_modes = {}
-        self.refresh_ui()
-
-    def set_tab(self, tab):
-        self.tab = tab
-        self.queue_first_row = 0
-        self.scroll_y = 0
-        self.scroll.value = 0
+    def toggle_catalog(self):
+        self.show_catalog = not self.show_catalog
+        self.scroll_y = self.scroll.value = 0
         self.refresh_ui()
 
     def enforce_scroll_bounds(self):
@@ -233,41 +157,30 @@ class Production_Screen(DockedPanelScreen):
         if abs(self.scroll_y - self.scroll.value) > 0.5:
             self.scroll_y += (self.scroll.value - self.scroll_y) * SCROLL_LERP
 
-        # Keep scrollable buttons pinned to the list. They are clipped to the
-        # list, and a click only registers while the click itself lands between
-        # the queues and the view-mode row, so a still-visible sliver of a
-        # button stays clickable and no sfx sneaks through on the hidden part.
+        # Keep scrollable buttons in sync with the clipped list.
         for el in self.elements:
             if getattr(el, 'is_scrollable', False):
                 el.rect.y = el.base_y + int(self.scroll_y)
-                el.click_guard = lambda: CLICK_GUARD_TOP <= pygame.mouse.get_pos()[1] <= CLICK_GUARD_BOTTOM
 
     def _add_scroll_button(self, x_pos, y_offset, color, text, callback, size="production", font_preset="button_small"):
-        """Creates one of the production screen's scrollable list buttons
-        (building/unit/manage rows) and registers it in self.elements."""
+        """Register a button that moves with the production list."""
         btn = Button(x_pos, y_offset + int(self.scroll_y), size, color, text, callback, font_preset=font_preset)
         btn.base_y = y_offset
         btn.is_scrollable = True
+        btn.click_guard = lambda: self.scroll.content_rect.collidepoint(pygame.mouse.get_pos())
         self.elements.append(btn)
         return btn
 
-    def get_panel_title(self):
-        if not self.target_province:
-            return "Production"
-        owner_nation = self.target_province.get("owner", "Unclaimed")
-        owner_name = self.map_screen.world.nation_data.get(owner_nation, {}).get("name", owner_nation)
-        return f"{owner_name} Production"
-
     def refresh_ui(self):
-        self.btn_back = self.make_close_button()
-        self.view_mode_buttons = view_mode_buttons.build(
-            lambda mode: map_input.navigate_view_mode(self.map_screen, mode, origin=self))
-        view_mode_buttons.sync_highlight(self.view_mode_buttons, self.map_screen.secondary_mode)
-        self.elements = [self.btn_back, *self.view_mode_buttons]
-        for index, (tab, label) in enumerate(TABS):
-            self.elements.append(Button(QUEUE_RECT.x + index * (TAB_SIZE[0] + TAB_GAP), DockedPanelScreen.CONTENT_TOP,
-                                        TAB_SIZE, "orange" if self.tab == tab else "blue", label,
-                                        lambda tab=tab: self.set_tab(tab), font_preset="button_small"))
+        self.elements = [self.make_close_button()]
+        if self.spectating:
+            self.elements.append(self.country_button(COUNTRY_BUTTON_X, HEADER_Y))
+        if self.country_id:
+            label = "Back to Lines" if self.show_catalog else "Add Line"
+            catalog = Button(CATALOG_BUTTON_X, HEADER_Y, (114, 30), "blue", label,
+                             self.toggle_catalog, font_preset="small")
+            catalog.disabled = not self.can_edit()
+            self.elements.append(catalog)
 
         self.active_bars = []
         self._list_y = LIST_START_Y
@@ -275,21 +188,16 @@ class Production_Screen(DockedPanelScreen):
             setattr(self, f"{prefix}_start_y", 0)
             setattr(self, f"{prefix}_end_y", 0)
 
-        if self.tab == "construction":
-            self._section("admin", self._add_administrative_rows)
-            self._section("other", self._add_building_rows)
-        elif self.tab == "production":
-            self._section("lines", self._add_line_rows)
-            self._add_unit_sections()
-            self._add_custom_unit_section()
-        else:
-            self._section("stock", self._add_stockpile_rows)
+        if self.country_id:
+            if self.show_catalog:
+                self._add_unit_sections()
+                self._add_custom_unit_section()
+            else:
+                self._section("lines", self._add_line_rows)
 
-        # Calculate maximum scroll distance
-        # Negative floor, matching ScrollState.limit -- see enforce_scroll_bounds.
         self.scroll.limit = min(0, CLICK_GUARD_BOTTOM - SCROLL_BOTTOM_PAD - self._list_y)
-
         self.scroll.content_rect = pygame.Rect(0, CLICK_GUARD_TOP, DOCK_WIDTH, CLICK_GUARD_BOTTOM - CLICK_GUARD_TOP)
+        self.enforce_scroll_bounds()
 
     def _section(self, prefix, add_rows):
         """Adds a section's rows; an empty section takes no space."""
@@ -299,115 +207,42 @@ class Production_Screen(DockedPanelScreen):
         if self._list_y > getattr(self, f"{prefix}_start_y"):
             self._list_y += SECTION_SPACING
 
-    def _spectator_locked(self):
-        return self.map_screen.session.player_country == "Spectator" and not c.SPECTATOR_CAN_EDIT_PRODUCTION
-
-    def _owner(self):
-        return self.target_province.get("owner")
-
-    def _owner_data(self):
-        return self.map_screen.world.nation_data.get(self._owner(), {})
-
-    def _can_edit(self):
-        """Whether the viewer may change the owner's production."""
-        return (not self._spectator_locked() and self._owner() in self.map_screen.world.nation_data
-                and production_actions.production_permission(self.map_screen, self._owner()))
-
     def _owner_research(self):
-        return self._owner_data().get("research", {})
+        return self.country_data().get("research", {})
 
     def _add_bar(self, kind, stats, x_offset=0):
-        bar_rect = pygame.Rect(LIST_X + BAR_OFFSET_X + x_offset, self._list_y, BAR_WIDTH - x_offset, BAR_HEIGHT)
+        if kind == "LINE":
+            bar_rect = pygame.Rect(LIST_X, self._list_y, DOCK_WIDTH - LIST_X - 132, BAR_HEIGHT)
+        else:
+            bar_rect = pygame.Rect(LIST_X + BAR_OFFSET_X + x_offset, self._list_y, BAR_WIDTH - x_offset, BAR_HEIGHT)
         self.active_bars.append((bar_rect, stats, self._list_y, kind))
         self._list_y += ROW_STEP_Y
 
-    # --- Construction tab ---
-
-    def _add_administrative_row(self, color, text, callback, cost):
-        self._add_scroll_button(LIST_X, self._list_y, color, text, callback)
-        self._add_bar("ADMIN", cost)
-
-    def _add_administrative_rows(self):
-        province = self.target_province
-        owner = province.get("owner")
-        map_data = self.map_screen.world.map_data
-        settings = self.map_screen.world.scenario_settings
-        building_queue = province.get("building_queue", [])
-        locked = not self._can_edit()
-
-        # --- BUGFIX: Coring Restrictions ---
-        can_core = queries.province_can_be_cored(owner, province, self.map_screen.world.id_to_province,
-                                                 queries.nation_has_any_core(owner, map_data))
-
-        if not queries.has_core(owner, province) and queries.is_administrative_action_enabled("CORE", settings):
-            if any(q.get("order_type") == "CORE" for q in building_queue):
-                color, text, callback = "grey", "Coring...", _no_action
-            elif locked:
-                color, text, callback = "grey", "Core Territory", _no_action
-            elif not can_core:
-                color, text, callback = "grey", "Cannot Core", _no_action
-            else:
-                color, text, callback = "purple", "Core Territory", lambda: self.start_administration("CORE")
-            self._add_administrative_row(color, text, callback, queries.get_core_cost(owner, map_data, settings, self.map_screen.world.nation_data))
-
-        # --- REMOVE CORES BUTTON ---
-        # Cores are ignored entirely under the "Disable Cores" scenario rule, so
-        # there's nothing left to add or strip -- skip this row completely.
-        if queries.is_administrative_action_enabled("REMOVE_CORE", settings):
-            foreign_cores = [core for core in province.get("cores", []) if core != owner]
-
-            if any(q.get("order_type") == "REMOVE_CORE" for q in building_queue):
-                color, text, callback = "grey", "Removing Cores...", _no_action
-            elif not foreign_cores:
-                color, text, callback = "grey", "No Foreign Cores", _no_action
-            elif not queries.province_has_garrison(owner, province):
-                color, text, callback = "grey", "Needs Garrison", _no_action
-            elif not can_core:
-                color, text, callback = "grey", "Cannot Remove", _no_action
-            elif locked:
-                color, text, callback = "grey", "Remove Cores", _no_action
-            else:
-                color, text, callback = "red", "Remove Cores", lambda: self.start_administration("REMOVE_CORE")
-            self._add_administrative_row(color, text, callback, queries.get_remove_core_cost(owner, map_data, settings, self.map_screen.world.nation_data))
-
-    def _add_building_rows(self):
-        province = self.target_province
-        owner = province.get("owner")
-        used, total = queries.get_factory_slots(self.map_screen, owner, province)
-        for building in (*c.FACTORY_BUILDINGS, queries.next_fort(province)):
-            if building not in self.building_library:
-                continue
-            error = queries.construction_error(self.map_screen, owner, province, building)
-            color = "orange" if not error and self._can_edit() else "grey"
-            callback = (lambda b=building: self.start_construction(b)) if self._can_edit() else _no_action
-            self._add_scroll_button(LIST_X, self._list_y, color, queries.get_condensed_building_name(building), callback)
-            stats = {"cost": queries.get_building_cost(building, self.map_screen),
-                     "slots": (used, total) if building in c.FACTORY_BUILDINGS else None}
-            self._add_bar("BUILDING", stats)
-
-    # --- Production tab ---
-
     def _add_line_rows(self):
-        lines = self._owner_data().get("production", [])
-        editable = self._can_edit()
-        offset = variant_block_width(2)
+        lines = self.country_data().get("production", [])
+        editable = self.can_edit()
+        available = self.military_factories - self.assigned_factories()
         if not lines:
-            self._add_scroll_button(LIST_X, self._list_y, "grey", "No Lines", _no_action)
-            self._add_bar("NOTE", {"text": "Add a line with a unit button below."})
+            self._add_bar("NOTE", {"text": "Choose Add Line to start production."})
         for index, line in enumerate(lines):
             for column, (label, delta) in enumerate((("-", -1), ("+", 1))):
-                callback = (lambda i=index, d=delta: self.change_line(i, d)) if editable else _no_action
-                button = self._add_scroll_button(LIST_X + column * (30 + INFANTRY_MODE_BTN_GAP), self._list_y,
-                                                 "blue", label, callback, size="tiny_square", font_preset="tiny")
-                button.disabled = not editable
-            callback = (lambda i=index: self.remove_line(i)) if editable else _no_action
-            self._add_scroll_button(LIST_X + offset, self._list_y, "orange" if editable else "grey",
-                                    queries.get_condensed_unit_name(line["unit"], self.unit_library), callback)
-            self._add_bar("LINE", line, x_offset=offset)
+                button = self._add_scroll_button(DOCK_WIDTH - 126 + column * 34, self._list_y, "blue", label,
+                                                 lambda i=index, d=delta: self.change_line(i, d), size="tiny_square",
+                                                 font_preset="normal")
+                button.disabled = (not editable or delta < 0 and line["factories"] <= 0
+                                   or delta > 0 and available <= 0)
+            remove = self._add_scroll_button(DOCK_WIDTH - 58, self._list_y, "red", "X",
+                                             lambda i=index: self.remove_line(i), size="tiny_square",
+                                             font_preset="normal")
+            remove.disabled = not editable
+            self._add_bar("LINE", line)
+
+    def assigned_factories(self):
+        return sum(line["factories"] for line in self.country_data().get("production", []))
 
     def _add_unit_row(self, unit_name, btn_color, x_offset=0):
-        has_line = any(line["unit"] == unit_name for line in self._owner_data().get("production", []))
-        editable = self._can_edit() and not has_line
+        has_line = any(line["unit"] == unit_name for line in self.country_data().get("production", []))
+        editable = self.can_edit() and not has_line
         cb = (lambda n=unit_name: self.add_line(n)) if editable else _no_action
         self._add_scroll_button(LIST_X + x_offset, self._list_y, btn_color if editable else "grey",
                                 queries.get_condensed_unit_name(unit_name, self.unit_library), cb)
@@ -422,7 +257,7 @@ class Production_Screen(DockedPanelScreen):
         corresponding tech isn't researched. `set_mode(key)` should flip to
         that mode, or back to 'normal' if it's already active."""
         toggle_x = LIST_X
-        spectator_locked = self._spectator_locked()
+        spectator_locked = not self.can_edit()
         for key, _prefix, label, available in variants:
             toggle_color = "orange" if (available and mode == key) else "blue"
             toggle_cb = (lambda k=key: set_mode(k)) if (available and not spectator_locked) else _no_action
@@ -570,7 +405,7 @@ class Production_Screen(DockedPanelScreen):
         # Lets a player build a specific researched tier (e.g. Medium Tank II) even
         # when a higher tier is researched and would otherwise be the only option shown.
         research = self._owner_research()
-        p_data = self.map_screen.world.nation_data.get(self._owner())
+        p_data = self.map_screen.world.nation_data.get(self.country_id)
         owner_valid = p_data is not None
 
         custom_units = p_data.get("custom_production_units", []) if owner_valid else []
@@ -579,7 +414,7 @@ class Production_Screen(DockedPanelScreen):
             p_data["custom_production_units"] = valid_custom_units
         custom_units = valid_custom_units
 
-        if not owner_valid or self._spectator_locked():
+        if not owner_valid or not self.can_edit():
             manage_color, manage_cb = "grey", _no_action
         else:
             manage_color, manage_cb = "pink", self.open_custom_unit_manager
@@ -602,77 +437,19 @@ class Production_Screen(DockedPanelScreen):
             else:
                 self._add_unit_row(unit_name, "yellow")
 
-    # --- Deployment tab ---
-
-    def _add_stockpile_rows(self):
-        """One row per stockpiled unit type; its button deploys one here."""
-        stockpile = self._owner_data().get("stockpile", {})
-        units = sorted((unit for unit, amount in stockpile.items() if amount >= 1 and unit in self.unit_library),
-                       key=self._unit_speed_sort_key)
-        if not units:
-            self._add_scroll_button(LIST_X, self._list_y, "grey", "No Equipment", _no_action)
-            self._add_bar("NOTE", {"text": "Production lines fill the stockpile."})
-        for unit in units:
-            error = queries.deployment_error(self.map_screen, self._owner(), self.target_province, unit)
-            editable = self._can_edit() and not error
-            callback = (lambda n=unit: self.deploy(n)) if self._can_edit() else _no_action
-            naval = self.unit_library[unit].get("naval_unit", False)
-            self._add_scroll_button(LIST_X, self._list_y, ("blue" if naval else "green") if editable else "grey",
-                                    queries.get_condensed_unit_name(unit, self.unit_library), callback)
-            self._add_bar("STOCK", {**self.unit_library[unit], "amount": stockpile[unit]})
-
-    # --- Actions ---
-
-    def _act(self, action, *args, feedback=None):
-        """Runs a production action for the province's owner and shows the result."""
-        try:
-            action(self.map_screen, self._owner(), *args)
-        except ValueError as error:
-            self.map_screen.show_feedback(str(error))
-            return
-        self.map_screen.invalidate_map_presentation_cache()
-        if feedback:
-            self.map_screen.show_feedback(feedback)
-        self.refresh_ui()
-
-    def start_administration(self, order_type):
-        feedback = "Started Coring Territory" if order_type == "CORE" else "Started Core Removal"
-        self._act(production_actions.submit_administration, self.target_province, order_type, feedback=feedback)
-
-    def start_construction(self, building):
-        self._act(production_actions.queue_construction, self.target_province, building,
-                  feedback=f"Queued {building}")
-
     def add_line(self, unit_name):
         label = queries.get_unit_display_name(unit_name, self.unit_library)
-        self._act(production_actions.add_production_line, unit_name, feedback=f"Production line: {label}")
+        if self.apply_industry_action(production_actions.add_production_line, unit_name,
+                                      feedback=f"Production line: {label}"):
+            self.toggle_catalog()
 
     def change_line(self, index, delta):
-        lines = self._owner_data().get("production", [])
+        lines = self.country_data().get("production", [])
         if 0 <= index < len(lines):
-            self._act(production_actions.set_line_factories, index, lines[index]["factories"] + delta)
+            self.apply_industry_action(production_actions.set_line_factories, index, lines[index]["factories"] + delta)
 
     def remove_line(self, index):
-        self._act(production_actions.remove_production_line, index, feedback="Production line removed")
-
-    def deploy(self, unit_name):
-        label = queries.get_unit_display_name(unit_name, self.unit_library)
-        self._act(production_actions.queue_deployment, self.target_province, unit_name,
-                  feedback=f"Training: {label}")
-
-    def queue_action(self, action, entry):
-        """A click on a queue box row's button."""
-        kind, index = entry
-        if kind == "construction":
-            if action == "top":
-                self._act(production_actions.prioritize_construction, index)
-            else:
-                self._act(production_actions.cancel_construction, index, feedback="Cancelled")
-        elif kind == "administration":
-            self._act(production_actions.cancel_administration, self.target_province, index,
-                      feedback="Cancelled & Refunded")
-        else:
-            self._act(production_actions.cancel_deployment, index, feedback="Cancelled & Refunded")
+        self.apply_industry_action(production_actions.remove_production_line, index, feedback="Production line removed")
 
     def open_custom_unit_manager(self):
         if not self.map_screen: return
@@ -725,38 +502,18 @@ class Production_Screen(DockedPanelScreen):
 
 
     def additional_events(self, event):
-        if event.type == pygame.MOUSEWHEEL and QUEUE_RECT.collidepoint(pygame.mouse.get_pos()):
-            # draw_chrome keeps the last rows in view.
-            self.queue_first_row = max(0, self.queue_first_row - event.y * QUEUE_SCROLL_ROWS)
-            return
-        if event.type == pygame.MOUSEWHEEL:
+        if event.type == pygame.MOUSEWHEEL and self.scroll.content_rect.collidepoint(pygame.mouse.get_pos()):
             self.scroll.value += event.y * SCROLL_WHEEL_STEP
             self.enforce_scroll_bounds()
-
-        # Content-drag moves the pane's target (not the displayed scroll_y) so a drag eases in
-        # exactly like the wheel does, via the same lerp in update(). refresh=False
-        # since update() already repositions every is_scrollable button off
-        # base_y + scroll_y each frame -- no need to rebuild the whole list per pixel.
         if self.handle_content_drag(event, refresh=False):
             self.enforce_scroll_bounds()
-            return
-
-        if event.type == pygame.MOUSEBUTTONDOWN:
-            if self._spectator_locked():
-                return
-
-            for rect, action, entry in self.cancel_hitboxes:
-                if rect.collidepoint(event.pos):
-                    self.queue_action(action, entry)
-                    return
 
     def additional_draw(self, surface):
-        if not self.target_province: return
-
-        # Fixed queues + owner resources, drawn first now that the scrolling content
-        # below is genuinely clipped to the list pane's content rect instead of needing a
-        # chrome layer painted over it afterwards to hide whatever slid behind it.
-        self.draw_chrome(surface)
+        if self.country_id is None:
+            return
+        font = fonts.get("normal")
+        caption = f"Military factories   {self.assigned_factories()}/{self.military_factories} assigned"
+        surface.blit(font.render(caption, True, c.COLOR_RESOURCE_MILITARY), (self.PAD, HEADER_Y + 7))
 
         # --- DRAW SCROLLING CONTENT ---
         # Every section is the same panel + label, so they are painted from the
@@ -797,48 +554,31 @@ class Production_Screen(DockedPanelScreen):
         if bar_type == "NOTE":
             surface.blit(font.render(stats["text"], True, BAR_STAT_COLOR), (x, y))
             return
-        if bar_type == "ADMIN":
-            x = draw_time_stat(surface, font, f"{max(1, stats.get('time', 1))}t", x, y, gold)
-            x = draw_stat_separator(surface, font, x, y)
-            draw_cost_string(surface, font, ((ui_elements.RESOURCE_ICONS["manpower"], stats.get("cost_manpower", 0)),),
-                             x, y, gold)
-            return
-        if bar_type == "BUILDING":
-            # Days with a full project's worth of civilian factories on it.
-            per_day = c.MAX_FACTORIES_PER_PROJECT * c.CONSTRUCTION_PER_FACTORY
-            x = draw_time_stat(surface, font, f"{-(-stats['cost'] // per_day)}d", x, y, gold)
-            x = draw_stat_separator(surface, font, x, y)
-            x = draw_cost_string(surface, font, ((ui_elements.ICON_CONSTRUCTION, stats["cost"]),), x, y, gold)
-            if stats["slots"] is not None:
-                x = draw_stat_separator(surface, font, x, y)
-                used, total = stats["slots"]
-                surface.blit(font.render(f"State slots {used}/{total}", True, BAR_YIELD_COLOR if used < total
-                                         else BAR_FULL_COLOR), (x, y))
-            return
         if bar_type == "LINE":
-            cost = queries.get_unit_cost(stats["unit"], self.map_screen)
-            stock = self._owner_data().get("stockpile", {}).get(stats["unit"], 0)
+            unit = stats["unit"]
+            cost = queries.get_unit_cost(unit, self.map_screen)
+            stock = self.country_data().get("stockpile", {}).get(unit, 0)
+            icon = symbol_loader.get_symbol(unit, 1, fit_size=(20, 20))
+            if icon is not None:
+                surface.blit(icon, icon.get_rect(center=(x + 10, y + font.get_height() // 2)))
+            name = fit_text(queries.get_unit_display_name(unit, self.unit_library), font, 140)
+            surface.blit(font.render(name, True, c.UI_TEXT_BRIGHT), (x + 25, y))
+            x = draw_stat_separator(surface, font, x + 172, y)
             text = f"{stats['factories']} fac  {round(stats['efficiency'] * 100)}%"
             surface.blit(font.render(text, True, gold), (x, y))
             x = draw_stat_separator(surface, font, x + font.size(text + " ")[0], y)
-            x = draw_icon_row(surface, font, "", ((ui_elements.ICON_PRODUCTION,
-                                                   f"{queries.format_number(queries.get_line_output(stats))}/day"),),
+            output = queries.get_line_output(stats) / cost if cost else 0
+            x = draw_icon_row(surface, font, "", ((ui_elements.ICON_PRODUCTION, f"{output:.2f}/day"),),
                               x, y, BAR_YIELD_COLOR, icon_size=16)
             x = draw_stat_separator(surface, font, x, y)
             progress = int(100 * stats["progress"] / cost) if cost else 0
             surface.blit(font.render(f"Next {progress}%   Stock {int(stock)}", True, BAR_STAT_COLOR), (x, y))
             return
 
-        # UNIT and STOCK rows: cost, training time and combat stats.
-        if bar_type == "STOCK":
-            text = f"x{int(stats['amount'])}"
-            surface.blit(font.render(text, True, BAR_YIELD_COLOR), (x, y))
-            x = draw_stat_separator(surface, font, x + font.size(text + " ")[0], y)
         x = draw_time_stat(surface, font, f"{max(1, stats.get('training_days', 1))}d", x, y, gold)
         x = draw_stat_separator(surface, font, x, y)
         costs = ((ui_elements.RESOURCE_ICONS["manpower"], stats.get("cost_manpower", 0)),)
-        if bar_type == "UNIT":
-            costs = ((ui_elements.ICON_PRODUCTION, stats.get("cost", 0)),) + costs
+        costs = ((ui_elements.ICON_PRODUCTION, stats.get("cost", 0)),) + costs
         x = draw_cost_string(surface, font, costs, x, y, gold)
         x = draw_stat_separator(surface, font, x, y)
         x = draw_combat_stats(
@@ -853,29 +593,3 @@ class Production_Screen(DockedPanelScreen):
                 stats.get('bombard_attack', 0), stats.get('bombard_range', 0),
                 x, y, BAR_STAT_COLOR, base_text="", labeled=False
             )
-
-    def draw_chrome(self, surface):
-        """The queues, and the owner's resources when they are not the player's."""
-        if not self.target_province: return
-
-        owner_nation = self.target_province.get("owner", "Unclaimed")
-        if owner_nation != self.map_screen.session.player_country:
-            font = fonts.get("normal")
-            y = view_mode_buttons.ROW_Y + (c.SIZES["small_square"][1] - font.get_height()) // 2
-            resources = queries.get_resource_hud_strings(self.map_screen, include_net=False,
-                                                         target_nation=owner_nation)
-            x = OWNER_RESOURCES_X
-            for text, color in resources:
-                rendered = font.render(text, True, color)
-                surface.blit(rendered, (x, y))
-                x += rendered.get_width() + OWNER_RESOURCES_GAP
-
-        # Draw Queue (Returns hitbox rectangles for the event handler)
-        if self.tab == "construction":
-            columns = recruit_ui.construction_columns(self.map_screen, self.target_province)
-        else:
-            columns = recruit_ui.deployment_columns(self.map_screen, self.target_province)
-        longest = max(len(entries) for _title, entries in columns)
-        self.queue_first_row = min(self.queue_first_row,
-                                   max(0, longest - recruit_ui.queue_rows_shown(QUEUE_RECT)))
-        self.cancel_hitboxes = recruit_ui.draw_queue_box(surface, columns, QUEUE_RECT, self.queue_first_row)

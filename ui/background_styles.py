@@ -54,13 +54,11 @@ COUNTRY_SUMMARY_STYLES = {
 }
 
 PRODUCTION_QUEUE_STYLES = {
-    "production": {"color": c.HUD_PANEL_BG, "gradient_strength": 1.0},
     "map": {"color": (*c.HUD_PANEL_BG, 200), "gradient_strength": 1.0},
 }
 
 # These entries match the category prefixes in production.SECTION_PANELS.
 PRODUCTION_PANEL_STYLES = {
-    "admin": {"color": (40, 20, 60), "gradient_strength": 0.0},
     "other": {"color": (60, 40, 20), "gradient_strength": 0.0},
     "infantry": {"color": (30, 60, 30), "gradient_strength": 0.0},
     "tank": {"color": (20, 45, 20), "gradient_strength": 0.0},

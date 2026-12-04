@@ -648,16 +648,6 @@ class Map(StateAccess, Screen):
         army_panel.cancel_order_editor(self)
         self.next_state, self.done = next_state, True
 
-    def change_state_if_owned(self, next_state, requires_land=False):
-        """Only transitions if the player owns the selected province (and optionally if it's land)."""
-        if self.selected_province:
-            owner = self.selected_province.get("owner")
-            # Allow the spectator to bypass ownership checks
-            if owner == self.session.player_country or self.session.player_country == "Spectator":
-                if requires_land and queries.is_water_province(self.selected_province):
-                    return
-                self.change_state(next_state)
-
     def deselect_province(self, feedback=True):
         self.selected_province = None
         self.dock_own_country = False
@@ -1180,11 +1170,7 @@ class Map(StateAccess, Screen):
         map_buttons.update_button_states(self)
 
     def handle_economy_key(self):
-        """W. Sets the view mode to Economy, same as clicking that button;
-        also jumps straight into Production for the selected tile when the
-        Keybinds screen's "change screen with this keybind" toggle is on for
-        this key -- see handle_orders_key.
-        """
+        """W. Show the Economy overlay and optionally open national Production."""
         if self.session.selection_mode:
             return
         map_input.handle_view_mode_keybind(self, "ECONOMY", "ECONOMY")

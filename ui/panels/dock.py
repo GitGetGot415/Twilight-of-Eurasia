@@ -36,10 +36,8 @@ CLOSE_SIZE = (28, 28)
 CLOSE_X = RECT.right - PAD - CLOSE_SIZE[0]
 CONTENT_TOP = TAB_Y + TAB_SIZE[1] + 8
 
-# --- Province tab: details, then the queues, then the Orders/Production buttons ---
-PROVINCE_BUTTON_SIZE = ((INNER_WIDTH - PAD) // 2, 32)
-PROVINCE_BUTTON_Y = BOTTOM - PROVINCE_BUTTON_SIZE[1]
-QUEUE_RECT = pygame.Rect(PAD, PROVINCE_BUTTON_Y - 8 - 110, INNER_WIDTH, 110)
+# --- Province tab: details above the local queues ---
+QUEUE_RECT = pygame.Rect(PAD, BOTTOM - 110, INNER_WIDTH, 110)
 DETAILS_BOTTOM = QUEUE_RECT.top - 8
 
 # --- Country tab: header, opinions, actions, diplomatic info ---

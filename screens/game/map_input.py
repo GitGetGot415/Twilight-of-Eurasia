@@ -58,7 +58,7 @@ def _unit_stack_at(map_screen, position):
     return None
 
 
-def _select_map_province(map_screen, position, navigate=True):
+def _select_map_province(map_screen, position):
     """Run the normal primary-click province selection after a box-select check."""
     if (map_screen.session.viewing_ai_moves
             or map_ui_bar_at_position(map_screen, position)):
@@ -73,8 +73,6 @@ def _select_map_province(map_screen, position, navigate=True):
     camera_handler.center_camera_on_province(
         map_screen.camera, province["center"], c.SCREEN_WIDTH, c.SCREEN_HEIGHT,
         map_screen.total_ui_h, x_offset=dock.CAMERA_X_OFFSET)
-    if navigate and c.MAP_NAVIGATION_MODE != "CLASSIC":
-        navigate_view_mode(map_screen, map_screen.secondary_mode)
     sound_effects.play_ui_sound("click_province")
     return True
 
@@ -501,22 +499,7 @@ def is_classic_navigation():
 
 
 def navigate_view_mode(map_screen, mode, origin=None):
-    """Sets the map's view mode and, in Preemptive navigation, jumps straight
-    to whatever screen that mode implies for the selected province: Orders for
-    UNITS, Production for ECONOMY.  Orders is always the entry point for a
-    fighting tile; it offers the Battle screen from there.
-    RESOURCES/BLANK have no screen of their own, so from anywhere but the map
-    itself they just land back on the plain province menu (the Map screen).
-
-    In Classic navigation this only ever sets the view mode -- switching it
-    never changes which screen is showing, wherever the row that called this
-    is drawn (Map, Orders, Production, Battle). Orders and Production are
-    reached through their own explicit buttons; Battle is reached from Orders.
-
-    This is for the view-mode row's own buttons (and a plain tile click) only.
-    The Orders/Production keybinds jump independently of Classic/Preemptive --
-    see handle_view_mode_keybind.
-    """
+    """Change an overlay, entering Orders for the Units toggle in Preemptive mode."""
     origin = origin or map_screen
     map_screen.set_view_mode(mode)
     _resync_view_mode_row(origin)
@@ -526,28 +509,28 @@ def navigate_view_mode(map_screen, mode, origin=None):
 
 
 def handle_view_mode_keybind(map_screen, mode, action, origin=None):
-    """Q/W. Always sets the view mode; also jumps straight to the screen it
-    implies (Orders for UNITS, Production for ECONOMY) when the
-    Keybinds screen's "change screen with this keybind" toggle for `action`
-    ("ORDERS" or "ECONOMY") is on -- see queries.get_keybind_changes_screen.
-
-    Deliberately independent of Classic/Preemptive map navigation
-    (navigate_view_mode): a Classic player can still want Q/W to jump, and a
-    Preemptive one can still want them not to, without changing how a click or
-    the view-mode row's own buttons behave. Plays the same sound as those buttons.
-    """
+    """Change the overlay and honor the shortcut's screen-opening option."""
     origin = origin or map_screen
     sound_effects.play_ui_sound("select_view")
     map_screen.set_view_mode(mode)
     _resync_view_mode_row(origin)
-    if queries.get_keybind_changes_screen(action):
+    if not queries.get_keybind_changes_screen(action):
+        return
+    if mode == "ECONOMY":
+        player = map_screen.session.player_country
+        if player == "Spectator" or queries.is_playable(player, map_screen.world.nation_data):
+            if origin is map_screen:
+                map_screen.change_state("PRODUCTION")
+            elif getattr(origin, "STATE", None) != "PRODUCTION":
+                origin.go_to("PRODUCTION")
+    else:
         _jump_to_view_mode_screen(map_screen, mode, origin)
 
 
 def _resync_view_mode_row(origin):
     """Rebuilds `origin`'s own elements right after its view mode changes.
 
-    Orders/Production/Battle each build their copy of the view-mode row once,
+    Orders and Battle each build their copy of the view-mode row once,
     inside their own refresh_ui, and only re-sync the yellow "selected" border
     (view_mode_buttons.sync_highlight) when that runs again -- unlike Map,
     which re-reads secondary_mode fresh every frame in update_button_states.
@@ -566,13 +549,7 @@ def _jump_to_view_mode_screen(map_screen, mode, origin=None):
     handle_view_mode_keybind: jumps to whatever screen `mode` implies for the
     selected province.
 
-    `origin` is whichever screen the click/keypress came from: the Map itself
-    (the default), or one of the screens layered over it (Orders, Production)
-    that carry their own copy of this same button row so switching view types
-    doesn't require backing out to the map first. Transitions are issued
-    against `origin`, not always `map_screen` -- flip_state only reacts to the
-    *currently active* screen's next_state/done, and while Orders or
-    Production is up, that isn't map_screen.
+    Transitions are issued against the active screen, which owns next_state/done.
     """
     origin = origin or map_screen
     province = map_screen.selected_province
@@ -612,38 +589,13 @@ def _jump_to_view_mode_screen(map_screen, mode, origin=None):
             # empty unit list just skips the panel -- so an empty tile still
             # opens it rather than bouncing back to the map.
             to(orders_state(map_screen))
-    elif mode == "ECONOMY":
-        owner = province.get("owner")
-        owned = owner == map_screen.session.player_country or map_screen.session.player_country == "Spectator"
-        if owned and not queries.is_water_province(province):
-            to("PRODUCTION")
-        else:
-            to_map()
     else:
         to_map()
 
 
-# The province-menu sidebar's action buttons (Give/View Orders, Production).
 # Battle management is intentionally reached from Orders, so the map never
 # skips over the order controls on a contested tile.
 
 def orders_state(map_screen):
     """Name the unit command screen. Every route into Orders uses this name."""
     return "ORDERS"
-
-
-def go_to_orders_screen(map_screen):
-    """Give Orders sidebar button."""
-    map_screen._orders_return_to_province_menu = True
-    if is_classic_navigation():
-        map_screen.change_state(orders_state(map_screen))
-    else:
-        navigate_view_mode(map_screen, "UNITS")
-
-
-def go_to_production_screen(map_screen):
-    """Production sidebar button."""
-    if is_classic_navigation():
-        map_screen.change_state_if_owned("PRODUCTION", requires_land=True)
-    else:
-        navigate_view_mode(map_screen, "ECONOMY")

@@ -17,6 +17,7 @@ import pygame
 import data.constants as c
 from data import queries
 from map_logic import focus_trees
+from map_logic.actions import production_actions
 from map_logic.diplomacy import actions as diplomacy_actions
 from map_logic.system32 import turn_manager
 from screens.game import country_summary, map_input, spectator_controls
@@ -24,7 +25,7 @@ from screens.game.focus_tree import open_focus_tree
 from screens.setup import player_setup
 from ui.bars import flag_renderer, top_bar_text
 from ui.information import tooltip
-from ui.panels import dock
+from ui.panels import dock, sidebar_info
 from ui.widgets import ui_elements
 from ui.widgets.text_utils import wrap_text
 from ui.widgets.ui_elements import Button, Slider
@@ -209,6 +210,8 @@ def _build_menu_row(map_screen):
         ("btn_gp_diplomacy", "Diplomacy", "paper", map_screen.toggle_own_country_panel, "paper"),
         ("btn_gp_econ", "Economy", "industry",
          spectator_or(spectator_controls.open_spectator_economy_editor, "ECONOMY"), "click"),
+        ("btn_gp_production", "Production", "production", lambda: map_screen.change_state("PRODUCTION"), "click"),
+        ("btn_gp_deployment", "Recruit & Deploy", "deployment", lambda: map_screen.change_state("DEPLOYMENT"), "click"),
         ("btn_gp_faction", "Faction", "faction", lambda: map_screen.change_state("FACTION"), "click"),
         ("btn_gp_puppets", "Puppets", "puppet", open_puppets, "puppets"),
         ("btn_gp_automation", "Automation", "settings", lambda: map_screen.change_state("AUTOMATION"), "click"),
@@ -352,18 +355,12 @@ def _build_dock_buttons(map_screen):
     map_screen.btn_close_info = Button(dock.CLOSE_X, dock.TAB_Y, dock.CLOSE_SIZE, "red", "X",
                                        map_screen.close_dock, font_preset="normal", sound_kind="back")
 
-    # Province tab. In Preemptive navigation both route through
-    # navigate_view_mode rather than jumping straight to their screen, so
-    # clicking them also swaps the view mode over to match (Units for Orders,
-    # Economy for Production) instead of leaving it on whatever it last was.
-    # In Classic navigation they jump straight there unconditionally instead.
-    # See screens.game.map_input.go_to_orders_screen/go_to_production_screen.
-    size = dock.PROVINCE_BUTTON_SIZE
-    map_screen.btn_go_orders = Button(dock.PAD, dock.PROVINCE_BUTTON_Y, size, "blue", "Give Orders",
-                                      lambda: map_input.go_to_orders_screen(map_screen), font_preset="normal")
-    map_screen.btn_go_production = Button(dock.PAD + size[0] + dock.PAD, dock.PROVINCE_BUTTON_Y, size, "orange",
-                                          "Production", lambda: map_input.go_to_production_screen(map_screen),
-                                          font_preset="normal")
+    map_screen.province_admin_buttons = {
+        order_type: Button(0, 0, sidebar_info.ADMIN_BUTTON_SIZE, "grey", "",
+                           lambda key=order_type: change_province_administration(map_screen, key),
+                           font_preset="small")
+        for order_type in queries.ADMINISTRATIVE_ACTIONS
+    }
 
     # Country tab: the foreign set, one button per row of FOREIGN_ROWS.
     map_screen.ai_response_images = _load_ai_response_images()
@@ -474,7 +471,7 @@ def render_buttons(map_screen):
         map_screen.btn_speed_up, map_screen.btn_system_menu,
         map_screen.btn_dock_province, map_screen.btn_dock_country, map_screen.btn_dock_details,
         map_screen.btn_close_info,
-        map_screen.btn_go_orders, map_screen.btn_go_production,
+        *map_screen.province_admin_buttons.values(),
         *map_screen.country_action_buttons,
         map_screen.btn_interesting_countries, map_screen.btn_random_country,
         map_screen.btn_back_to_menu, map_screen.btn_spectator,
@@ -492,27 +489,6 @@ def render_buttons(map_screen):
 # ============================================================================ #
 #                            DYNAMIC BUTTON UPDATES                            #
 # ============================================================================ #
-
-def set_orders_or_battle(map_screen, set_btn, has_player_units):
-    """Shows the Orders entry point for both quiet and contested tiles.
-
-    Battle management lives inside Orders, alongside Disband/Upgrade/Bombard
-    and retreat orders, so selecting a contested tile never skips the order
-    controls.
-
-    Orders needs no units of your own -- an empty tile just opens it blank.
-    Somebody else's battle is worth reading -- it is how you find out whether
-    the front you are about to walk into is already collapsing -- and Orders
-    refuses to edit units you do not command, so viewing costs nothing. What
-    gates it is fog of war.
-    """
-    province = map_screen.selected_province
-    visible = queries.is_province_visible(map_screen, province["id"])
-
-    orders_label = "Give Orders" if has_player_units else "View Units"
-    set_btn(map_screen.btn_go_orders, visible, visible,
-            orders_label, "blue" if has_player_units else "grey")
-
 
 def layout_country_action_buttons(map_screen):
     """Place the shown country-action buttons inside their scroll viewport.
@@ -652,11 +628,14 @@ def draw_alert_divider(map_screen, surface):
         pygame.draw.line(surface, c.UI_TEXT_MUTED, (x, alert_rect.top + 3), (x, alert_rect.bottom - 4))
 
 
-def draw_hud_button_tooltip(map_screen, surface):
+def draw_hud_button_tooltip(map_screen, surface, buttons=None):
     position = pygame.mouse.get_pos()
-    for button in (*map_screen.menu_row_buttons, *map_screen.alert_buttons, map_screen.btn_gp_music):
+    if buttons is None:
+        buttons = (*map_screen.menu_row_buttons, *map_screen.alert_buttons, map_screen.btn_gp_music,
+                   *map_screen.province_admin_buttons.values())
+    for button in buttons:
         if button.visible and button.rect.collidepoint(position):
-            label = map_screen.small_font.render(button.text, True, (255, 255, 255))
+            label = map_screen.small_font.render(getattr(button, "hover_hint", button.text), True, (255, 255, 255))
             tooltip.draw_text_tooltip(surface, (label,), position)
             return
 
@@ -853,19 +832,37 @@ def _update_foreign_country_buttons(map_screen, owner):
         shown += 1
 
 
-def _update_province_tab(map_screen):
+def change_province_administration(map_screen, order_type):
+    session = map_screen.session
     province = map_screen.selected_province
-    owner = province.get("owner", "Unclaimed")
-    is_land = not queries.is_water_province(province)
-    if map_screen.session.player_country == "Spectator":
-        # Allow Spectator to view production lines
-        set_btn(map_screen.btn_go_production, True, is_land, "View Production", "orange")
-        set_orders_or_battle(map_screen, set_btn, False)
+    if (province is None or session.world_busy or session.ai_is_thinking
+            or session.is_refreshing or session.is_saving or session.viewing_ai_moves):
         return
-    has_player_units = queries.has_units_in_province(map_screen.session.player_country, province)
-    set_orders_or_battle(map_screen, set_btn, has_player_units)
-    if owner == map_screen.session.player_country:
-        set_btn(map_screen.btn_go_production, True, is_land, "Production", "orange")
+    owner = province.get("owner")
+    queued = next((index for index, item in enumerate(province.get("building_queue", []))
+                   if item.get("order_type") == order_type), None)
+    try:
+        if queued is None:
+            project = production_actions.submit_administration(map_screen, owner, province, order_type)
+            message = f"Queued {project['item_name']}"
+        else:
+            production_actions.cancel_administration(map_screen, owner, province, queued)
+            message = "Cancelled & Refunded"
+    except ValueError as error:
+        map_screen.show_feedback(str(error))
+        return
+    map_screen.invalidate_map_presentation_cache()
+    map_screen.show_feedback(message)
+    update_button_states(map_screen)
+
+
+def _update_province_tab(map_screen):
+    sidebar = sidebar_info.selected_sidebar(map_screen)
+    for order_type, (rect, label, color, enabled, hint) in sidebar.administration.items():
+        button = map_screen.province_admin_buttons[order_type]
+        button.rect.topleft = rect.topleft
+        button.apply_state(visible=True, enabled=enabled, text=label, color=color)
+        button.hover_hint = hint
 
 
 def _update_dock_buttons(map_screen):

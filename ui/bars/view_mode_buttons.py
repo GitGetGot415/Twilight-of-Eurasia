@@ -1,5 +1,5 @@
 """The four red view-mode toggles (Resources/Blank/Units/Economy) for the
-screens layered over the map (Orders, Production, Battle), in their bottom-left
+screens layered over the map (Orders and Battle), in their bottom-left
 corner beside the resource bar, so switching view types doesn't require backing
 out to the map first. Kept in one place so their copies can't drift apart. The
 map itself shows these toggles in its map-mode column (screens/game/map_buttons.py).
@@ -18,8 +18,7 @@ _ICONS = {"RESOURCES": "resource", "BLANK": "blank", "UNITS": "unit", "ECONOMY":
 
 # Right edge of the row plus a margin. Orders draws the full-width bottom
 # resource bar (ui.bars.resource_hud.draw_resource_bar) right where this row
-# also sits, and Production a province owner's resources, so they start there
-# instead of at their default x so the two don't overlap.
+# also sits, so its resources start after the row.
 RESOURCE_BAR_OFFSET_X = START_X + STEP_X * len(MODES) + 40
 
 
