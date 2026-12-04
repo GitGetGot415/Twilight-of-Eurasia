@@ -41,7 +41,7 @@ def map_ui_bar_at_position(map_screen, position):
         if map_screen.pending_selection:
             rects.append(map_screen.selection_country_rect)
     elif not map_screen.hide_hud:
-        rects += [map_screen.map_mode_rect, map_screen.system_menu_rect]
+        rects += [map_screen.map_mode_rect, map_screen.system_menu_rect, map_screen.menu_row_rect]
     return any(rect and rect.collidepoint(position) for rect in rects)
 
 

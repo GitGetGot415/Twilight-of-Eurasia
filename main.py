@@ -199,6 +199,7 @@ class Controller:
             "faction": symbol_loader.get_symbol("Faction", 2),
             "puppet": symbol_loader.get_symbol("Pawn", 2),
             "music": symbol_loader.get_symbol("Music", 1),
+            "clock": symbol_loader.get_symbol("Clock", 1),
             "settings": symbol_loader.get_symbol("Gear", 1.0),
             "names": symbol_loader.get_symbol("Text", 0.5),
             "brush": symbol_loader.get_symbol("Brush", 1.5),

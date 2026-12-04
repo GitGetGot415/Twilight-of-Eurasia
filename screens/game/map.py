@@ -102,6 +102,7 @@ class Map(StateAccess, Screen):
     dock_own_country = False
     system_menu_open = False
     system_menu_rect = None
+    menu_row_rect = None
     _hover_glow_scale_cache = None
     _badge_state_cache = None
     _province_sidebar = None
@@ -1211,6 +1212,7 @@ class Map(StateAccess, Screen):
 
     def draw_elements(self, surface):
         """Draw country actions in their own clipped, scrollable HUD pane."""
+        map_buttons.draw_alert_divider(self, surface)
         country_actions = set(self.country_action_buttons)
         unit_view_buttons = set(self.unit_view_buttons.values())
         for element in self.elements:
@@ -1246,6 +1248,8 @@ class Map(StateAccess, Screen):
 
     def draw(self, surface):
         super().draw(surface)
+        if not self.hide_tooltip:
+            map_buttons.draw_hud_button_tooltip(self, surface)
         if not (self.session.viewing_ai_moves
                 or self.session.ai_is_thinking or self.session.is_refreshing or self.session.is_saving):
             ui_info_popup.draw_relation_indicators(self, surface)

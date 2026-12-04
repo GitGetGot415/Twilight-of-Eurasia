@@ -8,19 +8,20 @@ from ui.bars import ui_bars
 # LAYOUT
 # ==========================================
 
-# The clock sits at the right of the top bar: [-] [pause] date [+], then Menu.
-# screens/game/map_buttons.py places its buttons around date_rect.
+# The clock sits at the right of the top bar, between Music and Menu.
 TOP_BUTTON_Y = 6
 CLOCK_BUTTON_SIZE = (32, 32)
 MENU_BUTTON_SIZE = (64, 32)
-CLOCK_GAP = 6
+CLOCK_GAP = 4
+MUSIC_GAP = 10
 MENU_BUTTON_X = c.SCREEN_WIDTH - 8 - MENU_BUTTON_SIZE[0]
 SPEED_UP_X = MENU_BUTTON_X - 12 - CLOCK_BUTTON_SIZE[0]
 
-DATE_PAD_X = 10
+DATE_PAD_X = 6
 DATE_BOX_Y = 3
 DATE_BOX_HEIGHT = c.TOP_UI_HEIGHT - 2 * DATE_BOX_Y
 DATE_TEXT_Y = DATE_BOX_Y + 2
+DATE_TEXT_COLOR = (255, 255, 255)
 TOP_BAR_TEXT_BG_ALPHA = 180
 TOP_BAR_TEXT_BG_COLOR = (30, 30, 40)
 TOP_BAR_TEXT_BORDER_COLOR = (100, 100, 100)
@@ -34,25 +35,29 @@ PIP_PAUSED_COLOR = (220, 90, 90)
 PIP_OFF_COLOR = (70, 70, 80)
 
 
-def _date_text(map_screen):
-    time_manager = map_screen.world.time_manager
-    time = "Campaign Ended" if time_manager.campaign_ended else time_manager.get_time_string()
-    return f"{time}  {time_manager.get_date_string()}"
-
-
-def date_rect(map_screen):
-    """The date box, as wide as the date, ending left of the Faster button."""
-    width = fonts.get("date_bar").size(_date_text(map_screen))[0] + 2 * DATE_PAD_X
+def date_rect():
+    """Reserve space for a two-digit day and three-letter month in the monospace font."""
+    width = fonts.get("date_bar").size("00:00, 00 Mon 0000")[0] + 2 * DATE_PAD_X
     return pygame.Rect(SPEED_UP_X - CLOCK_GAP - width, DATE_BOX_Y, width, DATE_BOX_HEIGHT)
 
 
 def draw_top_text(map_screen, surface):
     """Draws the date and the clock speed pips at the right of the top bar."""
-    rect = date_rect(map_screen)
+    rect = date_rect()
     ui_bars.draw_translucent_panel(surface, rect, (*TOP_BAR_TEXT_BG_COLOR, TOP_BAR_TEXT_BG_ALPHA),
                                    border_color=TOP_BAR_TEXT_BORDER_COLOR, border_width=1)
-    date_surf = fonts.get("date_bar").render(_date_text(map_screen), True, (255, 255, 255))
-    surface.blit(date_surf, (rect.x + DATE_PAD_X, DATE_TEXT_Y))
+    time_manager = map_screen.world.time_manager
+    month = time_manager.months[time_manager.month_index][:3]
+    date = f"{time_manager.day} {month} {time_manager.year}"
+    ended = time_manager.campaign_ended
+    text = "Campaign Ended" if ended else f"{time_manager.get_time_string()}, {date}"
+    date_surf = fonts.get("date_bar").render(text, True, DATE_TEXT_COLOR)
+    surface.blit(date_surf, date_surf.get_rect(midtop=(rect.centerx, DATE_TEXT_Y)))
+
+    if ended:
+        final_date = fonts.get("tiny").render(date, True, DATE_TEXT_COLOR)
+        surface.blit(final_date, final_date.get_rect(midtop=(rect.centerx, DATE_TEXT_Y + date_surf.get_height())))
+        return
 
     session = map_screen.session
     speeds = turn_manager.SPEEDS

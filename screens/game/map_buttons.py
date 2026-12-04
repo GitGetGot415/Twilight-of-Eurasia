@@ -38,12 +38,14 @@ from ui.widgets.ui_elements import Button, Slider
 
 # --- Menu row under the top bar, right of the flag ---
 MENU_ROW_X = flag_renderer.FLAG_RECT.right + 10
-MENU_ROW_Y = c.TOP_UI_HEIGHT + 4
-MENU_BUTTON_SIZE = (112, 30)
+MENU_ROW_Y = c.TOP_UI_HEIGHT + 2
+MENU_BUTTON_SIZE = (38, 38)
 MENU_BUTTON_GAP = 4
-MENU_ICON_HEIGHT = MENU_BUTTON_SIZE[1] - 4
+MENU_ICON_SIZE = 26
 
 # --- Alerts: small icons after the menu row ---
+ALERT_BUTTON_SIZE = c.SIZES["tiny_square"]
+ALERT_GROUP_GAP = 16
 ALERT_GAP = 6
 
 # --- System menu: opened by the Menu button at the right of the top bar ---
@@ -119,10 +121,13 @@ AI_RESPONSE_INDICATOR_SIZE = 20
 AI_RESPONSE_TOOLTIP_WIDTH = 360
 
 
-def _fitted_icon(name, height):
-    image = ui_elements.UI_ICONS.get(name) if name else None
-    if image is not None and image.get_height() > height:
-        image = pygame.transform.scale_by(image, height / image.get_height())
+def _fitted_icon(name, size):
+    image = ui_elements.UI_ICONS.get(name)
+    if image is None:
+        return None
+    scale = size / max(image.get_size())
+    if scale < 1:
+        return pygame.transform.scale_by(image, scale)
     return image
 
 
@@ -140,12 +145,19 @@ def system_menu_rect(map_screen):
 
 
 def _build_top_bar_buttons(map_screen):
-    """The clock and the Menu button in the top bar, and the system menu they open."""
+    """Build the music and clock controls and the system menu."""
     size = top_bar_text.CLOCK_BUTTON_SIZE
     y = top_bar_text.TOP_BUTTON_Y
-    # The pause and Slower buttons move with the date's width; update_button_states places them.
-    map_screen.btn_speed_down = Button(0, y, size, "blue", "-", lambda: map_screen.handle_speed_key(-1))
-    map_screen.btn_clock = Button(0, y, size, "green", ">", map_screen.handle_pause_key)
+    clock_x = top_bar_text.date_rect().left - top_bar_text.CLOCK_GAP - size[0]
+    speed_down_x = clock_x - top_bar_text.CLOCK_GAP - size[0]
+    music_x = speed_down_x - top_bar_text.MUSIC_GAP - size[0]
+    map_screen.btn_gp_music = Button(music_x, y, size, "pink", "Music",
+                                     lambda: map_screen.change_state("MUSIC_PLAYER"),
+                                     image=_fitted_icon("music", size[0] - 8), show_text=False,
+                                     sound_kind="open_music")
+    map_screen.btn_speed_down = Button(speed_down_x, y, size, "blue", "-",
+                                       lambda: map_screen.handle_speed_key(-1))
+    map_screen.btn_clock = Button(clock_x, y, size, "green", ">", map_screen.handle_pause_key)
     map_screen.btn_speed_up = Button(top_bar_text.SPEED_UP_X, y, size, "blue", "+",
                                      lambda: map_screen.handle_speed_key(1))
     map_screen.btn_system_menu = Button(top_bar_text.MENU_BUTTON_X, y, top_bar_text.MENU_BUTTON_SIZE, "grey",
@@ -161,7 +173,6 @@ def _build_top_bar_buttons(map_screen):
     items = (
         ("btn_gp_save", "Save", "pink", map_screen.save_map_data, "click"),
         ("btn_gp_settings", "Settings", "pink", lambda: map_screen.change_state("SETTINGS"), "open_settings"),
-        ("btn_gp_music", "Music", "pink", lambda: map_screen.change_state("MUSIC_PLAYER"), "open_music"),
         ("btn_refresh_all", "Refresh Maps", "blue", map_screen.refresh_all_maps, "click"),
         ("btn_exit_to_menu", "Exit to Menu", "red", map_screen.exit_to_menu, "back"),
     )
@@ -193,36 +204,36 @@ def _build_menu_row(map_screen):
 
     # Left to right. update_button_states closes the row up around hidden buttons.
     menu_row = (
-        ("btn_gp_focus", "Focus Tree", None, lambda: open_focus_tree(map_screen), "click"),
+        ("btn_gp_focus", "Focus Tree", "core", lambda: open_focus_tree(map_screen), "click"),
         ("btn_gp_rd", "Research", "research", research_callback, "research"),
         ("btn_gp_diplomacy", "Diplomacy", "paper", map_screen.toggle_own_country_panel, "paper"),
         ("btn_gp_econ", "Economy", "economy(the_economy_of_a_country_to_be_unusually_specific)",
          spectator_or(spectator_controls.open_spectator_economy_editor, "ECONOMY"), "click"),
         ("btn_gp_faction", "Faction", "faction", lambda: map_screen.change_state("FACTION"), "click"),
         ("btn_gp_puppets", "Puppets", "puppet", open_puppets, "puppets"),
-        ("btn_gp_automation", "Automation", None, lambda: map_screen.change_state("AUTOMATION"), "click"),
-        ("btn_global_econ_overview", "World Econ.", None,
+        ("btn_gp_automation", "Automation", "settings", lambda: map_screen.change_state("AUTOMATION"), "click"),
+        ("btn_global_econ_overview", "World Economy", "state",
          lambda: spectator_controls.open_global_economy(map_screen), None),
-        ("btn_multi_turn", "Multi-Turn", None, map_screen.trigger_multi_turn, "click"),
+        ("btn_multi_turn", "Multi-Turn", "clock", map_screen.trigger_multi_turn, "click"),
     )
     map_screen.menu_row_buttons = []
     for attr, label, icon_name, action, sound_kind in menu_row:
         button = Button(MENU_ROW_X, MENU_ROW_Y, MENU_BUTTON_SIZE, "pink", label, action,
-                        image=_fitted_icon(icon_name, MENU_ICON_HEIGHT), font_preset="button_small",
+                        image=_fitted_icon(icon_name, MENU_ICON_SIZE), show_text=False,
                         sound_kind=sound_kind)
-        button.fit_text = True
         setattr(map_screen, attr, button)
         map_screen.menu_row_buttons.append(button)
 
     alerts = (
-        ("btn_news", "Messages and news", "paper", lambda: spectator_controls.open_diplomacy_log(map_screen),
+        ("btn_news", "Messages and news", "mail", lambda: spectator_controls.open_diplomacy_log(map_screen),
          "paper"),
         ("btn_research_alert", "Free research slot", "research", research_callback, "research"),
     )
     map_screen.alert_buttons = []
+    y = MENU_ROW_Y + (MENU_BUTTON_SIZE[1] - ALERT_BUTTON_SIZE[1]) // 2
     for attr, label, icon_name, action, sound_kind in alerts:
-        button = Button(0, MENU_ROW_Y, "tiny_square", "yellow", label, action,
-                        image=_fitted_icon(icon_name, c.SIZES["tiny_square"][1] - 6), show_text=False,
+        button = Button(0, y, ALERT_BUTTON_SIZE, "yellow", label, action,
+                        image=_fitted_icon(icon_name, ALERT_BUTTON_SIZE[1] - 6), show_text=False,
                         sound_kind=sound_kind)
         setattr(map_screen, attr, button)
         map_screen.alert_buttons.append(button)
@@ -461,7 +472,8 @@ def render_buttons(map_screen):
         map_screen.btn_view_economy, map_screen.btn_toggle_names,
         *map_screen.menu_row_buttons,
         *map_screen.alert_buttons,
-        map_screen.btn_speed_down, map_screen.btn_clock, map_screen.btn_speed_up, map_screen.btn_system_menu,
+        map_screen.btn_gp_music, map_screen.btn_speed_down, map_screen.btn_clock,
+        map_screen.btn_speed_up, map_screen.btn_system_menu,
         map_screen.btn_dock_province, map_screen.btn_dock_country, map_screen.btn_dock_details,
         map_screen.btn_close_info,
         map_screen.btn_go_orders, map_screen.btn_go_production,
@@ -470,7 +482,7 @@ def render_buttons(map_screen):
         map_screen.btn_back_to_menu, map_screen.btn_spectator,
         map_screen.btn_setup_scripted_events, map_screen.btn_start,
         # The system menu opens over everything else.
-        map_screen.btn_gp_save, map_screen.btn_gp_settings, map_screen.btn_gp_music,
+        map_screen.btn_gp_save, map_screen.btn_gp_settings,
         map_screen.btn_refresh_all, map_screen.btn_exit_to_menu,
         map_screen.slider_camera_tilt,
     ]
@@ -635,6 +647,22 @@ def draw_bilateral_response_tooltip(map_screen, surface):
                 return
 
 
+def draw_alert_divider(map_screen, surface):
+    if map_screen.btn_news.visible:
+        alert_rect = map_screen.btn_news.rect
+        x = alert_rect.left - ALERT_GROUP_GAP // 2
+        pygame.draw.line(surface, c.UI_TEXT_MUTED, (x, alert_rect.top + 3), (x, alert_rect.bottom - 4))
+
+
+def draw_hud_button_tooltip(map_screen, surface):
+    position = pygame.mouse.get_pos()
+    for button in (*map_screen.menu_row_buttons, *map_screen.alert_buttons, map_screen.btn_gp_music):
+        if button.visible and button.rect.collidepoint(position):
+            label = map_screen.small_font.render(button.text, True, (255, 255, 255))
+            tooltip.draw_text_tooltip(surface, (label,), position)
+            return
+
+
 def set_btn(btn, visible, enabled, text, color="green"):
     """Shorthand for the per-frame visible/enabled/text/color updates below."""
     if btn:
@@ -684,7 +712,7 @@ def _update_system_menu(map_screen, has_player_country):
     map_screen.btn_system_menu.is_selected = map_screen.system_menu_open
     if not map_screen.system_menu_open:
         return
-    for button in (map_screen.btn_gp_settings, map_screen.btn_gp_music, map_screen.btn_refresh_all,
+    for button in (map_screen.btn_gp_settings, map_screen.btn_refresh_all,
                    map_screen.btn_exit_to_menu, map_screen.slider_camera_tilt):
         button.visible = True
     map_screen.btn_gp_save.visible = True
@@ -716,9 +744,6 @@ def _update_unit_view_buttons(map_screen, is_thinking):
 def _update_clock_buttons(map_screen, is_thinking):
     """The clock buttons beside the date, hidden while a multi-turn skip or a save runs."""
     session = map_screen.session
-    date_rect = top_bar_text.date_rect(map_screen)
-    map_screen.btn_clock.rect.right = date_rect.left - top_bar_text.CLOCK_GAP
-    map_screen.btn_speed_down.rect.right = map_screen.btn_clock.rect.left - top_bar_text.CLOCK_GAP
     for button in (map_screen.btn_speed_down, map_screen.btn_clock, map_screen.btn_speed_up):
         button.visible = not is_thinking
     map_screen.btn_speed_down.disabled = session.clock_speed <= turn_manager.SPEEDS[0]
@@ -743,17 +768,16 @@ def _alert_state(map_screen):
     return cached[1]
 
 
-def _update_menu_row(map_screen, busy):
+def _update_menu_row(map_screen):
     """The menu buttons and alerts under the top bar, closed up around hidden ones."""
     country = map_screen.session.player_country
     is_spec = country == "Spectator"
     for button in map_screen.menu_row_buttons:
-        button.visible = not busy
-    map_screen.btn_gp_diplomacy.visible = not busy and not is_spec
+        button.visible = True
+    map_screen.btn_gp_diplomacy.visible = not is_spec
     map_screen.btn_gp_diplomacy.is_selected = dock.is_open(map_screen) and map_screen.selected_province is None
-    map_screen.btn_global_econ_overview.visible = not busy and is_spec
-    map_screen.btn_multi_turn.visible = (not busy and is_spec
-                                         and not map_screen.world.time_manager.campaign_ended)
+    map_screen.btn_global_econ_overview.visible = is_spec
+    map_screen.btn_multi_turn.visible = is_spec and not map_screen.world.time_manager.campaign_ended
 
     map_screen.btn_gp_focus.disabled = not (focus_trees.has_trees(map_screen.world) if is_spec
                                             else focus_trees.tree_for(map_screen.world, country))
@@ -767,20 +791,21 @@ def _update_menu_row(map_screen, busy):
         map_screen.btn_gp_automation.notification_count = 0
 
     unread_msgs, free_research = _alert_state(map_screen)
-    map_screen.btn_news.visible = not busy
+    map_screen.btn_news.visible = True
     map_screen.btn_news.notification_count = unread_msgs
-    map_screen.btn_research_alert.visible = not busy and bool(free_research) and not is_spec
+    map_screen.btn_research_alert.visible = bool(free_research) and not is_spec
 
     x = MENU_ROW_X
     for button in map_screen.menu_row_buttons:
         if button.visible:
             button.rect.x = x
             x += button.rect.width + MENU_BUTTON_GAP
-    x += ALERT_GAP
+    x += ALERT_GROUP_GAP - MENU_BUTTON_GAP
     for button in map_screen.alert_buttons:
         if button.visible:
             button.rect.x = x
             x += button.rect.width + ALERT_GAP
+    map_screen.menu_row_rect = pygame.Rect(MENU_ROW_X, MENU_ROW_Y, x - ALERT_GAP - MENU_ROW_X, MENU_BUTTON_SIZE[1])
 
 
 def _update_spectator_country_buttons(map_screen, owner):
@@ -880,6 +905,7 @@ def update_button_states(map_screen):
     for el in map_screen.elements:
         el.visible = False
     map_screen.system_menu_rect = system_menu_rect(map_screen)
+    map_screen.menu_row_rect = None
 
     if map_screen.session.selection_mode:
         _update_selection_mode_buttons(map_screen)
@@ -897,6 +923,7 @@ def update_button_states(map_screen):
     busy = is_thinking or map_screen.session.viewing_ai_moves
 
     _update_view_toggles(map_screen)
+    map_screen.btn_gp_music.visible = True
     _update_system_menu(map_screen, has_player_country)
     if map_screen.session.player_country != "Spectator" and not has_player_country:
         layout_country_action_buttons(map_screen)
@@ -904,7 +931,8 @@ def update_button_states(map_screen):
 
     _update_unit_view_buttons(map_screen, is_thinking)
     _update_clock_buttons(map_screen, is_thinking)
-    _update_menu_row(map_screen, busy)
+    if not busy:
+        _update_menu_row(map_screen)
     if not is_thinking:
         _update_dock_buttons(map_screen)
     layout_country_action_buttons(map_screen)
