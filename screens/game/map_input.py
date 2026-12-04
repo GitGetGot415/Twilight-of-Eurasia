@@ -63,6 +63,11 @@ def _select_map_province(map_screen, position):
     if (map_screen.session.viewing_ai_moves
             or map_ui_bar_at_position(map_screen, position)):
         return False
+    return select_province_at(map_screen, position)
+
+
+def select_province_at(map_screen, position):
+    """Select the province at a screen position and open it in the docked panel."""
     province = queries.get_clicked_province(position, map_screen)
     if province is None or not _can_inspect_province(map_screen, province):
         return False

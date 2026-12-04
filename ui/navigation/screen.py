@@ -27,6 +27,10 @@ KEYBIND_MOUSE_BUTTONS = {
 
 DEFAULT_BG_COLOR = c.DEFAULT_BG_COLOR
 
+# How far the pointer may move between press and release for a click on the
+# map beside a docked panel to count as a click rather than a pan.
+MAP_CLICK_DISTANCE = 5
+
 
 def resolve_keybind(state, action):
     """Resolves a rebindable action's pygame key code.
@@ -1039,7 +1043,9 @@ class DockedPanelScreen(LiveMapScreen):
 
     The map stays visible beside the panel, and the map's top bar and menu row
     stay on top and clickable: another menu button opens its panel in place of
-    this one, and this panel's own button closes it. The clock keeps running.
+    this one, and this panel's own button closes it. A click on a province
+    beside the panel closes it and selects that province on the map. The clock
+    keeps running.
 
     A subclass sets PANEL_WIDTH, STATE (its name in main.Controller.states),
     MENU_BUTTON (the map's attribute for its menu-row button) and PANEL_TITLE,
@@ -1048,6 +1054,7 @@ class DockedPanelScreen(LiveMapScreen):
     """
     back_state = "MAP"
     PANEL_WIDTH = dock.WIDTH
+    _map_press = None
     STATE = None
     MENU_BUTTON = None
     PANEL_TITLE = ""
@@ -1092,6 +1099,28 @@ class DockedPanelScreen(LiveMapScreen):
     def toggle_politics(self):
         self.go_to("MAP" if self.STATE == "POLITICS" else "POLITICS")
 
+    def map_click_selects_province(self):
+        """Whether a click on the map selects a province. A panel that places things there says no while placing."""
+        return True
+
+    def _handle_map_click(self, event, on_ui):
+        """A left click on the map closes the panel and selects the province there,
+        as a click on the map does. Returns whether the panel is closing."""
+        if event.type not in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP) or event.button != 1:
+            return False
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            self._map_press = event.pos if not on_ui and self.map_click_selects_province() else None
+            return False
+        start, self._map_press = self._map_press, None
+        # A drag pans the map instead.
+        if start is None or on_ui or pygame.Vector2(start).distance_to(event.pos) > MAP_CLICK_DISTANCE:
+            return False
+        # The map package imports the screens built on this one.
+        from screens.game import map_input
+        if map_input.select_province_at(self.map_screen, event.pos):
+            self.go_to("MAP")
+        return self.done
+
     def handle_live_events(self, events):
         map_screen = self.map_screen
         for event in events:
@@ -1121,7 +1150,10 @@ class DockedPanelScreen(LiveMapScreen):
                     self.go_to("MAP")
                     return
 
-            # Off the panel the map pans and zooms; a click there does nothing.
+            if self._handle_map_click(event, on_panel or on_hud):
+                return
+
+            # Off the panel the map pans and zooms.
             if event.type in (pygame.MOUSEWHEEL, pygame.MOUSEMOTION, pygame.KEYDOWN):
                 if event.type != pygame.MOUSEWHEEL or not (on_panel or on_hud):
                     map_screen.camera.handle_input(event, map_screen, on_panel or on_hud)
