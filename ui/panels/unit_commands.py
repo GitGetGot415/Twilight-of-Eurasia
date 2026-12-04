@@ -909,12 +909,9 @@ class UnitCommandControls:
         """Leave for the clicked province's menu after a short empty-map click.
 
         Outside an armed modal command, a short map click returns to the
-        clicked province's menu. Do not let the ordinary Map view-mode
-        navigation run here: this handoff is explicitly back to the province
-        inspector.
+        clicked province's menu.
         """
-        if map_input._select_map_province(
-                self.map_screen, position, navigate=False):
+        if map_input._select_map_province(self.map_screen, position):
             self.return_to_province_menu = True
             self.entered_from_combat_bubble = False
         self.exit_screen()

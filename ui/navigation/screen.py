@@ -991,12 +991,16 @@ class LiveMapScreen(Screen):
                 self.handle_live_events([event])
 
     def _handle_clock_pointer(self, event):
+        """The clock and Menu buttons at the right of the top bar. Menu closes
+        this screen and opens the system menu on the map."""
         if event.type not in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
             return False
         buttons = top_bar_text.clock_buttons(self.map_screen)
         pressed = event.type == pygame.MOUSEBUTTONUP and any(button.is_pressed for button in buttons)
         for button in buttons:
             button.handle_event(event)
+        if self.map_screen.system_menu_open and not self.done:
+            self.go_to("MAP")
         return pressed or top_bar_text.clock_rect(self.map_screen).collidepoint(event.pos)
 
     def handle_live_events(self, events):

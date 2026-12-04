@@ -41,16 +41,18 @@ def date_rect():
 
 
 def clock_buttons(map_screen):
-    return map_screen.btn_speed_down, map_screen.btn_clock, map_screen.btn_speed_up
+    """The buttons at the right of the top bar: the clock's, then Menu."""
+    return map_screen.btn_speed_down, map_screen.btn_clock, map_screen.btn_speed_up, map_screen.btn_system_menu
 
 
 def clock_rect(map_screen):
-    slower, _, faster = clock_buttons(map_screen)
-    return pygame.Rect(slower.rect.left, 0, faster.rect.right - slower.rect.left, c.TOP_UI_HEIGHT)
+    """The right of the top bar, from the clock to the Menu button."""
+    left = map_screen.btn_speed_down.rect.left
+    return pygame.Rect(left, 0, c.SCREEN_WIDTH - left, c.TOP_UI_HEIGHT)
 
 
 def draw_clock(map_screen, surface):
-    """Draw the live clock over a panel or a cached frame."""
+    """Draw the live clock and the Menu button over a panel or a cached frame."""
     clip = surface.get_clip()
     surface.set_clip(clip.clip(clock_rect(map_screen)))
     ui_bars.draw_top_bar(surface, map_screen.top_bar_rect)
