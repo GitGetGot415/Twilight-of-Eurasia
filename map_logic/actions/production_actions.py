@@ -31,9 +31,12 @@ def _entry(items, index):
 # --- Construction ---
 
 def queue_construction(context, country_id, province, building, *, authority="player"):
+    """Queues a building. A factory goes to the city of the province's state."""
     country = _country(context, country_id, authority)
     if error := queries.construction_error(context, country_id, province, building):
         raise ValueError(error)
+    if building in c.FACTORY_BUILDINGS:
+        province = queries.get_factory_site(context, province)
     country.setdefault("construction", []).append({"building": building, "province": province["id"], "progress": 0})
 
 
@@ -175,7 +178,9 @@ def grant_building(context, country_id, province, building):
 
 def advance_building(context, country_id, province, building, turns):
     """Advance queued work by what one project can get in that many turns.
-    The day's construction finishes it."""
+    The day's construction finishes it. A factory's work is in its state's city."""
+    if building in c.FACTORY_BUILDINGS:
+        province = queries.get_factory_site(context, province) or province
     if province.get("owner") != country_id:
         return "Province is no longer owned by this country."
     world = world_for(context)

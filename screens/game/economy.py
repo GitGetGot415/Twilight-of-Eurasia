@@ -243,9 +243,10 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         self.refresh_ui()
 
     def placement_target(self, position):
+        """(province, building, error, what a click there builds)."""
         province = queries.get_clicked_province(position, self.map_screen)
         if province is None:
-            return None, None, "Choose a land province."
+            return None, None, "Choose a land province.", ""
         key = (province["id"], self.placement_item)
         if self.placement_preview is None or self.placement_preview[0] != key:
             building = self.placement_item
@@ -254,9 +255,14 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
                             else "Fort Lvl 1")
             error = (queries.construction_error(self.map_screen, self.country_id, province, building)
                      if building else "This fort is already at its maximum level.")
-            self.placement_preview = (key, building, error)
-        _, building, error = self.placement_preview
-        return province, building, error
+            text = f"Build {building}"
+            if not error and building in c.FACTORY_BUILDINGS:
+                site = queries.get_factory_site(self.map_screen, province)
+                used, total = queries.get_factory_slots(self.map_screen, self.country_id, site)
+                text += f" in {site['city']} ({used}/{total} slots used)"
+            self.placement_preview = (key, building, error, text)
+        _, building, error, text = self.placement_preview
+        return province, building, error, text
 
     def handle_events(self, events):
         if self.live_content_busy:
@@ -277,7 +283,7 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         self.refresh_ui()
 
     def place_at(self, position):
-        province, building, error = self.placement_target(position)
+        province, building, error, _text = self.placement_target(position)
         if error:
             self.map_screen.show_feedback(error)
         else:
@@ -343,7 +349,12 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         font = fonts.get("small")
         title = fonts.get("heading2").render("Construction", True, c.UI_TEXT_BRIGHT)
         surface.blit(title, (PAD, CONSTRUCTION_Y))
-        hint = f"Click a province to build {self.placement_item.lower()}." if self.placement_item else "Choose a build tool."
+        if not self.placement_item:
+            hint = "Choose a build tool."
+        elif self.placement_item == FORT_TOOL:
+            hint = "Click a province to build a fort."
+        else:
+            hint = "Click a state: builds in its city."
         hint_text = fonts.get("tiny").render(hint, True, c.UI_TEXT_MUTED)
         surface.blit(hint_text, hint_text.get_rect(midleft=(PAD + title.get_width() + 10,
                                                            CONSTRUCTION_Y + title.get_height() // 2)))
@@ -384,8 +395,8 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         if tool:
             text = f"Build {tool}"
         elif self.placement_item and self.over_map(pos):
-            _, building, error = self.placement_target(pos)
-            text = error or f"Build {building}"
+            _, _building, error, text = self.placement_target(pos)
+            text = error or text
         else:
             return
         tooltip.draw_text_tooltip(surface, (fonts.get("small").render(text, True, c.UI_TEXT_BRIGHT),), pos)

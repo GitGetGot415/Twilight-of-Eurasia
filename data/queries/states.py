@@ -10,9 +10,10 @@ never moves them.
 
 from data.state_access import world_for
 
-# (first province of the map, {state: city province}). Cities never change in
-# a game, so the index lives until another map is loaded.
-_city_index = (None, {})
+# (first province of the map, {state: city province}, {state: province count}).
+# States and cities never change in a game, so the index lives until another
+# map is loaded.
+_state_index = (None, {}, {})
 
 
 def get_state_provinces(context, state):
@@ -23,15 +24,30 @@ def get_state_provinces(context, state):
             if province.get("state") == state]
 
 
-def get_cities(context):
-    """{state: its city province} for every state with a city."""
-    global _city_index
+def _index(context):
+    global _state_index
     map_data = world_for(context).map_data
     first = next(iter(map_data.values()), None)
-    if _city_index[0] is not first:
-        _city_index = (first, {province["state"]: province for province in map_data.values()
-                               if province.get("city") and province.get("state")})
-    return _city_index[1]
+    if _state_index[0] is not first:
+        cities, sizes = {}, {}
+        for province in map_data.values():
+            state = province.get("state")
+            if state:
+                sizes[state] = sizes.get(state, 0) + 1
+                if province.get("city"):
+                    cities[state] = province
+        _state_index = (first, cities, sizes)
+    return _state_index
+
+
+def get_cities(context):
+    """{state: its city province} for every state with a city."""
+    return _index(context)[1]
+
+
+def get_state_size(context, state):
+    """How many provinces the named state has."""
+    return _index(context)[2].get(state, 0)
 
 
 def get_state_city(context, state):

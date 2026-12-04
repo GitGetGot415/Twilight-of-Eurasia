@@ -86,36 +86,29 @@ def _construct(context, ai_name, data, my_provs, industry, at_war):
         if project["building"] in counts:
             counts[project["building"]] += 1
 
-    # Free slots of each state with a cored province away from the front.
-    states = {}
+    # [city, free slots] of each state whose city is cored and away from the front.
+    sites = []
     for prov in my_provs:
-        key = prov.get("state") or prov["id"]
-        entry = states.setdefault(key, {"slots": 0, "used": 0, "sites": []})
-        entry["slots"] += c.FACTORY_SLOTS_PER_PROVINCE
-        entry["used"] += sum(name in c.FACTORY_BUILDINGS for name in prov.get("buildings", ()))
-        if queries.has_core(ai_name, prov) and not _is_frontline(context, ai_name, prov):
-            entry["sites"].append(prov)
-    by_id = {prov["id"]: prov.get("state") or prov["id"] for prov in my_provs}
-    for project in queue:
-        if project["building"] in c.FACTORY_BUILDINGS and project["province"] in by_id:
-            states[by_id[project["province"]]]["used"] += 1
+        if (prov.get("city") and prov.get("state") and queries.has_core(ai_name, prov)
+                and not _is_frontline(context, ai_name, prov)):
+            used, total = queries.get_factory_slots(context, ai_name, prov)
+            if used < total:
+                sites.append([prov, total - used])
 
-    while len(queue) < wanted:
-        candidates = [entry for entry in states.values() if entry["sites"] and entry["used"] < entry["slots"]]
-        if not candidates:
-            return
-        entry = max(candidates, key=lambda entry: entry["slots"] - entry["used"])
+    while len(queue) < wanted and sites:
+        site = max(sites, key=lambda site: site[1])
         total = counts[c.CIVILIAN_FACTORY] + counts[c.MILITARY_FACTORY]
         civilian_share = counts[c.CIVILIAN_FACTORY] / total if total else 0.0
         building = (c.MILITARY_FACTORY if at_war or civilian_share >= ai_tuning.AI_CIVILIAN_FACTORY_SHARE
                     else c.CIVILIAN_FACTORY)
         try:
-            production_actions.queue_construction(context, ai_name, random.choice(entry["sites"]), building,
-                                                  authority="ai")
+            production_actions.queue_construction(context, ai_name, site[0], building, authority="ai")
         except ValueError:
-            entry["sites"] = []
+            sites.remove(site)
             continue
-        entry["used"] += 1
+        site[1] -= 1
+        if site[1] <= 0:
+            sites.remove(site)
         counts[building] += 1
 
 

@@ -280,11 +280,16 @@ def prepare_province_sidebar(map_screen, province):
     lines = [f"Province ID: {province['id']}", f"Owner: {owner.upper()}"]
     state = province.get("state")
     if state:
-        size = len(queries.get_state_provinces(map_screen, state))
+        size = queries.get_state_size(map_screen, state)
         lines.append(f"State: {state.upper()} ({size} PROVINCES)")
         city = queries.get_state_city(map_screen, state)
         if city is not None:
             lines.append(f"City: {city['city'].upper()} ({queries.get_victory_points(city)} VP)")
+            if visible:
+                buildings = city.get("buildings", ())
+                lines.append(f"Factories: {buildings.count(c.CIVILIAN_FACTORY)} CIV, "
+                             f"{buildings.count(c.MILITARY_FACTORY)} MIL "
+                             f"/ {size * c.FACTORY_SLOTS_PER_PROVINCE} SLOTS")
     lines.append(f"Terrain: {terrain.replace('_', ' ').upper()}")
     for line in lines:
         header.blit(font.render(line, True, (255, 255, 255)), (x, y))

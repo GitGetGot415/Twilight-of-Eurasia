@@ -1,5 +1,8 @@
 """Factories, construction, production lines, the equipment stockpile and deployments.
 
+Factories stand in a state's city: it holds them, and whoever holds it uses
+them. A factory project's "province" is that city.
+
 A country keeps four lists in its nation data:
     "construction"  projects in priority order: {"building", "province", "progress"}
     "production"    production lines: {"unit", "factories", "efficiency", "progress"}
@@ -14,6 +17,7 @@ from data.queries.content import get_building_library, get_unit_library
 from data.queries.economy import has_core
 from data.queries.forts import get_fort_level
 from data.queries.geometry import is_water_province
+from data.queries.states import get_state_city, get_state_size
 from data.state_access import world_for
 
 
@@ -90,26 +94,23 @@ def get_line_output(line):
     return line["factories"] * c.MILITARY_FACTORY_OUTPUT * line["efficiency"]
 
 
-def _state_provinces(context, country_id, province):
-    """The provinces of this province's state that the country holds."""
-    state = province.get("state")
-    if not state:
-        return [province]
-    return [other for other in world_for(context).map_data.values()
-            if other.get("state") == state and other.get("owner") == country_id]
+def get_factory_site(context, province):
+    """Where this province's state keeps its factories: the state's city, or
+    None outside a state with a city."""
+    return get_state_city(context, province.get("state"))
 
 
-def get_factory_slots(context, country_id, province):
-    """(used, total) factory slots of the state this province is in, for this country.
+def get_factory_slots(context, country_id, site):
+    """(used, total) factory slots of the state whose city is `site`.
 
-    Used counts built factories and factories under construction.
+    Each province of the state gives FACTORY_SLOTS_PER_PROVINCE slots, whoever
+    holds it. Used counts built factories and this country's factories under
+    construction.
     """
-    provinces = _state_provinces(context, country_id, province)
-    ids = {other["id"] for other in provinces}
-    used = sum(name in c.FACTORY_BUILDINGS for other in provinces for name in other.get("buildings", ()))
-    used += sum(project["building"] in c.FACTORY_BUILDINGS and project["province"] in ids
+    used = sum(name in c.FACTORY_BUILDINGS for name in site.get("buildings", ()))
+    used += sum(project["building"] in c.FACTORY_BUILDINGS and project["province"] == site["id"]
                 for project in world_for(context).nation_data.get(country_id, {}).get("construction", []))
-    return used, len(provinces) * c.FACTORY_SLOTS_PER_PROVINCE
+    return used, get_state_size(context, site.get("state")) * c.FACTORY_SLOTS_PER_PROVINCE
 
 
 def next_fort(province):
@@ -119,20 +120,32 @@ def next_fort(province):
 
 
 def construction_error(context, country_id, province, building):
-    """Why this country cannot start this building here, or ""."""
+    """Why this country cannot start this building here, or "".
+
+    A factory clicked anywhere in a state is built in the state's city.
+    """
     world = world_for(context)
     if building not in get_building_library(context):
         return "That building is unavailable."
-    if province.get("owner") != country_id or is_water_province(province):
+    if is_water_province(province):
+        return "You can only build on land."
+    if building in c.FACTORY_BUILDINGS:
+        site = get_factory_site(context, province)
+        if site is None:
+            return "This province is in no state with a city."
+        if site.get("owner") != country_id:
+            return f"Factories need the state's city, {site['city']}."
+        if not has_core(country_id, site):
+            return f"Must core {site['city']} before building factories!"
+        used, total = get_factory_slots(context, country_id, site)
+        if used >= total:
+            return "This state has no free factory slots."
+        return ""
+    if province.get("owner") != country_id:
         return "You can only build in your own land provinces."
     if not has_core(country_id, province):
         return "Must core territory before building!"
     queue = world.nation_data.get(country_id, {}).get("construction", [])
-    if building in c.FACTORY_BUILDINGS:
-        used, total = get_factory_slots(context, country_id, province)
-        if used >= total:
-            return "This state has no free factory slots."
-        return ""
     if building != next_fort(province):
         return "That fort level is unavailable."
     if any(project["province"] == province["id"] and project["building"].startswith("Fort Lvl ")
