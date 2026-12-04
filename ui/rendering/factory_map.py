@@ -43,7 +43,7 @@ class FactoryMap:
                 continue
             if state not in states:
                 states[state] = len(self.sites)
-                self.sites.append(cities.get(state, province))
+                self.sites.append(cities.get(state))
             state_by_slot[slot] = states[state]
 
         self.states = states
@@ -76,15 +76,16 @@ class FactoryMap:
         edges &= land
 
         self.outlines = pygame.Surface(self.id_map.get_size(), pygame.SRCALPHA)
+        self.outline_alpha = np.zeros_like(self.state_ids, dtype=np.uint8)
         rgb = pygame.surfarray.pixels3d(self.outlines)
-        alpha = pygame.surfarray.pixels_alpha(self.outlines)
         rgb[seams] = PROVINCE_SEAM_COLOR[:3]
-        alpha[seams] = PROVINCE_SEAM_COLOR[3]
+        self.outline_alpha[seams] = PROVINCE_SEAM_COLOR[3]
         rgb[outer] = STATE_BORDER_COLOR[:3]
-        alpha[outer] = STATE_BORDER_EDGE_ALPHA
-        alpha[edges] = STATE_BORDER_COLOR[3]
-        del rgb, alpha
+        self.outline_alpha[outer] = STATE_BORDER_EDGE_ALPHA
+        self.outline_alpha[edges] = STATE_BORDER_COLOR[3]
+        del rgb
 
+        self.visible_sites = None
         self.hover_state = None
         self.hover_texture = None
         self.label_view = None
@@ -95,11 +96,21 @@ class FactoryMap:
         camera = map_screen.camera
         return camera.pos.x, camera.pos.y, camera.zoom, camera.tilt_factor, map_screen.top_ui_height, left
 
-    def province_at(self, map_screen, position, left=0):
-        """Use the displayed label or the state under this point, including internal seams."""
+    def update_outlines(self, map_screen):
+        """Mask the factory overlay to visible states whose city the player controls."""
+        visible = tuple(_show_site(map_screen, site) for site in self.sites)
+        if visible == self.visible_sites:
+            return False
+        self.visible_sites = visible
+        alpha = pygame.surfarray.pixels_alpha(self.outlines)
+        np.multiply(self.outline_alpha, np.asarray(visible)[self.state_ids], out=alpha)
+        return True
+
+    def site_at(self, map_screen, position, left=0):
+        """Resolve an accessible factory site from a label or its state footprint."""
         if self.label_view == self.view_key(map_screen, left):
             for rect, site in self.label_hitboxes:
-                if rect.collidepoint(position):
+                if rect.collidepoint(position) and _show_site(map_screen, site):
                     return site
 
         mx, my = position
@@ -110,8 +121,9 @@ class FactoryMap:
         if self.loop_map:
             x %= width
         if 0 <= x < width and 0 <= y < height:
-            state_id = self.state_ids[int(x), int(y)]
-            return self.sites[state_id] or queries.get_clicked_province(position, map_screen)
+            site = self.sites[self.state_ids[int(x), int(y)]]
+            if _show_site(map_screen, site):
+                return site
         return None
 
     def highlight(self, province):
@@ -137,23 +149,20 @@ class FactoryMap:
     def draw_labels(self, map_screen, surface, viewport, hovered):
         self.label_view = self.view_key(map_screen, viewport.left)
         self.label_hitboxes.clear()
-        player = map_screen.session.player_country
         world = map_screen.world
         offsets = (0, -world.map_w, world.map_w) if self.loop_map else (0,)
-        sites = sorted(self.sites[1:], key=lambda site: site.get("owner") != player)
         hovered_state = (hovered or {}).get("state")
         search_area = viewport.inflate(200, 100)
-        for site in sites:
+        for site, visible in zip(self.sites, self.visible_sites):
+            if not visible:
+                continue
             for offset in offsets:
                 center = queries.world_to_screen(site["center"], map_screen, offset)
                 if not search_area.collidepoint(center):
                     continue
-                capacity = None
-                if site.get("city") and queries.is_province_visible(map_screen, site["id"]):
-                    civilian, military, queued, maximum = queries.get_factory_capacity(
-                        map_screen, site.get("owner"), site)
-                    capacity = civilian + military, queued, maximum
-                label = _label(site["state"], bool(site.get("city")), capacity)
+                civilian, military, queued, maximum = queries.get_factory_capacity(
+                    map_screen, site["owner"], site)
+                label = _label(site["state"], civilian + military, queued, maximum)
                 rect = label.get_rect(center=center)
                 if (not viewport.contains(rect)
                         or any(rect.colliderect(previous.inflate(8, 6))
@@ -174,57 +183,47 @@ def for_map(map_screen):
     return geometry
 
 
-def _free_slots_text(free):
-    return "1 slot free" if free == 1 else f"{free} slots free"
+def _show_site(map_screen, site):
+    return (site is not None and site.get("owner") == map_screen.session.player_country
+            and queries.is_province_visible(map_screen, site["id"]))
 
 
 @lru_cache(maxsize=2048)
-def _label(state, has_city, capacity):
+def _label(state, built, queued, maximum):
     title_font = fonts.get("small")
     detail_font = fonts.get("tiny")
     title = title_font.render(fit_text(state, title_font, 177), True, c.UI_TEXT_BRIGHT)
-    if capacity is None:
-        caption = "Factory details hidden" if has_city else "No factory site"
-        details = [detail_font.render(caption, True, c.UI_TEXT_LIGHT)]
-    else:
-        built, queued, maximum = capacity
-        free = max(0, maximum - built - queued)
-        status_color = c.UI_TEXT_LIGHT if free else LABEL_FULL_COLOR
-        details = [
-            detail_font.render(f"{built} built  ·  {queued} queued  /  {maximum} max", True, c.UI_TEXT_BRIGHT),
-            detail_font.render(_free_slots_text(free) if free else "Full", True, status_color),
-        ]
-    rows = [title, *details]
-    width = max(row.get_width() for row in rows) + 16
-    height = sum(row.get_height() for row in rows) + 8
+    details = [detail_font.render(str(built), True, c.UI_TEXT_BRIGHT)]
+    if queued:
+        details.append(detail_font.render(f" + {queued}", True, c.COLOR_GOLD_HIGHLIGHT))
+    details.append(detail_font.render(f" / {maximum}", True, c.UI_TEXT_BRIGHT))
+    details_width = sum(part.get_width() for part in details)
+    width = max(title.get_width(), details_width) + 16
+    height = title.get_height() + detail_font.get_height() + 8
     label = pygame.Surface((width, height), pygame.SRCALPHA)
     rect = label.get_rect()
     pygame.draw.rect(label, LABEL_BACKGROUND_COLOR, rect, border_radius=5)
-    pygame.draw.rect(label, LABEL_BORDER_COLOR, rect, 1, border_radius=5)
-    y = 4
-    for row in rows:
-        label.blit(row, row.get_rect(midtop=(width // 2, y)))
-        y += row.get_height()
+    border_color = LABEL_FULL_COLOR if built + queued >= maximum else LABEL_BORDER_COLOR
+    pygame.draw.rect(label, border_color, rect, 1, border_radius=5)
+    label.blit(title, title.get_rect(midtop=(width // 2, 4)))
+    x = (width - details_width) // 2
+    y = 4 + title.get_height()
+    for part in details:
+        label.blit(part, (x, y))
+        x += part.get_width()
     return label
 
 
-def tooltip_lines(map_screen, province, *, check_buildability=True):
-    state = province.get("state")
-    if not state or queries.is_water_province(province):
+def tooltip_lines(map_screen, site, building=c.CIVILIAN_FACTORY):
+    if not _show_site(map_screen, site):
         return []
-    site = queries.get_factory_site(map_screen, province)
-    if site is None:
-        return [state, "This state has no factory site."]
-    lines = [state, f"Factory site in {site['city']}"]
-    if not queries.is_province_visible(map_screen, site["id"]):
-        return [*lines, "Factory details hidden by fog of war."]
     civilian, military, queued, maximum = queries.get_factory_capacity(map_screen, site.get("owner"), site)
-    free = max(0, maximum - civilian - military - queued)
-    lines.extend((f"{civilian} civilian  ·  {military} military",
-                  f"{queued} queued  ·  {maximum} max  ·  {_free_slots_text(free)}"))
-    player = map_screen.session.player_country
-    if check_buildability and queries.is_playable(player, map_screen.world.nation_data):
-        error = queries.construction_error(map_screen, player, site, c.CIVILIAN_FACTORY)
-        if error:
-            lines.append(error)
+    built = civilian + military
+    used = f"{built} + {queued}" if queued else str(built)
+    lines = [site["state"]]
+    if site["city"] != site["state"]:
+        lines.append(site["city"])
+    lines.append(f"{used} / {maximum}  ·  {civilian} civ  ·  {military} mil")
+    if error := queries.construction_error(map_screen, site["owner"], site, building):
+        lines.append(error)
     return lines

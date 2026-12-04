@@ -131,14 +131,14 @@ def draw_map_screen(map_screen, surface):
         top = max(map_screen.top_ui_height, map_screen.economy_map_top)
         bottom = surface.get_height() - map_screen.total_ui_h + map_screen.top_ui_height
         factory_viewport = pygame.Rect(left, top, surface.get_width() - left, bottom - top)
-        map_screen.rebuild_stale_map_layers("states")
-        current_base = map_screen.states_map
         factory = factory_map.for_map(map_screen)
+        if factory.update_outlines(map_screen):
+            clear_viewport_scale_cache(map_screen)
         outlines = factory.outlines
         pointer = pygame.mouse.get_pos()
         if (pygame.mouse.get_focused() and factory_viewport.collidepoint(pointer)
                 and (panel_left or map_screen.touch_map_at(pointer) is map_screen)):
-            hovered_factory_province = factory.province_at(map_screen, pointer, left)
+            hovered_factory_province = factory.site_at(map_screen, pointer, left)
             highlight = factory.highlight(hovered_factory_province)
     map_layers = current_base, outlines, map_screen.fog_map
 

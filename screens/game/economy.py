@@ -247,33 +247,21 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
     def placement_target(self, position):
         """(province, building, error, what a click there builds)."""
         map_screen = self.map_screen
-        factory = self.placement_item in c.FACTORY_BUILDINGS
-        if factory:
-            province = factory_map.for_map(map_screen).province_at(map_screen, position, self.panel_rect.right)
-        else:
-            province = queries.get_clicked_province(position, map_screen)
-        if province is None or (factory and queries.is_water_province(province)):
-            return None, None, "Choose a state." if factory else "Choose a land province.", ""
-        site = queries.get_factory_site(map_screen, province) if factory else None
-        hidden = site is not None and not queries.is_province_visible(map_screen, site["id"])
-        key = (province["id"], self.placement_item, hidden)
+        building = self.placement_item
+        if building in c.FACTORY_BUILDINGS:
+            site = factory_map.for_map(map_screen).site_at(map_screen, position, self.panel_rect.right)
+            error = queries.construction_error(map_screen, self.country_id, site, building) if site else ""
+            return site, building, error, ""
+
+        province = queries.get_clicked_province(position, map_screen)
+        if province is None:
+            return None, None, "Choose land.", ""
+        key = (province["id"], building)
         if self.placement_preview is None or self.placement_preview[0] != key:
-            building = self.placement_item
-            if building == FORT_TOOL:
-                building = (queries.next_fort(province) if province.get("owner") == self.country_id
-                            else "Fort Lvl 1")
-            if hidden:
-                error = "Factory details hidden by fog of war."
-            elif factory and province.get("state") and site is None:
-                error = "This state has no factory site."
-            elif building:
-                error = queries.construction_error(map_screen, self.country_id, province, building)
-            else:
-                error = "This fort is already at its maximum level."
-            text = ""
-            if not error:
-                text = f"Queue {building.lower()} in {site['state']}" if factory else f"Build {building}"
-            self.placement_preview = (key, building, error, text)
+            building = (queries.next_fort(province) if province.get("owner") == self.country_id else "Fort Lvl 1")
+            error = (queries.construction_error(map_screen, self.country_id, province, building)
+                     if building else "Max level.")
+            self.placement_preview = (key, building, error, building or "")
         _, building, error, text = self.placement_preview
         return province, building, error, text
 
@@ -299,10 +287,8 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         province, building, error, _text = self.placement_target(position)
         if error:
             self.map_screen.show_feedback(error)
-        else:
-            feedback = f"Queued {building}"
-            if building in c.FACTORY_BUILDINGS:
-                feedback = f"Queued {building.lower()} in {province['state']}"
+        elif province is not None:
+            feedback = None if building in c.FACTORY_BUILDINGS else f"Queued {building}"
             self.apply_construction(production_actions.queue_construction, province, building, feedback=feedback)
 
     def draw_background(self, surface):
@@ -369,19 +355,15 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         font = fonts.get("small")
         title = fonts.get("heading2").render("Construction", True, c.UI_TEXT_BRIGHT)
         surface.blit(title, (PAD, CONSTRUCTION_Y))
-        if not self.placement_item:
-            hint = "Choose a build tool."
-        elif self.placement_item == FORT_TOOL:
-            hint = "Click a province to build a fort."
-        else:
-            hint = "Click a state to queue a factory."
-        hint_text = fonts.get("tiny").render(hint, True, c.UI_TEXT_MUTED)
-        surface.blit(hint_text, hint_text.get_rect(midleft=(PAD + title.get_width() + 10,
-                                                           CONSTRUCTION_Y + title.get_height() // 2)))
+        if self.placement_item:
+            hint = "Click a province" if self.placement_item == FORT_TOOL else "Click a state"
+            hint_text = fonts.get("tiny").render(hint, True, c.UI_TEXT_MUTED)
+            surface.blit(hint_text, hint_text.get_rect(midleft=(PAD + title.get_width() + 10,
+                                                               CONSTRUCTION_Y + title.get_height() // 2)))
         for label, x in (("Location", LOCATION_X), ("Task", TASK_X), ("Priority", PRIORITY_X), ("Build", TOOL_X + 4)):
             surface.blit(font.render(label, True, c.UI_TEXT_LIGHT), (x, QUEUE_HEADER_Y))
-        assigned = fonts.get("tiny").render("Civs assigned", True, c.UI_TEXT_LIGHT)
-        surface.blit(assigned, assigned.get_rect(topright=(PRIORITY_X - 6, QUEUE_HEADER_Y + 1)))
+        assigned = font.render("Civs", True, c.UI_TEXT_LIGHT)
+        surface.blit(assigned, assigned.get_rect(midtop=(CIVS_ASSIGNED_X, QUEUE_HEADER_Y)))
 
         pygame.draw.rect(surface, c.HUD_PANEL_BG, QUEUE_RECT)
         with ui_bars.clip_scroll_region(surface, QUEUE_RECT):
@@ -414,19 +396,16 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         pos = pygame.mouse.get_pos()
         tool = next((name for name, button in self.build_buttons.items() if button.rect.collidepoint(pos)), None)
         if tool:
-            lines = [f"Build {tool}"]
+            lines = [tool]
         elif not self.over_map(pos):
             return
         elif self.placement_item == FORT_TOOL:
             _, _, error, text = self.placement_target(pos)
             lines = [error or text]
-        elif self.placement_item in c.FACTORY_BUILDINGS:
-            province, _, error, text = self.placement_target(pos)
-            lines = factory_map.tooltip_lines(self.map_screen, province, check_buildability=False) if province else []
-            if (preview := error or text) and preview not in lines:
-                lines.append(preview)
         else:
-            province = factory_map.for_map(self.map_screen).province_at(self.map_screen, pos, self.panel_rect.right)
-            lines = factory_map.tooltip_lines(self.map_screen, province) if province else []
+            site = factory_map.for_map(self.map_screen).site_at(self.map_screen, pos, self.panel_rect.right)
+            lines = factory_map.tooltip_lines(self.map_screen, site, self.placement_item or c.CIVILIAN_FACTORY)
+        if not lines:
+            return
         font = fonts.get("small")
         tooltip.draw_text_tooltip(surface, [font.render(line, True, c.UI_TEXT_BRIGHT) for line in lines], pos)

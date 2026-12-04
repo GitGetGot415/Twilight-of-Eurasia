@@ -144,10 +144,10 @@ def construction_error(context, country_id, province, building):
         if site.get("owner") != country_id:
             return f"Factories need the state's city, {site['city']}."
         if not has_core(country_id, site):
-            return f"Must core {site['city']} before building factories!"
+            return "Core required."
         used, total = get_factory_slots(context, country_id, site)
         if used >= total:
-            return "This state has no free factory slots."
+            return "No factory slots."
         return ""
     if province.get("owner") != country_id:
         return "You can only build in your own land provinces."
