@@ -494,19 +494,22 @@ def set_army_defense_area(country_id, army_id, province_ids, nation_data, map_da
     return army
 
 
-def set_army_front(country_id, army_id, enemy, nation_data, map_data, *, edges=None):
-    """Set a whole border, a custom stretch, or clear the front with enemy=None."""
+def set_army_front(country_id, army_id, enemy, nation_data, map_data, *, edges):
+    """Save the selected border contacts or clear the front with enemy=None."""
     army = _editable_army(country_id, army_id, nation_data, map_data)
     if army is None or (enemy is not None and (enemy not in nation_data or enemy == country_id)):
         return None
+    if enemy is not None:
+        edges = _normalize_front_edges(edges or (), map_province_ids(map_data))
+        if not edges:
+            return None
     if enemy is None or enemy != army.get("front"):
         army["offensive"] = []
     army["front"] = enemy
-    if enemy is not None and edges is not None:
-        army["front_edges"] = _normalize_front_edges(edges, map_province_ids(map_data))
-    else:
+    if enemy is None:
         army.pop("front_edges", None)
-    if enemy is not None:
+    else:
+        army["front_edges"] = edges
         army["defense_area"] = []
     return army
 

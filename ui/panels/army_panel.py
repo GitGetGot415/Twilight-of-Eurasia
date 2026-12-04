@@ -682,7 +682,7 @@ def _order_buttons(map_screen, bar, armies, army):
     """[(key, label, rect, enabled)] of the order strip above the bar."""
     first = int(armies[0]["id"] == c.UNASSIGNED_ARMY_ID)
     index = armies.index(army)
-    inactive = army.get("front_edges") == []
+    inactive = army.get("front") and not army.get("front_edges")
     front_label = "Redraw Frontline" if inactive else ("Edit frontline" if army.get("front") else "Assign frontline")
     branches = queries.army_roster_domains(army, map_screen.army_unit_domains)
     land = branches == {"LAND"}
@@ -719,7 +719,7 @@ def _status(map_screen, army):
     if len(queries.army_roster_domains(army, map_screen.army_unit_domains)) > 1:
         return "Reassign land and naval units to separate groups"
     nation_data = map_screen.world.nation_data
-    if army.get("front_edges") == []:
+    if army.get("front") and not army.get("front_edges"):
         return "Frontline needs reassignment"
     front = army.get("front")
     if front:
@@ -1143,7 +1143,7 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
         if editor:
             editor.layout(bar, _strip_rect(buttons))
             editor.draw_controls(surface)
-        elif army.get("front_edges") == []:
+        elif army.get("front") and not army.get("front_edges"):
             status = fonts.get("tiny").render("Frontline needs reassignment", True, c.UI_TEXT_LIGHT)
             rect = status.get_rect(midbottom=(_strip_rect(buttons).centerx, _strip_rect(buttons).top - 4))
             ui_elements.draw_pixel_panel(surface, rect.inflate(12, 6), BAR_BG, (100, 145, 215))

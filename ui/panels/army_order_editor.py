@@ -174,7 +174,6 @@ class ArmyOrderEditor:
         self.kind = kind
         self.country = map_screen.session.player_country
         self.enemy = army.get("front")
-        self.whole_border = bool(self.enemy and army.get("front_edges") is None)
         self.front_cleared = False
         self.tiles = set(army.get("offensive" if kind == "offensive" else "defense_area", ()))
         self.rect = None
@@ -211,8 +210,6 @@ class ArmyOrderEditor:
     def _buttons(self):
         items = [("Apply", 65, self.apply, self.can_apply()),
                  ("Cancel", 68, self.cancel, True), ("Clear", 62, self.clear, True)]
-        if self.kind == "front":
-            items.append(("Whole Border", 113, self.select_whole_border, bool(self.enemy)))
         x = self.rect.x + 8
         for text, width, callback, enabled in items:
             yield text, pygame.Rect(x, self.rect.bottom - 30, width, 24), callback, enabled
@@ -221,14 +218,12 @@ class ArmyOrderEditor:
     def draw_controls(self, surface):
         ui_elements.draw_pixel_panel(surface, self.rect, PANEL_COLOR, BORDER_COLOR)
         if self.kind == "front":
-            if self.whole_border:
-                text = "Whole border selected"
-            elif self.placement_paths is not None:
+            if self.placement_paths is not None:
                 text = "Click to place the endpoint"
             elif self.selection:
-                text = "Click or drag an endpoint to resize"
+                text = "Drag an endpoint or click a closed border to resize"
             else:
-                text = "Click a start point or drag along a border"
+                text = "Click a country's border to select it"
         else:
             text = f"{TITLES[self.kind]} • {len(self.tiles)} provinces selected"
         small = fonts.get("small")
@@ -255,15 +250,10 @@ class ArmyOrderEditor:
             self.finish_drag()
             self.selection.clear()
             self.enemy = None
-            self.whole_border = False
             self.front_cleared = True
 
-    def select_whole_border(self):
-        self.finish_drag()
-        self.whole_border = True
-
     def can_apply(self):
-        return self.kind != "front" or bool(self.selection or self.whole_border or self.front_cleared)
+        return self.kind != "front" or bool(self.selection or self.front_cleared)
 
     def click_map(self, position):
         if self.kind != "front":
@@ -280,21 +270,27 @@ class ArmyOrderEditor:
                 self.finish_drag()
             return
 
-        if not self.whole_border:
-            handles = [(border.distance_at(point, position), anchor, component)
-                       for point, anchor, component in border.handles(self.selection & border.paths.keys())]
-            if handles:
-                distance, anchor, component = min(handles, key=lambda handle: handle[0])
-                if distance <= HANDLE_PICK_RADIUS ** 2:
-                    self._start_placement(border, anchor, self.selection - component, position)
-                    return
+        selected = self.selection & border.paths.keys()
+        handles = [(border.distance_at(point, position), anchor, component)
+                   for point, anchor, component in border.handles(selected)]
+        if handles:
+            distance, anchor, component = min(handles, key=lambda handle: handle[0])
+            if distance <= HANDLE_PICK_RADIUS ** 2:
+                self._start_placement(border, anchor, self.selection - component, position)
+                return
         contact = border.at(position)
-        if contact is not None:
-            self.enemy = border.enemies[contact]
-            self.whole_border = False
+        if contact is None:
+            return
+        enemy = border.enemies[contact]
+        if not selected or enemy != self.enemy:
+            self.enemy = enemy
             self.front_cleared = False
-            self.selection = {contact}
-            self._start_placement(border, contact, set(), position)
+            self.selection = {edge for edge, owner in border.enemies.items() if owner == enemy}
+        elif contact in selected:
+            # An enclave's border can be a closed loop with no endpoint to grab.
+            component = selected & border.paths_from(contact).keys()
+            if not any(border.endpoints(component)):
+                self._start_placement(border, contact, self.selection - component, position)
 
     def _start_placement(self, border, anchor, retained, position):
         self.placement_paths = border.paths_from(anchor)
@@ -338,10 +334,10 @@ class ArmyOrderEditor:
             return
         args = self.country, self.army_id
         if self.kind == "front":
-            edges = None if self.whole_border else {contact[:2] for contact in self.selection}
+            edges = {contact[:2] for contact in self.selection}
             if self.enemy:
                 front = fronts.army_front(world, self.country, {"front": self.enemy, "front_edges": edges})
-                if not front or (edges is not None and sum(map(len, front.values())) != len(edges)):
+                if not front or sum(map(len, front.values())) != len(edges):
                     map_screen.show_feedback("The border has moved. Draw the frontline again.")
                     return
             army = queries.set_army_front(*args, self.enemy, world.nation_data, world.map_data,
@@ -367,28 +363,26 @@ class ArmyOrderEditor:
         if self.kind == "front":
             border = self._get_border()
             contacts = border.paths.keys()
-            focus = self.placement_paths
-            if focus is None and self.hover_edge in contacts:
-                focus = border.paths_from(self.hover_edge)
-            if focus:
-                border.draw(surface, contacts - focus.keys(), OTHER_BORDER_COLOR, AVAILABLE_WIDTH)
-                available = set(focus)
+            if self.placement_paths is not None:
+                available = set(self.placement_paths)
+            elif self.hover_edge in contacts:
+                enemy = border.enemies[self.hover_edge]
+                available = {contact for contact, owner in border.enemies.items() if owner == enemy}
             else:
                 available = set(contacts)
+            border.draw(surface, contacts - available, OTHER_BORDER_COLOR, AVAILABLE_WIDTH)
             border.draw(surface, available, AVAILABLE_COLOR, AVAILABLE_WIDTH)
             for point, _contact in border.endpoints(available):
                 self._draw_border_dot(surface, point, AVAILABLE_COLOR, 5)
 
-            selected = ({contact for contact, enemy in border.enemies.items() if enemy == self.enemy}
-                        if self.whole_border else self.selection & contacts)
+            selected = self.selection & contacts
             if self.preview is not None and self.hover_edge in contacts:
                 selected = self.preview & contacts
                 border.draw(surface, selected, EXTENSION_COLOR, FRONT_WIDTH)
             else:
                 border.draw(surface, selected, self.color, FRONT_WIDTH)
-            if not self.whole_border:
-                for point, _contact in border.endpoints(selected):
-                    self._draw_border_dot(surface, point, c.UI_TEXT_LIGHT, 9)
+            for point, _contact in border.endpoints(selected):
+                self._draw_border_dot(surface, point, c.UI_TEXT_LIGHT, 9)
             return
 
         color = AREA_COLOR if self.kind == "area" else front_lines.OFFENSIVE_COLOR

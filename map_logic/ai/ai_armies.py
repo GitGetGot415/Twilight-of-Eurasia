@@ -243,10 +243,12 @@ def _front_armies(context, index, country, facing, divisions, armies):
         army = by_front.get(enemy) or queries.new_army([*by_front.values(), *roster], [])
         army["unit_ids"] = members[enemy]
         army["front"] = enemy
-        army.pop("front_edges", None)
+        front, enemy_strength = facing[enemy]
+        army["front_edges"] = [[friendly, opposing] for friendly in sorted(front)
+                               for opposing in front[friendly]]
         army["defense_area"] = []
         strength = sum(queries.calculate_unit_strength(divisions[unit_id][0]) for unit_id in army["unit_ids"])
-        ratio = strength / max(1.0, facing[enemy][1])
+        ratio = strength / max(1.0, enemy_strength)
         attacking = (queries.are_at_war(country, enemy, nation_data)
                      and (ratio >= AI_ATTACK_RATIO or (army.get("offensive") and ratio >= AI_HALT_RATIO)))
         army["offensive"] = _targets(index, enemy) if attacking else []

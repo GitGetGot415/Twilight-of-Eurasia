@@ -1,7 +1,7 @@
 """Front lines and offensives: where an army's divisions stand each day.
 
-An army with a front ("front" on the army record: a country) holds the shared
-land border or the stretch of it saved as "front_edges" on the army record.
+An army with a front ("front" on the army record: a country) holds the
+land border contacts saved as "front_edges" on the army record.
 Every day its land divisions are spread over those provinces, more of them
 where more of the other side's strength
 stands across the border, and each walks to the province it is given. A
@@ -77,17 +77,14 @@ def front_provinces(world_state, country, enemy, index=None):
     return front
 
 
-def army_front(world_state, country, army, index=None):
+def army_front(world_state, country, army):
     """{friendly province: opposing neighbors} on this army's current front."""
     enemy = army.get("front")
     if not enemy:
         return {}
-    edges = army.get("front_edges")
-    if edges is None:
-        return front_provinces(world_state, country, enemy, index)
     provinces = world_state.id_to_province
     front = {}
-    for friendly_id, opposing_id in edges:
+    for friendly_id, opposing_id in army.get("front_edges") or ():
         friendly, opposing = provinces.get(friendly_id), provinces.get(opposing_id)
         if (friendly and opposing and friendly.get("owner") == country and opposing.get("owner") == enemy
                 and opposing_id in friendly.get("neighbors", ())
@@ -97,7 +94,7 @@ def army_front(world_state, country, army, index=None):
 
 
 def update_ownership(world, previous_owners):
-    """Move custom fronts across nearby transfers once their owners are settled."""
+    """Move selected fronts across nearby transfers once their owners are settled."""
     provinces = world.id_to_province
     changes = {pid: old for pid, old in previous_owners.items()
                if pid in provinces and provinces[pid].get("owner") != old}
@@ -362,7 +359,7 @@ def order_army(context, country, army, index=None):
         return
     if index is None:
         index = Index(world_state)
-    front = army_front(world_state, country, army, index)
+    front = army_front(world_state, country, army)
     if not front:
         return
     divisions = _divisions(context, index, country, army)
