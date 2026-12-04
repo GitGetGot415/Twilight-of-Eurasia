@@ -1,68 +1,12 @@
 """What a unit type is: names, groups, research requirements, and tiers."""
 
-import collections
 from bisect import bisect_left
 import data.constants as c
-import json
 import re
 import sys
 from data.state_access import world_for
 from data.runtime_rules import ActiveLibrary, for_world
 from data import queries
-
-
-def get_unit_range_defaults(unit_library=None):
-    """Read editable range families from the complete, unmodified unit library."""
-    if unit_library is None:
-        # The live cache can contain scenario overrides or omit disabled units.
-        with open(c.UNIT_DATA_PATH, encoding="utf-8") as handle:
-            unit_library = json.load(handle)
-    families = collections.defaultdict(list)
-    for name, stats in unit_library.items():
-        families[get_base_item_name(name)].append((name, stats))
-    defaults = {}
-    for family, members in families.items():
-        fields = {}
-        bombard = [get_bombardment_range(name, stats) for name, stats in members]
-        if any(bombard):
-            fields["bombard_range"] = max(bombard)
-        if fields:
-            defaults[family] = fields
-    return defaults
-
-
-def get_unit_range_overrides(settings, defaults):
-    """Keep valid range changes. Missing or malformed fields use library defaults."""
-    raw = (settings or {}).get("unit_range_overrides", {})
-    if not isinstance(raw, dict):
-        return {}
-    overrides = {}
-    for family, fields in defaults.items():
-        values = raw.get(family)
-        if not isinstance(values, dict):
-            continue
-        changed = {}
-        for key, default in fields.items():
-            value = values.get(key)
-            if type(value) is int and value >= 1 and value != default:
-                changed[key] = value
-        if changed:
-            overrides[family] = changed
-    return overrides
-
-
-def apply_unit_range_overrides(unit_library, settings, *, context=None):
-    """Apply scenario ranges to a freshly loaded library before units are restored.
-
-    `settings` holds the values that apply. See queries.effective_scenario_settings.
-    """
-    defaults = queries.get_unit_range_defaults(unit_library)
-    overrides = get_unit_range_overrides(settings, defaults)
-    for name, stats in unit_library.items():
-        family = get_base_item_name(name, context=context)
-        changed = overrides.get(family, {})
-        if "bombard_range" in changed and get_bombardment_range(name, stats, context=context) > 0:
-            stats["bombard_range"] = changed["bombard_range"]
 
 
 def invalidate_unit_metadata():
@@ -366,30 +310,6 @@ def classify_unit_group(base_name, stats):
     return UNIT_GROUP_INFANTRY
 
 
-#: The buckets the AI balances its army across.
-#:
-#: Deliberately NOT the same rule as classify_unit_group above, which sorts the
-#: production screen's unit categories. The two genuinely
-#: disagree -- the production list files Cavalry under Infantry and Railroad
-#: Guns under Tanks, the AI does the opposite -- and reconciling them would
-#: change what the AI builds, i.e. the game. They are two named rules now
-#: rather than one rule and four inline copies of the other.
-AI_FORCE_INFANTRY = "INFANTRY"
-
-
-AI_FORCE_TANKS = "TANKS"
-
-
-AI_FORCE_NAVY = "NAVY"
-
-
-def ai_force_category(unit_type, *, context=None):
-    """Read the AI quota group independently from production presentation."""
-    if not unit_type:
-        return None
-    return queries.get_unit_metadata(unit_type, context=context).get("ai_force_category")
-
-
 def get_formatted_division_name(unit_type, *, context=None):
     """Standardizes parsing unit names into division categories while preserving case."""
     # Use regex to strip out " type" case-insensitively, without lowercasing the entire string
@@ -401,18 +321,6 @@ def get_formatted_division_name(unit_type, *, context=None):
         base_name += " Division"
         
     return base_name
-
-
-def get_unit_tech_key(base_name, unit_library=None, *, context=None):
-    """Read a family's explicit research track, with an older-content adapter."""
-    library = queries.get_unit_library(context) if unit_library is None else unit_library
-    if base_name in library:
-        return queries.get_unit_metadata(base_name, library, context=context)["research"]["tech"]
-    for name, stats in library.items():
-        metadata = stats.get("metadata")
-        if isinstance(metadata, dict) and metadata.get("family") == base_name:
-            return queries.get_unit_metadata(name, library, context=context)["research"]["tech"]
-    raise ValueError(f"Unknown unit tech track: {base_name}")
 
 
 def roman_to_int(s):
@@ -503,7 +411,6 @@ def get_unit_research_index(unit_library, *, context=None):
         tuple((name, repr(stats.get("metadata"))) for name, stats in unit_library.items()),
         tuple((key, tuple(info.get("years", ()))) for key, info in queries.get_tech_tree(context).items()),
         tuple(sorted(c.VEHICLE_INFANTRY_GATES.items())),
-        tuple(sorted(c.UNIT_TECH_KEY_OVERRIDES.items())),
         tuple(sorted((base, tuple(techs)) for base, techs in c.OBSOLESCENCE_RULES.items())),
     )
     indexes = for_world(context).indexes if context is not None else None
@@ -534,18 +441,6 @@ def is_naval_unit(unit_type, *, context=None):
         return False
     stats = queries.get_unit_library(context).get(unit_type, {})
     return stats.get("naval_unit", False)
-
-
-def get_bombardment_range(unit_type, stats=None, *, context=None):
-    """Read the defined bombardment range, falling back to the unit's family."""
-    if stats is None:
-        stats = queries.get_unit_library(context).get(unit_type)
-    if stats is None:
-        return 0
-    from_stats = stats.get("bombard_range")
-    if from_stats:
-        return int(from_stats)
-    return c.BOMBARDMENT_UNITS.get(stats.get("metadata", {}).get("family"), 0)
 
 
 def get_ordinal(n):
@@ -596,9 +491,3 @@ def province_for_order(context, province_id):
     if type(province_id) is not int or province_id not in world_state.id_to_province:
         raise ValueError("Unknown province in order.")
     return world_state.id_to_province[province_id]
-
-
-def canonical_unit_order(context, country_id, province, unit, order):
-    """Preserve the public order-validation interface."""
-    from map_logic.actions.unit_actions import canonical_order
-    return canonical_order(context, country_id, province, unit, order)

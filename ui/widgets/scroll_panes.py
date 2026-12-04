@@ -47,9 +47,6 @@ class ScrollPanes:
     def pane_scroll(self, name):
         return self.pane(name).value
 
-    def pane_scroll_limit(self, name):
-        return self.pane(name).limit
-
     def pane_scroll_axis(self, name):
         """Screens can opt individual panes into horizontal scrolling."""
         return "y"
@@ -112,9 +109,7 @@ class ScrollPanes:
         for name, rect in rects.items():
             if not rect:
                 continue
-            scroll, limit = self.pane_scroll(name), self.pane_scroll_limit(name)
-            with ui_bars.clip_scroll_region(surface, rect,
-                                            draw_top=scroll != 0, draw_bottom=scroll > limit):
+            with ui_bars.clip_scroll_region(surface, rect):
                 if backdrops and name in backdrops:
                     backdrops[name](surface)
                 for el in self.elements:

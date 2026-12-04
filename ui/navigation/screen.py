@@ -264,17 +264,6 @@ class Screen(ScrollPaneOwner):
         self.next_state = state
         self.done = True
 
-    def set_sub_state(self, state):
-        """Changes a screen's local view and resets its standard list scroll.
-
-        Category/list screens use the same transition contract: switch the
-        state, return to the first row, then rebuild controls. Screens with
-        extra transient state can clear it before delegating here.
-        """
-        self.sub_state = state
-        self.scroll.value = 0
-        self.refresh_ui()
-
     def exit_screen(self):
         """Closes this screen, handing off to back_state when one is declared."""
         if self.has_unsaved_changes():
@@ -505,20 +494,6 @@ class Screen(ScrollPaneOwner):
         self.elements.append(element)
         return element
 
-    def draw_scrolling_lines(self, surface, lines, font, x, top, view_h, line_h, clip_rect, color_for):
-        """Draws one column of text lines that scrolls inside clip_rect.
-
-        Sets the scroll limit from the line count. `color_for` takes a line and
-        returns its text color.
-        """
-        scroll = self.scroll
-        scroll.content_rect = clip_rect
-        with ui_bars.clip_scroll_region(surface, clip_rect,
-                                        draw_top=scroll.value != 0, draw_bottom=scroll.value > scroll.limit):
-            for i, y in self.layout_list_rows(len(lines), line_h, top, view_h=view_h,
-                                              cull_top=clip_rect.top, cull_bottom=clip_rect.bottom):
-                surface.blit(font.render(lines[i], True, color_for(lines[i])), (x, y))
-
     def content_hover_guard(self, scroll=None):
         """A `click_guard` for rows a screen laid out by hand rather than through
         layout_list_rows: it keeps a click landing in a row's cropped sliver,
@@ -656,8 +631,7 @@ class Screen(ScrollPaneOwner):
 
         scroll = self.scroll
         if scroll.content_rect:
-            with ui_bars.clip_scroll_region(surface, scroll.content_rect,
-                                            draw_top=scroll.value != 0, draw_bottom=scroll.value > scroll.limit):
+            with ui_bars.clip_scroll_region(surface, scroll.content_rect):
                 if self.draw_scroll_backdrop is not None:
                     self.draw_scroll_backdrop(surface)
                 for el in scrollable:
@@ -724,11 +698,8 @@ class MenuListScreen(Screen):
     The list stops above the buttons that some of these screens place along the
     bottom. A screen with other views overrides has_menu_list for those views.
     """
-    MENU_LIST_ROW_HEIGHT = 60
     MENU_LIST_TOP = 150
     MENU_LIST_BOTTOM = c.SCREEN_HEIGHT - 120
-    MENU_LIST_CLIP_TOP = 100
-    MENU_LIST_PAD = 20
 
     def has_menu_list(self):
         return True

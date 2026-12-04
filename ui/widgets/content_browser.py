@@ -117,15 +117,6 @@ class ContentBrowserScreen(ScrollPanes, RefreshingMenuListScreen, FolderListStat
             self.reload_entries()
         self._was_refreshing = self.is_refreshing
 
-    def set_sub_state(self, state):
-        self.search_field.text = ""
-        self.search_field.active = False
-        self.selected_entry = None
-        self.pane("items").value = 0
-        self.pane("details").value = 0
-        self.cancel_active_drags()
-        super().set_sub_state(state)
-
     def build_browser(self, directory, empty_message, note=""):
         """Build controls from cached entries. Scrolling does not read files."""
         self.empty_message, self.detail_note = empty_message, note

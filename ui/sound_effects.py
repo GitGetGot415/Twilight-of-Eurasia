@@ -34,7 +34,6 @@ MUSIC_UI_SOUND_PATHS = {
     "create_army": "assets/sounds/Create Army.mp3",
     "research": "assets/sounds/Research.mp3",
     "select_unit": "assets/sounds/Select Unit.mp3",
-    "bombardment_selected": "assets/sounds/Bombardment Selected.wav",
     "cancel_orders": "assets/sounds/Cancel Orders.wav",
     "click_province": "assets/sounds/Click Province.wav",
     "start": "assets/sounds/Start.mp3",

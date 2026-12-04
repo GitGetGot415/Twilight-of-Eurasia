@@ -36,7 +36,7 @@ from data import queries
 from data.state_access import world_for, session_for
 from map_logic.actions import unit_actions
 from map_logic.ai import ai_world
-from map_logic.system32 import combat_rules, fronts
+from map_logic.system32 import fronts
 
 #: An army attacks once its strength is this many times what faces it...
 AI_ATTACK_RATIO = 1.3

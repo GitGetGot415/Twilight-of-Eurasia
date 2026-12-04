@@ -293,7 +293,6 @@ class UnitCommandControls:
                         show_text=False)
         button.help_text = help_text
         button.unit_index = unit_index
-        button.action_slot = slot
         # A row inside a scroll list passes its hover guard. A fixed row passes
         # None and is neither clipped to the list nor guarded by it.
         button.is_scrollable = row_guard is not None
@@ -355,11 +354,11 @@ class UnitCommandControls:
         add_maintenance("CONVERT", ACTION_COL_CONVERT, convert_icon, "red", "blue", "conversion", conversion_button)
 
         if order_type == "DISBAND":
-            btn_disband = add(ACTION_COL_DISBAND, "red", "Cancel disband order",
-                              lambda idx=index, p=province: self.cancel_unit_order(idx, p), "Disbanding", sound_kind=None)
+            add(ACTION_COL_DISBAND, "red", "Cancel disband order",
+                lambda idx=index, p=province: self.cancel_unit_order(idx, p), "Disbanding", sound_kind=None)
         else:
-            btn_disband = add(ACTION_COL_DISBAND, "red", "Disband unit",
-                              lambda idx=index, p=province: self.disband_unit(idx, p), "Disbanding")
+            add(ACTION_COL_DISBAND, "red", "Disband unit",
+                lambda idx=index, p=province: self.disband_unit(idx, p), "Disbanding")
 
         if self.renaming_unit_index == row_key:
             btn_rename = add(ACTION_COL_CONVERT, "green", "Save unit name (Enter)",

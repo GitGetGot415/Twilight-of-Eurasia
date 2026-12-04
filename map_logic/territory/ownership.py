@@ -2,7 +2,6 @@
 # Faction actions use territory retirement. Import faction mutations locally to avoid that reciprocal dependency.
 
 from data.state_access import world_for, session_for
-import data.constants as c
 from data.io import country_io
 from ui.rendering import map_utils, refresh_map
 

@@ -105,7 +105,6 @@
   "default_research": {
     "infantry_type": 1,
     "militia": 1,
-    "artillery": 1,
     "trucks": 1,
     "armored_personnel_carriers": 1,
     "infantry_fighting_vehicle": 1,
@@ -115,13 +114,11 @@
     "electromagnetic_launcher": 1,
     "main_battle_tank": 10,
     "destroyer": 23,
-    "aircraft_carrier": 15,
     "submarine": 23
   },
   "research_years": {
     "infantry_type": [1991, 1994, 1997, 2000, 2003, 2006, 2009],
-    "militia": [1992, 1996, 2000, 2004, 2008],
-    "artillery": [1990, 1995, 2000, 2005, 2010]
+    "militia": [1992, 1996, 2000, 2004, 2008]
   },
   "nation_data": {
     "Unclaimed": {
@@ -134,7 +131,6 @@
         "light_tank": 0,
         "main_battle_tank": 0,
         "destroyer": 0,
-        "aircraft_carrier": 0,
         "submarine": 0,
         "trucks": 0,
         "armored_personnel_carriers": 0
@@ -163,7 +159,6 @@
         "light_tank": 0,
         "main_battle_tank": 0,
         "destroyer": 0,
-        "aircraft_carrier": 0,
         "submarine": 0,
         "trucks": 0,
         "armored_personnel_carriers": 0
@@ -192,7 +187,6 @@
         "light_tank": 0,
         "main_battle_tank": 0,
         "destroyer": 0,
-        "aircraft_carrier": 0,
         "submarine": 0,
         "trucks": 0,
         "armored_personnel_carriers": 0
@@ -221,7 +215,6 @@
         "light_tank": 0,
         "main_battle_tank": 0,
         "destroyer": 0,
-        "aircraft_carrier": 0,
         "submarine": 0,
         "trucks": 0,
         "armored_personnel_carriers": 0
@@ -256,7 +249,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -266,7 +258,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -288,7 +279,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -298,7 +288,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -320,7 +309,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -330,7 +318,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -354,7 +341,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -364,7 +350,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -386,7 +371,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -396,7 +380,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -420,7 +403,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -430,7 +412,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -452,7 +433,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -462,7 +442,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -484,7 +463,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -494,7 +472,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -516,7 +493,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -526,7 +502,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -548,7 +523,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -558,7 +532,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -583,7 +556,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -593,7 +565,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -617,7 +588,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -627,7 +597,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -649,7 +618,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -659,7 +627,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -681,7 +648,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -691,7 +657,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -713,7 +678,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -723,7 +687,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -745,7 +708,6 @@
       "research": {
         "infantry_type": 4,
         "militia": 3,
-        "artillery": 3,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -755,7 +717,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 11,
         "destroyer": 25,
-        "aircraft_carrier": 16,
         "submarine": 25
       },
       "manpower": 0,
@@ -777,7 +738,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -787,7 +747,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -809,7 +768,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -819,7 +777,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -841,7 +798,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -851,7 +807,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -873,7 +828,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -883,7 +837,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -905,7 +858,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -915,7 +867,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -939,7 +890,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -949,7 +899,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -981,7 +930,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -991,7 +939,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1013,7 +960,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1023,7 +969,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1045,7 +990,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1055,7 +999,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1077,7 +1020,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1087,7 +1029,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1112,7 +1053,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1122,7 +1062,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1144,7 +1083,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1154,7 +1092,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1177,7 +1114,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1187,7 +1123,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 6500,
@@ -1363,7 +1298,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1373,7 +1307,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1395,7 +1328,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1405,7 +1337,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1427,7 +1358,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1437,7 +1367,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1459,7 +1388,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1469,7 +1397,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1493,7 +1420,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1503,7 +1429,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1527,7 +1452,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1537,7 +1461,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1559,7 +1482,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1569,7 +1491,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1591,7 +1512,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1601,7 +1521,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1623,7 +1542,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1633,7 +1551,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1655,7 +1572,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1665,7 +1581,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1687,7 +1602,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1697,7 +1611,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1719,7 +1632,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1729,7 +1641,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1751,7 +1662,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1761,7 +1671,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1785,7 +1694,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1795,7 +1703,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1817,7 +1724,6 @@
       "research": {
         "infantry_type": 4,
         "militia": 3,
-        "artillery": 3,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1827,7 +1733,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 11,
         "destroyer": 25,
-        "aircraft_carrier": 16,
         "submarine": 25
       },
       "manpower": 0,
@@ -1849,7 +1754,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1859,7 +1763,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1881,7 +1784,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1891,7 +1793,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1913,7 +1814,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1923,7 +1823,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1956,7 +1855,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -1966,7 +1864,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -1993,7 +1890,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2003,7 +1899,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2025,7 +1920,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2035,7 +1929,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2057,7 +1950,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2067,7 +1959,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2091,7 +1982,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2101,7 +1991,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2123,7 +2012,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2133,7 +2021,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2157,7 +2044,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2167,7 +2053,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2189,7 +2074,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2199,7 +2083,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2221,7 +2104,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2231,7 +2113,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2253,7 +2134,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2263,7 +2143,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2285,7 +2164,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2295,7 +2173,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2317,7 +2194,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2327,7 +2203,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2349,7 +2224,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2359,7 +2233,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2381,7 +2254,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2391,7 +2263,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2415,7 +2286,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2425,7 +2295,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2449,7 +2318,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2459,7 +2327,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2482,7 +2349,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2492,7 +2358,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2514,7 +2379,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2524,7 +2388,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2546,7 +2409,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2556,7 +2418,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2578,7 +2439,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2588,7 +2448,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2620,7 +2479,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2630,7 +2488,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2657,7 +2514,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2667,7 +2523,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2689,7 +2544,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2699,7 +2553,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2721,7 +2574,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2731,7 +2583,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2753,7 +2604,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2763,7 +2613,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2787,7 +2636,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2797,7 +2645,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2819,7 +2666,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2829,7 +2675,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2851,7 +2696,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2861,7 +2705,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2885,7 +2728,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2895,7 +2737,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2927,7 +2768,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2937,7 +2777,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2959,7 +2798,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -2969,7 +2807,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -2991,7 +2828,6 @@
       "research": {
         "infantry_type": 4,
         "militia": 3,
-        "artillery": 3,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3001,7 +2837,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 11,
         "destroyer": 25,
-        "aircraft_carrier": 16,
         "submarine": 25
       },
       "manpower": 0,
@@ -3023,7 +2858,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3033,7 +2867,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3055,7 +2888,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3065,7 +2897,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3087,7 +2918,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3097,7 +2927,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3119,7 +2948,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3129,7 +2957,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3153,7 +2980,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3163,7 +2989,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3185,7 +3010,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3195,7 +3019,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3217,7 +3040,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3227,7 +3049,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3259,7 +3080,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3269,7 +3089,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3303,7 +3122,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3313,7 +3131,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -3323,7 +3140,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3333,7 +3149,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3355,7 +3170,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3365,7 +3179,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3387,7 +3200,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3397,7 +3209,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3419,7 +3230,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3429,7 +3239,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3451,7 +3260,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3461,7 +3269,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3483,7 +3290,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3493,7 +3299,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3515,7 +3320,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3525,7 +3329,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3557,7 +3360,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3567,7 +3369,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3591,7 +3392,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3601,7 +3401,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3623,7 +3422,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3633,7 +3431,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3657,7 +3454,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3667,7 +3463,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3689,7 +3484,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3699,7 +3493,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3721,7 +3514,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3731,7 +3523,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3753,7 +3544,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3763,7 +3553,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3797,7 +3586,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3807,7 +3595,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -3817,7 +3604,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3827,7 +3613,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3861,7 +3646,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3871,7 +3655,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3893,7 +3676,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3903,7 +3685,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -3948,7 +3729,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3958,7 +3738,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -3968,7 +3747,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -3978,7 +3756,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4010,7 +3787,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4020,7 +3796,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4042,7 +3817,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4052,7 +3826,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4074,7 +3847,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4084,7 +3856,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4106,7 +3877,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4116,7 +3886,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4138,7 +3907,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4148,7 +3916,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4175,7 +3942,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4185,7 +3951,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4209,7 +3974,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4219,7 +3983,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4241,7 +4004,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4251,7 +4013,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4273,7 +4034,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4283,7 +4043,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4305,7 +4064,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4315,7 +4073,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4338,7 +4095,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4348,7 +4104,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4370,7 +4125,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4380,7 +4134,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4402,7 +4155,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4412,7 +4164,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4448,7 +4199,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4458,7 +4208,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -4480,7 +4229,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4490,7 +4238,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -4500,7 +4247,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4510,7 +4256,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4532,7 +4277,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4542,7 +4286,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4564,7 +4307,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4574,7 +4316,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4596,7 +4337,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4606,7 +4346,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4628,7 +4367,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4638,7 +4376,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4660,7 +4397,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4670,7 +4406,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4692,7 +4427,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4702,7 +4436,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4724,7 +4457,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4734,7 +4466,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4758,7 +4489,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4768,7 +4498,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4790,7 +4519,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4800,7 +4528,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4822,7 +4549,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4832,7 +4558,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4854,7 +4579,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4864,7 +4588,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4886,7 +4609,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4896,7 +4618,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4928,7 +4649,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4938,7 +4658,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4960,7 +4679,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -4970,7 +4688,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -4992,7 +4709,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5002,7 +4718,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5026,7 +4741,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5036,7 +4750,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5058,7 +4771,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5068,7 +4780,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5090,7 +4801,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5100,7 +4810,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5122,7 +4831,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5132,7 +4840,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5154,7 +4861,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5164,7 +4870,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5186,7 +4891,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5196,7 +4900,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5218,7 +4921,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5228,7 +4930,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5250,7 +4951,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5260,7 +4960,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5285,7 +4984,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5295,7 +4993,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5317,7 +5014,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5327,7 +5023,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5351,7 +5046,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5361,7 +5055,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5386,7 +5079,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5396,7 +5088,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5418,7 +5109,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5428,7 +5118,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 2200,
@@ -5464,7 +5153,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5474,7 +5162,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5496,7 +5183,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5506,7 +5192,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5528,7 +5213,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5538,7 +5222,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5560,7 +5243,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5570,7 +5252,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5592,7 +5273,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5602,7 +5282,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5634,7 +5313,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5644,7 +5322,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5666,7 +5343,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5676,7 +5352,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5698,7 +5373,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5708,7 +5382,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5730,7 +5403,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5740,7 +5412,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5762,7 +5433,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5772,7 +5442,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5796,7 +5465,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5806,7 +5474,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 3900,
@@ -5859,7 +5526,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5869,7 +5535,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5891,7 +5556,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5901,7 +5565,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -5924,7 +5587,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -5934,7 +5596,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 1800,
@@ -6104,7 +5765,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6114,7 +5774,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6136,7 +5795,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6146,7 +5804,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6157,7 +5814,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6167,7 +5823,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -6200,7 +5855,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6210,7 +5864,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6221,7 +5874,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6231,7 +5883,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 1200,
@@ -6299,7 +5950,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6309,7 +5959,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "manpower": 0,
@@ -6339,7 +5988,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6349,7 +5997,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "pending_diplomacy": {},
@@ -6371,7 +6018,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6381,7 +6027,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "pending_diplomacy": {},
@@ -6403,7 +6048,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6413,7 +6057,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "pending_diplomacy": {},
@@ -6435,7 +6078,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6445,7 +6087,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "pending_diplomacy": {},
@@ -6467,7 +6108,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6477,7 +6117,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "pending_diplomacy": {},
@@ -6489,7 +6128,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6499,7 +6137,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "name": "Antigua and Barbuda",
@@ -6521,7 +6158,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6531,7 +6167,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "name": "Grenada",
@@ -6553,7 +6188,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6563,7 +6197,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "name": "Saint Vincent and the Grenadines",
@@ -6598,7 +6231,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6608,7 +6240,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6630,7 +6261,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6640,7 +6270,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6662,7 +6291,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6672,7 +6300,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6694,7 +6321,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6704,7 +6330,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6726,7 +6351,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6736,7 +6360,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6758,7 +6381,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6768,7 +6390,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6790,7 +6411,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6800,7 +6420,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6822,7 +6441,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6832,7 +6450,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6854,7 +6471,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6864,7 +6480,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6886,7 +6501,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6896,7 +6510,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6918,7 +6531,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6928,7 +6540,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6950,7 +6561,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6960,7 +6570,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -6982,7 +6591,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -6992,7 +6600,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7014,7 +6621,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7024,7 +6630,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7046,7 +6651,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7056,7 +6660,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7078,7 +6681,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7088,7 +6690,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7110,7 +6711,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7120,7 +6720,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7142,7 +6741,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7152,7 +6750,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7174,7 +6771,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7184,7 +6780,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7206,7 +6801,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7216,7 +6810,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7238,7 +6831,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7248,7 +6840,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7270,7 +6861,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7280,7 +6870,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7302,7 +6891,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7312,7 +6900,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7334,7 +6921,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7344,7 +6930,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7366,7 +6951,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7376,7 +6960,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7398,7 +6981,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7408,7 +6990,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7430,7 +7011,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7440,7 +7020,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "military_attaches": []
@@ -7462,7 +7041,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7472,7 +7050,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "quality_position": -2,
@@ -7498,7 +7075,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7508,7 +7084,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "quality_position": 2,
@@ -7534,7 +7109,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7544,7 +7118,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "war_durations": {
@@ -7569,7 +7142,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7579,7 +7151,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "war_durations": {
@@ -7604,7 +7175,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7614,7 +7184,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "war_durations": {
@@ -7639,7 +7208,6 @@
       "research": {
         "infantry_type": 1,
         "militia": 1,
-        "artillery": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
@@ -7649,7 +7217,6 @@
         "electromagnetic_launcher": 1,
         "main_battle_tank": 10,
         "destroyer": 23,
-        "aircraft_carrier": 15,
         "submarine": 23
       },
       "master": "Colombia",

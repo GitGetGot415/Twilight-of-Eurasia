@@ -9,10 +9,6 @@ copy avoids the two directions drifting apart; the protected country's
 from data import queries
 
 
-ACTION = "GUARANTEE"
-REVOKE_ACTION = "REVOKE_GUARANTEE"
-
-
 def is_eligible(guarantor, target, nation_data):
     """Whether ``guarantor`` may newly guarantee ``target``, with a reason."""
     if guarantor == target:

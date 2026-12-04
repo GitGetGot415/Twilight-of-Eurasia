@@ -50,15 +50,6 @@ def is_water_province(province):
     return province.get("terrain") in c.WATER_TERRAINS
 
 
-def borders_ocean(province, id_to_province):
-    """Returns True if the province borders at least one non-lake water tile."""
-    for n_id in province.get("neighbors", []):
-        n_prov = id_to_province.get(n_id)
-        if n_prov and n_prov.get("terrain") in c.OCEAN_TERRAINS:
-            return True
-    return False
-
-
 def get_wrapped_x(x1, x2, map_w, loop_map):
     """Returns the modified x2 to account for shortest map wrap distance."""
     if loop_map:

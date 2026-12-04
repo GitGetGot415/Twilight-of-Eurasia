@@ -44,9 +44,6 @@ ROLE_ASSAULT = "ASSAULT"    # holds a front slot and does the killing
 ROLE_LINE = "LINE"          # the relief rank: holds the tile, rotates into the front as it dies
 ROLE_NAVAL = "NAVAL"
 
-LAND_ROLES = (ROLE_ASSAULT, ROLE_LINE)
-ALL_ROLES = LAND_ROLES + (ROLE_NAVAL,)
-
 #: One unit's worth to one nation this turn.
 #: `score` is value per point of pain; `pain` is what it costs (unit_pain).
 #: `quality` is the front-slot factor already folded into `score`, and `weight`
@@ -141,7 +138,7 @@ def buildable_units(research, unit_library, *, research_index=None):
     Keeping it to one entry per family also holds the valuation at ~25 units
     instead of the 602 in the library.
     """
-    global _BUILDABLE_CACHE, _BUILDABLE_CACHE_LIBRARY
+    global _BUILDABLE_CACHE_LIBRARY
 
     # Compare the parsed index itself, not id() integers (identity tests on
     # large integers previously wiped this cache every call). Its identity

@@ -56,8 +56,8 @@ class _MessageModal(DialogScreen):
         self.panel_rect.centery = surface.get_height() // 2
         self.PANEL_BORDER = self.accent
         self.ok_rect = pygame.Rect(self.panel_rect.centerx - 60, self.panel_rect.bottom - 55, 120, 40)
-        self.ok_button = self.add_button(self.ok_rect, "OK", self.accent, _lighten(self.accent), self.answer,
-                                         sound_kind="back" if self.is_info else "click")
+        self.add_button(self.ok_rect, "OK", self.accent, _lighten(self.accent), self.answer,
+                        sound_kind="back" if self.is_info else "click")
 
         # Plain lines are drawn centred on BODY_DY, so the content starts half
         # a line above it.
@@ -177,10 +177,6 @@ def show_info(title, message, on_result=None, *, inline_parts=None, align=None):
 
 def show_success(title, message, on_result=None):
     show_message(title, message, kind="success", on_result=on_result)
-
-
-def show_warning(title, message, on_result=None):
-    show_message(title, message, kind="warning", on_result=on_result)
 
 
 def show_error(title, message, on_result=None):

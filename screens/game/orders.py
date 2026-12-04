@@ -73,7 +73,6 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
     def __init__(self):
         super().__init__()
         self._init_unit_commands()
-        self.selected_unit_index = None
         # Rows normally follow selection.  When any selected division belongs
         # to an army, its unselected peers are included as read-only roster
         # context so a player can see the army without accidentally ordering
@@ -120,11 +119,8 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         view_units = self._units_in_active_view(units)
         own_units = [unit for unit in view_units if unit.get("owner") == player]
         self.read_only = not (own_units or selected)
-        self.selected_unit_index = None
         # Preserve the selection from a map click, box drag, or battle entry.
         if own_units and not selected and not open_battle_on_entry:
-            self.selected_unit_index = "ALL" if len(own_units) > 1 else next(
-                i for i, unit in enumerate(units) if unit is own_units[0])
             self.map_screen.select_map_units(own_units)
 
         self.refresh_ui()
@@ -139,17 +135,6 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         self.battle_screen = None
         if not preserve_scroll:
             self.scroll.value = 0
-        units = province.get("units", [])
-        own_indices = [i for i, unit in enumerate(units)
-                       if unit.get("owner") == self.map_screen.session.player_country]
-        selected_indices = [i for i in own_indices
-                            if self.map_screen.is_unit_selected(units[i])]
-        if len(selected_indices) > 1:
-            self.selected_unit_index = "ALL"
-        elif selected_indices:
-            self.selected_unit_index = selected_indices[0]
-        else:
-            self.selected_unit_index = None
         self.read_only = not self.map_screen.selected_unit_records()
         self.refresh_ui()
 
@@ -271,7 +256,6 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
                     if rect.colliderect(stack["rect"]):
                         selected.extend(stack["units"])
                 self.map_screen.select_map_units(selected, additive=drag["additive"])
-                self.selected_unit_index = None
                 target = self.target_province
                 self.read_only = bool(target) and not any(
                     unit.get("owner") == self.map_screen.session.player_country
@@ -306,15 +290,11 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
             all_units = self._owned_units_in_active_view()
             if all_units and all(self.map_screen.is_unit_selected(unit) for unit in all_units):
                 self.map_screen.deselect_map_units(all_units)
-                self.selected_unit_index = None
             else:
                 self.map_screen.select_map_units(all_units)
-                self.selected_unit_index = index
         elif isinstance(index, int) and 0 <= index < len(units):
-            unit = units[index]
-            selected = self.map_screen.click_select_map_units(
-                [unit], additive=bool(pygame.key.get_mods() & pygame.KMOD_SHIFT))
-            self.selected_unit_index = index if selected else None
+            self.map_screen.click_select_map_units(
+                [units[index]], additive=bool(pygame.key.get_mods() & pygame.KMOD_SHIFT))
         self.refresh_ui()
 
     def toggle_selected_unit(self, unit, province=None, additive=False):
@@ -332,7 +312,6 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         else:
             selected = self.map_screen.click_select_map_units(
                 [unit], additive=bool(pygame.key.get_mods() & pygame.KMOD_SHIFT))
-        self.selected_unit_index = None
         if selected and province is not None:
             # Selecting another roster member keeps the same army roster open,
             # so preserve its current scroll position while refreshing rows.
@@ -722,14 +701,14 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
             lines.append(unit_type)
         lines.append(f"{queries.get_country_display_name(owner, nations)} | P{province['id']}")
 
-        lines.extend(self._unit_portrait_stat_lines(unit, province, nations, library))
+        lines.extend(self._unit_portrait_stat_lines(unit, province, nations))
         if is_own and (order_summary := self._row_order_summaries.get(row_key)):
             lines.append(order_summary[0])
         return lines
 
-    def _unit_portrait_stat_lines(self, unit, province, nations, library):
+    def _unit_portrait_stat_lines(self, unit, province, nations):
         active = queries.is_province_in_active_combat(self.map_screen, province)
-        stats = sidebar_info.unit_roster_row(unit, province, nations, active, library=library)
+        stats = sidebar_info.unit_roster_row(unit, province, nations, active)
         hp, max_hp = self._unit_row_health(unit)
         lines = [f"HP {hp:,.0f} / {max_hp:,.0f}"]
         number = queries.format_number
@@ -836,8 +815,7 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         # peers in their persistent armies. Every commandable row can be
         # clicked to change selection, but only selected rows receive command
         # controls on their right.
-        with ui_bars.clip_scroll_region(surface, content_rect,
-                                        draw_top=self.scroll.value != 0, draw_bottom=self.scroll.value > self.scroll.limit):
+        with ui_bars.clip_scroll_region(surface, content_rect):
             if not rows:
                 empty_text = "(No units selected)"
                 surface.blit(tiny_font.render(empty_text, True, c.UI_TEXT_MUTED),

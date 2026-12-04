@@ -25,7 +25,6 @@
         }
     },
     "technologies": {
-        "aircraft_carrier": {"row": 3, "button_size": "tech_square_ultra_wide"},
         "battleship": {"row": 4, "button_size": "tech_square_ultra_wide"},
         "dreadnought": {"row": 3, "button_size": "tech_square_ultra_wide"},
         "pre-dreadnought": {"row": 2, "button_size": "tech_square_very_wide"},
@@ -57,7 +56,6 @@
         "infantry_type": {"row": 1},
         "cavalry": {"row": 4},
         "militia": {"row": 3},
-        "artillery": {"row": 2},
         "ww1_tank": {"row": 2},
         "main_battle_tank": {"row": 3},
         "heavy_tank": {"row": 4},

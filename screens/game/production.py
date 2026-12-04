@@ -10,7 +10,6 @@ from ui.widgets.ui_elements import (
     Button,
     draw_cost_string,
     draw_combat_stats,
-    draw_bombardment_stats,
     draw_time_stat,
     draw_stat_separator,
     draw_icon_row,
@@ -418,8 +417,7 @@ class Production_Screen(CountryIndustryPanel):
         scroll = int(self.scroll_y)
         heading_font = fonts.get("heading2")
 
-        with ui_bars.clip_scroll_region(surface, self.scroll.content_rect,
-                                        draw_top=self.scroll_y != 0, draw_bottom=self.scroll_y > self.scroll.limit):
+        with ui_bars.clip_scroll_region(surface, self.scroll.content_rect):
             for prefix, label, border, text_color, style in SECTION_PANELS:
                 start_y = getattr(self, f"{prefix}_start_y", 0)
                 end_y = getattr(self, f"{prefix}_end_y", 0)
@@ -481,14 +479,7 @@ class Production_Screen(CountryIndustryPanel):
             (ui_elements.ICON_PRODUCTION, stats.get("cost", 0)),
             (ui_elements.RESOURCE_ICONS["manpower"], stats.get("cost_manpower", 0)),
         )
-        cost_x = draw_cost_string(surface, font, costs, cost_x, y, gold)
-        if 'bombard_attack' in stats:
-            cost_x = draw_stat_separator(surface, font, cost_x, y)
-            draw_bombardment_stats(
-                surface, font,
-                stats.get('bombard_attack', 0), stats.get('bombard_range', 0),
-                cost_x, y, BAR_STAT_COLOR, base_text="", labeled=False
-            )
+        draw_cost_string(surface, font, costs, cost_x, y, gold)
         draw_combat_stats(
             surface, font, "",
             stats.get('attack', 0), stats.get('defense', 0), stats.get('health', 0), stats.get('speed', 0),

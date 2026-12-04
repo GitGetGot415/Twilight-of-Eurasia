@@ -36,13 +36,6 @@ DIALOG_STYLES = {
     "file_browser": {"color": c.MODAL_BG, "gradient_strength": 1.0},
 }
 
-MESSAGE_PANEL_STYLES = {
-    "contacts": {"color": (29, 35, 46), "gradient_strength": 0.25},
-    "header": {"color": (46, 56, 72), "gradient_strength": 0.5},
-    "requests": {"color": (36, 42, 53), "gradient_strength": 0.25},
-    "composer": {"color": (46, 56, 72), "gradient_strength": 0.5},
-}
-
 # Game panels retain their borders and layout in their screen modules.
 PUPPET_PANEL_STYLES = {
     "release_nations": {"color": c.PANEL_THEME_INFO_OVER_MAP[0], "gradient_strength": 0.5},
@@ -88,15 +81,6 @@ def battle_card_color(*, frontline, controllable):
                  for channel, neutral in zip(color, c.UI_COLORS["grey"][0]))
 
 
-CLAIMS_PANEL_STYLES = {
-    "main": {"color": (*c.HUD_PANEL_BG, 230), "gradient_strength": 0.5},
-}
-
-POLITICS_PANEL_STYLES = {
-    "main": {"color": (34, 38, 58), "gradient_strength": 0.5},
-    "policy_card": {"color": (27, 31, 49), "gradient_strength": 0.5},
-}
-
 ECONOMY_PANEL_STYLES = {
     "resource": {"color": (40, 40, 50), "gradient_strength": 1.0},
 }
@@ -138,16 +122,6 @@ MUSIC_PANEL_STYLES = {
     "albums": {"color": (35, 35, 45), "gradient_strength": 1.0},
     "header": {"color": (25, 25, 30), "gradient_strength": 0.5},
     "controls": {"color": (35, 35, 45), "gradient_strength": 1.0},
-}
-
-PORTRAIT_EDITOR_STYLES = {
-    "preview": {"color": (28, 34, 45), "gradient_strength": 0.5},
-}
-
-ASSET_VIEWER_STYLES = {
-    "folders": {"color": (35, 35, 45), "gradient_strength": 0.0},
-    "files": {"color": (30, 30, 38), "gradient_strength": 0.0},
-    "preview": {"color": (60, 60, 75), "gradient_strength": 0.0},
 }
 
 # Shared sliders, scrollbars, and music progress use these RGB colors.

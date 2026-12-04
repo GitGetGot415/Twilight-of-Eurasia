@@ -72,7 +72,6 @@ class Map(StateAccess, Screen):
     country_action_buttons = ()
     ai_response_images = MappingProxyType({})
     unit_view_buttons = MappingProxyType({})
-    deal_drafts = None
     hovered_combat_bubble = None
     strategic_unit_fade_states = None
     army_custom_symbol_state = None
@@ -258,7 +257,6 @@ class Map(StateAccess, Screen):
         # --- NEW REFRESH TRACKERS ---
         self.session.progress["refresh_tasks"].total = 0
         self.session.progress["refresh_tasks"].completed = 0
-        self.loading_spinner_angle = 0
 
         # Country selection keeps country names visible, but still shows units
         # so the player can assess the nation they are about to command.
@@ -271,9 +269,7 @@ class Map(StateAccess, Screen):
         self.pending_selection = None
         self.session.player_country = "None"
 
-        self.secondary_modes = ["UNITS", "ECONOMY", "BLANK"]
-        self.sec_idx = 0
-        self.secondary_mode = self.secondary_modes[2]
+        self.secondary_mode = "BLANK"
 
         self.base_layer = "POLITICAL"
         self.load_path = load_path
@@ -444,13 +440,11 @@ class Map(StateAccess, Screen):
 
     def set_play_view_defaults(self):
         """Apply the player-facing map view after country selection finishes."""
-        self.sec_idx = self.secondary_modes.index("UNITS")
         self.secondary_mode = "UNITS"
         self.show_country_names = False
 
     def set_country_selection_view_defaults(self):
         """Apply the strategic country-picker's uncluttered political view."""
-        self.sec_idx = self.secondary_modes.index("BLANK")
         self.secondary_mode = "BLANK"
         self.show_country_names = True
 

@@ -17,7 +17,7 @@ def plan_unit_move_orders(context, records, destination, append=False):
     choices = []
     for unit, origin in records:
         order = unit.get("order", {})
-        if isinstance(order, dict) and order.get("type") in c.ORDERS_BLOCKING_MOVEMENT:
+        if isinstance(order, dict) and order.get("type") in c.MULTI_TURN_ORDER_TYPES:
             raise ValueError("Cannot move units with a blocking order.")
         old_path = (list(order.get("path", [])) if append and isinstance(order, dict)
                     and order.get("type") == "MOVE" else [])
@@ -56,17 +56,6 @@ def can_unit_move_step(unit, current_province, destination, nation_data, *, cont
     if is_naval_unit(unit_type, context=context):
         return can_ships_enter(combat_owner, destination, nation_data)
     return can_land_units_enter(combat_owner, destination, nation_data)
-
-
-def ground_move_records(context, records=None, *, step=0):
-    """Living units able to take this movement step, paired with their current tiles."""
-    if records is None:
-        records = ((unit, province) for province in world_for(context).map_data.values()
-                   for unit in province.get("units", []))
-    return [(unit, province) for unit, province in records
-            if unit.get("health", 0) > 0 and queries.unit_movement_speed(unit) > step
-            and isinstance(unit.get("order"), dict) and unit["order"].get("type") == "MOVE"
-            and unit["order"].get("path")]
 
 
 def unit_attacks_across(context, unit, target):

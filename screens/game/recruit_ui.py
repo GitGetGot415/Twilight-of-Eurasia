@@ -11,9 +11,6 @@ from ui.background_styles import PRODUCTION_QUEUE_STYLES
 # LAYOUT
 # ==========================================
 
-# How fast the mouse wheel scrolls the read-only map queue overlay
-MAP_QUEUE_SCROLL_STEP = c.SCROLL_STEP
-
 ROW_STEP_Y = 35
 ROW_NAME_MAX_CHARS = 13
 
@@ -100,8 +97,7 @@ def draw_map_queue_overlay(surface, target_province, map_screen, panel_rect):
 
     content_bottom = body_top
     scroll_max = getattr(map_screen, 'queue_scroll_max', 0) if map_screen is not None else 0
-    with ui_bars.clip_scroll_region(surface, body_rect,
-                                    draw_top=scroll_offset != 0, draw_bottom=scroll_offset < scroll_max):
+    with ui_bars.clip_scroll_region(surface, body_rect):
         for queue_list, start_x in columns:
             if not queue_list:
                 surface.blit(font.render("(Queue Empty)", True, MUTED_TEXT_COLOR), (start_x, body_top - scroll_offset))

@@ -147,7 +147,7 @@ def is_division(context, unit):
     return not (unit.get("health", 0) <= 0
                 or queries.is_naval_unit(unit.get("type", ""), context=context)
                 or queries.unit_movement_speed(unit) <= 0
-                or (isinstance(order, dict) and order.get("type") in c.ORDERS_BLOCKING_MOVEMENT))
+                or (isinstance(order, dict) and order.get("type") in c.MULTI_TURN_ORDER_TYPES))
 
 
 def _divisions(context, index, country, army):

@@ -34,15 +34,6 @@ MENU_WATER_STEPPED = False
 MENU_WATER_DITHERING = False
 MENU_WATER_BANDS = 12
 
-# Sign and grass platform shading
-MENU_SIGN_GRADIENT_ENABLED = True
-MENU_SIGN_GRADIENT_STRENGTH = 0.5
-MENU_SCENERY_GRADIENT_ENABLED = True
-MENU_SCENERY_GRADIENT_STRENGTH = 1.0
-MENU_SCENERY_GRADIENT_START = 0.0   # image top (0.0 - 1.0)
-MENU_SCENERY_GRADIENT_END = 0.5     # image bottom (0.0 - 1.0)
-MENU_SCENERY_BRIGHTNESS = -10       # -255 to 255
-
 # Button panel appearance, shared with the country selection screen
 MENU_BUTTON_PANEL_PADDING = 16
 MENU_BUTTON_PANEL_COLOR = (45, 45, 70)
@@ -69,9 +60,6 @@ MENU_WATER_START_FADE_COLOR = (20, 42, 115)
 MENU_WATER_END_FADE_COLOR = (6, 15, 35)
 MENU_CHECKERBOARD_COLOR = (60, 30, 90)
 MENU_CHECKERBOARD_OPACITY = 50  # 0 hides the overlay; 255 makes it opaque
-MENU_WATER_CHECKERBOARD_OPACITY = 30  # Reflected pattern: 0 hides it; 255 makes it opaque
-MENU_WATER_CHECKERBOARD_HEIGHT_SCALE = 0.5  # 0.5 gives half-height squares; must be greater than zero
-MENU_WATER_CHECKERBOARD_ANGLE = 50.0  # Degrees from vertical. Negative angles slant the other way; 0 is vertical
 
 
 @lru_cache(maxsize=4)
@@ -126,15 +114,9 @@ def _menu_gradient_colors():
 
 
 @lru_cache(maxsize=2)
-def _menu_checkerboard_overlay(tile, opacity, reflected=False, height_scale=1.0):
+def _menu_checkerboard_overlay(tile, opacity, reflected=False):
     """Cache a transparent copy without changing the shared checkerboard tile."""
     overlay = pygame.transform.flip(tile, False, True) if reflected else tile.copy()
-    if reflected:
-        if height_scale <= 0:
-            raise ValueError("MENU_WATER_CHECKERBOARD_HEIGHT_SCALE must be greater than zero.")
-        height = max(1, round(tile.get_height() * height_scale))
-        if height != tile.get_height():
-            overlay = pygame.transform.scale(overlay, (tile.get_width(), height))
     overlay.set_alpha(opacity)
     return overlay
 

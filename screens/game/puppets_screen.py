@@ -570,8 +570,7 @@ class Create_Puppet_Screen(MapOverlayScreen):
             surface.blit(font.render("No nations available to create.", True, c.UI_TEXT_MUTED),
                          (self.panel_rect.x + 30, self.panel_rect.y + self.ROW_TOP))
         else:
-            with ui_bars.clip_scroll_region(surface, self.scroll.content_rect,
-                                            draw_top=self.scroll.value != 0, draw_bottom=self.scroll.value > self.scroll.limit):
+            with ui_bars.clip_scroll_region(surface, self.scroll.content_rect):
                 for index, (name, detail) in enumerate(self.release_row_surfaces):
                     y = self.panel_rect.y + self.ROW_TOP + index * self.ROW_HEIGHT + self.scroll.value
                     surface.blit(name, (self.panel_rect.x + 20, y + 3))

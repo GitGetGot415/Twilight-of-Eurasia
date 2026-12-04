@@ -91,14 +91,6 @@ class MapView(tk.Canvas):
         self.origin_x, self.origin_y = map_x - x / self.zoom, map_y - y / self.zoom
         self.request_render()
 
-    def center_on(self, index):
-        ys, xs = np.nonzero(self.world.areas == index)
-        if not len(xs):
-            return
-        self.origin_x = xs.mean() - self.winfo_width() / 2 / self.zoom
-        self.origin_y = ys.mean() - self.winfo_height() / 2 / self.zoom
-        self.request_render()
-
     def pan_by(self, dx, dy):
         self.origin_x += dx / self.zoom
         self.origin_y += dy / self.zoom

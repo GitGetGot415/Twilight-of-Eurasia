@@ -5,8 +5,7 @@ from ui.navigation.screen import DockedPanelScreen, ScreenLayer
 from ui.panels import dock
 import data.constants as c
 from ui.widgets import ui_elements
-from ui.widgets.ui_elements import (Button, draw_cost_string, draw_combat_stats, draw_bombardment_stats,
-                                    make_choice_button)
+from ui.widgets.ui_elements import Button, draw_cost_string, draw_combat_stats, make_choice_button
 from ui.rendering.font_manager import fonts
 from ui.rendering import symbol_loader
 from data import queries, research_display
@@ -283,8 +282,6 @@ class ResearchDetailsScreen(ModalScreen):
     def _action(self):
         """The (label, color, callback) of the action button, or None."""
         research = self.research
-        if research.picking_node:
-            return "Select Level", "blue", self.select_level
         if not research.can_edit:
             # The one slot the action button lives in, so an onlooker has no
             # route to start or pause research at all rather than a
@@ -314,11 +311,6 @@ class ResearchDetailsScreen(ModalScreen):
 
     def start_research(self):
         self.research.start_or_resume_research(self.node["tech_key"])
-        self.exit_screen()
-
-    def select_level(self):
-        self.research.selected_node = (self.node["tech_key"], self.node["level"])
-        self.research.exit_screen()
         self.exit_screen()
 
     def pause_research(self):
@@ -383,14 +375,6 @@ class ResearchDetailsScreen(ModalScreen):
                 )
                 y_off += self.modal_body_line_step
 
-                if 'bombard_attack' in s:
-                    draw_bombardment_stats(
-                        surface, font_small,
-                        s.get('bombard_attack', 0), s.get('bombard_range', 0),
-                        text_x, y_off, (200, 200, 200)
-                    )
-                    y_off += self.modal_body_line_step
-
                 cost_label = font_small.render("Cost:   ", True, (200, 200, 200))
                 surface.blit(cost_label, (text_x, y_off))
                 draw_cost_string(
@@ -411,8 +395,6 @@ class Research_Screen(DockedPanelScreen):
     STATE = "RESEARCH"
     MENU_BUTTON = "btn_gp_rd"
     PANEL_WIDTH = PANEL_WIDTH
-    picking_node = False
-    initial_node = None
 
     def __init__(self):
         super().__init__()
@@ -486,8 +468,7 @@ class Research_Screen(DockedPanelScreen):
         """Dynamically positions nodes based on their associated year."""
         # Keep JSON category order for scenario content.
         self.categories = list(dict.fromkeys(data["category"] for data in self.tech_tree.values()))
-        if not self.picking_node:
-            self.categories.append("COMPLETED")
+        self.categories.append("COMPLETED")
         self.tech_years = {}
         for tech_key, data in self.tech_tree.items():
             years = data.get("years", [1900] * data["max_lvl"])
@@ -664,8 +645,7 @@ class Research_Screen(DockedPanelScreen):
 
     def start_research(self, map_ref):
         self.open_panel(map_ref)
-        # Picker modes are display state. Old saves and direct callers default to View.
-        self.spectator_research_mode = "VIEW" if self.picking_node else map_ref.viewing_research_mode
+        self.spectator_research_mode = map_ref.viewing_research_mode
         self.done = False
         self.next_state = None
         self.research_edit_token = object()
@@ -708,7 +688,7 @@ class Research_Screen(DockedPanelScreen):
         # "is the subject a real nation" rather than "is the player not None":
         # the literal "Spectator" is not a key in nation_data, which is what
         # used to make this screen unreachable for them at all.
-        if not self.map_screen or (not self.picking_node and self.subject not in self.map_screen.world.nation_data):
+        if not self.map_screen or self.subject not in self.map_screen.world.nation_data:
             return
         player_data = self.subject_data
         res_levels = player_data.setdefault("research", {})
@@ -834,9 +814,7 @@ class Research_Screen(DockedPanelScreen):
 
             btn.base_x = base_x
             btn.is_tech_node = True
-            if self.picking_node:
-                btn.is_selected = self.initial_node == (tech_key, lvl)
-            
+
             self.elements.append(btn)
 
     def check_requirements(self, res_levels, reqs, target_lvl=1):
@@ -1185,7 +1163,7 @@ class Research_Screen(DockedPanelScreen):
             self.scroll_x = max(self.min_scroll_x, min(self.scroll_x, self.max_scroll_x))
 
     def additional_draw(self, surface):
-        if not self.map_screen or (not self.picking_node and self.subject not in self.map_screen.world.nation_data):
+        if not self.map_screen or self.subject not in self.map_screen.world.nation_data:
             return
         
         if self.header_output_rect is not None:
@@ -1194,8 +1172,7 @@ class Research_Screen(DockedPanelScreen):
         if self.current_category == "COMPLETED":
             self.render_completed_text_list(surface)
         else:
-            if not self.picking_node:
-                self.draw_slots(surface)
+            self.draw_slots(surface)
             self.draw_timeline_axis(surface)
             self.draw_connections(surface)
 

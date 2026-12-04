@@ -11,19 +11,13 @@ WATER_MAPPING = {
 
 # Used to check if terrain is water in several movement/combat files
 WATER_TERRAINS = ["ocean", "coastal_sea", "inland_sea", "lakes"]
-OCEAN_TERRAINS = ["ocean", "coastal_sea", "inland_sea"]
 
 # Owner groupings for logic and UI checks
-WATER_NATIONS = ["Ocean", "Lakes"]
 UNPLAYABLE_NATIONS = ["None", "Unclaimed", "The Rot", "Ocean", "Lakes", "Spectator", "GLOBAL_EVENTS", "FACTION_WAR_MAPS"]
 
 # Width and Height
 SCREEN_WIDTH = 1280
 SCREEN_HEIGHT = 720
-
-# --- Text Input Limits ---
-COUNTRY_NAME_MAX_LENGTH = 50
-
 
 # Economy Data
 # Manpower each owned province adds per day, before the conscription slider.
@@ -62,7 +56,6 @@ REINFORCE_PER_DAY = 0.1
 # days per turn is what the game actually does
 # if the days per turn is set to default then it uses the scenario default
 DEFAULT_DAYS_PER_TURN = get_starting_value("game_setup", "base_days_per_turn")
-DAYS_PER_TURN_OPTIONS = ["Default", 5, 10, 15, 30]
 
 CORE_BASE_COST_MANPOWER = 1000
 CORE_SCALING_COST_MANPOWER = 500
@@ -70,8 +63,6 @@ CORE_SCALING_COST_MANPOWER = 500
 CORE_CONSTRUCTION_TURNS = 24
 
 REMOVE_CORE_TURNS = 2
-
-SHOW_FPS = get_starting_value("settings_config.json", "show_fps")
 
 # Show the sky checkerboard's reflection on the ocean. The pattern follows
 # the map camera's position, zoom, and tilt. Disabled by default.
@@ -136,13 +127,6 @@ DISABLE_CORES = get_starting_value("scenario_settings.json", "disable_cores")
 DEFAULT_DISABLE_CORES = get_starting_value("scenario_settings.json", "disable_cores")
 
 # ==========================================
-# DEFAULTS & ASSETS
-# ==========================================
-
-MENU_BOTTOM_TEXT_LINK_COLOR = (150, 200, 255)
-
-
-# ==========================================
 # FORTS
 # ==========================================
 
@@ -182,12 +166,6 @@ TOTAL_UI_HEIGHT = TOP_UI_HEIGHT
 TOP_BAR_UI_CENTER_Y = 10
 
 # ==========================================
-# SETTINGS
-# ==========================================
-
-TARGET_FPS = get_starting_value("settings_config.json", "target_fps")
-
-# ==========================================
 # STARTING GAME RULES & TIMING
 # ==========================================
 
@@ -208,7 +186,7 @@ FACTION_RESEARCH_BONUS_CAP = 0.50
 DEFAULT_EQUIPMENT_YEAR = 1992
 
 # Save these year lists so inserted equipment stages preserve completed research.
-DATED_UNIT_RESEARCH_TRACKS = ("infantry_type", "cavalry", "militia", "artillery")
+DATED_UNIT_RESEARCH_TRACKS = ("infantry_type", "cavalry", "militia")
 
 # ==========================================
 # TRUCES
@@ -374,9 +352,8 @@ PANEL_THEME_INFO    = (MODAL_BG, UI_ACCENT_BLUE, 2)      # showing state: puppet
 PANEL_THEME_EDIT    = (MODAL_BG, (255, 152, 0), 2)       # editing scenario data: research, date
 PANEL_THEME_SPECIAL = (MODAL_BG, (150, 100, 250), 2)     # brushes and personality tuning
 
-# The same two themes for panels that sit over the live map and want it to
+# The info theme for panels that sit over the live map and want it to
 # stay half-visible behind them -- the alpha is the point, not decoration.
-PANEL_THEME_CONFIRM_OVER_MAP = ((30, 40, 30, 230), PANEL_THEME_CONFIRM[1], 3)
 PANEL_THEME_INFO_OVER_MAP    = ((*HUD_PANEL_BG, 230), UI_ACCENT_BLUE, 2)
 
 # Pixels per wheel notch. Screen.scroll_speed mirrors this; panels that roll
@@ -421,9 +398,6 @@ OCEAN_DARK_BLUE = tuple(get_starting_value("settings_config.json", "ocean_dark_c
 # OCEAN_DARK_BLUE = (5, 10, 20)
 OCEAN_LIGHT_BLUE = tuple(get_starting_value("settings_config.json", "ocean_light_color"))
 # OCEAN_LIGHT_BLUE = (20, 40, 80)
-
-DEFAULT_OCEAN_DARK_BLUE = tuple(get_starting_value("settings_config.json", "ocean_dark_color"))
-DEFAULT_OCEAN_LIGHT_BLUE = tuple(get_starting_value("settings_config.json", "ocean_light_color"))
 
 # ==========================================
 # DEFAULT UNIT STATS (Fallbacks)
@@ -502,30 +476,6 @@ DEFENSE_AT_ZERO_HEALTH = get_starting_value("scenario_settings.json", "defense_a
 DEFAULT_DEFENSE_AT_ZERO_HEALTH = DEFENSE_AT_ZERO_HEALTH
 
 # ==========================================
-# BOMBARDMENT
-# ==========================================
-
-# Base unit classes allowed to fire on a nearby tile instead of moving, mapped
-# to how many tiles their shells reach (1 = directly adjacent only).
-# Matched against queries.get_base_unit_name, so every level of the family counts.
-BOMBARDMENT_UNITS = {
-    "Artillery": 1,
-    "Heavy Artillery": 1,
-    "WW1 Railroad Gun": 2,
-    "WW2 Railroad Gun": 2,
-    "Landkreuzer P.1000 Ratte": 2,
-    "Landkreuzer P.1500 Monster": 2,
-    "Railgun": 3,
-    "Dreadnought": 1,
-    "Battleship": 1,
-    "Aircraft Carrier": 2
-}
-
-# Fallback range for anything that can bombard without a listed range.
-DEFAULT_BOMBARDMENT_RANGE = 1
-
-
-# ==========================================
 # CONVOY & TRUCK LOGIC
 # ==========================================
 
@@ -551,56 +501,18 @@ MAX_REMOVE_CORE_TURNS = 9
 # Orders that span more than one turn and are therefore a standing commitment,
 # not a plan to be re-derived. The AI wipes its units' orders every turn so it
 # can rethink its movement; these are the ones it must NOT wipe, or the order
-# is destroyed before the turn processor ever sees it.
+# is destroyed before the turn processor ever sees it. A unit doing any of
+# these cannot also move.
 MULTI_TURN_ORDER_TYPES = ("CONVERT", "DISBAND", "UPGRADE")
-# The above plus bombardment, which occupies the unit's turn even though it
-# resolves within it. A unit doing any of these cannot also move.
-ORDERS_BLOCKING_MOVEMENT = MULTI_TURN_ORDER_TYPES + ("BOMBARD",)
 
 # ==========================================
-# OVERLAY ICONS & SCALES
+# VEHICLE INFANTRY RESEARCH
 # ==========================================
 
-
-ICON_BOMBARDMENT = "Bombardment Arrows"
-ICON_BOMBARDMENT_LONG = "Long Range Bombardment Arrows"
-ICON_BOMBARDMENT_VERY_LONG = "Very Long Range Bombardment Arrows"
-
-# Barrage sprite keyed by the firing unit's range. The highest key at or below
-# the unit's range wins, so longer-ranged guns added later reuse the long art.
-BOMBARDMENT_ARROW_ICONS = {
-    1: ICON_BOMBARDMENT,
-    2: ICON_BOMBARDMENT_LONG,
-    3: ICON_BOMBARDMENT_VERY_LONG
-}
-
-
-# Base unit classes that belong to the TANKS column despite not having
-# "Tank" or "Armored Car" in their name (see queries.get_ordered_unit_groups).
-TANK_GROUP_EXTRAS = [
-    "WW1 Railroad Gun",
-    "WW2 Railroad Gun",
-    "Landkreuzer P.1000 Ratte",
-    "Landkreuzer P.1500 Monster",
-    "Railgun"
-]
-
-# Unit classes whose research key isn't just their lowercased name (see
-# queries.get_unit_tech_key). The "Type" suffix is part of the unit name only.
-# "heavy_artillery" rides the plain "artillery" tech instead of a track of its
-# own, so researching Artillery unlocks both variants at the same levels.
-UNIT_TECH_KEY_OVERRIDES = {
-    "predreadnought": "pre-dreadnought",
-    "motorized_infantry_type": "motorized_infantry",
-    "mechanized_infantry_type": "mechanized_infantry",
-    "infantry_fighting_vehicle_type": "infantry_fighting_vehicle",
-    "heavy_artillery": "artillery",
-}
-
-# motorized_infantry/mechanized_infantry/infantry_fighting_vehicle (see
-# UNIT_TECH_KEY_OVERRIDES above) aren't leveled techs of their own - each is
-# unlocked by a one-time "vehicle" tech and then tracks the nation's own
-# infantry_type year exactly (see queries.get_infantry_family_year).
+# motorized_infantry/mechanized_infantry/infantry_fighting_vehicle aren't
+# leveled techs of their own - each is unlocked by a one-time "vehicle" tech
+# and then tracks the nation's own infantry_type year exactly (see
+# queries.get_infantry_family_year).
 VEHICLE_INFANTRY_GATES = {
     "motorized_infantry": "trucks",
     "mechanized_infantry": "armored_personnel_carriers",
@@ -620,12 +532,11 @@ ICON_HEALTH = "Heart"
 # AI & SPECTATOR CONFIGURATION
 # ==========================================
 
-# What a spectator is allowed to change, as opposed to merely watch. All three
+# What a spectator is allowed to change, as opposed to merely watch. Both
 # default to True, which is what a spectator could already do before the
 # switches existed; turn one off to make that screen read-only for them.
 SPECTATOR_CAN_EDIT_PRODUCTION = True
 SPECTATOR_CAN_EDIT_RESEARCH = True
-SPECTATOR_CAN_EDIT_APPEARANCE = True
 
 
 # ==========================================
@@ -636,36 +547,6 @@ TURNS_TO_WAIT_BEFORE_WAR = get_starting_value("scenario_settings.json", "turns_t
 AI_WAR_DECLARATION_CHANCE = get_starting_value("scenario_settings.json", "ai_war_declaration_chance") # Chance to declare war when conditions are met
 
 AI_BORDER_DISTRACTION_MULTIPLIER = 0.5 # Multiplier for border units actively engaged in combat with a third party
-
-# ==========================================
-# AI RECRUITMENT PREFERENCES
-# ==========================================
-
-# Fallbacks only. map_logic/ai/ai_unit_eval.py scores every unit the nation can
-# actually build from its stats, so a change to unit_data.json changes what the AI
-# builds without anyone editing a list here. queries.get_best_offensive_unit and
-# get_best_naval_unit read these lists only for a nation with no research to score.
-#
-# For the record, what they used to do: get_best_preferred_unit walks them in
-# REVERSE, so the last entry won. That meant the AI always reached for Main
-# Battle Tanks and Destroyers the moment it had a single level of either,
-# whatever they cost, and never built Heavy Tanks, Super Heavy Tanks, Artillery,
-# Submarines or Carriers at all -- three of those aren't even on the lists.
-AI_OFFENSIVE_UNIT_PREFERENCE = [
-    "Cavalry",
-    "WW1 Armored Car",
-    "WW1 Tank",
-    "Light Tank",
-    "Medium Tank",
-    "Main Battle Tank"
-]
-
-AI_NAVAL_UNIT_PREFERENCE = [
-    "Dreadnought",
-    "Battleship",
-    "Destroyer",
-    # "Aircraft Carrier"
-]
 
 # ==========================================
 # AI UNIT VALUATION (map_logic/ai/ai_unit_eval.py)
@@ -773,8 +654,6 @@ DEFAULT_SAVES_DIR = get_starting_value("settings_config.json", "saves_dir")
 DEFAULT_SCENARIOS_CUSTOM_DIR = get_starting_value("settings_config.json", "custom_scenarios_dir")
 
 SAVES_DIR = DEFAULT_SAVES_DIR
-SCENARIOS_HISTORICAL_DIR = "scenarios/historical"
-SCENARIOS_ALTERNATE_DIR = "scenarios/alternate"
 SCENARIOS_CUSTOM_DIR = DEFAULT_SCENARIOS_CUSTOM_DIR
 
 # Default Map Assets

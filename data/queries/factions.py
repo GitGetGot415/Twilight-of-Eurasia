@@ -184,13 +184,6 @@ def set_country_faction(nation_data, country, faction):
     set_membership(nation_data, country, faction)
 
 
-def get_country_faction_id(context, country):
-    if records_for(context) is None:
-        name = get_country_faction(country, context)
-        return faction_records.legacy_identity(name) if name else None
-    return world_for(context).faction_membership.get(country)
-
-
 def set_faction_leadership(nation_data, country, is_leader):
     set_leadership(nation_data, country, is_leader)
 

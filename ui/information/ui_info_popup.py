@@ -13,9 +13,6 @@ from ui.widgets.ui_elements import draw_pixel_panel
 
 DIPLOMATIC_INFO_TITLE = "Diplomatic Info"
 
-# How fast the mouse wheel scrolls the Diplomatic Info body
-DIPLOMATIC_SCROLL_STEP = c.SCROLL_STEP
-
 # The opinion rows sit in the docked panel's Country tab, under its header.
 RELATION_ROW_RECTS = dock.RELATION_ROW_RECTS
 RELATION_DROPDOWN_WIDTH = 264
@@ -193,8 +190,7 @@ def draw_diplomatic_info(map_screen, surface, owner, dip_rect, *, summary=None):
         body_top = body_rect.y
         y_offset = body_top - scroll_offset
 
-        with ui_bars.clip_scroll_region(surface, body_rect,
-                                        draw_top=scroll_offset != 0, draw_bottom=scroll_offset < scroll_max):
+        with ui_bars.clip_scroll_region(surface, body_rect):
             # Guarantees are the first diplomatic fact: they decide who joins
             # a new war before factions or access do.
             protected = guarantees.guaranteed_targets(owner, map_screen.world.nation_data)

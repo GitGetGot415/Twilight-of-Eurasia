@@ -43,7 +43,7 @@ class AIWorld:
         #: (get_neighboring_nations drops them, so this must too).
         self.neighbors = collections.defaultdict(set)
         #: frozenset({a, b}) -> set of province ids forming their shared front.
-        #: Both sides of the border, matching get_border_strength's zone.
+        #: Both sides of the border, the zone border_strength measures.
         self.border_tiles = collections.defaultdict(set)
         #: (holder, corer) -> how many of holder's provinces are corer's cores.
         #: Unfiltered: get_relation_score's dispute penalty counts every owner,
@@ -105,7 +105,7 @@ class AIWorld:
                 if not n_owner or n_owner == owner:
                     continue
 
-                # Both sides of the adjacency, matching get_border_strength's zone.
+                # Both sides of the adjacency, the zone border_strength measures.
                 pair = frozenset((owner, n_owner))
                 self.border_tiles[pair].add(prov_id)
                 self.border_tiles[pair].add(n_id)
@@ -119,11 +119,11 @@ class AIWorld:
     # ------------------------------------------------------------------
 
     def military(self, nation):
-        """queries.get_military_strength, totalled for every nation in one sweep."""
+        """A nation's summed unit strength, totalled for every nation in one sweep."""
         return self._military.get(nation, 0)
 
     def alliance_strength(self, nation):
-        """queries.get_alliance_military_strength."""
+        """Combined military strength of a nation, its faction, and its imperial family."""
         cached = self._alliance.get(nation)
         if cached is None:
             cached = sum(self.military(member)
@@ -140,7 +140,7 @@ class AIWorld:
         return cached
 
     def border_strength(self, nation_a, nation_b):
-        """queries.get_border_strength -- (a's strength, b's strength) on their shared front.
+        """(a's strength, b's strength) on their shared front.
 
         Both sides are measured over the same tile set, friendlies included,
         capped at combat width per tile, with anyone already fighting a third

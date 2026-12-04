@@ -10,7 +10,6 @@ from map_logic.system32 import combat_forecast
 
 APPLY_TILT_TO_ARROWS = True # Whether the tilt compresses movement arrows
 APPLY_TILT_TO_STATUS_ICONS = True # Whether the tilt compresses training, disbanding, and construction icons
-# Scale of the barrage sprite drawn between the gun and its target.
 ICON_TRAINING = "Training"
 ICON_CONSTRUCTION = "Hammer"
 ICON_DISBANDING = "Disbanding"
@@ -47,8 +46,8 @@ class _UnitRenderIndex:
     """Cache provinces with units or matching training queues for map rendering.
 
     The game state remains the province/unit dictionaries.  This index only
-    stores references into that state plus compact NumPy arrays for province
-    centers and unit counts.  Building it at a presentation boundary avoids
+    stores references into that state plus a compact NumPy array of province
+    centers.  Building it at a presentation boundary avoids
     repeatedly walking every empty province and lets viewport culling happen
     in one vectorized operation before the per-stack drawing code runs.
     """
@@ -63,7 +62,6 @@ class _UnitRenderIndex:
         occupied = []
         records = []
         centers = []
-        counts = []
         self.view_units_by_province = {}
         self.training_province_object_ids = set()
         self.stack_keys = {}
@@ -87,7 +85,6 @@ class _UnitRenderIndex:
             self.view_units_by_province[id(province)] = view_units
             view_records.extend((unit, province) for unit in view_units)
             centers.append(province.get("center", (0.0, 0.0)))
-            counts.append(len(units))
 
         self.occupied_provinces = tuple(occupied)
         self.records = tuple(records)
@@ -108,8 +105,6 @@ class _UnitRenderIndex:
             self.centers = np.empty((0, 2), dtype=np.float64)
         else:
             self.centers = self.centers.reshape((-1, 2))
-        self.unit_counts = np.asarray(counts, dtype=np.int32)
-        self.total_units = int(self.unit_counts.sum(dtype=np.int64))
 
     def organized_unit_object_ids(self, map_screen):
         """The viewer's units that belong to an army. Army edits invalidate
@@ -601,27 +596,6 @@ def status_icon(map_screen, name):
     return map_utils.apply_tilt(icon, map_screen.camera.tilt_factor, APPLY_TILT_TO_STATUS_ICONS)
 
 
-def draw_map_highlight(surface, map_screen, pid, color, base_radius=10, inset=0, is_justifying=False):
-    """Draws a highlighted ellipse over a province for diplomatic or contextual screens."""
-    prov = map_screen.world.id_to_province.get(pid)
-    if not prov: return
-    for offset in [0, -map_screen.world.map_w, map_screen.world.map_w]:
-        sx, sy = queries.world_to_screen(prov["center"], map_screen, offset)
-        if -100 < sx < c.SCREEN_WIDTH + 100:
-            radius_x = max(2, int(base_radius * map_screen.camera.zoom))
-            
-            if is_justifying:
-                radius_x = max(1, int(radius_x * 0.6))
-            if inset > 0:
-                radius_x = max(1, radius_x - (inset * max(1, int(1.5 * map_screen.camera.zoom))))
-                
-            radius_y = int(radius_x * map_screen.camera.tilt_factor) if c.APPLY_TILT_TO_OVERLAYS else radius_x
-            
-            ellipse_surf = pygame.Surface((radius_x*2, radius_y*2), pygame.SRCALPHA)
-            pygame.draw.ellipse(ellipse_surf, (*color, 150), ellipse_surf.get_rect())
-            surface.blit(ellipse_surf, (int(sx) - radius_x, int(sy) - radius_y))
-            pygame.draw.ellipse(surface, color, pygame.Rect(int(sx) - radius_x, int(sy) - radius_y, radius_x*2, radius_y*2), max(2, int(2*map_screen.camera.zoom)))
-
 def draw_movement_path(surface, map_screen, start_province, path_ids, color=(255, 255, 0), alpha=255, force_visible=False,
                        progress=0.0):
     """Draws a multi-segment path with lines underneath circles and a triangle at the end.
@@ -828,18 +802,13 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
     for province, culled_sx, culled_sy in render_candidates:
         
         # --- FOG OF WAR VISIBILITY CHECK ---
-        is_vis = True
         is_partial = False
-        if map_screen.visible_provinces is not None:
-            if province["id"] in map_screen.visible_provinces:
-                is_vis = True
-            elif map_screen.partial_visible_provinces is not None and province["id"] in map_screen.partial_visible_provinces:
-                is_vis = False
+        if map_screen.visible_provinces is not None and province["id"] not in map_screen.visible_provinces:
+            if map_screen.partial_visible_provinces is not None and province["id"] in map_screen.partial_visible_provinces:
                 is_partial = True
             else:
                 fog_strength = map_screen.world.scenario_settings.get("fog_of_war_strength", c.DEFAULT_FOG_OF_WAR_STRENGTH)
                 if fog_strength == "lite":
-                    is_vis = False
                     is_partial = True
                 else:
                     continue # Completely hidden
@@ -1028,7 +997,7 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
         draw_compact_army_groups(map_screen, surface, compact_groups)
 
     # Map rendering passes draw_combat=False and paints these after movement
-    # and bombardment arrows. Direct callers retain the old self-contained
+    # arrows. Direct callers retain the old self-contained
     # behavior by leaving draw_combat at its default.
     if draw_combat and map_screen.secondary_mode == "UNITS":
         draw_combat_bubbles(map_screen, surface, combat_records)

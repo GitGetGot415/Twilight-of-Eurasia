@@ -81,12 +81,6 @@ def _variable_matches(world, _country, variable, value, operator):
     return record is not None and scenario_rules.compare_script_variable(record, operator, value)
 
 
-def condition_operators(world, variable=None):
-    if variable is None:
-        return scenario_rules.COMPARISON_OPERATORS
-    return scenario_rules.variable_operators(scenario_rules.script_variable(world, variable))
-
-
 def parse_date(value):
     try:
         year, month, day = map(int, value.split("-"))

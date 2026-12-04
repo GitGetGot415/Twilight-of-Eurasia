@@ -39,8 +39,6 @@ class ListSelectScreen(ModalScreen):
         self.background_draw = background_draw
         self.selected_value = selected_value
         self.search_text = ""
-        # Set by tapping the search box. See search_active.
-        self.search_focused = False
         self.search_rect = pygame.Rect(self.panel_rect.x + 20, self.panel_rect.y + self.SEARCH_BOX_Y,
                                        self.panel_rect.width - 40, self.SEARCH_BOX_HEIGHT)
         self.visible_items = self.items
@@ -140,9 +138,6 @@ class ListSelectScreen(ModalScreen):
             self.refresh_ui()
 
     def additional_events(self, event):
-        # Before the list scroll, which consumes the press that starts a drag.
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            self.search_focused = self.search_rect.collidepoint(event.pos)
         if self.handle_list_scroll(event, content=True):
             return
         if event.type == pygame.KEYDOWN and self.search_active:

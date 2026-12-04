@@ -10,19 +10,6 @@ from data.queries.economy import get_conscription_rate, get_country_damage_multi
 from data import queries
 
 
-def get_nation_provinces_and_units(nation, map_data):
-    """Returns a tuple of (list_of_provinces, list_of_units) owned by the nation."""
-    owned_provs = []
-    owned_units = []
-    for prov in map_data.values():
-        if prov.get("owner") == nation:
-            owned_provs.append(prov)
-        for unit in prov.get("units", []):
-            if unit.get("owner") == nation:
-                owned_units.append((unit, prov))
-    return owned_provs, owned_units
-
-
 def shares_country_economy(viewer, country_id, nation_data):
     """Share economics with the same country, faction members, and direct subjects or masters."""
     if (viewer not in nation_data or country_id not in nation_data

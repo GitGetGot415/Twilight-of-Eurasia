@@ -10,8 +10,7 @@ forecast (combat_forecast).
 The Orders screen owns a compact unit-command panel on the left and this panel
 fills the clear space beside it when opened. A ModalScreen rather than a
 registered state, because it is an inspector rather than a mode -- see the class
-docstring. Orders stays one step away, so bombardment and retreat stay reachable
-mid-battle.
+docstring. Orders stays one step away, so retreat stays reachable mid-battle.
 """
 
 import pygame
@@ -27,8 +26,7 @@ from ui.navigation.modal_screen import ModalScreen
 from ui.background_styles import BATTLE_CARD_COLORS, COMBAT_PANEL_STYLES, battle_card_color
 from ui import dialogs
 from ui.widgets.ui_elements import (
-    draw_pixel_panel, draw_wrapped_icon_row, get_combat_stat_entries,
-    get_bombardment_stat_entries, make_info_button,
+    draw_pixel_panel, draw_wrapped_icon_row, get_combat_stat_entries, make_info_button,
 )
 from ui.widgets.text_utils import wrap_text
 
@@ -51,8 +49,6 @@ COL_GAP = 10
 HEADER_H = 26
 SCROLLBAR_W = 15
 SCROLLBAR_GAP = 4
-UNIT_ICON_GAP = 4
-UNIT_ICON_PADDING = 6
 UNIT_ICON_SIZE = 48
 COLOR_HELP_BUTTON_TOP = 8
 
@@ -130,8 +126,6 @@ class Battle_Screen(ModalScreen):
             row["entries"] = get_combat_stat_entries(
                 row["attack"], row["defense"], int(unit.get("health", 0)),
                 row["speed"], labeled=False, defense_bonus=row["fort"])
-            if row["bombard"] is not None:
-                row["entries"].extend(get_bombardment_stat_entries(*row["bombard"], labeled=False))
             self.combat_row_data[id(unit)] = row
 
     def battle_units(self):
@@ -185,7 +179,7 @@ class Battle_Screen(ModalScreen):
         return map_input.orders_state(self.map_screen)
 
     def go_to_orders(self):
-        """Bombard and retreat live in Orders, and both matter mid-battle."""
+        """Retreat lives in Orders, and it matters mid-battle."""
         if self.embedded:
             self.exit_screen()
             return

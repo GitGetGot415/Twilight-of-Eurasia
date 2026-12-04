@@ -6,18 +6,12 @@ import data.constants as c
 from data import queries
 from ui.bars import ui_bars
 from ui.panels import dock
-from ui.widgets.ui_elements import draw_bombardment_stats, draw_combat_stats
+from ui.widgets.ui_elements import draw_combat_stats
 from ui.widgets import flag_icons
 from map_logic.actions import production_actions
 from map_logic.system32 import combat_rules
 
 TERRAINS_DIR = "assets/terrains"
-
-# Small inline flag icon used in the garrison list, matching the FLAG_SIZE aspect ratio
-GARRISON_FLAG_SIZE = flag_icons.ROW_FLAG_SIZE
-
-# How fast the mouse wheel scrolls the Buildings/Garrison area
-SIDEBAR_SCROLL_STEP = c.SCROLL_STEP
 
 # ==========================================
 # LAYOUT
@@ -46,10 +40,8 @@ class _ProvinceSidebar:
     administration: dict
 
 
-def unit_roster_row(profile, province, nation_data, is_combat, *, library=None):
+def unit_roster_row(profile, province, nation_data, is_combat):
     """Presentation numbers derived from the shared damage/defense rules."""
-    library = queries.get_unit_library(nation_data) if library is None else library
-    stats = library.get(profile.get("type", ""), {})
     damage = combat_rules.effective_damage_multiplier(profile, nation_data, province=province if is_combat else None)
     defense = combat_rules.defense_multiplier(profile, nation_data) if is_combat else 1
     return {
@@ -59,9 +51,6 @@ def unit_roster_row(profile, province, nation_data, is_combat, *, library=None):
         "speed": queries.unit_movement_speed(profile),
         "fort": queries.get_fort_defense_bonus(
             province, profile, nation_data, combat_active=is_combat),
-        "bombard": (profile.get("bombard_attack", stats.get("bombard_attack", 0)) * damage,
-                     profile.get("bombard_range", stats.get("bombard_range", 0)))
-                   if "bombard_attack" in stats else None,
     }
 
 
@@ -73,11 +62,10 @@ def prepare_unit_roster(map_screen, province):
     battle = (combat_rules.sea_battle(province, nation_data, units) if queries.is_water_province(province)
               else combat_rules.battle_at(map_screen, province))
     rows = {}
-    library = queries.get_unit_library(map_screen)
     # A land battle's attackers stand in the provinces next door.
     fighters = [unit for side in battle.sides for unit in side.front + side.reserve] if battle else []
     for unit in units + fighters:
-        rows[id(unit)] = unit_roster_row(unit, province, nation_data, battle is not None, library=library)
+        rows[id(unit)] = unit_roster_row(unit, province, nation_data, battle is not None)
     # Standalone UI fixtures may not have Map's presentation cache yet.
     cache = map_screen._unit_roster_cache
     if cache is None:
@@ -167,13 +155,11 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
                 row = rows[id(u)]
                 profile = row["profile"]
                 u_name = queries.get_condensed_unit_name(profile.get("type", "Unit"))
-                has_bombard = row["bombard"] is not None
-                row_height = 20 + (18 if has_bombard else 0)
 
                 in_front = id(u) in engaged_ids
                 if in_front:
                     highlight_w = right_edge - (text_x + 5) - 10
-                    ui_bars.draw_translucent_panel(surface, pygame.Rect(text_x + 5, current_y - 1, highlight_w, row_height),
+                    ui_bars.draw_translucent_panel(surface, pygame.Rect(text_x + 5, current_y - 1, highlight_w, 20),
                                                    (*c.COLOR_SUCCESS_GREEN, 55))
 
                 row_x = text_x + 10
@@ -199,15 +185,6 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
                 )
 
                 current_y += 20
-
-                # Bombardment stats on their own indented line, only for units that can bombard
-                if has_bombard:
-                    draw_bombardment_stats(
-                        surface, map_screen.small_font,
-                        *row["bombard"],
-                        text_x + 20, current_y, (200, 200, 200), base_text="", labeled=False
-                    )
-                    current_y += 18
 
             current_y += 10
 
@@ -274,15 +251,6 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
             )
 
             current_y += 20
-
-            # Bombardment stats on their own indented line, only for units that can bombard
-            if row["bombard"] is not None:
-                draw_bombardment_stats(
-                    surface, map_screen.small_font,
-                    *row["bombard"],
-                    text_x + 15, current_y, (200, 200, 200), base_text="", labeled=False
-                )
-                current_y += 18
 
     return current_y
 

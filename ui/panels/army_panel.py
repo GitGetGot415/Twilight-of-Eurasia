@@ -8,7 +8,7 @@ import pygame
 
 import data.constants as c
 from data import queries
-from ui.background_styles import ARMY_EDITOR_STYLES, ARMY_BUTTON_STYLES, EDITOR_BG
+from ui.background_styles import ARMY_EDITOR_STYLES, ARMY_BUTTON_STYLES
 from ui.dialogs import ask_string, pickers
 from ui.dialogs.list_select_screen import ListSelectScreen
 from ui.information import tooltip
@@ -649,7 +649,6 @@ def _layout(map_screen, show_create=False, orders_screen=None):
     scroll = map_screen.scroll_state("army_panel")
     scroll.limit = min(0, bar.width - 2 * BAR_PAD - content_width)
     scroll.value = max(scroll.limit, min(0, scroll.value))
-    map_screen.army_panel_rect = bar
     return bar, armies
 
 

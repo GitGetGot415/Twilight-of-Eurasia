@@ -1,9 +1,8 @@
-"""Unit instances: stats refresh, owner changes, health loss, bombardment, view filters, and settings families."""
+"""Unit instances: stats refresh, owner changes, health loss, view filters, and settings families."""
 
 
 import data.constants as c
 from data.queries.unit_info import (
-    get_bombardment_range,
     get_formatted_division_name,
     get_ordinal,
     is_naval_unit,
@@ -49,46 +48,10 @@ def get_stored_unit_family(unit):
     return queries.get_base_item_name(unit_type)
 
 
-def remove_units_of_families(province, families, *, excluded_types=()):
+def remove_units_of_families(province, families):
     """Exclude unavailable units, including any payload carried by a transport."""
     province["units"] = [unit for unit in province.get("units", [])
-                         if get_base_unit_type(unit) not in excluded_types and get_stored_unit_family(unit) not in families]
-
-
-def can_bombard(unit_type, *, context=None):
-    """Returns True if this unit class can shell a nearby tile instead of moving."""
-    return get_bombardment_range(unit_type, context=context) > 0
-
-
-def get_bombardment_arrow_icon(bomb_range):
-    """Picks the barrage sprite matching a gun's reach (long guns get their own art)."""
-    icons = c.BOMBARDMENT_ARROW_ICONS
-    eligible = [r for r in icons if r <= bomb_range]
-    return icons[max(eligible)] if eligible else icons[min(icons)]
-
-
-def get_bombardment_targets(province, id_to_province, max_range=None):
-    """Returns the set of province ids a gun sitting on this tile can shell."""
-    if max_range is None:
-        max_range = c.DEFAULT_BOMBARDMENT_RANGE
-
-    in_range = set()
-    visited = {province["id"]}
-    frontier = [province["id"]]
-
-    for _ in range(max(0, max_range)):
-        next_frontier = []
-        for pid in frontier:
-            prov = id_to_province.get(pid)
-            if not prov: continue
-            for n_id in prov.get("neighbors", []):
-                if n_id in visited: continue
-                visited.add(n_id)
-                next_frontier.append(n_id)
-                in_range.add(n_id)
-        frontier = next_frontier
-
-    return in_range
+                         if get_stored_unit_family(unit) not in families]
 
 
 def generate_unit_custom_name(unit, unit_counters, *, context=None):
@@ -277,11 +240,6 @@ def apply_library_stats(unit, unit_library, nation_data=None):
         unit["health"] = values["max_health"] * unit["health"] / max(1, old_max or 1)
     unit.update(values)
     return True
-
-
-def has_units_in_province(nation, province):
-    """Returns True if the given nation has any units in the target province."""
-    return any(u.get("owner") == nation for u in province.get("units", []))
 
 
 def get_best_unit(units, sort_keys):

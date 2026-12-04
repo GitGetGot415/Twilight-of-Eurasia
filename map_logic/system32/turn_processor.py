@@ -12,7 +12,6 @@ from map_logic.system32 import (
     hour_processor,
     fronts,
 )
-from map_logic.system32.time_handler import HOURS_PER_DAY
 from map_logic import focus_trees
 import data.constants as c
 from data import queries
@@ -68,14 +67,6 @@ def _resolve_hour(context):
     finally:
         world_state.front_owner_changes = None
         fronts.update_ownership(world_state, changes)
-
-
-async def run_rest_of_day(context):
-    """The hours left in the day, then the day itself. For running many days at once."""
-    time_manager = world_for(context).time_manager
-    while time_manager.hour < HOURS_PER_DAY - 1 and not time_manager.campaign_ended:
-        run_hour(context)
-    await run_day(context)
 
 
 async def run_day(context):

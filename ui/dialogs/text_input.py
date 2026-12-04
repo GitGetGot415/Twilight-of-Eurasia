@@ -2,7 +2,7 @@ import pygame
 import data.constants as c
 from ui.rendering.font_manager import fonts
 from ui.dialogs.base import DialogScreen, open_dialog
-from ui.widgets.ui_elements import TextField, process_text_input, draw_text_input_background
+from ui.widgets.ui_elements import process_text_input, draw_text_input_background
 
 
 # What makes the entry box read as "type here": a gold border, a hint while it is
@@ -110,87 +110,14 @@ class _TextInputModal(_BaseTextInputModal):
         self._draw_error(surface, self.input_rect.y - 14)
 
 
-class _MultilineTextInputModal(_BaseTextInputModal):
-    """Multi-line wrapped text input modal matching the LLM behavior field."""
-
-    BOX_MAX_W = 560
-    BOX_MIN_H = 260
-    BOX_CHROME_H = 170
-    FIELD_HEIGHT = 170
-    FIELD_MARGIN_X = 30
-
-    def __init__(self, surface, title, message, initial_text, is_valid_char, max_length, validate):
-        super().__init__(surface, title, message, initial_text, validate, extra_h=self.FIELD_HEIGHT)
-        field_w = self.panel_rect.width - 2 * self.FIELD_MARGIN_X
-        field_y = self.panel_rect.bottom - 75 - self.FIELD_HEIGHT
-        self.field = TextField(self.panel_rect.x + self.FIELD_MARGIN_X, field_y, field_w, self.FIELD_HEIGHT,
-                               self.text, max_length=max_length, on_change=self._set_text,
-                               on_submit=self._submit, font_preset="small", wrap=True)
-        if is_valid_char is not None:
-            self.field._valid_char = is_valid_char
-        self.field.active = True
-        self.elements.append(self.field)
-
-        button_y = self.panel_rect.bottom - 55
-        self.clear_rect = pygame.Rect(self.panel_rect.x + self.FIELD_MARGIN_X, button_y, 80, 40)
-        self.ok_rect = pygame.Rect(self.panel_rect.right - self.FIELD_MARGIN_X - 250, button_y, 120, 40)
-        self.cancel_rect = pygame.Rect(self.panel_rect.right - self.FIELD_MARGIN_X - 120, button_y, 120, 40)
-        self.clear_button = self.add_button(self.clear_rect, "Clear", *CLEAR_COLORS[False], self._clear)
-        self.add_button(self.ok_rect, "OK", (0, 150, 0), (0, 190, 0), self._submit)
-        self.add_button(self.cancel_rect, "Cancel", (150, 0, 0), (190, 0, 0), self.cancel)
-        self._set_text(self.text)
-
-    def _clear(self):
-        self.field.set_text("")
-        self.field.active = True
-
-    def _submit(self):
-        super()._submit()
-        if not self.done:
-            self.field.active = True
-
-    def handle_key(self, event):
-        if self.is_cancel_key(event.key):
-            self.cancel()
-        elif event.key == pygame.K_KP_ENTER or (event.key == pygame.K_RETURN and not self.field.active):
-            self._submit()
-
-    def draw_body(self, surface):
-        self.draw_body_lines(surface)
-        self._draw_error(surface, self.field.rect.y - 14)
-
-
 def _run_text_input_dialog(title, message, initial_text, char_allowed, validate, on_result):
-    """Shared single-line text-entry modal used by ask_integer and ask_string.
+    """Single-line text-entry modal used by ask_string.
 
     char_allowed(unicode_char, current_text) -> bool decides which typed characters are accepted.
     validate(text) -> (value, error_message); value is None (with a message) when the text isn't acceptable yet.
     """
     open_dialog(lambda surface: _TextInputModal(surface, title, message, initial_text, char_allowed, validate),
                 on_result)
-
-
-def ask_integer(title, message, on_result, minvalue=None, maxvalue=None, initial=None):
-    """Answers on_result(int) once confirmed, or on_result(None) if cancelled."""
-
-    def char_allowed(ch, current_text):
-        return ch.isdigit() or (ch == "-" and not current_text)
-
-    def validate(text):
-        if not text:
-            return None, "Enter a number."
-        try:
-            value = int(text)
-        except ValueError:
-            return None, "Enter a whole number."
-        if minvalue is not None and value < minvalue:
-            return None, f"Minimum is {minvalue}."
-        if maxvalue is not None and value > maxvalue:
-            return None, f"Maximum is {maxvalue}."
-        return value, ""
-
-    initial_text = str(initial) if initial is not None else ""
-    _run_text_input_dialog(title, message, initial_text, char_allowed, validate, on_result)
 
 
 def _string_validators(allow_empty, is_valid_char, max_length):
@@ -216,12 +143,3 @@ def ask_string(title, message, on_result, initial="", allow_empty=True, is_valid
     """
     char_allowed, validate = _string_validators(allow_empty, is_valid_char, max_length)
     _run_text_input_dialog(title, message, initial, char_allowed, validate, on_result)
-
-
-def ask_multiline_string(title, message, on_result, initial="", allow_empty=True, is_valid_char=None,
-                         max_length=None):
-    """Opens a wrapped multi-line text-entry dialog and answers on_result(str) or None."""
-    _char_allowed, validate = _string_validators(allow_empty, is_valid_char, max_length)
-    open_dialog(lambda surface: _MultilineTextInputModal(surface, title, message, initial,
-                                                         is_valid_char, max_length, validate),
-                on_result)

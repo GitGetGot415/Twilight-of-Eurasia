@@ -8,7 +8,6 @@ from ui.camera import camera_handler
 from ui.information import tooltip
 from ui.navigation.map_placement import MapPlacement
 from ui.rendering.font_manager import fonts
-from ui.widgets import ui_elements
 from ui.widgets.scroll_panes import ScrollPanes
 from ui.widgets.text_utils import fit_text
 from ui.widgets.ui_elements import Button

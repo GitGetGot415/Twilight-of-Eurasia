@@ -4,7 +4,6 @@ import data.constants as c
 from data.queries.geometry import is_water_province
 from data.queries.diplomacy import are_at_war, has_military_access
 from data.queries.factions import _DIPLO_LOCAL, friendly_nations_view
-from data import queries
 
 
 def needs_military_access_request(moving_nation, target_owner, nation_data):

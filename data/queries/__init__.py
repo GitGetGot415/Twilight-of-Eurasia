@@ -15,10 +15,10 @@ The submodules are layered. A module imports only from modules earlier in this l
     unit_info       What a unit type is: names, groups, research requirements, and tiers.
     combat_state    Where combat is taking place and which units a nation can see.
     movement_access Whether a unit class may enter a tile, before path-finding.
-    units           Unit instances: stats refresh, owner changes, health loss, bombardment, movement speed, and view filters.
+    units           Unit instances: stats refresh, owner changes, health loss, movement speed, and view filters.
     tech            Technology and research queries, unit unlock lookups, and research-edit previews.
     economy         Manpower, conscription, administrative actions, and coring costs.
-    forts           Fort levels, fort defense bonuses, and fort damage.
+    forts           Fort levels and fort defense bonuses.
     industry        Factories, construction, production lines, the equipment stockpile, and deployments.
     movement        Unit move steps and path-finding.
     strength        Military and economic strength, attacker ranking, and combat predictions.

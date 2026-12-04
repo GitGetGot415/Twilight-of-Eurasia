@@ -102,7 +102,6 @@ def toggle_scenario_flag(scenario_settings, flag_name, default=False, *, persist
 EDITOR_CATEGORY_SETTINGS = {
     "units": ("unit_disabled",),
     "buildings": ("building_disabled",),
-    "range": ("unit_range_overrides",),
     "other": ("administrative_turn_overrides", "administrative_disabled", "conversion_turn_overrides"),
 }
 
@@ -188,7 +187,6 @@ def _load_cached_json(cache_key, *, reload=False):
     cache_obj = queries._JSON_CACHE[cache_key]
     
     if cache_obj["data"] is None or reload:
-        previous_data = cache_obj["data"]
         file_path = cache_obj["path"]
         if reload:
             with open(file_path, "r", encoding="utf-8") as f:

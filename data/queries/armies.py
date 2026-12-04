@@ -566,7 +566,7 @@ def _queue_army_balanced_area_orders(context, country_id, army, destination_ids,
                     or (only_idle and unit_has_active_order(unit))):
                 continue
             if (not only_idle and isinstance(order, dict)
-                    and order.get("type") in c.ORDERS_BLOCKING_MOVEMENT):
+                    and order.get("type") in c.MULTI_TURN_ORDER_TYPES):
                 continue
             paths = movement.find_unit_move_paths_to_destinations(
                 unit, province, destinations, world_state.id_to_province,

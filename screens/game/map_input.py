@@ -528,7 +528,7 @@ def _jump_to_view_mode_screen(map_screen, mode, origin=None):
         if queries.is_province_in_active_combat(map_screen, province):
             # Orders is the single entry point for every province under attack.
             # The Orders panel opens the battle panel beside it, so
-            # bombardment, retreat, and battle controls all live together.
+            # retreat and battle controls live together.
             # Clicking Units while already there is a no-op rather than a
             # self-transition that would reset the selected unit and scroll.
             # The import is deferred here because the shared unit commands

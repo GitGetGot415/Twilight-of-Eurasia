@@ -1,4 +1,4 @@
-"""Fort levels, fort defense bonuses, and fort damage."""
+"""Fort levels and fort defense bonuses."""
 
 import data.constants as c
 import re
@@ -62,24 +62,6 @@ def get_combat_location_category(battle, perspective_nation, nation_data):
                     if combat_side_defends_tile(battle.province, side.nations, nation_data)
                     else COMBAT_LOCATION_OFFENSE)
     return COMBAT_LOCATION_GENERIC
-
-
-def damage_fort(province):
-    """Removes one fort level. A fort under construction here goes on building.
-
-    Returns the new fort level, or ``None`` when the province had no fort.
-    """
-    current_level = get_fort_level(province)
-    if current_level <= 0:
-        return None
-
-    province["buildings"] = [
-        b_name for b_name in province.get("buildings", [])
-        if not re.fullmatch(r"Fort Lvl (\d+)", b_name)
-    ]
-    if current_level > 1:
-        province["buildings"].append(f"Fort Lvl {current_level - 1}")
-    return current_level - 1
 
 
 def get_fort_defense_bonus(province, unit, nation_data, combat_active):

@@ -20,7 +20,6 @@ from ui.widgets.text_utils import wrap_paragraph_spans, wrap_text
 
 BACK_BTN_MAP_CENTER = (50, c.TOP_BAR_UI_CENTER_Y)
 ICON_SPEED = "Lightning"
-ICON_BOMBARD_RANGE = "Target"
 RESOURCE_ICONS = {"manpower": "Infantry"}
 # Construction points (civilian factories) and production points (military factories)
 ICON_CONSTRUCTION = "Hammer"
@@ -1162,7 +1161,7 @@ def draw_icon_row(surface, font, base_text, entries, x, y, color,
                   icon_size=None, icon_gap=4, empty_text=None):
     """Draws "<label>  [icon] value  [icon] value ..." on one line.
 
-    Every stat line in the game (costs, yields, combat, bombardment) is this
+    Every stat line in the game (costs, yields, combat) is this
     same shape, so they all funnel through here; the callers below only differ
     in which icons they pick and how the values are formatted.
 
@@ -1257,14 +1256,6 @@ def get_combat_stat_entries(atk, df, hp, spd, labeled=True, defense_bonus=0):
         stats.pop(1)
     return stats
 
-def get_bombardment_stat_entries(dmg, rng, labeled=True):
-    """Builds the entries used by ``draw_bombardment_stats``."""
-    if labeled:
-        return [(c.ICON_BOMBARDMENT, f"DMG: {queries.format_number(dmg)}"),
-                (ICON_BOMBARD_RANGE, f"RNG: {queries.format_number(rng)}")]
-    return [(c.ICON_BOMBARDMENT, queries.format_number(dmg)),
-            (ICON_BOMBARD_RANGE, queries.format_number(rng))]
-
 def draw_cost_string(surface, font, costs, x, y, color):
     """Cost row from (icon name, amount) pairs; zero amounts are left out."""
     entries = [(icon, queries.format_number(amount)) for icon, amount in costs if amount]
@@ -1286,12 +1277,6 @@ def draw_combat_stats(surface, font, base_text, atk, df, hp, spd, x, y, color,
     """
     stats = get_combat_stat_entries(atk, df, hp, spd, labeled, defense_bonus)
     return draw_icon_row(surface, font, base_text, stats, x, y, color)
-
-def draw_bombardment_stats(surface, font, dmg, rng, x, y, color, base_text="Bombardment:   ", labeled=True):
-    """Bombardment damage/range row.
-    Caller is responsible for only calling this for units that can bombard."""
-    entries = get_bombardment_stat_entries(dmg, rng, labeled)
-    return draw_icon_row(surface, font, base_text, entries, x, y, color)
 
 def draw_time_stat(surface, font, value, x, y, color, icon_name="Clock"):
     """Single 'clock icon + count' stat, used where a full "Build Time:
