@@ -38103,7 +38103,7 @@
       {
         "unit_id": "3a00a814ffa24e5b9591937199a4c19b",
         "type": "Night-Equipped Infantry III",
-        "owner": "Pacific Republic",
+        "owner": "Columbia Federation",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -42832,7 +42832,7 @@
       {
         "unit_id": "ef017a4ac71049718fc3411bf6aeead5",
         "type": "Night-Equipped Infantry III",
-        "owner": "Ohio Valley Federation",
+        "owner": "Great Lakes Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -51247,7 +51247,7 @@
       {
         "unit_id": "0a39174e53cc404dbaeb498be5b5bba1",
         "type": "Night-Equipped Infantry III",
-        "owner": "Rocky Mountain Federation",
+        "owner": "California Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
