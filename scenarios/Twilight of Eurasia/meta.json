@@ -2,9 +2,9 @@
   "generated_at": "2026-12-01T22:51:27.236587",
   "date": {
     "hour": 0,
-    "day": 15,
+    "day": 1,
     "month": 0,
-    "year": 1992,
+    "year": 1990,
     "total_turns": 0
   },
   "loop_map": true,
@@ -20,57 +20,52 @@
   },
   "scenario_metadata": {
     "author": "",
-    "description": "",
+    "description": "The Soviet bloc is fraying. Korea still has Soviet protection.",
     "interesting_countries": [
       {
         "country": "Soviet Union",
         "rank": "major",
-        "description": "Hold the Union together while republics and military commands break away."
+        "description": "Hold the Union together as republics challenge Moscow."
       },
       {
         "country": "Communist China",
         "rank": "major",
-        "description": "Guard the northern frontier and decide when to support Korea."
+        "description": "Guard the northern frontier and prepare to support Korea."
       },
       {
         "country": "Japanese Empire",
         "rank": "major",
-        "description": "Build up the fleet and decide whether to challenge Korea."
+        "description": "Build up the fleet as Soviet influence weakens."
       },
       {
         "country": "United Kingdom",
         "rank": "major",
-        "description": "Keep Britain independent while the Soviet bloc dissolves."
+        "description": "Keep Britain independent as the Soviet bloc strains."
       },
       {
         "country": "India",
         "rank": "major",
-        "description": "Defend an independent course between the former Soviet bloc and the Indian Ocean."
+        "description": "Defend an independent course between the Soviet bloc and the Indian Ocean."
       },
       {
         "country": "France",
         "rank": "major",
-        "description": "Lead the break with Moscow and end the fighting with the Continuity Council."
+        "description": "Manage demands for Soviet withdrawal while keeping France united."
       },
       {
-        "country": "Persian SSR",
+        "country": "Poland",
         "rank": "minor",
-        "description": "Secure independence and hold the Persian oil fields and ports."
+        "description": "Navigate Soviet influence and growing demands for autonomy."
       },
       {
-        "country": "Ukraine",
+        "country": "Turkey",
         "rank": "minor",
-        "description": "Defend an independent government and secure former Soviet infrastructure."
-      },
-      {
-        "country": "Far Eastern Command",
-        "rank": "minor",
-        "description": "Hold the Far Eastern territories as central authority fails."
+        "description": "Guard the Soviet frontier as tensions grow across the border."
       },
       {
         "country": "Korea",
         "rank": "minor",
-        "description": "Defend the unified peninsula after the Soviet guarantee ends."
+        "description": "Defend the peninsula and manage ties with Moscow and Beijing."
       },
       {
         "country": "Sovereign League of Cahokia",
@@ -89,18 +84,7 @@
       }
     ]
   },
-  "script_variables": [
-    {
-      "name": "Korean appeal",
-      "type": "int",
-      "value": "0"
-    },
-    {
-      "name": "Japanese first strike",
-      "type": "int",
-      "value": "0"
-    }
-  ],
+  "script_variables": [],
   "global_rules": [],
   "default_research": {
     "infantry_type": 1,
@@ -117,8 +101,8 @@
     "submarine": 23
   },
   "research_years": {
-    "infantry_type": [1991, 1994, 1997, 2000, 2003, 2006, 2009],
-    "militia": [1992, 1996, 2000, 2004, 2008]
+    "infantry_type": [1990, 1994, 1997, 2000, 2003, 2006, 2009],
+    "militia": [1990, 1996, 2000, 2004, 2008]
   },
   "nation_data": {
     "Unclaimed": {
@@ -272,7 +256,17 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 0, 64],
-      "military_attaches": []
+      "military_attaches": [],
+      "temp_modifiers": {
+        "Soviet Union": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        }
+      }
     },
     "Algeria": {
       "name": "Algeria",
@@ -548,7 +542,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 255, 64],
-      "military_access": ["Soviet Union"],
       "military_attaches": []
     },
     "Belgium": {
@@ -706,18 +699,18 @@
     "Botswana": {
       "name": "Botswana",
       "research": {
-        "infantry_type": 4,
-        "militia": 3,
+        "infantry_type": 1,
+        "militia": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
         "civilian_car": 1,
-        "armored_car": 21,
-        "light_tank": 21,
+        "armored_car": 19,
+        "light_tank": 19,
         "electromagnetic_launcher": 1,
-        "main_battle_tank": 11,
-        "destroyer": 25,
-        "submarine": 25
+        "main_battle_tank": 10,
+        "destroyer": 23,
+        "submarine": 23
       },
       "manpower": 0,
       "is_playable": true,
@@ -821,7 +814,18 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 0],
-      "military_attaches": []
+      "military_attaches": [],
+      "temp_modifiers": {
+        "Soviet Union": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        }
+      },
+      "military_access": ["Soviet Union"]
     },
     "Burkina Faso": {
       "name": "Burkina Faso",
@@ -1038,14 +1042,11 @@
       "leader_title": "",
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
-      "at_war_with": ["Soviet Union"],
+      "at_war_with": [],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 0],
-      "war_durations": {
-        "Soviet Union": 0
-      },
       "military_attaches": []
     },
     "Chile": {
@@ -1188,109 +1189,6 @@
           }
         }
       },
-      "scripted_events": [
-        {
-          "conditions": [
-            {
-              "type": "False",
-              "value": "",
-              "operator": "==",
-              "chain": "AND"
-            },
-            {
-              "type": "Has Truce With",
-              "value": "Japanese Empire",
-              "operator": "==",
-              "chain": "NOR"
-            },
-            {
-              "type": "Date",
-              "chain": "AND",
-              "rule_parameters": {
-                "date": "1993-02-15",
-                "operator": ">="
-              }
-            },
-            {
-              "type": "Variable",
-              "value": "1",
-              "operator": "==",
-              "chain": "AND",
-              "variable": "Korean appeal"
-            },
-            {
-              "type": "Is At War",
-              "value": "Korea",
-              "operator": "==",
-              "chain": "AND"
-            },
-            {
-              "type": "At Peace With",
-              "value": "Japanese Empire",
-              "operator": "==",
-              "chain": "AND"
-            },
-            {
-              "type": "Not In Faction With",
-              "value": "Japanese Empire",
-              "operator": "==",
-              "chain": "AND"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Declare War",
-              "target": "Japanese Empire",
-              "message": "No Casus Belli",
-              "ai_generate": false
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "AI Only"
-        },
-        {
-          "conditions": [
-            {
-              "type": "Date",
-              "chain": "AND",
-              "rule_parameters": {
-                "date": "1993-05-15",
-                "operator": ">="
-              }
-            },
-            {
-              "type": "Variable",
-              "value": "1",
-              "operator": "==",
-              "chain": "AND",
-              "variable": "Japanese first strike"
-            },
-            {
-              "type": "At War With",
-              "value": "Japanese Empire",
-              "operator": "==",
-              "chain": "AND"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Grant Resources",
-              "rule_parameters": {
-                "resource": "manpower",
-                "quantity": 1200
-              }
-            },
-            {
-              "type": "Send Custom Message",
-              "target": "Japanese Empire",
-              "message": "China has restored its wartime command and carried out a limited nuclear retaliation. The government remains in operation and its forces are mobilizing.",
-              "ai_generate": false
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
-        }
-      ],
       "military_attaches": []
     },
     "Costa Rica": {
@@ -1722,18 +1620,18 @@
     "Eswatini": {
       "name": "Swaziland",
       "research": {
-        "infantry_type": 4,
-        "militia": 3,
+        "infantry_type": 1,
+        "militia": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
         "civilian_car": 1,
-        "armored_car": 21,
-        "light_tank": 21,
+        "armored_car": 19,
+        "light_tank": 19,
         "electromagnetic_launcher": 1,
-        "main_battle_tank": 11,
-        "destroyer": 25,
-        "submarine": 25
+        "main_battle_tank": 10,
+        "destroyer": 23,
+        "submarine": 23
       },
       "manpower": 0,
       "is_playable": true,
@@ -1873,17 +1771,25 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "French",
-      "at_war_with": ["French Continuity Council"],
+      "at_war_with": [],
       "faction": "",
       "is_faction_leader": false,
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [0, 0, 255],
-      "war_durations": {
-        "French Continuity Council": 0
+      "military_attaches": [],
+      "temp_modifiers": {
+        "Soviet Union": {
+          "Soviet ties": {
+            "value": 15,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        }
       },
-      "military_attaches": []
+      "military_access": ["Soviet Union"]
     },
     "Gabon": {
       "name": "Gabon",
@@ -1975,7 +1881,18 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 0, 255],
-      "military_attaches": []
+      "military_attaches": [],
+      "temp_modifiers": {
+        "Soviet Union": {
+          "Soviet ties": {
+            "value": 15,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        }
+      },
+      "military_access": ["Soviet Union"]
     },
     "Ghana": {
       "name": "Ghana",
@@ -2037,7 +1954,17 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 255, 255],
-      "military_attaches": []
+      "military_attaches": [],
+      "temp_modifiers": {
+        "Soviet Union": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        }
+      }
     },
     "Greenland": {
       "name": "Greenland",
@@ -2279,7 +2206,18 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 128, 0],
-      "military_attaches": []
+      "military_attaches": [],
+      "temp_modifiers": {
+        "Soviet Union": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        }
+      },
+      "military_access": ["Soviet Union"]
     },
     "Iceland": {
       "name": "Iceland",
@@ -2497,17 +2435,25 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "Italian",
-      "at_war_with": ["Italian Security Directorate"],
+      "at_war_with": [],
       "faction": "",
       "is_faction_leader": false,
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [0, 255, 0],
-      "war_durations": {
-        "Italian Security Directorate": 0
+      "military_attaches": [],
+      "temp_modifiers": {
+        "Soviet Union": {
+          "Soviet ties": {
+            "value": 15,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        }
       },
-      "military_attaches": []
+      "military_access": ["Soviet Union"]
     },
     "Ivory Coast": {
       "name": "Ivory Coast",
@@ -2826,18 +2772,18 @@
     "Lesotho": {
       "name": "Lesotho",
       "research": {
-        "infantry_type": 4,
-        "militia": 3,
+        "infantry_type": 1,
+        "militia": 1,
         "trucks": 1,
         "armored_personnel_carriers": 1,
         "infantry_fighting_vehicle": 1,
         "civilian_car": 1,
-        "armored_car": 21,
-        "light_tank": 21,
+        "armored_car": 19,
+        "light_tank": 19,
         "electromagnetic_launcher": 1,
-        "main_battle_tank": 11,
-        "destroyer": 25,
-        "submarine": 25
+        "main_battle_tank": 10,
+        "destroyer": 23,
+        "submarine": 23
       },
       "manpower": 0,
       "is_playable": true,
@@ -3925,17 +3871,25 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "Polish",
-      "at_war_with": ["Polish Security Directorate"],
+      "at_war_with": [],
       "faction": "",
       "is_faction_leader": false,
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [255, 128, 192],
-      "war_durations": {
-        "Polish Security Directorate": 0
+      "military_attaches": [],
+      "temp_modifiers": {
+        "Soviet Union": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        }
       },
-      "military_attaches": []
+      "military_access": ["Soviet Union"]
     },
     "Portugal": {
       "name": "Portugal",
@@ -3967,7 +3921,17 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 0],
-      "military_attaches": []
+      "military_attaches": [],
+      "temp_modifiers": {
+        "Soviet Union": {
+          "Soviet ties": {
+            "value": 15,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        }
+      }
     },
     "Puerto Rico": {
       "name": "Puerto Rico",
@@ -4148,7 +4112,18 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 255, 0],
-      "military_attaches": []
+      "military_attaches": [],
+      "temp_modifiers": {
+        "Soviet Union": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        }
+      },
+      "military_access": ["Soviet Union"]
     },
     "Rwanda": {
       "name": "Rwanda",
@@ -4482,7 +4457,17 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 255, 0],
-      "military_attaches": []
+      "military_attaches": [],
+      "temp_modifiers": {
+        "Soviet Union": {
+          "Soviet ties": {
+            "value": 15,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        }
+      }
     },
     "Sri Lanka": {
       "name": "Sri Lanka",
@@ -5064,14 +5049,11 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "Ukrainian",
-      "at_war_with": ["Soviet Union"],
+      "at_war_with": [],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 255],
-      "war_durations": {
-        "Soviet Union": 0
-      },
       "military_attaches": []
     },
     "United Arab Emirates": {
@@ -5396,7 +5378,17 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 128, 255],
-      "military_attaches": []
+      "military_attaches": [],
+      "temp_modifiers": {
+        "Soviet Union": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        }
+      }
     },
     "Zambia": {
       "name": "Zambia",
@@ -5478,7 +5470,7 @@
       },
       "manpower": 3900,
       "is_playable": true,
-      "at_war_with": ["Persian SSR", "Ukraine", "Far Eastern Command", "Chechnya"],
+      "at_war_with": [],
       "leader_name": "",
       "leader_title": "Chair of the Union Council",
       "flag_data": "DEFAULT",
@@ -5489,12 +5481,6 @@
       "armies": [],
       "color": [128, 0, 0],
       "quality_position": -2,
-      "war_durations": {
-        "Persian SSR": 0,
-        "Ukraine": 0,
-        "Far Eastern Command": 0,
-        "Chechnya": 0
-      },
       "temp_modifiers": {
         "Finland": {
           "Constrained neutrality": {
@@ -5503,23 +5489,122 @@
             "turns": null,
             "reason": ""
           }
+        },
+        "France": {
+          "Soviet ties": {
+            "value": 15,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        },
+        "Germany": {
+          "Soviet ties": {
+            "value": 15,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        },
+        "Italy": {
+          "Soviet ties": {
+            "value": 15,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        },
+        "Spain": {
+          "Soviet ties": {
+            "value": 15,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        },
+        "Portugal": {
+          "Soviet ties": {
+            "value": 15,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        },
+        "Poland": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        },
+        "Czechoslovakia": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        },
+        "Hungary": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        },
+        "Romania": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        },
+        "Bulgaria": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        },
+        "Albania": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        },
+        "Yugoslavia": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        },
+        "Greece": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        },
+        "Korea": {
+          "Soviet patronage": {
+            "value": 30,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
         }
       },
       "military_attaches": [],
-      "focus_tree": {
-        "cad176430d354ae8a99ad2bb3d0a69e0": {
-          "name": "focus",
-          "turns": 1,
-          "position": [0, 0]
-        },
-        "25c07209be834b7196d8de78f4b4b23b": {
-          "name": "moscow whatever",
-          "turns": 1,
-          "position": [0, 1],
-          "prerequisites": ["cad176430d354ae8a99ad2bb3d0a69e0"],
-          "prerequisite_mode": "all"
-        }
-      }
+      "guarantees": ["Korea"]
     },
     "Czechoslovakia": {
       "name": "Czechoslovakia",
@@ -5549,7 +5634,18 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 192],
-      "military_attaches": []
+      "military_attaches": [],
+      "temp_modifiers": {
+        "Soviet Union": {
+          "Soviet security ties": {
+            "value": 28,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
+        }
+      },
+      "military_access": ["Soviet Union"]
     },
     "Afghanistan": {
       "name": "Afghanistan",
@@ -5610,142 +5706,6 @@
       "diplo_responses": {},
       "armies": [],
       "quality_position": 5,
-      "scripted_events": [
-        {
-          "conditions": [
-            {
-              "type": "False",
-              "value": "",
-              "operator": "==",
-              "chain": "AND"
-            },
-            {
-              "type": "Has Truce With",
-              "value": "Korea",
-              "operator": "==",
-              "chain": "NOR"
-            },
-            {
-              "type": "Date",
-              "chain": "AND",
-              "rule_parameters": {
-                "date": "1993-01-15",
-                "operator": ">="
-              }
-            },
-            {
-              "type": "At Peace With",
-              "value": "Korea",
-              "operator": "==",
-              "chain": "AND"
-            },
-            {
-              "type": "Not In Faction With",
-              "value": "Korea",
-              "operator": "==",
-              "chain": "AND"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Declare War",
-              "target": "Korea",
-              "message": "No Casus Belli",
-              "ai_generate": false
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "AI Only"
-        },
-        {
-          "conditions": [
-            {
-              "type": "Date",
-              "chain": "AND",
-              "rule_parameters": {
-                "date": "1993-03-15",
-                "operator": ">="
-              }
-            },
-            {
-              "type": "Variable",
-              "value": "1",
-              "operator": "==",
-              "chain": "AND",
-              "variable": "Korean appeal"
-            },
-            {
-              "type": "At War With",
-              "value": "Communist China",
-              "operator": "==",
-              "chain": "AND"
-            },
-            {
-              "type": "At War With",
-              "value": "Korea",
-              "operator": "==",
-              "chain": "AND"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Set Variable",
-              "target": "Japanese first strike",
-              "message": "1",
-              "unit_type": "Set"
-            },
-            {
-              "type": "Send Custom Message",
-              "target": "Communist China",
-              "message": "Japan has used nuclear weapons. The first strike has caused severe damage and disrupted communications. Chinese forces remain in the war.",
-              "ai_generate": false
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
-        },
-        {
-          "conditions": [
-            {
-              "type": "Date",
-              "chain": "AND",
-              "rule_parameters": {
-                "date": "1993-04-15",
-                "operator": ">="
-              }
-            },
-            {
-              "type": "Variable",
-              "value": "1",
-              "operator": "==",
-              "chain": "AND",
-              "variable": "Japanese first strike"
-            },
-            {
-              "type": "At War With",
-              "value": "Communist China",
-              "operator": "==",
-              "chain": "AND"
-            },
-            {
-              "type": "Occupying Core Of",
-              "value": "Communist China",
-              "operator": "==",
-              "chain": "AND"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Send Custom Message",
-              "target": "Communist China",
-              "message": "Japanese forces hold ground in China. That advance has widened the war and stretched Japanese supply lines.",
-              "ai_generate": false
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
-        }
-      ],
       "military_attaches": []
     },
     "Hawaii": {
@@ -5906,42 +5866,16 @@
             "turns": null,
             "reason": ""
           }
+        },
+        "Soviet Union": {
+          "Soviet patronage": {
+            "value": 30,
+            "decay": 0,
+            "turns": null,
+            "reason": ""
+          }
         }
       },
-      "scripted_events": [
-        {
-          "conditions": [
-            {
-              "type": "At War With",
-              "value": "Japanese Empire",
-              "operator": "==",
-              "chain": "AND"
-            },
-            {
-              "type": "Country Exists",
-              "value": "Communist China",
-              "operator": "==",
-              "chain": "AND"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Set Variable",
-              "target": "Korean appeal",
-              "message": "1",
-              "unit_type": "Set"
-            },
-            {
-              "type": "Send Custom Message",
-              "target": "Communist China",
-              "message": "Our Soviet guarantee is gone. Korea asks China for help against Japan.",
-              "ai_generate": false
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
-        }
-      ],
       "military_attaches": []
     },
     "Bahrain": {
@@ -7034,7 +6968,7 @@
       "leader_title": "Chair of the Independence Council",
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
-      "at_war_with": ["Soviet Union"],
+      "at_war_with": [],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
@@ -7053,9 +6987,6 @@
         "submarine": 23
       },
       "quality_position": -2,
-      "war_durations": {
-        "Soviet Union": 0
-      },
       "military_attaches": []
     },
     "Far Eastern Command": {
@@ -7068,7 +6999,7 @@
       "leader_title": "Military Governor",
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
-      "at_war_with": ["Soviet Union"],
+      "at_war_with": [],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
@@ -7087,9 +7018,6 @@
         "submarine": 23
       },
       "quality_position": 2,
-      "war_durations": {
-        "Soviet Union": 0
-      },
       "military_attaches": []
     },
     "French Continuity Council": {
@@ -7102,7 +7030,7 @@
       "leader_title": "",
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
-      "at_war_with": ["France"],
+      "at_war_with": [],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
@@ -7119,9 +7047,6 @@
         "main_battle_tank": 10,
         "destroyer": 23,
         "submarine": 23
-      },
-      "war_durations": {
-        "France": 0
       },
       "military_attaches": []
     },
@@ -7135,7 +7060,7 @@
       "leader_title": "",
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
-      "at_war_with": ["Italy"],
+      "at_war_with": [],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
@@ -7152,9 +7077,6 @@
         "main_battle_tank": 10,
         "destroyer": 23,
         "submarine": 23
-      },
-      "war_durations": {
-        "Italy": 0
       },
       "military_attaches": []
     },
@@ -7168,7 +7090,7 @@
       "leader_title": "",
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
-      "at_war_with": ["Poland"],
+      "at_war_with": [],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
@@ -7185,9 +7107,6 @@
         "main_battle_tank": 10,
         "destroyer": 23,
         "submarine": 23
-      },
-      "war_durations": {
-        "Poland": 0
       },
       "military_attaches": []
     },
@@ -7222,905 +7141,6 @@
       "master": "Colombia",
       "puppet_type": "Autonomous",
       "military_attaches": []
-    },
-    "WAR_PRE_MAPS": {
-      "Soviet Union": {
-        "21": "Soviet Union",
-        "24": "Soviet Union",
-        "26": "Soviet Union",
-        "32": "Soviet Union",
-        "37": "Soviet Union",
-        "40": "Soviet Union",
-        "43": "Soviet Union",
-        "52": "Soviet Union",
-        "58": "Soviet Union",
-        "60": "Soviet Union",
-        "64": "Soviet Union",
-        "74": "Soviet Union",
-        "81": "Soviet Union",
-        "82": "Soviet Union",
-        "89": "Soviet Union",
-        "96": "Soviet Union",
-        "97": "Soviet Union",
-        "105": "Soviet Union",
-        "111": "Soviet Union",
-        "112": "Soviet Union",
-        "115": "Soviet Union",
-        "122": "Soviet Union",
-        "123": "Soviet Union",
-        "126": "Soviet Union",
-        "135": "Soviet Union",
-        "143": "Soviet Union",
-        "152": "Soviet Union",
-        "156": "Soviet Union",
-        "159": "Soviet Union",
-        "160": "Soviet Union",
-        "161": "Soviet Union",
-        "162": "Soviet Union",
-        "178": "Soviet Union",
-        "184": "Soviet Union",
-        "190": "Soviet Union",
-        "196": "Soviet Union",
-        "203": "Soviet Union",
-        "204": "Soviet Union",
-        "205": "Soviet Union",
-        "206": "Soviet Union",
-        "209": "Soviet Union",
-        "216": "Soviet Union",
-        "217": "Soviet Union",
-        "223": "Soviet Union",
-        "224": "Soviet Union",
-        "226": "Soviet Union",
-        "227": "Soviet Union",
-        "228": "Soviet Union",
-        "229": "Soviet Union",
-        "237": "Soviet Union",
-        "238": "Soviet Union",
-        "241": "Soviet Union",
-        "242": "Soviet Union",
-        "250": "Soviet Union",
-        "251": "Soviet Union",
-        "252": "Soviet Union",
-        "253": "Soviet Union",
-        "254": "Soviet Union",
-        "255": "Soviet Union",
-        "259": "Soviet Union",
-        "265": "Soviet Union",
-        "266": "Soviet Union",
-        "267": "Soviet Union",
-        "269": "Soviet Union",
-        "270": "Soviet Union",
-        "272": "Soviet Union",
-        "273": "Soviet Union",
-        "275": "Soviet Union",
-        "276": "Soviet Union",
-        "278": "Soviet Union",
-        "279": "Soviet Union",
-        "285": "Soviet Union",
-        "291": "Soviet Union",
-        "292": "Soviet Union",
-        "294": "Soviet Union",
-        "295": "Soviet Union",
-        "299": "Soviet Union",
-        "303": "Soviet Union",
-        "304": "Soviet Union",
-        "305": "Soviet Union",
-        "306": "Soviet Union",
-        "308": "Soviet Union",
-        "310": "Soviet Union",
-        "317": "Soviet Union",
-        "321": "Soviet Union",
-        "322": "Soviet Union",
-        "325": "Soviet Union",
-        "326": "Soviet Union",
-        "327": "Soviet Union",
-        "330": "Soviet Union",
-        "334": "Soviet Union",
-        "336": "Soviet Union",
-        "338": "Soviet Union",
-        "344": "Soviet Union",
-        "345": "Soviet Union",
-        "346": "Soviet Union",
-        "348": "Soviet Union",
-        "351": "Soviet Union",
-        "355": "Soviet Union",
-        "356": "Soviet Union",
-        "364": "Soviet Union",
-        "366": "Soviet Union",
-        "367": "Soviet Union",
-        "368": "Soviet Union",
-        "369": "Soviet Union",
-        "372": "Soviet Union",
-        "373": "Soviet Union",
-        "374": "Soviet Union",
-        "376": "Soviet Union",
-        "379": "Soviet Union",
-        "380": "Soviet Union",
-        "381": "Soviet Union",
-        "388": "Soviet Union",
-        "389": "Soviet Union",
-        "394": "Soviet Union",
-        "396": "Soviet Union",
-        "397": "Soviet Union",
-        "398": "Soviet Union",
-        "400": "Soviet Union",
-        "401": "Soviet Union",
-        "402": "Soviet Union",
-        "404": "Soviet Union",
-        "411": "Soviet Union",
-        "412": "Soviet Union",
-        "416": "Soviet Union",
-        "417": "Soviet Union",
-        "420": "Soviet Union",
-        "424": "Soviet Union",
-        "428": "Soviet Union",
-        "435": "Soviet Union",
-        "436": "Soviet Union",
-        "437": "Soviet Union",
-        "438": "Soviet Union",
-        "439": "Soviet Union",
-        "440": "Soviet Union",
-        "441": "Soviet Union",
-        "444": "Soviet Union",
-        "452": "Soviet Union",
-        "453": "Soviet Union",
-        "454": "Soviet Union",
-        "455": "Soviet Union",
-        "462": "Soviet Union",
-        "463": "Soviet Union",
-        "464": "Soviet Union",
-        "469": "Soviet Union",
-        "472": "Soviet Union",
-        "473": "Soviet Union",
-        "474": "Soviet Union",
-        "478": "Soviet Union",
-        "481": "Soviet Union",
-        "482": "Soviet Union",
-        "484": "Soviet Union",
-        "486": "Soviet Union",
-        "487": "Soviet Union",
-        "493": "Soviet Union",
-        "494": "Soviet Union",
-        "498": "Soviet Union",
-        "499": "Soviet Union",
-        "500": "Soviet Union",
-        "501": "Soviet Union",
-        "502": "Soviet Union",
-        "503": "Soviet Union",
-        "504": "Soviet Union",
-        "509": "Soviet Union",
-        "511": "Soviet Union",
-        "512": "Soviet Union",
-        "516": "Soviet Union",
-        "517": "Soviet Union",
-        "521": "Soviet Union",
-        "524": "Soviet Union",
-        "525": "Soviet Union",
-        "530": "Soviet Union",
-        "534": "Soviet Union",
-        "535": "Soviet Union",
-        "536": "Soviet Union",
-        "537": "Soviet Union",
-        "541": "Soviet Union",
-        "550": "Soviet Union",
-        "556": "Soviet Union",
-        "561": "Soviet Union",
-        "566": "Soviet Union",
-        "569": "Soviet Union",
-        "572": "Soviet Union",
-        "577": "Soviet Union",
-        "579": "Soviet Union",
-        "580": "Soviet Union",
-        "583": "Soviet Union",
-        "584": "Soviet Union",
-        "585": "Soviet Union",
-        "592": "Soviet Union",
-        "593": "Soviet Union",
-        "598": "Soviet Union",
-        "601": "Soviet Union",
-        "602": "Soviet Union",
-        "603": "Soviet Union",
-        "604": "Soviet Union",
-        "608": "Soviet Union",
-        "609": "Soviet Union",
-        "610": "Soviet Union",
-        "612": "Soviet Union",
-        "613": "Soviet Union",
-        "614": "Soviet Union",
-        "615": "Soviet Union",
-        "616": "Soviet Union",
-        "622": "Soviet Union",
-        "623": "Soviet Union",
-        "624": "Soviet Union",
-        "633": "Soviet Union",
-        "634": "Soviet Union",
-        "640": "Soviet Union",
-        "661": "Soviet Union",
-        "664": "Soviet Union",
-        "665": "Soviet Union",
-        "669": "Soviet Union",
-        "681": "Soviet Union",
-        "685": "Soviet Union",
-        "691": "Soviet Union",
-        "692": "Soviet Union",
-        "698": "Soviet Union",
-        "701": "Soviet Union",
-        "702": "Soviet Union",
-        "703": "Soviet Union",
-        "718": "Soviet Union",
-        "719": "Soviet Union",
-        "721": "Soviet Union",
-        "723": "Soviet Union",
-        "731": "Soviet Union",
-        "732": "Soviet Union",
-        "737": "Soviet Union",
-        "745": "Soviet Union",
-        "749": "Soviet Union",
-        "760": "Soviet Union",
-        "763": "Soviet Union",
-        "765": "Soviet Union",
-        "766": "Soviet Union",
-        "767": "Soviet Union",
-        "785": "Soviet Union",
-        "786": "Soviet Union",
-        "797": "Soviet Union",
-        "809": "Soviet Union",
-        "810": "Soviet Union",
-        "817": "Soviet Union",
-        "831": "Soviet Union",
-        "838": "Soviet Union",
-        "844": "Soviet Union",
-        "846": "Soviet Union",
-        "853": "Soviet Union",
-        "854": "Soviet Union",
-        "865": "Soviet Union",
-        "866": "Soviet Union",
-        "867": "Soviet Union",
-        "868": "Soviet Union",
-        "878": "Soviet Union",
-        "879": "Soviet Union",
-        "886": "Soviet Union",
-        "903": "Soviet Union",
-        "910": "Soviet Union",
-        "911": "Soviet Union",
-        "917": "Soviet Union",
-        "934": "Soviet Union",
-        "965": "Soviet Union",
-        "970": "Soviet Union",
-        "984": "Soviet Union",
-        "995": "Soviet Union",
-        "996": "Soviet Union",
-        "1004": "Soviet Union",
-        "1011": "Soviet Union",
-        "1016": "Soviet Union",
-        "1017": "Soviet Union",
-        "1021": "Soviet Union",
-        "1041": "Soviet Union",
-        "1049": "Soviet Union",
-        "1054": "Soviet Union",
-        "1063": "Soviet Union",
-        "1108": "Soviet Union",
-        "1119": "Soviet Union",
-        "1125": "Soviet Union",
-        "1138": "Soviet Union",
-        "1139": "Soviet Union",
-        "1197": "Soviet Union",
-        "1226": "Soviet Union",
-        "1253": "Soviet Union",
-        "1254": "Soviet Union",
-        "1275": "Soviet Union",
-        "1301": "Soviet Union",
-        "1393": "Soviet Union",
-        "1400": "Soviet Union",
-        "1427": "Soviet Union",
-        "1452": "Soviet Union",
-        "1453": "Soviet Union",
-        "1470": "Soviet Union",
-        "1471": "Soviet Union",
-        "1491": "Soviet Union",
-        "1506": "Soviet Union",
-        "1507": "Soviet Union",
-        "1531": "Soviet Union",
-        "1532": "Soviet Union",
-        "1549": "Soviet Union",
-        "1573": "Soviet Union",
-        "1596": "Soviet Union",
-        "1605": "Soviet Union",
-        "1616": "Soviet Union",
-        "1631": "Soviet Union",
-        "1632": "Soviet Union",
-        "1643": "Soviet Union",
-        "1680": "Soviet Union",
-        "1689": "Soviet Union",
-        "1690": "Soviet Union",
-        "1700": "Soviet Union",
-        "1701": "Soviet Union",
-        "1734": "Soviet Union",
-        "1740": "Soviet Union",
-        "1759": "Soviet Union",
-        "1760": "Soviet Union",
-        "1782": "Soviet Union",
-        "1795": "Soviet Union",
-        "1796": "Soviet Union",
-        "1811": "Soviet Union",
-        "1836": "Soviet Union",
-        "1850": "Soviet Union",
-        "1863": "Soviet Union",
-        "1864": "Soviet Union",
-        "1891": "Soviet Union",
-        "1892": "Soviet Union",
-        "1905": "Soviet Union",
-        "1919": "Soviet Union",
-        "1926": "Soviet Union",
-        "1937": "Soviet Union",
-        "1938": "Soviet Union",
-        "1983": "Soviet Union",
-        "1990": "Soviet Union",
-        "2007": "Soviet Union",
-        "2008": "Soviet Union",
-        "2016": "Soviet Union",
-        "2017": "Soviet Union",
-        "2034": "Soviet Union",
-        "2084": "Soviet Union",
-        "2128": "Soviet Union",
-        "2159": "Soviet Union",
-        "2247": "Soviet Union"
-      },
-      "Persian SSR": {
-        "2618": "Persian SSR",
-        "2646": "Persian SSR",
-        "2718": "Persian SSR",
-        "2733": "Persian SSR",
-        "2764": "Persian SSR",
-        "2765": "Persian SSR",
-        "2783": "Persian SSR",
-        "2821": "Persian SSR",
-        "2828": "Persian SSR",
-        "2842": "Persian SSR",
-        "2887": "Persian SSR",
-        "2888": "Persian SSR",
-        "2900": "Persian SSR",
-        "2929": "Persian SSR",
-        "2930": "Persian SSR",
-        "2931": "Persian SSR",
-        "2935": "Persian SSR",
-        "2950": "Persian SSR",
-        "2974": "Persian SSR",
-        "2982": "Persian SSR",
-        "2995": "Persian SSR",
-        "2996": "Persian SSR",
-        "3011": "Persian SSR",
-        "3018": "Persian SSR",
-        "3032": "Persian SSR",
-        "3033": "Persian SSR",
-        "3067": "Persian SSR",
-        "3070": "Persian SSR",
-        "3071": "Persian SSR",
-        "3108": "Persian SSR",
-        "3130": "Persian SSR",
-        "3137": "Persian SSR",
-        "3154": "Persian SSR",
-        "3191": "Persian SSR",
-        "3199": "Persian SSR",
-        "3203": "Persian SSR",
-        "3204": "Persian SSR",
-        "3212": "Persian SSR",
-        "3252": "Persian SSR",
-        "3256": "Persian SSR",
-        "3257": "Persian SSR",
-        "3279": "Persian SSR",
-        "3280": "Persian SSR",
-        "3281": "Persian SSR",
-        "3288": "Persian SSR",
-        "3313": "Persian SSR",
-        "3326": "Persian SSR",
-        "3350": "Persian SSR",
-        "3366": "Persian SSR",
-        "3395": "Persian SSR",
-        "3396": "Persian SSR",
-        "3400": "Persian SSR",
-        "3408": "Persian SSR",
-        "3432": "Persian SSR",
-        "3455": "Persian SSR",
-        "3496": "Persian SSR",
-        "3509": "Persian SSR",
-        "3528": "Persian SSR",
-        "3534": "Persian SSR",
-        "3541": "Persian SSR",
-        "3549": "Persian SSR",
-        "3550": "Persian SSR",
-        "3557": "Persian SSR",
-        "3566": "Persian SSR",
-        "3573": "Persian SSR",
-        "3574": "Persian SSR",
-        "3681": "Persian SSR",
-        "3715": "Persian SSR",
-        "3723": "Persian SSR",
-        "3729": "Persian SSR",
-        "3767": "Persian SSR",
-        "3771": "Persian SSR",
-        "3790": "Persian SSR",
-        "3802": "Persian SSR",
-        "3814": "Persian SSR",
-        "3830": "Persian SSR",
-        "3864": "Persian SSR",
-        "3886": "Persian SSR",
-        "3892": "Persian SSR",
-        "3902": "Persian SSR"
-      },
-      "Ukraine": {
-        "877": "Ukraine",
-        "885": "Ukraine",
-        "895": "Ukraine",
-        "902": "Ukraine",
-        "915": "Ukraine",
-        "916": "Ukraine",
-        "931": "Ukraine",
-        "933": "Ukraine",
-        "944": "Ukraine",
-        "951": "Ukraine",
-        "952": "Ukraine",
-        "957": "Ukraine",
-        "964": "Ukraine",
-        "969": "Ukraine",
-        "987": "Ukraine",
-        "994": "Ukraine",
-        "1015": "Ukraine",
-        "1031": "Ukraine",
-        "1040": "Ukraine",
-        "1059": "Ukraine",
-        "1060": "Ukraine",
-        "1061": "Ukraine",
-        "1062": "Ukraine",
-        "1074": "Ukraine",
-        "1075": "Ukraine",
-        "1076": "Ukraine",
-        "1077": "Ukraine",
-        "1090": "Ukraine",
-        "1091": "Ukraine",
-        "1098": "Ukraine",
-        "1099": "Ukraine",
-        "1100": "Ukraine",
-        "1118": "Ukraine",
-        "1136": "Ukraine",
-        "1137": "Ukraine",
-        "1146": "Ukraine",
-        "1149": "Ukraine",
-        "1150": "Ukraine",
-        "1156": "Ukraine",
-        "1157": "Ukraine",
-        "1158": "Ukraine",
-        "1159": "Ukraine",
-        "1160": "Ukraine",
-        "1164": "Ukraine",
-        "1173": "Ukraine",
-        "1174": "Ukraine",
-        "1179": "Ukraine",
-        "1196": "Ukraine",
-        "1204": "Ukraine",
-        "1211": "Ukraine",
-        "1216": "Ukraine",
-        "1217": "Ukraine",
-        "1229": "Ukraine",
-        "1234": "Ukraine",
-        "1235": "Ukraine",
-        "1236": "Ukraine",
-        "1244": "Ukraine",
-        "1245": "Ukraine",
-        "1252": "Ukraine",
-        "1267": "Ukraine",
-        "1274": "Ukraine",
-        "1283": "Ukraine",
-        "1292": "Ukraine",
-        "1300": "Ukraine",
-        "1311": "Ukraine",
-        "1312": "Ukraine",
-        "1314": "Ukraine",
-        "1326": "Ukraine",
-        "1327": "Ukraine",
-        "1328": "Ukraine",
-        "1334": "Ukraine",
-        "1356": "Ukraine",
-        "1360": "Ukraine",
-        "1361": "Ukraine",
-        "1377": "Ukraine",
-        "1378": "Ukraine",
-        "1379": "Ukraine",
-        "1392": "Ukraine",
-        "1399": "Ukraine",
-        "1408": "Ukraine",
-        "1425": "Ukraine",
-        "1426": "Ukraine",
-        "1431": "Ukraine",
-        "1432": "Ukraine",
-        "1438": "Ukraine",
-        "1439": "Ukraine",
-        "1469": "Ukraine",
-        "1482": "Ukraine",
-        "1489": "Ukraine",
-        "1490": "Ukraine",
-        "1505": "Ukraine",
-        "1511": "Ukraine",
-        "1541": "Ukraine",
-        "1557": "Ukraine",
-        "1567": "Ukraine",
-        "1595": "Ukraine",
-        "1615": "Ukraine",
-        "1623": "Ukraine",
-        "1679": "Ukraine",
-        "1683": "Ukraine",
-        "1712": "Ukraine",
-        "1758": "Ukraine",
-        "1781": "Ukraine",
-        "1810": "Ukraine",
-        "1842": "Ukraine"
-      },
-      "Far Eastern Command": {
-        "63": "Far Eastern Command",
-        "75": "Far Eastern Command",
-        "85": "Far Eastern Command",
-        "106": "Far Eastern Command",
-        "109": "Far Eastern Command",
-        "113": "Far Eastern Command",
-        "117": "Far Eastern Command",
-        "129": "Far Eastern Command",
-        "147": "Far Eastern Command",
-        "171": "Far Eastern Command",
-        "187": "Far Eastern Command",
-        "191": "Far Eastern Command",
-        "212": "Far Eastern Command",
-        "274": "Far Eastern Command",
-        "286": "Far Eastern Command",
-        "301": "Far Eastern Command",
-        "339": "Far Eastern Command",
-        "357": "Far Eastern Command",
-        "358": "Far Eastern Command",
-        "382": "Far Eastern Command",
-        "425": "Far Eastern Command",
-        "459": "Far Eastern Command",
-        "460": "Far Eastern Command",
-        "510": "Far Eastern Command",
-        "518": "Far Eastern Command",
-        "538": "Far Eastern Command",
-        "547": "Far Eastern Command",
-        "557": "Far Eastern Command",
-        "581": "Far Eastern Command",
-        "635": "Far Eastern Command",
-        "655": "Far Eastern Command",
-        "656": "Far Eastern Command",
-        "667": "Far Eastern Command",
-        "670": "Far Eastern Command",
-        "671": "Far Eastern Command",
-        "738": "Far Eastern Command",
-        "739": "Far Eastern Command",
-        "740": "Far Eastern Command",
-        "769": "Far Eastern Command",
-        "770": "Far Eastern Command",
-        "787": "Far Eastern Command",
-        "798": "Far Eastern Command",
-        "818": "Far Eastern Command",
-        "819": "Far Eastern Command",
-        "826": "Far Eastern Command",
-        "840": "Far Eastern Command",
-        "869": "Far Eastern Command",
-        "870": "Far Eastern Command",
-        "896": "Far Eastern Command",
-        "920": "Far Eastern Command",
-        "924": "Far Eastern Command",
-        "953": "Far Eastern Command",
-        "958": "Far Eastern Command",
-        "966": "Far Eastern Command",
-        "971": "Far Eastern Command",
-        "972": "Far Eastern Command",
-        "973": "Far Eastern Command",
-        "1005": "Far Eastern Command",
-        "1006": "Far Eastern Command",
-        "1012": "Far Eastern Command",
-        "1013": "Far Eastern Command",
-        "1065": "Far Eastern Command",
-        "1087": "Far Eastern Command",
-        "1101": "Far Eastern Command",
-        "1102": "Far Eastern Command",
-        "1109": "Far Eastern Command",
-        "1141": "Far Eastern Command",
-        "1152": "Far Eastern Command",
-        "1168": "Far Eastern Command",
-        "1176": "Far Eastern Command",
-        "1177": "Far Eastern Command",
-        "1189": "Far Eastern Command",
-        "1219": "Far Eastern Command",
-        "1230": "Far Eastern Command",
-        "1238": "Far Eastern Command",
-        "1260": "Far Eastern Command",
-        "1269": "Far Eastern Command",
-        "1287": "Far Eastern Command",
-        "1315": "Far Eastern Command",
-        "1364": "Far Eastern Command",
-        "1369": "Far Eastern Command",
-        "1370": "Far Eastern Command",
-        "1394": "Far Eastern Command",
-        "1410": "Far Eastern Command",
-        "1436": "Far Eastern Command",
-        "1458": "Far Eastern Command",
-        "1521": "Far Eastern Command",
-        "1534": "Far Eastern Command",
-        "1561": "Far Eastern Command",
-        "1562": "Far Eastern Command",
-        "1609": "Far Eastern Command",
-        "1666": "Far Eastern Command",
-        "1667": "Far Eastern Command",
-        "1674": "Far Eastern Command",
-        "1686": "Far Eastern Command",
-        "1784": "Far Eastern Command",
-        "1791": "Far Eastern Command",
-        "1799": "Far Eastern Command",
-        "1844": "Far Eastern Command",
-        "1868": "Far Eastern Command",
-        "1902": "Far Eastern Command",
-        "1943": "Far Eastern Command",
-        "1944": "Far Eastern Command",
-        "1945": "Far Eastern Command",
-        "1978": "Far Eastern Command",
-        "1985": "Far Eastern Command",
-        "2011": "Far Eastern Command",
-        "2036": "Far Eastern Command",
-        "2067": "Far Eastern Command",
-        "2079": "Far Eastern Command"
-      },
-      "Chechnya": {
-        "2205": "Chechnya"
-      },
-      "France": {
-        "1027": "France",
-        "1069": "France",
-        "1103": "France",
-        "1111": "France",
-        "1123": "France",
-        "1131": "France",
-        "1161": "France",
-        "1162": "France",
-        "1170": "France",
-        "1178": "France",
-        "1183": "France",
-        "1184": "France",
-        "1192": "France",
-        "1193": "France",
-        "1209": "France",
-        "1213": "France",
-        "1222": "France",
-        "1223": "France",
-        "1227": "France",
-        "1241": "France",
-        "1263": "France",
-        "1272": "France",
-        "1279": "France",
-        "1296": "France",
-        "1297": "France",
-        "1298": "France",
-        "1308": "France",
-        "1309": "France",
-        "1319": "France",
-        "1320": "France",
-        "1321": "France",
-        "1322": "France",
-        "1341": "France",
-        "1342": "France",
-        "1343": "France",
-        "1354": "France",
-        "1359": "France",
-        "1367": "France",
-        "1374": "France",
-        "1382": "France",
-        "1383": "France",
-        "1396": "France",
-        "1404": "France",
-        "1405": "France",
-        "1406": "France",
-        "1414": "France",
-        "1423": "France",
-        "1443": "France",
-        "1444": "France",
-        "1466": "France",
-        "1479": "France",
-        "1486": "France",
-        "1487": "France",
-        "1499": "France",
-        "1500": "France",
-        "1514": "France",
-        "1515": "France",
-        "1538": "France",
-        "1544": "France",
-        "1553": "France",
-        "1589": "France",
-        "1590": "France",
-        "1591": "France",
-        "1621": "France",
-        "1637": "France",
-        "1641": "France",
-        "1652": "France",
-        "1682": "France",
-        "1688": "France",
-        "1695": "France",
-        "1709": "France",
-        "1719": "France",
-        "1729": "France",
-        "1730": "France",
-        "1756": "France",
-        "1780": "France",
-        "1804": "France",
-        "1817": "France",
-        "1821": "France",
-        "1847": "France",
-        "1848": "France",
-        "1853": "France",
-        "1883": "France",
-        "1903": "France",
-        "1916": "France",
-        "1933": "France",
-        "1934": "France",
-        "1961": "France",
-        "1972": "France",
-        "1979": "France",
-        "1980": "France",
-        "1996": "France",
-        "2003": "France",
-        "2004": "France",
-        "2026": "France",
-        "2048": "France",
-        "2062": "France",
-        "2063": "France",
-        "2133": "France",
-        "2156": "France",
-        "2186": "France",
-        "2265": "France",
-        "4436": "France",
-        "4598": "France",
-        "5096": "France",
-        "5114": "France",
-        "5610": "France",
-        "5693": "France",
-        "5802": "France",
-        "5831": "France",
-        "5907": "France",
-        "5922": "France",
-        "5926": "France",
-        "6414": "France"
-      },
-      "French Continuity Council": {
-        "1747": "French Continuity Council",
-        "1828": "French Continuity Council",
-        "1962": "French Continuity Council",
-        "1971": "French Continuity Council"
-      },
-      "Italy": {
-        "1566": "Italy",
-        "1592": "Italy",
-        "1612": "Italy",
-        "1630": "Italy",
-        "1642": "Italy",
-        "1653": "Italy",
-        "1654": "Italy",
-        "1663": "Italy",
-        "1670": "Italy",
-        "1696": "Italy",
-        "1748": "Italy",
-        "1768": "Italy",
-        "1792": "Italy",
-        "1805": "Italy",
-        "1806": "Italy",
-        "1840": "Italy",
-        "1874": "Italy",
-        "1875": "Italy",
-        "1897": "Italy",
-        "1898": "Italy",
-        "1935": "Italy",
-        "1989": "Italy",
-        "2005": "Italy",
-        "2031": "Italy",
-        "2049": "Italy",
-        "2059": "Italy",
-        "2109": "Italy",
-        "2134": "Italy",
-        "2157": "Italy",
-        "2187": "Italy",
-        "2225": "Italy",
-        "2266": "Italy",
-        "2287": "Italy",
-        "2288": "Italy",
-        "2302": "Italy",
-        "2322": "Italy",
-        "2383": "Italy",
-        "2408": "Italy",
-        "2457": "Italy",
-        "2479": "Italy",
-        "2486": "Italy",
-        "2487": "Italy",
-        "2527": "Italy",
-        "2570": "Italy",
-        "2588": "Italy",
-        "2626": "Italy",
-        "2748": "Italy",
-        "2817": "Italy",
-        "2818": "Italy",
-        "2833": "Italy",
-        "2835": "Italy",
-        "2899": "Italy"
-      },
-      "Italian Security Directorate": {
-        "2375": "Italian Security Directorate",
-        "2409": "Italian Security Directorate",
-        "2422": "Italian Security Directorate"
-      },
-      "Poland": {
-        "611": "Poland",
-        "620": "Poland",
-        "630": "Poland",
-        "638": "Poland",
-        "641": "Poland",
-        "652": "Poland",
-        "658": "Poland",
-        "659": "Poland",
-        "660": "Poland",
-        "663": "Poland",
-        "673": "Poland",
-        "674": "Poland",
-        "684": "Poland",
-        "689": "Poland",
-        "700": "Poland",
-        "710": "Poland",
-        "711": "Poland",
-        "714": "Poland",
-        "715": "Poland",
-        "725": "Poland",
-        "743": "Poland",
-        "758": "Poland",
-        "759": "Poland",
-        "762": "Poland",
-        "764": "Poland",
-        "774": "Poland",
-        "783": "Poland",
-        "807": "Poland",
-        "816": "Poland",
-        "835": "Poland",
-        "836": "Poland",
-        "837": "Poland",
-        "864": "Poland",
-        "876": "Poland",
-        "883": "Poland",
-        "893": "Poland",
-        "909": "Poland",
-        "913": "Poland",
-        "914": "Poland",
-        "923": "Poland",
-        "929": "Poland",
-        "930": "Poland",
-        "939": "Poland",
-        "956": "Poland",
-        "975": "Poland",
-        "983": "Poland",
-        "1009": "Poland",
-        "1010": "Poland",
-        "1020": "Poland",
-        "1029": "Poland",
-        "1030": "Poland",
-        "1097": "Poland",
-        "1107": "Poland",
-        "1113": "Poland",
-        "1155": "Poland"
-      },
-      "Polish Security Directorate": {
-        "982": "Polish Security Directorate",
-        "1058": "Polish Security Directorate",
-        "1084": "Polish Security Directorate",
-        "1096": "Polish Security Directorate"
-      },
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "military_attaches": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": []
     }
   },
   "factions": {},
@@ -8129,11 +7149,5 @@
     "events": []
   },
   "unit_event_read_turns": {},
-  "default_focus_tree": {
-    "cad176430d354ae8a99ad2bb3d0a69e0": {
-      "name": "focus",
-      "turns": 1,
-      "position": [0, 0]
-    }
-  }
+  "default_focus_tree": {}
 }
