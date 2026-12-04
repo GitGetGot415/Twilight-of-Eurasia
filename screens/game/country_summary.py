@@ -1,47 +1,42 @@
-"""Read-only country information, prepared when the player opens the screen."""
+"""Read-only country summary cards for the Politics and Country panels."""
 
 import pygame
 
 import data.constants as c
 from data import queries
-from ui.navigation.screen import Screen
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
-from ui import sound_effects
 from ui.bars import ui_bars
 from ui.background_styles import COUNTRY_SUMMARY_STYLES
-from ui.widgets.text_utils import fit_text, render_inline_text, wrap_text
-from ui.widgets.ui_elements import make_back_button
+from ui.panels import dock
+from ui.widgets.text_utils import render_inline_text, wrap_text
 
-from ui.navigation import screen_runner
-
-
-PAGE_MARGIN = 40
-COLUMN_GAP = 24
-CARD_GAP = 20
-CARD_PADDING = 18
-CARD_TITLE_HEIGHT = 40
-LINE_GAP = 5
-CONTENT_TOP = 120
-CONTENT_BOTTOM_MARGIN = 25
-HEADER_FLAG_POS = (165, 25)
-HEADER_FLAG_SIZE = (96, 64)
-HEADER_TEXT_X = HEADER_FLAG_POS[0] + HEADER_FLAG_SIZE[0] + 24
-ECONOMY_ROW_HEIGHT = 27
+CARD_GAP = 8
+CARD_PADDING = 12
+CARD_TITLE_HEIGHT = 32
+LINE_GAP = 4
+ECONOMY_ROW_HEIGHT = 23
 ECONOMY_COLUMN_FRACTIONS = (0.6, 0.96)
 
 
-class CountrySummaryScreen(Screen):
-    def __init__(self, map_screen, country_id):
-        super().__init__()
+class CountrySummary:
+    def __init__(self, map_screen, country_id, width, *, include_diplomacy=True):
         self.map_screen = map_screen
-        self.country_id = country_id
-        self.bg_color = (25, 30, 40)
+        self.card_width = width
         self.summary = queries.get_country_summary(map_screen, country_id)
-        self.flag = flag_icons.flag_surface(country_id, map_screen.world.nation_data, HEADER_FLAG_SIZE)
-        self._layout_width = None
-        self.refresh_ui()
-        sound_effects.play_ui_sound("paper")
+        self.cards = [self._card("Military", self._military_lines())]
+        economy_lines = [] if self.summary["economy"]["available"] else ["Income, stockpiles, and industry are private."]
+        self.cards.append(self._card("Economy", economy_lines, economy=True))
+        if include_diplomacy:
+            self.cards.append(self._card("Diplomacy", self._diplomacy_lines(), inline=True))
+        self.height = sum(card.get_height() for card in self.cards) + CARD_GAP * (len(self.cards) - 1)
+
+    def draw(self, surface, x, y):
+        clip = surface.get_clip()
+        for card in self.cards:
+            if card.get_rect(topleft=(x, y)).colliderect(clip):
+                surface.blit(card, (x, y))
+            y += card.get_height() + CARD_GAP
 
     def _country_parts(self, country_ids):
         parts = []
@@ -77,7 +72,7 @@ class CountrySummaryScreen(Screen):
         ]
 
     def _card(self, title, lines, economy=False, inline=False):
-        font = fonts.get("normal")
+        font = fonts.get("small")
         width = self.card_width - 2 * CARD_PADDING
         if inline:
             rendered_lines = [line for parts in lines for line in render_inline_text(
@@ -103,7 +98,7 @@ class CountrySummaryScreen(Screen):
         ui_bars.draw_modal_box(card, card.get_rect(), bg_color=style["color"],
                                border_color=(75, 90, 115), border_width=1,
                                gradient_strength=style["gradient_strength"])
-        card.blit(fonts.get("heading2").render(title, True, c.UI_ACCENT_BLUE),
+        card.blit(fonts.get("normal").render(title, True, c.UI_ACCENT_BLUE),
                   (CARD_PADDING, CARD_PADDING // 2))
         y = CARD_TITLE_HEIGHT
         for line in rendered_lines:
@@ -119,7 +114,7 @@ class CountrySummaryScreen(Screen):
     def _draw_economy_table(self, card, top):
         if not self.summary["economy"]["available"]:
             return
-        font = fonts.get("normal")
+        font = fonts.get("small")
         right_edges = [int(self.card_width * fraction) for fraction in ECONOMY_COLUMN_FRACTIONS]
         card.blit(font.render("Resource", True, c.UI_TEXT_MUTED), (CARD_PADDING, top))
         for title, right in zip(("Stock", "Per Day"), right_edges):
@@ -133,58 +128,21 @@ class CountrySummaryScreen(Screen):
                 rendered = font.render(text, True, c.UI_TEXT_BRIGHT)
                 card.blit(rendered, rendered.get_rect(topright=(right, y)))
 
-    def refresh_ui(self):
-        self.elements = [make_back_button(self.exit_screen, style="map")]
-        self.scroll.content_rect = pygame.Rect(
-            PAGE_MARGIN, CONTENT_TOP, c.SCREEN_WIDTH - 2 * PAGE_MARGIN,
-            c.SCREEN_HEIGHT - CONTENT_TOP - CONTENT_BOTTOM_MARGIN)
-        if self._layout_width != c.SCREEN_WIDTH:
-            self._layout_width = c.SCREEN_WIDTH
-            self.card_width = (self.scroll.content_rect.width - COLUMN_GAP) // 2
-            military = self._card("Military", self._military_lines())
-            economy_lines = (["Manpower income is per day."]
-                             if self.summary["economy"]["available"] else
-                             ["Income, stockpiles, and industry are private."])
-            economy = self._card("Economy", economy_lines, economy=True)
-            diplomacy = self._card("Diplomacy", self._diplomacy_lines(), inline=True)
-            self.cards = [(military, 0, 0), (diplomacy, self.card_width + COLUMN_GAP, 0),
-                          (economy, 0, military.get_height() + CARD_GAP)]
-            self.content_height = max(y + card.get_height() for card, _x, y in self.cards)
-            font = fonts.get("heading1")
-            self.heading = font.render(fit_text(
-                self.summary["name"], font, c.SCREEN_WIDTH - HEADER_TEXT_X - PAGE_MARGIN),
-                True, c.UI_TEXT_BRIGHT)
-            self.subtitle = fonts.get("normal").render("Country summary / Read-only", True, c.UI_TEXT_MUTED)
-        self.scroll.limit = min(0, self.scroll.content_rect.height - self.content_height)
-        self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
-        self.scroll.track, self.scroll.handle = ui_bars.get_standard_scrollbar_rects(
-            self.scroll.value, self.scroll.limit, c.SCREEN_WIDTH - PAGE_MARGIN // 2,
-            CONTENT_TOP, self.scroll.content_rect.height)
 
-    def additional_events(self, event):
-        self.handle_list_scroll(event, content=True)
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_PAGEDOWN:
-                self.scroll.value = max(self.scroll.limit, self.scroll.value - self.scroll.content_rect.height)
-                self.refresh_ui()
-            elif event.key == pygame.K_PAGEUP:
-                self.scroll.value = min(0, self.scroll.value + self.scroll.content_rect.height)
-                self.refresh_ui()
-
-    def additional_draw(self, surface):
-        surface.blit(self.flag, HEADER_FLAG_POS)
-        surface.blit(self.heading, (HEADER_TEXT_X, HEADER_FLAG_POS[1]))
-        surface.blit(self.subtitle, (HEADER_TEXT_X, HEADER_FLAG_POS[1] + 42))
-        with ui_bars.clip_scroll_region(surface, self.scroll.content_rect):
-            for card, x, y in self.cards:
-                surface.blit(card, (PAGE_MARGIN + x, CONTENT_TOP + y + self.scroll.value))
-        ui_bars.draw_standard_scrollbar(surface, self.scroll.value, self.scroll.limit,
-                                       c.SCREEN_WIDTH - PAGE_MARGIN // 2, CONTENT_TOP,
-                                       self.scroll.content_rect.height)
-
-
-def open_country_summary(map_screen, country_id):
-    """Open a country inspection without changing the selected tile or player."""
-    if country_id not in map_screen.world.nation_data or country_id in c.UNPLAYABLE_NATIONS:
+def prepare_foreign_summary(map_screen, country_id):
+    session = map_screen.session
+    if session.world_busy or session.day_running:
         return
-    screen_runner._run_pygame_sub_screen(map_screen, CountrySummaryScreen(map_screen, country_id))
+    world = map_screen.world
+    key = (session.player_country, country_id, map_screen._presentation_cache_revision,
+           world.diplomacy_revision, world.runtime_rules.revision)
+    cache = map_screen._foreign_summary
+    if cache is None or cache[0] != key:
+        width = dock.INNER_WIDTH - 20
+        map_screen._foreign_summary = key, CountrySummary(map_screen, country_id, width, include_diplomacy=False)
+
+
+def foreign_summary(map_screen, country_id):
+    cache = map_screen._foreign_summary
+    if cache is not None and cache[0][:2] == (map_screen.session.player_country, country_id):
+        return cache[1]

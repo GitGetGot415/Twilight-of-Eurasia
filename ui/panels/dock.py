@@ -2,7 +2,7 @@
 
 It shows a selected province (Province tab) or a country (Country tab): the
 selected province's owner, or the player's own country when opened from the
-Diplomacy button or the flag. The modules that fill it take their positions
+Diplomacy button. The modules that fill it take their positions
 from here, and map_renderer draws it. The menu panels (Research, Production,
 Economy, ...) dock in the same place with the same top edge, header and frame;
 see DockedPanelScreen.

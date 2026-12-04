@@ -324,6 +324,8 @@ def draw_map_screen(map_screen, surface):
 
 def _draw_dock(map_screen, surface):
     """The docked panel's tab showing. Its buttons are map elements drawn after it."""
+    from screens.game.country_summary import foreign_summary
+
     dock.draw_frame(surface)
     if dock.tab(map_screen) == "PROVINCE":
         map_screen.scroll_state("diplomatic").content_rect = None
@@ -337,7 +339,8 @@ def _draw_dock(map_screen, surface):
     dock.draw_country_header(map_screen, surface, country)
     actions_rect = map_screen.scroll_state("country_actions").content_rect
     info_rect = dock.diplomatic_info_rect(ui_info_popup.relations_shown(map_screen), actions_rect)
-    ui_info_popup.draw_diplomatic_info(map_screen, surface, country, info_rect)
+    ui_info_popup.draw_diplomatic_info(map_screen, surface, country, info_rect,
+                                      summary=foreign_summary(map_screen, country))
 
 
 def _draw_selection_hud(map_screen, surface):

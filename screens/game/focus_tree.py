@@ -5,8 +5,6 @@ import pygame
 import data.constants as c
 from data import queries
 from map_logic import focus_rules, focus_trees
-from ui.dialogs import pickers
-from ui.navigation import screen_runner
 from ui.navigation.screen import LiveMapScreen
 from ui.rendering.font_manager import fonts
 from ui.widgets import ui_elements
@@ -77,29 +75,6 @@ def _draw_prerequisite(surface, prerequisite, focus):
         pygame.draw.polygon(surface, LINK_COLOR, (tip, base + wing, base - wing))
 
 
-def open_focus_tree(map_screen):
-    if map_screen.session.player_country == "Spectator":
-        country_ids = queries.get_living_nations(map_screen.world.map_data)
-        items = queries.country_picker_items(sorted(country_ids), map_screen.world.nation_data)
-        items = [item for item in items if focus_trees.tree_for(map_screen.world, item[1])]
-        if items:
-            def view_country(country_id):
-                screen = FocusTreeScreen()
-                screen.back_state = None
-                screen.open_board(map_screen, country_id)
-                screen_runner._run_pygame_sub_screen(map_screen, screen)
-
-            pickers.open_listbox_selector(map_screen, "Focus Trees", "Select Country", items,
-                                          view_country, close_on_select=False)
-    else:
-        _open_country_tree(map_screen, map_screen.session.player_country)
-
-
-def _open_country_tree(map_screen, country_id):
-    map_screen.viewing_focus_country = country_id
-    map_screen.change_state("FOCUS_TREE")
-
-
 class FocusTreeScreen(LiveMapScreen):
     back_state = "MAP"
     bg_color = (20, 24, 39)
@@ -107,7 +82,9 @@ class FocusTreeScreen(LiveMapScreen):
 
     def on_enter(self, app, previous):
         map_screen = app.states["MAP"]
-        self.open_board(map_screen, map_screen.viewing_focus_country or map_screen.session.player_country)
+        player = map_screen.session.player_country
+        self.back_state = "POLITICS" if previous is not None and previous is app.states.get("POLITICS") else "MAP"
+        self.open_board(map_screen, map_screen.viewing_focus_country if player == "Spectator" else player)
 
     def open_board(self, map_screen, country_id):
         self.attach_live_map(map_screen)

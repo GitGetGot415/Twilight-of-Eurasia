@@ -168,15 +168,16 @@ def _surrender_progress(map_screen, country):
     return _surrender_cache[key]
 
 
-def draw_diplomatic_info(map_screen, surface, owner, dip_rect):
-    """The Diplomatic Info box of `owner`, filling `dip_rect` in the docked panel."""
+def draw_diplomatic_info(map_screen, surface, owner, dip_rect, *, summary=None):
+    """Draw diplomacy and available country details in the same scrolling pane."""
     map_screen.scroll_state("diplomatic").content_rect = None
     if owner not in c.UNPLAYABLE_NATIONS:
         # Diplomatic Box (Replaced Faction Box)
         pygame.draw.rect(surface, (40, 30, 40), dip_rect)
         pygame.draw.rect(surface, (150, 100, 250), dip_rect, 2)
 
-        dip_title = map_screen.font.render(DIPLOMATIC_INFO_TITLE, True, (255, 255, 255))
+        title = "Diplomacy & Overview" if summary is not None else DIPLOMATIC_INFO_TITLE
+        dip_title = map_screen.font.render(title, True, (255, 255, 255))
         surface.blit(dip_title, (dip_rect.x + 10, dip_rect.y + 10))
 
         # --- SCROLLABLE BODY ---
@@ -235,6 +236,12 @@ def draw_diplomatic_info(map_screen, surface, owner, dip_rect):
                 surface.blit(map_screen.small_font.render(faction_name, True, c.COLOR_SUCCESS_GREEN), (dip_rect.x + 10, y_offset))
                 y_offset += 20
 
+                leader = queries.get_faction_leader(faction_name, map_screen.world.nation_data)
+                if leader:
+                    label = fit_text(f"Faction leader: {queries.get_country_display_name(leader, map_screen.world.nation_data)}",
+                                     map_screen.small_font, dip_rect.width - 20)
+                    surface.blit(map_screen.small_font.render(label, True, c.UI_TEXT_LIGHT), (dip_rect.x + 10, y_offset))
+                    y_offset += 20
                 members = queries.get_faction_members(faction_name, map_screen.world.nation_data)
                 for m in members:
                     m_display = map_screen.world.nation_data.get(m, {}).get("name", m)
@@ -303,6 +310,10 @@ def draw_diplomatic_info(map_screen, surface, owner, dip_rect):
                     n_disp = map_screen.world.nation_data.get(n, {}).get("name", n)
                     surface.blit(map_screen.small_font.render(f" - {n_disp}", True, c.UI_TEXT_LIGHT), (dip_rect.x + 10, y_offset))
                     y_offset += 20
+
+            if summary is not None:
+                summary.draw(surface, dip_rect.x + 10, y_offset + 8)
+                y_offset += summary.height + 16
 
         # Re-derive the scroll limit from what was actually drawn this frame.
         content_height = (y_offset + scroll_offset) - body_top

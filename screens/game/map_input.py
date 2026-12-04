@@ -237,20 +237,6 @@ def _handle_blocking_state(map_screen, event, mx, my):
     return False
 
 
-def _handle_flag_button(map_screen, event, event_pos):
-    """The flag opens the player's own country in the docked panel, as in HoI4."""
-    flag_rect = flag_renderer.flag_button_rect(map_screen)
-    if flag_rect and flag_rect.collidepoint(event_pos):
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            sound_effects.play_ui_sound("paper")
-            map_screen.toggle_own_country_panel()
-            return True
-        if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP,
-                          pygame.MOUSEMOTION, pygame.MOUSEWHEEL):
-            return True
-    return False
-
-
 def _map_position_is_on_ui(map_screen, event_pos):
     """UI check: makes sure the mouse can't go through the ui bars."""
     mx, my = event_pos
@@ -468,7 +454,7 @@ def handle_map_events(map_screen, event):
         return
     if _handle_blocking_state(map_screen, event, mx, my):
         return
-    if _handle_flag_button(map_screen, event, event_pos):
+    if flag_renderer.handle_flag_event(map_screen, event, event_pos, map_screen.open_politics):
         return
 
     on_ui = _map_position_is_on_ui(map_screen, event_pos)

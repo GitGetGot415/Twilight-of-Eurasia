@@ -332,6 +332,7 @@ class Map(StateAccess, Screen):
 
     def _init_selection_state(self):
         self.selected_province = self.hovered_province = self.last_hovered_id = None
+        self._foreign_summary = None
         self._relation_indicator_cache = None
         self.hover_glow_surf = self.hover_glow_rect = None
         self.hovered_unit_stack = None
@@ -673,8 +674,11 @@ class Map(StateAccess, Screen):
             self.dock_own_country = False
             map_buttons.update_button_states(self)
 
+    def open_politics(self):
+        self.change_state("POLITICS")
+
     def toggle_own_country_panel(self):
-        """The Diplomacy button and the flag: the player's own country in the docked panel."""
+        """The Diplomacy button opens the player's diplomatic information."""
         if self.dock_own_country and not self.selected_province:
             self.dock_own_country = False
         else:

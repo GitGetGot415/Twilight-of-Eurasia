@@ -4,7 +4,7 @@ import math
 import pygame
 import data.constants as c
 from data import queries
-from ui.bars import top_bar_text, ui_bars
+from ui.bars import flag_renderer, top_bar_text, ui_bars
 
 from ui.information import feedback_text
 from ui.panels import dock, turn_progress
@@ -1089,12 +1089,19 @@ class DockedPanelScreen(LiveMapScreen):
     def own_menu_button(self):
         return getattr(self.map_screen, self.MENU_BUTTON) if self.MENU_BUTTON else None
 
+    def toggle_politics(self):
+        self.go_to("MAP" if self.STATE == "POLITICS" else "POLITICS")
+
     def handle_live_events(self, events):
         map_screen = self.map_screen
         for event in events:
             pos = getattr(event, "pos", None)
             if event.type == pygame.MOUSEWHEEL:
                 pos = pygame.mouse.get_pos()
+            if flag_renderer.handle_flag_event(map_screen, event, pos, self.toggle_politics):
+                if self.done:
+                    return
+                continue
             on_panel = pos is not None and self.panel_rect.collidepoint(pos)
             on_hud = pos is not None and self.HUD_RECT.collidepoint(pos)
 

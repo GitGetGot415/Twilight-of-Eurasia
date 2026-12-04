@@ -11,10 +11,6 @@ from map_logic import focus_rules
 PREREQUISITE_MODES = {"all": "Require All", "any": "Require Any"}
 
 
-def has_trees(world):
-    return bool(world.default_focus_tree or any(country.get("focus_tree") for country in world.nation_data.values()))
-
-
 def tree_for(world, country_id):
     """Return the country's tree or the shared map default."""
     country = world.nation_data.get(country_id)

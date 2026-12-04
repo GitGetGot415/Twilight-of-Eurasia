@@ -21,7 +21,6 @@ from map_logic.actions import production_actions
 from map_logic.diplomacy import actions as diplomacy_actions
 from map_logic.system32 import turn_manager
 from screens.game import country_summary, map_input, spectator_controls
-from screens.game.focus_tree import open_focus_tree
 from screens.setup import player_setup
 from ui.bars import flag_renderer, top_bar_text
 from ui.information import tooltip
@@ -205,7 +204,6 @@ def _build_menu_row(map_screen):
 
     # Left to right. update_button_states closes the row up around hidden buttons.
     menu_row = (
-        ("btn_gp_focus", "Focus Tree", "core", lambda: open_focus_tree(map_screen), "click"),
         ("btn_gp_rd", "Research", "research", research_callback, "research"),
         ("btn_gp_diplomacy", "Diplomacy", "paper", map_screen.toggle_own_country_panel, "paper"),
         ("btn_gp_econ", "Economy", "industry",
@@ -346,9 +344,7 @@ def _build_dock_buttons(map_screen):
     tab_x = dock.PAD
     for attr, label, action in (
             ("btn_dock_province", "Province", lambda: _set_dock_tab(map_screen, "PROVINCE")),
-            ("btn_dock_country", "Country", lambda: _set_dock_tab(map_screen, "COUNTRY")),
-            ("btn_dock_details", "Details",
-             lambda: country_summary.open_country_summary(map_screen, dock.country(map_screen)))):
+            ("btn_dock_country", "Country", lambda: _set_dock_tab(map_screen, "COUNTRY"))):
         setattr(map_screen, attr, Button(tab_x, dock.TAB_Y, dock.TAB_SIZE, "grey", label, action,
                                          font_preset="normal"))
         tab_x += dock.TAB_SIZE[0] + dock.TAB_GAP
@@ -369,6 +365,9 @@ def _build_dock_buttons(map_screen):
         _add_country_action_button(map_screen, attr, row, color, "",
                                    lambda a=attr: take_foreign_action(map_screen, a),
                                    font_preset="button_small")
+
+    _add_country_action_button(map_screen, "btn_spec_focus_tree", 0, "blue", "View Focus Tree",
+                               lambda: open_spectator_focus_tree(map_screen))
 
     # Spectator god powers. Only one of the buttons sharing a row is shown for a given country.
     spectator_buttons = (
@@ -469,7 +468,7 @@ def render_buttons(map_screen):
         *map_screen.alert_buttons,
         map_screen.btn_gp_music, map_screen.btn_speed_down, map_screen.btn_clock,
         map_screen.btn_speed_up, map_screen.btn_system_menu,
-        map_screen.btn_dock_province, map_screen.btn_dock_country, map_screen.btn_dock_details,
+        map_screen.btn_dock_province, map_screen.btn_dock_country,
         map_screen.btn_close_info,
         *map_screen.province_admin_buttons.values(),
         *map_screen.country_action_buttons,
@@ -755,8 +754,6 @@ def _update_menu_row(map_screen):
     map_screen.btn_global_econ_overview.visible = is_spec
     map_screen.btn_multi_turn.visible = is_spec and not map_screen.world.time_manager.campaign_ended
 
-    map_screen.btn_gp_focus.disabled = not (focus_trees.has_trees(map_screen.world) if is_spec
-                                            else focus_trees.tree_for(map_screen.world, country))
     my_faction = queries.get_country_faction(country, map_screen.world.nation_data)
     map_screen.btn_gp_faction.disabled = (not my_faction or queries.get_scenario_flag(
         "battle_royale", c.DEFAULT_BATTLE_ROYALE, map_screen.world.scenario_settings))
@@ -784,7 +781,16 @@ def _update_menu_row(map_screen):
     map_screen.menu_row_rect = pygame.Rect(MENU_ROW_X, MENU_ROW_Y, x - ALERT_GAP - MENU_ROW_X, MENU_BUTTON_SIZE[1])
 
 
+def open_spectator_focus_tree(map_screen):
+    owner = dock.country(map_screen)
+    if map_screen.session.player_country == "Spectator" and focus_trees.tree_for(map_screen.world, owner):
+        map_screen.viewing_focus_country = owner
+        map_screen.change_state("FOCUS_TREE")
+
+
 def _update_spectator_country_buttons(map_screen, owner):
+    if focus_trees.tree_for(map_screen.world, owner):
+        map_screen.btn_spec_focus_tree.visible = True
     if not queries.is_playable(owner, map_screen.world.nation_data):
         return
     can_remove_country = queries.can_use_spectator_country_actions(map_screen)
@@ -809,6 +815,9 @@ def _update_spectator_country_buttons(map_screen, owner):
                          (map_screen.btn_spec_leave_fac, "Leave Faction", "orange"))
     for btn, text, color in faction_specs:
         set_btn(btn, True, True, text, color)
+    shown = (button for button in map_screen.country_action_buttons if button.visible)
+    for index, button in enumerate(shown):
+        button.country_action_base_y = dock.ACTIONS_TOP + index * dock.ACTION_ROW_HEIGHT
 
 
 def _update_foreign_country_buttons(map_screen, owner):
@@ -875,19 +884,21 @@ def _update_dock_buttons(map_screen):
     has_province = map_screen.selected_province is not None
     map_screen.btn_dock_province.visible = has_province
     map_screen.btn_dock_country.visible = country is not None
-    map_screen.btn_dock_details.visible = country is not None
     map_screen.btn_dock_province.is_selected = tab == "PROVINCE"
     map_screen.btn_dock_country.is_selected = tab == "COUNTRY"
     # The tabs close up when the Province tab is not there.
     x = dock.PAD
-    for button in (map_screen.btn_dock_province, map_screen.btn_dock_country, map_screen.btn_dock_details):
+    for button in (map_screen.btn_dock_province, map_screen.btn_dock_country):
         if button.visible:
             button.rect.x = x
             x += button.rect.width + dock.TAB_GAP
 
     if tab == "PROVINCE":
         _update_province_tab(map_screen)
-    elif map_screen.session.player_country == "Spectator":
+        return
+    if country is not None and country != map_screen.session.player_country:
+        country_summary.prepare_foreign_summary(map_screen, country)
+    if map_screen.session.player_country == "Spectator":
         _update_spectator_country_buttons(map_screen, country)
     elif country != map_screen.session.player_country and queries.is_playable(country, map_screen.world.nation_data):
         _update_foreign_country_buttons(map_screen, country)

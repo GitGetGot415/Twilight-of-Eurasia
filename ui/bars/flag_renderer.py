@@ -2,6 +2,7 @@ import pygame
 from functools import lru_cache
 
 import data.constants as c
+from ui import sound_effects
 from ui.widgets import flag_icons
 
 # The player's flag in the top-left corner, over the top bar and the menu row.
@@ -21,11 +22,22 @@ def flag_country(map_screen):
 
 
 def flag_button_rect(map_screen):
-    """The flag's hitbox while clicking it can open the player's country panel."""
+    """The flag's hitbox while the Politics panel is available."""
     session = map_screen.session
     if session.is_saving or session.ai_is_thinking or session.viewing_ai_moves:
         return None
     return FLAG_RECT.copy() if flag_country(map_screen) is not None else None
+
+
+def handle_flag_event(map_screen, event, position, activate):
+    rect = flag_button_rect(map_screen)
+    if rect is None or position is None or not rect.collidepoint(position):
+        return False
+    if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+        sound_effects.play_ui_sound("paper")
+        activate()
+    return event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP,
+                          pygame.MOUSEMOTION, pygame.MOUSEWHEEL)
 
 
 @lru_cache(maxsize=64)
