@@ -11,7 +11,11 @@ targets, decides which units get lines and how many military factories each
 gets, in proportion to the production points the list spends on it.
 
 Deployment sends out whatever equipment the stockpile holds, beyond a reserve
-kept for reinforcement, while manpower lasts.
+kept for reinforcement, while manpower lasts. At war, land units deploy in the
+cores with an enemy next door, if there are any.
+
+Conscription at war gives up manpower for the damage bonus while the bank is
+large.
 """
 
 import random
@@ -46,7 +50,8 @@ def process_ai_economy_decisions(context, *, countries=None):
         industry = queries.get_industry(ai_name, world_state.nation_data, factories.get(ai_name))
         _construct(context, ai_name, data, my_provs, industry, at_war)
         _plan_production(context, world, ai_name, data, industry, unit_library, research_index)
-        _deploy(context, ai_name, data, my_provs, unit_library)
+        _deploy(context, ai_name, data, my_provs, unit_library, at_war)
+        _set_conscription(data, my_provs, at_war)
         _disband_peacetime_militia(context, ai_name, my_provs, at_war)
         _apply_coring_priority(context, ai_name, data, my_provs)
 
@@ -155,9 +160,10 @@ def _plan_production(context, world, ai_name, data, industry, unit_library, rese
 
 
 def _assign_factories(context, ai_name, data, spend, military, buildable):
-    """Splits the military factories between the shopping list's units in proportion
+    """Moves the military factories toward the shopping list's units, in proportion
     to what it spends on each, keeping existing lines (and their efficiency).
 
+    At most AI_FACTORY_MOVE_SHARE of the factories leave a line in one turn.
     A line the list does not want this time keeps its efficiency with no
     factories; it goes only when its unit can no longer be built."""
     total = sum(spend.values())
@@ -168,22 +174,33 @@ def _assign_factories(context, ai_name, data, spend, military, buildable):
         wanted[name] += 1
 
     lines = data.setdefault("production", [])
-    # Free factories first, then give them out.
     for index in reversed(range(len(lines))):
         if lines[index]["unit"] not in buildable:
             production_actions.remove_production_line(context, ai_name, index, authority="ai")
+
+    # Take factories off the lines over their share, a few a turn.
+    moves = max(1, round(military * ai_tuning.AI_FACTORY_MOVE_SHARE))
     for index, line in enumerate(lines):
-        if wanted.get(line["unit"], 0) < line["factories"]:
-            production_actions.set_line_factories(context, ai_name, index, wanted.get(line["unit"], 0),
+        cut = min(line["factories"] - wanted.get(line["unit"], 0), moves)
+        if cut > 0:
+            production_actions.set_line_factories(context, ai_name, index, line["factories"] - cut,
                                                   authority="ai")
-    for name, factories in wanted.items():
-        index = next((index for index, line in enumerate(lines) if line["unit"] == name), None)
-        if factories <= 0:
+            moves -= cut
+
+    # Give the free factories to the lines furthest under their share.
+    current = {line["unit"]: line["factories"] for line in lines}
+    free = military - sum(current.values())
+    for name in sorted(wanted, key=lambda name: wanted[name] - current.get(name, 0), reverse=True):
+        given = min(free, wanted[name] - current.get(name, 0))
+        if given <= 0:
             continue
+        index = next((index for index, line in enumerate(lines) if line["unit"] == name), None)
         if index is None:
             production_actions.add_production_line(context, ai_name, name, authority="ai")
             index = len(lines) - 1
-        production_actions.set_line_factories(context, ai_name, index, factories, authority="ai")
+        production_actions.set_line_factories(context, ai_name, index, current.get(name, 0) + given,
+                                              authority="ai")
+        free -= given
 
 
 def _naval_need(land_border_count, sea_border_count):
@@ -200,7 +217,7 @@ def _naval_need(land_border_count, sea_border_count):
 
 # --- Deployment ---
 
-def _deploy(context, ai_name, data, my_provs, unit_library):
+def _deploy(context, ai_name, data, my_provs, unit_library, at_war):
     """Deploys stockpiled equipment beyond a reserve for reinforcement."""
     stockpile = data.get("stockpile", {})
     if not any(amount >= 1 for amount in stockpile.values()):
@@ -213,15 +230,32 @@ def _deploy(context, ai_name, data, my_provs, unit_library):
     sites = [prov for prov in my_provs
              if queries.has_core(ai_name, prov) and not queries.is_province_in_active_combat(context, prov)]
     ports = [prov for prov in sites if prov.get("is_coastal", False)]
+    # Threatened cores first, so new units defend them. Looked for only when
+    # land equipment is waiting, as it checks every neighbour.
+    front = None
     for name, amount in sorted(stockpile.items()):
         reserve = fielded.get(name, 0) * ai_tuning.AI_REINFORCEMENT_RESERVE
         naval = unit_library.get(name, {}).get("naval_unit", False)
-        options = ports if naval else sites
+        if not naval and front is None and amount - 1 >= reserve:
+            front = [prov for prov in sites if at_war and _is_frontline(context, ai_name, prov)]
+        options = ports if naval else (front or sites)
         while options and stockpile.get(name, 0) - 1 >= reserve:
             try:
                 production_actions.queue_deployment(context, ai_name, random.choice(options), name, authority="ai")
             except ValueError:
                 break
+
+
+def _set_conscription(data, my_provs, at_war):
+    """At war, gives up manpower for the damage bonus while the bank is large
+    (see AI_MANPOWER_BANK_LOW_DAYS). At peace, keeps it all."""
+    gross = sum(queries.get_province_manpower(prov) for prov in my_provs)
+    if not at_war or gross <= 0:
+        data["conscription_slider"] = 1.0
+        return
+    low, high = ai_tuning.AI_MANPOWER_BANK_LOW_DAYS, ai_tuning.AI_MANPOWER_BANK_HIGH_DAYS
+    surplus = min(1.0, max(0.0, (data.get("manpower", 0) / gross - low) / (high - low)))
+    data["conscription_slider"] = round(1.0 - surplus * (1.0 - ai_tuning.AI_MIN_CONSCRIPTION), 2)
 
 
 def _disband_peacetime_militia(context, ai_name, my_provs, at_war):

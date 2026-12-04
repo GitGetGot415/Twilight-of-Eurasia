@@ -105,10 +105,24 @@ AI_CIVILIAN_FACTORY_SHARE = 0.6
 # How many units the AI's shopping list holds when it splits its military
 # factories between production lines.
 AI_PRODUCTION_PICKS = 20
+# The share of its military factories the AI may move between production lines
+# in one turn; free factories are handed out at once. The shopping list can
+# change a lot from one turn to the next, and moving every factory each time
+# kept the lines at low efficiency, so nothing got made.
+AI_FACTORY_MOVE_SHARE = 0.2
 
 # Equipment the AI keeps in the stockpile for reinforcement rather than
 # deploying, per unit of that type it already fields.
 AI_REINFORCEMENT_RESERVE = 0.1
+
+# Conscription at war, from how many days of full manpower income the bank
+# holds: all of it is kept up to AI_MANPOWER_BANK_LOW_DAYS, and from there less
+# and less, down to AI_MIN_CONSCRIPTION at AI_MANPOWER_BANK_HIGH_DAYS, for the
+# damage bonus. Spending faster than the kept income shrinks the bank, which
+# raises conscription again. At peace the AI keeps all of it.
+AI_MANPOWER_BANK_LOW_DAYS = 30
+AI_MANPOWER_BANK_HIGH_DAYS = 180
+AI_MIN_CONSCRIPTION = 0.1
 
 # How many of the RESEARCH_SLOTS are held for a tech that unlocks a unit.
 # Which military tech fills the slot still comes from the valuation.
