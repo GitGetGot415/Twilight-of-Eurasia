@@ -41,7 +41,7 @@ COUNTRY_TOOLS = ("owner", "owner_core", "core_add", "core_remove")
 # What one click paints: the province, the connected provinces that match it
 # (same owner, or same terrain or state for those tools), or its whole state.
 FILL_MODES = ("Off", "Connected", "State")
-HELP = ("Left: use tool, drag to paint   Right click: paint with that country   "
+HELP = ("Left: use tool, drag to paint   Right click: paint with that country and state   "
         "Ctrl+Left: pick the brush (Draw: the province to draw)   Right/Middle drag: pan   Wheel: zoom")
 PAN_STEP = 120
 CONTROL_MASK = 0x0004
@@ -455,15 +455,16 @@ class EditorApp:
         self.view.request_render()
 
     def _right_click(self, index):
-        """Make the clicked land province's owner the brush country."""
+        """Make the clicked land province's owner the brush country and its
+        state the brush state. A province without a state keeps the brush state."""
         province = self.world.provinces.get(index)
         if province is None or is_water(province):
             return
         if province["owner"] in self.world.nations:
             self.brush_country.set(province["owner"])
-            self.status.set(f"Brush country: {province['owner']}")
-        else:
-            self.status.set(f"{province['owner']} is not a country.")
+        if province.get("state"):
+            self.brush_state.set(province["state"])
+            self.states_panel.refresh()
 
     def _same_as(self, province):
         """What Fill spreads through: provinces that match the clicked one."""
