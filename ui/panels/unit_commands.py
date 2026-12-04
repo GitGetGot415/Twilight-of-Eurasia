@@ -157,8 +157,7 @@ class UnitCommandControls:
             super().exit_screen()
             return
 
-        # Orders entered from the province menu deliberately keeps that menu
-        # alive regardless of the global navigation-mode preference.
+        # Orders entered from the province menu deliberately keeps that menu alive.
         super().exit_screen()
 
     def on_enter(self, app, previous):
@@ -208,16 +207,13 @@ class UnitCommandControls:
         self.refresh_ui()
 
     def handle_orders_key(self):
-        """Q. Same as clicking the Units button in the map-mode column; also
-        jumps screens when the Keybinds screen's per-key toggle is on -- see
-        screens.game.map_input.handle_view_mode_keybind."""
-        map_input.handle_view_mode_keybind(self.map_screen, "UNITS", "ORDERS", origin=self)
+        """Q. Shows the Units overlay -- see screens.game.map_input.handle_view_mode_keybind."""
+        map_input.handle_view_mode_keybind(self.map_screen, "UNITS", origin=self)
 
     def handle_economy_key(self):
-        """W. Switches the view mode to Economy; also
-        jumps screens when the Keybinds screen's per-key toggle is on -- see
+        """W. Shows the Economy overlay and opens Production -- see
         screens.game.map_input.handle_view_mode_keybind."""
-        map_input.handle_view_mode_keybind(self.map_screen, "ECONOMY", "ECONOMY", origin=self)
+        map_input.handle_view_mode_keybind(self.map_screen, "ECONOMY", origin=self)
 
     @staticmethod
     def _play_order_sound(kind, results):

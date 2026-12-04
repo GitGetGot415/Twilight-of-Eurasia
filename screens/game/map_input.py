@@ -7,7 +7,7 @@ from screens.setup import player_setup
 from data import queries
 from ui import sound_effects
 from screens.game import battle_screen
-from ui.bars import flag_renderer, ui_bars
+from ui.bars import flag_renderer
 
 from ui.panels import dock, sidebar_info, diplomatic_popups
 from ui.information import ui_info_popup
@@ -33,15 +33,14 @@ def _panels_are_live(map_screen):
 def map_ui_bar_at_position(map_screen, position):
     """Return whether a screen position is covered by one of the map's UI panels."""
     rects = [map_screen.top_bar_rect,
-             ui_bars.map_unit_view_bar_rect(map_screen),
-             ui_bars.map_unit_view_toggle_rect(map_screen),
              flag_renderer.flag_button_rect(map_screen)]
     if map_screen.session.selection_mode:
         rects.append(map_screen.selection_start_box)
         if map_screen.pending_selection:
             rects.append(map_screen.selection_country_rect)
     elif not map_screen.hide_hud:
-        rects += [map_screen.map_mode_rect, map_screen.system_menu_rect, map_screen.menu_row_rect]
+        rects += [map_screen.map_mode_rect, map_screen.system_menu_rect, map_screen.menu_row_rect,
+                  map_screen.alert_row_rect]
     return any(rect and rect.collidepoint(position) for rect in rects)
 
 
@@ -228,15 +227,7 @@ def _handle_blocking_state(map_screen, event, mx, my):
     if map_screen.session.is_saving:
         return True # Block all other map events while saving!
 
-    # --- AI THINKING HIJACK ---
     if map_screen.session.ai_is_thinking:
-        if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
-                and getattr(map_screen, "multi_turn_abort_btn_rect", None)
-                and map_screen.multi_turn_abort_btn_rect.collidepoint(mx, my)
-                and map_screen.session.progress["multi_turns"].total > 0):
-            if not map_screen.session.multi_turn_abort_requested:
-                map_screen.session.multi_turn_abort_requested = True
-                map_screen.show_feedback("Multi-turn processing will stop after this turn...")
         return True # Block all other map events while AI is processing!
 
     return False
@@ -492,26 +483,11 @@ def handle_map_events(map_screen, event):
         _select_map_province(map_screen, event.pos)
 
 
-def is_classic_navigation():
-    return c.MAP_NAVIGATION_MODE == "CLASSIC"
-
-
-def navigate_view_mode(map_screen, mode, origin=None):
-    """Change an overlay, entering Orders for the Units toggle in Preemptive mode."""
-    origin = origin or map_screen
-    map_screen.set_view_mode(mode)
-    if is_classic_navigation():
-        return
-    _jump_to_view_mode_screen(map_screen, mode, origin)
-
-
-def handle_view_mode_keybind(map_screen, mode, action, origin=None):
-    """Change the overlay and honor the shortcut's screen-opening option."""
+def handle_view_mode_keybind(map_screen, mode, origin=None):
+    """The Orders and Production keys: change the overlay and open the screen it goes with."""
     origin = origin or map_screen
     sound_effects.play_ui_sound("select_view")
     map_screen.set_view_mode(mode)
-    if not queries.get_keybind_changes_screen(action):
-        return
     if mode == "ECONOMY":
         player = map_screen.session.player_country
         if player == "Spectator" or queries.is_playable(player, map_screen.world.nation_data):
@@ -524,8 +500,7 @@ def handle_view_mode_keybind(map_screen, mode, action, origin=None):
 
 
 def _jump_to_view_mode_screen(map_screen, mode, origin=None):
-    """Shared by navigate_view_mode's Preemptive branch and by
-    handle_view_mode_keybind: jumps to whatever screen `mode` implies for the
+    """For handle_view_mode_keybind: jumps to whatever screen `mode` implies for the
     selected province.
 
     Transitions are issued against the active screen, which owns next_state/done.

@@ -4,9 +4,10 @@ screens/game/map.py builds these buttons with render_buttons and refreshes them 
 Callers reach these helpers through this module so a replaced helper applies to every caller.
 
 The arrangement follows HoI4: the flag in the top-left corner, resources and the
-clock in the top bar, a row of menu buttons and the alerts under it, map modes in
-the bottom-right corner, and a panel docked on the left for a selected province or
-country (ui/panels/dock.py).
+clock in the top bar, a strip under it with the menu buttons and the national
+focus, the alerts in the middle under the top bar, map modes in the bottom-right
+corner, and a panel docked on the left for a selected province or country
+(ui/panels/dock.py).
 """
 from functools import lru_cache
 import os
@@ -20,7 +21,7 @@ from map_logic import focus_trees
 from map_logic.actions import production_actions
 from map_logic.diplomacy import actions as diplomacy_actions
 from map_logic.system32 import turn_manager
-from screens.game import country_summary, map_input, spectator_controls
+from screens.game import country_summary, spectator_controls
 from screens.setup import player_setup
 from ui.bars import flag_renderer, top_bar_text, ui_bars
 from ui.information import tooltip
@@ -36,17 +37,32 @@ from ui.widgets.ui_elements import Button, Slider
 # The clock's positions are in ui/bars/top_bar_text.py, the docked panel's in
 # ui/panels/dock.py.
 
-# --- Menu row under the top bar, right of the flag ---
-MENU_ROW_X = flag_renderer.FLAG_RECT.right + 10
-MENU_ROW_Y = c.TOP_UI_HEIGHT + 2
-MENU_BUTTON_SIZE = (38, 38)
-MENU_BUTTON_GAP = 4
-MENU_ICON_SIZE = 26
+# --- Strips under the top bar: the menu row on the left, the alerts in the middle ---
+# They end where the docked panels start.
+STRIP_TOP = c.TOP_UI_HEIGHT
+STRIP_HEIGHT = dock.TOP - c.TOP_UI_HEIGHT
+STRIP_PAD = 6
 
-# --- Alerts: small icons after the menu row ---
-ALERT_BUTTON_SIZE = c.SIZES["tiny_square"]
-ALERT_GROUP_GAP = 16
+# --- Menu row, right of the flag ---
+MENU_ROW_X = flag_renderer.FLAG_RECT.right + 10
+MENU_BUTTON_SIZE = (34, 34)
+MENU_ROW_Y = STRIP_TOP + (STRIP_HEIGHT - MENU_BUTTON_SIZE[1]) // 2
+MENU_BUTTON_GAP = 4
+MENU_ICON_SIZE = 24
+
+# --- National focus box, at the end of the menu row, with its progress bar under it ---
+FOCUS_BAR_HEIGHT = 3
+FOCUS_BAR_GAP = 2
+FOCUS_BOX_SIZE = (200, MENU_BUTTON_SIZE[1] - FOCUS_BAR_HEIGHT - FOCUS_BAR_GAP)
+FOCUS_BOX_GAP = 10
+FOCUS_BAR_BG = (30, 30, 30)
+FOCUS_BAR_COLOR = (90, 220, 90)
+
+# --- Alerts: centred under the top bar, each with a warning sign in its corner ---
+ALERT_BUTTON_SIZE = (32, 32)
 ALERT_GAP = 6
+ALERT_ICON_SIZE = 22
+ALERT_WARNING_SIZE = 18
 
 # --- System menu: opened by the Menu button at the right of the top bar ---
 SYSTEM_MENU_WIDTH = 164
@@ -59,29 +75,21 @@ SYSTEM_MENU_STEP_Y = SYSTEM_MENU_BUTTON_SIZE[1] + 4
 CAMERA_TILT_SLIDER_GAP = 34
 CAMERA_TILT_SLIDER_WIDTH = SYSTEM_MENU_BUTTON_SIZE[0] - 20
 
-# --- Map modes: two columns in the bottom-right corner ---
+# --- Map modes: a box of two rows in the bottom-right corner ---
+# The top row changes the map itself, the bottom row what is drawn over it,
+# with the Land/Naval unit filter at its left.
 MAP_MODE_BUTTON_SIZE = c.SIZES["small_square"]
 MAP_MODE_GAP = 6
 MAP_MODE_PAD = 6
-MAP_MODE_ROWS = 6
-MAP_MODE_RECT = pygame.Rect(0, 0, 2 * MAP_MODE_BUTTON_SIZE[0] + MAP_MODE_GAP + 2 * MAP_MODE_PAD,
+MAP_MODE_COLUMNS = 6
+MAP_MODE_ROWS = 2
+MAP_MODE_RECT = pygame.Rect(0, 0, MAP_MODE_COLUMNS * MAP_MODE_BUTTON_SIZE[0] + (MAP_MODE_COLUMNS - 1) * MAP_MODE_GAP
+                            + 2 * MAP_MODE_PAD,
                             MAP_MODE_ROWS * MAP_MODE_BUTTON_SIZE[1] + (MAP_MODE_ROWS - 1) * MAP_MODE_GAP
                             + 2 * MAP_MODE_PAD)
 MAP_MODE_RECT.bottomright = (c.SCREEN_WIDTH, c.SCREEN_HEIGHT)
-
-# --- Unit filters: a strip above the map modes ---
 UNIT_VIEW_BUTTON_COLORS = {"NAVAL": "blue", "LAND": "green"}
-UNIT_VIEW_TOGGLE_HEIGHT = 22
-UNIT_VIEW_BUTTON_PADDING_X = 8
-UNIT_VIEW_BUTTON_PADDING_Y = 8
-UNIT_VIEW_BUTTON_GAP_Y = 10
 UNIT_VIEW_ICON_PADDING = 4
-UNIT_VIEW_BUTTON_WIDTH, UNIT_VIEW_BUTTON_HEIGHT = c.SIZES["small_square"]
-UNIT_VIEW_BUTTON_STEP_Y = UNIT_VIEW_BUTTON_HEIGHT + UNIT_VIEW_BUTTON_GAP_Y
-UNIT_VIEW_BAR_WIDTH = UNIT_VIEW_BUTTON_WIDTH + 2 * UNIT_VIEW_BUTTON_PADDING_X
-UNIT_VIEW_BAR_HEIGHT = (len(queries.UNIT_VIEW_FILTERS) * UNIT_VIEW_BUTTON_HEIGHT
-                        + (len(queries.UNIT_VIEW_FILTERS) - 1) * UNIT_VIEW_BUTTON_GAP_Y
-                        + 2 * UNIT_VIEW_BUTTON_PADDING_Y)
 
 # --- Country selection: HoI4's start screen ---
 SELECTION_TOP_BUTTON_SIZE = (190, 36)
@@ -129,6 +137,29 @@ def _fitted_icon(name, size):
     if scale < 1:
         return pygame.transform.scale_by(image, scale)
     return image
+
+
+class FocusBox(Button):
+    """The national focus at the end of the menu row, with a bar of its progress under it."""
+    progress = None
+
+    def draw(self, surface):
+        super().draw(surface)
+        if not self.visible or self.progress is None:
+            return
+        bar = pygame.Rect(self.rect.x, self.rect.bottom + FOCUS_BAR_GAP, self.rect.width, FOCUS_BAR_HEIGHT)
+        pygame.draw.rect(surface, FOCUS_BAR_BG, bar)
+        pygame.draw.rect(surface, FOCUS_BAR_COLOR, (bar.x, bar.y, round(bar.width * self.progress), bar.height))
+
+
+class AlertButton(Button):
+    """An alert: its subject's icon, with a warning sign in the top-right corner."""
+    warning = None
+
+    def draw(self, surface):
+        super().draw(surface)
+        if self.visible and self.warning is not None:
+            surface.blit(self.warning, self.warning.get_rect(topright=(self.rect.right - 2, self.rect.top + 2)))
 
 
 def toggle_system_menu(map_screen):
@@ -196,13 +227,12 @@ def _build_menu_row(map_screen):
     # Left to right. update_button_states closes the row up around hidden buttons.
     menu_row = (
         ("btn_gp_rd", "Research", "research", research_callback, "research"),
-        ("btn_gp_econ", "Economy", "industry",
+        ("btn_gp_econ", "Construction", "industry",
          spectator_or(spectator_controls.open_spectator_economy_editor, "ECONOMY"), "click"),
         ("btn_gp_production", "Production", "production", lambda: map_screen.change_state("PRODUCTION"), "click"),
         ("btn_gp_deployment", "Recruit & Deploy", "deployment", lambda: map_screen.change_state("DEPLOYMENT"), "click"),
         ("btn_global_econ_overview", "World Economy", "state",
          lambda: spectator_controls.open_global_economy(map_screen), None),
-        ("btn_multi_turn", "Multi-Turn", "clock", map_screen.trigger_multi_turn, "click"),
     )
     map_screen.menu_row_buttons = []
     for attr, label, icon_name, action, sound_kind in menu_row:
@@ -212,46 +242,44 @@ def _build_menu_row(map_screen):
         setattr(map_screen, attr, button)
         map_screen.menu_row_buttons.append(button)
 
+    def open_focus_tree():
+        map_screen.change_state("FOCUS_TREE")
+
+    map_screen.btn_focus = FocusBox(MENU_ROW_X, MENU_ROW_Y, FOCUS_BOX_SIZE, "blue", "", open_focus_tree,
+                                    font_preset="tiny", sound_kind="paper")
+    map_screen.btn_focus.fit_text = True
+    map_screen.btn_focus.hover_hint = "National Focus"
+
     # As in HoI4, an alert shows only while there is something to do.
     alerts = (
-        ("btn_research_alert", "Free research slot", "research", research_callback, "research"),
+        ("btn_focus_alert", "No national focus selected", "red", "focus", open_focus_tree),
+        ("btn_research_alert", "Free research slot", "yellow", "research", research_callback),
+        ("btn_civilian_alert", "Idle civilian factories: start more construction", "yellow", "industry",
+         lambda: map_screen.change_state("ECONOMY")),
+        ("btn_military_alert", "Idle military factories: assign them to production lines", "yellow",
+         "production", lambda: map_screen.change_state("PRODUCTION")),
+        ("btn_army_alert", "Units not in an army", "yellow", "unit", lambda: select_unassigned_units(map_screen)),
     )
+    warning = _fitted_icon("warning", ALERT_WARNING_SIZE)
     map_screen.alert_buttons = []
-    y = MENU_ROW_Y + (MENU_BUTTON_SIZE[1] - ALERT_BUTTON_SIZE[1]) // 2
-    for attr, label, icon_name, action, sound_kind in alerts:
-        button = Button(0, y, ALERT_BUTTON_SIZE, "yellow", label, action,
-                        image=_fitted_icon(icon_name, ALERT_BUTTON_SIZE[1] - 6), show_text=False,
-                        sound_kind=sound_kind)
+    y = STRIP_TOP + (STRIP_HEIGHT - ALERT_BUTTON_SIZE[1]) // 2
+    for attr, label, color, icon_name, action in alerts:
+        button = AlertButton(0, y, ALERT_BUTTON_SIZE, color, label, action,
+                             image=_fitted_icon(icon_name, ALERT_ICON_SIZE), show_text=False)
+        button.warning = warning
         setattr(map_screen, attr, button)
         map_screen.alert_buttons.append(button)
 
 
 def _build_map_mode_buttons(map_screen):
-    """The map modes in the bottom-right corner and the unit filter strip above them."""
+    """The map modes in the bottom-right corner: map layers on the top row; the
+    unit filter and what is drawn over the map on the bottom row."""
     icons = ui_elements.UI_ICONS
     map_screen.map_mode_rect = MAP_MODE_RECT.copy()
     left = MAP_MODE_RECT.x + MAP_MODE_PAD
     top = MAP_MODE_RECT.y + MAP_MODE_PAD
     step_x = MAP_MODE_BUTTON_SIZE[0] + MAP_MODE_GAP
-    step_y = MAP_MODE_BUTTON_SIZE[1] + MAP_MODE_GAP
-
-    # The inner column changes what is drawn over the map, the outer one the map itself.
-    # In Preemptive navigation, clicking one of the inner ones while a tile is
-    # already selected opens Orders for Units instead of just flipping the map overlay.
-    # In Classic navigation it only ever flips the overlay. See
-    # screens.game.map_input.navigate_view_mode / data.constants.MAP_NAVIGATION_MODE.
-    view_mode_buttons = (
-        ("btn_view_resources", "Resources", "RESOURCES", "resource"),
-        ("btn_view_blank", "Blank", "BLANK", "blank"),
-        ("btn_view_units", "Units", "UNITS", "unit"),
-    )
-    for row, (attr, label, mode, icon) in enumerate(view_mode_buttons):
-        setattr(map_screen, attr, Button(
-            left, top + row * step_y, "small_square", "red", label,
-            lambda mode=mode: map_input.navigate_view_mode(map_screen, mode, origin=map_screen.hud_origin),
-            image=icons.get(icon), show_text=False, sound_kind="select_view"))
-    map_screen.btn_toggle_names = Button(left, top + len(view_mode_buttons) * step_y, "small_square", "blue", "Names",
-                                         map_screen.toggle_country_names, image=icons.get("names"), show_text=False)
+    bottom = top + MAP_MODE_BUTTON_SIZE[1] + MAP_MODE_GAP
 
     map_layer_buttons = (
         ("btn_view_terrain", "Terrain", "TERRAIN", "terrain"),
@@ -261,41 +289,42 @@ def _build_map_mode_buttons(map_screen):
         ("btn_view_factions", "Factions", "FACTIONS", "faction"),
         ("btn_view_states", "States", "STATES", "state"),
     )
-    for row, (attr, label, layer, icon) in enumerate(map_layer_buttons):
+    for column, (attr, label, layer, icon) in enumerate(map_layer_buttons):
         setattr(map_screen, attr, Button(
-            left + step_x, top + row * step_y, "small_square", "green", label,
+            left + column * step_x, top, "small_square", "green", label,
             lambda layer=layer: map_screen.set_map_layer(layer), image=icons.get(icon), show_text=False,
             sound_kind="select_mode"))
 
-    map_screen.unit_view_bar_rect = pygame.Rect(
-        MAP_MODE_RECT.right - UNIT_VIEW_BAR_WIDTH, MAP_MODE_RECT.top - UNIT_VIEW_BAR_HEIGHT,
-        UNIT_VIEW_BAR_WIDTH, UNIT_VIEW_BAR_HEIGHT)
-    map_screen.btn_unit_view_toggle = Button(
-        map_screen.unit_view_bar_rect.x,
-        map_screen.unit_view_bar_rect.y - UNIT_VIEW_TOGGLE_HEIGHT,
-        (UNIT_VIEW_BAR_WIDTH, UNIT_VIEW_TOGGLE_HEIGHT), "grey", "Hide",
-        map_screen.toggle_unit_view_bar, font_preset="small", sound_kind="select_view")
     map_screen.unit_view_buttons = {}
-    for index, view_filter in enumerate(queries.UNIT_VIEW_FILTERS):
+    for column, view_filter in enumerate(queries.UNIT_VIEW_FILTERS):
         icon = icons.get(view_filter.lower())
         if icon is not None:
             # Fit the pixel art once during construction, keeping its aspect
             # ratio and leaving room for the selected button's border.
-            scale = min((UNIT_VIEW_BUTTON_WIDTH - 2 * UNIT_VIEW_ICON_PADDING) / icon.get_width(),
-                        (UNIT_VIEW_BUTTON_HEIGHT - 2 * UNIT_VIEW_ICON_PADDING) / icon.get_height())
+            scale = min((MAP_MODE_BUTTON_SIZE[0] - 2 * UNIT_VIEW_ICON_PADDING) / icon.get_width(),
+                        (MAP_MODE_BUTTON_SIZE[1] - 2 * UNIT_VIEW_ICON_PADDING) / icon.get_height())
             icon = pygame.transform.scale(icon, (
                 max(1, round(icon.get_width() * scale)),
                 max(1, round(icon.get_height() * scale))))
         map_screen.unit_view_buttons[view_filter] = Button(
-            map_screen.unit_view_bar_rect.x + UNIT_VIEW_BUTTON_PADDING_X,
-            map_screen.unit_view_bar_rect.y + UNIT_VIEW_BUTTON_PADDING_Y
-            + index * UNIT_VIEW_BUTTON_STEP_Y,
-            "small_square", UNIT_VIEW_BUTTON_COLORS[view_filter], view_filter.title(),
-            lambda view_filter=view_filter: map_screen.set_unit_view_filter(view_filter),
+            left + column * step_x, bottom, "small_square", UNIT_VIEW_BUTTON_COLORS[view_filter],
+            view_filter.title(), lambda view_filter=view_filter: map_screen.set_unit_view_filter(view_filter),
             image=icon, show_text=False, sound_kind="select_unit_filter")
-        # A moving or clipped filter must not receive a click.
-        map_screen.unit_view_buttons[view_filter].click_guard = (
-            lambda: map_screen.unit_view_animation_start is None)
+
+    overlay_buttons = (
+        ("btn_view_units", "Units", "UNITS", "unit"),
+        ("btn_view_economy", "Economy", "ECONOMY", "economy"),
+        ("btn_view_blank", "Blank", "BLANK", "blank"),
+    )
+    column = len(queries.UNIT_VIEW_FILTERS)
+    for attr, label, mode, icon in overlay_buttons:
+        setattr(map_screen, attr, Button(
+            left + column * step_x, bottom, "small_square", "red", label,
+            lambda mode=mode: map_screen.set_view_mode(mode),
+            image=icons.get(icon), show_text=False, sound_kind="select_view"))
+        column += 1
+    map_screen.btn_toggle_names = Button(left + column * step_x, bottom, "small_square", "blue", "Names",
+                                         map_screen.toggle_country_names, image=icons.get("names"), show_text=False)
 
 
 def _load_ai_response_images():
@@ -446,17 +475,15 @@ def render_buttons(map_screen):
 
     # The order here is the draw and click order.
     map_screen.map_mode_buttons = [
-        map_screen.btn_unit_view_toggle,
         *map_screen.unit_view_buttons.values(),
         map_screen.btn_view_terrain, map_screen.btn_view_political, map_screen.btn_view_relations,
         map_screen.btn_view_cores, map_screen.btn_view_factions, map_screen.btn_view_states,
-        map_screen.btn_view_resources, map_screen.btn_view_blank, map_screen.btn_view_units,
+        map_screen.btn_view_units, map_screen.btn_view_economy, map_screen.btn_view_blank,
         map_screen.btn_toggle_names,
     ]
     map_screen.elements = [
         *map_screen.map_mode_buttons,
-        *map_screen.menu_row_buttons,
-        *map_screen.alert_buttons,
+        *hud_row_buttons(map_screen),
         map_screen.btn_speed_down, map_screen.btn_clock,
         map_screen.btn_speed_up, map_screen.btn_system_menu,
         map_screen.btn_dock_province, map_screen.btn_dock_country,
@@ -611,43 +638,28 @@ def draw_bilateral_response_tooltip(map_screen, surface):
                 return
 
 
-def draw_map_button(map_screen, surface, button):
-    """Draw one map button. A unit filter is clipped to its strip while the strip slides."""
-    if button in map_screen.unit_view_buttons.values():
-        old_clip = surface.get_clip()
-        surface.set_clip(old_clip.clip(map_screen.unit_view_bar_rect))
-        button.draw(surface)
-        surface.set_clip(old_clip)
-    else:
-        button.draw(surface)
+def hud_row_buttons(map_screen):
+    """The buttons on the strips under the top bar: the menu row, the focus box and the alerts."""
+    return [*map_screen.menu_row_buttons, map_screen.btn_focus, *map_screen.alert_buttons]
 
 
 def hud_over_map_buttons(map_screen):
-    """The map's buttons that stay on screen over Orders: the menu row, alerts and map modes."""
-    return [*map_screen.menu_row_buttons, *map_screen.alert_buttons, *map_screen.map_mode_buttons]
+    """The map's buttons that stay on screen over Orders: hud_row_buttons and the map modes."""
+    return [*hud_row_buttons(map_screen), *map_screen.map_mode_buttons]
 
 
 def draw_hud_over_map(map_screen, surface):
-    """Draw hud_over_map_buttons and their backgrounds over a screen layered on the map."""
+    """Draw hud_over_map_buttons and the map-mode box over a screen layered on the map.
+    The strips under the top bar are drawn with it (ui_bars.draw_ui_bars)."""
     ui_bars.draw_map_mode_bars(map_screen, surface)
-    draw_alert_divider(map_screen, surface)
     for button in hud_over_map_buttons(map_screen):
-        draw_map_button(map_screen, surface, button)
-
-
-def draw_alert_divider(map_screen, surface):
-    """A line between the menu row and the first alert showing."""
-    first = next((button for button in map_screen.alert_buttons if button.visible), None)
-    if first is not None:
-        alert_rect = first.rect
-        x = alert_rect.left - ALERT_GROUP_GAP // 2
-        pygame.draw.line(surface, c.UI_TEXT_MUTED, (x, alert_rect.top + 3), (x, alert_rect.bottom - 4))
+        button.draw(surface)
 
 
 def draw_hud_button_tooltip(map_screen, surface, buttons=None):
     position = pygame.mouse.get_pos()
     if buttons is None:
-        buttons = (*map_screen.menu_row_buttons, *map_screen.alert_buttons,
+        buttons = (*hud_row_buttons(map_screen), *map_screen.map_mode_buttons,
                    *map_screen.province_admin_buttons.values())
     for button in buttons:
         if button.visible and button.rect.collidepoint(position):
@@ -688,14 +700,19 @@ def _update_view_toggles(map_screen):
         (map_screen.btn_view_cores, map_screen.base_layer == "CORES"),
         (map_screen.btn_view_factions, map_screen.base_layer == "FACTIONS"),
         (map_screen.btn_view_states, map_screen.base_layer == "STATES"),
-        (map_screen.btn_view_resources, map_screen.secondary_mode == "RESOURCES"),
-        (map_screen.btn_view_blank, map_screen.secondary_mode == "BLANK"),
         (map_screen.btn_view_units, map_screen.secondary_mode == "UNITS"),
+        (map_screen.btn_view_economy, map_screen.secondary_mode == "ECONOMY"),
+        (map_screen.btn_view_blank, map_screen.secondary_mode == "BLANK"),
         (map_screen.btn_toggle_names, map_screen.show_country_names)
     ]
     for btn, is_active in toggles:
         btn.visible = True
         btn.is_selected = is_active
+    # The unit filter only works in the Units view.
+    for view_filter, button in map_screen.unit_view_buttons.items():
+        button.visible = True
+        button.disabled = map_screen.secondary_mode != "UNITS"
+        button.is_selected = view_filter == map_screen.unit_view_filter
 
 
 def _update_system_menu(map_screen, has_player_country):
@@ -711,30 +728,8 @@ def _update_system_menu(map_screen, has_player_country):
     map_screen.btn_gp_save.disabled = not has_player_country or map_screen.session.viewing_ai_moves
 
 
-def _update_unit_view_buttons(map_screen, is_thinking):
-    """Show or hide the unit filter controls with the map HUD."""
-    unit_view_visible = not is_thinking and not map_screen.hide_hud
-    if map_screen.unit_view_buttons:
-        if map_screen.unit_view_animation_start is None:
-            map_screen.unit_view_bar_progress = map_screen._unit_view_bar_target()
-        offset = round(UNIT_VIEW_BAR_HEIGHT * (1 - map_screen.unit_view_bar_progress))
-        map_screen.unit_view_bar_offset = offset
-        toggle = map_screen.btn_unit_view_toggle
-        toggle.visible = unit_view_visible
-        toggle.disabled = map_screen.secondary_mode != "UNITS"
-        toggle.text = "" if toggle.disabled else "Show" if map_screen.unit_view_bar_collapsed else "Hide"
-        if toggle.disabled:
-            toggle.is_pressed = False
-        toggle.rect.bottom = map_screen.unit_view_bar_rect.top + offset
-    for index, (view_filter, button) in enumerate(map_screen.unit_view_buttons.items()):
-        button.rect.y = (map_screen.unit_view_bar_rect.y + UNIT_VIEW_BUTTON_PADDING_Y
-                         + index * UNIT_VIEW_BUTTON_STEP_Y + map_screen.unit_view_bar_offset)
-        button.visible = unit_view_visible and map_screen.unit_view_bar_progress > 0
-        button.is_selected = view_filter == map_screen.unit_view_filter
-
-
 def _update_clock_buttons(map_screen, is_thinking):
-    """The clock buttons beside the date, hidden while a multi-turn skip or a save runs."""
+    """The clock buttons beside the date, hidden while a save runs."""
     session = map_screen.session
     for button in (map_screen.btn_speed_down, map_screen.btn_clock, map_screen.btn_speed_up):
         button.visible = not is_thinking
@@ -747,26 +742,75 @@ def _update_clock_buttons(map_screen, is_thinking):
                                      color="green" if session.clock_paused else "red")
 
 
-def _has_free_research_slot(map_screen):
-    """Whether the research alert shows, kept until the presentation changes."""
-    cache_key = (map_screen._presentation_cache_revision, map_screen.session.player_country)
+def _alert_state(map_screen):
+    """{"focus": bool, "research": bool, "army": the branch of the units not in an
+    army or None}, kept until the presentation or the player's focus changes.
+
+    While a day is changing the world on its thread, the last answer is kept.
+    """
+    world = map_screen.world
+    player = map_screen.session.player_country
+    progress = focus_trees.progress_for(world, player)
+    cache_key = (map_screen._presentation_cache_revision, player, progress.get("active"),
+                 progress.get("queued"), len(progress.get("completed", ())))
     cached = map_screen._badge_state_cache
-    if cached is None or cached[0] != cache_key:
-        free_research = queries.has_free_research_slots(
-            map_screen.session.player_country, map_screen.world.nation_data)
-        cached = map_screen._badge_state_cache = (cache_key, bool(free_research))
-    return cached[1]
+    if cached is not None and (cached[0] == cache_key or map_screen.session.world_busy):
+        return cached[1]
+
+    tree = focus_trees.tree_for(world, player)
+    focus_missing = (not progress.get("active") and not progress.get("queued") and any(
+        focus_trees.node_status(tree, progress, node_id, world=world, country_id=player)[0] == "available"
+        for node_id in tree))
+    unassigned = queries.get_unassigned_army(player, world.nation_data, world.map_data, context=map_screen)
+    branches = {map_screen.army_unit_domains.get(unit_id) for unit_id in unassigned["unit_ids"]} - {None}
+    army = map_screen.unit_view_filter if map_screen.unit_view_filter in branches else next(iter(sorted(branches)), None)
+    state = {
+        "focus": focus_missing,
+        "research": bool(queries.has_free_research_slots(player, world.nation_data)),
+        "army": army,
+    }
+    map_screen._badge_state_cache = (cache_key, state)
+    return state
+
+
+def select_unassigned_units(map_screen):
+    """The units-not-in-an-army alert: show their branch and select them, as their army card does."""
+    branch = _alert_state(map_screen)["army"]
+    if branch is None:
+        return
+    map_screen.set_view_mode("UNITS")
+    map_screen.set_unit_view_filter(branch)
+    map_screen.select_army(c.UNASSIGNED_ARMY_ID)
+
+
+def _update_focus_box(map_screen):
+    """The player's national focus: what it is and how far along, or red while none is picked."""
+    world = map_screen.world
+    player = map_screen.session.player_country
+    box = map_screen.btn_focus
+    tree = focus_trees.tree_for(world, player)
+    progress = focus_trees.progress_for(world, player)
+    active, queued = tree.get(progress.get("active")), tree.get(progress.get("queued"))
+    box.progress = None
+    if active:
+        days = progress.get("turns_remaining", 0)
+        box.apply_state(visible=True, enabled=True, color="blue",
+                        text=f"{active['name']}\n{days} day{'s' if days != 1 else ''} left")
+        box.progress = max(0.0, min(1.0, 1 - days / max(1, active.get("turns", 1))))
+    elif queued:
+        box.apply_state(visible=True, enabled=True, color="blue", text=f"{queued['name']}\nStarts tomorrow")
+    elif _alert_state(map_screen)["focus"]:
+        box.apply_state(visible=True, enabled=True, color="red", text="No Focus Selected")
 
 
 def _update_menu_row(map_screen):
-    """The menu buttons and alerts under the top bar, closed up around hidden ones."""
+    """The menu row and focus box on the left strip and the alerts on the centre
+    strip under the top bar, closed up around hidden buttons."""
     country = map_screen.session.player_country
     is_spec = country == "Spectator"
     for button in map_screen.menu_row_buttons:
         button.visible = True
     map_screen.btn_global_econ_overview.visible = is_spec
-    map_screen.btn_multi_turn.visible = is_spec and not map_screen.world.time_manager.campaign_ended
-    map_screen.btn_research_alert.visible = not is_spec and _has_free_research_slot(map_screen)
 
     x = MENU_ROW_X
     for button in map_screen.menu_row_buttons:
@@ -774,13 +818,34 @@ def _update_menu_row(map_screen):
             button.rect.x = x
             x += button.rect.width + MENU_BUTTON_GAP
     right = x - MENU_BUTTON_GAP
-    x = right + ALERT_GROUP_GAP
-    for button in map_screen.alert_buttons:
-        if button.visible:
-            button.rect.x = x
-            right = button.rect.right
-            x = right + ALERT_GAP
-    map_screen.menu_row_rect = pygame.Rect(MENU_ROW_X, MENU_ROW_Y, right - MENU_ROW_X, MENU_BUTTON_SIZE[1])
+    if not is_spec:
+        _update_focus_box(map_screen)
+    if map_screen.btn_focus.visible:
+        map_screen.btn_focus.rect.x = right + FOCUS_BOX_GAP
+        right = map_screen.btn_focus.rect.right
+    map_screen.menu_row_rect = pygame.Rect(0, STRIP_TOP, right + STRIP_PAD, STRIP_HEIGHT)
+
+    if is_spec:
+        return
+    alerts = _alert_state(map_screen)
+    industry = (getattr(map_screen, "econ_cache", None) or {}).get("industry")
+    construction = map_screen.world.nation_data[country].get("construction", ())
+    map_screen.btn_focus_alert.visible = alerts["focus"]
+    map_screen.btn_research_alert.visible = alerts["research"]
+    map_screen.btn_civilian_alert.visible = bool(
+        industry and industry["available_civilian"] > c.MAX_FACTORIES_PER_PROJECT * len(construction))
+    map_screen.btn_military_alert.visible = bool(industry and industry["military"] > industry["assigned_military"])
+    map_screen.btn_army_alert.visible = alerts["army"] is not None
+    shown = [button for button in map_screen.alert_buttons if button.visible]
+    if not shown:
+        return
+    width = len(shown) * ALERT_BUTTON_SIZE[0] + (len(shown) - 1) * ALERT_GAP
+    x = (c.SCREEN_WIDTH - width) // 2
+    for button in shown:
+        button.rect.x = x
+        x += ALERT_BUTTON_SIZE[0] + ALERT_GAP
+    map_screen.alert_row_rect = pygame.Rect((c.SCREEN_WIDTH - width) // 2 - STRIP_PAD, STRIP_TOP,
+                                            width + 2 * STRIP_PAD, STRIP_HEIGHT)
 
 
 def open_spectator_focus_tree(map_screen):
@@ -914,6 +979,7 @@ def update_button_states(map_screen):
         el.visible = False
     map_screen.system_menu_rect = system_menu_rect(map_screen)
     map_screen.menu_row_rect = None
+    map_screen.alert_row_rect = None
 
     if map_screen.session.selection_mode:
         _update_selection_mode_buttons(map_screen)
@@ -936,7 +1002,6 @@ def update_button_states(map_screen):
         layout_country_action_buttons(map_screen)
         return
 
-    _update_unit_view_buttons(map_screen, is_thinking)
     _update_clock_buttons(map_screen, is_thinking)
     if not busy:
         _update_menu_row(map_screen)

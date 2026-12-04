@@ -106,7 +106,7 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
     STATE = "ECONOMY"
     MENU_BUTTON = "btn_gp_econ"
     PANEL_WIDTH = PANEL_WIDTH
-    PANEL_TITLE = "National Economy"
+    PANEL_TITLE = "Construction"
 
     def __init__(self):
         super().__init__()

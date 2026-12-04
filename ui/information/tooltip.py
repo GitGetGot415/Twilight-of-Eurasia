@@ -81,19 +81,6 @@ def _province_tooltip_lines(map_screen, prov):
                 if len(units) > UNIT_PREVIEW_LIMIT:
                     lines.append(f"...and {len(units)-UNIT_PREVIEW_LIMIT} more")
 
-    elif map_screen.secondary_mode == "RESOURCES":
-        if not is_visible:
-            lines.append("(Resources hidden by Fog of War)")
-        else:
-            resources = prov.get("resources", {})
-            if isinstance(resources, dict) and resources:
-                lines.append("--- Resources ---")
-                for r_type, amount in resources.items():
-                    if amount > 0:
-                        lines.append(f"- {r_type}: {queries.format_number(amount)}")
-            else:
-                lines.append("No Natural Resources")
-
     elif map_screen.secondary_mode == "ECONOMY":
         if not is_visible:
             lines.append("Manpower: (Hidden by Fog of War)")

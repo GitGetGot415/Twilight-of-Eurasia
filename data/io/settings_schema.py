@@ -60,13 +60,6 @@ SETTINGS_FIELDS = (
     _field("ocean_dark_color", "ocean_dark_color", coerce=tuple),
     _field("checkerboard_water", "checkerboard_water"),
     _field("unit_art_style", "unit_art_style"),
-    _field("map_navigation_mode", "map_navigation_mode"),
-    # Per-keybind "change screen with this keybind" toggle next to the Orders/
-    # Production rows on the Keybinds screen -- independent of
-    # map_navigation_mode, see screens.game.map_input.handle_view_mode_keybind.
-    # Keybinds' "Reset Keybinds" restores their configured starting values.
-    _field("orders_key_changes_screen", "orders_key_changes_screen"),
-    _field("economy_key_changes_screen", "economy_key_changes_screen"),
     _field("battle_display_mode", "battle_display_mode"),
     _field("mouse_button_actions", "mouse_button_actions", coerce=c.normalize_mouse_button_actions),
     _field("army_group_animations", "army_group_animations"),

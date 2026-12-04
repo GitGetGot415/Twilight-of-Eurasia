@@ -386,30 +386,6 @@ def get_sheared_checkerboard(tile, size, shear):
     return pattern
 
 
-def map_unit_view_toggle_rect(map_screen):
-    """Return the visible filter toggle's input area, including when collapsed."""
-    # Lightweight screens without filter controls do not construct this button.
-    if (not map_screen.unit_view_buttons
-            or map_screen.hide_hud):
-        return None
-    button = map_screen.btn_unit_view_toggle
-    return button.rect if button is not None and button.visible else None
-
-
-def map_unit_view_bar_rect(map_screen):
-    """Return the live unit-filter bar for drawing, layout and input."""
-    # Older tools/test doubles do not construct the map's filter controls.
-    buttons = map_screen.unit_view_buttons
-    if (not any(button.visible for button in buttons.values())
-            or map_screen.hide_hud):
-        return None
-    rect = map_screen.unit_view_bar_rect
-    # Older lightweight screens do not have animation state.
-    offset = getattr(map_screen, "unit_view_bar_offset", 0)
-    visible = rect.clip(rect.move(0, offset))
-    return visible if visible.height else None
-
-
 def _draw_map_bar(surface, rect, style_name):
     style = MAP_BAR_STYLES[style_name]
     ui_elements.draw_pixel_panel(surface, rect, style["color"],
@@ -423,6 +399,12 @@ def draw_top_bar(surface, rect):
 def draw_ui_bars(map_screen, surface):
     # --- LAYER 4: UI BARS & HUD ---
     draw_top_bar(surface, map_screen.top_bar_rect)
+    # The strips under the top bar behind the menu row and the alerts. They
+    # stay with the top bar over Orders and the docked panels.
+    if not map_screen.session.selection_mode:
+        for rect in (map_screen.menu_row_rect, map_screen.alert_row_rect):
+            if rect is not None:
+                _draw_map_bar(surface, rect, "top")
     draw_map_mode_bars(map_screen, surface)
     if (not map_screen.session.selection_mode and not map_screen.hide_hud
             and map_screen.system_menu_rect is not None):
@@ -430,14 +412,6 @@ def draw_ui_bars(map_screen, surface):
 
 
 def draw_map_mode_bars(map_screen, surface):
-    """The backgrounds of the map-mode column and the unit filter strip above it."""
-    unit_view_rect = map_unit_view_bar_rect(map_screen)
-    if unit_view_rect is not None:
-        old_clip = surface.get_clip()
-        surface.set_clip(old_clip.clip(unit_view_rect))
-        offset = getattr(map_screen, "unit_view_bar_offset", 0)
-        _draw_map_bar(surface, map_screen.unit_view_bar_rect.move(0, offset), "unit_filter")
-        surface.set_clip(old_clip)
-    
+    """The background of the map-mode box."""
     if not map_screen.session.selection_mode and not map_screen.hide_hud:
         _draw_map_bar(surface, map_screen.map_mode_rect, "map_modes")

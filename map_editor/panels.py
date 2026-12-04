@@ -28,8 +28,6 @@ NEW_COUNTRY_FIELDS = {
     "war_durations": {}, "scripted_events": [], "focus_tree": {}, "military_access": [], "guarantees": [],
 }
 RECOMMENDATION_RANKS = ("major", "minor")
-# Province resources are shown on the map only; they produce nothing.
-RESOURCE_NAMES = ("Iron", "Coal", "Oil", "Wheat", "Fish")
 IMAGE_FILES = [("Images", "*.png *.jpg *.jpeg *.bmp *.gif"), ("All files", "*.*")]
 
 
@@ -86,12 +84,7 @@ class ProvincePanel(ttk.Frame):
             ("Add brush country", self._add_core), ("Remove", self._remove_core)))
         self.buildings = self._section(6, "Buildings", world.building_names, (
             ("Add", self._add_building), ("Remove", self._remove_building)))
-        self.resources = self._section(8, "Resources", list(RESOURCE_NAMES), (
-            ("Set", self._set_resource), ("Remove", self._remove_resource)))
-        self.resource_amount = ttk.Spinbox(self.resources.controls, from_=0, to=10000, increment=50, width=6)
-        self.resource_amount.set(50)
-        self.resource_amount.pack(side="left", padx=(4, 0), before=self.resources.buttons[0])
-        self.units = self._section(10, "Units", sorted(world.unit_library), (
+        self.units = self._section(8, "Units", sorted(world.unit_library), (
             ("Add", self._add_unit), ("Remove", self._remove_unit)))
 
     def _section(self, row, title, choices, buttons):
@@ -123,7 +116,7 @@ class ProvincePanel(ttk.Frame):
             for widget in (self.owner, self.terrain):
                 widget.set("")
             self.state_name.delete(0, "end")
-            for box in (self.cores, self.buildings, self.resources, self.units):
+            for box in (self.cores, self.buildings, self.units):
                 _fill(box, [])
             return
         self.header.configure(text=f"Province {province['id']}  {tuple(province['map_color'])}")
@@ -133,7 +126,6 @@ class ProvincePanel(ttk.Frame):
         self.state_name.insert(0, province.get("state", ""))
         _fill(self.cores, province["cores"])
         _fill(self.buildings, province["buildings"])
-        _fill(self.resources, [f"{name}: {amount}" for name, amount in province["resources"].items()])
         _fill(self.units, [f"{unit.get('custom_name') or unit['type']}  ({unit['owner']})"
                            for unit in province["units"]])
 
@@ -182,23 +174,6 @@ class ProvincePanel(ttk.Frame):
         if self.province is not None and index is not None:
             buildings = self.province["buildings"]
             self._edit([(self.province, "buildings", buildings[:index] + buildings[index + 1:])])
-
-    def _set_resource(self):
-        name = self.resources.choice.get()
-        if self.province is None or not name:
-            return
-        try:
-            amount = int(self.resource_amount.get())
-        except ValueError:
-            return
-        self._edit([(self.province, "resources", dict(self.province["resources"], **{name: amount}))])
-
-    def _remove_resource(self):
-        index = _selected_index(self.resources)
-        if self.province is not None and index is not None:
-            name = list(self.province["resources"])[index]
-            resources = {key: value for key, value in self.province["resources"].items() if key != name}
-            self._edit([(self.province, "resources", resources)])
 
     def _add_unit(self):
         province, unit_type = self.province, self.units.choice.get()

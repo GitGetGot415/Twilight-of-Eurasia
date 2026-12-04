@@ -1,12 +1,10 @@
 import pygame
 from ui.navigation.screen import Screen
-from ui.widgets.ui_elements import Button, make_back_button, make_info_button
+from ui.widgets.ui_elements import Button, make_back_button
 import data.constants as c
 from data import queries
-from data.io import settings_schema
 # Preserve the screen import used by startup and older callers.
 from data.io.keybind_io import default_keybinds
-from ui import dialogs
 from ui.widgets import text_utils
 from ui.rendering.font_manager import fonts
 
@@ -24,27 +22,10 @@ KEYBINDS_RESET_GAP_Y = 30
 KEYBINDS_COLUMN_HEADING_Y = KEYBINDS_ROW_START_Y - 35
 KEYBINDS_WARNING_TOP_Y = 600
 KEYBINDS_WARNING_SIDE_MARGIN = 55
-# Each binding gets an adjacent clear button. The compact two-line
-# Orders/Production toggle leaves room for it without moving the columns.
+# Each binding gets an adjacent clear button.
 KEYBINDS_REMOVE_GAP_X = 5
 KEYBINDS_REMOVE_SIZE = (30, 30)
 KEYBINDS_REMOVE_Y_NUDGE = (c.SIZES["medium"][1] - KEYBINDS_REMOVE_SIZE[1]) // 2
-KEYBINDS_TOGGLE_GAP_X = 10
-KEYBINDS_TOGGLE_SIZE = (150, 50)
-KEYBINDS_TOGGLE_X = (KEYBINDS_ROW_X + c.SIZES["medium"][0]
-                     + KEYBINDS_REMOVE_GAP_X + KEYBINDS_REMOVE_SIZE[0]
-                     + KEYBINDS_TOGGLE_GAP_X)
-KEYBINDS_TOGGLE_INFO_X = KEYBINDS_TOGGLE_X + KEYBINDS_TOGGLE_SIZE[0] + KEYBINDS_TOGGLE_GAP_X
-KEYBINDS_INFO_Y_NUDGE = (KEYBINDS_TOGGLE_SIZE[1] - c.SIZES["scenario_setting_info"][1]) // 2
-
-TOGGLE_INFO_TEXT = (
-    "When on, pressing this key also jumps straight to the screen its view "
-    "mode implies -- Orders (or Battle, if the tile is fighting) for the "
-    "Orders key, Production for the Production key -- instead of only "
-    "switching the map's view mode. Works independently of the Map "
-    "Navigation setting (Classic/Preemptive) in Settings: it jumps whenever "
-    "this is on, in either mode, and never jumps when it's off."
-)
 
 # (action, label) in screen order. Bindings belong to starting_defaults.json.
 KEYBIND_ACTIONS = (
@@ -88,12 +69,6 @@ def keybind_conflicts(keybinds):
             by_key.setdefault(key, []).append(label)
     return [(key, labels) for key, labels in by_key.items() if len(labels) > 1]
 
-#: Actions that carry the "change screen with this keybind" toggle -- the two
-#: that also switch the map's view mode, and so have a screen the keybind
-#: could jump straight into. Back/Fullscreen don't have one.
-SCREEN_TOGGLE_ACTIONS = ("ORDERS", "ECONOMY")
-
-
 class Keybinds(Screen):
     """Settings sub-screen: every rebindable key, moved out of Settings itself
     so that screen doesn't have to grow a row per action."""
@@ -125,22 +100,6 @@ class Keybinds(Screen):
         y = KEYBINDS_ROW_START_Y
         for action, label in KEYBIND_ACTIONS:
             self._add_binding_button(action, label, KEYBINDS_ROW_X, y)
-
-            if action in SCREEN_TOGGLE_ACTIONS:
-                on = getattr(self.controller, self.screen_toggle_attr(action))
-                self.elements.append(
-                    Button(KEYBINDS_TOGGLE_X, y, KEYBINDS_TOGGLE_SIZE, "green" if on else "red",
-                          "Change Screen\nWith This Keybind",
-                          lambda a=action: self.toggle_screen_change(a),
-                          font_preset="tiny")
-                )
-                self.elements.append(
-                    make_info_button(
-                        KEYBINDS_TOGGLE_INFO_X, y,
-                        lambda: dialogs.show_info("Change Screen With This Keybind", TOGGLE_INFO_TEXT),
-                        y_offset=KEYBINDS_INFO_Y_NUDGE)
-                )
-
             y += KEYBINDS_ROW_GAP_Y
 
         self.elements.append(
@@ -180,24 +139,8 @@ class Keybinds(Screen):
             queries.save_global_settings(self.controller)
         self.refresh_ui()
 
-    def screen_toggle_attr(self, action):
-        """Controller attribute backing `action`'s "change screen with this
-        keybind" toggle -- see data.io.settings_schema."""
-        return f"{action.lower()}_key_changes_screen"
-
-    def toggle_screen_change(self, action):
-        attr = self.screen_toggle_attr(action)
-        setattr(self.controller, attr, not getattr(self.controller, attr))
-        if not self.preview:
-            queries.save_global_settings(self.controller)
-        self.refresh_ui()
-
     def reset_defaults(self):
         self.controller.keybinds = default_keybinds()
-        defaults = settings_schema.defaults()
-        for action in SCREEN_TOGGLE_ACTIONS:
-            attr = self.screen_toggle_attr(action)
-            setattr(self.controller, attr, defaults[attr])
         if not self.preview:
             queries.save_global_settings(self.controller)
         self.refresh_ui()

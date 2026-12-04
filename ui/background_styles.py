@@ -19,7 +19,6 @@ EDITOR_BG = (23, 35, 61, 245)
 # Each bar can override the common color and the gradient strength.
 MAP_BAR_STYLES = {
     "top": {"color": MAP_FRAME_COLOR, "gradient_strength": 0.0},
-    "unit_filter": {"color": (120, 120, 120), "gradient_strength": 0.5},
     "map_modes": {"color": MAP_PANEL_COLOR, "gradient_strength": 0.0},
     "system_menu": {"color": MAP_PANEL_COLOR, "gradient_strength": 0.0},
 }

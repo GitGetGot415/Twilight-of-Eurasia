@@ -26,19 +26,6 @@ def _reset_ai_progress(session_state, ai_total):
         session_state.progress[phase].completed = 0
 
 
-def initialize_ai_progress(context, *, multi_turn=False):
-    """Set known workloads and reset counts before preparing a turn."""
-    world_state = world_for(context)
-    ai_disabled = queries.get_scenario_flag(
-        "ai_disabled", c.DEFAULT_AI_DISABLED, world_state.scenario_settings)
-    # Normal turn setup has always shuffled here. Counting for multi-turn
-    # progress must leave the existing simulation's random sequence alone.
-    ai_total = len(queries.get_active_ai_nations(context, randomize=not multi_turn))
-    if ai_disabled:
-        ai_total = 0
-    _reset_ai_progress(session_for(context), ai_total)
-
-
 def run_hour(context):
     """One hour of battle and movement (hour_processor), then the next hour.
 
@@ -203,7 +190,7 @@ def snapshot_history(context):
     turn_idx = str(world_state.time_manager.total_turns)
 
     # History is JSON data, so recursively copy its lists and dictionaries.
-    # A shallow copy is not sufficient: province resources are dictionaries,
+    # A shallow copy is not sufficient: province units are dictionaries,
     # and nation data can contain lists of dictionaries (for example queued
     # deals).  Sharing either with live state lets later turn processing rewrite
     # an older history entry.
@@ -231,8 +218,7 @@ def snapshot_history(context):
     }
     
     # Use the shared save serializer so history and normal saves agree on the
-    # province schema.  In particular, resources are a {name: amount} mapping,
-    # not a list of resource names.
+    # province schema.
     for data in world_state.map_data.values():
         saved_province = queries.build_saved_province_data(data)
         snapshot["provinces"][data["json_key"]] = copy_history_value(saved_province)
@@ -247,7 +233,6 @@ async def _resolve_day(context, new_turn):
     run_day's docstring for why.
     """
     world_state = world_for(context)
-    session_state = session_for(context)
     print("\n--- [PHASE 2] TURN RESOLUTION START ---")
     
     # Snapshot original owners for capture logic
@@ -321,18 +306,8 @@ async def _resolve_day(context, new_turn):
     await asyncio.sleep(0)
 
     if c.RECORD_HISTORY:
-        # --- MULTI-TURN OPTIMIZATION ---
-        multi_turns = session_state.progress["multi_turns"]
-        is_multi = multi_turns.total > 0
-        # The turn being resolved counts toward the existing snapshot window.
-        near_batch_end = multi_turns.completed + 1 >= multi_turns.total - 1
-        is_spectator = session_state.player_country == "Spectator"
-        
-        if is_multi and not near_batch_end and not is_spectator:
-            pass # Skip deepcopying thousands of dictionaries on skipped turns
-        else:
-            print("[SYSTEM] Saving Turn History Snapshot...")
-            snapshot_history(context)
+        print("[SYSTEM] Saving Turn History Snapshot...")
+        snapshot_history(context)
     else:
         print("[SYSTEM] History Recording Disabled. Skipping Snapshot...")
     

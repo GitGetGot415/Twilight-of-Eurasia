@@ -72,7 +72,6 @@ def build_saved_province_data(data):
         "units": data.get("units", []),
         "building_queue": data.get("building_queue", []),
         "orders": data.get("orders", []),
-        "resources": data.get("resources", {}),
         "buildings": data.get("buildings", []),
     }
 

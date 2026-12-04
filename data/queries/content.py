@@ -240,26 +240,6 @@ def get_keybind(action):
     return pygame.key.key_code(name) if name is not None else None
 
 
-_KEYBIND_CHANGES_SCREEN_KEYS = {
-    "ORDERS": "orders_key_changes_screen",
-    "ECONOMY": "economy_key_changes_screen",
-}
-
-
-def get_keybind_changes_screen(action):
-    """Whether the ORDERS/ECONOMY keybind also jumps straight to the screen
-    its view mode implies -- the small toggle beside that row on the Keybinds
-    screen. Independent of Settings' Classic/Preemptive map-navigation toggle
-    (see screens.game.map_input.navigate_view_mode / handle_view_mode_keybind).
-    Reads saved settings, same as get_keybind, since most screens have no
-    controller reference. Missing values use the configured starting default.
-    """
-    key = _KEYBIND_CHANGES_SCREEN_KEYS.get(action)
-    if key is None:
-        return False
-    return bool(settings_schema.read_setting(queries.get_settings(), key))
-
-
 def _game_library(name, context):
     # No-context callers edit or inspect default content, never an active world.
     if isinstance(context, ActiveLibrary):

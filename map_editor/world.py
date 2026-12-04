@@ -467,7 +467,7 @@ class MapFolder:
         key = f"({color[0]}, {color[1]}, {color[2]})"
         record = {"id": province_id, "terrain": like["terrain"], "is_coastal": False, "center": like["center"],
                   "neighbors": [], "owner": like["owner"], "units": [], "building_queue": [],
-                  "orders": [], "buildings": [], "resources": {}, "cores": list(like["cores"]),
+                  "orders": [], "buildings": [], "cores": list(like["cores"]),
                   "json_key": key, "map_color": color}
         if like.get("state"):
             record["state"] = like["state"]

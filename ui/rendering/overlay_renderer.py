@@ -1022,54 +1022,6 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                         if hammer_sym:
                             rect = hammer_sym.get_rect(center=(sx, sy))
                             surface.blit(hammer_sym, rect)
-                
-                # --- RESOURCES VIEW ---
-                elif map_screen.secondary_mode == "RESOURCES":
-                    if is_partial: continue # Hide resources in partial vision
-                    
-                    resources = province.get("resources", {})
-                    if isinstance(resources, dict) and resources:
-                        resource_items = [(res_type, amount) for res_type, amount in resources.items() if amount > 0]
-                        if resource_items:
-                            icon_spacing = max(1, int(20 * map_screen.camera.zoom))
-                            icons = []
-                            for res_type, amount in resource_items:
-                                sym = symbol_loader.get_symbol(res_type, map_screen.camera.zoom * 0.8)
-                                if sym:
-                                    sym = map_utils.apply_tilt(sym, map_screen.camera.tilt_factor, c.APPLY_TILT_TO_OVERLAYS)
-                                    icons.append((sym, res_type))
-                                else:
-                                    c_col = (200, 200, 200)
-                                    if res_type == "Iron": c_col = (180, 180, 180)
-                                    if res_type == "Coal": c_col = (50, 50, 50)
-                                    if res_type == "Oil": c_col = (30, 30, 30)
-                                    if res_type == "Wheat": c_col = (220, 200, 60)
-                                    if res_type == "Fish": c_col = (90, 150, 210)
-                                    w_scaled = int(15 * map_screen.camera.zoom)
-                                    h_scaled = int(15 * map_screen.camera.zoom * (map_screen.camera.tilt_factor if c.APPLY_TILT_TO_OVERLAYS else 1.0))
-                                    icons.append((None, res_type, c_col, w_scaled, h_scaled))
-
-                            total_width = 0
-                            for icon in icons:
-                                if icon[0] is not None:
-                                    total_width += icon[0].get_width()
-                                else:
-                                    total_width += icon[3]
-                            total_width += icon_spacing * (len(icons) - 1)
-
-                            current_x = sx - (total_width // 2)
-                            for icon in icons:
-                                if icon[0] is not None:
-                                    sym = icon[0]
-                                    rect = sym.get_rect(center=(current_x + sym.get_width() // 2, sy))
-                                    surface.blit(sym, rect)
-                                    current_x += sym.get_width() + icon_spacing
-                                else:
-                                    c_col, w_scaled, h_scaled = icon[2], icon[3], icon[4]
-                                    rect = pygame.Rect(current_x, sy - (h_scaled // 2), w_scaled, h_scaled)
-                                    pygame.draw.rect(surface, c_col, rect)
-                                    pygame.draw.rect(surface, (255, 255, 255), rect, 1)
-                                    current_x += w_scaled + icon_spacing
 
     if map_screen.secondary_mode == "UNITS":
         draw_army_group_transition_units(map_screen, surface, transition_units)

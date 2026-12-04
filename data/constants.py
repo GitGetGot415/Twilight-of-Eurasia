@@ -77,22 +77,6 @@ SHOW_FPS = get_starting_value("settings_config.json", "show_fps")
 # the map camera's position, zoom, and tilt. Disabled by default.
 CHECKERBOARD_WATER = get_starting_value("settings_config.json", "checkerboard_water")
 
-# How clicking a tile and switching the view mode (Resources/Blank/Units, in
-# the map-mode column) behave on the map screen. "CLASSIC" is how the game
-# played before clicking ever jumped screens on its own: a tile click always
-# just opens the plain province menu, and the view-mode buttons (on the map and
-# over Orders) only swap the map overlay, never
-# the screen you're on -- Orders/Battle/Production are reached only through
-# their own explicit buttons. "PREEMPTIVE" is the newer behaviour: a click (or
-# a view-mode button) jumps straight into whatever screen the current view
-# mode implies. See screens/game/map_input.py's navigate_view_mode. Defaults to
-# CLASSIC -- it is the behaviour the game shipped with the longest. Split from
-# its default so Settings' "Reset
-# Defaults" has a fixed value to reset back to rather than whatever this is
-# currently set to.
-DEFAULT_MAP_NAVIGATION_MODE = get_starting_value("settings_config.json", "map_navigation_mode")
-MAP_NAVIGATION_MODE = DEFAULT_MAP_NAVIGATION_MODE
-
 # How active battles are presented in the map's Units view. Combat bubbles are
 # always opaque. COMPACT hides the ships of a sea battle beneath its bubble;
 # FULL leaves them visible. A land battle's bubble sits on the border between
@@ -906,7 +890,6 @@ RUNTIME_SETTINGS = {
     "checkerboard_gradient_strength": "CHECKERBOARD_GRADIENT_STRENGTH",
     "checkerboard_scroll_speed": "CHECKERBOARD_SCROLL_SPEED",
     "unit_art_style": "UNIT_ART_STYLE",
-    "map_navigation_mode": "MAP_NAVIGATION_MODE",
     "battle_display_mode": "BATTLE_DISPLAY_MODE",
     "army_group_animations": "ARMY_GROUP_ANIMATIONS",
     "show_unclaimed": "SHOW_UNCLAIMED",

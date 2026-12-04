@@ -266,9 +266,9 @@ class FocusTreeScreen(LiveMapScreen):
             cursor_y += DETAIL_BLOCK_GAP
 
         turns = node["turns"]
-        add_pair("Duration: ", f"{turns} turn{'s' if turns != 1 else ''}")
+        add_pair("Duration: ", f"{turns} day{'s' if turns != 1 else ''}")
         if state == "active":
-            add_pair("Turns remaining: ", str(self.progress["turns_remaining"]), c.COLOR_GOLD_HIGHLIGHT)
+            add_pair("Days remaining: ", str(self.progress["turns_remaining"]), c.COLOR_GOLD_HIGHLIGHT)
 
         completed = set(self.progress.get("completed", []))
         chosen = completed | ({self.progress["active"]} if self.progress.get("active") else set())
@@ -359,7 +359,7 @@ class FocusTreeScreen(LiveMapScreen):
         active = self.tree.get(self.progress.get("active"))
         if active:
             remaining = self.progress["turns_remaining"]
-            source += f"  •  {active['name']}  •  {remaining} turn{'s' if remaining != 1 else ''} left"
+            source += f"  •  {active['name']}  •  {remaining} day{'s' if remaining != 1 else ''} left"
         return source
 
     def additional_draw(self, surface):

@@ -1091,7 +1091,9 @@ class DockedPanelScreen(LiveMapScreen):
                       "red", "X", self.exit_screen, font_preset="normal", sound_kind="back")
 
     def hud_buttons(self):
-        return [*self.map_screen.menu_row_buttons, *self.map_screen.alert_buttons]
+        # The map package imports the screens built on this one.
+        from screens.game import map_buttons
+        return map_buttons.hud_row_buttons(self.map_screen)
 
     def own_menu_button(self):
         return getattr(self.map_screen, self.MENU_BUTTON) if self.MENU_BUTTON else None
@@ -1175,12 +1177,9 @@ class DockedPanelScreen(LiveMapScreen):
 
     def draw_background(self, surface):
         """The map with its top bar, the menu row, then the panel's frame and header."""
-        from screens.game import map_buttons
-
         map_screen = self.map_screen
         map_screen.draw_background(surface)
         map_screen.draw_clean_map_background(surface, top_hud=True)
-        map_buttons.draw_alert_divider(map_screen, surface)
         own = self.own_menu_button()
         for button in self.hud_buttons():
             selected = button.is_selected

@@ -56,10 +56,10 @@ class CountryIndustryPanel(DockedPanelScreen):
         return self.country_id is not None and production_actions.production_permission(self.map_screen, self.country_id)
 
     def handle_orders_key(self):
-        map_input.handle_view_mode_keybind(self.map_screen, "UNITS", "ORDERS", origin=self)
+        map_input.handle_view_mode_keybind(self.map_screen, "UNITS", origin=self)
 
     def handle_economy_key(self):
-        map_input.handle_view_mode_keybind(self.map_screen, "ECONOMY", "ECONOMY", origin=self)
+        map_input.handle_view_mode_keybind(self.map_screen, "ECONOMY", origin=self)
 
     def apply_industry_action(self, action, *args, feedback=None):
         session = self.map_screen.session

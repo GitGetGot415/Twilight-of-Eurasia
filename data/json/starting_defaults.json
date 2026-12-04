@@ -64,9 +64,6 @@
         ],
         "checkerboard_water": false,
         "unit_art_style": "classic",
-        "map_navigation_mode": "CLASSIC",
-        "orders_key_changes_screen": true,
-        "economy_key_changes_screen": true,
         "battle_display_mode": "FULL",
         "mouse_button_actions": {
             "left": {

@@ -1,7 +1,5 @@
 # Standard Library & Third Party
 
-import asyncio
-import traceback
 from datetime import datetime
 from types import MappingProxyType
 
@@ -40,7 +38,6 @@ from screens.setup import player_setup
 
 from ui import dialogs
 from ui.panels import sidebar_info
-from map_logic.system32 import turn_processor
 from map_logic.actions import unit_actions
 from ui.information import feedback_text, ui_info_popup
 
@@ -56,7 +53,6 @@ ORDERS_PANEL_CAMERA_X_OFFSET = 0
 # ungrouped units remain visible without opening at an overly close zoom.
 COUNTRY_FOCUS_UNIT_ZOOM_MARGIN = 0.1
 
-UNIT_VIEW_ANIMATION_MS = 100
 # While the clock runs, country labels are redone at most this often.
 CENTERS_UPDATE_MS = 1000
 
@@ -67,12 +63,6 @@ class Map(StateAccess, Screen):
 
     # Screens and panels set these on first use. Reads before that get these values.
     unit_view_filter = queries.DEFAULT_UNIT_VIEW_FILTER
-    unit_view_bar_collapsed = False
-    unit_view_bar_progress = 1.0
-    unit_view_bar_offset = 0
-    unit_view_animation_start = None
-    unit_view_animation_from = 1.0
-    btn_unit_view_toggle = None
     _ignore_left_until_release = False
     _ignore_right_until_release = False
     _unit_roster_cache = None
@@ -98,12 +88,10 @@ class Map(StateAccess, Screen):
     _viewport_scale_cache = None
     # The docked panel's tab (ui/panels/dock.py).
     dock_tab = "PROVINCE"
-    # The screen showing the map-mode buttons while one is clicked, when it is
-    # not this one (Orders). A view-mode change navigates from that screen.
-    hud_origin = None
     system_menu_open = False
     system_menu_rect = None
     menu_row_rect = None
+    alert_row_rect = None
     _hover_glow_scale_cache = None
     _badge_state_cache = None
     _province_sidebar = None
@@ -217,11 +205,6 @@ class Map(StateAccess, Screen):
         self.hide_resource_hud = False
         # Presentation only: saves never persist it.
         self.unit_view_filter = queries.DEFAULT_UNIT_VIEW_FILTER
-        self.unit_view_bar_collapsed = False
-        self.unit_view_bar_progress = 1.0
-        self.unit_view_bar_offset = 0
-        self.unit_view_animation_start = None
-        self.unit_view_animation_from = 1.0
         self.centers_need_update = False
         self._centers_updated_at = 0
         self.error_copied = False
@@ -244,12 +227,6 @@ class Map(StateAccess, Screen):
         self.held_events = []
         # Map layers not redrawn since the world last changed (see rebuild_map_layers_after_day).
         self.stale_map_layers = set()
-
-        # --- MULTI-TURN FLAGS ---
-        self.session.multi_turn_processing_complete = False
-        self.session.progress["multi_turns"].total = 0
-        self.session.progress["multi_turns"].completed = 0
-        self.session.multi_turn_abort_requested = False
 
         # --- NEW PROGRESS BAR TRACKERS ---
         self.session.loading_status_text = "Waiting..."
@@ -439,53 +416,12 @@ class Map(StateAccess, Screen):
         self.centers_need_update = True
 
     # --- Toggles & View Modes ---
+    # The selected map-mode button shows the mode, so these show no message.
     def toggle_country_names(self):
         self.show_country_names = not self.show_country_names
-        self.show_feedback(f"Country Names: {'ON' if self.show_country_names else 'OFF'}")
 
     def set_view_mode(self, mode):
-        now = pygame.time.get_ticks()
-        self._advance_unit_view_animation(now)
-        previous_target = self._unit_view_bar_target()
         self.secondary_mode = mode
-        if self._unit_view_bar_target() != previous_target:
-            self._start_unit_view_animation(now)
-        self.show_feedback(f"View: {mode}")
-
-    def _unit_view_bar_target(self):
-        """Keep manual collapse separate from automatic hiding outside Units view."""
-        return float(self.secondary_mode == "UNITS" and not self.unit_view_bar_collapsed)
-
-    def toggle_unit_view_bar(self):
-        """Hide or show the filter strip without changing the selected filter."""
-        now = pygame.time.get_ticks()
-        self._advance_unit_view_animation(now)
-        self.unit_view_bar_collapsed = not self.unit_view_bar_collapsed
-        self._start_unit_view_animation(now)
-        map_buttons.update_button_states(self)
-
-    def _start_unit_view_animation(self, now):
-        """Start or reverse the strip from its current position."""
-        self.unit_view_animation_from = self.unit_view_bar_progress
-        target = self._unit_view_bar_target()
-        self.unit_view_animation_start = now if self.unit_view_bar_progress != target else None
-        # A moving control must not retain a pending mouse press.
-        for button in self.unit_view_buttons.values():
-            button.is_pressed = False
-
-    def _advance_unit_view_animation(self, now=None):
-        """Advance the local strip animation without changing game state."""
-        if self.unit_view_animation_start is None:
-            return
-        if now is None:
-            now = pygame.time.get_ticks()
-        elapsed = max(0, now - self.unit_view_animation_start)
-        fraction = min(1.0, elapsed / UNIT_VIEW_ANIMATION_MS)
-        target = self._unit_view_bar_target()
-        self.unit_view_bar_progress = (self.unit_view_animation_from
-                                       + (target - self.unit_view_animation_from) * fraction)
-        if fraction >= 1.0:
-            self.unit_view_animation_start = None
 
     def set_unit_view_filter(self, view_filter):
         """Switch the local unit overlay without changing any world state."""
@@ -551,61 +487,6 @@ class Map(StateAccess, Screen):
             self.total_ui_h, x_offset=ORDERS_PANEL_CAMERA_X_OFFSET)
         return True
 
-    def trigger_multi_turn(self):
-        if self.world.time_manager.campaign_ended:
-            return
-
-        def on_turns(turns):
-            if turns:
-                self.session.clock_paused = True
-                self.session.progress["multi_turns"].total = turns
-                self.session.progress["multi_turns"].completed = 0
-                self.session.multi_turn_abort_requested = False
-                self.session.ai_is_thinking = True
-                self.session.loading_status_text = f"Skipping {turns} Turns..."
-                run_background(self._run_multi_turn_thread, turns)
-
-        dialogs.ask_integer("Process Multiple Turns", "How many turns to process at once?",
-                                   on_turns, minvalue=1, maxvalue=5000)
-
-    async def _run_multi_turn_thread(self, turns):
-
-        try:
-            self.session.viewing_ai_moves = True # Prevents PyGame surface edits from background thread
-            # The clock's day may still be running; the skip starts after it.
-            while self.session.day_running and not self.session.day_done:
-                await asyncio.sleep(0.05)
-
-            progress = self.session.progress["multi_turns"]
-            time_manager = self.world.time_manager
-            for i in range(turns):
-                self.session.loading_status_text = f"Processing Turn {i+1}/{turns}..."
-                turn_processor.initialize_ai_progress(self, multi_turn=True)
-
-                turn = time_manager.total_turns
-                while time_manager.total_turns == turn and not time_manager.campaign_ended:
-                    await turn_processor.run_rest_of_day(self)
-                progress.completed += 1
-                # Extra yield so the multi-turn progress bar (map_renderer.py)
-                # gets at least one render between turns even if a turn's own
-                # internal phases all happened to resolve without yielding.
-                await asyncio.sleep(0)
-
-                # --- ABORT CHECK ---
-                # Can't interrupt a turn mid-computation, so the turn that was
-                # running when the user clicked Abort finishes normally, and
-                # simply becomes the last one processed.
-                if self.session.multi_turn_abort_requested or self.world.time_manager.campaign_ended:
-                    progress.total = progress.completed
-                    break
-
-        except Exception as e:
-            self.session.thread_error = traceback.format_exc()
-            print(f"MULTI-TURN CRASH CAUGHT:\n{self.session.thread_error}")
-        finally:
-            self.session.multi_turn_abort_requested = False
-            self.session.multi_turn_processing_complete = True
-
     def update_country_centers(self):
         """Calculates new label centers and text blobs for the map."""
         calc_country_centers(self)
@@ -641,8 +522,6 @@ class Map(StateAccess, Screen):
 
         # --- ADDED: Auto-refresh the text blobs when changing map views ---
         self.update_country_centers()
-
-        self.show_feedback(f"Mode: {layer_name.title()}")
 
     # --- Screen Transitions ---
     def change_state(self, next_state):
@@ -837,11 +716,8 @@ class Map(StateAccess, Screen):
         # not let a click on a visible map HUD control (notably the movable
         # Details button) fall through and select the province underneath it.
         if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
-            unit_view_buttons = self.unit_view_buttons
             if any(isinstance(element, Button) and element.visible
                    and element.rect.collidepoint(event.pos)
-                   and (element not in unit_view_buttons.values()
-                        or self.unit_view_bar_rect.collidepoint(event.pos))
                    for element in self.elements):
                 return
         map_input.handle_map_events(self, event)
@@ -907,16 +783,6 @@ class Map(StateAccess, Screen):
                 map_buttons.update_button_states(self)
             if army_panel.handle_event(self, event):
                 continue
-            toggle = self.btn_unit_view_toggle
-            if toggle is not None and event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
-                release = event.type == pygame.MOUSEBUTTONUP and event.button == 1 and toggle.is_pressed
-                if release or (toggle.visible and toggle.rect.collidepoint(event.pos)):
-                    # A moving button must consume its release, even if the pointer leaves it.
-                    if toggle.visible:
-                        toggle.handle_event(event)
-                    else:
-                        toggle.is_pressed = False
-                    continue
             super().handle_events([event])
 
     # --- Map-level unit selection and movement ---------------------------------
@@ -1136,10 +1002,8 @@ class Map(StateAccess, Screen):
             map_buttons.update_button_states(self)
 
     def handle_orders_key(self):
-        """Q. Sets the view mode to Units, same as clicking that button; also
-        jumps straight into Orders or Battle for the selected tile when the
-        Keybinds screen's "change screen with this keybind" toggle is on for
-        this key -- independent of Classic/Preemptive map navigation, see
+        """Q. Sets the view mode to Units, same as clicking that button, and
+        opens Orders for the selected tile -- see
         screens.game.map_input.handle_view_mode_keybind.
 
         Not gated on owning anything here: both screens read a province you have
@@ -1147,7 +1011,7 @@ class Map(StateAccess, Screen):
         """
         if self.session.selection_mode:
             return
-        map_input.handle_view_mode_keybind(self, "UNITS", "ORDERS")
+        map_input.handle_view_mode_keybind(self, "UNITS")
 
     def handle_pause_key(self):
         turn_manager.toggle_pause(self)
@@ -1161,7 +1025,7 @@ class Map(StateAccess, Screen):
         """W. Show the Economy overlay and optionally open national Production."""
         if self.session.selection_mode:
             return
-        map_input.handle_view_mode_keybind(self, "ECONOMY", "ECONOMY")
+        map_input.handle_view_mode_keybind(self, "ECONOMY")
 
     def draw_background(self, surface):
         # Recomputed here (not just in update()) so callers that draw this
@@ -1186,11 +1050,10 @@ class Map(StateAccess, Screen):
 
     def draw_elements(self, surface):
         """Draw country actions in their own clipped, scrollable HUD pane."""
-        map_buttons.draw_alert_divider(self, surface)
         country_actions = set(self.country_action_buttons)
         for element in self.elements:
             if element not in country_actions:
-                map_buttons.draw_map_button(self, surface, element)
+                element.draw(surface)
 
         visible_actions = [button for button in country_actions if button.visible]
         if not visible_actions:
@@ -1259,7 +1122,6 @@ class Map(StateAccess, Screen):
         feedback_text.draw_feedback(self, surface)
 
     def update(self):
-        self._advance_unit_view_animation()
         if self._unit_selection_player != self.session.player_country:
             self.clear_map_unit_selection()
             self._unit_selection_player = self.session.player_country
@@ -1290,22 +1152,6 @@ class Map(StateAccess, Screen):
             self._popup_presentation_revision = self._presentation_cache_revision
         if is_playing and not self.session.is_refreshing:
             diplomatic_popups.ask_decisions(self)
-
-        if self.session.multi_turn_processing_complete:
-            self.session.multi_turn_processing_complete = False
-            self.session.progress["multi_turns"].total = 0
-            self.session.ai_is_thinking = False
-
-            if self.session.thread_error: return
-
-            self.refresh_map_layers(*self.ALL_MAP_LAYERS)
-            self.update_country_centers()
-
-            self.session.viewing_ai_moves = False # Safely unlock PyGame UI rendering
-
-            map_buttons.update_button_states(self)
-            self.show_feedback(f"Multi-Turn Processing Complete!")
-            return
 
         self.bg_color = camera_handler.get_dynamic_ocean_color(self.camera, self.min_zoom)
         map_buttons.update_button_states(self)

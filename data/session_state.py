@@ -10,8 +10,8 @@ class Progress:
     total: int = 0
 
 
-# The loading bars, in drawing order after save and multi-turn progress.
-PROGRESS_PHASES = ("save", "multi_turns", "proactive_tasks", "movement_tasks",
+# The loading bars, in drawing order after save progress.
+PROGRESS_PHASES = ("save", "proactive_tasks", "movement_tasks",
                    "responsive_tasks", "refresh_tasks")
 SAVE_STAGES = 5
 
@@ -33,8 +33,6 @@ class SessionState:
     is_saving: bool = False
     progress: dict = field(default_factory=new_progress)
     thread_error: object = None
-    multi_turn_processing_complete: bool = False
-    multi_turn_abort_requested: bool = False
     loading_status_text: str = "Waiting..."
     # The real-time clock (map_logic/system32/turn_manager.py). A new game starts paused.
     clock_paused: bool = True

@@ -105,12 +105,6 @@ def draw_map_background(map_screen, surface, ocean_color):
 
 
 def draw_map_screen(map_screen, surface):
-    # --- MULTI-TURN RENDER SKIP OPTIMIZATION ---
-    if map_screen.session.progress["multi_turns"].total > 0 and map_screen.session.progress["multi_turns"].completed < map_screen.session.progress["multi_turns"].total:
-        surface.fill((10, 10, 15))
-        turn_progress.draw_turn_loading_screen(map_screen, surface)
-        return
-        
     # --- LAYER 1: THE BASE MAP ---
     current_base = map_screen.active_map
 
@@ -202,16 +196,10 @@ def draw_map_screen(map_screen, surface):
                 surface.blit(_scaled_map_region(map_screen, map_screen.fog_map,
                                                  clipped, (scaled_w, scaled_h)), render_position)
 
-    # --- CPU BOTTLENECK OPTIMIZATION ---
-    # Pygame's transform functions (scale, rotate, tilt) are extremely heavy.
-    # If we render thousands of units, arrows, and buildings at 60 FPS while the AI is thinking,
-    # the Python GIL chokes the background thread and makes turn processing take forever!
-    # By short-circuiting the render loop here, we save massive amounts of CPU time.
-    if map_screen.session.ai_is_thinking or map_screen.session.is_refreshing or map_screen.session.is_saving:
-        if map_screen.session.is_saving:
-            turn_progress.draw_simple_refresh_bar(surface, map_screen.session.loading_status_text, map_screen.session.progress["save"].completed, map_screen.session.progress["save"].total)
-        else:
-            turn_progress.draw_turn_loading_screen(map_screen, surface)
+    # While a save runs on its thread, only its progress bar is drawn over the map,
+    # so rendering does not compete with the save for the GIL.
+    if map_screen.session.is_saving:
+        turn_progress.draw_simple_refresh_bar(surface, map_screen.session.loading_status_text, map_screen.session.progress["save"].completed, map_screen.session.progress["save"].total)
         ui_bars.draw_ui_bars(map_screen, surface)
         if not map_screen.session.selection_mode:
             top_bar_text.draw_top_text(map_screen, surface)

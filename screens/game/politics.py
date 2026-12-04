@@ -99,7 +99,7 @@ class PoliticsScreen(DockedPanelScreen):
         active, queued = tree.get(progress.get("active")), tree.get(progress.get("queued"))
         if active:
             remaining = progress.get("turns_remaining", 0)
-            text = f"{active['name']}\n{remaining} turn{'s' if remaining != 1 else ''} left"
+            text = f"{active['name']}\n{remaining} day{'s' if remaining != 1 else ''} left"
         elif queued:
             text = f"{queued['name']}\nSelected"
         elif tree and set(tree).issubset(progress.get("completed", [])):

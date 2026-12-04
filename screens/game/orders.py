@@ -166,7 +166,7 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         super().go_to(state)
 
     def _handle_map_hud_event(self, event):
-        """The map's flag, menu row and map modes, drawn over Orders.
+        """The map's flag, menu row, focus box, alerts and map modes, drawn over Orders.
 
         A button that asks for another screen opens it from Orders. Returns
         whether Orders is closing.
@@ -175,12 +175,8 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         pos = pygame.mouse.get_pos() if event.type == pygame.MOUSEWHEEL else getattr(event, "pos", None)
         if flag_renderer.handle_flag_event(map_screen, event, pos, lambda: self.go_to("POLITICS")):
             return self.done
-        map_screen.hud_origin = self
-        try:
-            for button in map_buttons.hud_over_map_buttons(map_screen):
-                button.handle_event(event)
-        finally:
-            map_screen.hud_origin = None
+        for button in map_buttons.hud_over_map_buttons(map_screen):
+            button.handle_event(event)
         if map_screen.done:
             target = map_screen.next_state
             map_screen.done, map_screen.next_state = False, None
@@ -887,4 +883,4 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
             position = pygame.mouse.get_pos()
             tooltip.draw_text_tooltip(surface, self._hovered_portrait_tooltip(position), position)
             map_buttons.draw_hud_button_tooltip(
-                self.map_screen, surface, (*self.map_screen.menu_row_buttons, *self.map_screen.alert_buttons))
+                self.map_screen, surface, map_buttons.hud_over_map_buttons(self.map_screen))

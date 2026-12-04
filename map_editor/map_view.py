@@ -1,7 +1,7 @@
 """The map canvas. Each frame samples the visible part of the province lookup
 and colors it from a per-province color table, so a redraw costs the same at
-any zoom and an edit only rebuilds the small table. Units, buildings and
-resources are drawn over it as canvas items when zoomed in.
+any zoom and an edit only rebuilds the small table. Units and buildings are
+drawn over it as canvas items when zoomed in.
 """
 
 import os
@@ -14,7 +14,7 @@ from PIL import Image, ImageTk
 from map_editor.world import TERRAIN_COLORS, is_water
 
 MAP_MODES = ("Political", "Terrain", "Cores", "States")
-OVERLAYS = ("Units", "Buildings", "Resources")
+OVERLAYS = ("Units", "Buildings")
 BACKGROUND_COLOR = (36, 38, 46)
 NO_PROVINCE_COLOR = (20, 20, 24)
 GROUP_BORDER_COLOR = (16, 16, 16)
@@ -23,15 +23,13 @@ UNSET_LAND_COLOR = (92, 92, 92)
 WATER_COLOR = (44, 66, 104)
 # Province borders appear from this zoom (screen pixels per map pixel).
 PROVINCE_BORDER_ZOOM = 2.0
-# Units, buildings and resources appear from this zoom.
+# Units and buildings appear from this zoom.
 OVERLAY_ZOOM = 1.0
 MIN_ZOOM, MAX_ZOOM = 0.1, 16.0
 BUILDING_ICONS_DIR = "assets/buildings"
 # Draw order of building groups, bottom first, as in the game.
 # The highest "Factory Lvl N" sprite in assets/buildings
 FACTORY_ART_MAX_LEVEL = 25
-RESOURCE_ICONS_DIR = "assets/images"
-
 
 class MapView(tk.Canvas):
     def __init__(self, master, world, *, scale, on_press, on_drag, on_release, on_hover):
@@ -242,18 +240,13 @@ class MapView(tk.Canvas):
             if province is None:
                 continue
             # Buildings sit on the province center as in the game; the unit
-            # badge goes just above them and resources just below.
-            above = below = y
+            # badge goes just above them.
+            above = y
             if "Buildings" in self.overlays and province["buildings"]:
                 half = self._draw_building_stack(province["buildings"], x, y)
-                above, below = y - half - gap, y + half + gap
+                above = y - half - gap
             if "Units" in self.overlays and province["units"]:
                 self._draw_unit_badge(province, x, above, font)
-                if below == y:
-                    below = y + 2 * gap
-            if "Resources" in self.overlays and province["resources"]:
-                self._draw_icon_row([(os.path.join(RESOURCE_ICONS_DIR, f"{name}.png"), str(amount))
-                                     for name, amount in province["resources"].items()], x, below, font)
 
     def _draw_building_stack(self, buildings, x, y):
         """Draw a province's buildings on top of each other, centered on (x, y),
@@ -293,19 +286,6 @@ class MapView(tk.Canvas):
                                   outline="black", tags="overlay")
             self.create_text(x, y, text=str(count), fill=text_color, font=font, tags="overlay")
             x += 2 * half_w + 2
-
-    def _draw_icon_row(self, items, x, y, font):
-        icons = [(self._icon(path), text) for path, text in items]
-        widths = [(icon.width() if icon else 0) + (len(text) * 6 * self.scale if text else 0) + 2
-                  for icon, text in icons]
-        left = x - sum(widths) / 2
-        for (icon, text), item_width in zip(icons, widths):
-            if icon:
-                self.create_image(left, y, image=icon, anchor="w", tags="overlay")
-            if text:
-                self.create_text(left + (icon.width() if icon else 0) + 1, y, text=text, anchor="w",
-                                 fill="white", font=font, tags="overlay")
-            left += item_width
 
     def _icon(self, path):
         if path not in self._icons:
