@@ -13,6 +13,7 @@ from PIL import Image, ImageTk
 
 import data.constants as c
 from map_editor import windows
+from map_editor.choice_box import ChoiceBox
 from map_editor.world import DELETE, TERRAIN_COLORS, country_image, encode_image, is_water
 
 # The game's calendar has 30-day months.
@@ -68,9 +69,9 @@ class ProvincePanel(ttk.Frame):
         self.header.grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 6))
         ttk.Button(self, text="Split", command=self._split).grid(row=0, column=2, sticky="e")
 
-        self.owner = ttk.Combobox(self, state="readonly")
+        self.owner = ChoiceBox(self)
         self.owner.bind("<<ComboboxSelected>>", lambda e: self._set_owner())
-        self.terrain = ttk.Combobox(self, state="readonly", values=list(TERRAIN_COLORS))
+        self.terrain = ChoiceBox(self, values=list(TERRAIN_COLORS))
         self.terrain.bind("<<ComboboxSelected>>", lambda e: self._set_terrain())
         self.state_name = ttk.Entry(self)
         self.state_name.bind("<Return>", lambda e: self._set_state())
@@ -98,7 +99,7 @@ class ProvincePanel(ttk.Frame):
         controls.pack(fill="x", pady=(2, 0))
         box.choice = None
         if choices is not None:
-            box.choice = ttk.Combobox(controls, state="readonly", values=choices, width=12)
+            box.choice = ChoiceBox(controls, values=choices, width=12)
             if choices:
                 box.choice.set(choices[0])
             box.choice.pack(side="left", fill="x", expand=True)
@@ -479,8 +480,8 @@ class ScenarioPanel(ttk.Frame):
         list_frame, self.recommended = _list_box(self, 7)
         list_frame.grid(row=8, column=0, columnspan=2, sticky="nsew")
         self.recommended.bind("<<ListboxSelect>>", lambda e: self._load_recommendation())
-        self.pick_country = ttk.Combobox(self, state="readonly")
-        self.pick_rank = ttk.Combobox(self, state="readonly", values=RECOMMENDATION_RANKS, width=8)
+        self.pick_country = ChoiceBox(self)
+        self.pick_rank = ChoiceBox(self, values=RECOMMENDATION_RANKS, width=8)
         self.pick_rank.set("major")
         self.pick_text = ttk.Entry(self)
         for row, (label, widget) in enumerate((("Country", self.pick_country), ("Rank", self.pick_rank),
@@ -589,7 +590,7 @@ class EventsPanel(ttk.Frame):
         self.list.bind("<<ListboxSelect>>", self._on_list_select)
         self._listed = []
         ttk.Label(self, text="Country").grid(row=2, column=0, sticky="w")
-        self.country = ttk.Combobox(self, state="readonly")
+        self.country = ChoiceBox(self)
         self.country.grid(row=2, column=1, sticky="ew", pady=2)
         buttons = ttk.Frame(self)
         buttons.grid(row=3, column=0, columnspan=2, sticky="w", pady=(2, 0))

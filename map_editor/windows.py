@@ -17,6 +17,7 @@ from PIL import Image
 
 from data import queries
 from data.io import starting_defaults
+from map_editor.choice_box import ChoiceBox
 from map_editor.world import DELETE, encode_image
 from map_logic import focus_trees, scenario_options, scenario_rules
 from map_logic.ai import scripted_events
@@ -212,8 +213,8 @@ class RuleFields:
                 else:
                     if any_allowed:
                         choices = ["(Any)"] + choices
-                    widget = ttk.Combobox(master, values=choices,
-                                          state="normal" if field == "variable" else "readonly")
+                    # The variable's name stays free text.
+                    widget = (ttk.Combobox if field == "variable" else ChoiceBox)(master, values=choices)
                     widget.set("(Any)" if value is None and any_allowed else (value or (choices[0] if choices else "")))
             widget.grid(row=row, column=1, sticky="ew", pady=2)
             self.widgets[field] = widget
@@ -284,7 +285,7 @@ class RuleDialog(Dialog):
         self.labels = {rule.label: kind for kind, rule in rules.items()}
         self.parameters = {key: value for key, value in (entry or {}).items() if key != "kind"}
         ttk.Label(self.body, text="Kind").grid(row=0, column=0, sticky="w", pady=2)
-        self.kind = ttk.Combobox(self.body, state="readonly", values=list(self.labels), width=34)
+        self.kind = ChoiceBox(self.body, values=list(self.labels), width=34)
         kind = (entry or {}).get("kind", next(iter(rules)))
         self.kind.set(rules[kind].label if kind in rules else "")
         self.kind.grid(row=0, column=1, sticky="ew", pady=2)
@@ -430,7 +431,7 @@ class FocusTreeWindow(Window):
         self.name = ttk.Entry(form)
         self.turns = ttk.Spinbox(form, from_=1, to=1000, width=8)
         self.priority = ttk.Spinbox(form, from_=-1000, to=1000, width=8)
-        self.mode = ttk.Combobox(form, state="readonly", values=list(focus_trees.PREREQUISITE_MODES), width=8)
+        self.mode = ChoiceBox(form, values=list(focus_trees.PREREQUISITE_MODES), width=8)
         for row, (label, widget) in enumerate((("Name", self.name), ("Turns", self.turns),
                                                ("AI priority", self.priority), ("Prerequisites", self.mode))):
             ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", pady=2)
@@ -767,7 +768,7 @@ class EventsWindow(Window):
         self.fire_once = tk.BooleanVar(value=True)
         header = ttk.Frame(right)
         header.pack(fill="x")
-        self.trigger = ttk.Combobox(header, state="readonly", values=TRIGGER_TYPES, width=14)
+        self.trigger = ChoiceBox(header, values=TRIGGER_TYPES, width=14)
         ttk.Checkbutton(header, text="Fire only once", variable=self.fire_once,
                         command=self._store_header).pack(side="left")
         ttk.Label(header, text="Runs for").pack(side="left", padx=(16, 4))
@@ -898,7 +899,7 @@ class VariableDialog(Dialog):
         variable = variable or {"name": "", "type": "int", "value": "0"}
         self.name = ttk.Entry(self.body, width=30)
         self.name.insert(0, variable["name"])
-        self.kind = ttk.Combobox(self.body, state="readonly", values=VARIABLE_TYPES, width=10)
+        self.kind = ChoiceBox(self.body, values=VARIABLE_TYPES, width=10)
         self.kind.set(variable["type"])
         self.value = ttk.Entry(self.body)
         self.value.insert(0, variable["value"])
@@ -923,9 +924,9 @@ class ConditionDialog(Dialog):
         super().__init__(parent, app, "Event condition")
         self.variables = variables
         self.condition = condition or {"chain": "AND", "type": "Turn Number", "operator": "==", "value": ""}
-        self.chain = ttk.Combobox(self.body, state="readonly", values=scripted_events.CHAIN_OPS, width=8)
+        self.chain = ChoiceBox(self.body, values=scripted_events.CHAIN_OPS, width=8)
         self.chain.set(self.condition.get("chain", "AND"))
-        self.kind = ttk.Combobox(self.body, state="readonly", values=list(scripted_events.CONDITIONS), width=34)
+        self.kind = ChoiceBox(self.body, values=list(scripted_events.CONDITIONS), width=34)
         self.kind.set(self.condition.get("type", "Turn Number"))
         self.kind.bind("<<ComboboxSelected>>", lambda e: self._build(reset=True))
         ttk.Label(self.body, text="Chain").grid(row=0, column=0, sticky="w", pady=2)
@@ -956,7 +957,7 @@ class ConditionDialog(Dialog):
         row = 0
         if definition.field == "variable":
             ttk.Label(frame, text="Variable").grid(row=row, column=0, sticky="w", pady=2)
-            self.variable = ttk.Combobox(frame, state="readonly", values=[v["name"] for v in self.variables])
+            self.variable = ChoiceBox(frame, values=[v["name"] for v in self.variables])
             self.variable.set(condition.get("variable", ""))
             self.variable.grid(row=row, column=1, sticky="ew", pady=2)
             row += 1
@@ -966,7 +967,7 @@ class ConditionDialog(Dialog):
         else:
             operators, hint = CONDITION_FIELDS.get(definition.field, (["=="], "Value"))
         ttk.Label(frame, text="Operator").grid(row=row, column=0, sticky="w", pady=2)
-        self.operator = ttk.Combobox(frame, state="readonly", values=list(operators), width=16)
+        self.operator = ChoiceBox(frame, values=list(operators), width=16)
         self.operator.set(condition.get("operator", operators[0]) if condition.get("operator") in operators
                           else operators[0])
         self.operator.grid(row=row, column=1, sticky="w", pady=2)
@@ -1013,7 +1014,7 @@ class ActionDialog(Dialog):
         kinds = list(scripted_events.ACTIONS)
         if self.action.get("type") not in kinds:
             kinds.append(self.action.get("type"))
-        self.kind = ttk.Combobox(self.body, state="readonly", values=kinds, width=34)
+        self.kind = ChoiceBox(self.body, values=kinds, width=34)
         self.kind.set(self.action.get("type"))
         self.kind.bind("<<ComboboxSelected>>", lambda e: self._build(reset=True))
         self.kind.grid(row=0, column=1, columnspan=2, sticky="ew", pady=2)
@@ -1050,10 +1051,10 @@ class ActionDialog(Dialog):
             return
         field = self.field
         if field == "variable":
-            self.target = self._row("Variable", ttk.Combobox(frame, state="readonly",
+            self.target = self._row("Variable", ChoiceBox(frame,
                                                              values=[v["name"] for v in self.variables]))
             self.target.set(action.get("target", ""))
-            self.unit_type = self._row("Operation", ttk.Combobox(frame, state="readonly",
+            self.unit_type = self._row("Operation", ChoiceBox(frame,
                                                                  values=scenario_rules.VARIABLE_MATH_OPERATORS))
             self.unit_type.set(action.get("unit_type", "Set"))
             self.message = self._row("Value", ttk.Entry(frame))
@@ -1061,7 +1062,7 @@ class ActionDialog(Dialog):
             self.target = self._row("Country", ttk.Combobox(frame, values=["None"] + self.app.country_names()))
             self.target.set(action.get("target", "None"))
             if field == "unit":
-                self.unit_type = self._row("Unit type", ttk.Combobox(frame, state="readonly",
+                self.unit_type = self._row("Unit type", ChoiceBox(frame,
                                                                      values=sorted(self.app.world.unit_library)))
                 self.unit_type.set(action.get("unit_type", ""))
             if field in ("territory", "unit"):
@@ -1191,7 +1192,7 @@ class RulesWindow(Window):
             else:
                 ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", pady=1)
                 if isinstance(kind, tuple):
-                    widget = ttk.Combobox(form, state="readonly", values=kind, width=10)
+                    widget = ChoiceBox(form, values=kind, width=10)
                 else:
                     low, high = RULE_RANGES[key]
                     widget = ttk.Spinbox(form, from_=low, to=high, width=10,
@@ -1288,11 +1289,11 @@ class GlobalRulesWindow(Window):
         form.pack(fill="x")
         form.columnconfigure(1, weight=1)
         countries = app.country_names()
-        self.country = ttk.Combobox(form, state="readonly", values=countries)
-        self.rule = ttk.Combobox(form, state="readonly", values=global_rules.RULE_TYPES)
+        self.country = ChoiceBox(form, values=countries)
+        self.rule = ChoiceBox(form, values=global_rules.RULE_TYPES)
         self.rule.set(global_rules.RULE_TYPES[0])
-        self.target = ttk.Combobox(form, state="readonly", values=countries)
-        self.strength = ttk.Combobox(form, state="readonly", values=global_rules.STRENGTHS)
+        self.target = ChoiceBox(form, values=countries)
+        self.strength = ChoiceBox(form, values=global_rules.STRENGTHS)
         self.strength.set(global_rules.STRONG)
         for row, (label, widget) in enumerate((("Country", self.country), ("May never", self.rule),
                                                ("Target", self.target), ("Strength", self.strength))):

@@ -8,6 +8,7 @@ from tkinter import filedialog, messagebox, ttk
 
 import data.constants as c
 from map_editor import panels
+from map_editor.choice_box import ChoiceBox
 from map_editor.map_view import MAP_MODES, OVERLAYS, MapView
 from map_editor.world import TERRAIN_COLORS, MapFolder
 
@@ -114,7 +115,7 @@ class EditorApp:
             # Fill goes with painting, and the brush size with reshaping.
             if "owner" in dict(tools).values():
                 ttk.Label(toolbar, text="Fill").pack(side="left", padx=(8, 4))
-                self.fill_box = ttk.Combobox(toolbar, textvariable=self.fill, state="readonly", width=10,
+                self.fill_box = ChoiceBox(toolbar, textvariable=self.fill, width=10,
                                              values=FILL_MODES)
                 self.fill_box.pack(side="left")
             elif "draw" in dict(tools).values():
@@ -129,17 +130,17 @@ class EditorApp:
         toolbar = ttk.Frame(self.body, padding=(6, 4))
         toolbar.pack(side="top", fill="x")
         ttk.Label(toolbar, text="Country").pack(side="left")
-        self.country_box = ttk.Combobox(toolbar, textvariable=self.brush_country, state="readonly", width=22)
+        self.country_box = ChoiceBox(toolbar, textvariable=self.brush_country, width=22)
         self.country_box.pack(side="left", padx=(4, 8))
         ttk.Label(toolbar, text="Terrain").pack(side="left")
-        ttk.Combobox(toolbar, textvariable=self.brush_terrain, state="readonly", width=12,
+        ChoiceBox(toolbar, textvariable=self.brush_terrain, width=12,
                      values=list(TERRAIN_COLORS)).pack(side="left", padx=(4, 8))
         ttk.Label(toolbar, text="State").pack(side="left")
         self.state_box = ttk.Combobox(toolbar, textvariable=self.brush_state, width=18)
         self.state_box.pack(side="left", padx=(4, 8))
         ttk.Separator(toolbar, orient="vertical").pack(side="left", fill="y", padx=8)
         ttk.Label(toolbar, text="Map").pack(side="left")
-        ttk.Combobox(toolbar, textvariable=self.mode, state="readonly", width=10,
+        ChoiceBox(toolbar, textvariable=self.mode, width=10,
                      values=MAP_MODES).pack(side="left", padx=4)
         ttk.Label(self.body, textvariable=self.tool_hint, foreground="#444",
                   padding=(8, 0, 6, 4)).pack(side="top", fill="x")
