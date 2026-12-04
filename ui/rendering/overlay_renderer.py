@@ -28,8 +28,6 @@ CONVERSION_ICONS = {
 OVERLAY_STATUS_ICON_SCALE = 0.6
 OVERLAY_STATUS_ICON_ALPHA = 180  # 0 to 255 transparency scale
 BUILDING_ICON_SCALE = 1.0
-# The highest "Factory Lvl N" sprite in assets/buildings
-FACTORY_ART_MAX_LEVEL = 25
 UNIT_BOX_WIDTH = 80
 UNIT_BOX_HEIGHT = 40
 UNIT_BOX_BG_COLOR = (80, 80, 80, 200)
@@ -761,7 +759,7 @@ def draw_movement_path(surface, map_screen, start_province, path_ids, color=(255
 
 def draw_overlay_content(map_screen, surface, draw_combat=True):
     """Orchestrates what icons/symbols to draw over the map."""
-    if map_screen.secondary_mode == "BLANK":
+    if map_screen.secondary_mode in ("BLANK", "ECONOMY"):
         return []
 
     # --- Render Combat Prediction Bubbles ---
@@ -904,11 +902,12 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                                 rect = convert_sym.get_rect(center=(sx, sy))
                                 surface.blit(convert_sym, rect)
 
-                # --- ECONOMY VIEW ---
-                elif map_screen.secondary_mode == "ECONOMY":
+                # --- FORT CONSTRUCTION ---
+                elif map_screen.secondary_mode == "FORTS":
+                    buildings = [name for name in province.get("buildings", ()) if name not in c.FACTORY_BUILDINGS]
                     if is_partial:
-                        # Show an unknown building marker if any infrastructure exists
-                        if province.get("buildings"):
+                        # Keep the type of infrastructure hidden in partial vision.
+                        if buildings:
                             sym = symbol_loader.get_symbol("Unknown Building", map_screen.camera.zoom * BUILDING_ICON_SCALE)
                             if sym:
                                 sym = map_utils.apply_tilt(sym, map_screen.camera.tilt_factor, getattr(c, 'APPLY_TILT_TO_OVERLAYS', True))
@@ -917,21 +916,10 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                                 surface.blit(sym, (draw_x, draw_y))
                         continue # Hide specific economy details in partial vision
                     
-                    # Draw Buildings: the forts, and one factory sprite whose
-                    # level is the province's factory count.
-                    buildings = [name for name in province.get("buildings", []) if name not in c.FACTORY_BUILDINGS]
-                    factory_count = len(province.get("buildings", [])) - len(buildings)
-                    if factory_count:
-                        buildings.append(f"Factory Lvl {min(factory_count, FACTORY_ART_MAX_LEVEL)}")
-
-                    # Forts form the bottom layer, with the factory on top.  The
-                    # sprites share a visual baseline even though fort sprites
-                    # grow in height with their level.
                     b_lib = queries.get_building_library(map_screen)
 
-                    # Match the baseline to the exact factory sprite that the
-                    # existing centered-building path uses, including zoom and
-                    # optional tilt rounding.
+                    # Keep the fort baseline fixed as its sprite grows at higher levels.
+                    # Use the standard building sprite's center as the reference.
                     building_zoom = map_screen.camera.zoom * BUILDING_ICON_SCALE
                     reference_symbol = symbol_loader.get_symbol("Factory Lvl 1", building_zoom)
                     if reference_symbol:
@@ -942,51 +930,25 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                     else:
                         building_bottom = sy
                     
-                    for i, b_name in enumerate(buildings):
-
-                        # Just in case we want to offset it for some reason
-                        offset_x = 0
-                        offset_y = 0
-                        
+                    for b_name in buildings:
+                        is_fort = b_lib.get(b_name, {}).get("group") == "fortification"
                         symbol = symbol_loader.get_symbol(b_name, building_zoom)
-                        
                         if symbol:
                             symbol = map_utils.apply_tilt(symbol, map_screen.camera.tilt_factor, c.APPLY_TILT_TO_OVERLAYS)
-                            # All building sprites share the tile's horizontal
-                            # centre. Fort sprites use their bottom edge as the
-                            # same baseline as those 19px-high sprites, keeping
-                            # the fort visually underneath them.
-                            is_fort = b_lib.get(b_name, {}).get("group") == "fortification"
-                            draw_x = sx + offset_x - (symbol.get_width() // 2)
-                            if is_fort:
-                                draw_y = building_bottom + offset_y - symbol.get_height()
-                            else:
-                                draw_y = sy + offset_y - (symbol.get_height() // 2)
+                            draw_x = sx - symbol.get_width() // 2
+                            draw_y = building_bottom - symbol.get_height() if is_fort else sy - symbol.get_height() // 2
                             surface.blit(symbol, (draw_x, draw_y))
                         else:
-                            # Fallback colored squares for different types
-                            color = (100, 100, 200) # Blue-ish for a factory
-                            if "Fort" in b_name: color = (120, 120, 120) # Grey for fort
-                            
+                            color = (120, 120, 120) if is_fort else (100, 100, 200)
                             w_scaled = int(12 * map_screen.camera.zoom)
                             h_scaled = int(12 * map_screen.camera.zoom * (map_screen.camera.tilt_factor if c.APPLY_TILT_TO_OVERLAYS else 1.0))
-                            
-                            # Center the rect using the same logic
-                            is_fort = b_lib.get(b_name, {}).get("group") == "fortification"
-                            fallback_y = (building_bottom + offset_y - h_scaled
-                                          if is_fort
-                                          else sy + offset_y - (h_scaled // 2))
-                            rect = pygame.Rect(
-                                sx + offset_x - (w_scaled // 2),
-                                fallback_y,
-                                w_scaled, 
-                                h_scaled
-                            )
+                            draw_y = building_bottom - h_scaled if is_fort else sy - h_scaled // 2
+                            rect = pygame.Rect(sx - w_scaled // 2, draw_y, w_scaled, h_scaled)
                             pygame.draw.rect(surface, color, rect)
                             pygame.draw.rect(surface, (255, 255, 255), rect, 1) # Border
                     
                     # Draw Construction Hammer
-                    if queries.is_constructing_building(province, context=map_screen):
+                    if queries.is_constructing_building(province, context=map_screen, include_factories=False):
                         hammer_sym = status_icon(map_screen, ICON_CONSTRUCTION)
                         if hammer_sym:
                             rect = hammer_sym.get_rect(center=(sx, sy))

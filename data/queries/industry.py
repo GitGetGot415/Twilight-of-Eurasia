@@ -101,17 +101,24 @@ def get_factory_site(context, province):
     return get_state_city(context, province.get("state"))
 
 
-def get_factory_slots(context, country_id, site):
-    """(used, total) factory slots of the state whose city is `site`.
+def get_factory_capacity(context, country_id, site):
+    """Civilian, military, queued and maximum factories for this state's city.
 
     Each province of the state gives FACTORY_SLOTS_PER_PROVINCE slots, whoever
-    holds it. Used counts built factories and this country's factories under
-    construction.
+    holds it. The queue belongs to the specified country.
     """
-    used = sum(name in c.FACTORY_BUILDINGS for name in site.get("buildings", ()))
-    used += sum(project["building"] in c.FACTORY_BUILDINGS and project["province"] == site["id"]
-                for project in world_for(context).nation_data.get(country_id, {}).get("construction", []))
-    return used, get_state_size(context, site.get("state")) * c.FACTORY_SLOTS_PER_PROVINCE
+    buildings = site.get("buildings", ())
+    queue = world_for(context).nation_data.get(country_id, {}).get("construction", ())
+    queued = sum(project["building"] in c.FACTORY_BUILDINGS and project["province"] == site["id"]
+                 for project in queue)
+    maximum = get_state_size(context, site.get("state")) * c.FACTORY_SLOTS_PER_PROVINCE
+    return buildings.count(c.CIVILIAN_FACTORY), buildings.count(c.MILITARY_FACTORY), queued, maximum
+
+
+def get_factory_slots(context, country_id, site):
+    """(used, total) factory slots, including this country's queued factories."""
+    civilian, military, queued, maximum = get_factory_capacity(context, country_id, site)
+    return civilian + military + queued, maximum
 
 
 def next_fort(province):
@@ -198,7 +205,9 @@ def deployment_error(context, country_id, province, unit_type):
     return ""
 
 
-def is_constructing_building(province, *, context=None):
+def is_constructing_building(province, *, context=None, include_factories=True):
     """Whether this province's owner is building something here."""
     owner = world_for(context).nation_data.get(province.get("owner"), {})
-    return any(project["province"] == province["id"] for project in owner.get("construction", []))
+    return any(project["province"] == province["id"]
+               and (include_factories or project["building"] not in c.FACTORY_BUILDINGS)
+               for project in owner.get("construction", []))

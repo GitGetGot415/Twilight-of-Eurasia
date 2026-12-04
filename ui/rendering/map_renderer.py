@@ -1,7 +1,7 @@
 import os
 
 import pygame
-from ui.rendering import cities, hover_renderer, province_select, overlay_renderer, country_names, front_lines
+from ui.rendering import cities, country_names, factory_map, front_lines, hover_renderer, overlay_renderer, province_select
 from ui.panels import dock, sidebar_info, turn_progress
 from data import queries
 import data.constants as c
@@ -104,9 +104,43 @@ def draw_map_background(map_screen, surface, ocean_color):
         surface.set_clip(old_clip)
 
 
+def _draw_map_region(map_screen, surface, source, size, position, layers, highlight):
+    for layer in layers:
+        if layer is not None:
+            surface.blit(_scaled_map_region(map_screen, layer, source, size), position)
+    if highlight is not None:
+        texture, bounds = highlight
+        visible = source.clip(bounds)
+        if visible:
+            scale_x, scale_y = size[0] / source.width, size[1] / source.height
+            target = pygame.Rect(
+                int((visible.x - source.x) * scale_x), int((visible.y - source.y) * scale_y),
+                int(visible.width * scale_x), int(visible.height * scale_y))
+            if target:
+                cropped = texture.subsurface(visible.move(-bounds.x, -bounds.y))
+                surface.blit(pygame.transform.scale(cropped, target.size), target.move(position))
+
+
 def draw_map_screen(map_screen, surface):
     # --- LAYER 1: THE BASE MAP ---
     current_base = map_screen.active_map
+    factory = hovered_factory_province = highlight = outlines = None
+    if map_screen.secondary_mode == "ECONOMY" and not map_screen.session.is_saving:
+        panel_left = map_screen.economy_map_left
+        left = panel_left or (dock.RECT.right if dock.is_open(map_screen) else 0)
+        top = max(map_screen.top_ui_height, map_screen.economy_map_top)
+        bottom = surface.get_height() - map_screen.total_ui_h + map_screen.top_ui_height
+        factory_viewport = pygame.Rect(left, top, surface.get_width() - left, bottom - top)
+        map_screen.rebuild_stale_map_layers("states")
+        current_base = map_screen.states_map
+        factory = factory_map.for_map(map_screen)
+        outlines = factory.outlines
+        pointer = pygame.mouse.get_pos()
+        if (pygame.mouse.get_focused() and factory_viewport.collidepoint(pointer)
+                and (panel_left or map_screen.touch_map_at(pointer) is map_screen)):
+            hovered_factory_province = factory.province_at(map_screen, pointer, left)
+            highlight = factory.highlight(hovered_factory_province)
+    map_layers = current_base, outlines, map_screen.fog_map
 
     vw = surface.get_width() / map_screen.camera.zoom
     vh = (surface.get_height() - map_screen.total_ui_h) / (map_screen.camera.zoom * map_screen.camera.tilt_factor)
@@ -134,19 +168,11 @@ def draw_map_screen(map_screen, surface):
         w1 = int(min(vw, map_screen.world.map_w - x1))
         h1 = int(min(vh, map_screen.world.map_h - y1))
         if w1 > 0 and h1 > 0:
-            # Base Map
             source_rect = pygame.Rect(x1, y1, w1, h1)
             scaled_w1 = int(w1*map_screen.camera.zoom)
             scaled_h1 = int(h1*map_screen.camera.zoom*map_screen.camera.tilt_factor)
-            surface.blit(_scaled_map_region(map_screen, current_base, source_rect,
-                                             (scaled_w1, scaled_h1)),
-                         (0, map_screen.top_ui_height + int(render_y_offset)))
-            
-            # Fog Map
-            if map_screen.fog_map:
-                surface.blit(_scaled_map_region(map_screen, map_screen.fog_map,
-                                                 source_rect, (scaled_w1, scaled_h1)),
-                             (0, map_screen.top_ui_height + int(render_y_offset)))
+            _draw_map_region(map_screen, surface, source_rect, (scaled_w1, scaled_h1),
+                             (0, map_screen.top_ui_height + int(render_y_offset)), map_layers, highlight)
                 
         if w1 < vw and h1 > 0:
             # Clamp to map_w: on a very wide/ultrawide viewport (e.g. the
@@ -163,17 +189,9 @@ def draw_map_screen(map_screen, surface):
                 
                 # Base Map
                 wrap_rect = pygame.Rect(0, y1, wrap_w, h1)
-                surface.blit(_scaled_map_region(map_screen, current_base, wrap_rect,
-                                                 (scaled_wrap_w, scaled_h1)),
-                             (int(w1*map_screen.camera.zoom),
-                              map_screen.top_ui_height + int(render_y_offset)))
-                
-                # Fog Map
-                if map_screen.fog_map:
-                    surface.blit(_scaled_map_region(map_screen, map_screen.fog_map,
-                                                     wrap_rect, (scaled_wrap_w, scaled_h1)),
+                _draw_map_region(map_screen, surface, wrap_rect, (scaled_wrap_w, scaled_h1),
                                  (int(w1*map_screen.camera.zoom),
-                                  map_screen.top_ui_height + int(render_y_offset)))
+                                  map_screen.top_ui_height + int(render_y_offset)), map_layers, highlight)
     else:
         src_rect = pygame.Rect(x1, y1, int(vw), int(vh))
         clipped = src_rect.clip(current_base.get_rect())
@@ -188,13 +206,8 @@ def draw_map_screen(map_screen, surface):
             render_position = (render_x_offset, map_screen.top_ui_height + int(render_y_offset))
             
             # Base Map
-            surface.blit(_scaled_map_region(map_screen, current_base, clipped,
-                                             (scaled_w, scaled_h)), render_position)
-            
-            # Fog Map
-            if map_screen.fog_map:
-                surface.blit(_scaled_map_region(map_screen, map_screen.fog_map,
-                                                 clipped, (scaled_w, scaled_h)), render_position)
+            _draw_map_region(map_screen, surface, clipped, (scaled_w, scaled_h),
+                             render_position, map_layers, highlight)
 
     # While a save runs on its thread, only its progress bar is drawn over the map,
     # so rendering does not compete with the save for the GIL.
@@ -209,11 +222,12 @@ def draw_map_screen(map_screen, surface):
     # A selected province opens a transparent menu window over the map. Keep
     # the normal hover glow in that visible window so another tile still has
     # clear feedback before the player clicks it.
-    if map_screen.hovered_province:
+    if factory is None and map_screen.hovered_province:
         hover_renderer.draw_hover_glow(map_screen, surface)
 
     # --- LAYER 2.5: CITIES (under units and buildings) ---
-    cities.draw_cities(map_screen, surface)
+    if factory is None:
+        cities.draw_cities(map_screen, surface)
 
     # --- LAYER 3: OVERLAYS (Units & Movement Arrows) ---
     # Keep the bubble records while the arrows are painted.  The bubbles are
@@ -277,7 +291,10 @@ def draw_map_screen(map_screen, surface):
         overlay_renderer.draw_combat_bubbles(map_screen, surface, combat_records)
 
     # --- LAYER 3.5: COUNTRY NAMES ---
-    country_names.draw_country_names(map_screen, surface)
+    if factory is None:
+        country_names.draw_country_names(map_screen, surface)
+    else:
+        factory.draw_labels(map_screen, surface, factory_viewport, hovered_factory_province)
     
     # --- LAYER 3.8: SELECTED PROVINCE ---
     if map_screen.selected_province:
@@ -301,11 +318,15 @@ def draw_map_screen(map_screen, surface):
         _draw_selection_hud(map_screen, surface)
 
     # --- LAYER 6: FEEDBACK & TOOLTIPS ---
-    show_hover = (not map_screen.selected_province
-                  or (not map_screen.session.selection_mode
-                      and (map_screen.secondary_mode == "ECONOMY" or map_screen.base_layer == "RELATIONS")))
-    if show_hover and not map_screen.hide_tooltip:
-        tooltip.draw_tooltip(map_screen, surface)
+    if not map_screen.hide_tooltip:
+        if factory is not None:
+            if hovered_factory_province is not None:
+                lines = factory_map.tooltip_lines(map_screen, hovered_factory_province)
+                rendered = [map_screen.small_font.render(line, True, c.UI_TEXT_BRIGHT) for line in lines]
+                tooltip.draw_text_tooltip(surface, rendered, pygame.mouse.get_pos())
+        elif (not map_screen.selected_province or (not map_screen.session.selection_mode
+              and (map_screen.secondary_mode == "FORTS" or map_screen.base_layer == "RELATIONS"))):
+            tooltip.draw_tooltip(map_screen, surface)
 
 
 def _draw_dock(map_screen, surface):

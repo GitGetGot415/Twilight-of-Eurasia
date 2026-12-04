@@ -85,6 +85,8 @@ class Map(StateAccess, Screen):
     viewing_focus_country = ""
     viewing_research_mode = "VIEW"
     _viewport_scale_cache = None
+    economy_map_left = 0
+    economy_map_top = 0
     # The docked panel's tab (ui/panels/dock.py).
     dock_tab = "PROVINCE"
     system_menu_open = False
@@ -308,6 +310,7 @@ class Map(StateAccess, Screen):
         self._foreign_summary = None
         self._relation_indicator_cache = None
         self.hover_glow_surf = self.hover_glow_rect = None
+        self._factory_map = None
         self.hovered_unit_stack = None
         # Map-unit selection is presentation state only. Unit dictionaries
         # remain the persisted source of truth; object identities are stable
