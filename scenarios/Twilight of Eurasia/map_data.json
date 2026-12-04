@@ -3387,7 +3387,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(171, 0, 0)",
     "map_color": [171, 0, 0],
-    "state": "Amursk"
+    "state": "Khabarovsk Krai"
   },
   "(172, 0, 0)": {
     "id": 172,
@@ -5508,7 +5508,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(18, 1, 0)",
     "map_color": [18, 1, 0],
-    "state": "Amursk"
+    "state": "Khabarovsk Krai"
   },
   "(19, 1, 0)": {
     "id": 275,
@@ -7238,7 +7238,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(102, 1, 0)",
     "map_color": [102, 1, 0],
-    "state": "Amursk"
+    "state": "Khabarovsk Krai"
   },
   "(103, 1, 0)": {
     "id": 359,
@@ -11607,7 +11607,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(45, 2, 0)",
     "map_color": [45, 2, 0],
-    "state": "Amursk"
+    "state": "Khabarovsk Krai"
   },
   "(46, 2, 0)": {
     "id": 558,
@@ -12062,7 +12062,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(69, 2, 0)",
     "map_color": [69, 2, 0],
-    "state": "Amursk"
+    "state": "Khabarovsk Krai"
   },
   "(70, 2, 0)": {
     "id": 582,
@@ -13224,7 +13224,9 @@
     "cores": ["Poland"],
     "json_key": "(118, 2, 0)",
     "map_color": [118, 2, 0],
-    "state": "West Pomeranian Voivodeship"
+    "state": "Koszalin",
+    "city": "Koszalin",
+    "victory_points": 1
   },
   "(119, 2, 0)": {
     "id": 631,
@@ -13496,7 +13498,7 @@
     "cores": ["Poland"],
     "json_key": "(126, 2, 0)",
     "map_color": [126, 2, 0],
-    "state": "Warmian-Masurian Voivodeship"
+    "state": "Warmia"
   },
   "(127, 2, 0)": {
     "id": 639,
@@ -13680,7 +13682,7 @@
     "cores": ["Germany"],
     "json_key": "(136, 2, 0)",
     "map_color": [136, 2, 0],
-    "state": "Mecklenburg-Western Pomerania"
+    "state": "Rostock"
   },
   "(137, 2, 0)": {
     "id": 649,
@@ -13982,7 +13984,7 @@
     "cores": ["Poland"],
     "json_key": "(147, 2, 0)",
     "map_color": [147, 2, 0],
-    "state": "Warmian-Masurian Voivodeship",
+    "state": "Warmia",
     "city": "Olsztyn",
     "victory_points": 1
   },
@@ -14018,7 +14020,9 @@
     "cores": ["Poland"],
     "json_key": "(148, 2, 0)",
     "map_color": [148, 2, 0],
-    "state": "Warmian-Masurian Voivodeship"
+    "state": "Masuria",
+    "city": "E\u0142k",
+    "victory_points": 1
   },
   "(149, 2, 0)": {
     "id": 661,
@@ -14050,7 +14054,9 @@
     "cores": ["Germany"],
     "json_key": "(150, 2, 0)",
     "map_color": [150, 2, 0],
-    "state": "Mecklenburg-Western Pomerania"
+    "state": "Rostock",
+    "city": "Rostock",
+    "victory_points": 1
   },
   "(151, 2, 0)": {
     "id": 663,
@@ -14066,7 +14072,7 @@
     "cores": ["Poland"],
     "json_key": "(151, 2, 0)",
     "map_color": [151, 2, 0],
-    "state": "West Pomeranian Voivodeship"
+    "state": "Koszalin"
   },
   "(152, 2, 0)": {
     "id": 664,
@@ -14130,7 +14136,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(155, 2, 0)",
     "map_color": [155, 2, 0],
-    "state": "Komsomolsk na Amure"
+    "state": "Khabarovsk Krai"
   },
   "(156, 2, 0)": {
     "id": 668,
@@ -14178,7 +14184,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(158, 2, 0)",
     "map_color": [158, 2, 0],
-    "state": "Amursk"
+    "state": "Khabarovsk Krai"
   },
   "(159, 2, 0)": {
     "id": 671,
@@ -14210,7 +14216,7 @@
     "cores": ["Germany"],
     "json_key": "(160, 2, 0)",
     "map_color": [160, 2, 0],
-    "state": "Mecklenburg-Western Pomerania"
+    "state": "Rostock"
   },
   "(161, 2, 0)": {
     "id": 673,
@@ -14242,7 +14248,7 @@
     "cores": ["Poland"],
     "json_key": "(162, 2, 0)",
     "map_color": [162, 2, 0],
-    "state": "Warmian-Masurian Voivodeship"
+    "state": "Masuria"
   },
   "(163, 2, 0)": {
     "id": 675,
@@ -14357,7 +14363,7 @@
     "cores": ["Germany"],
     "json_key": "(167, 2, 0)",
     "map_color": [167, 2, 0],
-    "state": "Lower Saxony"
+    "state": "Hamburg"
   },
   "(168, 2, 0)": {
     "id": 680,
@@ -14568,7 +14574,7 @@
     "map_color": [172, 2, 0],
     "state": "West Pomeranian Voivodeship",
     "city": "Szczecin",
-    "victory_points": 2
+    "victory_points": 1
   },
   "(173, 2, 0)": {
     "id": 685,
@@ -14670,7 +14676,7 @@
     "cores": ["Germany"],
     "json_key": "(176, 2, 0)",
     "map_color": [176, 2, 0],
-    "state": "Mecklenburg-Western Pomerania"
+    "state": "Mecklenburg"
   },
   "(177, 2, 0)": {
     "id": 689,
@@ -14686,7 +14692,7 @@
     "cores": ["Poland"],
     "json_key": "(177, 2, 0)",
     "map_color": [177, 2, 0],
-    "state": "Warmian-Masurian Voivodeship"
+    "state": "Warmia"
   },
   "(178, 2, 0)": {
     "id": 690,
@@ -14804,7 +14810,7 @@
     "cores": ["Germany"],
     "json_key": "(182, 2, 0)",
     "map_color": [182, 2, 0],
-    "state": "Lower Saxony"
+    "state": "East Frisia"
   },
   "(183, 2, 0)": {
     "id": 695,
@@ -14838,9 +14844,9 @@
     "cores": ["Germany"],
     "json_key": "(183, 2, 0)",
     "map_color": [183, 2, 0],
-    "state": "Lower Saxony",
+    "state": "Hamburg",
     "city": "Hamburg",
-    "victory_points": 5
+    "victory_points": 2
   },
   "(184, 2, 0)": {
     "id": 696,
@@ -14856,7 +14862,7 @@
     "cores": ["Germany"],
     "json_key": "(184, 2, 0)",
     "map_color": [184, 2, 0],
-    "state": "Mecklenburg-Western Pomerania"
+    "state": "Mecklenburg"
   },
   "(185, 2, 0)": {
     "id": 697,
@@ -15054,7 +15060,9 @@
     "cores": ["Germany"],
     "json_key": "(195, 2, 0)",
     "map_color": [195, 2, 0],
-    "state": "Lower Saxony"
+    "state": "East Frisia",
+    "city": "Emden",
+    "victory_points": 1
   },
   "(196, 2, 0)": {
     "id": 708,
@@ -15070,9 +15078,9 @@
     "cores": ["Germany"],
     "json_key": "(196, 2, 0)",
     "map_color": [196, 2, 0],
-    "state": "Mecklenburg-Western Pomerania",
+    "state": "Mecklenburg",
     "city": "Schwerin",
-    "victory_points": 3
+    "victory_points": 2
   },
   "(197, 2, 0)": {
     "id": 709,
@@ -15106,7 +15114,7 @@
     "cores": ["Germany"],
     "json_key": "(197, 2, 0)",
     "map_color": [197, 2, 0],
-    "state": "Mecklenburg-Western Pomerania"
+    "state": "Mecklenburg"
   },
   "(198, 2, 0)": {
     "id": 710,
@@ -15122,7 +15130,7 @@
     "cores": ["Poland"],
     "json_key": "(198, 2, 0)",
     "map_color": [198, 2, 0],
-    "state": "West Pomeranian Voivodeship"
+    "state": "Koszalin"
   },
   "(199, 2, 0)": {
     "id": 711,
@@ -15509,7 +15517,7 @@
     "cores": ["Germany"],
     "json_key": "(217, 2, 0)",
     "map_color": [217, 2, 0],
-    "state": "Lower Saxony"
+    "state": "Hamburg"
   },
   "(218, 2, 0)": {
     "id": 730,
@@ -15674,7 +15682,7 @@
     "cores": ["Germany"],
     "json_key": "(223, 2, 0)",
     "map_color": [223, 2, 0],
-    "state": "Lower Saxony"
+    "state": "Hamburg"
   },
   "(224, 2, 0)": {
     "id": 736,
@@ -15792,7 +15800,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(228, 2, 0)",
     "map_color": [228, 2, 0],
-    "state": "Komsomolsk na Amure"
+    "state": "Khabarovsk Krai"
   },
   "(229, 2, 0)": {
     "id": 741,
@@ -16210,7 +16218,7 @@
     "cores": ["Germany"],
     "json_key": "(243, 2, 0)",
     "map_color": [243, 2, 0],
-    "state": "Lower Saxony"
+    "state": "East Frisia"
   },
   "(244, 2, 0)": {
     "id": 756,
@@ -16226,7 +16234,7 @@
     "cores": ["Germany"],
     "json_key": "(244, 2, 0)",
     "map_color": [244, 2, 0],
-    "state": "Lower Saxony"
+    "state": "East Frisia"
   },
   "(245, 2, 0)": {
     "id": 757,
@@ -16678,7 +16686,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(2, 3, 0)",
     "map_color": [2, 3, 0],
-    "state": "Amursk"
+    "state": "Khabarovsk Krai"
   },
   "(3, 3, 0)": {
     "id": 771,
@@ -17130,7 +17138,9 @@
     "cores": ["Germany"],
     "json_key": "(25, 3, 0)",
     "map_color": [25, 3, 0],
-    "state": "Lower Saxony"
+    "state": "Lower Saxony",
+    "city": "Hanover",
+    "victory_points": 1
   },
   "(26, 3, 0)": {
     "id": 794,
@@ -17214,7 +17224,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(30, 3, 0)",
     "map_color": [30, 3, 0],
-    "state": "Amursk"
+    "state": "Khabarovsk Krai"
   },
   "(31, 3, 0)": {
     "id": 799,
@@ -17578,7 +17588,7 @@
     "cores": ["Germany"],
     "json_key": "(46, 3, 0)",
     "map_color": [46, 3, 0],
-    "state": "Lower Saxony"
+    "state": "East Frisia"
   },
   "(47, 3, 0)": {
     "id": 815,
@@ -17612,7 +17622,7 @@
     "cores": ["Germany"],
     "json_key": "(47, 3, 0)",
     "map_color": [47, 3, 0],
-    "state": "Berlin"
+    "state": "Lower Lusatia"
   },
   "(48, 3, 0)": {
     "id": 816,
@@ -17762,7 +17772,9 @@
     "cores": ["Germany"],
     "json_key": "(55, 3, 0)",
     "map_color": [55, 3, 0],
-    "state": "Lower Saxony"
+    "state": "Brunswick",
+    "city": "Braunschweig",
+    "victory_points": 1
   },
   "(56, 3, 0)": {
     "id": 824,
@@ -17816,7 +17828,7 @@
     "map_color": [57, 3, 0],
     "state": "Berlin",
     "city": "Berlin",
-    "victory_points": 6
+    "victory_points": 4
   },
   "(58, 3, 0)": {
     "id": 826,
@@ -18053,7 +18065,7 @@
     "cores": ["Germany"],
     "json_key": "(65, 3, 0)",
     "map_color": [65, 3, 0],
-    "state": "Lower Saxony"
+    "state": "East Frisia"
   },
   "(66, 3, 0)": {
     "id": 834,
@@ -18254,7 +18266,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(72, 3, 0)",
     "map_color": [72, 3, 0],
-    "state": "Amursk"
+    "state": "Khabarovsk Krai"
   },
   "(73, 3, 0)": {
     "id": 841,
@@ -18915,7 +18927,7 @@
     "cores": ["Germany"],
     "json_key": "(95, 3, 0)",
     "map_color": [95, 3, 0],
-    "state": "North Rhine-Westphalia"
+    "state": "Westphalia"
   },
   "(96, 3, 0)": {
     "id": 864,
@@ -19015,7 +19027,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(101, 3, 0)",
     "map_color": [101, 3, 0],
-    "state": "Amursk"
+    "state": "Khabarovsk Krai"
   },
   "(102, 3, 0)": {
     "id": 870,
@@ -19031,7 +19043,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(102, 3, 0)",
     "map_color": [102, 3, 0],
-    "state": "Komsomolsk na Amure"
+    "state": "Khabarovsk Krai"
   },
   "(103, 3, 0)": {
     "id": 871,
@@ -19131,7 +19143,7 @@
     "cores": ["Germany"],
     "json_key": "(107, 3, 0)",
     "map_color": [107, 3, 0],
-    "state": "Lower Saxony"
+    "state": "Brunswick"
   },
   "(108, 3, 0)": {
     "id": 876,
@@ -19278,7 +19290,7 @@
     "cores": ["Germany"],
     "json_key": "(114, 3, 0)",
     "map_color": [114, 3, 0],
-    "state": "North Rhine-Westphalia"
+    "state": "Westphalia"
   },
   "(115, 3, 0)": {
     "id": 883,
@@ -19508,7 +19520,9 @@
     "cores": ["Germany"],
     "json_key": "(124, 3, 0)",
     "map_color": [124, 3, 0],
-    "state": "North Rhine-Westphalia"
+    "state": "Westphalia",
+    "city": "M\u00fcnster",
+    "victory_points": 1
   },
   "(125, 3, 0)": {
     "id": 893,
@@ -19728,7 +19742,9 @@
     "cores": ["Germany"],
     "json_key": "(133, 3, 0)",
     "map_color": [133, 3, 0],
-    "state": "Berlin"
+    "state": "Lower Lusatia",
+    "city": "Cottbus",
+    "victory_points": 2
   },
   "(134, 3, 0)": {
     "id": 902,
@@ -20108,7 +20124,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(152, 3, 0)",
     "map_color": [152, 3, 0],
-    "state": "Amursk"
+    "state": "Khabarovsk Krai"
   },
   "(153, 3, 0)": {
     "id": 921,
@@ -20260,7 +20276,7 @@
     "cores": ["Germany"],
     "json_key": "(154, 3, 0)",
     "map_color": [154, 3, 0],
-    "state": "Berlin"
+    "state": "Lower Lusatia"
   },
   "(155, 3, 0)": {
     "id": 923,
@@ -20310,7 +20326,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(156, 3, 0)",
     "map_color": [156, 3, 0],
-    "state": "Amursk"
+    "state": "Khabarovsk Krai"
   },
   "(157, 3, 0)": {
     "id": 925,
@@ -20613,9 +20629,9 @@
     "cores": ["Germany"],
     "json_key": "(169, 3, 0)",
     "map_color": [169, 3, 0],
-    "state": "North Rhine-Westphalia",
+    "state": "Ruhr",
     "city": "Essen",
-    "victory_points": 4
+    "victory_points": 2
   },
   "(170, 3, 0)": {
     "id": 938,
@@ -20681,7 +20697,7 @@
     "cores": ["Germany"],
     "json_key": "(173, 3, 0)",
     "map_color": [173, 3, 0],
-    "state": "North Rhine-Westphalia"
+    "state": "Ruhr"
   },
   "(174, 3, 0)": {
     "id": 942,
@@ -20697,7 +20713,7 @@
     "cores": ["Germany"],
     "json_key": "(174, 3, 0)",
     "map_color": [174, 3, 0],
-    "state": "North Rhine-Westphalia"
+    "state": "Westphalia"
   },
   "(175, 3, 0)": {
     "id": 943,
@@ -20883,7 +20899,9 @@
     "cores": ["Germany"],
     "json_key": "(182, 3, 0)",
     "map_color": [182, 3, 0],
-    "state": "Saxony"
+    "state": "Leipzig",
+    "city": "Leipzig",
+    "victory_points": 1
   },
   "(183, 3, 0)": {
     "id": 951,
@@ -21105,9 +21123,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(190, 3, 0)",
     "map_color": [190, 3, 0],
-    "state": "Komsomolsk na Amure",
-    "city": "Komsomolsk na Amure",
-    "victory_points": 1
+    "state": "Khabarovsk Krai"
   },
   "(191, 3, 0)": {
     "id": 959,
@@ -21307,7 +21323,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(198, 3, 0)",
     "map_color": [198, 3, 0],
-    "state": "Komsomolsk na Amure"
+    "state": "Khabarovsk Krai"
   },
   "(199, 3, 0)": {
     "id": 967,
@@ -21476,7 +21492,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(204, 3, 0)",
     "map_color": [204, 3, 0],
-    "state": "Amursk"
+    "state": "Khabarovsk Krai"
   },
   "(205, 3, 0)": {
     "id": 973,
@@ -21510,7 +21526,7 @@
     "map_color": [206, 3, 0],
     "state": "Saxony",
     "city": "Dresden",
-    "victory_points": 3
+    "victory_points": 2
   },
   "(207, 3, 0)": {
     "id": 975,
@@ -21680,7 +21696,7 @@
     "map_color": [214, 3, 0],
     "state": "Lublin Voivodeship",
     "city": "Lublin",
-    "victory_points": 3
+    "victory_points": 2
   },
   "(215, 3, 0)": {
     "id": 983,
@@ -22003,7 +22019,7 @@
     "cores": ["Germany"],
     "json_key": "(223, 3, 0)",
     "map_color": [223, 3, 0],
-    "state": "North Rhine-Westphalia"
+    "state": "Rhineland"
   },
   "(224, 3, 0)": {
     "id": 992,
@@ -22019,7 +22035,9 @@
     "cores": ["Germany"],
     "json_key": "(224, 3, 0)",
     "map_color": [224, 3, 0],
-    "state": "North Rhine-Westphalia"
+    "state": "Rhineland",
+    "city": "Cologne",
+    "victory_points": 1
   },
   "(225, 3, 0)": {
     "id": 993,
@@ -22035,7 +22053,7 @@
     "cores": ["Germany"],
     "json_key": "(225, 3, 0)",
     "map_color": [225, 3, 0],
-    "state": "Saxony"
+    "state": "Leipzig"
   },
   "(226, 3, 0)": {
     "id": 994,
@@ -22484,7 +22502,7 @@
     "cores": ["Germany"],
     "json_key": "(234, 3, 0)",
     "map_color": [234, 3, 0],
-    "state": "North Rhine-Westphalia"
+    "state": "Rhineland"
   },
   "(235, 3, 0)": {
     "id": 1003,
@@ -22548,7 +22566,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(238, 3, 0)",
     "map_color": [238, 3, 0],
-    "state": "Komsomolsk na Amure"
+    "state": "Khabarovsk Krai"
   },
   "(239, 3, 0)": {
     "id": 1007,
@@ -22598,7 +22616,7 @@
     "cores": ["Germany"],
     "json_key": "(240, 3, 0)",
     "map_color": [240, 3, 0],
-    "state": "North Rhine-Westphalia"
+    "state": "Rhineland"
   },
   "(241, 3, 0)": {
     "id": 1009,
@@ -22868,7 +22886,7 @@
     "cores": ["Germany"],
     "json_key": "(251, 3, 0)",
     "map_color": [251, 3, 0],
-    "state": "Bavaria"
+    "state": "Franconia"
   },
   "(252, 3, 0)": {
     "id": 1020,
@@ -23290,7 +23308,7 @@
     "cores": ["Germany"],
     "json_key": "(13, 4, 0)",
     "map_color": [13, 4, 0],
-    "state": "Saxony"
+    "state": "Leipzig"
   },
   "(14, 4, 0)": {
     "id": 1038,
@@ -23485,7 +23503,7 @@
     "cores": ["Germany"],
     "json_key": "(23, 4, 0)",
     "map_color": [23, 4, 0],
-    "state": "Bavaria"
+    "state": "Franconia"
   },
   "(24, 4, 0)": {
     "id": 1048,
@@ -23641,7 +23659,7 @@
     "cores": ["Germany"],
     "json_key": "(29, 4, 0)",
     "map_color": [29, 4, 0],
-    "state": "Rhineland-Palatinate"
+    "state": "Saar-Moselle"
   },
   "(30, 4, 0)": {
     "id": 1054,
@@ -24261,7 +24279,7 @@
     "cores": ["Germany"],
     "json_key": "(59, 4, 0)",
     "map_color": [59, 4, 0],
-    "state": "Bavaria"
+    "state": "Franconia"
   },
   "(60, 4, 0)": {
     "id": 1084,
@@ -24377,7 +24395,7 @@
     "cores": ["Germany"],
     "json_key": "(65, 4, 0)",
     "map_color": [65, 4, 0],
-    "state": "Bavaria"
+    "state": "Upper Palatinate"
   },
   "(66, 4, 0)": {
     "id": 1090,
@@ -24490,7 +24508,7 @@
     "cores": ["Germany"],
     "json_key": "(71, 4, 0)",
     "map_color": [71, 4, 0],
-    "state": "Rhineland-Palatinate"
+    "state": "Saar-Moselle"
   },
   "(72, 4, 0)": {
     "id": 1096,
@@ -24608,9 +24626,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(77, 4, 0)",
     "map_color": [77, 4, 0],
-    "state": "Amursk",
-    "city": "Amursk",
-    "victory_points": 1
+    "state": "Khabarovsk Krai"
   },
   "(78, 4, 0)": {
     "id": 1102,
@@ -24676,7 +24692,7 @@
     "cores": ["Germany"],
     "json_key": "(80, 4, 0)",
     "map_color": [80, 4, 0],
-    "state": "Baden-W\u00fcrttemberg"
+    "state": "W\u00fcrttemberg"
   },
   "(81, 4, 0)": {
     "id": 1105,
@@ -24863,7 +24879,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(85, 4, 0)",
     "map_color": [85, 4, 0],
-    "state": "Komsomolsk na Amure"
+    "state": "Khabarovsk Krai"
   },
   "(86, 4, 0)": {
     "id": 1110,
@@ -25063,7 +25079,7 @@
     "cores": ["Germany"],
     "json_key": "(92, 4, 0)",
     "map_color": [92, 4, 0],
-    "state": "Rhineland-Palatinate"
+    "state": "Saar-Moselle"
   },
   "(93, 4, 0)": {
     "id": 1117,
@@ -25209,7 +25225,7 @@
     "cores": ["Germany"],
     "json_key": "(100, 4, 0)",
     "map_color": [100, 4, 0],
-    "state": "Rhineland-Palatinate"
+    "state": "Saar-Moselle"
   },
   "(101, 4, 0)": {
     "id": 1125,
@@ -25409,7 +25425,7 @@
     "cores": ["Germany"],
     "json_key": "(110, 4, 0)",
     "map_color": [110, 4, 0],
-    "state": "Bavaria"
+    "state": "Franconia"
   },
   "(111, 4, 0)": {
     "id": 1135,
@@ -25561,7 +25577,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(117, 4, 0)",
     "map_color": [117, 4, 0],
-    "state": "Komsomolsk na Amure"
+    "state": "Khabarovsk Krai"
   },
   "(118, 4, 0)": {
     "id": 1142,
@@ -25608,7 +25624,7 @@
     "cores": ["Germany"],
     "json_key": "(120, 4, 0)",
     "map_color": [120, 4, 0],
-    "state": "Baden-W\u00fcrttemberg"
+    "state": "W\u00fcrttemberg"
   },
   "(121, 4, 0)": {
     "id": 1145,
@@ -25760,7 +25776,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(128, 4, 0)",
     "map_color": [128, 4, 0],
-    "state": "Komsomolsk na Amure"
+    "state": "Khabarovsk Krai"
   },
   "(129, 4, 0)": {
     "id": 1153,
@@ -26465,13 +26481,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Military Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(152, 4, 0)",
     "map_color": [152, 4, 0],
-    "state": "Jewish",
-    "city": "Birobidzhan",
-    "victory_points": 2
+    "state": "Khabarovsk Krai"
   },
   "(153, 4, 0)": {
     "id": 1177,
@@ -26667,11 +26681,13 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Military Factory"],
     "cores": ["Germany"],
     "json_key": "(161, 4, 0)",
     "map_color": [161, 4, 0],
-    "state": "Bavaria"
+    "state": "Upper Palatinate",
+    "city": "Regensburg",
+    "victory_points": 2
   },
   "(162, 4, 0)": {
     "id": 1186,
@@ -26835,7 +26851,9 @@
     "cores": ["Germany"],
     "json_key": "(170, 4, 0)",
     "map_color": [170, 4, 0],
-    "state": "Bavaria"
+    "state": "Franconia",
+    "city": "N\u00fcrnberg",
+    "victory_points": 2
   },
   "(171, 4, 0)": {
     "id": 1195,
@@ -26947,11 +26965,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Military Factory"],
     "cores": ["Germany"],
     "json_key": "(177, 4, 0)",
     "map_color": [177, 4, 0],
-    "state": "Rhineland-Palatinate"
+    "state": "Saar-Moselle",
+    "city": "Saarbr\u00fccken",
+    "victory_points": 3
   },
   "(178, 4, 0)": {
     "id": 1202,
@@ -26981,13 +27001,13 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory", "Civilian Factory", "Civilian Factory"],
     "cores": ["Germany"],
     "json_key": "(178, 4, 0)",
     "map_color": [178, 4, 0],
     "state": "Rhineland-Palatinate",
     "city": "Mannheim",
-    "victory_points": 6
+    "victory_points": 3
   },
   "(179, 4, 0)": {
     "id": 1203,
@@ -27270,7 +27290,7 @@
     "cores": ["Germany"],
     "json_key": "(190, 4, 0)",
     "map_color": [190, 4, 0],
-    "state": "Baden-W\u00fcrttemberg"
+    "state": "W\u00fcrttemberg"
   },
   "(191, 4, 0)": {
     "id": 1215,
@@ -27368,7 +27388,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(195, 4, 0)",
     "map_color": [195, 4, 0],
-    "state": "Komsomolsk na Amure"
+    "state": "Khabarovsk Krai"
   },
   "(196, 4, 0)": {
     "id": 1220,
@@ -27537,9 +27557,9 @@
     "cores": ["Germany"],
     "json_key": "(200, 4, 0)",
     "map_color": [200, 4, 0],
-    "state": "Baden-W\u00fcrttemberg",
+    "state": "W\u00fcrttemberg",
     "city": "Stuttgart",
-    "victory_points": 6
+    "victory_points": 4
   },
   "(201, 4, 0)": {
     "id": 1225,
@@ -27555,7 +27575,7 @@
     "cores": ["Germany"],
     "json_key": "(201, 4, 0)",
     "map_color": [201, 4, 0],
-    "state": "Bavaria"
+    "state": "Upper Bavaria"
   },
   "(202, 4, 0)": {
     "id": 1226,
@@ -27669,13 +27689,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Military Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(206, 4, 0)",
     "map_color": [206, 4, 0],
     "state": "Khabarovsk Krai",
     "city": "Khabarovsk",
-    "victory_points": 2
+    "victory_points": 7
   },
   "(207, 4, 0)": {
     "id": 1231,
@@ -27871,7 +27891,7 @@
     "cores": ["Germany"],
     "json_key": "(218, 4, 0)",
     "map_color": [218, 4, 0],
-    "state": "Baden-W\u00fcrttemberg"
+    "state": "W\u00fcrttemberg"
   },
   "(219, 4, 0)": {
     "id": 1243,
@@ -28219,7 +28239,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(236, 4, 0)",
     "map_color": [236, 4, 0],
-    "state": "Jewish"
+    "state": "Khabarovsk Krai"
   },
   "(237, 4, 0)": {
     "id": 1261,
@@ -28354,7 +28374,7 @@
     "cores": ["Germany"],
     "json_key": "(240, 4, 0)",
     "map_color": [240, 4, 0],
-    "state": "Bavaria"
+    "state": "Upper Palatinate"
   },
   "(241, 4, 0)": {
     "id": 1265,
@@ -28800,7 +28820,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(7, 5, 0)",
     "map_color": [7, 5, 0],
-    "state": "Komsomolsk na Amure"
+    "state": "Khabarovsk Krai"
   },
   "(8, 5, 0)": {
     "id": 1288,
@@ -28863,7 +28883,7 @@
     "cores": ["Germany"],
     "json_key": "(11, 5, 0)",
     "map_color": [11, 5, 0],
-    "state": "Baden-W\u00fcrttemberg"
+    "state": "Baden"
   },
   "(12, 5, 0)": {
     "id": 1292,
@@ -29013,7 +29033,7 @@
     "cores": ["Germany"],
     "json_key": "(19, 5, 0)",
     "map_color": [19, 5, 0],
-    "state": "Bavaria"
+    "state": "Upper Bavaria"
   },
   "(20, 5, 0)": {
     "id": 1300,
@@ -29378,13 +29398,13 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory"],
     "cores": ["Germany"],
     "json_key": "(30, 5, 0)",
     "map_color": [30, 5, 0],
-    "state": "Bavaria",
+    "state": "Upper Bavaria",
     "city": "Munich",
-    "victory_points": 6
+    "victory_points": 2
   },
   "(31, 5, 0)": {
     "id": 1311,
@@ -29466,7 +29486,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(35, 5, 0)",
     "map_color": [35, 5, 0],
-    "state": "Jewish"
+    "state": "Khabarovsk Krai"
   },
   "(36, 5, 0)": {
     "id": 1316,
@@ -29964,7 +29984,7 @@
     "cores": ["Germany"],
     "json_key": "(53, 5, 0)",
     "map_color": [53, 5, 0],
-    "state": "Bavaria"
+    "state": "Upper Bavaria"
   },
   "(54, 5, 0)": {
     "id": 1334,
@@ -30233,7 +30253,7 @@
     "cores": ["Germany"],
     "json_key": "(64, 5, 0)",
     "map_color": [64, 5, 0],
-    "state": "Baden-W\u00fcrttemberg"
+    "state": "Baden"
   },
   "(65, 5, 0)": {
     "id": 1345,
@@ -30267,7 +30287,7 @@
     "cores": ["Germany"],
     "json_key": "(65, 5, 0)",
     "map_color": [65, 5, 0],
-    "state": "Baden-W\u00fcrttemberg"
+    "state": "W\u00fcrttemberg"
   },
   "(66, 5, 0)": {
     "id": 1346,
@@ -30769,7 +30789,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(84, 5, 0)",
     "map_color": [84, 5, 0],
-    "state": "Luchegorsk"
+    "state": "Khabarovsk Krai"
   },
   "(85, 5, 0)": {
     "id": 1365,
@@ -30887,7 +30907,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(89, 5, 0)",
     "map_color": [89, 5, 0],
-    "state": "Jewish"
+    "state": "Khabarovsk Krai"
   },
   "(90, 5, 0)": {
     "id": 1370,
@@ -31169,7 +31189,9 @@
     "cores": ["Germany"],
     "json_key": "(104, 5, 0)",
     "map_color": [104, 5, 0],
-    "state": "Baden-W\u00fcrttemberg"
+    "state": "Baden",
+    "city": "Freiburg",
+    "victory_points": 2
   },
   "(105, 5, 0)": {
     "id": 1385,
@@ -31185,7 +31207,7 @@
     "cores": ["Germany"],
     "json_key": "(105, 5, 0)",
     "map_color": [105, 5, 0],
-    "state": "Baden-W\u00fcrttemberg"
+    "state": "Baden"
   },
   "(106, 5, 0)": {
     "id": 1386,
@@ -32287,7 +32309,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(156, 5, 0)",
     "map_color": [156, 5, 0],
-    "state": "Luchegorsk"
+    "state": "Khabarovsk Krai"
   },
   "(157, 5, 0)": {
     "id": 1437,
@@ -34433,7 +34455,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(241, 5, 0)",
     "map_color": [241, 5, 0],
-    "state": "Luchegorsk"
+    "state": "Khabarovsk Krai"
   },
   "(242, 5, 0)": {
     "id": 1522,
@@ -34701,7 +34723,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(254, 5, 0)",
     "map_color": [254, 5, 0],
-    "state": "Luchegorsk"
+    "state": "Khabarovsk Krai"
   },
   "(255, 5, 0)": {
     "id": 1535,
@@ -35478,9 +35500,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(25, 6, 0)",
     "map_color": [25, 6, 0],
-    "state": "Luchegorsk",
-    "city": "Luchegorsk",
-    "victory_points": 1
+    "state": "Khabarovsk Krai"
   },
   "(26, 6, 0)": {
     "id": 1562,
@@ -36504,7 +36524,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(73, 6, 0)",
     "map_color": [73, 6, 0],
-    "state": "Luchegorsk"
+    "state": "Khabarovsk Krai"
   },
   "(74, 6, 0)": {
     "id": 1610,
@@ -37755,7 +37775,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(130, 6, 0)",
     "map_color": [130, 6, 0],
-    "state": "Lesozavodsk"
+    "state": "Primorsky Krai"
   },
   "(131, 6, 0)": {
     "id": 1667,
@@ -37771,7 +37791,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(131, 6, 0)",
     "map_color": [131, 6, 0],
-    "state": "Lesozavodsk"
+    "state": "Primorsky Krai"
   },
   "(132, 6, 0)": {
     "id": 1668,
@@ -37955,7 +37975,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(138, 6, 0)",
     "map_color": [138, 6, 0],
-    "state": "Lesozavodsk"
+    "state": "Primorsky Krai"
   },
   "(139, 6, 0)": {
     "id": 1675,
@@ -40481,7 +40501,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(248, 6, 0)",
     "map_color": [248, 6, 0],
-    "state": "Lesozavodsk"
+    "state": "Primorsky Krai"
   },
   "(249, 6, 0)": {
     "id": 1785,
@@ -40633,9 +40653,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(255, 6, 0)",
     "map_color": [255, 6, 0],
-    "state": "Lesozavodsk",
-    "city": "Lesozavodsk",
-    "victory_points": 1
+    "state": "Primorsky Krai"
   },
   "(0, 7, 0)": {
     "id": 1792,
@@ -44198,7 +44216,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(152, 7, 0)",
     "map_color": [152, 7, 0],
-    "state": "Lesozavodsk"
+    "state": "Primorsky Krai"
   },
   "(153, 7, 0)": {
     "id": 1945,
@@ -45179,7 +45197,7 @@
     "cores": ["Far Eastern Command", "Soviet Union"],
     "json_key": "(193, 7, 0)",
     "map_color": [193, 7, 0],
-    "state": "Lesozavodsk"
+    "state": "Primorsky Krai"
   },
   "(194, 7, 0)": {
     "id": 1986,
@@ -45766,7 +45784,7 @@
     "map_color": [219, 7, 0],
     "state": "Primorsky Krai",
     "city": "Vladivostok",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(220, 7, 0)": {
     "id": 2012,
@@ -68625,13 +68643,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
+    "buildings": [],
     "cores": ["Algeria"],
     "json_key": "(131, 11, 0)",
     "map_color": [131, 11, 0],
-    "state": "Skikda",
-    "city": "Skikda",
-    "victory_points": 2
+    "state": "Guelma"
   },
   "(132, 11, 0)": {
     "id": 2948,
@@ -69097,13 +69113,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
     "cores": ["Algeria"],
     "json_key": "(151, 11, 0)",
     "map_color": [151, 11, 0],
     "state": "Guelma",
     "city": "Annaba",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(152, 11, 0)": {
     "id": 2968,
@@ -69368,7 +69384,7 @@
     "cores": ["Algeria"],
     "json_key": "(163, 11, 0)",
     "map_color": [163, 11, 0],
-    "state": "Tizi Ouzou"
+    "state": "Biskra"
   },
   "(164, 11, 0)": {
     "id": 2980,
@@ -69512,13 +69528,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Algeria"],
     "json_key": "(170, 11, 0)",
     "map_color": [170, 11, 0],
-    "state": "Tizi Ouzou",
-    "city": "B\u00e9ja\u00efa",
-    "victory_points": 1
+    "state": "Biskra"
   },
   "(171, 11, 0)": {
     "id": 2987,
@@ -69534,7 +69548,7 @@
     "cores": ["Algeria"],
     "json_key": "(171, 11, 0)",
     "map_color": [171, 11, 0],
-    "state": "Skikda"
+    "state": "Guelma"
   },
   "(172, 11, 0)": {
     "id": 2988,
@@ -69697,13 +69711,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Algeria"],
     "json_key": "(178, 11, 0)",
     "map_color": [178, 11, 0],
     "state": "Blida",
     "city": "Algiers",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(179, 11, 0)": {
     "id": 2995,
@@ -70331,7 +70345,7 @@
     "cores": ["Algeria"],
     "json_key": "(207, 11, 0)",
     "map_color": [207, 11, 0],
-    "state": "Tiaret"
+    "state": "Blida"
   },
   "(208, 11, 0)": {
     "id": 3024,
@@ -70514,13 +70528,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Algeria"],
     "json_key": "(213, 11, 0)",
     "map_color": [213, 11, 0],
-    "state": "Tiaret",
-    "city": "Chlef",
-    "victory_points": 1
+    "state": "Blida"
   },
   "(214, 11, 0)": {
     "id": 3030,
@@ -70900,7 +70912,7 @@
     "cores": ["Algeria"],
     "json_key": "(233, 11, 0)",
     "map_color": [233, 11, 0],
-    "state": "Tiaret"
+    "state": "Blida"
   },
   "(234, 11, 0)": {
     "id": 3050,
@@ -70916,7 +70928,7 @@
     "cores": ["Algeria"],
     "json_key": "(234, 11, 0)",
     "map_color": [234, 11, 0],
-    "state": "Tiaret"
+    "state": "Blida"
   },
   "(235, 11, 0)": {
     "id": 3051,
@@ -71120,7 +71132,7 @@
     "cores": ["Algeria"],
     "json_key": "(242, 11, 0)",
     "map_color": [242, 11, 0],
-    "state": "Tizi Ouzou"
+    "state": "Biskra"
   },
   "(243, 11, 0)": {
     "id": 3059,
@@ -71862,7 +71874,7 @@
     "cores": ["Algeria"],
     "json_key": "(13, 12, 0)",
     "map_color": [13, 12, 0],
-    "state": "Tizi Ouzou"
+    "state": "Biskra"
   },
   "(14, 12, 0)": {
     "id": 3086,
@@ -72032,7 +72044,7 @@
     "cores": ["Algeria"],
     "json_key": "(19, 12, 0)",
     "map_color": [19, 12, 0],
-    "state": "Tiaret"
+    "state": "Blida"
   },
   "(20, 12, 0)": {
     "id": 3092,
@@ -72048,7 +72060,7 @@
     "cores": ["Algeria"],
     "json_key": "(20, 12, 0)",
     "map_color": [20, 12, 0],
-    "state": "Tiaret"
+    "state": "Blida"
   },
   "(21, 12, 0)": {
     "id": 3093,
@@ -72148,7 +72160,7 @@
     "map_color": [26, 12, 0],
     "state": "Sidi Bel Abb\u00e8s",
     "city": "Oran",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(27, 12, 0)": {
     "id": 3099,
@@ -72474,7 +72486,7 @@
     "cores": ["Algeria"],
     "json_key": "(44, 12, 0)",
     "map_color": [44, 12, 0],
-    "state": "Tiaret"
+    "state": "Blida"
   },
   "(45, 12, 0)": {
     "id": 3117,
@@ -73410,13 +73422,13 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Algeria"],
     "json_key": "(80, 12, 0)",
     "map_color": [80, 12, 0],
     "state": "Biskra",
     "city": "Biskra",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(81, 12, 0)": {
     "id": 3153,
@@ -73614,7 +73626,7 @@
     "cores": ["Algeria"],
     "json_key": "(88, 12, 0)",
     "map_color": [88, 12, 0],
-    "state": "Tiaret"
+    "state": "Blida"
   },
   "(89, 12, 0)": {
     "id": 3161,
@@ -74201,9 +74213,7 @@
     "cores": ["Algeria"],
     "json_key": "(117, 12, 0)",
     "map_color": [117, 12, 0],
-    "state": "Sa\u00efda",
-    "city": "Sa\u00efda",
-    "victory_points": 1
+    "state": "Sidi Bel Abb\u00e8s"
   },
   "(118, 12, 0)": {
     "id": 3190,
@@ -76005,7 +76015,7 @@
     "cores": ["Algeria"],
     "json_key": "(195, 12, 0)",
     "map_color": [195, 12, 0],
-    "state": "Sa\u00efda"
+    "state": "Sidi Bel Abb\u00e8s"
   },
   "(196, 12, 0)": {
     "id": 3268,
@@ -76312,7 +76322,7 @@
     "cores": ["Algeria"],
     "json_key": "(203, 12, 0)",
     "map_color": [203, 12, 0],
-    "state": "Naama"
+    "state": "Sidi Bel Abb\u00e8s"
   },
   "(204, 12, 0)": {
     "id": 3276,
@@ -76757,9 +76767,7 @@
     "cores": ["Algeria"],
     "json_key": "(228, 12, 0)",
     "map_color": [228, 12, 0],
-    "state": "Naama",
-    "city": "Naama",
-    "victory_points": 1
+    "state": "Sidi Bel Abb\u00e8s"
   },
   "(229, 12, 0)": {
     "id": 3301,
@@ -79694,13 +79702,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Military Factory"],
     "cores": ["Libya"],
     "json_key": "(90, 13, 0)",
     "map_color": [90, 13, 0],
     "state": "Mizdah",
     "city": "Tripoli",
-    "victory_points": 2
+    "victory_points": 5
   },
   "(91, 13, 0)": {
     "id": 3419,
@@ -79716,7 +79724,7 @@
     "cores": ["Libya"],
     "json_key": "(91, 13, 0)",
     "map_color": [91, 13, 0],
-    "state": "Al Qubbah"
+    "state": "Ajdabiya"
   },
   "(92, 13, 0)": {
     "id": 3420,
@@ -79732,7 +79740,7 @@
     "cores": ["Libya"],
     "json_key": "(92, 13, 0)",
     "map_color": [92, 13, 0],
-    "state": "Al Qubbah"
+    "state": "Ajdabiya"
   },
   "(93, 13, 0)": {
     "id": 3421,
@@ -80068,7 +80076,7 @@
     "cores": ["Libya"],
     "json_key": "(108, 13, 0)",
     "map_color": [108, 13, 0],
-    "state": "Murqub"
+    "state": "Mizdah"
   },
   "(109, 13, 0)": {
     "id": 3437,
@@ -80237,9 +80245,7 @@
     "cores": ["Libya"],
     "json_key": "(114, 13, 0)",
     "map_color": [114, 13, 0],
-    "state": "Al Qubbah",
-    "city": "Al Marj",
-    "victory_points": 1
+    "state": "Ajdabiya"
   },
   "(115, 13, 0)": {
     "id": 3443,
@@ -80405,9 +80411,7 @@
     "cores": ["Libya"],
     "json_key": "(123, 13, 0)",
     "map_color": [123, 13, 0],
-    "state": "Murqub",
-    "city": "Al Khums",
-    "victory_points": 1
+    "state": "Mizdah"
   },
   "(124, 13, 0)": {
     "id": 3452,
@@ -80874,13 +80878,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Libya"],
     "json_key": "(140, 13, 0)",
     "map_color": [140, 13, 0],
-    "state": "Misrata",
-    "city": "Misrata",
-    "victory_points": 2
+    "state": "Mizdah"
   },
   "(141, 13, 0)": {
     "id": 3469,
@@ -80896,7 +80898,7 @@
     "cores": ["Libya"],
     "json_key": "(141, 13, 0)",
     "map_color": [141, 13, 0],
-    "state": "Al Qubbah"
+    "state": "Ajdabiya"
   },
   "(142, 13, 0)": {
     "id": 3470,
@@ -81550,7 +81552,7 @@
     "map_color": [165, 13, 0],
     "state": "Ajdabiya",
     "city": "Banghazi",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(166, 13, 0)": {
     "id": 3494,
@@ -81987,7 +81989,7 @@
     "cores": ["Libya"],
     "json_key": "(180, 13, 0)",
     "map_color": [180, 13, 0],
-    "state": "Misrata"
+    "state": "Mizdah"
   },
   "(181, 13, 0)": {
     "id": 3509,
@@ -82382,7 +82384,7 @@
     "cores": ["Libya"],
     "json_key": "(198, 13, 0)",
     "map_color": [198, 13, 0],
-    "state": "Al Qubbah"
+    "state": "Ajdabiya"
   },
   "(199, 13, 0)": {
     "id": 3527,
@@ -82500,7 +82502,7 @@
     "cores": ["Libya"],
     "json_key": "(203, 13, 0)",
     "map_color": [203, 13, 0],
-    "state": "Misrata"
+    "state": "Mizdah"
   },
   "(204, 13, 0)": {
     "id": 3532,
@@ -83273,7 +83275,7 @@
     "cores": ["Libya"],
     "json_key": "(231, 13, 0)",
     "map_color": [231, 13, 0],
-    "state": "Misrata"
+    "state": "Mizdah"
   },
   "(232, 13, 0)": {
     "id": 3560,
@@ -83375,7 +83377,7 @@
     "cores": ["Libya"],
     "json_key": "(236, 13, 0)",
     "map_color": [236, 13, 0],
-    "state": "Misrata"
+    "state": "Mizdah"
   },
   "(237, 13, 0)": {
     "id": 3565,
@@ -84103,7 +84105,7 @@
     "cores": ["Libya"],
     "json_key": "(1, 14, 0)",
     "map_color": [1, 14, 0],
-    "state": "Misrata"
+    "state": "Mizdah"
   },
   "(2, 14, 0)": {
     "id": 3586,
@@ -85111,7 +85113,7 @@
     "cores": ["Libya"],
     "json_key": "(37, 14, 0)",
     "map_color": [37, 14, 0],
-    "state": "Misrata"
+    "state": "Mizdah"
   },
   "(38, 14, 0)": {
     "id": 3622,
@@ -99801,7 +99803,7 @@
     "cores": ["Sudan"],
     "json_key": "(151, 16, 0)",
     "map_color": [151, 16, 0],
-    "state": "River Nile"
+    "state": "Khartoum"
   },
   "(152, 16, 0)": {
     "id": 4248,
@@ -102440,7 +102442,7 @@
     "map_color": [250, 16, 0],
     "state": "Port Sudan",
     "city": "Port Sudan",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(251, 16, 0)": {
     "id": 4347,
@@ -102775,7 +102777,7 @@
     "cores": ["Sudan"],
     "json_key": "(7, 17, 0)",
     "map_color": [7, 17, 0],
-    "state": "River Nile"
+    "state": "Khartoum"
   },
   "(8, 17, 0)": {
     "id": 4360,
@@ -104172,9 +104174,7 @@
     "cores": ["Sudan"],
     "json_key": "(64, 17, 0)",
     "map_color": [64, 17, 0],
-    "state": "River Nile",
-    "city": "Ad-Damir",
-    "victory_points": 1
+    "state": "Khartoum"
   },
   "(65, 17, 0)": {
     "id": 4417,
@@ -104677,7 +104677,7 @@
     "cores": ["Sudan"],
     "json_key": "(90, 17, 0)",
     "map_color": [90, 17, 0],
-    "state": "River Nile"
+    "state": "Khartoum"
   },
   "(91, 17, 0)": {
     "id": 4443,
@@ -105601,9 +105601,7 @@
     "cores": ["Sudan"],
     "json_key": "(133, 17, 0)",
     "map_color": [133, 17, 0],
-    "state": "Kassala",
-    "city": "Kassala",
-    "victory_points": 1
+    "state": "Port Sudan"
   },
   "(134, 17, 0)": {
     "id": 4486,
@@ -105751,9 +105749,7 @@
     "cores": ["Chad"],
     "json_key": "(141, 17, 0)",
     "map_color": [141, 17, 0],
-    "state": "Kanem",
-    "city": "Bol",
-    "victory_points": 1
+    "state": "Chari-Baguirmi"
   },
   "(142, 17, 0)": {
     "id": 4494,
@@ -105951,9 +105947,7 @@
     "cores": ["Senegal"],
     "json_key": "(149, 17, 0)",
     "map_color": [149, 17, 0],
-    "state": "Louga",
-    "city": "Touba",
-    "victory_points": 2
+    "state": "Thi\u00e8s"
   },
   "(150, 17, 0)": {
     "id": 4502,
@@ -106281,7 +106275,7 @@
     "cores": ["Chad"],
     "json_key": "(167, 17, 0)",
     "map_color": [167, 17, 0],
-    "state": "Kanem"
+    "state": "Chari-Baguirmi"
   },
   "(168, 17, 0)": {
     "id": 4520,
@@ -106315,7 +106309,7 @@
     "cores": ["Sudan"],
     "json_key": "(168, 17, 0)",
     "map_color": [168, 17, 0],
-    "state": "Kassala"
+    "state": "Port Sudan"
   },
   "(169, 17, 0)": {
     "id": 4521,
@@ -106333,7 +106327,7 @@
     "map_color": [169, 17, 0],
     "state": "Khartoum",
     "city": "Khartoum",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(170, 17, 0)": {
     "id": 4522,
@@ -106807,7 +106801,7 @@
     "map_color": [186, 17, 0],
     "state": "Kayes",
     "city": "Kayes",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(187, 17, 0)": {
     "id": 4539,
@@ -106859,7 +106853,7 @@
     "map_color": [189, 17, 0],
     "state": "Thi\u00e8s",
     "city": "Dakar",
-    "victory_points": 2
+    "victory_points": 4
   },
   "(190, 17, 0)": {
     "id": 4542,
@@ -106981,7 +106975,7 @@
     "cores": ["Mali"],
     "json_key": "(195, 17, 0)",
     "map_color": [195, 17, 0],
-    "state": "Mopti"
+    "state": "Koulikoro"
   },
   "(196, 17, 0)": {
     "id": 4548,
@@ -107205,7 +107199,7 @@
     "cores": ["Senegal"],
     "json_key": "(201, 17, 0)",
     "map_color": [201, 17, 0],
-    "state": "Louga"
+    "state": "Thi\u00e8s"
   },
   "(202, 17, 0)": {
     "id": 4554,
@@ -107318,7 +107312,7 @@
     "cores": ["Sudan"],
     "json_key": "(207, 17, 0)",
     "map_color": [207, 17, 0],
-    "state": "Al Qadarif"
+    "state": "White Nile"
   },
   "(208, 17, 0)": {
     "id": 4560,
@@ -107349,9 +107343,7 @@
     "cores": ["Mali"],
     "json_key": "(209, 17, 0)",
     "map_color": [209, 17, 0],
-    "state": "Mopti",
-    "city": "Mopti",
-    "victory_points": 1
+    "state": "Koulikoro"
   },
   "(210, 17, 0)": {
     "id": 4562,
@@ -107633,7 +107625,7 @@
     "cores": ["Sudan"],
     "json_key": "(221, 17, 0)",
     "map_color": [221, 17, 0],
-    "state": "Al Qadarif"
+    "state": "White Nile"
   },
   "(222, 17, 0)": {
     "id": 4574,
@@ -107649,9 +107641,7 @@
     "cores": ["Mali"],
     "json_key": "(222, 17, 0)",
     "map_color": [222, 17, 0],
-    "state": "S\u00e9gou",
-    "city": "S\u00e9gou",
-    "victory_points": 1
+    "state": "Koulikoro"
   },
   "(223, 17, 0)": {
     "id": 4575,
@@ -107667,7 +107657,7 @@
     "cores": ["Burkina Faso"],
     "json_key": "(223, 17, 0)",
     "map_color": [223, 17, 0],
-    "state": "Ouahigouya"
+    "state": "Sanmatenga"
   },
   "(224, 17, 0)": {
     "id": 4576,
@@ -108042,7 +108032,7 @@
     "map_color": [239, 17, 0],
     "state": "Batha",
     "city": "Ab\u00e9ch\u00e9",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(240, 17, 0)": {
     "id": 4592,
@@ -108447,13 +108437,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Military Factory"],
     "cores": ["Sudan"],
     "json_key": "(251, 17, 0)",
     "map_color": [251, 17, 0],
     "state": "North Darfur",
     "city": "El Fasher",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(252, 17, 0)": {
     "id": 4604,
@@ -108601,9 +108591,7 @@
     "cores": ["Burkina Faso"],
     "json_key": "(1, 18, 0)",
     "map_color": [1, 18, 0],
-    "state": "Ouahigouya",
-    "city": "Ouahigouya",
-    "victory_points": 1
+    "state": "Sanmatenga"
   },
   "(2, 18, 0)": {
     "id": 4610,
@@ -108773,7 +108761,7 @@
     "map_color": [7, 18, 0],
     "state": "Tigray",
     "city": "Mek'ele",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(8, 18, 0)": {
     "id": 4616,
@@ -108789,7 +108777,7 @@
     "cores": ["Ethiopia"],
     "json_key": "(8, 18, 0)",
     "map_color": [8, 18, 0],
-    "state": "Afar"
+    "state": "Tigray"
   },
   "(9, 18, 0)": {
     "id": 4617,
@@ -108805,7 +108793,7 @@
     "cores": ["Sudan"],
     "json_key": "(9, 18, 0)",
     "map_color": [9, 18, 0],
-    "state": "Al Qadarif"
+    "state": "White Nile"
   },
   "(10, 18, 0)": {
     "id": 4618,
@@ -109009,7 +108997,7 @@
     "map_color": [17, 18, 0],
     "state": "North Kordofan",
     "city": "Al-Ubayyid",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(18, 18, 0)": {
     "id": 4626,
@@ -109061,9 +109049,7 @@
     "cores": ["Sudan"],
     "json_key": "(19, 18, 0)",
     "map_color": [19, 18, 0],
-    "state": "Al Qadarif",
-    "city": "Al Qadarif",
-    "victory_points": 1
+    "state": "White Nile"
   },
   "(20, 18, 0)": {
     "id": 4628,
@@ -109335,7 +109321,7 @@
     "cores": ["Sudan"],
     "json_key": "(31, 18, 0)",
     "map_color": [31, 18, 0],
-    "state": "Sennar"
+    "state": "White Nile"
   },
   "(32, 18, 0)": {
     "id": 4640,
@@ -109501,13 +109487,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Burkina Faso"],
     "json_key": "(38, 18, 0)",
     "map_color": [38, 18, 0],
     "state": "Sanmatenga",
     "city": "Ouagadougou",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(39, 18, 0)": {
     "id": 4647,
@@ -109611,7 +109597,7 @@
     "cores": ["Ethiopia"],
     "json_key": "(42, 18, 0)",
     "map_color": [42, 18, 0],
-    "state": "Afar"
+    "state": "Tigray"
   },
   "(43, 18, 0)": {
     "id": 4651,
@@ -109677,7 +109663,7 @@
     "cores": ["Mali"],
     "json_key": "(45, 18, 0)",
     "map_color": [45, 18, 0],
-    "state": "S\u00e9gou"
+    "state": "Koulikoro"
   },
   "(46, 18, 0)": {
     "id": 4654,
@@ -109693,7 +109679,7 @@
     "cores": ["Nigeria"],
     "json_key": "(46, 18, 0)",
     "map_color": [46, 18, 0],
-    "state": "Yobe State"
+    "state": "Borno State"
   },
   "(47, 18, 0)": {
     "id": 4655,
@@ -109705,13 +109691,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Sudan"],
     "json_key": "(47, 18, 0)",
     "map_color": [47, 18, 0],
-    "state": "South Darfur",
-    "city": "Nyala",
-    "victory_points": 1
+    "state": "North Darfur"
   },
   "(48, 18, 0)": {
     "id": 4656,
@@ -109757,13 +109741,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Nigeria"],
     "json_key": "(50, 18, 0)",
     "map_color": [50, 18, 0],
     "state": "Borno State",
     "city": "Maiduguri",
-    "victory_points": 1
+    "victory_points": 4
   },
   "(51, 18, 0)": {
     "id": 4659,
@@ -109981,13 +109965,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Sudan"],
     "json_key": "(58, 18, 0)",
     "map_color": [58, 18, 0],
-    "state": "Sennar",
-    "city": "Singa",
-    "victory_points": 1
+    "state": "White Nile"
   },
   "(59, 18, 0)": {
     "id": 4667,
@@ -110258,7 +110240,7 @@
     "cores": ["Chad"],
     "json_key": "(68, 18, 0)",
     "map_color": [68, 18, 0],
-    "state": "Kanem"
+    "state": "Chari-Baguirmi"
   },
   "(69, 18, 0)": {
     "id": 4677,
@@ -110420,13 +110402,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Sudan"],
     "json_key": "(74, 18, 0)",
     "map_color": [74, 18, 0],
     "state": "White Nile",
     "city": "Kosti",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(75, 18, 0)": {
     "id": 4683,
@@ -110491,7 +110473,7 @@
     "cores": ["Nigeria"],
     "json_key": "(77, 18, 0)",
     "map_color": [77, 18, 0],
-    "state": "Katsina State"
+    "state": "Kano"
   },
   "(78, 18, 0)": {
     "id": 4686,
@@ -110661,7 +110643,7 @@
     "cores": ["Nigeria"],
     "json_key": "(83, 18, 0)",
     "map_color": [83, 18, 0],
-    "state": "Katsina State"
+    "state": "Kano"
   },
   "(84, 18, 0)": {
     "id": 4692,
@@ -110729,7 +110711,7 @@
     "cores": ["Sudan"],
     "json_key": "(84, 18, 0)",
     "map_color": [84, 18, 0],
-    "state": "South Darfur"
+    "state": "North Darfur"
   },
   "(85, 18, 0)": {
     "id": 4693,
@@ -110765,7 +110747,7 @@
     "map_color": [86, 18, 0],
     "state": "Koulikoro",
     "city": "Bamako",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(87, 18, 0)": {
     "id": 4695,
@@ -110781,9 +110763,7 @@
     "cores": ["Chad"],
     "json_key": "(87, 18, 0)",
     "map_color": [87, 18, 0],
-    "state": "Gu\u00e9ra",
-    "city": "Mongo",
-    "victory_points": 1
+    "state": "Batha"
   },
   "(88, 18, 0)": {
     "id": 4696,
@@ -110799,7 +110779,7 @@
     "cores": ["Ethiopia"],
     "json_key": "(88, 18, 0)",
     "map_color": [88, 18, 0],
-    "state": "Afar"
+    "state": "Tigray"
   },
   "(89, 18, 0)": {
     "id": 4697,
@@ -110865,9 +110845,7 @@
     "cores": ["Mali"],
     "json_key": "(92, 18, 0)",
     "map_color": [92, 18, 0],
-    "state": "Wassoulou",
-    "city": "Sikasso",
-    "victory_points": 1
+    "state": "Koulikoro"
   },
   "(93, 18, 0)": {
     "id": 4701,
@@ -110883,7 +110861,7 @@
     "cores": ["Burkina Faso"],
     "json_key": "(93, 18, 0)",
     "map_color": [93, 18, 0],
-    "state": "Gourma"
+    "state": "Sanmatenga"
   },
   "(94, 18, 0)": {
     "id": 4702,
@@ -110986,7 +110964,7 @@
     "map_color": [97, 18, 0],
     "state": "Chari-Baguirmi",
     "city": "N'Djamena",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(98, 18, 0)": {
     "id": 4706,
@@ -111002,7 +110980,7 @@
     "cores": ["Chad"],
     "json_key": "(98, 18, 0)",
     "map_color": [98, 18, 0],
-    "state": "Salamat"
+    "state": "Batha"
   },
   "(99, 18, 0)": {
     "id": 4707,
@@ -111122,7 +111100,7 @@
     "map_color": [104, 18, 0],
     "state": "Houet",
     "city": "Bobo-Dioulasso",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(105, 18, 0)": {
     "id": 4713,
@@ -111190,7 +111168,7 @@
     "cores": ["Sudan"],
     "json_key": "(105, 18, 0)",
     "map_color": [105, 18, 0],
-    "state": "Sennar"
+    "state": "White Nile"
   },
   "(106, 18, 0)": {
     "id": 4714,
@@ -111222,9 +111200,9 @@
     "cores": ["Nigeria"],
     "json_key": "(107, 18, 0)",
     "map_color": [107, 18, 0],
-    "state": "Katsina State",
+    "state": "Kano",
     "city": "Kano",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(108, 18, 0)": {
     "id": 4716,
@@ -111290,7 +111268,7 @@
     "cores": ["Nigeria"],
     "json_key": "(111, 18, 0)",
     "map_color": [111, 18, 0],
-    "state": "Bauchi State"
+    "state": "Kano"
   },
   "(112, 18, 0)": {
     "id": 4720,
@@ -111408,7 +111386,7 @@
     "cores": ["Burkina Faso"],
     "json_key": "(114, 18, 0)",
     "map_color": [114, 18, 0],
-    "state": "Gourma"
+    "state": "Sanmatenga"
   },
   "(115, 18, 0)": {
     "id": 4723,
@@ -111476,7 +111454,7 @@
     "cores": ["Sudan"],
     "json_key": "(115, 18, 0)",
     "map_color": [115, 18, 0],
-    "state": "South Kordofan"
+    "state": "North Kordofan"
   },
   "(116, 18, 0)": {
     "id": 4724,
@@ -111492,7 +111470,7 @@
     "cores": ["Sudan"],
     "json_key": "(116, 18, 0)",
     "map_color": [116, 18, 0],
-    "state": "South Kordofan"
+    "state": "North Kordofan"
   },
   "(117, 18, 0)": {
     "id": 4725,
@@ -111627,13 +111605,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Burkina Faso"],
     "json_key": "(121, 18, 0)",
     "map_color": [121, 18, 0],
-    "state": "Gourma",
-    "city": "Bolgatanga",
-    "victory_points": 1
+    "state": "Sanmatenga"
   },
   "(122, 18, 0)": {
     "id": 4730,
@@ -111732,7 +111708,7 @@
     "cores": ["Guinea"],
     "json_key": "(125, 18, 0)",
     "map_color": [125, 18, 0],
-    "state": "Siguiri Prefecture"
+    "state": "Kankan"
   },
   "(126, 18, 0)": {
     "id": 4734,
@@ -111748,9 +111724,7 @@
     "cores": ["Sudan"],
     "json_key": "(126, 18, 0)",
     "map_color": [126, 18, 0],
-    "state": "South Kordofan",
-    "city": "Kadugli",
-    "victory_points": 1
+    "state": "North Kordofan"
   },
   "(127, 18, 0)": {
     "id": 4735,
@@ -111879,7 +111853,7 @@
     "cores": ["Guinea"],
     "json_key": "(134, 18, 0)",
     "map_color": [134, 18, 0],
-    "state": "Siguiri Prefecture"
+    "state": "Kankan"
   },
   "(135, 18, 0)": {
     "id": 4743,
@@ -111895,7 +111869,7 @@
     "cores": ["Mali"],
     "json_key": "(135, 18, 0)",
     "map_color": [135, 18, 0],
-    "state": "Wassoulou"
+    "state": "Koulikoro"
   },
   "(136, 18, 0)": {
     "id": 4744,
@@ -111927,9 +111901,7 @@
     "cores": ["Nigeria"],
     "json_key": "(137, 18, 0)",
     "map_color": [137, 18, 0],
-    "state": "Yobe State",
-    "city": "Damaturu",
-    "victory_points": 1
+    "state": "Borno State"
   },
   "(138, 18, 0)": {
     "id": 4746,
@@ -112082,9 +112054,7 @@
     "cores": ["Benin"],
     "json_key": "(141, 18, 0)",
     "map_color": [141, 18, 0],
-    "state": "Atakora",
-    "city": "Kandi",
-    "victory_points": 1
+    "state": "Borgou"
   },
   "(142, 18, 0)": {
     "id": 4750,
@@ -112118,7 +112088,7 @@
     "cores": ["Ethiopia"],
     "json_key": "(142, 18, 0)",
     "map_color": [142, 18, 0],
-    "state": "Benishangul-Gumuz"
+    "state": "Amhara"
   },
   "(143, 18, 0)": {
     "id": 4751,
@@ -112150,9 +112120,7 @@
     "cores": ["Chad"],
     "json_key": "(144, 18, 0)",
     "map_color": [144, 18, 0],
-    "state": "Salamat",
-    "city": "Am Timan",
-    "victory_points": 1
+    "state": "Batha"
   },
   "(145, 18, 0)": {
     "id": 4753,
@@ -112373,7 +112341,7 @@
     "map_color": [151, 18, 0],
     "state": "Amhara",
     "city": "Bahir Dar",
-    "victory_points": 3
+    "victory_points": 4
   },
   "(152, 18, 0)": {
     "id": 4760,
@@ -112389,9 +112357,7 @@
     "cores": ["Ethiopia"],
     "json_key": "(152, 18, 0)",
     "map_color": [152, 18, 0],
-    "state": "Afar",
-    "city": "Kuybyshev",
-    "victory_points": 1
+    "state": "Tigray"
   },
   "(153, 18, 0)": {
     "id": 4761,
@@ -112474,7 +112440,7 @@
     "cores": ["Mali"],
     "json_key": "(155, 18, 0)",
     "map_color": [155, 18, 0],
-    "state": "Wassoulou"
+    "state": "Koulikoro"
   },
   "(156, 18, 0)": {
     "id": 4764,
@@ -112625,7 +112591,7 @@
     "cores": ["Burkina Faso"],
     "json_key": "(161, 18, 0)",
     "map_color": [161, 18, 0],
-    "state": "Gourma"
+    "state": "Sanmatenga"
   },
   "(162, 18, 0)": {
     "id": 4770,
@@ -112659,7 +112625,7 @@
     "cores": ["Chad"],
     "json_key": "(162, 18, 0)",
     "map_color": [162, 18, 0],
-    "state": "Salamat"
+    "state": "Batha"
   },
   "(163, 18, 0)": {
     "id": 4771,
@@ -112812,7 +112778,7 @@
     "cores": ["Sudan"],
     "json_key": "(168, 18, 0)",
     "map_color": [168, 18, 0],
-    "state": "South Kordofan"
+    "state": "North Kordofan"
   },
   "(169, 18, 0)": {
     "id": 4777,
@@ -112938,7 +112904,7 @@
     "cores": ["Chad"],
     "json_key": "(176, 18, 0)",
     "map_color": [176, 18, 0],
-    "state": "Gu\u00e9ra"
+    "state": "Batha"
   },
   "(177, 18, 0)": {
     "id": 4785,
@@ -112965,13 +112931,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Nigeria"],
     "json_key": "(178, 18, 0)",
     "map_color": [178, 18, 0],
-    "state": "Niger State",
-    "city": "Kaduna",
-    "victory_points": 2
+    "state": "Abuja"
   },
   "(179, 18, 0)": {
     "id": 4787,
@@ -113072,7 +113036,7 @@
     "cores": ["Benin"],
     "json_key": "(181, 18, 0)",
     "map_color": [181, 18, 0],
-    "state": "Atakora"
+    "state": "Borgou"
   },
   "(182, 18, 0)": {
     "id": 4790,
@@ -113174,7 +113138,7 @@
     "cores": ["Guinea"],
     "json_key": "(185, 18, 0)",
     "map_color": [185, 18, 0],
-    "state": "Siguiri Prefecture"
+    "state": "Kankan"
   },
   "(186, 18, 0)": {
     "id": 4794,
@@ -113512,7 +113476,7 @@
     "cores": ["Guinea"],
     "json_key": "(202, 18, 0)",
     "map_color": [202, 18, 0],
-    "state": "Siguiri Prefecture"
+    "state": "Kankan"
   },
   "(203, 18, 0)": {
     "id": 4811,
@@ -113597,7 +113561,7 @@
     "cores": ["Ethiopia"],
     "json_key": "(204, 18, 0)",
     "map_color": [204, 18, 0],
-    "state": "Afar"
+    "state": "Tigray"
   },
   "(205, 18, 0)": {
     "id": 4813,
@@ -113713,7 +113677,7 @@
     "cores": ["Benin"],
     "json_key": "(208, 18, 0)",
     "map_color": [208, 18, 0],
-    "state": "Atakora"
+    "state": "Borgou"
   },
   "(209, 18, 0)": {
     "id": 4817,
@@ -113760,13 +113724,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Nigeria"],
     "json_key": "(209, 18, 0)",
     "map_color": [209, 18, 0],
-    "state": "Taraba State",
-    "city": "Gombe",
-    "victory_points": 2
+    "state": "Borno State"
   },
   "(210, 18, 0)": {
     "id": 4818,
@@ -113782,9 +113744,7 @@
     "cores": ["Ethiopia"],
     "json_key": "(210, 18, 0)",
     "map_color": [210, 18, 0],
-    "state": "Benishangul-Gumuz",
-    "city": "\u0100sosa",
-    "victory_points": 1
+    "state": "Amhara"
   },
   "(211, 18, 0)": {
     "id": 4819,
@@ -113834,7 +113794,7 @@
     "cores": ["Nigeria"],
     "json_key": "(213, 18, 0)",
     "map_color": [213, 18, 0],
-    "state": "Niger State"
+    "state": "Abuja"
   },
   "(214, 18, 0)": {
     "id": 4822,
@@ -114398,7 +114358,7 @@
     "map_color": [233, 18, 0],
     "state": "Borgou",
     "city": "Parakou",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(234, 18, 0)": {
     "id": 4842,
@@ -114549,7 +114509,7 @@
     "cores": ["Nigeria"],
     "json_key": "(240, 18, 0)",
     "map_color": [240, 18, 0],
-    "state": "Niger State"
+    "state": "Abuja"
   },
   "(241, 18, 0)": {
     "id": 4849,
@@ -114565,7 +114525,7 @@
     "cores": ["Nigeria"],
     "json_key": "(241, 18, 0)",
     "map_color": [241, 18, 0],
-    "state": "Bauchi State"
+    "state": "Kano"
   },
   "(242, 18, 0)": {
     "id": 4850,
@@ -114699,7 +114659,7 @@
     "cores": ["Nigeria"],
     "json_key": "(248, 18, 0)",
     "map_color": [248, 18, 0],
-    "state": "Taraba State"
+    "state": "Borno State"
   },
   "(249, 18, 0)": {
     "id": 4857,
@@ -114715,7 +114675,7 @@
     "cores": ["Chad"],
     "json_key": "(249, 18, 0)",
     "map_color": [249, 18, 0],
-    "state": "Moyen-Chari"
+    "state": "Mayo-Kebbi Est"
   },
   "(250, 18, 0)": {
     "id": 4858,
@@ -114779,13 +114739,13 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Nigeria"],
     "json_key": "(252, 18, 0)",
     "map_color": [252, 18, 0],
-    "state": "Nasarawa State",
+    "state": "Abuja",
     "city": "Abuja",
-    "victory_points": 2
+    "victory_points": 4
   },
   "(253, 18, 0)": {
     "id": 4861,
@@ -114833,7 +114793,7 @@
     "cores": ["Sudan People's Liberation Movement"],
     "json_key": "(255, 18, 0)",
     "map_color": [255, 18, 0],
-    "state": "Unity"
+    "state": "Western Bahr el Ghazal"
   },
   "(0, 19, 0)": {
     "id": 4864,
@@ -115022,7 +114982,7 @@
     "cores": ["Ivory Coast"],
     "json_key": "(6, 19, 0)",
     "map_color": [6, 19, 0],
-    "state": "Dengu\u00e9l\u00e9"
+    "state": "Zanzan"
   },
   "(7, 19, 0)": {
     "id": 4871,
@@ -115038,7 +114998,7 @@
     "cores": ["Nigeria"],
     "json_key": "(7, 19, 0)",
     "map_color": [7, 19, 0],
-    "state": "Kwara State"
+    "state": "Lagos"
   },
   "(8, 19, 0)": {
     "id": 4872,
@@ -115138,9 +115098,7 @@
     "cores": ["Nigeria"],
     "json_key": "(12, 19, 0)",
     "map_color": [12, 19, 0],
-    "state": "Bauchi State",
-    "city": "Jos",
-    "victory_points": 1
+    "state": "Kano"
   },
   "(13, 19, 0)": {
     "id": 4877,
@@ -115152,13 +115110,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Military Factory"],
     "cores": ["Cameroon"],
     "json_key": "(13, 19, 0)",
     "map_color": [13, 19, 0],
     "state": "Garoua",
     "city": "Garoua",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(14, 19, 0)": {
     "id": 4878,
@@ -115223,9 +115181,7 @@
     "cores": ["Chad"],
     "json_key": "(17, 19, 0)",
     "map_color": [17, 19, 0],
-    "state": "Moyen-Chari",
-    "city": "Sarh",
-    "victory_points": 1
+    "state": "Mayo-Kebbi Est"
   },
   "(18, 19, 0)": {
     "id": 4882,
@@ -115291,7 +115247,7 @@
     "cores": ["Nigeria"],
     "json_key": "(21, 19, 0)",
     "map_color": [21, 19, 0],
-    "state": "Niger State"
+    "state": "Abuja"
   },
   "(22, 19, 0)": {
     "id": 4886,
@@ -115596,7 +115552,7 @@
     "cores": ["Sudan People's Liberation Movement"],
     "json_key": "(33, 19, 0)",
     "map_color": [33, 19, 0],
-    "state": "Jonglei"
+    "state": "Central Equatoria"
   },
   "(34, 19, 0)": {
     "id": 4898,
@@ -115644,9 +115600,7 @@
     "cores": ["Guinea"],
     "json_key": "(36, 19, 0)",
     "map_color": [36, 19, 0],
-    "state": "Siguiri Prefecture",
-    "city": "Gueckedou",
-    "victory_points": 1
+    "state": "Kankan"
   },
   "(37, 19, 0)": {
     "id": 4901,
@@ -116151,7 +116105,7 @@
     "cores": ["Nigeria"],
     "json_key": "(53, 19, 0)",
     "map_color": [53, 19, 0],
-    "state": "Taraba State"
+    "state": "Borno State"
   },
   "(54, 19, 0)": {
     "id": 4918,
@@ -116167,7 +116121,7 @@
     "cores": ["Nigeria"],
     "json_key": "(54, 19, 0)",
     "map_color": [54, 19, 0],
-    "state": "Taraba State"
+    "state": "Borno State"
   },
   "(55, 19, 0)": {
     "id": 4919,
@@ -116199,7 +116153,7 @@
     "cores": ["Nigeria"],
     "json_key": "(56, 19, 0)",
     "map_color": [56, 19, 0],
-    "state": "Kwara State"
+    "state": "Lagos"
   },
   "(57, 19, 0)": {
     "id": 4921,
@@ -116215,7 +116169,7 @@
     "cores": ["Central African Republic"],
     "json_key": "(57, 19, 0)",
     "map_color": [57, 19, 0],
-    "state": "Haute-Kotto Prefecture"
+    "state": "Nana-Gr\u00e9bizi Economic Prefecture"
   },
   "(58, 19, 0)": {
     "id": 4922,
@@ -116231,9 +116185,7 @@
     "cores": ["Sudan People's Liberation Movement"],
     "json_key": "(58, 19, 0)",
     "map_color": [58, 19, 0],
-    "state": "Unity",
-    "city": "Kuacjok",
-    "victory_points": 1
+    "state": "Western Bahr el Ghazal"
   },
   "(59, 19, 0)": {
     "id": 4923,
@@ -116451,9 +116403,7 @@
     "cores": ["Ivory Coast"],
     "json_key": "(68, 19, 0)",
     "map_color": [68, 19, 0],
-    "state": "Dengu\u00e9l\u00e9",
-    "city": "S\u00e9gu\u00e9la",
-    "victory_points": 1
+    "state": "Zanzan"
   },
   "(69, 19, 0)": {
     "id": 4933,
@@ -116489,7 +116439,7 @@
     "map_color": [69, 19, 0],
     "state": "Mayo-Kebbi Est",
     "city": "Moundou",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(70, 19, 0)": {
     "id": 4934,
@@ -116539,7 +116489,7 @@
     "cores": ["Ivory Coast"],
     "json_key": "(72, 19, 0)",
     "map_color": [72, 19, 0],
-    "state": "Dengu\u00e9l\u00e9"
+    "state": "Zanzan"
   },
   "(73, 19, 0)": {
     "id": 4937,
@@ -116575,7 +116525,7 @@
     "map_color": [73, 19, 0],
     "state": "Zanzan",
     "city": "Bouak\u00e9",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(74, 19, 0)": {
     "id": 4938,
@@ -116729,7 +116679,7 @@
     "map_color": [78, 19, 0],
     "state": "Kankan",
     "city": "Nz\u00e9r\u00e9kor\u00e9",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(79, 19, 0)": {
     "id": 4943,
@@ -116850,7 +116800,7 @@
     "cores": ["Nigeria"],
     "json_key": "(82, 19, 0)",
     "map_color": [82, 19, 0],
-    "state": "Kwara State"
+    "state": "Lagos"
   },
   "(83, 19, 0)": {
     "id": 4947,
@@ -116933,7 +116883,7 @@
     "cores": ["Nigeria"],
     "json_key": "(85, 19, 0)",
     "map_color": [85, 19, 0],
-    "state": "Benue State"
+    "state": "Niger Delta"
   },
   "(86, 19, 0)": {
     "id": 4950,
@@ -117087,7 +117037,7 @@
     "cores": ["Nigeria"],
     "json_key": "(91, 19, 0)",
     "map_color": [91, 19, 0],
-    "state": "Kogi State"
+    "state": "Niger Delta"
   },
   "(92, 19, 0)": {
     "id": 4956,
@@ -117270,7 +117220,7 @@
     "cores": ["Sudan People's Liberation Movement"],
     "json_key": "(96, 19, 0)",
     "map_color": [96, 19, 0],
-    "state": "Jonglei"
+    "state": "Central Equatoria"
   },
   "(97, 19, 0)": {
     "id": 4961,
@@ -117456,7 +117406,7 @@
     "map_color": [104, 19, 0],
     "state": "Western Bahr el Ghazal",
     "city": "Wau",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(105, 19, 0)": {
     "id": 4969,
@@ -117632,7 +117582,7 @@
     "cores": ["Central African Republic"],
     "json_key": "(110, 19, 0)",
     "map_color": [110, 19, 0],
-    "state": "Haute-Kotto Prefecture"
+    "state": "Nana-Gr\u00e9bizi Economic Prefecture"
   },
   "(111, 19, 0)": {
     "id": 4975,
@@ -117695,9 +117645,7 @@
     "cores": ["Central African Republic"],
     "json_key": "(114, 19, 0)",
     "map_color": [114, 19, 0],
-    "state": "Ouham Prefecture",
-    "city": "Bossangoa",
-    "victory_points": 1
+    "state": "Nana-Mamb\u00e9r\u00e9 Prefecture"
   },
   "(115, 19, 0)": {
     "id": 4979,
@@ -117801,7 +117749,7 @@
     "map_color": [118, 19, 0],
     "state": "Dix-Huit Montagnes",
     "city": "Man",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(119, 19, 0)": {
     "id": 4983,
@@ -117866,9 +117814,7 @@
     "cores": ["Nigeria"],
     "json_key": "(121, 19, 0)",
     "map_color": [121, 19, 0],
-    "state": "Kwara State",
-    "city": "Ibadan",
-    "victory_points": 2
+    "state": "Lagos"
   },
   "(122, 19, 0)": {
     "id": 4986,
@@ -117948,7 +117894,7 @@
     "cores": ["Nigeria"],
     "json_key": "(126, 19, 0)",
     "map_color": [126, 19, 0],
-    "state": "Kogi State"
+    "state": "Niger Delta"
   },
   "(127, 19, 0)": {
     "id": 4991,
@@ -117978,13 +117924,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Cameroon"],
     "json_key": "(127, 19, 0)",
     "map_color": [127, 19, 0],
-    "state": "Adamawa",
-    "city": "Ngaound\u00e9r\u00e9",
-    "victory_points": 1
+    "state": "Garoua"
   },
   "(128, 19, 0)": {
     "id": 4992,
@@ -118036,7 +117980,7 @@
     "cores": ["Nigeria"],
     "json_key": "(129, 19, 0)",
     "map_color": [129, 19, 0],
-    "state": "Benue State"
+    "state": "Niger Delta"
   },
   "(130, 19, 0)": {
     "id": 4994,
@@ -118052,7 +117996,7 @@
     "cores": ["Nigeria"],
     "json_key": "(130, 19, 0)",
     "map_color": [130, 19, 0],
-    "state": "Taraba State"
+    "state": "Borno State"
   },
   "(131, 19, 0)": {
     "id": 4995,
@@ -118064,13 +118008,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["Sudan People's Liberation Movement"],
     "json_key": "(131, 19, 0)",
     "map_color": [131, 19, 0],
-    "state": "Jonglei",
-    "city": "Rumbek",
-    "victory_points": 1
+    "state": "Central Equatoria"
   },
   "(132, 19, 0)": {
     "id": 4996,
@@ -118150,9 +118092,7 @@
     "cores": ["Ivory Coast"],
     "json_key": "(136, 19, 0)",
     "map_color": [136, 19, 0],
-    "state": "Haut-Sassandra",
-    "city": "Daloa",
-    "victory_points": 1
+    "state": "Dix-Huit Montagnes"
   },
   "(137, 19, 0)": {
     "id": 5001,
@@ -118358,7 +118298,7 @@
     "cores": ["Central African Republic"],
     "json_key": "(141, 19, 0)",
     "map_color": [141, 19, 0],
-    "state": "Ouham Prefecture"
+    "state": "Nana-Mamb\u00e9r\u00e9 Prefecture"
   },
   "(142, 19, 0)": {
     "id": 5006,
@@ -118370,13 +118310,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["Ghana"],
     "json_key": "(142, 19, 0)",
     "map_color": [142, 19, 0],
-    "state": "Koforidua",
-    "city": "Koforidua",
-    "victory_points": 1
+    "state": "Central"
   },
   "(143, 19, 0)": {
     "id": 5007,
@@ -118410,7 +118348,7 @@
     "cores": ["Nigeria"],
     "json_key": "(144, 19, 0)",
     "map_color": [144, 19, 0],
-    "state": "Ogun State"
+    "state": "Lagos"
   },
   "(145, 19, 0)": {
     "id": 5009,
@@ -118546,9 +118484,7 @@
     "cores": ["Nigeria"],
     "json_key": "(149, 19, 0)",
     "map_color": [149, 19, 0],
-    "state": "Kogi State",
-    "city": "Benin City",
-    "victory_points": 2
+    "state": "Niger Delta"
   },
   "(150, 19, 0)": {
     "id": 5014,
@@ -118584,7 +118520,7 @@
     "map_color": [151, 19, 0],
     "state": "Mudug",
     "city": "Gaalkacyo",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(152, 19, 0)": {
     "id": 5016,
@@ -118634,7 +118570,7 @@
     "map_color": [154, 19, 0],
     "state": "Nana-Gr\u00e9bizi Economic Prefecture",
     "city": "Bambari",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(155, 19, 0)": {
     "id": 5019,
@@ -118754,9 +118690,9 @@
     "cores": ["Nigeria"],
     "json_key": "(158, 19, 0)",
     "map_color": [158, 19, 0],
-    "state": "Ogun State",
+    "state": "Lagos",
     "city": "Lagos",
-    "victory_points": 2
+    "victory_points": 4
   },
   "(159, 19, 0)": {
     "id": 5023,
@@ -118857,7 +118793,7 @@
     "cores": ["Cameroon"],
     "json_key": "(163, 19, 0)",
     "map_color": [163, 19, 0],
-    "state": "Adamawa"
+    "state": "Garoua"
   },
   "(164, 19, 0)": {
     "id": 5028,
@@ -119109,7 +119045,7 @@
     "cores": ["Nigeria"],
     "json_key": "(173, 19, 0)",
     "map_color": [173, 19, 0],
-    "state": "Benue State"
+    "state": "Niger Delta"
   },
   "(174, 19, 0)": {
     "id": 5038,
@@ -119141,7 +119077,7 @@
     "cores": ["Sudan People's Liberation Movement"],
     "json_key": "(175, 19, 0)",
     "map_color": [175, 19, 0],
-    "state": "Western Equatoria"
+    "state": "Central Equatoria"
   },
   "(176, 19, 0)": {
     "id": 5040,
@@ -119307,7 +119243,7 @@
     "cores": ["Nigeria"],
     "json_key": "(182, 19, 0)",
     "map_color": [182, 19, 0],
-    "state": "Benue State"
+    "state": "Niger Delta"
   },
   "(183, 19, 0)": {
     "id": 5047,
@@ -119392,7 +119328,7 @@
     "cores": ["Ghana"],
     "json_key": "(185, 19, 0)",
     "map_color": [185, 19, 0],
-    "state": "Koforidua"
+    "state": "Central"
   },
   "(186, 19, 0)": {
     "id": 5050,
@@ -119643,9 +119579,7 @@
     "cores": ["Central African Republic"],
     "json_key": "(195, 19, 0)",
     "map_color": [195, 19, 0],
-    "state": "Haute-Kotto Prefecture",
-    "city": "Bangassou",
-    "victory_points": 1
+    "state": "Nana-Gr\u00e9bizi Economic Prefecture"
   },
   "(196, 19, 0)": {
     "id": 5060,
@@ -119677,7 +119611,7 @@
     "cores": ["Ivory Coast"],
     "json_key": "(197, 19, 0)",
     "map_color": [197, 19, 0],
-    "state": "Haut-Sassandra"
+    "state": "Dix-Huit Montagnes"
   },
   "(198, 19, 0)": {
     "id": 5062,
@@ -119747,7 +119681,7 @@
     "cores": ["Nigeria"],
     "json_key": "(199, 19, 0)",
     "map_color": [199, 19, 0],
-    "state": "Benue State"
+    "state": "Niger Delta"
   },
   "(200, 19, 0)": {
     "id": 5064,
@@ -119878,13 +119812,13 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Ghana"],
     "json_key": "(204, 19, 0)",
     "map_color": [204, 19, 0],
     "state": "Central",
     "city": "Accra",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(205, 19, 0)": {
     "id": 5069,
@@ -119915,9 +119849,7 @@
     "cores": ["Somalia"],
     "json_key": "(206, 19, 0)",
     "map_color": [206, 19, 0],
-    "state": "Galguduud",
-    "city": "Dhuusamarreeb",
-    "victory_points": 1
+    "state": "Mudug"
   },
   "(207, 19, 0)": {
     "id": 5071,
@@ -119981,13 +119913,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
+    "buildings": [],
     "cores": ["Sudan People's Liberation Movement"],
     "json_key": "(207, 19, 0)",
     "map_color": [207, 19, 0],
-    "state": "Western Equatoria",
-    "city": "Yambio",
-    "victory_points": 1
+    "state": "Central Equatoria"
   },
   "(208, 19, 0)": {
     "id": 5072,
@@ -120039,7 +119969,7 @@
     "cores": ["Ivory Coast"],
     "json_key": "(209, 19, 0)",
     "map_color": [209, 19, 0],
-    "state": "Haut-Sassandra"
+    "state": "Dix-Huit Montagnes"
   },
   "(210, 19, 0)": {
     "id": 5074,
@@ -120208,9 +120138,7 @@
     "cores": ["Cameroon"],
     "json_key": "(216, 19, 0)",
     "map_color": [216, 19, 0],
-    "state": "East",
-    "city": "Bertoua",
-    "victory_points": 1
+    "state": "Centre"
   },
   "(217, 19, 0)": {
     "id": 5081,
@@ -120364,7 +120292,7 @@
     "cores": ["Nigeria"],
     "json_key": "(222, 19, 0)",
     "map_color": [222, 19, 0],
-    "state": "Benue State"
+    "state": "Niger Delta"
   },
   "(223, 19, 0)": {
     "id": 5087,
@@ -120376,13 +120304,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
     "cores": ["Sudan People's Liberation Movement"],
     "json_key": "(223, 19, 0)",
     "map_color": [223, 19, 0],
     "state": "Central Equatoria",
     "city": "Juba",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(224, 19, 0)": {
     "id": 5088,
@@ -120436,7 +120364,7 @@
     "map_color": [225, 19, 0],
     "state": "Nana-Mamb\u00e9r\u00e9 Prefecture",
     "city": "Bangui",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(226, 19, 0)": {
     "id": 5090,
@@ -120536,9 +120464,9 @@
     "cores": ["Nigeria"],
     "json_key": "(228, 19, 0)",
     "map_color": [228, 19, 0],
-    "state": "Benue State",
+    "state": "Niger Delta",
     "city": "Port Harcourt",
-    "victory_points": 2
+    "victory_points": 4
   },
   "(229, 19, 0)": {
     "id": 5093,
@@ -120939,7 +120867,7 @@
     "map_color": [246, 19, 0],
     "state": "Hiran",
     "city": "Beledweyne",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(247, 19, 0)": {
     "id": 5111,
@@ -121008,7 +120936,7 @@
     "map_color": [248, 19, 0],
     "state": "Centre",
     "city": "Yaound\u00e9",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(249, 19, 0)": {
     "id": 5113,
@@ -121076,7 +121004,7 @@
     "map_color": [251, 19, 0],
     "state": "Northwest",
     "city": "Douala",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(252, 19, 0)": {
     "id": 5116,
@@ -121360,7 +121288,7 @@
     "cores": ["Somalia"],
     "json_key": "(6, 20, 0)",
     "map_color": [6, 20, 0],
-    "state": "Galguduud"
+    "state": "Mudug"
   },
   "(7, 20, 0)": {
     "id": 5127,
@@ -121459,7 +121387,7 @@
     "cores": ["Cameroon"],
     "json_key": "(11, 20, 0)",
     "map_color": [11, 20, 0],
-    "state": "East"
+    "state": "Centre"
   },
   "(12, 20, 0)": {
     "id": 5132,
@@ -121574,9 +121502,7 @@
     "cores": ["Somalia"],
     "json_key": "(17, 20, 0)",
     "map_color": [17, 20, 0],
-    "state": "Gedo",
-    "city": "Garbahaarey",
-    "victory_points": 1
+    "state": "Hiran"
   },
   "(18, 20, 0)": {
     "id": 5138,
@@ -121844,7 +121770,7 @@
     "cores": ["Somalia"],
     "json_key": "(30, 20, 0)",
     "map_color": [30, 20, 0],
-    "state": "Bay"
+    "state": "Middle Shebelle"
   },
   "(31, 20, 0)": {
     "id": 5151,
@@ -121860,7 +121786,7 @@
     "cores": ["Cameroon"],
     "json_key": "(31, 20, 0)",
     "map_color": [31, 20, 0],
-    "state": "East"
+    "state": "Centre"
   },
   "(32, 20, 0)": {
     "id": 5152,
@@ -121894,7 +121820,7 @@
     "cores": ["Republic of the Congo"],
     "json_key": "(32, 20, 0)",
     "map_color": [32, 20, 0],
-    "state": "Likouala"
+    "state": "Sangha"
   },
   "(33, 20, 0)": {
     "id": 5153,
@@ -122004,13 +121930,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Military Factory", "Civilian Factory"],
+    "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Somalia"],
     "json_key": "(38, 20, 0)",
     "map_color": [38, 20, 0],
     "state": "Middle Shebelle",
     "city": "Mogadishu",
-    "victory_points": 4
+    "victory_points": 7
   },
   "(39, 20, 0)": {
     "id": 5159,
@@ -122157,9 +122083,7 @@
     "cores": ["Cameroon"],
     "json_key": "(46, 20, 0)",
     "map_color": [46, 20, 0],
-    "state": "South",
-    "city": "\u00c9bolowa",
-    "victory_points": 1
+    "state": "Northwest"
   },
   "(47, 20, 0)": {
     "id": 5167,
@@ -122193,7 +122117,7 @@
     "cores": ["Cameroon"],
     "json_key": "(47, 20, 0)",
     "map_color": [47, 20, 0],
-    "state": "South"
+    "state": "Northwest"
   },
   "(48, 20, 0)": {
     "id": 5168,
@@ -122354,7 +122278,7 @@
     "cores": ["Somalia"],
     "json_key": "(56, 20, 0)",
     "map_color": [56, 20, 0],
-    "state": "Gedo"
+    "state": "Hiran"
   },
   "(57, 20, 0)": {
     "id": 5177,
@@ -122481,13 +122405,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Somalia"],
     "json_key": "(63, 20, 0)",
     "map_color": [63, 20, 0],
-    "state": "Bay",
-    "city": "Marka",
-    "victory_points": 3
+    "state": "Middle Shebelle"
   },
   "(64, 20, 0)": {
     "id": 5184,
@@ -122553,7 +122475,7 @@
     "cores": ["Somalia"],
     "json_key": "(66, 20, 0)",
     "map_color": [66, 20, 0],
-    "state": "Bay"
+    "state": "Middle Shebelle"
   },
   "(67, 20, 0)": {
     "id": 5187,
@@ -122709,9 +122631,7 @@
     "cores": ["Republic of the Congo"],
     "json_key": "(72, 20, 0)",
     "map_color": [72, 20, 0],
-    "state": "Likouala",
-    "city": "Impfondo",
-    "victory_points": 1
+    "state": "Sangha"
   },
   "(73, 20, 0)": {
     "id": 5193,
@@ -122965,7 +122885,7 @@
     "map_color": [79, 20, 0],
     "state": "Sangha",
     "city": "Ouesso",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(80, 20, 0)": {
     "id": 5200,
@@ -123047,7 +122967,7 @@
     "cores": ["Gabon"],
     "json_key": "(83, 20, 0)",
     "map_color": [83, 20, 0],
-    "state": "Woleu-Ntem"
+    "state": "Estuaire"
   },
   "(84, 20, 0)": {
     "id": 5204,
@@ -123093,13 +123013,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["Gabon"],
     "json_key": "(85, 20, 0)",
     "map_color": [85, 20, 0],
-    "state": "Woleu-Ntem",
-    "city": "Oyem",
-    "victory_points": 1
+    "state": "Estuaire"
   },
   "(86, 20, 0)": {
     "id": 5206,
@@ -124238,7 +124156,7 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Gabon"],
     "json_key": "(127, 20, 0)",
     "map_color": [127, 20, 0],
@@ -124849,9 +124767,7 @@
     "cores": ["Republic of the Congo"],
     "json_key": "(149, 20, 0)",
     "map_color": [149, 20, 0],
-    "state": "Cuvette",
-    "city": "Owando",
-    "victory_points": 1
+    "state": "Sangha"
   },
   "(150, 20, 0)": {
     "id": 5270,
@@ -125403,7 +125319,7 @@
     "map_color": [176, 20, 0],
     "state": "Ogoou\u00e9-Ivindo",
     "city": "Port-Gentil",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(177, 20, 0)": {
     "id": 5297,
@@ -125853,7 +125769,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(196, 20, 0)",
     "map_color": [196, 20, 0],
-    "state": "Bandundu"
+    "state": "Kongo Central"
   },
   "(197, 20, 0)": {
     "id": 5317,
@@ -125990,7 +125906,7 @@
     "cores": ["Republic of the Congo"],
     "json_key": "(199, 20, 0)",
     "map_color": [199, 20, 0],
-    "state": "Cuvette"
+    "state": "Sangha"
   },
   "(200, 20, 0)": {
     "id": 5320,
@@ -126757,7 +126673,7 @@
     "map_color": [223, 20, 0],
     "state": "Simiyu",
     "city": "Arusha",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(224, 20, 0)": {
     "id": 5344,
@@ -127006,7 +126922,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(235, 20, 0)",
     "map_color": [235, 20, 0],
-    "state": "Bandundu"
+    "state": "Kongo Central"
   },
   "(236, 20, 0)": {
     "id": 5356,
@@ -127252,7 +127168,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(247, 20, 0)",
     "map_color": [247, 20, 0],
-    "state": "Bandundu"
+    "state": "Kongo Central"
   },
   "(248, 20, 0)": {
     "id": 5368,
@@ -127508,7 +127424,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(254, 20, 0)",
     "map_color": [254, 20, 0],
-    "state": "Kasa\u00ef-Occidental"
+    "state": "Kasa\u00ef-Oriental"
   },
   "(255, 20, 0)": {
     "id": 5375,
@@ -127628,7 +127544,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(2, 21, 0)",
     "map_color": [2, 21, 0],
-    "state": "Bandundu"
+    "state": "Kongo Central"
   },
   "(3, 21, 0)": {
     "id": 5379,
@@ -127883,7 +127799,7 @@
     "map_color": [12, 21, 0],
     "state": "Pool",
     "city": "Brazzaville",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(13, 21, 0)": {
     "id": 5389,
@@ -128330,7 +128246,7 @@
     "cores": ["Tanzania"],
     "json_key": "(33, 21, 0)",
     "map_color": [33, 21, 0],
-    "state": "Kigoma"
+    "state": "Mbeya"
   },
   "(34, 21, 0)": {
     "id": 5410,
@@ -128621,9 +128537,7 @@
     "cores": ["Tanzania"],
     "json_key": "(41, 21, 0)",
     "map_color": [41, 21, 0],
-    "state": "Manyara",
-    "city": "Moshi",
-    "victory_points": 1
+    "state": "Simiyu"
   },
   "(42, 21, 0)": {
     "id": 5418,
@@ -128665,13 +128579,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(44, 21, 0)",
     "map_color": [44, 21, 0],
     "state": "Kongo Central",
     "city": "Kinshasa",
-    "victory_points": 5
+    "victory_points": 8
   },
   "(45, 21, 0)": {
     "id": 5421,
@@ -128720,7 +128634,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(47, 21, 0)",
     "map_color": [47, 21, 0],
-    "state": "Bandundu"
+    "state": "Kongo Central"
   },
   "(48, 21, 0)": {
     "id": 5424,
@@ -128932,7 +128846,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(56, 21, 0)",
     "map_color": [56, 21, 0],
-    "state": "Bandundu"
+    "state": "Kongo Central"
   },
   "(57, 21, 0)": {
     "id": 5433,
@@ -129111,7 +129025,7 @@
     "cores": ["Tanzania"],
     "json_key": "(66, 21, 0)",
     "map_color": [66, 21, 0],
-    "state": "Manyara"
+    "state": "Simiyu"
   },
   "(67, 21, 0)": {
     "id": 5443,
@@ -129247,9 +129161,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(70, 21, 0)",
     "map_color": [70, 21, 0],
-    "state": "Kasa\u00ef-Occidental",
-    "city": "Kananga",
-    "victory_points": 2
+    "state": "Kasa\u00ef-Oriental"
   },
   "(71, 21, 0)": {
     "id": 5447,
@@ -129604,7 +129516,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(84, 21, 0)",
     "map_color": [84, 21, 0],
-    "state": "Kasa\u00ef-Occidental"
+    "state": "Kasa\u00ef-Oriental"
   },
   "(85, 21, 0)": {
     "id": 5461,
@@ -129750,13 +129662,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(92, 21, 0)",
     "map_color": [92, 21, 0],
-    "state": "Bandundu",
-    "city": "Kikwit",
-    "victory_points": 3
+    "state": "Kongo Central"
   },
   "(93, 21, 0)": {
     "id": 5469,
@@ -129841,7 +129751,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(93, 21, 0)",
     "map_color": [93, 21, 0],
-    "state": "Kasa\u00ef-Occidental"
+    "state": "Kasa\u00ef-Oriental"
   },
   "(94, 21, 0)": {
     "id": 5470,
@@ -129890,7 +129800,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(96, 21, 0)",
     "map_color": [96, 21, 0],
-    "state": "Bandundu"
+    "state": "Kongo Central"
   },
   "(97, 21, 0)": {
     "id": 5473,
@@ -129940,7 +129850,7 @@
     "cores": ["Tanzania"],
     "json_key": "(98, 21, 0)",
     "map_color": [98, 21, 0],
-    "state": "Kigoma"
+    "state": "Mbeya"
   },
   "(99, 21, 0)": {
     "id": 5475,
@@ -130215,7 +130125,7 @@
     "cores": ["Angola"],
     "json_key": "(111, 21, 0)",
     "map_color": [111, 21, 0],
-    "state": "U\u00edge"
+    "state": "Luanda"
   },
   "(112, 21, 0)": {
     "id": 5488,
@@ -130317,7 +130227,7 @@
     "cores": ["Angola"],
     "json_key": "(114, 21, 0)",
     "map_color": [114, 21, 0],
-    "state": "U\u00edge"
+    "state": "Luanda"
   },
   "(115, 21, 0)": {
     "id": 5491,
@@ -130347,13 +130257,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Tanzania"],
     "json_key": "(115, 21, 0)",
     "map_color": [115, 21, 0],
-    "state": "Morogoro",
-    "city": "Morogoro",
-    "victory_points": 1
+    "state": "Tanga"
   },
   "(116, 21, 0)": {
     "id": 5492,
@@ -130519,13 +130427,13 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Tanzania"],
     "json_key": "(122, 21, 0)",
     "map_color": [122, 21, 0],
     "state": "Tanga",
     "city": "Dar es Salaam",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(123, 21, 0)": {
     "id": 5499,
@@ -130577,7 +130485,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(124, 21, 0)",
     "map_color": [124, 21, 0],
-    "state": "Kasa\u00ef-Occidental"
+    "state": "Kasa\u00ef-Oriental"
   },
   "(125, 21, 0)": {
     "id": 5501,
@@ -130595,7 +130503,7 @@
     "map_color": [125, 21, 0],
     "state": "Kasa\u00ef-Oriental",
     "city": "Mbuji-Mayi",
-    "victory_points": 2
+    "victory_points": 4
   },
   "(126, 21, 0)": {
     "id": 5502,
@@ -130790,13 +130698,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["Angola"],
     "json_key": "(131, 21, 0)",
     "map_color": [131, 21, 0],
-    "state": "U\u00edge",
-    "city": "U\u00edge",
-    "victory_points": 1
+    "state": "Luanda"
   },
   "(132, 21, 0)": {
     "id": 5508,
@@ -130964,7 +130870,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(137, 21, 0)",
     "map_color": [137, 21, 0],
-    "state": "Bandundu"
+    "state": "Kongo Central"
   },
   "(138, 21, 0)": {
     "id": 5514,
@@ -131032,9 +130938,7 @@
     "cores": ["Tanzania"],
     "json_key": "(140, 21, 0)",
     "map_color": [140, 21, 0],
-    "state": "Kigoma",
-    "city": "Sumbawanga",
-    "victory_points": 1
+    "state": "Mbeya"
   },
   "(141, 21, 0)": {
     "id": 5517,
@@ -131050,9 +130954,7 @@
     "cores": ["Angola"],
     "json_key": "(141, 21, 0)",
     "map_color": [141, 21, 0],
-    "state": "Lunda Norte",
-    "city": "Dundo",
-    "victory_points": 1
+    "state": "Lunda-Moxico"
   },
   "(142, 21, 0)": {
     "id": 5518,
@@ -131712,7 +131614,7 @@
     "cores": ["Tanzania"],
     "json_key": "(165, 21, 0)",
     "map_color": [165, 21, 0],
-    "state": "Morogoro"
+    "state": "Tanga"
   },
   "(166, 21, 0)": {
     "id": 5542,
@@ -131740,13 +131642,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Angola"],
     "json_key": "(167, 21, 0)",
     "map_color": [167, 21, 0],
-    "state": "Bengo",
+    "state": "Luanda",
     "city": "Luanda",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(168, 21, 0)": {
     "id": 5544,
@@ -131762,7 +131664,7 @@
     "cores": ["Angola"],
     "json_key": "(168, 21, 0)",
     "map_color": [168, 21, 0],
-    "state": "Malanje"
+    "state": "Central Highlands"
   },
   "(169, 21, 0)": {
     "id": 5545,
@@ -132010,7 +131912,7 @@
     "map_color": [180, 21, 0],
     "state": "Mbeya",
     "city": "Mbeya",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(181, 21, 0)": {
     "id": 5557,
@@ -132044,7 +131946,7 @@
     "cores": ["Angola"],
     "json_key": "(182, 21, 0)",
     "map_color": [182, 21, 0],
-    "state": "U\u00edge"
+    "state": "Luanda"
   },
   "(183, 21, 0)": {
     "id": 5559,
@@ -132126,7 +132028,7 @@
     "cores": ["Angola"],
     "json_key": "(186, 21, 0)",
     "map_color": [186, 21, 0],
-    "state": "Lunda Norte"
+    "state": "Lunda-Moxico"
   },
   "(187, 21, 0)": {
     "id": 5563,
@@ -132446,7 +132348,7 @@
     "cores": ["Angola"],
     "json_key": "(199, 21, 0)",
     "map_color": [199, 21, 0],
-    "state": "Lunda Sul"
+    "state": "Lunda-Moxico"
   },
   "(200, 21, 0)": {
     "id": 5576,
@@ -132784,9 +132686,7 @@
     "cores": ["Angola"],
     "json_key": "(211, 21, 0)",
     "map_color": [211, 21, 0],
-    "state": "Malanje",
-    "city": "Malanje",
-    "victory_points": 1
+    "state": "Central Highlands"
   },
   "(212, 21, 0)": {
     "id": 5588,
@@ -132854,9 +132754,7 @@
     "cores": ["Angola"],
     "json_key": "(212, 21, 0)",
     "map_color": [212, 21, 0],
-    "state": "Lunda Sul",
-    "city": "Saurimo",
-    "victory_points": 1
+    "state": "Lunda-Moxico"
   },
   "(213, 21, 0)": {
     "id": 5589,
@@ -132940,7 +132838,7 @@
     "cores": ["Zambia"],
     "json_key": "(215, 21, 0)",
     "map_color": [215, 21, 0],
-    "state": "Luapula"
+    "state": "Ndola"
   },
   "(216, 21, 0)": {
     "id": 5592,
@@ -133156,7 +133054,7 @@
     "map_color": [225, 21, 0],
     "state": "Kasama",
     "city": "Kasama",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(226, 21, 0)": {
     "id": 5602,
@@ -133224,7 +133122,7 @@
     "cores": ["Tanzania"],
     "json_key": "(228, 21, 0)",
     "map_color": [228, 21, 0],
-    "state": "Ruvuma"
+    "state": "Lindi"
   },
   "(229, 21, 0)": {
     "id": 5605,
@@ -133463,9 +133361,7 @@
     "cores": ["Zambia"],
     "json_key": "(232, 21, 0)",
     "map_color": [232, 21, 0],
-    "state": "Muchinga",
-    "city": "Chinsali",
-    "victory_points": 1
+    "state": "Kasama"
   },
   "(233, 21, 0)": {
     "id": 5609,
@@ -133516,7 +133412,7 @@
     "cores": ["Angola"],
     "json_key": "(233, 21, 0)",
     "map_color": [233, 21, 0],
-    "state": "Cuanza Sul"
+    "state": "Central Highlands"
   },
   "(234, 21, 0)": {
     "id": 5610,
@@ -133550,9 +133446,7 @@
     "cores": ["Tanzania"],
     "json_key": "(235, 21, 0)",
     "map_color": [235, 21, 0],
-    "state": "Ruvuma",
-    "city": "Songea",
-    "victory_points": 1
+    "state": "Lindi"
   },
   "(236, 21, 0)": {
     "id": 5612,
@@ -133584,7 +133478,7 @@
     "cores": ["Zambia"],
     "json_key": "(237, 21, 0)",
     "map_color": [237, 21, 0],
-    "state": "Muchinga"
+    "state": "Kasama"
   },
   "(238, 21, 0)": {
     "id": 5614,
@@ -133731,7 +133625,7 @@
     "map_color": [245, 21, 0],
     "state": "Lindi",
     "city": "Mtwara",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(246, 21, 0)": {
     "id": 5622,
@@ -133904,7 +133798,7 @@
     "cores": ["Angola"],
     "json_key": "(250, 21, 0)",
     "map_color": [250, 21, 0],
-    "state": "Cuanza Sul"
+    "state": "Central Highlands"
   },
   "(251, 21, 0)": {
     "id": 5627,
@@ -133920,7 +133814,7 @@
     "cores": ["Angola"],
     "json_key": "(251, 21, 0)",
     "map_color": [251, 21, 0],
-    "state": "Bi\u00e9"
+    "state": "Central Highlands"
   },
   "(252, 21, 0)": {
     "id": 5628,
@@ -133952,7 +133846,7 @@
     "cores": ["Angola"],
     "json_key": "(253, 21, 0)",
     "map_color": [253, 21, 0],
-    "state": "Moxico"
+    "state": "Lunda-Moxico"
   },
   "(254, 21, 0)": {
     "id": 5630,
@@ -134022,7 +133916,7 @@
     "cores": ["Australia"],
     "json_key": "(255, 21, 0)",
     "map_color": [255, 21, 0],
-    "state": "Weipa"
+    "state": "North Queensland"
   },
   "(0, 22, 0)": {
     "id": 5632,
@@ -134172,9 +134066,7 @@
     "cores": ["Zambia"],
     "json_key": "(3, 22, 0)",
     "map_color": [3, 22, 0],
-    "state": "Luapula",
-    "city": "Mansa",
-    "victory_points": 1
+    "state": "Ndola"
   },
   "(4, 22, 0)": {
     "id": 5636,
@@ -134268,7 +134160,7 @@
     "cores": ["Zambia"],
     "json_key": "(9, 22, 0)",
     "map_color": [9, 22, 0],
-    "state": "Northwestern"
+    "state": "Ndola"
   },
   "(10, 22, 0)": {
     "id": 5642,
@@ -134372,9 +134264,9 @@
     "cores": ["Angola"],
     "json_key": "(12, 22, 0)",
     "map_color": [12, 22, 0],
-    "state": "Moxico",
+    "state": "Lunda-Moxico",
     "city": "Luena",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(13, 22, 0)": {
     "id": 5645,
@@ -134408,7 +134300,7 @@
     "cores": ["Mozambique"],
     "json_key": "(13, 22, 0)",
     "map_color": [13, 22, 0],
-    "state": "Niassa"
+    "state": "Cabo Delgado"
   },
   "(14, 22, 0)": {
     "id": 5646,
@@ -134440,9 +134332,9 @@
     "cores": ["Angola"],
     "json_key": "(15, 22, 0)",
     "map_color": [15, 22, 0],
-    "state": "Cuanza Sul",
+    "state": "Central Highlands",
     "city": "Huambo",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(16, 22, 0)": {
     "id": 5648,
@@ -134508,7 +134400,7 @@
     "cores": ["Angola"],
     "json_key": "(19, 22, 0)",
     "map_color": [19, 22, 0],
-    "state": "Moxico"
+    "state": "Lunda-Moxico"
   },
   "(20, 22, 0)": {
     "id": 5652,
@@ -134558,7 +134450,7 @@
     "cores": ["Zambia"],
     "json_key": "(21, 22, 0)",
     "map_color": [21, 22, 0],
-    "state": "Muchinga"
+    "state": "Kasama"
   },
   "(22, 22, 0)": {
     "id": 5654,
@@ -134570,13 +134462,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Mozambique"],
     "json_key": "(22, 22, 0)",
     "map_color": [22, 22, 0],
-    "state": "Niassa",
-    "city": "Lichinga",
-    "victory_points": 2
+    "state": "Cabo Delgado"
   },
   "(23, 22, 0)": {
     "id": 5655,
@@ -134641,9 +134531,7 @@
     "cores": ["Zambia"],
     "json_key": "(25, 22, 0)",
     "map_color": [25, 22, 0],
-    "state": "Northwestern",
-    "city": "Solwezi",
-    "victory_points": 1
+    "state": "Ndola"
   },
   "(26, 22, 0)": {
     "id": 5658,
@@ -134659,9 +134547,7 @@
     "cores": ["Zambia"],
     "json_key": "(26, 22, 0)",
     "map_color": [26, 22, 0],
-    "state": "Chipata",
-    "city": "Chipata",
-    "victory_points": 1
+    "state": "Kasama"
   },
   "(27, 22, 0)": {
     "id": 5659,
@@ -134693,7 +134579,7 @@
     "cores": ["Australia"],
     "json_key": "(28, 22, 0)",
     "map_color": [28, 22, 0],
-    "state": "Weipa"
+    "state": "North Queensland"
   },
   "(29, 22, 0)": {
     "id": 5661,
@@ -134741,9 +134627,7 @@
     "cores": ["Angola"],
     "json_key": "(31, 22, 0)",
     "map_color": [31, 22, 0],
-    "state": "Bi\u00e9",
-    "city": "Cu\u00edto",
-    "victory_points": 1
+    "state": "Central Highlands"
   },
   "(32, 22, 0)": {
     "id": 5664,
@@ -134761,7 +134645,7 @@
     "map_color": [32, 22, 0],
     "state": "Ndola",
     "city": "Ndola",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(33, 22, 0)": {
     "id": 5665,
@@ -134839,13 +134723,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Mozambique"],
     "json_key": "(36, 22, 0)",
     "map_color": [36, 22, 0],
     "state": "Cabo Delgado",
     "city": "Pemba",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(37, 22, 0)": {
     "id": 5669,
@@ -134998,7 +134882,7 @@
     "cores": ["Mozambique"],
     "json_key": "(42, 22, 0)",
     "map_color": [42, 22, 0],
-    "state": "Niassa"
+    "state": "Cabo Delgado"
   },
   "(43, 22, 0)": {
     "id": 5675,
@@ -135092,13 +134976,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Australia"],
     "json_key": "(48, 22, 0)",
     "map_color": [48, 22, 0],
-    "state": "Weipa",
-    "city": "Weipa",
-    "victory_points": 2
+    "state": "North Queensland"
   },
   "(49, 22, 0)": {
     "id": 5681,
@@ -135151,7 +135033,7 @@
     "map_color": [49, 22, 0],
     "state": "Benguela",
     "city": "Benguela",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(50, 22, 0)": {
     "id": 5682,
@@ -135214,7 +135096,7 @@
     "cores": ["Angola"],
     "json_key": "(53, 22, 0)",
     "map_color": [53, 22, 0],
-    "state": "Moxico"
+    "state": "Lunda-Moxico"
   },
   "(54, 22, 0)": {
     "id": 5686,
@@ -135248,7 +135130,7 @@
     "cores": ["Zambia"],
     "json_key": "(54, 22, 0)",
     "map_color": [54, 22, 0],
-    "state": "Northwestern"
+    "state": "Ndola"
   },
   "(55, 22, 0)": {
     "id": 5687,
@@ -135332,7 +135214,7 @@
     "cores": ["Mozambique"],
     "json_key": "(59, 22, 0)",
     "map_color": [59, 22, 0],
-    "state": "Niassa"
+    "state": "Cabo Delgado"
   },
   "(60, 22, 0)": {
     "id": 5692,
@@ -135348,7 +135230,7 @@
     "cores": ["Zambia"],
     "json_key": "(60, 22, 0)",
     "map_color": [60, 22, 0],
-    "state": "Chipata"
+    "state": "Kasama"
   },
   "(61, 22, 0)": {
     "id": 5693,
@@ -135484,7 +135366,7 @@
     "cores": ["Angola"],
     "json_key": "(66, 22, 0)",
     "map_color": [66, 22, 0],
-    "state": "Moxico"
+    "state": "Lunda-Moxico"
   },
   "(67, 22, 0)": {
     "id": 5699,
@@ -135600,7 +135482,7 @@
     "cores": ["Angola"],
     "json_key": "(70, 22, 0)",
     "map_color": [70, 22, 0],
-    "state": "Hu\u00edla"
+    "state": "Southern Angola"
   },
   "(71, 22, 0)": {
     "id": 5703,
@@ -135685,7 +135567,7 @@
     "cores": ["Australia"],
     "json_key": "(71, 22, 0)",
     "map_color": [71, 22, 0],
-    "state": "Weipa"
+    "state": "North Queensland"
   },
   "(72, 22, 0)": {
     "id": 5704,
@@ -135735,9 +135617,9 @@
     "cores": ["Angola"],
     "json_key": "(73, 22, 0)",
     "map_color": [73, 22, 0],
-    "state": "Hu\u00edla",
+    "state": "Southern Angola",
     "city": "Lubango",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(74, 22, 0)": {
     "id": 5706,
@@ -135785,9 +135667,7 @@
     "cores": ["Angola"],
     "json_key": "(76, 22, 0)",
     "map_color": [76, 22, 0],
-    "state": "Namibe",
-    "city": "Mossamedes",
-    "victory_points": 1
+    "state": "Benguela"
   },
   "(77, 22, 0)": {
     "id": 5709,
@@ -135803,9 +135683,7 @@
     "cores": ["Angola"],
     "json_key": "(77, 22, 0)",
     "map_color": [77, 22, 0],
-    "state": "Cuando Cubango",
-    "city": "Menongue",
-    "victory_points": 1
+    "state": "Southern Angola"
   },
   "(78, 22, 0)": {
     "id": 5710,
@@ -136011,7 +135889,7 @@
     "cores": ["Zambia"],
     "json_key": "(86, 22, 0)",
     "map_color": [86, 22, 0],
-    "state": "Chipata"
+    "state": "Kasama"
   },
   "(87, 22, 0)": {
     "id": 5719,
@@ -136045,7 +135923,7 @@
     "cores": ["Australia"],
     "json_key": "(88, 22, 0)",
     "map_color": [88, 22, 0],
-    "state": "Broome"
+    "state": "Western Australia"
   },
   "(89, 22, 0)": {
     "id": 5721,
@@ -136095,7 +135973,7 @@
     "cores": ["Australia"],
     "json_key": "(91, 22, 0)",
     "map_color": [91, 22, 0],
-    "state": "Weipa"
+    "state": "North Queensland"
   },
   "(92, 22, 0)": {
     "id": 5724,
@@ -136127,7 +136005,7 @@
     "cores": ["Australia"],
     "json_key": "(93, 22, 0)",
     "map_color": [93, 22, 0],
-    "state": "Weipa"
+    "state": "North Queensland"
   },
   "(94, 22, 0)": {
     "id": 5726,
@@ -136159,7 +136037,7 @@
     "cores": ["Mozambique"],
     "json_key": "(95, 22, 0)",
     "map_color": [95, 22, 0],
-    "state": "Niassa"
+    "state": "Cabo Delgado"
   },
   "(96, 22, 0)": {
     "id": 5728,
@@ -136275,7 +136153,7 @@
     "cores": ["Madagascar"],
     "json_key": "(101, 22, 0)",
     "map_color": [101, 22, 0],
-    "state": "Antsohihy"
+    "state": "Boeny"
   },
   "(102, 22, 0)": {
     "id": 5734,
@@ -136309,7 +136187,7 @@
     "cores": ["Australia"],
     "json_key": "(102, 22, 0)",
     "map_color": [102, 22, 0],
-    "state": "Broome"
+    "state": "Western Australia"
   },
   "(103, 22, 0)": {
     "id": 5735,
@@ -136408,7 +136286,7 @@
     "cores": ["Angola"],
     "json_key": "(107, 22, 0)",
     "map_color": [107, 22, 0],
-    "state": "Hu\u00edla"
+    "state": "Southern Angola"
   },
   "(108, 22, 0)": {
     "id": 5740,
@@ -136474,7 +136352,7 @@
     "cores": ["Australia"],
     "json_key": "(110, 22, 0)",
     "map_color": [110, 22, 0],
-    "state": "Weipa"
+    "state": "North Queensland"
   },
   "(111, 22, 0)": {
     "id": 5743,
@@ -136490,7 +136368,7 @@
     "cores": ["Angola"],
     "json_key": "(111, 22, 0)",
     "map_color": [111, 22, 0],
-    "state": "Cuando Cubango"
+    "state": "Southern Angola"
   },
   "(112, 22, 0)": {
     "id": 5744,
@@ -136687,13 +136565,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Madagascar"],
     "json_key": "(117, 22, 0)",
     "map_color": [117, 22, 0],
-    "state": "Antsohihy",
-    "city": "Antsohihy",
-    "victory_points": 1
+    "state": "Boeny"
   },
   "(118, 22, 0)": {
     "id": 5750,
@@ -136807,7 +136683,7 @@
     "cores": ["Australia"],
     "json_key": "(123, 22, 0)",
     "map_color": [123, 22, 0],
-    "state": "Cairns"
+    "state": "North Queensland"
   },
   "(124, 22, 0)": {
     "id": 5756,
@@ -136823,7 +136699,7 @@
     "cores": ["Australia"],
     "json_key": "(124, 22, 0)",
     "map_color": [124, 22, 0],
-    "state": "Weipa"
+    "state": "North Queensland"
   },
   "(125, 22, 0)": {
     "id": 5757,
@@ -136924,9 +136800,7 @@
     "cores": ["Angola"],
     "json_key": "(126, 22, 0)",
     "map_color": [126, 22, 0],
-    "state": "Cunene",
-    "city": "Ondjiva",
-    "victory_points": 1
+    "state": "Southern Angola"
   },
   "(127, 22, 0)": {
     "id": 5759,
@@ -137059,7 +136933,7 @@
     "cores": ["Angola"],
     "json_key": "(133, 22, 0)",
     "map_color": [133, 22, 0],
-    "state": "Namibe"
+    "state": "Benguela"
   },
   "(134, 22, 0)": {
     "id": 5766,
@@ -137141,7 +137015,7 @@
     "cores": ["Australia"],
     "json_key": "(138, 22, 0)",
     "map_color": [138, 22, 0],
-    "state": "Cairns"
+    "state": "North Queensland"
   },
   "(139, 22, 0)": {
     "id": 5771,
@@ -137157,7 +137031,7 @@
     "cores": ["Angola"],
     "json_key": "(139, 22, 0)",
     "map_color": [139, 22, 0],
-    "state": "Cuando Cubango"
+    "state": "Southern Angola"
   },
   "(140, 22, 0)": {
     "id": 5772,
@@ -137173,7 +137047,7 @@
     "cores": ["Mozambique"],
     "json_key": "(140, 22, 0)",
     "map_color": [140, 22, 0],
-    "state": "Zambezia"
+    "state": "Sofala"
   },
   "(141, 22, 0)": {
     "id": 5773,
@@ -137269,7 +137143,7 @@
     "cores": ["Mozambique"],
     "json_key": "(145, 22, 0)",
     "map_color": [145, 22, 0],
-    "state": "Zambezia"
+    "state": "Sofala"
   },
   "(146, 22, 0)": {
     "id": 5778,
@@ -137281,13 +137155,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Madagascar"],
     "json_key": "(146, 22, 0)",
     "map_color": [146, 22, 0],
     "state": "Boeny",
     "city": "Mahajanga",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(147, 22, 0)": {
     "id": 5779,
@@ -137335,7 +137209,7 @@
     "cores": ["Angola"],
     "json_key": "(149, 22, 0)",
     "map_color": [149, 22, 0],
-    "state": "Cuando Cubango"
+    "state": "Southern Angola"
   },
   "(150, 22, 0)": {
     "id": 5782,
@@ -137387,7 +137261,7 @@
     "cores": ["Mozambique"],
     "json_key": "(151, 22, 0)",
     "map_color": [151, 22, 0],
-    "state": "Zambezia"
+    "state": "Sofala"
   },
   "(152, 22, 0)": {
     "id": 5784,
@@ -137399,13 +137273,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Australia"],
     "json_key": "(152, 22, 0)",
     "map_color": [152, 22, 0],
-    "state": "Cairns",
+    "state": "North Queensland",
     "city": "Cairns",
-    "victory_points": 2
+    "victory_points": 6
   },
   "(153, 22, 0)": {
     "id": 5785,
@@ -137593,7 +137467,7 @@
     "cores": ["Zimbabwe"],
     "json_key": "(160, 22, 0)",
     "map_color": [160, 22, 0],
-    "state": "Mashonaland West"
+    "state": "Mashonaland East"
   },
   "(161, 22, 0)": {
     "id": 5793,
@@ -137728,7 +137602,7 @@
     "cores": ["Angola"],
     "json_key": "(163, 22, 0)",
     "map_color": [163, 22, 0],
-    "state": "Cunene"
+    "state": "Southern Angola"
   },
   "(164, 22, 0)": {
     "id": 5796,
@@ -137744,7 +137618,7 @@
     "cores": ["Zimbabwe"],
     "json_key": "(164, 22, 0)",
     "map_color": [164, 22, 0],
-    "state": "Mashonaland West"
+    "state": "Mashonaland East"
   },
   "(165, 22, 0)": {
     "id": 5797,
@@ -137760,7 +137634,7 @@
     "cores": ["Australia"],
     "json_key": "(165, 22, 0)",
     "map_color": [165, 22, 0],
-    "state": "Broome"
+    "state": "Western Australia"
   },
   "(166, 22, 0)": {
     "id": 5798,
@@ -137844,7 +137718,7 @@
     "cores": ["Mozambique"],
     "json_key": "(168, 22, 0)",
     "map_color": [168, 22, 0],
-    "state": "Zambezia"
+    "state": "Sofala"
   },
   "(169, 22, 0)": {
     "id": 5801,
@@ -137912,7 +137786,7 @@
     "cores": ["Angola"],
     "json_key": "(171, 22, 0)",
     "map_color": [171, 22, 0],
-    "state": "Cuando Cubango"
+    "state": "Southern Angola"
   },
   "(172, 22, 0)": {
     "id": 5804,
@@ -137993,7 +137867,7 @@
     "cores": ["Mozambique"],
     "json_key": "(176, 22, 0)",
     "map_color": [176, 22, 0],
-    "state": "Manica"
+    "state": "Sofala"
   },
   "(177, 22, 0)": {
     "id": 5809,
@@ -138127,9 +138001,7 @@
     "cores": ["Australia"],
     "json_key": "(181, 22, 0)",
     "map_color": [181, 22, 0],
-    "state": "Broome",
-    "city": "Broome",
-    "victory_points": 1
+    "state": "Western Australia"
   },
   "(182, 22, 0)": {
     "id": 5814,
@@ -138145,7 +138017,7 @@
     "cores": ["Australia"],
     "json_key": "(182, 22, 0)",
     "map_color": [182, 22, 0],
-    "state": "Cairns"
+    "state": "North Queensland"
   },
   "(183, 22, 0)": {
     "id": 5815,
@@ -138178,7 +138050,7 @@
     "map_color": [184, 22, 0],
     "state": "Mashonaland East",
     "city": "Harare",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(185, 22, 0)": {
     "id": 5817,
@@ -138226,7 +138098,7 @@
     "cores": ["Australia"],
     "json_key": "(187, 22, 0)",
     "map_color": [187, 22, 0],
-    "state": "Cairns"
+    "state": "North Queensland"
   },
   "(188, 22, 0)": {
     "id": 5820,
@@ -138278,9 +138150,7 @@
     "cores": ["Zimbabwe"],
     "json_key": "(189, 22, 0)",
     "map_color": [189, 22, 0],
-    "state": "Mashonaland West",
-    "city": "Chinhoyi",
-    "victory_points": 1
+    "state": "Mashonaland East"
   },
   "(190, 22, 0)": {
     "id": 5822,
@@ -138344,7 +138214,7 @@
     "cores": ["Namibia"],
     "json_key": "(193, 22, 0)",
     "map_color": [193, 22, 0],
-    "state": "Kunene"
+    "state": "Erongo"
   },
   "(194, 22, 0)": {
     "id": 5826,
@@ -138356,13 +138226,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Mozambique"],
     "json_key": "(194, 22, 0)",
     "map_color": [194, 22, 0],
-    "state": "Zambezia",
-    "city": "Quelimane",
-    "victory_points": 2
+    "state": "Sofala"
   },
   "(195, 22, 0)": {
     "id": 5827,
@@ -138412,7 +138280,7 @@
     "cores": ["Zimbabwe"],
     "json_key": "(196, 22, 0)",
     "map_color": [196, 22, 0],
-    "state": "Midlands"
+    "state": "Masvingo"
   },
   "(197, 22, 0)": {
     "id": 5829,
@@ -138463,7 +138331,7 @@
     "cores": ["Namibia"],
     "json_key": "(197, 22, 0)",
     "map_color": [197, 22, 0],
-    "state": "Kunene"
+    "state": "Erongo"
   },
   "(198, 22, 0)": {
     "id": 5830,
@@ -138582,7 +138450,7 @@
     "cores": ["Australia"],
     "json_key": "(202, 22, 0)",
     "map_color": [202, 22, 0],
-    "state": "Townsville"
+    "state": "North Queensland"
   },
   "(203, 22, 0)": {
     "id": 5835,
@@ -138714,13 +138582,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Madagascar"],
     "json_key": "(210, 22, 0)",
     "map_color": [210, 22, 0],
     "state": "Antananarivo",
     "city": "Antananarivo",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(211, 22, 0)": {
     "id": 5843,
@@ -138955,7 +138823,7 @@
     "cores": ["Australia"],
     "json_key": "(218, 22, 0)",
     "map_color": [218, 22, 0],
-    "state": "Townsville"
+    "state": "North Queensland"
   },
   "(219, 22, 0)": {
     "id": 5851,
@@ -139021,9 +138889,7 @@
     "cores": ["Mozambique"],
     "json_key": "(221, 22, 0)",
     "map_color": [221, 22, 0],
-    "state": "Manica",
-    "city": "Chimoio",
-    "victory_points": 1
+    "state": "Sofala"
   },
   "(222, 22, 0)": {
     "id": 5854,
@@ -139055,7 +138921,7 @@
     "cores": ["Australia"],
     "json_key": "(223, 22, 0)",
     "map_color": [223, 22, 0],
-    "state": "Cairns"
+    "state": "North Queensland"
   },
   "(224, 22, 0)": {
     "id": 5856,
@@ -139103,13 +138969,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Mozambique"],
     "json_key": "(226, 22, 0)",
     "map_color": [226, 22, 0],
     "state": "Sofala",
     "city": "Beira",
-    "victory_points": 2
+    "victory_points": 5
   },
   "(227, 22, 0)": {
     "id": 5859,
@@ -139274,13 +139140,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Zimbabwe"],
     "json_key": "(233, 22, 0)",
     "map_color": [233, 22, 0],
-    "state": "Midlands",
-    "city": "Gweru",
-    "victory_points": 1
+    "state": "Masvingo"
   },
   "(234, 22, 0)": {
     "id": 5866,
@@ -139314,7 +139178,7 @@
     "map_color": [235, 22, 0],
     "state": "Matabeleland North",
     "city": "Bulawayo",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(236, 22, 0)": {
     "id": 5868,
@@ -139363,7 +139227,7 @@
     "cores": ["Namibia"],
     "json_key": "(238, 22, 0)",
     "map_color": [238, 22, 0],
-    "state": "Kunene"
+    "state": "Erongo"
   },
   "(239, 22, 0)": {
     "id": 5871,
@@ -139379,7 +139243,7 @@
     "cores": ["Botswana"],
     "json_key": "(239, 22, 0)",
     "map_color": [239, 22, 0],
-    "state": "Francistown"
+    "state": "Kweneng"
   },
   "(240, 22, 0)": {
     "id": 5872,
@@ -139526,9 +139390,7 @@
     "cores": ["Australia"],
     "json_key": "(246, 22, 0)",
     "map_color": [246, 22, 0],
-    "state": "Townsville",
-    "city": "Townsville",
-    "victory_points": 2
+    "state": "North Queensland"
   },
   "(247, 22, 0)": {
     "id": 5879,
@@ -139540,13 +139402,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Namibia"],
     "json_key": "(247, 22, 0)",
     "map_color": [247, 22, 0],
-    "state": "Kunene",
-    "city": "Outjo",
-    "victory_points": 2
+    "state": "Erongo"
   },
   "(248, 22, 0)": {
     "id": 5880,
@@ -139627,13 +139487,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Madagascar"],
     "json_key": "(248, 22, 0)",
     "map_color": [248, 22, 0],
-    "state": "Amoron'i Mania",
-    "city": "Antsirabe",
-    "victory_points": 1
+    "state": "Antananarivo"
   },
   "(249, 22, 0)": {
     "id": 5881,
@@ -139645,13 +139503,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Zimbabwe"],
     "json_key": "(249, 22, 0)",
     "map_color": [249, 22, 0],
     "state": "Masvingo",
     "city": "Masvingo",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(250, 22, 0)": {
     "id": 5882,
@@ -139667,7 +139525,7 @@
     "cores": ["Australia"],
     "json_key": "(250, 22, 0)",
     "map_color": [250, 22, 0],
-    "state": "Townsville"
+    "state": "North Queensland"
   },
   "(251, 22, 0)": {
     "id": 5883,
@@ -139835,7 +139693,7 @@
     "cores": ["Australia"],
     "json_key": "(0, 23, 0)",
     "map_color": [0, 23, 0],
-    "state": "Cairns"
+    "state": "North Queensland"
   },
   "(1, 23, 0)": {
     "id": 5889,
@@ -139902,7 +139760,7 @@
     "cores": ["Australia"],
     "json_key": "(2, 23, 0)",
     "map_color": [2, 23, 0],
-    "state": "Geraldton"
+    "state": "Western Australia"
   },
   "(3, 23, 0)": {
     "id": 5891,
@@ -140068,9 +139926,7 @@
     "cores": ["Zimbabwe"],
     "json_key": "(9, 23, 0)",
     "map_color": [9, 23, 0],
-    "state": "Matabeleland South",
-    "city": "Gwanda",
-    "victory_points": 1
+    "state": "Matabeleland North"
   },
   "(10, 23, 0)": {
     "id": 5898,
@@ -140234,7 +140090,7 @@
     "cores": ["Namibia"],
     "json_key": "(18, 23, 0)",
     "map_color": [18, 23, 0],
-    "state": "Omaheke"
+    "state": "Khomas"
   },
   "(19, 23, 0)": {
     "id": 5907,
@@ -140434,7 +140290,7 @@
     "cores": ["Mozambique"],
     "json_key": "(25, 23, 0)",
     "map_color": [25, 23, 0],
-    "state": "Manica"
+    "state": "Sofala"
   },
   "(26, 23, 0)": {
     "id": 5914,
@@ -140450,7 +140306,7 @@
     "cores": ["Madagascar"],
     "json_key": "(26, 23, 0)",
     "map_color": [26, 23, 0],
-    "state": "Amoron'i Mania"
+    "state": "Antananarivo"
   },
   "(27, 23, 0)": {
     "id": 5915,
@@ -140466,7 +140322,7 @@
     "cores": ["Australia"],
     "json_key": "(27, 23, 0)",
     "map_color": [27, 23, 0],
-    "state": "Geraldton"
+    "state": "Western Australia"
   },
   "(28, 23, 0)": {
     "id": 5916,
@@ -140548,7 +140404,7 @@
     "cores": ["Botswana"],
     "json_key": "(31, 23, 0)",
     "map_color": [31, 23, 0],
-    "state": "Ghanzi"
+    "state": "Kweneng"
   },
   "(32, 23, 0)": {
     "id": 5920,
@@ -140595,13 +140451,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Botswana"],
     "json_key": "(32, 23, 0)",
     "map_color": [32, 23, 0],
-    "state": "Francistown",
-    "city": "Francistown",
-    "victory_points": 2
+    "state": "Kweneng"
   },
   "(33, 23, 0)": {
     "id": 5921,
@@ -140719,9 +140573,7 @@
     "cores": ["Botswana"],
     "json_key": "(36, 23, 0)",
     "map_color": [36, 23, 0],
-    "state": "Ghanzi",
-    "city": "Ghanzi",
-    "victory_points": 1
+    "state": "Kweneng"
   },
   "(37, 23, 0)": {
     "id": 5925,
@@ -140806,7 +140658,7 @@
     "cores": ["Australia"],
     "json_key": "(39, 23, 0)",
     "map_color": [39, 23, 0],
-    "state": "Townsville"
+    "state": "North Queensland"
   },
   "(40, 23, 0)": {
     "id": 5928,
@@ -140905,9 +140757,7 @@
     "cores": ["Madagascar"],
     "json_key": "(43, 23, 0)",
     "map_color": [43, 23, 0],
-    "state": "Ihorombe",
-    "city": "Fianarantsoa",
-    "victory_points": 1
+    "state": "Atsimo-Andrefana"
   },
   "(44, 23, 0)": {
     "id": 5932,
@@ -140923,7 +140773,7 @@
     "cores": ["Mozambique"],
     "json_key": "(44, 23, 0)",
     "map_color": [44, 23, 0],
-    "state": "Inhambane"
+    "state": "Maputo"
   },
   "(45, 23, 0)": {
     "id": 5933,
@@ -140939,7 +140789,7 @@
     "cores": ["Zimbabwe"],
     "json_key": "(45, 23, 0)",
     "map_color": [45, 23, 0],
-    "state": "Matabeleland South"
+    "state": "Matabeleland North"
   },
   "(46, 23, 0)": {
     "id": 5934,
@@ -140989,7 +140839,7 @@
     "cores": ["Botswana"],
     "json_key": "(48, 23, 0)",
     "map_color": [48, 23, 0],
-    "state": "Francistown"
+    "state": "Kweneng"
   },
   "(49, 23, 0)": {
     "id": 5937,
@@ -141007,7 +140857,7 @@
     "map_color": [49, 23, 0],
     "state": "Atsimo-Andrefana",
     "city": "Toliara",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(50, 23, 0)": {
     "id": 5938,
@@ -141057,7 +140907,7 @@
     "cores": ["Mozambique"],
     "json_key": "(51, 23, 0)",
     "map_color": [51, 23, 0],
-    "state": "Gaza"
+    "state": "Maputo"
   },
   "(52, 23, 0)": {
     "id": 5940,
@@ -141073,7 +140923,7 @@
     "cores": ["Australia"],
     "json_key": "(52, 23, 0)",
     "map_color": [52, 23, 0],
-    "state": "Townsville"
+    "state": "North Queensland"
   },
   "(53, 23, 0)": {
     "id": 5941,
@@ -141107,9 +140957,7 @@
     "cores": ["Namibia"],
     "json_key": "(53, 23, 0)",
     "map_color": [53, 23, 0],
-    "state": "Omaheke",
-    "city": "Gobabis",
-    "victory_points": 1
+    "state": "Khomas"
   },
   "(54, 23, 0)": {
     "id": 5942,
@@ -141161,7 +141009,7 @@
     "map_color": [56, 23, 0],
     "state": "Khomas",
     "city": "Windhoek",
-    "victory_points": 2
+    "victory_points": 4
   },
   "(57, 23, 0)": {
     "id": 5945,
@@ -141177,7 +141025,7 @@
     "cores": ["Australia"],
     "json_key": "(57, 23, 0)",
     "map_color": [57, 23, 0],
-    "state": "Geraldton"
+    "state": "Western Australia"
   },
   "(58, 23, 0)": {
     "id": 5946,
@@ -141209,7 +141057,7 @@
     "cores": ["Mozambique"],
     "json_key": "(59, 23, 0)",
     "map_color": [59, 23, 0],
-    "state": "Inhambane"
+    "state": "Maputo"
   },
   "(60, 23, 0)": {
     "id": 5948,
@@ -141225,7 +141073,7 @@
     "cores": ["Australia"],
     "json_key": "(60, 23, 0)",
     "map_color": [60, 23, 0],
-    "state": "Townsville"
+    "state": "North Queensland"
   },
   "(61, 23, 0)": {
     "id": 5949,
@@ -141341,7 +141189,7 @@
     "cores": ["Australia"],
     "json_key": "(66, 23, 0)",
     "map_color": [66, 23, 0],
-    "state": "Townsville"
+    "state": "North Queensland"
   },
   "(67, 23, 0)": {
     "id": 5955,
@@ -141391,7 +141239,7 @@
     "cores": ["Republic of South Africa"],
     "json_key": "(69, 23, 0)",
     "map_color": [69, 23, 0],
-    "state": "Limpopo"
+    "state": "Gauteng"
   },
   "(70, 23, 0)": {
     "id": 5958,
@@ -141425,7 +141273,7 @@
     "cores": ["Republic of South Africa"],
     "json_key": "(70, 23, 0)",
     "map_color": [70, 23, 0],
-    "state": "Limpopo"
+    "state": "Gauteng"
   },
   "(71, 23, 0)": {
     "id": 5959,
@@ -141487,13 +141335,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Namibia"],
     "json_key": "(73, 23, 0)",
     "map_color": [73, 23, 0],
     "state": "Erongo",
     "city": "Swakopmund",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(74, 23, 0)": {
     "id": 5962,
@@ -141559,7 +141407,7 @@
     "cores": ["Republic of South Africa"],
     "json_key": "(76, 23, 0)",
     "map_color": [76, 23, 0],
-    "state": "Limpopo"
+    "state": "Gauteng"
   },
   "(77, 23, 0)": {
     "id": 5965,
@@ -141593,7 +141441,7 @@
     "cores": ["Australia"],
     "json_key": "(77, 23, 0)",
     "map_color": [77, 23, 0],
-    "state": "Townsville"
+    "state": "North Queensland"
   },
   "(78, 23, 0)": {
     "id": 5966,
@@ -141609,7 +141457,7 @@
     "cores": ["Australia"],
     "json_key": "(78, 23, 0)",
     "map_color": [78, 23, 0],
-    "state": "Geraldton"
+    "state": "Western Australia"
   },
   "(79, 23, 0)": {
     "id": 5967,
@@ -141656,7 +141504,7 @@
     "cores": ["Australia"],
     "json_key": "(81, 23, 0)",
     "map_color": [81, 23, 0],
-    "state": "Rockhampton"
+    "state": "Queensland"
   },
   "(82, 23, 0)": {
     "id": 5970,
@@ -141690,7 +141538,7 @@
     "cores": ["Mozambique"],
     "json_key": "(82, 23, 0)",
     "map_color": [82, 23, 0],
-    "state": "Gaza"
+    "state": "Maputo"
   },
   "(83, 23, 0)": {
     "id": 5971,
@@ -141721,7 +141569,7 @@
     "cores": ["Madagascar"],
     "json_key": "(84, 23, 0)",
     "map_color": [84, 23, 0],
-    "state": "Ihorombe"
+    "state": "Atsimo-Andrefana"
   },
   "(85, 23, 0)": {
     "id": 5973,
@@ -141737,7 +141585,7 @@
     "cores": ["Australia"],
     "json_key": "(85, 23, 0)",
     "map_color": [85, 23, 0],
-    "state": "Rockhampton"
+    "state": "Queensland"
   },
   "(86, 23, 0)": {
     "id": 5974,
@@ -141884,13 +141732,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Botswana"],
     "json_key": "(90, 23, 0)",
     "map_color": [90, 23, 0],
     "state": "Kweneng",
     "city": "Gaborone",
-    "victory_points": 2
+    "victory_points": 6
   },
   "(91, 23, 0)": {
     "id": 5979,
@@ -141906,7 +141754,7 @@
     "cores": ["Australia"],
     "json_key": "(91, 23, 0)",
     "map_color": [91, 23, 0],
-    "state": "Rockhampton"
+    "state": "Queensland"
   },
   "(92, 23, 0)": {
     "id": 5980,
@@ -141922,7 +141770,7 @@
     "cores": ["Namibia"],
     "json_key": "(92, 23, 0)",
     "map_color": [92, 23, 0],
-    "state": "Hardap"
+    "state": "Khomas"
   },
   "(93, 23, 0)": {
     "id": 5981,
@@ -141938,7 +141786,7 @@
     "cores": ["Republic of South Africa"],
     "json_key": "(93, 23, 0)",
     "map_color": [93, 23, 0],
-    "state": "Limpopo"
+    "state": "Gauteng"
   },
   "(94, 23, 0)": {
     "id": 5982,
@@ -141954,7 +141802,7 @@
     "cores": ["Mozambique"],
     "json_key": "(94, 23, 0)",
     "map_color": [94, 23, 0],
-    "state": "Gaza"
+    "state": "Maputo"
   },
   "(95, 23, 0)": {
     "id": 5983,
@@ -141970,9 +141818,7 @@
     "cores": ["Mozambique"],
     "json_key": "(95, 23, 0)",
     "map_color": [95, 23, 0],
-    "state": "Inhambane",
-    "city": "Maxixe",
-    "victory_points": 1
+    "state": "Maputo"
   },
   "(96, 23, 0)": {
     "id": 5984,
@@ -141984,13 +141830,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Republic of South Africa"],
     "json_key": "(96, 23, 0)",
     "map_color": [96, 23, 0],
-    "state": "Limpopo",
-    "city": "Polokwane",
-    "victory_points": 2
+    "state": "Gauteng"
   },
   "(97, 23, 0)": {
     "id": 5985,
@@ -142024,7 +141868,7 @@
     "cores": ["Botswana"],
     "json_key": "(98, 23, 0)",
     "map_color": [98, 23, 0],
-    "state": "Kgalagadi"
+    "state": "Kweneng"
   },
   "(99, 23, 0)": {
     "id": 5987,
@@ -142074,9 +141918,7 @@
     "cores": ["Australia"],
     "json_key": "(100, 23, 0)",
     "map_color": [100, 23, 0],
-    "state": "Rockhampton",
-    "city": "Rockhampton",
-    "victory_points": 1
+    "state": "Queensland"
   },
   "(101, 23, 0)": {
     "id": 5989,
@@ -142142,9 +141984,7 @@
     "cores": ["Namibia"],
     "json_key": "(103, 23, 0)",
     "map_color": [103, 23, 0],
-    "state": "Hardap",
-    "city": "Mariental",
-    "victory_points": 1
+    "state": "Khomas"
   },
   "(104, 23, 0)": {
     "id": 5992,
@@ -142192,7 +142032,7 @@
     "cores": ["Namibia"],
     "json_key": "(106, 23, 0)",
     "map_color": [106, 23, 0],
-    "state": "Hardap"
+    "state": "Khomas"
   },
   "(107, 23, 0)": {
     "id": 5995,
@@ -142223,7 +142063,7 @@
     "cores": ["Australia"],
     "json_key": "(108, 23, 0)",
     "map_color": [108, 23, 0],
-    "state": "Geraldton"
+    "state": "Western Australia"
   },
   "(109, 23, 0)": {
     "id": 5997,
@@ -142270,7 +142110,7 @@
     "cores": ["Australia"],
     "json_key": "(111, 23, 0)",
     "map_color": [111, 23, 0],
-    "state": "Charleville"
+    "state": "Queensland"
   },
   "(112, 23, 0)": {
     "id": 6000,
@@ -142320,7 +142160,7 @@
     "cores": ["Republic of South Africa"],
     "json_key": "(113, 23, 0)",
     "map_color": [113, 23, 0],
-    "state": "Mpumalanga"
+    "state": "Gauteng"
   },
   "(114, 23, 0)": {
     "id": 6002,
@@ -142336,7 +142176,7 @@
     "cores": ["Australia"],
     "json_key": "(114, 23, 0)",
     "map_color": [114, 23, 0],
-    "state": "Rockhampton"
+    "state": "Queensland"
   },
   "(115, 23, 0)": {
     "id": 6003,
@@ -142366,13 +142206,11 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Mozambique"],
     "json_key": "(116, 23, 0)",
     "map_color": [116, 23, 0],
-    "state": "Gaza",
-    "city": "Xai-Xai",
-    "victory_points": 2
+    "state": "Maputo"
   },
   "(117, 23, 0)": {
     "id": 6005,
@@ -142388,7 +142226,7 @@
     "cores": ["Republic of South Africa"],
     "json_key": "(117, 23, 0)",
     "map_color": [117, 23, 0],
-    "state": "Limpopo"
+    "state": "Gauteng"
   },
   "(118, 23, 0)": {
     "id": 6006,
@@ -142404,7 +142242,7 @@
     "cores": ["Australia"],
     "json_key": "(118, 23, 0)",
     "map_color": [118, 23, 0],
-    "state": "Rockhampton"
+    "state": "Queensland"
   },
   "(119, 23, 0)": {
     "id": 6007,
@@ -142452,7 +142290,7 @@
     "cores": ["Australia"],
     "json_key": "(121, 23, 0)",
     "map_color": [121, 23, 0],
-    "state": "Rockhampton"
+    "state": "Queensland"
   },
   "(122, 23, 0)": {
     "id": 6010,
@@ -142468,9 +142306,7 @@
     "cores": ["Botswana"],
     "json_key": "(122, 23, 0)",
     "map_color": [122, 23, 0],
-    "state": "Kgalagadi",
-    "city": "Tshabong",
-    "victory_points": 1
+    "state": "Kweneng"
   },
   "(123, 23, 0)": {
     "id": 6011,
@@ -142486,7 +142322,7 @@
     "cores": ["Namibia"],
     "json_key": "(123, 23, 0)",
     "map_color": [123, 23, 0],
-    "state": "Hardap"
+    "state": "Khomas"
   },
   "(124, 23, 0)": {
     "id": 6012,
@@ -142536,9 +142372,7 @@
     "cores": ["Republic of South Africa"],
     "json_key": "(126, 23, 0)",
     "map_color": [126, 23, 0],
-    "state": "North West",
-    "city": "Rustenburg",
-    "victory_points": 2
+    "state": "Gauteng"
   },
   "(127, 23, 0)": {
     "id": 6015,
@@ -142724,9 +142558,7 @@
     "cores": ["Republic of South Africa"],
     "json_key": "(130, 23, 0)",
     "map_color": [130, 23, 0],
-    "state": "Mpumalanga",
-    "city": "Mbombela",
-    "victory_points": 2
+    "state": "Gauteng"
   },
   "(131, 23, 0)": {
     "id": 6019,
@@ -142791,7 +142623,7 @@
     "cores": ["Australia"],
     "json_key": "(133, 23, 0)",
     "map_color": [133, 23, 0],
-    "state": "Geraldton"
+    "state": "Western Australia"
   },
   "(134, 23, 0)": {
     "id": 6022,
@@ -142807,7 +142639,7 @@
     "cores": ["Australia"],
     "json_key": "(134, 23, 0)",
     "map_color": [134, 23, 0],
-    "state": "Charleville"
+    "state": "Queensland"
   },
   "(135, 23, 0)": {
     "id": 6023,
@@ -142888,7 +142720,7 @@
     "cores": ["Australia"],
     "json_key": "(138, 23, 0)",
     "map_color": [138, 23, 0],
-    "state": "Rockhampton"
+    "state": "Queensland"
   },
   "(139, 23, 0)": {
     "id": 6027,
@@ -142954,7 +142786,7 @@
     "cores": ["Republic of South Africa"],
     "json_key": "(142, 23, 0)",
     "map_color": [142, 23, 0],
-    "state": "North West"
+    "state": "Gauteng"
   },
   "(143, 23, 0)": {
     "id": 6031,
@@ -142970,7 +142802,7 @@
     "cores": ["Australia"],
     "json_key": "(143, 23, 0)",
     "map_color": [143, 23, 0],
-    "state": "Rockhampton"
+    "state": "Queensland"
   },
   "(144, 23, 0)": {
     "id": 6032,
@@ -143032,13 +142864,13 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Republic of South Africa"],
     "json_key": "(146, 23, 0)",
     "map_color": [146, 23, 0],
     "state": "Gauteng",
     "city": "Pretoria",
-    "victory_points": 3
+    "victory_points": 9
   },
   "(147, 23, 0)": {
     "id": 6035,
@@ -143088,7 +142920,7 @@
     "cores": ["Republic of South Africa"],
     "json_key": "(148, 23, 0)",
     "map_color": [148, 23, 0],
-    "state": "North West"
+    "state": "Gauteng"
   },
   "(149, 23, 0)": {
     "id": 6037,
@@ -143131,13 +142963,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Mozambique"],
     "json_key": "(151, 23, 0)",
     "map_color": [151, 23, 0],
     "state": "Maputo",
     "city": "Maputo",
-    "victory_points": 2
+    "victory_points": 5
   },
   "(152, 23, 0)": {
     "id": 6040,
@@ -143169,9 +143001,7 @@
     "cores": ["Australia"],
     "json_key": "(153, 23, 0)",
     "map_color": [153, 23, 0],
-    "state": "Charleville",
-    "city": "Charleville",
-    "victory_points": 1
+    "state": "Queensland"
   },
   "(154, 23, 0)": {
     "id": 6042,
@@ -143289,7 +143119,7 @@
     "cores": ["Australia"],
     "json_key": "(159, 23, 0)",
     "map_color": [159, 23, 0],
-    "state": "Geraldton"
+    "state": "Western Australia"
   },
   "(160, 23, 0)": {
     "id": 6048,
@@ -143320,9 +143150,7 @@
     "cores": ["Australia"],
     "json_key": "(161, 23, 0)",
     "map_color": [161, 23, 0],
-    "state": "Geraldton",
-    "city": "Geraldton",
-    "victory_points": 1
+    "state": "Western Australia"
   },
   "(162, 23, 0)": {
     "id": 6050,
@@ -143474,7 +143302,7 @@
     "cores": ["Australia"],
     "json_key": "(166, 23, 0)",
     "map_color": [166, 23, 0],
-    "state": "Rockhampton"
+    "state": "Queensland"
   },
   "(167, 23, 0)": {
     "id": 6055,
@@ -143506,7 +143334,7 @@
     "cores": ["Republic of South Africa"],
     "json_key": "(168, 23, 0)",
     "map_color": [168, 23, 0],
-    "state": "Mpumalanga"
+    "state": "Gauteng"
   },
   "(169, 23, 0)": {
     "id": 6057,
@@ -143522,7 +143350,7 @@
     "cores": ["Republic of South Africa"],
     "json_key": "(169, 23, 0)",
     "map_color": [169, 23, 0],
-    "state": "Mpumalanga"
+    "state": "Gauteng"
   },
   "(170, 23, 0)": {
     "id": 6058,
@@ -143574,7 +143402,7 @@
     "cores": ["Australia"],
     "json_key": "(171, 23, 0)",
     "map_color": [171, 23, 0],
-    "state": "Charleville"
+    "state": "Queensland"
   },
   "(172, 23, 0)": {
     "id": 6060,
@@ -143674,7 +143502,7 @@
     "cores": ["Republic of South Africa"],
     "json_key": "(177, 23, 0)",
     "map_color": [177, 23, 0],
-    "state": "North West"
+    "state": "Gauteng"
   },
   "(178, 23, 0)": {
     "id": 6066,
@@ -143837,13 +143665,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Australia"],
     "json_key": "(185, 23, 0)",
     "map_color": [185, 23, 0],
     "state": "Queensland",
     "city": "Brisbane",
-    "victory_points": 3
+    "victory_points": 8
   },
   "(186, 23, 0)": {
     "id": 6074,
@@ -143891,7 +143719,7 @@
     "cores": ["Australia"],
     "json_key": "(188, 23, 0)",
     "map_color": [188, 23, 0],
-    "state": "Charleville"
+    "state": "Queensland"
   },
   "(189, 23, 0)": {
     "id": 6077,
@@ -143907,7 +143735,7 @@
     "cores": ["Australia"],
     "json_key": "(189, 23, 0)",
     "map_color": [189, 23, 0],
-    "state": "Charleville"
+    "state": "Queensland"
   },
   "(190, 23, 0)": {
     "id": 6078,
@@ -144020,7 +143848,7 @@
     "cores": ["Australia"],
     "json_key": "(196, 23, 0)",
     "map_color": [196, 23, 0],
-    "state": "Charleville"
+    "state": "Queensland"
   },
   "(197, 23, 0)": {
     "id": 6085,
@@ -144150,7 +143978,7 @@
     "cores": ["Australia"],
     "json_key": "(203, 23, 0)",
     "map_color": [203, 23, 0],
-    "state": "Geraldton"
+    "state": "Western Australia"
   },
   "(204, 23, 0)": {
     "id": 6092,
@@ -144184,7 +144012,7 @@
     "cores": ["Australia"],
     "json_key": "(204, 23, 0)",
     "map_color": [204, 23, 0],
-    "state": "Kalgoorlie"
+    "state": "Western Australia"
   },
   "(205, 23, 0)": {
     "id": 6093,
@@ -144266,7 +144094,7 @@
     "cores": ["Australia"],
     "json_key": "(208, 23, 0)",
     "map_color": [208, 23, 0],
-    "state": "Charleville"
+    "state": "Queensland"
   },
   "(209, 23, 0)": {
     "id": 6097,
@@ -144531,13 +144359,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Australia"],
     "json_key": "(216, 23, 0)",
     "map_color": [216, 23, 0],
-    "state": "Gold Coast",
-    "city": "Gold Coast",
-    "victory_points": 3
+    "state": "Queensland"
   },
   "(217, 23, 0)": {
     "id": 6105,
@@ -144691,7 +144517,7 @@
     "cores": ["Australia"],
     "json_key": "(221, 23, 0)",
     "map_color": [221, 23, 0],
-    "state": "Gold Coast"
+    "state": "Queensland"
   },
   "(222, 23, 0)": {
     "id": 6110,
@@ -144757,7 +144583,7 @@
     "cores": ["Australia"],
     "json_key": "(224, 23, 0)",
     "map_color": [224, 23, 0],
-    "state": "Gold Coast"
+    "state": "Queensland"
   },
   "(225, 23, 0)": {
     "id": 6113,
@@ -144773,7 +144599,7 @@
     "cores": ["Australia"],
     "json_key": "(225, 23, 0)",
     "map_color": [225, 23, 0],
-    "state": "Gold Coast"
+    "state": "Queensland"
   },
   "(226, 23, 0)": {
     "id": 6114,
@@ -144804,7 +144630,7 @@
     "cores": ["Australia"],
     "json_key": "(227, 23, 0)",
     "map_color": [227, 23, 0],
-    "state": "Mildura"
+    "state": "Melbourne"
   },
   "(228, 23, 0)": {
     "id": 6116,
@@ -145022,7 +144848,7 @@
     "cores": ["Australia"],
     "json_key": "(236, 23, 0)",
     "map_color": [236, 23, 0],
-    "state": "Dubbo"
+    "state": "New South Wales"
   },
   "(237, 23, 0)": {
     "id": 6125,
@@ -145038,7 +144864,7 @@
     "cores": ["Australia"],
     "json_key": "(237, 23, 0)",
     "map_color": [237, 23, 0],
-    "state": "Dubbo"
+    "state": "New South Wales"
   },
   "(238, 23, 0)": {
     "id": 6126,
@@ -145068,13 +144894,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Australia"],
     "json_key": "(238, 23, 0)",
     "map_color": [238, 23, 0],
-    "state": "Kalgoorlie",
-    "city": "Kalgoorlie",
-    "victory_points": 3
+    "state": "Western Australia"
   },
   "(239, 23, 0)": {
     "id": 6127,
@@ -145140,7 +144964,7 @@
     "cores": ["Australia"],
     "json_key": "(242, 23, 0)",
     "map_color": [242, 23, 0],
-    "state": "Dubbo"
+    "state": "New South Wales"
   },
   "(243, 23, 0)": {
     "id": 6131,
@@ -145224,7 +145048,7 @@
     "cores": ["Australia"],
     "json_key": "(247, 23, 0)",
     "map_color": [247, 23, 0],
-    "state": "Gold Coast"
+    "state": "Queensland"
   },
   "(248, 23, 0)": {
     "id": 6136,
@@ -145275,7 +145099,7 @@
     "cores": ["Australia"],
     "json_key": "(248, 23, 0)",
     "map_color": [248, 23, 0],
-    "state": "Kalgoorlie"
+    "state": "Western Australia"
   },
   "(249, 23, 0)": {
     "id": 6137,
@@ -145343,7 +145167,7 @@
     "cores": ["Australia"],
     "json_key": "(251, 23, 0)",
     "map_color": [251, 23, 0],
-    "state": "Mildura"
+    "state": "Melbourne"
   },
   "(252, 23, 0)": {
     "id": 6140,
@@ -145425,7 +145249,7 @@
     "cores": ["Australia"],
     "json_key": "(255, 23, 0)",
     "map_color": [255, 23, 0],
-    "state": "Gold Coast"
+    "state": "Queensland"
   },
   "(0, 24, 0)": {
     "id": 6144,
@@ -145491,7 +145315,7 @@
     "cores": ["Australia"],
     "json_key": "(2, 24, 0)",
     "map_color": [2, 24, 0],
-    "state": "Mildura"
+    "state": "Melbourne"
   },
   "(3, 24, 0)": {
     "id": 6147,
@@ -145507,7 +145331,7 @@
     "cores": ["Australia"],
     "json_key": "(3, 24, 0)",
     "map_color": [3, 24, 0],
-    "state": "Kalgoorlie"
+    "state": "Western Australia"
   },
   "(4, 24, 0)": {
     "id": 6148,
@@ -145625,7 +145449,7 @@
     "cores": ["Australia"],
     "json_key": "(7, 24, 0)",
     "map_color": [7, 24, 0],
-    "state": "Dubbo"
+    "state": "New South Wales"
   },
   "(8, 24, 0)": {
     "id": 6152,
@@ -145709,7 +145533,7 @@
     "cores": ["Australia"],
     "json_key": "(10, 24, 0)",
     "map_color": [10, 24, 0],
-    "state": "Dubbo"
+    "state": "New South Wales"
   },
   "(11, 24, 0)": {
     "id": 6155,
@@ -145725,7 +145549,7 @@
     "cores": ["Australia"],
     "json_key": "(11, 24, 0)",
     "map_color": [11, 24, 0],
-    "state": "Gold Coast"
+    "state": "Queensland"
   },
   "(12, 24, 0)": {
     "id": 6156,
@@ -145828,7 +145652,7 @@
     "cores": ["Australia"],
     "json_key": "(14, 24, 0)",
     "map_color": [14, 24, 0],
-    "state": "Kalgoorlie"
+    "state": "Western Australia"
   },
   "(15, 24, 0)": {
     "id": 6159,
@@ -145975,7 +145799,7 @@
     "cores": ["Australia"],
     "json_key": "(21, 24, 0)",
     "map_color": [21, 24, 0],
-    "state": "Dubbo"
+    "state": "New South Wales"
   },
   "(22, 24, 0)": {
     "id": 6166,
@@ -146107,7 +145931,7 @@
     "cores": ["Australia"],
     "json_key": "(28, 24, 0)",
     "map_color": [28, 24, 0],
-    "state": "Dubbo"
+    "state": "New South Wales"
   },
   "(29, 24, 0)": {
     "id": 6173,
@@ -146155,7 +145979,7 @@
     "cores": ["Australia"],
     "json_key": "(31, 24, 0)",
     "map_color": [31, 24, 0],
-    "state": "Gold Coast"
+    "state": "Queensland"
   },
   "(32, 24, 0)": {
     "id": 6176,
@@ -146221,7 +146045,7 @@
     "cores": ["Australia"],
     "json_key": "(34, 24, 0)",
     "map_color": [34, 24, 0],
-    "state": "Mildura"
+    "state": "Melbourne"
   },
   "(35, 24, 0)": {
     "id": 6179,
@@ -146237,7 +146061,7 @@
     "cores": ["Australia"],
     "json_key": "(35, 24, 0)",
     "map_color": [35, 24, 0],
-    "state": "Kalgoorlie"
+    "state": "Western Australia"
   },
   "(36, 24, 0)": {
     "id": 6180,
@@ -146271,7 +146095,7 @@
     "cores": ["Australia"],
     "json_key": "(37, 24, 0)",
     "map_color": [37, 24, 0],
-    "state": "Kalgoorlie"
+    "state": "Western Australia"
   },
   "(38, 24, 0)": {
     "id": 6182,
@@ -146439,7 +146263,7 @@
     "cores": ["Australia"],
     "json_key": "(42, 24, 0)",
     "map_color": [42, 24, 0],
-    "state": "Gold Coast"
+    "state": "Queensland"
   },
   "(43, 24, 0)": {
     "id": 6187,
@@ -146455,7 +146279,7 @@
     "cores": ["Australia"],
     "json_key": "(43, 24, 0)",
     "map_color": [43, 24, 0],
-    "state": "Kalgoorlie"
+    "state": "Western Australia"
   },
   "(44, 24, 0)": {
     "id": 6188,
@@ -146467,13 +146291,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Australia"],
     "json_key": "(44, 24, 0)",
     "map_color": [44, 24, 0],
     "state": "Western Australia",
     "city": "Perth",
-    "victory_points": 4
+    "victory_points": 9
   },
   "(45, 24, 0)": {
     "id": 6189,
@@ -146570,7 +146394,7 @@
     "cores": ["Australia"],
     "json_key": "(50, 24, 0)",
     "map_color": [50, 24, 0],
-    "state": "Albury"
+    "state": "New South Wales"
   },
   "(51, 24, 0)": {
     "id": 6195,
@@ -146654,9 +146478,7 @@
     "cores": ["Australia"],
     "json_key": "(53, 24, 0)",
     "map_color": [53, 24, 0],
-    "state": "Dubbo",
-    "city": "Dubbo",
-    "victory_points": 1
+    "state": "New South Wales"
   },
   "(54, 24, 0)": {
     "id": 6198,
@@ -146859,7 +146681,7 @@
     "cores": ["Australia"],
     "json_key": "(61, 24, 0)",
     "map_color": [61, 24, 0],
-    "state": "Albury"
+    "state": "New South Wales"
   },
   "(62, 24, 0)": {
     "id": 6206,
@@ -146909,7 +146731,7 @@
     "cores": ["Australia"],
     "json_key": "(64, 24, 0)",
     "map_color": [64, 24, 0],
-    "state": "Mildura"
+    "state": "Melbourne"
   },
   "(65, 24, 0)": {
     "id": 6209,
@@ -146972,13 +146794,11 @@
     ],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Australia"],
     "json_key": "(66, 24, 0)",
     "map_color": [66, 24, 0],
-    "state": "Mildura",
-    "city": "Mildura",
-    "victory_points": 3
+    "state": "Melbourne"
   },
   "(67, 24, 0)": {
     "id": 6211,
@@ -147179,7 +146999,7 @@
     "cores": ["Australia"],
     "json_key": "(73, 24, 0)",
     "map_color": [73, 24, 0],
-    "state": "Albury"
+    "state": "New South Wales"
   },
   "(74, 24, 0)": {
     "id": 6218,
@@ -147278,7 +147098,7 @@
     "cores": ["Australia"],
     "json_key": "(78, 24, 0)",
     "map_color": [78, 24, 0],
-    "state": "Albury"
+    "state": "New South Wales"
   },
   "(79, 24, 0)": {
     "id": 6223,
@@ -147326,7 +147146,7 @@
     "cores": ["Australia"],
     "json_key": "(81, 24, 0)",
     "map_color": [81, 24, 0],
-    "state": "Albury"
+    "state": "New South Wales"
   },
   "(82, 24, 0)": {
     "id": 6226,
@@ -147511,7 +147331,7 @@
     "cores": ["Australia"],
     "json_key": "(87, 24, 0)",
     "map_color": [87, 24, 0],
-    "state": "Mildura"
+    "state": "Melbourne"
   },
   "(88, 24, 0)": {
     "id": 6232,
@@ -147694,7 +147514,7 @@
     "cores": ["Australia"],
     "json_key": "(98, 24, 0)",
     "map_color": [98, 24, 0],
-    "state": "Albury"
+    "state": "New South Wales"
   },
   "(99, 24, 0)": {
     "id": 6243,
@@ -147828,7 +147648,7 @@
     "cores": ["Australia"],
     "json_key": "(103, 24, 0)",
     "map_color": [103, 24, 0],
-    "state": "Albury"
+    "state": "New South Wales"
   },
   "(104, 24, 0)": {
     "id": 6248,
@@ -148111,9 +147931,7 @@
     "cores": ["Australia"],
     "json_key": "(115, 24, 0)",
     "map_color": [115, 24, 0],
-    "state": "Albury",
-    "city": "Albury",
-    "victory_points": 2
+    "state": "New South Wales"
   },
   "(116, 24, 0)": {
     "id": 6260,
@@ -148147,7 +147965,7 @@
     "map_color": [117, 24, 0],
     "state": "New South Wales",
     "city": "Canberra",
-    "victory_points": 2
+    "victory_points": 5
   },
   "(118, 24, 0)": {
     "id": 6262,
@@ -148643,13 +148461,13 @@
     "units": [],
     "building_queue": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Australia"],
     "json_key": "(143, 24, 0)",
     "map_color": [143, 24, 0],
     "state": "Melbourne",
     "city": "Melbourne",
-    "victory_points": 5
+    "victory_points": 8
   },
   "(144, 24, 0)": {
     "id": 6288,
