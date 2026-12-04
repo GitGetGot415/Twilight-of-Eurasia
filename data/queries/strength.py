@@ -1,5 +1,7 @@
 """Military and economic strength, attacker ranking, and combat predictions."""
 
+from collections import Counter
+
 import data.constants as c
 from data.state_access import world_for, session_for
 from data.queries.diplomacy import are_at_war, get_enemies
@@ -193,11 +195,13 @@ def get_front_and_relief(units, count=None, terrain=None):
 
 
 def get_combat_predictions(context):
-    """Every battle the viewer may know of: [{"loc", "battle", "potential"}].
+    """Every battle the viewer may know of: [{"loc", "battle", "potential", "origin"}].
 
-    Land battles are fought across borders, where everybody can see them. At
-    sea, enemies sharing a province fight there; a sea province the viewer's
-    own ships are sailing into against enemies is a potential battle.
+    Land battles are fought across borders, where everybody can see them.
+    "origin" is the id of the province the most attackers come from, the main
+    direction of the attack. At sea, enemies sharing a province fight there; a
+    sea province the viewer's own ships are sailing into against enemies is a
+    potential battle. Sea battles have no origin.
     """
     from map_logic.system32 import combat_rules
 
@@ -234,7 +238,10 @@ def get_combat_predictions(context):
     for target, records in attacks.values():
         battle = combat_rules.land_battle(target, records, nation_data)
         if battle is not None:
-            predictions.append({"loc": target["id"], "battle": battle, "potential": False})
+            attackers_by_origin = Counter(origin["id"] for unit, origin in records
+                                          if unit.get("health", 0) > 0)
+            predictions.append({"loc": target["id"], "battle": battle, "potential": False,
+                                "origin": max(attackers_by_origin, key=attackers_by_origin.get)})
     for prov in world_state.map_data.values():
         if not queries.is_water_province(prov) or not (prov.get("units") or prov["id"] in sailing):
             continue
@@ -244,5 +251,6 @@ def get_combat_predictions(context):
         if potential:
             battle = combat_rules.sea_battle(prov, nation_data, units + sailing[prov["id"]])
         if battle is not None:
-            predictions.append({"loc": prov["id"], "battle": battle, "potential": potential})
+            predictions.append({"loc": prov["id"], "battle": battle, "potential": potential,
+                                "origin": None})
     return predictions

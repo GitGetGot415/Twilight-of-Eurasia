@@ -221,12 +221,15 @@ COMBAT_BUBBLE_ASSETS = {
 # so there is no separate square padding to make the clickable area larger than
 # the painted bubble.
 COMBAT_BUBBLE_ICON_SCALE = 1.2
-# Full battle display keeps the bubble readable while allowing the unit boxes
-# underneath it to remain visible.
-COMBAT_BUBBLE_FULL_ALPHA = 160
-# Predicted bubbles are lighter still, so they are easy to distinguish from an
-# active battle while retaining enough shape and color to be useful.
-COMBAT_BUBBLE_FULL_PREDICTION_ALPHA = 96
+# A land battle's bubble has a pointer under it, aimed from the main attacking
+# province at the defended one. Lengths are fractions of the bubble's radius,
+# measured from the bubble's edge in the pointer's direction, so every bubble
+# shape shows the same tip: how far the tip sticks out past the edge, how far
+# inside the edge the base sits, and half the base's width.
+COMBAT_BUBBLE_POINTER_TIP = 0.75
+COMBAT_BUBBLE_POINTER_BASE = 0.5
+COMBAT_BUBBLE_POINTER_HALF_WIDTH = 0.65
+COMBAT_BUBBLE_POINTER_OUTLINE_COLOR = (0, 0, 0)
 # Battles outside the player's own front still get a useful hint when the
 # province is fully visible.  Blend the expected capturer's country color with
 # grey so this remains distinct from the stronger green/red local outlook.
@@ -356,10 +359,24 @@ def combat_bubble_records(map_screen):
         category = (
             queries.get_combat_location_category(battle, player, nation_data)
             if information_available else queries.COMBAT_LOCATION_GENERIC)
+        # A land battle's bubble sits halfway between the main attacking
+        # province and the defended one, pointing at the defender. A sea
+        # battle's sits on the sea province, pointing nowhere.
+        center, direction = province["center"], None
+        origin = map_screen.world.id_to_province.get(prediction["origin"])
+        if origin is not None:
+            dx = province["center"][0] - origin["center"][0]
+            dy = province["center"][1] - origin["center"][1]
+            map_w = map_screen.world.map_w
+            if map_screen.world.loop_map and abs(dx) > map_w / 2:
+                dx -= math.copysign(map_w, dx)
+            center = (province["center"][0] - dx / 2, province["center"][1] - dy / 2)
+            direction = (dx, dy)
         records.append({
             "kind": "province",
             "province_id": province["id"],
-            "center": province["center"],
+            "center": center,
+            "direction": direction,
             "category": category,
             "winner_nation": winner_nation,
             "color": combat_outlook_color(
@@ -368,12 +385,12 @@ def combat_bubble_records(map_screen):
             "estimated_turns": combat_estimate["turns"],
             "information_available": information_available,
             "unit_ids": battle_unit_ids,
-            # Incoming attackers belong to the predicted fight, but are still
-            # physically on their origin tiles. In compact mode, only units
-            # currently on the battle tile are hidden under its bubble.
+            # In compact mode the ships of a sea battle are hidden under its
+            # bubble. A land battle's bubble sits on the border, covering
+            # neither side, so its units always stay visible.
             "hidden_unit_ids": (
                 battle_unit_ids & current_unit_ids
-                if actual_battle and c.BATTLE_DISPLAY_MODE == "COMPACT"
+                if actual_battle and direction is None and c.BATTLE_DISPLAY_MODE == "COMPACT"
                 else set()),
             "orders_province_id": province["id"],
         })
@@ -385,18 +402,50 @@ def combat_bubble_records(map_screen):
 
 def _combat_bubble_symbol(record, zoom):
     asset = COMBAT_BUBBLE_ASSETS[record["category"]]
-    alpha = _combat_bubble_alpha(record)
     return symbol_loader.get_symbol(asset, zoom * COMBAT_BUBBLE_ICON_SCALE,
-                                    color=record["color"], alpha=alpha)
+                                    color=record["color"])
 
 
-def _combat_bubble_alpha(record):
-    """Return the opacity for an active or predicted combat bubble."""
-    if c.BATTLE_DISPLAY_MODE == "COMPACT":
-        return 128 if record.get("potential") else 255
-    if record.get("potential"):
-        return COMBAT_BUBBLE_FULL_PREDICTION_ALPHA
-    return COMBAT_BUBBLE_FULL_ALPHA
+def _draw_combat_bubble_pointer(surface, rect, bubble, record, camera):
+    """Draw the triangle under a land battle's bubble, aimed at the defended province.
+
+    It takes the color at the bubble's center, so it matches the shaded art.
+    """
+    direction = record.get("direction")
+    if direction is None:
+        return
+    # On screen the map is squashed by the camera tilt, so the pointer is too.
+    dx, dy = direction[0], direction[1] * camera.tilt_factor
+    length = math.hypot(dx, dy)
+    if length == 0:
+        return
+    ux, uy = dx / length, dy / length
+    radius = min(rect.width, rect.height) / 2
+    local_center = (bubble.get_width() // 2, bubble.get_height() // 2)
+
+    # Walk out from the center to the last painted pixel of the bubble.
+    edge = 0
+    while True:
+        x = int(local_center[0] + ux * (edge + 1))
+        y = int(local_center[1] + uy * (edge + 1))
+        if not (0 <= x < bubble.get_width() and 0 <= y < bubble.get_height()
+                and bubble.get_at((x, y)).a):
+            break
+        edge += 1
+
+    cx, cy = rect.center
+
+    def point(along, across):
+        along = edge + along * radius
+        return (cx + ux * along - uy * across * radius,
+                cy + uy * along + ux * across * radius)
+
+    triangle = [point(COMBAT_BUBBLE_POINTER_TIP, 0),
+                point(-COMBAT_BUBBLE_POINTER_BASE, COMBAT_BUBBLE_POINTER_HALF_WIDTH),
+                point(-COMBAT_BUBBLE_POINTER_BASE, -COMBAT_BUBBLE_POINTER_HALF_WIDTH)]
+    pygame.draw.polygon(surface, bubble.get_at(local_center)[:3], triangle)
+    pygame.draw.polygon(surface, COMBAT_BUBBLE_POINTER_OUTLINE_COLOR, triangle,
+                        max(1, round(radius / 8)))
 
 
 def _draw_combat_bubble_turns(surface, rect, bubble, record, zoom):
@@ -425,10 +474,8 @@ def _draw_combat_bubble_turns(surface, rect, bubble, record, zoom):
             text, (max(1, int(text.get_width() * scale)),
                    max(1, int(text.get_height() * scale))))
 
-    alpha = _combat_bubble_alpha(record)
-    text.set_alpha(alpha)
     shadow = text.copy()
-    shadow.fill((0, 0, 0, alpha), special_flags=pygame.BLEND_RGBA_MULT)
+    shadow.fill((0, 0, 0, 255), special_flags=pygame.BLEND_RGBA_MULT)
 
     text_pos = text.get_rect(center=rect.center)
     shadow_pos = text_pos.move(1, 1)
@@ -499,6 +546,7 @@ def _draw_combat_bubble(surface, map_screen, record):
                 and -CULL_MARGIN < rect.centery < surface.get_height() + CULL_MARGIN):
             if _combat_bubble_is_hovered(map_screen, record):
                 bubble = _highlight_combat_bubble(bubble)
+            _draw_combat_bubble_pointer(surface, rect, bubble, record, map_screen.camera)
             surface.blit(bubble, rect)
             _draw_combat_bubble_turns(
                 surface, rect, bubble, record, map_screen.camera.zoom)

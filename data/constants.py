@@ -111,9 +111,10 @@ CHECKERBOARD_WATER = get_starting_value("settings_config.json", "checkerboard_wa
 DEFAULT_MAP_NAVIGATION_MODE = get_starting_value("settings_config.json", "map_navigation_mode")
 MAP_NAVIGATION_MODE = DEFAULT_MAP_NAVIGATION_MODE
 
-# How active battles are presented in the map's Units view.  COMPACT preserves
-# the original presentation, hiding units beneath an opaque combat bubble;
-# FULL leaves the units visible beneath a translucent bubble.
+# How active battles are presented in the map's Units view. Combat bubbles are
+# always opaque. COMPACT hides the ships of a sea battle beneath its bubble;
+# FULL leaves them visible. A land battle's bubble sits on the border between
+# the two sides, so its units are visible either way.
 DEFAULT_BATTLE_DISPLAY_MODE = get_starting_value("settings_config.json", "battle_display_mode")
 BATTLE_DISPLAY_MODE = DEFAULT_BATTLE_DISPLAY_MODE
 
