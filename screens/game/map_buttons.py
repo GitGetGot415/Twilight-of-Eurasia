@@ -690,8 +690,8 @@ def _update_system_menu(map_screen, has_player_country):
 
 
 def _update_unit_view_buttons(map_screen, is_thinking):
-    """Show or hide the unit filter controls. The open system menu covers them."""
-    unit_view_visible = not is_thinking and not map_screen.hide_hud and not map_screen.system_menu_open
+    """Show or hide the unit filter controls with the map HUD."""
+    unit_view_visible = not is_thinking and not map_screen.hide_hud
     if map_screen.unit_view_buttons:
         if map_screen.unit_view_animation_start is None:
             map_screen.unit_view_bar_progress = map_screen._unit_view_bar_target()
