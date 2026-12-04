@@ -4,10 +4,9 @@ screens/game/map.py builds these buttons with render_buttons and refreshes them 
 Callers reach these helpers through this module so a replaced helper applies to every caller.
 
 The arrangement follows HoI4: the flag in the top-left corner, resources and the
-clock in the top bar, a strip under it with the menu buttons and the national
-focus, the alerts in the middle under the top bar, map modes in the bottom-right
-corner, and a panel docked on the left for a selected province or country
-(ui/panels/dock.py).
+clock in the top bar, a strip under it with the menu buttons, the alerts in the
+middle under the top bar, map modes in the bottom-right corner, and a panel
+docked on the left for a selected province or country (ui/panels/dock.py).
 """
 from functools import lru_cache
 import os
@@ -37,8 +36,7 @@ from ui.widgets.ui_elements import Button, Slider
 # The clock's positions are in ui/bars/top_bar_text.py, the docked panel's in
 # ui/panels/dock.py.
 
-# --- Strips under the top bar: the menu row on the left, the alerts in the middle ---
-# They end where the docked panels start.
+# --- The strip under the top bar behind the menu row. It ends where the docked panels start. ---
 STRIP_TOP = c.TOP_UI_HEIGHT
 STRIP_HEIGHT = dock.TOP - c.TOP_UI_HEIGHT
 STRIP_PAD = 6
@@ -49,14 +47,6 @@ MENU_BUTTON_SIZE = (34, 34)
 MENU_ROW_Y = STRIP_TOP + (STRIP_HEIGHT - MENU_BUTTON_SIZE[1]) // 2
 MENU_BUTTON_GAP = 4
 MENU_ICON_SIZE = 24
-
-# --- National focus box, at the end of the menu row, with its progress bar under it ---
-FOCUS_BAR_HEIGHT = 3
-FOCUS_BAR_GAP = 2
-FOCUS_BOX_SIZE = (200, MENU_BUTTON_SIZE[1] - FOCUS_BAR_HEIGHT - FOCUS_BAR_GAP)
-FOCUS_BOX_GAP = 10
-FOCUS_BAR_BG = (30, 30, 30)
-FOCUS_BAR_COLOR = (90, 220, 90)
 
 # --- Alerts: centred under the top bar, each with a warning sign in its corner ---
 ALERT_BUTTON_SIZE = (32, 32)
@@ -137,19 +127,6 @@ def _fitted_icon(name, size):
     if scale < 1:
         return pygame.transform.scale_by(image, scale)
     return image
-
-
-class FocusBox(Button):
-    """The national focus at the end of the menu row, with a bar of its progress under it."""
-    progress = None
-
-    def draw(self, surface):
-        super().draw(surface)
-        if not self.visible or self.progress is None:
-            return
-        bar = pygame.Rect(self.rect.x, self.rect.bottom + FOCUS_BAR_GAP, self.rect.width, FOCUS_BAR_HEIGHT)
-        pygame.draw.rect(surface, FOCUS_BAR_BG, bar)
-        pygame.draw.rect(surface, FOCUS_BAR_COLOR, (bar.x, bar.y, round(bar.width * self.progress), bar.height))
 
 
 class AlertButton(Button):
@@ -244,11 +221,6 @@ def _build_menu_row(map_screen):
 
     def open_focus_tree():
         map_screen.change_state("FOCUS_TREE")
-
-    map_screen.btn_focus = FocusBox(MENU_ROW_X, MENU_ROW_Y, FOCUS_BOX_SIZE, "blue", "", open_focus_tree,
-                                    font_preset="tiny", sound_kind="paper")
-    map_screen.btn_focus.fit_text = True
-    map_screen.btn_focus.hover_hint = "National Focus"
 
     # As in HoI4, an alert shows only while there is something to do.
     alerts = (
@@ -639,8 +611,8 @@ def draw_bilateral_response_tooltip(map_screen, surface):
 
 
 def hud_row_buttons(map_screen):
-    """The buttons on the strips under the top bar: the menu row, the focus box and the alerts."""
-    return [*map_screen.menu_row_buttons, map_screen.btn_focus, *map_screen.alert_buttons]
+    """The buttons under the top bar: the menu row and the alerts."""
+    return [*map_screen.menu_row_buttons, *map_screen.alert_buttons]
 
 
 def hud_over_map_buttons(map_screen):
@@ -783,29 +755,9 @@ def select_unassigned_units(map_screen):
     map_screen.select_army(c.UNASSIGNED_ARMY_ID)
 
 
-def _update_focus_box(map_screen):
-    """The player's national focus: what it is and how far along, or red while none is picked."""
-    world = map_screen.world
-    player = map_screen.session.player_country
-    box = map_screen.btn_focus
-    tree = focus_trees.tree_for(world, player)
-    progress = focus_trees.progress_for(world, player)
-    active, queued = tree.get(progress.get("active")), tree.get(progress.get("queued"))
-    box.progress = None
-    if active:
-        days = progress.get("turns_remaining", 0)
-        box.apply_state(visible=True, enabled=True, color="blue",
-                        text=f"{active['name']}\n{days} day{'s' if days != 1 else ''} left")
-        box.progress = max(0.0, min(1.0, 1 - days / max(1, active.get("turns", 1))))
-    elif queued:
-        box.apply_state(visible=True, enabled=True, color="blue", text=f"{queued['name']}\nStarts tomorrow")
-    elif _alert_state(map_screen)["focus"]:
-        box.apply_state(visible=True, enabled=True, color="red", text="No Focus Selected")
-
-
 def _update_menu_row(map_screen):
-    """The menu row and focus box on the left strip and the alerts on the centre
-    strip under the top bar, closed up around hidden buttons."""
+    """The menu row on its strip and the alerts in the centre under the top bar,
+    closed up around hidden buttons."""
     country = map_screen.session.player_country
     is_spec = country == "Spectator"
     for button in map_screen.menu_row_buttons:
@@ -818,11 +770,6 @@ def _update_menu_row(map_screen):
             button.rect.x = x
             x += button.rect.width + MENU_BUTTON_GAP
     right = x - MENU_BUTTON_GAP
-    if not is_spec:
-        _update_focus_box(map_screen)
-    if map_screen.btn_focus.visible:
-        map_screen.btn_focus.rect.x = right + FOCUS_BOX_GAP
-        right = map_screen.btn_focus.rect.right
     map_screen.menu_row_rect = pygame.Rect(0, STRIP_TOP, right + STRIP_PAD, STRIP_HEIGHT)
 
     if is_spec:
@@ -837,15 +784,11 @@ def _update_menu_row(map_screen):
     map_screen.btn_military_alert.visible = bool(industry and industry["military"] > industry["assigned_military"])
     map_screen.btn_army_alert.visible = alerts["army"] is not None
     shown = [button for button in map_screen.alert_buttons if button.visible]
-    if not shown:
-        return
     width = len(shown) * ALERT_BUTTON_SIZE[0] + (len(shown) - 1) * ALERT_GAP
     x = (c.SCREEN_WIDTH - width) // 2
     for button in shown:
         button.rect.x = x
         x += ALERT_BUTTON_SIZE[0] + ALERT_GAP
-    map_screen.alert_row_rect = pygame.Rect((c.SCREEN_WIDTH - width) // 2 - STRIP_PAD, STRIP_TOP,
-                                            width + 2 * STRIP_PAD, STRIP_HEIGHT)
 
 
 def open_spectator_focus_tree(map_screen):
@@ -979,7 +922,6 @@ def update_button_states(map_screen):
         el.visible = False
     map_screen.system_menu_rect = system_menu_rect(map_screen)
     map_screen.menu_row_rect = None
-    map_screen.alert_row_rect = None
 
     if map_screen.session.selection_mode:
         _update_selection_mode_buttons(map_screen)

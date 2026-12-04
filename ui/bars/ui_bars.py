@@ -399,12 +399,10 @@ def draw_top_bar(surface, rect):
 def draw_ui_bars(map_screen, surface):
     # --- LAYER 4: UI BARS & HUD ---
     draw_top_bar(surface, map_screen.top_bar_rect)
-    # The strips under the top bar behind the menu row and the alerts. They
-    # stay with the top bar over Orders and the docked panels.
-    if not map_screen.session.selection_mode:
-        for rect in (map_screen.menu_row_rect, map_screen.alert_row_rect):
-            if rect is not None:
-                _draw_map_bar(surface, rect, "top")
+    # The strip under the top bar behind the menu row. It stays with the top
+    # bar over Orders and the docked panels.
+    if not map_screen.session.selection_mode and map_screen.menu_row_rect is not None:
+        _draw_map_bar(surface, map_screen.menu_row_rect, "top")
     draw_map_mode_bars(map_screen, surface)
     if (not map_screen.session.selection_mode and not map_screen.hide_hud
             and map_screen.system_menu_rect is not None):

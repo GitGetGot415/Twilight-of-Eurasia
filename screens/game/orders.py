@@ -166,7 +166,7 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         super().go_to(state)
 
     def _handle_map_hud_event(self, event):
-        """The map's flag, menu row, focus box, alerts and map modes, drawn over Orders.
+        """The map's flag, menu row, alerts and map modes, drawn over Orders.
 
         A button that asks for another screen opens it from Orders. Returns
         whether Orders is closing.

@@ -91,7 +91,6 @@ class Map(StateAccess, Screen):
     system_menu_open = False
     system_menu_rect = None
     menu_row_rect = None
-    alert_row_rect = None
     _hover_glow_scale_cache = None
     _badge_state_cache = None
     _province_sidebar = None
