@@ -15978,7 +15978,7 @@
     "cores": ["United Kingdom"],
     "json_key": "(238, 2, 0)",
     "map_color": [238, 2, 0],
-    "state": "North-Eastern United Kingdom 4"
+    "state": "Wales"
   },
   "(239, 2, 0)": {
     "id": 751,
@@ -16012,7 +16012,7 @@
     "cores": ["United Kingdom"],
     "json_key": "(239, 2, 0)",
     "map_color": [239, 2, 0],
-    "state": "North-Eastern United Kingdom 4"
+    "state": "Wales"
   },
   "(240, 2, 0)": {
     "id": 752,
@@ -17646,7 +17646,7 @@
     "cores": ["United Kingdom"],
     "json_key": "(53, 3, 0)",
     "map_color": [53, 3, 0],
-    "state": "North-Eastern United Kingdom 4"
+    "state": "Wales"
   },
   "(54, 3, 0)": {
     "id": 822,
@@ -18618,7 +18618,9 @@
     "cores": ["United Kingdom"],
     "json_key": "(91, 3, 0)",
     "map_color": [91, 3, 0],
-    "state": "Central United Kingdom"
+    "state": "Wales",
+    "city": "Cardiff",
+    "victory_points": 1
   },
   "(92, 3, 0)": {
     "id": 860,
@@ -18670,8 +18672,8 @@
     "json_key": "(92, 3, 0)",
     "map_color": [92, 3, 0],
     "state": "North-Eastern United Kingdom 4",
-    "city": "North-Eastern United Kingdom 4",
-    "victory_points": 10
+    "victory_points": 10,
+    "city": "North-Eastern United Kingdom 4"
   },
   "(93, 3, 0)": {
     "id": 861,
@@ -19404,7 +19406,7 @@
     "cores": ["United Kingdom"],
     "json_key": "(122, 3, 0)",
     "map_color": [122, 3, 0],
-    "state": "Central United Kingdom"
+    "state": "Wales"
   },
   "(123, 3, 0)": {
     "id": 891,
@@ -25920,7 +25922,7 @@
     "cores": ["France"],
     "json_key": "(137, 4, 0)",
     "map_color": [137, 4, 0],
-    "state": "Northern France"
+    "state": "Ile de France"
   },
   "(138, 4, 0)": {
     "id": 1162,
@@ -26594,7 +26596,7 @@
     "cores": ["France"],
     "json_key": "(159, 4, 0)",
     "map_color": [159, 4, 0],
-    "state": "Northern France"
+    "state": "Ile de France"
   },
   "(160, 4, 0)": {
     "id": 1184,
@@ -26792,7 +26794,7 @@
     "cores": ["France"],
     "json_key": "(169, 4, 0)",
     "map_color": [169, 4, 0],
-    "state": "Northern France"
+    "state": "Ile de France"
   },
   "(170, 4, 0)": {
     "id": 1194,
@@ -28483,7 +28485,9 @@
     "cores": ["France"],
     "json_key": "(248, 4, 0)",
     "map_color": [248, 4, 0],
-    "state": "Northern France 3"
+    "state": "Ile de France",
+    "city": "Paris",
+    "victory_points": 1
   },
   "(249, 4, 0)": {
     "id": 1273,
@@ -28924,7 +28928,7 @@
     "cores": ["France"],
     "json_key": "(16, 5, 0)",
     "map_color": [16, 5, 0],
-    "state": "North-Western France"
+    "state": "Brittany"
   },
   "(17, 5, 0)": {
     "id": 1297,
@@ -29307,7 +29311,7 @@
     "cores": ["France"],
     "json_key": "(29, 5, 0)",
     "map_color": [29, 5, 0],
-    "state": "Northern France 3"
+    "state": "Ile de France"
   },
   "(30, 5, 0)": {
     "id": 1310,
@@ -29523,7 +29527,7 @@
     "cores": ["France"],
     "json_key": "(39, 5, 0)",
     "map_color": [39, 5, 0],
-    "state": "North-Western France"
+    "state": "Brittany"
   },
   "(40, 5, 0)": {
     "id": 1320,
@@ -29591,7 +29595,9 @@
     "cores": ["France"],
     "json_key": "(40, 5, 0)",
     "map_color": [40, 5, 0],
-    "state": "North-Western France"
+    "state": "Brittany",
+    "city": "Rennes",
+    "victory_points": 1
   },
   "(41, 5, 0)": {
     "id": 1321,
@@ -29623,7 +29629,7 @@
     "cores": ["France"],
     "json_key": "(42, 5, 0)",
     "map_color": [42, 5, 0],
-    "state": "Northern France 3"
+    "state": "Ile de France"
   },
   "(43, 5, 0)": {
     "id": 1323,
@@ -31052,7 +31058,7 @@
     "cores": ["France"],
     "json_key": "(102, 5, 0)",
     "map_color": [102, 5, 0],
-    "state": "North-Western France"
+    "state": "Brittany"
   },
   "(103, 5, 0)": {
     "id": 1383,
