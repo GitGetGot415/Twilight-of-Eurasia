@@ -2,6 +2,7 @@
 
 import data.constants as c
 import itertools
+from data.state_access import world_for
 from data.queries.diplomacy import are_at_war, get_enemies
 from data import queries
 
@@ -11,18 +12,33 @@ def get_unit_combat_owner(unit):
     return unit.get("owner", "")
 
 
-def is_province_in_active_combat(province, nation_data):
-    """Returns True if ANY units from mutually hostile nations occupy this province."""
+def is_land_combatant(unit):
+    """Whether a unit fights in land battles: anything but a warship.
+
+    Read from the naval flag every map unit carries (queries.apply_library_stats).
+    """
+    return not unit.get("naval_unit") or unit.get("type", "").startswith("Convoy")
+
+
+def _enemies_share(province, nation_data):
+    """Whether units of nations at war with each other stand in this province."""
     units = province.get("units", [])
     if len(units) < 2:
         return False
-        
     owners_present = {get_unit_combat_owner(u) for u in units}
     owners_present.discard(None)
     owners_present.discard("")
     if len(owners_present) < 2:
         return False
     return any(are_at_war(o1, o2, nation_data) for o1, o2 in itertools.combinations(owners_present, 2))
+
+
+def is_province_in_active_combat(context, province):
+    """Whether a battle is fought for this province: land units attack it from a
+    neighbouring province, or enemies share it at sea."""
+    if queries.is_water_province(province):
+        return _enemies_share(province, world_for(context).nation_data)
+    return bool(queries.attackers_of(context, province))
 
 
 def is_nation_in_combat_here(nation, province, nation_data):
@@ -54,7 +70,7 @@ def is_unit_visible_to(unit, viewer_nation, province, nation_data):
     owner = unit.get("owner")
     if owner == viewer_nation or owner in queries.get_all_friendly_nations(viewer_nation, nation_data):
         return True
-    return queries.is_province_in_active_combat(province, nation_data)
+    return _enemies_share(province, nation_data)
 
 
 def filter_visible_units(units, viewer_nation, province, nation_data):

@@ -36,7 +36,7 @@ from data import queries
 from data.state_access import world_for, session_for
 from map_logic.actions import unit_actions
 from map_logic.ai import ai_tuning, ai_world
-from map_logic.system32 import combat_forecast, fronts
+from map_logic.system32 import combat_forecast, combat_rules, fronts
 
 #: An army attacks once its strength is this many times what faces it...
 AI_ATTACK_RATIO = 1.3
@@ -497,12 +497,11 @@ def _sail(context, index, country, enemies, trip, units):
 
 def _repair(context, country, units):
     """Badly wounded units out of combat repair where they stand, if they can there."""
-    nation_data = world_for(context).nation_data
     sites = {}
     for unit, province in units:
         if (unit.get("health", 0) <= 0 or _busy(unit)
                 or _health_fraction(unit) >= ai_tuning.AI_REPAIR_HEALTH_FRACTION
-                or queries.is_nation_in_combat_here(country, province, nation_data)):
+                or queries.is_province_in_active_combat(context, province)):
             continue
         if province["id"] not in sites:
             sites[province["id"]] = unit_actions.repair_site_error(context, country, province) is None
@@ -525,22 +524,18 @@ def repair_docked_warships(context, country, units):
 
 
 def tile_is_lost(context, country, province, friendly_nations):
-    """Whether the fight on this province is going against country, by the
-    shared battle forecast (combat_forecast) the map's battle bubbles use.
-    Only friendly units and the hostile units country can see are counted."""
-    nation_data = world_for(context).nation_data
-    ours = [unit for unit in province.get("units", ())
-            if unit.get("health", 0) > 0 and queries.get_unit_combat_owner(unit) in friendly_nations]
-    theirs = [unit for unit in queries.filter_visible_units(province.get("units", ()), country,
-                                                             province, nation_data)
-              if unit.get("health", 0) > 0
-              and queries.are_at_war(country, queries.get_unit_combat_owner(unit), nation_data)]
-    if not ours or not theirs:
+    """Whether the battle for this province is going against country, by the
+    shared battle forecast (combat_forecast) the map's battle bubbles use."""
+    battle = combat_rules.battle_at(context, province)
+    if battle is None:
         return False
-    outcome = combat_forecast.estimated_combat_outcome(
-        [ours, theirs], nation_data, province=province,
-        max_turns=ai_tuning.AI_RETREAT_FORECAST_TURNS)
-    return outcome["winner_side"] == 1
+    ours = next((index for index, side in enumerate(battle.sides)
+                 if any(nation in friendly_nations for nation in side.nations)), None)
+    if ours is None:
+        return False
+    outcome = combat_forecast.simulate_battle(
+        battle, world_for(context).nation_data, max_days=ai_tuning.AI_RETREAT_FORECAST_TURNS)
+    return outcome["winner_side"] == 1 - ours
 
 
 # --- Warships and units at sea -------------------------------------------------

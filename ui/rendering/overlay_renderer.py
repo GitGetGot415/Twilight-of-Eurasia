@@ -6,11 +6,7 @@ from data import queries
 from ui.rendering import map_utils, symbol_loader
 from ui.rendering.font_manager import fonts
 # The battle forecast is shared with the rule-based AI, so it lives in system32.
-# These names stay importable from here for the map, battle screen and tests.
-from map_logic.system32.combat_forecast import (
-    estimated_combat_outcome,
-    simulate_combat as _simulate_combat,
-)
+from map_logic.system32 import combat_forecast
 
 APPLY_TILT_TO_ARROWS = True # Whether the tilt compresses movement arrows
 APPLY_TILT_TO_STATUS_ICONS = True # Whether the tilt compresses training, disbanding, and construction icons
@@ -236,7 +232,6 @@ COMBAT_BUBBLE_FULL_PREDICTION_ALPHA = 96
 # grey so this remains distinct from the stronger green/red local outlook.
 COMBAT_BUBBLE_UNKNOWN_COLOR = (150, 150, 150)
 COMBAT_BUBBLE_OUTCOME_COLOR_SATURATION = 0.75
-_COMBAT_WINNER_UNSET = object()
 
 
 def _desaturated_country_color(color):
@@ -254,28 +249,15 @@ def _country_color(nation_data, nation):
     return tuple(max(0, min(255, int(channel))) for channel in color[:3])
 
 
-def _estimated_combat_winner(units, province, nation_data):
-    """Return the country expected to win the engagement."""
-    simulation = _simulate_combat(
-        [units], nation_data, province=province)
-    return simulation["winner_nation"]
-
-
-def combat_outlook_color(sides, nation_data, province=None,
-                         information_available=True, capture_owner=_COMBAT_WINNER_UNSET):
+def combat_outlook_color(winner_nation, nation_data, information_available=True):
     """Return the expected winner's muted country color or neutral grey.
 
     The color does not depend on whether the local player is involved. Every
-    informed battle uses the same forecast. Countries outside the battle cannot
-    become its predicted winner.
+    informed battle uses the same forecast (combat_forecast.simulate_battle).
     """
     if not information_available:
         return COMBAT_BUBBLE_UNKNOWN_COLOR
-    owner = (capture_owner if capture_owner is not _COMBAT_WINNER_UNSET else
-             _estimated_combat_winner(
-                 [unit for side in sides for unit in side], province,
-                 nation_data))
-    color = _country_color(nation_data, owner)
+    color = _country_color(nation_data, winner_nation)
     return (_desaturated_country_color(color)
             if color is not None else COMBAT_BUBBLE_UNKNOWN_COLOR)
 
@@ -358,26 +340,21 @@ def combat_bubble_records(map_screen):
     player = map_screen.session.player_country
     records = []
 
+    nation_data = map_screen.world.nation_data
     for prediction in queries.get_combat_predictions(map_screen):
         province = map_screen.world.id_to_province[prediction["loc"]]
         if not _combat_is_visible(map_screen, [province["id"]]):
             continue
-        sides = [[unit for units in prediction["forces"].values() for unit in units]]
+        battle = prediction["battle"]
         current_unit_ids = {id(unit) for unit in province.get("units", [])}
-        battle_unit_ids = {id(unit) for side in sides for unit in side}
-        # Fought inside the province, or across its border by attackers
-        # still standing next to it (hour_processor).
-        actual_battle = queries.is_province_in_active_combat(
-            province, map_screen.world.nation_data) or any(
-            id(unit) not in current_unit_ids and queries.unit_attacks_across(map_screen, unit, province)
-            for unit in sides[0])
-        combat_estimate = _simulate_combat(sides, map_screen.world.nation_data, province=province)
+        battle_unit_ids = {id(unit) for side in battle.sides for unit in side.front + side.reserve}
+        actual_battle = not prediction["potential"]
+        combat_estimate = combat_forecast.simulate_battle(battle, nation_data)
         information_available = _combat_information_available(
             map_screen, province["id"])
         winner_nation = combat_estimate["winner_nation"]
         category = (
-            queries.get_combat_location_category(
-                province, player, map_screen.world.nation_data, sides[0])
+            queries.get_combat_location_category(battle, player, nation_data)
             if information_available else queries.COMBAT_LOCATION_GENERIC)
         records.append({
             "kind": "province",
@@ -386,10 +363,7 @@ def combat_bubble_records(map_screen):
             "category": category,
             "winner_nation": winner_nation,
             "color": combat_outlook_color(
-                sides, map_screen.world.nation_data,
-                province=province,
-                information_available=information_available,
-                capture_owner=winner_nation),
+                winner_nation, nation_data, information_available=information_available),
             "potential": not actual_battle,
             "estimated_turns": combat_estimate["turns"],
             "information_available": information_available,
@@ -426,7 +400,7 @@ def _combat_bubble_alpha(record):
 
 
 def _draw_combat_bubble_turns(surface, rect, bubble, record, zoom):
-    """Draw the estimated remaining turns at the bubble's visual center."""
+    """Draw the estimated days left at the bubble's visual center."""
     turns = record.get("estimated_turns")
     label = ("?" if not record.get("information_available", True)
              else "?" if turns is None else str(max(0, int(turns))))

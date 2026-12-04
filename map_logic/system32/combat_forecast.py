@@ -1,103 +1,54 @@
-"""Non-mutating battle forecasts shared by the map, Manage Battle and the AI.
+"""Non-mutating battle forecasts shared by the map, the battle panel and the AI.
 
-The map's battle bubbles, the battle screen's outlook and the rule-based AI's
+The map's battle bubbles, the battle panel's outlook and the rule-based AI's
 retreat decision all ask the same question: who wins this fight, and how soon.
 They must get the same answer, so the simulation lives here rather than in a
 UI module the AI would otherwise have to import.
 """
 from data import queries
+from data.constants import MAX_ORG
 from map_logic.system32 import combat_processor, combat_rules
 
 
-def combat_winner_from_survivors(units, engaged):
-    """Rank surviving battle participants. Exclude countries that did not fight.
+def simulate_battle(battle, nation_data, max_days=100):
+    """Fight copies of a battle's units a whole day at a time, and say how it ends.
 
-    This deliberately does not consult province ownership.  Sea tiles do not
-    have an owner, and a land battle's likely winner is not necessarily the
-    country that currently owns the province.
+    A unit leaves the fight when it dies or its organization breaks, as it would
+    retreat or call off its attack (hour_processor); organization does not come
+    back during the forecast. The front lines are picked again every day, and
+    the defenders of a land battle keep their fort bonus.
+
+    Returns {"winner_side", "winner_nation", "turns"}: the index in battle.sides
+    of the side left standing, the nation of that side with the most health
+    left, and the days until then. All three are None when the fight stalls or
+    outlasts max_days. winner_side is also None when neither side is left.
     """
-    ranked = queries.rank_combat_nations_by_health([
-        unit for unit in units if queries.get_unit_combat_owner(unit) in engaged])
-    return ranked[0] if ranked else None
+    sides = [[dict(unit) for unit in side.front + side.reserve] for side in battle.sides]
+    province = battle.province
+    land = battle.width is not None
 
+    for day in range(max_days + 1):
+        sides = [[unit for unit in side if unit.get("health", 0) > 0 and unit.get("org", MAX_ORG) > 0]
+                 for side in sides]
+        live = [index for index, side in enumerate(sides) if side]
+        if len(live) < 2:
+            winner = live[0] if live else None
+            ranked = queries.rank_combat_nations_by_health(sides[winner]) if winner is not None else []
+            return {"winner_side": winner, "winner_nation": ranked[0] if ranked else None, "turns": day}
 
-def estimated_combat_outcome(sides, nation_data, province=None, max_turns=100):
-    """Estimate the winning side and future volleys for a battle.
+        current = combat_rules.Battle(province, battle.width, battle.directions,
+                                      tuple(combat_rules.make_side(side, battle.width) for side in sides))
+        defender_ids = {id(unit) for unit in current.sides[1].front} if land else set()
 
-    This is deliberately a small, non-mutating simulation of the resolver:
-    it rebuilds lanes after every simultaneous exchange, applies the same
-    grouped damage function, and includes a province's fort defense when one
-    is supplied.
+        def defense_bonus(unit):
+            if id(unit) not in defender_ids:
+                return 0
+            return queries.get_fort_defense_bonus(province, unit, nation_data, combat_active=True)
 
-    The returned ``winner_side`` is the index in ``sides`` and is ``None`` when
-    the current rules produce a stalemate, both sides survive without a hostile
-    lane, or the estimate would exceed the safety limit.  ``turns`` is the
-    number of future volleys until that result is reached.
-    ``winner_nation`` ranks surviving participants only after the battle ends.
-    It is ``None`` when no participant survives or the forecast cannot resolve combat.
-    """
-    return {key: value for key, value in simulate_combat(
-        sides, nation_data, province=province, max_turns=max_turns).items()
-        if key != "sides"}
-
-
-def simulate_combat(sides, nation_data, province=None, max_turns=100):
-    """Run the non-mutating combat estimate and retain its survivors."""
-    simulated_sides = [
-        [dict(unit) for unit in side if unit.get("health", 0) > 0]
-        for side in sides
-    ]
-    engaged = set()
-
-    def result(winner_side, turns):
-        winner_nation = (
-            combat_winner_from_survivors(
-                [unit for side in simulated_sides for unit in side], engaged)
-            if turns is not None else None)
-        return {"winner_side": winner_side, "winner_nation": winner_nation,
-                "turns": turns, "sides": simulated_sides}
-
-    def defense_bonus(unit):
-        if province is None:
-            return 0
-        return queries.get_fort_defense_bonus(
-            province, unit, nation_data, combat_active=True)
-
-    for turns in range(max_turns + 1):
-        battle = combat_rules.build_battle(
-            simulated_sides, nation_data,
-            terrain=province.get("terrain") if province is not None else None,
-            tiles=(province,) * len(simulated_sides) if province is not None else ())
-        engaged.update(battle.engaged)
-        if not battle.lanes:
-            live_side_indexes = [index for index, side in enumerate(simulated_sides)
-                                 if side]
-            winner_side = (live_side_indexes[0]
-                           if len(live_side_indexes) == 1 else None)
-            return result(winner_side, turns)
-
-        exchanges = list(combat_rules.exchange(battle, nation_data))
-        if not exchanges:
-            return result(None, None)
-
-        health_before = sum(
-            max(0, float(unit.get("health", 0)))
-            for side in simulated_sides for unit in side
-        )
+        exchanges = combat_rules.exchange(current, nation_data)
+        health_before = sum(unit.get("health", 0) for side in sides for unit in side)
         for targets, total_attack in exchanges:
-            combat_processor.apply_group_damage(
-                total_attack, targets, defense_bonus, nation_data=nation_data)
-
-        for index, side in enumerate(simulated_sides):
-            simulated_sides[index] = [
-                unit for unit in side if unit.get("health", 0) > 0
-            ]
-
-        health_after = sum(
-            max(0, float(unit.get("health", 0)))
-            for side in simulated_sides for unit in side
-        )
-        if health_after >= health_before:
-            return result(None, None)
-
-    return result(None, None)
+            combat_processor.apply_group_damage(total_attack, targets, defense_bonus, nation_data=nation_data)
+        if sum(unit.get("health", 0) for side in sides for unit in side) >= health_before:
+            break
+    return {"winner_side": None, "winner_nation": None, "turns": None}

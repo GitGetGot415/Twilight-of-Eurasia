@@ -1,6 +1,6 @@
 """Small inline national flags, for lists that name a nation on every row.
 
-The garrison list, the combat roster and the lane manager all want the same
+The garrison list, the combat roster and the battle panel all want the same
 thing: a country identified in eighteen pixels rather than eighteen characters,
 because "United Kingdom v Vichy France" does not fit in a column and
 "[flag] v [flag]" does.

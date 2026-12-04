@@ -827,7 +827,7 @@ class ProvinceProduction:
         return self.countries[owner]
 
     def output_multiplier(self, province):
-        if is_province_in_active_combat(province, self.nation_data):
+        if is_province_in_active_combat(self.context, province):
             return c.CONTESTED_PROVINCE_OUTPUT_MULTIPLIER
         return 1.0
 

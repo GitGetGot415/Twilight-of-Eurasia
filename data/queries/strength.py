@@ -118,7 +118,7 @@ def get_border_strength(nation_a, nation_b, map_data, id_to_province, nation_dat
                 # Gather all friendly units on this tile
                 friendly_units = [u for u in prov.get("units", []) if u.get("owner") in friendly_nations]
                 
-                # What this tile can actually bring to bear: a lane's front rank
+                # What this tile can actually bring to bear: a battle's front line
                 # and the relief wave behind it, best units first.
                 top_units = get_front_and_relief(
                     friendly_units, terrain=prov.get("terrain"))
@@ -161,27 +161,26 @@ def format_health_percent(unit):
 
 
 def get_top_attackers(units, count=None):
-    """The highest-attack units in a list, capped at a typical lane's front rank.
+    """The highest-attack units in a list, capped at a typical battle's front line.
 
     An ESTIMATE, for the AI and the UI. It is not what the resolver does and
     must never be used to decide a fight: how many of these units actually fire
-    depends on how many ways the tile splits into lanes, which only
-    combat_rules.build_battle can answer. This used to be the one place combat
-    width was applied, which is why the drift is worth naming here.
+    depends on the terrain and on how many provinces an attack comes from,
+    which only combat_rules.land_battle can answer.
     """
-    if count is None: count = c.LANE_SLOTS_TYPICAL
+    if count is None: count = c.COMBAT_WIDTH
     return sorted(units, key=lambda x: x.get("attack", c.DEFAULT_UNIT_ATK), reverse=True)[:count]
 
 
 def get_group_attack_sum(units, count=None):
-    """Combined attack of a typical front rank. An estimate -- see get_top_attackers."""
+    """Combined attack of a typical front line. An estimate -- see get_top_attackers."""
     return sum(u.get("attack", c.DEFAULT_UNIT_ATK) for u in get_top_attackers(units, count))
 
 
 def get_front_and_relief(units, count=None, terrain=None):
-    """The front rank plus one relief wave: what a tile is worth reinforcing to.
+    """The front line plus one relief wave: what a tile is worth reinforcing to.
 
-    Measuring a tile by its front rank alone undercounts it, since
+    Measuring a tile by its front line alone undercounts it, since
     the units behind the front are what replace it as it dies. Measuring by the
     whole stack overcounts it, since everything past the relief wave will not
     reach a slot before the tile resolves.
@@ -189,29 +188,24 @@ def get_front_and_relief(units, count=None, terrain=None):
     if count is None:
         from map_logic.system32 import combat_rules
 
-        slots = combat_rules.lane_slots(
-            1, combat_rules.combat_width_for_terrain(terrain))
-        count = int(slots * c.AI_RESERVE_DEPTH)
+        count = int(combat_rules.combat_width_for_terrain(terrain) * c.AI_RESERVE_DEPTH)
     return sorted(units, key=calculate_unit_strength, reverse=True)[:count]
 
 
 def get_combat_predictions(context):
-    """Generates predictions for province clashes: everyone in a province, and
-    everyone attacking into it."""
+    """Every battle the viewer may know of: [{"loc", "battle", "potential"}].
+
+    Land battles are fought across borders, where everybody can see them. At
+    sea, enemies sharing a province fight there; a sea province the viewer's
+    own ships are sailing into against enemies is a potential battle.
+    """
+    from map_logic.system32 import combat_rules
+
     world_state = world_for(context)
     session_state = session_for(context)
-    map_data = world_state.map_data
     nation_data = world_state.nation_data
-
     player_country = session_state.player_country
     is_spectator = player_country == "Spectator"
-    
-    predictions = []
-
-    # Only movement orders the player is allowed to know count. Faction and
-    # alliance membership does not disclose another nation's plans.
-    visible_to = None if is_spectator else {player_country}
-    viewer = None if is_spectator else player_country
 
     # Layers hidden submarines out of the bubble the same way the map/sidebar
     # do. Spectators and the editor keep the full, unfiltered truth.
@@ -220,47 +214,35 @@ def get_combat_predictions(context):
             return units
         return queries.filter_visible_units(units, player_country, prov, nation_data)
 
-    # 1. Incoming movements, for the province clashes below.
-    incoming = {}
-    for prov in map_data.values():
+    attacks, sailing = {}, {}
+    for prov in world_state.map_data.values():
         for u in prov.get("units", []):
             order = u.get("order")
             # Read once: the map draws while a day's thread changes routes.
-            first_step = order.get("path", [])[:1] if order and order.get("type") == "MOVE" else []
-            if first_step:
-                # Another nation's plans stay private, but an attack it is
-                # already fighting across a border is there for all to see.
-                target = world_state.id_to_province.get(first_step[0])
-                if (visible_to is not None and u.get("owner") not in visible_to
-                        and not (target and queries.unit_attacks_across(context, u, target))):
-                    continue
-                if not is_spectator and not queries.is_unit_visible_to(u, player_country, prov, nation_data):
-                    continue
-                incoming.setdefault(first_step[0], []).append((u, prov["id"]))
+            first_step = order.get("path", [])[:1] if isinstance(order, dict) and order.get("type") == "MOVE" else []
+            target = world_state.id_to_province.get(first_step[0]) if first_step else None
+            if target is None:
+                continue
+            if queries.unit_attacks_across(context, u, target):
+                attacks.setdefault(target["id"], (target, []))[1].append((u, prov))
+            elif (queries.is_water_province(target) and (is_spectator or u.get("owner") == player_country)
+                  and queries.is_unit_visible_to(u, player_country, prov, nation_data)):
+                # Only the viewer's own plans are known.
+                sailing.setdefault(target["id"], []).append(u)
 
-    # 2. Find Province Clashes (Static Defenders vs Incoming Attackers)
-    for prov in map_data.values():
-        prov_id = prov["id"]
-        defenders = sub_visible([unit for unit in prov.get("units", [])
-                                 if not ((visible_to is None or unit.get("owner") in visible_to)
-                                          and queries.warship_withdraws_to_sea(context, unit, prov, viewer=viewer))], prov)
-        attackers = [u for u, o in incoming.get(prov_id, [])]
-        
-        forces_by_owner = {}
-        for u in defenders + attackers:
-            forces_by_owner.setdefault(u["owner"], []).append(u)
-            
-        all_forces = defenders + attackers
-        clash = any(
-            are_at_war(get_unit_combat_owner(first),
-                       get_unit_combat_owner(second), nation_data)
-            for index, first in enumerate(all_forces)
-            for second in all_forces[index + 1:])
-        if clash:
-            predictions.append({
-                "type": "province",
-                "loc": prov_id,
-                "forces": forces_by_owner
-            })
-            
+    predictions = []
+    for target, records in attacks.values():
+        battle = combat_rules.land_battle(target, records, nation_data)
+        if battle is not None:
+            predictions.append({"loc": target["id"], "battle": battle, "potential": False})
+    for prov in world_state.map_data.values():
+        if not queries.is_water_province(prov) or not (prov.get("units") or prov["id"] in sailing):
+            continue
+        units = sub_visible(prov.get("units", []), prov)
+        battle = combat_rules.sea_battle(prov, nation_data, units)
+        potential = battle is None and prov["id"] in sailing
+        if potential:
+            battle = combat_rules.sea_battle(prov, nation_data, units + sailing[prov["id"]])
+        if battle is not None:
+            predictions.append({"loc": prov["id"], "battle": battle, "potential": potential})
     return predictions

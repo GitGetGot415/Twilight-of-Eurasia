@@ -192,8 +192,6 @@ def _edit_tile_units(context, _actor, province, source_country, unit_type, quant
         for unit in selected:
             queries.set_unit_owner(unit, country, context=context)
             unit["order"] = {}
-            for field in ("lane_target", "combat_stance"):
-                unit.pop(field, None)
     queries.normalize_armies(world.nation_data, world.map_data)
     return ""
 

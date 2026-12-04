@@ -11,13 +11,10 @@ AI_RESEARCH_FUNDING_RATE = 0.10
 # ==========================================
 # AI UNIT VALUATION (map_logic/ai/ai_unit_eval.py)
 # ==========================================
-# Same "wounded" line, spent on repairing instead of rotating: below this share
-# of health and out of combat, an AI unit repairs where it stands when it can --
-# see ai_armies._repair. Matches AI_ROTATE_HEALTH_FRACTION by
-# default since it is the same judgement (a unit this hurt deals reduced
-# damage -- see combat_rules.health_damage_multiplier -- and is worth less in a
-# fight than it would be back at full health), kept as its own constant so the
-# two can be tuned apart.
+# Below this share of health and out of combat, an AI unit repairs where it
+# stands when it can -- see ai_armies._repair. A unit this hurt deals reduced
+# damage (see combat_rules.health_damage_multiplier) and is worth less in a
+# fight than it would be back at full health.
 AI_REPAIR_HEALTH_FRACTION = 0.4
 
 # The same judgement made for a warship docked in peacetime at a port it can be
@@ -27,27 +24,27 @@ AI_REPAIR_ON_SITE_FRACTION = 0.8
 
 # How many exchanges ahead the AI looks when deciding a battle is lost (see
 # ai_armies.tile_is_lost), which makes construction refund the queues on a tile
-# about to fall. The forecast is the shared one Manage Battle shows. Longer
+# about to fall. The forecast is the shared one the battle panel shows. Longer
 # sees a slow defeat sooner but also gives up fights reinforcements could still
 # have turned.
 AI_RETREAT_FORECAST_TURNS = 3
 
 # What a unit contributes, given how combat actually resolves:
-#  - only a lane's front rank deals damage -- LANE_SLOTS_TYPICAL of them in an
-#    ordinary one-enemy fight -- so offence is raw attack
-#  - incoming damage is split across the enemy front IN THAT LANE, then each
+#  - only a battle's front line deals damage -- COMBAT_WIDTH of them in an
+#    ordinary battle -- so offence is raw attack
+#  - incoming damage is split across the enemy front line, then each
 #    subtracts its own defense flat, so a cheap high-defense body is worth far
 #    more than its stats suggest
 # Offense and durability each count once, measured against the mean of the
 # units on offer. The weights below are relative to that.
-# Flat, not scaled by health: damage is divided by the number of defenders in the
-# lane, so every body in the front rank thins the volley for that rank by the
+# Flat, not scaled by health: damage is divided by the number of units in the
+# enemy front line, so every body in the front line thins the volley for that line by the
 # same amount whatever it is made of. A body PAST the front thins nothing at all
 # -- that is what AI_RESERVE_DEPTH is for, and why this is no longer a reason to
 # buy bodies without limit. Its real effect is to make cheap units better value
 # per point of pain, up to the depth the tile can use.
 AI_W_SOAK = 0.35
-AI_W_BOMBARD = 0.6      # bombardment sits outside every lane and takes no return fire
+AI_W_BOMBARD = 0.6      # bombardment reaches past the front line and takes no return fire
 
 # Floor on the damage a unit takes, as a fraction of its share of the volley.
 # Without it, defense >= share divides by zero and an unkillable unit scores
@@ -71,7 +68,7 @@ AI_MIN_RESOURCE_SLACK = 0.05
 AI_ROLE_DIMINISH = 0.35
 
 # How much to spend on depth versus firepower, as a ratio of resources -- NOT of
-# unit counts. Only a lane's front rank fires, so the assault target is a count
+# unit counts. Only a battle's front line fires, so the assault target is a count
 # the combat rules hand us directly; bodies then get a comparable share of the
 # budget, which at 1.0 means "about as much again".
 #
@@ -80,16 +77,16 @@ AI_ROLE_DIMINISH = 0.35
 # committed 90% of the budget to armour and produced an army that lost to every
 # mixed composition in a round-robin under the real combat rules.
 #
-# 2.0 was picked by measurement under the model the lane system replaced, where
+# 2.0 was picked by measurement under the model front lines replaced, where
 # an extra body always thinned somebody's volley and depth therefore had
 # unbounded if diminishing value. It does not any more: useful line bodies are
-# LANE_SLOTS_TYPICAL x frontline x (AI_RESERVE_DEPTH - 1), which at depth 2.0 is
+# COMBAT_WIDTH x frontline x (AI_RESERVE_DEPTH - 1), which at depth 2.0 is
 # the same count as the assault target, and a 1:1 spend split is what that
 # implies. That is a derivation, not a measurement -- the harness the old number
 # came from was run offline and does not exist in tests/.
 AI_LINE_SPEND_RATIO = 1.0
 # Guns went from support to the only thing that reaches a reserve, and deep
-# reserve stacks are the formation the lane model encourages.
+# reserve stacks are the formation front lines encourage.
 AI_BOMBARD_SPEND_RATIO = 0.25
 AI_MIN_ROLE_TARGET = 2.0    # even a landlocked one-province nation wants a couple of each
 

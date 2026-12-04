@@ -142,88 +142,40 @@ def process_bombardments(context):
         unit["order"] = {"type": "MOVE", "path": []}
 
 def process_combat(context, provinces, scale=1.0):
-    """Fights everyone sharing a province, lane by lane, for `scale` of a day.
+    """Fights the enemies sharing a sea province, for `scale` of a day.
 
-    The tile splits into duels -- one per pair of hostile powers standing on it
-    -- and terrain-adjusted combat-width front slots are divided among them.
-    Each side of a lane fires the attack of its front rank, split across the
-    *opposing front rank in that lane* and nothing else. Damage never crosses a
-    lane boundary, so an ally fighting its own enemy beside you takes none of
-    your fire and none of your enemy's.
-
-    Units past a lane's allowance are in reserve: they deal no damage and take
-    none. Depth stopped being a way to thin somebody else's volley -- the
-    divisor is the front, not the stack -- and became a queue of replacements
-    for the units in front of them. Bombardment is what reaches them.
-
-    A nation on the tile with nobody to fight -- passing through on military
-    access, or at war with somebody who is not standing here -- takes no part.
-    Not just no damage: its convoys stay loaded, its orders survive, and its
-    ships are not scuttled by other people's war.
+    Every ship and convoy there fires at the enemies it is at war with
+    (combat_rules.sea_battle); there is no width at sea. A nation here with
+    nobody to fight takes no part. A unit still facing an enemy afterwards
+    loses its route: it is pinned by the fight. Land battles are fought across
+    borders instead (hour_processor).
 
     Looks only at provinces, which must hold every province with units.
     Returns whether any province had a fight.
     """
     world_state = world_for(context)
+    nation_data = world_state.nation_data
     fought = False
     for province in provinces:
-        units = province.get("units", [])
-        if not queries.is_province_in_active_combat(province, world_state.nation_data):
+        if not queries.is_water_province(province):
             continue
-
+        battle = combat_rules.sea_battle(province, nation_data)
+        if battle is None:
+            continue
         fought = True
-        is_land = not queries.is_water_province(province)
-
-        battle = combat_rules.build_battle(
-            [units], world_state.nation_data, terrain=province.get("terrain"), tiles=(province,))
-        fighters = set(battle.engaged)
-
-        # Unpack Convoys Caught on Land -- only the ones in the battle.
-        if is_land:
-            for u in units:
-                if queries.get_unit_combat_owner(u) in fighters and u.get("type", "").startswith("Convoy"):
-                    queries.revert_transport(u, context=context)
-
         # Every volley is measured before any of it lands, so the fight is
-        # simultaneous: a nation wiped out this turn still fires this turn, and
-        # nobody's share depends on who happened to be resolved first.
-        for targets, total_atk in combat_rules.exchange(battle, world_state.nation_data):
-            apply_group_damage(
-                total_atk,
-                targets,
-                lambda unit, province=province: queries.get_fort_defense_bonus(
-                    province, unit, world_state.nation_data, combat_active=True),
-                nation_data=world_state.nation_data, scale=scale)
+        # simultaneous.
+        for targets, total_atk in combat_rules.exchange(battle, nation_data):
+            apply_group_damage(total_atk, targets, nation_data=nation_data, scale=scale)
 
-        # Remove dead units (HP <= 0) BEFORE checking if we should wipe paths
-        surviving_units = [u for u in units if u.get("health", 0) > 0]
-        province["units"] = surviving_units
-
-        # Wipe queues and destroy misplaced naval units ONLY if combat is still ongoing
-        if battle.lanes:
-            # Pinned by its OWN enemies, not by anyone else's. The tile-wide test
-            # that used to sit here froze a bystander in place because two other
-            # countries were shooting at each other around it. Read after the
-            # dead are cleared, so a side that wiped its enemy out is free again.
-            still_fighting = {
-                owner for owner in fighters
-                if queries.is_nation_in_combat_here(owner, province, world_state.nation_data)
-            }
-
-            for u in surviving_units:
-                if queries.get_unit_combat_owner(u) not in fighters:
-                    continue
-
-                if queries.get_unit_combat_owner(u) in still_fighting:
-                    if "order" in u and "path" in u["order"]:
+        province["units"] = [u for u in province.get("units", []) if u.get("health", 0) > 0]
+        # Read after the dead are cleared, so a side that sank its enemy is free again.
+        for nation in combat_rules.engaged(battle):
+            if queries.is_nation_in_combat_here(nation, province, nation_data):
+                for u in province["units"]:
+                    if (queries.get_unit_combat_owner(u) == nation
+                            and isinstance(u.get("order"), dict) and "path" in u["order"]):
                         u["order"]["path"] = []
-
-                # Immediately destroy warships caught in land combat
-                if is_land and queries.is_warship(u.get("type", ""), context=context):
-                    u["health"] = 0
-
-            # Filter dead ships out
-            province["units"] = [u for u in surviving_units if u.get("health", 0) > 0]
     return fought
 
 def check_for_post_combat_captures(context):
@@ -238,7 +190,9 @@ def check_for_post_combat_captures(context):
         if current_owner == turn_start_owner and all(
                 queries.get_unit_combat_owner(unit) == current_owner for unit in province["units"]):
             continue
-        units = province["units"]
+        units = [u for u in province["units"] if queries.is_land_combatant(u)]
+        if not units:
+            continue
 
         # Get a list of unique owners of units currently in the tile
         unit_owners = list(set(queries.get_unit_combat_owner(u) for u in units))
@@ -308,16 +262,6 @@ def check_for_post_combat_captures(context):
                 # faction core transfer stuff
                 true_owner = queries.get_faction_core_transfer_target(capturer, province, world_state.nation_data)
                 ownership.conquer_province(context, province, true_owner)
-
-            # Scuttle ships if an enemy takes the tile they are on
-            is_land = not queries.is_water_province(province)
-            if is_land:
-                for u in units:
-                    if queries.is_warship(u.get("type", ""), context=context):
-                        # Use capturer instead of true_owner here so ships are correctly scuttled even if core transferred
-                        if queries.is_hostile_territory(capturer, u["owner"], world_state.nation_data):
-                            u["health"] = 0
-                province["units"] = [u for u in province["units"] if u.get("health", 0) > 0]
         else:
             # If no capturer (e.g., bounce tiebreaker triggered), revert any order-of-execution captures
             if current_owner != turn_start_owner:

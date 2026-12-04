@@ -2,17 +2,19 @@
 
 A unit with a MOVE order walks toward the first province of its path, and
 reaches it after 24 / speed hours ("move_target" and "move_progress" on the
-unit). A land unit whose next province holds enemy units does not walk in: it
-attacks across the border from where it stands, and the battle goes on hour by
-hour, each hour doing a twenty-fourth of a day's damage and taking organization
-with it (combat_processor.lose_org). A defender whose organization breaks
-retreats to a neighbouring province its side can hold, or is destroyed when it
-has none; an attacker whose organization breaks calls the attack off. Once the
-province is empty the attackers walk in and take it.
+unit). A land unit whose next province holds enemy land units does not walk in:
+it attacks across the border from where it stands. Every unit attacking one
+province fights every land unit in it at war with them, in one battle
+(combat_rules.land_battle), and the battle goes on hour by hour, each hour doing
+a twenty-fourth of a day's damage and taking organization with it
+(combat_processor.lose_org). A defender whose organization breaks retreats to a
+neighbouring province its side can hold, or is destroyed when it has none; an
+attacker whose organization breaks calls the attack off. Once the province holds
+no enemy land units the attackers walk in and take it.
 
-Enemies that end up in the same province (ships at sea, or two armies reaching
-an empty province in the same hour) fight there, as combat_processor.process_combat
-always did, and a broken land unit among them retreats the same way.
+Land units never share a province with an enemy (movement_processor.arrive and
+movement_processor.separate_enemies). Ships fight only at sea, where enemies in
+the same province fight there (combat_processor.process_combat).
 """
 
 from data.state_access import world_for
@@ -58,7 +60,7 @@ def _orders(context, provinces):
 def _enemies_in(unit, province, nation_data):
     side = queries.get_unit_combat_owner(unit)
     return [other for other in province.get("units", [])
-            if other.get("health", 0) > 0
+            if other.get("health", 0) > 0 and queries.is_land_combatant(other)
             and queries.are_at_war(side, queries.get_unit_combat_owner(other), nation_data)]
 
 
@@ -94,22 +96,11 @@ def _retreat(context, unit, province):
     best[1].setdefault("units", []).append(unit)
 
 
-def _fight_border_battle(context, target, attackers):
-    """One hour of attackers in neighbouring provinces against the enemies holding target."""
+def _fight_land_battle(context, battle):
+    """One hour of a land battle."""
     nation_data = world_for(context).nation_data
-    defenders = [unit for unit in target.get("units", [])
-                 if unit.get("health", 0) > 0
-                 and any(queries.are_at_war(queries.get_unit_combat_owner(unit),
-                                            queries.get_unit_combat_owner(attacker), nation_data)
-                         for attacker in attackers)]
-    if not defenders:
-        return defenders
-    for unit in defenders:
-        if unit.get("type", "").startswith("Convoy"):
-            queries.revert_transport(unit, context=context)
-    battle = combat_rules.build_battle([defenders, attackers], nation_data,
-                                       terrain=target.get("terrain"), tiles=(target, target))
-    defender_ids = {id(unit) for unit in defenders}
+    target = battle.province
+    defender_ids = {id(unit) for unit in battle.sides[1].front}
 
     def fort_bonus(unit):
         if id(unit) not in defender_ids:
@@ -120,16 +111,17 @@ def _fight_border_battle(context, target, attackers):
     for targets, total_atk in combat_rules.exchange(battle, nation_data):
         combat_processor.apply_group_damage(total_atk, targets, fort_bonus,
                                             nation_data=nation_data, scale=HOUR)
-    return defenders
 
 
 def process_battles(context):
-    """An hour of every battle: across borders, then inside provinces, then
+    """An hour of every battle: across borders on land, then at sea, then
     retreats. True when there was any battle."""
     world_state = world_for(context)
     nation_data = world_state.nation_data
-    # Battles move no unit until the retreats at the end.
     occupied = _occupied(world_state)
+    if movement_processor.separate_enemies(context, occupied):
+        occupied = _occupied(world_state)
+    # Battles move no unit until the retreats at the end.
     org_before = {id(unit): unit.get("org", MAX_ORG)
                   for province in occupied for unit in province["units"]}
 
@@ -145,9 +137,17 @@ def process_battles(context):
 
     attacking, defending = set(), set()
     for target, records in attacks.values():
-        attackers = [unit for unit, _province in records]
-        attacking.update(id(unit) for unit in attackers)
-        defending.update(id(unit) for unit in _fight_border_battle(context, target, attackers))
+        defenders = combat_rules.land_defenders(target, [unit for unit, _province in records], nation_data)
+        for unit in defenders:
+            # A convoy caught in port fights as the unit it carries.
+            if unit.get("type", "").startswith("Convoy"):
+                queries.revert_transport(unit, context=context)
+        battle = combat_rules.land_battle(target, records, nation_data, defenders)
+        if battle is None:
+            continue
+        attacking.update(id(unit) for unit, _province in records)
+        defending.update(id(unit) for unit in battle.sides[1].front + battle.sides[1].reserve)
+        _fight_land_battle(context, battle)
     fought = combat_processor.process_combat(context, occupied, scale=HOUR)
 
     # Read every broken unit before moving any, so a retreat is not judged twice.
@@ -159,7 +159,7 @@ def process_battles(context):
             broken.extend((unit, province) for unit in units
                           if unit.get("org", MAX_ORG) <= 0)
     for unit, province in broken:
-        if id(unit) in defending or _enemies_in(unit, province, nation_data):
+        if id(unit) in defending:
             _retreat(context, unit, province)
         elif id(unit) in attacking:
             _call_off(unit)

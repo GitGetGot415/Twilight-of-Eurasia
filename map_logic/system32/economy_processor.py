@@ -51,7 +51,7 @@ def process_queues(context):
         if ai_disabled and current_owner != session_state.human_country:
             continue
 
-        in_combat = queries.is_province_in_active_combat(province, world_state.nation_data)
+        in_combat = queries.is_province_in_active_combat(context, province)
         
         # --- BUILDING QUEUE ---
         b_queue = province.get("building_queue", [])

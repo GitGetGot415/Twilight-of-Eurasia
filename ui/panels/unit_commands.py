@@ -182,17 +182,6 @@ class UnitCommandControls:
 
     def on_enter(self, app, previous):
         game_map = app.states["MAP"]
-        if (previous is app.states["BATTLE_EDITOR"]
-                and previous.overview is self.battle_screen
-                and self.battle_screen is not None
-                and previous.player == game_map.session.player_country
-                and previous.opened_turn == game_map.world.time_manager.total_turns):
-            # Returning from the full-screen editor keeps the existing Orders
-            # workspace, selected units, scroll position, and battle panel.
-            self.target_province = self.battle_screen.province
-            self.refresh_ui()
-            self.battle_screen.refresh_ui()
-            return
         if game_map.selected_province:
             self.start_with_province(game_map.selected_province, game_map)
 
@@ -204,8 +193,7 @@ class UnitCommandControls:
         """Opens the battle inspector beside Orders without leaving it."""
         if not self.map_screen or not self.target_province:
             return
-        if not queries.is_province_in_active_combat(
-                self.target_province, self.map_screen.world.nation_data):
+        if not queries.is_province_in_active_combat(self.map_screen, self.target_province):
             self.refresh_ui()
             return
         self.open_battle_panel()
@@ -214,7 +202,7 @@ class UnitCommandControls:
         """The clear right-hand space beside Orders while a battle is open."""
         x = self.panel_rect.right + BATTLE_PANEL_GAP
         width = c.SCREEN_WIDTH - BATTLE_PANEL_RIGHT_MARGIN - x
-        # A battle inspector needs room for its lane rows even when Orders is
+        # A battle inspector needs room for its unit rows even when Orders is
         # currently compact because the selected roster is short.
         return pygame.Rect(x, self.panel_rect.y, max(1, width), PANEL_HEIGHT)
 
@@ -222,8 +210,7 @@ class UnitCommandControls:
         """Creates the optional in-Orders battle panel for this province."""
         if not self.map_screen or not self.target_province:
             return
-        if not queries.is_province_in_active_combat(
-                self.target_province, self.map_screen.world.nation_data):
+        if not queries.is_province_in_active_combat(self.map_screen, self.target_province):
             self.refresh_ui()
             return
         if self.battle_screen is None:
@@ -619,7 +606,7 @@ class UnitCommandControls:
                     self.map_screen._ignore_left_until_release = False
                 continue
             # Battle is a child pane, not a modal stacked over Orders. Route
-            # events in its rectangle first so its lane rows and scrollbars
+            # events in its rectangle first so its scrollbars
             # remain interactive while the left Orders panel stays live.
             if self.battle_screen is not None and event.type in (
                     pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP,
@@ -1033,8 +1020,7 @@ class UnitCommandControls:
                 and self._presentation_state != self._current_presentation_state()):
             self.refresh_ui()
         if self.battle_screen is not None:
-            if not queries.is_province_in_active_combat(
-                    self.target_province, self.map_screen.world.nation_data):
+            if not queries.is_province_in_active_combat(self.map_screen, self.target_province):
                 self.battle_screen = None
             else:
                 self.battle_screen.update()

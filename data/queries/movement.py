@@ -5,7 +5,7 @@ import data.constants as c
 from data.state_access import world_for
 from data.queries.geometry import is_water_province
 from data.queries.unit_info import is_naval_unit
-from data.queries.combat_state import get_unit_combat_owner, is_hostile_territory
+from data.queries.combat_state import get_unit_combat_owner, is_hostile_territory, is_land_combatant
 from data.queries.diplomacy import are_at_war
 from data.queries.factions import friendly_nations_view
 from data.queries.movement_access import can_convoy_enter, can_land_units_enter, can_ships_enter
@@ -70,14 +70,37 @@ def ground_move_records(context, records=None, *, step=0):
 
 
 def unit_attacks_across(context, unit, target):
-    """Whether a unit's step into target attacks enemies holding it on land.
+    """Whether a unit's step into target attacks enemy land units holding it.
     The unit then fights from where it stands instead of walking in
-    (map_logic/system32/hour_processor.py)."""
+    (map_logic/system32/hour_processor.py). Warships never attack land."""
+    if is_water_province(target) or not is_land_combatant(unit):
+        return False
     nation_data = world_for(context).nation_data
     side = get_unit_combat_owner(unit)
-    return (not is_water_province(target)
-            and any(other.get("health", 0) > 0 and are_at_war(side, get_unit_combat_owner(other), nation_data)
-                    for other in target.get("units", [])))
+    return any(other.get("health", 0) > 0 and is_land_combatant(other)
+               and are_at_war(side, get_unit_combat_owner(other), nation_data)
+               for other in target.get("units", []))
+
+
+def attackers_of(context, province):
+    """[(unit, origin province)] for every land unit attacking province from a neighbouring one."""
+    if is_water_province(province) or not province.get("units"):
+        return []
+    world = world_for(context)
+    province_id = province["id"]
+    records = []
+    for neighbor_id in province.get("neighbors", []):
+        origin = world.id_to_province.get(neighbor_id)
+        if origin is None:
+            continue
+        for unit in origin.get("units", []):
+            order = unit.get("order")
+            # Read once: the map draws while a day's thread changes routes.
+            first_step = order.get("path", [])[:1] if isinstance(order, dict) and order.get("type") == "MOVE" else []
+            if (first_step == [province_id] and unit.get("health", 0) > 0
+                    and unit_attacks_across(context, unit, province)):
+                records.append((unit, origin))
+    return records
 
 
 def move_progress(unit):
@@ -114,21 +137,6 @@ def move_route_enters_combat(context, unit, *, path=None, step=0, viewer=None):
                 for other in province.get("units", [])):
             return True
     return False
-
-
-def warship_withdraws_to_sea(context, unit, province, *, viewer=None):
-    """A warship with an executable first step from land into water."""
-    if is_water_province(province) or not queries.is_warship(unit.get("type", ""), context=context):
-        return False
-    if not ground_move_records(context, [(unit, province)]):
-        return False
-    world = world_for(context)
-    # Read once: the map draws while a day's thread changes routes.
-    first_step = unit["order"].get("path", [])[:1]
-    destination = world.id_to_province.get(first_step[0]) if first_step else None
-    return (destination is not None and is_water_province(destination)
-            and can_unit_move_step(unit, province, destination, world.nation_data, context=context)
-            and not move_route_enters_combat(context, unit, viewer=viewer))
 
 
 def can_unit_leave_current_combat(context, unit, province, *, step=0):

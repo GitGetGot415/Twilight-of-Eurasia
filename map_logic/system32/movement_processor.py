@@ -119,111 +119,155 @@ def process_unit_maintenance_orders(context, order_types=None):
 
 
 def arrive(context, arriving):
-    """Move units into the first province of their paths, all at once, under
-    the normal movement rules. Each unit's "_current_province_id" names the
-    province it stands in. A unit that may not enter keeps standing there; one
-    whose route became illegal also loses the route.
+    """Move units into the first province of their paths under the normal
+    movement rules. Each unit's "_current_province_id" names the province it
+    stands in.
+
+    Every arriving unit leaves first, then each enters in turn. A land unit
+    whose next province enemy land units now hold -- they arrived earlier in
+    the same hour -- stays where it was and keeps its route, so it attacks
+    across the border next hour. A unit that may not enter keeps standing
+    where it was; one whose route became illegal also loses the route.
     """
     world_state = world_for(context)
-    arriving_ids = {id(unit) for unit in arriving}
-    for province in world_state.map_data.values():
-        province["units"] = [unit for unit in province.get("units", []) if id(unit) not in arriving_ids]
-
+    leaving = {}
     for unit in arriving:
-        order = unit.get("order")
-        if not order or not order.get("path"): continue
+        leaving.setdefault(unit["_current_province_id"], set()).add(id(unit))
+    for province_id, unit_ids in leaving.items():
+        province = world_state.id_to_province[province_id]
+        province["units"] = [unit for unit in province.get("units", []) if id(unit) not in unit_ids]
 
-        target_id = order["path"][0]
-        target_prov = world_state.id_to_province.get(target_id)
-        if not target_prov: continue
-
-        combat_owner = queries.get_unit_combat_owner(unit)
-        player_data = world_state.nation_data.get(combat_owner, {})
-        dest_owner = target_prov.get("owner", "Unclaimed")
-
-        # --- Combat Lock (Execution Check) ---
-        curr_prov = world_state.id_to_province.get(unit["_current_province_id"])
-        if curr_prov and not queries.can_unit_leave_current_combat(context, unit, curr_prov):
-            # Held by the fight, but keeps its route.
-            continue
-        # ------------------------------------------
-
-        # --- SHIP RULES EVALUATION ---
-        dest_is_water = queries.is_water_province(target_prov)
-        u_type = unit.get("type", "")
-        is_convoy = u_type.startswith("Convoy")
-
-        # --- Convoy Land Movement Check ---
-        if is_convoy and curr_prov:
-            if not queries.can_convoy_enter(curr_prov, target_prov):
-                order["path"] = []
-                continue
-        # ---------------------------------------
-
-        if is_convoy:
-            is_naval = True
-        else:
-            stats = context.cached_unit_library.get(u_type, {})
-            is_naval = stats.get("naval_unit", False)
-
-        if is_naval and not is_convoy and not queries.can_ships_enter(combat_owner, target_prov, world_state.nation_data):
-            # Ships cannot enter hostile/unclaimed land
-            order["path"] = []
-            continue
-        # ---------------------------------
-
-        # Check for existing defenders before moving
-        # We look for units belonging to anyone NOT the mover and NOT an ally
-        defenders = [u for u in target_prov.get("units", [])
-                     if queries.are_at_war(combat_owner, queries.get_unit_combat_owner(u),
-                                           world_state.nation_data)]
-
-        if is_naval and not is_convoy:
-            can_enter = True # Naval rules already handled above
-        elif is_convoy and dest_is_water:
-            can_enter = True
-        else:
-            can_enter = queries.can_land_units_enter(combat_owner, target_prov, world_state.nation_data)
-
-        if can_enter:
-            unit["_previous_province_id"] = unit["_current_province_id"]
-            unit["_current_province_id"] = target_id
-            order["path"].pop(0)
-
-            # Both lane orders are decisions about one tile's fight. Marching
-            # somewhere else makes them meaningless at best and misleading at
-            # worst, so neither follows the army across the map -- being
-            # ignored where it does not apply is not the same as being right.
-            # A stale RESERVE in particular used to sit on a unit forever and
-            # quietly keep it out of every battle it ever stood in.
-            unit.pop("lane_target", None)
-            unit.pop("combat_stance", None)
-
-            # --- INSTANT CONVERT FOR CONVOYS UPON LANDING ---
-            if is_convoy and not dest_is_water:
-                queries.revert_transport(unit, context=context)
-            # ------------------------------------------------------------
-
-            # Only conquer if there are NO defenders from an enemy nation
-            if not defenders:
-                if dest_owner == "Unclaimed" or dest_owner in player_data.get("at_war_with", []):
-                    # Prevent capturing water tiles via movement
-                    if not queries.is_water_province(target_prov):
-                        capturer = combat_owner
-                        # faction core transfer stuff
-                        true_owner = queries.get_faction_core_transfer_target(capturer, target_prov, world_state.nation_data)
-                        ownership.conquer_province(context, target_prov, true_owner)
-        else:
-            order["path"] = []
-
-    # Commit the simultaneous arrivals. Enemies who entered the same province
-    # fight there next hour.
     for unit in arriving:
         if unit.get("health", 0) <= 0:
             continue
-        prov = world_state.id_to_province.get(unit["_current_province_id"])
-        if not any(u is unit for u in prov["units"]):
-            prov["units"].append(unit)
+        curr_prov = world_state.id_to_province[unit["_current_province_id"]]
+        destination = _enter(context, unit, curr_prov) or curr_prov
+        destination.setdefault("units", []).append(unit)
+
+
+def _enter(context, unit, curr_prov):
+    """The province unit moves into, taking it when it is an undefended enemy's, or None when it stays."""
+    world_state = world_for(context)
+    order = unit.get("order")
+    if not order or not order.get("path"):
+        return None
+
+    target_id = order["path"][0]
+    target_prov = world_state.id_to_province.get(target_id)
+    if not target_prov:
+        return None
+
+    combat_owner = queries.get_unit_combat_owner(unit)
+    nation_data = world_state.nation_data
+
+    # --- Combat Lock (Execution Check) ---
+    if not queries.can_unit_leave_current_combat(context, unit, curr_prov):
+        # Held by the fight, but keeps its route.
+        return None
+
+    dest_is_water = queries.is_water_province(target_prov)
+    u_type = unit.get("type", "")
+    is_convoy = u_type.startswith("Convoy")
+    if is_convoy and not queries.can_convoy_enter(curr_prov, target_prov):
+        order["path"] = []
+        return None
+    is_warship = not is_convoy and context.cached_unit_library.get(u_type, {}).get("naval_unit", False)
+
+    if is_warship:
+        # Ships dock only in friendly ports.
+        can_enter = queries.can_ships_enter(combat_owner, target_prov, nation_data)
+    elif is_convoy and dest_is_water:
+        can_enter = True
+    else:
+        can_enter = queries.can_land_units_enter(combat_owner, target_prov, nation_data)
+    if not can_enter:
+        order["path"] = []
+        return None
+    if queries.unit_attacks_across(context, unit, target_prov):
+        # Enemy land units got there first: attack across the border instead.
+        return None
+
+    unit["_previous_province_id"] = unit["_current_province_id"]
+    unit["_current_province_id"] = target_id
+    order["path"].pop(0)
+
+    # --- INSTANT CONVERT FOR CONVOYS UPON LANDING ---
+    if is_convoy and not dest_is_water:
+        queries.revert_transport(unit, context=context)
+
+    # A land unit takes an enemy or unclaimed province it walks into: no enemy
+    # land unit can be there. Enemy ships in its port leave next hour
+    # (separate_enemies).
+    dest_owner = target_prov.get("owner", "Unclaimed")
+    if (not dest_is_water and not is_warship
+            and (dest_owner == "Unclaimed"
+                 or dest_owner in nation_data.get(combat_owner, {}).get("at_war_with", []))):
+        # faction core transfer stuff
+        true_owner = queries.get_faction_core_transfer_target(combat_owner, target_prov, nation_data)
+        ownership.conquer_province(context, target_prov, true_owner)
+    return target_prov
+
+
+def separate_enemies(context, provinces):
+    """Keep enemies apart on land. Returns whether any unit moved.
+
+    Land units never share a province with an enemy, and ships never stay in
+    the port of a nation at war with them. Both can still happen when a war
+    starts while units stand in each other's territory, or when a port is
+    taken. Ships of the owner's enemies sail out to a neighbouring sea
+    province, or sink when there is none. Then land units in the territory of
+    a nation at war with them go home (send_unit_home), and then any land unit
+    other than the owner's that still shares the province with an enemy.
+    """
+    world_state = world_for(context)
+    nation_data = world_state.nation_data
+    side = queries.get_unit_combat_owner
+    moved = False
+    for province in provinces:
+        units = province.get("units", [])
+        if not units or queries.is_water_province(province):
+            continue
+        owner = province.get("owner", "Unclaimed")
+        if all(side(unit) == owner for unit in units):
+            continue
+
+        for unit in [unit for unit in units if not queries.is_land_combatant(unit)
+                     and queries.is_hostile_territory(side(unit), owner, nation_data)]:
+            _put_to_sea(context, province, unit)
+            moved = True
+
+        def facing_enemy(unit):
+            return any(other is not unit and queries.is_land_combatant(other)
+                       and queries.are_at_war(side(unit), side(other), nation_data)
+                       for other in province["units"])
+
+        for must_leave in (lambda nation: queries.is_hostile_territory(nation, owner, nation_data),
+                           lambda nation: nation != owner):
+            for unit in [unit for unit in province["units"]
+                         if queries.is_land_combatant(unit) and must_leave(side(unit))]:
+                # Read again: the enemy it faced may have gone home already.
+                if facing_enemy(unit) and send_unit_home(context, province, unit):
+                    moved = True
+    return moved
+
+
+def _put_to_sea(context, province, unit):
+    """Move a ship out of a port to a neighbouring sea province, or sink it when there is none."""
+    world_state = world_for(context)
+    province["units"].remove(unit)
+    order = unit.get("order")
+    if isinstance(order, dict):
+        order["path"] = []
+    sea = next((neighbor for neighbor in (world_state.id_to_province.get(neighbor_id)
+                                          for neighbor_id in sorted(province.get("neighbors", []), key=str))
+                if neighbor is not None and queries.is_water_province(neighbor)), None)
+    if sea is None:
+        unit["health"] = 0
+        return
+    unit["_previous_province_id"] = province["id"]
+    unit["_current_province_id"] = sea["id"]
+    sea.setdefault("units", []).append(unit)
+
 
 def nearest_owned_province(start_id, owner, id_to_province):
     """BFS over the province graph for the closest tile owned by `owner`, the start included."""

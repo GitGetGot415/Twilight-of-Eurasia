@@ -1,32 +1,16 @@
-"""Managing one tile's battle: which duel each of your units fights, and who
-waits in reserve.
+"""One province's battle: who attacks it, who defends it, and how it will go.
 
-The Orders screen owns a compact unit-command panel on the left and this lane
-manager fills the clear space beside it when opened. This is where the two
-decisions the lane model gives a player are edited on a separate drag-and-drop
-screen opened by the overview's Edit button (labeled View, and read-only, for a
-player with no units here):
+A land battle is fought for one province by every unit attacking it from the
+provinces next door against the land units holding it (combat_rules.land_battle);
+a sea battle by the enemies sharing a sea province. Each side's front line fights
+and its reserve waits behind it, both picked by the combat rules, so there is
+nothing here to edit: the panel shows the two sides, the width, and the shared
+forecast (combat_forecast).
 
-  - which enemy a unit faces, when more than one is standing here. The default
-    is the heaviest front first, which is usually right and occasionally very
-    wrong -- a nation that would rather finish off a weak neighbour than trade
-    with the strong one has no other way to say so.
-  - where a unit stands in the queue for the front rank. Holding a damaged unit
-    back lets a fresh one take its slot, and a reserve takes no damage while
-    the front bleeds. It is a preference, not a veto: a
-    held unit still fills a slot nobody else can, because an empty slot is worse
-    for the side than a hurt unit standing in it. Hold four of six men and the
-    other two do not inherit four idle slots -- all four are still fielded.
-
-Both are written straight onto the unit dict, where combat_rules.build_battle is
-the only thing that reads them back. That is deliberate: a second store for
-"who is fighting whom" is how the four callers of the old firing_lines drifted
-apart in the first place. The screen is opened from Orders and closes back to
-that Orders screen so battle inspection never strands the order controls.
-
-A ModalScreen rather than a registered state, because it is an inspector rather
-than a mode -- see the class docstring. It is launched from the Orders screen,
-whose controls remain one step away so bombardment and retreat stay reachable
+The Orders screen owns a compact unit-command panel on the left and this panel
+fills the clear space beside it when opened. A ModalScreen rather than a
+registered state, because it is an inspector rather than a mode -- see the class
+docstring. Orders stays one step away, so bombardment and retreat stay reachable
 mid-battle.
 """
 
@@ -34,7 +18,7 @@ import pygame
 
 import data.constants as c
 from data import queries
-from map_logic.system32 import combat_rules
+from map_logic.system32 import combat_forecast, combat_rules
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
 from ui.panels import sidebar_info
@@ -48,20 +32,15 @@ from ui.widgets.ui_elements import (
 )
 from ui.widgets.text_utils import wrap_text
 
-from ui.rendering import overlay_renderer, symbol_loader
+from ui.rendering import symbol_loader
 
 
-#: Lane list and the selected lane's two combined side rosters.
-PANE_LANES = "lanes"
+#: The two sides' rosters, the player's side first.
 PANE_FRONT = "front"
 PANE_ENEMY = "enemy"
-PANE_RESERVE = "reserve"
 UNIT_PANES = (PANE_FRONT, PANE_ENEMY)
 
-# Keep the original lane column beside the two opposing rosters.
-LANE_COL_W = 200
-LANE_ROW_H = 42
-CARD_COLUMNS = 3
+CARD_COLUMNS = 4
 CARD_H = 86
 CARD_GAP = 4
 CARD_ICON_SIZE = 24
@@ -76,9 +55,6 @@ UNIT_ICON_GAP = 4
 UNIT_ICON_PADDING = 6
 UNIT_ICON_SIZE = 48
 COLOR_HELP_BUTTON_TOP = 8
-#: Flags a lane row shows per side before it gives up and counts the rest. Two
-#: keeps the compact lane button's flags and combat tally inside its width.
-LANE_FLAGS_SHOWN = 2
 
 #: Room reserved at the very bottom of the panel for the shared view-mode
 #: button row (Resources/Blank/Units/Economy), which is drawn at the same
@@ -86,20 +62,18 @@ LANE_FLAGS_SHOWN = 2
 #: _layout, which both shrink to make room for it instead of drawing under it.
 VIEW_MODE_ROW_RESERVE = 40
 
-# The selected lane's projected winner lives below the scrolling panes and
-# above the fixed footer controls. Keeping it outside the panes means it stays
-# visible while a roster is scrolled, and changing the selected lane can replace
-# the one-line forecast without making a second list compete for that space.
+# The projected winner lives below the scrolling panes and above the fixed
+# footer controls, so it stays visible while a roster is scrolled.
 OUTCOME_H = 48
 OUTCOME_GAP = 8
 
 
-# The embedded inspector sits close under its title to leave room for the lanes.
+# The embedded inspector sits close under its title to leave room for the rosters.
 EMBEDDED_TITLE_Y_OFFSET = 8
 
 
 class Battle_Screen(ModalScreen):
-    """A tile's lanes, and the player's units in them.
+    """One province's battle, and the player's units in it.
 
     Not a registered state like Orders_Screen: that would need an entry in
     main.py's state table, an on_enter hook and a row in the test harness's
@@ -133,9 +107,8 @@ class Battle_Screen(ModalScreen):
         # Fog of war: the same rule the Orders panel uses. A province you
         # cannot see is not one whose order of battle you get to read.
         self.visible = queries.is_province_visible(map_screen, province["id"])
-        self.selected_lane = 0
         self.regions = {}
-        self.lane_outcome = None
+        self.outcome = None
         # {pane: [(rect, payload)]}, filled by refresh_ui and read by the
         # foreground painters. Safe to cache because Screen.scroll_by calls
         # refresh_ui on every wheel notch, so the rects never go stale.
@@ -147,15 +120,13 @@ class Battle_Screen(ModalScreen):
     # ------------------------------------------------------------------ #
 
     def rebuild(self, *, unit_icon_size=(UNIT_ICON_SIZE, UNIT_ICON_SIZE)):
-        """Re-reads the battle. Called after every change, so slot counts and
-        lane membership update as the player edits rather than on close."""
-        self.combat_width = combat_rules.combat_width_for_terrain(
-            self.province.get("terrain"))
-        self.battle = combat_rules.build_battle(
-            [self.province.get("units", [])], self.map_screen.world.nation_data,
-            width=self.combat_width, terrain=self.province.get("terrain"), tiles=(self.province,))
+        """Re-reads the battle, which the combat rules pick afresh every hour."""
+        self.province = self.map_screen.world.id_to_province.get(self.province["id"], self.province)
+        self.battle = combat_rules.battle_at(self.map_screen, self.province)
         self.combat_row_data = {}
-        for unit in self.province.get("units", []):
+        if self.battle is None:
+            return
+        for unit in self.battle_units():
             row = sidebar_info.unit_roster_row(unit, self.province, self.map_screen.world.nation_data, True)
             combat_owner = queries.get_unit_combat_owner(unit)
             row["unit_icon"] = symbol_loader.get_symbol(
@@ -168,124 +139,50 @@ class Battle_Screen(ModalScreen):
             if row["bombard"] is not None:
                 row["entries"].extend(get_bombardment_stat_entries(*row["bombard"], labeled=False))
             self.combat_row_data[id(unit)] = row
-        if self.selected_lane >= len(self.battle.lanes):
-            self.selected_lane = 0
 
-    def my_lanes(self):
-        """The lanes this player holds a side in, which are the editable ones."""
-        return [lane for lane in self.battle.lanes
-                if self.is_mine(lane.a) or self.is_mine(lane.b)]
-
-    def current(self):
-        """(lane, near, far) for the selected lane, or (None, None, None).
-
-        `near` is the player's side when they hold one, so their own units are
-        always in the same column. Otherwise it is simply lane.a: a battle you
-        are not in is still worth watching, and both halves of it are shown --
-        read-only, since you command nobody in either.
-        """
-        if not self.battle.lanes:
-            return None, None, None
-        lane = self.battle.lanes[min(self.selected_lane, len(self.battle.lanes) - 1)]
-        return (lane,) + self.near_far(lane)
+    def battle_units(self):
+        return [unit for side in self.battle.sides for unit in side.front + side.reserve]
 
     def is_mine(self, side):
         return side is not None and any(
             unit.get("owner") == self.player
             for unit in side.front + side.reserve)
 
-    def near_far(self, lane):
-        """A lane's two sides, the player's first when they hold one.
+    def near_far(self):
+        """The battle's two sides, the player's first when they hold one, so a
+        player never has to work out which half of "6 v 3" is theirs."""
+        attackers, defenders = self.battle.sides
+        if self.is_mine(defenders):
+            return defenders, attackers
+        return attackers, defenders
 
-        Every reading of a lane orders it this way -- the row in the list, the
-        summary line, the two columns -- so a player never has to work out which
-        half of "6 v 3" is theirs.
-        """
-        if self.is_mine(lane.b):
-            return lane.b, lane.a
-        return lane.a, lane.b
+    def side_label(self, side):
+        if self.battle.width is None:
+            return ""
+        return "Attacking" if side is self.battle.sides[0] else "Defending"
 
     @staticmethod
     def side_units(side):
-        """All units visually contributing to a combat side.
-
-        """
-        return list(getattr(side, "front", ())) + list(getattr(side, "reserve", ()))
+        """All units visually contributing to a combat side."""
+        return list(side.front) + list(side.reserve)
 
     def side_display_nations(self, side):
         """Actual owners in stable order for a side's visual presentation."""
-        nations = []
-        for unit in self.side_units(side):
-            owner = unit.get("owner")
-            if owner and owner not in nations:
-                nations.append(owner)
-        # Lightweight callers and a few UI layout tests provide only the
-        # nation list. It is also a sensible fallback for an empty side.
-        return nations or list(side.nations)
+        return list(side.nations)
 
     def my_units(self):
-        """The units on this tile the player may actually give orders to."""
-        return [u for u in self.province.get("units", [])
-                if u.get("owner") == self.player]
+        """The units in this battle the player may actually give orders to."""
+        if self.battle is None:
+            return []
+        return [u for u in self.battle_units() if u.get("owner") == self.player]
 
     def can_command(self, unit):
         """Whether this particular unit takes orders from the player."""
-        return any(u is unit for u in self.my_units())
-
-    def seated(self):
-        """ids of every unit holding a front slot in any lane on this tile."""
-        return {id(u) for lane in self.battle.lanes
-                for side in (lane.a, lane.b) for u in side.front}
-
-    def bench(self):
-        """Our units in no front rank anywhere -- the pool a lane draws from."""
-        seated = self.seated()
-        return [u for u in self.my_units() if id(u) not in seated]
-
-    def side_bench(self, side):
-        """The whole side's reserves: ours first, then everyone else's here.
-
-        An ally's reserves are not the player's to move. They are still
-        important to show in the side's column:
-        they are what steps into the front rank as it dies, so a side that looks
-        outnumbered three to six may be nothing of the kind. Showing only our
-        own made every fight look like we were holding it alone.
-        """
-        seated = self.seated()
-        mine = self.bench()
-        commanded = {id(u) for u in mine}
-
-        side_unit_ids = {id(unit) for unit in self.side_units(side)}
-        rest = [u for u in self.province.get("units", [])
-                if id(u) in side_unit_ids
-                and id(u) not in seated and id(u) not in commanded]
-        # Grouped by nation so the flags read as blocks; sorted() is stable, so
-        # within a nation they keep the order they stand in on the tile.
-        display_nations = self.side_display_nations(side)
-        rest.sort(key=lambda u: display_nations.index(u.get("owner")))
-        return mine + rest
+        return unit.get("owner") == self.player
 
     # ------------------------------------------------------------------ #
     #                              COMMANDS                              #
     # ------------------------------------------------------------------ #
-
-    def open_editor(self):
-        """Opens the battle editor; a player with no units here opens it read-only."""
-        if not self.visible:
-            return
-        if self.my_units() and not self.map_screen.can_select_map_units():
-            return
-        self.origin_screen.battle_editor_overview = self
-        self.origin_screen.go_to("BATTLE_EDITOR")
-        if not self.embedded:
-            # Legacy modal callers must release the modal stack before the
-            # controller can switch the underlying registered screen.
-            self.done = True
-
-    def _editor_closed(self):
-        self.province = self.map_screen.world.id_to_province.get(self.province["id"], self.province)
-        self.visible = queries.is_province_visible(self.map_screen, self.province["id"])
-        self.refresh_ui()
 
     def _orders_state(self):
         # Deferred import: screens.game.map_input imports this module at load
@@ -358,10 +255,8 @@ class Battle_Screen(ModalScreen):
         view_h = max(HEADER_H + 1,
                      self.outcome_rect.top - OUTCOME_GAP - top)
         x = p.x + self.PAD
-        self.regions = {PANE_LANES: pygame.Rect(
-            x, top, LANE_COL_W, view_h)}
-        x += LANE_COL_W + COL_GAP
-        col_w = (p.width - 2 * self.PAD - LANE_COL_W - 2 * COL_GAP) // 2
+        self.regions = {}
+        col_w = (p.width - 2 * self.PAD - COL_GAP) // 2
         for pane in UNIT_PANES:
             self.regions[pane] = pygame.Rect(
                 x, top + HEADER_H, col_w, view_h - HEADER_H)
@@ -375,9 +270,8 @@ class Battle_Screen(ModalScreen):
     def show_color_help(self):
         dialogs.show_info(
             "Battle Card Colors",
-            f"{BATTLE_CARD_COLORS['frontline'].capitalize()}: Frontline units.\n"
-            f"{BATTLE_CARD_COLORS['reserve'].capitalize()}: Available reserves.\n"
-            f"{BATTLE_CARD_COLORS['held'].capitalize()}: Held reserves.\n\n"
+            f"{BATTLE_CARD_COLORS['frontline'].capitalize()}: Front line units.\n"
+            f"{BATTLE_CARD_COLORS['reserve'].capitalize()}: Reserves.\n\n"
             "Muted, grayer cards: Units you cannot control.")
 
     # ------------------------------------------------------------------ #
@@ -386,18 +280,13 @@ class Battle_Screen(ModalScreen):
 
     def _build_footer(self, btn_y):
         p = self.panel_rect
-        viewing = not self.my_units()
-        edit = self.button(p.x + self.PAD, btn_y, 130, "blue",
-                           "View" if viewing else "Edit", self.open_editor)
-        edit.disabled = not (self.visible and (viewing or self.map_screen.can_select_map_units()))
-        self.elements.append(edit)
         if self.embedded:
             self.elements.append(
                 self.button(p.right - self.PAD - 130, btn_y, 130,
                             "red", "Close Battle", self.exit_screen, sound_kind="back"))
         else:
             self.elements.append(
-                self.button(p.x + self.PAD + 140, btn_y, 150,
+                self.button(p.x + self.PAD, btn_y, 150,
                             "blue", "Unit Orders", self.go_to_orders))
             self.elements.append(
                 self.button(p.right - self.PAD - 110, btn_y, 110,
@@ -410,7 +299,7 @@ class Battle_Screen(ModalScreen):
         self.row_paint = {}
         self.card_surfaces = {}
         self.side_counts = {}
-        self.lane_outcome = None
+        self.outcome = None
         p = self.panel_rect
 
         view_mode_reserve = 0 if self.embedded else VIEW_MODE_ROW_RESERVE
@@ -432,55 +321,23 @@ class Battle_Screen(ModalScreen):
             view_mode_buttons.sync_highlight(self.view_mode_buttons, self.map_screen.secondary_mode)
             self.elements.extend(self.view_mode_buttons)
 
-        if not self.visible or not self.battle.lanes:
+        if not self.visible or self.battle is None:
             return
 
-        self._lane_rows()
-        lane, near, far = self.current()
-        self.lane_outcome = self._estimate_lane_outcome(lane)
-        for side, pane in ((near, PANE_FRONT), (far, PANE_ENEMY)):
-            # Keep the player's whole available bench, including allied units,
-            # while showing the opposing lane's own reserves in its column.
-            reserves = self.side_bench(side) if self.is_mine(side) else side.reserve
-            # Display available reserves before held units without changing
-            # combat priority or separating the continuous roster into sections.
-            reserves = sorted(reserves, key=lambda unit: unit.get("combat_stance") == "RESERVE")
-            units = list(side.front) + list(reserves)
-            self.side_counts[pane] = len(units)
-            self._unit_cards(pane, units, reserve_ids={id(unit) for unit in reserves})
-
-    def _lane_rows(self):
-        """One row per lane: the two sides' flags, and how the fight stands.
-
-        Buttons carry no text -- _paint_lanes draws over them. A Button renders
-        one string and a side is a row of flags, so the label was the wrong
-        shape for it well before the names stopped fitting in the column.
-        """
-        rect = self.regions[PANE_LANES]
-        # Every lane is selectable; the player's are picked out in color so a
-        # crowded tile still reads at a glance.
-        mine = {id(lane) for lane in self.my_lanes()}
-        self.row_paint[PANE_LANES] = []
-        for i, y in self.pane_rows(PANE_LANES, len(self.battle.lanes), rect.y,
-                                   rect.height, row_h=LANE_ROW_H):
-            lane = self.battle.lanes[i]
-            color = "blue" if id(lane) in mine else "grey"
-            btn = self.button(rect.x, y, rect.width - SCROLLBAR_W - SCROLLBAR_GAP,
-                              color, "", lambda idx=i: self._select(idx))
-            btn.rect.height = LANE_ROW_H
-            btn.height = LANE_ROW_H
-            btn.is_selected = (i == self.selected_lane)
-            self.add_pane_row(PANE_LANES, btn)
-            self.row_paint[PANE_LANES].append((btn.rect, lane))
+        self.outcome = combat_forecast.simulate_battle(self.battle, self.map_screen.world.nation_data)
+        for side, pane in zip(self.near_far(), UNIT_PANES):
+            units = self.side_units(side)
+            self.side_counts[pane] = (len(side.front), len(side.reserve))
+            self._unit_cards(pane, units, reserve_ids={id(unit) for unit in side.reserve})
 
     def _unit_cards(self, pane, unit_list, *, reserve_ids):
-        """Passive, cached cards; only lane rows and footer actions are buttons."""
+        """Passive, cached cards; only the footer actions are buttons."""
         rect = self.regions[pane]
         card_w = (rect.width - SCROLLBAR_W - SCROLLBAR_GAP
                   - (CARD_COLUMNS - 1) * CARD_GAP) // CARD_COLUMNS
         self.row_paint[pane] = []
         rows = (len(unit_list) + CARD_COLUMNS - 1) // CARD_COLUMNS
-        # A different lane can have fewer cards than the previously scrolled one.
+        # The battle can have fewer cards than when the roster was scrolled.
         scroll = self.pane(pane)
         limit = min(0, rect.height - rows * self.ROW_HEIGHT)
         scroll.value = max(limit, min(0, scroll.value))
@@ -498,9 +355,7 @@ class Battle_Screen(ModalScreen):
 
     def _card_surface(self, unit, size, is_reserve):
         surface = pygame.Surface(size, pygame.SRCALPHA)
-        held = unit.get("combat_stance") == "RESERVE"
-        color = battle_card_color(
-            frontline=not is_reserve, held=held, controllable=self.can_command(unit))
+        color = battle_card_color(frontline=not is_reserve, controllable=self.can_command(unit))
         draw_pixel_panel(surface, surface.get_rect(), color,
                          self.PANEL_BORDER)
         row = self.combat_row_data[id(unit)]
@@ -509,7 +364,7 @@ class Battle_Screen(ModalScreen):
             icon = pygame.transform.scale_by(icon, CARD_ICON_SIZE / max(icon.get_size()))
             surface.blit(icon, icon.get_rect(
                 center=(size[0] // 2, CARD_PADDING + CARD_ICON_SIZE // 2)))
-        # Use the same stat entries as Orders and the editor, including the
+        # Use the same stat entries as Orders, including the
         # separate fort bonus. Always show defense, including zero.
         entries = dict(row["entries"])
         entries.setdefault(c.ICON_DEFENSE, queries.format_number(row["defense"]))
@@ -522,31 +377,7 @@ class Battle_Screen(ModalScreen):
 
     # -- painting -------------------------------------------------------- #
 
-    def _paint_lanes(self, surface):
-        """`1.  [flag][flag]  v  [flag][flag]      6 v 3`"""
-        small = fonts.get("small")
-        for rect, lane in self.row_paint.get(PANE_LANES, ()):
-            x = rect.x + 8
-            top = rect.y + (rect.height - small.get_height()) // 2
-
-            number = small.render(f"{lane.index + 1}.", True, c.UI_TEXT_LIGHT)
-            surface.blit(number, (x, top))
-            x += number.get_width() + 6
-
-            near, far = self.near_far(lane)
-            for n, side in enumerate((near, far)):
-                if n:
-                    versus = small.render("v", True, c.UI_TEXT_MUTED)
-                    surface.blit(versus, (x, top))
-                    x += versus.get_width() + 6
-                x = self._paint_side_flags(surface, side, x, rect, small)
-
-            tally = small.render(f"{len(near.front)} v {len(far.front)}",
-                                 True, c.UI_TEXT_MUTED)
-            surface.blit(tally, (rect.right - 10 - tally.get_width(), top))
-
-    def _paint_side_flags(self, surface, side, x, rect, font,
-                          max_flags=LANE_FLAGS_SHOWN):
+    def _paint_side_flags(self, surface, side, x, rect, font, max_flags):
         """A side's flags in a row, counting the overflow rather than truncating.
 
         A coalition of six will not fit in the column, and a truncated list of
@@ -565,7 +396,7 @@ class Battle_Screen(ModalScreen):
         return x
 
     def _paint_side_heading(self, surface, rect, side, count_text):
-        """Paints a side's flags and roster count above its unit column."""
+        """Paints a side's flags and front/reserve count above its unit column."""
         header_rect = pygame.Rect(rect.x, rect.y - HEADER_H, rect.width, HEADER_H)
         small = fonts.get("small")
         count_surf = small.render(count_text, True, c.UI_TEXT_DIM)
@@ -586,29 +417,18 @@ class Battle_Screen(ModalScreen):
             count_surf,
             count_surf.get_rect(midright=(header_rect.right, header_rect.centery)))
 
-    def _estimate_lane_outcome(self, lane):
-        """Project this lane independently, including its waiting reserves."""
-        # Use the same combat projection as the map renderer.
-
-        sides = [
-            list(lane.a.front) + list(lane.a.reserve),
-            list(lane.b.front) + list(lane.b.reserve),
-        ]
-        return overlay_renderer.estimated_combat_outcome(
-            sides, self.map_screen.world.nation_data, province=self.province)
-
-    def _paint_outcome(self, surface, lane, *, rect=None, outcome=None):
-        """Shared outlook display for the overview and editor's narrow column."""
-        rect = self.outcome_rect if rect is None else rect
+    def _paint_outcome(self, surface):
+        """The shared forecast's expected winner, and how soon."""
+        rect = self.outcome_rect
         ui_bars.draw_translucent_panel(
             surface, rect, (0, 0, 0, 90),
             border_color=c.UI_TEXT_MUTED, border_width=1)
 
         small = fonts.get("small")
-        heading = small.render(f"LANE {lane.index + 1} OUTLOOK", True, c.UI_TEXT_DIM)
+        heading = small.render("OUTLOOK", True, c.UI_TEXT_DIM)
         surface.blit(heading, (rect.x + 8, rect.y + 4))
 
-        outcome = (self.lane_outcome if outcome is None else outcome) or {}
+        outcome = self.outcome or {}
         winner_index = outcome.get("winner_side")
         if winner_index is None:
             for index, line in enumerate(wrap_text("No clear winner expected", small, rect.width - 16)):
@@ -616,16 +436,16 @@ class Battle_Screen(ModalScreen):
                              (rect.x + 8, rect.y + 24 + index * small.get_height()))
             return
 
-        side = (lane.a, lane.b)[winner_index]
-        turns = outcome.get("turns")
-        if turns is None:
+        side = self.battle.sides[winner_index]
+        days = outcome.get("turns")
+        if days is None:
             turns_text = "time unknown"
-        elif turns == 0:
+        elif days == 0:
             turns_text = "already winning"
-        elif turns == 1:
-            turns_text = "in 1 turn"
+        elif days == 1:
+            turns_text = "in 1 day"
         else:
-            turns_text = f"in {turns} turns"
+            turns_text = f"in {days} days"
 
         line_y = rect.y + 24
         prefix = small.render("Expected winner:", True, c.UI_TEXT_LIGHT)
@@ -644,7 +464,7 @@ class Battle_Screen(ModalScreen):
             turn_y = line_y + small.get_height() + 4
 
         # Show as many coalition flags as fit, retaining a +N marker for any
-        # remaining members using the same convention as the lane list.
+        # remaining members.
         flag_step = flag_icons.ROW_FLAG_SIZE[0] + 6
         display_nations = self.side_display_nations(side)
         max_flags = len(display_nations)
@@ -671,17 +491,10 @@ class Battle_Screen(ModalScreen):
 
         Each side has one clip region shared by its front and reserve cards.
         """
-        self.draw_panes(surface, foregrounds={
-            PANE_LANES: self._paint_lanes,
-            **{pane: self._paint_units(pane) for pane in UNIT_PANES},
-        })
-
-    def _select(self, index):
-        self.selected_lane = index
-        self.refresh_ui()
+        self.draw_panes(surface, foregrounds={pane: self._paint_units(pane) for pane in UNIT_PANES})
 
     def _composition(self, side):
-        """`Vichy France 5 Â· German Reich 1` -- a side's members and their width."""
+        """`Vichy France 5  +  German Reich 1` -- a side's members and their units."""
         counts = {}
         for unit in self.side_units(side):
             owner = unit.get("owner", "?")
@@ -692,7 +505,7 @@ class Battle_Screen(ModalScreen):
 
     def get_panel_title(self):
         owner = self.province.get("owner", "Unclaimed")
-        verb = "Manage" if self.my_units() else "View"
+        verb = "Manage" if getattr(self, "battle", None) is not None and self.my_units() else "View"
         owner_name = queries.get_country_display_name(owner, self.map_screen.world.nation_data)
         return f"{verb} Battle - Province {self.province.get('id')} ({owner_name})"
 
@@ -704,33 +517,30 @@ class Battle_Screen(ModalScreen):
                        (p.x + self.PAD, self.list_top), preset="normal")
             return
 
-        if not self.battle.lanes:
-            self.label(surface, "No lanes here -- nobody on this tile is fighting anybody.",
+        if self.battle is None:
+            self.label(surface, "Nobody is fighting for this province.",
                        (p.x + self.PAD, self.list_top), preset="normal")
             return
 
-        lane, near, far = self.current()
-        summary = (f"Combat width {self.battle.width} of {self.combat_width}   |   "
-                   f"{len(self.battle.lanes)} lane(s)   |   {lane.slots} slots per side")
+        near, far = self.near_far()
+        if self.battle.width is None:
+            summary = "Sea battle   |   every ship fights"
+        else:
+            summary = (f"Combat width {self.battle.width} per side   |   attacked from "
+                       f"{self.battle.directions} province{'s' if self.battle.directions > 1 else ''}")
         if not (self.is_mine(near) or self.is_mine(far)):
-            summary += "   |   OBSERVING - you have no units in this duel"
+            summary += "   |   OBSERVING - you have no units in this battle"
         self.label(surface, summary, (p.x + self.PAD, p.y + 30))
-
-        # Who is on each side and what width they were given. A side is a
-        # coalition and the split between its members is the thing a player has
-        # no other way to find out -- it is why their nine units field five.
         self.label(surface, f"{self._composition(near)}   v   {self._composition(far)}",
                    (p.x + self.PAD, p.y + 48))
 
-        for side, pane in ((near, PANE_FRONT), (far, PANE_ENEMY)):
+        for side, pane in zip((near, far), UNIT_PANES):
+            front, reserve = self.side_counts[pane]
+            label = self.side_label(side)
             self._paint_side_heading(
                 surface, self.regions[pane], side,
-                f"{self.side_counts[pane]} units")
-
-        ui_bars.draw_translucent_panel(
-            surface, self.regions[PANE_LANES], (0, 0, 0, 60),
-            border_color=c.UI_TEXT_MUTED, border_width=1)
-        self._paint_outcome(surface, lane)
+                f"{label + ': ' if label else ''}{front} front / {reserve} reserve")
+        self._paint_outcome(surface)
 
     def draw_embedded(self, surface):
         """Paints the battle inspector into the right side of Orders.
@@ -750,7 +560,7 @@ class Battle_Screen(ModalScreen):
         self.draw_foreground(surface)
 
     def draw_foreground(self, surface):
-        for pane in (PANE_LANES, *UNIT_PANES):
+        for pane in UNIT_PANES:
             rect = self.regions.get(pane)
             if rect:
                 # Rows are clipped above this fixed edge as they scroll into

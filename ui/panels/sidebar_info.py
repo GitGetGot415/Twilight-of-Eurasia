@@ -62,21 +62,23 @@ def unit_roster_row(profile, province, nation_data, is_combat, *, library=None):
 
 
 def prepare_unit_roster(map_screen, province):
-    """Cache one province's ground battle and stats at a selection/state boundary."""
+    """Cache the battle for one province and its units' stats at a selection/state boundary."""
+    nation_data = map_screen.world.nation_data
     units = queries.filter_visible_units(
-        province.get("units", []), map_screen.session.player_country, province, map_screen.world.nation_data)
-    is_combat = queries.is_province_in_active_combat(province, map_screen.world.nation_data)
-    battle = combat_rules.build_battle(
-        [units], map_screen.world.nation_data, terrain=province.get("terrain"), tiles=(province,))
+        province.get("units", []), map_screen.session.player_country, province, nation_data)
+    battle = (combat_rules.sea_battle(province, nation_data, units) if queries.is_water_province(province)
+              else combat_rules.battle_at(map_screen, province))
     rows = {}
     library = queries.get_unit_library(map_screen)
-    for unit in units:
-        rows[id(unit)] = unit_roster_row(unit, province, map_screen.world.nation_data, is_combat, library=library)
+    # A land battle's attackers stand in the provinces next door.
+    fighters = [unit for side in battle.sides for unit in side.front + side.reserve] if battle else []
+    for unit in units + fighters:
+        rows[id(unit)] = unit_roster_row(unit, province, nation_data, battle is not None, library=library)
     # Standalone UI fixtures may not have Map's presentation cache yet.
     cache = map_screen._unit_roster_cache
     if cache is None:
         cache = map_screen._unit_roster_cache = {}
-    cache[province["id"]] = (is_combat, battle, rows)
+    cache[province["id"]] = (battle, rows)
     return units
 
 
@@ -93,11 +95,12 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
     right_edge = x + width
     current_y = y
 
-    # Who is actually fighting whom, read off the same rule the turn
-    # resolves by. A nation can stand in the middle of a battle on military
-    # access without being in it, and listing it as a side -- with its top
-    # units highlighted as the ones dealing damage -- was simply untrue.
-    is_combat, battle, rows = map_screen._unit_roster_cache[province["id"]]
+    # Who is actually fighting whom, read off the same rule the hour
+    # resolves by. A nation can stand in a province under attack on military
+    # access without being in the battle, and listing it as a side -- with its
+    # units highlighted as the ones dealing damage -- would be untrue.
+    battle, rows = map_screen._unit_roster_cache[province["id"]]
+    is_combat = battle is not None
 
     # --- Active Garrison / Combat Zone ---
     # While a fight is active, the Combat Zone display (grouped by side) fully
@@ -124,11 +127,11 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
         current_y += 25
     elif is_combat:
         def draw_side(side_id, side_units, front_ids=None, reserve_count=0):
-            """One nation's rows in one lane. `front_ids` are the fighters.
+            """One nation's rows on one side of the battle. `front_ids` are the
+            ones in the front line.
 
-            The rows are handed in rather than filtered out of the tile,
-            because a nation holding a slot in two lanes appears twice and
-            must not list its whole army under each of them.
+            The rows are handed in rather than filtered out of the province,
+            because a land battle's attackers stand next door.
             """
             nonlocal current_y
 
@@ -144,14 +147,14 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
             surface.blit(title, (name_x, current_y))
 
             # The split is the thing worth reading at a glance: a nation with
-            # forty units and six in the front rank is not fielding forty.
+            # forty units and six in the front line is not fielding forty.
             if front_ids or reserve_count:
                 tally = map_screen.small_font.render(
                     f"{len(front_ids)} front / {reserve_count} reserve", True, c.UI_TEXT_MUTED)
                 surface.blit(tally, (right_edge - 10 - tally.get_width(), current_y))
             current_y += 22
 
-            # Highlighted rows are the front rank -- the units that will
+            # Highlighted rows are the front line -- the units that will
             # actually trade fire -- read straight off the resolver's answer
             # rather than restated here. A side not in this fight fires
             # nothing, so nothing of theirs is highlighted however good it is.
@@ -171,7 +174,7 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
 
                 row_x = text_x + 10
 
-                # Unit name, dimmed for anything not in the front rank
+                # Unit name, dimmed for anything not in the front line
                 name_color = c.UI_TEXT_LIGHT if in_front else c.UI_TEXT_MUTED
                 name_surf = map_screen.small_font.render(f"- {u_name}", True, name_color)
                 surface.blit(name_surf, (row_x, current_y))
@@ -204,35 +207,37 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
 
             current_y += 10
 
-        # Grouped by lane, because that is the unit of the fight: damage
-        # never crosses between them, so listing every nation in one column
-        # would show a battle that is not happening. Inside a lane the rows
-        # are per nation, since a side is a coalition and each member has
-        # its own share of the width.
-        for lane in battle.lanes:
+        attackers, defenders = battle.sides
+        if battle.width is not None:
             heading = map_screen.small_font.render(
-                f"LANE {lane.index + 1}  -  {len(lane.a.front)} v {len(lane.b.front)}"
-                f"  of {lane.slots}", True, c.UI_TEXT_MUTED)
+                f"WIDTH {battle.width}  -  {len(attackers.front)} v {len(defenders.front)}", True, c.UI_TEXT_MUTED)
             surface.blit(heading, (text_x, current_y))
             current_y += 20
+            labels = (f"ATTACKING FROM {battle.directions} PROVINCE{'S' if battle.directions > 1 else ''}",
+                      "DEFENDING")
+        else:
+            labels = ("SIDE 1", "SIDE 2")
+        for label, side in zip(labels, battle.sides):
+            heading = map_screen.small_font.render(label, True, c.UI_TEXT_MUTED)
+            surface.blit(heading, (text_x, current_y))
+            current_y += 20
+            for nation in side.nations:
+                front = [u for u in side.front if queries.get_unit_combat_owner(u) == nation]
+                reserve = [u for u in side.reserve if queries.get_unit_combat_owner(u) == nation]
+                draw_side(nation, front + reserve, front_ids={id(u) for u in front},
+                          reserve_count=len(reserve))
 
-            for lane_side in (lane.a, lane.b):
-                for member in lane_side.members:
-                    draw_side(member.nation,
-                              list(member.front) + list(member.reserve),
-                              front_ids={id(u) for u in member.front},
-                              reserve_count=len(member.reserve))
-
-        # Everyone else is here by military access, by a war that is not
-        # being fought on this tile, or because the enemy they came for
-        # could not spare a unit for them. They are worth showing -- they
-        # are in the way, and they may join -- but they are not in a lane.
-        if battle.bystanders:
+        # Everyone else here is on military access, or at war with somebody
+        # who is not in this battle. They are worth showing -- they may join
+        # -- but they are not fighting.
+        fighting = {id(u) for side in battle.sides for u in side.front + side.reserve}
+        others = [u for u in units if id(u) not in fighting]
+        if others:
             header = map_screen.small_font.render("--- PRESENT, NOT ENGAGED ---", True, c.UI_TEXT_MUTED)
             surface.blit(header, (text_x, current_y))
             current_y += 22
-            for side_id in battle.bystanders:
-                draw_side(side_id, [u for u in units if u.get("owner") == side_id])
+            for side_id in dict.fromkeys(u.get("owner") for u in others):
+                draw_side(side_id, [u for u in others if u.get("owner") == side_id])
     else:
         for u in units:
             row = rows[id(u)]

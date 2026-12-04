@@ -597,10 +597,10 @@ def _jump_to_view_mode_screen(map_screen, mode, origin=None):
         if not queries.is_province_visible(map_screen, province["id"]):
             to_map()
             return
-        if queries.is_province_in_active_combat(province, map_screen.world.nation_data):
-            # Orders is the single entry point for every fighting tile.  The
-            # Orders panel contains the explicit handoff to the lane manager,
-            # so bombardment, retreat, and battle controls all live together.
+        if queries.is_province_in_active_combat(map_screen, province):
+            # Orders is the single entry point for every province under attack.
+            # The Orders panel opens the battle panel beside it, so
+            # bombardment, retreat, and battle controls all live together.
             # Clicking Units while already there is a no-op rather than a
             # self-transition that would reset the selected unit and scroll.
             # The import is deferred here because the shared unit commands

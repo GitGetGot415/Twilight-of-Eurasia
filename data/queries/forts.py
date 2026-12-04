@@ -43,41 +43,25 @@ def combat_side_defends_tile(province, side_nations, nation_data):
                for nation in side_nations)
 
 
-def get_combat_location_category(province, perspective_nation, nation_data,
-                                 battle_units=None):
-    """Classify a battle from the viewer's aligned side.
+def get_combat_location_category(battle, perspective_nation, nation_data):
+    """Classify a battle (combat_rules.Battle) from the viewer's aligned side.
 
     A viewer who is not engaged on either side gets the generic shape. This
     includes spectators, editors, and countries merely observing a battle.
-    The battle units are required to tell an aligned viewer which side is
-    engaged and whether that side is defending the current land owner.
+    An aligned viewer's side is defending when it holds the province or is in
+    the owner's faction, and attacking otherwise.
     """
-    if (not battle_units or perspective_nation is None
+    if (battle is None or perspective_nation is None
             or perspective_nation in ("Spectator", "Editor")):
-        return COMBAT_LOCATION_GENERIC
-
-    from map_logic.system32 import combat_rules
-
-    battle = combat_rules.build_battle(
-        [battle_units], nation_data, terrain=province.get("terrain"))
-    if not battle.lanes:
         return COMBAT_LOCATION_GENERIC
 
     friendly_nations = queries.get_all_friendly_nations(
         perspective_nation, nation_data)
-
-    def side_matches_viewer(side):
-        return (any(nation in friendly_nations for nation in side.nations)
-                or any(unit.get("owner") in friendly_nations
-                       for unit in side.front + side.reserve))
-
-    for lane in battle.lanes:
-        for side in (lane.a, lane.b):
-            if side_matches_viewer(side):
-                return (COMBAT_LOCATION_DEFENSE
-                        if combat_side_defends_tile(province, side.nations, nation_data)
-                        else COMBAT_LOCATION_OFFENSE)
-
+    for side in battle.sides:
+        if any(nation in friendly_nations for nation in side.nations):
+            return (COMBAT_LOCATION_DEFENSE
+                    if combat_side_defends_tile(battle.province, side.nations, nation_data)
+                    else COMBAT_LOCATION_OFFENSE)
     return COMBAT_LOCATION_GENERIC
 
 
@@ -123,21 +107,14 @@ def damage_fort(province, nation_data, map_data=None, *, context=None):
     return current_level - 1
 
 
-def get_fort_defense_bonus(province, unit, nation_data, combat_active=None):
+def get_fort_defense_bonus(province, unit, nation_data, combat_active):
     """Returns the fort defense bonus for a unit defending this province.
 
-    Forts protect the province owner and nations in the owner's faction.  The
-    bonus only exists while the tile is under attack; callers such as
-    bombardment can pass ``combat_active=True`` because the attacker is not
-    physically present in the province.
+    Forts protect the province owner and nations in the owner's faction. The
+    bonus only exists while the province is under attack (combat_active).
     """
     level = get_fort_level(province)
-    if level <= 0:
-        return 0
-
-    if combat_active is None:
-        combat_active = queries.is_province_in_active_combat(province, nation_data)
-    if not combat_active:
+    if level <= 0 or not combat_active:
         return 0
 
     if not is_fort_defended_territory(province, unit.get("owner"), nation_data):

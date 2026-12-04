@@ -232,13 +232,13 @@ def _update_fuel_conversion_slider(data, state):
 
 
 def _is_frontline(context, ai_name, prov):
-    """Whether a province is in combat or has an enemy standing next door.
+    """Whether a province is under attack or has an enemy standing next door.
 
     Same two questions the panic-militia pass asks, in the same order, since
     "somewhere the war is" is one idea and not two.
     """
     world_state = world_for(context)
-    if queries.is_nation_in_combat_here(ai_name, prov, world_state.nation_data):
+    if queries.is_province_in_active_combat(context, prov):
         return True
     for n_id in prov.get("neighbors", []):
         n_prov = world_state.id_to_province.get(n_id)
@@ -288,7 +288,6 @@ def _disband_worst_unit_if_deficit(context, data, my_provs, ai_name, deficits,
     money for. `deficits` is already narrowed to what is actually running out
     (see _short_of_runway); this narrows the other axis.
     """
-    world_state = world_for(context)
     if not deficits:
         return
 
@@ -296,11 +295,9 @@ def _disband_worst_unit_if_deficit(context, data, my_provs, ai_name, deficits,
     on_order = {q.get("unit_type") for prov in my_provs
                 for q in prov.get("unit_queue", []) if q.get("unit_type")}
 
-    # Cheap on purpose: this is the first half of _is_frontline and needs no
-    # neighbour walk, because the question is whether an enemy is *on* my
-    # ground, not merely next to it.
-    if any(queries.is_nation_in_combat_here(ai_name, prov, world_state.nation_data)
-           for prov in my_provs):
+    # This is the first half of _is_frontline, because the question is whether
+    # an enemy is attacking my ground, not merely standing next to it.
+    if any(queries.is_province_in_active_combat(context, prov) for prov in my_provs):
         return
 
     candidates = []
@@ -388,7 +385,7 @@ def _panic_build_and_tally_forces(context, ai_name, data, my_provs, unit_library
     sea_border_count = 0
 
     for prov in my_provs:
-        in_combat = queries.is_nation_in_combat_here(ai_name, prov, world_state.nation_data)
+        in_combat = queries.is_province_in_active_combat(context, prov)
         has_factory = queries.has_industry(prov)
 
         # 1. Clear queues on a tile we are about to lose. A captured province
@@ -531,7 +528,7 @@ def _recruit_sites(context, ai_name, my_provs, unit_names, unit_library):
     """Group eligible sites by recruitment requirements for this purchase pass."""
     world = world_for(context)
     usable = [p for p in my_provs if queries.has_core(ai_name, p)
-              and not queries.is_nation_in_combat_here(ai_name, p, world.nation_data)]
+              and not queries.is_province_in_active_combat(context, p)]
     by_requirements = {}
     sites = {}
     for name in unit_names:
@@ -878,7 +875,7 @@ def process_ai_economy_decisions(context, *, countries=None, prioritize_naval_re
         unit_prices = ai_unit_eval.resource_prices(econ, data)
         unit_ctx = ai_unit_eval.context(
             unit_prices,
-            volley=volley, stack=max(1.0, c.LANE_SLOTS_TYPICAL),
+            volley=volley, stack=max(1.0, c.COMBAT_WIDTH),
             enemy_def=enemy_def, enemy_stack=enemy_stack,
             frontline=max(1, frontline), coast=coast,
             budget=ai_unit_eval.spending_budget(econ, data, unit_prices))

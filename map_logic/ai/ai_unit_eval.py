@@ -9,9 +9,8 @@ Rebalancing unit_data.json changed nothing about how the AI played.
 Everything here is derived instead, and it is derived from how combat actually
 resolves rather than from a general notion of "good stats":
 
-  - A tile splits into lanes -- one duel per pair of hostile powers on it --
-    and only a lane's front rank deals damage. LANE_SLOTS_TYPICAL of them in an
-    ordinary one-enemy fight (combat_rules.build_battle), so offence is raw
+  - Only a battle's front line deals damage: COMBAT_WIDTH of them in an
+    ordinary battle (combat_rules.land_battle), so offence is raw
     attack and the unit after that contributes nothing. That is what the role
     targets below are for.
   - Incoming damage is divided across the enemy front rank IN THAT LANE and
@@ -47,7 +46,7 @@ RESOURCES = ("manpower", "materials", "fuel")
 
 ROLE_ASSAULT = "ASSAULT"    # holds a front slot and does the killing
 ROLE_LINE = "LINE"          # the relief rank: holds the tile, rotates into the front as it dies
-ROLE_BOMBARD = "BOMBARD"    # shells from outside every lane, the only thing that reaches a reserve
+ROLE_BOMBARD = "BOMBARD"    # shells past the front line, the only thing that reaches a reserve
 ROLE_NAVAL = "NAVAL"
 
 LAND_ROLES = (ROLE_ASSAULT, ROLE_LINE, ROLE_BOMBARD)
@@ -112,20 +111,20 @@ def effective_attack(attack, ctx):
     the enemy's defense contributes literally nothing, however many of them there
     are, and no amount of cheapness fixes that.
 
-    Evaluated for a full front rank of this unit (LANE_SLOTS_TYPICAL of them)
+    Evaluated for a full front line of this unit (COMBAT_WIDTH of them)
     rather than one in isolation, because one unit's attack alone almost never
     clears a defense value on its own, while a rank of them routinely does --
     scoring it solo would write off every light unit in the game.
 
     `ctx.enemy_stack` is a FRONT size, not a whole-tile headcount. Passing the
-    stack would report each enemy eating a share of the volley that the lane
+    stack would report each enemy eating a share of the volley that the battle
     never divides that far, and the error runs in the direction that makes deep
     enemy stacks look safe to attack.
     """
-    group = attack * c.LANE_SLOTS_TYPICAL
+    group = attack * c.COMBAT_WIDTH
     per_defender = group / max(1.0, ctx.enemy_stack)
     landed = max(0.0, per_defender - ctx.enemy_def) * max(1.0, ctx.enemy_stack)
-    return landed / c.LANE_SLOTS_TYPICAL
+    return landed / c.COMBAT_WIDTH
 
 
 # ----------------------------------------------------------------------------
@@ -340,7 +339,7 @@ def evaluate(names, unit_library, ctx):
 def _apply_slot_quality(values):
     """Weighs assault units by what they do with the front slot they take.
 
-    Only a lane's front rank fires, and a battle tile seats a few units a side.
+    Only a battle's front line fires, and it seats a few units a side.
     Scored per unit of cost alone, a tank and an infantry division came out
     even (saves/runv3: 0.143 against 0.137 for the German Reich), so the cheap
     division always won -- though in the slot they both need, the tank does
@@ -413,11 +412,11 @@ def role_targets(ctx, naval_need, values=None):
     building 83% infantry and not one tank.
 
     Within the budget:
-      - assault is additionally capped by the combat rules, since only a lane's
-        front rank fires and the unit after that contributes nothing
+      - assault is additionally capped by the combat rules, since only a battle's
+        front line fires and the unit after that contributes nothing
       - depth is capped too, which is new. Under the pot this replaced an extra
         body always thinned somebody's volley, so depth had unbounded if
-        diminishing value; under lanes a body past the relief rank absorbs
+        diminishing value; now a body past the relief rank absorbs
         nothing at all, so it is pure waste and AI_LINE_SPEND_RATIO is no longer
         the only thing bounding it
       - depth and guns take their share by *spend*, because a heavy tank costs
@@ -428,7 +427,7 @@ def role_targets(ctx, naval_need, values=None):
     exists; without one it falls back to plain counts.
     """
     frontline = max(1.0, float(ctx.frontline))
-    width_cap = max(ai_tuning.AI_MIN_ROLE_TARGET, c.LANE_SLOTS_TYPICAL * frontline)
+    width_cap = max(ai_tuning.AI_MIN_ROLE_TARGET, c.COMBAT_WIDTH * frontline)
     depth_cap = max(ai_tuning.AI_MIN_ROLE_TARGET, width_cap * (c.AI_RESERVE_DEPTH - 1.0))
 
     if not values or ctx.budget <= 0:
@@ -516,14 +515,13 @@ def threat_profile(world, nation, unit_library, candidates):
                 hostile = [u for u in visible_units if u.get("owner") == enemy]
                 if not hostile:
                     continue
-                slots = combat_rules.lane_slots(
-                    1, combat_rules.combat_width_for_terrain(prov.get("terrain")))
+                slots = combat_rules.combat_width_for_terrain(prov.get("terrain"))
                 volleys.append(queries.get_group_attack_sum(hostile, count=slots))
                 defenses.append(_mean(float(u.get("defense", 0)) for u in hostile))
                 # A FRONT size, not a headcount: the volley is divided across
-                # the enemy's front rank in one lane, and everything behind it
+                # the enemy's front line, and everything behind it
                 # is out of reach. Handing the whole stack over reported each
-                # body eating a share the lane never divides that far, which
+                # body eating a share the battle never divides that far, which
                 # made deep enemy stacks look safe to walk into.
                 stacks.append(min(len(hostile), slots))
 
@@ -533,5 +531,5 @@ def threat_profile(world, nation, unit_library, candidates):
     peers = [unit_library[n] for n in candidates if n in unit_library]
     mean_attack = _mean(float(s.get("attack", 0)) for s in peers)
     mean_defense = _mean(float(s.get("defense", 0)) for s in peers)
-    volley = max(1.0, mean_attack * c.LANE_SLOTS_TYPICAL * ai_tuning.AI_PEACETIME_THREAT_MULTIPLIER)
-    return volley, mean_defense, float(c.LANE_SLOTS_TYPICAL)
+    volley = max(1.0, mean_attack * c.COMBAT_WIDTH * ai_tuning.AI_PEACETIME_THREAT_MULTIPLIER)
+    return volley, mean_defense, float(c.COMBAT_WIDTH)

@@ -55,7 +55,6 @@ def _import_project_modules():
     global music_playback, sound_effects
     global Load_Game, Map, Menu, Settings, Credits, Music_Player, Keybinds, Mouse_Settings, default_keybinds
     global Orders_Screen, keybind_io, settings_schema, symbol_loader, modal_stack, screen_runner
-    global BattleEditorScreen
     global Research_Screen, FocusTreeScreen, Economy_Screen, Production_Screen
     global Country_Select_Screen
     global Faction_Screen, Faction_Territories_Screen, Puppets_Screen, Automation_Screen
@@ -89,7 +88,6 @@ def _import_project_modules():
     from screens.menus.keybinds import Keybinds, default_keybinds
     from screens.menus.mouse_settings import Mouse_Settings
     from screens.game.orders import Orders_Screen
-    from screens.game.battle_editor import BattleEditorScreen
     from data.io import keybind_io, settings_schema
     from ui.rendering import symbol_loader
     from ui.navigation import modal_stack, screen_runner
@@ -251,7 +249,6 @@ class Controller:
             "MAP": None,
             "PRODUCTION": Production_Screen(),
             "ORDERS": Orders_Screen(),
-            "BATTLE_EDITOR": BattleEditorScreen(),
             "RESEARCH": Research_Screen(),
             "FOCUS_TREE": FocusTreeScreen(),
             "ECONOMY": Economy_Screen(),

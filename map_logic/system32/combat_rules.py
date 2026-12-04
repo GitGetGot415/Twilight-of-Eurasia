@@ -1,45 +1,25 @@
-"""The rules of a fight, in the one place both the resolver and the map read.
+"""The rules of a fight, in the one place the resolver, the forecast and the UI read.
 
-**Who duels whom.** `build_battle`, below. Every caller needs that answer --
-the tile fight, the border battle (hour_processor), the prediction bubble and
-the sidebar's combat roster -- and they have not always agreed on it.
+**Land.** Land units never share a province with an enemy. They fight across
+borders: every land unit ordered into a province its enemies' land units hold
+attacks it from where it stands (queries.unit_attacks_across), and all of them
+together fight every land unit in it at war with any of them -- one battle per
+defended province (`land_battle`). Warships take no part, on either side.
 
-A tile is not one pot. It is a container that splits into *lanes*: one duel per
-pair of hostile **sides**. A side is a coalition -- everyone here who is fighting
-this particular enemy together -- not a single nation, which is why two allies
-facing two allies is one battle rather than four separate quarrels.
-For ground combat, terrain-adjusted width is a budget for the whole tile, divided
-among the lanes, and damage never crosses a lane boundary. Units past a side's
-allowance wait in reserve, where they neither deal damage nor take it --
-bombardment is the only thing that reaches them.
-Flying mission stacks have no width limit. Their attack decreases with stack size.
+Each side puts at most the battle's width of units in its front line; the rest
+wait in reserve, where they neither deal damage nor take it. The width comes
+from the terrain of the defended province (`combat_width_for_terrain`) and grows
+with every extra province the attack comes from (`battle_width`). The front is
+picked again every time a battle is fought, best organization first, so a worn
+unit drops back and a fresh one from the reserve takes its place.
 
-The invariants the rest of the game is entitled to assume:
+**Sea.** Enemies sharing a sea province fight there (`sea_battle`), every ship
+and convoy in the front line: there is no width at sea.
 
-1. A nation fires **once** per resolution. A unit holding two fronts -- which
-   is how a nation short of men faces more than one hostile side at a time --
-   splits its attack between them rather than firing twice. It takes fire from
-   both, which is what being outnumbered on two fronts costs.
-2. Every lane has exactly two sides, and damage never crosses between lanes.
-3. A side's slot allowance is shared between its members by max-min fair split
-   (see `share_slots`), so a big ally cannot squeeze a small one out and a
-   small one cannot hoard width it has no units for. An allowance is a floor
-   on what a member gets, not a cap on what the side fields: if the split
-   leaves a slot that nobody's allowance covers and somebody present has a
-   unit spare, `_topup` seats it. An empty slot helps nobody.
-4. In ground combat, total front units across every lane equals the terrain's combat width,
-   unless a floor forced it higher -- `c.MIN_LANE_SLOTS_PER_SIDE` per side,
-   or the one unit every member nation present is guaranteed -- or there were
-   not enough units present to fill the tile.
-5. A nation is in *every* lane it is in. It seats one unit in each before any
-   lane gets a second, and if it runs out it doubles units up rather than
-   abandoning a front. Nobody dodges a fight by looking the other way, and
-   nobody is spared one by their enemy being short of men.
-6. A member only ever shoots at units it is personally at war with. Standing
-   beside an ally does not enlist you in that ally's other wars.
-7. Hostility is read both ways round (see below).
+A nation only ever fires at units it is at war with, and it fires once: its
+front line's whole attack, spread over the enemy front units it is at war with.
 
-Imports data.queries in-function only -- queries is a cycle participant, and
+Imports data.queries for helpers only -- queries is a cycle participant, and
 this module is meant to be safe to import from anywhere.
 """
 
@@ -47,580 +27,135 @@ from collections import namedtuple
 
 import data.constants as c
 from data import runtime_rules
+from data.state_access import world_for
 from data.world_nations import WorldNations
 
 from data import queries
 from data.runtime_rules import value
 
 
-#: One nation's contribution to one side of one duel. `slots` is its share of
-#: the side's allowance; `front` fire and are fired at; `reserve` are present and
-#: pinned but untouched until a front slot opens; `targets` are the opposing
-#: front units this nation is actually at war with, which is everything it may
-#: shoot at.
-#:
-#: `reserve` is a nation's units left out of every front rank, attributed to its
-#: highest-priority lane so the UI lists them exactly once -- it is not "the
-#: reserve of this duel specifically".
-LaneMember = namedtuple("LaneMember", "nation slots front reserve targets")
+#: One side of a battle: the nations fighting on it, the units in its front
+#: line, and the units waiting behind it.
+Side = namedtuple("Side", "nations front reserve")
 
-#: One side of one duel: the coalition fighting it, and their units pooled.
-#:
-#: `front` and `reserve` are the members' own lists flattened in member order,
-#: so anything that only cares about "who is trading fire here" can read the
-#: side and ignore the breakdown. `side_index` is which of `sides` the coalition
-#: came from, which is what stops a head-on clash pairing a column with itself.
-LaneSide = namedtuple("LaneSide", "nations side_index slots members front reserve")
-
-#: One duel: two sides, and the per-side slot allowance they were given.
-#: `index` is stable and is what the UI numbers lanes by.
-Lane = namedtuple("Lane", "index slots a b")
-
-#: The whole fight in one place -- one tile, or one edge between two.
-#:
-#: engaged    -- nations holding a front slot in at least one lane, in
-#:               first-appearance order
-#: bystanders -- nations present and in no lane, same order: here on military
-#:               access, or at war with somebody who is not standing here
-#: width      -- distinct units holding a front slot anywhere in this fight
-#: shares     -- {id(unit): fronts it is holding}, so a unit spread over two
-#:               duels fires one volley split between them rather than two
-#: tiles      -- the province each of `sides` fights on, for Strategy's
-#:               territory damage. Empty when the caller names no tile.
-Battle = namedtuple("Battle", "lanes engaged bystanders width shares tiles", defaults=((),))
-
-
-def _hostile(nation_data):
-    """Two-way war test.
-
-    A scenario or an editor can leave one nation's war list out of step with the
-    other's, and the pairwise loop this module replaced resolved that case
-    differently depending on the order the units happened to sit in the
-    province -- which is not a rule, it is an accident.
-    """
-
-    def hostile(a, b):
-        return (queries.are_at_war(a, b, nation_data)
-                or queries.are_at_war(b, a, nation_data))
-    return hostile
-
-
-def _columns(sides):
-    """Group units into (side_index, owner) columns, in first-appearance order.
-
-    Keeping first-appearance order is what makes the same fight always resolve
-    the same way. A volley belongs to a column, not to a flag: a nation with
-    units marching both ways down the same edge fields one column per direction,
-    since those are two bodies of troops meeting two different enemies.
-    """
-
-    columns = []
-    seen = {}
-    for side_index, side in enumerate(sides):
-        for unit in side:
-            owner = queries.get_unit_combat_owner(unit)
-            if not owner:
-                continue
-            key = (side_index, owner)
-            if key not in seen:
-                seen[key] = len(columns)
-                columns.append((side_index, owner, []))
-            columns[seen[key]][2].append(unit)
-    return columns
-
-
-def _coalition_groups(columns, nation_data):
-    """Column indices merged into coalitions, each group in column order.
-
-    Pairing every hostile pair of nations would break the case the lane model
-    exists for: in a real alliance war A is at war with both X and Y, so A+B
-    against X+Y would spawn four duels rather than the two the front actually
-    has. Two columns merge when they are on the same side, not at war, and
-    friendly both ways round -- faction partners or members of an imperial family.
-    A neutral standing here on access merges with nobody.
-
-    Where nobody is allied this degrades exactly to one coalition per nation, so
-    it is a strict generalisation of the pairwise answer rather than a different
-    rule for a special case.
-    """
-
-    hostile = _hostile(nation_data)
-    parent = list(range(len(columns)))
-
-    def find(i):
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
-
-    for i in range(len(columns)):
-        for j in range(i + 1, len(columns)):
-            side_i, owner_i, _ = columns[i]
-            side_j, owner_j, _ = columns[j]
-            if side_i != side_j or owner_i == owner_j or hostile(owner_i, owner_j):
-                continue
-            if (owner_j in queries.friendly_nations_view(owner_i, nation_data)
-                    and owner_i in queries.friendly_nations_view(owner_j, nation_data)):
-                root_i, root_j = find(i), find(j)
-                # The lower index always wins, so a group's root is its earliest
-                # member and walking columns in order yields the groups in order.
-                if root_i != root_j:
-                    parent[max(root_i, root_j)] = min(root_i, root_j)
-
-    groups = {}
-    for i in range(len(columns)):
-        groups.setdefault(find(i), []).append(i)
-    # Never iterate the union-find map itself -- dict insertion order here is
-    # ascending root index, which is column order.
-    return list(groups.values())
-
-
-def coalitions(owners, nation_data):
-    """The coalitions a list of nation names falls into, for tests and the UI."""
-    columns = _columns([[{"owner": owner} for owner in owners]])
-    return [[columns[i][1] for i in group]
-            for group in _coalition_groups(columns, nation_data)]
+#: One battle. `province` is where it is fought: the defended province of a land
+#: battle, or the sea province of a sea battle. `width` is how many units each
+#: side may put in its front line, None at sea. `directions` is how many
+#: provinces a land attack comes from, 0 at sea. `sides` holds two Sides: the
+#: attackers then the defenders on land.
+Battle = namedtuple("Battle", "province width directions sides")
 
 
 def combat_width_for_terrain(terrain):
-    """Return the shared tile width for a terrain name.
-
-    Mountain and plains have scenario-independent terrain widths; every other
-    terrain uses the global combat width.
-    """
+    """How many units each side of a land battle fought on this terrain may put in its front line."""
     terrain_key = str(terrain).lower() if terrain is not None else None
     return c.COMBAT_WIDTH_BY_TERRAIN.get(terrain_key, c.COMBAT_WIDTH)
 
 
-def lane_slots(num_lanes, width=None):
-    """How many units each side of a lane may seat, given how many lanes there are."""
-    if num_lanes <= 0:
-        return 0
+def battle_width(terrain, directions=1):
+    """Front line width of a land battle attacked from `directions` provinces."""
+    base = combat_width_for_terrain(terrain)
+    multiplier = min(c.MAX_COMBAT_WIDTH_MULTIPLIER,
+                     1 + c.COMBAT_WIDTH_PER_DIRECTION * max(0, directions - 1))
+    return int(base * multiplier)
+
+
+def front_and_reserve(units, width):
+    """Split units into (front, reserve): the width best organized, healthiest first.
+
+    A width of None puts everybody in front.
+    """
+    ordered = sorted(units, key=lambda unit: (unit.get("org", c.MAX_ORG), unit.get("health", 0)),
+                     reverse=True)
     if width is None:
-        width = c.COMBAT_WIDTH
-    return max(c.MIN_LANE_SLOTS_PER_SIDE, width // (2 * num_lanes))
+        return ordered, []
+    return ordered[:width], ordered[width:]
 
 
-def _duels(columns, coalition_groups, hostile, across_only):
-    """Pairs of coalition-group indices to fight as lanes, in a stable order.
+def make_side(units, width):
+    front, reserve = front_and_reserve(units, width)
+    nations = list(dict.fromkeys(queries.get_unit_combat_owner(unit) for unit in units))
+    return Side(nations, front, reserve)
 
-    One lane per pair of hostile coalitions, and that is the whole rule. An
-    earlier version matched the two groups member to member round-robin, which
-    put A against X and B against Y and left A and Y unable to touch each other
-    while standing on the same tile at war -- the "strange how that works" save,
-    where Germany and the United Kingdom shared a province and fought different
-    people. A front is not a set of private quarrels.
 
-    A pair becomes a lane as soon as *any* member of one is at war with any
-    member of the other. Which of them may then shoot which is settled per
-    member, in _targets_for -- an ally standing here does not inherit the war.
+def land_defenders(province, attackers, nation_data):
+    """The land units in province at war with any of attackers."""
+    attacking = {queries.get_unit_combat_owner(unit) for unit in attackers}
+    return [unit for unit in province.get("units", [])
+            if unit.get("health", 0) > 0 and queries.is_land_combatant(unit)
+            and any(queries.are_at_war(queries.get_unit_combat_owner(unit), nation, nation_data)
+                    for nation in attacking)]
+
+
+def land_battle(province, records, nation_data, defenders=None):
+    """The battle for province, attacked by records [(unit, origin province)].
+
+    Defenders are every land unit in province at war with an attacker, unless
+    the caller names them. None when there is nobody to fight.
     """
-    def can_fight(i, j):
-        return ((not across_only or columns[i][0] != columns[j][0])
-                and hostile(columns[i][1], columns[j][1]))
-
-    duels = []
-    for gi in range(len(coalition_groups)):
-        for gj in range(gi + 1, len(coalition_groups)):
-            left, right = coalition_groups[gi], coalition_groups[gj]
-            if any(can_fight(i, j) for i in left for j in right):
-                duels.append((gi, gj))
-    return duels
+    attackers = [unit for unit, _origin in records if unit.get("health", 0) > 0]
+    if defenders is None:
+        defenders = land_defenders(province, attackers, nation_data)
+    defenders = [unit for unit in defenders if unit.get("health", 0) > 0]
+    if not attackers or not defenders:
+        return None
+    directions = len({origin["id"] for unit, origin in records if unit.get("health", 0) > 0})
+    width = battle_width(province.get("terrain"), directions)
+    return Battle(province, width, directions, (make_side(attackers, width), make_side(defenders, width)))
 
 
-def share_slots(demands, slots):
-    """Max-min fair split of `slots` among members wanting `demands`.
+def _two_sides(units, nation_data):
+    """Split the nations of units into two warring sides, or None when nobody here is at war.
 
-    Allies on one side share the side's width rather than cutting it into equal
-    pieces, because equal pieces waste it: nine units and one unit given three
-    slots each fields four when it could field six. Each pass hands the
-    remaining width out evenly among whoever still wants more and drops anyone
-    satisfied, so the width flows to where there are bodies for it.
-
-    The guarantee that comes with it is the important half. A member can never
-    be pushed below what an even split would have given it -- it only ever
-    receives *less* than its even share by not wanting the rest. Nine against
-    one over six slots is 5/1; five against five is 3/3, and no amount of extra
-    units on one side moves that.
-
-    `demands` is a list, and ties are broken by its order, so the caller's
-    ordering (column order, i.e. first appearance) is what makes this
-    deterministic.
+    The first nation at war with somebody present starts one side and everyone
+    at war with it the other. A nation at war with only one of the two sides
+    joins the other; one at war with neither, or both, stays out of the fight.
     """
-    alloc = [0] * len(demands)
-    remaining = slots
-    wanting = [i for i, want in enumerate(demands) if want > 0]
+    owners = list(dict.fromkeys(queries.get_unit_combat_owner(unit) for unit in units))
 
-    while remaining > 0 and wanting:
-        # max(1, ...) so the last few slots are handed out one at a time in
-        # member order rather than the loop stalling on a share of zero.
-        share = max(1, remaining // len(wanting))
-        for i in list(wanting):
-            if remaining <= 0:
-                break
-            take = min(share, demands[i] - alloc[i], remaining)
-            alloc[i] += take
-            remaining -= take
-            if alloc[i] >= demands[i]:
-                wanting.remove(i)
+    def at_war(nation, side):
+        return any(queries.are_at_war(nation, other, nation_data) for other in side)
 
-    # Nobody present is left with nothing to fight with, even when there are
-    # more allies here than there is width to go round. The same call the
-    # MIN_LANE_SLOTS_PER_SIDE floor makes one level up: a small ally that turned
-    # up is in the battle, and the width gives way rather than the ally.
-    for i, want in enumerate(demands):
-        if want > 0 and alloc[i] == 0:
-            alloc[i] = 1
-    return alloc
-
-
-def _lane_membership(columns, coalition_groups, duels, can_fight):
-    """Which lanes each column fights in, and who it may shoot at there.
-
-    Returns ({column: [duel_index, ...]}, {(column, duel): [opposing columns]}).
-
-    A column joins its coalition's lane only if it is at war with somebody on
-    the other side of it. An ally that turned up to fight a different enemy is
-    standing here, not fighting here: it would otherwise eat width in a battle
-    where it can neither deal nor take a shot.
-    """
-    lanes_of = {}
-    foes = {}
-    for duel_index, (left_group, right_group) in enumerate(duels):
-        for mine, theirs in ((coalition_groups[left_group], coalition_groups[right_group]),
-                             (coalition_groups[right_group], coalition_groups[left_group])):
-            for i in mine:
-                enemies = [j for j in theirs if can_fight(i, j)]
-                if not enemies:
-                    continue
-                lanes_of.setdefault(i, []).append(duel_index)
-                foes[(i, duel_index)] = enemies
-    return lanes_of, foes
-
-
-def rotation_reserves(battle, nation, units):
-    """Units the automatic commander holds back to let healthier troops fight."""
-    slots = slots_held(battle, nation)
-    if not slots:
-        return []
-    spare = max(0, len(units) - slots)
-
-    def health_fraction(unit):
-        return unit.get("health", 0) / max(1.0, unit.get("max_health", 1))
-
-    wounded = sorted((unit for unit in units
-                      if health_fraction(unit) < c.AI_ROTATE_HEALTH_FRACTION),
-                     key=health_fraction)
-    return wounded[:spare]
-
-
-def _availability(columns):
-    """{column: units, in the order that column would rather field them}.
-
-    Worked out once per column rather than once per lane it fights in: this is
-    a sort, and build_battle runs every frame for the sidebar and the map's
-    combat bubbles.
-
-    Holding a unit back is a preference, not a veto: RESERVE reorders this list,
-    it does not shorten it. A held unit goes to the back and is seated only once
-    every unheld one already has a slot -- which is the rotation the flag is for
-    -- but it is still seated rather than leaving the width short.
-
-    Filtering held units out instead is what left front slots empty with bodies
-    standing on the tile. _caps reads its demand off this list, so a nation that
-    held four of ten units back was not merely fielding its healthy six: it was
-    *granted* six slots out of the six it was entitled to, and the four it gave
-    up went to nobody. Province 1724 of the "province 907" save is the extreme
-    of it -- Japan seating one unit of six slots with five more standing there.
-
-    The `or pool` fallback this replaced was the same idea applied only to the
-    all-held case, after a stale flag on a wounded unit made Nationalist China's
-    only unit on a tile refuse to fight Japan and the battle silently not happen.
-    """
-    available = {}
-    for i, (_side, _owner, units) in enumerate(columns):
-        # sorted() is stable, so equal-attack units keep their province order.
-        pool = sorted(units, key=lambda u: u.get("attack", c.DEFAULT_UNIT_ATK), reverse=True)
-        held = [u for u in pool if u.get("combat_stance") == "RESERVE"]
-        available[i] = [u for u in pool if u.get("combat_stance") != "RESERVE"] + held
-    return available
-
-
-def _caps(coalition_groups, duels, lanes_of, available, slots):
-    """{(column, duel): slots} -- each side's allowance split among its members.
-
-    The split is max-min fair (see share_slots), so allies pool their width
-    instead of quartering it. A member's demand is simply how many units it
-    brought: asking for more than that would take width off an ally that has
-    bodies for it.
-    """
-    caps = {}
-    for duel_index, groups in enumerate(duels):
-        for group_index in groups:
-            members = [i for i in coalition_groups[group_index]
-                       if duel_index in lanes_of.get(i, ())]
-            demands = [len(available[i]) for i in members]
-            for i, allowance in zip(members, share_slots(demands, slots)):
-                caps[(i, duel_index)] = allowance
-    return caps
-
-
-def _seat(columns, duels, lanes_of, foes, caps, available):
-    """Which units hold which front slots. Returns {(column, duel): [units]}.
-
-    Per nation, in priority order: honour a valid `lane_target` pin, then seat
-    one unit in every lane it is in, then fill lanes to the nation's allowance
-    in priority order. Priority is the heaviest enemy first, so the depth goes
-    where the fighting is.
-
-    Mandatory coverage before depth is what stops a nation concentrating
-    everything into one duel and letting the others dissolve, which would let a
-    defender take zero damage from an enemy that had committed to fighting it.
-    """
-    def enemy_weight(column_index, duel_index):
-        return sum(u.get("attack", c.DEFAULT_UNIT_ATK)
-                   for j in foes[(column_index, duel_index)]
-                   for u in columns[j][2])
-
-    seats = {}
-    for column_index in range(len(columns)):
-        my_lanes = lanes_of.get(column_index)
-        if not my_lanes:
+    first = next((nation for nation in owners if at_war(nation, owners)), None)
+    if first is None:
+        return None
+    a, b = [first], [nation for nation in owners if queries.are_at_war(first, nation, nation_data)]
+    for nation in owners:
+        if nation in a or nation in b:
             continue
-        my_lanes = sorted(my_lanes, key=lambda d: (-enemy_weight(column_index, d), d))
-        for duel_index in my_lanes:
-            seats[(column_index, duel_index)] = []
-
-        fieldable = available[column_index]
-        pinned = set()
-
-        # A pin names an enemy nation, not a lane -- "fight these people" is the
-        # gesture, and it survives the lanes being redrawn around it.
-        for unit in fieldable:
-            target = unit.get("lane_target")
-            if not target:
-                continue
-            for duel_index in my_lanes:
-                if all(columns[j][1] != target for j in foes[(column_index, duel_index)]):
-                    continue
-                if len(seats[(column_index, duel_index)]) < caps[(column_index, duel_index)]:
-                    seats[(column_index, duel_index)].append(unit)
-                    pinned.add(id(unit))
-                break
-
-        rest = [u for u in fieldable if id(u) not in pinned]
-
-        for duel_index in my_lanes:
-            if not rest:
-                break
-            if not seats[(column_index, duel_index)]:
-                seats[(column_index, duel_index)].append(rest.pop(0))
-
-        for duel_index in my_lanes:
-            while rest and len(seats[(column_index, duel_index)]) < caps[(column_index, duel_index)]:
-                seats[(column_index, duel_index)].append(rest.pop(0))
-
-        # A nation with fewer units than fronts holds every one of them anyway,
-        # by fighting on more than one. Leaving a front empty used to dissolve
-        # the duel, so a lone defender facing two attackers was fought by
-        # whichever of them happened to be heavier and simply ignored the other.
-        # Firing once a turn is a rule about a nation's output; it was never a
-        # reason for an enemy standing in front of it to be unable to attack.
-        for duel_index in my_lanes:
-            if seats[(column_index, duel_index)]:
-                continue
-            for unit in fieldable:
-                seats[(column_index, duel_index)].append(unit)
-                break
-
-    return seats
+        if at_war(nation, b) and not at_war(nation, a):
+            a.append(nation)
+        elif at_war(nation, a) and not at_war(nation, b):
+            b.append(nation)
+    return a, b
 
 
-def _topup(coalition_groups, duels, lanes_of, available, slots, seats):
-    """Seats spare men into slots a side left empty. Modifies `seats` in place.
+def sea_battle(province, nation_data, units=None):
+    """The battle between enemies sharing a sea province, or None when there is none.
 
-    _caps hands each member an allowance and _seat fills it, which is the whole
-    story when a side is one nation. It is not when a side is a coalition and
-    its members are in different numbers of lanes: a nation fighting two duels
-    is credited the same demand in each, spends its men on the heavier one
-    first, and arrives at the lighter one empty-handed -- while the ally beside
-    it, whose allowance was already met, still has units standing there. The
-    allowance says that ally may not take more; the width says the slot exists;
-    nobody fills it.
-
-    So this is the invariant, enforced after the allowances have had their say:
-    **no side leaves a front slot empty while one of its members has a unit
-    standing here that is not already fighting.** Fewest seats first, so the
-    spare width lands the way share_slots would have handed it out.
-
-    Only units seated in *no* lane are eligible. Doubling a unit up buys
-    nothing -- a nation fires once and _lane_shares divides that one volley, so
-    a unit added to a second lane weakens the first by exactly what it adds
-    here, and takes fire in both. The empty-lane guard in _seat already doubles
-    up in the one case where it is worth it: a front that would otherwise
-    dissolve entirely.
+    `units` defaults to everybody in the province.
     """
-    seated_anywhere = {id(u) for units in seats.values() for u in units}
-
-    for duel_index, pair in enumerate(duels):
-        for group_index in pair:
-            members = [i for i in coalition_groups[group_index]
-                       if duel_index in lanes_of.get(i, ())]
-            if not members:
-                continue
-
-            seated = sum(len(seats.get((i, duel_index), ())) for i in members)
-            spare = {i: [u for u in available[i] if id(u) not in seated_anywhere]
-                     for i in members}
-
-            while seated < slots and any(spare[i] for i in members):
-                i = min((m for m in members if spare[m]),
-                        key=lambda m: (len(seats.get((m, duel_index), ())), m))
-                unit = spare[i].pop(0)
-                seats.setdefault((i, duel_index), []).append(unit)
-                seated_anywhere.add(id(unit))
-                seated += 1
-
-    return seats
+    units = [unit for unit in (province.get("units", []) if units is None else units)
+             if unit.get("health", 0) > 0]
+    sides = _two_sides(units, nation_data)
+    if sides is None:
+        return None
+    return Battle(province, None, 0, tuple(
+        make_side([unit for unit in units if queries.get_unit_combat_owner(unit) in nations], None)
+        for nations in sides))
 
 
-def _lane_shares(seats):
-    """How many fronts each unit is holding, by id.
-
-    A unit spread over two duels still fires one volley, so its attack is
-    divided between them. Without that this is the pair loop the multiparty
-    work removed, where a nation at war with three others dealt triple its own
-    attack. It takes fire from both, though, which is what being outnumbered on
-    two fronts is supposed to cost.
-    """
-    shares = {}
-    for units in seats.values():
-        for unit in units:
-            shares[id(unit)] = shares.get(id(unit), 0) + 1
-    return shares
+def battle_at(context, province):
+    """The battle being fought for province now, or None."""
+    nation_data = world_for(context).nation_data
+    if queries.is_water_province(province):
+        return sea_battle(province, nation_data)
+    return land_battle(province, queries.attackers_of(context, province), nation_data)
 
 
-def build_battle(sides, nation_data, width=None, terrain=None, tiles=()):
-    """Who duels whom, and who is in the front rank, for one fight.
-
-    `sides` is a list of unit lists. One side is a tile: everyone standing here
-    can fight everyone else standing here. Two sides is a head-on clash between
-    tiles, where a lane's two halves must come from different sides -- two
-    nations at war with each other while marching the same way settle it where
-    they land, not while they cross.
-
-    Every pair of hostile coalitions with units here becomes a lane, and allies
-    on one side of it share the width between them. A nation facing two separate
-    hostile coalitions holds both fronts at once, splitting its volley between
-    them rather than abandoning either -- see _lane_shares. The dissolve below is
-    therefore a guard rather than a rule: it can only fire if a column turned up
-    with no units at all.
-
-    `terrain` selects the tile's shared width; an explicit `width` overrides it.
-    Missing or unknown terrain uses the global default.
-    """
-    hostile = _hostile(nation_data)
-    columns = _columns([[unit for unit in side if unit.get("health", 1) > 0]
-                        for side in sides])
-    across_only = len(sides) > 1
-
-    def can_fight(i, j):
-        return ((not across_only or columns[i][0] != columns[j][0])
-                and hostile(columns[i][1], columns[j][1]))
-
-    groups = _coalition_groups(columns, nation_data)
-    duels = _duels(columns, groups, hostile, across_only)
-    if width is None:
-        width = combat_width_for_terrain(terrain)
-    slots = lane_slots(len(duels), width)
-    lanes_of, foes = _lane_membership(columns, groups, duels, can_fight)
-    available = _availability(columns)
-    caps = _caps(groups, duels, lanes_of, available, slots)
-    seats = _seat(columns, duels, lanes_of, foes, caps, available)
-    _topup(groups, duels, lanes_of, available, slots, seats)
-
-    def front(group_index, duel_index):
-        return [u for i in groups[group_index]
-                for u in seats.get((i, duel_index), ())]
-
-    # A lane needs both halves. With the coverage pass in _seat this can only
-    # happen if a column is empty, which _columns makes impossible -- kept as a
-    # guard so a future change cannot silently delete a fight instead of failing.
-    live = [duel_index
-            for duel_index, (left, right) in enumerate(duels)
-            if front(left, duel_index) and front(right, duel_index)]
-
-    # Everything a nation did not seat in a *surviving* lane, attributed once,
-    # to the lane it would reinforce first.
-    live_set = set(live)
-    seated_ids = {id(u)
-                  for (_column, duel_index), units in seats.items()
-                  if duel_index in live_set
-                  for u in units}
-    # seats was filled in each column's own priority order, so the first
-    # surviving lane found here is the one that column would reinforce first.
-    reserve_lane = {}
-    for column_index, duel_index in seats:
-        if duel_index in live_set:
-            reserve_lane.setdefault(column_index, duel_index)
-
-    lanes = []
-    engaged = {}
-    for duel_index in live:
-        left, right = duels[duel_index]
-
-        def members_of(group_index, duel_index=duel_index):
-            out = []
-            for i in groups[group_index]:
-                if duel_index not in lanes_of.get(i, ()):
-                    continue
-                reserve = ([u for u in columns[i][2] if id(u) not in seated_ids]
-                           if reserve_lane.get(i) == duel_index else [])
-                out.append((i, reserve))
-            return out
-
-        def side_for(group_index, duel_index=duel_index):
-            members = []
-            for i, reserve in members_of(group_index):
-                # Only what this member is personally at war with. An ally is
-                # not enlisted in wars it never joined by standing next to you.
-                targets = [u for j in foes[(i, duel_index)]
-                           for u in seats.get((j, duel_index), ())]
-                # _topup can seat a member past the allowance _caps granted it,
-                # when the side would otherwise have left width standing empty.
-                # What it holds is then what it seated: slots_held reads this,
-                # and a member reading 3/2 in the battle screen is nonsense.
-                # (not named `front` -- that is the helper defined above)
-                seated = seats[(i, duel_index)]
-                members.append(LaneMember(columns[i][1],
-                                          max(caps[(i, duel_index)], len(seated)),
-                                          seated, reserve, targets))
-                engaged[columns[i][1]] = None
-            # Every column in a coalition came from the same side of the fight;
-            # _coalition_groups never merges across one.
-            return LaneSide(tuple(m.nation for m in members),
-                            columns[groups[group_index][0]][0],
-                            slots, members,
-                            [u for m in members for u in m.front],
-                            [u for m in members for u in m.reserve])
-
-        lanes.append(Lane(len(lanes), slots, side_for(left), side_for(right)))
-
-    present = {}
-    for _side, owner, _units in columns:
-        present[owner] = None
-
-    shares = _lane_shares({key: units for key, units in seats.items()
-                           if key[1] in live_set})
-
-    return Battle(lanes,
-                  list(engaged),
-                  [owner for owner in present if owner not in engaged],
-                  # Distinct units, since one holding two fronts is one unit
-                  # fighting, not two.
-                  len({id(u) for lane in lanes for side in (lane.a, lane.b)
-                       for u in side.front}),
-                  shares, tuple(tiles))
+def engaged(battle):
+    """The nations with a unit in either front line."""
+    return {queries.get_unit_combat_owner(unit) for side in battle.sides for unit in side.front}
 
 
 def health_damage_multiplier(unit, nation_data=None):
@@ -668,8 +203,8 @@ def effective_damage_multiplier(unit, nation_data=None, *, province=None):
     Health scaling alone would make displayed attack disagree with combat.
     Pass `nation_data` to apply each unit owner's politics and conscription.
     Omit it when comparing raw unit types for production or research.
-    Pass `province`, the tile the unit fights on, to add Strategy's
-    territory damage.
+    Pass `province`, the province fought over, to add the core territory
+    damage modifier.
     Health scaling still applies without country data.
     """
 
@@ -687,70 +222,43 @@ def effective_damage_multiplier(unit, nation_data=None, *, province=None):
     return health * national
 
 
-def battle_tile(battle, side):
-    """The province a lane side fights on, or None when the battle names no tile."""
-    return battle.tiles[side.side_index] if side.side_index < len(battle.tiles) else None
-
-
-def volley(units, shares=None, nation_data=None, *, province=None):
-    """Attack of a front rank, with any unit fighting on two fronts counted once.
-
-    `shares` is Battle.shares. Omitting it reads every unit as holding this
-    front alone, which is what a caller measuring a hypothetical rank wants.
+def volley(units, nation_data=None, *, province=None):
+    """Attack of a front line.
 
     `nation_data` turns on country damage modifiers, which are applied per
-    unit rather than to the total: a LaneMember's front is one nation's, but a
-    LaneSide's front is a whole coalition's, and the map's prediction bubbles
-    read the latter.
+    unit rather than to the total, since a front line can hold several nations.
     """
-    return sum(u.get("attack", c.DEFAULT_UNIT_ATK) / (shares or {}).get(id(u), 1)
+    return sum(u.get("attack", c.DEFAULT_UNIT_ATK)
                * effective_damage_multiplier(u, nation_data, province=province)
                for u in units)
 
 
 def exchange(battle, nation_data=None):
-    """[(targets, total_attack)] for every nation in every lane.
+    """[(targets, total_attack)]: one volley for every nation in either front line.
 
-    One shot per member rather than one per side, because a side is a coalition
-    and its members do not all share the same war. Where everyone on one side is
-    at war with everyone on the other -- the ordinary case -- this is exactly
-    the pooled answer, since every member's targets are the whole enemy front.
-
-    Measured but not applied, so a caller can land them all at once. That is
-    what keeps a fight simultaneous: a nation wiped out this turn still fires
-    this turn, and nobody's share depends on who happened to resolve first.
+    Each nation fires its front units' attack at the enemy front units it is at
+    war with. Measured but not applied, so a caller can land them all at once.
+    That is what keeps a fight simultaneous: a nation wiped out this hour still
+    fires this hour, and nobody's share depends on who happened to resolve first.
     """
     shots = []
-    for lane in battle.lanes:
-        for side in (lane.a, lane.b):
-            for member in side.members:
-                if member.targets:
-                    shots.extend(damage_shots(member.front, member.targets,
-                                              battle.shares, nation_data,
-                                              province=battle_tile(battle, side)))
+    for side in battle.sides:
+        enemies = [unit for other in battle.sides if other is not side for unit in other.front]
+        by_nation = {}
+        for unit in side.front:
+            by_nation.setdefault(queries.get_unit_combat_owner(unit), []).append(unit)
+        for nation, units in by_nation.items():
+            targets = [unit for unit in enemies
+                       if queries.are_at_war(nation, queries.get_unit_combat_owner(unit), nation_data)]
+            shots.extend(damage_shots(units, targets, nation_data, province=battle.province))
     return shots
 
 
-def damage_shots(units, targets, shares=None, nation_data=None, attack_field="attack", *, province=None):
+def damage_shots(units, targets, nation_data=None, attack_field="attack", *, province=None):
     """[(targets, attack)]: the whole volley of units, spread over targets."""
     if not targets:
         return []
     attack = sum(unit.get(attack_field, unit.get("attack", c.DEFAULT_UNIT_ATK))
-                 / (shares or {}).get(id(unit), 1)
                  * effective_damage_multiplier(unit, nation_data, province=province)
                  for unit in units)
     return [(targets, attack)]
-
-
-def slots_held(battle, nation):
-    """How many front slots `nation` was given across this whole fight.
-
-    One answer, because two callers used to work it out from the lane list
-    themselves and both would have had to learn that a side's allowance is now
-    split between its members.
-    """
-    return sum(member.slots
-               for lane in battle.lanes
-               for side in (lane.a, lane.b)
-               for member in side.members
-               if member.nation == nation)

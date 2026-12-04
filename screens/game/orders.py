@@ -130,7 +130,7 @@ class Orders_Screen(UnitCommandControls, Screen):
 
         self.refresh_ui()
         if (open_battle_on_entry and queries.is_province_in_active_combat(
-                self.target_province, self.map_screen.world.nation_data)):
+                self.map_screen, self.target_province)):
             self.open_battle_panel()
 
     def inspect_province(self, province, preserve_scroll=False):
@@ -527,8 +527,7 @@ class Orders_Screen(UnitCommandControls, Screen):
         # Battle is deliberately a child of Orders.  Keep this available for
         # observers as well as participants: a read-only Orders view can still
         # inspect the fight, but no unit commands are enabled there.
-        in_battle = queries.is_province_in_active_combat(
-            self.target_province, self.map_screen.world.nation_data)
+        in_battle = queries.is_province_in_active_combat(self.map_screen, self.target_province)
         if in_battle:
             battle_label = ("Close Battle" if self.battle_screen is not None else
                             ("Manage Battle" if target_player_units else "View Battle"))
@@ -726,7 +725,7 @@ class Orders_Screen(UnitCommandControls, Screen):
         return lines
 
     def _unit_portrait_stat_lines(self, unit, province, nations, library):
-        active = queries.is_province_in_active_combat(province, nations)
+        active = queries.is_province_in_active_combat(self.map_screen, province)
         stats = sidebar_info.unit_roster_row(unit, province, nations, active, library=library)
         hp, max_hp = self._unit_row_health(unit)
         lines = [f"HP {hp:,.0f} / {max_hp:,.0f}"]

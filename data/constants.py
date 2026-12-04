@@ -522,18 +522,19 @@ ROMAN_NUMERALS = {i: _gen_roman(i) for i in range(1, 101)}
 # ==========================================
 # COMBAT WIDTH
 # ==========================================
-# A tile does not fight as one pot. It splits into lanes -- one duel per pair of
-# hostile powers standing on it -- and these three numbers decide how many units
-# get to be in those duels. See map_logic/system32/combat_rules.py.
-
-# Width covers ground and sea combat across every lane, rather than each nation.
-# Flying missions have no width limit. Terrain can override width in
-# combat_rules.combat_width_for_terrain.
-COMBAT_WIDTH = 16
+# How many units each side of a land battle puts in its front line; the rest
+# wait in reserve. See map_logic/system32/combat_rules.py. The terrain of the
+# defended province can override it (combat_rules.combat_width_for_terrain), and
+# every province an attack comes from past the first adds
+# COMBAT_WIDTH_PER_DIRECTION of it, up to MAX_COMBAT_WIDTH_MULTIPLIER times the
+# width. Sea battles have no width.
+COMBAT_WIDTH = 8
 COMBAT_WIDTH_BY_TERRAIN = {
-    "mountain": 12,
-    "plains": 20,
+    "mountain": 6,
+    "plains": 10,
 }
+COMBAT_WIDTH_PER_DIRECTION = 0.5
+MAX_COMBAT_WIDTH_MULTIPLIER = 2.0
 
 # What a unit at 0% health still deals, as a fraction of its full attack. Damage
 # scales linearly between this floor (at 0% health) and 1.0 (at 100% health) --
@@ -555,17 +556,6 @@ DEFAULT_DAMAGE_AT_ZERO_HEALTH = DAMAGE_AT_ZERO_HEALTH
 # the default for a reset scenario. Active overrides belong to each world.
 DEFENSE_AT_ZERO_HEALTH = get_starting_value("scenario_settings.json", "defense_at_zero_health")
 DEFAULT_DEFENSE_AT_ZERO_HEALTH = DEFENSE_AT_ZERO_HEALTH
-
-# Floor on a lane's per-side allowance, so a two-unit ally is never squeezed out
-# of the fight by a fifty-unit one. When lanes * 2 * this exceeds COMBAT_WIDTH
-# the floor wins and the tile fields more than COMBAT_WIDTH -- at 12/2 that
-# needs four separate duels on one tile.
-MIN_LANE_SLOTS_PER_SIDE = 2
-
-# Slots per side in a typical lane: one lane, one enemy, which is what most
-# fights are. This is the number the AI reasons with, since it cannot know in
-# advance how many ways a tile will split.
-LANE_SLOTS_TYPICAL = COMBAT_WIDTH // 2
 
 # ==========================================
 # BOMBARDMENT
@@ -742,18 +732,12 @@ AI_NAVAL_UNIT_PREFERENCE = [
 # to values normalised against the mean of whatever the nation can currently
 # build, so they stay meaningful after any rebalance of unit_data.json.
 
-# Waves deep a tile is worth reinforcing to: one front rank, and one relief rank
-# to replace it as it dies. Bodies past this cannot reach a front slot before the
-# tile resolves, and under the lane model they absorb nothing while they wait --
+# Waves deep a tile is worth reinforcing to: one front line, and one relief line
+# to replace it as it breaks. Bodies past this cannot reach the front line before
+# the battle resolves, and they absorb nothing while they wait in reserve --
 # which is the single biggest difference from the model this replaced, where
 # every extra body thinned the volley for the whole stack.
 AI_RESERVE_DEPTH = 2.0
-
-# Below this share of its health, a unit is worth more in reserve than in the
-# front rank -- a reserve takes no damage. Only ever applied
-# when a healthier unit is free to take the slot, since an empty slot dissolves
-# the lane and is worse than a hurt one holding it.
-AI_ROTATE_HEALTH_FRACTION = 0.4
 
 
 AI_UPKEEP_TARGETS = {
