@@ -14,7 +14,6 @@ from ui.dialogs.list_select_screen import ListSelectScreen
 from ui.information import tooltip
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
-from ui.bars import resource_hud
 from ui.panels import dock
 from ui.panels.army_order_editor import ArmyOrderEditor, give_front_orders
 from ui.widgets.ui_elements import process_text_input
@@ -633,15 +632,14 @@ def _armies(map_screen, orders_screen=None):
 
 def _layout(map_screen, show_create=False, orders_screen=None):
     """The bar centred along the bottom of the map, left of the map modes, as
-    wide as its cards up to the room there is; scrolls sideways. In Orders it
-    sits above that screen's resource bar."""
+    wide as its cards up to the room there is; scrolls sideways."""
     armies = _armies(map_screen, orders_screen)
     card_count = len(armies) + int(show_create)
     right = map_screen.map_mode_rect.left - BAR_GAP
     room = max(CARD_WIDTH + 2 * BAR_PAD, right - BAR_GAP)
     content_width = card_count * (CARD_WIDTH + CARD_GAP) - CARD_GAP
     height = CARD_HEIGHT + 2 * BAR_PAD
-    bottom = c.SCREEN_HEIGHT - (resource_hud.BAR_HEIGHT if orders_screen is not None else 0) - BAR_GAP
+    bottom = c.SCREEN_HEIGHT - BAR_GAP
     width = min(room, max(CARD_WIDTH, content_width) + 2 * BAR_PAD)
     bar = pygame.Rect((right - width) // 2, bottom - height, width, height)
     scroll = map_screen.scroll_state("army_panel")

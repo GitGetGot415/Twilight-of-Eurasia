@@ -1,9 +1,8 @@
 """The panel docked on the left of the map, under the top bar and menu row.
 
-It shows a selected province (Province tab) or a country (Country tab): the
-selected province's owner, or the player's own country when opened from the
-Diplomacy button. The modules that fill it take their positions
-from here, and map_renderer draws it. The menu panels (Research, Production,
+It shows a selected province (Province tab) or its owner (Country tab); the
+player's own country is shown in the Politics panel instead. The modules that
+fill it take their positions from here, and map_renderer draws it. The menu panels (Research, Production,
 Economy, ...) dock in the same place with the same top edge, header and frame;
 see DockedPanelScreen.
 """
@@ -59,14 +58,13 @@ CAMERA_X_OFFSET = WIDTH // 2
 
 
 def is_open(map_screen):
-    return (not map_screen.session.selection_mode
-            and bool(map_screen.selected_province or map_screen.dock_own_country))
+    return not map_screen.session.selection_mode and bool(map_screen.selected_province)
 
 
 def country(map_screen):
     """The country of the Country tab, or None when there is none."""
     province = map_screen.selected_province
-    country_id = province.get("owner", "Unclaimed") if province else map_screen.session.player_country
+    country_id = province.get("owner", "Unclaimed") if province else None
     if country_id in c.UNPLAYABLE_NATIONS or country_id not in map_screen.world.nation_data:
         return None
     return country_id
@@ -74,8 +72,6 @@ def country(map_screen):
 
 def tab(map_screen):
     """The tab showing: "PROVINCE" or "COUNTRY"."""
-    if map_screen.selected_province is None:
-        return "COUNTRY"
     if country(map_screen) is None:
         return "PROVINCE"
     return map_screen.dock_tab
@@ -83,7 +79,6 @@ def tab(map_screen):
 
 def open_for_province(map_screen, province):
     """A foreign country's land opens on its Country tab, anything else on Province."""
-    map_screen.dock_own_country = False
     foreign = queries.is_foreign_playable(province.get("owner"), map_screen.session.player_country,
                                           map_screen.world.nation_data)
     map_screen.dock_tab = "COUNTRY" if foreign else "PROVINCE"

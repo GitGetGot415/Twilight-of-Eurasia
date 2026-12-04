@@ -27,7 +27,7 @@ from data import queries
 from data.state_access import session_for, world_for
 from map_logic.ai import ai_diplomacy, scripted_events
 from map_logic.diplomacy import faction_actions, global_rules, guarantees, peace, puppet_actions, war_actions
-from map_logic.diplomacy.diplomacy_events import log_global_event, notify
+from map_logic.diplomacy.diplomacy_events import notify
 
 #: Days it takes to justify a war goal.
 JUSTIFY_DAYS = 30
@@ -145,7 +145,6 @@ def declare_war(context, country, target):
                     and not queries.are_in_same_faction(attacker, defender, nation_data)):
                 war_actions.finalize_war(world.map_data, nation_data, attacker, defender,
                                          activate_guarantees=False)
-    log_global_event(nation_data, f"{country} has declared war on {target}!")
     for enemy in queries.get_enemies(country, nation_data):
         notify(context, enemy, country, f"{_name(world, country)} has declared war on {_name(world, target)}!")
     for ally in attackers[1:]:
@@ -170,7 +169,6 @@ def _create_faction(context, country, _target):
     world = world_for(context)
     faction_actions.finalize_create_faction(world.map_data, world.nation_data, country)
     faction = queries.get_country_faction(country, world.nation_data)
-    log_global_event(world.nation_data, f"{country} has founded {faction}.")
     return f"Founded {faction}."
 
 
@@ -194,7 +192,6 @@ def _join(context, leader, joiner):
     faction = queries.get_country_faction(leader, world.nation_data)
     if not faction_actions.finalize_faction_join(world.map_data, world.nation_data, leader, joiner):
         return f"{_name(world, joiner)} could not join {faction}."
-    log_global_event(world.nation_data, f"{joiner} has joined {faction}.")
     for member in queries.get_faction_members(faction, world.nation_data):
         if member != joiner:
             notify(context, member, joiner, f"{_name(world, joiner)} has joined {faction}.")
@@ -234,7 +231,6 @@ def _leave(context, country, _target):
     world = world_for(context)
     faction = queries.get_country_faction(country, world.nation_data)
     faction_actions.finalize_faction_leave(world.nation_data, country)
-    log_global_event(world.nation_data, f"{country} has left {faction}.")
     return f"Left {faction}."
 
 
@@ -266,7 +262,6 @@ def _disband(context, country, _target):
     faction = queries.get_country_faction(country, world.nation_data)
     members = queries.get_faction_members(faction, world.nation_data)
     faction_actions.finalize_disband_faction(world.nation_data, country)
-    log_global_event(world.nation_data, f"{faction} has been disbanded.")
     for member in members:
         if member != country:
             notify(context, member, country, f"{_name(world, country)} has disbanded {faction}.")
@@ -285,7 +280,6 @@ def _check_guarantee(world, country, target):
 def _guarantee(context, country, target):
     world = world_for(context)
     guarantees.grant(country, target, world.nation_data)
-    log_global_event(world.nation_data, f"{country} has guaranteed the independence of {target}.")
     notify(context, target, country, f"{_name(world, country)} has guaranteed our independence.")
     return f"Guaranteed the independence of {_name(world, target)}."
 

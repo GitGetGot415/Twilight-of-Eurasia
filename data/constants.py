@@ -77,11 +77,11 @@ SHOW_FPS = get_starting_value("settings_config.json", "show_fps")
 # the map camera's position, zoom, and tilt. Disabled by default.
 CHECKERBOARD_WATER = get_starting_value("settings_config.json", "checkerboard_water")
 
-# How clicking a tile and switching the bottom-left view mode (Resources/
-# Blank/Units/Economy) behave on the map screen. "CLASSIC" is how the game
+# How clicking a tile and switching the view mode (Resources/Blank/Units, in
+# the map-mode column) behave on the map screen. "CLASSIC" is how the game
 # played before clicking ever jumped screens on its own: a tile click always
-# just opens the plain province menu, and the view-mode row (wherever it is
-# drawn -- Map, Orders, Production, Battle) only swaps the map overlay, never
+# just opens the plain province menu, and the view-mode buttons (on the map and
+# over Orders) only swap the map overlay, never
 # the screen you're on -- Orders/Battle/Production are reached only through
 # their own explicit buttons. "PREEMPTIVE" is the newer behaviour: a click (or
 # a view-mode button) jumps straight into whatever screen the current view
@@ -300,7 +300,6 @@ SIZES = {
     "thin": (150, 30),
     "puppet_option": (100, 30),
     "character_portrait_tile": (190, 190),
-    "automation_option": (200, 30),
     # Compact Orders roster: three header controls and six icon commands per row.
     "orders_header_button": (112, 30),
     "orders_clear_button": (150, 30),

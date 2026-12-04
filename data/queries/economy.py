@@ -412,22 +412,20 @@ def get_manpower_income(country, map_data, nation_data):
     return entry
 
 
-def get_resource_hud_strings(context, include_net=False, target_nation=None):
-    """The HUD's manpower and factory lines with their colors."""
+def get_resource_hud_strings(context):
+    """The top bar's manpower and factory lines for the player, with their colors."""
     world_state = world_for(context)
-    if target_nation is None:
-        target_nation = session_for(context).player_country
-    country = world_state.nation_data.get(target_nation, {})
+    player = session_for(context).player_country
+    country = world_state.nation_data.get(player, {})
     manpower = f"Manpower: {format_number(country.get('manpower', 0))}"
     # The planning map prepares the player's projection when the day, the
     # economy or the player changes, before drawing the resource HUD.
     cached = getattr(context, "econ_cache", None)
-    if cached and target_nation == session_for(context).player_country:
-        if include_net:
-            manpower += f" (+{format_number(cached['manpower']['total'])}/day)"
+    if cached:
+        manpower += f" (+{format_number(cached['manpower']['total'])}/day)"
         industry = cached["industry"]
     else:
-        industry = queries.get_country_industry(context, target_nation)
+        industry = queries.get_country_industry(context, player)
     return [
         (manpower, c.COLOR_RESOURCE_MANPOWER),
         (f"Civilian: {industry['available_civilian']}/{industry['civilian']}", c.COLOR_RESOURCE_CIVILIAN),

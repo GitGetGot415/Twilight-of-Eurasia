@@ -114,8 +114,6 @@ class FontManager:
             "date_bar": {"size": 20, "bold": False, "path": c.FONT_PATH_DATE},
             "resource_hud": {"size": 18, "bold": False, "path": c.FONT_PATH_RESOURCES},
             # fonts.get("title")
-            # --- NEW: Production HUD mapping ---
-            "production_hud": {"size": 28, "bold": False, "path": c.FONT_PATH_RESOURCES},
         }
 
     def init_fonts(self, font_path=None):

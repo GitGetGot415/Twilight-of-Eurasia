@@ -8,14 +8,12 @@ from ui.dialogs import pickers
 
 from map_logic.diplomacy.puppet_actions import finalize_spectator_country_removal
 from map_logic.diplomacy import faction_actions, war_actions
-from map_logic.diplomacy.diplomacy_events import global_events
 from screens.game.research import ResearchCountrySelectScreen
 from ui import dialogs
 from ui.background_styles import EDITOR_PANEL_STYLES
 from ui.navigation import screen_runner
 from ui.navigation.screen import EditorFormScreen, NationListOverlayScreen
 from ui.widgets.table_screen import TableColumn, TableScreen
-from ui.widgets.text_detail_screen import TextDetailScreen
 from ui.widgets.ui_elements import Button, TextField
 
 
@@ -248,24 +246,6 @@ def open_global_economy(map_screen):
 
     screen_runner._run_pygame_sub_screen(
         map_screen, TableScreen(map_screen, "Global Economy Overview", columns, rows))
-
-
-def open_diplomacy_log(map_screen):
-    """A player's messages, then the world news, newest first."""
-    nation_data = map_screen.world.nation_data
-    sections = []
-    player = map_screen.session.human_country
-    if player:
-        lines = []
-        for message in nation_data.get(player, {}).get("inbox", []):
-            message["read"] = True
-            sender = queries.get_country_display_name(message.get("sender", ""), nation_data)
-            date = f"{message['date']}  " if message.get("date") else ""
-            lines.append(f"{date}{sender}: {message.get('content', '')}")
-        sections.append("MESSAGES\n" + ("\n".join(lines) or "No messages."))
-    sections.append("WORLD NEWS\n" + ("\n".join(global_events(nation_data)) or "Nothing has happened yet."))
-    screen_runner._run_pygame_sub_screen(
-        map_screen, TextDetailScreen(map_screen, "Diplomacy", "\n\n".join(sections)))
 
 
 class Starting_Economy_Edit_Screen(EditorFormScreen):

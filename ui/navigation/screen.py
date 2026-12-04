@@ -1107,7 +1107,6 @@ class DockedPanelScreen(LiveMapScreen):
 
             # The map's menu row. A button that changes the map's state opens
             # that panel or screen from here instead.
-            before = (map_screen.selected_province, map_screen.dock_own_country)
             for button in self.hud_buttons():
                 button.handle_event(event)
             if map_screen.done:
@@ -1121,10 +1120,6 @@ class DockedPanelScreen(LiveMapScreen):
                 if own is not None and pos is not None and own.rect.collidepoint(pos):
                     self.go_to("MAP")
                     return
-            if (map_screen.selected_province, map_screen.dock_own_country) != before:
-                # Diplomacy opened the map's own country panel.
-                self.go_to("MAP")
-                return
 
             # Off the panel the map pans and zooms; a click there does nothing.
             if event.type in (pygame.MOUSEWHEEL, pygame.MOUSEMOTION, pygame.KEYDOWN):

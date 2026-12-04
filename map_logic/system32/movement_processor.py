@@ -8,7 +8,6 @@ import data.constants as c
 from data import queries
 from map_logic.territory import ownership
 from map_logic.diplomacy import war_actions
-from map_logic.diplomacy.diplomacy_events import log_global_event
 
 
 def process_dead_nations(context):
@@ -48,7 +47,6 @@ def process_dead_nations(context):
         if master and master not in active_nations:
             from map_logic.diplomacy.puppet_actions import break_puppet_link
             break_puppet_link(world_state.nation_data, master, nation)
-            log_global_event(world_state.nation_data, f"{nation} has achieved independence following the collapse of {master}!")
 
 def process_unit_maintenance_orders(context, order_types=None):
     """Processes 1-turn timers for maintenance orders (conversions, disbands, upgrades).

@@ -1,4 +1,4 @@
-"""Diplomatic status: wars, military access, truces, and the player's messages."""
+"""Diplomatic status: wars, military access and truces."""
 
 
 def add_nation_list_entry(nation_data, nation, field, entry):
@@ -82,13 +82,6 @@ def can_choose_own_faction(nation, nation_data):
 def get_enemies(nation, nation_data):
     """Who a nation is at war with. The one place the key name is spelled out."""
     return nation_data.get(nation, {}).get("at_war_with", [])
-
-
-def get_unread_message_count(nation, nation_data):
-    """Unread messages in a player's inbox, and requests waiting on their answer."""
-    record = nation_data.get(nation, {})
-    unread = sum(1 for message in record.get("inbox", []) if not message.get("read"))
-    return unread + len(record.get("requests", [])) + len(record.get("peace_conferences", []))
 
 
 def has_active_truce(nation_a, nation_b, nation_data):

@@ -2,7 +2,7 @@ from data.state_access import world_for, session_for
 import asyncio
 from map_logic.diplomacy import actions, guarantees, peace, puppet_actions, war_actions
 from map_logic.ai import (ai_armies, ai_research, ai_construction, ai_diplomacy,
-                          scripted_events, ai_world, automation_logic)
+                          scripted_events, ai_world)
 from map_logic.system32 import (
     combat_processor,
     movement_processor,
@@ -339,8 +339,3 @@ async def _resolve_day(context, new_turn):
     
     print("--- [PHASE 2] COMPLETE ---")
     print("="*40 + "\n")
-    
-    # --- PROCESS PLAYER AUTOMATION FOR NEXT TURN ---
-    player = session_state.player_country
-    if player and player != "Spectator":
-        automation_logic.run_enabled_automation(context, world_state.nation_data.get(player, {}).get("automation", {}))

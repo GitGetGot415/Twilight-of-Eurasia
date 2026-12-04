@@ -57,7 +57,7 @@ def _import_project_modules():
     global Orders_Screen, keybind_io, settings_schema, symbol_loader, modal_stack, screen_runner
     global Research_Screen, FocusTreeScreen, PoliticsScreen, Economy_Screen, Production_Screen, DeploymentScreen
     global Country_Select_Screen
-    global Faction_Screen, Faction_Territories_Screen, Puppets_Screen, Automation_Screen
+    global Faction_Screen, Faction_Territories_Screen, Puppets_Screen
 
     # A frozen build keeps its assets next to the executable.
     if getattr(sys, 'frozen', False):
@@ -100,7 +100,6 @@ def _import_project_modules():
     from screens.game.deployment import DeploymentScreen
     from screens.game.faction import Faction_Screen, Faction_Territories_Screen
     from screens.game.puppets_screen import Puppets_Screen
-    from screens.game.automation_screen import Automation_Screen
 
     pygame.display.set_caption(c.GAME_TITLE)
 
@@ -195,20 +194,17 @@ class Controller:
             "political": symbol_loader.get_symbol("Flag", 1.5),
             "relations": symbol_loader.get_symbol("Heart", 2),
             "research": symbol_loader.get_symbol("Research", 2.5),
-            "mail": symbol_loader.get_symbol("Mail", 2),
             "save": symbol_loader.get_symbol("Save", 2),
             "core": symbol_loader.get_symbol("Star", 2),
             "state": symbol_loader.get_symbol("Map Editor", 1),
             "resource": symbol_loader.get_symbol("Iron", 2),
             "faction": symbol_loader.get_symbol("Faction", 2),
             "puppet": symbol_loader.get_symbol("Pawn", 2),
-            "music": symbol_loader.get_symbol("Music", 1),
             "clock": symbol_loader.get_symbol("Clock", 1),
             "settings": symbol_loader.get_symbol("Gear", 1.0),
             "names": symbol_loader.get_symbol("Text", 0.5),
             "brush": symbol_loader.get_symbol("Brush", 1.5),
             "stack": pygame.image.load("assets/images/Stack.png").convert_alpha(),
-            "paper": symbol_loader.get_symbol("Paper", 3),
             "battle": symbol_loader.get_symbol("Attack", 2),
             "new_game": symbol_loader.get_symbol("New Game", 1),
         }
@@ -262,7 +258,6 @@ class Controller:
             "COUNTRY_SELECT": Country_Select_Screen(),
             "FACTION": Faction_Screen(),
             "PUPPETS": Puppets_Screen(),
-            "AUTOMATION": Automation_Screen(),
             "FACTION_TERRITORIES": Faction_Territories_Screen(),
         }
         self.active_state = self.states["MENU"]

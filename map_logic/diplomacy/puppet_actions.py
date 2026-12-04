@@ -14,7 +14,7 @@ import uuid
 from data.state_access import world_for, session_for
 from map_logic.territory import ownership
 from data import queries
-from map_logic.diplomacy.diplomacy_events import log_global_event, notify
+from map_logic.diplomacy.diplomacy_events import notify
 from map_logic.diplomacy.war_actions import sever_military_access, link_war, remove_enemy, finalize_neutral
 import data.constants as c
 
@@ -81,7 +81,6 @@ def pull_master_into_war(puppet, target, map_data, nation_data):
         # Recursively pull the master's OTHER puppets into the war too!
         pull_puppets_into_war(master, target, map_data, nation_data)
 
-        log_global_event(nation_data, f"{master} has joined the war on the side of {puppet}!")
 
 def assign_puppet(map_data, nation_data, master, puppet, puppet_type=c.PUPPET_TYPE_AUTONOMOUS):
     if would_create_puppet_cycle(master, puppet, nation_data):
@@ -204,7 +203,6 @@ def finalize_annexation(map_data, nation_data, master, puppet, context, *, force
 
     break_puppet_link(nation_data, master, puppet)
 
-    log_global_event(nation_data, f"{master} has fully annexed {puppet}.")
 
 
 def _references_country(value, country):
@@ -261,7 +259,6 @@ def finalize_spectator_country_removal(context, country, annexer=None):
                                or annexer not in queries.get_living_nations(map_data)):
         return False
     from map_logic.diplomacy import faction_actions
-    country_name = queries.get_country_display_name(country, nation_data)
     if annexer is not None:
         # A subject can annex its own ancestor without creating a puppet cycle.
         if would_create_puppet_cycle(annexer, country, nation_data):
@@ -283,8 +280,7 @@ def finalize_spectator_country_removal(context, country, annexer=None):
         faction = faction_actions.leave_faction(nation_data, country)
         del nation_data[country]
         # The loader must not restore a deleted catalog country from its template.
-        log_global_event(nation_data, f"{country_name} was deleted by the spectator.")
-        deleted = nation_data["GLOBAL_EVENTS"].setdefault("deleted_countries", [])
+        deleted = nation_data.setdefault("GLOBAL_EVENTS", {"is_playable": False}).setdefault("deleted_countries", [])
         if country not in deleted:
             deleted.append(country)
         faction_actions.promote_new_leader(nation_data, faction)
@@ -316,7 +312,6 @@ def finalize_spectator_country_removal(context, country, annexer=None):
 def finalize_release(map_data, nation_data, master, puppet, context):
     break_puppet_link(nation_data, master, puppet)
 
-    log_global_event(nation_data, f"{master} has released {puppet} as an independent nation.")
 
 def finalize_take_puppets(map_data, nation_data, master, target_puppet):
     puppets_to_take = nation_data.get(target_puppet, {}).get("puppets", []).copy()
@@ -535,15 +530,6 @@ def apply_puppet_release(map_data, nation_data, master, core_nation, context, re
             province.setdefault("cores", []).append(country)
         ownership.conquer_province(context, province, country)
 
-    master_name = queries.get_country_display_name(master, nation_data)
-    name = queries.get_country_display_name(country, nation_data)
-    event = {
-        RELEASE_RESTORE: f"{master_name} has restored {name}.",
-        RELEASE_ADD_LAND: f"{master_name} has transferred territory to its subject {name}.",
-        RELEASE_RETURN_LAND: f"{master_name} has returned territory to {name}.",
-        RELEASE_CREATE: f"{master_name} has formed {name}.",
-    }
-    log_global_event(nation_data, event[plan.action])
     return country
 
 

@@ -25,14 +25,10 @@ POPUP_CLOSE_INSET_X = 30
 POPUP_CLOSE_INSET_Y = 5
 
 class DiplomaticPopup:
-    def __init__(self, sender, text, index, message=None):
+    def __init__(self, sender, text, index):
         self.width = POPUP_WIDTH
         self.height = POPUP_HEIGHT
-        #: The inbox entry this came from, so the popup can tell when it has
-        #: been read. Kept by identity rather than copied: the Diplomacy log
-        #: marks the same object read.
-        self.message = message
-        
+
         # Start positions
         start_x = POPUP_START_X
         start_y = POPUP_START_Y
@@ -113,21 +109,9 @@ def spawn_popups_for_player(map_screen):
     for msg in nation_data.get(player, {}).get("inbox", []):
         if not msg.get("popup_shown", False):
             sender = queries.get_country_display_name(msg.get("sender", ""), nation_data)
-            popup = DiplomaticPopup(sender, msg.get("content", ""), len(map_screen.diplomatic_popups), message=msg)
+            popup = DiplomaticPopup(sender, msg.get("content", ""), len(map_screen.diplomatic_popups))
             map_screen.diplomatic_popups.append(popup)
             msg["popup_shown"] = True
-
-
-def close_spent_popups(map_screen):
-    """Drops every popup whose message has been read. Called each frame.
-
-    Closing one by hand is not the same thing: the X leaves the message unread,
-    because dismissing an alert is not reading your mail.
-    """
-    popups = map_screen.diplomatic_popups
-    if popups:
-        map_screen.diplomatic_popups = [popup for popup in popups
-                                        if popup.message is None or not popup.message.get("read")]
 
 
 def _after_decision(map_screen, message, *, land):
@@ -197,10 +181,6 @@ def handle_events(map_screen, event):
             or not map_message_popups_visible(map_screen)):
         return False
 
-    # A popup that has been dealt with must not swallow the click that lands on
-    # where it used to be, so it goes before anything is hit-tested.
-    close_spent_popups(map_screen)
-
     # Process from top-most (last in list) to bottom-most
     for i in reversed(range(len(map_screen.diplomatic_popups))):
         popup = map_screen.diplomatic_popups[i]
@@ -224,7 +204,6 @@ def handle_events(map_screen, event):
 def draw(map_screen, surface):
     if not hasattr(map_screen, 'diplomatic_popups'):
         return
-    close_spent_popups(map_screen)
     if not map_message_popups_visible(map_screen):
         return
     for popup in map_screen.diplomatic_popups:

@@ -7,14 +7,14 @@ from data import queries
 from map_logic.actions import unit_actions
 from ui.widgets.text_utils import fit_text, wrap_text
 from ui.information import tooltip
-from ui.bars import ui_bars, resource_hud, view_mode_buttons
+from ui.bars import flag_renderer, ui_bars
 from ui.panels import army_panel
 from ui.panels.unit_commands import (
     UnitCommandControls,
     PANEL_Y, PANEL_HEIGHT, PANEL_INSET, PANEL_BORDER_COLOR, SCROLLBAR_WIDTH,
     UNIT_ROW_X_OFFSET, ACTION_START_OFFSET_X, MAP_CLICK_DRAG_THRESHOLD,
 )
-from screens.game import map_input
+from screens.game import map_buttons, map_input
 from ui.background_styles import ORDERS_PANEL_STYLES
 from ui.widgets import ui_elements
 from ui import sound_effects
@@ -161,10 +161,39 @@ class Orders_Screen(UnitCommandControls, Screen):
             self.map_screen.army_panel_visible_in_orders = False
         super().exit_screen()
 
+    def update(self):
+        if self.map_screen:
+            map_buttons.update_hud_over_map(self.map_screen)
+        super().update()
+
     def go_to(self, state):
         if self.map_screen:
             army_panel.cancel_order_editor(self.map_screen)
+            self.map_screen.army_panel_visible_in_orders = False
         super().go_to(state)
+
+    def _handle_map_hud_event(self, event):
+        """The map's flag, menu row and map modes, drawn over Orders.
+
+        A button that asks for another screen opens it from Orders. Returns
+        whether Orders is closing.
+        """
+        map_screen = self.map_screen
+        pos = pygame.mouse.get_pos() if event.type == pygame.MOUSEWHEEL else getattr(event, "pos", None)
+        if flag_renderer.handle_flag_event(map_screen, event, pos, lambda: self.go_to("POLITICS")):
+            return self.done
+        map_screen.hud_origin = self
+        try:
+            for button in map_buttons.hud_over_map_buttons(map_screen):
+                button.handle_event(event)
+        finally:
+            map_screen.hud_origin = None
+        if map_screen.done:
+            target = map_screen.next_state
+            map_screen.done, map_screen.next_state = False, None
+            if target != map_input.orders_state(map_screen):
+                self.go_to(target)
+        return self.done
 
     def handle_back_key(self):
         if self.map_screen and army_panel.cancel_order_editor(self.map_screen):
@@ -470,10 +499,6 @@ class Orders_Screen(UnitCommandControls, Screen):
         selected_records = self.map_screen.selected_unit_records()
         if self.target_province is not None:
             sidebar_info.prepare_unit_roster(self.map_screen, self.target_province)
-        self.view_mode_buttons = view_mode_buttons.build(
-            lambda mode: map_input.navigate_view_mode(self.map_screen, mode, origin=self))
-        view_mode_buttons.sync_highlight(self.view_mode_buttons, self.map_screen.secondary_mode)
-
         # Keep the command box no taller than its current roster requires.
         # Once the roster reaches the normal map-panel limit it uses the
         # existing scroll region exactly as before.
@@ -487,7 +512,7 @@ class Orders_Screen(UnitCommandControls, Screen):
         close_button = Button(self.panel_rect.right - 38, self.panel_rect.y + 7,
                               "tiny_square", "red", "X", self.exit_screen,
                               font_preset="tiny", sound_kind="back")
-        self.elements = [*self.view_mode_buttons, close_button]
+        self.elements = [close_button]
         self.action_buttons = []
         self.unit_row_icons = {}
 
@@ -797,10 +822,12 @@ class Orders_Screen(UnitCommandControls, Screen):
         if not self.map_screen or not self.target_province:
             return
 
-        self.map_screen.draw_clean_map_background(surface)
+        # The map keeps its top bar, menu row and map modes, as in HoI4.
+        self.map_screen.draw_clean_map_background(surface, top_hud=True)
 
         # Range outlines sit on the map below the command-panel controls.
         self.draw_range_previews(surface)
+        map_buttons.draw_hud_over_map(self.map_screen, surface)
 
         # Do not draw the province inspector here.  Orders is deliberately a
         # free-roaming map workspace; the left panel is driven by the current
@@ -870,16 +897,16 @@ class Orders_Screen(UnitCommandControls, Screen):
             rect.normalize()
             pygame.draw.rect(surface, (220, 210, 80), rect, 2)
 
-        resource_hud.draw_resource_bar(surface, self.map_screen,
-                                       start_x=view_mode_buttons.RESOURCE_BAR_OFFSET_X)
         army_panel.draw(self.map_screen, surface, orders_screen=self, selected_ids=self._selected_display_ids)
 
         if self.battle_screen is not None:
             self.battle_screen.draw_embedded(surface)
 
     def draw(self, surface):
-        """Draw the portrait tooltip above the buttons."""
+        """Draw the portrait and menu-row tooltips above the buttons."""
         super().draw(surface)
         if self.map_screen and not self.map_screen.unit_selection_drag:
             position = pygame.mouse.get_pos()
             tooltip.draw_text_tooltip(surface, self._hovered_portrait_tooltip(position), position)
+            map_buttons.draw_hud_button_tooltip(
+                self.map_screen, surface, (*self.map_screen.menu_row_buttons, *self.map_screen.alert_buttons))

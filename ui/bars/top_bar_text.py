@@ -8,12 +8,11 @@ from ui.bars import ui_bars
 # LAYOUT
 # ==========================================
 
-# The clock sits at the right of the top bar, between Music and Menu.
+# The clock sits at the right of the top bar, left of Menu.
 TOP_BUTTON_Y = 6
 CLOCK_BUTTON_SIZE = (32, 32)
 MENU_BUTTON_SIZE = (64, 32)
 CLOCK_GAP = 4
-MUSIC_GAP = 10
 MENU_BUTTON_X = c.SCREEN_WIDTH - 8 - MENU_BUTTON_SIZE[0]
 SPEED_UP_X = MENU_BUTTON_X - 12 - CLOCK_BUTTON_SIZE[0]
 

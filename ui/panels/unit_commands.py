@@ -19,7 +19,7 @@ from map_logic.actions import unit_actions
 from ui.widgets.text_utils import fit_text, wrap_text
 from ui.rendering import symbol_loader
 from ui.rendering import overlay_renderer
-from ui.panels import army_panel
+from ui.panels import army_panel, dock
 from screens.game import map_input
 from screens.game import battle_screen
 from ui import sound_effects
@@ -33,14 +33,14 @@ UNIT_NAME_MAX_LENGTH = 50
 # SHARED COMMAND PANEL LAYOUT
 # ==========================================
 
-# Both command panels start at the same top edge. The battle pane beside either
-# panel always uses the full height.
-PANEL_Y = 5
-PANEL_HEIGHT = c.SCREEN_HEIGHT - 70
+# The panel starts under the map's top bar and menu row, where the docked
+# panels start. The battle pane beside it always uses the full height and stops
+# short of the map-mode column.
+PANEL_Y = dock.TOP
+PANEL_HEIGHT = c.SCREEN_HEIGHT - dock.TOP - 8
 PANEL_INSET = 8
 HEADER_HELP_MAX_LINES = 2
 BATTLE_PANEL_GAP = 8
-BATTLE_PANEL_RIGHT_MARGIN = 10
 
 UNIT_ROW_X_OFFSET = 4
 UNIT_ICON_OFFSET_X = 7
@@ -201,7 +201,7 @@ class UnitCommandControls:
     def battle_panel_rect(self):
         """The clear right-hand space beside Orders while a battle is open."""
         x = self.panel_rect.right + BATTLE_PANEL_GAP
-        width = c.SCREEN_WIDTH - BATTLE_PANEL_RIGHT_MARGIN - x
+        width = self.map_screen.map_mode_rect.left - BATTLE_PANEL_GAP - x
         # A battle inspector needs room for its unit rows even when Orders is
         # currently compact because the selected roster is short.
         return pygame.Rect(x, self.panel_rect.y, max(1, width), PANEL_HEIGHT)
@@ -227,13 +227,13 @@ class UnitCommandControls:
         self.refresh_ui()
 
     def handle_orders_key(self):
-        """Q. Same as clicking the Units button in the view-mode row; also
+        """Q. Same as clicking the Units button in the map-mode column; also
         jumps screens when the Keybinds screen's per-key toggle is on -- see
         screens.game.map_input.handle_view_mode_keybind."""
         map_input.handle_view_mode_keybind(self.map_screen, "UNITS", "ORDERS", origin=self)
 
     def handle_economy_key(self):
-        """W. Same as clicking the Economy button in the view-mode row; also
+        """W. Switches the view mode to Economy; also
         jumps screens when the Keybinds screen's per-key toggle is on -- see
         screens.game.map_input.handle_view_mode_keybind."""
         map_input.handle_view_mode_keybind(self.map_screen, "ECONOMY", "ECONOMY", origin=self)
@@ -613,6 +613,9 @@ class UnitCommandControls:
                         or dragging_battle_scrollbar):
                     self.battle_screen.handle_events([event])
                     continue
+
+            if self._handle_map_hud_event(event):
+                return
 
             if self._handle_panel_event(event):
                 continue
@@ -1089,6 +1092,10 @@ class UnitCommandControls:
         # it is allowed to close the whole panel.
         if not self._cancel_command_input():
             self.go_back()
+
+    def _handle_map_hud_event(self, event):
+        """The map's buttons drawn over the screen. Return True when the screen is closing."""
+        return False
 
     def _handle_panel_event(self, event):
         """Screen-specific panel input before the shared row input. Return True to consume."""

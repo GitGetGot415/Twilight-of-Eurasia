@@ -317,9 +317,7 @@ class Button:
         # Optional Button drawn over this one: while the mouse is on it, this
         # button does not show its hover highlight.
         self.hover_blocker = None
-        self.notification_count = 0
-        # Overrides notification_count's digit text with an arbitrary string
-        # (e.g. "!"). Same badge, just not a count.
+        # Text of a badge at the button's corner, such as "+10%". None shows none.
         self.notification_text = None
 
         # Optional callable: when set, a click only registers (sound + callback)
@@ -494,11 +492,8 @@ class Button:
         if right_image_rect:
             surface.blit(self.right_image, right_image_rect)
 
-        badge_text = self.notification_text
-        if not badge_text and self.notification_count > 0:
-            badge_text = str(self.notification_count)
-        if badge_text:
-            draw_notification_badge(surface, self.rect, badge_text,
+        if self.notification_text:
+            draw_notification_badge(surface, self.rect, self.notification_text,
                                     self.notification_color)
 
     def draw_gradient_rect(self, surface, color, rect, pressed=False):

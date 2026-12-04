@@ -23,7 +23,7 @@ pre-war borders and ends the war between them.
 from data import queries
 from data.state_access import session_for, world_for
 from map_logic.diplomacy import faction_actions, faction_records, war_actions
-from map_logic.diplomacy.diplomacy_events import log_global_event, notify
+from map_logic.diplomacy.diplomacy_events import notify
 from map_logic.diplomacy.puppet_actions import assign_puppet
 from map_logic.territory import ownership
 
@@ -90,7 +90,6 @@ def check_capitulations(context):
         lead = lead_victor(world, country, pre_war)
         if lead is None:
             continue
-        log_global_event(nation_data, f"{country} has capitulated!")
         if lead == human:
             nation_data[human].setdefault("peace_conferences", []).append(country)
         else:
@@ -138,7 +137,6 @@ def conclude(context, loser, lead, terms):
         assign_puppet(world.map_data, nation_data, lead, loser)
 
     outcome = {ANNEX: "annexed by", PUPPET: "made a puppet of", KEEP: "at peace with"}[terms]
-    log_global_event(nation_data, f"{loser} has been {outcome} {lead}.")
     for country in {loser, *victors}:
         if country in nation_data:
             notify(context, country, lead,
@@ -161,4 +159,3 @@ def white_peace(context, country, other):
     war_actions.finalize_neutral(nation_data, country, other)
     for province, before in returned:
         _transfer(context, province, before)
-    log_global_event(nation_data, f"{country} and {other} have made a white peace.")

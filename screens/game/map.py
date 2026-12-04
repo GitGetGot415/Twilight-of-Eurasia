@@ -96,10 +96,11 @@ class Map(StateAccess, Screen):
     viewing_focus_country = ""
     viewing_research_mode = "VIEW"
     _viewport_scale_cache = None
-    # The docked panel (ui/panels/dock.py): the tab chosen, and whether it shows
-    # the player's own country while no province is selected.
+    # The docked panel's tab (ui/panels/dock.py).
     dock_tab = "PROVINCE"
-    dock_own_country = False
+    # The screen showing the map-mode buttons while one is clicked, when it is
+    # not this one (Orders). A view-mode change navigates from that screen.
+    hud_origin = None
     system_menu_open = False
     system_menu_rect = None
     menu_row_rect = None
@@ -376,9 +377,6 @@ class Map(StateAccess, Screen):
         temp_prov = self.selected_province
         self.selected_province = None
 
-        temp_own_country = self.dock_own_country
-        self.dock_own_country = False
-
         # Save previous states to be completely safe
         prev_hud = self.hide_hud
         prev_tooltip = self.hide_tooltip
@@ -399,7 +397,6 @@ class Map(StateAccess, Screen):
         self.hide_tooltip = prev_tooltip
         self.hide_resource_hud = prev_resources
         self.selected_province = temp_prov
-        self.dock_own_country = temp_own_country
 
     # --- Properties ---
     @property
@@ -651,7 +648,6 @@ class Map(StateAccess, Screen):
 
     def deselect_province(self, feedback=True):
         self.selected_province = None
-        self.dock_own_country = False
         self.hovered_province = self.hover_glow_surf = self.last_hovered_id = None
         self._province_sidebar = None
         self.scroll_state("sidebar").content_rect = None
@@ -666,26 +662,8 @@ class Map(StateAccess, Screen):
         if feedback:
             self.show_feedback("Map Unlocked")
 
-    def close_dock(self):
-        """The docked panel's close button: deselect, or close the own-country panel."""
-        if self.selected_province:
-            self.deselect_province()
-        else:
-            self.dock_own_country = False
-            map_buttons.update_button_states(self)
-
     def open_politics(self):
         self.change_state("POLITICS")
-
-    def toggle_own_country_panel(self):
-        """The Diplomacy button opens the player's diplomatic information."""
-        if self.dock_own_country and not self.selected_province:
-            self.dock_own_country = False
-        else:
-            if self.selected_province:
-                self.deselect_province(feedback=False)
-            self.dock_own_country = True
-        map_buttons.update_button_states(self)
 
     def save_map_data(self, save_name=None, *, overwrite=False, save_path=None):
         if self.session.is_saving:
@@ -822,15 +800,6 @@ class Map(StateAccess, Screen):
         self.refresh_map_layers(*layers, *(("political", "cores") if land else ()))
         if land:
             self.update_country_centers()
-
-    def refresh_all_maps(self):
-        """Unified method to refresh all visual map layers and text at once."""
-        # do note that for larger maps this might take over 1000 ms to complete, this is NOT instant by any means
-        # TODO: maybe add the ability to ignore certain refresh actions (example: refresh all except for faction territories)
-        refresh_map.invalidate_map_surface_cache(self)
-        self.refresh_map_layers(*self.ALL_MAP_LAYERS)
-        self.update_country_centers()
-        self.show_feedback("Maps refreshed!")
 
     def exit_to_menu(self):
         dialogs.ask_yes_no("Quit to Main Menu?", "Unsaved progress will be lost.",
@@ -1146,8 +1115,8 @@ class Map(StateAccess, Screen):
         if self.system_menu_open:
             self.system_menu_open = False
             map_buttons.update_button_states(self)
-        elif self.selected_province or self.dock_own_country:
-            self.close_dock()
+        elif self.selected_province:
+            self.deselect_province()
         else:
             self.system_menu_open = True
             map_buttons.update_button_states(self)
@@ -1205,16 +1174,9 @@ class Map(StateAccess, Screen):
         """Draw country actions in their own clipped, scrollable HUD pane."""
         map_buttons.draw_alert_divider(self, surface)
         country_actions = set(self.country_action_buttons)
-        unit_view_buttons = set(self.unit_view_buttons.values())
         for element in self.elements:
             if element not in country_actions:
-                if element in unit_view_buttons:
-                    old_clip = surface.get_clip()
-                    surface.set_clip(old_clip.clip(self.unit_view_bar_rect))
-                    element.draw(surface)
-                    surface.set_clip(old_clip)
-                else:
-                    element.draw(surface)
+                map_buttons.draw_map_button(self, surface, element)
 
         visible_actions = [button for button in country_actions if button.visible]
         if not visible_actions:

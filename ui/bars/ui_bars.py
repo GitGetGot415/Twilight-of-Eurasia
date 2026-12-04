@@ -423,6 +423,14 @@ def draw_top_bar(surface, rect):
 def draw_ui_bars(map_screen, surface):
     # --- LAYER 4: UI BARS & HUD ---
     draw_top_bar(surface, map_screen.top_bar_rect)
+    draw_map_mode_bars(map_screen, surface)
+    if (not map_screen.session.selection_mode and not map_screen.hide_hud
+            and map_screen.system_menu_rect is not None):
+        _draw_map_bar(surface, map_screen.system_menu_rect, "system_menu")
+
+
+def draw_map_mode_bars(map_screen, surface):
+    """The backgrounds of the map-mode column and the unit filter strip above it."""
     unit_view_rect = map_unit_view_bar_rect(map_screen)
     if unit_view_rect is not None:
         old_clip = surface.get_clip()
@@ -433,5 +441,3 @@ def draw_ui_bars(map_screen, surface):
     
     if not map_screen.session.selection_mode and not map_screen.hide_hud:
         _draw_map_bar(surface, map_screen.map_mode_rect, "map_modes")
-        if map_screen.system_menu_rect is not None:
-            _draw_map_bar(surface, map_screen.system_menu_rect, "system_menu")

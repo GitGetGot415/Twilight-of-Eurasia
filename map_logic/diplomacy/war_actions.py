@@ -9,7 +9,6 @@ each other where the concerns interact.
 
 from data import queries
 from data.world_nations import WorldNations
-from map_logic.diplomacy.diplomacy_events import log_global_event
 import data.constants as c
 
 from map_logic.diplomacy import guarantees
@@ -125,18 +124,6 @@ def reconcile_military_access(nation_data):
         sever_military_access(nation_data, a, b)
 
 
-def _break_for_independence(map_data, nation_data, rebel, master, headline):
-    """Cuts a puppet loose because the two of them went to war.
-
-    Written out twice, once per direction, differing only in the headline: a
-    puppet that attacks its master is rebelling, one that is attacked has
-    independence forced on it.
-    """
-    from map_logic.diplomacy.puppet_actions import break_puppet_link
-    break_puppet_link(nation_data, master, rebel)
-    log_global_event(nation_data, headline)
-
-
 def save_own_pre_war_map(map_data, nation_data, nation):
     """Snapshots one nation's borders as it enters a war, if it is not already
     in one.
@@ -166,7 +153,7 @@ def clear_own_pre_war_map_if_peace(nation_data, nation):
 
 def finalize_war(map_data, nation_data, a, b, activate_guarantees=True):
     from map_logic.diplomacy.faction_actions import finalize_faction_leave, leave_faction
-    from map_logic.diplomacy.puppet_actions import pull_puppets_into_war, pull_master_into_war
+    from map_logic.diplomacy.puppet_actions import break_puppet_link, pull_puppets_into_war, pull_master_into_war
 
     master_a = nation_data.get(a, {}).get("master", "")
     master_b = nation_data.get(b, {}).get("master", "")
@@ -189,11 +176,9 @@ def finalize_war(map_data, nation_data, a, b, activate_guarantees=True):
 
     # If they are master and puppet, break the bond and declare independence
     if master_a == b:
-        _break_for_independence(map_data, nation_data, rebel=a, master=b,
-                                headline=f"{a} has declared a war of independence against {b}!")
+        break_puppet_link(nation_data, b, a)
     elif master_b == a:
-        _break_for_independence(map_data, nation_data, rebel=b, master=a,
-                                headline=f"{b} has achieved independence after being attacked by {a}!")
+        break_puppet_link(nation_data, a, b)
 
     fac_a = queries.get_country_faction(a, nation_data)
     fac_b = queries.get_country_faction(b, nation_data)
@@ -239,8 +224,6 @@ def finalize_war(map_data, nation_data, a, b, activate_guarantees=True):
         for guarantor in guarantees.defensive_guarantors(b, a, nation_data):
             finalize_war(map_data, nation_data, guarantor, a,
                          activate_guarantees=False)
-            log_global_event(nation_data,
-                             f"{guarantor} has honoured its guarantee of {b} against {a}.")
 
     guarantees.reconcile(nation_data)
 

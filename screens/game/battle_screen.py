@@ -22,7 +22,7 @@ from map_logic.system32 import combat_forecast, combat_rules
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
 from ui.panels import sidebar_info
-from ui.bars import ui_bars, view_mode_buttons
+from ui.bars import ui_bars
 from ui.navigation.modal_screen import ModalScreen
 from ui.background_styles import BATTLE_CARD_COLORS, COMBAT_PANEL_STYLES, battle_card_color
 from ui import dialogs
@@ -55,12 +55,6 @@ UNIT_ICON_GAP = 4
 UNIT_ICON_PADDING = 6
 UNIT_ICON_SIZE = 48
 COLOR_HELP_BUTTON_TOP = 8
-
-#: Room reserved at the very bottom of the panel for the shared view-mode
-#: button row (Resources/Blank/Units/Economy), which is drawn at the same
-#: screen-fixed y as every other screen's copy of it -- see refresh_ui and
-#: _layout, which both shrink to make room for it instead of drawing under it.
-VIEW_MODE_ROW_RESERVE = 40
 
 # The projected winner lives below the scrolling panes and above the fixed
 # footer controls, so it stays visible while a roster is scrolled.
@@ -222,11 +216,10 @@ class Battle_Screen(ModalScreen):
         self.close_and_navigate(self._orders_state())
 
     def go_to(self, state_name):
-        """Overridden so screens.game.map_input.navigate_view_mode's generic
-        `origin.go_to(state_name)` (used for the shared view-mode button row
-        this screen now also carries) closes this modal and forwards on
-        correctly instead of just setting next_state, which nothing would
-        ever read -- see close_and_navigate.
+        """Overridden so a generic `origin.go_to(state_name)` (as in
+        screens.game.map_input.navigate_view_mode) closes this modal and
+        forwards on correctly instead of just setting next_state, which nothing
+        would ever read -- see close_and_navigate.
         """
         self.close_and_navigate(state_name)
 
@@ -247,8 +240,7 @@ class Battle_Screen(ModalScreen):
     def _layout(self):
         p = self.panel_rect
         top = p.y + 64
-        view_mode_reserve = 0 if self.embedded else VIEW_MODE_ROW_RESERVE
-        footer_top = p.bottom - 66 - view_mode_reserve
+        footer_top = p.bottom - 66
         self.outcome_rect = pygame.Rect(
             p.x + self.PAD, footer_top - OUTCOME_H,
             max(1, p.width - 2 * self.PAD), OUTCOME_H)
@@ -302,24 +294,11 @@ class Battle_Screen(ModalScreen):
         self.outcome = None
         p = self.panel_rect
 
-        view_mode_reserve = 0 if self.embedded else VIEW_MODE_ROW_RESERVE
-        btn_y = p.bottom - 52 - view_mode_reserve
+        btn_y = p.bottom - 52
         self._build_footer(btn_y)
         color_help = make_info_button(0, p.y + COLOR_HELP_BUTTON_TOP, self.show_color_help)
         color_help.rect.right = p.right - self.PAD
         self.elements.append(color_help)
-
-        if self.embedded:
-            self.view_mode_buttons = []
-        else:
-            # Deferred import: screens.game.map_input imports this module at load time
-            # to open battles, so importing it back at module scope here would close
-            # a cycle.
-            from screens.game import map_input 
-            self.view_mode_buttons = view_mode_buttons.build(
-                lambda mode: map_input.navigate_view_mode(self.map_screen, mode, origin=self))
-            view_mode_buttons.sync_highlight(self.view_mode_buttons, self.map_screen.secondary_mode)
-            self.elements.extend(self.view_mode_buttons)
 
         if not self.visible or self.battle is None:
             return

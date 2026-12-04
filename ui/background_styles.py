@@ -67,10 +67,6 @@ PRODUCTION_PANEL_STYLES = {
     "stats": {"color": (40, 40, 40), "gradient_strength": 0.0},
 }
 
-RESOURCE_BAR_STYLES = {
-    "full_width": {"color": (30, 30, 30), "gradient_strength": 0.5},
-}
-
 COMBAT_PANEL_STYLES = {
     "main": {"color": c.PANEL_THEME_DANGER[0], "gradient_strength": 0.5},
 }

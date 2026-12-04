@@ -4,6 +4,7 @@ import pygame
 
 import data.constants as c
 from data import queries
+from map_logic.diplomacy import guarantees, peace
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
 from ui.bars import ui_bars
@@ -22,6 +23,7 @@ ECONOMY_COLUMN_FRACTIONS = (0.6, 0.96)
 class CountrySummary:
     def __init__(self, map_screen, country_id, width, *, include_diplomacy=True):
         self.map_screen = map_screen
+        self.country_id = country_id
         self.card_width = width
         self.summary = queries.get_country_summary(map_screen, country_id)
         self.cards = [self._card("Military", self._military_lines())]
@@ -38,13 +40,16 @@ class CountrySummary:
                 surface.blit(card, (x, y))
             y += card.get_height() + CARD_GAP
 
-    def _country_parts(self, country_ids):
+    def _country_parts(self, country_ids, notes=None):
+        """Each country's flag and name, then its note in brackets when notes has one."""
         parts = []
         for country in country_ids:
             if parts:
                 parts.append((", ", None))
             parts.append((queries.get_country_display_name(country, self.map_screen.world.nation_data),
                           flag_icons.flag_surface(country, self.map_screen.world.nation_data)))
+            if notes and country in notes:
+                parts.append((f" ({notes[country]})", None))
         return parts or [("None", None)]
 
     def _military_lines(self):
@@ -61,7 +66,7 @@ class CountrySummary:
 
     def _diplomacy_lines(self):
         diplomacy = self.summary["diplomacy"]
-        return [
+        lines = [
             [(f"Faction: {diplomacy['faction'] or 'None'}", None)],
             [("Faction leader: ", None)] + self._country_parts(
                 [diplomacy['faction_leader']] if diplomacy['faction_leader'] else []),
@@ -70,6 +75,25 @@ class CountrySummary:
             [(f"Puppets ({len(diplomacy['puppets'])}): ", None)] + self._country_parts(diplomacy['puppets']),
             [("At war with: ", None)] + self._country_parts(diplomacy['enemies']),
         ]
+        world = self.map_screen.world
+        nation_data = world.nation_data
+        if diplomacy['enemies']:
+            lost = peace.surrender_progress(world, self.country_id)
+            lines.append([(f"Land lost: {lost:.0%} of {peace.CAPITULATE_AT:.0%} to capitulate", None)])
+        # The rest only show when there is something to list.
+        wargoals = nation_data.get(self.country_id, {}).get("wargoals", {})
+        truces = queries.get_active_truces(self.country_id, nation_data)
+        for label, countries, notes in (
+                ("War goals against: ", list(wargoals),
+                 {target: "justified" if days <= 0 else f"{days} days left" for target, days in wargoals.items()}),
+                ("Truce with: ", list(truces), {other: f"{turns} turns" for other, turns in truces.items()}),
+                ("Guaranteeing: ", guarantees.guaranteed_targets(self.country_id, nation_data), None),
+                ("Guaranteed by: ", guarantees.guarantors_of(self.country_id, nation_data), None),
+                ("Grants passage to: ", queries.get_military_access_granted_by(self.country_id, nation_data), None),
+                ("Has passage through: ", queries.get_military_access_granted_to(self.country_id, nation_data), None)):
+            if countries:
+                lines.append([(label, None)] + self._country_parts(countries, notes))
+        return lines
 
     def _card(self, title, lines, economy=False, inline=False):
         font = fonts.get("small")

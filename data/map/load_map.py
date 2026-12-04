@@ -13,7 +13,7 @@ from data.map import history_io
 from data.platform import LoadingSteps
 
 from data.runtime_rules import rebuild
-from map_logic.diplomacy import diplomacy_events, faction_records
+from map_logic.diplomacy import faction_records
 from map_logic import focus_trees
 
 # Each yield in _load_map_asset_steps starts one stage. Keep these totals with that pipeline.
@@ -391,10 +391,3 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
             "force_time_appropriate_research", c.DEFAULT_FORCE_TIME_APPROPRIATE_RESEARCH,
             world_state.scenario_settings):
         queries.apply_time_appropriate_research_to_map(context, world_state.time_manager.year)
-
-    # A new game starts with no world events. This runs after the load steps
-    # above, whose notes would otherwise be the new game's first news.
-    if session_state.selection_mode:
-        diplomacy_events.clear_global_events(world_state.nation_data)
-
-
