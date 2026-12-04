@@ -187,6 +187,7 @@ class ArmyOrderEditor:
         self.preview = None
         self.retained = set()
         self.tile_shades = {}
+        self._offensive_preview = None
         if kind == "front" and army.get("front_edges"):
             edges = {tuple(edge) for edge in army["front_edges"]}
             self.selection = {contact for contact in self._get_border().paths if contact[:2] in edges}
@@ -359,6 +360,13 @@ class ArmyOrderEditor:
             give_front_orders(map_screen, self.army_id)
         map_screen.show_feedback("Army orders updated.")
 
+    def offensive_preview(self, front_paths):
+        cached = self._offensive_preview
+        if cached is None or cached[0] is not front_paths or cached[1] != self.tiles:
+            arrow = front_lines.offensive_arrow(self.map_screen.world, front_paths, self.tiles)
+            self._offensive_preview = front_paths, self.tiles.copy(), arrow
+        return self._offensive_preview[2]
+
     def draw_map(self, surface):
         if self.kind == "front":
             border = self._get_border()
@@ -385,7 +393,7 @@ class ArmyOrderEditor:
                 self._draw_border_dot(surface, point, c.UI_TEXT_LIGHT, 9)
             return
 
-        color = AREA_COLOR if self.kind == "area" else front_lines.OFFENSIVE_COLOR
+        color = AREA_COLOR if self.kind == "area" else self.color
         for pid in self.tiles:
             self._draw_tile(surface, pid, color)
 
