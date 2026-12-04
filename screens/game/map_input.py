@@ -59,6 +59,7 @@ def _unit_stack_at(map_screen, position):
 def _select_map_province(map_screen, position):
     """Run the normal primary-click province selection after a box-select check."""
     if (map_screen.session.viewing_ai_moves
+            or map_screen.system_menu_open
             or map_ui_bar_at_position(map_screen, position)):
         return False
     return select_province_at(map_screen, position)

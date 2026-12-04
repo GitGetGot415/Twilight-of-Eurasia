@@ -9,10 +9,6 @@ class MapPlacement:
     placement_press = None
     placement_item = None
 
-    def map_click_selects_province(self):
-        """With nothing chosen to place, a map click selects a province as on the other panels."""
-        return not self.placement_item
-
     def over_map(self, position):
         return self.touch_map_at(position) is self.map_screen
 

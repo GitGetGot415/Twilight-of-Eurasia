@@ -777,6 +777,8 @@ class Map(StateAccess, Screen):
                     and not (self.system_menu_rect and self.system_menu_rect.collidepoint(event.pos))):
                 self.system_menu_open = False
                 map_buttons.update_button_states(self)
+                if self.touch_map_at(event.pos) is self:
+                    continue
             if army_panel.handle_event(self, event):
                 continue
             super().handle_events([event])

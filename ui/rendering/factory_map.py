@@ -9,7 +9,6 @@ import data.constants as c
 from data import queries
 from ui.rendering import province_pixels, refresh_map
 from ui.rendering.font_manager import fonts
-from ui.widgets.text_utils import fit_text
 
 
 STATE_BORDER_COLOR = (211, 231, 223, 225)
@@ -152,17 +151,16 @@ class FactoryMap:
         world = map_screen.world
         offsets = (0, -world.map_w, world.map_w) if self.loop_map else (0,)
         hovered_state = (hovered or {}).get("state")
-        search_area = viewport.inflate(200, 100)
         for site, visible in zip(self.sites, self.visible_sites):
             if not visible:
                 continue
             for offset in offsets:
                 center = queries.world_to_screen(site["center"], map_screen, offset)
-                if not search_area.collidepoint(center):
+                if not viewport.collidepoint(center):
                     continue
                 civilian, military, queued, maximum = queries.get_factory_capacity(
                     map_screen, site["owner"], site)
-                label = _label(site["state"], civilian + military, queued, maximum)
+                label = _label(civilian + military, queued, maximum)
                 rect = label.get_rect(center=center)
                 if (not viewport.contains(rect)
                         or any(rect.colliderect(previous.inflate(8, 6))
@@ -189,27 +187,21 @@ def _show_site(map_screen, site):
 
 
 @lru_cache(maxsize=2048)
-def _label(state, built, queued, maximum):
-    title_font = fonts.get("small")
-    detail_font = fonts.get("tiny")
-    title = title_font.render(fit_text(state, title_font, 177), True, c.UI_TEXT_BRIGHT)
-    details = [detail_font.render(str(built), True, c.UI_TEXT_BRIGHT)]
+def _label(built, queued, maximum):
+    font = fonts.get("tiny")
+    details = [font.render(str(built), True, c.UI_TEXT_BRIGHT)]
     if queued:
-        details.append(detail_font.render(f" + {queued}", True, c.COLOR_GOLD_HIGHLIGHT))
-    details.append(detail_font.render(f" / {maximum}", True, c.UI_TEXT_BRIGHT))
-    details_width = sum(part.get_width() for part in details)
-    width = max(title.get_width(), details_width) + 16
-    height = title.get_height() + detail_font.get_height() + 8
-    label = pygame.Surface((width, height), pygame.SRCALPHA)
+        details.append(font.render(f" + {queued}", True, c.COLOR_GOLD_HIGHLIGHT))
+    details.append(font.render(f" / {maximum}", True, c.UI_TEXT_BRIGHT))
+    width = sum(part.get_width() for part in details) + 16
+    label = pygame.Surface((width, font.get_height() + 8), pygame.SRCALPHA)
     rect = label.get_rect()
     pygame.draw.rect(label, LABEL_BACKGROUND_COLOR, rect, border_radius=5)
     border_color = LABEL_FULL_COLOR if built + queued >= maximum else LABEL_BORDER_COLOR
     pygame.draw.rect(label, border_color, rect, 1, border_radius=5)
-    label.blit(title, title.get_rect(midtop=(width // 2, 4)))
-    x = (width - details_width) // 2
-    y = 4 + title.get_height()
+    x = 8
     for part in details:
-        label.blit(part, (x, y))
+        label.blit(part, (x, 4))
         x += part.get_width()
     return label
 
@@ -220,10 +212,7 @@ def tooltip_lines(map_screen, site, building=c.CIVILIAN_FACTORY):
     civilian, military, queued, maximum = queries.get_factory_capacity(map_screen, site.get("owner"), site)
     built = civilian + military
     used = f"{built} + {queued}" if queued else str(built)
-    lines = [site["state"]]
-    if site["city"] != site["state"]:
-        lines.append(site["city"])
-    lines.append(f"{used} / {maximum}  ·  {civilian} civ  ·  {military} mil")
+    lines = [f"{used} / {maximum}  ·  {civilian} civ  ·  {military} mil"]
     if error := queries.construction_error(map_screen, site["owner"], site, building):
         lines.append(error)
     return lines
