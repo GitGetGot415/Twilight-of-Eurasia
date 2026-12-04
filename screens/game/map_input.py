@@ -328,8 +328,15 @@ def _handle_camera(map_screen, event, on_ui):
                 and mouse_button_has_action(event, "issue_orders"))
 
 
-def _update_map_hover(map_screen, on_ui, mx, my):
-    """Hover logic. It must run before painting, which paints the hovered tile."""
+def update_hover(map_screen, position, workspace=None):
+    """The province, unit stack or battle under the pointer, for every screen showing the map.
+
+    workspace is the screen showing it (the map itself when None); its
+    touch_map_at says where the pointer is on the map rather than on that
+    screen's own panels. It must run before painting, which paints the hovered tile.
+    """
+    mx, my = position
+    on_ui = (workspace or map_screen).touch_map_at(position) is not map_screen
     if on_ui:
         map_screen.hovered_province = map_screen.hovered_combat_bubble = None
         map_screen.hovered_unit_stack = None
@@ -467,7 +474,7 @@ def handle_map_events(map_screen, event):
         return
     if _handle_camera(map_screen, event, on_ui):
         return
-    _update_map_hover(map_screen, on_ui, mx, my)
+    update_hover(map_screen, event_pos)
 
     if map_screen.session.selection_mode:
         _handle_country_selection(map_screen, event, mx, my, on_ui)

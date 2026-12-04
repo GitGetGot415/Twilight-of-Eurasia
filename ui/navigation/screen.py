@@ -1099,6 +1099,12 @@ class DockedPanelScreen(LiveMapScreen):
     def toggle_politics(self):
         self.go_to("MAP" if self.STATE == "POLITICS" else "POLITICS")
 
+    def touch_map_at(self, position):
+        """The map beside the panel and below the top bar and menu row."""
+        if self.panel_rect.collidepoint(position) or self.HUD_RECT.collidepoint(position):
+            return None
+        return self.map_screen
+
     def map_click_selects_province(self):
         """Whether a click on the map selects a province. A panel that places things there says no while placing."""
         return True
@@ -1122,6 +1128,8 @@ class DockedPanelScreen(LiveMapScreen):
         return self.done
 
     def handle_live_events(self, events):
+        # The map package imports the screens built on this one.
+        from screens.game import map_input
         map_screen = self.map_screen
         for event in events:
             pos = getattr(event, "pos", None)
@@ -1132,7 +1140,7 @@ class DockedPanelScreen(LiveMapScreen):
                     return
                 continue
             on_panel = pos is not None and self.panel_rect.collidepoint(pos)
-            on_hud = pos is not None and self.HUD_RECT.collidepoint(pos)
+            on_ui = pos is None or self.touch_map_at(pos) is not map_screen
 
             # The map's menu row. A button that changes the map's state opens
             # that panel or screen from here instead.
@@ -1150,13 +1158,15 @@ class DockedPanelScreen(LiveMapScreen):
                     self.go_to("MAP")
                     return
 
-            if self._handle_map_click(event, on_panel or on_hud):
+            if self._handle_map_click(event, on_ui):
                 return
+            if event.type == pygame.MOUSEMOTION:
+                map_input.update_hover(map_screen, event.pos, workspace=self)
 
             # Off the panel the map pans and zooms.
             if event.type in (pygame.MOUSEWHEEL, pygame.MOUSEMOTION, pygame.KEYDOWN):
-                if event.type != pygame.MOUSEWHEEL or not (on_panel or on_hud):
-                    map_screen.camera.handle_input(event, map_screen, on_panel or on_hud)
+                if event.type != pygame.MOUSEWHEEL or not on_ui:
+                    map_screen.camera.handle_input(event, map_screen, on_ui)
             if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEWHEEL) and not on_panel:
                 continue
             for el in self.elements:

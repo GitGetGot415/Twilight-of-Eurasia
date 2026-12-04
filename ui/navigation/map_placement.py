@@ -1,6 +1,5 @@
 import pygame
 
-import data.constants as c
 from screens.game import map_input
 
 
@@ -15,8 +14,7 @@ class MapPlacement:
         return not self.placement_item
 
     def over_map(self, position):
-        x, y = position
-        return self.panel_rect.right <= x < c.SCREEN_WIDTH and self.HUD_RECT.bottom <= y < c.SCREEN_HEIGHT
+        return self.touch_map_at(position) is self.map_screen
 
     def handle_events(self, events):
         for event in events:

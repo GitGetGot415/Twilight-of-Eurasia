@@ -24,8 +24,6 @@ from screens.game import map_input
 from screens.game import battle_screen
 from ui import sound_effects
 
-from ui.rendering import map_utils
-
 UNIT_NAME_MAX_LENGTH = 50
 
 
@@ -763,24 +761,8 @@ class UnitCommandControls:
                         self.refresh_ui()
             return
 
-        # --- Dynamic Map Hover Update ---
         if event.type == pygame.MOUSEMOTION:
-            self.map_screen.hovered_unit_stack = map_input._unit_stack_at(
-                self.map_screen, event.pos)
-            self.map_screen.hovered_province = (
-                None if self.map_screen.hovered_unit_stack
-                else queries.get_clicked_province(event.pos, self.map_screen))
-
-            if self.map_screen.hovered_province:
-                curr_id = self.map_screen.hovered_province["id"]
-                if curr_id != self.map_screen.last_hovered_id:
-                    self.map_screen.hover_glow_surf, self.map_screen.hover_glow_rect = map_utils.create_glow_surface(
-                        self.map_screen.id_map, self.map_screen.hovered_province["map_color"]
-                    )
-                    self.map_screen.last_hovered_id = curr_id
-            else:
-                self.map_screen.last_hovered_id = None
-                self.map_screen.hover_glow_surf = None
+            map_input.update_hover(self.map_screen, event.pos, workspace=self)
 
     def _order_summary(self, unit_index, unit):
         """Short status text and color for a compact roster row."""
