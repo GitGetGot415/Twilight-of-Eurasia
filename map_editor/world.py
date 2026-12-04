@@ -651,7 +651,8 @@ def _assign(container, key, value):
 def _reference_changes(root, old, new):
     """Changes under `root` that rename country `old` to `new`, or remove it
     when `new` is None. Dictionaries are changed in place; lists and text are
-    replaced. Comma-separated country lists in events count too."""
+    replaced. Comma-separated country lists in events count too. Removing
+    drops list entries whose country or target it is, such as a global rule."""
     removing = new is None
     changes = []
 
@@ -670,7 +671,8 @@ def _reference_changes(root, old, new):
             return text(value)
         if isinstance(value, list):
             return [convert(item) for item in value
-                    if not (removing and (item == old or isinstance(item, dict) and item.get("country") == old))]
+                    if not (removing and (item == old or isinstance(item, dict) and old in (
+                        item.get("country"), item.get("target"))))]
         if isinstance(value, dict):
             return {(new if key == old else key): convert(item) for key, item in value.items()
                     if not (removing and key == old)}

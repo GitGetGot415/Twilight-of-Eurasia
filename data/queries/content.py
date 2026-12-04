@@ -14,7 +14,6 @@ from data import queries
 # By mapping the path directly to the cache, we can automate loading and saving!
 _JSON_CACHE = {
     "settings": {"path": c.SETTINGS_CONFIG_PATH, "data": None, "default": "settings_config.json"},
-    "scenario_settings": {"path": "data/json/scenario_settings.json", "data": None, "default": "scenario_settings.json"},
     "unit_library": {"path": c.UNIT_DATA_PATH, "data": None},
     "building_library": {"path": c.BUILDING_DATA_PATH, "data": None},
     "tech_tree": {"path": c.RESEARCH_TEMPLATE_PATH, "data": None},
@@ -41,12 +40,9 @@ def get_scenario_flag(flag_name, default=False, scenario_settings=None):
     so both spellings have to resolve the same way -- doing that in one place is
     why no caller should hand-roll `str(x).lower() == "true"` again.
 
-    Pass `scenario_settings` when a screen or map holds its own copy; omitting
-    it falls back to the globally cached scenario_settings.json.
+    Pass the world's or the map's `scenario_settings`; without one the flag
+    takes its default.
     """
-    if scenario_settings is None:
-        scenario_settings = queries.get_scenario_settings()
-
     if scenario_settings is None:
         return default
 
@@ -85,16 +81,14 @@ def context_nation_data(context):
     return world_for(context).nation_data
 
 
-def toggle_scenario_flag(scenario_settings, flag_name, default=False, *, persist=True):
-    """Flips a scenario flag in-place, optionally saves it, and returns the new value.
+def toggle_scenario_flag(scenario_settings, flag_name, default=False):
+    """Flips a scenario flag in-place and returns the new value.
 
     Counterpart to get_scenario_flag, so the settings screens never have to
     re-derive the current value themselves before inverting it.
     """
     new_value = not queries.get_scenario_flag(flag_name, default, scenario_settings)
     scenario_settings[flag_name] = new_value
-    if persist:
-        queries.save_scenario_settings(scenario_settings)
     return new_value
 
 
@@ -145,10 +139,6 @@ def effective_scenario_settings(settings):
     return effective
 
 
-def get_scenario_settings(): 
-    return _load_cached_json("scenario_settings")
-
-
 def get_days_per_turn(scenario_settings):
     """Resolves the number of days that pass per turn."""
     if not scenario_settings:
@@ -161,25 +151,6 @@ def get_days_per_turn(scenario_settings):
         return int(val)
     except ValueError:
         return c.DEFAULT_DAYS_PER_TURN
-
-
-def save_scenario_settings(data):
-    cache_obj = queries._JSON_CACHE["scenario_settings"]
-
-    preferences = data.copy()
-    cache_obj["data"] = data
-
-    # Strip map-owned values before writing the local preferences.
-    safe_data = preferences.copy()
-    safe_data.pop("base_days_per_turn", None)
-    safe_data.pop(MAP_DEFAULTS_KEY, None)
-    
-    # 3. Write only the safe data to the JSON on disk
-    try:
-        with open(cache_obj["path"], "w", encoding="utf-8") as f:
-            json.dump(safe_data, f, indent=c.LIBRARY_JSON_INDENT)
-    except Exception as e:
-        print(f"Error saving {cache_obj['path']}: {e}")
 
 
 def _load_cached_json(cache_key, *, reload=False):

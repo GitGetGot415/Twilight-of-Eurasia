@@ -404,7 +404,7 @@ def _build_selection_buttons(map_screen):
         if not queries.scenario_has_scripted_events(map_screen.world.nation_data):
             return
         enabled = queries.toggle_scenario_flag(
-            map_screen.world.scenario_settings, "use_scripted_events", c.DEFAULT_USE_SCRIPTED_EVENTS, persist=False)
+            map_screen.world.scenario_settings, "use_scripted_events", c.DEFAULT_USE_SCRIPTED_EVENTS)
         map_screen.show_feedback(f"Scripted Events: {'ON' if enabled else 'OFF'}")
 
     x = 8

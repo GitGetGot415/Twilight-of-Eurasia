@@ -1,4 +1,4 @@
-"""The editor's side tabs: Province, Country, States and Scenario.
+"""The editor's side tabs: Province, Country, States, Scenario and Events.
 
 Province edits apply at once. Country and Scenario forms apply with their
 Apply button, so a map edit never overwrites what is being typed.
@@ -468,7 +468,11 @@ class ScenarioPanel(ttk.Frame):
         self.loop_map = tk.BooleanVar()
         ttk.Checkbutton(self, text="Map wraps east to west", variable=self.loop_map).grid(
             row=5, column=0, columnspan=2, sticky="w", pady=2)
-        ttk.Button(self, text="Apply", command=self._apply).grid(row=6, column=0, sticky="w", pady=(8, 0))
+        apply_row = ttk.Frame(self)
+        apply_row.grid(row=6, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        ttk.Button(apply_row, text="Apply", command=self._apply).pack(side="left")
+        ttk.Button(apply_row, text="Game rules...", command=lambda: windows.RulesWindow(app)).pack(
+            side="left", padx=(4, 0))
 
         ttk.Label(self, text="Recommended countries", font=("Segoe UI", 9, "bold")).grid(
             row=7, column=0, columnspan=2, sticky="w", pady=(14, 2))
@@ -567,3 +571,67 @@ class ScenarioPanel(ttk.Frame):
                        (metadata, "author", self.author.get().strip()),
                        (metadata, "description", self.description.get("1.0", "end").strip()),
                        (meta, "loop_map", self.loop_map.get())], reload_forms=True)
+
+
+class EventsPanel(ttk.Frame):
+    """Scripted events, focus trees and global rules for the whole scenario."""
+
+    def __init__(self, master, app):
+        super().__init__(master, padding=6)
+        self.app = app
+        self.columnconfigure(1, weight=1)
+        bold = ("Segoe UI", 9, "bold")
+        wrap = round(300 * app.scale)
+        ttk.Label(self, text="Countries with scripted events or a focus tree of their own", font=bold,
+                  wraplength=wrap).grid(row=0, column=0, columnspan=2, sticky="w")
+        list_frame, self.list = _list_box(self, 10)
+        list_frame.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=(2, 6))
+        self.list.bind("<<ListboxSelect>>", self._on_list_select)
+        self._listed = []
+        ttk.Label(self, text="Country").grid(row=2, column=0, sticky="w")
+        self.country = ttk.Combobox(self, state="readonly")
+        self.country.grid(row=2, column=1, sticky="ew", pady=2)
+        buttons = ttk.Frame(self)
+        buttons.grid(row=3, column=0, columnspan=2, sticky="w", pady=(2, 0))
+        for text, window in (("Scripted events...", windows.EventsWindow), ("Focus tree...", windows.FocusTreeWindow)):
+            ttk.Button(buttons, text=text, command=lambda w=window: self._open(w)).pack(side="left", padx=(0, 4))
+
+        for row, (title, text, button, command) in enumerate((
+                ("Default focus tree", "Every country without a focus tree of its own uses this one.",
+                 "Default focus tree...", lambda: windows.FocusTreeWindow(app)),
+                ("Global rules", "Forbid one diplomatic outcome between two countries for the whole game.",
+                 "Global rules...", lambda: windows.GlobalRulesWindow(app)))):
+            top = 4 + row * 3
+            ttk.Label(self, text=title, font=bold).grid(row=top, column=0, columnspan=2, sticky="w", pady=(14, 2))
+            ttk.Label(self, text=text, wraplength=wrap).grid(row=top + 1, column=0, columnspan=2, sticky="w")
+            ttk.Button(self, text=button, command=command).grid(row=top + 2, column=0, columnspan=2,
+                                                                sticky="w", pady=(4, 0))
+
+    def refresh(self):
+        nations = self.app.world.nations
+        names = self.app.country_names()
+        self.country.configure(values=names)
+        if self.country.get() not in nations:
+            self.country.set("")
+        self._listed = [name for name in names
+                        if nations[name].get("scripted_events") or nations[name].get("focus_tree")]
+        lines = []
+        for name in self._listed:
+            events = len(nations[name].get("scripted_events") or [])
+            parts = [f"{events} event{'' if events == 1 else 's'}"] if events else []
+            if nations[name].get("focus_tree"):
+                parts.append("own focus tree")
+            lines.append(f"{name}  ({', '.join(parts)})")
+        _fill(self.list, lines)
+
+    def _on_list_select(self, _event):
+        index = _selected_index(self.list)
+        if index is not None:
+            self.country.set(self._listed[index])
+
+    def _open(self, window):
+        country = self.country.get()
+        if country in self.app.world.nations:
+            window(self.app, country)
+        else:
+            messagebox.showinfo("Events", "Choose a country first.", parent=self)

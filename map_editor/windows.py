@@ -1,4 +1,5 @@
-"""Editor windows for one country: research, focus tree and scripted events.
+"""Editor windows: a country's research, focus tree and scripted events, and
+the scenario's game rules and global rules.
 
 Each window edits a copy and writes it back with Apply as one undo step. The
 rule tables (event conditions and actions, focus conditions and effects) come
@@ -14,9 +15,12 @@ import uuid
 import data.constants as c
 from PIL import Image
 
+from data import queries
+from data.io import starting_defaults
 from map_editor.world import DELETE, encode_image
 from map_logic import focus_trees, scenario_options, scenario_rules
 from map_logic.ai import scripted_events
+from map_logic.diplomacy import global_rules
 
 TRIGGER_TYPES = ("AI Only", "Player Only", "Both")
 # Requests an event can answer with "Received Action".
@@ -378,24 +382,28 @@ class ResearchWindow(Window):
 
 class FocusTreeWindow(Window):
     """Edit a country's own focus tree, or the default tree that countries
-    without one use."""
+    without one use. Without a country it edits the default tree."""
 
-    def __init__(self, app, country):
-        super().__init__(app, f"Focus tree - {country}")
+    def __init__(self, app, country=None):
+        super().__init__(app, f"Focus tree - {country}" if country else "Default focus tree")
         self.country = country
         self.geometry(f"{round(1300 * app.scale)}x{round(800 * app.scale)}")
-        self.which = tk.StringVar(value="country" if app.world.nations[country].get("focus_tree") else "default")
+        own = country is not None and app.world.nations[country].get("focus_tree")
+        self.which = tk.StringVar(value="country" if own else "default")
         self.selected = None
         self._drag = None
 
         top = ttk.Frame(self, padding=(8, 8, 8, 0))
         top.pack(fill="x")
-        ttk.Radiobutton(top, text=f"{country}'s own tree", value="country", variable=self.which,
-                        command=self._load).pack(side="left")
-        ttk.Radiobutton(top, text="Default tree (countries without their own)", value="default",
-                        variable=self.which, command=self._load).pack(side="left", padx=12)
-        ttk.Button(top, text="Copy default tree into this country", command=self._copy_default).pack(side="left")
-        ttk.Button(top, text="Remove this country's tree", command=self._remove_own).pack(side="left", padx=4)
+        if country is None:
+            ttk.Label(top, text="Every country without a focus tree of its own uses this tree.").pack(side="left")
+        else:
+            ttk.Radiobutton(top, text=f"{country}'s own tree", value="country", variable=self.which,
+                            command=self._load).pack(side="left")
+            ttk.Radiobutton(top, text="Default tree (countries without their own)", value="default",
+                            variable=self.which, command=self._load).pack(side="left", padx=12)
+            ttk.Button(top, text="Copy default tree into this country", command=self._copy_default).pack(side="left")
+            ttk.Button(top, text="Remove this country's tree", command=self._remove_own).pack(side="left", padx=4)
 
         bottom = _buttons(self, ("Add focus", self._add_node), ("Delete focus", self._delete_node),
                           ("Apply", self._apply), ("Close", self.destroy))
@@ -1112,4 +1120,240 @@ def _safe_ids(action):
         return _parse_ids(str(action.get("message", "")))
     except ValueError:
         return []
+
+
+# --- Game rules -------------------------------------------------------------------
+
+# The scenario settings a map sets: (key, label, kind). kind is bool, int,
+# float, or the choices of a setting. A new game starts with the map's values;
+# a setting the map leaves out keeps its starting default.
+RULE_SETTINGS = (
+    ("fog_of_war", "Fog of war", bool),
+    ("fog_of_war_strength", "Fog strength", ("lite", "normal", "extreme")),
+    ("casus_belli_required", "Wars need a justified war goal", bool),
+    ("use_scripted_events", "Scripted events and global rules", bool),
+    ("ai_disabled", "AI disabled", bool),
+    ("force_time_appropriate_research", "Research set by the start year", bool),
+    ("disable_factions", "No factions", bool),
+    ("battle_royale", "Battle royale (everyone at war)", bool),
+    ("bounce_tiebreaker", "Tied captures bounce back", bool),
+    ("disable_cores", "Every owned province counts as a core", bool),
+    ("base_days_per_turn", "Days per turn", int),
+    ("truce_turns", f"Truce turns after peace ({c.MIN_TRUCE_TURNS}-{c.MAX_TRUCE_TURNS})", int),
+    ("turns_to_wait_before_war", "Turns before the AI may declare war", int),
+    ("ai_war_declaration_chance", "AI war declaration chance (0-1)", float),
+    ("damage_at_zero_health", "Damage at 0 health (0-1)", float),
+    ("defense_at_zero_health", "Defense at 0 health (0-1)", float),
+)
+# Each must lie in its range.
+RULE_RANGES = {
+    "base_days_per_turn": (1, 365),
+    "truce_turns": (c.MIN_TRUCE_TURNS, c.MAX_TRUCE_TURNS),
+    "turns_to_wait_before_war": (0, 10 ** 6),
+    "ai_war_declaration_chance": (0, 1),
+    "damage_at_zero_health": (0, 1),
+    "defense_at_zero_health": (0, 1),
+}
+# Disabled content is a map default (queries.MAP_DEFAULTS_KEY): (key, title, library).
+DISABLED_LISTS = (("unit_disabled", "Disabled units", "unit_library"),
+                  ("building_disabled", "Disabled buildings", "building_library"))
+
+
+def starting_rules():
+    """What a new game starts with before the map's own settings."""
+    return {**starting_defaults.get_starting_default("scenario_settings.json"),
+            **starting_defaults.get_starting_default("game_setup")}
+
+
+class RulesWindow(Window):
+    """The scenario's game rules. Every new game on this map starts with them."""
+
+    def __init__(self, app):
+        super().__init__(app, "Game rules")
+        world = app.world
+        settings = {**starting_rules(), **world.meta.get("scenario_settings", {})}
+        map_defaults = settings.get(queries.MAP_DEFAULTS_KEY) or {}
+
+        bottom = _buttons(self, ("Apply", self._apply), ("Close", self.destroy))
+        bottom.pack(side="bottom", fill="x", padx=8, pady=8)
+        body = ttk.Frame(self, padding=8)
+        body.pack(fill="both", expand=True)
+        form = ttk.Frame(body)
+        form.pack(side="left", fill="y", anchor="n")
+        self.widgets = {}
+        for row, (key, label, kind) in enumerate(RULE_SETTINGS):
+            value = settings.get(key)
+            if kind is bool:
+                var = tk.BooleanVar(value=queries.get_scenario_flag(key, False, settings))
+                widget = ttk.Checkbutton(form, text=label, variable=var)
+                widget.var = var
+                widget.grid(row=row, column=0, columnspan=2, sticky="w", pady=1)
+            else:
+                ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", pady=1)
+                if isinstance(kind, tuple):
+                    widget = ttk.Combobox(form, state="readonly", values=kind, width=10)
+                else:
+                    low, high = RULE_RANGES[key]
+                    widget = ttk.Spinbox(form, from_=low, to=high, width=10,
+                                         increment=0.05 if kind is float else 1)
+                widget.set(value)
+                widget.grid(row=row, column=1, sticky="w", padx=(8, 0), pady=1)
+            self.widgets[key] = widget
+
+        # Units and buildings come in families ("Infantry", "Fort"); disabling
+        # a family removes every level of it and the research that unlocks it.
+        self.disabled = {}
+        for key, title, library in DISABLED_LISTS:
+            column = ttk.Frame(body, padding=(16, 0, 0, 0))
+            column.pack(side="left", fill="both", expand=True)
+            ttk.Label(column, text=title, font=("Segoe UI", 9, "bold")).pack(anchor="w")
+            frame, box = _list_box(column, 12, multiple=True)
+            frame.pack(fill="both", expand=True)
+            families = sorted({queries.get_base_item_name(name) for name in getattr(world, library)})
+            _fill(box, families)
+            for index, family in enumerate(families):
+                if family in map_defaults.get(key, []):
+                    box.selection_set(index)
+            box.families = families
+            self.disabled[key] = box
+            ttk.Label(column, text="The selected ones are disabled.", foreground="#666").pack(anchor="w")
+
+    def _read(self):
+        values = {}
+        for key, label, kind in RULE_SETTINGS:
+            widget = self.widgets[key]
+            if kind is bool:
+                values[key] = widget.var.get()
+                continue
+            text = widget.get().strip()
+            if isinstance(kind, tuple):
+                values[key] = text
+                continue
+            try:
+                value = kind(text)
+            except ValueError:
+                raise ValueError(f"{label}: must be a {'whole ' if kind is int else ''}number.") from None
+            low, high = RULE_RANGES[key]
+            if not low <= value <= high:
+                raise ValueError(f"{label}: must be from {low} to {high}.")
+            values[key] = value
+        return values
+
+    def _apply(self):
+        try:
+            values = self._read()
+        except ValueError as error:
+            messagebox.showerror(self.title(), str(error), parent=self)
+            return
+        meta = self.app.world.meta
+        settings = {**meta.get("scenario_settings", {}), **values}
+        map_defaults = dict(settings.get(queries.MAP_DEFAULTS_KEY) or {})
+        for key, box in self.disabled.items():
+            chosen = [box.families[i] for i in box.curselection()]
+            if chosen:
+                map_defaults[key] = chosen
+            else:
+                map_defaults.pop(key, None)
+        if map_defaults:
+            settings[queries.MAP_DEFAULTS_KEY] = map_defaults
+        else:
+            settings.pop(queries.MAP_DEFAULTS_KEY, None)
+        self.apply_changes([(meta, "scenario_settings", settings)])
+
+
+# --- Global rules -------------------------------------------------------------------
+
+class GlobalRulesWindow(Window):
+    """Rules that forbid one diplomatic outcome between two countries for the
+    whole game (see map_logic/diplomacy/global_rules.py)."""
+
+    def __init__(self, app):
+        super().__init__(app, "Global rules")
+        self.rules = copy.deepcopy(app.world.meta.get("global_rules", []))
+        self.geometry(f"{round(640 * app.scale)}x{round(560 * app.scale)}")
+
+        bottom = _buttons(self, ("Apply", self._apply), ("Close", self.destroy))
+        bottom.pack(side="bottom", fill="x", padx=8, pady=8)
+        body = ttk.Frame(self, padding=8)
+        body.pack(fill="both", expand=True)
+        ttk.Label(body, wraplength=round(600 * app.scale), justify="left", text=(
+            "Each rule reads \"country may never do this to target\". Rules apply while scripted events are on. "
+            "Strong binds everyone, players too. Decent binds AI countries. Weak stops AI countries "
+            "proposing or declaring it, but they may still accept it.")).pack(anchor="w")
+        frame, self.list = _list_box(body, 10)
+        frame.pack(fill="both", expand=True, pady=6)
+        self.list.bind("<<ListboxSelect>>", lambda e: self._load_rule())
+
+        form = ttk.Frame(body)
+        form.pack(fill="x")
+        form.columnconfigure(1, weight=1)
+        countries = app.country_names()
+        self.country = ttk.Combobox(form, state="readonly", values=countries)
+        self.rule = ttk.Combobox(form, state="readonly", values=global_rules.RULE_TYPES)
+        self.rule.set(global_rules.RULE_TYPES[0])
+        self.target = ttk.Combobox(form, state="readonly", values=countries)
+        self.strength = ttk.Combobox(form, state="readonly", values=global_rules.STRENGTHS)
+        self.strength.set(global_rules.STRONG)
+        for row, (label, widget) in enumerate((("Country", self.country), ("May never", self.rule),
+                                               ("Target", self.target), ("Strength", self.strength))):
+            ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", pady=2)
+            widget.grid(row=row, column=1, sticky="ew", pady=2)
+        self.bypass = tk.BooleanVar(value=False)
+        ttk.Checkbutton(form, text="Scripted events must obey it too", variable=self.bypass).grid(
+            row=4, column=0, columnspan=2, sticky="w", pady=2)
+        _buttons(body, ("Add", self._add), ("Update", self._update), ("Remove", self._remove)).pack(
+            anchor="w", pady=(4, 0))
+        self._refresh()
+
+    @staticmethod
+    def _describe(rule):
+        events = ", scripted events too" if rule["bypass_scripted_events"] else ""
+        return f"{rule['country']} may never {rule['rule'].lower()} {rule['target']}  [{rule['strength']}{events}]"
+
+    def _refresh(self, keep=None):
+        _fill(self.list, [self._describe(rule) for rule in self.rules])
+        if keep is not None and keep < len(self.rules):
+            self.list.selection_set(keep)
+
+    def _load_rule(self):
+        index = _selected(self.list)
+        if index is None:
+            return
+        rule = self.rules[index]
+        for widget, field in ((self.country, "country"), (self.rule, "rule"),
+                              (self.target, "target"), (self.strength, "strength")):
+            widget.set(rule[field])
+        self.bypass.set(rule["bypass_scripted_events"])
+
+    def _read(self):
+        country, target = self.country.get(), self.target.get()
+        if not country or not target:
+            messagebox.showerror(self.title(), "Choose both countries.", parent=self)
+            return None
+        if country == target:
+            messagebox.showerror(self.title(), "A rule needs two different countries.", parent=self)
+            return None
+        return {"country": country, "rule": self.rule.get(), "target": target,
+                "strength": self.strength.get(), "bypass_scripted_events": self.bypass.get()}
+
+    def _add(self):
+        rule = self._read()
+        if rule is not None:
+            self.rules.append(rule)
+            self._refresh(keep=len(self.rules) - 1)
+
+    def _update(self):
+        index, rule = _selected(self.list), self._read()
+        if index is not None and rule is not None:
+            self.rules[index] = rule
+            self._refresh(keep=index)
+
+    def _remove(self):
+        index = _selected(self.list)
+        if index is not None:
+            del self.rules[index]
+            self._refresh()
+
+    def _apply(self):
+        self.apply_changes([(self.app.world.meta, "global_rules", copy.deepcopy(self.rules))])
 

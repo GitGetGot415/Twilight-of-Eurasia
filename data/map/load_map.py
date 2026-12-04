@@ -130,8 +130,9 @@ def _clear_loaded_world(context):
 
 def _store_scenario_settings(context):
     world_state = world_for(context)
-    # The player's scenario settings, which a save's own settings replace later.
-    replace_mapping(world_state, "scenario_settings", copy.deepcopy(queries.get_scenario_settings()))
+    # The starting rules, which a save's own settings replace later.
+    replace_mapping(world_state, "scenario_settings",
+                    copy.deepcopy(starting_defaults.get_starting_default("scenario_settings.json")))
     if session_for(context).selection_mode:
         for key, default in starting_defaults.get_starting_default("game_setup").items():
             world_state.scenario_settings.setdefault(key, default)
@@ -173,36 +174,15 @@ def _load_map_images(context, load_path, load_presentation):
         world_state.map_w, world_state.map_h = struct.unpack(">II", header[16:24])
 
 
-def _apply_map_defaults(context, map_settings):
-    """A new game takes the map's defaults, never a copy in the player's settings."""
-    if not session_for(context).selection_mode:
-        return
-    settings = world_for(context).scenario_settings
-    settings.pop(queries.MAP_DEFAULTS_KEY, None)
-    defaults = map_settings.get(queries.MAP_DEFAULTS_KEY)
-    if isinstance(defaults, dict) and defaults:
-        settings[queries.MAP_DEFAULTS_KEY] = copy.deepcopy(defaults)
-
-
 def _apply_saved_scenario_settings(context, save_meta):
     world_state = world_for(context)
-    session_state = session_for(context)
-    # 3. OVERRIDE: If we are loading an existing save file, prefer settings from inside the save
-    # Do NOT override if we are in selection mode (starting a new scenario), so player UI choices are respected.
-    if not session_state.selection_mode:
-        # Scenario settings -- including unit/building disables -- only ever
-        # apply when starting a NEW scenario. A save already in progress
-        # keeps exactly what was baked in at creation, full stop; the Unit /
-        # Building Stats editor's current state (whatever it's since been
-        # changed to) must never reach back into an already-played save.
-        replace_mapping(world_state, "scenario_settings", save_meta["scenario_settings"])
+    if session_for(context).selection_mode:
+        # A new game plays by the map's rules (set in the map editor); what the
+        # map leaves out keeps its starting default.
+        world_state.scenario_settings.update(copy.deepcopy(save_meta["scenario_settings"]))
     else:
-        # Inject built-in scenario constants that shouldn't be wiped by the user's UI settings
-        if "base_days_per_turn" in save_meta["scenario_settings"]:
-            world_state.scenario_settings["base_days_per_turn"] = save_meta["scenario_settings"]["base_days_per_turn"]
-        if "force_time_appropriate_research" in save_meta["scenario_settings"]:
-            world_state.scenario_settings["force_time_appropriate_research"] = save_meta["scenario_settings"]["force_time_appropriate_research"]
-    _apply_map_defaults(context, save_meta["scenario_settings"])
+        # A save keeps the rules it was started with.
+        replace_mapping(world_state, "scenario_settings", save_meta["scenario_settings"])
 
 
 def _load_nation_records(context, save_meta, disabled_tech_keys):

@@ -12,12 +12,17 @@ from map_editor.map_view import MAP_MODES, OVERLAYS, MapView
 from map_editor.world import TERRAIN_COLORS, MapFolder
 
 TITLE = "Twilight of Eurasia Map Editor"
-TOOLS = (("Select", "select"), ("Owner", "owner"), ("Add core", "core_add"),
+TOOLS = (("Select", "select"), ("Owner", "owner"), ("Owner + core", "owner_core"), ("Add core", "core_add"),
          ("Remove core", "core_remove"), ("Terrain", "terrain"), ("State", "state"),
          ("Draw", "draw"), ("Erase", "erase"))
 # Tools that paint pixels rather than whole provinces.
 SHAPE_TOOLS = ("draw", "erase")
-HELP = ("Left: use tool   Ctrl+Left: pick the brush (Draw: the province to draw)   "
+# Tools that paint with the brush country.
+COUNTRY_TOOLS = ("owner", "owner_core", "core_add", "core_remove")
+# What one click paints: the province, the connected provinces that match it
+# (same owner, or same terrain or state for those tools), or its whole state.
+FILL_MODES = ("Off", "Connected", "State")
+HELP = ("Left: use tool, drag to paint   Ctrl+Left: pick the brush (Draw: the province to draw)   "
         "Right/Middle drag: pan   Wheel: zoom")
 PAN_STEP = 120
 CONTROL_MASK = 0x0004
@@ -31,7 +36,7 @@ class EditorApp:
         self.world = None
         self.body = None
         self.tool = tk.StringVar(value="select")
-        self.fill = tk.BooleanVar(value=False)
+        self.fill = tk.StringVar(value="Off")
         self.mode = tk.StringVar(value="Political")
         self.brush_country = tk.StringVar()
         self.brush_terrain = tk.StringVar(value="plains")
@@ -83,7 +88,9 @@ class EditorApp:
         for text, value in TOOLS:
             ttk.Radiobutton(toolbar, text=text, value=value, variable=self.tool,
                             style="Toolbutton").pack(side="left", padx=1)
-        ttk.Checkbutton(toolbar, text="Fill", variable=self.fill).pack(side="left", padx=(8, 0))
+        ttk.Label(toolbar, text="Fill").pack(side="left", padx=(8, 4))
+        ttk.Combobox(toolbar, textvariable=self.fill, state="readonly", width=10,
+                     values=FILL_MODES).pack(side="left")
         ttk.Label(toolbar, text="Brush size").pack(side="left", padx=(12, 4))
         ttk.Spinbox(toolbar, from_=1, to=60, width=4, textvariable=self.brush_size).pack(side="left")
         ttk.Separator(toolbar, orient="vertical").pack(side="left", fill="y", padx=8)
@@ -131,8 +138,10 @@ class EditorApp:
         self.country_panel = panels.CountryPanel(tabs, self)
         self.states_panel = panels.StatesPanel(tabs, self)
         self.scenario_panel = panels.ScenarioPanel(tabs, self)
+        self.events_panel = panels.EventsPanel(tabs, self)
         for panel, text in ((self.province_panel, "Province"), (self.country_panel, "Country"),
-                            (self.states_panel, "States"), (self.scenario_panel, "Scenario")):
+                            (self.states_panel, "States"), (self.scenario_panel, "Scenario"),
+                            (self.events_panel, "Events")):
             tabs.add(panel, text=text)
         panes.add(tabs, weight=0)
 
@@ -233,6 +242,7 @@ class EditorApp:
         self.province_panel.load(self.selected_province())
         self.states_panel.refresh()
         self.scenario_panel.refresh()
+        self.events_panel.refresh()
         if reload_forms:
             self.country_panel.load_form()
             self.scenario_panel.load_form()
@@ -315,10 +325,17 @@ class EditorApp:
         if event.state & CONTROL_MASK:
             self._pick(province)
             return
+        if tool in COUNTRY_TOOLS and self.brush_country.get() not in self.world.nations:
+            messagebox.showinfo(TITLE, "Choose the country to paint with: pick it in the Country box, "
+                                "or Ctrl+click one of its provinces.")
+            return
         self._stroke = set()
         self.world.begin_step()
-        if self.fill.get():
+        fill = self.fill.get()
+        if fill == "Connected":
             self._paint(self.world.connected(province, self._same_as(province)))
+        elif fill == "State" and province.get("state"):
+            self._paint([p for p in self.world.provinces.values() if p.get("state") == province["state"]])
         else:
             self._paint([province])
 
@@ -326,7 +343,7 @@ class EditorApp:
         if self._shape_stroke is not None:
             self._shape_drag(event)
             return
-        if self._stroke is None or self.fill.get() or not index or index in self._stroke:
+        if self._stroke is None or self.fill.get() != "Off" or not index or index in self._stroke:
             return
         self._paint([self.world.provinces[index]])
 
@@ -351,10 +368,10 @@ class EditorApp:
             return
         changes = []
         for province in provinces:
-            if tool == "owner":
+            if tool in ("owner", "owner_core"):
                 changes += world.owner_changes(province, country)
-            elif tool in ("core_add", "core_remove"):
-                changes += world.core_changes(province, country, tool == "core_add")
+            if tool in ("owner_core", "core_add", "core_remove"):
+                changes += world.core_changes(province, country, tool != "core_remove")
             elif tool == "state":
                 changes += world.state_changes(province, self.brush_state.get().strip())
         if world.apply(changes):

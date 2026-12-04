@@ -4,5 +4,4 @@ __pycache__/
 /data/json/active_albums.json
 /data/json/shuffle_disabled_tracks.json
 /data/json/starting_song.json
-/data/json/scenario_settings.json
 /assets/music
