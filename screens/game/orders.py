@@ -1,6 +1,6 @@
 import pygame
 import data.constants as c
-from ui.navigation.screen import Screen
+from ui.navigation.screen import LiveMapScreen
 from ui.widgets.ui_elements import Button
 from ui.rendering.font_manager import fonts
 from data import queries
@@ -65,7 +65,7 @@ class _OrdersRowHitbox(Button):
         pass
 
 
-class Orders_Screen(UnitCommandControls, Screen):
+class Orders_Screen(UnitCommandControls, LiveMapScreen):
     back_state = "MAP"
     PANEL_X = 10
     PANEL_WIDTH = 440
@@ -107,6 +107,8 @@ class Orders_Screen(UnitCommandControls, Screen):
             for unit in province.get("units", []) if unit.get("owner") == player)
 
     def start_with_province(self, province, map_ref):
+        map_ref.system_menu_open = False
+        map_ref.system_menu_rect = None
         map_ref.army_panel_visible_in_orders = True
         open_battle_on_entry = self._begin_command_session(province, map_ref)
 
@@ -156,11 +158,6 @@ class Orders_Screen(UnitCommandControls, Screen):
             army_panel.cancel_order_editor(self.map_screen)
             self.map_screen.army_panel_visible_in_orders = False
         super().exit_screen()
-
-    def update(self):
-        if self.map_screen:
-            map_buttons.update_hud_over_map(self.map_screen)
-        super().update()
 
     def go_to(self, state):
         if self.map_screen:
@@ -883,9 +880,9 @@ class Orders_Screen(UnitCommandControls, Screen):
         if self.battle_screen is not None:
             self.battle_screen.draw_embedded(surface)
 
-    def draw(self, surface):
+    def draw_live(self, surface):
         """Draw the portrait and menu-row tooltips above the buttons."""
-        super().draw(surface)
+        super().draw_live(surface)
         if self.map_screen and not self.map_screen.unit_selection_drag:
             position = pygame.mouse.get_pos()
             tooltip.draw_text_tooltip(surface, self._hovered_portrait_tooltip(position), position)

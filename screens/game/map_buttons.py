@@ -627,19 +627,6 @@ def hud_over_map_buttons(map_screen):
     return [*map_screen.menu_row_buttons, *map_screen.alert_buttons, *map_screen.map_mode_buttons]
 
 
-def update_hud_over_map(map_screen):
-    """Refresh hud_over_map_buttons for a screen drawn over the map, as update_button_states does on it."""
-    map_screen._advance_unit_view_animation()
-    for button in hud_over_map_buttons(map_screen):
-        button.visible = False
-    map_screen.system_menu_open = False
-    map_screen.system_menu_rect = None
-    map_screen.menu_row_rect = None
-    _update_view_toggles(map_screen)
-    _update_unit_view_buttons(map_screen, is_thinking=False)
-    _update_menu_row(map_screen)
-
-
 def draw_hud_over_map(map_screen, surface):
     """Draw hud_over_map_buttons and their backgrounds over a screen layered on the map."""
     ui_bars.draw_map_mode_bars(map_screen, surface)

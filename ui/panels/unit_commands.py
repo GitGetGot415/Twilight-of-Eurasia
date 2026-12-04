@@ -84,8 +84,7 @@ MAP_CLICK_DRAG_THRESHOLD = 4
 class UnitCommandControls:
     """Unit rows, unit commands, and map targeting for a command panel screen.
 
-    Combine with ``Screen``: ``class X(UnitCommandControls, Screen)``. The
-    screen provides ``PANEL_X``, ``PANEL_WIDTH``, ``panel_rect``,
+    The ``LiveMapScreen`` subclass provides ``PANEL_X``, ``PANEL_WIDTH``, ``panel_rect``,
     ``start_with_province``, ``inspect_province``, and ``refresh_ui``. Screens
     can override the ``_handle_panel_event``, ``_handle_map_selection_event``,
     and ``_cancel_box_region`` hooks.
@@ -124,7 +123,7 @@ class UnitCommandControls:
         bubble on the map requests.
         """
         self.target_province = province
-        self.map_screen = map_ref
+        self.attach_live_map(map_ref)
         self.return_to_province_menu = getattr(
             map_ref, "_orders_return_to_province_menu", True)
         if hasattr(map_ref, "_orders_return_to_province_menu"):
@@ -488,8 +487,20 @@ class UnitCommandControls:
         super().cancel_pointer_input()
         if self.map_screen is not None:
             self.map_screen.cancel_pointer_input()
+            self.map_screen.unit_selection_drag = None
+        if self.battle_screen is not None:
+            self.battle_screen.cancel_pointer_input()
 
-    def handle_events(self, events):
+    def _handle_clock_pointer(self, event):
+        handled = super()._handle_clock_pointer(event)
+        if handled and event.type == pygame.MOUSEBUTTONUP:
+            # A drag can start in Orders and end over the clock.
+            self.cancel_pointer_input()
+            if event.button == 1:
+                self.map_screen._ignore_left_until_release = False
+        return handled
+
+    def handle_live_events(self, events):
         for event in events:
             # Opening a combat bubble consumes its release even if the new
             # battle panel now covers the pointer.
@@ -558,7 +569,7 @@ class UnitCommandControls:
 
             # Screen dispatches additional_events after the widgets. Doing
             # it again can overwrite a mission with movement on the same click.
-            super().handle_events([event])
+            super().handle_live_events([event])
 
     def additional_events(self, event):
         map_input.resolve_map_mouse_gesture_conflict(self.map_screen, event)
@@ -813,19 +824,19 @@ class UnitCommandControls:
 
     def update(self):
         super().update()
-        if (self.map_screen and self.target_province
-                and self._presentation_state != self._current_presentation_state()):
-            self.refresh_ui()
+        if self.done or self.live_content_busy:
+            return
+        if self._presentation_state != self._current_presentation_state():
+            self.refresh_live_contents()
+        map_input.update_relations_hover(self.map_screen, workspace=self)
+
+    def refresh_live_contents(self):
+        super().refresh_live_contents()
         if self.battle_screen is not None:
             if not queries.is_province_in_active_combat(self.map_screen, self.target_province):
                 self.battle_screen = None
             else:
-                self.battle_screen.update()
-        # Ensure the camera keeps running its smooth zoom/pan lerp math
-        # even when the Orders screen is the active state
-        if self.map_screen:
-            self.map_screen.camera.update(self.map_screen, c.SCREEN_HEIGHT)
-            map_input.update_relations_hover(self.map_screen, workspace=self)
+                self.battle_screen.refresh_ui()
 
     def _cache_row_icon(self, row_key, unit):
         """Build one roster row's unit icon in its combat owner's color."""
