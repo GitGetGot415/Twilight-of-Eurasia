@@ -3,17 +3,11 @@
 
 import data.constants as c
 from data.queries.unit_info import (
-    UNIT_GROUP_TANKS,
-    air_unit_mission_icon,
-    classify_unit_group,
-    get_base_unit_name,
     get_bombardment_range,
     get_formatted_division_name,
     get_ordinal,
-    is_air_unit,
     is_naval_unit,
     unit_display_domain,
-    units_with_air_cargo,
 )
 from data import queries
 
@@ -56,11 +50,7 @@ def get_stored_unit_family(unit):
 
 
 def remove_units_of_families(province, families):
-    """Remove a province's units and carried aircraft whose settings family is in `families`."""
-    for unit in province.get("units", []):
-        cargo = unit.get("air_cargo")
-        if isinstance(cargo, list):
-            unit["air_cargo"] = [carried for carried in cargo if get_stored_unit_family(carried) not in families]
+    """Remove a province's units whose settings family is in `families`."""
     province["units"] = [unit for unit in province.get("units", []) if get_stored_unit_family(unit) not in families]
 
 
@@ -123,7 +113,7 @@ def build_active_unit_counters(map_data, *, context=None):
     """Sweeps the map and returns a dictionary of current unit counts for accurate naming."""
     unit_counters = {}
     for prov in map_data.values():
-        for unit in units_with_air_cargo(prov.get("units", [])):
+        for unit in prov.get("units", []):
             owner = unit.get("owner", "Unclaimed")
             base_name = get_formatted_division_name(unit.get("type", "Infantry"), context=context)
             unit_counters.setdefault(owner, {})[base_name] = unit_counters.setdefault(owner, {}).get(base_name, 0) + 1
@@ -141,8 +131,6 @@ def load_transport(unit, target, *, context=None):
     """
     if target not in ("Convoy", "Truck"):
         return
-    if target == "Truck" and is_air_unit(unit, context=context):
-        raise ValueError("Air units can only be loaded into Convoys.")
 
     base_type = get_base_unit_type(unit)
     unit["original_type"] = base_type
@@ -161,32 +149,27 @@ def load_transport(unit, target, *, context=None):
 
 
 def set_unit_owner(unit, country_id, *, context=None):
-    """Transfer a unit and all its cargo to the same country."""
-    for member in units_with_air_cargo([unit]):
-        member["owner"] = country_id
+    """Transfer a unit to another country."""
+    unit["owner"] = country_id
 
 
 def apply_unit_health_loss(unit, damage):
-    """Cargo loses the same fraction of current health as its carrier."""
+    """Take up to damage off a unit's health and return the health lost."""
     health = max(0, unit.get("health", 0))
     loss = min(health, max(0, damage))
-    if health:
-        for cargo in unit.get("air_cargo", []):
-            apply_unit_health_loss(cargo, cargo.get("health", 0) * loss / health)
     unit["health"] = health - loss
     return loss
 
 
-UNIT_VIEW_FILTERS = ("NAVAL", "LAND", "AIR", "ALL")
+UNIT_VIEW_FILTERS = ("NAVAL", "LAND", "ALL")
 
 
 DEFAULT_UNIT_VIEW_FILTER = "ALL"
 
 
 def unit_map_stack_key(unit, *, context=None):
-    """Keep map boxes separate by current domain and aircraft mission."""
-    domain = unit_display_domain(unit, context=context)
-    return domain, air_unit_mission_icon(unit) if domain == "AIR" else None
+    """Keep map boxes separate by current domain."""
+    return unit_display_domain(unit, context=context)
 
 
 def can_view_unit_orders(unit, player_country, viewing_ai_moves=False):
@@ -202,28 +185,6 @@ def unit_matches_view_filter(unit, view_filter, *, context=None):
     if view_filter not in UNIT_VIEW_FILTERS:
         raise ValueError(f"Unknown unit view filter: {view_filter}")
     return view_filter == unit_display_domain(unit, context=context)
-
-
-def unit_target_damage_multiplier(attacker, target, air_to_air=False, *, unit_library=None, context=None):
-    """Target-specific damage, shared by combat, bombardment and previews."""
-    library = queries.get_unit_library(context) if unit_library is None else unit_library
-    if not library.get(target.get("type", ""), {}).get("air_role"):
-        return 1.0
-    name = attacker.get("type", "")
-    stats = library.get(name, {})
-    if classify_unit_group(get_base_unit_name(name, context=context), stats) == UNIT_GROUP_TANKS:
-        return 0.0
-    return (stats.get("air_attack_multiplier", 1.0)
-            if air_to_air and stats.get("air_role") else 1.0)
-
-
-def ground_combat_profile(unit, *, context=None):
-    """Non-mutating casualty profile for UI/AI estimates of a caught aircraft."""
-    if not is_air_unit(unit, context=context):
-        return unit
-    profile = dict(unit)
-    profile.update(health=0, attack=0, defense=0)
-    return profile
 
 
 def revert_transport(unit, *, context=None):
@@ -249,11 +210,11 @@ def revert_transport(unit, *, context=None):
 
 
 def refresh_unit_stats(map_data, nation_data, unit_library, owners=None):
-    """Apply library stats to every map unit and carried unit.
+    """Apply library stats to every map unit.
 
     Runs on load for every unit. The politics step limits refreshes to affected owners.
     """
-    units = [unit for province in map_data.values() for unit in units_with_air_cargo(province.get("units", []))]
+    units = [unit for province in map_data.values() for unit in province.get("units", [])]
     for unit in units:
         if owners is None or unit.get("owner") in owners:
             apply_library_stats(unit, unit_library, nation_data)

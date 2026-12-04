@@ -90,7 +90,6 @@ MODAL_ENTITY_PADDING_Y = 10
 MODAL_COMPACT_LINE_STEP_Y = 20
 MODAL_COMPACT_ENTITY_PADDING_Y = 5
 MODAL_TEXT_RIGHT_MARGIN = 20
-MODAL_TRAIT_LINE_GAP = 2
 MODAL_BTN_Y_OFFSET = 430
 MODAL_ACTION_BTN_X = 50
 MODAL_CANCEL_BTN_X = 650
@@ -315,15 +314,13 @@ class ResearchDetailsScreen(ModalScreen):
                    if research.subject in map_screen.world.nation_data
                    else self.building_library[name])
             for name in self.modal_building_outputs}
-        has_air_traits = self.unit_library.get(self.entity_name, {}).get("air_role")
-        self.modal_body_font = fonts.get("small" if has_air_traits or compact else "normal")
+        self.modal_body_font = fonts.get("small" if compact else "normal")
         font = self.modal_body_font
         width = MODAL_WIDTH - MODAL_TEXT_X - MODAL_TEXT_RIGHT_MARGIN
         self.modal_unlock_surfaces = [font.render(line, True, (150, 255, 150))
             for unlock in self.modal_unlocks
             for line in wrap_text(f"- {queries.get_unit_display_name(unlock, self.unit_library)}", font, width)]
-        self.modal_unlock_line_step = (font.get_height() + MODAL_TRAIT_LINE_GAP
-                                       if has_air_traits else self.modal_body_line_step)
+        self.modal_unlock_line_step = self.modal_body_line_step
 
     def _action(self):
         """The (label, color, callback) of the action button, or None."""
@@ -550,11 +547,7 @@ class Research_Screen(DockedPanelScreen):
     def setup_nodes(self):
         """Dynamically positions nodes based on their associated year."""
         # Keep JSON category order for scenario content.
-        # Place Air before Industry when both categories are present.
         self.categories = list(dict.fromkeys(data["category"] for data in self.tech_tree.values()))
-        if "AIR" in self.categories and "INDUSTRY" in self.categories:
-            self.categories.remove("AIR")
-            self.categories.insert(self.categories.index("INDUSTRY"), "AIR")
         if not self.picking_node:
             self.categories.append("COMPLETED")
         self.tech_years = {}
@@ -764,7 +757,7 @@ class Research_Screen(DockedPanelScreen):
         self.refresh_ui()
 
     def set_category(self, cat):
-        self.current_category = queries.normalize_air_category(cat)
+        self.current_category = cat
         self.scroll_x = 0
         self.timeline_scroll.value = 0
         self.enforce_scroll_bounds()

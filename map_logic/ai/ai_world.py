@@ -81,8 +81,7 @@ class AIWorld:
                 if u_owner:
                     self.units_by_owner[u_owner].append((u, prov))
                     self._military[u_owner] = (self._military.get(u_owner, 0)
-                                               + sum(queries.calculate_unit_strength(member)
-                                                     for member in queries.units_with_air_cargo([u])))
+                                               + queries.calculate_unit_strength(u))
 
             for cored_by in prov.get("cores", []):
                 if owner and cored_by != owner:

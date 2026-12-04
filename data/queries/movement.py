@@ -1,30 +1,14 @@
-"""Unit move steps, path-finding, and air move orders."""
+"""Unit move steps and path-finding."""
 
 import collections
 import data.constants as c
 from data.state_access import world_for
 from data.queries.geometry import is_water_province
-from data.queries.unit_info import (
-    AIR_TARGET_MISSION_TYPES,
-    air_unit_mission,
-    canonical_unit_order,
-    is_air_transport,
-    is_air_unit,
-    is_naval_unit,
-    unit_is_air_drop_recovering,
-)
+from data.queries.unit_info import is_naval_unit
 from data.queries.combat_state import get_unit_combat_owner, is_hostile_territory
 from data.queries.diplomacy import are_at_war
 from data.queries.factions import friendly_nations_view
 from data.queries.movement_access import can_convoy_enter, can_land_units_enter, can_ships_enter
-from data.queries.air import (
-    air_drop_target_is_legal,
-    air_move_is_strike,
-    air_unit_can_air_drop,
-    air_unit_can_land,
-    air_unit_can_move_on_ground,
-    available_air_missions,
-)
 from data import queries
 
 
@@ -32,18 +16,9 @@ def plan_unit_move_orders(context, records, destination, append=False):
     """Prepare the same selected-unit routes for execution and input availability."""
     choices = []
     for unit, origin in records:
-        is_aircraft = queries.is_air_unit(unit, context=context)
-        air_mission = queries.air_unit_mission(unit) if is_aircraft else None
-        if air_mission in queries.AIR_INTERCEPTION_PRIORITIES:
-            raise ValueError("Choose Move or Strike, or cancel the aircraft's defense mission, before moving.")
         order = unit.get("order", {})
         if isinstance(order, dict) and order.get("type") in c.ORDERS_BLOCKING_MOVEMENT:
             raise ValueError("Cannot move units with a blocking order.")
-        if is_aircraft and (not queries.air_unit_can_move_on_ground(unit, context=context)
-                or air_mission == "STRIKE"
-                or (air_mission != "MOVE" and queries.air_move_is_strike(context, unit, destination))):
-            choices.append((unit, origin, queries.air_move_order(context, unit, origin, destination)))
-            continue
         old_path = (list(order.get("path", [])) if append and isinstance(order, dict)
                     and order.get("type") == "MOVE" else [])
         start = context.world.id_to_province.get(old_path[-1]) if old_path else origin
@@ -67,14 +42,7 @@ def can_unit_move_step(unit, current_province, destination, nation_data, *, cont
     """
     if context is None:
         context = nation_data
-    if unit_is_air_drop_recovering(unit) or not current_province or not destination:
-        return False
-    if is_air_unit(unit, context=context) and not air_unit_can_move_on_ground(unit, context=context):
-        return False  # Reusable aircraft use flight orders; missiles use land edges.
-    if is_air_unit(unit, context=context) and not air_unit_can_land(unit, destination, nation_data):
-        return False
-    if (is_air_transport(unit, context=context) and not is_water_province(destination)
-            and not air_unit_can_land(unit, destination, nation_data)):
+    if not current_province or not destination:
         return False
     if destination.get("id") not in current_province.get("neighbors", []):
         return False
@@ -98,9 +66,7 @@ def ground_move_records(context, records=None, *, step=0):
     return [(unit, province) for unit, province in records
             if unit.get("health", 0) > 0 and queries.unit_movement_speed(unit) > step
             and isinstance(unit.get("order"), dict) and unit["order"].get("type") == "MOVE"
-            and unit["order"].get("path")
-            and not (is_air_unit(unit, context=context)
-                     and not air_unit_can_move_on_ground(unit, context=context))]
+            and unit["order"].get("path")]
 
 
 def unit_attacks_across(context, unit, target):
@@ -109,7 +75,7 @@ def unit_attacks_across(context, unit, target):
     (map_logic/system32/hour_processor.py)."""
     nation_data = world_for(context).nation_data
     side = get_unit_combat_owner(unit)
-    return (not is_water_province(target) and not is_air_unit(unit, context=context)
+    return (not is_water_province(target)
             and any(other.get("health", 0) > 0 and are_at_war(side, get_unit_combat_owner(other), nation_data)
                     for other in target.get("units", [])))
 
@@ -231,30 +197,3 @@ def find_unit_move_paths_to_destinations(unit, start_province, destination_ids,
             cursor = previous[cursor]
         paths[destination_id] = path[::-1]
     return paths
-
-
-def air_move_order(context, unit, base, destination, mission=None):
-    """Retarget flights; idle aircraft choose a mission from the visible destination."""
-    world_state = world_for(context)
-    if mission is None:
-        current = air_unit_mission(unit)
-        mission = current if current in AIR_TARGET_MISSION_TYPES else (
-            "AIR_DROP" if air_unit_can_air_drop(unit, context=context) and air_drop_target_is_legal(
-                unit, destination, world_state.nation_data) else
-            "STRIKE" if air_move_is_strike(context, unit, destination) else "MOVE")
-    if mission not in AIR_TARGET_MISSION_TYPES:
-        raise ValueError("Choose Move, Strike, or Air Drop before selecting an air target.")
-    if mission not in available_air_missions(context, unit, base):
-        raise ValueError("Air missions require a land base outside ground combat.")
-    if mission == "STRIKE" and not air_move_is_strike(context, unit, destination):
-        raise ValueError("Air strikes require enemy territory or visible enemy units.")
-    if mission == "MOVE" and air_unit_can_move_on_ground(unit, context=context):
-        path = find_unit_move_path(unit, base, destination["id"],
-                                   world_state.id_to_province, world_state.nation_data, context=context)
-        if path is None:
-            raise ValueError("No legal ground route exists for this aircraft.")
-        return canonical_unit_order(context, unit["owner"], base, unit,
-                                    {"type": "MOVE", "path": path})
-    kind = AIR_TARGET_MISSION_TYPES[mission]
-    return queries.canonical_air_order(context, unit, base,
-                               {"type": kind, "target_id": destination["id"]})

@@ -40,7 +40,6 @@ AI_RETREAT_FORECAST_TURNS = 3
 #    more than its stats suggest
 # Offense and durability each count once, measured against the mean of the
 # units on offer. The weights below are relative to that.
-AI_W_TRANSPORT = 1.0  # Cargo capacity and flight reach determine transport utility.
 # Flat, not scaled by health: damage is divided by the number of defenders in the
 # lane, so every body in the front rank thins the volley for that rank by the
 # same amount whatever it is made of. A body PAST the front thins nothing at all
@@ -92,8 +91,6 @@ AI_LINE_SPEND_RATIO = 1.0
 # Guns went from support to the only thing that reaches a reserve, and deep
 # reserve stacks are the formation the lane model encourages.
 AI_BOMBARD_SPEND_RATIO = 0.25
-AI_AIR_SPEND_RATIO = 0.25
-AI_TRANSPORT_SPEND_RATIO = 0.05
 AI_MIN_ROLE_TARGET = 2.0    # even a landlocked one-province nation wants a couple of each
 
 # A unit is ASSAULT when this much of its combat value comes from attack rather

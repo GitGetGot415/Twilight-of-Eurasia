@@ -156,15 +156,14 @@ class Battle_Screen(ModalScreen):
             width=self.combat_width, terrain=self.province.get("terrain"), tiles=(self.province,))
         self.combat_row_data = {}
         for unit in self.province.get("units", []):
-            profile = self.battle.profiles.get(id(unit), unit)
-            row = sidebar_info.unit_roster_row(profile, self.province, self.map_screen.world.nation_data, True)
+            row = sidebar_info.unit_roster_row(unit, self.province, self.map_screen.world.nation_data, True)
             combat_owner = queries.get_unit_combat_owner(unit)
             row["unit_icon"] = symbol_loader.get_symbol(
                 unit["type"], zoom=1, country=combat_owner,
                 color=self.map_screen.nation_colors.get(combat_owner, c.UI_TEXT_LIGHT),
                 fit_size=unit_icon_size)
             row["entries"] = get_combat_stat_entries(
-                row["attack"], row["defense"], int(profile.get("health", 0)),
+                row["attack"], row["defense"], int(unit.get("health", 0)),
                 row["speed"], labeled=False, defense_bonus=row["fort"])
             if row["bombard"] is not None:
                 row["entries"].extend(get_bombardment_stat_entries(*row["bombard"], labeled=False))
@@ -227,7 +226,7 @@ class Battle_Screen(ModalScreen):
     def my_units(self):
         """The units on this tile the player may actually give orders to."""
         return [u for u in self.province.get("units", [])
-                if u.get("owner") == self.player and not queries.unit_is_air_drop_recovering(u)]
+                if u.get("owner") == self.player]
 
     def can_command(self, unit):
         """Whether this particular unit takes orders from the player."""

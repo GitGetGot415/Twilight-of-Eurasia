@@ -1,18 +1,11 @@
-"""Army groups, army symbols, defense-area orders, unit creation, and air-drop recovery."""
+"""Army groups, army symbols, defense-area orders, and unit creation."""
 
 import data.constants as c
 import os
 import random
 import uuid
 from data.state_access import world_for
-from data.queries.unit_info import (
-    air_drop_recovery_turns,
-    air_unit_has_mission,
-    unit_is_air_drop_recovering,
-    units_with_air_cargo,
-)
 from data.queries.units import country_unit_stats
-from data.queries.economy import get_conversion_turns
 from data.queries import movement
 from data import queries
 
@@ -48,7 +41,7 @@ def ensure_unit_ids(map_data):
     before any army roster can refer to it.
     """
     seen, added = set(), []
-    groups = [units_with_air_cargo(province.get("units", []))
+    groups = [province.get("units", [])
               for province in (map_data or {}).values() if isinstance(province, dict)]
     for group in groups:
         for unit in group:
@@ -63,13 +56,11 @@ def ensure_unit_ids(map_data):
     return added
 
 
-def _army_unit_ids_by_owner(map_data, *, controllable_only=False):
+def _army_unit_ids_by_owner(map_data):
     """Return the live persistent unit IDs indexed by their owning country."""
     owners = {}
     for province in (map_data or {}).values():
-        for unit in units_with_air_cargo(province.get("units", [])) if isinstance(province, dict) else ():
-            if controllable_only and unit_is_air_drop_recovering(unit):
-                continue
+        for unit in province.get("units", []) if isinstance(province, dict) else ():
             owner, unit_id = unit.get("owner"), unit.get("unit_id")
             if isinstance(owner, str) and isinstance(unit_id, str) and unit_id:
                 owners.setdefault(owner, set()).add(unit_id)
@@ -280,7 +271,7 @@ def create_army(country_id, unit_ids, nation_data, map_data):
     """
     normalize_armies(nation_data, map_data)
     armies = get_armies(country_id, nation_data, map_data)
-    live = _army_unit_ids_by_owner(map_data, controllable_only=True).get(country_id, set())
+    live = _army_unit_ids_by_owner(map_data).get(country_id, set())
     members = []
     for unit_id in unit_ids if isinstance(unit_ids, (list, tuple, set)) else ():
         if isinstance(unit_id, str) and unit_id in live and unit_id not in members:
@@ -320,7 +311,7 @@ def assign_units_to_army(country_id, army_id, unit_ids, nation_data, map_data):
     target = next((army for army in armies if army.get("id") == army_id), None)
     if target is None:
         return False
-    live = _army_unit_ids_by_owner(map_data, controllable_only=True).get(country_id, set())
+    live = _army_unit_ids_by_owner(map_data).get(country_id, set())
     members = []
     for unit_id in unit_ids if isinstance(unit_ids, (list, tuple, set)) else ():
         if isinstance(unit_id, str) and unit_id in live and unit_id not in members:
@@ -340,7 +331,7 @@ def ungroup_units(country_id, unit_ids, nation_data, map_data):
     """Remove selected owned units from every army without deleting units."""
     normalize_armies(nation_data, map_data)
     armies = get_armies(country_id, nation_data, map_data)
-    live = _army_unit_ids_by_owner(map_data, controllable_only=True).get(country_id, set())
+    live = _army_unit_ids_by_owner(map_data).get(country_id, set())
     members = {unit_id for unit_id in unit_ids if isinstance(unit_id, str) and unit_id in live}
     changed = False
     for army in armies:
@@ -357,11 +348,6 @@ def disband_army(country_id, army_id, nation_data, map_data):
         return False
     normalize_armies(nation_data, map_data)
     armies = get_armies(country_id, nation_data, map_data)
-    proposed = [army for army in armies if army.get("id") != army_id]
-    try:
-        validate_air_drop_recovery_armies(country_id, proposed, nation_data, map_data)
-    except ValueError:
-        return False
     original_len = len(armies)
     armies[:] = [army for army in armies if army.get("id") != army_id]
     return len(armies) != original_len
@@ -465,48 +451,6 @@ def unit_has_active_order(unit):
             and (order.get("type") != "MOVE" or bool(order.get("path"))))
 
 
-def begin_air_drop_recovery(unit, scenario_settings=None):
-    """Start an uninterruptible recovery order after deployment."""
-    turns = get_conversion_turns("AIR_DROP_RECOVERY", scenario_settings)
-    unit["order"] = {"type": "AIR_DROP_RECOVERY", "turns_left": turns}
-
-
-def finish_air_drop_recovery_turn(units):
-    """Tick only units that were already recovering when resolution started."""
-    for unit in units:
-        if unit_is_air_drop_recovering(unit):
-            turns = air_drop_recovery_turns(unit) - 1
-            unit["order"] = ({"type": "AIR_DROP_RECOVERY", "turns_left": turns} if turns
-                             else {"type": "MOVE", "path": []})
-
-
-def validate_air_drop_recovery_draft(unit, draft):
-    """Accept unchanged snapshots but reject commands that interrupt recovery."""
-    if unit_is_air_drop_recovering(unit):
-        for key in ("order", "custom_name", "combat_stance", "lane_target", "type", "owner"):
-            if key in draft and draft[key] != unit.get(key):
-                raise ValueError("This unit is recovering from an air drop and cannot be controlled.")
-
-
-def validate_air_drop_recovery_armies(country_id, armies, nation_data, map_data):
-    """Keep recovering units in their existing army, including unassigned units."""
-    recovering = [unit for province in map_data.values()
-                  for unit in units_with_air_cargo(province.get("units", []))
-                  if unit.get("owner") == country_id and unit_is_air_drop_recovering(unit)]
-    if not recovering:
-        return
-
-    def membership(roster):
-        if not isinstance(roster, list) or any(not isinstance(army, dict) for army in roster):
-            raise ValueError("Invalid army roster.")
-        return {uid: army.get("id") for army in roster for uid in army.get("unit_ids", [])}
-
-    previous = membership(nation_data.get(country_id, {}).get("armies", []))
-    proposed = membership(armies)
-    if any(previous.get(unit.get("unit_id")) != proposed.get(unit.get("unit_id")) for unit in recovering):
-        raise ValueError("A recovering unit cannot change armies.")
-
-
 def _queue_army_balanced_area_orders(context, country_id, army, destination_ids,
                                      only_idle=False, excluded_unit_object_ids=()):
     """Queue balanced legal routes to one army's target-area tiles.
@@ -529,23 +473,17 @@ def _queue_army_balanced_area_orders(context, country_id, army, destination_ids,
             if (unit.get("owner") != country_id
                     or unit.get("unit_id") not in members):
                 continue
-            if unit_is_air_drop_recovering(unit):
-                if province.get("id") in coverage:
-                    coverage[province["id"]] += 1
-                continue
             order = unit.get("order")
             province_id = province.get("id")
             if province_id in coverage:
                 coverage[province_id] += 1
-                if air_unit_has_mission(unit, context=context):
-                    continue
                 if (not only_idle and isinstance(order, dict)
                         and order.get("type") == "MOVE"):
                     # A member already within the new area should remain a
                     # defender rather than continue along an old route.
                     unit.pop("order", None)
                 continue
-            if (id(unit) in excluded or air_unit_has_mission(unit, context=context)
+            if (id(unit) in excluded
                     or (only_idle and unit_has_active_order(unit))):
                 continue
             if (not only_idle and isinstance(order, dict)

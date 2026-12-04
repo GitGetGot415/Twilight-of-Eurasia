@@ -6,7 +6,6 @@ from data.state_access import session_for, world_for
 from data.queries.diplomacy import get_enemies
 from data.queries.factions import are_in_same_faction, get_faction_members
 from data.queries.countries import get_country_display_name
-from data.queries.unit_info import units_with_air_cargo
 from data.queries.economy import (get_conscription_rate, get_country_damage_multiplier, get_fuel_conversion_rate,
                                   get_research_funding_rate, get_research_funding_spent)
 from data import queries
@@ -19,7 +18,7 @@ def get_nation_provinces_and_units(nation, map_data):
     for prov in map_data.values():
         if prov.get("owner") == nation:
             owned_provs.append(prov)
-        for unit in units_with_air_cargo(prov.get("units", [])):
+        for unit in prov.get("units", []):
             if unit.get("owner") == nation:
                 owned_units.append((unit, prov))
     return owned_provs, owned_units
@@ -73,7 +72,7 @@ def can_view_complete_army(context, country_id):
 def get_country_summary(context, country_id):
     """Build a read-only country summary from information available to its viewer.
 
-    Foreign military totals count visible units, including the cargo of visible aircraft.
+    Foreign military totals count visible units.
     Economy figures use the existing projections only when private information is available.
     Call this when opening the summary, never during frame rendering.
     """
@@ -96,7 +95,7 @@ def get_country_summary(context, country_id):
         visible_units = province.get("units", [])
         if not complete_army:
             visible_units = queries.filter_visible_units(visible_units, viewer, province, nation_data)
-        units.extend(unit for unit in units_with_air_cargo(visible_units) if unit.get("owner") == country_id)
+        units.extend(unit for unit in visible_units if unit.get("owner") == country_id)
 
     economy_available = can_view_country_economy(context, country_id)
     economy = {"available": False, "resources": []}

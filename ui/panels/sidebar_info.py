@@ -8,7 +8,6 @@ from ui.bars import ui_bars
 from ui.panels import dock
 from ui.widgets.ui_elements import draw_bombardment_stats, draw_combat_stats
 from ui.widgets import flag_icons
-from ui.widgets.text_utils import fit_text
 from map_logic.system32 import combat_rules
 
 TERRAINS_DIR = "assets/terrains"
@@ -23,9 +22,6 @@ SIDEBAR_SCROLL_STEP = c.SCROLL_STEP
 # LAYOUT
 # ==========================================
 
-CARGO_HIGHLIGHT_COLOR = (170, 42, 42, 160)
-DETAIL_HIGHLIGHT_PADDING = 4
-DETAIL_HIGHLIGHT_RIGHT_INSET = 10
 
 # The province details fill the docked panel's Province tab above its queues.
 info_rect = pygame.Rect(dock.RECT.x, dock.CONTENT_TOP, dock.WIDTH, dock.DETAILS_BOTTOM - dock.CONTENT_TOP)
@@ -75,11 +71,7 @@ def prepare_unit_roster(map_screen, province):
     rows = {}
     library = queries.get_unit_library(map_screen)
     for unit in units:
-        profile = battle.profiles.get(id(unit), unit)
-        row = rows[id(unit)] = unit_roster_row(profile, province, map_screen.world.nation_data, is_combat, library=library)
-        if cargo := unit.get("air_cargo"):
-            row["cargo"] = [(member.get("custom_name") or queries.get_condensed_unit_name(member["type"], library, context=map_screen),
-                             queries.format_health_percent(member)) for member in cargo]
+        rows[id(unit)] = unit_roster_row(unit, province, map_screen.world.nation_data, is_combat, library=library)
     # Standalone UI fixtures may not have Map's presentation cache yet.
     cache = map_screen._unit_roster_cache
     if cache is None:
@@ -106,20 +98,6 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
     # access without being in it, and listing it as a side -- with its top
     # units highlighted as the ones dealing damage -- was simply untrue.
     is_combat, battle, rows = map_screen._unit_roster_cache[province["id"]]
-
-    def draw_detail_lines(row, row_x, y):
-        font = map_screen.small_font
-        height = font.get_height()
-        end_y = y
-        highlight_x = row_x - DETAIL_HIGHLIGHT_PADDING
-        highlight_width = right_edge - DETAIL_HIGHLIGHT_RIGHT_INSET - highlight_x
-        for name, health in row.get("cargo", ()):
-            ui_bars.draw_translucent_panel(surface, pygame.Rect(highlight_x, end_y, highlight_width, height), CARGO_HIGHLIGHT_COLOR)
-            name_width = highlight_width - 2 * DETAIL_HIGHLIGHT_PADDING - font.size(f" {health}")[0]
-            label = fit_text(f"Cargo: {name}", font, name_width)
-            surface.blit(font.render(f"{label} {health}", True, c.UI_TEXT_BRIGHT), (row_x, end_y))
-            end_y += height
-        return end_y - y
 
     # --- Active Garrison / Combat Zone ---
     # While a fight is active, the Combat Zone display (grouped by side) fully
@@ -183,8 +161,7 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
                 profile = row["profile"]
                 u_name = queries.get_condensed_unit_name(profile.get("type", "Unit"))
                 has_bombard = row["bombard"] is not None
-                detail_lines = len(row.get("cargo", ()))
-                row_height = 20 + (18 if has_bombard else 0) + map_screen.small_font.get_height() * detail_lines
+                row_height = 20 + (18 if has_bombard else 0)
 
                 in_front = id(u) in engaged_ids
                 if in_front:
@@ -215,7 +192,6 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
                 )
 
                 current_y += 20
-                current_y += draw_detail_lines(row, text_x + 20, current_y)
 
                 # Bombardment stats on their own indented line, only for units that can bombard
                 if has_bombard:
@@ -289,7 +265,6 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
             )
 
             current_y += 20
-            current_y += draw_detail_lines(row, text_x + 15, current_y)
 
             # Bombardment stats on their own indented line, only for units that can bombard
             if row["bombard"] is not None:

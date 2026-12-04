@@ -23,9 +23,6 @@
         },
         "NAVY": {
             "button_size": "tech_square_very_wide"
-        },
-        "AIR": {
-            "button_size": "tech_square_wide"
         }
     },
     "technologies": {
@@ -36,8 +33,6 @@
         "ironclad": {"row": 2, "button_size": "tech_square_very_wide"},
         "carrack": {"row": 2, "button_size": "tech_square_carrack"},
         "submarine": {"row": 2, "button_size": "tech_square_ultra_wide"},
-        "jet_bomber": {"row": 2, "button_size": "tech_square_ultra_wide"},
-        "jet_transport": {"row": 3, "button_size": "tech_square_ultra_wide"},
         "ww2_railroad_gun": {"row": 6, "button_size": "tech_square_ww2_railroad_gun"},
         "landkreuzer_p1000_ratte": {"row": 6, "button_size": "tech_square_landkreuzer_p1000_ratte"},
         "landkreuzer_p1500_monster": {"row": 6, "button_size": "tech_square_landkreuzer_p1500_monster"},
@@ -70,17 +65,6 @@
         "super_heavy_tank": {"row": 4},
         "electromagnetic_launcher": {"row": 6},
         "destroyer": {"row": 1},
-        "heavier_than_air_flight": {"row": 1},
-        "biplane": {"row": 1},
-        "biplane_bomber": {"row": 2},
-        "zeppelin": {"row": 2},
-        "piston_fighter": {"row": 1},
-        "piston_bomber": {"row": 3},
-        "v1_flying_bomb": {"row": 4},
-        "v2_rocket": {"row": 4},
-        "monoplane_transport": {"row": 2},
-        "jet_engine": {"row": 2},
-        "jet_fighter": {"row": 1},
         "workshop": {"row": 1},
         "basic_factory": {"row": 1},
         "waltham_system": {"row": 1},

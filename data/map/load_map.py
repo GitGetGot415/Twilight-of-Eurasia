@@ -17,7 +17,7 @@ from map_logic.diplomacy import diplomacy_events, faction_records
 from map_logic import focus_trees
 
 # Each yield in _load_map_asset_steps starts one stage. Keep these totals with that pipeline.
-MAP_ASSET_LOADING_STAGES = 10
+MAP_ASSET_LOADING_STAGES = 9
 
 
 def map_asset_loading_step_count(load_path):
@@ -373,20 +373,13 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
     # Units always take their stats from the active library.
     yield "Preparing Units..."
     queries.refresh_unit_stats(world_state.map_data, world_state.nation_data, unit_lib)
-    yield "Preparing Map Geometry..."
-    if load_presentation:
-        queries.build_air_geometry(context)
-    else:
-        # Geometry needs pixels, but a backend retains no display surface.
-        queries.build_air_geometry(context, pygame.image.load(os.path.join(load_path, "id_map.png")))
-
     yield "Preparing Diplomacy..."
     _load_factions(context, save_meta)
 
     # --- AUTO NAME STARTING UNITS ---
     unit_counters = {}
     for prov in world_state.map_data.values():
-        for unit in queries.units_with_air_cargo(prov.get("units", [])):
+        for unit in prov.get("units", []):
             if not unit.get("custom_name"):
                 unit["custom_name"] = queries.generate_unit_custom_name(unit, unit_counters, context=context)
 

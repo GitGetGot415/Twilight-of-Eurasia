@@ -74,33 +74,13 @@ def process_unit_maintenance_orders(context, order_types=None):
                 continue
 
             # 1. Validation & pre-decrement checks
-            if order_type == "DISBAND":
-                if unit.get("air_cargo"):
-                    unit["order"] = {"type": "MOVE", "path": []}
-                    units_to_keep.append(unit)
-                    continue
-            elif order_type == "UPGRADE":
+            if order_type == "UPGRADE":
                 if has_factory is None:
                     has_factory = queries.has_industry(province)
-                if queries.is_air_unit(unit, context=context):
-                    try:
-                        queries.canonical_unit_order(context, unit["owner"], province, unit, order)
-                    except ValueError:
-                        unit["order"] = {"type": "MOVE", "path": []}
-                        units_to_keep.append(unit)
-                        continue
                 if not has_factory or queries.get_unit_tier(unit.get("type", ""), context=context) <= 0:
                     unit["order"] = {"type": "MOVE", "path": []}
                     units_to_keep.append(unit)
                     continue
-            elif order_type == "CONVERT":
-                if queries.is_air_unit(unit, context=context) or queries.is_air_transport(unit, context=context):
-                    try:
-                        queries.canonical_unit_order(context, unit["owner"], province, unit, order)
-                    except ValueError:
-                        unit["order"] = {"type": "MOVE", "path": []}
-                        units_to_keep.append(unit)
-                        continue
 
             # 2. Timer decrement
             order["turns_left"] -= 1
@@ -156,11 +136,6 @@ def arrive(context, arriving):
         target_id = order["path"][0]
         target_prov = world_state.id_to_province.get(target_id)
         if not target_prov: continue
-        if ((queries.is_air_unit(unit, context=context) or queries.is_air_transport(unit, context=context))
-                and not queries.is_water_province(target_prov)
-                and not queries.air_unit_can_land(unit, target_prov, world_state.nation_data)):
-            order["path"] = []
-            continue
 
         combat_owner = queries.get_unit_combat_owner(unit)
         player_data = world_state.nation_data.get(combat_owner, {})
@@ -227,17 +202,13 @@ def arrive(context, arriving):
             # --- INSTANT CONVERT FOR CONVOYS UPON LANDING ---
             if is_convoy and not dest_is_water:
                 queries.revert_transport(unit, context=context)
-                if queries.is_air_unit(unit, context=context):
-                    # Aircraft unload at the landing boundary, then must use
-                    # flight orders (or a new ground route for missiles).
-                    order["path"] = []
             # ------------------------------------------------------------
 
             # Only conquer if there are NO defenders from an enemy nation
             if not defenders:
                 if dest_owner == "Unclaimed" or dest_owner in player_data.get("at_war_with", []):
                     # Prevent capturing water tiles via movement
-                    if not queries.is_water_province(target_prov) and not queries.is_air_unit(unit, context=context):
+                    if not queries.is_water_province(target_prov):
                         capturer = combat_owner
                         # faction core transfer stuff
                         true_owner = queries.get_faction_core_transfer_target(capturer, target_prov, world_state.nation_data)
@@ -297,7 +268,7 @@ def is_land_unit(unit, unit_library=None):
     """Whether this unit walks. Naval units follow separate coastal rules."""
     library = unit_library if unit_library is not None else queries.get_unit_library()
     stats = library.get(unit.get("type", ""), {})
-    return not (stats.get("air_role") or unit.get("naval_unit") or stats.get("naval_unit", False))
+    return not (unit.get("naval_unit") or stats.get("naval_unit", False))
 
 
 def process_beached_units(context):

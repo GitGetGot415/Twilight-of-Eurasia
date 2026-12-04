@@ -1,4 +1,4 @@
-"""What a unit type is: names, groups, research requirements, tiers, and aircraft classification."""
+"""What a unit type is: names, groups, research requirements, and tiers."""
 
 import collections
 from bisect import bisect_left
@@ -9,15 +9,6 @@ import sys
 from data.state_access import world_for
 from data.runtime_rules import ActiveLibrary, for_world
 from data import queries
-
-
-def normalize_air_category(value):
-    """Map older air category spelling to Air."""
-    if value == "Aerospace":
-        return "Air"
-    if value == "AEROSPACE":
-        return "AIR"
-    return value
 
 
 def get_unit_range_defaults(unit_library=None):
@@ -35,24 +26,9 @@ def get_unit_range_defaults(unit_library=None):
         bombard = [get_bombardment_range(name, stats) for name, stats in members]
         if any(bombard):
             fields["bombard_range"] = max(bombard)
-        aircraft = sorted(
-            (_unit_range_level(name), stats["air_range_px"])
-            for name, stats in members if stats.get("air_role") and stats.get("air_range_px", 0) > 0)
-        if aircraft:
-            first_level, first_range = aircraft[0]
-            last_level, last_range = aircraft[-1]
-            step = ((last_range - first_range) / (last_level - first_level)
-                    if last_level > first_level else 0)
-            fields["air_range_start"] = first_range - (first_level - 1) * step
-            fields["air_range_per_level"] = step
         if fields:
             defaults[family] = fields
     return defaults
-
-
-def _unit_range_level(name, *, context=None):
-    """Return the numbered family level, or one for an unnumbered unit."""
-    return max(1, get_unit_research_requirement(name, context=context)[1])
 
 
 def get_unit_range_overrides(settings, defaults):
@@ -68,8 +44,7 @@ def get_unit_range_overrides(settings, defaults):
         changed = {}
         for key, default in fields.items():
             value = values.get(key)
-            minimum = 0 if key == "air_range_per_level" else 1
-            if type(value) is int and value >= minimum and value != default:
+            if type(value) is int and value >= 1 and value != default:
                 changed[key] = value
         if changed:
             overrides[family] = changed
@@ -88,10 +63,6 @@ def apply_unit_range_overrides(unit_library, settings, *, context=None):
         changed = overrides.get(family, {})
         if "bombard_range" in changed and get_bombardment_range(name, stats, context=context) > 0:
             stats["bombard_range"] = changed["bombard_range"]
-        if stats.get("air_role") and ("air_range_start" in changed or "air_range_per_level" in changed):
-            start = changed.get("air_range_start", defaults[family]["air_range_start"])
-            step = changed.get("air_range_per_level", defaults[family]["air_range_per_level"])
-            stats["air_range_px"] = start + (_unit_range_level(name, context=context) - 1) * step
 
 
 def invalidate_unit_metadata():
@@ -150,17 +121,6 @@ def get_unit_for_family_year(unit_library, family, year, *, context=None):
 def is_warship(unit_type, *, context=None):
     """Returns True if the unit is a combat naval vessel."""
     return is_naval_unit(unit_type, context=context) and not unit_type.startswith("Convoy")
-
-
-def air_drop_recovery_turns(unit):
-    """Read the saved recovery order. Older units have no recovery period."""
-    order = unit.get("order")
-    turns = order.get("turns_left", 0) if isinstance(order, dict) and order.get("type") == "AIR_DROP_RECOVERY" else 0
-    return turns if type(turns) is int and turns > 0 else 0
-
-
-def unit_is_air_drop_recovering(unit):
-    return air_drop_recovery_turns(unit) > 0
 
 
 # Metadata objects that passed validation, by id. Holding each object keeps its id
@@ -279,8 +239,6 @@ CONDENSED_UNIT_NAME_WORDS = {
     "Landkreuzer": "LK",
     "P.1000": "",
     "P.1500": "",
-    "Biplane": "Bi",
-    "Monoplane": "Mono",
 }
 
 
@@ -398,10 +356,7 @@ UNIT_GROUP_TANKS = "Tanks"
 UNIT_GROUP_NAVY = "Navy"
 
 
-UNIT_GROUP_AIR = "Air"
-
-
-UNIT_GROUPS = (UNIT_GROUP_INFANTRY, UNIT_GROUP_TANKS, UNIT_GROUP_NAVY, UNIT_GROUP_AIR)
+UNIT_GROUPS = (UNIT_GROUP_INFANTRY, UNIT_GROUP_TANKS, UNIT_GROUP_NAVY)
 
 
 def classify_unit_group(base_name, stats):
@@ -412,7 +367,7 @@ def classify_unit_group(base_name, stats):
     """
     metadata = stats.get("metadata")
     if isinstance(metadata, dict):
-        return normalize_air_category(stats.get("production_group")) or metadata.get("production_group", UNIT_GROUP_INFANTRY)
+        return stats.get("production_group") or metadata.get("production_group", UNIT_GROUP_INFANTRY)
     return UNIT_GROUP_INFANTRY
 
 
@@ -614,83 +569,9 @@ def get_ordinal(n):
     return str(n) + {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
 
 
-# Air capabilities come from the current unit type, so a carried aircraft uses
-# Convoy rules until it is unpacked. These fields are unit-library tuning, not
-# duplicated frozen state in saves or network snapshots.
-AIR_TARGET_MISSION_TYPES = {"MOVE": "AIR_REPOSITION", "STRIKE": "AIR_ATTACK", "AIR_DROP": "AIR_DROP"}
-
-
-AIR_ORDER_TYPES = frozenset((*AIR_TARGET_MISSION_TYPES.values(), "AIR_PATROL"))
-
-
-AIR_INTERCEPTION_PRIORITIES = ("WEAKEST", "STRONGEST", "RANDOM")
-
-
-AIR_DEFAULT_PRIORITY = "WEAKEST"
-
-
-AIR_CONVERT_TURNS = 1
-
-
-def air_unit_stats(unit, *, context=None):
-    return queries.get_unit_library(context).get(unit.get("type", ""), {})
-
-
-def is_air_unit(unit, *, context=None):
-    return bool(air_unit_stats(unit, context=context).get("air_role"))
-
-
-def units_with_air_cargo(units):
-    """Include cargo for identity, upkeep, persistence, and casualty records."""
-    for unit in units:
-        yield unit
-        yield from unit.get("air_cargo", [])
-
-
 def unit_display_domain(unit, *, context=None):
     """Return the map category for the unit's current form."""
-    if is_air_unit(unit, context=context):
-        return "AIR"
     return "NAVAL" if is_naval_unit(unit.get("type", ""), context=context) else "LAND"
-
-
-def air_unit_mission(unit):
-    """Return the current aircraft mission, including relocation and idle state."""
-    order = unit.get("order")
-    if not isinstance(order, dict):
-        return "NONE"
-    kind = order.get("type")
-    if kind == "AIR_PATROL":
-        priority = order.get("priority", AIR_DEFAULT_PRIORITY)
-        return priority if priority in AIR_INTERCEPTION_PRIORITIES else AIR_DEFAULT_PRIORITY
-    if kind == "AIR_ATTACK":
-        return "STRIKE"
-    if kind == "AIR_DROP":
-        return "AIR_DROP"
-    if kind == "AIR_REPOSITION" or (kind == "MOVE" and order.get("path")):
-        return "MOVE"
-    return "NONE"
-
-
-def air_unit_mission_icon(unit):
-    """Cargo keeps its transport badge during movement and order cancellation."""
-    if air_unit_mission(unit) == "AIR_DROP":
-        return "AIR_DROP"
-    return "TRANSPORT" if unit.get("air_cargo") else air_unit_mission(unit)
-
-
-def air_unit_has_mission(unit, *, context=None):
-    """Aircraft movement and mission buttons use the same active-order state."""
-    return is_air_unit(unit, context=context) and air_unit_mission(unit) != "NONE"
-
-
-def is_air_transport(unit, *, context=None):
-    name = unit.get("type", "")
-    # Truck names remain recognizable at the legacy-save/import boundary.
-    if queries.is_in_transport(unit):
-        original = queries.get_base_unit_type(unit)
-        return bool(queries.get_unit_library(context).get(original, {}).get("air_role"))
-    return False
 
 
 def is_unit_obsolete(group_name, player_research):

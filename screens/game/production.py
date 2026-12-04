@@ -47,7 +47,6 @@ BAR_OFFSET_X = 140
 BAR_WIDTH = 570
 BAR_HEIGHT = 30
 BAR_TEXT_PAD_X = 15
-AIR_DAMAGE_LABEL_GAP = 8
 
 # Infantry/Artillery rows: variant mode toggles ("Mot"/"Mec"/"IFV", or
 # Artillery's single "Hvy") sit where the button normally starts, pushing the
@@ -116,7 +115,6 @@ SECTION_PANELS = [
     ("infantry", "INFANTRY",           (50, 150, 50),   c.COLOR_SUCCESS_GREEN),
     ("tank",     "TANKS",              (40, 120, 40),   (80, 200, 80)),
     ("navy",     "NAVAL FORCES",       (50, 50, 150),   (100, 150, 255)),
-    ("air",      "AIR",                (200, 50, 50),   (255, 100, 100)),
     ("custom",   "CUSTOM",             (200, 180, 50),  (255, 220, 100)),
 ]
 
@@ -141,10 +139,9 @@ class Production_Screen(DockedPanelScreen):
         self.tech_tree = queries.get_tech_tree(self.map_screen)
         
         # Use the centralized query
-        (self.infantry_groups, self.tank_groups, self.navy_groups,
-         self.air_groups) = queries.get_ordered_unit_groups(self.unit_library, context=self.map_screen)
+        (self.infantry_groups, self.tank_groups,
+         self.navy_groups) = queries.get_ordered_unit_groups(self.unit_library, context=self.map_screen)
         self.active_bars = []
-        self.air_damage_labels = {}
 
         # Scroll variables
         self.scroll_y = 0
@@ -254,7 +251,6 @@ class Production_Screen(DockedPanelScreen):
         self.elements = [self.btn_back, *self.view_mode_buttons]
 
         self.active_bars = []
-        self.air_damage_labels = {}
         self._list_y = LIST_START_Y
 
         self.admin_start_y = self._list_y
@@ -400,9 +396,6 @@ class Production_Screen(DockedPanelScreen):
                                 queries.get_condensed_unit_name(unit_name, self.unit_library), cb)
 
         stats = self.unit_library[unit_name]
-        if stats.get("air_role") == "fighter" and id(stats) not in self.air_damage_labels:
-            text = f"(Air Dmg x{stats.get('air_attack_multiplier', 1.0):g})"
-            self.air_damage_labels[id(stats)] = fonts.get("small").render(text, True, c.COLOR_SUCCESS_GREEN)
         # Shrinks to keep its right edge fixed when x_offset > 0 (the Infantry
         # row's Mot/Mec toggles push its button right) so every bar's right
         # edge still lines up regardless of which row it belongs to.
@@ -567,9 +560,6 @@ class Production_Screen(DockedPanelScreen):
         # A hidden/empty naval section must not add a second gap on land tiles.
         if self.navy_end_y > self.navy_start_y:
             self._list_y += SECTION_SPACING
-        self.air_start_y = self._list_y
-        self._add_unit_group_rows(self.air_groups, "red")
-        self.air_end_y = self._list_y
 
     def _add_custom_unit_section(self):
         # --- CUSTOM UNIT LOGIC ---
@@ -809,10 +799,6 @@ class Production_Screen(DockedPanelScreen):
                             stats.get('bombard_attack', 0), stats.get('bombard_range', 0),
                             x, text_y, BAR_STAT_COLOR, base_text="", labeled=False
                         )
-
-                    air_damage_label = self.air_damage_labels.get(id(stats))
-                    if air_damage_label is not None:
-                        surface.blit(air_damage_label, (x + AIR_DAMAGE_LABEL_GAP, text_y))
 
     def draw_chrome(self, surface):
         """The queues, and the owner's resources when they are not the player's."""

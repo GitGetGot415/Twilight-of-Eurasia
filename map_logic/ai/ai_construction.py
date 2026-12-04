@@ -85,7 +85,6 @@ def _disband_peacetime_militia(ai_name, my_provs, at_war, *, context):
     for prov in my_provs:
         for u in prov.get("units", []):
             if (u.get("owner") == ai_name
-                    and not queries.unit_is_air_drop_recovering(u)
                     and queries.get_base_unit_name(u.get("type", ""), context=context) == "Militia"
                     and u.get("type", "") not in on_order
                     and u.get("order", {}).get("type") != "DISBAND"):
@@ -311,10 +310,6 @@ def _disband_worst_unit_if_deficit(context, data, my_provs, ai_name, deficits,
         for u in prov.get("units", []):
             if u.get("owner") != ai_name or u.get("order", {}).get("type") == "DISBAND":
                 continue
-            if u.get("air_cargo"):
-                continue
-            if queries.unit_is_air_drop_recovering(u):
-                continue
             u_type = u.get("type", "")
             if u_type in on_order:
                 continue
@@ -481,7 +476,7 @@ def _panic_build_and_tally_forces(context, ai_name, data, my_provs, unit_library
         # key holds the unit's name. Bucketed by the role the unit's own stats
         # put it in, rather than by ai_force_category's substring match on the
         # name, so a renamed or newly added unit counts as whatever it is.
-        standing = [u.get("type", "") for u in queries.units_with_air_cargo(prov.get("units", []))
+        standing = [u.get("type", "") for u in prov.get("units", [])
                     if u.get("owner") == ai_name]
         ordered = [q.get("unit_type", "") for q in prov.get("unit_queue", [])]
         for u_type in standing + ordered:
@@ -870,15 +865,13 @@ def process_ai_economy_decisions(context, *, countries=None, prioritize_naval_re
         # set is ever purchased from.
         candidates = ai_unit_eval.buildable_units(data.get("research", {}), unit_library, research_index=research_index)
         owned_types = {u.get("type", "") for p in my_provs
-                       for u in queries.units_with_air_cargo(p.get("units", []))
+                       for u in p.get("units", [])
                        if u.get("owner") == ai_name}
         owned_types |= {q.get("unit_type", "") for p in my_provs
                         for q in p.get("unit_queue", [])}
 
         volley, enemy_def, enemy_stack = ai_unit_eval.threat_profile(
             world, ai_name, unit_library, candidates)
-        air_pressure, air_enemy_def, air_enemy_stack = ai_unit_eval.air_threat_profile(
-            world, ai_name, unit_library)
         frontline = len(world.land_border_tiles.get(ai_name, ())) if world else len(my_provs)
         coast = len(world.coast_tiles.get(ai_name, ())) if world else 0
 
@@ -888,7 +881,6 @@ def process_ai_economy_decisions(context, *, countries=None, prioritize_naval_re
             volley=volley, stack=max(1.0, c.LANE_SLOTS_TYPICAL),
             enemy_def=enemy_def, enemy_stack=enemy_stack,
             frontline=max(1, frontline), coast=coast,
-            air_pressure=air_pressure, air_enemy_def=air_enemy_def, air_enemy_stack=air_enemy_stack,
             budget=ai_unit_eval.spending_budget(econ, data, unit_prices))
 
         all_values = ai_unit_eval.evaluate(

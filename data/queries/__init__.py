@@ -11,17 +11,16 @@ The submodules are layered. A module imports only from modules earlier in this l
     diplomacy       Diplomatic status: wars, military access, truces, and pending message state.
     factions        Faction and alliance membership, leadership, friendly-nation lookups, and pre-war snapshots.
     countries       Which countries exist, who plays them, and what a viewer can see of them.
-    unit_info       What a unit type is: names, groups, research requirements, tiers, and aircraft classification.
+    unit_info       What a unit type is: names, groups, research requirements, and tiers.
     combat_state    Where combat is taking place and which units a nation can see.
     movement_access Whether a unit class may enter a tile, before path-finding.
     units           Unit instances: stats refresh, owner changes, health loss, bombardment, movement speed, and view filters.
-    air             Aircraft rules: missions, ranges, transport cargo, air drops, and ground-combat interaction.
     tech            Technology and research queries, unit unlock lookups, and research-edit previews.
     economy         Resources, costs, production output, administrative actions, and economy projections.
     forts           Fort levels, fort defense bonuses, and fort damage.
-    movement        Unit move steps, path-finding, and air move orders.
+    movement        Unit move steps and path-finding.
     strength        Military and economic strength, attacker ranking, and combat predictions.
-    armies          Army groups, army symbols, defense-area orders, unit creation, and air-drop recovery.
+    armies          Army groups, army symbols, defense-area orders, and unit creation.
     relations       Relation scores, temporary modifiers, reachability, and the AI checks for war and peace.
     nation_summary  Per-country summaries and shared-economy views.
     saves           Save-dictionary builders and country-record compaction.
@@ -57,7 +56,6 @@ from data.queries.unit_info import *
 from data.queries.combat_state import *
 from data.queries.movement_access import *
 from data.queries.units import *
-from data.queries.air import *
 from data.queries.tech import *
 from data.queries.economy import *
 from data.queries.forts import *

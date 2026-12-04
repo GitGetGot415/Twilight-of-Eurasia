@@ -48,15 +48,6 @@ def _orders(context, provinces):
                 continue
             if unit.get("health", 0) <= 0:
                 continue
-            is_air = queries.is_air_unit(unit, context=context)
-            if is_air and not queries.air_unit_can_move_on_ground(unit, context=context):
-                continue
-            if is_air or queries.is_air_transport(unit, context=context):
-                try:
-                    queries.canonical_unit_order(context, unit["owner"], province, unit, order)
-                except ValueError:
-                    unit["order"] = {"type": "MOVE", "path": []}
-                    continue
             if unit.get("move_target") != order["path"][0]:
                 unit["move_target"] = order["path"][0]
                 unit["move_progress"] = 0.0
@@ -113,7 +104,6 @@ def _fight_border_battle(context, target, attackers):
                          for attacker in attackers)]
     if not defenders:
         return defenders
-    queries.prepare_aircraft_for_ground_combat(defenders, nation_data, attackers, context=context)
     for unit in defenders:
         if unit.get("type", "").startswith("Convoy"):
             queries.revert_transport(unit, context=context)
@@ -167,7 +157,7 @@ def process_battles(context):
         units[:] = [unit for unit in units if unit.get("health", 0) > 0]
         if not queries.is_water_province(province):
             broken.extend((unit, province) for unit in units
-                          if unit.get("org", MAX_ORG) <= 0 and not queries.is_air_unit(unit, context=context))
+                          if unit.get("org", MAX_ORG) <= 0)
     for unit, province in broken:
         if id(unit) in defending or _enemies_in(unit, province, nation_data):
             _retreat(context, unit, province)

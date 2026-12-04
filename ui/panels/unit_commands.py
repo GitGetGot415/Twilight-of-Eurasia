@@ -2,16 +2,15 @@
 
 The screen lists unit rows over the live map. A row shows one unit's icon,
 name, health, and current order. A commandable row also gets the icon commands
-(convert, disband, repair, rename, upgrade, and bombard or air mission) and a
+(convert, disband, repair, rename, upgrade, and bombard) and a
 cancel box. This module owns those rows, the rules each command checks before
-it calls ``map_logic.actions.unit_actions``, map targeting for bombardment and
-aircraft, the embedded battle panel, and the map input that both screens share.
+it calls ``map_logic.actions.unit_actions``, map targeting for bombardment,
+the embedded battle panel, and the map input that both screens share.
 
 Each screen keeps its own layout, header, roster, and navigation.
 """
 
 import pygame
-from math import sqrt
 import data.constants as c
 from ui.navigation.screen import resolve_keybind
 from ui.widgets.ui_elements import Button, process_text_input, draw_text_box
@@ -23,12 +22,9 @@ from ui.rendering import overlay_renderer
 from ui.panels import army_panel
 from screens.game import map_input
 from screens.game import battle_screen
-from ui.navigation.modal_screen import ModalScreen
 from ui import sound_effects
 
-from ui.dialogs.list_select_screen import ListSelectScreen
 from ui.rendering import map_utils
-from ui.navigation import screen_runner
 
 UNIT_NAME_MAX_LENGTH = 50
 
@@ -57,7 +53,7 @@ UNIT_HEALTH_BAR_OFFSET_Y = 35
 UNIT_HEALTH_BAR_HEIGHT = 3
 
 # Six tightly packed icon commands: convert, disband, repair, rename, upgrade,
-# bombard (air mission for aircraft). Live status appears in the hovered header.
+# bombard. Live status appears in the hovered header.
 ACTION_START_OFFSET_X = 242
 ACTION_BUTTON_STEP_X = 28
 ACTION_BUTTON_OFFSET_Y = 6
@@ -84,7 +80,6 @@ SCROLLBAR_WIDTH = 8
 
 TARGET_MARKER_RADIUS = 12
 TARGET_MARKER_THICKNESS = 3
-AIR_RANGE_THICKNESS = 2
 MOVE_TARGET_COLOR = (0, 255, 0)
 BOMBARD_TARGET_COLOR = (255, 200, 50)
 BOMBARD_PREVIEW_ALPHA = 160
@@ -93,47 +88,6 @@ WHEEL_SCROLL_STEP = 30
 UNIT_ICON_ZOOM = 1.5
 # A press and release closer than this is a click, not a drag.
 MAP_CLICK_DRAG_THRESHOLD = 4
-
-
-AIR_MISSION_CHOICES = c.AIR_MISSION_CHOICES
-AIR_MISSION_ICONS = {mission: c.AIR_MISSION_ICONS[mission]
-                     for mission, _label, _icon in AIR_MISSION_CHOICES}
-
-
-class _AirMissionSelectScreen(ModalScreen):
-    """One click selects an air mission; Back dismisses without changing it."""
-    PANEL_SIZE = (620, 522)
-    OPTION_TOP = 65
-    OPTION_GAP = 48
-    OPTION_INSET = 20
-    CANCEL_BOTTOM = 46
-
-    def __init__(self, orders, choices, on_select, *, enabled_missions=None):
-        super().__init__(orders.map_screen, "Select air mission")
-        self.choices = choices
-        self.enabled_missions = ({mission for mission, _label, _icon in choices}
-                                 if enabled_missions is None else set(enabled_missions))
-        self.elements = []
-        for row, (mission, label, icon) in enumerate(choices):
-            button = self.button(self.panel_rect.x + self.OPTION_INSET,
-                self.panel_rect.y + self.OPTION_TOP + row * self.OPTION_GAP,
-                self.panel_rect.width - 2 * self.OPTION_INSET, "blue", label,
-                lambda selected=mission: self.select(selected, on_select))
-            button.right_image = orders._get_action_icon(icon, button.rect.size)
-            if mission == "NONE":
-                button.sound_kind = None
-            button.apply_state(enabled=mission in self.enabled_missions, color="blue")
-            self.elements.append(button)
-        self.elements.append(self.button(self.panel_rect.x + self.OPTION_INSET,
-            self.panel_rect.bottom - self.CANCEL_BOTTOM,
-            self.panel_rect.width - 2 * self.OPTION_INSET, "red", "Cancel", self.exit_screen, sound_kind="back"))
-
-    def select(self, mission, on_select):
-        if mission not in self.enabled_missions:
-            return
-        self.exit_screen()
-        on_select(mission)
-
 
 
 class UnitCommandControls:
@@ -163,24 +117,11 @@ class UnitCommandControls:
         self.renaming_unit_actual_index = None
         self.rename_text = ""
 
-        # Capture live unit references while waiting for an aircraft target.
-        self._air_target_records = []
-        self._air_target_mission = None
         self.bombarding_unit_index = None
         self.bombarding_unit_province = None
         self.bombarding_unit_actual_index = None
         self._consume_bombard_target_release = False
-        self.air_range_previews = []
-        self.air_strike_range_previews = []
-        self._air_range_records = []
-        self._air_range_hover_target = None
-        self._air_range_input_key = None
-        self._air_range_preview_key = ()
-        self._air_range_layer = None
-        self._air_range_layer_key = None
         self.bombard_target_preview = set()
-        self.targeting_label = "bombardment"
-
         # True on a province where the player commands nothing: every unit is
         # listed, none of them is editable. Set per province in
         # start_with_province, but defined here so a screen built and painted
@@ -329,13 +270,6 @@ class UnitCommandControls:
         self.map_screen.show_feedback(f"{label} ordered for {count} selected unit{'s' if count != 1 else ''}.")
         self.refresh_ui()
 
-    def _open_loaded_transport_menu(self, plane, province):
-        if (not plane.get("air_cargo")
-                or "TRANSPORT" not in queries.available_air_missions(self.map_screen, plane, province)):
-            return False
-        self.open_air_transport(plane, province)
-        return True
-
     def _command_blocked_silent(self, unit):
         """True if the player may not give this unit orders.
 
@@ -343,8 +277,6 @@ class UnitCommandControls:
         """
         # Lightweight UI test doubles omit optional mode/controller hooks.
         map_ref = self.map_screen
-        if queries.unit_is_air_drop_recovering(unit):
-            return True
         if self.read_only:
             return True
         if unit.get("owner") != map_ref.session.player_country:
@@ -355,10 +287,7 @@ class UnitCommandControls:
     def _command_blocked(self, unit):
         """Like _command_blocked_silent, but also surfaces feedback to the player."""
         if self._command_blocked_silent(unit):
-            self.map_screen.show_feedback(
-                "This unit is recovering from an air drop and cannot be controlled."
-                if queries.unit_is_air_drop_recovering(unit) else
-                "You cannot command this unit right now.")
+            self.map_screen.show_feedback("You cannot command this unit right now.")
             return True
         return False
 
@@ -455,12 +384,8 @@ class UnitCommandControls:
             convert_icon = "Convoying"
 
         def conversion_button(prepared):
-            target = prepared["to"]
-            if queries.is_air_unit(unit, context=self.map_screen) or queries.is_air_transport(unit, context=self.map_screen):
-                label = f"Convert to {target} ({prepared['turns_left']} turn)"
-            else:
-                label = {"Land Unit": "Convert convoy to land unit", "Ship": "Convert truck to ship",
-                         "Truck": "Convert ship to truck", "Convoy": "Convert land unit to convoy"}[target]
+            label = {"Land Unit": "Convert convoy to land unit", "Ship": "Convert truck to ship",
+                     "Truck": "Convert ship to truck", "Convoy": "Convert land unit to convoy"}[prepared["to"]]
             return label, lambda: self.convert_unit(index, province)
 
         add_maintenance("CONVERT", ACTION_COL_CONVERT, convert_icon, "red", "blue", "conversion", conversion_button)
@@ -468,9 +393,6 @@ class UnitCommandControls:
         if order_type == "DISBAND":
             btn_disband = add(ACTION_COL_DISBAND, "red", "Cancel disband order",
                               lambda idx=index, p=province: self.cancel_unit_order(idx, p), "Disbanding", sound_kind=None)
-        elif unit.get("air_cargo"):
-            btn_disband = add(ACTION_COL_DISBAND, "grey", "Disband: release cargo first",
-                              lambda: None, "Disbanding", enabled=False)
         else:
             btn_disband = add(ACTION_COL_DISBAND, "red", "Disband unit",
                               lambda idx=index, p=province: self.disband_unit(idx, p), "Disbanding")
@@ -491,17 +413,7 @@ class UnitCommandControls:
 
         add_maintenance("UPGRADE", ACTION_COL_UPGRADE, "Upgrading", "red", "orange", "upgrade order", upgrade_button)
 
-        if queries.is_air_unit(unit, context=self.map_screen):
-            mission = queries.air_unit_mission_icon(unit)
-            targeting = any(current is unit for current, _base in self._air_target_records)
-            if targeting and not unit.get("air_cargo"):
-                mission = self._air_target_mission
-            add(ACTION_COL_BOMBARD, "orange" if targeting else "yellow",
-                "Choose a map target; click to change mission" if targeting
-                else "Select air mission: move, strike, transport, defend area, or no mission",
-                lambda idx=index, p=province, key=row_key: self.open_air_mission_select(idx, p, key),
-                c.AIR_MISSION_ICONS[mission])
-        elif order_type == "BOMBARD":
+        if order_type == "BOMBARD":
             btn_bombard = add(ACTION_COL_BOMBARD, "red", "Cancel bombardment",
                               lambda idx=index, p=province: self.cancel_unit_order(idx, p),
                               "Bombardment Arrows", sound_kind=None)
@@ -525,68 +437,6 @@ class UnitCommandControls:
             for button in buttons:
                 if button is not btn_rename:
                     button.apply_state(visible=False)
-
-    def _refresh_air_range_previews(self, destination=None):
-        """Cache one outline per aircraft at selection, order, or hover changes."""
-        self.air_range_previews = []
-        self.air_strike_range_previews = []
-        seen_ranges = set()
-        preview_rules = {}
-        records = self._air_target_records or self._air_range_records
-        for unit, base in records:
-            order = unit.get("order")
-            # Cargo eligibility depends on each carrier's live cargo records.
-            # Empty aircraft share rules by type, combat owner, and current order.
-            profile = (unit.get("type"), queries.get_unit_combat_owner(unit),
-                       order.get("type") if isinstance(order, dict) else None,
-                       id(unit) if unit.get("air_cargo") else None)
-            if profile not in preview_rules:
-                if self._air_target_records:
-                    if (self._air_target_mission == "MOVE"
-                            and queries.air_unit_can_move_on_ground(unit, context=self.map_screen)):
-                        preview_rules[profile] = None
-                        continue
-                    kind = queries.AIR_TARGET_MISSION_TYPES[self._air_target_mission]
-                else:
-                    kind = queries.air_range_preview_kind(self.map_screen, unit, destination)
-                preview_rules[profile] = kind, queries.air_order_radius(unit, kind, context=self.map_screen)
-            preview = preview_rules[profile]
-            if preview is None:
-                continue
-            kind, radius = preview
-            previews = (self.air_range_previews if kind == "AIR_REPOSITION"
-                        else self.air_strike_range_previews)
-            key = (kind == "AIR_REPOSITION", tuple(base["center"]), radius)
-            if key not in seen_ranges:
-                previews.append((base, radius))
-                seen_ranges.add(key)
-
-        preview_key = tuple((tuple(base["center"]), radius, MOVE_TARGET_COLOR)
-                            for base, radius in self.air_range_previews)
-        preview_key += tuple((tuple(base["center"]), radius, BOMBARD_TARGET_COLOR)
-                             for base, radius in self.air_strike_range_previews)
-        if preview_key != self._air_range_preview_key:
-            self._air_range_preview_key = preview_key
-            self._air_range_layer_key = None
-            if not preview_key:
-                self._air_range_layer = None
-
-    def _refresh_air_range_hover(self, position):
-        """Recheck hover after mouse or camera input, retaining cached outlines."""
-        camera = self.map_screen.camera
-        input_key = (tuple(position), tuple(camera.pos), camera.zoom, camera.tilt_factor)
-        if input_key == self._air_range_input_key:
-            return
-        self._air_range_input_key = input_key
-        if not self._air_range_records:
-            return
-        on_ui = (self.panel_rect.collidepoint(position)
-                 or map_input.map_ui_bar_at_position(self.map_screen, position))
-        destination = None if on_ui else queries.get_clicked_province(position, self.map_screen)
-        # Empty map space and UI retain the last territory's range preview.
-        if destination is not None and destination is not self._air_range_hover_target:
-            self._air_range_hover_target = destination
-            self._refresh_air_range_previews(destination)
 
     def start_renaming(self, index, province=None, row_key=None):
         province = province or self.target_province
@@ -652,11 +502,7 @@ class UnitCommandControls:
             return
 
         unit = units[index]
-        if queries.is_air_unit(unit, context=self.map_screen):
-            self.set_air_mission(unit, province, "STRIKE", row_key)
-            return
         self.cancel_bombard_targeting(refresh=False)
-        self.targeting_label = "bombardment"
         self.bombard_target_preview = queries.get_bombardment_targets(
             province, self.map_screen.world.id_to_province, queries.get_bombardment_range(unit.get("type", ""), context=self.map_screen))
 
@@ -667,8 +513,6 @@ class UnitCommandControls:
         self.refresh_ui()
 
     def cancel_bombard_targeting(self, refresh=True):
-        self._air_target_records = []
-        self._air_target_mission = None
         self.bombarding_unit_index = None
         self.bombarding_unit_province = None
         self.bombarding_unit_actual_index = None
@@ -676,9 +520,6 @@ class UnitCommandControls:
             self.refresh_ui()
 
     def set_bombard_target(self, index, dest, province=None):
-        if self._air_target_records:
-            self.set_air_target(dest)
-            return
         province = province or self.bombarding_unit_province or self.target_province
         units = province.get("units", [])
         if not (0 <= index < len(units)):
@@ -688,8 +529,6 @@ class UnitCommandControls:
         unit = units[index]
         u_type = unit.get("type", "")
         if self._command_blocked(unit):
-            return
-        if queries.is_air_unit(unit, context=self.map_screen):
             return
 
         # The same rule process_bombardments applies: guns fire from land, and
@@ -723,9 +562,6 @@ class UnitCommandControls:
             unit = units[index]
             if self._command_blocked(unit):
                 return
-            if unit.get("air_cargo"):
-                self.map_screen.show_feedback("Release cargo before disbanding its carrier.")
-                return
             unit_actions.apply_action(self.map_screen, unit["owner"], province, unit, {"type": "DISBAND", "turns_left": 1})
             self._mark_draft_changed()
             self.map_screen.show_feedback(f"Disbanding {queries.get_unit_display_name(unit.get('type'), self.unit_library)} (1 turn)")
@@ -735,169 +571,12 @@ class UnitCommandControls:
         self._apply_maintenance(index, province, {"type": "CONVERT", "to": unit_actions.AUTO_CONVERSION_TARGET},
                                 lambda order: f"Converting to {order['to']} ({order['turns_left']} turns)")
 
-    def open_air_mission_select(self, index, province, row_key=None):
-        units = province.get("units", [])
-        if not 0 <= index < len(units):
-            return
-        unit = units[index]
-        if self._command_blocked(unit) or not queries.is_air_unit(unit, context=self.map_screen):
-            return
-        if self._open_loaded_transport_menu(unit, province):
-            return
-        enabled_missions = queries.available_air_missions(self.map_screen, unit, province)
-        popup = _AirMissionSelectScreen(self, AIR_MISSION_CHOICES,
-            lambda mission: self.set_air_mission(unit, province, mission, row_key),
-            enabled_missions=enabled_missions)
-        screen_runner._run_pygame_sub_screen(self.map_screen, popup)
-
-    def _air_mission_unit_index(self, unit, province, unit_indexes=None):
-        # The selector may outlive a snapshot, a country switch, or a unit's
-        # current form. Recheck its live identity and permissions on selection.
-        if self.map_screen.world.id_to_province.get(province["id"]) is not province:
-            return None
-        index = (unit_indexes.get(id(unit)) if unit_indexes is not None else
-                 next((i for i, current in enumerate(province.get("units", [])) if current is unit), None))
-        if index is None or not queries.is_air_unit(unit, context=self.map_screen) or self._command_blocked_silent(unit):
-            return None
-        return index
-
-    def _air_mission_order(self, unit, province, mission):
-        if mission == "NONE":
-            return {"type": "MOVE", "path": []}
-        if mission not in queries.AIR_INTERCEPTION_PRIORITIES:
-            raise ValueError("Choose No mission or a Defend area priority.")
-        order = {"type": "AIR_PATROL", "priority": mission}
-        return queries.canonical_air_order(self.map_screen, unit, province, order)
-
-    def set_air_mission(self, unit, province, mission, row_key=None):
-        index = self._air_mission_unit_index(unit, province)
-        if index is None or mission not in AIR_MISSION_ICONS:
-            return
-        if mission == "TRANSPORT":
-            self.open_air_transport(unit, province)
-            return
-        if mission in queries.AIR_TARGET_MISSION_TYPES:
-            self.start_air_targeting([(unit, province)], mission, row_key)
-            return
-        try:
-            order = self._air_mission_order(unit, province, mission)
-        except ValueError as exc:
-            self.map_screen.show_feedback(str(exc))
-            return
-        had_order = bool(unit.get("order"))
-        result = unit_actions.apply_action(self.map_screen, unit["owner"], province, unit, order)
-        if mission == "NONE" and had_order:
-            self._play_order_sound("cancel_orders", [result])
-        self.cancel_bombard_targeting(refresh=False)
-        self._mark_draft_changed()
-        self.refresh_ui()
-
-    def open_air_transport(self, plane, province):
-        if (self._air_mission_unit_index(plane, province) is None
-                or "TRANSPORT" not in queries.available_air_missions(self.map_screen, plane, province)):
-            return
-        queries.ensure_unit_ids(self.map_screen.world.map_data)
-        capacity = queries.air_transport_capacity(plane, context=self.map_screen)
-
-        def picker_items():
-            cargo = plane.get("air_cargo", [])
-            items = [(f"Release: {unit.get('custom_name') or queries.get_unit_display_name(unit['type'], context=self.map_screen)}", ("RELEASE", unit["unit_id"]))
-                     for unit in cargo]
-            items.extend((f"Load: {unit.get('custom_name') or queries.get_unit_display_name(unit['type'], context=self.map_screen)}", ("LOAD", unit["unit_id"]))
-                         for unit in province.get("units", []) if queries.air_cargo_is_eligible(plane, unit, context=self.map_screen)
-                         and not self._command_blocked_silent(unit))
-            if queries.air_unit_can_air_drop(plane, context=self.map_screen):
-                items.append(("Air Drop (select enemy land)", ("AIR_DROP", None)))
-            return items
-
-        popup = None
-
-        def select_cargo(choice):
-            if choice[0] == "AIR_DROP":
-                self.start_air_targeting([(plane, province)], "AIR_DROP")
-                popup.exit_screen()
-                return
-            if self.change_air_transport(plane, province, *choice):
-                popup.prompt = (f"Cargo: {len(plane.get('air_cargo', []))} / {capacity}. "
-                                "Choose a unit to load or release.")
-                popup.set_items(picker_items())
-
-        popup = ListSelectScreen(self.map_screen, "Air transport",
-            f"Cargo: {len(plane.get('air_cargo', []))} / {capacity}. Choose a unit to load or release.",
-            picker_items(), select_cargo,
-            is_enabled=lambda item: item[1][0] != "LOAD" or len(plane.get('air_cargo', [])) < capacity,
-            close_on_select=False)
-        screen_runner._run_pygame_sub_screen(self.map_screen, popup)
-
-    def change_air_transport(self, plane, province, action, unit_id):
-        if self._air_mission_unit_index(plane, province) is None:
-            return False
-        cargo_ids = [unit["unit_id"] for unit in plane.get("air_cargo", [])]
-        if action == "RELEASE" and unit_id in cargo_ids:
-            cargo_ids.remove(unit_id)
-        elif action == "LOAD" and unit_id not in cargo_ids:
-            unit = next((u for u in province.get("units", []) if u.get("unit_id") == unit_id), None)
-            if unit is None or self._command_blocked_silent(unit):
-                return
-            cargo_ids.append(unit_id)
-        else:
-            return False
-        try:
-            queries.set_air_cargo(self.map_screen, self.map_screen.session.player_country, plane, province, cargo_ids)
-        except ValueError as exc:
-            self.map_screen.show_feedback(str(exc))
-            return False
-        self.cancel_bombard_targeting(refresh=False)
-        self._mark_draft_changed()
-        self.refresh_ui()
-        return True
-
-    def start_air_targeting(self, records, mission, row_key=None):
-        records = [(unit, base) for unit, base in records
-                   if self._air_mission_unit_index(unit, base) is not None
-                   and mission in queries.available_air_missions(self.map_screen, unit, base)]
-        if not records:
-            self.map_screen.show_feedback("No selected aircraft can perform that mission now.")
-            return
-        self.cancel_bombard_targeting(refresh=False)
-        self._air_target_records = records
-        self._air_target_mission = mission
-        self.bombarding_unit_index = "GROUP_AIR" if row_key is None else row_key
-        self.targeting_label = {"MOVE": "movement", "STRIKE": "strike", "AIR_DROP": "air drop"}[mission]
-        self.map_screen.show_feedback(
-            f"Select a {self.targeting_label} target. Existing orders stay until a valid target is chosen. Esc cancels targeting.")
-        self.refresh_ui()
-
-    def set_air_target(self, destination):
-        """Validate the captured selection before replacing any aircraft orders."""
-        if not self._air_target_records:
-            return
-        planned = []
-        for unit, base in self._air_target_records:
-            if self._air_mission_unit_index(unit, base) is None:
-                self.map_screen.show_feedback("The aircraft selection changed. Select the mission again.")
-                self.cancel_bombard_targeting()
-                return
-            try:
-                order = queries.air_move_order(self.map_screen, unit, base, destination,
-                                               mission=self._air_target_mission)
-            except ValueError as exc:
-                self.map_screen.show_feedback(str(exc))
-                return
-            planned.append((unit, base, order))
-        for unit, base, order in planned:
-            unit_actions.apply_action(self.map_screen, unit["owner"], base, unit, order)
-        self.cancel_bombard_targeting(refresh=False)
-        self._finish_batch_command("Air mission", len(planned))
-
     def cancel_unit_order(self, index, province=None):
         province = province or self.target_province
         units = province.get("units", [])
         if 0 <= index < len(units):
             if self._command_blocked(units[index]):
                 return
-            if any(unit is units[index] for unit, _base in self._air_target_records):
-                self.cancel_bombard_targeting(refresh=False)
             if "order" in units[index]:
                 had_order = bool(units[index]["order"])
                 result = unit_actions.cancel_action(self.map_screen, units[index]["owner"], province, units[index])
@@ -1042,10 +721,6 @@ class UnitCommandControls:
                     and map_input.mouse_button_has_action(event, "issue_orders")):
                 return
 
-        if camera is not None and event.type in (
-                pygame.MOUSEMOTION, pygame.MOUSEWHEEL, pygame.MOUSEBUTTONUP):
-            self._refresh_air_range_hover(event_pos)
-
         # Targeting is a modal map action. It must run before the normal
         # left-click selection gesture below, otherwise every target click is
         # consumed as the start of a selection rectangle.
@@ -1071,7 +746,7 @@ class UnitCommandControls:
 
         # An armed strike/barrage also accepts the configured order gesture.
         # Let the camera finish a pan first, then consume both press/release so
-        # a right-click cannot fall through to full-range air repositioning.
+        # a right-click cannot fall through to a move order.
         if (event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP)
                 and self.bombarding_unit_index is not None
                 and map_input.mouse_button_has_action(event, "issue_orders")):
@@ -1126,10 +801,8 @@ class UnitCommandControls:
 
     def _order_summary(self, unit_index, unit):
         """Short status text and color for a compact roster row."""
-        if queries.unit_is_air_drop_recovering(unit):
-            return f"{queries.air_drop_recovery_turns(unit)}t recovery", c.UI_TEXT_MUTED
         if self.bombarding_unit_index == unit_index:
-            return f"Choose {self.targeting_label} target", BOMBARD_TARGET_COLOR
+            return "Choose bombardment target", BOMBARD_TARGET_COLOR
 
         order = unit.get("order", {})
         if not self._has_active_order(order):
@@ -1151,13 +824,6 @@ class UnitCommandControls:
             return "Ready", c.UI_TEXT_MUTED
         if order_type == "BOMBARD":
             return f"Bombard: P{order.get('target_id', '?')}", BOMBARD_TARGET_COLOR
-        if order_type in queries.AIR_ORDER_TYPES:
-            radius = queries.air_order_radius(unit, order_type, context=self.map_screen)
-            target_labels = {"AIR_ATTACK": "Strike", "AIR_REPOSITION": "Reposition", "AIR_DROP": "Air Drop"}
-            label = (f"Defend area: {order.get('priority', queries.AIR_DEFAULT_PRIORITY).lower()} first"
-                     if order_type == "AIR_PATROL" else
-                     f"{target_labels[order_type]}: P{order.get('target_id', '?')}")
-            return f"{label} | {radius:g}px", BOMBARD_TARGET_COLOR
         if order_type == "CONVERT":
             return f"Convert to {order.get('to', '?')}{turn_suffix}", (100, 180, 255)
         if order_type == "UPGRADE":
@@ -1328,95 +994,13 @@ class UnitCommandControls:
                 if 0 <= sx <= c.SCREEN_WIDTH and 0 <= sy <= c.SCREEN_HEIGHT:
                     pygame.draw.circle(surface, color, (int(sx), int(sy)), TARGET_MARKER_RADIUS, TARGET_MARKER_THICKNESS)
 
-    def draw_air_range(self, surface, base, radius, color):
-        """Draw one range boundary onto the shared aircraft overlay.
-
-        Tilt changes the displayed shape, never gameplay reach. Clip to each
-        map copy so the outline cannot imply flight across the wrapping seam.
-        Close clipped arcs along map edges: on small maps the circle itself
-        can lie entirely outside the image even though the whole map is covered.
-        """
-        map_ref = self.map_screen
-        camera = map_ref.camera
-        previous_clip = surface.get_clip()
-        radius_x = radius * camera.zoom
-        radius_y = radius_x * camera.tilt_factor
-        offsets = (0, -map_ref.world.map_w, map_ref.world.map_w) if map_ref.world.loop_map else (0,)
-        cx, cy = base["center"]
-        edges = []
-        for x in (0, map_ref.world.map_w):
-            remaining = radius * radius - (x - cx) ** 2
-            if remaining >= 0:
-                span = sqrt(remaining)
-                low, high = max(0, cy - span), min(map_ref.world.map_h, cy + span)
-                if low <= high:
-                    edges.append(((x, low), (x, high)))
-        for y in (0, map_ref.world.map_h):
-            remaining = radius * radius - (y - cy) ** 2
-            if remaining >= 0:
-                span = sqrt(remaining)
-                low, high = max(0, cx - span), min(map_ref.world.map_w, cx + span)
-                if low <= high:
-                    edges.append(((low, y), (high, y)))
-        for offset in offsets:
-            sx, sy = queries.world_to_screen(base["center"], map_ref, offset)
-            rect = pygame.Rect(round(sx - radius_x), round(sy - radius_y),
-                               max(1, round(2 * radius_x)), max(1, round(2 * radius_y)))
-            left, top = queries.world_to_screen((0, 0), map_ref, offset)
-            right, bottom = queries.world_to_screen((map_ref.world.map_w, map_ref.world.map_h), map_ref, offset)
-            map_rect = pygame.Rect(round(left), round(top), round(right - left), round(bottom - top))
-            clip = previous_clip.clip(map_rect).clip(pygame.Rect(
-                0, map_ref.top_ui_height, surface.get_width(), surface.get_height() - map_ref.total_ui_h))
-            if rect.colliderect(clip):
-                surface.set_clip(clip)
-                pygame.draw.ellipse(surface, color, rect, AIR_RANGE_THICKNESS)
-                for start, end in edges:
-                    # The bottom/right world edges fall just outside pygame's
-                    # exclusive Rect bounds; keep their strokes inside the image.
-                    points = []
-                    for point in (start, end):
-                        x, y = queries.world_to_screen(point, map_ref, offset)
-                        points.append((max(map_rect.left, min(map_rect.right - 1, round(x))),
-                                       max(map_rect.top, min(map_rect.bottom - 1, round(y)))))
-                    pygame.draw.line(surface, color, *points, AIR_RANGE_THICKNESS)
-        surface.set_clip(previous_clip)
-
-    def _draw_cached_air_ranges(self, surface):
-        """Cache all selected ranges in one reusable viewport surface."""
-        if not self._air_range_preview_key:
-            return
-        map_ref = self.map_screen
-        camera = map_ref.camera
-        clip = surface.get_clip()
-        key = (self._air_range_preview_key, camera.zoom, camera.tilt_factor,
-               tuple(camera.pos), map_ref.world.map_w, map_ref.world.map_h, map_ref.world.loop_map,
-               map_ref.top_ui_height, map_ref.total_ui_h, surface.get_size(), tuple(clip))
-        if key != self._air_range_layer_key:
-            layer = self._air_range_layer
-            if layer is None or layer.get_size() != surface.get_size():
-                layer = pygame.Surface(surface.get_size(), pygame.SRCALPHA)
-                self._air_range_layer = layer
-            else:
-                layer.set_clip(None)
-                layer.fill((0, 0, 0, 0))
-            layer.set_clip(clip)
-            # Separate range bitmaps require a viewport-sized scan, copy, and
-            # alpha blit per base. Draw every outline into this one layer instead.
-            for base, radius in self.air_range_previews:
-                self.draw_air_range(layer, base, radius, MOVE_TARGET_COLOR)
-            for base, radius in self.air_strike_range_previews:
-                self.draw_air_range(layer, base, radius, BOMBARD_TARGET_COLOR)
-            self._air_range_layer_key = key
-        surface.blit(self._air_range_layer, (0, 0))
-
     def draw_range_previews(self, surface):
         aiming_province = self.bombarding_unit_province or self.target_province
         focused_units = aiming_province.get("units", [])
         aiming_index = self.bombarding_unit_actual_index
         targeting = (self.bombarding_unit_index is not None and isinstance(aiming_index, int)
                      and 0 <= aiming_index < len(focused_units))
-        self._draw_cached_air_ranges(surface)
-        if not targeting or self._air_target_records:
+        if not targeting:
             return
         self.draw_target_markers(surface, aiming_province, self.bombard_target_preview, BOMBARD_TARGET_COLOR)
         hovered = queries.get_clicked_province(pygame.mouse.get_pos(), self.map_screen)
@@ -1459,7 +1043,6 @@ class UnitCommandControls:
         if self.map_screen:
             self.map_screen.camera.update(self.map_screen, c.SCREEN_HEIGHT)
             map_input.update_relations_hover(self.map_screen, workspace=self)
-            self._refresh_air_range_hover(pygame.mouse.get_pos())
 
     def _cache_row_icon(self, row_key, unit):
         """Build one roster row's unit icon in its combat owner's color."""
@@ -1482,8 +1065,7 @@ class UnitCommandControls:
         if self.renaming_unit_index is not None:
             return "Type a name | Enter saves | Esc cancels"
         if self.bombarding_unit_index is not None:
-            return (f"Click a province to set the {self.targeting_label} target | Esc cancels targeting"
-                    if self._air_target_records else "Click a highlighted province to set the bombardment target")
+            return "Click a highlighted province to set the bombardment target"
         return None
 
     def _draw_selected_order_paths(self, surface, records, owner_color):
@@ -1510,9 +1092,6 @@ class UnitCommandControls:
                 overlay_renderer.draw_bombardment_arrow(
                     surface, self.map_screen, origin, target_id,
                     bomb_range, force_visible=True)
-            elif order.get("type") in queries.AIR_TARGET_MISSION_TYPES.values():
-                overlay_renderer.draw_split_movement_path(surface, self.map_screen, origin,
-                    [order["target_id"]], 1, owner_color, force_visible=True)
 
     def _cancel_command_input(self):
         """Back first cancels an inline rename or a map target. Returns whether it did."""

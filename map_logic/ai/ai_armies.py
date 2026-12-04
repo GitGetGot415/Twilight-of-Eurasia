@@ -21,8 +21,7 @@ land are shipped the same way to a coastal province on it. Either kind of
 trip is an army with "invasion" on its record (_sail), one at a time.
 
 The other units follow short rules: badly wounded units repair where they
-stand when they can; aircraft at war strike the strongest enemy force in
-range, or patrol; warships at war attack enemy ships close by when together
+stand when they can; warships at war attack enemy ships close by when together
 they outweigh them by AI_ATTACK_RATIO; and land units at sea make for the
 nearest coast of their own.
 
@@ -79,7 +78,6 @@ def process_ai_unit_orders(context, *, countries=None):
             _repair(context, country, units)
             _organize_armies(context, world, index, country, enemies, units)
             if enemies:
-                _air(context, world, country, units)
                 _navy(context, world, country, units)
             _landings(context, index, country, units)
     progress.completed = progress.total
@@ -543,48 +541,6 @@ def tile_is_lost(context, country, province, friendly_nations):
         [ours, theirs], nation_data, province=province,
         max_turns=ai_tuning.AI_RETREAT_FORECAST_TURNS)
     return outcome["winner_side"] == 1
-
-
-# --- Aircraft ----------------------------------------------------------------
-
-def _air_candidates(context, unit, base, range_cache):
-    """The patrol order (or None) and the strike orders this aircraft may fly from base."""
-    if not queries.air_unit_can_launch(context, unit, base):
-        return None, []
-    patrol = (queries.canonical_air_order(context, unit, base,
-                                          {"type": "AIR_PATROL", "priority": queries.AIR_DEFAULT_PRIORITY})
-              if queries.air_unit_can_patrol(unit, context=context) else None)
-    # get_air_targets is every province in range; a strike needs enemy land or
-    # enemy units the country can see there.
-    world_state = world_for(context)
-    strikes = [queries.canonical_air_order(context, unit, base, {"type": "AIR_ATTACK", "target_id": target_id})
-               for target_id in sorted(queries.get_air_targets(context, unit, base, "AIR_ATTACK",
-                                                               cache=range_cache))
-               if queries.air_target_is_hostile(unit, world_state.id_to_province[target_id],
-                                                world_state.nation_data, visible_only=True)]
-    return patrol, strikes
-
-
-def _air(context, world, country, units):
-    """Aircraft strike the strongest enemy force in range, or else patrol."""
-    world_state = world_for(context)
-    range_cache, values = {}, {}
-    for unit, base in units:
-        if (unit.get("health", 0) <= 0 or _busy(unit) or not queries.is_air_unit(unit, context=context)
-                or queries.is_air_transport(unit, context=context)
-                or queries.air_unit_can_move_on_ground(unit, context=context)):
-            continue
-        patrol, strikes = _air_candidates(context, unit, base, range_cache)
-        best, best_value = patrol, 0.0
-        for strike in strikes:
-            target_id = strike["target_id"]
-            if target_id not in values:
-                values[target_id] = _visible_hostile_strength(
-                    context, world, country, world_state.id_to_province[target_id])
-            if values[target_id] > best_value:
-                best, best_value = strike, values[target_id]
-        if best is not None:
-            _apply(context, country, base, unit, best)
 
 
 # --- Warships and units at sea -------------------------------------------------

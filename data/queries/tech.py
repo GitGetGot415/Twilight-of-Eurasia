@@ -11,7 +11,6 @@ from data.queries.unit_info import (
     get_unit_tier,
     is_unit_unlocked,
 )
-from data.queries.air import get_air_unit_traits
 from data import queries
 
 
@@ -57,7 +56,7 @@ def get_tech_display_name(tech_key, *, context=None):
 
 
 def get_unit_unlock_index(context=None):
-    """Map (tech, level) to the unit names and air traits that level unlocks.
+    """Map (tech, level) to the unit names that level unlocks.
 
     One pass over the unit library. A caller that lists many techs, such as the
     research screen, builds this once and passes it to get_tech_unlocks instead
@@ -65,12 +64,10 @@ def get_unit_unlock_index(context=None):
     """
     library = queries.get_unit_library(context)
     index = {}
-    for name, stats in library.items():
+    for name in library:
         requirement = get_unit_research_requirement(name, library, context=context)
         if requirement[0] in c.DATED_UNIT_RESEARCH_TRACKS:
             index.setdefault(requirement, []).append(name)
-        if stats.get("air_role"):
-            index.setdefault(requirement, []).extend(get_air_unit_traits(name, context=context))
     return index
 
 

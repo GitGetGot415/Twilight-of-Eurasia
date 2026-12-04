@@ -21,7 +21,7 @@ def combat_winner_from_survivors(units, engaged):
     return ranked[0] if ranked else None
 
 
-def estimated_combat_outcome(sides, nation_data, province=None, max_turns=100, grounded_sides=None):
+def estimated_combat_outcome(sides, nation_data, province=None, max_turns=100):
     """Estimate the winning side and future volleys for a battle.
 
     This is deliberately a small, non-mutating simulation of the resolver:
@@ -37,33 +37,17 @@ def estimated_combat_outcome(sides, nation_data, province=None, max_turns=100, g
     It is ``None`` when no participant survives or the forecast cannot resolve combat.
     """
     return {key: value for key, value in simulate_combat(
-        sides, nation_data, province=province, max_turns=max_turns,
-        grounded_sides=grounded_sides).items()
+        sides, nation_data, province=province, max_turns=max_turns).items()
         if key != "sides"}
 
 
-def simulate_combat(sides, nation_data, province=None, max_turns=100, grounded_sides=None):
+def simulate_combat(sides, nation_data, province=None, max_turns=100):
     """Run the non-mutating combat estimate and retain its survivors."""
     simulated_sides = [
         [dict(unit) for unit in side if unit.get("health", 0) > 0]
         for side in sides
     ]
-    if grounded_sides is None:
-        grounded_sides = (set(range(len(sides)))
-                          if province is None or not queries.is_water_province(province) else set())
-    # Record participants before aircraft can become immediate ground casualties.
-    engaged = set(combat_rules.build_battle(
-        simulated_sides, nation_data,
-        terrain=province.get("terrain") if province is not None else None,
-        grounded_sides=grounded_sides, convert_aircraft=False).engaged)
-    for index, side in enumerate(simulated_sides):
-        enemies = (side if len(simulated_sides) == 1 else
-                   [unit for other_index, other_side in enumerate(simulated_sides)
-                    if index != other_index for unit in other_side])
-        queries.prepare_aircraft_for_ground_combat(side, nation_data, enemies,
-            on_land=index in grounded_sides, context=nation_data)
-    simulated_sides = [[unit for unit in side if unit.get("health", 0) > 0]
-                       for side in simulated_sides]
+    engaged = set()
 
     def result(winner_side, turns):
         winner_nation = (
@@ -83,7 +67,6 @@ def simulate_combat(sides, nation_data, province=None, max_turns=100, grounded_s
         battle = combat_rules.build_battle(
             simulated_sides, nation_data,
             terrain=province.get("terrain") if province is not None else None,
-            grounded_sides=grounded_sides,
             tiles=(province,) * len(simulated_sides) if province is not None else ())
         engaged.update(battle.engaged)
         if not battle.lanes:

@@ -845,7 +845,6 @@ class Map(StateAccess, Screen):
 
     def refresh_all_maps(self):
         """Unified method to refresh all visual map layers and text at once."""
-        queries.build_air_geometry(self)
         # do note that for larger maps this might take over 1000 ms to complete, this is NOT instant by any means
         # TODO: maybe add the ability to ignore certain refresh actions (example: refresh all except for faction territories)
         refresh_map.invalidate_map_surface_cache(self)
@@ -1077,7 +1076,7 @@ class Map(StateAccess, Screen):
     def selected_map_unit_ids(self):
         """Persistent IDs for the currently commandable selection."""
         return [unit["unit_id"] for unit, _province in self.selected_unit_records()
-                if isinstance(unit.get("unit_id"), str) and not queries.unit_is_air_drop_recovering(unit)]
+                if isinstance(unit.get("unit_id"), str)]
 
     def create_army_from_selection(self):
         if not self.can_select_map_units():

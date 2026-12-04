@@ -87,8 +87,7 @@ Lane = namedtuple("Lane", "index slots a b")
 #:               duels fires one volley split between them rather than two
 #: tiles      -- the province each of `sides` fights on, for Strategy's
 #:               territory damage. Empty when the caller names no tile.
-Battle = namedtuple("Battle", "lanes engaged bystanders width shares profiles air_combat tiles",
-                    defaults=({}, False, ()))
+Battle = namedtuple("Battle", "lanes engaged bystanders width shares tiles", defaults=((),))
 
 
 def _hostile(nation_data):
@@ -315,7 +314,7 @@ def rotation_reserves(battle, nation, units):
     return wounded[:spare]
 
 
-def _availability(columns, profiles=None):
+def _availability(columns):
     """{column: units, in the order that column would rather field them}.
 
     Worked out once per column rather than once per lane it fights in: this is
@@ -341,8 +340,7 @@ def _availability(columns, profiles=None):
     available = {}
     for i, (_side, _owner, units) in enumerate(columns):
         # sorted() is stable, so equal-attack units keep their province order.
-        pool = sorted(units, key=lambda u: (profiles or {}).get(id(u), u).get("attack", c.DEFAULT_UNIT_ATK),
-                      reverse=True)
+        pool = sorted(units, key=lambda u: u.get("attack", c.DEFAULT_UNIT_ATK), reverse=True)
         held = [u for u in pool if u.get("combat_stance") == "RESERVE"]
         available[i] = [u for u in pool if u.get("combat_stance") != "RESERVE"] + held
     return available
@@ -502,8 +500,7 @@ def _lane_shares(seats):
     return shares
 
 
-def build_battle(sides, nation_data, width=None, terrain=None, air_combat=False,
-                 convert_aircraft=True, grounded_sides=None, air_mission_sides=None, tiles=()):
+def build_battle(sides, nation_data, width=None, terrain=None, tiles=()):
     """Who duels whom, and who is in the front rank, for one fight.
 
     `sides` is a list of unit lists. One side is a tile: everyone standing here
@@ -521,51 +518,9 @@ def build_battle(sides, nation_data, width=None, terrain=None, air_combat=False,
 
     `terrain` selects the tile's shared width; an explicit `width` overrides it.
     Missing or unknown terrain uses the global default.
-
-    `convert_aircraft=False` disables the ground casualty projection during a
-    strike against a garrison. It does not enable the fighter bonus:
-    `air_combat` is reserved for interception and also keeps aircraft flying.
-    `grounded_sides` identifies the sides standing on land in a fight between
-    two tiles; when omitted, the tile terrain determines whether this is a
-    ground fight.
-
-    `air_mission_sides` identifies flying sides during a strike. Interception
-    treats all sides as flying. Aircraft occupy every hostile lane without
-    width limits. Each coalition's engaged aircraft share one attack efficiency.
-    Garrison units retain terrain width. Profiles hold temporary attack values.
     """
     hostile = _hostile(nation_data)
-    if air_mission_sides is None:
-        air_mission_sides = set(range(len(sides))) if air_combat else set()
-    # Keep live references/IDs, but remove immediate ground casualties from
-    # lane seating and volleys in non-mutating UI and AI forecasts as well.
-    if grounded_sides is None:
-        grounded_sides = set(range(len(sides))) if terrain not in c.WATER_TERRAINS else set()
-    profiles = {}
-    if convert_aircraft and not air_combat:
-        for side_index, side in enumerate(sides):
-            if side_index not in grounded_sides or side_index in air_mission_sides:
-                continue
-            enemies = (side if len(sides) == 1 else
-                       [u for index, other_side in enumerate(sides) if index != side_index for u in other_side])
-            caught_by_owner = {}
-            for unit in side:
-                profile = unit
-                if queries.is_air_transport(unit, context=nation_data):
-                    profile = dict(unit)
-                    queries.revert_transport(profile, context=nation_data)
-                if not queries.is_air_unit(profile, context=nation_data):
-                    continue
-                owner = queries.get_unit_combat_owner(profile)
-                # Aircraft at this endpoint share opponents. Hostility depends
-                # on combat owner, so scan those opponents once per country.
-                if owner not in caught_by_owner:
-                    caught_by_owner[owner] = queries.aircraft_caught_in_ground_combat(
-                        profile, enemies, nation_data, context=nation_data)
-                if caught_by_owner[owner]:
-                    profiles[id(unit)] = queries.ground_combat_profile(profile, context=nation_data)
-    columns = _columns([[unit for unit in side
-                         if profiles.get(id(unit), unit).get("health", 1) > 0]
+    columns = _columns([[unit for unit in side if unit.get("health", 1) > 0]
                         for side in sides])
     across_only = len(sides) > 1
 
@@ -577,31 +532,12 @@ def build_battle(sides, nation_data, width=None, terrain=None, air_combat=False,
     duels = _duels(columns, groups, hostile, across_only)
     if width is None:
         width = combat_width_for_terrain(terrain)
-    slots = 0 if air_combat else lane_slots(len(duels), width)
+    slots = lane_slots(len(duels), width)
     lanes_of, foes = _lane_membership(columns, groups, duels, can_fight)
-    available = _availability(columns, profiles)
-    flying = {i: [unit for unit in units if queries.is_air_unit(unit, context=nation_data)]
-              for i, (side_index, _owner, units) in enumerate(columns)
-              if side_index in air_mission_sides and i in lanes_of}
-    flying_ids = {id(unit) for units in flying.values() for unit in units}
-    for i in available:
-        available[i] = [unit for unit in available[i] if id(unit) not in flying_ids]
-    for group in groups:
-        aircraft = [unit for i in group for unit in flying.get(i, ())]
-        if not aircraft:
-            continue
-        efficiency = queries.air_stack_attack_efficiency(len(aircraft))
-        for unit in aircraft:
-            profile = dict(profiles.get(id(unit), unit))
-            profile["attack"] = profile.get("attack", c.DEFAULT_UNIT_ATK) * efficiency
-            profiles[id(unit)] = profile
+    available = _availability(columns)
     caps = _caps(groups, duels, lanes_of, available, slots)
     seats = _seat(columns, duels, lanes_of, foes, caps, available)
     _topup(groups, duels, lanes_of, available, slots, seats)
-    # Flying units share their volley across hostile lanes. None wait in reserve.
-    for i, aircraft in flying.items():
-        for duel_index in lanes_of[i]:
-            seats[(i, duel_index)].extend(aircraft)
 
     def front(group_index, duel_index):
         return [u for i in groups[group_index]
@@ -664,8 +600,7 @@ def build_battle(sides, nation_data, width=None, terrain=None, air_combat=False,
             # _coalition_groups never merges across one.
             return LaneSide(tuple(m.nation for m in members),
                             columns[groups[group_index][0]][0],
-                            (max(slots, sum(len(m.front) for m in members))
-                             if any(flying.get(i) for i in groups[group_index]) else slots), members,
+                            slots, members,
                             [u for m in members for u in m.front],
                             [u for m in members for u in m.reserve])
 
@@ -685,7 +620,7 @@ def build_battle(sides, nation_data, width=None, terrain=None, air_combat=False,
                   # fighting, not two.
                   len({id(u) for lane in lanes for side in (lane.a, lane.b)
                        for u in side.front}),
-                  shares, profiles, air_combat, tuple(tiles))
+                  shares, tuple(tiles))
 
 
 def health_damage_multiplier(unit, nation_data=None):
@@ -738,8 +673,6 @@ def effective_damage_multiplier(unit, nation_data=None, *, province=None):
     Health scaling still applies without country data.
     """
 
-    if queries.unit_is_air_drop_recovering(unit):
-        return 0.0
     national = (queries.get_country_damage_multiplier(unit.get("owner"), nation_data)
                 if nation_data else 1.0)
     if nation_data and province is not None:
@@ -759,7 +692,7 @@ def battle_tile(battle, side):
     return battle.tiles[side.side_index] if side.side_index < len(battle.tiles) else None
 
 
-def volley(units, shares=None, nation_data=None, profiles=None, *, province=None):
+def volley(units, shares=None, nation_data=None, *, province=None):
     """Attack of a front rank, with any unit fighting on two fronts counted once.
 
     `shares` is Battle.shares. Omitting it reads every unit as holding this
@@ -770,8 +703,8 @@ def volley(units, shares=None, nation_data=None, profiles=None, *, province=None
     LaneSide's front is a whole coalition's, and the map's prediction bubbles
     read the latter.
     """
-    return sum((profiles or {}).get(id(u), u).get("attack", c.DEFAULT_UNIT_ATK) / (shares or {}).get(id(u), 1)
-               * effective_damage_multiplier((profiles or {}).get(id(u), u), nation_data, province=province)
+    return sum(u.get("attack", c.DEFAULT_UNIT_ATK) / (shares or {}).get(id(u), 1)
+               * effective_damage_multiplier(u, nation_data, province=province)
                for u in units)
 
 
@@ -793,37 +726,20 @@ def exchange(battle, nation_data=None):
             for member in side.members:
                 if member.targets:
                     shots.extend(damage_shots(member.front, member.targets,
-                                              battle.shares, nation_data, profiles=battle.profiles,
-                                              air_to_air=battle.air_combat,
+                                              battle.shares, nation_data,
                                               province=battle_tile(battle, side)))
     return shots
 
 
-def damage_shots(units, targets, shares=None, nation_data=None, attack_field="attack", profiles=None,
-                 air_to_air=False, *, province=None):
-    """Pool equally affected targets while preserving the shared damage divisor.
-
-    Tank immunity and fighter bonuses require source/target attribution. A mixed
-    stack still divides its volley across the original front, even when one
-    target is immune; that damage is not redirected to its neighbors.
-    """
-    groups = {}
-    for target in targets:
-        signature = tuple(queries.unit_target_damage_multiplier(
-            (profiles or {}).get(id(unit), unit), (profiles or {}).get(id(target), target),
-            air_to_air=air_to_air, context=nation_data) for unit in units)
-        groups.setdefault(signature, []).append(target)
-    shots = []
-    for multipliers, group in groups.items():
-        contributions = [((profiles or {}).get(id(unit), unit).get(attack_field,
-                     (profiles or {}).get(id(unit), unit).get("attack", c.DEFAULT_UNIT_ATK))
-                     / (shares or {}).get(id(unit), 1)
-                     * effective_damage_multiplier((profiles or {}).get(id(unit), unit), nation_data,
-                                                   province=province) * multiplier)
-                     for unit, multiplier in zip(units, multipliers)]
-        attack = sum(contributions)
-        shots.append((group, attack * len(group) / len(targets)))
-    return shots
+def damage_shots(units, targets, shares=None, nation_data=None, attack_field="attack", *, province=None):
+    """[(targets, attack)]: the whole volley of units, spread over targets."""
+    if not targets:
+        return []
+    attack = sum(unit.get(attack_field, unit.get("attack", c.DEFAULT_UNIT_ATK))
+                 / (shares or {}).get(id(unit), 1)
+                 * effective_damage_multiplier(unit, nation_data, province=province)
+                 for unit in units)
+    return [(targets, attack)]
 
 
 def slots_held(battle, nation):

@@ -300,13 +300,6 @@ OBSOLESCENCE_RULES = {
     "Carrack": ["ironclad"],
     "Dreadnought": ["battleship"],
     "Battleship": ["aircraft_carrier"],
-    "V1 Flying Bomb": ["v2_rocket"],
-    "Zeppelin": ["biplane_bomber"],
-    "Biplane Fighter": ["piston_fighter"],
-    "Biplane Bomber": ["piston_bomber"],
-    "Monoplane Fighter": ["jet_fighter"],
-    "Monoplane Bomber": ["jet_bomber"],
-    "Monoplane Transport": ["jet_transport"],
 }
 
 # ==========================================
@@ -477,17 +470,6 @@ MSG_NOTIFICATION_COLOR = (255, 50, 50)
 # ==========================================
 
 MAX_CAMERA_ZOOM = 10.0
-AIR_MISSION_CHOICES = (
-    ("NONE", "No mission", "No Mission"),
-    ("MOVE", "Move (select a destination)", "Air Move"),
-    ("STRIKE", "Strike (select a target)", "Strike Selected"),
-    ("TRANSPORT", "Transport (load or release ground units)", "Air Transport"),
-    ("AIR_DROP", "Air Drop (select enemy land)", "Air Drop"),
-    ("WEAKEST", "Defend area (weakest enemy missions targeted first)", "Weakest First"),
-    ("STRONGEST", "Defend area (strongest enemy missions targeted first)", "Strongest First"),
-    ("RANDOM", "Defend area (random enemy mission targeted first)", "Random First"),
-)
-AIR_MISSION_ICONS = {mission: icon for mission, _label, icon in AIR_MISSION_CHOICES}
 APPLY_TILT_TO_OVERLAYS = False # Whether the tilt compresses icons and text overlays
 
 # Water brightness stuff
@@ -552,13 +534,6 @@ COMBAT_WIDTH_BY_TERRAIN = {
     "mountain": 12,
     "plains": 20,
 }
-
-# Flying stacks have no width limit. These constants control attack efficiency.
-AIR_STACK_EFFICIENCY_PENALTY = 0.15
-AIR_STACK_EFFICIENCY_BREAKPOINT = 17
-AIR_STACK_LARGE_EFFICIENCY_BASE = 0.60
-AIR_STACK_LARGE_EFFICIENCY_PENALTY = 0.05
-AIR_STACK_MIN_ATTACK_EFFICIENCY = 0.25
 
 # What a unit at 0% health still deals, as a fraction of its full attack. Damage
 # scales linearly between this floor (at 0% health) and 1.0 (at 100% health) --
@@ -639,14 +614,11 @@ MAX_CORE_CONSTRUCTION_TURNS = 24
 MIN_REMOVE_CORE_TURNS = 1
 MAX_REMOVE_CORE_TURNS = 9
 
-# Recovery includes landing and this many subsequent complete turns.
-AIR_DROP_RECOVERY_TURNS = 2
-
 # Orders that span more than one turn and are therefore a standing commitment,
 # not a plan to be re-derived. The AI wipes its units' orders every turn so it
 # can rethink its movement; these are the ones it must NOT wipe, or the order
 # is destroyed before the turn processor ever sees it.
-MULTI_TURN_ORDER_TYPES = ("CONVERT", "DISBAND", "REPAIR", "UPGRADE", "AIR_DROP_RECOVERY")
+MULTI_TURN_ORDER_TYPES = ("CONVERT", "DISBAND", "REPAIR", "UPGRADE")
 # The above plus bombardment, which occupies the unit's turn even though it
 # resolves within it. A unit doing any of these cannot also move.
 ORDERS_BLOCKING_MOVEMENT = MULTI_TURN_ORDER_TYPES + ("BOMBARD",)
@@ -685,10 +657,6 @@ TANK_GROUP_EXTRAS = [
 # own, so researching Artillery unlocks both variants at the same levels.
 UNIT_TECH_KEY_OVERRIDES = {
     "predreadnought": "pre-dreadnought",
-    # Keep saved research IDs stable when aircraft display names change.
-    "biplane_fighter": "biplane",
-    "monoplane_fighter": "piston_fighter",
-    "monoplane_bomber": "piston_bomber",
     "motorized_infantry_type": "motorized_infantry",
     "mechanized_infantry_type": "mechanized_infantry",
     "infantry_fighting_vehicle_type": "infantry_fighting_vehicle",

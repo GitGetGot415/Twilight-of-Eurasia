@@ -34,7 +34,6 @@ heuristic AI.
 """
 
 import collections
-import math
 
 import data.constants as c
 from map_logic.ai import ai_tuning
@@ -50,11 +49,9 @@ ROLE_ASSAULT = "ASSAULT"    # holds a front slot and does the killing
 ROLE_LINE = "LINE"          # the relief rank: holds the tile, rotates into the front as it dies
 ROLE_BOMBARD = "BOMBARD"    # shells from outside every lane, the only thing that reaches a reserve
 ROLE_NAVAL = "NAVAL"
-ROLE_AIR = "AIR"
-ROLE_TRANSPORT = "TRANSPORT"
 
 LAND_ROLES = (ROLE_ASSAULT, ROLE_LINE, ROLE_BOMBARD)
-ALL_ROLES = LAND_ROLES + (ROLE_NAVAL, ROLE_AIR, ROLE_TRANSPORT)
+ALL_ROLES = LAND_ROLES + (ROLE_NAVAL,)
 
 #: One unit's worth to one nation this turn.
 #: `score` is value per unit of resource pain; `pain` is what it costs in those
@@ -78,63 +75,16 @@ UnitValue = collections.namedtuple(
 #: budget      -- total pain this nation can afford to commit, which is what the
 #:                role targets actually divide up
 Context = collections.namedtuple(
-    "Context", "prices volley stack enemy_def enemy_stack frontline coast budget "
-    "air_pressure air_enemy_def air_enemy_stack", defaults=(0.0, 0.0, 1.0))
+    "Context", "prices volley stack enemy_def enemy_stack frontline coast budget")
 
 
 def context(prices, volley=1.0, stack=5.0, enemy_def=0.0, enemy_stack=5.0,
-            frontline=1.0, coast=0.0, budget=0.0,
-            air_pressure=0.0, air_enemy_def=0.0, air_enemy_stack=1.0):
+            frontline=1.0, coast=0.0, budget=0.0):
     """Context with defaults, so callers only name what they know."""
     return Context(prices=prices, volley=float(volley), stack=float(stack),
                    enemy_def=float(enemy_def), enemy_stack=float(enemy_stack),
                    frontline=float(frontline), coast=float(coast),
-                   budget=float(budget), air_pressure=float(air_pressure),
-                   air_enemy_def=float(air_enemy_def), air_enemy_stack=float(air_enemy_stack))
-
-
-def air_threat_profile(world, nation, unit_library):
-    """Value interception against visible aircraft, reduced by existing air cover."""
-    if world is None:
-        return 0.0, 0.0, 1.0
-    # The turn's cached fog view: None when fog is off, which skips the filter below.
-    visible = world.visible_provinces(nation)
-    ground_attack, air_attack, cover = 0.0, 0.0, 0.0
-    defenses, counts = [], []
-    for province in world.map_data.values():
-        if visible is not None and province["id"] not in visible:
-            continue
-        aircraft = []
-        for unit in queries.filter_visible_units(province.get("units", []), nation,
-                                                  province, world.nation_data):
-            if unit.get("health", 0) <= 0:
-                continue
-            stats = unit_library.get(unit.get("type", ""), {})
-            owner = queries.get_unit_combat_owner(unit)
-            attack = float(unit.get("attack", stats.get("attack", 0)))
-            if owner == nation and stats.get("air_role") and not stats.get("air_consumable"):
-                cover += attack * queries.unit_target_damage_multiplier(
-                    unit, unit, air_to_air=True, unit_library=unit_library)
-            elif queries.are_at_war(nation, owner, world.nation_data):
-                if stats.get("air_role"):
-                    if not stats.get("air_interception_immune"):
-                        air_attack += attack
-                        aircraft.append(unit)
-                else:
-                    ground_attack += attack
-        if aircraft:
-            defenses.extend(float(unit.get("defense", 0)) for unit in aircraft)
-            counts.append(min(len(aircraft), c.LANE_SLOTS_TYPICAL))
-        if province.get("owner") == nation:
-            for item in province.get("unit_queue", []):
-                name = item.get("unit_type", "")
-                stats = unit_library.get(name, {})
-                if stats.get("air_role") and not stats.get("air_consumable"):
-                    cover += stats.get("attack", 0) * queries.unit_target_damage_multiplier(
-                        {"type": name}, {"type": name}, air_to_air=True, unit_library=unit_library)
-    total = ground_attack + air_attack + cover
-    return (air_attack / total if total > 0 else 0.0,
-            _mean(defenses), max(1.0, _mean(counts)))
+                   budget=float(budget))
 
 
 def spending_budget(econ, stockpile, prices):
@@ -357,17 +307,6 @@ def evaluate(names, unit_library, ctx):
         combat = (offense + durability / mean_durability
                   + ai_tuning.AI_W_SOAK * soak_share)
 
-        if stats.get("air_transport_capacity", 0) > 0:
-            # Transport utility comes from capacity and reach, not combat stats.
-            combat = ai_tuning.AI_W_TRANSPORT * stats["air_transport_capacity"] * math.log1p(stats.get("air_range_px", 0))
-        elif stats.get("air_role"):
-            # Interception bonuses apply before defense, only against aircraft.
-            air_bonus = queries.unit_target_damage_multiplier(
-                {"type": name}, {"type": name}, air_to_air=True, unit_library=unit_library)
-            air_ctx = ctx._replace(enemy_def=ctx.air_enemy_def, enemy_stack=ctx.air_enemy_stack)
-            interception = effective_attack(float(stats.get("attack", 0)) * air_bonus, air_ctx)
-            combat += ctx.air_pressure * (interception - attack) / mean_attack
-
         bomb_range = bombard_range(name, stats)
         if bomb_range:
             # Bombardment fires outside the combat-width cap and draws no return
@@ -377,11 +316,7 @@ def evaluate(names, unit_library, ctx):
             combat += ai_tuning.AI_W_BOMBARD * (bombard_attack / mean_attack) * bomb_range
 
         naval = bool(stats.get("naval_unit", False))
-        if stats.get("air_transport_capacity", 0) > 0:
-            role = ROLE_TRANSPORT
-        elif stats.get("air_role"):
-            role = ROLE_AIR
-        elif bomb_range and not naval:
+        if bomb_range and not naval:
             role = ROLE_BOMBARD
         elif naval:
             role = ROLE_NAVAL
@@ -503,20 +438,14 @@ def role_targets(ctx, naval_need, values=None):
                            max(ai_tuning.AI_MIN_ROLE_TARGET, width_cap * ai_tuning.AI_LINE_SPEND_RATIO)),
             ROLE_BOMBARD: max(ai_tuning.AI_MIN_ROLE_TARGET, width_cap * ai_tuning.AI_BOMBARD_SPEND_RATIO),
             ROLE_NAVAL: max(0.0, naval_need),
-            ROLE_AIR: max(ai_tuning.AI_MIN_ROLE_TARGET, width_cap * ai_tuning.AI_AIR_SPEND_RATIO),
-            ROLE_TRANSPORT: max(ai_tuning.AI_MIN_ROLE_TARGET, frontline * ai_tuning.AI_TRANSPORT_SPEND_RATIO),
         }
 
     shares = {
         ROLE_ASSAULT: 1.0,
         ROLE_LINE: ai_tuning.AI_LINE_SPEND_RATIO,
         ROLE_BOMBARD: ai_tuning.AI_BOMBARD_SPEND_RATIO,
-        ROLE_AIR: ai_tuning.AI_AIR_SPEND_RATIO,
     }
     total_share = sum(shares.values())
-    if any(value.role == ROLE_TRANSPORT for value in values.values()):
-        shares[ROLE_TRANSPORT] = ai_tuning.AI_TRANSPORT_SPEND_RATIO
-        total_share = sum(shares.values())
 
     targets = {}
     for role, share in shares.items():

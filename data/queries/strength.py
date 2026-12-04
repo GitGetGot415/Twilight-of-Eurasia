@@ -3,9 +3,7 @@
 import data.constants as c
 from data.state_access import world_for, session_for
 from data.queries.diplomacy import are_at_war, get_enemies
-from data.queries.unit_info import is_air_unit, units_with_air_cargo
 from data.queries.combat_state import get_unit_combat_owner
-from data.queries.air import air_unit_can_move_on_ground
 from data import queries
 
 # Used in data/queries/strength.py to estimate a nation's total economic power
@@ -88,7 +86,7 @@ def get_military_strength(nation, map_data):
     """Calculates rough military strength of a nation based on unit stats."""
     strength = 0
     for prov in map_data.values():
-        for u in units_with_air_cargo(prov.get("units", [])):
+        for u in prov.get("units", []):
             if u.get("owner") == nation:
                 strength += calculate_unit_strength(u)
     return strength
@@ -226,8 +224,6 @@ def get_combat_predictions(context):
     incoming = {}
     for prov in map_data.values():
         for u in prov.get("units", []):
-            if is_air_unit(u, context=context) and not air_unit_can_move_on_ground(u, context=context):
-                continue
             order = u.get("order")
             # Read once: the map draws while a day's thread changes routes.
             first_step = order.get("path", [])[:1] if order and order.get("type") == "MOVE" else []

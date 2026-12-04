@@ -10,19 +10,16 @@ from ui.information import tooltip
 from ui.bars import ui_bars, resource_hud, view_mode_buttons
 from ui.panels import army_panel
 from ui.panels.unit_commands import (
-    UnitCommandControls, _AirMissionSelectScreen,
+    UnitCommandControls,
     PANEL_Y, PANEL_HEIGHT, PANEL_INSET, PANEL_BORDER_COLOR, SCROLLBAR_WIDTH,
     UNIT_ROW_X_OFFSET, ACTION_START_OFFSET_X, MAP_CLICK_DRAG_THRESHOLD,
-    AIR_MISSION_CHOICES, AIR_MISSION_ICONS,
 )
 from screens.game import map_input
 from ui.background_styles import ORDERS_PANEL_STYLES
 from ui.widgets import ui_elements
 from ui import sound_effects
 
-from ui.dialogs.list_select_screen import ListSelectScreen
 from ui.panels import sidebar_info
-from ui.navigation import screen_runner
 
 
 # ==========================================
@@ -327,23 +324,18 @@ class Orders_Screen(UnitCommandControls, Screen):
         """Return selected units which can use one batch command.
 
         Repair, upgrade, and disband replace current orders.
-        Mission buttons can replace active missions through the selector.
         Return reserved repair resources before replacing an order.
         """
         candidates = []
         combat_cache = {}
-        launch_by_base = {}
-        indexes_by_province = {}
         if records is None:
             records = self.map_screen.selected_unit_records()
         for unit, province in records:
             if (unit.get("owner") != self.map_screen.session.player_country
                     or self._command_blocked_silent(unit)):
                 continue
-            province_key = id(province)
             if command == "DISBAND":
-                if not unit.get("air_cargo"):
-                    candidates.append((unit, province))
+                candidates.append((unit, province))
             elif command in ("REPAIR", "UPGRADE"):
                 try:
                     order = unit_actions.maintenance_order(
@@ -352,25 +344,6 @@ class Orders_Screen(UnitCommandControls, Screen):
                     continue
                 candidate = (unit, province, order["target_type"]) if command == "UPGRADE" else (unit, province)
                 candidates.append(candidate)
-            elif command == "MISSION":
-                if not queries.is_air_unit(unit, context=self.map_screen):
-                    continue
-                if province_key not in indexes_by_province:
-                    indexes_by_province[province_key] = {
-                        id(current): index for index, current in enumerate(province.get("units", []))}
-                if self._air_mission_unit_index(
-                        unit, province, indexes_by_province[province_key]) is None:
-                    continue
-                # Launch legality depends on the base and combat owner. Keep
-                # this result only for this snapshot; callbacks check again.
-                launch_key = (province_key, queries.get_unit_combat_owner(unit))
-                if queries.air_unit_has_mission(unit, context=self.map_screen):
-                    candidates.append((unit, province))
-                    continue
-                if launch_key not in launch_by_base:
-                    launch_by_base[launch_key] = queries.air_unit_can_launch(self.map_screen, unit, province)
-                if launch_by_base[launch_key]:
-                    candidates.append((unit, province))
         return candidates
 
     def _selected_units_with_order(self, order_type, records=None):
@@ -422,66 +395,6 @@ class Orders_Screen(UnitCommandControls, Screen):
             [(unit, province, {"type": "UPGRADE", "target_type": target})
              for unit, province, target in candidates])
         self._finish_batch_command("Upgrade", len(candidates))
-
-    def open_selected_air_mission_select(self):
-        records = self._batch_command_candidates("MISSION")
-        if not records:
-            return
-        if len(records) == 1 and self._open_loaded_transport_menu(*records[0]):
-            return
-        # Keep the original selection. A later snapshot/selection change must
-        # not redirect this popup's callback to different units.
-        popup = _AirMissionSelectScreen(self, AIR_MISSION_CHOICES,
-            lambda mission: self.set_selected_air_mission(mission, records),
-            enabled_missions=set().union(*(queries.available_air_missions(
-                self.map_screen, unit, base) for unit, base in records)))
-        screen_runner._run_pygame_sub_screen(self.map_screen, popup)
-
-    def set_selected_air_mission(self, mission, records=None):
-        if mission not in AIR_MISSION_ICONS:
-            return
-        if records is None:
-            records = self._batch_command_candidates("MISSION")
-        if mission == "TRANSPORT":
-            eligible = [(unit, base) for unit, base in records
-                        if self._air_mission_unit_index(unit, base) is not None
-                        and mission in queries.available_air_missions(self.map_screen, unit, base)]
-            if len(eligible) == 1:
-                self.open_air_transport(*eligible[0])
-            elif eligible:
-                items = [(f"{unit.get('custom_name') or queries.get_unit_display_name(unit['type'], context=self.map_screen)} (tile {base['id']})", (unit, base))
-                         for unit, base in eligible]
-                screen_runner._run_pygame_sub_screen(self.map_screen, ListSelectScreen(
-                    self.map_screen, "Select transport aircraft", "Choose an aircraft", items,
-                    lambda record: self.open_air_transport(*record)))
-            return
-        if mission in queries.AIR_TARGET_MISSION_TYPES:
-            self.start_air_targeting(records, mission)
-            return
-        self._apply_selected_air_mission(records, mission)
-
-    def _apply_selected_air_mission(self, records, mission):
-        count = 0
-        cancelled_orders = []
-        for unit, province in records:
-            if self._air_mission_unit_index(unit, province) is None:
-                continue
-            try:
-                order = self._air_mission_order(unit, province, mission)
-            except ValueError:
-                # Mixed groups skip unsupported defense choices or invalid bases.
-                # Keep those units' orders and reserved payment.
-                continue
-            had_order = bool(unit.get("order"))
-            result = unit_actions.apply_action(self.map_screen, unit["owner"], province, unit, order)
-            if mission == "NONE" and had_order:
-                cancelled_orders.append(result)
-            count += 1
-        self._play_order_sound("cancel_orders", cancelled_orders)
-        self.cancel_bombard_targeting(refresh=False)
-        self._finish_batch_command("Air mission", count)
-        if not count:
-            self.refresh_ui()
 
     @staticmethod
     def _fit_batch_button(button, width):
@@ -557,10 +470,6 @@ class Orders_Screen(UnitCommandControls, Screen):
         selected_records = self.map_screen.selected_unit_records()
         if self.target_province is not None:
             sidebar_info.prepare_unit_roster(self.map_screen, self.target_province)
-        self._air_range_records = [(unit, base)
-            for unit, base in selected_records if queries.is_air_unit(unit, context=self.map_screen)]
-        self._air_range_input_key = None
-        self._refresh_air_range_previews(self._air_range_hover_target)
         self.view_mode_buttons = view_mode_buttons.build(
             lambda mode: map_input.navigate_view_mode(self.map_screen, mode, origin=self))
         view_mode_buttons.sync_highlight(self.view_mode_buttons, self.map_screen.secondary_mode)
@@ -676,7 +585,7 @@ class Orders_Screen(UnitCommandControls, Screen):
                     ("Repair", "REPAIR", self.repair_selected_units),
                     ("Upgrade", "UPGRADE", self.upgrade_selected_units),
                 )
-                batch_count = len(batch_actions) + 1  # Includes Set Mission.
+                batch_count = len(batch_actions)
                 batch_width = ((self.PANEL_WIDTH - 2 * PANEL_INSET
                                 - (batch_count - 1) * TOP_BTN_GAP_X) // batch_count)
                 batch_x = self.PANEL_X + PANEL_INSET
@@ -713,16 +622,6 @@ class Orders_Screen(UnitCommandControls, Screen):
                         f"{label} every eligible selected unit, replacing its current order.")
                     self.elements.append(button)
                     batch_x = button.rect.right + TOP_BTN_GAP_X
-                mission_records = self._batch_command_candidates("MISSION", selected_records)
-                mission_count = len(mission_records)
-                mission_label = f"Set Mission ({mission_count})"
-                mission_button = Button(batch_x, PANEL_Y + BATCH_BTN_ROW_OFFSET_Y,
-                    "orders_header_button", "blue", mission_label,
-                    self.open_selected_air_mission_select, font_preset="tiny")
-                self._fit_batch_button(mission_button, batch_width)
-                mission_button.apply_state(enabled=bool(mission_count))
-                mission_button.help_text = "Choose a mission for selected aircraft. No mission cancels their orders."
-                self.elements.append(mission_button)
 
         tiny_font = fonts.get("tiny")
         for display_index, (row_key, unit, province, index) in enumerate(rows):
@@ -824,23 +723,16 @@ class Orders_Screen(UnitCommandControls, Screen):
         lines.extend(self._unit_portrait_stat_lines(unit, province, nations, library))
         if is_own and (order_summary := self._row_order_summaries.get(row_key)):
             lines.append(order_summary[0])
-        for member in unit.get("air_cargo", ()):
-            kind = queries.get_unit_display_name(member["type"], library, context=map_screen)
-            name = member.get("custom_name") or kind
-            lines.append(f"Cargo: {name}")
-            if name != kind:
-                lines.append(kind)
-            lines.extend(self._unit_portrait_stat_lines(member, province, nations, library, embarked=True))
         return lines
 
-    def _unit_portrait_stat_lines(self, unit, province, nations, library, *, embarked=False):
-        active = not embarked and queries.is_province_in_active_combat(province, nations)
+    def _unit_portrait_stat_lines(self, unit, province, nations, library):
+        active = queries.is_province_in_active_combat(province, nations)
         stats = sidebar_info.unit_roster_row(unit, province, nations, active, library=library)
         hp, max_hp = self._unit_row_health(unit)
         lines = [f"HP {hp:,.0f} / {max_hp:,.0f}"]
         number = queries.format_number
         defense = number(stats["defense"])
-        if stats["fort"] and not embarked:
+        if stats["fort"]:
             defense += f" + {number(stats['fort'])}"
         lines.append(f"Attack {number(stats['attack'])} | Defense {defense} | Speed {number(stats['speed'])}")
         if stats["bombard"] is not None:

@@ -84,11 +84,7 @@ class _UnitRenderIndex:
             occupied.append(province)
             records.extend((unit, province) for unit in units)
             for unit in units:
-                stack_key = queries.unit_map_stack_key(unit)
-                if (stack_key[0] == "AIR" and player_country is not None
-                        and not queries.can_view_unit_orders(unit, player_country, viewing_ai_moves)):
-                    stack_key = ("AIR", "NONE")
-                self.stack_keys[id(unit)] = stack_key
+                self.stack_keys[id(unit)] = queries.unit_map_stack_key(unit)
             view_units = tuple(unit for unit in units
                                if queries.unit_matches_view_filter(unit, view_filter))
             self.view_units_by_province[id(province)] = view_units
@@ -1166,7 +1162,6 @@ ARMY_EMBLEM_MIN_SIZE = 14
 ARMY_EMBLEM_MAX_SIZE = 32
 ARMY_EMBLEM_HEIGHT_RATIO = 0.8
 ARMY_EMBLEM_GAP = 6
-AIR_MISSION_GAP = 5
 ARMY_GROUP_ICON_MAX_ZOOM = 2.0
 ARMY_GROUP_TRANSITION_SECONDS = 0.1
 # Compact markers must read as a formation rather than an ordinary division.
@@ -1191,44 +1186,12 @@ def unit_box_size(map_screen):
     return scaled_w, scaled_h, display_scale
 
 
-def _compact_stack_key(stack_key):
-    """Combine missions within each compact domain marker."""
-    return stack_key[0], None
-
-
-def _split_display_records(records, unit_index, include_missions=True):
-    """Partition cached records by domain, with missions in detailed views."""
+def _split_display_records(records, unit_index):
+    """Partition cached records by domain."""
     groups = {}
     for unit, province in records:
-        key = unit_index.stack_keys[id(unit)]
-        if not include_missions:
-            key = _compact_stack_key(key)
-        groups.setdefault(key, []).append((unit, province))
+        groups.setdefault(unit_index.stack_keys[id(unit)], []).append((unit, province))
     return groups.items()
-
-
-def _mission_icon(stack_key):
-    domain, mission = stack_key
-    return c.AIR_MISSION_ICONS[mission] if domain == "AIR" and mission != "NONE" else None
-
-
-def _draw_air_mission(surface, box_rect, icon_name, alpha=255):
-    """Draw a transparent mission image with the same size rule as army emblems."""
-    if icon_name is None:
-        return
-    size = _army_emblem_size(box_rect.height)
-    icon = symbol_loader.get_symbol(icon_name, 1, style="classic", fit_size=(size, size))
-    def build():
-        badge = pygame.Surface((size, size), pygame.SRCALPHA)
-        if icon is not None:
-            badge.blit(icon, icon.get_rect(center=badge.get_rect().center))
-        return badge
-    badge = _cache_box(("air-mission", icon_name, size, icon), build)
-    if alpha < 255:
-        badge = badge.copy()
-        badge.set_alpha(alpha)
-    rect = badge.get_rect(midleft=(box_rect.right + AIR_MISSION_GAP, box_rect.centery))
-    surface.blit(badge, rect)
 
 
 def _space_compact_groups(groups):
@@ -1586,7 +1549,7 @@ def compact_army_groups(map_screen, combat_unit_ids):
         # A partial selection remains visible and controllable, but it must
         # not displace the marker. Its center and fallback art describe all
         # matching members; only unselected ones are hidden by the marker.
-        for stack_key, domain_records in _split_display_records(records, unit_index, include_missions=False):
+        for stack_key, domain_records in _split_display_records(records, unit_index):
             units = [unit for unit, _province in domain_records if not is_selected(unit)]
             if not units:
                 continue
@@ -1681,7 +1644,7 @@ def compact_area_unit_groups(map_screen, combat_unit_ids, organized_unit_object_
             owner = unit.get("owner")
             if not isinstance(owner, str):
                 continue
-            stack_key = _compact_stack_key(unit_index.stack_keys[id(unit)])
+            stack_key = unit_index.stack_keys[id(unit)]
             records_by_owner.setdefault((owner, stack_key), []).append((unit, province))
 
     for (owner, stack_key), records in records_by_owner.items():
@@ -1819,7 +1782,7 @@ def army_group_presentation(map_screen, desired_groups, combat_unit_ids):
                          "center": group["center"], "icon": group["icon"],
                          "province": group["province"], "started_at": now}
                 states[army_id] = state
-        state["stack_key"] = _compact_stack_key(unit_index.stack_keys[unit_ids[0]])
+        state["stack_key"] = unit_index.stack_keys[unit_ids[0]]
         state["screen_offset"] = group.get("screen_offset", (0, 0))
         suppressed_unit_ids.update(unit_ids)
         if state["phase"] == "compress":
@@ -1872,7 +1835,7 @@ def army_group_presentation(map_screen, desired_groups, combat_unit_ids):
             continue
         records = [live_records[unit_id] for unit_id in state["unit_ids"]
                    if unit_id in live_records and unit_id not in desired_unit_ids
-                   and _compact_stack_key(unit_index.stack_keys[unit_id]) == state["stack_key"]]
+                   and unit_index.stack_keys[unit_id] == state["stack_key"]]
         if not records or any(id(unit) in combat_unit_ids for unit, _province in records):
             del states[army_id]
             continue
@@ -2008,7 +1971,6 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
         return
 
     scaled_w, scaled_h, display_scale = unit_box_size(map_screen)
-    compact = uses_compact_army_icons(map_screen)
 
     if is_partial:
         final_surf = unknown_box((scaled_w, scaled_h))
@@ -2045,7 +2007,7 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
     split_stacks = []
     for owner, army, stack_units in unit_stacks:
         for _key, records in _split_display_records(((unit, province) for unit in stack_units),
-                                                    unit_index, include_missions=not compact):
+                                                    unit_index):
             selected_units = [unit for unit, _province in records if is_selected(unit)]
             unselected_units = [unit for unit, _province in records if not is_selected(unit)]
             if selected_units:
@@ -2055,9 +2017,7 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
     unit_stacks = split_stacks
 
     gap = max(2, int(4 * display_scale)) # Spacing between stacked boxes
-    row_height = max(scaled_h, _army_emblem_size(scaled_h)) if not compact and any(
-        _mission_icon(unit_index.stack_keys[id(members[0])])
-        for _owner, _army, members in unit_stacks) else scaled_h
+    row_height = scaled_h
 
     # 2. Calculate the vertical offset to perfectly center the entire stack over the province
     total_boxes = len(unit_stacks)
@@ -2103,10 +2063,6 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
                 surface, owner_units, owner, map_screen.session.player_country,
                 map_screen.world.nation_data, rect, scaled_w, army=army)
             draw_army_emblem(surface, army, rect, indicator_left, scaled_h)
-
-        if not compact:
-            _draw_air_mission(surface, rect,
-                              _mission_icon(unit_index.stack_keys[id(best_unit)]), alpha)
 
         # Only visible, rendered owner stacks publish a hitbox.  The event
         # layer additionally checks authority before selecting, but never

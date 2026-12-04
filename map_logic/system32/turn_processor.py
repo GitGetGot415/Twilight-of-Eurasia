@@ -17,7 +17,6 @@ import data.constants as c
 from data import queries
 
 from map_logic.diplomacy import faction_records
-from map_logic.system32 import air_processor
 
 
 def _reset_ai_progress(session_state, ai_total):
@@ -233,7 +232,7 @@ def snapshot_history(context):
     world_state.history[turn_idx] = snapshot
 
 async def _resolve_day(context, new_turn):
-    """Phase 2: the date, maintenance, air missions and bombardment, and on a
+    """Phase 2: the date, maintenance and bombardment, and on a
     new turn deployments and the economy (no map refreshes). Movement and
     battles run hourly (run_hour).
 
@@ -244,9 +243,6 @@ async def _resolve_day(context, new_turn):
     session_state = session_for(context)
     print("\n--- [PHASE 2] TURN RESOLUTION START ---")
     
-    recovering_units = [unit for province in world_state.map_data.values()
-                        for unit in queries.units_with_air_cargo(province.get("units", []))
-                        if queries.unit_is_air_drop_recovering(unit)]
     # Snapshot original owners for capture logic
     for prov in world_state.map_data.values():
         prov["_turn_start_owner"] = prov.get("owner", "Unclaimed")
@@ -272,7 +268,6 @@ async def _resolve_day(context, new_turn):
         economy_processor.process_queues(context)
         await asyncio.sleep(0)
 
-    air_processor.process_air_orders(context)
     combat_processor.process_bombardments(context)
     combat_processor.check_for_post_combat_captures(context)
     await asyncio.sleep(0)
@@ -302,7 +297,6 @@ async def _resolve_day(context, new_turn):
     # set of live units.  Armies are organizational metadata, so prune their
     # membership only after authoritative turn resolution has settled.
     queries.normalize_armies(world_state.nation_data, world_state.map_data)
-    queries.finish_air_drop_recovery_turn(recovering_units)
     # Each day idle army members walk back to their target area, and armies
     # with a front take their places along it and go on with their offensives.
     queued_target_returns = queries.queue_idle_army_defense_orders(context)

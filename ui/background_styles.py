@@ -65,7 +65,6 @@ PRODUCTION_PANEL_STYLES = {
     "infantry": {"color": (30, 60, 30), "gradient_strength": 0.0},
     "tank": {"color": (20, 45, 20), "gradient_strength": 0.0},
     "navy": {"color": (30, 30, 60), "gradient_strength": 0.0},
-    "air": {"color": (60, 30, 30), "gradient_strength": 0.0},
     "custom": {"color": (60, 55, 20), "gradient_strength": 0.0},
     "stats": {"color": (40, 40, 40), "gradient_strength": 0.0},
 }

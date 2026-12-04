@@ -32,8 +32,6 @@ def place_units(context, province, country, unit_type, quantity=1, *, before_cha
     library = queries.get_unit_library(context)
     if unit_type not in library:
         raise ValueError("This unit's family is disabled in the map's defaults.")
-    if queries.is_water_province(province) and queries.is_air_unit({"type": unit_type}, context=context):
-        raise ValueError("Aircraft need a land base.")
     units = [queries.create_unit_dict(unit_type, country, library, world.nation_data) for _ in range(quantity)]
     if units and before_change:
         before_change()
@@ -76,8 +74,6 @@ def apply_battle_orders(context, country_id, province, changes, *, authority="pl
             raise ValueError("You cannot command that unit.")
         if not any(current is unit for current in province.get("units", [])):
             raise ValueError("The unit is no longer in that province.")
-        if queries.unit_is_air_drop_recovering(unit):
-            raise ValueError("Recovering units cannot receive battle orders.")
         if not isinstance(reserve, bool):
             raise ValueError("Invalid reserve choice.")
         validate_battle_choices(context, unit, "RESERVE" if reserve else None, target)
@@ -239,11 +235,6 @@ def maintenance_order(context, country_id, province, unit, kind, *, combat_cache
         raise ValueError("Convert: unavailable in combat")
     water = queries.is_water_province(province)
     coastal = province.get("is_coastal", False)
-    if conversion := queries.air_conversion_order(unit, context=context):
-        if water or (queries.is_air_unit(unit, context=context) and not coastal):
-            raise ValueError("Aircraft Convoy conversion requires a coast; unloading requires land")
-        return conversion
-
     if source.startswith("Convoy"):
         if water:
             raise ValueError("Convert: convoy needs land")
@@ -263,9 +254,6 @@ def maintenance_order(context, country_id, province, unit, kind, *, combat_cache
 def canonical_order(context, country_id, province, unit, order):
     """Validate and normalize a unit order."""
     world_state = world_for(context)
-    if queries.unit_is_air_drop_recovering(unit):
-        queries.validate_air_drop_recovery_draft(unit, {"order": order})
-        return copy.deepcopy(unit["order"])
     if order is not None and not isinstance(order, dict):
         raise ValueError("Invalid unit order.")
     if order is None or order == {}:
@@ -273,8 +261,6 @@ def canonical_order(context, country_id, province, unit, order):
     kind = order.get("type")
     if not isinstance(kind, str):
         raise ValueError("Invalid unit order type.")
-    if kind in queries.AIR_ORDER_TYPES:
-        return queries.canonical_air_order(context, unit, province, order)
     if kind == "MOVE":
         path = order.get("path", [])
         if (not isinstance(path, list) or len(path) > queries.MAX_UNIT_ORDER_PATH
@@ -290,8 +276,6 @@ def canonical_order(context, country_id, province, unit, order):
             previous = destination
         return {"type": "MOVE", "path": list(path)}
     if kind == "BOMBARD":
-        if queries.is_air_unit(unit, context=context):
-            raise ValueError("Aircraft must use a supported air mission.")
         target = queries.province_for_order(context, order.get("target_id"))
         unit_type = unit.get("type", "")
         if (queries.is_water_province(province)
@@ -303,8 +287,6 @@ def canonical_order(context, country_id, province, unit, order):
             raise ValueError("Bombardment target is out of range.")
         return {"type": "BOMBARD", "target_id": target["id"]}
     if kind == "DISBAND":
-        if unit.get("air_cargo"):
-            raise ValueError("Release cargo before disbanding its carrier.")
         return {"type": "DISBAND", "turns_left": 1}
     if kind in ("REPAIR", "UPGRADE", "CONVERT"):
         proposed = maintenance_order(context, country_id, province, unit, kind)

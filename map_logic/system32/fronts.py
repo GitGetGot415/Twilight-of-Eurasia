@@ -81,8 +81,7 @@ def is_division(context, unit):
     """Whether a unit is a land division a front can place: alive, on its feet,
     and not busy with an order that keeps it where it is."""
     order = unit.get("order")
-    return not (unit.get("health", 0) <= 0 or queries.unit_is_air_drop_recovering(unit)
-                or queries.is_air_unit(unit, context=context)
+    return not (unit.get("health", 0) <= 0
                 or queries.is_naval_unit(unit.get("type", ""), context=context)
                 or queries.unit_movement_speed(unit) <= 0
                 or (isinstance(order, dict) and order.get("type") in c.ORDERS_BLOCKING_MOVEMENT))
@@ -221,7 +220,7 @@ def _hold(context, world_state, index, country, divisions, front, shares):
     for unit, province in unplaced:
         wanted = [province_id for province_id in sorted(room) if room[province_id] > 0]
         if unit.get("type", "").startswith("Convoy") or queries.is_in_transport(unit):
-            # Transported units follow the convoy and air-transport rules.
+            # Transported units follow the convoy rules.
             paths = queries.find_unit_move_paths_to_destinations(
                 unit, province, wanted, world_state.id_to_province, nation_data, context=context)
         else:

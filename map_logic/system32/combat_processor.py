@@ -56,8 +56,6 @@ def process_bombardments(context):
 
     for province in world_state.map_data.values():
         for unit in province.get("units", []):
-            if queries.is_air_unit(unit, context=context):
-                continue
             order = unit.get("order")
             if not isinstance(order, dict) or order.get("type") != "BOMBARD":
                 continue
@@ -176,8 +174,6 @@ def process_combat(context, provinces, scale=1.0):
         fought = True
         is_land = not queries.is_water_province(province)
 
-        queries.prepare_aircraft_for_ground_combat(units, world_state.nation_data, on_land=is_land, context=context)
-
         battle = combat_rules.build_battle(
             [units], world_state.nation_data, terrain=province.get("terrain"), tiles=(province,))
         fighters = set(battle.engaged)
@@ -242,9 +238,7 @@ def check_for_post_combat_captures(context):
         if current_owner == turn_start_owner and all(
                 queries.get_unit_combat_owner(unit) == current_owner for unit in province["units"]):
             continue
-        units = [unit for unit in province.get("units", []) if not queries.is_air_unit(unit, context=context)]
-        if not units:
-            continue
+        units = province["units"]
 
         # Get a list of unique owners of units currently in the tile
         unit_owners = list(set(queries.get_unit_combat_owner(u) for u in units))

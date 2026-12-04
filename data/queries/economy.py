@@ -9,8 +9,7 @@ from data.queries.combat_state import is_province_in_active_combat
 from data.queries.content import get_category_setting
 from data.queries.geometry import is_water_province
 from data.queries.tech import get_exact_year, get_normal_research_progress, get_unmodified_research_points
-from data.queries.unit_info import (base_item_name_from_text, get_base_item_name, is_naval_unit,
-                                   units_with_air_cargo)
+from data.queries.unit_info import base_item_name_from_text, get_base_item_name, is_naval_unit
 from data import queries
 
 
@@ -261,7 +260,6 @@ def get_administrative_turns(order_type, scenario_settings=None):
 
 CONVERSION_ACTIONS = {
     "TRUCK_SHIP": ("Truck / Ship Conversion", "TRUCK_CONVERT_TURNS"),
-    "AIR_DROP_RECOVERY": ("Air Drop Recovery", "AIR_DROP_RECOVERY_TURNS"),
 }
 
 
@@ -277,7 +275,7 @@ def get_conversion_turns(action, scenario_settings=None):
 
 
 def truck_ship_conversion_order(unit, scenario_settings=None, *, context=None):
-    """Use one timer for both directions. Aircraft and Convoys have separate rules."""
+    """Use one timer for both directions. Convoys have separate rules."""
     source = unit.get("type", "")
     if source.startswith("Truck"):
         target = "Ship"
@@ -972,7 +970,7 @@ def calculate_all_economies(map_data, nation_data, *, context=None, only=None):
         if owner in econ_data and owner not in c.UNPLAYABLE_NATIONS:
             _add_province_income(econ_data[owner]["breakdown"], production.breakdown(province))
 
-        for unit in units_with_air_cargo(province.get("units", [])):
+        for unit in province.get("units", []):
             owner = unit.get("owner")
             if owner in econ_data:
                 for resource, amount in get_live_unit_upkeep(unit, unit_library, nation_data).items():

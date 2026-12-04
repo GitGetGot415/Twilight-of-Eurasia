@@ -185,7 +185,6 @@ class Controller:
             # Map controls fit these native-size sources to their button bounds.
             "naval": symbol_loader.get_symbol("Naval", 2),
             "land": symbol_loader.get_symbol("Land", 2),
-            "air": symbol_loader.get_symbol("Air", 2),
             "all": symbol_loader.get_symbol("All", 2),
             "unit": symbol_loader.get_symbol("Infantry", 2),
             "industry": symbol_loader.get_symbol("Factory", 2),

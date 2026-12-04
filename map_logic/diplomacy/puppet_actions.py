@@ -298,12 +298,6 @@ def finalize_spectator_country_removal(context, country, annexer=None):
                 if annexer is None:
                     continue
                 queries.set_unit_owner(unit, annexer, context=context)
-            if "air_cargo" in unit:
-                unit["air_cargo"] = [cargo for cargo in unit["air_cargo"]
-                                      if annexer is not None or cargo.get("owner") != country]
-            for member in queries.units_with_air_cargo([unit]):
-                if member.get("owner") == country and annexer is not None:
-                    queries.set_unit_owner(member, annexer, context=context)
             survivors.append(unit)
         province["units"] = survivors
         for field in ("unit_queue", "building_queue", "orders"):
