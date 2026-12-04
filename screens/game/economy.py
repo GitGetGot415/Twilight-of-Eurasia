@@ -259,6 +259,9 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         return province, building, error
 
     def handle_events(self, events):
+        if self.live_content_busy:
+            super().handle_events(events)
+            return
         for event in events:
             if self.done:
                 return
@@ -266,6 +269,12 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
                     and self.handle_list_scroll(event, speed=QUEUE_ROW_HEIGHT)):
                 continue
             super().handle_events([event])
+
+    def refresh_live_contents(self):
+        if self.country_id in self.map_screen.world.nation_data:
+            self.refresh_economy_preview()
+        self.placement_preview = None
+        self.refresh_ui()
 
     def place_at(self, position):
         province, building, error = self.placement_target(position)
@@ -366,6 +375,8 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
 
     def draw(self, surface):
         super().draw(surface)
+        if self.live_content_busy:
+            return
         if self.econ_cache is None or not pygame.mouse.get_focused():
             return
         pos = pygame.mouse.get_pos()

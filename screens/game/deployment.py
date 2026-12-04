@@ -129,6 +129,9 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
                                    feedback=f"Training: {name}")
 
     def handle_events(self, events):
+        if self.live_content_busy:
+            super().handle_events(events)
+            return
         for event in events:
             if self.done:
                 return
@@ -171,6 +174,8 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
 
     def draw(self, surface):
         super().draw(surface)
+        if self.live_content_busy:
+            return
         position = pygame.mouse.get_pos()
         if self.placement_item and pygame.mouse.get_focused() and self.over_map(position):
             _, error = self.target_at(position)

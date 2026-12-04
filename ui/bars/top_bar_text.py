@@ -41,6 +41,26 @@ def date_rect():
     return pygame.Rect(SPEED_UP_X - CLOCK_GAP - width, DATE_BOX_Y, width, DATE_BOX_HEIGHT)
 
 
+def clock_buttons(map_screen):
+    return map_screen.btn_speed_down, map_screen.btn_clock, map_screen.btn_speed_up
+
+
+def clock_rect(map_screen):
+    slower, _, faster = clock_buttons(map_screen)
+    return pygame.Rect(slower.rect.left, 0, faster.rect.right - slower.rect.left, c.TOP_UI_HEIGHT)
+
+
+def draw_clock(map_screen, surface):
+    """Draw the live clock over a panel or a cached frame."""
+    clip = surface.get_clip()
+    surface.set_clip(clip.clip(clock_rect(map_screen)))
+    ui_bars.draw_top_bar(surface, map_screen.top_bar_rect)
+    draw_top_text(map_screen, surface)
+    for button in clock_buttons(map_screen):
+        button.draw(surface)
+    surface.set_clip(clip)
+
+
 def draw_top_text(map_screen, surface):
     """Draws the date and the clock speed pips at the right of the top bar."""
     rect = date_rect()

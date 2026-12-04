@@ -790,6 +790,7 @@ class Map(StateAccess, Screen):
         refresh_map redraws just those parts."""
         self.invalidate_unit_presentation()
         if changed_provinces:
+            self._economy_revision += 1
             self.rebuild_map_layers_after_day()
         else:
             self.rebuild_map_layers("fog")

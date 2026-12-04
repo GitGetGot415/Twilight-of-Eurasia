@@ -1185,7 +1185,8 @@ class Research_Screen(DockedPanelScreen):
             self.scroll_x = max(self.min_scroll_x, min(self.scroll_x, self.max_scroll_x))
 
     def additional_draw(self, surface):
-        if not self.map_screen: return
+        if not self.map_screen or (not self.picking_node and self.subject not in self.map_screen.world.nation_data):
+            return
         
         if self.header_output_rect is not None:
             surface.blit(self.header_output_surface, self.header_output_rect)

@@ -132,8 +132,7 @@ class Production_Screen(CountryIndustryPanel):
         self.tech_tree = queries.get_tech_tree(self.map_screen)
         self.infantry_groups, self.tank_groups, self.navy_groups = queries.get_ordered_unit_groups(
             self.unit_library, context=self.map_screen)
-        self.military_factories = (queries.get_country_industry(self.map_screen, self.country_id)["military"]
-                                   if self.country_id else 0)
+        self.refresh_factory_capacity()
         self.show_catalog = False
         self.scroll_y = 0
 
@@ -141,6 +140,14 @@ class Production_Screen(CountryIndustryPanel):
         self.infantry_mode = self.artillery_mode = "normal"
         self.custom_infantry_modes = {}
         self.custom_artillery_modes = {}
+
+    def refresh_factory_capacity(self):
+        self.military_factories = (queries.get_country_industry(self.map_screen, self.country_id)["military"]
+                                   if self.country_id else 0)
+
+    def refresh_live_contents(self):
+        self.refresh_factory_capacity()
+        self.refresh_ui()
 
     def toggle_catalog(self):
         self.show_catalog = not self.show_catalog

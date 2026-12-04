@@ -4,11 +4,12 @@ import math
 import pygame
 import data.constants as c
 from data import queries
-from ui.bars import ui_bars
+from ui.bars import top_bar_text, ui_bars
 
 from ui.information import feedback_text
 from ui.panels import dock, turn_progress
 from map_logic.diplomacy import actions
+from map_logic.system32.time_handler import HOURS_PER_DAY
 from ui.widgets.scroll_state import ScrollPaneOwner
 from ui.widgets import text_utils
 from ui.widgets.ui_elements import Button, TextField, make_back_button
@@ -946,13 +947,99 @@ class MapOverlayScreen(Screen):
         pass
 
 
-class DockedPanelScreen(Screen):
+class LiveMapScreen(Screen):
+    """Keep the campaign and its clock controls live while showing a game panel."""
+
+    dispatches_global_keys = True
+
+    def attach_live_map(self, map_screen):
+        self.map_screen = map_screen
+        self._live_frame = None
+        self._live_revision = map_screen._economy_revision
+        self._live_player = map_screen.session.player_country
+
+    def handle_pause_key(self):
+        self.map_screen.handle_pause_key()
+
+    def handle_speed_key(self, step):
+        self.map_screen.handle_speed_key(step)
+
+    @property
+    def live_content_busy(self):
+        session = self.map_screen.session
+        return session.day_running or session.world_busy
+
+    def cancel_pointer_input(self):
+        super().cancel_pointer_input()
+        for button in top_bar_text.clock_buttons(self.map_screen):
+            button.is_pressed = False
+
+    def handle_events(self, events):
+        clock_keys = {resolve_keybind(self, action) for action in ("PAUSE", "SPEED_UP", "SPEED_DOWN")}
+        for event in events:
+            if self.done:
+                break
+            if event.type == pygame.KEYDOWN and (not self.live_content_busy or event.key in clock_keys):
+                dispatch_global_keys(self, event)
+            if self._handle_clock_pointer(event):
+                continue
+            if not self.live_content_busy and not self.done:
+                self.handle_live_events([event])
+
+    def _handle_clock_pointer(self, event):
+        if event.type not in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
+            return False
+        buttons = top_bar_text.clock_buttons(self.map_screen)
+        pressed = event.type == pygame.MOUSEBUTTONUP and any(button.is_pressed for button in buttons)
+        for button in buttons:
+            button.handle_event(event)
+        return pressed or top_bar_text.clock_rect(self.map_screen).collidepoint(event.pos)
+
+    def handle_live_events(self, events):
+        super().handle_events(events)
+
+    def refresh_live_contents(self):
+        self.refresh_ui()
+
+    def update(self):
+        game_map = self.map_screen
+        was_busy = self.live_content_busy
+        game_map.update()
+        if (game_map.session.thread_error or game_map.session.ai_is_thinking
+                or game_map.session.player_country != self._live_player):
+            if not self.done:
+                self.go_to("MAP")
+        elif self.live_content_busy:
+            if not was_busy:
+                # Release panel gestures before the day can change their targets.
+                self.cancel_pointer_input()
+        elif self._live_revision != game_map._economy_revision:
+            self._live_revision = game_map._economy_revision
+            self.refresh_live_contents()
+
+    def draw_live(self, surface):
+        super().draw(surface)
+
+    def draw(self, surface):
+        if self.live_content_busy or self.map_screen.session.thread_error:
+            if self._live_frame is not None:
+                surface.blit(self._live_frame, (0, 0))
+        else:
+            self.draw_live(surface)
+            if self._live_frame is None:
+                self._live_frame = surface.copy()
+            elif self.map_screen.world.time_manager.hour == HOURS_PER_DAY - 1:
+                # The next clock step may hand the world to the day worker.
+                self._live_frame.blit(surface, (0, 0))
+        top_bar_text.draw_clock(self.map_screen, surface)
+
+
+class DockedPanelScreen(LiveMapScreen):
     """A menu panel docked on the left of the live map, as in HoI4.
 
     The map stays visible beside the panel, and the map's top bar and menu row
     stay on top and clickable: another menu button opens its panel in place of
-    this one, and this panel's own button closes it. The game clock does not
-    run while a panel is open, so the clock buttons are not shown.
+    this one, and this panel's own button closes it. The clock keeps running.
 
     A subclass sets PANEL_WIDTH, STATE (its name in main.Controller.states),
     MENU_BUTTON (the map's attribute for its menu-row button) and PANEL_TITLE,
@@ -976,7 +1063,7 @@ class DockedPanelScreen(Screen):
 
     def open_panel(self, map_screen):
         """The panel replaces the map's own docked panel, as HoI4 shows one at a time."""
-        self.map_screen = map_screen
+        self.attach_live_map(map_screen)
         map_screen.deselect_province(feedback=False)
         map_screen.system_menu_open = False
         map_screen.hovered_province = map_screen.hover_glow_surf = map_screen.last_hovered_id = None
@@ -1002,7 +1089,7 @@ class DockedPanelScreen(Screen):
     def own_menu_button(self):
         return getattr(self.map_screen, self.MENU_BUTTON) if self.MENU_BUTTON else None
 
-    def handle_events(self, events):
+    def handle_live_events(self, events):
         map_screen = self.map_screen
         for event in events:
             pos = getattr(event, "pos", None)
@@ -1023,7 +1110,8 @@ class DockedPanelScreen(Screen):
                     self.go_to(target)
                     return
                 # This panel's own button closes it; its alert leaves it open.
-                if self.own_menu_button().rect.collidepoint(pos):
+                own = self.own_menu_button()
+                if own is not None and pos is not None and own.rect.collidepoint(pos):
                     self.go_to("MAP")
                     return
             if (map_screen.selected_province, map_screen.dock_own_country) != before:
@@ -1040,12 +1128,6 @@ class DockedPanelScreen(Screen):
             for el in self.elements:
                 el.handle_event(event)
             self.additional_events(event)
-
-    def update(self):
-        self.map_screen.camera.update(self.map_screen, c.SCREEN_HEIGHT)
-        if self.map_screen.session.ai_is_thinking and not self.done:
-            # Multi-Turn runs on the map, which shows its progress.
-            self.go_to("MAP")
 
     def draw_background(self, surface):
         """The map with its top bar, the menu row, then the panel's frame and header."""
@@ -1072,7 +1154,7 @@ class DockedPanelScreen(Screen):
                          (self.panel_rect.x + self.PAD,
                           dock.TAB_Y + (dock.CLOSE_SIZE[1] - font.get_height()) // 2))
 
-    def draw(self, surface):
+    def draw_live(self, surface):
         from screens.game import map_buttons
 
         self.draw_background(surface)

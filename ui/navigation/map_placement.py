@@ -19,7 +19,8 @@ class MapPlacement:
             if self.done:
                 return
             super().handle_events([event])
-            if not self.done and event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
+            if (not self.done and not self.live_content_busy
+                    and event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP)):
                 self.handle_map_pointer(event)
 
     def handle_map_pointer(self, event):

@@ -221,7 +221,7 @@ class Puppets_Screen(DockedPanelScreen):
             self.elements.append(button)
 
     def _prepare_resource_totals(self):
-        # The modal pauses map processing. Selection, slider input, and return from release invalidate this cache.
+        # Selection, slider input, and live economy changes invalidate this cache.
         if self._projection is None:
             self._projection = queries.get_economy_projections(
                 self.selected_subject, self.map_screen.world.map_data, self.map_screen.world.nation_data, context=self.map_screen)
@@ -291,6 +291,10 @@ class Puppets_Screen(DockedPanelScreen):
         if event.type == pygame.MOUSEWHEEL and not self.list_rect.collidepoint(pygame.mouse.get_pos()):
             return
         self.handle_list_scroll(event, content=True)
+
+    def refresh_live_contents(self):
+        self._projection = None
+        self.refresh_ui()
 
     def additional_draw(self, surface):
         if self.master_label:

@@ -7,7 +7,7 @@ from data import queries
 from map_logic import focus_rules, focus_trees
 from ui.dialogs import pickers
 from ui.navigation import screen_runner
-from ui.navigation.screen import Screen
+from ui.navigation.screen import LiveMapScreen
 from ui.rendering.font_manager import fonts
 from ui.widgets import ui_elements
 from ui.widgets.text_utils import render_inline_text, wrap_text
@@ -100,16 +100,17 @@ def _open_country_tree(map_screen, country_id):
     map_screen.change_state("FOCUS_TREE")
 
 
-class FocusTreeScreen(Screen):
+class FocusTreeScreen(LiveMapScreen):
     back_state = "MAP"
     bg_color = (20, 24, 39)
+    title_y = c.TOP_UI_HEIGHT + 2
 
     def on_enter(self, app, previous):
         map_screen = app.states["MAP"]
         self.open_board(map_screen, map_screen.viewing_focus_country or map_screen.session.player_country)
 
     def open_board(self, map_screen, country_id):
-        self.map_screen = map_screen
+        self.attach_live_map(map_screen)
         self.country_id = country_id
         self.done = False
         self.next_state = None
@@ -136,7 +137,7 @@ class FocusTreeScreen(Screen):
     def can_select(self):
         session = self.map_screen.session
         return (self.country_id == session.player_country
-                and not session.ai_is_thinking and not session.selection_mode)
+                and not self.live_content_busy and not session.ai_is_thinking and not session.selection_mode)
 
     def board_data(self):
         world = self.map_screen.world

@@ -416,9 +416,13 @@ def _draw_map_bar(surface, rect, style_name):
                                 gradient_strength=style["gradient_strength"])
 
 
+def draw_top_bar(surface, rect):
+    _draw_map_bar(surface, rect, "top")
+
+
 def draw_ui_bars(map_screen, surface):
     # --- LAYER 4: UI BARS & HUD ---
-    _draw_map_bar(surface, map_screen.top_bar_rect, "top")
+    draw_top_bar(surface, map_screen.top_bar_rect)
     unit_view_rect = map_unit_view_bar_rect(map_screen)
     if unit_view_rect is not None:
         old_clip = surface.get_clip()
