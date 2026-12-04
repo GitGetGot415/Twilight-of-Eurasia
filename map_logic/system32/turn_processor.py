@@ -74,7 +74,12 @@ def _resolve_hour(context):
     for prov in world_state.owner_changes:
         prov["_turn_start_owner"] = prov.get("owner", "Unclaimed")
     world_state.owner_changes.clear()
-    return _hour_step(context)
+    changes = world_state.front_owner_changes = {}
+    try:
+        return _hour_step(context)
+    finally:
+        world_state.front_owner_changes = None
+        fronts.update_ownership(world_state, changes)
 
 
 async def run_rest_of_day(context):

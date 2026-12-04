@@ -8,6 +8,7 @@ from ui.rendering import map_utils, refresh_map
 
 from data import queries
 from map_logic.diplomacy import faction_records
+from map_logic.system32 import fronts
 
 
 def conquest_owner(context, province, new_owner):
@@ -38,6 +39,13 @@ def conquer_province(context, province, new_owner, *, refresh_visuals=True, chec
             province.setdefault("_turn_start_owner", old_owner)
             world_state.owner_changes.append(province)
         province["owner"] = new_owner
+        if old_owner != new_owner:
+            if world_state.front_owner_changes is None:
+                fronts.update_ownership(world_state, {province["id"]: old_owner})
+                if context.presentation_enabled and not session_state.world_busy:
+                    context._front_lines_cache = None
+            else:
+                world_state.front_owner_changes.setdefault(province["id"], old_owner)
         
         # --- BUGFIX: Clear coring progress on capture ---
         if "building_queue" in province:

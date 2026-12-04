@@ -33,6 +33,8 @@ class WorldState:
     # Provinces whose owner changed since the last hour began
     # (turn_processor.run_hour).
     owner_changes: list = field(default_factory=list)
+    # Original owners while hour resolution can still reverse a capture.
+    front_owner_changes: dict | None = None
     map_w: int = 0
     map_h: int = 0
 

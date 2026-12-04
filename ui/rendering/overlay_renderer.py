@@ -894,11 +894,11 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                     display_units = [unit for unit in visible_units
                                      if id(unit) not in compact_unit_object_ids]
                     units_by_alpha = {}
-                    target_area_picker_alpha = getattr(
-                        map_screen, "_target_area_unit_box_alpha", 255)
+                    order_editor = getattr(map_screen, "army_order_editor", None)
+                    editor_alpha = getattr(order_editor, "unit_box_alpha", 255)
                     for unit in display_units:
                         alpha = min(strategic_unit_alphas.get(id(unit), 255),
-                                    target_area_picker_alpha)
+                                    editor_alpha)
                         if alpha > 0:
                             units_by_alpha.setdefault(alpha, []).append(unit)
                     for alpha, alpha_units in units_by_alpha.items():
@@ -1913,10 +1913,9 @@ def draw_army_group_transition_units(map_screen, surface, transition_units):
 
 def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
                    units=None, units_are_visible=False, alpha=255):
-    # Target-area pickers make force boxes translucent so their tiles remain
-    # selectable underneath. The flag is transient and absent during ordinary
-    # map rendering.
-    alpha = min(alpha, getattr(map_screen, "_target_area_unit_box_alpha", 255))
+    # While editing an army's orders, keep the map legible under force boxes.
+    order_editor = getattr(map_screen, "army_order_editor", None)
+    alpha = min(alpha, getattr(order_editor, "unit_box_alpha", 255))
     # Unknown stacks have no knowable domain. Keep their question marks in
     # All view only so toggling filters cannot reveal a fogged force's type.
     if (is_partial and map_screen.unit_view_filter != "ALL"):

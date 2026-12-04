@@ -6,8 +6,7 @@ side-by-side pixels in two different province colors is a point of their
 shared border. Points are merged into CELL-pixel cells, so a border becomes one
 point per CELL pixels of its length.
 
-A line is drawn along the borders of many province pairs at once (a front runs
-along every border between two countries), so the points of all the pairs are
+A line can be drawn along the borders of many province pairs at once, so the points are
 chained into lines together, which carries a line on through the corners where
 three provinces meet. The lines for a set of pairs are kept until the set
 changes.
@@ -28,7 +27,7 @@ KEPT = 64
 
 
 class BorderSegments:
-    def __init__(self, id_map, province_colors):
+    def __init__(self, id_map, province_colors, loop_map):
         self.id_map = id_map
         self.pixels = province_pixels.for_id_map(id_map)
         gap = self.pixels.slot_count
@@ -45,8 +44,11 @@ class BorderSegments:
 
         codes = []
         # Pixel (x, y) against its right neighbour, then against the one below.
-        for first, second, dx, dy in ((slots[:-1, :], slots[1:, :], 1, 0),
-                                      (slots[:, :-1], slots[:, 1:], 0, 1)):
+        comparisons = [(slots[:-1, :], slots[1:, :], 1, 0),
+                       (slots[:, :-1], slots[:, 1:], 0, 1)]
+        if loop_map:
+            comparisons.append((slots[-1:, :], slots[:1, :], 0, 0))
+        for first, second, dx, dy in comparisons:
             xs, ys = np.nonzero((first != second) & (first != gap) & (second != gap))
             a = first[xs, ys].astype(np.int64)
             b = second[xs, ys].astype(np.int64)
@@ -58,6 +60,7 @@ class BorderSegments:
         #: Sorted (pair, cell) codes: one pair's cells sit side by side.
         self.codes = codes
         self.kept = {}
+        self.edge_lines = {}
 
     def _points(self, pair):
         start = np.searchsorted(self.codes, pair * self.cells)
@@ -65,6 +68,15 @@ class BorderSegments:
         cell = self.codes[start:end] % self.cells
         return np.stack(((cell % self.columns) * CELL + CELL / 2,
                          (cell // self.columns) * CELL + CELL / 2), axis=1).astype(float)
+
+    def edge(self, first, second):
+        """Cache one province edge for map picking and endpoint handles."""
+        key = first, second
+        if key not in self.edge_lines:
+            a, b = self.pixels.slot_for(first), self.pixels.slot_for(second)
+            self.edge_lines[key] = (_chain(self._points(min(a, b) * int(self.slot_count) + max(a, b)))
+                                    if a is not None and b is not None and a != b else [])
+        return self.edge_lines[key]
 
     def lines(self, color_pairs):
         """The lines (each an (n, 2) float array of map points) along the
@@ -112,5 +124,5 @@ def for_map(map_screen):
     """The BorderSegments of the map's id map, built on first use."""
     global _CACHED
     if _CACHED is None or _CACHED.id_map is not map_screen.id_map:
-        _CACHED = BorderSegments(map_screen.id_map, map_screen.world.map_data)
+        _CACHED = BorderSegments(map_screen.id_map, map_screen.world.map_data, map_screen.world.loop_map)
     return _CACHED

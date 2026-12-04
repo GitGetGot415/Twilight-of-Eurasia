@@ -159,6 +159,17 @@ def normalize_army_defense_area(province_ids, valid_ids):
     return normalized
 
 
+def _normalize_front_edges(edges, valid_ids):
+    """Return unique [friendly province, opposing province] pairs for a custom front."""
+    pairs = set()
+    for edge in edges:
+        if (isinstance(edge, (list, tuple)) and len(edge) == 2
+                and all(type(province_id) is int and province_id in valid_ids for province_id in edge)
+                and edge[0] != edge[1]):
+            pairs.add(tuple(edge))
+    return [list(edge) for edge in sorted(pairs)]
+
+
 def normalize_armies(nation_data, map_data):
     """Repair persistent army rosters against the current owned-unit state.
 
@@ -224,6 +235,8 @@ def normalize_armies(nation_data, map_data):
                 # An AI sea trip (map_logic/ai/ai_armies.py).
                 "invasion": raw.get("invasion") if isinstance(raw.get("invasion"), dict) else None,
             }
+            if isinstance(raw.get("front_edges"), list):
+                army["front_edges"] = _normalize_front_edges(raw["front_edges"], valid_ids) if front else []
             general_id = raw.get("general_id")
             if (isinstance(general_id, str) and isinstance(generals.get(general_id), str)
                     and general_id not in assigned_generals):
@@ -461,19 +474,22 @@ def set_army_defense_area(country_id, army_id, province_ids, nation_data, map_da
     army["defense_area"] = normalize_army_defense_area(province_ids, map_province_ids(map_data))
     if army["defense_area"]:
         army["front"], army["offensive"] = None, []
+        army.pop("front_edges", None)
     return army
 
 
-def set_army_front(country_id, army_id, enemy, nation_data, map_data):
-    """Give an army a front against another country (or none, with None).
-
-    Clears its target area and its offensive. Returns the army record, or
-    None when the army or the country is not there.
-    """
+def set_army_front(country_id, army_id, enemy, nation_data, map_data, *, edges=None):
+    """Set a whole border, a custom stretch, or clear the front with enemy=None."""
     army = _editable_army(country_id, army_id, nation_data, map_data)
     if army is None or (enemy is not None and (enemy not in nation_data or enemy == country_id)):
         return None
-    army["front"], army["offensive"] = enemy, []
+    if enemy is None or enemy != army.get("front"):
+        army["offensive"] = []
+    army["front"] = enemy
+    if enemy is not None and edges is not None:
+        army["front_edges"] = _normalize_front_edges(edges, map_province_ids(map_data))
+    else:
+        army.pop("front_edges", None)
     if enemy is not None:
         army["defense_area"] = []
     return army

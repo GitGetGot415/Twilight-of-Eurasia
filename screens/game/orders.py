@@ -157,8 +157,20 @@ class Orders_Screen(UnitCommandControls, Screen):
 
     def exit_screen(self):
         if self.map_screen:
+            army_panel.cancel_order_editor(self.map_screen)
             self.map_screen.army_panel_visible_in_orders = False
         super().exit_screen()
+
+    def go_to(self, state):
+        if self.map_screen:
+            army_panel.cancel_order_editor(self.map_screen)
+        super().go_to(state)
+
+    def handle_back_key(self):
+        if self.map_screen and army_panel.cancel_order_editor(self.map_screen):
+            sound_effects.play_ui_sound("back")
+            return
+        super().handle_back_key()
 
     def _secondary_row_at(self, position):
         return next((element for element in self.elements

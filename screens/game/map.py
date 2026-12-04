@@ -87,6 +87,7 @@ class Map(StateAccess, Screen):
     strategic_unit_fade_states = None
     army_custom_symbol_state = None
     army_panel_visible_in_orders = False
+    army_order_editor = None
     _front_lines_cache = None
     _army_bar_right_click_active = False
     sidebar_scroll_max = 0
@@ -657,6 +658,7 @@ class Map(StateAccess, Screen):
 
     # --- Screen Transitions ---
     def change_state(self, next_state):
+        army_panel.cancel_order_editor(self)
         self.next_state, self.done = next_state, True
 
     def change_state_if_owned(self, next_state, requires_land=False):
@@ -910,6 +912,8 @@ class Map(StateAccess, Screen):
 
     def cancel_pointer_input(self):
         super().cancel_pointer_input()
+        if self.army_order_editor is not None:
+            self.army_order_editor.finish_drag()
         for popup in self.diplomatic_popups:
             popup.is_dragging = False
 
@@ -943,7 +947,8 @@ class Map(StateAccess, Screen):
     def handle_events(self, events):
         events = self._hold_input(events)
         for event in events:
-            map_input.resolve_map_mouse_gesture_conflict(self, event)
+            if self.army_order_editor is None:
+                map_input.resolve_map_mouse_gesture_conflict(self, event)
             # A click outside the open system menu, or its Menu button, closes it.
             if (self.system_menu_open and event.type == pygame.MOUSEBUTTONDOWN
                     and not self.btn_system_menu.rect.collidepoint(event.pos)
@@ -1151,6 +1156,9 @@ class Map(StateAccess, Screen):
 
     def handle_back_key(self):
         """Back closes what is open; with nothing open it opens the system menu, as Esc does in HoI4."""
+        if army_panel.cancel_order_editor(self):
+            sound_effects.play_ui_sound("back")
+            return
         if self.pending_selection:
             player_setup.cancel_selection(self)
             return

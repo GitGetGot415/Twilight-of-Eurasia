@@ -1,9 +1,9 @@
 """Front lines and offensives: where an army's divisions stand each day.
 
-An army with a front ("front" on the army record: a country) holds the border
-with that country: the land provinces its own country owns next to that
-country's land (front_provinces). Every day its land divisions are spread
-over those provinces, more of them where more of the other side's strength
+An army with a front ("front" on the army record: a country) holds the shared
+land border or the stretch of it saved as "front_edges" on the army record.
+Every day its land divisions are spread over those provinces, more of them
+where more of the other side's strength
 stands across the border, and each walks to the province it is given. A
 division already on the front, or on its way there, keeps its place while that
 province still wants it, so the line does not reshuffle every day.
@@ -75,6 +75,72 @@ def front_provinces(world_state, country, enemy, index=None):
         if across:
             front[province["id"]] = sorted(across)
     return front
+
+
+def army_front(world_state, country, army, index=None):
+    """{friendly province: opposing neighbors} on this army's current front."""
+    enemy = army.get("front")
+    if not enemy:
+        return {}
+    edges = army.get("front_edges")
+    if edges is None:
+        return front_provinces(world_state, country, enemy, index)
+    provinces = world_state.id_to_province
+    front = {}
+    for friendly_id, opposing_id in edges:
+        friendly, opposing = provinces.get(friendly_id), provinces.get(opposing_id)
+        if (friendly and opposing and friendly.get("owner") == country and opposing.get("owner") == enemy
+                and opposing_id in friendly.get("neighbors", ())
+                and not (queries.is_water_province(friendly) or queries.is_water_province(opposing))):
+            front.setdefault(friendly_id, []).append(opposing_id)
+    return front
+
+
+def update_ownership(world, previous_owners):
+    """Move custom fronts across nearby transfers once their owners are settled."""
+    provinces = world.id_to_province
+    changes = {pid: old for pid, old in previous_owners.items()
+               if pid in provinces and provinces[pid].get("owner") != old}
+    if not changes:
+        return
+
+    def shifted(start, old_owner, new_owner, *, advancing):
+        # Follow adjacent same-side changes in the same hour so simultaneous
+        # captures give the same result regardless of movement order.
+        seen = {start}
+        pending = [start]
+        while pending:
+            current = pending.pop()
+            for pid in provinces[current].get("neighbors", ()):
+                neighbor = provinces.get(pid)
+                if not neighbor or queries.is_water_province(neighbor):
+                    continue
+                owner = neighbor.get("owner")
+                if owner == old_owner:
+                    yield (current, pid) if advancing else (pid, current)
+                elif owner == new_owner and changes.get(pid) == old_owner and pid not in seen:
+                    seen.add(pid)
+                    pending.append(pid)
+
+    changed_owners = set(changes.values())
+    for country, record in world.nation_data.items():
+        if not isinstance(record, dict):
+            continue
+        for army in record.get("armies", ()):
+            enemy = army.get("front")
+            edges = army.get("front_edges")
+            if not edges or (country not in changed_owners and enemy not in changed_owners):
+                continue
+            updated = set()
+            for friendly, opposing in edges:
+                if friendly not in changes and opposing not in changes:
+                    updated.add((friendly, opposing))
+                    continue
+                if opposing in changes and provinces[opposing].get("owner") == country:
+                    updated.update(shifted(opposing, enemy, country, advancing=True))
+                if friendly in changes and provinces[friendly].get("owner") == enemy:
+                    updated.update(shifted(friendly, country, enemy, advancing=False))
+            army["front_edges"] = [list(edge) for edge in sorted(updated)]
 
 
 def is_division(context, unit):
@@ -293,7 +359,7 @@ def order_army(context, country, army, index=None):
         return
     if index is None:
         index = Index(world_state)
-    front = front_provinces(world_state, country, enemy, index)
+    front = army_front(world_state, country, army, index)
     if not front:
         return
     divisions = _divisions(context, index, country, army)
