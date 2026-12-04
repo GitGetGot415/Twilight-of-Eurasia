@@ -8,6 +8,10 @@ typing shows only the choices that contain the text.
 
 Only a listed choice (or a value set from code) ever reaches the box's
 variable, get() or <<ComboboxSelected>>.
+
+A free box (free=True) also takes text that is no choice, such as the name of
+a new state. It suggests choices the same way, but keeps the text as shown;
+Delete drops a suggested ending.
 """
 
 import tkinter as tk
@@ -18,8 +22,9 @@ BIND_TAG = "ChoiceBox"
 
 
 class ChoiceBox(ttk.Combobox):
-    def __init__(self, master, *, values=(), textvariable=None, **options):
+    def __init__(self, master, *, values=(), textvariable=None, free=False, **options):
         options.pop("state", None)
+        self._free = free
         self._typed = tk.StringVar(master)
         super().__init__(master, textvariable=self._typed, values=list(values),
                          postcommand=self._narrow, **options)
@@ -66,7 +71,9 @@ class ChoiceBox(ttk.Combobox):
     # --- Typing -------------------------------------------------------------
 
     def _match(self, text):
-        text = text.strip().lower()
+        typed, text = text.strip(), text.strip().lower()
+        if self._free:
+            return next((choice for choice in self._choices if str(choice).lower() == text), typed)
         if not text:
             return "" if "" in self._choices else None
         for test in (str.__eq__, str.startswith, str.__contains__):
@@ -109,7 +116,11 @@ class ChoiceBox(ttk.Combobox):
     def _narrow(self):
         """The list shows every choice, or only those that contain typed text."""
         self._list_open = True
-        text = self._typed.get().strip().lower()
+        text = self._typed.get()
+        if self.selection_present():
+            # A suggested ending is not part of what was typed.
+            text = text[:self.index("sel.first")]
+        text = text.strip().lower()
         if text and self._typed.get() != self._value:
             shown = [c for c in self._choices if text in str(c).lower()] or self._choices
         else:

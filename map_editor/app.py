@@ -133,10 +133,12 @@ class EditorApp:
         self.country_box = ChoiceBox(toolbar, textvariable=self.brush_country, width=22)
         self.country_box.pack(side="left", padx=(4, 8))
         ttk.Label(toolbar, text="Terrain").pack(side="left")
-        ChoiceBox(toolbar, textvariable=self.brush_terrain, width=12,
-                     values=list(TERRAIN_COLORS)).pack(side="left", padx=(4, 8))
+        self.terrain_box = ChoiceBox(toolbar, textvariable=self.brush_terrain, width=12,
+                                     values=list(TERRAIN_COLORS))
+        self.terrain_box.pack(side="left", padx=(4, 8))
         ttk.Label(toolbar, text="State").pack(side="left")
-        self.state_box = ttk.Combobox(toolbar, textvariable=self.brush_state, width=18)
+        # Free: a name that is no state yet makes a new state where it is painted.
+        self.state_box = ChoiceBox(toolbar, textvariable=self.brush_state, width=18, free=True)
         self.state_box.pack(side="left", padx=(4, 8))
         ttk.Separator(toolbar, orient="vertical").pack(side="left", fill="y", padx=8)
         ttk.Label(toolbar, text="Map").pack(side="left")
@@ -351,6 +353,9 @@ class EditorApp:
                         f"{'  ' + state if state else ''}   Zoom {self.view.zoom:.2f}")
 
     def _press(self, index, event):
+        # A brush name typed but not yet entered counts for this click.
+        for box in (self.country_box, self.terrain_box, self.state_box):
+            box.commit()
         self.view.focus_set()
         tool = self.tool.get()
         if tool in SHAPE_TOOLS:
