@@ -1,7 +1,7 @@
 """The map canvas. Each frame samples the visible part of the province lookup
 and colors it from a per-province color table, so a redraw costs the same at
 any zoom and an edit only rebuilds the small table. Units and buildings are
-drawn over it as canvas items when zoomed in.
+drawn over it as canvas items when zoomed in, and so are cities.
 """
 
 import os
@@ -14,7 +14,7 @@ from PIL import Image, ImageTk
 from map_editor.world import TERRAIN_COLORS, is_water
 
 MAP_MODES = ("Political", "Terrain", "Cores", "States")
-OVERLAYS = ("Units", "Buildings")
+OVERLAYS = ("Units", "Buildings", "Cities")
 BACKGROUND_COLOR = (36, 38, 46)
 NO_PROVINCE_COLOR = (20, 20, 24)
 GROUP_BORDER_COLOR = (16, 16, 16)
@@ -23,7 +23,7 @@ UNSET_LAND_COLOR = (92, 92, 92)
 WATER_COLOR = (44, 66, 104)
 # Province borders appear from this zoom (screen pixels per map pixel).
 PROVINCE_BORDER_ZOOM = 2.0
-# Units and buildings appear from this zoom.
+# Units, buildings and cities appear from this zoom.
 OVERLAY_ZOOM = 1.0
 MIN_ZOOM, MAX_ZOOM = 0.1, 16.0
 # A right press that moves less than this many screen pixels is a click, not a pan.
@@ -257,6 +257,8 @@ class MapView(tk.Canvas):
                 above = y - half - gap
             if "Units" in self.overlays and province["units"]:
                 self._draw_unit_badge(province, x, above, font)
+            if "Cities" in self.overlays and province.get("city"):
+                self._draw_city(province, x, y, font)
 
     def _draw_building_stack(self, buildings, x, y):
         """Draw a province's buildings on top of each other, centered on (x, y),
@@ -296,6 +298,16 @@ class MapView(tk.Canvas):
                                   outline="black", tags="overlay")
             self.create_text(x, y, text=str(count), fill=text_color, font=font, tags="overlay")
             x += 2 * half_w + 2
+
+    def _draw_city(self, province, x, y, font):
+        """A square on the province center with the city's name and victory points below it."""
+        half = 3 * self.scale
+        self.create_rectangle(x - half, y - half, x + half, y + half, fill="white", outline="black",
+                              tags="overlay")
+        text = f"{province['city']} ({province.get('victory_points', 1)})"
+        for dx, dy, color in ((1, 1, "black"), (0, 0, "white")):
+            self.create_text(x + dx, y + half + 2 + dy, text=text, anchor="n", fill=color, font=font,
+                             tags="overlay")
 
     def _icon(self, path):
         if path not in self._icons:

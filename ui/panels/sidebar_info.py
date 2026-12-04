@@ -282,6 +282,9 @@ def prepare_province_sidebar(map_screen, province):
     if state:
         size = len(queries.get_state_provinces(map_screen, state))
         lines.append(f"State: {state.upper()} ({size} PROVINCES)")
+        city = queries.get_state_city(map_screen, state)
+        if city is not None:
+            lines.append(f"City: {city['city'].upper()} ({queries.get_victory_points(city)} VP)")
     lines.append(f"Terrain: {terrain.replace('_', ' ').upper()}")
     for line in lines:
         header.blit(font.render(line, True, (255, 255, 255)), (x, y))

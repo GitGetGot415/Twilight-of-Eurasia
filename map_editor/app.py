@@ -13,12 +13,14 @@ from map_editor.map_view import MAP_MODES, OVERLAYS, MapView
 from map_editor.world import TERRAIN_COLORS, MapFolder, is_water
 
 TITLE = "Twilight of Eurasia Map Editor"
-# Painting changes whole provinces: who owns them, their cores, terrain or
-# state. Reshaping moves their borders pixel by pixel.
+# Painting changes whole provinces: who owns them, their cores, terrain,
+# state or which is their state's city. Reshaping moves their borders pixel
+# by pixel.
 TOOL_GROUPS = (
     ("", (("Select", "select"),)),
     ("Paint provinces", (("Owner", "owner"), ("Owner + core", "owner_core"), ("Add core", "core_add"),
-                         ("Remove core", "core_remove"), ("Terrain", "terrain"), ("State", "state"))),
+                         ("Remove core", "core_remove"), ("Terrain", "terrain"), ("State", "state"),
+                         ("City", "city"))),
     ("Reshape provinces", (("Draw", "draw"), ("Erase", "erase"))),
 )
 TOOL_HINTS = {
@@ -30,6 +32,8 @@ TOOL_HINTS = {
     "core_remove": "Click or drag over provinces to remove the country in the Country box from their cores.",
     "terrain": "Click or drag over provinces to give them the terrain in the Terrain box.",
     "state": "Click or drag over provinces to put them in the state in the State box.",
+    "city": "Click a province to make it its state's city. Name the city and set its victory points "
+            "in the Province tab.",
     "draw": "Drag to move borders: the brush gives map pixels to the selected province "
             "(Ctrl+click picks it).",
     "erase": "Drag to remove map pixels from every province.",
@@ -323,7 +327,8 @@ class EditorApp:
             return
         tool = self.tool.get()
         self.tool_hint.set(TOOL_HINTS[tool])
-        self.fill_box.configure(state="disabled" if tool == "select" or tool in SHAPE_TOOLS else "readonly")
+        self.fill_box.configure(state="disabled" if tool in ("select", "city") or tool in SHAPE_TOOLS
+                               else "readonly")
         self.size_box.configure(state="normal" if tool in SHAPE_TOOLS else "disabled")
         self._update_brush_outline()
 
@@ -348,9 +353,10 @@ class EditorApp:
         province = self.world.provinces.get(index)
         if province is None:
             return
-        state = province.get("state")
+        state, city = province.get("state"), province.get("city")
         self.status.set(f"Province {province['id']}  {province['owner']}  {province['terrain']}"
-                        f"{'  ' + state if state else ''}   Zoom {self.view.zoom:.2f}")
+                        f"{'  ' + state if state else ''}{'  City: ' + city if city else ''}"
+                        f"   Zoom {self.view.zoom:.2f}")
 
     def _press(self, index, event):
         # A brush name typed but not yet entered counts for this click.
@@ -366,6 +372,13 @@ class EditorApp:
         province = self.world.provinces[index]
         if tool == "select":
             self.select(index)
+            return
+        if tool == "city":
+            self.select(index)
+            if province.get("state"):
+                self.edit(self.world.moved_city_changes(province))
+            else:
+                self.status.set("Only a province in a state can be a city.")
             return
         if event.state & CONTROL_MASK:
             self._pick(province)

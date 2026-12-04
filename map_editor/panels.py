@@ -76,17 +76,25 @@ class ProvincePanel(ttk.Frame):
         self.terrain.bind("<<ComboboxSelected>>", lambda e: self._set_terrain())
         self.state_name = ttk.Entry(self)
         self.state_name.bind("<Return>", lambda e: self._set_state())
+        # The city of the province's state, when the province is that city.
+        # An empty name makes it no city.
+        self.city_name = ttk.Entry(self)
+        self.city_name.bind("<Return>", lambda e: self._set_city())
+        self.victory_points = ttk.Spinbox(self, from_=1, to=999, width=6)
+        self.victory_points.bind("<Return>", lambda e: self._set_city())
         for row, (label, widget) in enumerate((("Owner", self.owner), ("Terrain", self.terrain),
-                                               ("State", self.state_name)), start=1):
+                                               ("State", self.state_name), ("City", self.city_name),
+                                               ("Victory points", self.victory_points)), start=1):
             ttk.Label(self, text=label).grid(row=row, column=0, sticky="w", pady=2)
-            widget.grid(row=row, column=1, sticky="ew", pady=2)
+            widget.grid(row=row, column=1, sticky="w" if widget is self.victory_points else "ew", pady=2)
         ttk.Button(self, text="Set", width=5, command=self._set_state).grid(row=3, column=2, padx=(4, 0))
+        ttk.Button(self, text="Set", width=5, command=self._set_city).grid(row=4, column=2, padx=(4, 0))
 
-        self.cores = self._section(4, "Cores", None, (
+        self.cores = self._section(6, "Cores", None, (
             ("Add brush country", self._add_core), ("Remove", self._remove_core)))
-        self.buildings = self._section(6, "Buildings", world.building_names, (
+        self.buildings = self._section(8, "Buildings", world.building_names, (
             ("Add", self._add_building), ("Remove", self._remove_building)))
-        self.units = self._section(8, "Units", sorted(world.unit_library), (
+        self.units = self._section(10, "Units", sorted(world.unit_library), (
             ("Add", self._add_unit), ("Remove", self._remove_unit)), multiple=True)
         # The owner of the units selected in the list (Ctrl or Shift selects several).
         owner_row = ttk.Frame(self.units.controls.master)
@@ -129,15 +137,18 @@ class ProvincePanel(ttk.Frame):
             self.header.configure(text="No province selected")
             for widget in (self.owner, self.terrain):
                 widget.set("")
-            self.state_name.delete(0, "end")
+            for entry in (self.state_name, self.city_name, self.victory_points):
+                entry.delete(0, "end")
             for box in (self.cores, self.buildings, self.units):
                 _fill(box, [])
             return
         self.header.configure(text=f"Province {province['id']}  {tuple(province['map_color'])}")
         self.owner.set(province["owner"])
         self.terrain.set(province["terrain"])
-        self.state_name.delete(0, "end")
-        self.state_name.insert(0, province.get("state", ""))
+        for entry, value in ((self.state_name, province.get("state", "")), (self.city_name, province.get("city", "")),
+                             (self.victory_points, province.get("victory_points", "") if province.get("city") else "")):
+            entry.delete(0, "end")
+            entry.insert(0, value)
         _fill(self.cores, province["cores"])
         _fill(self.buildings, province["buildings"])
         _fill(self.units, [f"{unit.get('custom_name') or unit['type']}  ({unit['owner']})"
@@ -173,6 +184,19 @@ class ProvincePanel(ttk.Frame):
     def _set_state(self):
         if self.province is not None:
             self._edit(self.app.world.state_changes(self.province, self.state_name.get().strip()))
+
+    def _set_city(self):
+        """Make this province its state's city with the typed name and victory points."""
+        if self.province is None:
+            return
+        if not self.province.get("state"):
+            messagebox.showinfo("City", "Only a province in a state can be a city.")
+            return
+        try:
+            points = int(self.victory_points.get())
+        except ValueError:
+            points = 1
+        self._edit(self.app.world.city_changes(self.province, self.city_name.get().strip(), points))
 
     def _add_core(self):
         if self.province is not None:
@@ -440,7 +464,8 @@ class StatesPanel(ttk.Frame):
         self.app = app
         self.columnconfigure(0, weight=1)
         ttk.Label(self, text="A state groups land provinces. Paint them with the State tool, or "
-                             "generate states for all land without one.",
+                             "generate states for all land without one. Each state has one city, "
+                             "which the City tool moves; name it in the Province tab.",
                   wraplength=round(260 * app.scale)).grid(row=0, column=0, columnspan=2, sticky="w")
         list_frame, self.list = _list_box(self, 16)
         list_frame.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=6)
@@ -451,11 +476,17 @@ class StatesPanel(ttk.Frame):
         ttk.Button(self, text="Rename", command=self._rename).grid(row=2, column=1, padx=(4, 0))
         ttk.Button(self, text="Delete state", command=self._delete).grid(row=3, column=0, sticky="w", pady=4)
         ttk.Button(self, text="Generate states", command=self._generate).grid(row=3, column=1, padx=(4, 0))
+        ttk.Button(self, text="Generate cities", command=self._generate_cities).grid(
+            row=4, column=1, padx=(4, 0), sticky="ew")
 
     def refresh(self):
         counts = self.app.world.province_counts("state")
+        cities = {p["state"]: p for p in self.app.world.provinces.values() if p.get("city") and p.get("state")}
         self._listed = sorted(counts, key=str.lower)
-        _fill(self.list, [f"{name}  ({counts[name]})" for name in self._listed])
+        _fill(self.list, [f"{name}  ({counts[name]})"
+                          + (f"  - {cities[name]['city']} {cities[name].get('victory_points', 1)} VP"
+                             if name in cities else "  - no city")
+                          for name in self._listed])
         current = self.app.brush_state.get()
         if current in self._listed:
             self.list.selection_set(self._listed.index(current))
@@ -483,11 +514,16 @@ class StatesPanel(ttk.Frame):
     def _delete(self):
         name = self._selected()
         if name:
-            self.app.edit([(p, "state", DELETE) for p in self._members(name)])
+            self.app.edit([change for p in self._members(name)
+                           for change in [(p, "state", DELETE)] + self.app.world.no_city_changes(p)])
 
     def _generate(self):
         """New states for the land without one, as one undo step."""
         self.app.edit(self.app.world.generated_state_changes())
+
+    def _generate_cities(self):
+        """A city for every state without one, as one undo step."""
+        self.app.edit(self.app.world.generated_city_changes())
 
 
 class ScenarioPanel(ttk.Frame):

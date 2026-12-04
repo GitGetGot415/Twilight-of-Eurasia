@@ -8,7 +8,7 @@ The submodules are layered. A module imports only from modules earlier in this l
 
     content         Cached game content and settings: JSON cache, libraries, scenario flags, settings, keybinds, music choices, and historical leader timelines.
     geometry        Province geometry and map/screen coordinate helpers.
-    states          Which provinces make up a state.
+    states          Which provinces make up a state, and each state's city.
     diplomacy       Diplomatic status: wars, military access and truces.
     factions        Faction and alliance membership, leadership, friendly-nation lookups, and pre-war snapshots.
     countries       Which countries exist, who plays them, and what a viewer can see of them.

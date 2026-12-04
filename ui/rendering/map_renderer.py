@@ -1,7 +1,7 @@
 import os
 
 import pygame
-from ui.rendering import hover_renderer, province_select, overlay_renderer, country_names, front_lines
+from ui.rendering import cities, hover_renderer, province_select, overlay_renderer, country_names, front_lines
 from ui.panels import dock, sidebar_info, turn_progress
 from data import queries
 import data.constants as c
@@ -211,6 +211,9 @@ def draw_map_screen(map_screen, surface):
     # clear feedback before the player clicks it.
     if map_screen.hovered_province:
         hover_renderer.draw_hover_glow(map_screen, surface)
+
+    # --- LAYER 2.5: CITIES (under units and buildings) ---
+    cities.draw_cities(map_screen, surface)
 
     # --- LAYER 3: OVERLAYS (Units & Movement Arrows) ---
     # Keep the bubble records while the arrows are painted.  The bubbles are

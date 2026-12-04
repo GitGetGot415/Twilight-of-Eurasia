@@ -256,9 +256,84 @@ class MapFolder:
         return [(province, "cores", cores + [country] if add else cores)]
 
     def state_changes(self, province, name):
+        """Put a land province in the named state, or in none. A city keeps
+        being a city only in a state that has no city yet."""
         if is_water(province):
             return []
-        return [(province, "state", name or DELETE)]
+        changes = [(province, "state", name or DELETE)]
+        if province.get("city") and name != province.get("state"):
+            city = self.state_city(name)
+            if not name or (city is not None and city is not province):
+                changes += self.no_city_changes(province)
+        return changes
+
+    # --- Cities ---------------------------------------------------------------
+
+    def state_city(self, state):
+        """The city province of the named state, or None."""
+        if not state:
+            return None
+        return next((p for p in self.provinces.values() if p.get("state") == state and p.get("city")), None)
+
+    @staticmethod
+    def no_city_changes(province):
+        return [(province, key, DELETE) for key in ("city", "victory_points") if key in province]
+
+    def city_changes(self, province, name, points):
+        """Make a land province in a state its state's city, named `name` and
+        worth `points` victory points. The state's old city stops being one.
+        An empty name makes the province no city."""
+        if is_water(province) or not province.get("state"):
+            return []
+        if not name:
+            return self.no_city_changes(province)
+        old = self.state_city(province["state"])
+        changes = self.no_city_changes(old) if old is not None and old is not province else []
+        return changes + [(province, "city", name), (province, "victory_points", max(1, points))]
+
+    def moved_city_changes(self, province):
+        """Move the province's state's city here, keeping its name and
+        victory points. A state without a city gets a new one."""
+        old = self.state_city(province.get("state"))
+        if old is not None:
+            return self.city_changes(province, old["city"], old.get("victory_points", 1))
+        members = [p for p in self.provinces.values() if p.get("state") == province.get("state")]
+        return self.city_changes(province, province.get("state"), self._default_points(members))
+
+    @staticmethod
+    def _default_points(members):
+        """A new city is worth 1 victory point and 1 more per factory in its state."""
+        return 1 + sum(name in c.FACTORY_BUILDINGS for p in members for name in p["buildings"])
+
+    def generated_city_changes(self):
+        """Give every state without a city one: the province with the most
+        factories, else the one nearest the state's middle. The city is named
+        after its state."""
+        wrap = self.width if self.loops else None
+        states = {}
+        for province in self.provinces.values():
+            if province.get("state") and not is_water(province):
+                states.setdefault(province["state"], []).append(province)
+        changes = []
+        for state, members in states.items():
+            if any(p.get("city") for p in members):
+                continue
+            anchor = members[0]["center"]
+
+            def offset(p, axis):
+                d = p["center"][axis] - anchor[axis]
+                if axis == 0 and wrap and abs(d) > wrap / 2:
+                    d -= wrap if d > 0 else -wrap
+                return d
+
+            middle = [sum(offset(p, axis) for p in members) / len(members) for axis in (0, 1)]
+
+            def rank(p):
+                factories = sum(name in c.FACTORY_BUILDINGS for name in p["buildings"])
+                return -factories, (offset(p, 0) - middle[0]) ** 2 + (offset(p, 1) - middle[1]) ** 2
+
+            changes += self.city_changes(min(members, key=rank), state, self._default_points(members))
+        return changes
 
     def set_terrain(self, provinces, terrain):
         """Change terrain. Land that becomes water joins the water owner, water
@@ -270,7 +345,7 @@ class MapFolder:
                 changes.append((province, "terrain", terrain))
                 if terrain in c.WATER_TERRAINS:
                     changes += [(province, "owner", c.WATER_MAPPING[terrain]), (province, "cores", []),
-                                (province, "state", DELETE)]
+                                (province, "state", DELETE)] + self.no_city_changes(province)
                 elif was_water:
                     changes.append((province, "owner", LAND_OWNER))
             if self.apply(changes):
