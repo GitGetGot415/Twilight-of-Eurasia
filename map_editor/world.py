@@ -244,27 +244,46 @@ class MapFolder:
 
     # --- Province edits (each returns the change triples) ---------------
 
+    def state_provinces(self, name):
+        """The land provinces of a named state."""
+        if not name:
+            return []
+        return [p for p in self.provinces.values() if p.get("state") == name and not is_water(p)]
+
     def owner_changes(self, province, country):
         if is_water(province) or country not in self.nations:
             return []
-        return [(province, "owner", country)]
+        return [(p, "owner", country) for p in self.state_provinces(province.get("state"))]
 
     def core_changes(self, province, country, add):
         if is_water(province) or country not in self.nations:
             return []
-        cores = [core for core in province["cores"] if core != country]
-        return [(province, "cores", cores + [country] if add else cores)]
+        members = self.state_provinces(province.get("state"))
+        if add:
+            return [(p, "cores", p["cores"] + [country]) for p in members if country not in p["cores"]]
+        return [(p, "cores", [core for core in p["cores"] if core != country])
+                for p in members if country in p["cores"]]
 
-    def state_changes(self, province, name):
-        """Put a land province in the named state, or in none. A city keeps
-        being a city only in a state that has no city yet."""
-        if is_water(province):
+    def state_changes(self, provinces, name):
+        """Land joining a state takes its owner and cores. A new state takes
+        those from its first province. Keep at most one city in the state."""
+        land = [p for p in provinces if not is_water(p) and p.get("state", "") != name]
+        if not land:
             return []
-        changes = [(province, "state", name or DELETE)]
-        if province.get("city") and name != province.get("state"):
-            city = self.state_city(name)
-            if not name or (city is not None and city is not province):
-                changes += self.no_city_changes(province)
+        members = self.state_provinces(name)
+        city = next((p for p in members if p.get("city")), None)
+        reference = city or (members[0] if members else land[0])
+        changes = []
+        for province in land:
+            changes.append((province, "state", name or DELETE))
+            if name:
+                changes.extend(((province, "owner", reference["owner"]),
+                                (province, "cores", list(reference["cores"]))))
+            if province.get("city"):
+                if not name or city is not None:
+                    changes.extend(self.no_city_changes(province))
+                else:
+                    city = province
         return changes
 
     # --- Cities ---------------------------------------------------------------

@@ -13,25 +13,23 @@ from map_editor.map_view import MAP_MODES, OVERLAYS, MapView
 from map_editor.world import TERRAIN_COLORS, MapFolder, is_water
 
 TITLE = "Twilight of Eurasia Map Editor"
-# Painting changes whole provinces: who owns them, their cores, terrain,
-# state or which is their state's city. Reshaping moves their borders pixel
-# by pixel.
+# Owner and core tools paint states. Terrain, state membership and cities are
+# edited by province. Reshaping moves borders pixel by pixel.
 TOOL_GROUPS = (
     ("", (("Select", "select"),)),
-    ("Paint provinces", (("Owner", "owner"), ("Owner + core", "owner_core"), ("Add core", "core_add"),
-                         ("Remove core", "core_remove"), ("Terrain", "terrain"), ("State", "state"),
-                         ("City", "city"))),
-    ("Reshape provinces", (("Draw", "draw"), ("Erase", "erase"))),
+    ("Paint states", (("Owner", "owner"), ("Owner + core", "owner_core"), ("Add core", "core_add"),
+                      ("Remove core", "core_remove"))),
+    ("Provinces", (("Terrain", "terrain"), ("State", "state"), ("City", "city"))),
+    ("Reshape", (("Draw", "draw"), ("Erase", "erase"))),
 )
 TOOL_HINTS = {
     "select": "Click a province to edit it in the Province tab.",
-    "owner": "Click or drag over provinces to give them to the country in the Country box.",
-    "owner_core": "Click or drag over provinces to give them to the country in the Country box, "
-                  "and make them its cores.",
-    "core_add": "Click or drag over provinces to make them cores of the country in the Country box.",
-    "core_remove": "Click or drag over provinces to remove the country in the Country box from their cores.",
+    "owner": "Click or drag to give whole states to the brush country.",
+    "owner_core": "Click or drag to give the brush country ownership and a core on whole states.",
+    "core_add": "Click or drag to add the brush country's core to whole states.",
+    "core_remove": "Click or drag to remove the brush country's core from whole states.",
     "terrain": "Click or drag over provinces to give them the terrain in the Terrain box.",
-    "state": "Click or drag over provinces to put them in the state in the State box.",
+    "state": "Click or drag to move provinces into a state and give them its owner and cores.",
     "city": "Click a province to make it its state's city. Name the city and set its victory points "
             "in the Province tab.",
     "draw": "Drag to move borders: the brush gives map pixels to the selected province "
@@ -42,10 +40,9 @@ TOOL_HINTS = {
 SHAPE_TOOLS = ("draw", "erase")
 # Tools that paint with the brush country.
 COUNTRY_TOOLS = ("owner", "owner_core", "core_add", "core_remove")
-# What one click paints: the province, the connected provinces that match it
-# (same owner, or same terrain or state for those tools), or its whole state.
+# Terrain and State can affect one province, connected matching provinces, or the whole state.
 FILL_MODES = ("Off", "Connected", "State")
-HELP = ("Left: use tool, drag to paint   Right click: paint with that country and state   "
+HELP = ("Left: use tool, drag to paint   Right click: pick country and state   "
         "Ctrl+Left: pick the brush (Draw: the province to draw)   Right/Middle drag: pan   Wheel: zoom")
 PAN_STEP = 120
 CONTROL_MASK = 0x0004
@@ -117,7 +114,7 @@ class EditorApp:
                 ttk.Radiobutton(toolbar, text=text, value=value, variable=self.tool,
                                 style="Toolbutton").pack(side="left", padx=1)
             # Fill goes with painting, and the brush size with reshaping.
-            if "owner" in dict(tools).values():
+            if "terrain" in dict(tools).values():
                 ttk.Label(toolbar, text="Fill").pack(side="left", padx=(8, 4))
                 self.fill_box = ChoiceBox(toolbar, textvariable=self.fill, width=10,
                                              values=FILL_MODES)
@@ -327,8 +324,7 @@ class EditorApp:
             return
         tool = self.tool.get()
         self.tool_hint.set(TOOL_HINTS[tool])
-        self.fill_box.configure(state="disabled" if tool in ("select", "city") or tool in SHAPE_TOOLS
-                               else "readonly")
+        self.fill_box.configure(state="readonly" if tool in ("terrain", "state") else "disabled")
         self.size_box.configure(state="normal" if tool in SHAPE_TOOLS else "disabled")
         self._update_brush_outline()
 
@@ -389,11 +385,12 @@ class EditorApp:
             return
         self._stroke = set()
         self.world.begin_step()
-        fill = self.fill.get()
+        fill = "Off" if tool in COUNTRY_TOOLS else self.fill.get()
         if fill == "Connected":
-            self._paint(self.world.connected(province, self._same_as(province)))
+            connected = self.world.connected(province, self._same_as(province))
+            self._paint([province, *(p for p in connected if p is not province)])
         elif fill == "State" and province.get("state"):
-            self._paint([p for p in self.world.provinces.values() if p.get("state") == province["state"]])
+            self._paint(self.world.state_provinces(province["state"]))
         else:
             self._paint([province])
 
@@ -401,7 +398,9 @@ class EditorApp:
         if self._shape_stroke is not None:
             self._shape_drag(event)
             return
-        if self._stroke is None or self.fill.get() != "Off" or not index or index in self._stroke:
+        if self._stroke is None or not index:
+            return
+        if self.tool.get() not in COUNTRY_TOOLS and (self.fill.get() != "Off" or index in self._stroke):
             return
         self._paint([self.world.provinces[index]])
 
@@ -418,22 +417,30 @@ class EditorApp:
 
     def _paint(self, provinces):
         world, tool = self.world, self.tool.get()
-        country = self.brush_country.get()
+        if tool in COUNTRY_TOOLS:
+            province, = provinces
+            state = province.get("state")
+            if is_water(province) or not state:
+                self.status.set("Choose a land state.")
+                return
+            if state in self._stroke:
+                return
+            self._stroke.add(state)
+            country = self.brush_country.get()
+            changes = []
+            if tool in ("owner", "owner_core"):
+                changes.extend(world.owner_changes(province, country))
+            if tool != "owner":
+                changes.extend(world.core_changes(province, country, tool != "core_remove"))
+            self.edit(changes)
+            return
+
         self._stroke.update(world.index_of[p["id"]] for p in provinces)
         if tool == "terrain":
             world.set_terrain(provinces, self.brush_terrain.get())
             self.changed()
-            return
-        changes = []
-        for province in provinces:
-            if tool in ("owner", "owner_core"):
-                changes += world.owner_changes(province, country)
-            if tool in ("owner_core", "core_add", "core_remove"):
-                changes += world.core_changes(province, country, tool != "core_remove")
-            elif tool == "state":
-                changes += world.state_changes(province, self.brush_state.get().strip())
-        if world.apply(changes):
-            self.changed()
+        elif tool == "state":
+            self.edit(world.state_changes(provinces, self.brush_state.get().strip()))
 
     # Draw paints the selected province's area; Erase leaves no province.
 
@@ -481,7 +488,7 @@ class EditorApp:
 
     def _same_as(self, province):
         """What Fill spreads through: provinces that match the clicked one."""
-        field = {"terrain": "terrain", "state": "state"}.get(self.tool.get(), "owner")
+        field = self.tool.get()
         return lambda other: other.get(field) == province.get(field)
 
     def _pick(self, province):
