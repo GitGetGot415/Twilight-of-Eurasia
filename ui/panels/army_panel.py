@@ -897,11 +897,11 @@ def _handle_order_editor(map_screen, editor, bar, strip, event):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not map_screen.session.world_busy:
             editor.control_press = position
         elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-            editor.finish_drag()
+            editor.release_map(None)
         return True
     over_map = editor.workspace.touch_map_at(position) is map_screen
-    if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and editor.drag_paths is not None:
-        editor.finish_drag()
+    if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and editor.border_press is not None:
+        editor.release_map(position if over_map and not map_screen.session.world_busy else None)
         return True
     if not over_map:
         editor.hover_edge = None
@@ -912,12 +912,11 @@ def _handle_order_editor(map_screen, editor, bar, strip, event):
         return True
     if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
         return True
+    pan_buttons = map_input.mouse_buttons_for_map_panning(in_orders=editor.workspace is not map_screen) - {1}
+    if editor.border_press is None or event.type != pygame.MOUSEMOTION:
+        map_screen.camera.handle_input(event, map_screen, False, pan_buttons=pan_buttons or {2})
     if event.type == pygame.MOUSEMOTION and not map_screen.session.world_busy:
         editor.point_at(position)
-        if editor.drag_paths is not None:
-            return True
-    pan_buttons = map_input.mouse_buttons_for_map_panning(in_orders=editor.workspace is not map_screen) - {1}
-    map_screen.camera.handle_input(event, map_screen, False, pan_buttons=pan_buttons or {2})
     if event.type == pygame.MOUSEBUTTONUP:
         map_screen.camera.finish_pan_drag(event.button)
     return True

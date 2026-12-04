@@ -18,6 +18,13 @@ TITLES = {"area": "Edit target area", "offensive": "Plan offensive"}
 AREA_COLOR = (70, 220, 135)
 BORDER_COLOR = (100, 145, 215)
 PANEL_COLOR = (15, 22, 42)
+BORDER_PICK_RADIUS = 22
+HANDLE_PICK_RADIUS = 19
+AVAILABLE_WIDTH = 6
+FRONT_WIDTH = 10
+AVAILABLE_COLOR = (188, 217, 242)
+OTHER_BORDER_COLOR = (110, 139, 166)
+EXTENSION_COLOR = (255, 214, 115)
 
 
 def give_front_orders(map_screen, army_id):
@@ -33,128 +40,127 @@ def give_front_orders(map_screen, army_id):
 
 
 class Border:
-    """Pick and connect the player's visible land border edges."""
+    """Use the same grid paths for drawing, snapping, and following a border."""
 
     def __init__(self, map_screen, country):
         self.map_screen = map_screen
         world = map_screen.world
+        provinces = world.id_to_province
         segments = border_segments.for_map(map_screen)
         self.enemies = {}
         self.paths = {}
-        self.ends = {}
-        self.links = defaultdict(list)
-        by_province = defaultdict(list)
-        for friendly_id, province in world.id_to_province.items():
+        self.links = defaultdict(set)
+        self.joins = defaultdict(set)
+        junctions = defaultdict(list)
+        for friendly_id, province in provinces.items():
             if province.get("owner") != country or queries.is_water_province(province):
                 continue
             for opposing_id in province.get("neighbors", ()):
-                opposing = world.id_to_province.get(opposing_id)
+                opposing = provinces.get(opposing_id)
                 if not opposing or queries.is_water_province(opposing):
                     continue
                 enemy = opposing.get("owner")
                 if enemy == country or enemy in c.UNPLAYABLE_NATIONS or enemy not in world.nation_data:
                     continue
-                edge = friendly_id, opposing_id
                 paths = segments.edge(province["map_color"], opposing["map_color"])
-                if paths:
-                    self.enemies[edge] = enemy
-                    self.paths[edge] = paths
-                    longest = max(paths, key=len)
-                    self.ends[edge] = longest[[0, -1]]
-                    by_province[friendly_id].append(edge)
-                    by_province[opposing_id].append(edge)
+                for index, path in enumerate(paths):
+                    contact = friendly_id, opposing_id, index
+                    self.enemies[contact] = enemy
+                    self.paths[contact] = path
+                    for end in (0, -1):
+                        x, y = path[end]
+                        if world.loop_map:
+                            x %= world.map_w
+                        junctions[enemy, x, y].append((contact, end))
 
-        all_points = []
-        self.point_edges = []
-        for edge, paths in self.paths.items():
-            for path in paths:
-                all_points.append(path)
-                self.point_edges.extend([edge] * len(path))
-            friendly_id, opposing_id = edge
-            nearby = set(by_province[friendly_id] + by_province[opposing_id])
-            # At a four-province junction, border edges can touch without sharing a province.
-            for neighbor in world.id_to_province[friendly_id].get("neighbors", ()):
-                nearby.update(other for other in by_province.get(neighbor, ())
-                              if other[0] == neighbor
-                              and other[1] in world.id_to_province[opposing_id].get("neighbors", ()))
-            for other in sorted(nearby):
-                if other <= edge or self.enemies[other] != self.enemies[edge]:
-                    continue
-                delta = self.ends[edge][:, None] - self.ends[other][None, :]
-                reach = (border_segments.GAP if friendly_id == other[0] or opposing_id == other[1]
-                         else border_segments.CELL * 1.5)
-                if self._distance_squared(delta).min() <= reach ** 2:
-                    self.links[edge].append(other)
-                    self.links[other].append(edge)
-        self.points = np.concatenate(all_points) if all_points else np.empty((0, 2))
+        for ends in junctions.values():
+            for index, (contact, end) in enumerate(ends):
+                friendly, opposing, _ = contact
+                friendly_neighbors = provinces[friendly].get("neighbors", ())
+                opposing_neighbors = provinces[opposing].get("neighbors", ())
+                for other, other_end in ends[index + 1:]:
+                    if contact == other:
+                        self.joins[contact, end].add(other)
+                        self.joins[other, other_end].add(contact)
+                        continue
+                    # At a corner, both sides must continue into their own
+                    # neighboring land for this to be the same stretch.
+                    if (other[0] != friendly and other[0] not in friendly_neighbors
+                            or other[1] != opposing and other[1] not in opposing_neighbors):
+                        continue
+                    self.joins[contact, end].add(other)
+                    self.joins[other, other_end].add(contact)
+                    self.links[contact].add(other)
+                    self.links[other].add(contact)
 
-    def _distance_squared(self, delta, scale=1):
-        world = self.map_screen.world
-        if world.loop_map:
-            delta[..., 0] = (delta[..., 0] + world.map_w / 2) % world.map_w - world.map_w / 2
-        return ((delta * scale) ** 2).sum(axis=-1)
+        self.segment_contacts = [contact for contact, path in self.paths.items()
+                                 for _ in range(len(path) - 1)]
+        if self.paths:
+            starts = np.concatenate([path[:-1] for path in self.paths.values()])
+            ends = np.concatenate([path[1:] for path in self.paths.values()])
+            self.centers = (starts + ends) / 2
+            self.half_lengths = abs(starts - ends) / 2
 
-    def distance_at(self, points, position):
+    def _distance(self, points, position):
         camera = self.map_screen.camera
         scale = np.array((camera.zoom, camera.zoom * camera.tilt_factor))
         world_pos = ((position - np.array((0, self.map_screen.top_ui_height))) / scale
                      + np.array((camera.pos.x, camera.pos.y)))
-        return self._distance_squared(points - world_pos, scale)
+        delta = points - world_pos
+        world = self.map_screen.world
+        if world.loop_map:
+            delta[..., 0] = (delta[..., 0] + world.map_w / 2) % world.map_w - world.map_w / 2
+        return abs(delta), scale
+
+    def distance_at(self, point, position):
+        delta, scale = self._distance(point, position)
+        return ((delta * scale) ** 2).sum()
 
     def at(self, position, reachable=None):
-        if not len(self.points):
+        if not self.segment_contacts:
             return None
-        distances = self.distance_at(self.points, position)
-        radius = max(14, border_segments.CELL * self.map_screen.camera.zoom)
-        nearby = np.flatnonzero(distances <= radius ** 2)
+        delta, scale = self._distance(self.centers, position)
+        distances = ((np.maximum(0, delta - self.half_lengths) * scale) ** 2).sum(axis=1)
+        nearby = np.flatnonzero(distances <= BORDER_PICK_RADIUS ** 2)
         if reachable is not None:
-            nearby = [index for index in nearby if self.point_edges[index] in reachable]
+            nearby = [index for index in nearby if self.segment_contacts[index] in reachable]
         index = min(nearby, key=distances.__getitem__, default=None)
-        return self.point_edges[index] if index is not None else None
+        return self.segment_contacts[index] if index is not None else None
 
     def paths_from(self, start):
         previous = {start: None}
         pending = deque([start])
         while pending:
             current = pending.popleft()
-            for edge in self.links[current]:
-                if edge not in previous:
-                    previous[edge] = current
-                    pending.append(edge)
+            for contact in sorted(self.links.get(current, ())):
+                if contact not in previous:
+                    previous[contact] = current
+                    pending.append(contact)
         return previous
 
-    def handles(self, edges):
-        remaining = set(edges) & self.ends.keys()
-        while remaining:
-            start = min(remaining)
-            component = {start}
-            pending = [start]
-            while pending:
-                for edge in self.links[pending.pop()]:
-                    if edge in remaining and edge not in component:
-                        component.add(edge)
-                        pending.append(edge)
-            remaining.difference_update(component)
-            if len(component) == 1:
-                for point in self.ends[start]:
-                    yield point, start, component
-                continue
+    def endpoints(self, contacts):
+        for contact in sorted(contacts):
+            for end in (0, -1):
+                if not any(other in contacts for other in self.joins.get((contact, end), ())):
+                    yield self.paths[contact][end], contact
 
-            ends = []
-            for edge in sorted(component):
-                neighbors = [other for other in self.links[edge] if other in component]
-                if len(neighbors) == 1:
-                    delta = self.ends[edge][:, None] - self.ends[neighbors[0]][None, :]
-                    outer = self._distance_squared(delta).min(axis=1).argmax()
-                    ends.append((edge, self.ends[edge][outer]))
-            if len(ends) == 2:
-                (first, first_point), (last, last_point) = ends
-                yield first_point, last, component
-                yield last_point, first, component
+    def handles(self, contacts):
+        for point, tip in self.endpoints(contacts):
+            anchor, stretch = tip, {tip}
+            onward = contacts.intersection(self.links.get(tip, ()))
+            # Anchor at the opposite tip or at the first fork, so moving one
+            # branch does not shorten the others.
+            while onward:
+                anchor = min(onward)
+                stretch.add(anchor)
+                onward = contacts.intersection(self.links.get(anchor, ())) - stretch
+                if len(onward) > 1:
+                    break
+            yield point, anchor, stretch
 
-    def draw(self, surface, edges, color, width):
-        lines = [line for edge in edges for line in self.paths.get(edge, ())]
-        front_lines.draw_paths(self.map_screen, surface, lines, color, width)
+    def draw(self, surface, contacts, color, width):
+        front_lines.draw_paths(self.map_screen, surface, (self.paths[contact] for contact in contacts),
+                               color, width, outline=4, rounded=True)
 
 
 class ArmyOrderEditor:
@@ -170,16 +176,21 @@ class ArmyOrderEditor:
         self.enemy = army.get("front")
         self.whole_border = bool(self.enemy and army.get("front_edges") is None)
         self.front_cleared = False
-        self.edges = {tuple(edge) for edge in army.get("front_edges", ())}
         self.tiles = set(army.get("offensive" if kind == "offensive" else "defense_area", ()))
         self.rect = None
         self.control_press = None
         self.border = None
         self.border_revision = None
         self.hover_edge = None
-        self.drag_paths = None
-        self.other_edges = set()
+        self.selection = set()
+        self.placement_paths = None
+        self.border_press = None
+        self.preview = None
+        self.retained = set()
         self.tile_shades = {}
+        if kind == "front" and army.get("front_edges"):
+            edges = {tuple(edge) for edge in army["front_edges"]}
+            self.selection = {contact for contact in self._get_border().paths if contact[:2] in edges}
 
     def _get_border(self):
         revision = self.map_screen._presentation_cache_revision
@@ -190,10 +201,6 @@ class ArmyOrderEditor:
             self.border = border
             self.border_revision = revision
         return self.border
-
-    def _active_edges(self):
-        border = self._get_border()
-        return {edge for edge, enemy in border.enemies.items() if enemy == self.enemy}
 
     def layout(self, bar, strip):
         self.rect = pygame.Rect(0, strip.top - 64, 450, 60)
@@ -216,8 +223,12 @@ class ArmyOrderEditor:
         if self.kind == "front":
             if self.whole_border:
                 text = "Whole border selected"
+            elif self.placement_paths is not None:
+                text = "Click to place the endpoint"
+            elif self.selection:
+                text = "Click or drag an endpoint to resize"
             else:
-                text = "Drag along a border or move an endpoint"
+                text = "Click a start point or drag along a border"
         else:
             text = f"{TITLES[self.kind]} • {len(self.tiles)} provinces selected"
         small = fonts.get("small")
@@ -241,16 +252,18 @@ class ArmyOrderEditor:
     def clear(self):
         self.tiles.clear()
         if self.kind == "front":
-            self.edges.clear()
+            self.finish_drag()
+            self.selection.clear()
             self.enemy = None
             self.whole_border = False
             self.front_cleared = True
 
     def select_whole_border(self):
+        self.finish_drag()
         self.whole_border = True
 
     def can_apply(self):
-        return self.kind != "front" or bool(self.edges or self.whole_border or self.front_cleared)
+        return self.kind != "front" or bool(self.selection or self.whole_border or self.front_cleared)
 
     def click_map(self, position):
         if self.kind != "front":
@@ -260,34 +273,59 @@ class ArmyOrderEditor:
             return
 
         border = self._get_border()
+        if self.placement_paths is not None:
+            self.point_at(position)
+            if self.preview is not None:
+                self.selection = self.preview
+                self.finish_drag()
+            return
+
         if not self.whole_border:
-            for point, anchor, component in border.handles(self.edges):
-                if border.distance_at(point, position) <= 10 ** 2:
-                    self.other_edges = self.edges - component
-                    self.drag_paths = border.paths_from(anchor)
+            handles = [(border.distance_at(point, position), anchor, component)
+                       for point, anchor, component in border.handles(self.selection & border.paths.keys())]
+            if handles:
+                distance, anchor, component = min(handles, key=lambda handle: handle[0])
+                if distance <= HANDLE_PICK_RADIUS ** 2:
+                    self._start_placement(border, anchor, self.selection - component, position)
                     return
-        edge = border.at(position)
-        if edge is not None:
-            self.enemy = border.enemies[edge]
+        contact = border.at(position)
+        if contact is not None:
+            self.enemy = border.enemies[contact]
             self.whole_border = False
             self.front_cleared = False
-            self.edges = {edge}
-            self.other_edges = set()
-            self.drag_paths = border.paths_from(edge)
+            self.selection = {contact}
+            self._start_placement(border, contact, set(), position)
+
+    def _start_placement(self, border, anchor, retained, position):
+        self.placement_paths = border.paths_from(anchor)
+        self.retained = retained
+        self.border_press = position
+        self.preview = None
 
     def point_at(self, position):
         if self.kind != "front":
             return
-        self.hover_edge = edge = self._get_border().at(position, self.drag_paths)
-        if self.drag_paths is not None and edge in self.drag_paths:
-            selected = set(self.other_edges)
-            while edge is not None:
-                selected.add(edge)
-                edge = self.drag_paths[edge]
-            self.edges = selected
+        self.hover_edge = contact = self._get_border().at(position, self.placement_paths)
+        self.preview = None
+        if self.placement_paths is not None and contact is not None:
+            self.preview = set(self.retained)
+            while contact is not None:
+                self.preview.add(contact)
+                contact = self.placement_paths[contact]
+
+    def release_map(self, position):
+        pressed, self.border_press = self.border_press, None
+        if position is None or pressed is None or pygame.Vector2(pressed).distance_squared_to(position) < 5 ** 2:
+            return
+        self.point_at(position)
+        if self.preview is not None:
+            self.selection = self.preview
+            self.finish_drag()
 
     def finish_drag(self):
-        self.drag_paths = None
+        self.placement_paths = None
+        self.border_press = None
+        self.preview = None
 
     def apply(self):
         if not self.can_apply():
@@ -300,7 +338,7 @@ class ArmyOrderEditor:
             return
         args = self.country, self.army_id
         if self.kind == "front":
-            edges = None if self.whole_border else self.edges
+            edges = None if self.whole_border else {contact[:2] for contact in self.selection}
             if self.enemy:
                 front = fronts.army_front(world, self.country, {"front": self.enemy, "front_edges": edges})
                 if not front or (edges is not None and sum(map(len, front.values())) != len(edges)):
@@ -328,22 +366,40 @@ class ArmyOrderEditor:
     def draw_map(self, surface):
         if self.kind == "front":
             border = self._get_border()
-            enemy = self.enemy if self.drag_paths else border.enemies.get(self.hover_edge, self.enemy)
-            candidates = [edge for edge, owner in border.enemies.items() if enemy is None or owner == enemy]
-            border.draw(surface, candidates, BORDER_COLOR, 2)
-            selected = self._active_edges() if self.whole_border else self.edges
-            border.draw(surface, selected, self.color, 5)
+            contacts = border.paths.keys()
+            focus = self.placement_paths
+            if focus is None and self.hover_edge in contacts:
+                focus = border.paths_from(self.hover_edge)
+            if focus:
+                border.draw(surface, contacts - focus.keys(), OTHER_BORDER_COLOR, AVAILABLE_WIDTH)
+                available = set(focus)
+            else:
+                available = set(contacts)
+            border.draw(surface, available, AVAILABLE_COLOR, AVAILABLE_WIDTH)
+            for point, _contact in border.endpoints(available):
+                self._draw_border_dot(surface, point, AVAILABLE_COLOR, 5)
+
+            selected = ({contact for contact, enemy in border.enemies.items() if enemy == self.enemy}
+                        if self.whole_border else self.selection & contacts)
+            if self.preview is not None and self.hover_edge in contacts:
+                selected = self.preview & contacts
+                border.draw(surface, selected, EXTENSION_COLOR, FRONT_WIDTH)
+            else:
+                border.draw(surface, selected, self.color, FRONT_WIDTH)
             if not self.whole_border:
-                for point, _anchor, _component in border.handles(selected):
-                    for offset in self._offsets():
-                        position = queries.world_to_screen(point, self.map_screen, offset)
-                        pygame.draw.circle(surface, self.color, position, 6)
-                        pygame.draw.circle(surface, c.UI_TEXT_LIGHT, position, 7, 2)
+                for point, _contact in border.endpoints(selected):
+                    self._draw_border_dot(surface, point, c.UI_TEXT_LIGHT, 9)
             return
 
         color = AREA_COLOR if self.kind == "area" else front_lines.OFFENSIVE_COLOR
         for pid in self.tiles:
             self._draw_tile(surface, pid, color)
+
+    def _draw_border_dot(self, surface, point, color, radius):
+        for offset in self._offsets():
+            position = queries.world_to_screen(point, self.map_screen, offset)
+            pygame.draw.circle(surface, front_lines.OUTLINE_COLOR, position, radius + 2)
+            pygame.draw.circle(surface, color, position, radius)
 
     def _offsets(self):
         world = self.map_screen.world

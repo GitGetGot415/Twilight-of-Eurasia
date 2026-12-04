@@ -65,26 +65,38 @@ def draw(map_screen, surface, *, editor=None):
     for color, lines, unit_ids, army_id, kind in sorted(drawn, key=lambda item: item[2] == selected):
         if editor and editor.army_id == army_id and editor.kind == kind:
             continue
-        draw_paths(map_screen, surface, lines, color, width + 2 if unit_ids == selected else width)
+        line_width = width + 2 if unit_ids == selected else width
+        if kind == "front":
+            line_width = max(line_width, 8 if unit_ids == selected else 5)
+        draw_paths(map_screen, surface, lines, color, line_width, rounded=kind == "front")
 
 
-def draw_paths(map_screen, surface, lines, color, width):
+def draw_paths(map_screen, surface, lines, color, width, *, outline=2, rounded=False):
     camera = map_screen.camera
     world_state = map_screen.world
     scale = np.array((camera.zoom, camera.zoom * camera.tilt_factor))
     offsets = [0, -world_state.map_w, world_state.map_w] if world_state.loop_map else [0]
-    screen_w, screen_h = surface.get_size()
     top = np.array((0, map_screen.top_ui_height))
+    pad = width + outline
+    clip = surface.get_clip().inflate(pad, pad)
+    low_clip = np.array(clip.topleft)
+    high_clip = np.array(clip.bottomright)
+    lines = tuple(lines)
+    visible = []
     for offset in offsets:
         shift = np.array((offset - camera.pos.x, -camera.pos.y))
         for line in lines:
             points = (line + shift) * scale + top
             low, high = points.min(axis=0), points.max(axis=0)
-            if high[0] < 0 or low[0] > screen_w or high[1] < 0 or low[1] > screen_h:
+            if (high < low_clip).any() or (low > high_clip).any():
                 continue
-            if len(points) == 1:
-                pygame.draw.circle(surface, color, points[0], width // 2 + 1)
-                continue
-            points = points.tolist()
-            pygame.draw.lines(surface, OUTLINE_COLOR, False, points, width + 2)
-            pygame.draw.lines(surface, color, False, points, width)
+            joins = points[((points >= low_clip) & (points <= high_clip)).all(axis=1)].tolist() if rounded else []
+            visible.append((points.tolist(), joins))
+
+    # Paint the outlines together so the next edge's outline cannot cut
+    # through the fill at a province junction.
+    for stroke_color, stroke_width in ((OUTLINE_COLOR, width + outline), (color, width)):
+        for points, joins in visible:
+            pygame.draw.lines(surface, stroke_color, False, points, stroke_width)
+            for point in joins:
+                pygame.draw.circle(surface, stroke_color, point, stroke_width // 2)
