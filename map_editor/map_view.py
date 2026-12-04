@@ -13,7 +13,7 @@ from PIL import Image, ImageTk
 
 from map_editor.world import TERRAIN_COLORS, is_water
 
-OVERLAYS = ("Units", "Buildings", "Cities")
+OVERLAYS = ("Units", "Buildings")
 BACKGROUND_COLOR = (36, 38, 46)
 NO_PROVINCE_COLOR = (20, 20, 24)
 GROUP_BORDER_COLOR = (16, 16, 16)
@@ -23,7 +23,7 @@ UNSET_LAND_COLOR = (92, 92, 92)
 WATER_COLOR = (44, 66, 104)
 # Detailed views and the shape tools show province borders from this zoom.
 PROVINCE_BORDER_ZOOM = 2.0
-# Units, buildings and cities appear from this zoom.
+# Map overlays appear from this zoom.
 OVERLAY_ZOOM = 1.0
 MIN_ZOOM, MAX_ZOOM = 0.1, 16.0
 # A right press that moves less than this many screen pixels is a click, not a pan.
@@ -42,6 +42,7 @@ class MapView(tk.Canvas):
         self.on_right_click = on_right_click
         self.mode = "Political"
         self.overlays = set()
+        self.show_cities = False
         self.focus_country = None
         self.selected = 0
         self.brush_outline = None
@@ -241,7 +242,7 @@ class MapView(tk.Canvas):
 
     def _draw_overlays(self, width, height):
         self.delete("overlay")
-        if not self.overlays or self.zoom < OVERLAY_ZOOM or not len(self._overlay_index):
+        if not (self.overlays or self.show_cities) or self.zoom < OVERLAY_ZOOM or not len(self._overlay_index):
             return
         world = self.world
         offset_x = self._overlay_centers[:, 0] - self.origin_x
@@ -265,7 +266,7 @@ class MapView(tk.Canvas):
                 above = y - half - gap
             if "Units" in self.overlays and province["units"]:
                 self._draw_unit_badge(province, x, above, font)
-            if "Cities" in self.overlays and province.get("city"):
+            if self.show_cities and province.get("city"):
                 self._draw_city(province, x, y, font)
 
     def _draw_building_stack(self, buildings, x, y):
