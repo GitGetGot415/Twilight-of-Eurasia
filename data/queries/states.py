@@ -3,9 +3,9 @@
 A state is only its name. Its provinces are the ones carrying that name, and
 they may be split between owners once war moves the borders.
 
-One province of each state is its city: it carries the city's name in "city"
-and its worth in "victory_points". The map editor places cities; the game
-never moves them.
+A state can have one city province. It carries the city's name in "city"
+and its worth in "victory_points". The map editor places cities, which stay
+fixed during the game.
 """
 
 from data.state_access import world_for

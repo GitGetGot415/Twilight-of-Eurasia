@@ -5,10 +5,10 @@ import data.constants as c
 class FallbackFont:
     """A pygame font that draws any word it has no glyphs for with the fallback font.
 
-    A missing glyph does not raise an error. The font draws its "not defined"
-    box instead, so the missing check compares a character's picture with that
-    box. Results are cached per character. Other font methods pass through to
-    the primary font.
+    The font draws missing glyphs as its "not defined" box, so the missing
+    check compares a character's picture with that box. Zero-width characters
+    stay in the text without a standalone render. Results are cached per
+    character. Other font methods pass through to the primary font.
     """
 
     def __init__(self, primary, fallback_path, size, bold=False):
@@ -46,7 +46,8 @@ class FallbackFont:
         if ch not in self._lacks_cache:
             if self._notdef is None:
                 self._notdef = self._picture("￿")  # Never assigned, so always the box.
-            self._lacks_cache[ch] = self._picture(ch) == self._notdef
+            width, _ = self._primary.size(ch)
+            self._lacks_cache[ch] = width > 0 and self._picture(ch) == self._notdef
         return self._lacks_cache[ch]
 
     def _segments(self, text):

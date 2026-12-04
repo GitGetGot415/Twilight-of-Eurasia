@@ -40,6 +40,8 @@ def draw_cities(map_screen, surface):
     width, height = surface.get_size()
     show_names = zoom >= CITY_NAME_ZOOM
     half = MARKER_SIZE // 2
+    markers = []
+    labels = []
     for province in queries.get_cities(map_screen).values():
         for offset in offsets:
             sx, sy = queries.world_to_screen(province["center"], map_screen, offset)
@@ -50,7 +52,16 @@ def draw_cities(map_screen, surface):
             pygame.draw.rect(surface, MARKER_COLOR, marker)
             pygame.draw.rect(surface, OUTLINE_COLOR, marker, 1)
             if show_names:
-                text, shadow = _name_surfaces(province["city"])
-                rect = text.get_rect(midtop=(sx, marker.bottom + NAME_GAP))
-                surface.blit(shadow, rect.move(1, 1))
-                surface.blit(text, rect)
+                markers.append(marker)
+                labels.append((province, marker))
+
+    # Keep each marker visible and give higher-value cities room for their names first.
+    for province, marker in sorted(labels, key=lambda item: -queries.get_victory_points(item[0])):
+        text, shadow = _name_surfaces(province["city"])
+        rect = text.get_rect(midtop=(marker.centerx, marker.bottom + NAME_GAP))
+        bounds = rect.union(rect.move(1, 1))
+        if bounds.collidelist(markers) >= 0:
+            continue
+        surface.blit(shadow, rect.move(1, 1))
+        surface.blit(text, rect)
+        markers.append(bounds)

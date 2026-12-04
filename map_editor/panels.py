@@ -463,9 +463,8 @@ class StatesPanel(ttk.Frame):
         super().__init__(master, padding=6)
         self.app = app
         self.columnconfigure(0, weight=1)
-        ttk.Label(self, text="A state groups land provinces. Paint them with the State tool, or "
-                             "generate states for all land without one. Each state has one city, "
-                             "which the City tool moves; name it in the Province tab.",
+        ttk.Label(self, text="Paint or generate states for land provinces. Each state can have one city. "
+                             "Place it with the City tool and name it in the Province tab.",
                   wraplength=round(260 * app.scale)).grid(row=0, column=0, columnspan=2, sticky="w")
         list_frame, self.list = _list_box(self, 16)
         list_frame.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=6)
