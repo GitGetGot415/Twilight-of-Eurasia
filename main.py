@@ -206,7 +206,6 @@ class Controller:
             "stack": pygame.image.load("assets/images/Stack.png").convert_alpha(),
             "paper": symbol_loader.get_symbol("Paper", 3),
             "battle": symbol_loader.get_symbol("Attack", 2),
-            "economy(the_economy_of_a_country_to_be_unusually_specific)": symbol_loader.get_symbol("Money", 0.5),
             "new_game": symbol_loader.get_symbol("New Game", 1),
         }
 

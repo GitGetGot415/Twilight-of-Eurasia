@@ -207,7 +207,7 @@ def _build_menu_row(map_screen):
         ("btn_gp_focus", "Focus Tree", "core", lambda: open_focus_tree(map_screen), "click"),
         ("btn_gp_rd", "Research", "research", research_callback, "research"),
         ("btn_gp_diplomacy", "Diplomacy", "paper", map_screen.toggle_own_country_panel, "paper"),
-        ("btn_gp_econ", "Economy", "economy(the_economy_of_a_country_to_be_unusually_specific)",
+        ("btn_gp_econ", "Economy", "industry",
          spectator_or(spectator_controls.open_spectator_economy_editor, "ECONOMY"), "click"),
         ("btn_gp_faction", "Faction", "faction", lambda: map_screen.change_state("FACTION"), "click"),
         ("btn_gp_puppets", "Puppets", "puppet", open_puppets, "puppets"),
@@ -250,22 +250,20 @@ def _build_map_mode_buttons(map_screen):
 
     # The inner column changes what is drawn over the map, the outer one the map itself.
     # In Preemptive navigation, clicking one of the inner ones while a tile is
-    # already selected jumps straight to that mode's screen for it (Orders for
-    # Units, Production for Economy) instead of just flipping the map overlay.
+    # already selected opens Orders for Units instead of just flipping the map overlay.
     # In Classic navigation it only ever flips the overlay. See
     # screens.game.map_input.navigate_view_mode / data.constants.MAP_NAVIGATION_MODE.
     view_mode_buttons = (
         ("btn_view_resources", "Resources", "RESOURCES", "resource"),
         ("btn_view_blank", "Blank", "BLANK", "blank"),
         ("btn_view_units", "Units", "UNITS", "unit"),
-        ("btn_view_economy", "Economy", "ECONOMY", "industry"),
     )
     for row, (attr, label, mode, icon) in enumerate(view_mode_buttons):
         setattr(map_screen, attr, Button(
             left, top + row * step_y, "small_square", "red", label,
             lambda mode=mode: map_input.navigate_view_mode(map_screen, mode), image=icons.get(icon), show_text=False,
             sound_kind="select_view"))
-    map_screen.btn_toggle_names = Button(left, top + 4 * step_y, "small_square", "blue", "Names",
+    map_screen.btn_toggle_names = Button(left, top + len(view_mode_buttons) * step_y, "small_square", "blue", "Names",
                                          map_screen.toggle_country_names, image=icons.get("names"), show_text=False)
 
     map_layer_buttons = (
@@ -469,7 +467,7 @@ def render_buttons(map_screen):
         map_screen.btn_view_terrain, map_screen.btn_view_political, map_screen.btn_view_relations,
         map_screen.btn_view_cores, map_screen.btn_view_factions, map_screen.btn_view_states,
         map_screen.btn_view_resources, map_screen.btn_view_blank, map_screen.btn_view_units,
-        map_screen.btn_view_economy, map_screen.btn_toggle_names,
+        map_screen.btn_toggle_names,
         *map_screen.menu_row_buttons,
         *map_screen.alert_buttons,
         map_screen.btn_gp_music, map_screen.btn_speed_down, map_screen.btn_clock,
@@ -698,7 +696,6 @@ def _update_view_toggles(map_screen):
         (map_screen.btn_view_resources, map_screen.secondary_mode == "RESOURCES"),
         (map_screen.btn_view_blank, map_screen.secondary_mode == "BLANK"),
         (map_screen.btn_view_units, map_screen.secondary_mode == "UNITS"),
-        (map_screen.btn_view_economy, map_screen.secondary_mode == "ECONOMY"),
         (map_screen.btn_toggle_names, map_screen.show_country_names)
     ]
     for btn, is_active in toggles:
