@@ -8,6 +8,7 @@ The submodules are layered. A module imports only from modules earlier in this l
 
     content         Cached game content and settings: JSON cache, libraries, scenario flags, settings, keybinds, music choices, and historical leader timelines.
     geometry        Province geometry and map/screen coordinate helpers.
+    states          Which provinces make up a state.
     diplomacy       Diplomatic status: wars, military access, truces, and pending message state.
     factions        Faction and alliance membership, leadership, friendly-nation lookups, and pre-war snapshots.
     countries       Which countries exist, who plays them, and what a viewer can see of them.
@@ -49,6 +50,7 @@ import pygame
 
 from data.queries.content import *
 from data.queries.geometry import *
+from data.queries.states import *
 from data.queries.diplomacy import *
 from data.queries.factions import *
 from data.queries.countries import *

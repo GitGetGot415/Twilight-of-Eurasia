@@ -90,6 +90,9 @@ def _province_tooltip_lines(map_screen, prov):
     else:
         lines = [f"ID: {prov['id']} | {owner_display}"]
 
+    if map_screen.base_layer == "STATES" and prov.get("state"):
+        lines.append(f"State: {prov['state']}")
+
     if map_screen.base_layer == "CORES":
         cores = prov.get("cores", [])
         if cores:

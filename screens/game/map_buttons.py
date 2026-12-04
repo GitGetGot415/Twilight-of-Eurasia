@@ -61,7 +61,7 @@ CAMERA_TILT_SLIDER_WIDTH = SYSTEM_MENU_BUTTON_SIZE[0] - 20
 MAP_MODE_BUTTON_SIZE = c.SIZES["small_square"]
 MAP_MODE_GAP = 6
 MAP_MODE_PAD = 6
-MAP_MODE_ROWS = 5
+MAP_MODE_ROWS = 6
 MAP_MODE_RECT = pygame.Rect(0, 0, 2 * MAP_MODE_BUTTON_SIZE[0] + MAP_MODE_GAP + 2 * MAP_MODE_PAD,
                             MAP_MODE_ROWS * MAP_MODE_BUTTON_SIZE[1] + (MAP_MODE_ROWS - 1) * MAP_MODE_GAP
                             + 2 * MAP_MODE_PAD)
@@ -263,6 +263,7 @@ def _build_map_mode_buttons(map_screen):
         ("btn_view_relations", "Relations", "RELATIONS", "relations"),
         ("btn_view_cores", "Cores", "CORES", "core"),
         ("btn_view_factions", "Factions", "FACTIONS", "faction"),
+        ("btn_view_states", "States", "STATES", "state"),
     )
     for row, (attr, label, layer, icon) in enumerate(map_layer_buttons):
         setattr(map_screen, attr, Button(
@@ -455,7 +456,7 @@ def render_buttons(map_screen):
         map_screen.btn_unit_view_toggle,
         *map_screen.unit_view_buttons.values(),
         map_screen.btn_view_terrain, map_screen.btn_view_political, map_screen.btn_view_relations,
-        map_screen.btn_view_cores, map_screen.btn_view_factions,
+        map_screen.btn_view_cores, map_screen.btn_view_factions, map_screen.btn_view_states,
         map_screen.btn_view_resources, map_screen.btn_view_blank, map_screen.btn_view_units,
         map_screen.btn_view_economy, map_screen.btn_toggle_names,
         *map_screen.menu_row_buttons,
@@ -665,6 +666,7 @@ def _update_view_toggles(map_screen):
         (map_screen.btn_view_relations, map_screen.base_layer == "RELATIONS"),
         (map_screen.btn_view_cores, map_screen.base_layer == "CORES"),
         (map_screen.btn_view_factions, map_screen.base_layer == "FACTIONS"),
+        (map_screen.btn_view_states, map_screen.base_layer == "STATES"),
         (map_screen.btn_view_resources, map_screen.secondary_mode == "RESOURCES"),
         (map_screen.btn_view_blank, map_screen.secondary_mode == "BLANK"),
         (map_screen.btn_view_units, map_screen.secondary_mode == "UNITS"),

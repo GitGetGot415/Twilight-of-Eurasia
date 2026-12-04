@@ -305,8 +305,13 @@ def prepare_province_sidebar(map_screen, province):
     x, y = info_rect.x + 10, info_rect.y + 10
     header.blit(picture, (x, y))
     y += picture.get_height() + 10
-    for line in (f"Province ID: {province['id']}", f"Owner: {owner.upper()}",
-                 f"Terrain: {terrain.replace('_', ' ').upper()}"):
+    lines = [f"Province ID: {province['id']}", f"Owner: {owner.upper()}"]
+    state = province.get("state")
+    if state:
+        size = len(queries.get_state_provinces(map_screen, state))
+        lines.append(f"State: {state.upper()} ({size} PROVINCES)")
+    lines.append(f"Terrain: {terrain.replace('_', ' ').upper()}")
+    for line in lines:
         header.blit(font.render(line, True, (255, 255, 255)), (x, y))
         y += 25
 

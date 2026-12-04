@@ -10,6 +10,7 @@ import base64
 from contextlib import contextmanager
 import io
 import json
+import math
 import os
 import shutil
 import uuid
@@ -36,12 +37,34 @@ TERRAIN_COLORS = {
 }
 LAND_OWNER = "Unclaimed"
 
+# Generated states hold about STATE_SIZE provinces, and never fewer than
+# STATE_MIN_SIZE unless their land is that small. A state this close to the
+# middle of its owner's land, as a fraction of how far the land spreads, is
+# "Central".
+STATE_SIZE = 8
+STATE_MIN_SIZE = 4
+STATE_CENTRAL_FRACTION = 0.35
+ISLAND_REACH = 3
+# Counterclockwise from east, as atan2 measures.
+COMPASS_NAMES = ("Eastern", "North-Eastern", "Northern", "North-Western",
+                 "Western", "South-Western", "Southern", "South-Eastern")
+
 # Pass as a value to remove the key.
 DELETE = object()
 
 
 def is_water(province):
     return province["terrain"] in c.WATER_TERRAINS
+
+
+def _unique(name, taken):
+    """name, or name 2, name 3... whichever is not taken yet."""
+    if name not in taken:
+        return name
+    number = 2
+    while f"{name} {number}" in taken:
+        number += 1
+    return f"{name} {number}"
 
 
 def _read_json(path):
@@ -284,6 +307,143 @@ class MapFolder:
                     found.add(neighbor_id)
                     frontier.append(neighbor)
         return [self.by_id[i] for i in found]
+
+    def generated_state_changes(self):
+        """Put every land province without a state into a new one.
+
+        The new states never cross a border or a change of cores: provinces
+        are grouped by owner and cores, each connected group is split into
+        states of about STATE_SIZE provinces grown around seeds spread across
+        it, and a state below STATE_MIN_SIZE joins its smallest neighbor. An
+        island group too small for a state of its own joins the nearest state
+        of the same owner and cores when that lies within ISLAND_REACH
+        province spacings. A state is named after its owner and where it lies
+        in the owner's land.
+        """
+        wrap = self.width if self.loops else None
+
+        def offset(a, b):
+            dx, dy = b["center"][0] - a["center"][0], b["center"][1] - a["center"][1]
+            if wrap and abs(dx) > wrap / 2:
+                dx -= wrap if dx > 0 else -wrap
+            return dx, dy
+
+        def distance(a, b):
+            dx, dy = offset(a, b)
+            return dx * dx + dy * dy
+
+        def group(province):
+            return province["owner"], tuple(sorted(province["cores"]))
+
+        unassigned = [p for p in self.provinces.values() if not is_water(p) and not p.get("state")]
+        left = {p["id"] for p in unassigned}
+        new_states = []
+        for province in unassigned:
+            if province["id"] not in left:
+                continue
+            key = group(province)
+            component = self.connected(province, lambda p: p["id"] in left and group(p) == key)
+            left.difference_update(p["id"] for p in component)
+            new_states += [(key, members) for members in self._split(component, distance)]
+
+        # The spacing of provinces: the median distance between land neighbors.
+        spacings = sorted(distance(p, self.by_id[n]) for p in unassigned for n in p["neighbors"]
+                          if n in self.by_id and not is_water(self.by_id[n]))
+        reach = ISLAND_REACH ** 2 * spacings[len(spacings) // 2] if spacings else 0
+        for key, members in sorted(new_states, key=lambda state: len(state[1])):
+            if not members or len(members) >= STATE_MIN_SIZE:
+                continue
+            others = [other for other_key, other in new_states
+                      if other_key == key and other and other is not members]
+            if not others:
+                continue
+            gap, nearest = min((min(distance(p, q) for p in members for q in other), index)
+                               for index, other in enumerate(others))
+            if gap <= reach:
+                others[nearest] += members
+                members.clear()
+
+        taken = set(self.province_counts("state"))
+        by_owner = {}
+        for (owner, _cores), members in new_states:
+            if members:
+                by_owner.setdefault(owner, []).append(members)
+        changes = []
+        for owner, states in by_owner.items():
+            land = [p for p in self.provinces.values() if p["owner"] == owner and not is_water(p)]
+            for members in states:
+                state = _unique(self._state_name(owner, members, land, offset), taken)
+                taken.add(state)
+                changes += [(p, "state", state) for p in members]
+        return changes
+
+    @staticmethod
+    def _split(component, distance):
+        """Split connected provinces into connected states of about STATE_SIZE."""
+        count = max(1, round(len(component) / STATE_SIZE))
+        if count == 1:
+            return [component]
+        by_id = {p["id"]: p for p in component}
+
+        # Seeds spread as far apart as they go, starting at the outer edge.
+        first = max(component, key=lambda p: sum(distance(p, other) for other in component))
+        seeds = [first]
+        nearest = {p["id"]: distance(p, first) for p in component}
+        while len(seeds) < count:
+            seed = by_id[max(nearest, key=nearest.get)]
+            seeds.append(seed)
+            for p in component:
+                nearest[p["id"]] = min(nearest[p["id"]], distance(p, seed))
+
+        # The smallest state that can still grow takes its nearest free neighbor.
+        region_of = {seed["id"]: index for index, seed in enumerate(seeds)}
+        regions = [[seed] for seed in seeds]
+        while True:
+            options = []
+            for index, members in enumerate(regions):
+                free = {n for p in members for n in p["neighbors"] if n in by_id and n not in region_of}
+                if free:
+                    options.append((len(members), index, free))
+            if not options:
+                break
+            _size, index, free = min(options, key=lambda option: option[:2])
+            pick = min(free, key=lambda n: distance(seeds[index], by_id[n]))
+            region_of[pick] = index
+            regions[index].append(by_id[pick])
+
+        # A state too small to stand alone joins its smallest neighbor.
+        while True:
+            small = [i for i, members in enumerate(regions) if 0 < len(members) < STATE_MIN_SIZE]
+            if not small:
+                break
+            index = small[0]
+            neighbors = {region_of[n] for p in regions[index] for n in p["neighbors"]
+                         if n in region_of and region_of[n] != index}
+            if not neighbors:
+                break
+            into = min(neighbors, key=lambda i: len(regions[i]))
+            for p in regions[index]:
+                region_of[p["id"]] = into
+            regions[into] += regions[index]
+            regions[index] = []
+        return [members for members in regions if members]
+
+    @staticmethod
+    def _state_name(country, members, land, offset):
+        """"Northern India" and the like: where the state lies in its owner's land."""
+        if len(members) == len(land):
+            return country
+        anchor = land[0]
+        middle = [sum(offset(anchor, p)[axis] for p in land) / len(land) for axis in (0, 1)]
+        here = [sum(offset(anchor, p)[axis] for p in members) / len(members) for axis in (0, 1)]
+        spread = sum(math.hypot(offset(anchor, p)[0] - middle[0], offset(anchor, p)[1] - middle[1])
+                     for p in land) / len(land)
+        dx, dy = here[0] - middle[0], here[1] - middle[1]
+        if math.hypot(dx, dy) < STATE_CENTRAL_FRACTION * spread:
+            return f"Central {country}"
+        # Map y grows southward.
+        sector = round(math.atan2(-dy, dx) / (math.pi / 4)) % 8
+        return f"{COMPASS_NAMES[sector]} {country}"
 
     def province_counts(self, field):
         counts = {}

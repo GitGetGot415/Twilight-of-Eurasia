@@ -419,7 +419,8 @@ class StatesPanel(ttk.Frame):
         super().__init__(master, padding=6)
         self.app = app
         self.columnconfigure(0, weight=1)
-        ttk.Label(self, text="A state groups land provinces. Paint them with the State tool.",
+        ttk.Label(self, text="A state groups land provinces. Paint them with the State tool, or "
+                             "generate states for all land without one.",
                   wraplength=round(260 * app.scale)).grid(row=0, column=0, columnspan=2, sticky="w")
         list_frame, self.list = _list_box(self, 16)
         list_frame.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=6)
@@ -429,6 +430,7 @@ class StatesPanel(ttk.Frame):
         self.new_name.grid(row=2, column=0, sticky="ew")
         ttk.Button(self, text="Rename", command=self._rename).grid(row=2, column=1, padx=(4, 0))
         ttk.Button(self, text="Delete state", command=self._delete).grid(row=3, column=0, sticky="w", pady=4)
+        ttk.Button(self, text="Generate states", command=self._generate).grid(row=3, column=1, padx=(4, 0))
 
     def refresh(self):
         counts = self.app.world.province_counts("state")
@@ -462,6 +464,10 @@ class StatesPanel(ttk.Frame):
         name = self._selected()
         if name:
             self.app.edit([(p, "state", DELETE) for p in self._members(name)])
+
+    def _generate(self):
+        """New states for the land without one, as one undo step."""
+        self.app.edit(self.app.world.generated_state_changes())
 
 
 class ScenarioPanel(ttk.Frame):

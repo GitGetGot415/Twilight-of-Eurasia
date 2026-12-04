@@ -1,4 +1,5 @@
 import threading
+import zlib
 
 import pygame
 import numpy as np
@@ -528,6 +529,29 @@ def refresh_cores_map(map_screen):
         return owner, color
 
     _refresh_mode(map_screen, "Cores", "cores_map", "CORES", get_data)
+
+#: How far a state's color strays from its owner's, toward white or black.
+STATE_SHADE_SPREAD = 0.3
+
+
+def refresh_states_map(map_screen):
+    """Each state in its owner's color, made a little lighter or darker by its name.
+
+    A state split between owners shows each part in its owner's color, with
+    a border between the parts.
+    """
+    def get_data(data):
+        owner = data.get("owner", "Unclaimed")
+        color = map_screen.nation_colors.get(owner, UNOWNED_COLOR)
+        state = data.get("state")
+        if not state or owner in c.UNOWNED_LAND_OWNERS or queries.is_water_province(data):
+            return owner, color
+        shade = STATE_SHADE_SPREAD * (zlib.crc32(state.encode("utf-8")) % 201 / 100 - 1)
+        target = 255 if shade > 0 else 0
+        return f"{owner}|{state}", tuple(round(channel + (target - channel) * abs(shade))
+                                          for channel in color)
+
+    _refresh_mode(map_screen, "States", "states_map", "STATES", get_data)
 
 def refresh_factions_map(map_screen):
     """Rebuilds the factions map surface instantly using a NumPy LUT."""

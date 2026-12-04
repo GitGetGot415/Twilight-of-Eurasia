@@ -194,6 +194,7 @@ class Controller:
             "mail": symbol_loader.get_symbol("Mail", 2),
             "save": symbol_loader.get_symbol("Save", 2),
             "core": symbol_loader.get_symbol("Star", 2),
+            "state": symbol_loader.get_symbol("Map Editor", 1),
             "resource": symbol_loader.get_symbol("Iron", 2),
             "faction": symbol_loader.get_symbol("Faction", 2),
             "puppet": symbol_loader.get_symbol("Pawn", 2),

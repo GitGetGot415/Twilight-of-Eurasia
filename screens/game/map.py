@@ -168,6 +168,7 @@ class Map(StateAccess, Screen):
 
         self.relations_map = self.id_map.copy()
         self.factions_map = self.id_map.copy()
+        self.states_map = self.id_map.copy()
         self.faction_territories_map = self.id_map.copy()
 
         # --- 4. REFRESH MAPS ---
@@ -646,6 +647,7 @@ class Map(StateAccess, Screen):
             "RELATIONS": self.relations_map,
             "FACTIONS": self.factions_map,
             "CORES": self.cores_map,
+            "STATES": self.states_map,
             "FACTION_TERRITORIES": self.faction_territories_map
         }
         self.active_map = layer_map.get(layer_name, self.political_map)
@@ -731,6 +733,7 @@ class Map(StateAccess, Screen):
         "relations": refresh_map.refresh_relations_map,
         "factions": refresh_map.refresh_factions_map,
         "cores": refresh_map.refresh_cores_map,
+        "states": refresh_map.refresh_states_map,
         "faction_territories": refresh_map.refresh_faction_territories_map,
         "fog": refresh_map.refresh_fog_map,
     }
