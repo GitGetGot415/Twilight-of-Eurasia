@@ -11,7 +11,6 @@ from map_logic.system32 import combat_forecast
 APPLY_TILT_TO_ARROWS = True # Whether the tilt compresses movement arrows
 APPLY_TILT_TO_STATUS_ICONS = True # Whether the tilt compresses training, disbanding, and construction icons
 # Scale of the barrage sprite drawn between the gun and its target.
-BOMBARDMENT_ARROW_SCALE = 1.0
 ICON_TRAINING = "Training"
 ICON_CONSTRUCTION = "Hammer"
 ICON_DISBANDING = "Disbanding"
@@ -73,10 +72,8 @@ class _UnitRenderIndex:
         for province in world.map_data.values():
             units = province.get("units", [])
             training_types = deploying.get(province["id"], ())
-            training = bool(training_types) and (
-                view_filter == queries.DEFAULT_UNIT_VIEW_FILTER
-                or any(queries.unit_matches_view_filter({"type": unit_type}, view_filter)
-                       for unit_type in training_types))
+            training = any(queries.unit_matches_view_filter({"type": unit_type}, view_filter, context=world)
+                           for unit_type in training_types)
             if training:
                 self.training_province_object_ids.add(id(province))
             if not units and not training:
@@ -84,9 +81,9 @@ class _UnitRenderIndex:
             occupied.append(province)
             records.extend((unit, province) for unit in units)
             for unit in units:
-                self.stack_keys[id(unit)] = queries.unit_map_stack_key(unit)
+                self.stack_keys[id(unit)] = queries.unit_map_stack_key(unit, context=world)
             view_units = tuple(unit for unit in units
-                               if queries.unit_matches_view_filter(unit, view_filter))
+                               if queries.unit_matches_view_filter(unit, view_filter, context=world))
             self.view_units_by_province[id(province)] = view_units
             view_records.extend((unit, province) for unit in view_units)
             centers.append(province.get("center", (0.0, 0.0)))
@@ -302,8 +299,6 @@ def combat_bubbles_are_visible(map_screen):
 
 def _combat_records_for_unit_view(map_screen, records):
     """Project cached full-battle forecasts onto identifiable filtered units."""
-    if map_screen.unit_view_filter == "ALL":
-        return records
     index = _unit_render_index(map_screen)
     # Optional only for older render tools/test doubles. Live maps own this
     # presentation cache and invalidate its unit index at state boundaries.
@@ -626,64 +621,6 @@ def draw_map_highlight(surface, map_screen, pid, color, base_radius=10, inset=0,
             pygame.draw.ellipse(ellipse_surf, (*color, 150), ellipse_surf.get_rect())
             surface.blit(ellipse_surf, (int(sx) - radius_x, int(sy) - radius_y))
             pygame.draw.ellipse(surface, color, pygame.Rect(int(sx) - radius_x, int(sy) - radius_y, radius_x*2, radius_y*2), max(2, int(2*map_screen.camera.zoom)))
-
-def draw_bombardment_arrow(surface, map_screen, start_province, target_id,
-                           bomb_range=1, alpha=255, force_visible=False):
-    """Draws a barrage sprite pointing from a gun's tile at the tile it is shelling.
-
-    Movement uses a Line/Circle/Triangle chain because a path has many hops;
-    a barrage is a single throw, so one rotated sprite sat between the two tiles
-    reads the direction on its own. The sprite depends on the gun's reach, so a
-    long-range shot is distinguishable from a short one at a glance.
-    """
-    target_prov = map_screen.world.id_to_province.get(target_id)
-    if not target_prov: return
-
-    # --- FOG OF WAR VISIBILITY CHECK ---
-    if not force_visible and map_screen.visible_provinces is not None:
-        partial = map_screen.partial_visible_provinces or set()
-        allowed = map_screen.visible_provinces.union(partial)
-        if start_province["id"] not in allowed and target_id not in allowed:
-            return
-
-    cam = map_screen.camera
-    icon_name = queries.get_bombardment_arrow_icon(bomb_range)
-    arrow_img = symbol_loader.get_symbol(icon_name, cam.zoom * BOMBARDMENT_ARROW_SCALE)
-
-    p1 = list(start_province["center"])
-    p2 = list(target_prov["center"])
-
-    # Account for map wrap to get the shortest continuous distance
-    p2[0] = queries.get_wrapped_x(p1[0], p2[0], map_screen.world.map_w, map_screen.world.loop_map)
-
-    offsets = [0, -map_screen.world.map_w, map_screen.world.map_w] if map_screen.world.loop_map else [0]
-
-    for offset in offsets:
-        start_pos = queries.world_to_screen(p1, map_screen, offset)
-        end_pos = queries.world_to_screen(p2, map_screen, offset)
-
-        mid = ((start_pos[0] + end_pos[0]) / 2, (start_pos[1] + end_pos[1]) / 2)
-
-        # Culling
-        if mid[0] < -50 or mid[0] > surface.get_width() + 50:
-            continue
-
-        dx = end_pos[0] - start_pos[0]
-        dy = end_pos[1] - start_pos[1]
-        angle = math.degrees(math.atan2(-dy, dx))
-
-        if arrow_img:
-            rotated = pygame.transform.rotate(arrow_img, angle)
-            if alpha < 255:
-                rotated = rotated.copy()
-                rotated.set_alpha(alpha)
-            rotated = map_utils.apply_tilt(rotated, cam.tilt_factor, APPLY_TILT_TO_ARROWS)
-            surface.blit(rotated, rotated.get_rect(center=mid))
-        else:
-            # Fallback until the barrage sprite is present in assets/images
-            pygame.draw.line(surface, (255, 200, 0), start_pos, end_pos,
-                             max(2, int(3 * cam.zoom)))
-
 
 def draw_movement_path(surface, map_screen, start_province, path_ids, color=(255, 255, 0), alpha=255, force_visible=False,
                        progress=0.0):
@@ -1945,20 +1882,15 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
     # While editing an army's orders, keep the map legible under force boxes.
     order_editor = getattr(map_screen, "army_order_editor", None)
     alpha = min(alpha, getattr(order_editor, "unit_box_alpha", 255))
-    # Unknown stacks have no knowable domain. Keep their question marks in
-    # All view only so toggling filters cannot reveal a fogged force's type.
-    if (is_partial and map_screen.unit_view_filter != "ALL"):
+    # Unknown stacks have no visible domain.
+    if is_partial:
         return
-    # Filtered up front: a lone hidden submarine must not even trip the "?"
-    # partial-fog blip, or its position leaks through despite being otherwise
-    # invisible to anyone who isn't allied or already fighting it.
     if units is None:
         units = province.get("units", [])
     # Callers supplying explicit units (including animation frames) share the
     # same cached membership; classification never runs for every frame.
-    if map_screen.unit_view_filter != "ALL":
-        allowed = _unit_render_index(map_screen).view_unit_object_ids
-        units = [unit for unit in units if id(unit) in allowed]
+    allowed = _unit_render_index(map_screen).view_unit_object_ids
+    units = [unit for unit in units if id(unit) in allowed]
     if not units_are_visible:
         units = queries.filter_visible_units(
             units, map_screen.session.player_country, province, map_screen.world.nation_data)

@@ -13021,23 +13021,6 @@
         },
         "naval_unit": true,
         "custom_name": "3rd Destroyer (XXIII)"
-      },
-      {
-        "unit_id": "89d4689f61cb4d8a8e90d63741ec460f",
-        "type": "Aircraft Carrier XV",
-        "owner": "Soviet Union",
-        "health": 3072.0,
-        "max_health": 3072,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "1st Aircraft Carrier (XIV)"
       }
     ],
     "building_queue": [],
@@ -23859,23 +23842,6 @@
         },
         "naval_unit": true,
         "custom_name": "7th Destroyer (XXIII)"
-      },
-      {
-        "unit_id": "b6d2610869a244739ee559851d4cf142",
-        "type": "Aircraft Carrier XV",
-        "owner": "United Kingdom",
-        "health": 3456.0,
-        "max_health": 3456,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "1st Aircraft Carrier (XIV)"
       }
     ],
     "building_queue": [],
@@ -32447,23 +32413,6 @@
         },
         "naval_unit": true,
         "custom_name": "2nd Submarine (XXIII)"
-      },
-      {
-        "unit_id": "2b9ec45a2be9492ba1a0fb9bf4486cf6",
-        "type": "Aircraft Carrier XV",
-        "owner": "Pacific Republic",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "1st Aircraft Carrier (XIV)"
       }
     ],
     "building_queue": [],
@@ -39199,23 +39148,6 @@
         },
         "naval_unit": false,
         "custom_name": "3rd Infantry Division (1991)"
-      },
-      {
-        "unit_id": "350f361372fe4778af3554b6fc51d431",
-        "type": "Aircraft Carrier XV",
-        "owner": "Republic of New England",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "1st Aircraft Carrier (XIV)"
       }
     ],
     "building_queue": [],
@@ -39507,23 +39439,6 @@
         },
         "naval_unit": false,
         "custom_name": "29th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "a8a6ccbfec73449ea0169c094c157724",
-        "type": "Aircraft Carrier XV",
-        "owner": "France",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "1st Aircraft Carrier (XIV)"
       }
     ],
     "building_queue": [],
@@ -39938,40 +39853,6 @@
         },
         "naval_unit": false,
         "custom_name": "60th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "10fc61881e804c94968f08f2147a9a3d",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Soviet Union",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "4869f0e372324ae495bc9416895bfcca",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Soviet Union",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Heavy Artillery Division (1990)"
       },
       {
         "unit_id": "f41e292c7e1642dd9a12a15a0524e1ab",
@@ -41368,23 +41249,6 @@
         },
         "naval_unit": true,
         "custom_name": "4th Destroyer (XXIII)"
-      },
-      {
-        "unit_id": "a81af41d12084940b57437e7b9a21780",
-        "type": "Aircraft Carrier XV",
-        "owner": "Soviet Union",
-        "health": 3072.0,
-        "max_health": 3072,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "2nd Aircraft Carrier (XIV)"
       }
     ],
     "building_queue": [],
@@ -41437,40 +41301,6 @@
         },
         "naval_unit": false,
         "custom_name": "63rd Infantry Division (1991)"
-      },
-      {
-        "unit_id": "7f1752bc631b47e6ba10efe817d9aa31",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Soviet Union",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "3rd Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "11cec4e9a93e457fa48003e9997a53fd",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Soviet Union",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "4th Heavy Artillery Division (1990)"
       },
       {
         "unit_id": "9145a2ba41464df29bc4854ac725e259",
@@ -44041,40 +43871,6 @@
         "custom_name": "67th Infantry Division (1991)"
       },
       {
-        "unit_id": "84d446e44c064e7fa79a30ef07902bca",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Soviet Union",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "5th Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "a0e31fd543af4109b0083b4504f854a6",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Soviet Union",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "6th Heavy Artillery Division (1990)"
-      },
-      {
         "unit_id": "7e19e3bbddf6492b98035fad376fb25b",
         "type": "IFV Night-Equipped Infantry III",
         "owner": "Soviet Union",
@@ -45016,40 +44812,6 @@
         },
         "naval_unit": false,
         "custom_name": "69th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "2150a9b47dae44cfa67d2fbcb27a4de4",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Soviet Union",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "7th Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "a71295bd676f431a8e1bd09190a31a2b",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Soviet Union",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "8th Heavy Artillery Division (1990)"
       },
       {
         "unit_id": "416fcecf9c8445df810de174672b69f2",
@@ -52069,40 +51831,6 @@
         },
         "naval_unit": true,
         "custom_name": "8th Destroyer (XXIII)"
-      },
-      {
-        "unit_id": "760d630b22b3491b86e2861ac39fd1ba",
-        "type": "Aircraft Carrier XV",
-        "owner": "France",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "2nd Aircraft Carrier (XIV)"
-      },
-      {
-        "unit_id": "9bc725fbade14e2ebd0a74c0d935061e",
-        "type": "Aircraft Carrier XV",
-        "owner": "France",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "3rd Aircraft Carrier (XIV)"
       }
     ],
     "building_queue": [],
@@ -58753,40 +58481,6 @@
         "custom_name": "4th Infantry Division (1991)"
       },
       {
-        "unit_id": "34a35080aa8e45cb90532367f454944e",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "bb0ba349d02549459df75346d6eea8b9",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Artillery Division (1990)"
-      },
-      {
         "unit_id": "6cd2eb98e11f43fba95457f430c0e763",
         "type": "Submarine XXIV",
         "owner": "Korea",
@@ -61526,40 +61220,6 @@
         },
         "naval_unit": false,
         "custom_name": "6th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "f5a18bdb175e4f0ba9390be0a77eee6c",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "d8d06b5708d14c569be28e37db22eef4",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -64282,57 +63942,6 @@
         },
         "naval_unit": false,
         "custom_name": "11th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "11922506d12144d3b4f69d5584765273",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "3rd Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "1d121ccb7d384655bb04481f4ac448ca",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "4th Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "6743d999cb1c4da99837cba65bb3e573",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "3rd Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -64815,23 +64424,6 @@
         },
         "naval_unit": false,
         "custom_name": "42nd Infantry Division (1991)"
-      },
-      {
-        "unit_id": "f44d7a69b98d415891418fd8129d48dd",
-        "type": "Aircraft Carrier XV",
-        "owner": "Communist China",
-        "health": 3328.0,
-        "max_health": 3328,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "1st Aircraft Carrier (XIV)"
       },
       {
         "unit_id": "c6b84b5670694a87aaf23b8e223f4a87",
@@ -65524,23 +65116,6 @@
         },
         "naval_unit": false,
         "custom_name": "3rd Infantry Division (1991)"
-      },
-      {
-        "unit_id": "48ee4f2d1cdc4bd0b6e2712d5e2c7dd7",
-        "type": "Aircraft Carrier XV",
-        "owner": "Commonwealth of Virginia",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "1st Aircraft Carrier (XIV)"
       }
     ],
     "building_queue": [],
@@ -65782,57 +65357,6 @@
         },
         "naval_unit": false,
         "custom_name": "16th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "c8d1dcca0df540b4b1819a6880c71bbe",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "5th Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "adde5c149a204941b4072da516d4380f",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "6th Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "33c38d44de544dbcb7545588faab2373",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "4th Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -67896,57 +67420,6 @@
         },
         "naval_unit": false,
         "custom_name": "21st Infantry Division (1991)"
-      },
-      {
-        "unit_id": "a6e92d0e23bc4c0cb6c10a1b1f7420dd",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "7th Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "e2cfd4356fa34d2a94acdb7aa4b0e46d",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "8th Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "1279c11517a341fb9502f0e2b0e51285",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "5th Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -68634,57 +68107,6 @@
         },
         "naval_unit": false,
         "custom_name": "26th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "20003864efb648cb86d88e5ea8f274a3",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "9th Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "b12fc3d537c444278b755b4502c03f54",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "10th Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "804ce7c061c8438bafcf4bf10b9031e3",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "6th Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -69461,23 +68883,6 @@
         },
         "naval_unit": false,
         "custom_name": "27th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "2e2a8d4402d044909c1846de862eea4a",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "11th Heavy Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -71939,23 +71344,6 @@
         },
         "naval_unit": false,
         "custom_name": "28th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "f15dd591164b45ed832efdc90a7ba4b6",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Korea",
-        "health": 864.0,
-        "max_health": 864,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "12th Heavy Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -76524,25 +75912,7 @@
     "center": [1671, 698],
     "neighbors": [3107, 3144, 3057, 3090, 2966, 3228],
     "owner": "Carolina Federation",
-    "units": [
-      {
-        "unit_id": "b897cbe712664fbfb2f9e135981e51ad",
-        "type": "Aircraft Carrier XV",
-        "owner": "Carolina Federation",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "1st Aircraft Carrier (XIV)"
-      }
-    ],
+    "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
@@ -88681,25 +88051,7 @@
     "center": [5274, 776],
     "neighbors": [3680, 3588, 3686, 3567, 3537, 3409, 3667, 3510],
     "owner": "Communist China",
-    "units": [
-      {
-        "unit_id": "e598d98f9b304d01a500d6473a9751a3",
-        "type": "Aircraft Carrier XV",
-        "owner": "Communist China",
-        "health": 3328.0,
-        "max_health": 3328,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "2nd Aircraft Carrier (XIV)"
-      }
-    ],
+    "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
@@ -91203,25 +90555,7 @@
     "center": [1341, 802],
     "neighbors": [3650, 3747, 3692, 3792, 3610],
     "owner": "Republic of Texas",
-    "units": [
-      {
-        "unit_id": "1ef59e12fe3140c09711d8fb2829159b",
-        "type": "Aircraft Carrier XV",
-        "owner": "Republic of Texas",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "1st Aircraft Carrier (XIV)"
-      }
-    ],
+    "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
@@ -93105,23 +92439,6 @@
         },
         "naval_unit": false,
         "custom_name": "4th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "e56196b573434350afb420208dc90bab",
-        "type": "Aircraft Carrier XV",
-        "owner": "Florida Republic",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "1st Aircraft Carrier (XIV)"
       }
     ],
     "building_queue": [],
@@ -102094,40 +101411,6 @@
         },
         "naval_unit": true,
         "custom_name": "2nd Submarine (XXIII)"
-      },
-      {
-        "unit_id": "e1d660413fd34597a85865b945490cd5",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Cuba",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "948c63ae3f0947a8aab8e56113b44cbf",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Cuba",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Heavy Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -102605,40 +101888,6 @@
         },
         "naval_unit": false,
         "custom_name": "3rd Mechanized Infantry Division (1991)"
-      },
-      {
-        "unit_id": "e38b5eba50a34b609a2abf15a0740037",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Cuba",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "3rd Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "45d56908f5fc4068b6f90913af732fad",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Cuba",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "4th Heavy Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -102914,40 +102163,6 @@
         },
         "naval_unit": false,
         "custom_name": "4th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "296d1c760e0247f086b04971ae36148f",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Cuba",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "5th Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "79dd23febc3c49f087d42db887b93da0",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Cuba",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "6th Heavy Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -103756,57 +102971,6 @@
         },
         "naval_unit": true,
         "custom_name": "2nd Destroyer (XXIII)"
-      },
-      {
-        "unit_id": "182b0232a61d413fb68b5775cc2ff61c",
-        "type": "Aircraft Carrier XV",
-        "owner": "Hawaii",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "1st Aircraft Carrier (XIV)"
-      },
-      {
-        "unit_id": "4662a26cbec84d15acda1457c6aa5349",
-        "type": "Aircraft Carrier XV",
-        "owner": "Hawaii",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "2nd Aircraft Carrier (XIV)"
-      },
-      {
-        "unit_id": "08d99fa0fdca447c8a131d7cebf97a9a",
-        "type": "Aircraft Carrier XV",
-        "owner": "Hawaii",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "3rd Aircraft Carrier (XIV)"
       }
     ],
     "building_queue": [],
@@ -104221,40 +103385,6 @@
         },
         "naval_unit": false,
         "custom_name": "5th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "9a941dc5cd5245e8933eec1f780c4212",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Cuba",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "7th Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "10d4d86414cd4bb8aeaa12950ac9f3ac",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Cuba",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "8th Heavy Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -105725,40 +104855,6 @@
         },
         "naval_unit": true,
         "custom_name": "1st Destroyer (XXIII)"
-      },
-      {
-        "unit_id": "f385581bb24c4f15ac83d5f3100c3849",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Cuba",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "9th Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "be83127b75d3442cbce12be35c3254e6",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Cuba",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "10th Heavy Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -106087,40 +105183,6 @@
         },
         "naval_unit": false,
         "custom_name": "7th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "20d0d1a200164a38bad22271db2feaea",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Cuba",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "11th Heavy Artillery Division (1990)"
-      },
-      {
-        "unit_id": "7dc9858d739e417e8504046f34d413d2",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Cuba",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "12th Heavy Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -115244,40 +114306,6 @@
         },
         "naval_unit": false,
         "custom_name": "10th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "d3f652eea25c4fb48ca8329190bdf520",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Sudan",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Artillery Division (1990)"
-      },
-      {
-        "unit_id": "328dd6ea93c945249e68beadf5bf0519",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Sudan",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -115725,40 +114753,6 @@
         "custom_name": "12th Infantry Division (1991)"
       },
       {
-        "unit_id": "d32bc413bdcd4e3c82e65a8e6186024a",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Sudan",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "3rd Artillery Division (1990)"
-      },
-      {
-        "unit_id": "75250420477f4c6ea16fad6753f2f470",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Sudan",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "4th Artillery Division (1990)"
-      },
-      {
         "unit_id": "440c242bb6d442828c2d4fd1a5f7a10b",
         "type": "Night-Equipped Infantry III",
         "owner": "Sudan",
@@ -116068,23 +115062,6 @@
         },
         "naval_unit": false,
         "custom_name": "16th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "8d7cad14aeff4dd18c86c1e2e73d6169",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Sudan",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Heavy Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -124760,23 +123737,6 @@
         },
         "naval_unit": false,
         "custom_name": "9th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "28fd155b0a864e58afe066695d00bb99",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Sudan People's Liberation Movement",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Heavy Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -132583,23 +131543,6 @@
         },
         "naval_unit": false,
         "custom_name": "7th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "8e7d7bdb6a4542189fc5c0630018bcea",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Democratic Republic of the Congo",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -134862,57 +133805,6 @@
         },
         "naval_unit": false,
         "custom_name": "17th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "958c4ada0d37495cb6e6d0c47dd02ad4",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Democratic Republic of the Congo",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Artillery Division (1990)"
-      },
-      {
-        "unit_id": "a6714ac6b5a841598ac25b5b74008438",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Democratic Republic of the Congo",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "3rd Artillery Division (1990)"
-      },
-      {
-        "unit_id": "c2485ca42797455cb7c536427ce34a69",
-        "type": "Heavy Computer-Assisted Artillery IV",
-        "owner": "Democratic Republic of the Congo",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 1800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Heavy Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -136052,23 +134944,6 @@
         },
         "naval_unit": false,
         "custom_name": "20th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "c811f4eb88c245ec948aef63d15d0093",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Democratic Republic of the Congo",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "4th Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -137921,23 +136796,6 @@
         },
         "naval_unit": false,
         "custom_name": "1st Infantry Fighting Vehicle Division (1991)"
-      },
-      {
-        "unit_id": "41c2f073258a44c4a40b7f9c9137e87e",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Angola",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -138007,23 +136865,6 @@
         },
         "naval_unit": false,
         "custom_name": "2nd Infantry Fighting Vehicle Division (1991)"
-      },
-      {
-        "unit_id": "59c6aa9cd1c745cf8fc526640d9b08c5",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Angola",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -138508,23 +137349,6 @@
     "owner": "Democratic Republic of the Congo",
     "units": [
       {
-        "unit_id": "aba87b35832e45d8a5704ffaba59de86",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Democratic Republic of the Congo",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "5th Artillery Division (1990)"
-      },
-      {
         "unit_id": "8d084afaa9224d30b4d7169012c2a470",
         "type": "Night-Equipped Infantry III",
         "owner": "Democratic Republic of the Congo",
@@ -138712,40 +137536,6 @@
         },
         "naval_unit": false,
         "custom_name": "6th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "c67e4d71115a4eb4af7ab7bec3a1f3fa",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Angola",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "3rd Artillery Division (1990)"
-      },
-      {
-        "unit_id": "d56caeedfe4d4ddaa86c742f3b3ef570",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Angola",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "4th Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -140409,23 +139199,6 @@
         },
         "naval_unit": false,
         "custom_name": "8th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "1f9082766aa8438880b51f530600c810",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Angola",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "5th Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -140888,23 +139661,6 @@
         },
         "naval_unit": false,
         "custom_name": "3rd Infantry Fighting Vehicle Division (1991)"
-      },
-      {
-        "unit_id": "a856420c39d641cc91da714af13229ba",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Angola",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "6th Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -143088,23 +141844,6 @@
         },
         "naval_unit": false,
         "custom_name": "2nd Armored Car Division (XIX)"
-      },
-      {
-        "unit_id": "083a902b604641fe95a586637e8d13dd",
-        "type": "Computer-Assisted Artillery IV",
-        "owner": "Angola",
-        "health": 900,
-        "max_health": 900,
-        "speed": 1,
-        "attack": 900,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "7th Artillery Division (1990)"
       }
     ],
     "building_queue": [],
@@ -145712,23 +144451,6 @@
         "custom_name": "43rd Infantry Division (1991)"
       },
       {
-        "unit_id": "2e4f7f11d0d9459fa8a4cda7ecbac57b",
-        "type": "Aircraft Carrier XV",
-        "owner": "France",
-        "health": 1200,
-        "max_health": 1200,
-        "speed": 1,
-        "attack": 750,
-        "defense": 260,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "4th Aircraft Carrier (IV)"
-      },
-      {
         "unit_id": "36059a842f0e4b75b9a681e9ee9e6b1e",
         "type": "Destroyer XXIV",
         "owner": "France",
@@ -146226,23 +144948,6 @@
         },
         "naval_unit": false,
         "custom_name": "44th Infantry Division (1991)"
-      },
-      {
-        "unit_id": "7e353b4468a7474ab79de54085fdd221",
-        "type": "Aircraft Carrier XV",
-        "owner": "France",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "5th Aircraft Carrier (XIV)"
       },
       {
         "unit_id": "d23ab6f831e94de69f036ac048afc123",
@@ -157598,23 +156303,6 @@
         },
         "naval_unit": true,
         "custom_name": "10th Destroyer (XXIII)"
-      },
-      {
-        "unit_id": "b59e58021b3f43939cb5370d08df2fa9",
-        "type": "Aircraft Carrier XV",
-        "owner": "United Kingdom",
-        "health": 3456.0,
-        "max_health": 3456,
-        "speed": 1,
-        "attack": 2250,
-        "defense": 460,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "2nd Aircraft Carrier (XIV)"
       }
     ],
     "building_queue": [],

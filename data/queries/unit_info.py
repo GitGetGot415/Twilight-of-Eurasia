@@ -537,24 +537,15 @@ def is_naval_unit(unit_type, *, context=None):
 
 
 def get_bombardment_range(unit_type, stats=None, *, context=None):
-    """Returns how many tiles this unit class can shell, or 0 if it cannot bombard.
-
-    The unit's own bombard_range wins, so adding one in unit_data.json is all it
-    takes to give something a gun -- the AI already valued that stat, and the two
-    answers disagreeing meant it could price a barrage the unit could not fire.
-    The constant table is the fallback, matched on the base class name so every
-    level of a family qualifies.
-
-    A unit riding a Convoy/Truck ("Convoy (Artillery III)") still cannot shell:
-    that name is not in the unit library, so the stat lookup misses, and it is
-    not in the table either.
-    """
+    """Read the defined bombardment range, falling back to the unit's family."""
     if stats is None:
-        stats = queries.get_unit_library(context).get(unit_type) or {}
+        stats = queries.get_unit_library(context).get(unit_type)
+    if stats is None:
+        return 0
     from_stats = stats.get("bombard_range")
     if from_stats:
         return int(from_stats)
-    return c.BOMBARDMENT_UNITS.get(get_base_unit_name(unit_type, context=context), 0)
+    return c.BOMBARDMENT_UNITS.get(stats.get("metadata", {}).get("family"), 0)
 
 
 def get_ordinal(n):

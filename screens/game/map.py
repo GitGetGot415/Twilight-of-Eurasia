@@ -361,6 +361,7 @@ class Map(StateAccess, Screen):
         # record itself still lives in nation_data and is saved/synchronized.
         self.army_editor_state = None
         self.unassigned_army_card = None
+        self.army_unit_domains = {}
         self.unassigned_army_country = None
         self._ignore_left_until_release = False
         self._ignore_right_until_release = False
@@ -491,6 +492,7 @@ class Map(StateAccess, Screen):
         if view_filter not in queries.UNIT_VIEW_FILTERS:
             raise ValueError(f"Unknown unit view filter: {view_filter}")
         if view_filter != self.unit_view_filter:
+            army_panel.cancel_order_editor(self)
             self.unit_view_filter = view_filter
             self._unit_render_index_cache = None
             self._combat_unit_view_cache = None
@@ -502,6 +504,7 @@ class Map(StateAccess, Screen):
             self.unit_hover_hitboxes = []
             self.hovered_unit_stack = None
             overlay_renderer._unit_render_index(self)
+            army_panel.prepare(self)
         map_buttons.update_button_states(self)
 
     def set_play_view_defaults(self):
@@ -1033,8 +1036,15 @@ class Map(StateAccess, Screen):
     def create_army_from_selection(self):
         if not self.can_select_map_units():
             return None
-        army = queries.create_army(self.session.player_country, self.selected_map_unit_ids(),
-                                   self.world.nation_data, self.world.map_data)
+        unit_ids = self.selected_map_unit_ids()
+        if not unit_ids:
+            return None
+        if any(self.army_unit_domains.get(unit_id) != self.unit_view_filter for unit_id in unit_ids):
+            self.show_feedback("Select ships to create a fleet." if self.unit_view_filter == "NAVAL"
+                               else "Select land units to create an army.")
+            return None
+        army = queries.create_army(self.session.player_country, unit_ids,
+                                   self.world.nation_data, self.world.map_data, context=self)
         if army:
             sound_effects.play_ui_sound("create_army")
             self.invalidate_map_presentation_cache()
@@ -1046,10 +1056,12 @@ class Map(StateAccess, Screen):
             return False
         changed = queries.assign_units_to_army(
             self.session.player_country, army_id, self.selected_map_unit_ids(),
-            self.world.nation_data, self.world.map_data)
+            self.world.nation_data, self.world.map_data, context=self)
         if changed:
             self.invalidate_map_presentation_cache()
-            self.show_feedback("Selected units assigned to army")
+            self.show_feedback("Selected units assigned to group")
+        elif self.selected_map_unit_ids():
+            self.show_feedback("Select units from the same branch as the group.")
         return changed
 
     def ungroup_selection(self):
@@ -1068,7 +1080,8 @@ class Map(StateAccess, Screen):
         if not self.can_select_map_units():
             return False
         if army_id == c.UNASSIGNED_ARMY_ID:
-            army = queries.get_unassigned_army(self.session.player_country, self.world.nation_data, self.world.map_data)
+            army = queries.get_unassigned_army(self.session.player_country, self.world.nation_data, self.world.map_data,
+                                               domain=self.unit_view_filter, context=self)
         else:
             armies = queries.get_armies(self.session.player_country, self.world.nation_data, self.world.map_data)
             army = next((item for item in armies if item.get("id") == army_id), None)
@@ -1081,7 +1094,8 @@ class Map(StateAccess, Screen):
             if unit.get("owner") == self.session.player_country
         }
         records = [records_by_id[unit_id] for unit_id in army.get("unit_ids", [])
-                   if unit_id in records_by_id]
+                   if unit_id in records_by_id
+                   and queries.unit_group_domain(records_by_id[unit_id][0], context=self) == self.unit_view_filter]
         if not records:
             queries.normalize_armies(self.world.nation_data, self.world.map_data)
             return False

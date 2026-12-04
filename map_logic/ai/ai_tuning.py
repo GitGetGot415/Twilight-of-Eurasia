@@ -21,7 +21,6 @@ AI values that other systems also read stay in data/constants.py.
 # buy bodies without limit. Its real effect is to make cheap units better value
 # per point of pain, up to the depth the tile can use.
 AI_W_SOAK = 0.35
-AI_W_BOMBARD = 0.6      # bombardment reaches past the front line and takes no return fire
 
 # Floor on the damage a unit takes, as a fraction of its share of the volley.
 # Without it, defense >= share divides by zero and an unkillable unit scores
@@ -59,9 +58,6 @@ AI_ROLE_DIMINISH = 0.35
 # implies. That is a derivation, not a measurement -- the harness the old number
 # came from was run offline and does not exist in tests/.
 AI_LINE_SPEND_RATIO = 1.0
-# Guns went from support to the only thing that reaches a reserve, and deep
-# reserve stacks are the formation front lines encourage.
-AI_BOMBARD_SPEND_RATIO = 0.25
 AI_MIN_ROLE_TARGET = 2.0    # even a landlocked one-province nation wants a couple of each
 
 # A unit is ASSAULT when this much of its combat value comes from attack rather

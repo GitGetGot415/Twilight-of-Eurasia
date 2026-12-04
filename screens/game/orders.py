@@ -95,6 +95,17 @@ class Orders_Screen(UnitCommandControls, Screen):
             return f"ORDERS | {army['name']}"
         return "ORDERS | MAP COMMAND"
 
+    def _units_in_active_view(self, units):
+        return [unit for unit in units
+                if queries.unit_matches_view_filter(unit, self.map_screen.unit_view_filter,
+                                                    context=self.map_screen)]
+
+    def _owned_units_in_active_view(self):
+        player = self.map_screen.session.player_country
+        return self._units_in_active_view(
+            unit for province in self.map_screen.world.map_data.values()
+            for unit in province.get("units", []) if unit.get("owner") == player)
+
     def start_with_province(self, province, map_ref):
         map_ref.army_panel_visible_in_orders = True
         open_battle_on_entry = self._begin_command_session(province, map_ref)
@@ -102,31 +113,17 @@ class Orders_Screen(UnitCommandControls, Screen):
         # --- Auto-select logic ---
         units = self.target_province.get("units", [])
 
-        # A province you command nothing in is still worth reading -- what is
-        # standing on the front you are about to walk into, and what orders it
-        # already has. The panel shows every unit there and edits none of them.
-        self.read_only = not any(u.get("owner") == self.map_screen.session.player_country for u in units)
-
-        player_unit_indices = [i for i, u in enumerate(units) if u.get("owner") == self.map_screen.session.player_country]
-        if len(player_unit_indices) > 1:
-            self.selected_unit_index = "ALL"
-        elif len(player_unit_indices) == 1:
-            self.selected_unit_index = player_unit_indices[0]
-        else:
-            self.selected_unit_index = None
-
-        if self.read_only:
-            self.selected_unit_index = None
-        elif self.map_screen.selected_unit_records() or open_battle_on_entry:
-            # A map click or box drag may already have selected a group across
-            # several provinces, or the battle-click handler selected the
-            # clicked tile's troops. Retain that selection verbatim.
-            self.selected_unit_index = None
-        elif self.selected_unit_index == "ALL":
-            self.map_screen.select_map_units(
-                [unit for unit in units if unit.get("owner") == self.map_screen.session.player_country])
-        elif isinstance(self.selected_unit_index, int):
-            self.map_screen.select_map_units([units[self.selected_unit_index]])
+        player = self.map_screen.session.player_country
+        selected = self.map_screen.selected_unit_records()
+        view_units = self._units_in_active_view(units)
+        own_units = [unit for unit in view_units if unit.get("owner") == player]
+        self.read_only = not (own_units or selected)
+        self.selected_unit_index = None
+        # Preserve the selection from a map click, box drag, or battle entry.
+        if own_units and not selected and not open_battle_on_entry:
+            self.selected_unit_index = "ALL" if len(own_units) > 1 else next(
+                i for i, unit in enumerate(units) if unit is own_units[0])
+            self.map_screen.select_map_units(own_units)
 
         self.refresh_ui()
         if (open_battle_on_entry and queries.is_province_in_active_combat(
@@ -140,7 +137,6 @@ class Orders_Screen(UnitCommandControls, Screen):
         self.battle_screen = None
         if not preserve_scroll:
             self.scroll.value = 0
-        self.cancel_bombard_targeting(refresh=False)
         units = province.get("units", [])
         own_indices = [i for i, unit in enumerate(units)
                        if unit.get("owner") == self.map_screen.session.player_country]
@@ -314,11 +310,7 @@ class Orders_Screen(UnitCommandControls, Screen):
             return
         units = self.target_province.get("units", [])
         if index == "ALL":
-            # Orders is map-wide: all means every commandable owned unit, not
-            # merely the stack that opened this workspace.
-            all_units = [unit for province in self.map_screen.world.map_data.values()
-                         for unit in province.get("units", [])
-                         if unit.get("owner") == self.map_screen.session.player_country]
+            all_units = self._owned_units_in_active_view()
             if all_units and all(self.map_screen.is_unit_selected(unit) for unit in all_units):
                 self.map_screen.deselect_map_units(all_units)
                 self.selected_unit_index = None
@@ -330,7 +322,6 @@ class Orders_Screen(UnitCommandControls, Screen):
             selected = self.map_screen.click_select_map_units(
                 [unit], additive=bool(pygame.key.get_mods() & pygame.KMOD_SHIFT))
             self.selected_unit_index = index if selected else None
-        self.cancel_bombard_targeting(refresh=False)
         self.refresh_ui()
 
     def toggle_selected_unit(self, unit, province=None, additive=False):
@@ -349,7 +340,6 @@ class Orders_Screen(UnitCommandControls, Screen):
             selected = self.map_screen.click_select_map_units(
                 [unit], additive=bool(pygame.key.get_mods() & pygame.KMOD_SHIFT))
         self.selected_unit_index = None
-        self.cancel_bombard_targeting(refresh=False)
         if selected and province is not None:
             # Selecting another roster member keeps the same army roster open,
             # so preserve its current scroll position while refreshing rows.
@@ -440,7 +430,7 @@ class Orders_Screen(UnitCommandControls, Screen):
             selected_records = self.map_screen.selected_unit_records()
         if self.read_only and not selected_records:
             selected_records = [(unit, self.target_province)
-                                for unit in self.target_province.get("units", [])]
+                                for unit in self._units_in_active_view(self.target_province.get("units", []))]
         visible_records = list(selected_records)
         if selected_records and not self.read_only:
             nation_data = self.map_screen.world.nation_data
@@ -456,6 +446,7 @@ class Orders_Screen(UnitCommandControls, Screen):
                 ordered_records = []
                 visible_ids = set()
                 visible_armies = set()
+                unit_domains = self.map_screen.army_unit_domains
 
                 def include(record):
                     unit, _province = record
@@ -468,15 +459,17 @@ class Orders_Screen(UnitCommandControls, Screen):
                 for unit, _province in selected_records:
                     army = queries.army_for_unit(unit, nation_data)
                     if army:
-                        if army["id"] in visible_armies:
+                        domain = unit_domains.get(unit.get("unit_id"))
+                        army_section = (army["id"], domain)
+                        if army_section in visible_armies:
                             continue
-                        visible_armies.add(army["id"])
+                        visible_armies.add(army_section)
                         # Selection must not reorder a group's card roster:
                         # a member stays at its persistent army position even
                         # when it is the only selected division.
                         for unit_id in army.get("unit_ids", []):
                             record = records_by_id.get(unit_id)
-                            if record is not None:
+                            if record is not None and unit_domains.get(unit_id) == domain:
                                 include(record)
                     else:
                         include((unit, _province))
@@ -520,15 +513,12 @@ class Orders_Screen(UnitCommandControls, Screen):
         rows = initial_rows
         player_units = [unit for _key, unit, _province, _index in rows
                         if self.map_screen.is_unit_selected(unit)]
-        all_player_units = [unit for province in self.map_screen.world.map_data.values()
-                            for unit in province.get("units", [])
-                            if unit.get("owner") == player_country]
+        all_player_units = self._owned_units_in_active_view()
         target_player_units = [unit for unit in self.target_province.get("units", [])
                                if unit.get("owner") == player_country]
 
-        # Keep a focused province for the battle pane and a single unit's
-        # targeting preview, but action buttons below always receive their
-        # own row province.  Multi-selection therefore remains safe.
+        # Keep the battle pane focused on the inspected province. Each action
+        # button still receives its own row's province during multi-selection.
         single_row = rows[0] if len(rows) == 1 else None
         if single_row and single_row[2] is not self.target_province:
             self.target_province = single_row[2]
@@ -543,7 +533,7 @@ class Orders_Screen(UnitCommandControls, Screen):
             if isinstance(unit.get("unit_id"), str))
         self._panel_title_text = self._panel_title(player_units)
         self._row_order_summaries = {
-            key: self._order_summary(key, unit)
+            key: self._order_summary(unit)
             for key, unit, _province, _index in rows
             if unit.get("owner") == player_country}
         self._row_portrait_tooltips = {}
@@ -696,15 +686,11 @@ class Orders_Screen(UnitCommandControls, Screen):
     def clear_all_orders(self):
         """Cancels the displayed units' orders. Returns whether the cancel sound played."""
         selected_records = self.map_screen.selected_unit_records()
-        # Orders normally clears exactly the units displayed in its roster.
-        # Retain the province fallback for a read-only inspection opened by an
-        # older caller that has no map selection.
+        # With no selection, clear only units in the active view at this province.
         units = ([unit for unit, _province in selected_records]
-                 if selected_records else self.target_province.get("units", []))
+                 if selected_records else self._units_in_active_view(self.target_province.get("units", [])))
         cleared_any = False
         cancelled_orders = []
-        cancelled_targeting = self.bombarding_unit_index is not None
-        self.cancel_bombard_targeting(refresh=False)
         played_sound = False
 
         for unit in units:
@@ -722,7 +708,7 @@ class Orders_Screen(UnitCommandControls, Screen):
             played_sound = self._play_order_sound("cancel_orders", cancelled_orders)
             self._mark_draft_changed()
             self.map_screen.show_feedback("All orders cleared")
-        if cleared_any or cancelled_targeting:
+        if cleared_any:
             self.refresh_ui()
         return played_sound
 
@@ -758,9 +744,6 @@ class Orders_Screen(UnitCommandControls, Screen):
         if stats["fort"]:
             defense += f" + {number(stats['fort'])}"
         lines.append(f"Attack {number(stats['attack'])} | Defense {defense} | Speed {number(stats['speed'])}")
-        if stats["bombard"] is not None:
-            damage, attack_range = stats["bombard"]
-            lines.append(f"Bombardment {number(damage)} | Range {number(attack_range)}")
         return lines
 
     def _hovered_portrait_tooltip(self, position):
@@ -825,8 +808,6 @@ class Orders_Screen(UnitCommandControls, Screen):
         # The map keeps its top bar, menu row and map modes, as in HoI4.
         self.map_screen.draw_clean_map_background(surface, top_hud=True)
 
-        # Range outlines sit on the map below the command-panel controls.
-        self.draw_range_previews(surface)
         map_buttons.draw_hud_over_map(self.map_screen, surface)
 
         # Do not draw the province inspector here.  Orders is deliberately a

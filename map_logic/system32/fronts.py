@@ -156,8 +156,11 @@ def is_division(context, unit):
 def _divisions(context, index, country, army):
     """(unit, province) for the army's land divisions able to take a front order."""
     members = set(army.get("unit_ids", []))
-    return [(unit, province) for unit, province in index.units.get(country, ())
-            if unit.get("unit_id") in members and is_division(context, unit)]
+    records = [(unit, province) for unit, province in index.units.get(country, ())
+               if unit.get("unit_id") in members]
+    if any(queries.unit_group_domain(unit, context=context) != "LAND" for unit, _province in records):
+        return []
+    return [(unit, province) for unit, province in records if is_division(context, unit)]
 
 
 def _threats(world_state, country, enemy, front):

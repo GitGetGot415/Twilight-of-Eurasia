@@ -2,10 +2,9 @@
 
 The screen lists unit rows over the live map. A row shows one unit's icon,
 name, health, and current order. A commandable row also gets the icon commands
-(convert, disband, rename, upgrade, and bombard) and a
-cancel box. This module owns those rows, the rules each command checks before
-it calls ``map_logic.actions.unit_actions``, map targeting for bombardment,
-the embedded battle panel, and the map input that both screens share.
+(convert, disband, rename, and upgrade) and a cancel box. This module handles
+the rows, the command checks before calling ``map_logic.actions.unit_actions``,
+the embedded battle panel, and shared map input.
 
 Each screen keeps its own layout, header, roster, and navigation.
 """
@@ -50,8 +49,8 @@ UNIT_STATUS_OFFSET_Y = 20
 UNIT_HEALTH_BAR_OFFSET_Y = 35
 UNIT_HEALTH_BAR_HEIGHT = 3
 
-# Five tightly packed icon commands: convert, disband, rename, upgrade,
-# bombard. Live status appears in the hovered header.
+# Four icon commands: convert, disband, rename, and upgrade.
+# Live status appears in the hovered header.
 ACTION_START_OFFSET_X = 270
 ACTION_BUTTON_STEP_X = 28
 ACTION_BUTTON_OFFSET_Y = 6
@@ -59,8 +58,7 @@ ACTION_COL_CONVERT = 0
 ACTION_COL_DISBAND = 1
 ACTION_COL_RENAME = 2
 ACTION_COL_UPGRADE = 3
-ACTION_COL_BOMBARD = 4
-ACTION_COLUMNS = 5
+ACTION_COLUMNS = 4
 ACTION_ICON_INSET = 2
 
 RENAME_BOX_OFFSET_X = UNIT_NAME_OFFSET_X
@@ -76,11 +74,6 @@ CANCEL_BOX_SIZE = 16
 PANEL_BORDER_COLOR = c.HUD_PANEL_BORDER
 SCROLLBAR_WIDTH = 8
 
-TARGET_MARKER_RADIUS = 12
-TARGET_MARKER_THICKNESS = 3
-MOVE_TARGET_COLOR = (0, 255, 0)
-BOMBARD_TARGET_COLOR = (255, 200, 50)
-BOMBARD_PREVIEW_ALPHA = 160
 
 WHEEL_SCROLL_STEP = 30
 UNIT_ICON_ZOOM = 1.5
@@ -115,15 +108,7 @@ class UnitCommandControls:
         self.renaming_unit_actual_index = None
         self.rename_text = ""
 
-        self.bombarding_unit_index = None
-        self.bombarding_unit_province = None
-        self.bombarding_unit_actual_index = None
-        self._consume_bombard_target_release = False
-        self.bombard_target_preview = set()
-        # True on a province where the player commands nothing: every unit is
-        # listed, none of them is editable. Set per province in
-        # start_with_province, but defined here so a screen built and painted
-        # before its first handoff is not a special case.
+        # Start editable until the province and active unit view are known.
         self.read_only = False
 
         self.scroll.value = 0
@@ -151,7 +136,6 @@ class UnitCommandControls:
             delattr(map_ref, "_orders_entered_from_combat_bubble")
         self.battle_screen = None
         self.scroll.value = 0
-        self.cancel_bombard_targeting(refresh=False)
         self.renaming_unit_index = None
         self.renaming_unit_province = None
         self.renaming_unit_actual_index = None
@@ -326,7 +310,7 @@ class UnitCommandControls:
         return button
 
     def _build_unit_action_buttons(self, row_key, index, unit, province, row_y, row_guard):
-        """Builds the six HOI-style icon commands for one visible roster row."""
+        """Builds the unit commands for one visible roster row."""
         unit_name = unit.get("type", "")
         order = unit.get("order", {})
         if not isinstance(order, dict):
@@ -395,26 +379,8 @@ class UnitCommandControls:
 
         add_maintenance("UPGRADE", ACTION_COL_UPGRADE, "Upgrading", "red", "orange", "upgrade order", upgrade_button)
 
-        if order_type == "BOMBARD":
-            btn_bombard = add(ACTION_COL_BOMBARD, "red", "Cancel bombardment",
-                              lambda idx=index, p=province: self.cancel_unit_order(idx, p),
-                              "Bombardment Arrows", sound_kind=None)
-        elif not queries.can_bombard(unit_name, context=self.map_screen):
-            btn_bombard = add(ACTION_COL_BOMBARD, "grey", "Bombard: unit has no bombardment",
-                              lambda: None, "Bombardment Arrows", enabled=False)
-        elif queries.is_water_province(province) and not is_naval:
-            btn_bombard = add(ACTION_COL_BOMBARD, "grey", "Bombard: land guns cannot fire at sea",
-                              lambda: None, "Bombardment Arrows", enabled=False)
-        elif self.bombarding_unit_index == row_key:
-            btn_bombard = add(ACTION_COL_BOMBARD, "orange", "Choose target (click to cancel)",
-                              self.cancel_bombard_targeting, "Bombardment Arrows")
-        else:
-            btn_bombard = add(ACTION_COL_BOMBARD, "yellow", "Choose bombardment target",
-                              lambda idx=index, p=province, key=row_key: self.start_bombard_targeting(idx, p, key),
-                              "Bombardment Arrows", sound_kind="bombardment_selected")
-
         # Rename gets the name field and one Save glyph to itself. This is the
-        # compact counterpart of the old row hiding its other five buttons.
+        # compact counterpart of the old row hiding its other buttons.
         if self.renaming_unit_index == row_key:
             for button in buttons:
                 if button is not btn_rename:
@@ -468,69 +434,6 @@ class UnitCommandControls:
             return
         self._mark_draft_changed()
         self.map_screen.show_feedback(feedback(result.order))
-        self.refresh_ui()
-
-    def start_bombard_targeting(self, index, province=None, row_key=None):
-        """Arms a gun and waits for the player to click the tile it should shell."""
-        province = province or self.target_province
-        units = province.get("units", [])
-        if not (0 <= index < len(units)): return
-
-        if self._command_blocked(units[index]):
-            return
-
-        unit = units[index]
-        self.cancel_bombard_targeting(refresh=False)
-        self.bombard_target_preview = queries.get_bombardment_targets(
-            province, self.map_screen.world.id_to_province, queries.get_bombardment_range(unit.get("type", ""), context=self.map_screen))
-
-        self.bombarding_unit_index = index if row_key is None else row_key
-        self.bombarding_unit_province = province
-        self.bombarding_unit_actual_index = index
-        self.map_screen.show_feedback("Select a tile within range to bombard.")
-        self.refresh_ui()
-
-    def cancel_bombard_targeting(self, refresh=True):
-        self.bombarding_unit_index = None
-        self.bombarding_unit_province = None
-        self.bombarding_unit_actual_index = None
-        if refresh:
-            self.refresh_ui()
-
-    def set_bombard_target(self, index, dest, province=None):
-        province = province or self.bombarding_unit_province or self.target_province
-        units = province.get("units", [])
-        if not (0 <= index < len(units)):
-            self.cancel_bombard_targeting(refresh=False)
-            return
-
-        unit = units[index]
-        u_type = unit.get("type", "")
-        if self._command_blocked(unit):
-            return
-
-        # The same rule process_bombardments applies: guns fire from land, and
-        # ships that carry them (Battleship, Dreadnought, Carrier) fire from the
-        # water by design.
-        if (queries.is_water_province(province)
-                and not (unit.get("naval_unit") or queries.is_naval_unit(u_type, context=self.map_screen))):
-            self.map_screen.show_feedback("This unit cannot bombard from the water!")
-            self.cancel_bombard_targeting(refresh=False)
-            self.refresh_ui()
-            return
-
-        bomb_range = queries.get_bombardment_range(u_type, context=self.map_screen)
-        in_range = queries.get_bombardment_targets(province, self.map_screen.world.id_to_province, bomb_range)
-
-        if dest["id"] not in in_range:
-            self.map_screen.show_feedback("Target out of bombardment range!")
-            return
-
-        # A gun that is firing stays put, so any queued movement is dropped
-        unit_actions.apply_action(self.map_screen, unit["owner"], province, unit, {"type": "BOMBARD", "target_id": dest["id"]})
-        self._mark_draft_changed()
-        self.cancel_bombard_targeting(refresh=False)
-        self.map_screen.show_feedback(f"Bombarding Province {dest['id']} (cannot move this turn)")
         self.refresh_ui()
 
     def disband_unit(self, index, province=None):
@@ -702,43 +605,6 @@ class UnitCommandControls:
                     and map_input.mouse_button_has_action(event, "issue_orders")):
                 return
 
-        # Targeting is a modal map action. It must run before the normal
-        # left-click selection gesture below, otherwise every target click is
-        # consumed as the start of a selection rectangle.
-        if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
-                and self.bombarding_unit_index is not None):
-            # A mouse press has a matching release. Consume both halves of
-            # this modal click so the release cannot fall through to the
-            # ordinary empty-map exit gesture after the target is assigned.
-            self._consume_bombard_target_release = True
-            self.map_screen.unit_selection_drag = None
-            if not on_ui:
-                dest = queries.get_clicked_province(event.pos, self.map_screen)
-                if dest:
-                    self.set_bombard_target(self.bombarding_unit_actual_index, dest,
-                                            self.bombarding_unit_province)
-            return
-
-        if (event.type == pygame.MOUSEBUTTONUP and event.button == 1
-                and self._consume_bombard_target_release):
-            self._consume_bombard_target_release = False
-            self.map_screen.unit_selection_drag = None
-            return
-
-        # An armed strike/barrage also accepts the configured order gesture.
-        # Let the camera finish a pan first, then consume both press/release so
-        # a right-click cannot fall through to a move order.
-        if (event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP)
-                and self.bombarding_unit_index is not None
-                and map_input.mouse_button_has_action(event, "issue_orders")):
-            self.map_screen.unit_selection_drag = None
-            if event.type == pygame.MOUSEBUTTONUP and not on_ui:
-                destination = queries.get_clicked_province(event.pos, self.map_screen)
-                if destination:
-                    self.set_bombard_target(self.bombarding_unit_actual_index, destination,
-                                            self.bombarding_unit_province)
-            return
-
         if map_input._handle_combat_bubble_click(
                 self.map_screen, event, on_ui, origin=self):
             return
@@ -764,11 +630,8 @@ class UnitCommandControls:
         if event.type == pygame.MOUSEMOTION:
             map_input.update_hover(self.map_screen, event.pos, workspace=self)
 
-    def _order_summary(self, unit_index, unit):
+    def _order_summary(self, unit):
         """Short status text and color for a compact roster row."""
-        if self.bombarding_unit_index == unit_index:
-            return "Choose bombardment target", BOMBARD_TARGET_COLOR
-
         order = unit.get("order", {})
         if not self._has_active_order(order):
             return "Ready", c.UI_TEXT_MUTED
@@ -787,8 +650,6 @@ class UnitCommandControls:
             # order waiting for a destination.  _has_active_order filters it,
             # but keep this fallback neutral for malformed legacy data.
             return "Ready", c.UI_TEXT_MUTED
-        if order_type == "BOMBARD":
-            return f"Bombard: P{order.get('target_id', '?')}", BOMBARD_TARGET_COLOR
         if order_type == "CONVERT":
             return f"Convert to {order.get('to', '?')}{turn_suffix}", (100, 180, 255)
         if order_type == "UPGRADE":
@@ -932,46 +793,6 @@ class UnitCommandControls:
             surface.blit(x_label, x_label.get_rect(center=cancel_rect.center))
             self.cancel_rects.append((cancel_rect, unit_index, province))
 
-    def draw_target_markers(self, surface, origin_node, prov_ids, color):
-        """Rings every tile the player is currently allowed to click (move steps or bombard targets)."""
-        for p_id in prov_ids:
-            prov = self.map_screen.world.id_to_province.get(p_id)
-            if not prov:
-                continue
-
-            cx, cy = list(prov["center"])
-
-            # Account for map wrap to get the shortest distance
-            if self.map_screen.world.loop_map:
-                world_dx = cx - origin_node["center"][0]
-                if world_dx > self.map_screen.world.map_w / 2:
-                    cx -= self.map_screen.world.map_w
-                elif world_dx < -self.map_screen.world.map_w / 2:
-                    cx += self.map_screen.world.map_w
-
-            # Loop the pathmaking circles so they draw on the seam
-            offsets = [0, -self.map_screen.world.map_w, self.map_screen.world.map_w] if self.map_screen.world.loop_map else [0]
-            for offset in offsets:
-                sx, sy = queries.world_to_screen([cx, cy], self.map_screen, offset)
-
-                if 0 <= sx <= c.SCREEN_WIDTH and 0 <= sy <= c.SCREEN_HEIGHT:
-                    pygame.draw.circle(surface, color, (int(sx), int(sy)), TARGET_MARKER_RADIUS, TARGET_MARKER_THICKNESS)
-
-    def draw_range_previews(self, surface):
-        aiming_province = self.bombarding_unit_province or self.target_province
-        focused_units = aiming_province.get("units", [])
-        aiming_index = self.bombarding_unit_actual_index
-        targeting = (self.bombarding_unit_index is not None and isinstance(aiming_index, int)
-                     and 0 <= aiming_index < len(focused_units))
-        if not targeting:
-            return
-        self.draw_target_markers(surface, aiming_province, self.bombard_target_preview, BOMBARD_TARGET_COLOR)
-        hovered = queries.get_clicked_province(pygame.mouse.get_pos(), self.map_screen)
-        if hovered and hovered["id"] in self.bombard_target_preview:
-            bomb_range = queries.get_bombardment_range(focused_units[aiming_index].get("type", ""), context=self.map_screen)
-            overlay_renderer.draw_bombardment_arrow(surface, self.map_screen, aiming_province,
-                hovered["id"], bomb_range, alpha=BOMBARD_PREVIEW_ALPHA, force_visible=True)
-
     def draw_background(self, surface):
         # Defer to Map_Screen's own background (flat fill or checkerboard,
         # per the Settings toggle, tinted to the live zoom-based ocean color)
@@ -988,7 +809,7 @@ class UnitCommandControls:
         # Lightweight UI test maps can omit the map's cache revision and selection IDs.
         return (map_ref._presentation_cache_revision,
                 map_ref.session.player_country, map_ref.world.time_manager.total_turns,
-                frozenset(map_ref.selected_unit_ids))
+                map_ref.unit_view_filter, frozenset(map_ref.selected_unit_ids))
 
     def update(self):
         super().update()
@@ -1023,11 +844,9 @@ class UnitCommandControls:
         return None
 
     def _active_command_help(self):
-        """Header guidance while a rename or a map target is in progress."""
+        """Header guidance while a unit name is being edited."""
         if self.renaming_unit_index is not None:
             return "Type a name | Enter saves | Esc cancels"
-        if self.bombarding_unit_index is not None:
-            return "Click a highlighted province to set the bombardment target"
         return None
 
     def _draw_selected_order_paths(self, surface, records, owner_color):
@@ -1048,30 +867,18 @@ class UnitCommandControls:
                     surface, self.map_screen, origin, path,
                     queries.unit_movement_speed(unit), owner_color, force_visible=True,
                     progress=queries.move_progress(unit))
-            elif order.get("type") == "BOMBARD":
-                target_id = order.get("target_id")
-                bomb_range = queries.get_bombardment_range(unit.get("type", ""), context=self.map_screen)
-                overlay_renderer.draw_bombardment_arrow(
-                    surface, self.map_screen, origin, target_id,
-                    bomb_range, force_visible=True)
 
     def _cancel_command_input(self):
-        """Back first cancels an inline rename or a map target. Returns whether it did."""
+        """Cancel an inline rename if one is in progress."""
         if self.renaming_unit_index is not None:
             self.renaming_unit_index = None
             self.renaming_unit_province = None
             self.renaming_unit_actual_index = None
             self.refresh_ui()
             return True
-        if self.bombarding_unit_index is not None:
-            sound_effects.play_ui_sound("back")
-            self.cancel_bombard_targeting()
-            return True
         return False
 
     def handle_back_key(self):
-        # Inline editing and bombardment targeting each consume Escape before
-        # it is allowed to close the whole panel.
         if not self._cancel_command_input():
             self.go_back()
 

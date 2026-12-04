@@ -205,12 +205,22 @@ def _apply_saved_scenario_settings(context, save_meta):
     _apply_map_defaults(context, save_meta["scenario_settings"])
 
 
-def _load_nation_records(context, save_meta, disabled_tech_keys):
+def _load_nation_records(context, save_meta, disabled_tech_keys, excluded_unit_types):
     world_state = world_for(context)
     # --- 3. Load Nation Data ---
     replace_mapping(world_state, "nation_data", save_meta["nation_data"])
     # Empty saved records refer to the shared country catalog.
     queries.merge_country_templates(world_state.nation_data)
+
+    for nation in world_state.nation_data.values():
+        for key in ("production", "deployments"):
+            if key in nation:
+                nation[key] = [entry for entry in nation[key] if entry.get("unit") not in excluded_unit_types]
+        if "custom_production_units" in nation:
+            nation["custom_production_units"] = [unit for unit in nation["custom_production_units"]
+                                                  if unit not in excluded_unit_types]
+        for unit in excluded_unit_types:
+            nation.get("stockpile", {}).pop(unit, None)
 
     # including the countries' political and economic positions.
     if queries.get_scenario_flag("disable_factions", c.DEFAULT_DISABLE_FACTIONS, world_state.scenario_settings):
@@ -264,7 +274,7 @@ def _province_owner(province):
     return c.WATER_MAPPING.get(province.get("terrain", "plains"), province.get("owner", "None"))
 
 
-def _load_provinces(context, raw_map_data, save_meta, disabled_units):
+def _load_provinces(context, raw_map_data, save_meta, disabled_units, excluded_unit_types):
     world_state = world_for(context)
     # --- 5. Province Processing ---
     replace_mapping(world_state, "raw_json_data", raw_map_data)
@@ -284,7 +294,7 @@ def _load_provinces(context, raw_map_data, save_meta, disabled_units):
 
         v["cores"] = v.get("cores", [])
         # Remove disabled units from provinces and transport cargo.
-        queries.remove_units_of_families(v, disabled_units)
+        queries.remove_units_of_families(v, disabled_units, excluded_types=excluded_unit_types)
 
         v["json_key"], v["map_color"] = k, color_tuple
 
@@ -351,6 +361,7 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
     unit_lib = runtime.libraries["unit_library"]
     tech_tree = runtime.libraries["tech_tree"]
     disabled_tech_keys = runtime.disabled_tech_keys
+    excluded_unit_types = runtime.excluded_bombardment_types
     disabled_units = set(queries.get_category_setting(world_state.scenario_settings, "unit_disabled", []))
 
     replace_mapping(world_state, "history", history)
@@ -359,7 +370,7 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
         _apply_history_snapshot(save_meta, world_state.history, context.history_turn)
 
     yield "Loading Countries..."
-    _load_nation_records(context, save_meta, disabled_tech_keys)
+    _load_nation_records(context, save_meta, disabled_tech_keys, excluded_unit_types)
 
     _load_default_images(context, scrub_images=load_presentation)
     # --- THE FIX: Use .get() with a fallback color ---
@@ -368,7 +379,7 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
     _restore_session_properties(context, save_meta)
 
     yield "Loading Provinces..."
-    _load_provinces(context, raw_map_data, save_meta, disabled_units)
+    _load_provinces(context, raw_map_data, save_meta, disabled_units, excluded_unit_types)
 
     # Units always take their stats from the active library.
     yield "Preparing Units..."

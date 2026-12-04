@@ -67,6 +67,16 @@ def _army_unit_ids_by_owner(map_data):
     return owners
 
 
+def army_unit_domains(country_id, map_data, *, context=None):
+    return {unit["unit_id"]: queries.unit_group_domain(unit, context=context)
+            for province in map_data.values() for unit in province.get("units", [])
+            if unit.get("owner") == country_id and unit.get("unit_id")}
+
+
+def army_roster_domains(army, unit_domains):
+    return {unit_domains[unit_id] for unit_id in army.get("unit_ids", []) if unit_id in unit_domains}
+
+
 def army_symbol_choices():
     """Return installed army-emblem names in a stable, display-ready order."""
     try:
@@ -259,7 +269,7 @@ def get_generals(country_id, nation_data):
     return generals if isinstance(generals, dict) else {}
 
 
-def get_unassigned_army(country_id, nation_data, map_data):
+def get_unassigned_army(country_id, nation_data, map_data, *, domain=None, context=None):
     """Build the fixed list entry from current owned units outside saved armies.
 
     Call at state or input changes. Cache the result for frame rendering.
@@ -271,7 +281,8 @@ def get_unassigned_army(country_id, nation_data, map_data):
                 for unit_id in army.get("unit_ids", [])}
     unit_ids = [unit["unit_id"] for province in (map_data or {}).values()
                 for unit in province.get("units", [])
-                if unit.get("owner") == country_id and unit.get("unit_id") not in assigned]
+                if unit.get("owner") == country_id and unit.get("unit_id") not in assigned
+                and (domain is None or queries.unit_group_domain(unit, context=context) == domain)]
     return {"id": c.UNASSIGNED_ARMY_ID, "name": "Unassigned", "unit_ids": unit_ids,
             "symbol": "", "custom_symbol": None,
             "symbol_color": list(c.UNASSIGNED_ARMY_COLOR),
@@ -280,15 +291,15 @@ def get_unassigned_army(country_id, nation_data, map_data):
             "front": None, "offensive": []}
 
 
-def _army_name(armies):
+def _army_name(armies, prefix):
     used = {army.get("name") for army in armies if isinstance(army, dict)}
     number = 1
-    while f"Army {number}" in used:
+    while f"{prefix} {number}" in used:
         number += 1
-    return f"Army {number}"
+    return f"{prefix} {number}"
 
 
-def create_army(country_id, unit_ids, nation_data, map_data):
+def create_army(country_id, unit_ids, nation_data, map_data, *, context=None):
     """Create an automatically named army from owned unit IDs.
 
     Selected units are reassigned out of prior armies.  Returns the new record
@@ -296,29 +307,30 @@ def create_army(country_id, unit_ids, nation_data, map_data):
     """
     normalize_armies(nation_data, map_data)
     armies = get_armies(country_id, nation_data, map_data)
-    live = _army_unit_ids_by_owner(map_data).get(country_id, set())
+    domains = army_unit_domains(country_id, map_data, context=context)
     members = []
     for unit_id in unit_ids if isinstance(unit_ids, (list, tuple, set)) else ():
-        if isinstance(unit_id, str) and unit_id in live and unit_id not in members:
+        if isinstance(unit_id, str) and unit_id in domains and unit_id not in members:
             members.append(unit_id)
-    if not members:
+    branches = {domains[unit_id] for unit_id in members}
+    if len(branches) != 1:
         return None
     member_set = set(members)
     for army in armies:
         army["unit_ids"] = [unit_id for unit_id in army.get("unit_ids", [])
                              if unit_id not in member_set]
     armies[:] = [army for army in armies if army.get("unit_ids")]
-    army = new_army(armies, members)
+    army = new_army(armies, members, prefix="Fleet" if branches == {"NAVAL"} else "Army")
     armies.append(army)
     normalize_armies(nation_data, map_data)
     return next((item for item in nation_data[country_id]["armies"]
                  if item["id"] == army["id"]), None)
 
 
-def new_army(armies, unit_ids):
+def new_army(armies, unit_ids, *, prefix="Army"):
     """A new army record for these unit IDs, named after the armies already
     there, with a random emblem and color. The caller adds it to the roster."""
-    return {"id": uuid.uuid4().hex, "name": _army_name(armies),
+    return {"id": uuid.uuid4().hex, "name": _army_name(armies, prefix),
             "unit_ids": list(unit_ids), "symbol": queries.random_army_symbol(),
             "symbol_color": list(random.choice(c.ARMY_SYMBOL_COLOR_CHOICES)),
             "symbol_rotation": c.DEFAULT_ARMY_SYMBOL_ROTATION,
@@ -327,7 +339,7 @@ def new_army(armies, unit_ids):
             "defense_area": [], "front": None, "offensive": []}
 
 
-def assign_units_to_army(country_id, army_id, unit_ids, nation_data, map_data):
+def assign_units_to_army(country_id, army_id, unit_ids, nation_data, map_data, *, context=None):
     """Move owned units into an existing army and return whether it changed."""
     if army_id == c.UNASSIGNED_ARMY_ID:
         return False
@@ -336,12 +348,12 @@ def assign_units_to_army(country_id, army_id, unit_ids, nation_data, map_data):
     target = next((army for army in armies if army.get("id") == army_id), None)
     if target is None:
         return False
-    live = _army_unit_ids_by_owner(map_data).get(country_id, set())
+    domains = army_unit_domains(country_id, map_data, context=context)
     members = []
     for unit_id in unit_ids if isinstance(unit_ids, (list, tuple, set)) else ():
-        if isinstance(unit_id, str) and unit_id in live and unit_id not in members:
+        if isinstance(unit_id, str) and unit_id in domains and unit_id not in members:
             members.append(unit_id)
-    if not members:
+    if not members or len(army_roster_domains(target, domains) | {domains[unit_id] for unit_id in members}) != 1:
         return False
     member_set = set(members)
     for army in armies:
@@ -378,7 +390,7 @@ def disband_army(country_id, army_id, nation_data, map_data):
     return len(armies) != original_len
 
 
-def move_army(country_id, army_id, direction, nation_data, map_data):
+def move_army(country_id, army_id, direction, nation_data, map_data, *, domain=None, context=None):
     """Move an army one display slot up or down in its owner's roster."""
     if army_id == c.UNASSIGNED_ARMY_ID:
         return False
@@ -389,6 +401,10 @@ def move_army(country_id, army_id, direction, nation_data, map_data):
     if index is None or direction not in (-1, 1):
         return False
     target = index + direction
+    if domain is not None:
+        unit_domains = army_unit_domains(country_id, map_data, context=context)
+        while 0 <= target < len(armies) and domain not in army_roster_domains(armies[target], unit_domains):
+            target += direction
     if not 0 <= target < len(armies):
         return False
     armies[index], armies[target] = armies[target], armies[index]
@@ -620,7 +636,10 @@ def queue_army_defense_orders(context, country_id, army_id, only_idle=False,
     if army_id == c.UNASSIGNED_ARMY_ID:
         return 0
     army = _army_record(context, country_id, army_id)
-    if army is None:
+    if army is None or not army.get("defense_area"):
+        return 0
+    domains = army_unit_domains(country_id, world_for(context).map_data, context=context)
+    if len(army_roster_domains(army, domains)) != 1:
         return 0
     return _queue_army_balanced_area_orders(
         context, country_id, army, army.get("defense_area", []), only_idle,

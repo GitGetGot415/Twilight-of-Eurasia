@@ -260,15 +260,7 @@ def draw_map_screen(map_screen, surface):
             # Bypass Fog of War for the player's own units.
             force_vis = is_current_player_unit
 
-            if order.get("type") == "BOMBARD":
-                target_id = order.get("target_id")
-                if target_id is not None:
-                    bomb_range = queries.get_bombardment_range(unit.get("type", ""), context=map_screen)
-                    overlay_renderer.draw_bombardment_arrow(
-                        surface, map_screen, province, target_id, bomb_range,
-                        force_visible=force_vis)
-
-            elif order.get("type") == "MOVE":
+            if order.get("type") == "MOVE":
                 path = order.get("path", [])
                 if path:
                     speed = queries.unit_movement_speed(unit)

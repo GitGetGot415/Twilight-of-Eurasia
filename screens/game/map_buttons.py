@@ -70,7 +70,7 @@ MAP_MODE_RECT = pygame.Rect(0, 0, 2 * MAP_MODE_BUTTON_SIZE[0] + MAP_MODE_GAP + 2
 MAP_MODE_RECT.bottomright = (c.SCREEN_WIDTH, c.SCREEN_HEIGHT)
 
 # --- Unit filters: a strip above the map modes ---
-UNIT_VIEW_BUTTON_COLORS = {"NAVAL": "blue", "LAND": "green", "ALL": "yellow"}
+UNIT_VIEW_BUTTON_COLORS = {"NAVAL": "blue", "LAND": "green"}
 UNIT_VIEW_TOGGLE_HEIGHT = 22
 UNIT_VIEW_BUTTON_PADDING_X = 8
 UNIT_VIEW_BUTTON_PADDING_Y = 8

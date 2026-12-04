@@ -49,9 +49,10 @@ def get_stored_unit_family(unit):
     return queries.get_base_item_name(unit_type)
 
 
-def remove_units_of_families(province, families):
-    """Remove a province's units whose settings family is in `families`."""
-    province["units"] = [unit for unit in province.get("units", []) if get_stored_unit_family(unit) not in families]
+def remove_units_of_families(province, families, *, excluded_types=()):
+    """Exclude unavailable units, including any payload carried by a transport."""
+    province["units"] = [unit for unit in province.get("units", [])
+                         if get_base_unit_type(unit) not in excluded_types and get_stored_unit_family(unit) not in families]
 
 
 def can_bombard(unit_type, *, context=None):
@@ -161,10 +162,10 @@ def apply_unit_health_loss(unit, damage):
     return loss
 
 
-UNIT_VIEW_FILTERS = ("NAVAL", "LAND", "ALL")
+UNIT_VIEW_FILTERS = ("LAND", "NAVAL")
 
 
-DEFAULT_UNIT_VIEW_FILTER = "ALL"
+DEFAULT_UNIT_VIEW_FILTER = "LAND"
 
 
 def unit_map_stack_key(unit, *, context=None):
@@ -180,11 +181,14 @@ def can_view_unit_orders(unit, player_country, viewing_ai_moves=False):
 
 def unit_matches_view_filter(unit, view_filter, *, context=None):
     """Classify the current form, including carried units, for map display."""
-    if view_filter == "ALL":
-        return True
     if view_filter not in UNIT_VIEW_FILTERS:
         raise ValueError(f"Unknown unit view filter: {view_filter}")
     return view_filter == unit_display_domain(unit, context=context)
+
+
+def unit_group_domain(unit, *, context=None):
+    """A unit keeps its branch while riding a convoy or truck."""
+    return "NAVAL" if is_naval_unit(get_base_unit_type(unit), context=context) else "LAND"
 
 
 def revert_transport(unit, *, context=None):

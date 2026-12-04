@@ -239,7 +239,7 @@ def snapshot_history(context):
     world_state.history[turn_idx] = snapshot
 
 async def _resolve_day(context, new_turn):
-    """Phase 2: the date, maintenance, the day's economy and bombardment, and
+    """Phase 2: the date, maintenance, the day's economy, and
     on a new turn coring and research (no map refreshes). Movement and
     battles run hourly (run_hour).
 
@@ -276,7 +276,6 @@ async def _resolve_day(context, new_turn):
         economy_processor.process_queues(context)
     await asyncio.sleep(0)
 
-    combat_processor.process_bombardments(context)
     combat_processor.check_for_post_combat_captures(context)
     await asyncio.sleep(0)
 

@@ -601,10 +601,13 @@ def _visible(map_screen, orders_screen=None):
 
 
 def prepare(map_screen):
-    """Cache the Unassigned card after units, rosters, or the player change."""
-    map_screen.unassigned_army_country = map_screen.session.player_country
+    """Cache group membership and the current branch's Unassigned card."""
+    country = map_screen.session.player_country
+    map_screen.unassigned_army_country = country
     map_screen.unassigned_army_card = queries.get_unassigned_army(
-        map_screen.session.player_country, map_screen.world.nation_data, map_screen.world.map_data)
+        country, map_screen.world.nation_data, map_screen.world.map_data,
+        domain=map_screen.unit_view_filter, context=map_screen)
+    map_screen.army_unit_domains = queries.army_unit_domains(country, map_screen.world.map_data, context=map_screen)
 
 
 def _refresh_presentation(map_screen):
@@ -619,8 +622,9 @@ def _refresh_presentation(map_screen):
 def _armies(map_screen, orders_screen=None):
     if not _visible(map_screen, orders_screen):
         return []
-    armies = queries.get_armies(map_screen.session.player_country, map_screen.world.nation_data,
-                               map_screen.world.map_data)
+    armies = [army for army in queries.get_armies(map_screen.session.player_country,
+                                                 map_screen.world.nation_data, map_screen.world.map_data)
+              if map_screen.unit_view_filter in queries.army_roster_domains(army, map_screen.army_unit_domains)]
     # Test doubles may omit cached presentation data. Real maps prepare it at state changes.
     unassigned = map_screen.unassigned_army_card
     cache_country = map_screen.unassigned_army_country
@@ -680,10 +684,12 @@ def _order_buttons(map_screen, bar, armies, army):
     index = armies.index(army)
     inactive = army.get("front_edges") == []
     front_label = "Redraw Frontline" if inactive else ("Edit frontline" if army.get("front") else "Assign frontline")
-    buttons = [("front", front_label, True),
-               ("offensive", "Plan offensive", bool(army.get("front")) and not inactive),
-               ("halt", "Halt offensive", bool(army.get("offensive"))),
-               ("area", "Set target area", True),
+    branches = queries.army_roster_domains(army, map_screen.army_unit_domains)
+    land = branches == {"LAND"}
+    buttons = [("front", front_label, land),
+               ("offensive", "Plan offensive", land and bool(army.get("front")) and not inactive),
+               ("halt", "Halt offensive", land and bool(army.get("offensive"))),
+               ("area", "Set target area", len(branches) == 1),
                ("left", "Move army left", index > first),
                ("right", "Move army right", index < len(armies) - 1),
                ("disband", "Disband army", True)]
@@ -710,6 +716,8 @@ def _selected_ids(map_screen, selected_ids=None):
 
 def _status(map_screen, army):
     """Describe the army's current orders in its tooltip."""
+    if len(queries.army_roster_domains(army, map_screen.army_unit_domains)) > 1:
+        return "Reassign land and naval units to separate groups"
     nation_data = map_screen.world.nation_data
     if army.get("front_edges") == []:
         return "Frontline needs reassignment"
@@ -816,7 +824,8 @@ def _order(map_screen, army, key, orders_screen):
         give_front_orders(map_screen, army["id"])
         map_screen.show_feedback(f"{army['name']} halts its offensive")
     elif key in ("left", "right"):
-        if queries.move_army(country, army["id"], -1 if key == "left" else 1, nation_data, map_data):
+        if queries.move_army(country, army["id"], -1 if key == "left" else 1, nation_data, map_data,
+                             domain=map_screen.unit_view_filter, context=map_screen):
             map_screen.show_feedback(f"Moved {army['name']} {key}")
     elif key == "disband":
         if queries.disband_army(country, army["id"], nation_data, map_data):
@@ -997,7 +1006,7 @@ def handle_event(map_screen, event, orders_screen=None):
     return True
 
 
-def _draw_card(surface, army, rect, selected, general_name):
+def _draw_card(surface, army, rect, selected, general_name, unit_count):
     unassigned = army["id"] == c.UNASSIGNED_ARMY_ID
     symbol_color = army.get("symbol_color", c.DEFAULT_ARMY_SYMBOL_COLOR)
     card_color, border_color = _card_colors(symbol_color, selected)
@@ -1009,7 +1018,7 @@ def _draw_card(surface, army, rect, selected, general_name):
                                   gradient_strength=style["gradient_strength"])
     text_font = fonts.get("tiny")
     count_pos = (rect.centerx, rect.bottom - CARD_FOOTER_HEIGHT // 2)
-    count = text_font.render(str(len(army.get("unit_ids", []))), True, CARD_TEXT_COLOR)
+    count = text_font.render(str(unit_count), True, CARD_TEXT_COLOR)
     surface.blit(count, count.get_rect(center=count_pos))
 
     portrait_area = pygame.Rect(rect.x + 4, rect.y + 4,
@@ -1088,9 +1097,11 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
     for index, army in enumerate(armies):
         rect = _card_rect(bar, index, scroll.value)
         if rect.colliderect(card_area):
-            selected = bool(selected_ids) and selected_ids == set(army.get("unit_ids", []))
+            card_ids = {unit_id for unit_id in army.get("unit_ids", [])
+                        if map_screen.army_unit_domains.get(unit_id) == map_screen.unit_view_filter}
+            selected = bool(selected_ids) and selected_ids == card_ids
             general_name = generals.get(army.get("general_id"))
-            _draw_card(surface, army, rect, selected, general_name)
+            _draw_card(surface, army, rect, selected, general_name, len(card_ids))
             if card_area.collidepoint(position) and rect.collidepoint(position):
                 hover_lines = (army["name"],)
                 if army["id"] != c.UNASSIGNED_ARMY_ID:
@@ -1112,10 +1123,11 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
             label_color = (235, 250, 240) if enabled else (135, 145, 155)
             plus = fonts.get("button").render("+", True, label_color)
             surface.blit(plus, plus.get_rect(center=(create_rect.centerx, create_rect.centery - 10)))
-            label = fonts.get("tiny").render("New army", True, label_color)
+            label = fonts.get("tiny").render("New fleet" if map_screen.unit_view_filter == "NAVAL" else "New army",
+                                              True, label_color)
             surface.blit(label, label.get_rect(center=(create_rect.centerx, create_rect.centery + 15)))
             if card_area.collidepoint(position) and create_rect.collidepoint(position):
-                hover_lines = ("Create army from selected units",)
+                hover_lines = ("Create a group from selected units",)
     surface.set_clip(clip)
     if scroll.limit < 0:
         track = pygame.Rect(bar.x + 4, bar.bottom - 4, bar.width - 8, 3)

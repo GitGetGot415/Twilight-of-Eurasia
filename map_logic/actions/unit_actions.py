@@ -167,17 +167,6 @@ def canonical_order(context, country_id, province, unit, order):
                 raise ValueError("That unit cannot enter a province in this path.")
             previous = destination
         return {"type": "MOVE", "path": list(path)}
-    if kind == "BOMBARD":
-        target = queries.province_for_order(context, order.get("target_id"))
-        unit_type = unit.get("type", "")
-        if (queries.is_water_province(province)
-                and not (unit.get("naval_unit") or queries.is_naval_unit(unit_type, context=context))):
-            raise ValueError("That unit cannot bombard from water.")
-        targets = queries.get_bombardment_targets(
-            province, world_state.id_to_province, queries.get_bombardment_range(unit_type, context=context))
-        if target["id"] not in targets:
-            raise ValueError("Bombardment target is out of range.")
-        return {"type": "BOMBARD", "target_id": target["id"]}
     if kind == "DISBAND":
         return {"type": "DISBAND", "turns_left": 1}
     if kind in ("UPGRADE", "CONVERT"):

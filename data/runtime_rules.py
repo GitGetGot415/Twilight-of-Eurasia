@@ -21,6 +21,7 @@ class ActiveLibrary(dict):
 class RuntimeRules:
     libraries: dict = field(default_factory=dict)
     disabled_tech_keys: set = field(default_factory=set)
+    excluded_bombardment_types: set = field(default_factory=set)
     indexes: dict = field(default_factory=dict)
     revision: int = 0
 
@@ -39,16 +40,23 @@ class RuntimeRules:
         units = active['unit_library']
         buildings = active['building_library']
         tree = active['tech_tree']
-        queries.apply_unit_range_overrides(units, settings)
+        bombardment_types = {name for name, stats in units.items() if queries.get_bombardment_range(name, stats) > 0}
         disabled = set()
+        bombardment_tech = set()
         for library, key in ((units, 'unit_disabled'), (buildings, 'building_disabled')):
             for name in list(library):
-                if queries.get_base_item_name(name) not in settings.get(key, []):
+                bombardment = library is units and name in bombardment_types
+                if not bombardment and queries.get_base_item_name(name) not in settings.get(key, []):
                     continue
                 tech = queries.get_unit_research_requirement(name, library)[0] if library is units else None
                 if tech:
-                    disabled.add(tech)
+                    (bombardment_tech if bombardment else disabled).add(tech)
                 del library[name]
+        if bombardment_tech:
+            retained_tech = {requirement["tech"] for name in units
+                             for requirement in queries.get_unit_requirements(name, units)["all"]}
+            retained_tech.update(queries.get_unit_metadata(name, units)["research"]["tech"] for name in units)
+            disabled.update(bombardment_tech - retained_tech)
         for key in disabled:
             tree.pop(key, None)
         if disabled:
@@ -63,6 +71,7 @@ class RuntimeRules:
             destination.clear()
             destination.update(library)
         self.disabled_tech_keys = disabled
+        self.excluded_bombardment_types = bombardment_types
         self.indexes.clear()
         self.revision += 1
 

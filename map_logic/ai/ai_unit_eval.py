@@ -42,10 +42,9 @@ from map_logic.system32 import combat_rules
 
 ROLE_ASSAULT = "ASSAULT"    # holds a front slot and does the killing
 ROLE_LINE = "LINE"          # the relief rank: holds the tile, rotates into the front as it dies
-ROLE_BOMBARD = "BOMBARD"    # shells past the front line, the only thing that reaches a reserve
 ROLE_NAVAL = "NAVAL"
 
-LAND_ROLES = (ROLE_ASSAULT, ROLE_LINE, ROLE_BOMBARD)
+LAND_ROLES = (ROLE_ASSAULT, ROLE_LINE)
 ALL_ROLES = LAND_ROLES + (ROLE_NAVAL,)
 
 #: One unit's worth to one nation this turn.
@@ -189,20 +188,6 @@ def _mean(values):
     return (sum(values) / len(values)) if values else 0.0
 
 
-def bombard_range(name, stats):
-    """How far this unit shells, from its own stats first.
-
-    The stats-win-over-table rule now lives in queries.get_bombardment_range, so
-    what the AI values and what the turn processor lets a unit do are the same
-    number. They used to be derived separately, which meant a unit given a
-    bombard_range by hand was priced for a barrage it could never fire.
-
-    `stats` is still consulted first for callers holding a synthetic library the
-    real one has never heard of -- which is every test in this module.
-    """
-    return queries.get_bombardment_range(name, stats)
-
-
 def evaluate(names, unit_library, ctx):
     """Scores each named unit for this nation, as {name: UnitValue}.
 
@@ -256,18 +241,8 @@ def evaluate(names, unit_library, ctx):
         combat = (offense + durability / mean_durability
                   + ai_tuning.AI_W_SOAK * soak_share)
 
-        bomb_range = bombard_range(name, stats)
-        if bomb_range:
-            # Bombardment fires outside the combat-width cap and draws no return
-            # fire, so it is added on top rather than replacing the melee value.
-            bombard_attack = effective_attack(
-                float(stats.get("bombard_attack", stats.get("attack", 0))), ctx)
-            combat += ai_tuning.AI_W_BOMBARD * (bombard_attack / mean_attack) * bomb_range
-
         naval = bool(stats.get("naval_unit", False))
-        if bomb_range and not naval:
-            role = ROLE_BOMBARD
-        elif naval:
+        if naval:
             role = ROLE_NAVAL
         elif combat > 0 and (offense / combat) >= ai_tuning.AI_ASSAULT_OFFENSE_SHARE:
             role = ROLE_ASSAULT
@@ -348,7 +323,7 @@ def role_targets(ctx, naval_need, values=None):
         diminishing value; now a body past the relief rank absorbs
         nothing at all, so it is pure waste and AI_LINE_SPEND_RATIO is no longer
         the only thing bounding it
-      - depth and guns take their share by *spend*, because a heavy tank costs
+      - assault and depth take their share by *spend*, because a heavy tank costs
         seventeen infantry and a count-based split silently commits the whole
         budget to armour
       - the navy wants a warship per few coastal tiles, but no more than
@@ -366,14 +341,12 @@ def role_targets(ctx, naval_need, values=None):
             ROLE_ASSAULT: width_cap,
             ROLE_LINE: min(depth_cap,
                            max(ai_tuning.AI_MIN_ROLE_TARGET, width_cap * ai_tuning.AI_LINE_SPEND_RATIO)),
-            ROLE_BOMBARD: max(ai_tuning.AI_MIN_ROLE_TARGET, width_cap * ai_tuning.AI_BOMBARD_SPEND_RATIO),
             ROLE_NAVAL: max(0.0, naval_need),
         }
 
     shares = {
         ROLE_ASSAULT: 1.0,
         ROLE_LINE: ai_tuning.AI_LINE_SPEND_RATIO,
-        ROLE_BOMBARD: ai_tuning.AI_BOMBARD_SPEND_RATIO,
     }
     total_share = sum(shares.values())
 

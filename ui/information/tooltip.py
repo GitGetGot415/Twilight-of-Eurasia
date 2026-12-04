@@ -52,31 +52,15 @@ def _province_tooltip_lines(map_screen, prov):
         pass
 
     elif map_screen.secondary_mode == "UNITS":
-        # Older standalone UI fixtures may not have a unit view filter.
-        view_filter = map_screen.unit_view_filter
-        units = prov.get("units", [])
-        if view_filter != "ALL":
-            # Reuse map membership cached at state/input changes. Do not
-            # classify units again in the planning-frame draw path.
-            units = overlay_renderer._unit_render_index(map_screen).view_units_by_province.get(
-                id(prov), ())
-        # Filtered up front: a lone hidden submarine must not even trip the
-        # "something is here" partial-fog hint, or its position leaks through
-        # the "?" blip despite being otherwise invisible.
+        units = overlay_renderer._unit_render_index(map_screen).view_units_by_province.get(id(prov), ())
         visible_units = queries.filter_visible_units(
             units, map_screen.session.player_country, prov, map_screen.world.nation_data)
         if not is_visible:
-            # Unknown stacks have no visible category, as on the map.
-            if (view_filter == "ALL"
-                    and map_screen.partial_visible_provinces is not None
-                    and prov["id"] in map_screen.partial_visible_provinces and visible_units):
-                lines.append("- ? (Unknown Units)")
-            else:
-                lines.append("(Units hidden by Fog of War)")
+            lines.append("(Units hidden by Fog of War)")
         else:
             units = visible_units
             if not units:
-                lines.append("No Units Present" if view_filter == "ALL" else "No Units in Selected Category")
+                lines.append("No Units in Selected Category")
             else:
                 lines.append("--- Units ---")
                 # Limit the preview after applying visibility and category.
