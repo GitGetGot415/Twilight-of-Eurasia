@@ -29,22 +29,23 @@ from ui.dialogs.checkbox_list_screen import CheckboxItem, SectionHeader
 
 
 # The factory summary and Add Line control stay above the scrolling list.
-DOCK_WIDTH = 560
+DOCK_WIDTH = 460
 HEADER_Y = DockedPanelScreen.CONTENT_TOP
 HEADER_HEIGHT = 36
 CATALOG_BUTTON_X = DOCK_WIDTH - 130
 COUNTRY_BUTTON_X = CATALOG_BUTTON_X - 148
 
 # Scrolling list of buttons + their stat bars
-LIST_X = 30
+LIST_X = 18
+LIST_RIGHT_PAD = 16
 ROW_GAP = 10
 SECTION_SPACING = 60
 
-UNIT_BUTTON_WIDTH = 140
-BAR_OFFSET_X = UNIT_BUTTON_WIDTH + 10
-BAR_WIDTH = DOCK_WIDTH - LIST_X - BAR_OFFSET_X - 26
+UNIT_BUTTON_WIDTH = 120
+BAR_OFFSET_X = UNIT_BUTTON_WIDTH + 8
+BAR_WIDTH = DOCK_WIDTH - LIST_X - BAR_OFFSET_X - LIST_RIGHT_PAD
 BAR_HEIGHT = 48
-BAR_TEXT_PAD_X = 12
+BAR_TEXT_PAD_X = 8
 STAT_ROW_GAP = 4
 COMPACT_HEIGHT = 30
 ARTILLERY_TOGGLE_WIDTH = 38
@@ -189,13 +190,13 @@ class Production_Screen(CountryIndustryPanel):
     def _owner_research(self):
         return self.country_data().get("research", {})
 
-    def _add_bar(self, kind, stats, x_offset=0):
+    def _add_bar(self, kind, stats):
         if kind == "LINE":
             bar_rect = pygame.Rect(LIST_X, self._list_y, DOCK_WIDTH - LIST_X - 132, BAR_HEIGHT)
         elif kind == "NOTE":
-            bar_rect = pygame.Rect(LIST_X, self._list_y, DOCK_WIDTH - LIST_X - 26, COMPACT_HEIGHT)
+            bar_rect = pygame.Rect(LIST_X, self._list_y, DOCK_WIDTH - LIST_X - LIST_RIGHT_PAD, COMPACT_HEIGHT)
         else:
-            bar_rect = pygame.Rect(LIST_X + BAR_OFFSET_X + x_offset, self._list_y, BAR_WIDTH - x_offset, BAR_HEIGHT)
+            bar_rect = pygame.Rect(LIST_X + BAR_OFFSET_X, self._list_y, BAR_WIDTH, BAR_HEIGHT)
         self.active_bars.append((bar_rect, stats, kind))
         self._list_y += bar_rect.height + ROW_GAP
 
@@ -227,11 +228,11 @@ class Production_Screen(CountryIndustryPanel):
         editable = self.can_edit() and not has_line
         button = self._add_scroll_button(LIST_X + x_offset, self._list_y, btn_color,
                                          queries.get_condensed_unit_name(unit_name, self.unit_library),
-                                         lambda: self.add_line(unit_name), size=(UNIT_BUTTON_WIDTH, BAR_HEIGHT))
+                                         lambda: self.add_line(unit_name), size=(UNIT_BUTTON_WIDTH - x_offset, BAR_HEIGHT))
         button.disabled = not editable
         button.fit_text = True
-        # The artillery toggle shifts the button and bar while keeping the bar's right edge aligned.
-        self._add_bar("UNIT", self.unit_library[unit_name], x_offset=x_offset)
+        # The artillery toggle shares the unit button's column, keeping the stat bars aligned.
+        self._add_bar("UNIT", self.unit_library[unit_name])
 
     def _add_artillery_row(self, unit_name, btn_color, *, custom=False):
         # Heavy Artillery shares Artillery's research and occupies the same row.
@@ -404,10 +405,12 @@ class Production_Screen(CountryIndustryPanel):
     def additional_draw(self, surface):
         if self.country_id is None:
             return
-        font = fonts.get("normal")
-        caption = f"Military factories   {self.assigned_factories()}/{self.military_factories} assigned"
-        caption = fit_text(caption, font, (COUNTRY_BUTTON_X if self.spectating else CATALOG_BUTTON_X) - self.PAD - 8)
-        surface.blit(font.render(caption, True, c.COLOR_RESOURCE_MILITARY), (self.PAD, HEADER_Y + 7))
+        font = fonts.get("small")
+        assigned = f"{self.assigned_factories()}/{self.military_factories} assigned"
+        button_x = COUNTRY_BUTTON_X if self.spectating else CATALOG_BUTTON_X
+        assigned = fit_text(assigned, font, button_x - self.PAD - 8)
+        surface.blit(font.render("Military factories", True, c.COLOR_RESOURCE_MILITARY), (self.PAD, HEADER_Y))
+        surface.blit(font.render(assigned, True, c.COLOR_RESOURCE_MILITARY), (self.PAD, HEADER_Y + font.get_height()))
 
         # --- DRAW SCROLLING CONTENT ---
         # Every section is the same panel + label, so they are painted from the
@@ -457,7 +460,11 @@ class Production_Screen(CountryIndustryPanel):
                 surface.blit(icon, icon.get_rect(center=(x + 10, y + font_height // 2)))
             factories = font.render(f"{stats['factories']} fac  {round(stats['efficiency'] * 100)}%", True, gold)
             factories_x = rect.right - BAR_TEXT_PAD_X - factories.get_width()
-            name = fit_text(queries.get_unit_display_name(unit, self.unit_library), font, factories_x - x - 35)
+            name_width = factories_x - x - 35
+            name = queries.get_unit_display_name(unit, self.unit_library)
+            if font.size(name)[0] > name_width:
+                name = queries.get_condensed_unit_name(unit, self.unit_library)
+            name = fit_text(name, font, name_width)
             surface.blit(font.render(name, True, c.UI_TEXT_BRIGHT), (x + 25, y))
             surface.blit(factories, (factories_x, y))
             output = queries.get_line_output(stats) / cost if cost else 0
