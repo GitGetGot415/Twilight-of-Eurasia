@@ -13,7 +13,6 @@ from PIL import Image, ImageTk
 
 from map_editor.world import TERRAIN_COLORS, is_water
 
-MAP_MODES = ("Political", "Terrain", "Cores", "States")
 OVERLAYS = ("Units", "Buildings", "Cities")
 BACKGROUND_COLOR = (36, 38, 46)
 NO_PROVINCE_COLOR = (20, 20, 24)

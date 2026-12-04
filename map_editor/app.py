@@ -9,7 +9,7 @@ from tkinter import filedialog, messagebox, ttk
 import data.constants as c
 from map_editor import panels
 from map_editor.choice_box import ChoiceBox
-from map_editor.map_view import MAP_MODES, OVERLAYS, MapView
+from map_editor.map_view import OVERLAYS, MapView
 from map_editor.world import TERRAIN_COLORS, MapFolder, is_water
 
 TITLE = "Twilight of Eurasia Map Editor"
@@ -17,15 +17,13 @@ TITLE = "Twilight of Eurasia Map Editor"
 # edited by province. Reshaping moves borders pixel by pixel.
 TOOL_GROUPS = (
     ("", (("Select", "select"),)),
-    ("Paint states", (("Owner", "owner"), ("Owner + core", "owner_core"), ("Add core", "core_add"),
-                      ("Remove core", "core_remove"))),
+    ("Paint states", (("Owner", "owner"), ("Add core", "core_add"), ("Remove core", "core_remove"))),
     ("Provinces", (("Terrain", "terrain"), ("State", "state"), ("City", "city"))),
     ("Reshape", (("Draw", "draw"), ("Erase", "erase"))),
 )
 TOOL_HINTS = {
     "select": "Click a province to edit it in the Province tab.",
     "owner": "Click or drag to give whole states to the brush country.",
-    "owner_core": "Click or drag to give the brush country ownership and a core on whole states.",
     "core_add": "Click or drag to add the brush country's core to whole states.",
     "core_remove": "Click or drag to remove the brush country's core from whole states.",
     "terrain": "Click or drag over provinces to give them the terrain in the Terrain box.",
@@ -36,10 +34,18 @@ TOOL_HINTS = {
             "(Ctrl+click picks it).",
     "erase": "Drag to remove map pixels from every province.",
 }
+TOOL_MODES = {
+    "owner": "Political",
+    "core_add": "Cores",
+    "core_remove": "Cores",
+    "terrain": "Terrain",
+    "state": "States",
+    "city": "States",
+}
 # Tools that paint pixels rather than whole provinces.
 SHAPE_TOOLS = ("draw", "erase")
 # Tools that paint with the brush country.
-COUNTRY_TOOLS = ("owner", "owner_core", "core_add", "core_remove")
+COUNTRY_TOOLS = ("owner", "core_add", "core_remove")
 # Terrain and State can affect one province, connected matching provinces, or the whole state.
 FILL_MODES = ("Off", "Connected", "State")
 HELP = ("Left: use tool, drag to paint   Right click: pick country and state   "
@@ -57,7 +63,6 @@ class EditorApp:
         self.body = None
         self.tool = tk.StringVar(value="select")
         self.fill = tk.StringVar(value="Off")
-        self.mode = tk.StringVar(value="Political")
         self.brush_country = tk.StringVar()
         self.brush_terrain = tk.StringVar(value="plains")
         self.brush_state = tk.StringVar()
@@ -75,7 +80,6 @@ class EditorApp:
                                   ("<Control-Z>", self.redo), ("<Control-s>", self.save),
                                   ("<Control-o>", self.ask_open)):
             root.bind(sequence, lambda e, command=command: command())
-        self.mode.trace_add("write", lambda *_: self._set_mode())
         self.brush_country.trace_add("write", lambda *_: self._brush_country_changed())
         self.tool.trace_add("write", lambda *_: self._tool_changed())
         self.brush_size.trace_add("write", lambda *_: self._update_brush_outline())
@@ -141,10 +145,6 @@ class EditorApp:
         # Free: a name that is no state yet makes a new state where it is painted.
         self.state_box = ChoiceBox(toolbar, textvariable=self.brush_state, width=18, free=True)
         self.state_box.pack(side="left", padx=(4, 8))
-        ttk.Separator(toolbar, orient="vertical").pack(side="left", fill="y", padx=8)
-        ttk.Label(toolbar, text="Map").pack(side="left")
-        ChoiceBox(toolbar, textvariable=self.mode, width=10,
-                     values=MAP_MODES).pack(side="left", padx=4)
         ttk.Label(self.body, textvariable=self.tool_hint, foreground="#444",
                   padding=(8, 0, 6, 4)).pack(side="top", fill="x")
 
@@ -157,11 +157,9 @@ class EditorApp:
         panes.pack(fill="both", expand=True)
         self.view = MapView(panes, self.world, scale=self.scale, on_press=self._press, on_drag=self._drag,
                             on_release=self._release, on_hover=self._hover, on_right_click=self._right_click)
-        self.view.mode = self.mode.get()
         self.view.focus_country = self.brush_country.get()
         self._set_overlays()
         self._tool_changed()
-        self.view.refresh_colors()
         for key, dx, dy in (("Left", -1, 0), ("Right", 1, 0), ("Up", 0, -1), ("Down", 0, 1)):
             step = PAN_STEP * self.scale
             self.view.bind(f"<{key}>", lambda e, dx=dx, dy=dy, step=step: self.view.pan_by(dx * step, dy * step))
@@ -296,11 +294,6 @@ class EditorApp:
         name = os.path.basename(self.world.path)
         self.root.title(f"{name}{'*' if self.world.dirty else ''} - {TITLE}")
 
-    def _set_mode(self):
-        if self.body is not None:
-            self.view.mode = self.mode.get()
-            self.view.refresh_colors()
-
     def _brush_country_changed(self):
         if self.body is not None:
             self.view.focus_country = self.brush_country.get()
@@ -327,7 +320,12 @@ class EditorApp:
         self.fill_box.configure(state="readonly" if tool in ("terrain", "state") else "disabled")
         self.size_box.configure(state="normal" if tool in SHAPE_TOOLS else "disabled")
         self._update_brush_outline()
-        self.view.request_render()
+        mode = TOOL_MODES.get(tool, self.view.mode)
+        if mode != self.view.mode:
+            self.view.mode = mode
+            self.view.refresh_colors()
+        else:
+            self.view.request_render()
 
     def _update_brush_outline(self):
         if self.body is not None:
@@ -428,11 +426,10 @@ class EditorApp:
                 return
             self._stroke.add(state)
             country = self.brush_country.get()
-            changes = []
-            if tool in ("owner", "owner_core"):
-                changes.extend(world.owner_changes(province, country))
-            if tool != "owner":
-                changes.extend(world.core_changes(province, country, tool != "core_remove"))
+            if tool == "owner":
+                changes = world.owner_changes(province, country)
+            else:
+                changes = world.core_changes(province, country, tool == "core_add")
             self.edit(changes)
             return
 
