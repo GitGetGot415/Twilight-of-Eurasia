@@ -79,7 +79,8 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         for index, y in self._rows("queue", len(queue)):
             item = queue[index]
             province = world.id_to_province.get(item["province"])
-            location = (province or {}).get("state") or f"Province #{item['province']}"
+            location = ((province or {}).get("city") or (province or {}).get("state")
+                        or f"Province #{item['province']}")
             timing = f"{item['days_left']}d left" if item["days_left"] > 0 else "Ready"
             detail = fit_text(f"{location}  ·  {timing}", fonts.get("tiny"), self.QUEUE.width - 60)
             self.queue_rows.append((y, detail))
@@ -113,13 +114,19 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             self.apply_industry_action(production_actions.cancel_deployment, index, feedback="Cancelled & Refunded")
 
     def target_at(self, position):
+        """(province, error, where a click there trains the unit)."""
         province = queries.get_clicked_province(position, self.map_screen)
         if province is None:
-            return None, "Choose a land province."
-        return province, queries.deployment_error(self.map_screen, self.country_id, province, self.placement_item)
+            return None, "Choose a land province.", ""
+        error = queries.deployment_error(self.map_screen, self.country_id, province, self.placement_item)
+        if error:
+            return province, error, ""
+        site = queries.get_deployment_site(self.map_screen, self.country_id, province, self.placement_item)
+        where = site.get("city") or f"the coast of {site['state']}"
+        return province, "", f"Queue training in {where}"
 
     def place_at(self, position):
-        province, error = self.target_at(position)
+        province, error, _text = self.target_at(position)
         if error:
             self.map_screen.show_feedback(error)
             return
@@ -142,10 +149,10 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         if self.country_id is None:
             return
         font = fonts.get("small")
-        hint = "Choose a unit, then click a deployment province."
+        hint = "Choose a unit, then click a state to deploy it in."
         if self.placement_item:
             name = queries.get_unit_display_name(self.placement_item, self.unit_library)
-            hint = f"Click a deployment province for {name}."
+            hint = f"Click a state to deploy {name} at its city."
         hint_width = (self.STOCKPILE.x if self.spectating else self.PANEL_WIDTH) - 20
         surface.blit(font.render(fit_text(hint, font, hint_width), True, c.UI_TEXT_LIGHT), (10, self.CONTENT_TOP + 7))
 
@@ -177,6 +184,6 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             return
         position = pygame.mouse.get_pos()
         if self.placement_item and pygame.mouse.get_focused() and self.over_map(position):
-            _, error = self.target_at(position)
-            label = fonts.get("small").render(error or "Queue training here", True, c.UI_TEXT_BRIGHT)
+            _, error, text = self.target_at(position)
+            label = fonts.get("small").render(error or text, True, c.UI_TEXT_BRIGHT)
             tooltip.draw_text_tooltip(surface, (label,), position)

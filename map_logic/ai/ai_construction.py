@@ -11,8 +11,9 @@ targets, decides which units get lines and how many military factories each
 gets, in proportion to the production points the list spends on it.
 
 Deployment sends out whatever equipment the stockpile holds, beyond a reserve
-kept for reinforcement, while manpower lasts. At war, land units deploy in the
-cores with an enemy next door, if there are any.
+kept for reinforcement, while manpower lasts, in the states whose cored city
+it holds. At war, land units deploy in the states with an enemy next door, if
+there are any.
 
 Conscription at war gives up manpower for the damage bonus while the bank is
 large.
@@ -220,18 +221,30 @@ def _deploy(context, ai_name, data, my_provs, unit_library, at_war):
         for unit in prov.get("units", ()):
             if unit.get("owner") == ai_name:
                 fielded[unit.get("type")] = fielded.get(unit.get("type"), 0) + 1
+    # The cities units can deploy in, and the coast ships deploy at.
     sites = [prov for prov in my_provs
-             if queries.has_core(ai_name, prov) and not queries.is_province_in_active_combat(context, prov)]
-    ports = [prov for prov in sites if prov.get("is_coastal", False)]
-    # Threatened cores first, so new units defend them. Looked for only when
+             if prov.get("city") and prov.get("state") and queries.has_core(ai_name, prov)
+             and not queries.is_province_in_active_combat(context, prov)]
+    ports = None
+    # Threatened states first, so new units defend them. Looked for only when
     # land equipment is waiting, as it checks every neighbour.
     front = None
     for name, amount in sorted(stockpile.items()):
         reserve = fielded.get(name, 0) * ai_tuning.AI_REINFORCEMENT_RESERVE
-        naval = unit_library.get(name, {}).get("naval_unit", False)
-        if not naval and front is None and amount - 1 >= reserve:
-            front = [prov for prov in sites if at_war and _is_frontline(context, ai_name, prov)]
-        options = ports if naval else (front or sites)
+        if amount - 1 < reserve:
+            continue
+        if unit_library.get(name, {}).get("naval_unit", False):
+            if ports is None:
+                ports = [port for port in (queries.get_deployment_site(context, ai_name, city, name)
+                                           for city in sites)
+                         if port is not None and not queries.is_province_in_active_combat(context, port)]
+            options = ports
+        else:
+            if front is None:
+                threatened = {prov.get("state") for prov in my_provs
+                              if at_war and queries.has_core(ai_name, prov) and _is_frontline(context, ai_name, prov)}
+                front = [city for city in sites if city["state"] in threatened]
+            options = front or sites
         while options and stockpile.get(name, 0) - 1 >= reserve:
             try:
                 production_actions.queue_deployment(context, ai_name, random.choice(options), name, authority="ai")

@@ -89,10 +89,13 @@ def remove_production_line(context, country_id, index, *, authority="player"):
 # --- Deployment ---
 
 def queue_deployment(context, country_id, province, unit_type, *, authority="player"):
-    """Takes one unit's equipment from the stockpile and its manpower, and starts its training."""
+    """Takes one unit's equipment from the stockpile and its manpower, and
+    starts its training. It appears in the province's state, at
+    get_deployment_site."""
     country = _country(context, country_id, authority)
     if error := queries.deployment_error(context, country_id, province, unit_type):
         raise ValueError(error)
+    province = queries.get_deployment_site(context, country_id, province, unit_type)
     stats = queries.get_unit_library(context)[unit_type]
     country["stockpile"][unit_type] -= 1
     country["manpower"] -= stats.get("cost_manpower", 0)

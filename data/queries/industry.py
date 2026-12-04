@@ -1,7 +1,8 @@
 """Factories, construction, production lines, the equipment stockpile and deployments.
 
 Factories stand in a state's city: it holds them, and whoever holds it uses
-them. A factory project's "province" is that city.
+them. A factory project's "province" is that city. Units deploy in a state
+too, and appear at its city (get_deployment_site).
 
 A country keeps four lists in its nation data:
     "construction"  projects in priority order: {"building", "province", "progress"}
@@ -17,7 +18,7 @@ from data.queries.content import get_building_library, get_unit_library
 from data.queries.economy import has_core
 from data.queries.forts import get_fort_level
 from data.queries.geometry import is_water_province
-from data.queries.states import get_state_city, get_state_size
+from data.queries.states import get_state_city, get_state_provinces, get_state_size
 from data.state_access import world_for
 
 
@@ -154,21 +155,42 @@ def construction_error(context, country_id, province, building):
     return ""
 
 
+def get_deployment_site(context, country_id, province, unit_type):
+    """Where a unit deployed in this province's state appears: the state's city.
+
+    A ship needs the coast: the city when it is coastal, else the state's
+    first coastal province the country holds. None when there is no such place.
+    """
+    city = get_state_city(context, province.get("state"))
+    if (city is None or city.get("is_coastal", False)
+            or not get_unit_library(context).get(unit_type, {}).get("naval_unit")):
+        return city
+    coast = [other for other in get_state_provinces(context, city["state"])
+             if other.get("owner") == country_id and other.get("is_coastal", False)]
+    return min(coast, key=lambda other: other["id"], default=None)
+
+
 def deployment_error(context, country_id, province, unit_type):
-    """Why this country cannot deploy this unit here, or ""."""
+    """Why this country cannot deploy this unit in this province's state, or ""."""
     world = world_for(context)
     country = world.nation_data.get(country_id, {})
     stats = get_unit_library(context).get(unit_type)
     if stats is None:
         return "That unit is unavailable."
-    if province.get("owner") != country_id or is_water_province(province):
-        return "Units deploy in your own land provinces."
-    if not has_core(country_id, province):
-        return "Must core territory before deploying!"
-    if is_province_in_active_combat(context, province):
+    if is_water_province(province):
+        return "Units deploy on land."
+    city = get_state_city(context, province.get("state"))
+    if city is None:
+        return "This province is in no state with a city."
+    if city.get("owner") != country_id:
+        return f"Units deploy in states whose city you hold, not {city['city']}."
+    if not has_core(country_id, city):
+        return f"Must core {city['city']} before deploying!"
+    site = get_deployment_site(context, country_id, province, unit_type)
+    if site is None:
+        return "Naval units need a coastal province of yours in this state."
+    if is_province_in_active_combat(context, site):
         return "Units cannot deploy into a battle."
-    if stats.get("naval_unit") and not province.get("is_coastal", False):
-        return "Naval units deploy in coastal provinces."
     if country.get("stockpile", {}).get(unit_type, 0) < 1:
         return "No equipment for this unit in the stockpile."
     if country.get("manpower", 0) < stats.get("cost_manpower", 0):
