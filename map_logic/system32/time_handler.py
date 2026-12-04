@@ -25,6 +25,10 @@ class TimeHandler:
     def _date_index(self):
         return self.year * DAYS_PER_YEAR + self.month_index * DAYS_PER_MONTH + self.day - 1
 
+    def day_number(self):
+        """Today as a count of days, for telling how many days lie between two dates."""
+        return self._date_index()
+
     def next_day_starts_turn(self, days_per_turn):
         """True when tomorrow starts a turn. Turns start every days_per_turn
         days counted from the first of the year, so the 1st and 16th of each

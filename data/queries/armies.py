@@ -231,7 +231,9 @@ def normalize_armies(nation_data, map_data):
                           "defense_area": defense_area,
                           "front": front,
                           "offensive": (normalize_army_defense_area(raw.get("offensive", []), valid_ids)
-                                        if front else [])})
+                                        if front else []),
+                          # An AI sea trip (map_logic/ai/ai_armies.py).
+                          "invasion": raw.get("invasion") if isinstance(raw.get("invasion"), dict) else None})
         country["armies"] = valid
 
 
