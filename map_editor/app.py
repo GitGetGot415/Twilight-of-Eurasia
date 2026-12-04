@@ -12,9 +12,27 @@ from map_editor.map_view import MAP_MODES, OVERLAYS, MapView
 from map_editor.world import TERRAIN_COLORS, MapFolder
 
 TITLE = "Twilight of Eurasia Map Editor"
-TOOLS = (("Select", "select"), ("Owner", "owner"), ("Owner + core", "owner_core"), ("Add core", "core_add"),
-         ("Remove core", "core_remove"), ("Terrain", "terrain"), ("State", "state"),
-         ("Draw", "draw"), ("Erase", "erase"))
+# Painting changes whole provinces: who owns them, their cores, terrain or
+# state. Reshaping moves their borders pixel by pixel.
+TOOL_GROUPS = (
+    ("", (("Select", "select"),)),
+    ("Paint provinces", (("Owner", "owner"), ("Owner + core", "owner_core"), ("Add core", "core_add"),
+                         ("Remove core", "core_remove"), ("Terrain", "terrain"), ("State", "state"))),
+    ("Reshape provinces", (("Draw", "draw"), ("Erase", "erase"))),
+)
+TOOL_HINTS = {
+    "select": "Click a province to edit it in the Province tab.",
+    "owner": "Click or drag over provinces to give them to the country in the Country box.",
+    "owner_core": "Click or drag over provinces to give them to the country in the Country box, "
+                  "and make them its cores.",
+    "core_add": "Click or drag over provinces to make them cores of the country in the Country box.",
+    "core_remove": "Click or drag over provinces to remove the country in the Country box from their cores.",
+    "terrain": "Click or drag over provinces to give them the terrain in the Terrain box.",
+    "state": "Click or drag over provinces to put them in the state in the State box.",
+    "draw": "Drag to move borders: the brush gives map pixels to the selected province "
+            "(Ctrl+click picks it).",
+    "erase": "Drag to remove map pixels from every province.",
+}
 # Tools that paint pixels rather than whole provinces.
 SHAPE_TOOLS = ("draw", "erase")
 # Tools that paint with the brush country.
@@ -44,6 +62,7 @@ class EditorApp:
         self.brush_size = tk.IntVar(value=6)
         self.overlays = {name: tk.BooleanVar(value=False) for name in OVERLAYS}
         self.status = tk.StringVar()
+        self.tool_hint = tk.StringVar()
         self.windows = []
         self._stroke = None
         self._shape_stroke = None
@@ -56,7 +75,7 @@ class EditorApp:
             root.bind(sequence, lambda e, command=command: command())
         self.mode.trace_add("write", lambda *_: self._set_mode())
         self.brush_country.trace_add("write", lambda *_: self._brush_country_changed())
-        self.tool.trace_add("write", lambda *_: self._update_brush_outline())
+        self.tool.trace_add("write", lambda *_: self._tool_changed())
         self.brush_size.trace_add("write", lambda *_: self._update_brush_outline())
         for var in self.overlays.values():
             var.trace_add("write", lambda *_: self._set_overlays())
@@ -85,14 +104,23 @@ class EditorApp:
 
         toolbar = ttk.Frame(self.body, padding=(6, 4, 6, 0))
         toolbar.pack(side="top", fill="x")
-        for text, value in TOOLS:
-            ttk.Radiobutton(toolbar, text=text, value=value, variable=self.tool,
-                            style="Toolbutton").pack(side="left", padx=1)
-        ttk.Label(toolbar, text="Fill").pack(side="left", padx=(8, 4))
-        ttk.Combobox(toolbar, textvariable=self.fill, state="readonly", width=10,
-                     values=FILL_MODES).pack(side="left")
-        ttk.Label(toolbar, text="Brush size").pack(side="left", padx=(12, 4))
-        ttk.Spinbox(toolbar, from_=1, to=60, width=4, textvariable=self.brush_size).pack(side="left")
+        for title, tools in TOOL_GROUPS:
+            if title:
+                ttk.Separator(toolbar, orient="vertical").pack(side="left", fill="y", padx=8)
+                ttk.Label(toolbar, text=title, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(0, 4))
+            for text, value in tools:
+                ttk.Radiobutton(toolbar, text=text, value=value, variable=self.tool,
+                                style="Toolbutton").pack(side="left", padx=1)
+            # Fill goes with painting, and the brush size with reshaping.
+            if "owner" in dict(tools).values():
+                ttk.Label(toolbar, text="Fill").pack(side="left", padx=(8, 4))
+                self.fill_box = ttk.Combobox(toolbar, textvariable=self.fill, state="readonly", width=10,
+                                             values=FILL_MODES)
+                self.fill_box.pack(side="left")
+            elif "draw" in dict(tools).values():
+                ttk.Label(toolbar, text="Brush size").pack(side="left", padx=(8, 4))
+                self.size_box = ttk.Spinbox(toolbar, from_=1, to=60, width=4, textvariable=self.brush_size)
+                self.size_box.pack(side="left")
         ttk.Separator(toolbar, orient="vertical").pack(side="left", fill="y", padx=8)
         ttk.Label(toolbar, text="Show").pack(side="left")
         for name, var in self.overlays.items():
@@ -113,6 +141,8 @@ class EditorApp:
         ttk.Label(toolbar, text="Map").pack(side="left")
         ttk.Combobox(toolbar, textvariable=self.mode, state="readonly", width=10,
                      values=MAP_MODES).pack(side="left", padx=4)
+        ttk.Label(self.body, textvariable=self.tool_hint, foreground="#444",
+                  padding=(8, 0, 6, 4)).pack(side="top", fill="x")
 
         status_bar = ttk.Frame(self.body, padding=(6, 2))
         status_bar.pack(side="bottom", fill="x")
@@ -126,7 +156,7 @@ class EditorApp:
         self.view.mode = self.mode.get()
         self.view.focus_country = self.brush_country.get()
         self._set_overlays()
-        self._update_brush_outline()
+        self._tool_changed()
         self.view.refresh_colors()
         for key, dx, dy in (("Left", -1, 0), ("Right", 1, 0), ("Up", 0, -1), ("Down", 0, 1)):
             step = PAN_STEP * self.scale
@@ -284,6 +314,15 @@ class EditorApp:
             return max(1, int(self.brush_size.get()))
         except (tk.TclError, ValueError):
             return 1
+
+    def _tool_changed(self):
+        if self.body is None:
+            return
+        tool = self.tool.get()
+        self.tool_hint.set(TOOL_HINTS[tool])
+        self.fill_box.configure(state="disabled" if tool == "select" or tool in SHAPE_TOOLS else "readonly")
+        self.size_box.configure(state="normal" if tool in SHAPE_TOOLS else "disabled")
+        self._update_brush_outline()
 
     def _update_brush_outline(self):
         if self.body is not None:
