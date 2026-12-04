@@ -36,9 +36,10 @@ def _hex(color):
     return "#%02x%02x%02x" % tuple(color)
 
 
-def _list_box(master, height):
+def _list_box(master, height, *, multiple=False):
     frame = ttk.Frame(master)
-    box = tk.Listbox(frame, height=height, exportselection=False, activestyle="none")
+    box = tk.Listbox(frame, height=height, exportselection=False, activestyle="none",
+                     selectmode="extended" if multiple else "browse")
     bar = ttk.Scrollbar(frame, orient="vertical", command=box.yview)
     box.configure(yscrollcommand=bar.set)
     box.pack(side="left", fill="both", expand=True)
@@ -86,14 +87,22 @@ class ProvincePanel(ttk.Frame):
         self.buildings = self._section(6, "Buildings", world.building_names, (
             ("Add", self._add_building), ("Remove", self._remove_building)))
         self.units = self._section(8, "Units", sorted(world.unit_library), (
-            ("Add", self._add_unit), ("Remove", self._remove_unit)))
+            ("Add", self._add_unit), ("Remove", self._remove_unit)), multiple=True)
+        # The owner of the units selected in the list (Ctrl or Shift selects several).
+        owner_row = ttk.Frame(self.units.controls.master)
+        owner_row.pack(fill="x", pady=(2, 0))
+        ttk.Label(owner_row, text="Owner").pack(side="left")
+        self.unit_owner = ChoiceBox(owner_row)
+        self.unit_owner.pack(side="left", fill="x", expand=True, padx=(4, 0))
+        self.unit_owner.bind("<<ComboboxSelected>>", lambda e: self._set_unit_owner())
+        self.units.bind("<<ListboxSelect>>", lambda e: self._show_unit_owner())
 
-    def _section(self, row, title, choices, buttons):
+    def _section(self, row, title, choices, buttons, *, multiple=False):
         ttk.Label(self, text=title, font=("Segoe UI", 9, "bold")).grid(
             row=row, column=0, columnspan=3, sticky="w", pady=(8, 2))
         frame = ttk.Frame(self)
         frame.grid(row=row + 1, column=0, columnspan=3, sticky="nsew")
-        list_frame, box = _list_box(frame, 4)
+        list_frame, box = _list_box(frame, 4, multiple=multiple)
         list_frame.pack(fill="both", expand=True)
         controls = ttk.Frame(frame)
         controls.pack(fill="x", pady=(2, 0))
@@ -110,8 +119,12 @@ class ProvincePanel(ttk.Frame):
         return box
 
     def load(self, province):
+        # An edit reloads the same province; its selected units stay selected.
+        kept = self.units.curselection() if province is not None and province is self.province else ()
         self.province = province
         self.owner.configure(values=self.app.country_names())
+        self.unit_owner.configure(values=[name for name in self.app.country_names()
+                                          if name not in c.UNPLAYABLE_NATIONS])
         if province is None:
             self.header.configure(text="No province selected")
             for widget in (self.owner, self.terrain):
@@ -129,6 +142,10 @@ class ProvincePanel(ttk.Frame):
         _fill(self.buildings, province["buildings"])
         _fill(self.units, [f"{unit.get('custom_name') or unit['type']}  ({unit['owner']})"
                            for unit in province["units"]])
+        for index in kept:
+            if index < len(province["units"]):
+                self.units.selection_set(index)
+        self._show_unit_owner()
 
     def _edit(self, changes):
         if self.province is not None:
@@ -189,10 +206,33 @@ class ProvincePanel(ttk.Frame):
         self._edit([(province, "units", province["units"] + [self.app.world.new_unit(unit_type, owner)])])
 
     def _remove_unit(self):
-        index = _selected_index(self.units)
-        if self.province is not None and index is not None:
+        chosen = set(self.units.curselection())
+        if self.province is not None and chosen:
+            self.units.selection_clear(0, "end")
             units = self.province["units"]
-            self._edit([(self.province, "units", units[:index] + units[index + 1:])])
+            self._edit([(self.province, "units", [unit for i, unit in enumerate(units) if i not in chosen])])
+
+    def _selected_units(self):
+        units = self.province["units"] if self.province is not None else []
+        return [units[i] for i in self.units.curselection() if i < len(units)]
+
+    def _show_unit_owner(self):
+        """The owner box shows the selected units' owner, or nothing when they differ."""
+        owners = {unit["owner"] for unit in self._selected_units()}
+        self.unit_owner.set(owners.pop() if len(owners) == 1 else "")
+
+    def _set_unit_owner(self):
+        units, owner = self._selected_units(), self.unit_owner.get()
+        if not units:
+            messagebox.showinfo("Unit owner", "Select the units to change in the Units list first.")
+            self._show_unit_owner()
+            return
+        if owner not in self.app.world.nations or owner in c.UNPLAYABLE_NATIONS:
+            return
+        # Units are replaced rather than changed in place, so undo puts the old ones back.
+        chosen = {id(unit) for unit in units}
+        self._edit([(self.province, "units", [dict(unit, owner=owner) if id(unit) in chosen else unit
+                                              for unit in self.province["units"]])])
 
 
 class CountryPanel(ttk.Frame):
