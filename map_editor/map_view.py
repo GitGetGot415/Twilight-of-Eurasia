@@ -18,10 +18,11 @@ OVERLAYS = ("Units", "Buildings", "Cities")
 BACKGROUND_COLOR = (36, 38, 46)
 NO_PROVINCE_COLOR = (20, 20, 24)
 GROUP_BORDER_COLOR = (16, 16, 16)
+STATE_BORDER_COLOR = (54, 58, 64)
 SELECTED_COLOR = (255, 255, 255)
 UNSET_LAND_COLOR = (92, 92, 92)
 WATER_COLOR = (44, 66, 104)
-# Province borders appear from this zoom (screen pixels per map pixel).
+# Detailed views and the shape tools show province borders from this zoom.
 PROVINCE_BORDER_ZOOM = 2.0
 # Units, buildings and cities appear from this zoom.
 OVERLAY_ZOOM = 1.0
@@ -157,13 +158,18 @@ class MapView(tk.Canvas):
         world = self.world
         colors = np.zeros((world.next_index, 3), dtype=np.uint8)
         groups = np.zeros(world.next_index, dtype=np.int32)
+        states = np.zeros_like(groups)
         colors[0] = NO_PROVINCE_COLOR
         group_ids = {}
+        state_ids = {}
         for i, province in world.provinces.items():
             color, group = self._province_color(province)
             colors[i] = color
             groups[i] = group_ids.setdefault(group, len(group_ids) + 1)
-        self._colors, self._groups = colors, groups
+            state = province.get("state")
+            if state and not is_water(province):
+                states[i] = state_ids.setdefault(state, len(state_ids) + 1)
+        self._colors, self._groups, self._states = colors, groups, states
         self._overlay_index = np.array(list(world.provinces), dtype=np.int64)
         self._overlay_centers = np.array([p["center"] for p in world.provinces.values()], dtype=float).reshape(-1, 2)
         self.request_render()
@@ -187,7 +193,7 @@ class MapView(tk.Canvas):
             if owner != self.focus_country:
                 # A core held by someone else is drawn half-strength.
                 color = tuple((channel + unset) // 2 for channel, unset in zip(color, UNSET_LAND_COLOR))
-            return color, owner
+            return color, ("core", self.focus_country)
         state = province.get("state")
         if not state:
             return UNSET_LAND_COLOR, ""
@@ -219,9 +225,12 @@ class MapView(tk.Canvas):
                              np.clip(cols, 0, world.width - 1)[None, :]]
         rgb = self._colors[labels]
 
-        if self.zoom >= PROVINCE_BORDER_ZOOM:
+        show_province_borders = self.brush_outline is not None or self.mode in ("Terrain", "States")
+        if show_province_borders and self.zoom >= PROVINCE_BORDER_ZOOM:
             darken = _edges(labels)
             rgb[darken] = (rgb[darken] * 0.6).astype(np.uint8)
+        if self.mode in ("Political", "Cores"):
+            rgb[_edges(self._states[labels])] = STATE_BORDER_COLOR
         rgb[_edges(self._groups[labels])] = GROUP_BORDER_COLOR
         if self.selected:
             rgb[_edges(labels == self.selected)] = SELECTED_COLOR

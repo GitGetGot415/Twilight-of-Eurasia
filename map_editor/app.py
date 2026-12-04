@@ -327,6 +327,7 @@ class EditorApp:
         self.fill_box.configure(state="readonly" if tool in ("terrain", "state") else "disabled")
         self.size_box.configure(state="normal" if tool in SHAPE_TOOLS else "disabled")
         self._update_brush_outline()
+        self.view.request_render()
 
     def _update_brush_outline(self):
         if self.body is not None:
