@@ -35,7 +35,6 @@ BUTTON_GAP = 8
 
 class Automation_Screen(DockedPanelScreen):
     STATE = "AUTOMATION"
-    MENU_BUTTON = "btn_gp_automation"
     PANEL_WIDTH = PANEL_WIDTH
     PANEL_TITLE = "Automation Settings"
     is_valid_player = False
@@ -80,8 +79,6 @@ class Automation_Screen(DockedPanelScreen):
         if self.is_valid_player:
             val = self.map_screen.world.nation_data[self.player]["automation"].get(key, False)
             self.map_screen.world.nation_data[self.player]["automation"][key] = not val
-            # The menu button counts the options turned on.
-            self.refresh_menu_row()
             self.refresh_ui()
 
     def confirm_then(self, action, question):

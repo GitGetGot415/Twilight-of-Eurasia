@@ -206,7 +206,6 @@ def _build_menu_row(map_screen):
          spectator_or(spectator_controls.open_spectator_economy_editor, "ECONOMY"), "click"),
         ("btn_gp_production", "Production", "production", lambda: map_screen.change_state("PRODUCTION"), "click"),
         ("btn_gp_deployment", "Recruit & Deploy", "deployment", lambda: map_screen.change_state("DEPLOYMENT"), "click"),
-        ("btn_gp_automation", "Automation", "settings", lambda: map_screen.change_state("AUTOMATION"), "click"),
         ("btn_global_econ_overview", "World Economy", "state",
          lambda: spectator_controls.open_global_economy(map_screen), None),
         ("btn_multi_turn", "Multi-Turn", "clock", map_screen.trigger_multi_turn, "click"),
@@ -749,12 +748,6 @@ def _update_menu_row(map_screen):
     map_screen.btn_gp_diplomacy.is_selected = dock.is_open(map_screen) and map_screen.selected_province is None
     map_screen.btn_global_econ_overview.visible = is_spec
     map_screen.btn_multi_turn.visible = is_spec and not map_screen.world.time_manager.campaign_ended
-
-    if country in map_screen.world.nation_data and not is_spec:
-        auto = map_screen.world.nation_data[country].get("automation", {})
-        map_screen.btn_gp_automation.notification_count = sum(1 for val in auto.values() if val)
-    else:
-        map_screen.btn_gp_automation.notification_count = 0
 
     unread_msgs, free_research = _alert_state(map_screen)
     map_screen.btn_news.visible = True
