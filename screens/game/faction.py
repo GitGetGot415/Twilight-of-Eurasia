@@ -29,7 +29,7 @@ ROSTER_SECTION_GAP = 16
 
 class Faction_Screen(DockedPanelScreen):
     STATE = "FACTION"
-    MENU_BUTTON = "btn_gp_faction"
+    back_state = "POLITICS"
     PANEL_WIDTH = PANEL_WIDTH
 
     def __init__(self):

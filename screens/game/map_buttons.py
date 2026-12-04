@@ -198,10 +198,6 @@ def _build_menu_row(map_screen):
             map_screen.viewing_research_country = ""
             map_screen.change_state("RESEARCH")
 
-    def open_puppets():
-        from screens.game.puppets_screen import open_puppets_menu
-        open_puppets_menu(map_screen)
-
     # Left to right. update_button_states closes the row up around hidden buttons.
     menu_row = (
         ("btn_gp_rd", "Research", "research", research_callback, "research"),
@@ -210,8 +206,6 @@ def _build_menu_row(map_screen):
          spectator_or(spectator_controls.open_spectator_economy_editor, "ECONOMY"), "click"),
         ("btn_gp_production", "Production", "production", lambda: map_screen.change_state("PRODUCTION"), "click"),
         ("btn_gp_deployment", "Recruit & Deploy", "deployment", lambda: map_screen.change_state("DEPLOYMENT"), "click"),
-        ("btn_gp_faction", "Faction", "faction", lambda: map_screen.change_state("FACTION"), "click"),
-        ("btn_gp_puppets", "Puppets", "puppet", open_puppets, "puppets"),
         ("btn_gp_automation", "Automation", "settings", lambda: map_screen.change_state("AUTOMATION"), "click"),
         ("btn_global_econ_overview", "World Economy", "state",
          lambda: spectator_controls.open_global_economy(map_screen), None),
@@ -368,6 +362,8 @@ def _build_dock_buttons(map_screen):
 
     _add_country_action_button(map_screen, "btn_spec_focus_tree", 0, "blue", "View Focus Tree",
                                lambda: open_spectator_focus_tree(map_screen))
+    _add_country_action_button(map_screen, "btn_spec_create_nation", 1, "blue", "Create Nation",
+                               lambda: open_spectator_create_nation(map_screen))
 
     # Spectator god powers. Only one of the buttons sharing a row is shown for a given country.
     spectator_buttons = (
@@ -754,9 +750,6 @@ def _update_menu_row(map_screen):
     map_screen.btn_global_econ_overview.visible = is_spec
     map_screen.btn_multi_turn.visible = is_spec and not map_screen.world.time_manager.campaign_ended
 
-    my_faction = queries.get_country_faction(country, map_screen.world.nation_data)
-    map_screen.btn_gp_faction.disabled = (not my_faction or queries.get_scenario_flag(
-        "battle_royale", c.DEFAULT_BATTLE_ROYALE, map_screen.world.scenario_settings))
     if country in map_screen.world.nation_data and not is_spec:
         auto = map_screen.world.nation_data[country].get("automation", {})
         map_screen.btn_gp_automation.notification_count = sum(1 for val in auto.values() if val)
@@ -788,9 +781,17 @@ def open_spectator_focus_tree(map_screen):
         map_screen.change_state("FOCUS_TREE")
 
 
+def open_spectator_create_nation(map_screen):
+    from screens.game.puppets_screen import open_spectator_create_nation as open_create_nation
+
+    open_create_nation(map_screen, dock.country(map_screen))
+
+
 def _update_spectator_country_buttons(map_screen, owner):
     if focus_trees.tree_for(map_screen.world, owner):
         map_screen.btn_spec_focus_tree.visible = True
+    if queries.can_release_nations_for(map_screen, owner):
+        map_screen.btn_spec_create_nation.visible = True
     if not queries.is_playable(owner, map_screen.world.nation_data):
         return
     can_remove_country = queries.can_use_spectator_country_actions(map_screen)
@@ -815,9 +816,6 @@ def _update_spectator_country_buttons(map_screen, owner):
                          (map_screen.btn_spec_leave_fac, "Leave Faction", "orange"))
     for btn, text, color in faction_specs:
         set_btn(btn, True, True, text, color)
-    shown = (button for button in map_screen.country_action_buttons if button.visible)
-    for index, button in enumerate(shown):
-        button.country_action_base_y = dock.ACTIONS_TOP + index * dock.ACTION_ROW_HEIGHT
 
 
 def _update_foreign_country_buttons(map_screen, owner):
@@ -900,6 +898,9 @@ def _update_dock_buttons(map_screen):
         country_summary.prepare_foreign_summary(map_screen, country)
     if map_screen.session.player_country == "Spectator":
         _update_spectator_country_buttons(map_screen, country)
+        shown = (button for button in map_screen.country_action_buttons if button.visible)
+        for index, button in enumerate(shown):
+            button.country_action_base_y = dock.ACTIONS_TOP + index * dock.ACTION_ROW_HEIGHT
     elif country != map_screen.session.player_country and queries.is_playable(country, map_screen.world.nation_data):
         _update_foreign_country_buttons(map_screen, country)
 

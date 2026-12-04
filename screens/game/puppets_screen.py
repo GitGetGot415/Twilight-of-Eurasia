@@ -19,7 +19,7 @@ from map_logic.diplomacy import puppet_actions
 class Puppets_Screen(DockedPanelScreen):
     """The subjects list on top, then the selected subject's details below it."""
     STATE = "PUPPETS"
-    MENU_BUTTON = "btn_gp_puppets"
+    back_state = "POLITICS"
     PANEL_WIDTH = 520
     PANEL_TITLE = "Puppets"
     PADDING = DockedPanelScreen.PAD
@@ -584,15 +584,7 @@ class Create_Puppet_Screen(MapOverlayScreen):
                                  self.scroll.content_rect.height, width=10)
 
 
-def open_puppets_menu(map_screen):
-    if map_screen.session.player_country == "Spectator":
-        def selected(country_id):
-            if queries.can_release_nations_for(map_screen, country_id):
-                _run_pygame_sub_screen(map_screen, Create_Puppet_Screen(map_screen, country_id))
-
-        countries = sorted(queries.get_living_nations(map_screen.world.map_data))
-        pickers.open_listbox_selector(map_screen, "Create Nation", "Choose a country to create a nation from:",
-                                      queries.country_picker_items(countries, map_screen.world.nation_data), selected,
-                                      close_on_select=False)
-        return
-    map_screen.change_state("PUPPETS")
+def open_spectator_create_nation(map_screen, country_id):
+    if (map_screen.session.player_country == "Spectator"
+            and queries.can_release_nations_for(map_screen, country_id)):
+        _run_pygame_sub_screen(map_screen, Create_Puppet_Screen(map_screen, country_id))

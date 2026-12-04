@@ -3,10 +3,12 @@ import pygame
 import data.constants as c
 from data import queries
 from map_logic import focus_trees
+from map_logic.diplomacy import actions
 from screens.game.country_summary import CountrySummary
 from ui.bars import ui_bars
 from ui.navigation.screen import DockedPanelScreen
 from ui.rendering.font_manager import fonts
+from ui.widgets import ui_elements
 from ui.widgets.text_utils import fit_text
 from ui.widgets.ui_elements import Button
 
@@ -17,13 +19,15 @@ class PoliticsScreen(DockedPanelScreen):
     PANEL_WIDTH = 440
     PORTRAIT_SIZE = 106
     FOCUS_HEIGHT = 44
+    ACTION_HEIGHT = 34
     SCROLLBAR_WIDTH = 12
 
     def on_enter(self, app, previous):
         self.open_panel(app.states["MAP"])
         self.country_id = self.map_screen.session.player_country
         self.scroll.cancel()
-        if previous is not app.states.get("FOCUS_TREE"):
+        subpanels = (app.states["FOCUS_TREE"], app.states["FACTION"], app.states["PUPPETS"])
+        if previous not in subpanels:
             self.scroll.value = 0
         self.summary_stamp = None
         self.refresh_ui()
@@ -53,7 +57,9 @@ class PoliticsScreen(DockedPanelScreen):
         focus = self.focus_button(x, width)
         self.elements.append(focus)
 
-        summary_top = max(focus.rect.bottom, self.portrait_rect.bottom) + self.PAD
+        action_y = max(focus.rect.bottom, self.portrait_rect.bottom) + self.PAD
+        self.add_diplomacy_buttons(action_y)
+        summary_top = action_y + self.ACTION_HEIGHT + self.PAD
         self.scroll.content_rect = pygame.Rect(self.PAD, summary_top,
                                                self.panel_rect.width - 3 * self.PAD - self.SCROLLBAR_WIDTH,
                                                self.panel_rect.bottom - self.PAD - summary_top)
@@ -63,6 +69,28 @@ class PoliticsScreen(DockedPanelScreen):
             self.summary_stamp = stamp
         self.scroll.limit = min(0, self.scroll.content_rect.height - self.summary.height)
         self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
+
+    def add_diplomacy_buttons(self, y):
+        world = self.map_screen.world
+        country = self.country_id
+        faction = queries.get_country_faction(country, world.nation_data)
+        width = (self.panel_rect.width - 3 * self.PAD) // 2
+        size = (width, self.ACTION_HEIGHT)
+        enabled = not queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world.scenario_settings)
+        if faction:
+            label = "Manage Faction"
+            action = lambda: self.go_to("FACTION")
+        else:
+            label = "Create Faction"
+            action = lambda: self.diplomacy_action(country, "CREATE_FACTION")
+            enabled = enabled and not actions.check(self.map_screen, country, country, "CREATE_FACTION")
+        faction_button = Button(self.PAD, y, size, "blue", label, action,
+                                image=ui_elements.UI_ICONS.get("faction"), font_preset="small")
+        faction_button.disabled = not enabled
+        subjects_button = Button(self.PAD * 2 + width, y, size, "blue", "Manage Subjects",
+                                  lambda: self.go_to("PUPPETS"), image=ui_elements.UI_ICONS.get("puppet"),
+                                  font_preset="small", sound_kind="puppets")
+        self.elements.extend((faction_button, subjects_button))
 
     def focus_button(self, x, width):
         world = self.map_screen.world
