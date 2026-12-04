@@ -10312,7 +10312,7 @@
     "cores": ["Lithuania", "Soviet Union"],
     "json_key": "(235, 1, 0)",
     "map_color": [235, 1, 0],
-    "state": "Tel\u0161iai"
+    "state": "Palanga"
   },
   "(236, 1, 0)": {
     "id": 492,
@@ -10414,7 +10414,9 @@
     "cores": ["Lithuania", "Soviet Union"],
     "json_key": "(241, 1, 0)",
     "map_color": [241, 1, 0],
-    "state": "Tel\u0161iai"
+    "state": "Palanga",
+    "city": "Palanga",
+    "victory_points": 1
   },
   "(242, 1, 0)": {
     "id": 498,
@@ -11673,7 +11675,7 @@
     "cores": ["Lithuania", "Soviet Union"],
     "json_key": "(48, 2, 0)",
     "map_color": [48, 2, 0],
-    "state": "Tel\u0161iai"
+    "state": "Palanga"
   },
   "(49, 2, 0)": {
     "id": 561,
