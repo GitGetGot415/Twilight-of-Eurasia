@@ -1,9 +1,7 @@
-"""The army bar: a card for every army along the bottom of the map.
+"""The army bar along the bottom of the map.
 
-Selecting a whole army (clicking its card) puts its orders above the bar:
-a front against another country, an offensive toward chosen provinces (see
-map_logic/system32/fronts.py), a target area, and the army's name, emblem,
-place in the bar and disbanding.
+Each card gives access to the army's general and symbol. Selecting the whole
+army shows its order buttons directly above the cards.
 """
 
 import pygame
@@ -11,7 +9,9 @@ import pygame
 import data.constants as c
 from data import queries
 from ui.background_styles import ARMY_EDITOR_STYLES, ARMY_BUTTON_STYLES, EDITOR_BG
-from ui.dialogs import pickers
+from ui.dialogs import ask_string, pickers
+from ui.dialogs.list_select_screen import ListSelectScreen
+from ui.information import tooltip
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.bars import resource_hud
@@ -28,18 +28,21 @@ BAR_BG = (15, 22, 42, 225)
 #: The bar is centred along the bottom of the map, left of the map modes.
 BAR_GAP = 8
 BAR_PAD = 4
-CARD_WIDTH = 118
-CARD_HEIGHT = 48
+CARD_WIDTH = 72
+CARD_HEIGHT = 104
 CARD_GAP = 5
-ORDER_HEIGHT = 22
+CARD_FOOTER_HEIGHT = 22
+CARD_BUTTON_SIZE = 22
+ORDER_BUTTON_SIZE = 32
 ORDER_GAP = 6
 ORDER_BUTTON_GAP = 4
 ORDER_STRIP_PAD = 3
 ORDER_BUTTON_COLORS = {"default": (62, 88, 135), "offensive": (140, 50, 45),
                        "halt": (130, 100, 40), "disband": (130, 45, 45)}
-STATUS_TEXT_COLOR = (170, 200, 235)
-ATTACK_TEXT_COLOR = (255, 150, 135)
-IDLE_TEXT_COLOR = (140, 150, 165)
+ORDER_ICONS = {"front": "Flag", "offensive": "Attack", "halt": "No Mission",
+               "area": "Target", "disband": "Disbanding"}
+CARD_TEXT_COLOR = (230, 239, 250)
+RECRUIT_GENERAL = object()
 CARD_SATURATION = 0.45
 CARD_DARKEN = 0.42
 CARD_SELECTED_LIGHTEN = 0.18
@@ -226,11 +229,8 @@ def _draw_emblem(surface, symbol, custom_symbol, color, rotation, center, size, 
         return
     else:
         key = f"{c.ARMY_SYMBOL_KEY_PREFIX}{symbol}"
-        native_size = symbol_loader.get_native_size(key, style="classic")
-        if not native_size:
-            return
-        zoom = (size * 2) / max(native_size)
-        emblem = symbol_loader.get_symbol(key, zoom, color=tuple(color), style="classic")
+        emblem = symbol_loader.get_symbol(key, 1, color=tuple(color), style="classic",
+                                          fit_size=(size, size))
     if emblem:
         rotation = queries.normalize_army_symbol_rotation(rotation)
         flipped = queries.normalize_army_symbol_flipped(flipped)
@@ -427,7 +427,7 @@ def _draw_editor(map_screen, surface):
         return
     rect = _editor_rect()
     title_font, text_font = fonts.get("button"), fonts.get("tiny")
-    title = title_font.render("EDIT ARMY", True, (235, 245, 255))
+    title = title_font.render("ARMY SYMBOL", True, (235, 245, 255))
     surface.blit(title, (rect.x + 18, rect.y + 11))
     close = pygame.Rect(rect.right - 30, rect.y + 10, 18, 18)
     ui_elements.draw_pixel_button(surface, close, (130, 45, 45))
@@ -444,16 +444,17 @@ def _draw_editor(map_screen, surface):
         gradient_strength=style["gradient_strength"])
     symbol_label = text_font.render("Map emblem", True, (205, 220, 240))
     surface.blit(symbol_label, (rect.x + 20, rect.y + 98))
+    has_custom = bool(state["custom_symbol"])
     for symbol, symbol_rect in _symbol_rects(rect):
         is_custom = symbol is CUSTOM_SYMBOL_CHOICE
-        selected = bool(state["custom_symbol"]) if is_custom else state["symbol"] == symbol
+        selected = has_custom if is_custom else not has_custom and state["symbol"] == symbol
         ui_elements.draw_pixel_button(surface, symbol_rect, (39, 60, 95), selected=selected)
-        if is_custom:
-            caption = text_font.render("Custom", True, (225, 235, 250))
-            surface.blit(caption, caption.get_rect(center=symbol_rect.center))
-        elif symbol:
+        if symbol and not is_custom:
             _draw_emblem(surface, symbol, None, state["symbol_color"], state["symbol_rotation"],
                          symbol_rect.center, 26, flipped=state["symbol_flipped"])
+        else:
+            caption = text_font.render("Custom" if is_custom else "None", True, CARD_TEXT_COLOR)
+            surface.blit(caption, caption.get_rect(center=symbol_rect.center))
     component_names = ("Red", "Green", "Blue")
     component_colors = ((215, 75, 75), (75, 205, 105), (80, 140, 230))
     for channel, (name_text, component_color) in enumerate(zip(component_names, component_colors)):
@@ -659,6 +660,14 @@ def _create_rect(bar, armies, scroll_x):
     return _card_rect(bar, len(armies), scroll_x)
 
 
+def _card_buttons(rect):
+    symbol = pygame.Rect(rect.right - CARD_BUTTON_SIZE - 4, rect.top + 4,
+                         CARD_BUTTON_SIZE, CARD_BUTTON_SIZE)
+    general = symbol.copy()
+    general.bottom = rect.bottom - CARD_FOOTER_HEIGHT - 3
+    return symbol, general
+
+
 def _focused_army(armies, selected_ids):
     """The army whose whole membership is the selection: its orders sit above the bar."""
     if not selected_ids:
@@ -669,24 +678,23 @@ def _focused_army(armies, selected_ids):
 
 def _order_buttons(map_screen, bar, armies, army):
     """[(key, label, rect, enabled)] of the order strip above the bar."""
-    font = fonts.get("tiny")
     first = int(armies[0]["id"] == c.UNASSIGNED_ARMY_ID)
     index = armies.index(army)
-    buttons = [("front", "Front", True),
-               ("offensive", "Offensive", bool(army.get("front"))),
-               ("halt", "Halt", bool(army.get("offensive"))),
-               ("area", "Area", True),
-               ("edit", "Edit", True),
-               ("left", "<", index > first),
-               ("right", ">", index < len(armies) - 1),
-               ("disband", "Disband", True)]
-    x = bar.x
-    y = bar.y - ORDER_GAP - ORDER_HEIGHT
+    buttons = [("front", "Assign frontline", True),
+               ("offensive", "Plan offensive", bool(army.get("front"))),
+               ("halt", "Halt offensive", bool(army.get("offensive"))),
+               ("area", "Set target area", True),
+               ("left", "Move army left", index > first),
+               ("right", "Move army right", index < len(armies) - 1),
+               ("disband", "Disband army", True)]
+    width = len(buttons) * (ORDER_BUTTON_SIZE + ORDER_BUTTON_GAP) - ORDER_BUTTON_GAP
+    right = map_screen.map_mode_rect.left - BAR_GAP - ORDER_STRIP_PAD
+    x = max(BAR_GAP + ORDER_STRIP_PAD, min(bar.centerx - width // 2, right - width))
+    y = bar.top - ORDER_GAP - ORDER_BUTTON_SIZE
     rects = []
     for key, label, enabled in buttons:
-        width = font.size(label)[0] + 14
-        rects.append((key, label, pygame.Rect(x, y, width, ORDER_HEIGHT), enabled))
-        x += width + ORDER_BUTTON_GAP
+        rects.append((key, label, pygame.Rect(x, y, ORDER_BUTTON_SIZE, ORDER_BUTTON_SIZE), enabled))
+        x += ORDER_BUTTON_SIZE + ORDER_BUTTON_GAP
     return rects
 
 
@@ -700,17 +708,17 @@ def _selected_ids(map_screen, selected_ids=None):
 
 
 def _status(map_screen, army):
-    """The card's third line: what the army has been told to do."""
+    """Describe the army's current orders in its tooltip."""
     nation_data = map_screen.world.nation_data
     front = army.get("front")
     if front:
         name = nation_data.get(front, {}).get("name", front)
         if army.get("offensive"):
-            return f"Attacking {name}", ATTACK_TEXT_COLOR
-        return f"Front: {name}", STATUS_TEXT_COLOR
+            return f"Attacking {name}"
+        return f"Front: {name}"
     if army.get("defense_area"):
-        return f"Area: {len(army['defense_area'])} tiles", STATUS_TEXT_COLOR
-    return "No orders", IDLE_TEXT_COLOR
+        return f"Area: {len(army['defense_area'])} tiles"
+    return "No orders"
 
 
 def _fit(font, text, width):
@@ -732,6 +740,59 @@ def _open_picker(map_screen, army, kind):
     screen_runner._run_pygame_sub_screen(map_screen, ArmyPickerScreen(map_screen, army["id"], kind))
 
 
+def _open_general_picker(map_screen, army, orders_screen):
+    country = map_screen.session.player_country
+    army_id = army["id"]
+    world = map_screen.world
+    generals = queries.get_generals(country, world.nation_data)
+    assigned_elsewhere = {
+        other["general_id"]: other["name"]
+        for other in queries.get_armies(country, world.nation_data, world.map_data)
+        if other["id"] != army_id and other.get("general_id")
+    }
+    items = [("Recruit general...", RECRUIT_GENERAL)]
+    if army.get("general_id"):
+        items.append(("Release current general", None))
+    named_generals = [(general_id, name) for general_id, name in generals.items()
+                      if isinstance(name, str) and name.strip()]
+    for general_id, name in sorted(named_generals, key=lambda entry: entry[1].casefold()):
+        other_army = assigned_elsewhere.get(general_id)
+        items.append((f"{name} ({other_army})" if other_army else name, general_id))
+    choice = []
+
+    def can_edit():
+        return (map_screen.session.player_country == country and map_screen.world is world
+                and not map_screen.session.world_busy and map_screen.can_select_map_units())
+
+    def refresh(updated):
+        if updated is None:
+            map_screen.show_feedback("The general assignment is no longer available.")
+            return
+        _refresh_presentation(map_screen)
+        if orders_screen is not None:
+            orders_screen.refresh_ui()
+
+    def recruit(name):
+        if name is not None and can_edit():
+            refresh(queries.recruit_army_general(country, army_id, name, world.nation_data, world.map_data))
+
+    def apply_choice():
+        if not choice or not can_edit():
+            return
+        general_id = choice[0]
+        if general_id is RECRUIT_GENERAL:
+            ask_string("Recruit general", "Enter the general's name.", recruit,
+                       allow_empty=False, max_length=40)
+        else:
+            refresh(queries.assign_army_general(country, army_id, general_id, world.nation_data, world.map_data))
+
+    prompt = _fit(fonts.get("normal"), f"Choose a general for {army['name']}.", 560)
+    picker = ListSelectScreen(map_screen, "Assign general", prompt, items, choice.append,
+                              is_enabled=lambda item: item[1] not in assigned_elsewhere,
+                              selected_value=army.get("general_id"))
+    screen_runner._run_pygame_sub_screen(map_screen, picker, on_done=apply_choice)
+
+
 def _order(map_screen, army, key, orders_screen):
     country = map_screen.session.player_country
     nation_data, map_data = map_screen.world.nation_data, map_screen.world.map_data
@@ -741,9 +802,6 @@ def _order(map_screen, army, key, orders_screen):
         queries.set_army_offensive(country, army["id"], [], nation_data, map_data)
         give_front_orders(map_screen, army["id"])
         map_screen.show_feedback(f"{army['name']} halts its offensive")
-    elif key == "edit":
-        _open_editor(map_screen, army, orders_screen.refresh_ui if orders_screen is not None else None)
-        return
     elif key in ("left", "right"):
         if queries.move_army(country, army["id"], -1 if key == "left" else 1, nation_data, map_data):
             map_screen.show_feedback(f"Moved {army['name']} {key}")
@@ -795,13 +853,13 @@ def blocks_map_touch(map_screen, position, orders_screen=None):
 def handle_event(map_screen, event, orders_screen=None):
     """Consume army-card input before it can select a province underneath."""
     # Orders uses right-button release to issue movement.  A press on an army
-    # card is instead an assignment action, so retain it through its matching
-    # release even when the pointer is now over the map behind the bar.
+    # card or the strip belongs to the panel through its matching release,
+    # even when the pointer is now over the map.
     if (event.type == pygame.MOUSEBUTTONUP and event.button == 3
             and map_screen._army_bar_right_click_active):
         map_screen._army_bar_right_click_active = False
         return True
-    if orders_screen is not None and getattr(orders_screen, "battle_screen", None) is not None:
+    if not _visible(map_screen, orders_screen):
         return False
     show_create = orders_screen is not None
     bar, armies = _layout(map_screen, show_create=show_create, orders_screen=orders_screen)
@@ -813,8 +871,11 @@ def handle_event(map_screen, event, orders_screen=None):
         return True
     if event.type != pygame.MOUSEBUTTONDOWN:
         return False
+    army = _focused_army(armies, _selected_ids(map_screen))
+    buttons = _order_buttons(map_screen, bar, armies, army) if army is not None else []
+    over_strip = bool(buttons) and _strip_rect(buttons).collidepoint(event.pos)
     if event.button == 3:
-        if orders_screen is None or not bar.collidepoint(event.pos):
+        if orders_screen is None or not (over_strip or bar.collidepoint(event.pos)):
             return False
         map_screen._army_bar_right_click_active = True
         target = _assignment_target_at(map_screen, event.pos, bar, armies, orders_screen)
@@ -824,16 +885,14 @@ def handle_event(map_screen, event, orders_screen=None):
         return True
     if event.button != 1:
         return False
-    army = _focused_army(armies, _selected_ids(map_screen))
-    if army is not None:
-        buttons = _order_buttons(map_screen, bar, armies, army)
-        if _strip_rect(buttons).collidepoint(event.pos):
-            for key, _label, rect, enabled in buttons:
-                if rect.collidepoint(event.pos) and enabled and map_screen.can_select_map_units():
-                    _order(map_screen, army, key, orders_screen)
-                    if orders_screen is not None:
-                        orders_screen.refresh_ui()
-            return True
+    if over_strip:
+        for key, _label, rect, enabled in buttons:
+            if rect.collidepoint(event.pos) and enabled and map_screen.can_select_map_units():
+                _order(map_screen, army, key, orders_screen)
+                if orders_screen is not None:
+                    orders_screen.refresh_ui()
+                break
+        return True
     if not bar.collidepoint(event.pos):
         return False
     if show_create:
@@ -846,6 +905,16 @@ def handle_event(map_screen, event, orders_screen=None):
     for index, army in enumerate(armies):
         rect = _card_rect(bar, index, scroll.value)
         if rect.colliderect(bar) and rect.collidepoint(event.pos):
+            if army["id"] != c.UNASSIGNED_ARMY_ID:
+                symbol, general = _card_buttons(rect)
+                if symbol.collidepoint(event.pos) or general.collidepoint(event.pos):
+                    if map_screen.can_select_map_units() and not map_screen.session.world_busy:
+                        if symbol.collidepoint(event.pos):
+                            on_done = orders_screen.refresh_ui if orders_screen is not None else None
+                            _open_editor(map_screen, army, on_done)
+                        else:
+                            _open_general_picker(map_screen, army, orders_screen)
+                    return True
             map_screen.select_army(army["id"], open_orders=orders_screen is None)
             if orders_screen is not None:
                 orders_screen.refresh_ui()
@@ -853,50 +922,77 @@ def handle_event(map_screen, event, orders_screen=None):
     return True
 
 
-def _draw_card(map_screen, surface, army, rect, selected):
-    text_font = fonts.get("tiny")
+def _draw_card(surface, army, rect, selected, general_name):
     unassigned = army["id"] == c.UNASSIGNED_ARMY_ID
-    card_color, border_color = _card_colors(
-        army.get("symbol_color", c.DEFAULT_ARMY_SYMBOL_COLOR), selected)
+    symbol_color = army.get("symbol_color", c.DEFAULT_ARMY_SYMBOL_COLOR)
+    card_color, border_color = _card_colors(symbol_color, selected)
     if unassigned:
         card_color = c.UNASSIGNED_ARMY_COLOR
     style = ARMY_BUTTON_STYLES["unassigned" if unassigned else "army_group"]
     ui_elements.draw_pixel_button(surface, rect, card_color, selected=selected,
                                   border_color=border_color,
                                   gradient_strength=style["gradient_strength"])
-    has_emblem = not unassigned and (army.get("symbol") or army.get("custom_symbol"))
-    if has_emblem:
-        _draw_emblem(surface, army.get("symbol", ""), army.get("custom_symbol"),
-                     army.get("symbol_color", c.DEFAULT_ARMY_SYMBOL_COLOR),
-                     army.get("symbol_rotation", c.DEFAULT_ARMY_SYMBOL_ROTATION),
-                     (rect.x + 17, rect.y + 17), 20,
-                     flipped=army.get("symbol_flipped"))
-    text_x = rect.x + (33 if has_emblem else 7)
-    width = rect.right - 5 - text_x
-    lines = [(army["name"], (245, 245, 250)),
-             (f"{len(army.get('unit_ids', []))} units", (205, 220, 235))]
-    if not unassigned:
-        lines.append(_status(map_screen, army))
-    for row, (text, color) in enumerate(lines):
-        line_x = text_x if row < 2 else rect.x + 7
-        line_width = width if row < 2 else rect.width - 12
-        surface.blit(text_font.render(_fit(text_font, text, line_width), True, color),
-                     (line_x, rect.y + 2 + row * 15))
-
-
-def _draw_order_strip(map_screen, surface, bar, armies, army):
     text_font = fonts.get("tiny")
-    buttons = _order_buttons(map_screen, bar, armies, army)
+    count_pos = (rect.centerx, rect.bottom - CARD_FOOTER_HEIGHT // 2)
+    count = text_font.render(str(len(army.get("unit_ids", []))), True, CARD_TEXT_COLOR)
+    surface.blit(count, count.get_rect(center=count_pos))
+
+    portrait_area = pygame.Rect(rect.x + 4, rect.y + 4,
+                                rect.width - 8, rect.height - CARD_FOOTER_HEIGHT - 4)
+    if unassigned:
+        label = text_font.render(army["name"], True, CARD_TEXT_COLOR)
+        surface.blit(label, label.get_rect(center=portrait_area.center))
+        return
+
+    portrait_color = _blend_color(card_color, BAR_BG, 0.55)
+    pygame.draw.rect(surface, portrait_color, portrait_area)
+    pygame.draw.line(surface, symbol_color, portrait_area.topleft, portrait_area.bottomleft, 2)
+    if general_name:
+        initials = "".join(word[0] for word in general_name.split()[:2]).upper()
+        portrait = fonts.get("heading2").render(initials, True, CARD_TEXT_COLOR)
+    else:
+        portrait = queries.decode_b64_to_surf("DEFAULT", (42, 42), is_portrait=True)
+    surface.blit(portrait, portrait.get_rect(center=portrait_area.center))
+
+    symbol, general = _card_buttons(rect)
+    for button in (symbol, general):
+        ui_elements.draw_pixel_button(surface, button, (26, 40, 63), border_color=border_color)
+    if army.get("symbol") or army.get("custom_symbol"):
+        _draw_emblem(surface, army.get("symbol", ""), army.get("custom_symbol"), symbol_color,
+                     army.get("symbol_rotation", c.DEFAULT_ARMY_SYMBOL_ROTATION),
+                     symbol.center, 15, flipped=army.get("symbol_flipped"))
+    else:
+        label = text_font.render("+", True, CARD_TEXT_COLOR)
+        surface.blit(label, label.get_rect(center=symbol.center))
+    label = text_font.render("..." if general_name else "+", True, CARD_TEXT_COLOR)
+    surface.blit(label, label.get_rect(center=general.center))
+
+
+def _draw_order_strip(surface, buttons, position):
     ui_elements.draw_pixel_panel(surface, _strip_rect(buttons), BAR_BG, (100, 145, 215))
+    hovered = ()
     for key, label, rect, enabled in buttons:
         color = ORDER_BUTTON_COLORS.get(key, ORDER_BUTTON_COLORS["default"])
         ui_elements.draw_pixel_button(surface, rect, color, disabled=not enabled)
-        text = text_font.render(label, True, (235, 242, 255) if enabled else (125, 135, 150))
-        surface.blit(text, text.get_rect(center=rect.center))
+        if key in ORDER_ICONS:
+            icon = symbol_loader.get_symbol(ORDER_ICONS[key], zoom=1, fit_size=(20, 20),
+                                            alpha=255 if enabled else 115)
+            if icon is not None:
+                surface.blit(icon, icon.get_rect(center=rect.center))
+        else:
+            x, y = rect.center
+            direction = -1 if key == "left" else 1
+            line_color = CARD_TEXT_COLOR if enabled else (125, 135, 150)
+            pygame.draw.lines(surface, line_color, False,
+                              [(x - 3 * direction, y - 6), (x + 3 * direction, y),
+                               (x - 3 * direction, y + 6)], 2)
+        if rect.collidepoint(position):
+            hovered = (label,)
+    return hovered
 
 
 def draw(map_screen, surface, orders_screen=None, selected_ids=None):
-    if orders_screen is not None and getattr(orders_screen, "battle_screen", None) is not None:
+    if not _visible(map_screen, orders_screen):
         return
     show_create = orders_screen is not None
     bar, armies = _layout(map_screen, show_create=show_create, orders_screen=orders_screen)
@@ -906,12 +1002,27 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
     ui_elements.draw_pixel_panel(surface, bar, BAR_BG, (100, 145, 215))
     scroll = map_screen.scroll_state("army_panel")
     clip = surface.get_clip()
-    surface.set_clip(bar.inflate(-2, -2))
+    card_area = bar.inflate(-2, -2).clip(clip)
+    surface.set_clip(card_area)
+    position = pygame.mouse.get_pos()
+    hover_lines = ()
+    generals = queries.get_generals(map_screen.session.player_country, map_screen.world.nation_data)
     for index, army in enumerate(armies):
         rect = _card_rect(bar, index, scroll.value)
-        if rect.colliderect(bar):
+        if rect.colliderect(card_area):
             selected = bool(selected_ids) and selected_ids == set(army.get("unit_ids", []))
-            _draw_card(map_screen, surface, army, rect, selected)
+            general_name = generals.get(army.get("general_id"))
+            _draw_card(surface, army, rect, selected, general_name)
+            if card_area.collidepoint(position) and rect.collidepoint(position):
+                hover_lines = (army["name"],)
+                if army["id"] != c.UNASSIGNED_ARMY_ID:
+                    symbol, general = _card_buttons(rect)
+                    if symbol.collidepoint(position):
+                        hover_lines = ("Change army symbol",)
+                    elif general.collidepoint(position):
+                        hover_lines = ("Change general" if general_name else "Assign general",)
+                    else:
+                        hover_lines += (general_name or "No general assigned", _status(map_screen, army))
     if show_create:
         create_rect = _create_rect(bar, armies, scroll.value)
         if create_rect.colliderect(bar):
@@ -920,9 +1031,13 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
             style = ARMY_BUTTON_STYLES["create"]
             ui_elements.draw_pixel_button(surface, create_rect, style["color"], disabled=not enabled,
                                           gradient_strength=style["gradient_strength"])
-            label = fonts.get("tiny").render("+ Create Army", True,
-                                             (235, 250, 240) if enabled else (135, 145, 155))
-            surface.blit(label, label.get_rect(center=create_rect.center))
+            label_color = (235, 250, 240) if enabled else (135, 145, 155)
+            plus = fonts.get("button").render("+", True, label_color)
+            surface.blit(plus, plus.get_rect(center=(create_rect.centerx, create_rect.centery - 10)))
+            label = fonts.get("tiny").render("New army", True, label_color)
+            surface.blit(label, label.get_rect(center=(create_rect.centerx, create_rect.centery + 15)))
+            if card_area.collidepoint(position) and create_rect.collidepoint(position):
+                hover_lines = ("Create army from selected units",)
     surface.set_clip(clip)
     if scroll.limit < 0:
         track = pygame.Rect(bar.x + 4, bar.bottom - 4, bar.width - 8, 3)
@@ -932,4 +1047,10 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
         ui_elements.draw_slider(surface, track, pygame.Rect(handle_x, track.y, handle_w, track.height))
     army = _focused_army(armies, selected_ids)
     if army is not None:
-        _draw_order_strip(map_screen, surface, bar, armies, army)
+        buttons = _order_buttons(map_screen, bar, armies, army)
+        hover_lines = _draw_order_strip(surface, buttons, position) or hover_lines
+    if hover_lines and not getattr(map_screen, "unit_selection_drag", None):
+        font = fonts.get("tiny")
+        tooltip.draw_text_tooltip(surface, [
+            font.render(_fit(font, line, 350), True, CARD_TEXT_COLOR) for line in hover_lines
+        ], position)

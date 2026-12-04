@@ -179,6 +179,8 @@ def normalize_armies(nation_data, map_data):
             country["armies"] = []
             continue
         valid, assigned, army_ids = [], set(), set()
+        generals = get_generals(country_id, nation_data)
+        assigned_generals = set()
         live = live_by_owner.get(country_id, set())
         for raw in raw_armies:
             if not isinstance(raw, dict):
@@ -208,23 +210,26 @@ def normalize_armies(nation_data, map_data):
             front = raw.get("front")
             if front not in nation_data or front == country_id:
                 front = None
-            valid.append({"id": army_id, "name": name.strip()[:80],
-                          "unit_ids": unit_ids,
-                          "symbol": normalize_army_symbol(raw.get("symbol", "")),
-                          "symbol_color": normalize_army_symbol_color(
-                              raw.get("symbol_color")),
-                          "symbol_rotation": normalize_army_symbol_rotation(
-                              raw.get("symbol_rotation")),
-                          "symbol_flipped": normalize_army_symbol_flipped(
-                              raw.get("symbol_flipped")),
-                          "custom_symbol": normalize_army_custom_symbol(
-                              raw.get("custom_symbol")),
-                          "defense_area": defense_area,
-                          "front": front,
-                          "offensive": (normalize_army_defense_area(raw.get("offensive", []), valid_ids)
-                                        if front else []),
-                          # An AI sea trip (map_logic/ai/ai_armies.py).
-                          "invasion": raw.get("invasion") if isinstance(raw.get("invasion"), dict) else None})
+            army = {
+                "id": army_id, "name": name.strip()[:80], "unit_ids": unit_ids,
+                "symbol": normalize_army_symbol(raw.get("symbol", "")),
+                "symbol_color": normalize_army_symbol_color(raw.get("symbol_color")),
+                "symbol_rotation": normalize_army_symbol_rotation(raw.get("symbol_rotation")),
+                "symbol_flipped": normalize_army_symbol_flipped(raw.get("symbol_flipped")),
+                "custom_symbol": normalize_army_custom_symbol(raw.get("custom_symbol")),
+                "defense_area": defense_area,
+                "front": front,
+                "offensive": (normalize_army_defense_area(raw.get("offensive", []), valid_ids)
+                              if front else []),
+                # An AI sea trip (map_logic/ai/ai_armies.py).
+                "invasion": raw.get("invasion") if isinstance(raw.get("invasion"), dict) else None,
+            }
+            general_id = raw.get("general_id")
+            if (isinstance(general_id, str) and isinstance(generals.get(general_id), str)
+                    and general_id not in assigned_generals):
+                army["general_id"] = general_id
+                assigned_generals.add(general_id)
+            valid.append(army)
         country["armies"] = valid
 
 
@@ -232,6 +237,13 @@ def get_armies(country_id, nation_data, map_data):
     """Return a country's current army records without doing frame-time scans."""
     country = (nation_data or {}).get(country_id, {})
     return country.get("armies", []) if isinstance(country, dict) else []
+
+
+def get_generals(country_id, nation_data):
+    """Return a country's general IDs and names."""
+    country = (nation_data or {}).get(country_id)
+    generals = country.get("generals") if isinstance(country, dict) else None
+    return generals if isinstance(generals, dict) else {}
 
 
 def get_unassigned_army(country_id, nation_data, map_data):
@@ -403,6 +415,38 @@ def _editable_army(country_id, army_id, nation_data, map_data):
     normalize_armies(nation_data, map_data)
     return next((item for item in get_armies(country_id, nation_data, map_data)
                  if item.get("id") == army_id), None)
+
+
+def recruit_army_general(country_id, army_id, name, nation_data, map_data):
+    """Add a named general to the country and put them in command of the army."""
+    if not isinstance(name, str) or not name.strip():
+        return None
+    army = _editable_army(country_id, army_id, nation_data, map_data)
+    if army is None:
+        return None
+    generals = get_generals(country_id, nation_data)
+    general_id = uuid.uuid4().hex
+    generals[general_id] = name.strip()
+    nation_data[country_id]["generals"] = generals
+    army["general_id"] = general_id
+    return army
+
+
+def assign_army_general(country_id, army_id, general_id, nation_data, map_data):
+    """Assign an available general, or release the army's general with None."""
+    army = _editable_army(country_id, army_id, nation_data, map_data)
+    if army is None:
+        return None
+    if general_id is None:
+        army.pop("general_id", None)
+    else:
+        generals = get_generals(country_id, nation_data)
+        if (not isinstance(general_id, str) or not isinstance(generals.get(general_id), str)
+                or any(other is not army and other.get("general_id") == general_id
+                       for other in get_armies(country_id, nation_data, map_data))):
+            return None
+        army["general_id"] = general_id
+    return army
 
 
 def set_army_defense_area(country_id, army_id, province_ids, nation_data, map_data):
