@@ -270,10 +270,10 @@ def draw_diplomatic_info(map_screen, surface, owner, dip_rect, *, summary=None):
                     surface.blit(map_screen.small_font.render(f" - {w_disp}", True, c.UI_TEXT_LIGHT), (dip_rect.x + 10, y_offset))
                     y_offset += 20
                 # How close the country is to capitulating: the share of its
-                # pre-war land its enemies hold, against the share that ends it.
+                # pre-war victory points its enemies hold, against the share that ends it.
                 lost = _surrender_progress(map_screen, owner)
                 surface.blit(map_screen.small_font.render(
-                    f"Land lost: {lost:.0%} / {peace.CAPITULATE_AT:.0%}", True, (255, 100, 100)),
+                    f"VP lost: {lost:.0%} / {peace.CAPITULATE_AT:.0%}", True, (255, 100, 100)),
                     (dip_rect.x + 10, y_offset))
                 y_offset += 20
 

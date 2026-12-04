@@ -79,7 +79,7 @@ class CountrySummary:
         nation_data = world.nation_data
         if diplomacy['enemies']:
             lost = peace.surrender_progress(world, self.country_id)
-            lines.append([(f"Land lost: {lost:.0%} of {peace.CAPITULATE_AT:.0%} to capitulate", None)])
+            lines.append([(f"Victory points lost: {lost:.0%} of {peace.CAPITULATE_AT:.0%} to capitulate", None)])
         # The rest only show when there is something to list.
         wargoals = nation_data.get(self.country_id, {}).get("wargoals", {})
         truces = queries.get_active_truces(self.country_id, nation_data)

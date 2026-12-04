@@ -15,7 +15,7 @@ Every turn (process_turn, from turn_processor._prepare_day) each AI country:
   * guarantees a neighbour it likes when a country it likes less, and is
     stronger than, is justifying a war goal against it;
   * offers white peace to an enemy when, after STALEMATE_TURNS turns of war,
-    neither side holds STALEMATE of the other's land.
+    neither side holds STALEMATE of the other's victory points.
 
 answer() is how an AI replies to a request; actions.perform asks it.
 """
@@ -34,7 +34,7 @@ WAR_RATIO = 1.5
 FRIENDLY = 20
 #: How many countries an AI guarantees at most.
 MAX_GUARANTEES = 3
-#: Turns of war, and the share of land taken, below which a war is a stalemate.
+#: Turns of war, and the share of victory points taken, below which a war is a stalemate.
 STALEMATE_TURNS = 12
 STALEMATE = 0.1
 #: How far ahead in a war an AI must be to refuse white peace.

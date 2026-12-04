@@ -1,11 +1,13 @@
 """Capitulation, the peace conference that follows it, and white peace.
 
-A country at war capitulates once its enemies hold CAPITULATE_AT of the land it
-held when its wars began (the pre-war borders, faction_records; its cores when
-nothing was recorded). Checked every day (check_capitulations).
+A country at war capitulates once its enemies hold CAPITULATE_AT of the
+victory points of the land it held when its wars began (the pre-war borders,
+faction_records; its cores when nothing was recorded). Victory points are its
+cities' (data/queries/states.py); land without a city counts each province as
+one point instead. Checked every day (check_capitulations).
 
 The peace conference is decided by the lead victor: the enemy holding most of
-the loser's land. Its terms are one of
+the loser's victory points. Its terms are one of
   ANNEX   the lead victor takes the land the loser still holds;
   PUPPET  the loser becomes the lead victor's puppet;
   KEEP    the loser stays independent.
@@ -13,8 +15,8 @@ Whatever the terms, every victor keeps the loser's land it holds, the loser
 hands back what it holds of the victors' pre-war land, leaves its faction and
 makes peace with every victor (its puppets with it). A player leading the
 victors chooses the terms in a dialog (nation_data[player]["peace_conferences"]
-holds the losers waiting for one); an AI annexes a loser left with less land
-than it lost, and makes a puppet of one left with more.
+holds the losers waiting for one); an AI annexes a loser left with fewer
+victory points than it lost, and makes a puppet of one left with more.
 
 White peace hands back the land each of two countries holds of the other's
 pre-war borders and ends the war between them.
@@ -27,7 +29,7 @@ from map_logic.diplomacy.diplomacy_events import notify
 from map_logic.diplomacy.puppet_actions import assign_puppet
 from map_logic.territory import ownership
 
-#: Share of its pre-war land a country can lose before it capitulates.
+#: Share of its pre-war victory points a country can lose before it capitulates.
 CAPITULATE_AT = 0.6
 
 ANNEX, PUPPET, KEEP = "annex", "puppet", "keep"
@@ -41,39 +43,47 @@ def _homeland(world, country, pre_war):
     return [province["id"] for province in world.map_data.values() if country in province.get("cores", [])]
 
 
+def _homeland_points(world, country, pre_war):
+    """[(owner now, victory points)] of country's pre-war land: its cities, or
+    every province as one point when that land has no city."""
+    provinces = [world.id_to_province[province_id] for province_id in _homeland(world, country, pre_war)
+                 if province_id in world.id_to_province]
+    points = [(province.get("owner"), queries.get_victory_points(province)) for province in provinces]
+    if any(value for _owner, value in points):
+        return [(owner, value) for owner, value in points if value]
+    return [(province.get("owner"), 1) for province in provinces]
+
+
 def surrender_progress(world, country, pre_war=None):
-    """Share of country's pre-war land its enemies hold, 0 to 1."""
+    """Share of country's pre-war victory points its enemies hold, 0 to 1."""
     if pre_war is None:
         pre_war = faction_records.pre_war_index(world.nation_data)
-    homeland = _homeland(world, country, pre_war)
-    if not homeland:
+    points = _homeland_points(world, country, pre_war)
+    total = sum(value for _owner, value in points)
+    if not total:
         return 0.0
     enemies = set(queries.get_enemies(country, world.nation_data))
-    held = sum(1 for province_id in homeland
-               if world.id_to_province.get(province_id, {}).get("owner") in enemies)
-    return held / len(homeland)
+    return sum(value for owner, value in points if owner in enemies) / total
 
 
 def lead_victor(world, loser, pre_war=None):
-    """The enemy holding most of loser's pre-war land."""
+    """The enemy holding most of loser's pre-war victory points."""
     if pre_war is None:
         pre_war = faction_records.pre_war_index(world.nation_data)
     held = {enemy: 0 for enemy in queries.get_enemies(loser, world.nation_data)}
-    for province_id in _homeland(world, loser, pre_war):
-        owner = world.id_to_province.get(province_id, {}).get("owner")
+    for owner, value in _homeland_points(world, loser, pre_war):
         if owner in held:
-            held[owner] += 1
+            held[owner] += value
     return max(sorted(held), key=held.get) if held else None
 
 
 def ai_terms(world, loser, lead, pre_war=None):
-    """The AI's terms: annex what is left when the loser has lost more than it kept."""
+    """The AI's terms: annex what is left when the loser has lost more victory points than it kept."""
     if pre_war is None:
         pre_war = faction_records.pre_war_index(world.nation_data)
-    homeland = _homeland(world, loser, pre_war)
-    kept = sum(1 for province_id in homeland
-               if world.id_to_province.get(province_id, {}).get("owner") == loser)
-    return ANNEX if kept <= len(homeland) - kept else PUPPET
+    points = _homeland_points(world, loser, pre_war)
+    kept = sum(value for owner, value in points if owner == loser)
+    return ANNEX if kept <= sum(value for _owner, value in points) - kept else PUPPET
 
 
 def check_capitulations(context):

@@ -7,7 +7,7 @@ Each front gets a share of the divisions weighted by the enemy strength facing
 it (fronts.quotas), and a division stays in its army while that army still
 wants it, so armies do not reshuffle every day.
 
-An army at war goes on the offensive, toward the enemy's factories (or all its
+An army at war goes on the offensive, toward the enemy's cities (or all its
 land when it has none), when its strength is at least AI_ATTACK_RATIO times
 what faces it. It keeps attacking while that ratio stays above AI_HALT_RATIO.
 map_logic/system32/fronts.py places the divisions and runs the attacks every
@@ -156,10 +156,11 @@ def _center(provinces):
 
 
 def _targets(index, enemy):
-    """Where an offensive against enemy heads: its factories, or all its land."""
+    """Where an offensive against enemy heads: its cities, whose victory points
+    decide when it capitulates, or all its land."""
     land = index.provinces.get(enemy, ())
-    factories = [province["id"] for province in land if queries.has_factory(province)]
-    return sorted(factories or [province["id"] for province in land])
+    cities = [province["id"] for province in land if province.get("city")]
+    return sorted(cities or [province["id"] for province in land])
 
 
 def _organize_armies(context, world, index, country, enemies, units):
