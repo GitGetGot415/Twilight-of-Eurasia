@@ -31,11 +31,7 @@ _SHADE_LUT = np.stack([(np.arange(256) * f).astype(np.uint8) for f in _SHADE_FAC
 # edge, and the shading has always wrapped with it.
 _NEIGHBOR_SHIFTS = ((1, 1), (-1, 1), (1, 0), (-1, 0))
 
-# How far a change of owner can reach through the shading. The gap fill makes
-# two rounds of one-pixel copies in each direction, so a pixel's filled owner
-# comes from at most 2 pixels away. Each of the four edge bands then looks one
-# pixel further than the band before it.
-_GAP_FILL_REACH = 2
+# Each edge band reaches one pixel farther from a change of owner.
 _EDGE_BAND_REACH = 4
 
 
@@ -56,28 +52,10 @@ def _roll_into(array, shift, axis, out):
     return out
 
 
-def _fill_gaps(slots, is_gap_slot, gap):
-    """Bridge the black gaps between provinces so internal borders are ignored.
-
-    Works on id-map slots rather than owners: a gap is a pixel whose color no
-    province uses, and a pixel's filled owner is always the owner of the slot
-    copied into it. So the fill depends only on the id map and which colors are
-    provinces, and every layer that shares both can share one fill.
-    """
-    filled = np.where(is_gap_slot[slots], slots.dtype.type(gap), slots)
-    shifted = np.empty_like(filled)
-    is_gap = np.empty(filled.shape, dtype=bool)
-    for _ in range(2):
-        for shift, axis in _NEIGHBOR_SHIFTS:
-            np.equal(filled, gap, out=is_gap)
-            np.copyto(filled, _roll_into(filled, shift, axis, shifted), where=is_gap)
-    return filled
-
-
 def _shading_levels(owner_2d, is_land):
     """Works out which shading band every pixel falls in.
 
-    owner_2d is each pixel's gap-filled owner. The bands depend only on how
+    owner_2d is each pixel's owner. The bands depend only on how
     pixels are grouped by owner, never on the colors drawn on top -- which is
     what lets _build_map_surface reuse one result across the map modes that
     group tiles the same way. Water and unclaimed land are never shaded.
@@ -114,18 +92,6 @@ def _shading_levels(owner_2d, is_land):
     return level
 
 
-# Every layer over the same provinces shares one gap fill, so keep the last.
-_FILLED = None
-
-
-def _filled_slots(pixels, is_gap_slot):
-    global _FILLED
-    key = is_gap_slot.tobytes()
-    if _FILLED is None or _FILLED[0] is not pixels or _FILLED[1] != key:
-        _FILLED = (pixels, key, _fill_gaps(pixels.slots, is_gap_slot, pixels.slot_count))
-    return _FILLED[2]
-
-
 class _Layout:
     """One way of grouping provinces by owner, as a layer build resolved it.
 
@@ -141,14 +107,10 @@ class _Layout:
         self.owners = tuple(row[1] for row in inputs)
         self.slot_owner = slot_owner
         self.slot_land = slot_land
-        self.is_gap_slot = slot_owner[:pixels.slot_count] == 0
-
-    def filled(self):
-        return _filled_slots(self.pixels, self.is_gap_slot)
 
     def full_levels(self):
-        filled = self.filled()
-        return _shading_levels(self.slot_owner[filled], self.slot_land[filled])
+        slots = self.pixels.slots
+        return _shading_levels(self.slot_owner[slots], self.slot_land[slots])
 
     def patched_levels(self, base):
         """These levels, recomputed only around provinces that changed owner.
@@ -156,7 +118,7 @@ class _Layout:
         `base` is a cached (_Layout, levels) over the same provinces. Returns
         None when the changes cover too much of the map, or too many
         provinces, for a patch to save time. A pixel's level depends on owners within
-        _GAP_FILL_REACH + _EDGE_BAND_REACH pixels, so only pixels that close to
+        _EDGE_BAND_REACH pixels, so only pixels that close to
         a changed province can change, and recomputing each of those windows
         with _EDGE_BAND_REACH pixels of margin reproduces the full pass exactly.
         """
@@ -164,7 +126,7 @@ class _Layout:
         width, height = base_levels.shape
         changed = (index for index, (old, new) in enumerate(zip(base_layout.owners, self.owners))
                    if old != new)
-        reach = _GAP_FILL_REACH + _EDGE_BAND_REACH
+        reach = _EDGE_BAND_REACH
         margin = reach + _EDGE_BAND_REACH
         windows = []
         area = 0
@@ -180,21 +142,21 @@ class _Layout:
             if area > width * height * _PATCH_AREA_LIMIT or len(windows) > _PATCH_WINDOW_LIMIT:
                 return None
 
-        filled = self.filled()
+        slots = self.pixels.slots
         levels = base_levels.copy()
         trim = slice(_EDGE_BAND_REACH, -_EDGE_BAND_REACH)
         for x0, x1, y0, y1 in windows:
             if x0 - margin >= 0 and y0 - margin >= 0 and x1 + margin <= width and y1 + margin <= height:
                 # Away from the map edges a window is a plain slice, which
                 # costs nothing; wrapping take() copies whole rows of the map.
-                window = filled[x0 - margin:x1 + margin, y0 - margin:y1 + margin]
+                window = slots[x0 - margin:x1 + margin, y0 - margin:y1 + margin]
                 patch = _shading_levels(self.slot_owner[window], self.slot_land[window])
                 levels[x0 - reach:x1 + reach, y0 - reach:y1 + reach] = patch[trim, trim]
                 continue
             # mode="wrap" matches the wrap-around of the full pass at map edges.
             xs = np.arange(x0 - margin, x1 + margin)
             ys = np.arange(y0 - margin, y1 + margin)
-            window = filled.take(xs, axis=0, mode="wrap").take(ys, axis=1, mode="wrap")
+            window = slots.take(xs, axis=0, mode="wrap").take(ys, axis=1, mode="wrap")
             patch = _shading_levels(self.slot_owner[window], self.slot_land[window])
             levels[np.ix_(xs[trim] % width, ys[trim] % height)] = patch[trim, trim]
         return levels
@@ -341,11 +303,11 @@ def _patched_map_surface(map_screen, cached, inputs):
     """The cached layer with only the provinces whose inputs changed redrawn
     from the color table, or None when a full build is needed instead.
 
-    A pixel's shading depends on owners within _GAP_FILL_REACH +
-    _EDGE_BAND_REACH pixels, so each changed province's box is widened by that.
+    A pixel's shading depends on owners within _EDGE_BAND_REACH pixels,
+    so each changed province's box is widened by that.
     """
     pixels = province_pixels.for_id_map(map_screen.id_map)
-    windows = _changed_windows(pixels, cached[1], inputs, _GAP_FILL_REACH + _EDGE_BAND_REACH)
+    windows = _changed_windows(pixels, cached[1], inputs, _EDGE_BAND_REACH)
     if windows is None:
         return None
     surface = _editable(cached[2])
@@ -386,11 +348,10 @@ def _shaded_colors(map_screen, inputs, surface):
     pixels = province_pixels.for_id_map(map_screen.id_map)
     slot_count = pixels.slot_count
 
-    # One entry per id-map color. Colors no province uses stay owner 0 and
-    # black, and so does the extra last entry the gap fill uses as its marker.
+    # One entry per id-map color. Colors no province uses stay owner 0 and black.
     owner_to_int = {}
     owner_seq = []
-    slot_owner = np.zeros(slot_count + 1, dtype=np.uint32)
+    slot_owner = np.zeros(slot_count, dtype=np.uint32)
     slot_color = np.zeros((slot_count, 3), dtype=np.uint8)
     for color_key, owner, color in inputs:
         if owner not in owner_to_int:

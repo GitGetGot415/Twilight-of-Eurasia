@@ -370,15 +370,9 @@ def _can_inspect_province(map_screen, province):
     return province["id"] not in map_screen.extreme_hidden_provinces
 
 
-def _interactive_province(map_screen, pos, *, country_target=False):
+def _interactive_province(map_screen, pos):
     """The province at pos that the player may hover or click, or None."""
-    if country_target:
-        def gap_province_is_visible(candidate):
-            return _can_inspect_province(map_screen, candidate)
-
-        province = queries.get_clicked_province(pos, map_screen, country_gap_is_visible=gap_province_is_visible)
-    else:
-        province = queries.get_clicked_province(pos, map_screen)
+    province = queries.get_clicked_province(pos, map_screen)
     return province if province and _can_inspect_province(map_screen, province) else None
 
 
@@ -391,7 +385,7 @@ def update_relations_hover(map_screen, *, workspace=None):
     if not map_screen.session.viewing_ai_moves and pygame.mouse.get_focused():
         position = pygame.mouse.get_pos()
         if (workspace or map_screen).touch_map_at(position) is map_screen:
-            province = _interactive_province(map_screen, position, country_target=True)
+            province = _interactive_province(map_screen, position)
 
     previous = map_screen.relations_map
     refresh_map.update_relations_view(map_screen, province)
@@ -406,7 +400,7 @@ def _handle_country_selection(map_screen, event, mx, my, on_ui):
     if on_ui:
         return
     if not (map_screen.hovered_combat_bubble or map_screen.hovered_unit_stack):
-        province = map_screen.hovered_province or _interactive_province(map_screen, event.pos, country_target=True)
+        province = map_screen.hovered_province or _interactive_province(map_screen, event.pos)
         if province:
             player_setup.select_player_country(map_screen, province)
 

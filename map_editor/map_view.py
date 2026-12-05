@@ -21,10 +21,11 @@ NO_PROVINCE_COLOR = (20, 20, 24)
 GROUP_BORDER_COLOR = (16, 16, 16)
 STATE_BORDER_COLOR = (54, 58, 64)
 STATES_VIEW_BORDER_COLOR = (200, 211, 222)
+SHAPE_SEAM_COLOR = (175, 185, 202)
 SELECTED_COLOR = (255, 255, 255)
 UNSET_LAND_COLOR = (92, 92, 92)
 WATER_COLOR = (44, 66, 104)
-# Detailed views and the shape tools show province borders from this zoom.
+# Detailed views show province borders from this zoom.
 PROVINCE_BORDER_ZOOM = 2.0
 # Units and buildings appear from this zoom.
 OVERLAY_ZOOM = 1.0
@@ -228,8 +229,7 @@ class MapView(tk.Canvas):
                              np.clip(cols, 0, world.width - 1)[None, :]]
         rgb = self._colors[labels]
 
-        show_province_borders = self.brush_outline is not None or self.mode in ("Terrain", "States")
-        if show_province_borders and self.zoom >= PROVINCE_BORDER_ZOOM:
+        if self.brush_outline is None and self.mode in ("Terrain", "States") and self.zoom >= PROVINCE_BORDER_ZOOM:
             darken = _edges(labels)
             rgb[darken] = (rgb[darken] * 0.6).astype(np.uint8)
         if self.mode in ("Political", "Cores"):
@@ -237,6 +237,8 @@ class MapView(tk.Canvas):
         rgb[_edges(self._groups[labels])] = GROUP_BORDER_COLOR
         if self.mode == "States":
             rgb[_state_edges(self._states[labels])] = STATES_VIEW_BORDER_COLOR
+        if self.brush_outline is not None:
+            rgb[_edges(labels)] = SHAPE_SEAM_COLOR
         if self.selected:
             rgb[_edges(labels == self.selected)] = SELECTED_COLOR
         rgb[~(row_inside[:, None] & col_inside[None, :])] = BACKGROUND_COLOR

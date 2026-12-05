@@ -75,30 +75,6 @@ def _read_json(path):
         return json.load(f)
 
 
-def without_line_pixels(labels):
-    """id_map.png separates provinces with one-pixel lines that belong to no
-    province. Give each line pixel a neighboring province. Wide areas without a
-    province only lose their outer pixel."""
-    filled = labels.copy()
-    empty = filled == 0
-    for axis, shift in ((1, 1), (1, -1), (0, 1), (0, -1)):
-        shifted = np.roll(filled, shift, axis=axis)
-        take = empty & (shifted != 0)
-        filled[take] = shifted[take]
-        empty &= ~take
-    return filled
-
-
-def with_line_pixels(areas):
-    """The inverse for an edited patch: a pixel whose right or lower neighbor
-    is another province becomes a line pixel. The patch's last row and column
-    are only read."""
-    lines = np.zeros(areas.shape, dtype=bool)
-    lines[:, :-1] |= (areas[:, :-1] != areas[:, 1:]) & (areas[:, :-1] > 0) & (areas[:, 1:] > 0)
-    lines[:-1, :] |= (areas[:-1, :] != areas[1:, :]) & (areas[:-1, :] > 0) & (areas[1:, :] > 0)
-    return np.where(lines, 0, areas)[:-1, :-1]
-
-
 # --- Flags and portraits ------------------------------------------------------
 
 IMAGE_KINDS = {
@@ -132,14 +108,12 @@ def country_image(record, country, field):
 class PixelPatch:
     """One brush stamp: the province lookup before and after inside a box."""
 
-    def __init__(self, box, old_areas, new_areas, old_labels, new_labels):
+    def __init__(self, box, old_areas, new_areas):
         self.box = box
         self.areas = (old_areas, new_areas)
-        self.labels = (old_labels, new_labels)
 
     def put(self, world, new):
         world.areas[self.box] = self.areas[new]
-        world.labels[self.box] = self.labels[new]
 
 
 class MapFolder:
@@ -165,11 +139,9 @@ class MapFolder:
         index_by_key = {(r << 16) | (g << 8) | b: i
                         for i, p in self.provinces.items() for r, g, b in [p["map_color"]]}
         lookup = np.array([index_by_key.get(int(k), 0) for k in colors], dtype=np.uint16)
-        # labels is id_map.png; areas is the same without line pixels, which is
-        # what the view shows and the brushes paint.
-        self.labels = lookup[inverse.reshape(keys.shape)]
-        self.areas = without_line_pixels(self.labels)
-        self.height, self.width = self.labels.shape
+        # The brush, neighbor lookup and id_map.png share the same geometry.
+        self.areas = lookup[inverse.reshape(keys.shape)]
+        self.height, self.width = self.areas.shape
         self.reindex()
 
         self.undo_stack, self.redo_stack = [], []
@@ -574,8 +546,8 @@ class MapFolder:
     def paint_disc(self, x, y, radius, index):
         """Give the pixels within `radius` of (x, y) to province `index`, or to
         no province for 0. Call finish_shapes when the stroke ends."""
-        y0, y1 = max(0, y - radius - 1), min(self.height, y + radius + 2)
-        x0, x1 = max(0, x - radius - 1), min(self.width, x + radius + 2)
+        y0, y1 = max(0, y - radius), min(self.height, y + radius + 1)
+        x0, x1 = max(0, x - radius), min(self.width, x + radius + 1)
         if y0 >= y1 or x0 >= x1:
             return
         box = (slice(y0, y1), slice(x0, x1))
@@ -587,15 +559,10 @@ class MapFolder:
             return
         self._touched.update(np.unique(region[changed]).tolist())
         self._touched.add(index)
-        old_areas, old_labels = region.copy(), self.labels[box].copy()
+        old_areas = region.copy()
         region[changed] = index
-        # Redraw the line pixels inside the box, reading one pixel past it.
-        ye, xe = min(self.height, y1 + 1), min(self.width, x1 + 1)
-        padded = np.zeros((y1 - y0 + 1, x1 - x0 + 1), dtype=self.areas.dtype)
-        padded[:ye - y0, :xe - x0] = self.areas[y0:ye, x0:xe]
-        self.labels[box] = with_line_pixels(padded)
         with self.step():
-            self._step.append(PixelPatch(box, old_areas, region.copy(), old_labels, self.labels[box].copy()))
+            self._step.append(PixelPatch(box, old_areas, region.copy()))
         self.dirty = self.geometry_dirty = True
 
     def finish_shapes(self):
@@ -707,6 +674,7 @@ class MapFolder:
     # --- Saving -----------------------------------------------------------
 
     def save(self, path=None):
+        self.finish_shapes()
         path = os.path.abspath(path or self.path)
         if path != self.path:
             shutil.copytree(self.path, path, dirs_exist_ok=True)
@@ -720,7 +688,7 @@ class MapFolder:
             colors = np.zeros((self.next_index, 3), dtype=np.uint8)
             for i, province in self.provinces.items():
                 colors[i] = province["map_color"]
-            Image.fromarray(colors[self.labels]).save(os.path.join(path, "id_map.png"))
+            Image.fromarray(colors[self.areas]).save(os.path.join(path, "id_map.png"))
         if self.geometry_dirty or self.terrain_dirty:
             self._repaint_terrain()
         # Text mode matches the files the game writes.
@@ -730,15 +698,11 @@ class MapFolder:
         self.dirty = self.geometry_dirty = self.terrain_dirty = False
 
     def _repaint_terrain(self):
-        """Province pixels take their terrain's color; line pixels keep theirs."""
+        """Province pixels take their terrain's color. Erased pixels are black."""
         colors = np.zeros((self.next_index, 3), dtype=np.uint8)
         for i, province in self.provinces.items():
             colors[i] = TERRAIN_COLORS[province["terrain"]]
-        terrain_path = os.path.join(self.path, "terrain.png")
-        image = np.array(Image.open(terrain_path).convert("RGB"))
-        mask = self.labels > 0
-        image[mask] = colors[self.labels[mask]]
-        Image.fromarray(image).save(terrain_path)
+        Image.fromarray(colors[self.areas]).save(os.path.join(self.path, "terrain.png"))
 
 
 def _assign(container, key, value):

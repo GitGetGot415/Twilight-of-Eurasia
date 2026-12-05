@@ -7,7 +7,7 @@ import pygame
 
 import data.constants as c
 from data import queries
-from ui.rendering import province_pixels, refresh_map
+from ui.rendering import province_pixels
 from ui.rendering.font_manager import fonts
 
 
@@ -30,13 +30,11 @@ class FactoryMap:
         cities = queries.get_cities(map_screen)
         states = {}
         self.sites = [None]
-        state_by_slot = np.zeros(pixels.slot_count + 1, dtype=pixels.dtype)
-        gap_slots = np.ones(pixels.slot_count + 1, dtype=bool)
+        state_by_slot = np.zeros(pixels.slot_count, dtype=pixels.dtype)
         for color, province in self.map_data.items():
             slot = pixels.slot_for(color)
             if slot is None:
                 continue
-            gap_slots[slot] = False
             state = province.get("state")
             if not state or queries.is_water_province(province):
                 continue
@@ -46,9 +44,15 @@ class FactoryMap:
             state_by_slot[slot] = states[state]
 
         self.states = states
-        self.state_ids = state_by_slot[refresh_map._filled_slots(pixels, gap_slots)]
+        slots = pixels.slots
+        self.state_ids = state_by_slot[slots]
         land = self.state_ids != 0
-        seams = gap_slots[pixels.slots] & land
+        seams = np.zeros_like(land)
+        seams[:-1] |= slots[:-1] != slots[1:]
+        seams[:, :-1] |= slots[:, :-1] != slots[:, 1:]
+        if self.loop_map:
+            seams[-1] |= slots[-1] != slots[0]
+        seams &= land
 
         # Trace the outline by state name, so a change of province or owner
         # inside a state never gets the same border as its perimeter.

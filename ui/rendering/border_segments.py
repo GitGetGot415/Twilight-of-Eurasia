@@ -4,20 +4,20 @@ from collections import defaultdict
 
 import numpy as np
 
-from ui.rendering import province_pixels, refresh_map
+from ui.rendering import province_pixels
 
 
 class BorderSegments:
     def __init__(self, id_map, province_colors, loop_map):
         self.id_map = id_map
         self.pixels = province_pixels.for_id_map(id_map)
-        gap = self.pixels.slot_count
-        is_gap_slot = np.ones(gap + 1, dtype=bool)
+        slot_count = self.pixels.slot_count
+        province_slots = np.zeros(slot_count, dtype=bool)
         for color in province_colors:
             slot = self.pixels.slot_for(color)
             if slot is not None:
-                is_gap_slot[slot] = False
-        slots = refresh_map._fill_gaps(self.pixels.slots, is_gap_slot, gap)
+                province_slots[slot] = True
+        slots = self.pixels.slots
         width, height = slots.shape
         self.stride = width + 1
         # Store the pair, its grid vertex, and the segment direction in sorted order.
@@ -28,10 +28,10 @@ class BorderSegments:
             comparisons.append((slots[-1:, :], slots[:1, :], 0, 0, 1))
         codes = []
         for first, second, dx, dy, vertical in comparisons:
-            xs, ys = np.nonzero((first != second) & (first != gap) & (second != gap))
+            xs, ys = np.nonzero((first != second) & province_slots[first] & province_slots[second])
             a = first[xs, ys].astype(np.int64)
             b = second[xs, ys].astype(np.int64)
-            pair = np.minimum(a, b) * gap + np.maximum(a, b)
+            pair = np.minimum(a, b) * slot_count + np.maximum(a, b)
             vertex = (ys + dy) * self.stride + xs + dx
             codes.append(pair * self.segment_count + 2 * vertex + vertical)
         self.codes = np.sort(np.concatenate(codes))
