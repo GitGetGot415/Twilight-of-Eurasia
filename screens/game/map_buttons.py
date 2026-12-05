@@ -321,20 +321,8 @@ def _add_country_action_button(map_screen, attr, row, color, label, action, **ap
     map_screen.country_action_buttons.append(button)
 
 
-def _set_dock_tab(map_screen, tab):
-    map_screen.dock_tab = tab
-    update_button_states(map_screen)
-
-
 def _build_dock_buttons(map_screen):
-    """The docked panel's tabs and close button, and the buttons of each tab."""
-    tab_x = dock.PAD
-    for attr, label, action in (
-            ("btn_dock_province", "Province", lambda: _set_dock_tab(map_screen, "PROVINCE")),
-            ("btn_dock_country", "Country", lambda: _set_dock_tab(map_screen, "COUNTRY"))):
-        setattr(map_screen, attr, Button(tab_x, dock.TAB_Y, dock.TAB_SIZE, "grey", label, action,
-                                         font_preset="normal"))
-        tab_x += dock.TAB_SIZE[0] + dock.TAB_GAP
+    """The docked panel's close button, and the buttons of each tab."""
     map_screen.btn_close_info = Button(dock.CLOSE_X, dock.TAB_Y, dock.CLOSE_SIZE, "red", "X",
                                        map_screen.deselect_province, font_preset="normal", sound_kind="back")
 
@@ -458,7 +446,6 @@ def render_buttons(map_screen):
         *hud_row_buttons(map_screen),
         map_screen.btn_speed_down, map_screen.btn_clock,
         map_screen.btn_speed_up, map_screen.btn_system_menu,
-        map_screen.btn_dock_province, map_screen.btn_dock_country,
         map_screen.btn_close_info,
         *map_screen.province_admin_buttons.values(),
         *map_screen.country_action_buttons,
@@ -894,17 +881,14 @@ def _update_province_tab(map_screen):
 
 
 def _update_dock_buttons(map_screen):
-    """The docked panel's tabs, close button and the buttons of the tab showing."""
+    """The docked panel's close button and the buttons of the tab showing."""
     if not dock.is_open(map_screen):
         return
     tab = dock.tab(map_screen)
     country = dock.country(map_screen)
+    panel = dock.rect(map_screen)
     map_screen.btn_close_info.visible = True
-    label = "State" if dock.selection_province(map_screen).get("state") else "Province"
-    map_screen.btn_dock_province.apply_state(visible=True, text=label)
-    map_screen.btn_dock_country.visible = country is not None
-    map_screen.btn_dock_province.is_selected = tab == "PROVINCE"
-    map_screen.btn_dock_country.is_selected = tab == "COUNTRY"
+    map_screen.btn_close_info.rect.topright = (panel.right - dock.PAD, panel.top + 6)
 
     if tab == "PROVINCE":
         _update_province_tab(map_screen)

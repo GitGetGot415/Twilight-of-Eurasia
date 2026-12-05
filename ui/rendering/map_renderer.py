@@ -10,7 +10,6 @@ from ui.widgets.text_utils import fit_text
 from ui.rendering.font_manager import fonts
 from ui.information import tooltip, ui_info_popup
 from ui.bars import flag_renderer, resource_hud, top_bar_text, ui_bars
-from screens.game import recruit_ui
 from screens.menus import menu
 
 
@@ -126,7 +125,8 @@ def draw_map_screen(map_screen, surface):
     factory = hovered_factory_province = highlight = outlines = None
     if map_screen.secondary_mode == "ECONOMY" and not map_screen.session.is_saving:
         panel_left = map_screen.economy_map_left
-        left = panel_left or (dock.RECT.right if dock.is_open(map_screen) else 0)
+        left = panel_left or (dock.RECT.right if dock.is_open(map_screen) and dock.tab(map_screen) == "COUNTRY"
+                              else 0)
         top = max(map_screen.top_ui_height, map_screen.economy_map_top)
         bottom = surface.get_height() - map_screen.total_ui_h + map_screen.top_ui_height
         factory_viewport = pygame.Rect(left, top, surface.get_width() - left, bottom - top)
@@ -139,16 +139,8 @@ def draw_map_screen(map_screen, surface):
                 and (panel_left or map_screen.touch_map_at(pointer) is map_screen)):
             hovered_factory_province = factory.site_at(map_screen, pointer, left)
             highlight = factory.highlight(hovered_factory_province)
-    selected_state = hovered_state = None
-    if not map_screen.session.selection_mode:
-        selected_state = (dock.selection_province(map_screen) or {}).get("state")
-        if factory is None and not map_screen.hide_tooltip:
-            hovered_state = (map_screen.hovered_province or {}).get("state")
-    state_selection = province_select.state_highlight(map_screen, selected_state)
-    if hovered_state != selected_state:
-        highlight = province_select.state_highlight(map_screen, hovered_state, hovered=True) or highlight
     map_layers = current_base, outlines, map_screen.fog_map
-    highlights = tuple(item for item in (state_selection, highlight) if item is not None)
+    highlights = (highlight,) if highlight is not None else ()
 
     vw = surface.get_width() / map_screen.camera.zoom
     vh = (surface.get_height() - map_screen.total_ui_h) / (map_screen.camera.zoom * map_screen.camera.tilt_factor)
@@ -225,6 +217,11 @@ def draw_map_screen(map_screen, surface):
         if not map_screen.session.selection_mode:
             top_bar_text.draw_top_text(map_screen, surface)
         return
+
+    # --- LAYER 1.5: SELECTED STATE AND HOVER OUTLINES ---
+    if not map_screen.session.selection_mode:
+        hovered = map_screen.hovered_province if factory is None and not map_screen.hide_tooltip else None
+        province_select.draw_outlines(map_screen, surface, dock.selection_province(map_screen), hovered)
 
     # --- LAYER 2: STARTING COUNTRY HOVER ---
     if map_screen.session.selection_mode and factory is None and map_screen.hovered_province:
@@ -335,19 +332,14 @@ def draw_map_screen(map_screen, surface):
 
 
 def _draw_dock(map_screen, surface):
-    """The docked panel's tab showing. Its buttons are map elements drawn after it."""
+    """The state panel, or the Country tab. Their buttons are map elements drawn after it."""
     from screens.game.country_summary import foreign_summary
 
-    dock.draw_frame(surface)
     if dock.tab(map_screen) == "PROVINCE":
         map_screen.scroll_state("diplomatic").content_rect = None
-        sidebar = sidebar_info.selected_sidebar(map_screen)
-        sidebar_info.draw_sidebar_info(map_screen, surface, sidebar)
-        recruit_ui.draw_map_queue_overlay(surface, sidebar.provinces, map_screen, dock.QUEUE_RECT)
+        sidebar_info.draw_sidebar_info(map_screen, surface, sidebar_info.selected_sidebar(map_screen))
         return
-    # Only one tab's scrolling parts may take the wheel.
-    map_screen.scroll_state("sidebar").content_rect = None
-    map_screen.scroll_state("queue").content_rect = None
+    dock.draw_frame(surface)
     country = dock.country(map_screen)
     dock.draw_country_header(map_screen, surface, country)
     actions_rect = map_screen.scroll_state("country_actions").content_rect

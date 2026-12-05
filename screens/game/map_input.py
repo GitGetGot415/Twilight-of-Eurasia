@@ -2,7 +2,6 @@ import pygame
 from ui.rendering import map_renderer, map_utils, overlay_renderer, refresh_map
 from map_logic.actions import unit_actions
 import data.constants as c
-from ui.camera import camera_handler
 from screens.setup import player_setup
 from data import queries
 from ui import sound_effects
@@ -14,11 +13,10 @@ from ui.information import ui_info_popup
 
 
 
-# The three scrolling parts of the docked panel: Combat Zone, Diplomatic
-# Info and the production queue. Each publishes a rect and a scroll ceiling under
-# these attribute prefixes, and all three want identical treatment -- take the
-# wheel and be draggable.
-MAP_PANELS = ("sidebar", "diplomatic", "queue")
+# The scrolling parts of the docked panel. Each publishes a rect and a scroll
+# ceiling under these attribute prefixes, and wants identical treatment -- take
+# the wheel and be draggable.
+MAP_PANELS = ("diplomatic",)
 
 
 def _panel_rect(map_screen, name):
@@ -81,9 +79,6 @@ def select_province_at(map_screen, position):
         dock.open_for_province(map_screen, province)
     sidebar_info.selected_sidebar(map_screen)
     ui_info_popup.prepare_relation_indicators(map_screen)
-    camera_handler.center_camera_on_province(
-        map_screen.camera, dock.selection_center(map_screen, province), c.SCREEN_WIDTH, c.SCREEN_HEIGHT,
-        map_screen.total_ui_h, x_offset=dock.CAMERA_X_OFFSET)
     sound_effects.play_ui_sound("click_province")
     return True
 
@@ -248,7 +243,7 @@ def _map_position_is_on_ui(map_screen, event_pos):
     # The docked panel covers the map: mousedown/hover/camera-pan shouldn't
     # reach through it, nor through the opinion breakdown that drops out of it.
     if _panels_are_live(map_screen):
-        if dock.RECT.collidepoint(mx, my):
+        if dock.rect(map_screen).collidepoint(mx, my):
             on_ui = True
         if ui_info_popup.relation_indicator_at_position(map_screen, event_pos) is not None:
             on_ui = True
@@ -278,9 +273,8 @@ def _handle_panel_scrolling(map_screen, event, mx, my):
             return True
 
     # --- SCROLLABLE INFO PANEL WHEEL INTERCEPT ---
-    # Lets the mouse wheel scroll long Combat Zone, Diplomatic Info, and
-    # queue-overlay lists instead of always zooming the map camera. Only
-    # relevant while those panels are actually on screen.
+    # Lets the mouse wheel scroll the long Diplomatic Info list instead of
+    # always zooming the map camera. Only relevant while it is on screen.
     if event.type == pygame.MOUSEWHEEL and _panels_are_live(map_screen):
         for name in MAP_PANELS:
             rect = _panel_rect(map_screen, name)
@@ -290,11 +284,11 @@ def _handle_panel_scrolling(map_screen, event, mx, my):
                 scroll.value = max(0, min(scroll.value - event.y * c.SCROLL_STEP, max_scroll))
                 return True
         # The rest of the docked panel does not zoom the map underneath it.
-        if dock.RECT.collidepoint(mx, my):
+        if dock.rect(map_screen).collidepoint(mx, my):
             return True
 
     # --- SCROLLABLE INFO PANEL DRAG INTERCEPT ---
-    # Lets the same three panels be grabbed and dragged directly, alongside the
+    # Lets the same panels be grabbed and dragged directly, alongside the
     # wheel scrolling above -- see Screen.handle_content_drag.
     if (event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEMOTION)
             and _panels_are_live(map_screen)):
@@ -309,11 +303,6 @@ def _handle_camera(map_screen, event, on_ui):
     """Camera controls. Always allowed, so you can move while editing."""
     if event.type == pygame.MOUSEWHEEL:
         map_screen.camera.handle_input(event, map_screen, False)
-        province = dock.selection_province(map_screen)
-        if province and not map_screen.session.selection_mode:
-            camera_handler.center_camera_on_province(map_screen.camera, dock.selection_center(map_screen, province),
-                                                     c.SCREEN_WIDTH, c.SCREEN_HEIGHT, map_screen.total_ui_h,
-                                                     x_offset=dock.CAMERA_X_OFFSET)
         return True
 
     # Full map panning works in every map workspace; the context-limited
@@ -425,6 +414,12 @@ def _handle_combat_bubble_click(map_screen, event, on_ui, origin=None):
     province = map_screen.world.id_to_province.get(bubble.get("orders_province_id"))
     if province is None:
         return False
+    open_battle(map_screen, province, origin)
+    return True
+
+
+def open_battle(map_screen, province, origin=None):
+    """Open the tile's Orders view with its battle inspector already visible."""
     # Consume the whole click, including a release delivered after Orders
     # opens, so units underneath the bubble never receive this gesture.
     map_screen.unit_selection_drag = None
@@ -444,7 +439,25 @@ def _handle_combat_bubble_click(map_screen, event, on_ui, origin=None):
         origin.entered_from_combat_bubble = True
         origin.open_battle_panel()
     sound_effects.play_ui_sound("click_province")
-    return True
+
+
+def _handle_state_panel_click(map_screen, event):
+    """The state panel's owner flag opens the Country tab; a battle row opens that battle."""
+    if (event.type != pygame.MOUSEBUTTONDOWN or event.button != 1
+            or not dock.is_open(map_screen) or dock.tab(map_screen) != "PROVINCE"):
+        return False
+    panel = sidebar_info.selected_sidebar(map_screen)
+    if panel.owner_rect and panel.owner_rect.collidepoint(event.pos) and dock.country(map_screen):
+        map_screen.dock_tab = "COUNTRY"
+        sound_effects.play_ui_sound("click")
+        return True
+    if map_screen.session.viewing_ai_moves or map_screen._ignore_left_until_release:
+        return False
+    for rect, province in panel.battles:
+        if rect.collidepoint(event.pos):
+            open_battle(map_screen, province)
+            return True
+    return False
 
 
 def handle_map_events(map_screen, event):
@@ -461,6 +474,8 @@ def handle_map_events(map_screen, event):
     if flag_renderer.handle_flag_event(map_screen, event, event_pos, map_screen.open_politics):
         return
 
+    if _handle_state_panel_click(map_screen, event):
+        return
     on_ui = _map_position_is_on_ui(map_screen, event_pos)
     if _handle_panel_scrolling(map_screen, event, mx, my):
         return

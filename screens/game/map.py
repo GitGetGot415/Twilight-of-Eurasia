@@ -65,7 +65,6 @@ class Map(StateAccess, Screen):
     unit_view_filter = queries.DEFAULT_UNIT_VIEW_FILTER
     _ignore_left_until_release = False
     _ignore_right_until_release = False
-    _unit_roster_cache = None
     partial_visible_provinces = None
     extreme_hidden_provinces = frozenset()
     compact_army_unit_object_ids = frozenset()
@@ -79,7 +78,6 @@ class Map(StateAccess, Screen):
     army_order_editor = None
     _front_lines_cache = None
     _army_bar_right_click_active = False
-    sidebar_scroll_max = 0
     diplomatic_scroll_max = 0
     viewing_research_country = ""
     viewing_focus_country = ""
@@ -328,7 +326,6 @@ class Map(StateAccess, Screen):
         self._combat_bubble_records_cache = None
         self._combat_unit_view_cache = None
         self._unit_render_index_cache = None
-        self._unit_roster_cache = {}
         self._selected_records_cache = None
         self.unit_selection_drag = None
         self.army_group_transition_states = {}
@@ -528,7 +525,6 @@ class Map(StateAccess, Screen):
         self.selected_province = self.selected_state_anchor = None
         self.hovered_province = self.hover_glow_surf = self.last_hovered_id = None
         self._province_sidebar = None
-        self.scroll_state("sidebar").content_rect = None
         self._relation_indicator_cache = None
         self.hovered_unit_stack = None
         # Back keys run before queued mouse events. Cancel presses and hide
@@ -601,7 +597,6 @@ class Map(StateAccess, Screen):
         self._combat_bubble_records_cache = None
         self._combat_unit_view_cache = None
         self._unit_render_index_cache = None
-        self._unit_roster_cache = {}
         self._province_sidebar = None
         self._front_lines_cache = None
         army_panel.prepare(self)

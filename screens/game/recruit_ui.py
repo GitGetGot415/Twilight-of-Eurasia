@@ -1,24 +1,9 @@
 from collections import defaultdict
 
-import pygame
-import data.constants as c
 from data import queries
-from ui.rendering.font_manager import fonts
-from ui.bars import ui_bars
 from ui.widgets import text_utils
-from ui.widgets import ui_elements
-from ui.background_styles import PRODUCTION_QUEUE_STYLES
 
-# ==========================================
-# LAYOUT
-# ==========================================
-
-ROW_STEP_Y = 35
 ROW_NAME_MAX_CHARS = 13
-
-PANEL_BORDER_COLOR = c.HUD_PANEL_BORDER
-QUEUE_TEXT_COLOR = (255, 200, 50)
-MUTED_TEXT_COLOR = (150, 150, 150)
 
 # Long-winded item names shortened so they fit a queue column.
 NAME_ABBREVIATIONS = {"Chadian ": "", "Synthetic ": "Syn. "}
@@ -48,71 +33,21 @@ def deployment_text(item):
     return f"{_short_name(item['unit'], True)} ({item['days_left']}d)"
 
 
-def draw_map_queue_overlay(surface, provinces, map_screen, panel_rect):
-    """Draws a read-only split queue in `panel_rect` of the map's docked panel:
-    construction, coring and training on visible tiles in the selection."""
+def selection_queues(provinces, map_screen):
+    """(projects, training) as short texts for the visible tiles of a selection:
+    construction and coring, then units in training. None when fog hides it all."""
     visible_by_owner = defaultdict(set)
     b_queue, u_queue = [], []
     for province in provinces:
         if queries.is_province_visible(map_screen, province["id"]):
             visible_by_owner[province.get("owner")].add(province["id"])
             b_queue.extend(administration_text(order) for order in province.get("building_queue", []))
+    if not visible_by_owner:
+        return None
     for owner, visible_ids in visible_by_owner.items():
         country = map_screen.world.nation_data.get(owner, {})
         b_queue.extend(project_text(project, map_screen) for project in country.get("construction", [])
                        if project["province"] in visible_ids)
         u_queue.extend(deployment_text(item) for item in country.get("deployments", [])
                        if item["province"] in visible_ids)
-
-    style = PRODUCTION_QUEUE_STYLES["map"]
-    ui_elements.draw_pixel_panel(surface, panel_rect, style["color"], PANEL_BORDER_COLOR,
-                                 gradient_strength=style["gradient_strength"])
-    pygame.draw.line(surface, PANEL_BORDER_COLOR, (panel_rect.centerx, panel_rect.y), (panel_rect.centerx, panel_rect.bottom), 2)
-
-    font = fonts.get("normal")
-    small_font = fonts.get("tiny")
-
-    columns = ((b_queue, panel_rect.x + 10), (u_queue, panel_rect.centerx + 10))
-
-    surface.blit(font.render("Projects", True, (255, 255, 255)), (columns[0][1], panel_rect.y + 10))
-    surface.blit(font.render("Training", True, (255, 255, 255)), (columns[1][1], panel_rect.y + 10))
-
-    if not visible_by_owner:
-        if map_screen is not None:
-            map_screen.scroll_state("queue").content_rect = None
-        hidden_txt = small_font.render("(Hidden by Fog of War)", True, MUTED_TEXT_COLOR)
-        for _queue, start_x in columns:
-            surface.blit(hidden_txt, (start_x, panel_rect.y + 40))
-        return
-
-    # --- SCROLLABLE BODY ---
-    # A queue can hold more entries than the (height-capped) panel can show at
-    # once, so the body is clipped and scrolled with the mouse wheel instead
-    # of truncating with a "+N more..." line.
-    body_rect = pygame.Rect(panel_rect.x, panel_rect.y + 35, panel_rect.width, panel_rect.bottom - (panel_rect.y + 35))
-    body_top = body_rect.y
-
-    scroll_offset = 0
-    if map_screen is not None:
-        map_screen.scroll_state("queue").content_rect = body_rect
-        scroll_max = getattr(map_screen, 'queue_scroll_max', 0)
-        scroll_offset = max(0, min(map_screen.scroll_state("queue").value, scroll_max))
-
-    content_bottom = body_top
-    scroll_max = getattr(map_screen, 'queue_scroll_max', 0) if map_screen is not None else 0
-    with ui_bars.clip_scroll_region(surface, body_rect):
-        for queue_list, start_x in columns:
-            if not queue_list:
-                surface.blit(font.render("(Queue Empty)", True, MUTED_TEXT_COLOR), (start_x, body_top - scroll_offset))
-                continue
-
-            for i, item in enumerate(queue_list):
-                y_pos = body_top - scroll_offset + (i * ROW_STEP_Y)
-                surface.blit(small_font.render(item, True, QUEUE_TEXT_COLOR), (start_x, y_pos))
-
-            content_bottom = max(content_bottom, body_top + len(queue_list) * ROW_STEP_Y)
-
-    if map_screen is not None:
-        content_height = content_bottom - body_top
-        map_screen.queue_scroll_max = max(0, content_height - body_rect.height)
-        map_screen.scroll_state("queue").value = min(scroll_offset, map_screen.queue_scroll_max)
+    return b_queue, u_queue

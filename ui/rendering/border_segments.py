@@ -43,24 +43,36 @@ class BorderSegments:
             return min(a, b) * self.pixels.slot_count + max(a, b)
         return None
 
+    def _segments(self, pair):
+        start = self.codes.searchsorted(pair * self.segment_count)
+        end = self.codes.searchsorted((pair + 1) * self.segment_count)
+        return self.codes[start:end] % self.segment_count
+
+    def _trace_segments(self, segments):
+        neighbors = defaultdict(list)
+        for segment in segments:
+            first = segment // 2
+            second = first + (self.stride if segment % 2 else 1)
+            neighbors[first].append(second)
+            neighbors[second].append(first)
+        return _trace(neighbors, self.stride)
+
     def _lines_for_pair(self, pair):
         if pair not in self.edge_lines:
-            start = self.codes.searchsorted(pair * self.segment_count)
-            end = self.codes.searchsorted((pair + 1) * self.segment_count)
-            segments = self.codes[start:end] % self.segment_count
-            neighbors = defaultdict(list)
-            for segment in segments.tolist():
-                first = segment // 2
-                second = first + (self.stride if segment % 2 else 1)
-                neighbors[first].append(second)
-                neighbors[second].append(first)
-            self.edge_lines[pair] = _trace(neighbors, self.stride)
+            self.edge_lines[pair] = self._trace_segments(self._segments(pair).tolist())
         return self.edge_lines[pair]
 
     def edge(self, first, second):
         """Return the separate paths along one province pair's shared border."""
         pair = self._pair(first, second)
         return self._lines_for_pair(pair) if pair is not None else ()
+
+    def joined_lines(self, color_pairs):
+        """The pairs' shared borders traced as one, so a path runs on unbroken
+        from one pair's border to the next."""
+        pairs = {self._pair(first, second) for first, second in color_pairs}
+        pairs.discard(None)
+        return self._trace_segments([segment for pair in pairs for segment in self._segments(pair).tolist()])
 
     def lines(self, color_pairs):
         pairs = {self._pair(first, second) for first, second in color_pairs}

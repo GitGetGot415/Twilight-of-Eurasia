@@ -1,6 +1,8 @@
-"""The panel docked on the left of the map, under the top bar and menu row.
+"""The panel docked on the left of the map.
 
-It shows the selected state or province, or its owner in the Country tab. The
+A selected state or province shows in a compact panel in the lower-left corner
+(ui/panels/sidebar_info.py). Clicking its owner flag shows the owner in the
+Country tab, which fills the left side under the top bar and menu row. The
 player's own country is shown in the Politics panel instead. The modules that
 fill it take their positions from here, and map_renderer draws it. The menu panels (Research, Production,
 Economy, ...) dock in the same place with the same top edge, header and frame;
@@ -27,17 +29,11 @@ INNER_WIDTH = WIDTH - 2 * PAD
 BOTTOM = RECT.bottom - PAD
 PANEL_RGBA = (30, 30, 30, 245)
 
-# --- Tabs along the top, and the close button at the right ---
+# --- The close button at the top right ---
 TAB_Y = TOP + 6
-TAB_SIZE = (100, 28)
-TAB_GAP = 6
 CLOSE_SIZE = (28, 28)
 CLOSE_X = RECT.right - PAD - CLOSE_SIZE[0]
-CONTENT_TOP = TAB_Y + TAB_SIZE[1] + 8
-
-# --- State or tile details above the local queues ---
-QUEUE_RECT = pygame.Rect(PAD, BOTTOM - 110, INNER_WIDTH, 110)
-DETAILS_BOTTOM = QUEUE_RECT.top - 8
+CONTENT_TOP = TAB_Y + CLOSE_SIZE[1] + 8
 
 # --- Country tab: header, opinions, actions, diplomatic info ---
 PORTRAIT_SIZE = 72
@@ -53,10 +49,6 @@ ACTION_ROW_HEIGHT = 30
 ACTION_BUTTON_SIZE = (INNER_WIDTH - 14, ACTION_ROW_HEIGHT)
 ACTIONS_MAX_HEIGHT = 5 * ACTION_ROW_HEIGHT
 
-# How far to shift the camera so the selection centres in the map right of the panel.
-CAMERA_X_OFFSET = WIDTH // 2
-
-
 def selection_province(map_screen):
     """The selected province or the clicked province anchoring a state selection."""
     return getattr(map_screen, "selected_province", None) or getattr(map_screen, "selected_state_anchor", None)
@@ -67,9 +59,10 @@ def selection_provinces(map_screen, anchor):
     return queries.get_state_provinces(map_screen, anchor.get("state")) or [anchor]
 
 
-def selection_center(map_screen, anchor):
-    city = queries.get_state_city(map_screen, anchor.get("state"))
-    return (city or anchor)["center"]
+def owner(map_screen, province):
+    """The state's owner: its city's, or the province's own without a city."""
+    city = queries.get_state_city(map_screen, province.get("state"))
+    return (city or province).get("owner", "Unclaimed")
 
 
 def is_open(map_screen):
@@ -79,7 +72,7 @@ def is_open(map_screen):
 def country(map_screen):
     """The country of the Country tab, or None when there is none."""
     province = selection_province(map_screen)
-    country_id = province.get("owner", "Unclaimed") if province else None
+    country_id = owner(map_screen, province) if province else None
     if country_id in c.UNPLAYABLE_NATIONS or country_id not in map_screen.world.nation_data:
         return None
     return country_id
@@ -90,6 +83,14 @@ def tab(map_screen):
     if country(map_screen) is None:
         return "PROVINCE"
     return map_screen.dock_tab
+
+
+def rect(map_screen):
+    """Where the panel showing covers the map."""
+    if tab(map_screen) == "COUNTRY":
+        return RECT
+    from ui.panels import sidebar_info
+    return sidebar_info.selected_sidebar(map_screen).rect
 
 
 def open_for_province(map_screen, province):

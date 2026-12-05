@@ -45,10 +45,6 @@ COUNTRY_SUMMARY_STYLES = {
     "card": {"color": (35, 41, 53), "gradient_strength": 1.0},
 }
 
-PRODUCTION_QUEUE_STYLES = {
-    "map": {"color": (*c.HUD_PANEL_BG, 200), "gradient_strength": 1.0},
-}
-
 # These entries match the category prefixes in production.SECTION_PANELS.
 PRODUCTION_PANEL_STYLES = {
     "other": {"color": (60, 40, 20), "gradient_strength": 0.0},

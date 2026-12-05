@@ -462,8 +462,6 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
 
     def refresh_ui(self):
         selected_records = self.map_screen.selected_unit_records()
-        if self.target_province is not None:
-            sidebar_info.prepare_unit_roster(self.map_screen, self.target_province)
         # Keep the command box no taller than its current roster requires.
         # Once the roster reaches the normal map-panel limit it uses the
         # existing scroll region exactly as before.
