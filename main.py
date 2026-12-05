@@ -591,7 +591,7 @@ class Controller:
 
             if self.show_fps:
                 fps_surface = self.fps_font.render(f"FPS: {int(self.clock.get_fps())}", True, (255, 255, 255))
-                self.screen.blit(fps_surface, fps_surface.get_rect(topright=(c.SCREEN_WIDTH - 10, 10)))
+                self.screen.blit(fps_surface, (c.SCREEN_WIDTH - 75, 10))
 
             pygame.display.flip()
             if startup_music_pending:
