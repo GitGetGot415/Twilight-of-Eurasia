@@ -256,7 +256,7 @@ def _load_provinces(context, raw_map_data, save_meta, disabled_units):
             world_state.raw_json_data, save_meta["provinces"])
 
     for k, v in world_state.raw_json_data.items():
-        color_tuple = tuple(map(int, k.strip("()").split(",")))
+        color_tuple = queries.province_color_from_key(k)
 
         v["owner"] = _province_owner(v)
         # Hours keep this in step with the owner (turn_processor.run_hour).
@@ -266,7 +266,7 @@ def _load_provinces(context, raw_map_data, save_meta, disabled_units):
         # Remove disabled units from provinces and transport cargo.
         queries.remove_units_of_families(v, disabled_units)
 
-        v["json_key"], v["map_color"] = k, color_tuple
+        v["map_color"] = color_tuple
 
         world_state.map_data[color_tuple] = v
         world_state.id_to_province[v["id"]] = v

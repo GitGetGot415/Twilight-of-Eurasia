@@ -20,6 +20,8 @@ from PIL import Image
 
 import data.constants as c
 from data.map.history_io import dump_save_text
+from data.queries.geometry import province_color_from_key
+from data.queries.saves import serialize_map_provinces
 from data.queries.states import get_victory_points
 
 # terrain.png paints each province in its terrain's color.
@@ -145,6 +147,8 @@ class MapFolder:
         self.path = os.path.abspath(path)
         self.meta = _read_json(os.path.join(self.path, "meta.json"))
         self.map_data = _read_json(os.path.join(self.path, "map_data.json"))
+        for key, province in self.map_data.items():
+            province["map_color"] = province_color_from_key(key)
         self.nations = self.meta["nation_data"]
         self.unit_library = _read_json(c.UNIT_DATA_PATH)
         self.building_library = _read_json(c.BUILDING_DATA_PATH)
@@ -550,16 +554,16 @@ class MapFolder:
         """A new empty province with the owner, terrain, cores and state of
         `like`. Returns its pixel index; paint it with paint_disc."""
         province_id = max(self.by_id) + 1
-        used = {tuple(p["map_color"]) for p in self.provinces.values()}
+        used = {p["map_color"] for p in self.provinces.values()}
         # Province colors spell the id, low byte first.
         while (province_id & 255, (province_id >> 8) & 255, province_id >> 16) in used:
             province_id += 1
-        color = [province_id & 255, (province_id >> 8) & 255, province_id >> 16]
-        key = f"({color[0]}, {color[1]}, {color[2]})"
+        color = (province_id & 255, (province_id >> 8) & 255, province_id >> 16)
+        key = str(color)
         record = {"id": province_id, "terrain": like["terrain"], "is_coastal": False, "center": like["center"],
                   "neighbors": [], "owner": like["owner"], "units": [], "building_queue": [],
                   "orders": [], "buildings": [], "cores": list(like["cores"]),
-                  "json_key": key, "map_color": color}
+                  "map_color": color}
         if like.get("state"):
             record["state"] = like["state"]
         index = self.next_index
@@ -609,7 +613,6 @@ class MapFolder:
                 if not len(xs):
                     removed.add(index)
                     new_neighbors[index] = set()
-                    changes += [(self.map_data, province["json_key"], DELETE), (self.provinces, index, DELETE)]
                     continue
                 new_neighbors[index] = self._area_neighbors(index, ys, xs)
                 changes.append((province, "center", [int(xs.mean()), int(ys.mean())]))
@@ -626,9 +629,16 @@ class MapFolder:
                 keep = [n for n in province["neighbors"] if self.index_of.get(n) not in touched]
                 added = [self.provinces[i]["id"] for i in sorted(touched - removed) if index in new_neighbors[i]]
                 changes.append((province, "neighbors", keep + added))
+            if removed:
+                changes.extend(self._province_removals(removed))
             self.apply(changes)
             self._update_coastal({self.provinces[i]["id"] for i in (touched | others) - removed
                                   if i in self.provinces})
+
+    def _province_removals(self, indices):
+        keys = {province["id"]: key for key, province in self.map_data.items()}
+        return [change for i in sorted(indices) for change in (
+            (self.map_data, keys[self.provinces[i]["id"]], DELETE), (self.provinces, i, DELETE))]
 
     def _area_neighbors(self, index, ys, xs):
         """Provinces sharing an edge with `index`, across the date line too
@@ -705,8 +715,7 @@ class MapFolder:
         empty = [i for i in self.provinces if not counts[i]]
         if empty:
             # Split provinces that were never painted.
-            self.apply([change for i in empty for change in
-                        ((self.map_data, self.provinces[i]["json_key"], DELETE), (self.provinces, i, DELETE))])
+            self.apply(self._province_removals(empty))
         if self.geometry_dirty:
             colors = np.zeros((self.next_index, 3), dtype=np.uint8)
             for i, province in self.provinces.items():
@@ -715,7 +724,7 @@ class MapFolder:
         if self.geometry_dirty or self.terrain_dirty:
             self._repaint_terrain()
         # Text mode matches the files the game writes.
-        for name, value in (("meta.json", self.meta), ("map_data.json", self.map_data)):
+        for name, value in (("meta.json", self.meta), ("map_data.json", serialize_map_provinces(self.map_data))):
             with open(os.path.join(path, name), "w", encoding="utf-8") as f:
                 f.write(dump_save_text(value))
         self.dirty = self.geometry_dirty = self.terrain_dirty = False

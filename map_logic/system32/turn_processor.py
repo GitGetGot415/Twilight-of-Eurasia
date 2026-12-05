@@ -210,9 +210,9 @@ def snapshot_history(context):
     
     # Use the shared save serializer so history and normal saves agree on the
     # province schema.
-    for data in world_state.map_data.values():
+    for key, data in world_state.raw_json_data.items():
         saved_province = queries.build_saved_province_data(data)
-        snapshot["provinces"][data["json_key"]] = copy_history_value(saved_province)
+        snapshot["provinces"][key] = copy_history_value(saved_province)
     world_state.history[turn_idx] = snapshot
 
 async def _resolve_day(context, new_turn):

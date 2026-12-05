@@ -76,6 +76,14 @@ def build_saved_province_data(data):
     }
 
 
+def serialize_map_provinces(provinces):
+    """Copy province records for disk. The object key carries the map color."""
+    return {
+        key: copy.deepcopy({field: value for field, value in data.items() if field not in ("map_color", "json_key")})
+        for key, data in provinces.items()
+    }
+
+
 def build_map_data_save(context):
     """Return a self-contained map snapshot with current province state.
 
@@ -83,11 +91,7 @@ def build_map_data_save(context):
     separate meta.json province overlay unnecessary while retaining the
     structural and unknown fields already attached to each live province.
     """
-    world_state = world_for(context)
-    return {
-        data["json_key"]: copy.deepcopy(data)
-        for data in world_state.map_data.values()
-    }
+    return serialize_map_provinces(world_for(context).raw_json_data)
 
 
 # These optional bookkeeping fields have empty defaults at their readers.
@@ -203,9 +207,8 @@ def build_save_dict(context, *, include_provinces=True, compact_nations=False):
     if world_state.default_focus_tree:
         save_dict["default_focus_tree"] = copy.deepcopy(world_state.default_focus_tree)
     if include_provinces:
-        save_dict["provinces"] = {}
-        for data in world_state.map_data.values():
-            save_dict["provinces"][data["json_key"]] = build_saved_province_data(data)
+        save_dict["provinces"] = {key: build_saved_province_data(data)
+                                  for key, data in world_state.raw_json_data.items()}
     if compact_nations:
         compact_save_nation_data(save_dict, world_state.map_data)
     return save_dict

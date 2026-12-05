@@ -9,6 +9,11 @@ _COUNTRY_GAP_REACH = 2
 _COUNTRY_GAP_AXES = ((1, 0), (0, 1), (1, 1), (1, -1))
 
 
+def province_color_from_key(key):
+    """Read the RGB tuple from a province's JSON object key."""
+    return tuple(map(int, key.strip("()").split(",")))
+
+
 def get_average_province_center(provinces, loop_map=False, map_width=None):
     """Return the geographic centre of provinces, including across a map seam."""
     centers = [province["center"] for province in provinces if province.get("center")]
