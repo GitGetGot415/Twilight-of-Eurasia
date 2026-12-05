@@ -38,10 +38,29 @@ class TimeHandler:
         self.month_index, day = divmod(day_of_year, DAYS_PER_MONTH)
         self.day = day + 1
 
+    def _format_date(self, date_index):
+        year, day_of_year = divmod(date_index, DAYS_PER_YEAR)
+        month_index, day = divmod(day_of_year, DAYS_PER_MONTH)
+        return f"{day + 1} {self.months[month_index]}, {year} AD"
+
+    def days_until_turn(self, turns, days_per_turn):
+        """Days from now until `turns` turn boundaries have completed."""
+        if turns <= 0:
+            return 0
+        days_per_turn = max(1, int(days_per_turn))
+        return turns * days_per_turn - (self._date_index() % days_per_turn)
+
+    def date_string_in_days(self, days):
+        """Calendar date string `days` days from the current date."""
+        return self._format_date(self._date_index() + max(0, int(days)))
+
+    def date_string_in_turns(self, turns, days_per_turn):
+        """Calendar date string when `turns` turn ticks have completed."""
+        return self.date_string_in_days(self.days_until_turn(turns, days_per_turn))
+
     def get_date_string(self):
         """Returns a formatted string for the UI."""
-        month_name = self.months[self.month_index]
-        return f"{self.day} {month_name}, {self.year} AD"
+        return self._format_date(self._date_index())
 
     def get_time_string(self):
         return f"{self.hour:02d}:00"

@@ -287,10 +287,16 @@ class UnitCommandControls:
         self._mark_draft_changed()
         self.refresh_ui()
 
+    def _completion_label(self, days):
+        tm = getattr(getattr(self.map_screen, "world", None), "time_manager", None)
+        if tm is not None:
+            return tm.date_string_in_days(days)
+        return f"{days} day{'s' if days != 1 else ''}"
+
     def upgrade_unit(self, index, target_type, province=None):
         name = queries.get_unit_display_name(target_type, self.unit_library)
         self._apply_maintenance(index, province, {"type": "UPGRADE", "target_type": target_type},
-                                lambda order: f"Upgrade to {name} ordered ({order['turns_left']} turn).")
+                                lambda order: f"Upgrade to {name} ordered ({self._completion_label(order['turns_left'])}).")
 
     def _apply_maintenance(self, index, province, order, feedback):
         province = province or self.target_province
@@ -318,12 +324,13 @@ class UnitCommandControls:
                 return
             unit_actions.apply_action(self.map_screen, unit["owner"], province, unit, {"type": "DISBAND", "turns_left": 1})
             self._mark_draft_changed()
-            self.map_screen.show_feedback(f"Disbanding {queries.get_unit_display_name(unit.get('type'), self.unit_library)} (1 turn)")
+            self.map_screen.show_feedback(
+                f"Disbanding {queries.get_unit_display_name(unit.get('type'), self.unit_library)} ({self._completion_label(1)})")
             self.refresh_ui()
 
     def convert_unit(self, index, province=None):
         self._apply_maintenance(index, province, {"type": "CONVERT", "to": unit_actions.AUTO_CONVERSION_TARGET},
-                                lambda order: f"Converting to {order['to']} ({order['turns_left']} turns)")
+                                lambda order: f"Converting to {order['to']} ({self._completion_label(order['turns_left'])})")
 
     def cancel_unit_order(self, index, province=None):
         province = province or self.target_province
@@ -512,14 +519,14 @@ class UnitCommandControls:
             return f"Move: {len(path)} {step_word} to P{path[-1]}"
 
         order_type = order.get("type", "")
-        turns = order.get("turns_left")
-        turn_suffix = f" | {turns}t" if turns is not None else ""
+        days = order.get("turns_left")
+        day_suffix = f" | {days}d" if days is not None else ""
         if order_type == "CONVERT":
-            return f"Convert to {order.get('to', '?')}{turn_suffix}"
+            return f"Convert to {order.get('to', '?')}{day_suffix}"
         if order_type == "UPGRADE":
-            return f"Upgrade to {queries.get_unit_display_name(order.get('target_type', '?'))}{turn_suffix}"
+            return f"Upgrade to {queries.get_unit_display_name(order.get('target_type', '?'))}{day_suffix}"
         if order_type == "DISBAND":
-            return f"Disbanding{turn_suffix}"
+            return f"Disbanding{day_suffix}"
         return order_type.title() if order_type else "Order queued"
 
     def _unit_row_rect(self, display_index):

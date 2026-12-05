@@ -184,22 +184,32 @@ class ResearchDetailsScreen(ModalScreen):
         pts_per_turn = queries.get_project_research_rate(base_points, map_screen.world.nation_data, subject, tech_key, level)
 
         base_time = (cost / pts_per_turn) if pts_per_turn > 0 else 0
-        time_txt = f"{max(1, int(base_time))} turns" if pts_per_turn > 0 else "normal research halted"
-        sharing_text = (f"; faction sharing +{int(faction_bonus * 100)}%"
-                        if faction_bonus else "")
-        self.cost_surface = fonts.get("heading2").render(
-            f"Research Cost: {queries.format_number(cost)} pts ({time_txt}{sharing_text})",
-            True, c.COLOR_GOLD_HIGHLIGHT)
+        time_manager = getattr(map_screen.world, "time_manager", None)
+        if pts_per_turn > 0:
+            base_turns = max(1, math.ceil(base_time))
+            base_days = (time_manager.days_until_turn(base_turns, days_per_turn)
+                         if time_manager is not None else base_turns * days_per_turn)
+            if time_manager is not None:
+                time_txt = f"{base_days} days, {time_manager.date_string_in_days(base_days)}"
+            else:
+                time_txt = f"{base_days} days"
+        else:
+            time_txt = "normal research halted"
+        sharing_text = (f"; +{int(faction_bonus * 100)}% sharing" if faction_bonus else "")
+        cost_line = fit_text(
+            f"Cost: {queries.format_number(cost)} pts ({time_txt}{sharing_text})",
+            fonts.get("heading2"), MODAL_WIDTH - MODAL_TEXT_X - MODAL_TEXT_RIGHT_MARGIN)
+        self.cost_surface = fonts.get("heading2").render(cost_line, True, c.COLOR_GOLD_HIGHLIGHT)
 
         # --- AHEAD OF TIME SIMULATION ---
         target_year = self.node.get("target_year", 1900)
         actual_turns = 0
         sim_year = queries.get_research_year(map_screen.world.nation_data, subject,
-                                             queries.get_exact_year(map_screen.world.time_manager))
+                                             queries.get_exact_year(time_manager))
         pts_accumulated = 0
         year_inc = days_per_turn / 360.0
 
-        # Simulate the research progress turn-by-turn using the central math query
+        # Simulate the research progress using the central math query
         while pts_per_turn > 0 and pts_accumulated < cost and actual_turns < MAX_RESEARCH_TURN_SIMULATION:
             mult = queries.get_research_multiplier(sim_year, target_year)
             pts_accumulated += (pts_per_turn * mult)
@@ -210,9 +220,16 @@ class ResearchDetailsScreen(ModalScreen):
         if pts_per_turn <= 0:
             warning = "Normal research is halted at full Authoritarian."
         elif pts_accumulated < cost:
-            warning = f"Estimated Actual Time: >{MAX_RESEARCH_TURN_SIMULATION} turns"
+            max_days = (time_manager.days_until_turn(MAX_RESEARCH_TURN_SIMULATION, days_per_turn)
+                        if time_manager is not None else MAX_RESEARCH_TURN_SIMULATION * days_per_turn)
+            warning = f"Estimated Actual Time: >{max_days} days"
         elif actual_turns > base_time:
-            warning = f"Ahead of Time Penalty! Estimated Actual Time: ~{actual_turns} turns"
+            actual_days = (time_manager.days_until_turn(actual_turns, days_per_turn)
+                           if time_manager is not None else actual_turns * days_per_turn)
+            if time_manager is not None:
+                warning = f"Ahead of Time Penalty! Est. {actual_days} days ({time_manager.date_string_in_days(actual_days)})"
+            else:
+                warning = f"Ahead of Time Penalty! Estimated Actual Time: ~{actual_days} days"
         self.warning_surface = fonts.get("normal").render(warning, True, (255, 100, 100)) if warning else None
         self.warning_icon_size = max(16, fonts.get("normal").get_height())
         self.warning_icon = ui_elements.scale_icon(ICON_WARNING, self.warning_icon_size) if warning else None
@@ -649,8 +666,9 @@ class Research_Screen(DockedPanelScreen):
         else:
             days = queries.get_days_per_turn(self.map_screen.world.scenario_settings)
             points = queries.get_unmodified_research_points(days)
+            daily_points = points / max(1, days)
             self.header_output_surface = fonts.get("normal").render(
-                f"{points:,.2f} pts/turn", True, (0, 255, 255))
+                f"{daily_points:,.2f} pts/day", True, (0, 255, 255))
             close_left = self.panel_rect.right - PANEL_PAD - dock.CLOSE_SIZE[0]
             self.header_output_rect = self.header_output_surface.get_rect(
                 midright=(close_left - HEADER_OUTPUT_GAP, dock.TAB_Y + dock.CLOSE_SIZE[1] // 2))

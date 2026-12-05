@@ -547,7 +547,11 @@ class Create_Puppet_Screen(MapOverlayScreen):
             self.refresh_ui()
             return
         country.setdefault("release_puppet_queue", [])[:] = canonical
-        self.map_screen.show_feedback("Release queued (1 turn).")
+        world = self.map_screen.world
+        tm = getattr(world, "time_manager", None)
+        days_per_turn = queries.get_days_per_turn(getattr(world, "scenario_settings", {}))
+        when = tm.date_string_in_turns(1, days_per_turn) if tm is not None else f"{days_per_turn} days"
+        self.map_screen.show_feedback(f"Release queued ({when}).")
         self.refresh_ui()
 
     def cancel_queue(self, subject):

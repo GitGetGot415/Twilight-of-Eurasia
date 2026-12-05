@@ -83,10 +83,17 @@ class CountrySummary:
         # The rest only show when there is something to list.
         wargoals = nation_data.get(self.country_id, {}).get("wargoals", {})
         truces = queries.get_active_truces(self.country_id, nation_data)
+        tm = getattr(world, "time_manager", None)
+        days_per_turn = queries.get_days_per_turn(getattr(world, "scenario_settings", {}))
+        truce_notes = {
+            other: (f"until {tm.date_string_in_turns(turns, days_per_turn)}"
+                    if tm is not None else f"{turns * days_per_turn} days")
+            for other, turns in truces.items()
+        }
         for label, countries, notes in (
                 ("War goals against: ", list(wargoals),
                  {target: "justified" if days <= 0 else f"{days} days left" for target, days in wargoals.items()}),
-                ("Truce with: ", list(truces), {other: f"{turns} turns" for other, turns in truces.items()}),
+                ("Truce with: ", list(truces), truce_notes),
                 ("Guaranteeing: ", guarantees.guaranteed_targets(self.country_id, nation_data), None),
                 ("Guaranteed by: ", guarantees.guarantors_of(self.country_id, nation_data), None),
                 ("Grants passage to: ", queries.get_military_access_granted_by(self.country_id, nation_data), None),

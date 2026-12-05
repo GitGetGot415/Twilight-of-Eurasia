@@ -43,7 +43,7 @@ def node_status(tree, progress, node_id, *, world=None, country_id=None):
     if node_id == active:
         return "active", "Focus in progress."
     if node_id == queued:
-        return "queued", "Focus selected for this turn."
+        return "queued", "Focus queued."
     chosen = completed | ({active} if active else set())
     if chosen:
         for other_id in exclusive_nodes(tree, node_id):

@@ -39,18 +39,22 @@ TEMPORARY_RELATION_FACTORS = {
 }
 
 
-def _relation_factor_text(kind, detail):
+def _relation_factor_text(kind, detail, map_screen=None):
     if kind == "disputes":
         return f"Disputed provinces ({detail})"
     if kind == "temporary":
         name, entry = detail
         label = TEMPORARY_RELATION_FACTORS.get(name, "Other opinion modifier")
         decay, turns = queries.modifier_decay(entry), queries.modifier_turns(entry)
+        world = getattr(map_screen, "world", None)
+        tm = getattr(world, "time_manager", None)
+        days_per_turn = queries.get_days_per_turn(getattr(world, "scenario_settings", {}))
         timing = []
         if decay:
-            timing.append(f"fades {decay}/turn")
+            timing.append(f"fades {decay}/{days_per_turn}d")
         if turns is not None:
-            timing.append(f"{turns} turns left")
+            timing.append(f"until {tm.date_string_in_turns(turns, days_per_turn)}"
+                          if tm is not None else f"{turns * days_per_turn} days left")
         return f"{label} ({', '.join(timing)})" if timing else label
     return RELATION_FACTORS[kind]
 
@@ -78,7 +82,8 @@ def prepare_relation_indicators(map_screen):
     titles = (f"{owner_name}'s opinion of you", f"Your opinion of {owner_name}")
     opinions = []
     for title, factors in zip(titles, (their_factors, your_factors)):
-        lines = tuple((_relation_factor_text(kind, detail), value) for kind, value, detail in factors if value)
+        lines = tuple((_relation_factor_text(kind, detail, map_screen), value)
+                      for kind, value, detail in factors if value)
         opinions.append((title, sum(value for _, value in lines), lines))
     map_screen._relation_indicator_cache = key, tuple(opinions)
 
@@ -282,9 +287,14 @@ def draw_diplomatic_info(map_screen, surface, owner, dip_rect, *, summary=None):
             if truces:
                 surface.blit(map_screen.small_font.render("Truce With:", True, (200, 200, 100)), (dip_rect.x + 10, y_offset))
                 y_offset += 20
+                tm = getattr(map_screen.world, "time_manager", None)
+                days_per_turn = queries.get_days_per_turn(getattr(map_screen.world, "scenario_settings", {}))
                 for t, turns_left in truces.items():
                     t_disp = map_screen.world.nation_data.get(t, {}).get("name", t)
-                    surface.blit(map_screen.small_font.render(f" - {t_disp} ({turns_left} turns)", True, c.UI_TEXT_LIGHT), (dip_rect.x + 10, y_offset))
+                    truce_time = (f"until {tm.date_string_in_turns(turns_left, days_per_turn)}"
+                                  if tm is not None else f"{turns_left * days_per_turn} days")
+                    surface.blit(map_screen.small_font.render(f" - {t_disp} ({truce_time})", True, c.UI_TEXT_LIGHT),
+                                 (dip_rect.x + 10, y_offset))
                     y_offset += 20
 
             # --- MILITARY ACCESS, BOTH WAYS ---

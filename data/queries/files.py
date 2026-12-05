@@ -40,8 +40,6 @@ def read_saved_content_summary(directory):
         if all(isinstance(value, int) for value in (day, month, year)) and 0 <= month < 12:
             result["date_label"] = f"{day}/{month + 1}/{year}"
             details.append(f"Game date: {result['date_label']} (day/month/year)")
-        if isinstance(date.get("total_turns"), int):
-            details.append(f"Turn: {date['total_turns']}")
     country = meta.get("player_country")
     if country and country != "None":
         if country == "Spectator":

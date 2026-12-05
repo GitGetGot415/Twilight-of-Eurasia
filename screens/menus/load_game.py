@@ -98,14 +98,14 @@ class Load_Game(ContentBrowserScreen):
             items = []
             for t in turns:
                 date_str = turn_dates[str(t)]
-                label = f"Turn {t}: {date_str}"
+                label = date_str if date_str not in turn_by_label else f"{date_str} ({t})"
                 items.append(label)
                 turn_by_label[label] = t
 
             def on_select(label):
                 self.load_specific_save(folder_name, history_turn=turn_by_label[label])
 
-            pickers.open_listbox_selector(self, f"History: {folder_name}", "Select a past turn to load:",
+            pickers.open_listbox_selector(self, f"History: {folder_name}", "Select a past date to load:",
                                           items, on_select)
 
         screen_runner.run_loading(LoadingSteps(read_dates(), 1), "Loading History...", on_done=show_turns)

@@ -459,7 +459,7 @@ def layout_country_action_buttons(map_screen):
         button.click_guard = lambda r=rect: r.collidepoint(pygame.mouse.get_pos())
 
 
-def _action_label(nation_data, player, owner, action, allowed):
+def _action_label(nation_data, player, owner, action, allowed, *, time_manager=None, days_per_turn=c.DEFAULT_DAYS_PER_TURN):
     """The text of a foreign-country button showing this action."""
     record = nation_data[player]
     if action == "CANCEL_JUSTIFICATION":
@@ -467,7 +467,9 @@ def _action_label(nation_data, player, owner, action, allowed):
     if action == "WAR_DECLARATION":
         truce = record.get("truces", {}).get(owner, 0)
         if not allowed and truce > 0:
-            return f"Truce Active ({truce} turns)"
+            if time_manager is not None:
+                return f"Truce until {time_manager.date_string_in_turns(truce, days_per_turn)}"
+            return f"Truce Active ({truce * days_per_turn} days)"
         if record.get("master") == owner:
             return "Independence War"
     return diplomacy_actions.ACTIONS[action].label
@@ -487,6 +489,8 @@ def _foreign_rows(map_screen, owner):
     """{button attr: (action, allowed, label, response, reason)} for the selected country."""
     world = map_screen.world
     player = map_screen.session.player_country
+    time_manager = getattr(world, "time_manager", None)
+    days_per_turn = queries.get_days_per_turn(getattr(world, "scenario_settings", {}))
     at_war = queries.are_at_war(player, owner, world.nation_data)
     rows = {}
     for attr, _color, candidates, fallback in FOREIGN_ROWS:
@@ -496,11 +500,13 @@ def _foreign_rows(map_screen, owner):
                        if not diplomacy_actions.check(map_screen, player, owner, action)), None)
         if action is not None:
             response, reason = _forecast(map_screen, owner, action)
-            rows[attr] = (action, True, _action_label(world.nation_data, player, owner, action, True),
+            rows[attr] = (action, True, _action_label(world.nation_data, player, owner, action, True,
+                                                      time_manager=time_manager, days_per_turn=days_per_turn),
                           response, reason)
         elif fallback is not None:
             reason = diplomacy_actions.check(map_screen, player, owner, fallback)
-            rows[attr] = (fallback, False, _action_label(world.nation_data, player, owner, fallback, False),
+            rows[attr] = (fallback, False, _action_label(world.nation_data, player, owner, fallback, False,
+                                                        time_manager=time_manager, days_per_turn=days_per_turn),
                           "NO", reason)
     return rows
 
