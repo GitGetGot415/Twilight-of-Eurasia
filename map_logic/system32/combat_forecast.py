@@ -17,10 +17,10 @@ def simulate_battle(battle, nation_data, max_days=100):
     retreat or call off its attack (hour_processor); organization does not come
     back during the forecast. The front lines are picked again every day.
 
-    Returns {"winner_side", "winner_nation", "turns"}: the index in battle.sides
-    of the side left standing, the nation of that side with the most health
-    left, and the days until then. All three are None when the fight stalls or
-    outlasts max_days. winner_side is also None when neither side is left.
+    Returns the winning side and nation, the days until then, and the fraction
+    of the winning side's starting organization still left. The winner and its
+    organization fraction are None when neither side is left. All fields are
+    None when the fight stalls or outlasts max_days.
     """
     sides = [[dict(unit) for unit in side.front + side.reserve] for side in battle.sides]
     province = battle.province
@@ -32,7 +32,14 @@ def simulate_battle(battle, nation_data, max_days=100):
         if len(live) < 2:
             winner = live[0] if live else None
             ranked = queries.rank_combat_nations_by_health(sides[winner]) if winner is not None else []
-            return {"winner_side": winner, "winner_nation": ranked[0] if ranked else None, "turns": day}
+            org_fraction = None
+            if winner is not None:
+                side = battle.sides[winner]
+                starting_org = sum(unit.get("org", MAX_ORG) for unit in side.front + side.reserve)
+                remaining_org = sum(unit.get("org", MAX_ORG) for unit in sides[winner])
+                org_fraction = remaining_org / starting_org if starting_org > 0 else 0.0
+            return {"winner_side": winner, "winner_nation": ranked[0] if ranked else None,
+                    "turns": day, "winner_org_fraction": org_fraction}
 
         current = combat_rules.Battle(province, battle.width, battle.directions,
                                       tuple(combat_rules.make_side(side, battle.width) for side in sides))
@@ -43,4 +50,4 @@ def simulate_battle(battle, nation_data, max_days=100):
             combat_processor.apply_group_damage(total_attack, targets, nation_data=nation_data)
         if sum(unit.get("health", 0) for side in sides for unit in side) >= health_before:
             break
-    return {"winner_side": None, "winner_nation": None, "turns": None}
+    return {"winner_side": None, "winner_nation": None, "turns": None, "winner_org_fraction": None}

@@ -43,8 +43,11 @@ ROW_INSET = 7
 STAT_W = 44
 BAR_GAP = 4
 COL_GAP = 12
-BANNER_H = 60
-SIDE_HEADER_H = 66
+TERRAIN_IMAGE_H = 54
+BATTLE_HEADER_H = 106
+ROSTER_HEADER_H = 42
+PORTRAIT_SIZE = 54
+COMMAND_FLAG_SIZE = (30, 20)
 SCROLLBAR_W = 12
 UNIT_ICON_SIZE = (24, 18)
 
@@ -55,22 +58,31 @@ LINE_COLOR = (92, 96, 98)
 ORG_COLOR = (110, 192, 136)
 HEALTH_COLOR = (227, 171, 87)
 BAR_TRACK_COLOR = (18, 20, 21)
-
-
-# The embedded inspector sits close under its title to leave room for the rosters.
-EMBEDDED_TITLE_Y_OFFSET = 8
+SIDE_COLORS = ((108, 156, 178), (175, 111, 83))
+NEUTRAL_COLOR = (84, 87, 90)
 
 
 @lru_cache(maxsize=16)
-def _terrain_banner(terrain, size):
+def _terrain_image(terrain, max_width):
     image = ui_bars.get_ui_image(f"{terrain}.png", directory=sidebar_info.TERRAINS_DIR)
-    banner = pygame.Surface(size)
-    banner.fill(RESERVE_COLOR)
-    scale = max(size[0] / image.get_width(), size[1] / image.get_height())
-    image = pygame.transform.smoothscale_by(image, scale)
-    image.set_alpha(104)
-    banner.blit(image, image.get_rect(center=banner.get_rect().center))
-    return banner
+    height = max(1, min(TERRAIN_IMAGE_H, image.get_height(),
+                        max_width * image.get_height() // image.get_width()))
+    width = max(1, image.get_width() * height // image.get_height())
+    return pygame.transform.smoothscale(image, (width, height))
+
+
+def _side_commanders(side, nation_data):
+    """List assigned commanders by their army's frontline contribution."""
+    commanders = []
+    for nation in side.nations:
+        units = [unit for unit in side.front if queries.get_unit_combat_owner(unit) == nation]
+        generals = queries.get_generals(nation, nation_data)
+        for army, members in queries.group_units_by_army(units, nation_data):
+            general_id = army.get("general_id") if army else None
+            name = generals.get(general_id)
+            if name:
+                commanders.append((nation, general_id, name, army["name"], len(members)))
+    return sorted(commanders, key=lambda entry: (-entry[4], entry[0], entry[2].casefold()))
 
 
 def _hourly_losses(battle, nation_data):
@@ -124,10 +136,9 @@ class Battle_Screen(ModalScreen):
         self.origin_screen = origin_screen or map_screen
         self.embedded = embedded_rect is not None
         panel_size = embedded_rect.size if embedded_rect is not None else None
-        super().__init__(map_screen, self.get_panel_title(), panel_size=panel_size)
+        super().__init__(map_screen, None, panel_size=panel_size)
         if embedded_rect is not None:
             self.panel_rect = pygame.Rect(embedded_rect)
-            self.TITLE_Y_OFFSET = EMBEDDED_TITLE_Y_OFFSET
         self.refresh_ui()
 
     # ------------------------------------------------------------------ #
@@ -241,14 +252,16 @@ class Battle_Screen(ModalScreen):
 
     def _layout(self):
         panel = self.panel_rect
-        self.banner_rect = pygame.Rect(
-            panel.x + self.PAD, panel.y + 40, max(1, panel.width - 2 * self.PAD), BANNER_H)
-        top = self.banner_rect.bottom + SIDE_HEADER_H
+        self.terrain_rect = pygame.Rect(
+            panel.x + self.PAD, panel.y + 10, max(1, panel.width - 2 * self.PAD), TERRAIN_IMAGE_H)
+        self.header_rect = pygame.Rect(
+            self.terrain_rect.x, self.terrain_rect.bottom + 28, self.terrain_rect.width, BATTLE_HEADER_H)
+        top = self.header_rect.bottom + ROSTER_HEADER_H
         self.footer_top = panel.bottom - 58
-        width = max(1, (self.banner_rect.width - COL_GAP) // 2)
+        width = max(1, (self.header_rect.width - COL_GAP) // 2)
         height = max(1, self.footer_top - 8 - top)
         self.regions = {
-            pane: pygame.Rect(self.banner_rect.x + index * (width + COL_GAP), top, width, height)
+            pane: pygame.Rect(self.header_rect.x + index * (width + COL_GAP), top, width, height)
             for index, pane in enumerate(UNIT_PANES)
         }
 
@@ -267,6 +280,7 @@ class Battle_Screen(ModalScreen):
         self._layout()
         self.elements = []
         self.row_paint = {}
+        self.header_tooltips = []
         self._build_footer()
         if self.battle is None:
             return
@@ -274,6 +288,7 @@ class Battle_Screen(ModalScreen):
         nation_data = self.map_screen.world.nation_data
         self.outcome = combat_forecast.simulate_battle(self.battle, nation_data)
         self.losses = _hourly_losses(self.battle, nation_data)
+        self._prepare_battle_header(nation_data)
         for side, pane in zip(self.near_far(), UNIT_PANES):
             self._build_rows(pane, side)
 
@@ -328,74 +343,177 @@ class Battle_Screen(ModalScreen):
             surface.blit(text, text.get_rect(midright=(stats_right - offset, size[1] // 2)))
         return surface
 
-    def _paint_banner(self, surface):
-        rect = self.banner_rect
-        terrain = self.province.get("terrain") or "Unknown"
-        art_key = terrain.replace(" ", "_").title()
-        surface.blit(_terrain_banner(art_key, rect.size), rect)
-        pygame.draw.rect(surface, LINE_COLOR, rect, 1)
-        terrain_label = terrain.replace("_", " ").title()
-        if self.battle.width is None:
-            summary = f"{terrain_label}  ·  Sea battle"
-        else:
-            directions = self.battle.directions
-            direction_label = "direction" if directions == 1 else "directions"
-            summary = f"{terrain_label}  ·  Width {self.battle.width}  ·  {directions} {direction_label}"
-        self._center_banner_text(surface, summary, rect.y + 9, c.UI_TEXT_BRIGHT)
+    def _prepare_battle_header(self, nation_data):
+        header = self.header_rect
+        wing_width = max(1, min(174, header.width * 28 // 100))
+        self.command_cards = []
+        for index, side in enumerate(self.near_far()):
+            x = header.left if index == 0 else header.right - wing_width
+            rect = pygame.Rect(x, header.y, wing_width, header.height)
+            commanders = _side_commanders(side, nation_data)
+            general = commanders[0] if commanders else None
+            nation = (general[0] if general else
+                      max(side.nations, key=lambda nation: sum(
+                          queries.get_unit_combat_owner(unit) == nation for unit in side.front)))
+            country = queries.get_country_display_name(nation, nation_data)
+            role = self.side_label(side)
+            allies = [queries.get_country_display_name(ally, nation_data)
+                      for ally in side.nations if ally != nation]
+            lines = [country]
+            if general:
+                lines.extend(f"{name} · {army} · {count} front"
+                             for _nation, _id, name, army, count in commanders[:4])
+                if len(commanders) > 4:
+                    lines.append(f"+{len(commanders) - 4} commanders")
+            if allies:
+                lines.append(", ".join(allies[:4]) + (f" +{len(allies) - 4}" if len(allies) > 4 else ""))
+            self.header_tooltips.append((rect, lines))
+            self.command_cards.append((rect, nation, country, role, general, len(allies)))
 
-        winner_index = self.outcome.get("winner_side")
-        outlook = "No clear winner"
-        if winner_index is not None:
-            winner = self.outcome.get("winner_nation") or self.battle.sides[winner_index].nations[0]
-            name = queries.get_country_display_name(winner, self.map_screen.world.nation_data)
-            outlook = f"{name} favored"
-            days = self.outcome.get("turns")
+        center_width = max(1, header.width - 2 * wing_width - 2 * COL_GAP)
+        self.center_rect = pygame.Rect(header.centerx - center_width // 2,
+                                      header.y, center_width, header.height)
+        bar_width = min(304, center_width)
+        self.forecast_rect = pygame.Rect(header.centerx - bar_width // 2, header.y + 12, bar_width, 16)
+        self.forecast_label = "No clear winner"
+        self.forecast_share = None
+        lines = ["Projection unresolved"]
+        winner = self.outcome["winner_side"]
+        if winner is not None:
+            winning_side = self.battle.sides[winner]
+            nation = self.outcome["winner_nation"] or winning_side.nations[0]
+            name = queries.get_country_display_name(nation, nation_data)
+            days = self.outcome["turns"]
+            self.forecast_label = f"{name} favored"
             if days:
-                outlook += "  ·  ~1 day" if days == 1 else f"  ·  ~{days} days"
-        self._center_banner_text(surface, outlook, rect.y + 32, c.UI_TEXT_LIGHT)
+                self.forecast_label += " · ~1 day" if days == 1 else f" · ~{days} days"
+            remaining = max(0.0, min(1.0, self.outcome["winner_org_fraction"]))
+            self.forecast_share = (1 + remaining if winning_side is self.near_far()[0]
+                                   else 1 - remaining) / 2
+            lines = [self.forecast_label, f"{remaining:.1%} of winner's starting ORG left"]
+        self.header_tooltips.append((self.forecast_rect, lines))
 
-    def _center_banner_text(self, surface, text, y, color):
-        font = fonts.get("small")
-        label = font.render(fit_text(text, font, self.banner_rect.width - 16), True, color)
-        surface.blit(label, label.get_rect(midtop=(self.banner_rect.centerx, y)))
+        width = self.battle.width
+        badge_w = 50 if width is not None else 86
+        self.width_badge = pygame.Rect(header.centerx - badge_w // 2, header.y + 55, badge_w, 29)
+        self.width_label = "Sea battle" if width is None else str(width)
+        self.direction_label = ""
+        if width is not None:
+            directions = self.battle.directions
+            self.direction_label = f"{directions} direction{'s' if directions != 1 else ''}"
+            base = combat_rules.combat_width_for_terrain(self.province.get("terrain"))
+            self.header_tooltips.append((self.width_badge.union(
+                pygame.Rect(self.center_rect.x, self.width_badge.bottom, center_width, 18)),
+                [f"Combat width {width} per side", f"{base} base + {width - base} from attack directions"]))
+        else:
+            self.header_tooltips.append((self.width_badge, ["All ships and convoys can engage"]))
+
+    def _paint_battle_header(self, surface):
+        terrain = self.province.get("terrain") or "Unknown"
+        image = _terrain_image(terrain.replace(" ", "_").title(), self.terrain_rect.width)
+        picture = image.get_rect(center=self.terrain_rect.center)
+        surface.blit(image, picture)
+        pygame.draw.rect(surface, LINE_COLOR, picture.inflate(2, 2), 1)
+        terrain_label = terrain.replace("_", " ").title()
+        header = self.header_rect
+        self._center_text(surface, f"{terrain_label} · Province {self.province['id']}",
+                          header.centerx, self.terrain_rect.bottom + 6, header.width, "small")
+
+        for index, (rect, nation, country, role, general, allies) in enumerate(self.command_cards):
+            self._paint_command_card(surface, rect, nation, country, role, general, allies, index)
+
+        bar = self.forecast_rect
+        pygame.draw.rect(surface, BAR_TRACK_COLOR, bar)
+        fill = bar.inflate(-4, -4)
+        pygame.draw.rect(surface, NEUTRAL_COLOR, fill)
+        split = fill.centerx
+        if self.forecast_share is not None:
+            split = fill.left + round(fill.width * self.forecast_share)
+            pygame.draw.rect(surface, SIDE_COLORS[0], (fill.left, fill.top, split - fill.left, fill.height))
+            pygame.draw.rect(surface, SIDE_COLORS[1], (split, fill.top, fill.right - split, fill.height))
+        pygame.draw.rect(surface, LINE_COLOR, bar, 1)
+        divider = min(fill.right - 1, split)
+        pygame.draw.line(surface, c.UI_TEXT_BRIGHT, (divider, fill.top), (divider, fill.bottom - 1))
+        self._center_text(surface, self.forecast_label, header.centerx, bar.bottom + 5,
+                          self.center_rect.width, "tiny")
+
+        badge = self.width_badge
+        pygame.draw.rect(surface, SECTION_COLOR, badge, border_radius=5)
+        pygame.draw.rect(surface, LINE_COLOR, badge, 1, border_radius=5)
+        self._center_text(surface, self.width_label, badge.centerx, badge.y + 5, badge.width - 6, "small")
+        if self.direction_label:
+            self._center_text(surface, self.direction_label, badge.centerx, badge.bottom + 4,
+                              self.center_rect.width, "tiny")
+
+    def _paint_command_card(self, surface, rect, nation, country, role, general, allies, index):
+        pygame.draw.rect(surface, RESERVE_COLOR, rect)
+        pygame.draw.rect(surface, LINE_COLOR, rect, 1)
+        color = SIDE_COLORS[index]
+        pygame.draw.line(surface, color, (rect.left + 1, rect.top + 1), (rect.right - 2, rect.top + 1), 2)
+        portrait_rect = pygame.Rect(rect.left + 8, rect.y + 8, PORTRAIT_SIZE, PORTRAIT_SIZE)
+        if index == 1:
+            portrait_rect.right = rect.right - 8
+
+        nation_data = self.map_screen.world.nation_data
+        if general:
+            name = general[2]
+            portrait_data = queries.get_general_portrait(nation, general[1], nation_data)
+            pygame.draw.rect(surface, SECTION_COLOR, portrait_rect)
+            if portrait_data:
+                portrait = queries.decode_b64_to_surf(portrait_data, portrait_rect.size, is_portrait=True)
+                surface.blit(portrait, portrait_rect)
+            else:
+                initials = "".join(word[0] for word in name.split()[:2]).upper()
+                label = fonts.get("heading2").render(initials, True, c.UI_TEXT_BRIGHT)
+                surface.blit(label, label.get_rect(center=portrait_rect.center))
+            pygame.draw.rect(surface, color, portrait_rect, 1)
+            flag_w, flag_h = COMMAND_FLAG_SIZE
+            flag_x = portrait_rect.right + 7 if index == 0 else portrait_rect.left - flag_w - 7
+            flag_y = portrait_rect.y + 3
+            role_label = f"{country} · {role}" if role else country
+        else:
+            name = country
+            flag_w, flag_h = 48, 32
+            flag_x = portrait_rect.centerx - flag_w // 2
+            flag_y = portrait_rect.centery - flag_h // 2
+            role_label = role
+
+        flag_icons.draw_flag(surface, nation, nation_data, flag_x, flag_y, (flag_w, flag_h))
+        if allies:
+            self._center_text(surface, f"+{allies}", flag_x + flag_w // 2, flag_y + flag_h + 2, flag_w, "tiny")
+
+        for text, y, preset, text_color in (
+            (name, portrait_rect.bottom + 5, "small", c.UI_TEXT_BRIGHT),
+            (role_label, portrait_rect.bottom + 24, "tiny", c.UI_TEXT_LIGHT),
+        ):
+            font = fonts.get(preset)
+            label = font.render(fit_text(text, font, rect.width - 16), True, text_color)
+            pos = (rect.left + 8, y) if index == 0 else (rect.right - 8 - label.get_width(), y)
+            surface.blit(label, pos)
+
+    @staticmethod
+    def _center_text(surface, text, x, y, width, preset):
+        font = fonts.get(preset)
+        label = font.render(fit_text(text, font, width), True, c.UI_TEXT_BRIGHT)
+        surface.blit(label, label.get_rect(midtop=(x, y)))
 
     def _paint_side_heading(self, surface, rect, side):
         font = fonts.get("tiny")
         x = rect.x + ROW_INSET
-        y = rect.y - SIDE_HEADER_H
-        role = self.side_label(side)
-        role_text = font.render(role, True, c.UI_TEXT_BRIGHT)
-        role_rect = role_text.get_rect(topright=(rect.right - ROW_INSET, y + 5))
-        surface.blit(role_text, role_rect)
-
-        nation_data = self.map_screen.world.nation_data
-        flag_width = flag_icons.ROW_FLAG_SIZE[0] + 6
-        available = role_rect.left - x - 6
-        max_flags = max(1, available // flag_width)
-        if len(side.nations) > max_flags:
-            max_flags = max(1, (available - font.size(f"+{len(side.nations)}")[0]) // flag_width)
-        for nation in side.nations[:max_flags]:
-            x = flag_icons.draw_flag_centered(surface, nation, nation_data, x, y, 24)
-        if len(side.nations) > max_flags:
-            self.label(surface, f"+{len(side.nations) - max_flags}", (x, y + 5), preset="tiny")
-        elif len(side.nations) == 1:
-            name = queries.get_country_display_name(side.nations[0], nation_data)
-            self.label(surface, fit_text(name, font, role_rect.left - x - 6), (x, y + 5),
-                       c.UI_TEXT_LIGHT, "tiny")
-
         health = sum(self.losses[id(unit)]["health"] for unit in side.front)
         org = sum(self.losses[id(unit)]["org"] for unit in side.front)
-        x = rect.x + ROW_INSET
         summary = f"Est. / h    HP −{health:.1f}    ORG −{org:.1f}"
         self.label(surface, fit_text(summary, font, rect.width - 2 * ROW_INSET),
-                   (x, y + 26), c.UI_TEXT_LIGHT, "tiny")
+                   (x, rect.y - 38), c.UI_TEXT_LIGHT, "tiny")
 
         header = pygame.Rect(rect.x, rect.y - 20, rect.width - SCROLLBAR_W - 3, 18)
         pygame.draw.rect(surface, SECTION_COLOR, header)
         count = str(len(side.front))
         if self.battle.width is not None:
             count += f" / {self.battle.width}"
-        self.label(surface, f"Front {count}", (x, header.y + 2), preset="tiny")
+        roster = f"Front {count}  ·  {len(side.reserve)} reserve"
+        label = fit_text(roster, font, header.width - 2 * STAT_W - 2 * ROW_INSET)
+        self.label(surface, label, (x, header.y + 2), preset="tiny")
         for offset, label in ((STAT_W, "ATK"), (0, "DEF")):
             text = font.render(label, True, c.UI_TEXT_DIM)
             surface.blit(text, text.get_rect(midright=(header.right - ROW_INSET - offset, header.centery)))
@@ -418,14 +536,16 @@ class Battle_Screen(ModalScreen):
     def draw_body(self, surface):
         if self.battle is None:
             message = "No active battle" if self.visible else "Hidden by fog of war"
-            self.label(surface, message, self.banner_rect.topleft)
+            rect = self.terrain_rect
+            self._center_text(surface, self.get_panel_title(), rect.centerx, rect.y, rect.width, "small")
+            self._center_text(surface, message, rect.centerx, rect.y + 24, rect.width, "tiny")
             return
 
-        self._paint_banner(surface)
+        self._paint_battle_header(surface)
         for side, pane in zip(self.near_far(), UNIT_PANES):
             self._paint_side_heading(surface, self.regions[pane], side)
 
-        x = self.banner_rect.x + (166 if not self.embedded else 0)
+        x = self.header_rect.x + (166 if not self.embedded else 0)
         y = self.footer_top + 14
         for label, color in (("ORG", ORG_COLOR), ("HP", HEALTH_COLOR)):
             pygame.draw.rect(surface, color, (x, y + 5, 12, 4))
@@ -438,7 +558,7 @@ class Battle_Screen(ModalScreen):
             self.draw(surface)
             return
 
-        ui_bars.draw_screen_panel(surface, self, self.get_panel_title())
+        ui_bars.draw_screen_panel(surface, self, self.title)
         self.draw_body(surface)
         self.draw_elements(surface)
         self.draw_foreground(surface)
@@ -456,6 +576,11 @@ class Battle_Screen(ModalScreen):
                                 if unit is not None and row_rect.collidepoint(pointer)), None)
         if hovered is not None:
             self._draw_unit_tooltip(surface, hovered, pointer)
+            return
+        for rect, lines in self.header_tooltips:
+            if rect.collidepoint(pointer):
+                self._draw_tooltip(surface, lines, pointer)
+                break
 
     def _draw_unit_tooltip(self, surface, unit, pointer):
         row = self.combat_row_data[id(unit)]
@@ -477,6 +602,10 @@ class Battle_Screen(ModalScreen):
                 f"Incoming {loss['incoming']:.1f}    Blocked {loss['blocked']:.1f}",
                 f"HP −{loss['health']:.1f}    ORG −{loss['org']:.1f}",
             ))
+        self._draw_tooltip(surface, lines, pointer)
+
+    @staticmethod
+    def _draw_tooltip(surface, lines, pointer):
         font = fonts.get("tiny")
         tooltip.draw_text_tooltip(surface, [
             font.render(line, True, c.UI_TEXT_BRIGHT)
