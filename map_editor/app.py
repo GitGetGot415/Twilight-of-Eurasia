@@ -132,19 +132,26 @@ class EditorApp:
         for name, var in self.overlays.items():
             ttk.Checkbutton(toolbar, text=name, variable=var).pack(side="left", padx=(4, 0))
 
-        toolbar = ttk.Frame(self.body, padding=(6, 4))
-        toolbar.pack(side="top", fill="x")
-        ttk.Label(toolbar, text="Country").pack(side="left")
-        self.country_box = ChoiceBox(toolbar, textvariable=self.brush_country, width=22)
-        self.country_box.pack(side="left", padx=(4, 8))
-        ttk.Label(toolbar, text="Terrain").pack(side="left")
-        self.terrain_box = ChoiceBox(toolbar, textvariable=self.brush_terrain, width=12,
-                                     values=list(TERRAIN_COLORS))
-        self.terrain_box.pack(side="left", padx=(4, 8))
-        ttk.Label(toolbar, text="State").pack(side="left")
-        # Free: a name that is no state yet makes a new state where it is painted.
-        self.state_box = ChoiceBox(toolbar, textvariable=self.brush_state, width=18, free=True)
-        self.state_box.pack(side="left", padx=(4, 8))
+        brush_row = ttk.Frame(self.body)
+        self._brush_boxes = {}
+        self._active_brush_box = None
+        for name, variable, width, options in (
+            ("country", self.brush_country, 22, {}),
+            ("terrain", self.brush_terrain, 12, {"values": list(TERRAIN_COLORS)}),
+            # An unused state name creates a state where it is painted.
+            ("state", self.brush_state, 18, {"free": True}),
+        ):
+            toolbar = ttk.Frame(brush_row, padding=(6, 4))
+            ttk.Label(toolbar, text=name.capitalize()).pack(side="left")
+            box = ChoiceBox(toolbar, textvariable=variable, width=width, **options)
+            box.pack(side="left", padx=(4, 8))
+            self._brush_boxes[name] = box
+        # Keep room for the brush controls even when the active tool hides them.
+        brush_row.update_idletasks()
+        brush_row.configure(width=max(box.master.winfo_reqwidth() for box in self._brush_boxes.values()),
+                            height=max(box.master.winfo_reqheight() for box in self._brush_boxes.values()))
+        brush_row.pack_propagate(False)
+        brush_row.pack(side="top", fill="x")
         ttk.Label(self.body, textvariable=self.tool_hint, foreground="#444",
                   padding=(8, 0, 6, 4)).pack(side="top", fill="x")
 
@@ -266,8 +273,8 @@ class EditorApp:
     def changed(self, *, reload_forms=False):
         """Redraw after the world changed. Forms reload only when asked, so
         painting never overwrites a half-typed Country or Scenario form."""
-        self.country_box.configure(values=self.country_names())
-        self.state_box.configure(values=sorted(self.world.province_counts("state"), key=str.lower))
+        self._brush_boxes["country"].configure(values=self.country_names())
+        self._brush_boxes["state"].configure(values=sorted(self.world.province_counts("state"), key=str.lower))
         if self.view.selected not in self.world.provinces:
             self.view.selected = 0
         self.view.refresh_colors()
@@ -316,6 +323,14 @@ class EditorApp:
         if self.body is None:
             return
         tool = self.tool.get()
+        box = self._brush_boxes.get("country" if tool in COUNTRY_TOOLS else tool)
+        if box is not self._active_brush_box:
+            if self._active_brush_box is not None:
+                self._active_brush_box.commit()
+                self._active_brush_box.master.pack_forget()
+            self._active_brush_box = box
+            if box is not None:
+                box.master.pack(side="top", fill="x")
         self.view.show_cities = tool == "city"
         self.tool_hint.set(TOOL_HINTS[tool])
         self.fill_box.configure(state="readonly" if tool in ("terrain", "state") else "disabled")
@@ -356,8 +371,8 @@ class EditorApp:
 
     def _press(self, index, event):
         # A brush name typed but not yet entered counts for this click.
-        for box in (self.country_box, self.terrain_box, self.state_box):
-            box.commit()
+        if self._active_brush_box is not None:
+            self._active_brush_box.commit()
         self.view.focus_set()
         tool = self.tool.get()
         if tool in SHAPE_TOOLS:
