@@ -367,7 +367,7 @@ def _draw_selection_hud(map_screen, surface):
                                    border_color=c.UI_TEXT_LIGHT, border_width=1)
     country = map_screen.pending_selection
     if not country:
-        hint = fonts.get("heading2").render("Select a Country to Play As", True, c.UI_TEXT_BRIGHT)
+        hint = fonts.get("heading2").render("Select a Country", True, c.UI_TEXT_BRIGHT)
         rect = hint.get_rect(midbottom=(map_screen.selection_start_box.centerx,
                                         map_screen.selection_start_box.top - SELECTION_PAD))
         ui_bars.draw_translucent_panel(surface, rect.inflate(2 * SELECTION_PAD, SELECTION_PAD),
