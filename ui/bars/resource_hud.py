@@ -27,9 +27,9 @@ def _tiles(map_screen, font):
 
     entries = (
         ("General Recruitment", manpower_value, c.COLOR_RESOURCE_MANPOWER, manpower_details),
-        ("Factory", f"{available} / {civilian}", c.COLOR_RESOURCE_CIVILIAN,
+        ("Civillian Factory", f"{available} / {civilian}", c.COLOR_RESOURCE_CIVILIAN,
          ("Civilian factories", f"{available} available / {civilian} total")),
-        ("Machine Tools", f"{assigned} / {military}", c.COLOR_RESOURCE_MILITARY,
+        ("Military Factory", f"{assigned} / {military}", c.COLOR_RESOURCE_MILITARY,
          ("Military factories", f"{assigned} assigned / {military} total")),
     )
     x = RESOURCE_X

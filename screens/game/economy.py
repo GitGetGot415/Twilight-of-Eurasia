@@ -94,9 +94,9 @@ def income_detail_text(breakdown):
 
 def building_icon(building, size):
     if building == c.CIVILIAN_FACTORY:
-        name, color = "Factory Lvl 1", c.COLOR_RESOURCE_CIVILIAN
+        name, color = "Civillian Factory", None
     elif building == c.MILITARY_FACTORY:
-        name, color = "Factory Lvl 1", c.COLOR_RESOURCE_MILITARY
+        name, color = "Military Factory", None
     else:
         name, color = "Fort Lvl 1" if building == FORT_TOOL else building, None
     return symbol_loader.get_symbol(name, 1, color, fit_size=(size, size))
