@@ -28,7 +28,7 @@ from ui.dialogs.checkbox_list_screen import CheckboxItem, SectionHeader
 
 
 # The factory summary and Add Line control stay above the scrolling list.
-DOCK_WIDTH = 540
+DOCK_WIDTH = 456
 HEADER_Y = DockedPanelScreen.CONTENT_TOP
 HEADER_HEIGHT = 36
 CATALOG_BUTTON_X = DOCK_WIDTH - 130
@@ -50,11 +50,10 @@ COMPACT_HEIGHT = 30
 ARTILLERY_TOGGLE_WIDTH = 38
 
 # Production line cards: a header strip (priority, name, efficiency, factories)
-# over a body of unit art, factory step buttons and the factory grid.
+# over a body of unit art and the factory grid. Clicking a slot of the grid
+# sets the line to that many factories.
 CARD_WIDTH = DOCK_WIDTH - 2 * LIST_X
 CARD_HEADER_HEIGHT = 30
-CARD_BODY_HEIGHT = 100
-CARD_HEIGHT = CARD_HEADER_HEIGHT + CARD_BODY_HEIGHT
 CARD_BUTTON_SIZE = (24, 22)
 CARD_BUTTON_Y = (CARD_HEADER_HEIGHT - CARD_BUTTON_SIZE[1]) // 2
 CARD_PAD = 6
@@ -64,25 +63,24 @@ NAME_X = MOVE_DOWN_X + CARD_BUTTON_SIZE[0] + 8
 # Header controls, measured back from the card's right edge.
 REMOVE_X = CARD_WIDTH - CARD_PAD - CARD_BUTTON_SIZE[0]
 PLUS_X = REMOVE_X - 8 - CARD_BUTTON_SIZE[0]
-COUNT_WIDTH = 56
+COUNT_WIDTH = 48
 MINUS_X = PLUS_X - COUNT_WIDTH - CARD_BUTTON_SIZE[0]
-EFFICIENCY_WIDTH = 96
+EFFICIENCY_WIDTH = 64
 EFFICIENCY_HEIGHT = 16
 EFFICIENCY_X = MINUS_X - 8 - EFFICIENCY_WIDTH
-# Body columns: art, step buttons, factory grid.
-ART_WIDTH = 200
-ART_BOX = (ART_WIDTH - 2 * CARD_PAD, CARD_BODY_HEIGHT - 24)
-NEXT_BAR_HEIGHT = 4
-STEP_X = ART_WIDTH + CARD_PAD
-STEP_SIZE = (44, 40)
-STEP_AMOUNTS = (5, 10)
-GRID_X = STEP_X + STEP_SIZE[0] + CARD_PAD
+# Body columns: art, then the factory grid of square slots.
 GRID_COLUMNS = 5
 GRID_ROWS = -(-c.LINE_MAX_FACTORIES // GRID_COLUMNS)
+GRID_CELL = 30
 GRID_GAP = 4
-GRID_CELL = ((CARD_WIDTH - GRID_X - CARD_PAD - (GRID_COLUMNS - 1) * GRID_GAP) // GRID_COLUMNS,
-             (CARD_BODY_HEIGHT - 2 * CARD_PAD - (GRID_ROWS - 1) * GRID_GAP) // GRID_ROWS)
+GRID_WIDTH = GRID_COLUMNS * GRID_CELL + (GRID_COLUMNS - 1) * GRID_GAP
+GRID_X = CARD_WIDTH - CARD_PAD - GRID_WIDTH
 GRID_ICON_SIZE = 22
+CARD_BODY_HEIGHT = 2 * CARD_PAD + GRID_ROWS * GRID_CELL + (GRID_ROWS - 1) * GRID_GAP
+CARD_HEIGHT = CARD_HEADER_HEIGHT + CARD_BODY_HEIGHT
+ART_WIDTH = GRID_X - CARD_PAD
+ART_BOX = (ART_WIDTH - 2 * CARD_PAD, CARD_BODY_HEIGHT - 24)
+NEXT_BAR_HEIGHT = 4
 SUMMARY_ICON_SIZE = 24
 
 CARD_HEADER_COLOR = (34, 34, 34)
@@ -91,6 +89,7 @@ ART_COLOR = (26, 30, 26)
 CELL_COLOR = (22, 22, 22)
 CELL_FILLED_COLOR = (70, 52, 44)
 CELL_BORDER_COLOR = (90, 90, 90)
+CELL_HOVER_COLOR = (255, 255, 255)
 EFFICIENCY_COLOR = (200, 150, 60)
 NEXT_BAR_COLOR = (80, 160, 80)
 
@@ -145,6 +144,14 @@ def _arrow(up):
         pygame.draw.polygon(image, c.UI_TEXT_BRIGHT, points)
         _ARROWS[up] = image
     return _ARROWS[up]
+
+
+def _cell_rect(card_rect, slot):
+    """Screen rect of a factory slot (from 0) on a card at card_rect."""
+    column, row = slot % GRID_COLUMNS, slot // GRID_COLUMNS
+    return pygame.Rect(card_rect.x + GRID_X + column * (GRID_CELL + GRID_GAP),
+                       card_rect.y + CARD_HEADER_HEIGHT + CARD_PAD + row * (GRID_CELL + GRID_GAP),
+                       GRID_CELL, GRID_CELL)
 
 
 def _unit_art(unit):
@@ -296,17 +303,6 @@ class Production_Screen(CountryIndustryPanel):
                                              lambda i=index: self.remove_line(i), size=CARD_BUTTON_SIZE,
                                              font_preset="normal")
             remove.disabled = not editable
-
-            body_y = top + CARD_HEADER_HEIGHT
-            for row, amount in enumerate(STEP_AMOUNTS):
-                step_y = body_y + CARD_PAD + row * (CARD_BODY_HEIGHT - 2 * CARD_PAD - STEP_SIZE[1])
-                button = self._add_scroll_button(LIST_X + STEP_X, step_y, "blue", f"x{amount}",
-                                                 lambda i=index, n=amount: self.change_line(i, n),
-                                                 size=STEP_SIZE, font_preset="small")
-                button.disabled = not more
-                # Right-click takes the same number off.
-                button.right_callback = lambda i=index, n=amount: self.change_line(i, -n)
-                button.right_enabled = editable and line["factories"] > 0
             self._add_bar("LINE", {"line": line, "index": index})
 
     def assigned_factories(self):
@@ -490,19 +486,35 @@ class Production_Screen(CountryIndustryPanel):
             items, on_picked, confirm_label="Apply")
 
 
+    def _slot_at(self, pos):
+        """(line index, slot number from 1) of the factory slot at this screen point, or None."""
+        if not self.scroll.content_rect.collidepoint(pos):
+            return None
+        for base_rect, card, bar_type in self.active_bars:
+            if bar_type == "LINE":
+                for slot in range(c.LINE_MAX_FACTORIES):
+                    if _cell_rect(base_rect.move(0, int(self.scroll_y)), slot).collidepoint(pos):
+                        return card["index"], slot + 1
+        return None
+
+    def click_slot(self, index, slot):
+        """Sets the line to this many factories; its last filled slot clears it to one fewer."""
+        lines = self.country_data().get("production", [])
+        if 0 <= index < len(lines):
+            factories = slot - 1 if lines[index]["factories"] == slot else slot
+            if self.apply_industry_action(production_actions.set_line_factories, index, factories):
+                sound_effects.play_ui_sound("click")
+
     def additional_events(self, event):
-        if event.type == pygame.MOUSEBUTTONUP and event.button == 3:
-            for el in self.elements:
-                if (getattr(el, "right_enabled", False) and el.rect.collidepoint(event.pos)
-                        and el.click_guard()):
-                    sound_effects.play_ui_sound("click")
-                    el.right_callback()
-                    break
         if event.type == pygame.MOUSEWHEEL and self.scroll.content_rect.collidepoint(pygame.mouse.get_pos()):
             self.scroll.value += event.y * SCROLL_WHEEL_STEP
             self.enforce_scroll_bounds()
-        if self.handle_content_drag(event, refresh=False):
+        dragged = self.handle_content_drag(event, refresh=False)
+        if dragged:
             self.enforce_scroll_bounds()
+        elif (event.type == pygame.MOUSEBUTTONUP and event.button == 1 and self.can_edit()
+              and (slot := self._slot_at(event.pos)) is not None):
+            self.click_slot(*slot)
 
     def additional_draw(self, surface):
         if self.country_id is None:
@@ -598,13 +610,14 @@ class Production_Screen(CountryIndustryPanel):
 
         icon = symbol_loader.get_symbol(c.MILITARY_FACTORY, 1, style="classic",
                                         fit_size=(GRID_ICON_SIZE, GRID_ICON_SIZE))
+        mouse = pygame.mouse.get_pos()
+        hover = self.can_edit() and self.scroll.content_rect.collidepoint(mouse)
         for slot in range(c.LINE_MAX_FACTORIES):
-            column, row = slot % GRID_COLUMNS, slot // GRID_COLUMNS
-            cell = pygame.Rect(body.x + GRID_X + column * (GRID_CELL[0] + GRID_GAP),
-                               body.y + CARD_PAD + row * (GRID_CELL[1] + GRID_GAP), *GRID_CELL)
+            cell = _cell_rect(rect, slot)
             filled = slot < line["factories"]
             surface.fill(CELL_FILLED_COLOR if filled else CELL_COLOR, cell)
-            pygame.draw.rect(surface, CELL_BORDER_COLOR, cell, 1)
+            hovered = hover and cell.collidepoint(mouse)
+            pygame.draw.rect(surface, CELL_HOVER_COLOR if hovered else CELL_BORDER_COLOR, cell, 1)
             if filled and icon is not None:
                 surface.blit(icon, icon.get_rect(center=cell.center))
         pygame.draw.rect(surface, BAR_BORDER_COLOR, rect, 1)
