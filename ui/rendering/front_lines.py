@@ -24,21 +24,24 @@ def _lines(map_screen):
     segments = None
     for army in queries.get_armies(country, world_state.nation_data, world_state.map_data):
         front = fronts.army_front(world_state, country, army)
-        if not front:
+        targets = set(army.get("offensive", [])) if front else set(army.get("defense_area", []))
+        if not front and not targets:
             continue
         if segments is None:
             segments = border_segments.for_map(map_screen)
             color_of = {province["id"]: color for color, province in world_state.map_data.items()}
-        edges = ((friendly, enemy) for friendly, across in front.items() for enemy in across)
-        front_paths = _border(segments, color_of, edges)
+        front_paths = ()
+        arrow = None
+        if front:
+            edges = ((friendly, enemy) for friendly, across in front.items() for enemy in across)
+            front_paths = _border(segments, color_of, edges)
+            arrow = offensive_arrow(world_state, front_paths, targets)
+        perimeter = ((target, neighbor) for target in targets if target in world_state.id_to_province
+                     for neighbor in world_state.id_to_province[target].get("neighbors", ())
+                     if neighbor not in targets and neighbor in color_of)
+        target_paths = _border(segments, color_of, perimeter)
         color = tuple(queries.normalize_army_symbol_color(army.get("symbol_color")))
         unit_ids = frozenset(army.get("unit_ids", []))
-        targets = set(army.get("offensive", []))
-        perimeter = ((target, neighbor) for target in targets
-                     for neighbor in world_state.id_to_province[target].get("neighbors", ())
-                     if neighbor not in targets)
-        target_paths = _border(segments, color_of, perimeter)
-        arrow = offensive_arrow(world_state, front_paths, targets)
         drawn.append((color, front_paths, unit_ids, army["id"], target_paths, arrow))
     map_screen._front_lines_cache = drawn
     return drawn
@@ -57,13 +60,14 @@ def draw(map_screen, surface, *, editor=None):
         editing = editor.kind if editor and editor.army_id == army_id else None
         if editing == "offensive":
             arrow = editor.offensive_preview(front_paths)
-        elif target_paths:
+        if target_paths:
             draw_paths(map_screen, surface, target_paths, color, line_width)
         if editing != "front":
             if arrow is not None:
                 _draw_arrow(map_screen, surface, arrow, color)
-            front_width = max(line_width, 8 if unit_ids == selected else 5)
-            draw_paths(map_screen, surface, front_paths, color, front_width, rounded=True)
+            if front_paths:
+                front_width = max(line_width, 8 if unit_ids == selected else 5)
+                draw_paths(map_screen, surface, front_paths, color, front_width, rounded=True)
 
 
 def offensive_arrow(world, front_paths, targets):

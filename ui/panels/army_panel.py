@@ -891,9 +891,7 @@ def _hit_areas(map_screen, orders_screen=None):
     army = _focused_army(armies, _selected_ids(map_screen))
     if army is None:
         return [bar]
-    strip = _strip_rect(_order_buttons(map_screen, bar, armies, army))
-    editor = _active_order_editor(map_screen, orders_screen, army)
-    return [bar, strip, editor.layout(bar, strip)] if editor else [bar, strip]
+    return [bar, _strip_rect(_order_buttons(map_screen, bar, armies, army))]
 
 
 def blocks_map_touch(map_screen, position, orders_screen=None):
@@ -911,7 +909,7 @@ def _active_order_editor(map_screen, orders_screen, army):
     return editor
 
 
-def _handle_order_editor(map_screen, editor, bar, strip, event):
+def _handle_order_editor(map_screen, editor, event):
     from screens.game import map_input
 
     if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
@@ -921,18 +919,6 @@ def _handle_order_editor(map_screen, editor, bar, strip, event):
                           pygame.MOUSEMOTION, pygame.MOUSEWHEEL):
         return False
     position = getattr(event, "pos", pygame.mouse.get_pos())
-    if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and editor.control_press is not None:
-        if map_screen.session.world_busy:
-            editor.control_press = None
-        else:
-            editor.release_control(position)
-        return True
-    if editor.layout(bar, strip).collidepoint(position):
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not map_screen.session.world_busy:
-            editor.control_press = position
-        elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-            editor.release_map(None)
-        return True
     over_map = editor.workspace.touch_map_at(position) is map_screen
     if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and editor.border_press is not None:
         editor.release_map(position if over_map and not map_screen.session.world_busy else None)
@@ -974,7 +960,7 @@ def handle_event(map_screen, event, orders_screen=None):
     army = _focused_army(armies, _selected_ids(map_screen))
     buttons = _order_buttons(map_screen, bar, armies, army) if army is not None else []
     editor = _active_order_editor(map_screen, orders_screen, army)
-    if editor and _handle_order_editor(map_screen, editor, bar, _strip_rect(buttons), event):
+    if editor and _handle_order_editor(map_screen, editor, event):
         return True
     scroll = map_screen.scroll_state("army_panel")
     if event.type == pygame.MOUSEWHEEL and bar.collidepoint(pygame.mouse.get_pos()):
@@ -1169,10 +1155,7 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
         buttons = _order_buttons(map_screen, bar, armies, army)
         hover_lines = _draw_order_strip(surface, buttons, position) or hover_lines
         editor = _active_order_editor(map_screen, orders_screen, army)
-        if editor:
-            editor.layout(bar, _strip_rect(buttons))
-            editor.draw_controls(surface)
-        elif army.get("front") and not army.get("front_edges"):
+        if not editor and army.get("front") and not army.get("front_edges"):
             status = fonts.get("tiny").render("Frontline needs reassignment", True, c.UI_TEXT_LIGHT)
             rect = status.get_rect(midbottom=(_strip_rect(buttons).centerx, _strip_rect(buttons).top - 4))
             ui_elements.draw_pixel_panel(surface, rect.inflate(12, 6), BAR_BG, (100, 145, 215))

@@ -244,7 +244,7 @@ def draw_map_screen(map_screen, surface):
     if order_editor and (map_screen.session.world_busy
                          or getattr(order_editor.workspace, "battle_screen", None) is not None):
         order_editor = None
-    if order_editor and order_editor.kind == "offensive":
+    if order_editor and order_editor.kind in ("offensive", "area"):
         order_editor.draw_map(surface)
     if map_screen.secondary_mode == "UNITS":
         front_lines.draw(map_screen, surface, editor=order_editor)
@@ -304,7 +304,7 @@ def draw_map_screen(map_screen, surface):
     if map_screen.session.selection_mode and map_screen.selected_province:
         province_select.draw_province_select(map_screen, surface)
 
-    if order_editor and order_editor.kind != "offensive":
+    if order_editor and order_editor.kind == "front":
         order_editor.draw_map(surface)
 
     # --- LAYER 4: UI BARS & HUD ---

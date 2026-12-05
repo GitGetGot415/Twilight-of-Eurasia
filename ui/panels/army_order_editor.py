@@ -10,14 +10,8 @@ import data.constants as c
 from data import queries
 from map_logic.system32 import fronts
 from ui.rendering import border_segments, front_lines, province_pixels
-from ui.rendering.font_manager import fonts
-from ui.widgets import ui_elements
 
 
-TITLES = {"area": "Edit target area", "offensive": "Plan offensive"}
-AREA_COLOR = (70, 220, 135)
-BORDER_COLOR = (100, 145, 215)
-PANEL_COLOR = (15, 22, 42)
 BORDER_PICK_RADIUS = 22
 HANDLE_PICK_RADIUS = 19
 AVAILABLE_WIDTH = 6
@@ -174,10 +168,7 @@ class ArmyOrderEditor:
         self.kind = kind
         self.country = map_screen.session.player_country
         self.enemy = army.get("front")
-        self.front_cleared = False
         self.tiles = set(army.get("offensive" if kind == "offensive" else "defense_area", ()))
-        self.rect = None
-        self.control_press = None
         self.border = None
         self.border_revision = None
         self.hover_edge = None
@@ -203,64 +194,15 @@ class ArmyOrderEditor:
             self.border_revision = revision
         return self.border
 
-    def layout(self, bar, strip):
-        if self.kind == "front":
-            self.rect = pygame.Rect(0, 0, 0, 0)
-            return self.rect
-        self.rect = pygame.Rect(0, strip.top - 64, 450, 60)
-        left = self.workspace.panel_rect.right + 8 if self.workspace is not self.map_screen else 8
-        self.rect.x = max(left, min(bar.centerx - self.rect.width // 2, c.SCREEN_WIDTH - self.rect.width - 8))
-        return self.rect
-
-    def _buttons(self):
-        if self.kind == "front":
-            return ()
-        items = [("Apply", 65, self.apply, self.can_apply()),
-                 ("Cancel", 68, self.cancel, True), ("Clear", 62, self.clear, True)]
-        x = self.rect.x + 8
-        for text, width, callback, enabled in items:
-            yield text, pygame.Rect(x, self.rect.bottom - 30, width, 24), callback, enabled
-            x += width + 5
-
-    def draw_controls(self, surface):
-        if self.kind == "front":
-            return
-        ui_elements.draw_pixel_panel(surface, self.rect, PANEL_COLOR, BORDER_COLOR)
-        text = f"{TITLES[self.kind]} • {len(self.tiles)} provinces selected"
-        small = fonts.get("small")
-        surface.blit(small.render(text, True, c.UI_TEXT_LIGHT), (self.rect.left + 8, self.rect.top + 5))
-        for label, rect, _callback, enabled in self._buttons():
-            color = (43, 104, 76) if label == "Apply" else (46, 67, 102)
-            ui_elements.draw_pixel_button(surface, rect, color, disabled=not enabled)
-            drawn = small.render(label, True, c.UI_TEXT_LIGHT if enabled else c.UI_TEXT_MUTED)
-            surface.blit(drawn, drawn.get_rect(center=rect.center))
-
-    def release_control(self, position):
-        pressed, self.control_press = self.control_press, None
-        for _label, rect, callback, enabled in self._buttons():
-            if enabled and rect.collidepoint(pressed) and rect.collidepoint(position):
-                callback()
-                break
-
     def cancel(self):
         self.map_screen.army_order_editor = None
-
-    def clear(self):
-        self.tiles.clear()
-        if self.kind == "front":
-            self.finish_drag()
-            self.selection.clear()
-            self.enemy = None
-            self.front_cleared = True
-
-    def can_apply(self):
-        return self.kind != "front" or bool(self.selection or self.front_cleared)
 
     def click_map(self, position):
         if self.kind != "front":
             province = queries.get_clicked_province(position, self.map_screen)
             if province and (self.kind == "area" or province.get("owner") == self.enemy):
                 self.tiles.symmetric_difference_update({province["id"]})
+                self.apply()
             return
 
         border = self._get_border()
@@ -287,7 +229,6 @@ class ArmyOrderEditor:
         enemy = border.enemies[contact]
         if not selected or enemy != self.enemy:
             self.enemy = enemy
-            self.front_cleared = False
             self.selection = {edge for edge, owner in border.enemies.items() if owner == enemy}
             self.border_press = position
             self._pending_front_apply = True
@@ -339,7 +280,7 @@ class ArmyOrderEditor:
         self.preview = None
 
     def apply(self):
-        if not self.can_apply():
+        if self.kind == "front" and not self.selection:
             return
         map_screen = self.map_screen
         world = map_screen.world
@@ -367,8 +308,6 @@ class ArmyOrderEditor:
             self.cancel()
             map_screen.show_feedback("That army order is no longer available.")
             return
-        if self.kind != "front":
-            self.cancel()
         if self.kind == "area":
             queries.queue_army_defense_orders(map_screen, *args)
             map_screen.invalidate_map_presentation_cache()
@@ -411,9 +350,8 @@ class ArmyOrderEditor:
                 self._draw_border_dot(surface, point, c.UI_TEXT_LIGHT, 9)
             return
 
-        color = AREA_COLOR if self.kind == "area" else self.color
         for pid in self.tiles:
-            self._draw_tile(surface, pid, color)
+            self._draw_tile(surface, pid, self.color)
 
     def _draw_border_dot(self, surface, point, color, radius):
         for offset in self._offsets():
