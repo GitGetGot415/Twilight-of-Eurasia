@@ -16,7 +16,7 @@ from ui.information import tooltip
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.panels import dock
-from ui.panels.army_order_editor import ArmyOrderEditor, give_front_orders
+from ui.panels.army_order_editor import ArmyOrderEditor
 from ui.widgets.ui_elements import process_text_input
 from ui.widgets import ui_elements
 
@@ -38,9 +38,8 @@ ORDER_GAP = 6
 ORDER_BUTTON_GAP = 4
 ORDER_STRIP_PAD = 3
 ORDER_BUTTON_COLORS = {"default": (62, 88, 135), "offensive": (140, 50, 45),
-                       "halt": (130, 100, 40), "clear_orders": (145, 80, 45),
-                       "disband": (130, 45, 45)}
-ORDER_ICONS = {"front": "Flag", "offensive": "Attack", "halt": "No Mission",
+                       "clear_orders": (145, 80, 45), "disband": (130, 45, 45)}
+ORDER_ICONS = {"front": "Flag", "offensive": "Attack",
                "area": "Target", "clear_orders": "Eraser", "disband": "Disbanding"}
 CARD_TEXT_COLOR = (230, 239, 250)
 RECRUIT_GENERAL = object()
@@ -698,7 +697,6 @@ def _order_buttons(map_screen, bar, armies, army):
                       or army.get("defense_area") or has_unit_orders)
     buttons = [("front", front_label, land),
                ("offensive", "Plan offensive", land and bool(army.get("front")) and not inactive),
-               ("halt", "Halt offensive", land and bool(army.get("offensive"))),
                ("area", "Set target area", len(branches) == 1),
                ("left", "Move army left", index > first),
                ("right", "Move army right", index < len(armies) - 1),
@@ -843,10 +841,6 @@ def _order(map_screen, army, key, orders_screen):
     if key in ("front", "offensive", "area"):
         _edit_order(map_screen, orders_screen, army, key)
         return
-    elif key == "halt":
-        queries.set_army_offensive(country, army["id"], [], nation_data, map_data)
-        give_front_orders(map_screen, army["id"])
-        map_screen.show_feedback(f"{army['name']} halts its offensive")
     elif key in ("left", "right"):
         if queries.move_army(country, army["id"], -1 if key == "left" else 1, nation_data, map_data,
                              domain=map_screen.unit_view_filter, context=map_screen):
