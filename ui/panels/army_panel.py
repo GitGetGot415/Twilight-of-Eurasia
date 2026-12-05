@@ -635,17 +635,17 @@ def _armies(map_screen, orders_screen=None):
 
 
 def _layout(map_screen, show_create=False, orders_screen=None):
-    """The bar centred along the bottom of the map, left of the map modes, as
-    wide as its cards up to the room there is; scrolls sideways."""
+    """The bar centred along the bottom of the screen, as wide as its cards up
+    to the room left clear of the map-mode box; scrolls sideways."""
     armies = _armies(map_screen, orders_screen)
     card_count = len(armies) + int(show_create)
-    right = map_screen.map_mode_rect.left - BAR_GAP
-    room = max(CARD_WIDTH + 2 * BAR_PAD, right - BAR_GAP)
+    max_half = map_screen.map_mode_rect.left - BAR_GAP - c.SCREEN_WIDTH // 2
+    room = max(CARD_WIDTH + 2 * BAR_PAD, 2 * max_half)
     content_width = card_count * (CARD_WIDTH + CARD_GAP) - CARD_GAP
     height = CARD_HEIGHT + 2 * BAR_PAD
     bottom = c.SCREEN_HEIGHT - BAR_GAP
     width = min(room, max(CARD_WIDTH, content_width) + 2 * BAR_PAD)
-    bar = pygame.Rect((right - width) // 2, bottom - height, width, height)
+    bar = pygame.Rect((c.SCREEN_WIDTH - width) // 2, bottom - height, width, height)
     scroll = map_screen.scroll_state("army_panel")
     scroll.limit = min(0, bar.width - 2 * BAR_PAD - content_width)
     scroll.value = max(scroll.limit, min(0, scroll.value))
@@ -694,8 +694,7 @@ def _order_buttons(map_screen, bar, armies, army):
                ("disband", "Disband army", True)]
     sizes = [118 if key == "front" and inactive else ORDER_BUTTON_SIZE for key, _label, _enabled in buttons]
     width = sum(sizes) + (len(buttons) - 1) * ORDER_BUTTON_GAP
-    right = map_screen.map_mode_rect.left - BAR_GAP - ORDER_STRIP_PAD
-    x = max(BAR_GAP + ORDER_STRIP_PAD, min(bar.centerx - width // 2, right - width))
+    x = bar.centerx - width // 2
     y = bar.top - ORDER_GAP - ORDER_BUTTON_SIZE
     rects = []
     for (key, label, enabled), size in zip(buttons, sizes):

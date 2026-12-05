@@ -64,14 +64,14 @@ SYSTEM_MENU_STEP_Y = SYSTEM_MENU_BUTTON_SIZE[1] + 4
 CAMERA_TILT_SLIDER_GAP = 34
 CAMERA_TILT_SLIDER_WIDTH = SYSTEM_MENU_BUTTON_SIZE[0] - 20
 
-# --- Map modes: a box of two rows in the bottom-right corner ---
-# The top row changes the map itself, the bottom row what is drawn over it,
-# with the Land/Naval unit filter at its left.
+# --- Map modes: a box of two columns in the bottom-right corner ---
+# The left column changes the map itself, the right column what is drawn over
+# it, starting with the Land/Naval unit filter.
 MAP_MODE_BUTTON_SIZE = c.SIZES["small_square"]
 MAP_MODE_GAP = 6
 MAP_MODE_PAD = 6
-MAP_MODE_COLUMNS = 6
-MAP_MODE_ROWS = 2
+MAP_MODE_COLUMNS = 2
+MAP_MODE_ROWS = 6
 MAP_MODE_RECT = pygame.Rect(0, 0, MAP_MODE_COLUMNS * MAP_MODE_BUTTON_SIZE[0] + (MAP_MODE_COLUMNS - 1) * MAP_MODE_GAP
                             + 2 * MAP_MODE_PAD,
                             MAP_MODE_ROWS * MAP_MODE_BUTTON_SIZE[1] + (MAP_MODE_ROWS - 1) * MAP_MODE_GAP
@@ -243,14 +243,14 @@ def _build_menu_row(map_screen):
 
 
 def _build_map_mode_buttons(map_screen):
-    """The map modes in the bottom-right corner: map layers on the top row; the
-    unit filter and what is drawn over the map on the bottom row."""
+    """The map modes in the bottom-right corner: map layers on the left column;
+    the unit filter and what is drawn over the map on the right column."""
     icons = ui_elements.UI_ICONS
     map_screen.map_mode_rect = MAP_MODE_RECT.copy()
     left = MAP_MODE_RECT.x + MAP_MODE_PAD
     top = MAP_MODE_RECT.y + MAP_MODE_PAD
-    step_x = MAP_MODE_BUTTON_SIZE[0] + MAP_MODE_GAP
-    bottom = top + MAP_MODE_BUTTON_SIZE[1] + MAP_MODE_GAP
+    step_y = MAP_MODE_BUTTON_SIZE[1] + MAP_MODE_GAP
+    right_col = left + MAP_MODE_BUTTON_SIZE[0] + MAP_MODE_GAP
 
     map_layer_buttons = (
         ("btn_view_terrain", "Terrain", "TERRAIN", "terrain"),
@@ -260,14 +260,14 @@ def _build_map_mode_buttons(map_screen):
         ("btn_view_factions", "Factions", "FACTIONS", "faction"),
         ("btn_view_states", "States", "STATES", "state"),
     )
-    for column, (attr, label, layer, icon) in enumerate(map_layer_buttons):
+    for row, (attr, label, layer, icon) in enumerate(map_layer_buttons):
         setattr(map_screen, attr, Button(
-            left + column * step_x, top, "small_square", "green", label,
+            left, top + row * step_y, "small_square", "green", label,
             lambda layer=layer: map_screen.set_map_layer(layer), image=icons.get(icon), show_text=False,
             sound_kind="select_mode"))
 
     map_screen.unit_view_buttons = {}
-    for column, view_filter in enumerate(queries.UNIT_VIEW_FILTERS):
+    for row, view_filter in enumerate(queries.UNIT_VIEW_FILTERS):
         icon = icons.get(view_filter.lower())
         if icon is not None:
             # Fit the pixel art once during construction, keeping its aspect
@@ -278,7 +278,7 @@ def _build_map_mode_buttons(map_screen):
                 max(1, round(icon.get_width() * scale)),
                 max(1, round(icon.get_height() * scale))))
         map_screen.unit_view_buttons[view_filter] = Button(
-            left + column * step_x, bottom, "small_square", UNIT_VIEW_BUTTON_COLORS[view_filter],
+            right_col, top + row * step_y, "small_square", UNIT_VIEW_BUTTON_COLORS[view_filter],
             view_filter.title(), lambda view_filter=view_filter: map_screen.set_unit_view_filter(view_filter),
             image=icon, show_text=False, sound_kind="select_unit_filter")
 
@@ -287,14 +287,14 @@ def _build_map_mode_buttons(map_screen):
         ("btn_view_economy", "Economy", "ECONOMY", "economy"),
         ("btn_view_blank", "Blank", "BLANK", "blank"),
     )
-    column = len(queries.UNIT_VIEW_FILTERS)
+    row = len(queries.UNIT_VIEW_FILTERS)
     for attr, label, mode, icon in overlay_buttons:
         setattr(map_screen, attr, Button(
-            left + column * step_x, bottom, "small_square", "red", label,
+            right_col, top + row * step_y, "small_square", "red", label,
             lambda mode=mode: map_screen.set_view_mode(mode),
             image=icons.get(icon), show_text=False, sound_kind="select_view"))
-        column += 1
-    map_screen.btn_toggle_names = Button(left + column * step_x, bottom, "small_square", "blue", "Names",
+        row += 1
+    map_screen.btn_toggle_names = Button(right_col, top + row * step_y, "small_square", "blue", "Names",
                                          map_screen.toggle_country_names, image=icons.get("names"), show_text=False)
 
 
