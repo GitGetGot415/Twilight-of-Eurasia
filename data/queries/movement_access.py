@@ -20,17 +20,6 @@ def needs_military_access_request(moving_nation, target_owner, nation_data):
     return True
 
 
-def can_convoy_enter(current_province, target_province):
-    """Convoys on a land tile can only move into water tiles."""
-    curr_is_water = is_water_province(current_province)
-    dest_is_water = is_water_province(target_province)
-
-    # If they're on a land tile they can only move onto an ocean one
-    if not curr_is_water and not dest_is_water:
-        return False
-    return True
-
-
 def _resolve_owned_tile_entry(moving_nation, target_owner, nation_data):
     if has_military_access(moving_nation, target_owner, nation_data):
         return True

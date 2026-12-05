@@ -120,7 +120,8 @@ def process_battles(context):
     attacks = {}
     for unit, province in _orders(context, occupied):
         target = world_state.id_to_province.get(unit["order"]["path"][0])
-        if target is None or not queries.unit_attacks_across(context, unit, target):
+        if (target is None or not queries.unit_attacks_across(context, unit, target)
+                or not queries.can_unit_move_step(unit, province, target, nation_data, context=context)):
             continue
         if unit.get("org", MAX_ORG) <= 0:
             _call_off(unit)
@@ -180,10 +181,13 @@ def process_movement(context):
     for unit, province in _orders(context, _occupied(world_state)):
         moved.add(id(unit))
         target = world_state.id_to_province.get(unit["order"]["path"][0])
-        if (target is None or queries.unit_attacks_across(context, unit, target)
+        if not queries.can_unit_move_step(unit, province, target, world_state.nation_data, context=context):
+            _call_off(unit)
+            continue
+        if (queries.unit_attacks_across(context, unit, target)
                 or not queries.can_unit_leave_current_combat(context, unit, province)):
             continue
-        speed = queries.unit_movement_speed(unit)
+        speed = queries.move_step_speed(unit, target, context=context)
         # Rounded, so 24 hours of a twenty-fourth add up to a whole province.
         unit["move_progress"] = min(1.0, round(unit.get("move_progress", 0.0) + speed * HOUR, 9))
         if unit["move_progress"] >= 1.0:
@@ -192,8 +196,6 @@ def process_movement(context):
     if not arriving:
         return False
 
-    if not hasattr(context, "cached_unit_library"):
-        context.cached_unit_library = queries.get_unit_library(context)
     movement_processor.arrive(context, arriving)
     for unit in arriving:
         path = unit.get("order", {}).get("path") or []

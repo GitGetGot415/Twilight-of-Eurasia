@@ -223,13 +223,17 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         self._row_menu_buttons = []
 
     def _open_row_menu(self, anchor, index, unit, province):
-        menu = pygame.Rect(0, 0, ROW_MENU_WIDTH, 4 * ROW_ACTION_SIZE + 6)
+        menu = pygame.Rect(0, 0, ROW_MENU_WIDTH, 0)
+        buttons = self._unit_menu_buttons(menu, index, unit, province)
+        menu.height = len(buttons) * ROW_ACTION_SIZE + 6
         menu.topright = (anchor.right, anchor.bottom + 2)
         if menu.bottom > self.panel_rect.bottom:
             menu.bottom = anchor.top - 3
         menu.clamp_ip(self.panel_rect.inflate(-4, -4))
+        for button in buttons:
+            button.rect.move_ip(menu.x, menu.y)
         self._row_menu_rect = menu
-        self._row_menu_buttons = self._unit_menu_buttons(menu, index, unit, province)
+        self._row_menu_buttons = buttons
 
     def _handle_map_selection_event(self, event, on_ui):
         # The Orders panel is a live map workspace. A short left-click on a

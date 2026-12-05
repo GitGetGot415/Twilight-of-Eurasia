@@ -171,22 +171,7 @@ def _enter(context, unit, curr_prov):
         # Held by the fight, but keeps its route.
         return None
 
-    dest_is_water = queries.is_water_province(target_prov)
-    u_type = unit.get("type", "")
-    is_convoy = u_type.startswith("Convoy")
-    if is_convoy and not queries.can_convoy_enter(curr_prov, target_prov):
-        order["path"] = []
-        return None
-    is_warship = not is_convoy and context.cached_unit_library.get(u_type, {}).get("naval_unit", False)
-
-    if is_warship:
-        # Ships dock only in friendly ports.
-        can_enter = queries.can_ships_enter(combat_owner, target_prov, nation_data)
-    elif is_convoy and dest_is_water:
-        can_enter = True
-    else:
-        can_enter = queries.can_land_units_enter(combat_owner, target_prov, nation_data)
-    if not can_enter:
+    if not queries.can_unit_move_step(unit, curr_prov, target_prov, nation_data, context=context):
         order["path"] = []
         return None
     if queries.unit_attacks_across(context, unit, target_prov):
@@ -197,8 +182,13 @@ def _enter(context, unit, curr_prov):
     unit["_current_province_id"] = target_id
     order["path"].pop(0)
 
-    # --- INSTANT CONVERT FOR CONVOYS UPON LANDING ---
-    if is_convoy and not dest_is_water:
+    dest_is_water = queries.is_water_province(target_prov)
+    unit_type = unit.get("type", "")
+    is_convoy = unit_type.startswith("Convoy")
+    is_warship = queries.is_warship(unit_type, context=context)
+    if dest_is_water and not (is_convoy or is_warship):
+        queries.load_transport(unit, "Convoy", context=context)
+    elif is_convoy and not dest_is_water:
         queries.revert_transport(unit, context=context)
 
     # A land unit takes an enemy or unclaimed province it walks into: no enemy
@@ -324,9 +314,8 @@ def is_land_unit(unit, unit_library=None):
 def process_beached_units(context):
     """Puts anything that walks back aboard ship when it is found out at sea.
 
-    A land unit has no legal way into a water province -- can_land_units_enter
-    refuses one outright -- so a division standing in the ocean is always the
-    wreckage of a bug rather than a move somebody made, and the honest repair is
+    A division enters water as a convoy, so an unembarked division standing in
+    the ocean is the wreckage of a bug. The honest repair is
     to put it back in the transport it must have been in to get there. It keeps
     its move order: a convoy may sail into an adjacent land tile and unpacks on
     arrival, so an invasion that was already under way still lands.

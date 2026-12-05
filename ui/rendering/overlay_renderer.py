@@ -596,7 +596,7 @@ def status_icon(map_screen, name):
 
 def draw_movement_path(surface, map_screen, start_province, path_ids, color=(255, 255, 0), alpha=255, force_visible=False,
                        progress=0.0):
-    """Draws a multi-segment path with lines underneath circles and a triangle at the end.
+    """Draw a path with dashed sea legs, circles, and a triangle at the end.
 
     `progress` (0 to 1) marks how far along the first segment the unit has walked.
     """
@@ -640,6 +640,7 @@ def draw_movement_path(surface, map_screen, start_province, path_ids, color=(255
             
         p1 = list(n1["center"])
         p2 = list(n2["center"])
+        sea_leg = queries.is_water_province(n1) or queries.is_water_province(n2)
 
         # Account for map wrap to get the shortest continuous distance
         p2[0] = queries.get_wrapped_x(p1[0], p2[0], map_screen.world.map_w, map_screen.world.loop_map)
@@ -671,6 +672,12 @@ def draw_movement_path(surface, map_screen, start_province, path_ids, color=(255
                 
                 # Scale base image to the UN-TILTED distance
                 scaled_line = pygame.transform.scale(line_base, (int(udist), thickness))
+                if sea_leg:
+                    width = scaled_line.get_width()
+                    dash = min(max(2, round(8 * cam.zoom)), max(1, width // 3))
+                    scaled_line = scaled_line.convert_alpha()
+                    for gap_start in range(dash, width - 1, 2 * dash):
+                        scaled_line.fill((0, 0, 0, 0), (gap_start, 0, dash, thickness))
                 
                 # Rotate by the UN-TILTED angle
                 rotated_line = pygame.transform.rotate(scaled_line, uangle)
@@ -1826,15 +1833,14 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
         current_sy += row_height + gap
 
 
-def draw_split_movement_path(surface, map_screen, start_prov, path, speed, base_color, force_visible=False,
+def draw_split_movement_path(surface, map_screen, start_prov, path, steps, base_color, force_visible=False,
                              progress=0.0):
     """Standardized helper to draw multi-segment movement paths with queued opacity.
 
-    The first `speed` provinces are a day's march; `progress` marks the walk
-    toward the first one."""
+    `steps` is the number of provinces in a day's travel, and `progress` marks
+    the travel toward the first one."""
     if not path: return
     
-    steps = int(speed)
     immediate_path = path[:steps]
     queued_path = path[steps:]
     

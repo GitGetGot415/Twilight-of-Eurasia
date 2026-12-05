@@ -205,8 +205,7 @@ def _route(unit):
 
 
 def _land_paths(index, world_state, owner, start, destination_ids):
-    """queries.find_unit_move_paths_to_destinations for a land division of
-    owner: the same search and the same routes, with each step's entry rule
+    """Find the same routes as the shared land-only search, with each step's entry rule
     read once a day from index rather than worked out for every division."""
     id_to_province = world_state.id_to_province
     nation_data = world_state.nation_data
@@ -286,9 +285,10 @@ def _hold(context, world_state, index, country, divisions, front, shares):
     for unit, province in unplaced:
         wanted = [province_id for province_id in sorted(room) if room[province_id] > 0]
         if unit.get("type", "").startswith("Convoy") or queries.is_in_transport(unit):
-            # Transported units follow the convoy rules.
+            # A convoy already at sea can land and walk to the front.
             paths = queries.find_unit_move_paths_to_destinations(
-                unit, province, wanted, world_state.id_to_province, nation_data, context=context)
+                unit, province, wanted, world_state.id_to_province, nation_data,
+                context=context, allow_embark=False)
         else:
             paths = _land_paths(index, world_state, queries.get_unit_combat_owner(unit), province, wanted)
         paths = {province_id: path for province_id, path in paths.items() if safe(path)}

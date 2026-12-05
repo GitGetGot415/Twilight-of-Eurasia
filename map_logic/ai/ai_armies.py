@@ -399,22 +399,17 @@ def _plan_ferry(index, land, country, enemies, facing, divisions, roster):
     return None
 
 
-def _as_convoy(unit):
-    """unit as the convoy it becomes at a port, for route searches."""
-    if unit.get("type", "").startswith("Convoy"):
-        return unit
-    return {**unit, "type": f"Convoy ({unit.get('type', '')})", "transport_mode": "convoy"}
-
-
-def _sea_path(context, world_state, unit, province, target_id):
-    paths = queries.find_unit_move_paths_to_destinations(
-        _as_convoy(unit), province, [target_id], world_state.id_to_province,
-        world_state.nation_data, context=context)
-    return paths.get(target_id)
+def _move_to(context, country, unit, province, target):
+    """Order a destination with the same route planning as a player move."""
+    try:
+        [(_, _, order)] = queries.plan_unit_move_orders(context, [(unit, province)], target)
+    except ValueError:
+        return False
+    return order is not None and _apply(context, country, province, unit, order)
 
 
 def _sail(context, index, country, enemies, trip, units):
-    """A sea trip's day: walk to the port, embark together, sail, land.
+    """Gather at the port, then send the group to the landing target.
     Returns False once it is over, and the trip's army is then dropped."""
     world_state = world_for(context)
     id_to_province = world_state.id_to_province
@@ -422,8 +417,8 @@ def _sail(context, index, country, enemies, trip, units):
     days = world_state.time_manager.day_number() - plan.get("started", 0)
     target = id_to_province.get(plan.get("target"))
     port = id_to_province.get(plan.get("port"))
-    if (days > SEA_TRIP_DAYS or target is None or port is None
-            or port.get("owner") != country
+    if (days > SEA_TRIP_DAYS or target is None
+            or (not plan.get("sailed") and (port is None or port.get("owner") != country))
             or not queries.can_land_units_enter(country, target, world_state.nation_data)):
         return False
     wanted = set(trip.get("unit_ids", ()))
@@ -431,32 +426,18 @@ def _sail(context, index, country, enemies, trip, units):
                if unit.get("unit_id") in wanted and unit.get("health", 0) > 0]
     keep = []
 
-    def order_type(unit):
-        order = unit.get("order")
-        return order.get("type") if isinstance(order, dict) else None
-
     if plan.get("sailed"):
-        # At sea, or about to leave: only convoys are still on the trip.
         for unit, province in members:
-            if not unit.get("type", "").startswith("Convoy"):
+            if province["id"] == target["id"]:
                 continue
-            if not fronts._route(unit):
-                path = _sea_path(context, world_state, unit, province, target["id"])
-                if not path or not _apply(context, country, province, unit, {"type": "MOVE", "path": path}):
-                    continue
-            keep.append(unit["unit_id"])
-    elif any(unit.get("type", "").startswith("Convoy") or order_type(unit) == "CONVERT"
-             for unit, _province in members):
-        aboard = [(unit, province) for unit, province in members
-                  if unit.get("type", "").startswith("Convoy") and province["id"] == port["id"]]
-        if any(order_type(unit) == "CONVERT" for unit, _province in members):
-            # Wait until the last of them is aboard.
-            keep = [unit["unit_id"] for unit, _province in members if order_type(unit) == "CONVERT"]
-            keep += [unit["unit_id"] for unit, _province in aboard]
-        elif aboard:
-            # Everyone is aboard. An invasion lands on the least defended
-            # beach in reach now, which may not be the one first chosen.
-            if target.get("owner") in enemies:
+            if fronts._route(unit)[-1:] == [target["id"]] or _move_to(context, country, unit, province, target):
+                keep.append(unit["unit_id"])
+    else:
+        at_port = [(unit, province) for unit, province in members if province["id"] == port["id"]]
+        away = [(unit, province) for unit, province in members if province["id"] != port["id"]]
+        if not away or days >= GATHER_DAYS:
+            # Pick the least defended beach in reach again before departure.
+            if at_port and target.get("owner") in enemies:
                 world = ai_world.for_screen(context)
                 beaches = _beaches(world_state, index, country, [target["owner"]])
                 routes = _sea_routes(world_state, [port["id"]], beaches)
@@ -464,30 +445,18 @@ def _sail(context, index, country, enemies, trip, units):
                     plan["target"] = min(routes, key=lambda beach_id: (
                         _visible_hostile_strength(context, world, country, id_to_province[beach_id]),
                         routes[beach_id][0], beach_id))
-            for unit, province in aboard:
-                path = _sea_path(context, world_state, unit, province, plan["target"])
-                if path and _apply(context, country, province, unit, {"type": "MOVE", "path": path}):
-                    keep.append(unit["unit_id"])
-            plan["sailed"] = True
-    else:
-        at_port = [(unit, province) for unit, province in members if province["id"] == port["id"]]
-        away = [(unit, province) for unit, province in members if province["id"] != port["id"]]
-        if not away or days >= GATHER_DAYS:
+                    target = id_to_province[plan["target"]]
             for unit, province in at_port:
-                if _apply(context, country, province, unit, {"type": "CONVERT", "to": "Convoy"}):
+                if _move_to(context, country, unit, province, target):
                     keep.append(unit["unit_id"])
+            plan["sailed"] = bool(keep)
         else:
             for unit, province in at_port:
                 if fronts._route(unit):
                     unit["order"] = {"type": "MOVE", "path": []}
                 keep.append(unit["unit_id"])
             for unit, province in away:
-                route = fronts._route(unit)
-                if route and route[-1] == port["id"]:
-                    keep.append(unit["unit_id"])
-                    continue
-                path = fronts._land_paths(index, world_state, country, province, [port["id"]]).get(port["id"])
-                if path and _apply(context, country, province, unit, {"type": "MOVE", "path": path}):
+                if fronts._route(unit)[-1:] == [port["id"]] or _move_to(context, country, unit, province, port):
                     keep.append(unit["unit_id"])
     trip["unit_ids"] = keep
     return bool(keep)

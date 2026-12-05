@@ -268,12 +268,12 @@ def draw_map_screen(map_screen, surface):
             if order.get("type") == "MOVE":
                 path = order.get("path", [])
                 if path:
-                    speed = queries.unit_movement_speed(unit)
+                    steps = queries.move_route_day_steps(map_screen, unit, path)
 
                     # If we are resolving global turns (viewing_ai_moves), hide future queued moves
                     # by truncating the path to only what happens this turn to prevent hotseat leaks
                     if map_screen.session.viewing_ai_moves:
-                        path = path[:int(speed)]
+                        path = path[:steps]
                         if not path:
                             continue
 
@@ -281,7 +281,7 @@ def draw_map_screen(map_screen, surface):
                     owner_color = map_screen.nation_colors.get(
                         unit.get("owner", "Unclaimed"), (255, 255, 0))
 
-                    overlay_renderer.draw_split_movement_path(surface, map_screen, province, path, speed, owner_color, force_visible=force_vis,
+                    overlay_renderer.draw_split_movement_path(surface, map_screen, province, path, steps, owner_color, force_visible=force_vis,
                                                               progress=queries.move_progress(unit))
 
     if show_units:

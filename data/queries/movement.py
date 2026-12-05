@@ -4,11 +4,11 @@ import collections
 import data.constants as c
 from data.state_access import world_for
 from data.queries.geometry import is_water_province
-from data.queries.unit_info import is_naval_unit
+from data.queries.unit_info import is_warship
 from data.queries.combat_state import get_unit_combat_owner, is_hostile_territory, is_land_combatant
 from data.queries.diplomacy import are_at_war
 from data.queries.factions import friendly_nations_view
-from data.queries.movement_access import can_convoy_enter, can_land_units_enter, can_ships_enter
+from data.queries.movement_access import can_land_units_enter, can_ships_enter
 from data import queries
 
 
@@ -33,13 +33,8 @@ def plan_unit_move_orders(context, records, destination, append=False):
     return choices
 
 
-def can_unit_move_step(unit, current_province, destination, nation_data, *, context=None):
-    """Whether ``unit`` may take one currently legal map edge.
-
-    This is deliberately a planning-time rule: combat can still stop a queued
-    route during turn resolution, but UI route finding and real-time command
-    validation must agree on terrain, convoy, naval, and access constraints.
-    """
+def can_unit_move_step(unit, current_province, destination, nation_data, *, context=None, allow_embark=True):
+    """Check the map edge and access rules for planning and execution."""
     if context is None:
         context = nation_data
     if not current_province or not destination:
@@ -48,14 +43,41 @@ def can_unit_move_step(unit, current_province, destination, nation_data, *, cont
         return False
     combat_owner = get_unit_combat_owner(unit)
     unit_type = unit.get("type", "")
-    if unit_type.startswith("Convoy"):
-        if not can_convoy_enter(current_province, destination):
-            return False
-        return (is_water_province(destination)
-                or can_land_units_enter(combat_owner, destination, nation_data))
-    if is_naval_unit(unit_type, context=context):
+    if is_warship(unit_type, context=context):
         return can_ships_enter(combat_owner, destination, nation_data)
-    return can_land_units_enter(combat_owner, destination, nation_data)
+    if not is_water_province(destination):
+        return can_land_units_enter(combat_owner, destination, nation_data)
+    # A packed warship uses its own Truck/Ship conversion at a coast.
+    if unit_type.startswith("Truck"):
+        return False
+    return (is_water_province(current_province)
+            or (allow_embark and current_province.get("is_coastal", False)))
+
+
+def move_step_speed(unit, destination, *, context=None):
+    """Use convoy speed from the first step into water."""
+    if is_water_province(destination) and not is_warship(unit.get("type", ""), context=context):
+        return c.CONVOY_SPEED
+    return queries.unit_movement_speed(unit)
+
+
+def move_route_day_steps(context, unit, path):
+    """Count the route's steps that fit into a day at their movement speeds."""
+    provinces = world_for(context).id_to_province
+    time_left = 1.0
+    steps = 0
+    for province_id in path:
+        destination = provinces.get(province_id)
+        if destination is None:
+            break
+        speed = move_step_speed(unit, destination, context=context)
+        if speed <= 0:
+            break
+        time_left -= 1 / speed
+        if time_left < -1e-9:
+            break
+        steps += 1
+    return steps
 
 
 def unit_attacks_across(context, unit, target):
@@ -113,7 +135,7 @@ def move_route_enters_combat(context, unit, *, path=None, step=0, viewer=None):
     friendly = friendly_nations_view(side, world.nation_data)
     if path is None:
         path = unit.get("order", {}).get("path", [])
-    for province_id in path[:max(0, int(queries.unit_movement_speed(unit)) - step)]:
+    for province_id in path[:max(0, move_route_day_steps(context, unit, path) - step)]:
         province = world.id_to_province.get(province_id)
         if province is None:
             continue
@@ -135,7 +157,7 @@ def can_unit_leave_current_combat(context, unit, province, *, step=0):
 
 
 def find_unit_move_path(unit, start_province, destination_id, id_to_province, nation_data, *, context=None):
-    """Return a deterministic shortest legal route, or ``None`` if blocked.
+    """Return a deterministic legal route, preferring land, or ``None`` if blocked.
 
     Paths contain destination province IDs only, matching the persisted MOVE
     order contract.  Neighbours are sorted so identical maps produce identical
@@ -147,14 +169,27 @@ def find_unit_move_path(unit, start_province, destination_id, id_to_province, na
 
 
 def find_unit_move_paths_to_destinations(unit, start_province, destination_ids,
-                                         id_to_province, nation_data, *, context=None, max_steps=None):
-    """Find all requested legal routes in one breadth-first search."""
+                                         id_to_province, nation_data, *, context=None, max_steps=None,
+                                         allow_embark=True):
+    """Find legal routes, searching without new embarkations first."""
     if context is None:
         context = nation_data
     if not start_province:
         return {}
     destinations = dict.fromkeys(destination_id for destination_id in destination_ids or ()
                                 if destination_id in id_to_province)
+    paths = _find_paths(unit, start_province, destinations, id_to_province, nation_data,
+                        context, max_steps, allow_embark=False)
+    unit_type = unit.get("type", "")
+    if (allow_embark and len(paths) < len(destinations) and not unit_type.startswith("Truck")
+            and not is_warship(unit_type, context=context)):
+        missing = [destination_id for destination_id in destinations if destination_id not in paths]
+        paths.update(_find_paths(unit, start_province, missing, id_to_province, nation_data,
+                                 context, max_steps, allow_embark=True))
+    return paths
+
+
+def _find_paths(unit, start_province, destinations, id_to_province, nation_data, context, max_steps, *, allow_embark):
     remaining = set(destinations)
     start_id = start_province.get("id")
     remaining.discard(start_id)
@@ -173,7 +208,8 @@ def find_unit_move_paths_to_destinations(unit, start_province, destination_ids,
             if neighbor_id in previous:
                 continue
             neighbor = id_to_province.get(neighbor_id)
-            if not can_unit_move_step(unit, current, neighbor, nation_data, context=context):
+            if not can_unit_move_step(unit, current, neighbor, nation_data, context=context,
+                                      allow_embark=allow_embark):
                 continue
             previous[neighbor_id] = current_id
             if steps is not None:

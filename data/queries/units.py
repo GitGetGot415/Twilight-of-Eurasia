@@ -90,9 +90,8 @@ def load_transport(unit, target, *, context=None):
     """Puts a unit aboard a Convoy or into a Truck, remembering what it was.
 
     The mirror of revert_transport, and the other half of what used to live
-    inline in the movement processor's CONVERT order handling -- pulled out so the
-    stranded-at-sea sweep can re-embark a unit without duplicating the stat
-    bookkeeping that makes the round trip lossless.
+    inline in the movement processor's CONVERT order handling. Crossings and the
+    stranded-at-sea sweep share the stat bookkeeping for the round trip.
     """
     if target not in ("Convoy", "Truck"):
         return
@@ -205,7 +204,8 @@ def country_unit_stats(stats, nation_data, owner, *, transport=False):
 def _transport_stats(carrier, nation_data, owner):
     naval = carrier == "Convoy"
     if naval:
-        stats = {"health": c.CONVOY_MAX_HP, "attack": c.CONVOY_ATK, "defense": c.CONVOY_DEF, "speed": 1, "naval_unit": True}
+        stats = {"health": c.CONVOY_MAX_HP, "attack": c.CONVOY_ATK, "defense": c.CONVOY_DEF,
+                 "speed": c.CONVOY_SPEED, "naval_unit": True}
     else:
         stats = {"health": c.TRUCK_MAX_HP, "attack": c.TRUCK_ATK, "defense": c.TRUCK_DEF, "speed": 1}
     return {**country_unit_stats(stats, nation_data, owner, transport=True), "naval_unit": naval}

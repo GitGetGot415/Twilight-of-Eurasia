@@ -129,18 +129,12 @@ def maintenance_order(context, country_id, province, unit, kind, *, combat_cache
         raise ValueError("Convert: unavailable in combat")
     water = queries.is_water_province(province)
     coastal = province.get("is_coastal", False)
-    if source.startswith("Convoy"):
-        if water:
-            raise ValueError("Convert: convoy needs land")
-        return {"type": kind, "turns_left": 1, "to": "Land Unit"}
     if conversion := queries.truck_ship_conversion_order(unit, world.scenario_settings, context=context):
         packing_ship = conversion["to"] == "Truck"
         if not coastal and (water if packing_ship else not water):
             raise ValueError("Convert: requires a coast")
         return conversion
-    if not coastal and not water:
-        raise ValueError("Convert: requires a coast")
-    return {"type": kind, "turns_left": 1, "to": "Convoy"}
+    raise ValueError("Convert: only available for trucks and ships")
 
 
 def canonical_order(context, country_id, province, unit, order):

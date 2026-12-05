@@ -256,8 +256,10 @@ class UnitCommandControls:
             add(label, help_text, callback)
 
         add("Rename", "Rename unit", lambda: self.start_renaming(unit))
-        add_maintenance("CONVERT", "Convert", lambda prepared: (
-            f"Convert to {prepared['to']}", lambda: self.convert_unit(index, province)))
+        if order_type == "CONVERT" or queries.truck_ship_conversion_order(
+                unit, self.map_screen.world.scenario_settings, context=self.map_screen):
+            add_maintenance("CONVERT", "Convert", lambda prepared: (
+                f"Convert to {prepared['to']}", lambda: self.convert_unit(index, province)))
         add_maintenance("UPGRADE", "Upgrade", lambda prepared: (
             f"Upgrade to {prepared['target_type']}",
             lambda: self.upgrade_unit(index, prepared["target_type"], province)))
@@ -673,7 +675,7 @@ class UnitCommandControls:
             if path:
                 overlay_renderer.draw_split_movement_path(
                     surface, self.map_screen, origin, path,
-                    queries.unit_movement_speed(unit), owner_color, force_visible=True,
+                    queries.move_route_day_steps(self.map_screen, unit, path), owner_color, force_visible=True,
                     progress=queries.move_progress(unit))
 
     def _cancel_command_input(self):

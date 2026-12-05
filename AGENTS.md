@@ -8,5 +8,6 @@
 - never use `git stash`, `git checkout`, `git reset`, `git restore`, or `git clean` to change the working tree, including for comparisons and clean-state testing (use `git archive` to export a baseline to a separate directory)
 - use `color` in identifiers, comments, and UI text
 - preserve intentional comments and correct inaccurate ones
+- the AI and the player must use the exact same moves and rules, no special movement or rules should be given to the ai
 - an exact repeat of the previous user prompt can be ignored, as this is most likely a mistake
 - if a user asks you a question, never begin implementation, you must answer the question first
