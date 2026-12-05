@@ -12970,7 +12970,7 @@
     "cores": ["Poland"],
     "json_key": "(108, 2, 0)",
     "map_color": [108, 2, 0],
-    "state": "Pomeranian Voivodeship"
+    "state": "Koszalin"
   },
   "(109, 2, 0)": {
     "id": 621,
@@ -16170,7 +16170,7 @@
     "cores": ["Netherlands"],
     "json_key": "(241, 2, 0)",
     "map_color": [241, 2, 0],
-    "state": "Friesland"
+    "state": "Zwolle"
   },
   "(242, 2, 0)": {
     "id": 754,
@@ -17276,7 +17276,9 @@
     "cores": ["Netherlands"],
     "json_key": "(33, 3, 0)",
     "map_color": [33, 3, 0],
-    "state": "Friesland"
+    "state": "Zwolle",
+    "city": "Zwolle",
+    "victory_points": 1
   },
   "(34, 3, 0)": {
     "id": 802,
@@ -19676,7 +19678,9 @@
     "cores": ["Netherlands"],
     "json_key": "(130, 3, 0)",
     "map_color": [130, 3, 0],
-    "state": "North Holland"
+    "state": "Rotterdam",
+    "city": "Rotterdam",
+    "victory_points": 1
   },
   "(131, 3, 0)": {
     "id": 899,
@@ -19826,7 +19830,7 @@
     "cores": ["Netherlands"],
     "json_key": "(138, 3, 0)",
     "map_color": [138, 3, 0],
-    "state": "North Holland"
+    "state": "Rotterdam"
   },
   "(139, 3, 0)": {
     "id": 907,
@@ -19842,7 +19846,7 @@
     "cores": ["Netherlands"],
     "json_key": "(139, 3, 0)",
     "map_color": [139, 3, 0],
-    "state": "Gelderland"
+    "state": "Eindhoven"
   },
   "(140, 3, 0)": {
     "id": 908,
@@ -20597,7 +20601,9 @@
     "cores": ["Netherlands"],
     "json_key": "(168, 3, 0)",
     "map_color": [168, 3, 0],
-    "state": "Gelderland"
+    "state": "Eindhoven",
+    "city": "Eindhoven",
+    "victory_points": 1
   },
   "(169, 3, 0)": {
     "id": 937,
@@ -25996,7 +26002,7 @@
     "cores": ["France"],
     "json_key": "(138, 4, 0)",
     "map_color": [138, 4, 0],
-    "state": "Ardennes"
+    "state": "Marne"
   },
   "(139, 4, 0)": {
     "id": 1163,
@@ -26635,7 +26641,7 @@
     "cores": ["France"],
     "json_key": "(159, 4, 0)",
     "map_color": [159, 4, 0],
-    "state": "Loiret"
+    "state": "\u00cele-de-France"
   },
   "(160, 4, 0)": {
     "id": 1184,
@@ -28673,8 +28679,8 @@
     "json_key": "(255, 4, 0)",
     "map_color": [255, 4, 0],
     "state": "Vosges",
-    "city": "Strasbourg",
-    "victory_points": 3
+    "victory_points": 3,
+    "city": "Strasbourg"
   },
   "(0, 5, 0)": {
     "id": 1280,
@@ -29001,7 +29007,7 @@
     "cores": ["France"],
     "json_key": "(17, 5, 0)",
     "map_color": [17, 5, 0],
-    "state": "Calvados"
+    "state": "Indre-et-Loire"
   },
   "(18, 5, 0)": {
     "id": 1298,
@@ -29370,7 +29376,7 @@
     "cores": ["France"],
     "json_key": "(29, 5, 0)",
     "map_color": [29, 5, 0],
-    "state": "Loiret"
+    "state": "Indre-et-Loire"
   },
   "(30, 5, 0)": {
     "id": 1310,
@@ -29676,7 +29682,7 @@
     "cores": ["France"],
     "json_key": "(41, 5, 0)",
     "map_color": [41, 5, 0],
-    "state": "Calvados"
+    "state": "Indre-et-Loire"
   },
   "(42, 5, 0)": {
     "id": 1322,
@@ -29692,7 +29698,7 @@
     "cores": ["France"],
     "json_key": "(42, 5, 0)",
     "map_color": [42, 5, 0],
-    "state": "Loiret"
+    "state": "\u00cele-de-France"
   },
   "(43, 5, 0)": {
     "id": 1323,
@@ -30239,7 +30245,7 @@
     "cores": ["France"],
     "json_key": "(63, 5, 0)",
     "map_color": [63, 5, 0],
-    "state": "Vosges"
+    "state": "Meuse"
   },
   "(64, 5, 0)": {
     "id": 1344,
@@ -30571,7 +30577,7 @@
     "cores": ["France"],
     "json_key": "(74, 5, 0)",
     "map_color": [74, 5, 0],
-    "state": "Vosges"
+    "state": "Meuse"
   },
   "(75, 5, 0)": {
     "id": 1355,
@@ -30691,7 +30697,7 @@
     "cores": ["France"],
     "json_key": "(79, 5, 0)",
     "map_color": [79, 5, 0],
-    "state": "Maine-et-Loire"
+    "state": "Brittany"
   },
   "(80, 5, 0)": {
     "id": 1360,
@@ -31693,7 +31699,7 @@
     "cores": ["France"],
     "json_key": "(126, 5, 0)",
     "map_color": [126, 5, 0],
-    "state": "Vosges"
+    "state": "Belfort"
   },
   "(127, 5, 0)": {
     "id": 1407,
@@ -31823,7 +31829,7 @@
     "cores": ["France"],
     "json_key": "(134, 5, 0)",
     "map_color": [134, 5, 0],
-    "state": "Vosges"
+    "state": "Belfort"
   },
   "(135, 5, 0)": {
     "id": 1415,
@@ -32943,7 +32949,9 @@
     "cores": ["France"],
     "json_key": "(186, 5, 0)",
     "map_color": [186, 5, 0],
-    "state": "Vosges"
+    "state": "Belfort",
+    "city": "Belfort",
+    "victory_points": 1
   },
   "(187, 5, 0)": {
     "id": 1467,
@@ -33586,7 +33594,7 @@
     "cores": ["France"],
     "json_key": "(207, 5, 0)",
     "map_color": [207, 5, 0],
-    "state": "Maine-et-Loire"
+    "state": "Cher"
   },
   "(208, 5, 0)": {
     "id": 1488,
@@ -33977,7 +33985,7 @@
     "cores": ["France"],
     "json_key": "(219, 5, 0)",
     "map_color": [219, 5, 0],
-    "state": "Cher"
+    "state": "Loiret"
   },
   "(220, 5, 0)": {
     "id": 1500,
@@ -33993,7 +34001,7 @@
     "cores": ["France"],
     "json_key": "(220, 5, 0)",
     "map_color": [220, 5, 0],
-    "state": "Cher"
+    "state": "Loiret"
   },
   "(221, 5, 0)": {
     "id": 1501,
@@ -34308,7 +34316,7 @@
     "cores": ["France"],
     "json_key": "(234, 5, 0)",
     "map_color": [234, 5, 0],
-    "state": "Indre-et-Loire"
+    "state": "Cher"
   },
   "(235, 5, 0)": {
     "id": 1515,
@@ -36780,7 +36788,7 @@
     "cores": ["France"],
     "json_key": "(85, 6, 0)",
     "map_color": [85, 6, 0],
-    "state": "Cher"
+    "state": "Aveyron"
   },
   "(86, 6, 0)": {
     "id": 1622,
@@ -37477,7 +37485,7 @@
     "cores": ["France"],
     "json_key": "(116, 6, 0)",
     "map_color": [116, 6, 0],
-    "state": "Cher"
+    "state": "Haute-Vienne"
   },
   "(117, 6, 0)": {
     "id": 1653,
@@ -39195,7 +39203,7 @@
     "cores": ["France"],
     "json_key": "(193, 6, 0)",
     "map_color": [193, 6, 0],
-    "state": "Gironde"
+    "state": "Haute-Vienne"
   },
   "(194, 6, 0)": {
     "id": 1730,
@@ -40401,7 +40409,7 @@
     "cores": ["France"],
     "json_key": "(244, 6, 0)",
     "map_color": [244, 6, 0],
-    "state": "Dordogne"
+    "state": "Haute-Vienne"
   },
   "(245, 6, 0)": {
     "id": 1781,
@@ -42030,7 +42038,7 @@
     "cores": ["France"],
     "json_key": "(56, 7, 0)",
     "map_color": [56, 7, 0],
-    "state": "Aveyron"
+    "state": "Montpellier"
   },
   "(57, 7, 0)": {
     "id": 1849,
@@ -42200,7 +42208,7 @@
     "cores": ["France"],
     "json_key": "(61, 7, 0)",
     "map_color": [61, 7, 0],
-    "state": "Is\u00e8re"
+    "state": "Alpes-Maritimes"
   },
   "(62, 7, 0)": {
     "id": 1854,
@@ -43281,7 +43289,7 @@
     "cores": ["France"],
     "json_key": "(111, 7, 0)",
     "map_color": [111, 7, 0],
-    "state": "Aveyron"
+    "state": "Montpellier"
   },
   "(112, 7, 0)": {
     "id": 1904,
@@ -44003,7 +44011,7 @@
     "cores": ["France"],
     "json_key": "(142, 7, 0)",
     "map_color": [142, 7, 0],
-    "state": "Aveyron"
+    "state": "Montpellier"
   },
   "(143, 7, 0)": {
     "id": 1935,
@@ -44615,7 +44623,7 @@
     "cores": ["France"],
     "json_key": "(170, 7, 0)",
     "map_color": [170, 7, 0],
-    "state": "Is\u00e8re"
+    "state": "Alpes-Maritimes"
   },
   "(171, 7, 0)": {
     "id": 1963,
@@ -45083,7 +45091,7 @@
     "cores": ["France"],
     "json_key": "(188, 7, 0)",
     "map_color": [188, 7, 0],
-    "state": "Aveyron"
+    "state": "Montpellier"
   },
   "(189, 7, 0)": {
     "id": 1981,
@@ -45598,7 +45606,9 @@
     "cores": ["France"],
     "json_key": "(212, 7, 0)",
     "map_color": [212, 7, 0],
-    "state": "Aveyron"
+    "state": "Montpellier",
+    "city": "Montpellier",
+    "victory_points": 1
   },
   "(213, 7, 0)": {
     "id": 2005,
