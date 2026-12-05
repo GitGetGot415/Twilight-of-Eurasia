@@ -101494,7 +101494,9 @@
     "cores": ["Pacific Islands Federation"],
     "json_key": "(216, 16, 0)",
     "map_color": [216, 16, 0],
-    "state": "Wake Island"
+    "state": "Wake Island",
+    "city": "Wake Island",
+    "victory_points": 1
   },
   "(217, 16, 0)": {
     "id": 4313,
