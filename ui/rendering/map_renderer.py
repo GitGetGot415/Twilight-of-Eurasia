@@ -1,4 +1,5 @@
 import os
+from math import ceil, floor
 
 import pygame
 from ui.rendering import cities, country_names, factory_map, front_lines, overlay_renderer, province_borders, province_select
@@ -103,24 +104,35 @@ def draw_map_background(map_screen, surface, ocean_color):
         surface.set_clip(old_clip)
 
 
-def _draw_map_region(map_screen, surface, source, size, position, layers, highlights, show_province_borders=False):
+def _screen_rect(map_screen, origin, rect):
+    """Screen rectangle of a map-pixel rectangle. ``origin`` is the unrounded
+    screen position of map pixel (0, 0), so every slice follows the camera's
+    exact position like the outlines and units drawn over it."""
+    camera = map_screen.camera
+    scale_x, scale_y = camera.zoom, camera.zoom * camera.tilt_factor
+    left, top = round(origin[0] + rect.x * scale_x), round(origin[1] + rect.y * scale_y)
+    return pygame.Rect(left, top, round(origin[0] + rect.right * scale_x) - left,
+                       round(origin[1] + rect.bottom * scale_y) - top)
+
+
+def _draw_map_region(map_screen, surface, source, origin, layers, highlights, show_province_borders=False):
+    target = _screen_rect(map_screen, origin, source)
+    if target.width <= 0 or target.height <= 0:
+        return
     for index, layer in enumerate(layers):
         if layer is not None:
-            surface.blit(_scaled_map_region(map_screen, layer, source, size), position)
+            surface.blit(_scaled_map_region(map_screen, layer, source, target.size), target)
         if index == 0 and show_province_borders:
-            borders = province_borders.for_region(map_screen, source, size)
+            borders = province_borders.for_region(map_screen, source, target.size)
             if borders is not None:
-                surface.blit(borders, position)
+                surface.blit(borders, target)
     for texture, bounds in highlights:
         visible = source.clip(bounds)
         if visible:
-            scale_x, scale_y = size[0] / source.width, size[1] / source.height
-            target = pygame.Rect(
-                int((visible.x - source.x) * scale_x), int((visible.y - source.y) * scale_y),
-                int(visible.width * scale_x), int(visible.height * scale_y))
-            if target:
+            highlight = _screen_rect(map_screen, origin, visible)
+            if highlight.width > 0 and highlight.height > 0:
                 cropped = texture.subsurface(visible.move(-bounds.x, -bounds.y))
-                surface.blit(pygame.transform.scale(cropped, target.size), target.move(position))
+                surface.blit(pygame.transform.scale(cropped, highlight.size), highlight)
 
 
 def draw_map_screen(map_screen, surface):
@@ -149,75 +161,51 @@ def draw_map_screen(map_screen, surface):
         map_screen, dock.selection_province(map_screen))
     highlights = tuple(item for item in (province_fill, highlight) if item is not None)
 
-    vw = surface.get_width() / map_screen.camera.zoom
-    vh = (surface.get_height() - map_screen.total_ui_h) / (map_screen.camera.zoom * map_screen.camera.tilt_factor)
-    
-    x1_world = map_screen.camera.pos.x
-    y1_world = map_screen.camera.pos.y
+    camera = map_screen.camera
+    world = map_screen.world
+    zoom_y = camera.zoom * camera.tilt_factor
+    camera_x, camera_y = camera.pos.x, camera.pos.y
 
     # A looping map is continuous horizontally. Camera input normally keeps
     # this in range, but direct screen handoffs can draw before that update;
     # render the equivalent wrapped position instead of asking subsurface()
     # for pixels outside the source map.
-    if map_screen.world.loop_map and map_screen.world.map_w:
-        x1_world %= map_screen.world.map_w
-    
-    # --- NEW: Extract negative Y for screen offset and skybox ---
-    render_y_offset = 0
-    if y1_world < 0:
-        render_y_offset = -y1_world * map_screen.camera.zoom * map_screen.camera.tilt_factor
-        vh += y1_world # Shrink the required source height since the top is sky
-        y1_world = 0
+    if world.loop_map and world.map_w:
+        camera_x %= world.map_w
 
-    x1, y1 = int(x1_world), int(y1_world)
-    
-    if map_screen.world.loop_map:
-        w1 = int(min(vw, map_screen.world.map_w - x1))
-        h1 = int(min(vh, map_screen.world.map_h - y1))
-        if w1 > 0 and h1 > 0:
-            source_rect = pygame.Rect(x1, y1, w1, h1)
-            scaled_w1 = int(w1*map_screen.camera.zoom)
-            scaled_h1 = int(h1*map_screen.camera.zoom*map_screen.camera.tilt_factor)
-            _draw_map_region(map_screen, surface, source_rect, (scaled_w1, scaled_h1),
-                             (0, map_screen.top_ui_height + int(render_y_offset)), map_layers, highlights,
-                             show_province_borders=factory is None)
-                
-        if w1 < vw and h1 > 0:
-            # Clamp to map_w: on a very wide/ultrawide viewport (e.g. the
-            # borderless-fullscreen fallback in main.toggle_fullscreen uses
-            # the monitor's native resolution, which can be much wider than
-            # the design resolution min_zoom was calibrated against), vw can
-            # exceed 2x the map width. This code only draws one wrap-around
-            # copy, so anything beyond a full extra map-width would ask
-            # subsurface() for pixels past current_base's actual edge.
-            wrap_w = min(int(vw - w1), map_screen.world.map_w)
-            if wrap_w > 0:
-                scaled_wrap_w = int(wrap_w*map_screen.camera.zoom)
-                scaled_h1 = int(h1*map_screen.camera.zoom*map_screen.camera.tilt_factor)
-                
-                # Base Map
-                wrap_rect = pygame.Rect(0, y1, wrap_w, h1)
-                _draw_map_region(map_screen, surface, wrap_rect, (scaled_wrap_w, scaled_h1),
-                                 (int(w1*map_screen.camera.zoom),
-                                  map_screen.top_ui_height + int(render_y_offset)), map_layers, highlights,
+    # The map is cut on whole map pixels, widened to cover the viewport, and
+    # placed at the camera's exact position: the partly visible pixels at the
+    # edges hang over the viewport and are clipped. A negative camera y (map
+    # smaller than the viewport) leaves sky above map row 0.
+    viewport = pygame.Rect(0, map_screen.top_ui_height, surface.get_width(),
+                           max(0, surface.get_height() - map_screen.total_ui_h))
+    origin = (-camera_x * camera.zoom, viewport.top - camera_y * zoom_y)
+    right = ceil(camera_x + viewport.width / camera.zoom)
+    x0 = max(0, floor(camera_x))
+    y0 = max(0, floor(camera_y))
+    y1 = min(world.map_h, ceil(camera_y + viewport.height / zoom_y))
+    regions = [(pygame.Rect(x0, y0, min(world.map_w, right) - x0, y1 - y0), origin)]
+    if world.loop_map:
+        # Clamp to map_w: on a very wide/ultrawide viewport (e.g. the
+        # borderless-fullscreen fallback in main.toggle_fullscreen uses
+        # the monitor's native resolution, which can be much wider than
+        # the design resolution min_zoom was calibrated against), the view
+        # can exceed 2x the map width. This code only draws one wrap-around
+        # copy, so anything beyond a full extra map-width would ask
+        # subsurface() for pixels past current_base's actual edge.
+        wrap_w = min(right - world.map_w, world.map_w)
+        if wrap_w > 0:
+            regions.append((pygame.Rect(0, y0, wrap_w, y1 - y0),
+                            (origin[0] + world.map_w * camera.zoom, origin[1])))
+    old_clip = surface.get_clip()
+    surface.set_clip(old_clip.clip(viewport))
+    try:
+        for source, region_origin in regions:
+            if source.width > 0 and source.height > 0:
+                _draw_map_region(map_screen, surface, source, region_origin, map_layers, highlights,
                                  show_province_borders=factory is None)
-    else:
-        src_rect = pygame.Rect(x1, y1, int(vw), int(vh))
-        clipped = src_rect.clip(current_base.get_rect())
-        if clipped.width > 0 and clipped.height > 0:
-            scaled_w = int(clipped.width*map_screen.camera.zoom)
-            scaled_h = int(clipped.height*map_screen.camera.zoom*map_screen.camera.tilt_factor)
-            # ``clipped`` may begin to the right of ``src_rect`` when a
-            # bounded camera reaches its negative left limit.  Retain that
-            # difference when drawing: map x=0 then appears beside the left
-            # UI bar, while the newly exposed area keeps the ocean background.
-            render_x_offset = int((clipped.x - x1_world) * map_screen.camera.zoom)
-            render_position = (render_x_offset, map_screen.top_ui_height + int(render_y_offset))
-            
-            # Base Map
-            _draw_map_region(map_screen, surface, clipped, (scaled_w, scaled_h),
-                             render_position, map_layers, highlights,
-                             show_province_borders=factory is None)
+    finally:
+        surface.set_clip(old_clip)
 
     # While a save runs on its thread, only its progress bar is drawn over the map,
     # so rendering does not compete with the save for the GIL.
