@@ -327,7 +327,6 @@ def update_hover(map_screen, position, workspace=None):
     if on_ui:
         map_screen.hovered_province = map_screen.hovered_combat_bubble = None
         map_screen.hovered_unit_stack = None
-        map_screen.hover_glow_surf = None
         return
 
     # Combat bubbles sit above the map's province hit map. Resolve them
@@ -348,8 +347,6 @@ def update_hover(map_screen, position, workspace=None):
     map_screen.hovered_province = (
         None if (map_screen.hovered_combat_bubble or map_screen.hovered_unit_stack)
         else _interactive_province(map_screen, (mx, my)))
-    map_screen.last_hovered_id = None
-    map_screen.hover_glow_surf = None
 
 
 def _can_inspect_province(map_screen, province):

@@ -33,21 +33,6 @@ def get_average_province_center(provinces, loop_map=False, map_width=None):
     return (sum(unwrapped_xs) / len(unwrapped_xs) % map_width, average_y)
 
 
-def get_country_map_center(country_id, map_data, loop_map=False, map_width=None):
-    """Return a country's focus point, preferring its core territory.
-
-    A country's geographic center is the average of the centers of every tile
-    that lists it as a core.  Countries without core data fall back to their
-    currently owned tiles.  On a looping map, calculate the horizontal average
-    in the nearest wrapped space so territory on both map edges stays together.
-    """
-    core_tiles = [province for province in map_data.values()
-                  if country_id in province.get("cores", []) and province.get("center")]
-    tiles = core_tiles or [province for province in map_data.values()
-                           if province.get("owner") == country_id and province.get("center")]
-    return get_average_province_center(tiles, loop_map, map_width)
-
-
 def _rect_gap(a, b):
     dx = max(0, max(a[0], b[0]) - min(a[1], b[1]))
     dy = max(0, max(a[2], b[2]) - min(a[3], b[3]))

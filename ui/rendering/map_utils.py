@@ -46,22 +46,6 @@ def update_single_province_surface(political_surf, id_map, province_color_id, ne
     surface_pixels[xs, ys] = tuple(new_nation_color)[:3]
     del surface_pixels  # Unlocks the surface.
 
-def create_glow_surface(id_map, province_color_id):
-    """Creates a cropped semi-transparent sticker for the hover effect."""
-    mask = pygame.mask.from_threshold(id_map, province_color_id, (1, 1, 1, 255))
-    rect = mask.get_bounding_rects()[0]
-    
-    # Using convert_alpha() is faster for blitting transparent surfaces
-    cropped_glow = pygame.Surface((rect.width, rect.height), pygame.SRCALPHA).convert_alpha()
-    
-    for x in range(rect.width):
-        for y in range(rect.height):
-            if mask.get_at((rect.x + x, rect.y + y)):
-                 # Pure white with 80 alpha
-                cropped_glow.set_at((x, y), (255, 255, 255, 80))
-                
-    return cropped_glow, rect
-
 def apply_tilt(surface, tilt_factor, condition_check=True):
     """Dynamically applies camera tilt compression to a surface."""
     if tilt_factor < 0.99 and condition_check:

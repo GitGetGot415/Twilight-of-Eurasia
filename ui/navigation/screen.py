@@ -1048,7 +1048,7 @@ class DockedPanelScreen(LiveMapScreen):
         self.attach_live_map(map_screen)
         map_screen.deselect_province(feedback=False)
         map_screen.system_menu_open = False
-        map_screen.hovered_province = map_screen.hover_glow_surf = map_screen.last_hovered_id = None
+        map_screen.hovered_province = None
         self.refresh_menu_row()
 
     def refresh_menu_row(self):

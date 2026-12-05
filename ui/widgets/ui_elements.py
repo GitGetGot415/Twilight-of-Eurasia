@@ -21,8 +21,7 @@ from ui.widgets.text_utils import wrap_paragraph_spans, wrap_text
 BACK_BTN_MAP_CENTER = (50, c.TOP_BAR_UI_CENTER_Y)
 ICON_SPEED = "Lightning"
 RESOURCE_ICONS = {"manpower": "Infantry"}
-# Construction points (civilian factories) and production points (military factories)
-ICON_CONSTRUCTION = "Hammer"
+# Production points (military factories)
 ICON_PRODUCTION = "Gear"
 
 PROGRESS_FILL_COLOR = (80, 160, 80)

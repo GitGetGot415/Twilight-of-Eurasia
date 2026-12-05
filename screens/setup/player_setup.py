@@ -50,7 +50,6 @@ def confirm_player_country(map_screen):
 
         map_screen.selected_province = None
         map_screen.hovered_province = None
-        map_screen.hover_glow_surf = None
         
         map_screen.session.selection_mode = False
         map_screen.pending_selection = None
@@ -75,7 +74,6 @@ def start_spectator(map_screen):
     map_screen.pending_selection = None
     map_screen.selected_province = None
     map_screen.hovered_province = None
-    map_screen.hover_glow_surf = None
     # Spectator mode exits the same country-selection presentation as a
     # confirmed nation.  Keep its global permissions separate, but restore the
     # normal operational map layer (units on, country names off).

@@ -5,11 +5,8 @@ import data.constants as c
 from data.state_access import world_for, session_for
 from data.queries.content import get_time_appropriate_research
 from data.queries.unit_info import (
-    get_base_unit_name,
     get_unit_research_year,
     get_unit_research_requirement,
-    get_unit_tier,
-    is_unit_unlocked,
 )
 from data import queries
 
@@ -94,17 +91,6 @@ def get_upgrade_target(unit_type, player_research, unit_library, tech_tree, *, c
         level = metadata["tier_order"] if yearly else metadata["research"].get("level", 1)
         if level == target:
             return name
-    return None
-
-
-def get_best_preferred_unit(player_research, unit_library, preference_list, *, context=None):
-    """Find the highest available tier in the existing family preference order."""
-    for family in reversed(preference_list):
-        candidates = [name for name in unit_library
-                      if get_base_unit_name(name, unit_library, context=context) == family
-                      and is_unit_unlocked(name, player_research, unit_library, context=context)]
-        if candidates:
-            return max(candidates, key=lambda name: get_unit_tier(name, unit_library, context=context))
     return None
 
 

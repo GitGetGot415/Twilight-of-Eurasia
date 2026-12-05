@@ -96,7 +96,6 @@ class Map(StateAccess, Screen):
     system_menu_open = False
     system_menu_rect = None
     menu_row_rect = None
-    _hover_glow_scale_cache = None
     _badge_state_cache = None
     _province_sidebar = None
 
@@ -307,10 +306,9 @@ class Map(StateAccess, Screen):
         self.map_mode = self.base_layer
 
     def _init_selection_state(self):
-        self.selected_province = self.hovered_province = self.last_hovered_id = None
+        self.selected_province = self.hovered_province = None
         self._foreign_summary = None
         self._relation_indicator_cache = None
-        self.hover_glow_surf = self.hover_glow_rect = None
         self._factory_map = None
         self.hovered_unit_stack = None
         # Map-unit selection is presentation state only. Unit dictionaries
@@ -543,7 +541,7 @@ class Map(StateAccess, Screen):
 
     def deselect_province(self, feedback=True):
         self.selected_province = self.selected_state_anchor = None
-        self.hovered_province = self.hover_glow_surf = self.last_hovered_id = None
+        self.hovered_province = None
         self._province_sidebar = None
         self._relation_indicator_cache = None
         self.hovered_unit_stack = None

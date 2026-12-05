@@ -185,7 +185,6 @@ class Controller:
             # Map controls fit these native-size sources to their button bounds.
             "naval": symbol_loader.get_symbol("Naval", 2),
             "land": symbol_loader.get_symbol("Land", 2),
-            "all": symbol_loader.get_symbol("All", 2),
             "unit": symbol_loader.get_symbol("Infantry", 2),
             "industry": symbol_loader.get_symbol("Civillian Factory", 2),
             "production": symbol_loader.get_symbol("Military Factory", 2),
@@ -194,20 +193,13 @@ class Controller:
             "political": symbol_loader.get_symbol("Flag", 1.5),
             "relations": symbol_loader.get_symbol("Heart", 2),
             "research": symbol_loader.get_symbol("Research", 2.5),
-            "save": symbol_loader.get_symbol("Save", 2),
             "core": symbol_loader.get_symbol("Star", 2),
             "state": symbol_loader.get_symbol("Map Editor", 1),
             "focus": symbol_loader.get_symbol("Target", 1.5),
             "warning": symbol_loader.get_symbol("Warning", 1),
             "faction": symbol_loader.get_symbol("Faction", 2),
             "puppet": symbol_loader.get_symbol("Pawn", 2),
-            "clock": symbol_loader.get_symbol("Clock", 1),
-            "settings": symbol_loader.get_symbol("Gear", 1.0),
             "names": symbol_loader.get_symbol("Text", 0.5),
-            "brush": symbol_loader.get_symbol("Brush", 1.5),
-            "stack": pygame.image.load("assets/images/Stack.png").convert_alpha(),
-            "battle": symbol_loader.get_symbol("Attack", 2),
-            "new_game": symbol_loader.get_symbol("New Game", 1),
         }
 
         # 1. Define Hardcoded Defaults

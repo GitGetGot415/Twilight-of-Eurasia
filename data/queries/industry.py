@@ -33,11 +33,6 @@ def count_factories(map_data):
     return counts
 
 
-def has_factory(province):
-    """Whether a province holds a civilian or military factory."""
-    return any(name in c.FACTORY_BUILDINGS for name in province.get("buildings", ()))
-
-
 def get_industry(country_id, nation_data, factories):
     """A country's factories and what they are doing.
 
