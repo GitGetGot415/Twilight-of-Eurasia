@@ -4,7 +4,7 @@ import math
 import pygame
 import data.constants as c
 from data import queries
-from ui.bars import flag_renderer, top_bar_text, ui_bars
+from ui.bars import flag_renderer, resource_hud, top_bar_text, ui_bars
 
 from ui.information import feedback_text
 from ui.panels import dock, turn_progress
@@ -942,7 +942,7 @@ class LiveMapScreen(Screen):
 
     def cancel_pointer_input(self):
         super().cancel_pointer_input()
-        for button in top_bar_text.clock_buttons(self.map_screen):
+        for button in top_bar_text.control_buttons(self.map_screen):
             button.is_pressed = False
 
     def handle_events(self, events):
@@ -958,17 +958,20 @@ class LiveMapScreen(Screen):
                 self.handle_live_events([event])
 
     def _handle_clock_pointer(self, event):
-        """The clock and Menu buttons at the right of the top bar. Menu closes
+        """The controls at the right of the top bar. Menu closes
         this screen and opens the system menu on the map."""
         if event.type not in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
             return False
-        buttons = top_bar_text.clock_buttons(self.map_screen)
+        buttons = top_bar_text.control_buttons(self.map_screen)
         pressed = event.type == pygame.MOUSEBUTTONUP and any(button.is_pressed for button in buttons)
         for button in buttons:
             button.handle_event(event)
-        if self.map_screen.system_menu_open and not self.done:
+        if self.map_screen.done and self.map_screen.next_state == "MUSIC_PLAYER":
+            self.map_screen.done, self.map_screen.next_state = False, None
+            self.go_to("MUSIC_PLAYER")
+        elif self.map_screen.system_menu_open and not self.done:
             self.go_to("MAP")
-        return pressed or top_bar_text.clock_rect(self.map_screen).collidepoint(event.pos)
+        return pressed or top_bar_text.controls_rect(self.map_screen).collidepoint(event.pos)
 
     def handle_live_events(self, events):
         super().handle_events(events)
@@ -996,6 +999,8 @@ class LiveMapScreen(Screen):
         super().draw(surface)
 
     def draw(self, surface):
+        from screens.game import map_buttons
+
         if self.live_content_busy or self.map_screen.session.thread_error:
             if self._live_frame is not None:
                 surface.blit(self._live_frame, (0, 0))
@@ -1006,7 +1011,8 @@ class LiveMapScreen(Screen):
             elif self.map_screen.world.time_manager.hour == HOURS_PER_DAY - 1:
                 # The next clock step may hand the world to the day worker.
                 self._live_frame.blit(surface, (0, 0))
-        top_bar_text.draw_clock(self.map_screen, surface)
+        top_bar_text.draw_controls(self.map_screen, surface)
+        map_buttons.draw_hud_button_tooltip(self.map_screen, surface, (self.map_screen.btn_gp_music,))
 
 
 class DockedPanelScreen(LiveMapScreen):
@@ -1155,6 +1161,7 @@ class DockedPanelScreen(LiveMapScreen):
         surface.set_clip(old_clip)
         self.draw_feedback(surface)
         map_buttons.draw_hud_button_tooltip(self.map_screen, surface, self.hud_buttons())
+        resource_hud.draw_tooltip(self.map_screen, surface)
 
 
 class EditorOverlayScreen(MapOverlayScreen):

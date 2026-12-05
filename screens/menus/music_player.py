@@ -4,7 +4,7 @@ from data import queries
 from data.io import settings_schema
 from ui.widgets import ui_elements
 from ui import sound_effects
-from ui.navigation.screen import Screen, ScreenLayer
+from ui.navigation.screen import LiveMapScreen, Screen, ScreenLayer
 from ui.background_styles import MUSIC_PANEL_STYLES
 from ui.widgets.scroll_panes import ScrollPanes
 from ui.widgets.text_utils import fit_text
@@ -207,6 +207,8 @@ class Music_Player(ScrollPanes, Screen):
 
     def on_enter(self, app, previous):
         self.return_to_previous_context(app, previous)
+        if isinstance(previous, LiveMapScreen):
+            self.back_state = next((name for name, screen in app.states.items() if screen is previous), "MAP")
 
     def refresh_ui(self):
         self.elements = []

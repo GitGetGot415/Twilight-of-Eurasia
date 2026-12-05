@@ -52,6 +52,7 @@ def _import_project_modules():
     """
     global platform, pygame
     global dispatch_global_keys, synthesize_keybind_mouse_events, keyboard_input_is_captured, fonts, ui_elements, ui_bars, c, queries
+    global LiveMapScreen
     global music_playback, sound_effects
     global Load_Game, Map, Menu, Settings, Credits, Music_Player, Keybinds, Mouse_Settings, default_keybinds
     global Orders_Screen, keybind_io, settings_schema, symbol_loader, modal_stack, screen_runner
@@ -70,7 +71,7 @@ def _import_project_modules():
     if os.name == 'nt':
         os.add_dll_directory(os.path.dirname(os.path.abspath(__file__)))
 
-    from ui.navigation.screen import (dispatch_global_keys, synthesize_keybind_mouse_events,
+    from ui.navigation.screen import (LiveMapScreen, dispatch_global_keys, synthesize_keybind_mouse_events,
                            keyboard_input_is_captured)
     from ui.rendering.font_manager import fonts
     from ui.widgets import ui_elements
@@ -302,7 +303,9 @@ class Controller:
         if next_state_name == "MAP" and not previous_state.prepare_map(self):
             return
         next_state = self.states[next_state_name]
-        next_state.on_enter(self, previous_state)
+        returning_from_music = previous_state is self.states["MUSIC_PLAYER"] and isinstance(next_state, LiveMapScreen)
+        if not returning_from_music:
+            next_state.on_enter(self, previous_state)
         previous_state.done = False
         self.active_state = next_state
 

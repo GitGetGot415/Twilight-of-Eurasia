@@ -9,9 +9,11 @@ from ui.widgets.ui_elements import draw_hud_frame
 # LAYOUT
 # ==========================================
 
-# The clock sits at the right of the top bar, left of Menu.
+# Music, the clock, and Menu sit at the right of the top bar.
 TOP_BUTTON_Y = 8
 CLOCK_BUTTON_SIZE = (26, 28)
+MUSIC_BUTTON_SIZE = (28, 28)
+MUSIC_GAP = 6
 MENU_BUTTON_SIZE = (64, 32)
 CLOCK_GAP = 3
 MENU_BUTTON_X = c.SCREEN_WIDTH - 8 - MENU_BUTTON_SIZE[0]
@@ -33,24 +35,29 @@ def date_rect(year):
     return pygame.Rect(SPEED_DOWN_X - CLOCK_GAP - width, TOP_BUTTON_Y, width, CLOCK_BUTTON_SIZE[1])
 
 
-def clock_buttons(map_screen):
-    """The buttons at the right of the top bar: the clock's, then Menu."""
-    return map_screen.btn_speed_down, map_screen.btn_speed_up, map_screen.btn_clock, map_screen.btn_system_menu
+def music_button_rect(year):
+    rect = pygame.Rect((0, TOP_BUTTON_Y), MUSIC_BUTTON_SIZE)
+    rect.right = date_rect(year).left - CLOCK_GAP - MUSIC_GAP
+    return rect
 
 
-def clock_rect(map_screen):
-    """The right of the top bar, from the clock to the Menu button."""
-    left = date_rect(map_screen.world.time_manager.year).left - CLOCK_GAP
+def control_buttons(map_screen):
+    return (map_screen.btn_gp_music, map_screen.btn_speed_down, map_screen.btn_speed_up,
+            map_screen.btn_clock, map_screen.btn_system_menu)
+
+
+def controls_rect(map_screen):
+    left = map_screen.btn_gp_music.rect.left
     return pygame.Rect(left, 0, c.SCREEN_WIDTH - left, c.TOP_UI_HEIGHT)
 
 
-def draw_clock(map_screen, surface):
-    """Draw the live clock and the Menu button over a panel or a cached frame."""
+def draw_controls(map_screen, surface):
+    """Draw the right-hand controls over a panel or a cached frame."""
     clip = surface.get_clip()
-    surface.set_clip(clip.clip(clock_rect(map_screen)))
+    surface.set_clip(clip.clip(controls_rect(map_screen)))
     ui_bars.draw_top_bar(surface, map_screen.top_bar_rect)
     draw_top_text(map_screen, surface)
-    for button in clock_buttons(map_screen):
+    for button in control_buttons(map_screen):
         button.draw(surface)
     surface.set_clip(clip)
 

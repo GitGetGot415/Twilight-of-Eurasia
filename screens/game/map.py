@@ -24,6 +24,7 @@ from ui.navigation.screen import Screen, dispatch_global_keys
 from map_logic.system32 import turn_manager
 from screens.game import map_buttons, map_input
 # Game Logic & Rendering Submodules
+from ui.bars import resource_hud
 from ui.widgets import ui_elements
 from ui import sound_effects
 from ui.widgets.ui_elements import Button
@@ -1090,6 +1091,7 @@ class Map(StateAccess, Screen):
         super().draw(surface)
         if not self.hide_tooltip:
             map_buttons.draw_hud_button_tooltip(self, surface)
+            resource_hud.draw_tooltip(self, surface)
         if not (self.session.viewing_ai_moves
                 or self.session.ai_is_thinking or self.session.is_refreshing or self.session.is_saving):
             ui_info_popup.draw_relation_indicators(self, surface)

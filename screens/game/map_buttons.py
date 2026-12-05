@@ -3,10 +3,9 @@
 screens/game/map.py builds these buttons with render_buttons and refreshes them with update_button_states.
 Callers reach these helpers through this module so a replaced helper applies to every caller.
 
-The arrangement follows HoI4: the flag in the top-left corner, resources and the
-clock in the top bar, a strip under it with the menu buttons, the alerts in the
-middle under the top bar, map modes in the bottom-right corner, and a panel
-docked on the left for a selected province or country (ui/panels/dock.py).
+The flag sits in the top-left corner, with resources and the clock in the top
+bar. Menu buttons and alerts sit below the resources, map modes sit in the
+bottom-right corner, and the inspector docks on the left (ui/panels/dock.py).
 """
 from functools import lru_cache
 import os
@@ -24,6 +23,7 @@ from screens.setup import player_setup
 from ui.bars import flag_renderer, top_bar_text, ui_bars
 from ui.information import tooltip
 from ui.panels import dock
+from ui.rendering import symbol_loader
 from ui.widgets import ui_elements
 from ui.widgets.text_utils import wrap_text
 from ui.widgets.ui_elements import Button, HudButton, Slider
@@ -47,7 +47,7 @@ MENU_ROW_Y = STRIP_TOP + (STRIP_HEIGHT - MENU_BUTTON_SIZE[1]) // 2
 MENU_BUTTON_GAP = 4
 MENU_ICON_SIZE = 24
 
-# --- Alerts: centred under the top bar, each with a warning sign in its corner ---
+# --- Alerts: right of the menu row, each with a warning sign in its corner ---
 ALERT_BUTTON_SIZE = (32, 32)
 ALERT_GAP = 6
 ALERT_ICON_SIZE = 22
@@ -145,7 +145,7 @@ def system_menu_rect(map_screen):
 
 
 def _build_top_bar_buttons(map_screen):
-    """Build the clock controls and the system menu."""
+    """Build the clock controls, Music, and the system menu."""
     size = top_bar_text.CLOCK_BUTTON_SIZE
     y = top_bar_text.TOP_BUTTON_Y
     map_screen.btn_speed_down = HudButton(top_bar_text.SPEED_DOWN_X, y, size, "−",
@@ -163,11 +163,16 @@ def _build_top_bar_buttons(map_screen):
             action()
         return run
 
+    music = top_bar_text.music_button_rect(map_screen.world.time_manager.year)
+    music_icon = symbol_loader.get_symbol("Music", 1, style="classic", fit_size=(20, 20))
+    map_screen.btn_gp_music = HudButton(music.x, music.y, music.size, "Music",
+                                        closing(lambda: map_screen.change_state("MUSIC_PLAYER")),
+                                        image=music_icon, sound_kind="open_music")
+
     x = SYSTEM_MENU_X + SYSTEM_MENU_PAD
     items = (
         ("btn_gp_save", "Save", map_screen.save_map_data, "click"),
         ("btn_gp_settings", "Settings", lambda: map_screen.change_state("SETTINGS"), "open_settings"),
-        ("btn_gp_music", "Music", lambda: map_screen.change_state("MUSIC_PLAYER"), "open_music"),
         ("btn_exit_to_menu", "Exit to Menu", map_screen.exit_to_menu, "back"),
     )
     for index, (attr, label, action, sound_kind) in enumerate(items):
@@ -406,8 +411,7 @@ def render_buttons(map_screen):
     map_screen.elements = [
         *map_screen.map_mode_buttons,
         *hud_row_buttons(map_screen),
-        map_screen.btn_speed_down, map_screen.btn_clock,
-        map_screen.btn_speed_up, map_screen.btn_system_menu,
+        *top_bar_text.control_buttons(map_screen),
         map_screen.btn_close_info,
         *map_screen.country_action_buttons,
         map_screen.btn_interesting_countries, map_screen.btn_random_country,
@@ -415,7 +419,7 @@ def render_buttons(map_screen):
         map_screen.btn_setup_scripted_events, map_screen.btn_start,
         # The system menu opens over everything else.
         map_screen.btn_gp_save, map_screen.btn_gp_settings,
-        map_screen.btn_gp_music, map_screen.btn_exit_to_menu,
+        map_screen.btn_exit_to_menu,
         map_screen.slider_camera_tilt,
     ]
 
@@ -579,7 +583,7 @@ def draw_hud_over_map(map_screen, surface):
 def draw_hud_button_tooltip(map_screen, surface, buttons=None):
     position = pygame.mouse.get_pos()
     if buttons is None:
-        buttons = (*hud_row_buttons(map_screen), *map_screen.map_mode_buttons)
+        buttons = (map_screen.btn_gp_music, *hud_row_buttons(map_screen), *map_screen.map_mode_buttons)
     for button in buttons:
         if button.visible and button.rect.collidepoint(position):
             label = map_screen.small_font.render(button.text, True, (255, 255, 255))
@@ -635,8 +639,7 @@ def _update_system_menu(map_screen, has_player_country):
     map_screen.btn_system_menu.is_selected = map_screen.system_menu_open
     if not map_screen.system_menu_open:
         return
-    for button in (map_screen.btn_gp_settings, map_screen.btn_gp_music,
-                   map_screen.btn_exit_to_menu, map_screen.slider_camera_tilt):
+    for button in (map_screen.btn_gp_settings, map_screen.btn_exit_to_menu, map_screen.slider_camera_tilt):
         button.visible = True
     map_screen.btn_gp_save.visible = True
     map_screen.btn_gp_save.disabled = not has_player_country or map_screen.session.viewing_ai_moves
@@ -694,8 +697,7 @@ def select_unassigned_units(map_screen):
 
 
 def _update_menu_row(map_screen):
-    """The menu row on its strip and the alerts in the centre under the top bar,
-    closed up around hidden buttons."""
+    """Pack the visible menu buttons and place the active alerts beside them."""
     country = map_screen.session.player_country
     is_spec = country == "Spectator"
     for button in map_screen.menu_row_buttons:
@@ -721,12 +723,11 @@ def _update_menu_row(map_screen):
         industry and industry["available_civilian"] > c.MAX_FACTORIES_PER_PROJECT * len(construction))
     map_screen.btn_military_alert.visible = bool(industry and industry["military"] > industry["assigned_military"])
     map_screen.btn_army_alert.visible = alerts["army"] is not None
-    shown = [button for button in map_screen.alert_buttons if button.visible]
-    width = len(shown) * ALERT_BUTTON_SIZE[0] + (len(shown) - 1) * ALERT_GAP
-    x = (c.SCREEN_WIDTH - width) // 2
-    for button in shown:
-        button.rect.x = x
-        x += ALERT_BUTTON_SIZE[0] + ALERT_GAP
+    x = map_screen.menu_row_rect.right + MENU_BUTTON_GAP
+    for button in map_screen.alert_buttons:
+        if button.visible:
+            button.rect.x = x
+            x += button.rect.width + ALERT_GAP
 
 
 def open_spectator_focus_tree(map_screen):
@@ -842,6 +843,10 @@ def update_button_states(map_screen):
 
     _update_view_toggles(map_screen)
     _update_system_menu(map_screen, has_player_country)
+    music = map_screen.btn_gp_music
+    music.rect.x = top_bar_text.music_button_rect(map_screen.world.time_manager.year).x
+    music.visible = True
+    music.disabled = is_thinking or map_screen.session.world_busy
     if map_screen.session.player_country != "Spectator" and not has_player_country:
         layout_country_action_buttons(map_screen)
         return
