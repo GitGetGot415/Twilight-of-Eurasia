@@ -5360,9 +5360,7 @@
     "cores": ["Soviet Union"],
     "json_key": "(9, 1, 0)",
     "map_color": [9, 1, 0],
-    "state": "Leningrad",
-    "city": "Leningrad",
-    "victory_points": 3
+    "state": "Leningrad"
   },
   "(10, 1, 0)": {
     "id": 266,
@@ -5542,7 +5540,9 @@
     "cores": ["Soviet Union"],
     "json_key": "(19, 1, 0)",
     "map_color": [19, 1, 0],
-    "state": "Leningrad"
+    "state": "Leningrad",
+    "city": "Leningrad",
+    "victory_points": 3
   },
   "(20, 1, 0)": {
     "id": 276,
@@ -7084,7 +7084,7 @@
     "cores": ["United Kingdom"],
     "json_key": "(96, 1, 0)",
     "map_color": [96, 1, 0],
-    "state": "Highland"
+    "state": "Inverness"
   },
   "(97, 1, 0)": {
     "id": 353,
@@ -7269,7 +7269,7 @@
     "cores": ["United Kingdom"],
     "json_key": "(104, 1, 0)",
     "map_color": [104, 1, 0],
-    "state": "Highland"
+    "state": "Inverness"
   },
   "(105, 1, 0)": {
     "id": 361,
@@ -7690,15 +7690,15 @@
     "is_coastal": false,
     "center": [1017, 308],
     "neighbors": [378, 587, 548, 413],
-    "owner": "Iron Confederacy",
+    "owner": "Pacific Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Iron Confederacy"],
+    "cores": ["Pacific Republic"],
     "json_key": "(127, 1, 0)",
     "map_color": [127, 1, 0],
-    "state": "Edmonton"
+    "state": "Kelowna"
   },
   "(128, 1, 0)": {
     "id": 384,
@@ -7714,7 +7714,7 @@
     "cores": ["United Kingdom"],
     "json_key": "(128, 1, 0)",
     "map_color": [128, 1, 0],
-    "state": "Highland"
+    "state": "Inverness"
   },
   "(129, 1, 0)": {
     "id": 385,
@@ -7897,10 +7897,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Iron Confederacy"],
+    "cores": ["Arctic Federation"],
     "json_key": "(134, 1, 0)",
     "map_color": [134, 1, 0],
-    "state": "Saskatchewan"
+    "state": "Northern Saskatchewan"
   },
   "(135, 1, 0)": {
     "id": 391,
@@ -7932,7 +7932,7 @@
     "cores": ["United Kingdom"],
     "json_key": "(136, 1, 0)",
     "map_color": [136, 1, 0],
-    "state": "Highland"
+    "state": "Inverness"
   },
   "(137, 1, 0)": {
     "id": 393,
@@ -8041,10 +8041,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Iron Confederacy"],
+    "cores": ["Arctic Federation"],
     "json_key": "(143, 1, 0)",
     "map_color": [143, 1, 0],
-    "state": "Saskatchewan"
+    "state": "Northern Saskatchewan"
   },
   "(144, 1, 0)": {
     "id": 400,
@@ -8228,10 +8228,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Iron Confederacy"],
+    "cores": ["Arctic Federation"],
     "json_key": "(150, 1, 0)",
     "map_color": [150, 1, 0],
-    "state": "Manitoba"
+    "state": "Northern Manitoba"
   },
   "(151, 1, 0)": {
     "id": 407,
@@ -8433,7 +8433,9 @@
     "cores": ["United Kingdom"],
     "json_key": "(159, 1, 0)",
     "map_color": [159, 1, 0],
-    "state": "Highland"
+    "state": "Inverness",
+    "city": "Inverness",
+    "victory_points": 1
   },
   "(160, 1, 0)": {
     "id": 416,
@@ -8768,7 +8770,7 @@
     "cores": ["United Kingdom"],
     "json_key": "(176, 1, 0)",
     "map_color": [176, 1, 0],
-    "state": "Highland"
+    "state": "Inverness"
   },
   "(177, 1, 0)": {
     "id": 433,
@@ -8970,7 +8972,7 @@
     "cores": ["United Kingdom"],
     "json_key": "(187, 1, 0)",
     "map_color": [187, 1, 0],
-    "state": "Highland"
+    "state": "Inverness"
   },
   "(188, 1, 0)": {
     "id": 444,
@@ -9004,7 +9006,7 @@
     "cores": ["Pacific Republic"],
     "json_key": "(189, 1, 0)",
     "map_color": [189, 1, 0],
-    "state": "Prince George"
+    "state": "Prince Rupert"
   },
   "(190, 1, 0)": {
     "id": 446,
@@ -10225,10 +10227,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Iron Confederacy"],
+    "cores": ["Arctic Federation"],
     "json_key": "(232, 1, 0)",
     "map_color": [232, 1, 0],
-    "state": "Saskatchewan"
+    "state": "Northern Saskatchewan"
   },
   "(233, 1, 0)": {
     "id": 489,
@@ -10715,10 +10717,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Iron Confederacy"],
+    "cores": ["Arctic Federation"],
     "json_key": "(1, 2, 0)",
     "map_color": [1, 2, 0],
-    "state": "Manitoba"
+    "state": "Northern Manitoba"
   },
   "(2, 2, 0)": {
     "id": 514,
@@ -11931,10 +11933,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Iron Confederacy"],
+    "cores": ["Arctic Federation"],
     "json_key": "(61, 2, 0)",
     "map_color": [61, 2, 0],
-    "state": "Manitoba"
+    "state": "Northern Manitoba"
   },
   "(62, 2, 0)": {
     "id": 574,
@@ -12250,7 +12252,7 @@
     "cores": ["Pacific Republic"],
     "json_key": "(74, 2, 0)",
     "map_color": [74, 2, 0],
-    "state": "Prince Rupert"
+    "state": "Prince George"
   },
   "(75, 2, 0)": {
     "id": 587,
@@ -17509,7 +17511,7 @@
     "cores": ["Pacific Republic"],
     "json_key": "(43, 3, 0)",
     "map_color": [43, 3, 0],
-    "state": "Prince Rupert"
+    "state": "Prince George"
   },
   "(44, 3, 0)": {
     "id": 812,
@@ -21347,7 +21349,7 @@
     "cores": ["Pacific Republic"],
     "json_key": "(199, 3, 0)",
     "map_color": [199, 3, 0],
-    "state": "Prince George"
+    "state": "Kelowna"
   },
   "(200, 3, 0)": {
     "id": 968,
@@ -29916,7 +29918,7 @@
     "is_coastal": false,
     "center": [1382, 462],
     "neighbors": [1025, 1381, 1527, 1114, 1307],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -31123,7 +31125,7 @@
     "is_coastal": true,
     "center": [1412, 467],
     "neighbors": [1289, 1522, 1331, 1527, 1114, 1147],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -34473,7 +34475,7 @@
     "is_coastal": true,
     "center": [1401, 484],
     "neighbors": [1381, 1289, 1675, 1676, 1587, 1527],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -34575,7 +34577,7 @@
     "is_coastal": false,
     "center": [1378, 485],
     "neighbors": [1381, 1675, 1648, 1522, 1331, 1464, 1307],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -35879,7 +35881,7 @@
     "is_coastal": true,
     "center": [1432, 490],
     "neighbors": [1537, 1289, 1706, 1587, 1662],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -36099,7 +36101,7 @@
     "is_coastal": true,
     "center": [1416, 488],
     "neighbors": [1289, 1706, 1577, 1676, 1522],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -37393,7 +37395,7 @@
     "is_coastal": false,
     "center": [1363, 498],
     "neighbors": [1600, 1728, 1800, 1675, 1527, 1464],
-    "owner": "Iron Confederacy",
+    "owner": "Great Lakes Republic",
     "units": [
       {
         "unit_id": "d1bbc6eee3c542ffa601583bcb87b2e0",
@@ -37416,10 +37418,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Iron Confederacy"],
+    "cores": ["Rocky Mountain Federation"],
     "json_key": "(112, 6, 0)",
     "map_color": [112, 6, 0],
-    "state": "Minnesota"
+    "state": "Minneapolis"
   },
   "(113, 6, 0)": {
     "id": 1649,
@@ -37680,10 +37682,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Great Lakes Republic"],
     "json_key": "(126, 6, 0)",
     "map_color": [126, 6, 0],
-    "state": "Madison"
+    "state": "Sault Ste. Marie"
   },
   "(127, 6, 0)": {
     "id": 1663,
@@ -37993,7 +37995,7 @@
     "is_coastal": false,
     "center": [1385, 500],
     "neighbors": [1800, 1801, 1676, 1648, 1522, 1527],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -38009,7 +38011,7 @@
     "is_coastal": false,
     "center": [1407, 502],
     "neighbors": [1801, 1706, 1802, 1675, 1522, 1587],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -38697,7 +38699,7 @@
     "is_coastal": false,
     "center": [1430, 505],
     "neighbors": [1859, 1577, 1802, 1803, 1676, 1587, 1662],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [
       {
         "unit_id": "d8a4b1f685014cb19dcac4d416da08cc",
@@ -38739,7 +38741,7 @@
     "cores": ["Great Lakes Republic"],
     "json_key": "(171, 6, 0)",
     "map_color": [171, 6, 0],
-    "state": "Wisconsin"
+    "state": "Sault Ste. Marie"
   },
   "(172, 6, 0)": {
     "id": 1708,
@@ -38904,10 +38906,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pacific Republic"],
+    "cores": ["Columbia Federation"],
     "json_key": "(179, 6, 0)",
     "map_color": [179, 6, 0],
-    "state": "The Dalles"
+    "state": "Portland"
   },
   "(180, 6, 0)": {
     "id": 1716,
@@ -39118,10 +39120,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Pacific Republic"],
     "json_key": "(189, 6, 0)",
     "map_color": [189, 6, 0],
-    "state": "Portland"
+    "state": "Oregon"
   },
   "(190, 6, 0)": {
     "id": 1726,
@@ -40291,10 +40293,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Ohio Valley Federation"],
     "json_key": "(238, 6, 0)",
     "map_color": [238, 6, 0],
-    "state": "Wisconsin"
+    "state": "Madison"
   },
   "(239, 6, 0)": {
     "id": 1775,
@@ -40334,15 +40336,15 @@
     "is_coastal": true,
     "center": [1664, 518],
     "neighbors": [1636, 1960, 1708, 1776, 1872],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Laurentian Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
+    "cores": ["Laurentian Republic"],
     "json_key": "(241, 6, 0)",
     "map_color": [241, 6, 0],
-    "state": "Toronto"
+    "state": "Ontario"
   },
   "(242, 6, 0)": {
     "id": 1778,
@@ -40821,15 +40823,15 @@
     "is_coastal": false,
     "center": [1362, 521],
     "neighbors": [1728, 1890, 1858, 1801, 1675, 2029, 1648, 2046],
-    "owner": "Iron Confederacy",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Iron Confederacy"],
+    "cores": ["Rocky Mountain Federation"],
     "json_key": "(8, 7, 0)",
     "map_color": [8, 7, 0],
-    "state": "Minnesota"
+    "state": "Minneapolis"
   },
   "(9, 7, 0)": {
     "id": 1801,
@@ -40837,7 +40839,7 @@
     "is_coastal": false,
     "center": [1399, 525],
     "neighbors": [1890, 1859, 1800, 2024, 1802, 1675, 1676],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -40855,7 +40857,7 @@
     "is_coastal": false,
     "center": [1414, 517],
     "neighbors": [1801, 1706, 1859, 1676],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -40871,15 +40873,15 @@
     "is_coastal": false,
     "center": [1444, 515],
     "neighbors": [1859, 1924, 1706, 1774, 1662],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Ohio Valley Federation"],
     "json_key": "(11, 7, 0)",
     "map_color": [11, 7, 0],
-    "state": "La Crosse"
+    "state": "Madison"
   },
   "(12, 7, 0)": {
     "id": 1804,
@@ -42291,10 +42293,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Pacific Republic"],
     "json_key": "(65, 7, 0)",
     "map_color": [65, 7, 0],
-    "state": "Portland"
+    "state": "The Dalles"
   },
   "(66, 7, 0)": {
     "id": 1858,
@@ -42318,7 +42320,7 @@
     "is_coastal": false,
     "center": [1430, 529],
     "neighbors": [1924, 2024, 1801, 1706, 1803, 1802, 2069],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -42575,10 +42577,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Iron Confederacy"],
     "json_key": "(77, 7, 0)",
     "map_color": [77, 7, 0],
-    "state": "Portland"
+    "state": "Enterprise"
   },
   "(78, 7, 0)": {
     "id": 1870,
@@ -42654,15 +42656,15 @@
     "is_coastal": true,
     "center": [1683, 522],
     "neighbors": [1960, 1777, 1778, 1708],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Laurentian Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
+    "cores": ["Laurentian Republic"],
     "json_key": "(80, 7, 0)",
     "map_color": [80, 7, 0],
-    "state": "Toronto"
+    "state": "Ontario"
   },
   "(81, 7, 0)": {
     "id": 1873,
@@ -42966,7 +42968,7 @@
     "is_coastal": false,
     "center": [1375, 529],
     "neighbors": [1800, 1801, 2024, 2029],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -43708,10 +43710,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Pacific Republic"],
     "json_key": "(130, 7, 0)",
     "map_color": [130, 7, 0],
-    "state": "Portland"
+    "state": "Oregon"
   },
   "(131, 7, 0)": {
     "id": 1923,
@@ -43753,15 +43755,15 @@
     "is_coastal": false,
     "center": [1446, 536],
     "neighbors": [2113, 1859, 1803, 1774, 1908, 2069],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Ohio Valley Federation"],
     "json_key": "(132, 7, 0)",
     "map_color": [132, 7, 0],
-    "state": "La Crosse"
+    "state": "Madison"
   },
   "(133, 7, 0)": {
     "id": 1925,
@@ -45371,10 +45373,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Iron Confederacy"],
     "json_key": "(199, 7, 0)",
     "map_color": [199, 7, 0],
-    "state": "Portland"
+    "state": "Enterprise"
   },
   "(200, 7, 0)": {
     "id": 1992,
@@ -45825,10 +45827,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Pacific Republic"],
     "json_key": "(221, 7, 0)",
     "map_color": [221, 7, 0],
-    "state": "Portland"
+    "state": "The Dalles"
   },
   "(222, 7, 0)": {
     "id": 2014,
@@ -46571,10 +46573,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Pacific Republic"],
     "json_key": "(246, 7, 0)",
     "map_color": [246, 7, 0],
-    "state": "Portland"
+    "state": "Oregon"
   },
   "(247, 7, 0)": {
     "id": 2039,
@@ -46696,15 +46698,15 @@
     "is_coastal": false,
     "center": [1122, 552],
     "neighbors": [2151, 1992, 1831, 1839, 2105],
-    "owner": "Iron Confederacy",
+    "owner": "Rocky Mountain Federation",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Iron Confederacy"],
+    "cores": ["Rocky Mountain Federation"],
     "json_key": "(253, 7, 0)",
     "map_color": [253, 7, 0],
-    "state": "Wyoming"
+    "state": "Cheyenne"
   },
   "(254, 7, 0)": {
     "id": 2046,
@@ -46712,7 +46714,7 @@
     "is_coastal": false,
     "center": [1338, 551],
     "neighbors": [2177, 1858, 1923, 1800, 2217, 2029, 2228, 2167],
-    "owner": "Iron Confederacy",
+    "owner": "Sovereign League of Cahokia",
     "units": [
       {
         "unit_id": "856c6b0fffa444d6860cbebcde2210a6",
@@ -46735,10 +46737,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Iron Confederacy"],
+    "cores": ["Sovereign League of Cahokia"],
     "json_key": "(254, 7, 0)",
     "map_color": [254, 7, 0],
-    "state": "Minnesota"
+    "state": "Iowa"
   },
   "(255, 7, 0)": {
     "id": 2047,
@@ -47304,15 +47306,15 @@
     "is_coastal": false,
     "center": [1431, 552],
     "neighbors": [2113, 1859, 1924, 2024, 2153, 2229],
-    "owner": "Sovereign League of Cahokia",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sovereign League of Cahokia"],
+    "cores": ["Ohio Valley Federation"],
     "json_key": "(21, 8, 0)",
     "map_color": [21, 8, 0],
-    "state": "Illinois"
+    "state": "Madison"
   },
   "(22, 8, 0)": {
     "id": 2070,
@@ -48534,10 +48536,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Pacific Republic"],
     "json_key": "(74, 8, 0)",
     "map_color": [74, 8, 0],
-    "state": "Portland"
+    "state": "The Dalles"
   },
   "(75, 8, 0)": {
     "id": 2123,
@@ -53211,15 +53213,15 @@
     "is_coastal": true,
     "center": [1499, 587],
     "neighbors": [2498, 2310, 1677, 2385, 2545, 2259],
-    "owner": "Sovereign League of Cahokia",
+    "owner": "Great Lakes Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sovereign League of Cahokia"],
+    "cores": ["Great Lakes Republic"],
     "json_key": "(15, 9, 0)",
     "map_color": [15, 9, 0],
-    "state": "St. Louis"
+    "state": "Indiana"
   },
   "(16, 9, 0)": {
     "id": 2320,
@@ -57586,15 +57588,15 @@
     "is_coastal": false,
     "center": [1622, 603],
     "neighbors": [2560, 2371, 2475, 2448, 2552],
-    "owner": "Pennsylvania Republic",
+    "owner": "Commonwealth of Virginia",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Commonwealth of Virginia"],
     "json_key": "(198, 9, 0)",
     "map_color": [198, 9, 0],
-    "state": "Pittsburgh"
+    "state": "West Virginia"
   },
   "(199, 9, 0)": {
     "id": 2503,
@@ -58002,7 +58004,7 @@
     "cores": ["Korea"],
     "json_key": "(212, 9, 0)",
     "map_color": [212, 9, 0],
-    "state": "Pyongyang"
+    "state": "Chagang"
   },
   "(213, 9, 0)": {
     "id": 2517,
@@ -58563,15 +58565,15 @@
     "is_coastal": false,
     "center": [1661, 609],
     "neighbors": [2659, 2440, 2616, 2475, 2380, 2608, 2677, 2552],
-    "owner": "Pennsylvania Republic",
+    "owner": "Commonwealth of Virginia",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Commonwealth of Virginia"],
     "json_key": "(233, 9, 0)",
     "map_color": [233, 9, 0],
-    "state": "Pittsburgh"
+    "state": "Maryland"
   },
   "(234, 9, 0)": {
     "id": 2538,
@@ -58843,15 +58845,15 @@
     "is_coastal": false,
     "center": [1641, 608],
     "neighbors": [2560, 2502, 2537, 2475, 2616],
-    "owner": "Pennsylvania Republic",
+    "owner": "Commonwealth of Virginia",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Commonwealth of Virginia"],
     "json_key": "(248, 9, 0)",
     "map_color": [248, 9, 0],
-    "state": "Pittsburgh"
+    "state": "West Virginia"
   },
   "(249, 9, 0)": {
     "id": 2553,
@@ -58995,7 +58997,7 @@
     "is_coastal": false,
     "center": [1621, 614],
     "neighbors": [2691, 2502, 2616, 2448, 2642, 2552, 2525],
-    "owner": "Pennsylvania Republic",
+    "owner": "Commonwealth of Virginia",
     "units": [
       {
         "unit_id": "a35d66a838d64cc38e871292a028dccc",
@@ -59018,10 +59020,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Commonwealth of Virginia"],
     "json_key": "(0, 10, 0)",
     "map_color": [0, 10, 0],
-    "state": "Pittsburgh"
+    "state": "West Virginia"
   },
   "(1, 10, 0)": {
     "id": 2561,
@@ -62892,7 +62894,7 @@
     "is_coastal": true,
     "center": [1706, 635],
     "neighbors": [2688, 2617, 1779, 2840],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Pennsylvania Republic",
     "units": [
       {
         "unit_id": "5a08183c4dad4f26a53072d09356e71e",
@@ -62915,10 +62917,10 @@
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Pennsylvania Republic"],
     "json_key": "(168, 10, 0)",
     "map_color": [168, 10, 0],
-    "state": "Maryland"
+    "state": "New Jersey"
   },
   "(169, 10, 0)": {
     "id": 2729,
@@ -66050,15 +66052,15 @@
     "is_coastal": true,
     "center": [1705, 650],
     "neighbors": [2728, 1779],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Pennsylvania Republic",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Pennsylvania Republic"],
     "json_key": "(24, 11, 0)",
     "map_color": [24, 11, 0],
-    "state": "Maryland"
+    "state": "New Jersey"
   },
   "(25, 11, 0)": {
     "id": 2841,
@@ -68572,7 +68574,7 @@
     "cores": ["Korea"],
     "json_key": "(129, 11, 0)",
     "map_color": [129, 11, 0],
-    "state": "Gangwon"
+    "state": "North Gyeongsang"
   },
   "(130, 11, 0)": {
     "id": 2946,
@@ -68884,15 +68886,15 @@
     "is_coastal": false,
     "center": [1235, 665],
     "neighbors": [2976, 2766, 2707, 2964, 2740, 3035, 3036, 2846],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Republic of Texas",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Republic of Texas"],
     "json_key": "(140, 11, 0)",
     "map_color": [140, 11, 0],
-    "state": "Kansas"
+    "state": "Oklahoma City"
   },
   "(141, 11, 0)": {
     "id": 2957,
@@ -69090,15 +69092,15 @@
     "is_coastal": false,
     "center": [1289, 670],
     "neighbors": [2976, 3076, 2767, 2740, 2970],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Republic of Texas",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Republic of Texas"],
     "json_key": "(149, 11, 0)",
     "map_color": [149, 11, 0],
-    "state": "Kansas"
+    "state": "Oklahoma City"
   },
   "(150, 11, 0)": {
     "id": 2966,
@@ -69485,15 +69487,15 @@
     "is_coastal": false,
     "center": [1628, 671],
     "neighbors": [2892, 3021, 2893, 3097, 2810, 3007],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Carolina Federation",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Carolina Federation"],
     "json_key": "(169, 11, 0)",
     "map_color": [169, 11, 0],
-    "state": "Virginia"
+    "state": "Charlotte"
   },
   "(170, 11, 0)": {
     "id": 2986,
@@ -69965,7 +69967,7 @@
     "cores": ["Korea"],
     "json_key": "(185, 11, 0)",
     "map_color": [185, 11, 0],
-    "state": "North Gyeongsang"
+    "state": "North Chungcheong"
   },
   "(186, 11, 0)": {
     "id": 3002,
@@ -76737,15 +76739,15 @@
     "is_coastal": false,
     "center": [1339, 723],
     "neighbors": [3168, 3429, 3373, 3317, 3222, 3159, 3318],
-    "owner": "Sovereign League of Cahokia",
+    "owner": "Republic of Texas",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sovereign League of Cahokia"],
+    "cores": ["Republic of Texas"],
     "json_key": "(226, 12, 0)",
     "map_color": [226, 12, 0],
-    "state": "Oklahoma"
+    "state": "Texas"
   },
   "(227, 12, 0)": {
     "id": 3299,
@@ -77117,7 +77119,7 @@
     "cores": ["Georgia Republic"],
     "json_key": "(239, 12, 0)",
     "map_color": [239, 12, 0],
-    "state": "Georgia (Columbus)"
+    "state": "Georgia"
   },
   "(240, 12, 0)": {
     "id": 3312,
@@ -77241,15 +77243,15 @@
     "is_coastal": false,
     "center": [1360, 728],
     "neighbors": [3298, 3429, 3369, 3215, 3222, 3450],
-    "owner": "Sovereign League of Cahokia",
+    "owner": "Republic of Texas",
     "units": [],
     "building_queue": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sovereign League of Cahokia"],
+    "cores": ["Republic of Texas"],
     "json_key": "(246, 12, 0)",
     "map_color": [246, 12, 0],
-    "state": "Oklahoma"
+    "state": "Texas"
   },
   "(247, 12, 0)": {
     "id": 3319,
@@ -83037,7 +83039,7 @@
     "cores": ["Republic of Texas"],
     "json_key": "(223, 13, 0)",
     "map_color": [223, 13, 0],
-    "state": "Houston"
+    "state": "Texas"
   },
   "(224, 13, 0)": {
     "id": 3552,
@@ -83710,7 +83712,7 @@
     "cores": ["Egypt"],
     "json_key": "(243, 13, 0)",
     "map_color": [243, 13, 0],
-    "state": "Beheira"
+    "state": "Ismailia"
   },
   "(244, 13, 0)": {
     "id": 3572,
@@ -86652,7 +86654,7 @@
     "cores": ["Egypt"],
     "json_key": "(105, 14, 0)",
     "map_color": [105, 14, 0],
-    "state": "Ismailia"
+    "state": "Giza"
   },
   "(106, 14, 0)": {
     "id": 3690,
@@ -114944,7 +114946,7 @@
     "cores": ["Ethiopia"],
     "json_key": "(4, 19, 0)",
     "map_color": [4, 19, 0],
-    "state": "Oromia"
+    "state": "Southern Nations"
   },
   "(5, 19, 0)": {
     "id": 4869,
@@ -115831,7 +115833,7 @@
     "cores": ["Ethiopia"],
     "json_key": "(44, 19, 0)",
     "map_color": [44, 19, 0],
-    "state": "Oromia"
+    "state": "Somali"
   },
   "(45, 19, 0)": {
     "id": 4909,
@@ -116625,7 +116627,7 @@
     "cores": ["Ethiopia"],
     "json_key": "(75, 19, 0)",
     "map_color": [75, 19, 0],
-    "state": "Oromia"
+    "state": "Southern Nations"
   },
   "(76, 19, 0)": {
     "id": 4940,
@@ -116830,7 +116832,9 @@
     "cores": ["Ethiopia"],
     "json_key": "(83, 19, 0)",
     "map_color": [83, 19, 0],
-    "state": "Southern Nations"
+    "state": "Southern Nations",
+    "city": "Gambela",
+    "victory_points": 3
   },
   "(84, 19, 0)": {
     "id": 4948,
@@ -117454,9 +117458,7 @@
     "cores": ["Ethiopia"],
     "json_key": "(105, 19, 0)",
     "map_color": [105, 19, 0],
-    "state": "Southern Nations",
-    "city": "Awasa",
-    "victory_points": 3
+    "state": "Oromia"
   },
   "(106, 19, 0)": {
     "id": 4970,
@@ -118839,7 +118841,7 @@
     "cores": ["Ethiopia"],
     "json_key": "(165, 19, 0)",
     "map_color": [165, 19, 0],
-    "state": "Oromia"
+    "state": "Somali"
   },
   "(166, 19, 0)": {
     "id": 5030,
@@ -119745,7 +119747,7 @@
     "cores": ["Ethiopia"],
     "json_key": "(201, 19, 0)",
     "map_color": [201, 19, 0],
-    "state": "Oromia"
+    "state": "Southern Nations"
   },
   "(202, 19, 0)": {
     "id": 5066,
@@ -122653,7 +122655,7 @@
     "is_coastal": false,
     "center": [3478, 1313],
     "neighbors": [5283, 5224, 5162, 5135, 5272, 5177],
-    "owner": "Uganda",
+    "owner": "Democratic Republic of the Congo",
     "units": [
       {
         "unit_id": "3a2ec8252be04d2796f18a36500a9334",
@@ -122713,7 +122715,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(73, 20, 0)",
     "map_color": [73, 20, 0],
-    "state": "Kisangani"
+    "state": "\u00c9quateur"
   },
   "(74, 20, 0)": {
     "id": 5194,
@@ -123525,7 +123527,7 @@
     "is_coastal": false,
     "center": [3520, 1322],
     "neighbors": [5283, 5253, 5287, 5193, 5162, 5175],
-    "owner": "Uganda",
+    "owner": "Democratic Republic of the Congo",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -123673,7 +123675,7 @@
     "is_coastal": false,
     "center": [3577, 1320],
     "neighbors": [5253, 5256, 5165, 5295, 5175],
-    "owner": "Uganda",
+    "owner": "Democratic Republic of the Congo",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -124317,7 +124319,7 @@
     "is_coastal": false,
     "center": [3552, 1329],
     "neighbors": [5287, 5224, 5231, 5295, 5175],
-    "owner": "Uganda",
+    "owner": "Democratic Republic of the Congo",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -124385,7 +124387,7 @@
     "is_coastal": true,
     "center": [3602, 1330],
     "neighbors": [5188, 5258, 5165, 5231, 5295, 5297, 5298],
-    "owner": "Uganda",
+    "owner": "Democratic Republic of the Congo",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -125145,7 +125147,7 @@
     "cores": ["Democratic Republic of the Congo"],
     "json_key": "(167, 20, 0)",
     "map_color": [167, 20, 0],
-    "state": "\u00c9quateur"
+    "state": "Kisangani"
   },
   "(168, 20, 0)": {
     "id": 5288,
@@ -125287,7 +125289,7 @@
     "is_coastal": false,
     "center": [3564, 1366],
     "neighbors": [5253, 5287, 5256, 5351, 5356, 5231, 5297, 5398],
-    "owner": "Rwanda",
+    "owner": "Democratic Republic of the Congo",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -125341,7 +125343,7 @@
     "is_coastal": true,
     "center": [3602, 1356],
     "neighbors": [5256, 5288, 5352, 5320, 5356, 5295, 5298],
-    "owner": "Rwanda",
+    "owner": "Democratic Republic of the Congo",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -126811,7 +126813,7 @@
     "is_coastal": false,
     "center": [3522, 1392],
     "neighbors": [5283, 5348, 5287, 5295, 5398, 5439],
-    "owner": "Rwanda",
+    "owner": "Democratic Republic of the Congo",
     "units": [
       {
         "unit_id": "e826cd9b71884b08b452f6e4b6003ce7",
@@ -126944,7 +126946,7 @@
     "is_coastal": true,
     "center": [3593, 1392],
     "neighbors": [5352, 5421, 5295, 5297, 5461, 5398, 5368],
-    "owner": "Burundi",
+    "owner": "Democratic Republic of the Congo",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -128039,7 +128041,7 @@
     "is_coastal": false,
     "center": [3562, 1410],
     "neighbors": [5473, 5351, 5356, 5295, 5461, 5439],
-    "owner": "Burundi",
+    "owner": "Democratic Republic of the Congo",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -129538,7 +129540,7 @@
     "is_coastal": true,
     "center": [3584, 1435],
     "neighbors": [5473, 5506, 5478, 5510, 5356, 5421, 5398],
-    "owner": "Burundi",
+    "owner": "Democratic Republic of the Congo",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -129941,7 +129943,7 @@
     "is_coastal": true,
     "center": [3615, 1461],
     "neighbors": [5506, 5421, 5461, 5566],
-    "owner": "Burundi",
+    "owner": "Democratic Republic of the Congo",
     "units": [],
     "building_queue": [],
     "orders": [],
@@ -130606,7 +130608,7 @@
     "is_coastal": true,
     "center": [3587, 1471],
     "neighbors": [5572, 5510, 5478, 5576, 5589, 5461],
-    "owner": "Burundi",
+    "owner": "Democratic Republic of the Congo",
     "units": [
       {
         "unit_id": "aa57f711bc474dd586e604c206812128",
