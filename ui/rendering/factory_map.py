@@ -14,6 +14,15 @@ from ui.rendering.font_manager import fonts
 STATE_BORDER_COLOR = (211, 231, 223, 225)
 STATE_BORDER_EDGE_ALPHA = 115
 STATE_HOVER_COLOR = (182, 246, 218, 64)
+EMPTY_STATE_COLOR = (0, 0, 0)
+MIN_FACTORY_COLOR = (22, 80, 18)
+MAX_FACTORY_COLOR = (82, 226, 62)
+FACTORY_COLOR_CAP = 12
+BUILDING_STRIPE_COLOR = (235, 200, 40)
+FULL_STRIPE_COLOR = (45, 115, 245)
+STRIPE_PERIOD = 16
+STRIPE_WIDTH = 6
+_FULL_REPAINT_THRESHOLD = 64
 LABEL_BACKGROUND_COLOR = (21, 29, 34, 244)
 LABEL_BORDER_COLOR = (103, 126, 126)
 LABEL_HOVER_COLOR = (175, 233, 210)
@@ -29,6 +38,7 @@ class FactoryMap:
         cities = queries.get_cities(map_screen)
         states = {}
         self.sites = [None]
+        state_bounds = [None]
         state_by_slot = np.zeros(pixels.slot_count, dtype=pixels.dtype)
         for color, province in self.map_data.items():
             slot = pixels.slot_for(color)
@@ -40,9 +50,16 @@ class FactoryMap:
             if state not in states:
                 states[state] = len(self.sites)
                 self.sites.append(cities.get(state))
-            state_by_slot[slot] = states[state]
+                state_bounds.append(None)
+            state_id = states[state]
+            state_by_slot[slot] = state_id
+            x0, x1, y0, y1 = pixels.bounds_of(slot)
+            prev = state_bounds[state_id]
+            state_bounds[state_id] = (x0, x1, y0, y1) if prev is None else (
+                min(prev[0], x0), max(prev[1], x1), min(prev[2], y0), max(prev[3], y1))
 
         self.states = states
+        self.state_bounds = state_bounds
         slots = pixels.slots
         self.state_ids = state_by_slot[slots]
         land = self.state_ids != 0
@@ -71,15 +88,23 @@ class FactoryMap:
         outer &= land
         edges &= land
 
+        width, height = self.state_ids.shape
+        xs = np.arange(width, dtype=np.uint16)[:, None]
+        ys = np.arange(height, dtype=np.uint16)[None, :]
+        kind = (((xs + ys) % STRIPE_PERIOD) < STRIPE_WIDTH).astype(np.uint8)
+        kind[outer] = 2
+        kind[edges] = 3
+        slot_dtype = np.uint16 if len(self.sites) * 4 <= np.iinfo(np.uint16).max else np.uint32
+        self.pixel_slot = (self.state_ids.astype(slot_dtype) * 4) + kind.astype(slot_dtype)
+
         self.outlines = pygame.Surface(self.id_map.get_size(), pygame.SRCALPHA)
-        self.outline_alpha = np.zeros_like(self.state_ids, dtype=np.uint8)
-        rgb = pygame.surfarray.pixels3d(self.outlines)
-        rgb[outer] = STATE_BORDER_COLOR[:3]
-        self.outline_alpha[outer] = STATE_BORDER_EDGE_ALPHA
-        self.outline_alpha[edges] = STATE_BORDER_COLOR[3]
-        del rgb
+        self._edge_pixel = self.outlines.map_rgb((*STATE_BORDER_COLOR[:3], 255)) & 0xFFFFFFFF
+        self._clear_pixel = self.outlines.map_rgb((0, 0, 0, 0)) & 0xFFFFFFFF
+        self.lut32 = np.full(len(self.sites) * 4, self._clear_pixel, dtype=np.uint32)
 
         self.visible_sites = None
+        self.state_visuals = None
+        self.visual_key = None
         self.hover_state = None
         self.hover_texture = None
         self.label_view = None
@@ -90,14 +115,60 @@ class FactoryMap:
         camera = map_screen.camera
         return camera.pos.x, camera.pos.y, camera.zoom, camera.tilt_factor, map_screen.top_ui_height, left
 
+    def _pack_rgba(self, rgb, alpha=255):
+        return self.outlines.map_rgb((*rgb, alpha)) & 0xFFFFFFFF
+
+    def _set_state_lut(self, state_id, visual):
+        base = state_id * 4
+        if visual is None:
+            self.lut32[base:base + 4] = self._clear_pixel
+            return
+        fill, stripe = visual
+        blend = STATE_BORDER_EDGE_ALPHA / 255
+        outer_rgb = tuple(round(low + (high - low) * blend)
+                          for low, high in zip(fill, STATE_BORDER_COLOR[:3]))
+        self.lut32[base] = self._pack_rgba(fill)
+        self.lut32[base + 1] = self._pack_rgba(stripe)
+        self.lut32[base + 2] = self._pack_rgba(outer_rgb)
+        self.lut32[base + 3] = self._edge_pixel
+
     def update_outlines(self, map_screen):
-        """Mask the factory overlay to visible states whose city the player controls."""
-        visible = tuple(_show_site(map_screen, site) for site in self.sites)
-        if visible == self.visible_sites:
+        """Shade visible player states by factory count and queue/cap stripes."""
+        key = (
+            map_screen.session.player_country,
+            getattr(map_screen, "_economy_revision", None),
+            id(getattr(map_screen, "visible_provinces", None)),
+            id(getattr(map_screen, "partial_visible_provinces", None)),
+        )
+        if key[1] is not None and key == self.visual_key:
             return False
-        self.visible_sites = visible
-        alpha = pygame.surfarray.pixels_alpha(self.outlines)
-        np.multiply(self.outline_alpha, np.asarray(visible)[self.state_ids], out=alpha)
+
+        visuals = tuple(_state_visual(map_screen, site) for site in self.sites)
+        if visuals == self.state_visuals:
+            self.visual_key = key
+            return False
+
+        self.visible_sites = tuple(item is not None for item in visuals)
+        prev = self.state_visuals
+        changed = []
+        for state_id, visual in enumerate(visuals):
+            if prev is None or visual != prev[state_id]:
+                self._set_state_lut(state_id, visual)
+                if state_id:
+                    changed.append(state_id)
+
+        surface_pixels = pygame.surfarray.pixels2d(self.outlines)
+        if prev is None or len(changed) > _FULL_REPAINT_THRESHOLD:
+            surface_pixels[:] = self.lut32[self.pixel_slot]
+        else:
+            for state_id in changed:
+                bounds = self.state_bounds[state_id]
+                if bounds is not None:
+                    x0, x1, y0, y1 = bounds
+                    surface_pixels[x0:x1, y0:y1] = self.lut32[self.pixel_slot[x0:x1, y0:y1]]
+        del surface_pixels
+        self.state_visuals = visuals
+        self.visual_key = key
         return True
 
     def site_at(self, map_screen, position, left=0):
@@ -182,6 +253,31 @@ def for_map(map_screen):
 def _show_site(map_screen, site):
     return (site is not None and site.get("owner") == map_screen.session.player_country
             and queries.is_province_visible(map_screen, site["id"]))
+
+
+def _factory_fill_color(built):
+    """Pure black at 0 factories, scaling to bright saturated green as factories increase."""
+    if built <= 0:
+        return EMPTY_STATE_COLOR
+    t = min(1.0, (built / FACTORY_COLOR_CAP) ** 0.65)
+    return tuple(round(low + (high - low) * t)
+                 for low, high in zip(MIN_FACTORY_COLOR, MAX_FACTORY_COLOR))
+
+
+def _state_visual(map_screen, site):
+    if not _show_site(map_screen, site):
+        return None
+    civilian, military, queued, maximum = queries.get_factory_capacity(
+        map_screen, site["owner"], site)
+    built = civilian + military
+    fill = _factory_fill_color(built)
+    if maximum > 0 and built + queued >= maximum:
+        stripe = FULL_STRIPE_COLOR
+    elif queued > 0:
+        stripe = BUILDING_STRIPE_COLOR
+    else:
+        stripe = fill
+    return fill, stripe
 
 
 @lru_cache(maxsize=2048)
