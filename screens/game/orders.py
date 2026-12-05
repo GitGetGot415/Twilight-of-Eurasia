@@ -492,9 +492,9 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
             rows.append((row_key, unit, province, index))
         return rows
 
-    def _add_control(self, rect, label, help_text, callback, *, icon=None, image_surf=None,
+    def _add_control(self, rect, label, help_text, callback, *, icon=None,
                      enabled=True, selected=False, danger=False, sound_kind="click"):
-        image = image_surf if image_surf is not None else (self._get_action_icon(icon, rect.size) if icon else None)
+        image = self._get_action_icon(icon, rect.size) if icon else None
         button = HudButton(rect.x, rect.y, rect.size, label, callback, image=image,
                            font_preset="tiny", danger=danger, sound_kind=sound_kind)
         button.help_text = help_text
@@ -542,17 +542,10 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         if army is not None:
             general_id = army.get("general_id")
             self._general_name = queries.get_generals(country, nation_data).get(general_id, "")
-            general_portrait = queries.get_general_portrait(country, general_id, nation_data)
-            initials = "".join(word[0] for word in self._general_name.split()[:2]).upper()
             general = pygame.Rect(self.PANEL_X + PANEL_INSET, y + 4, 34, PROFILE_HEIGHT - 8)
-            general_help = f"{self._general_name} | Change general" if initials else "Assign general"
-            portrait_img = (
-                queries.decode_b64_to_surf(general_portrait, (general.width - 4, general.height - 4), is_portrait=True)
-                if general_portrait else None)
-            self._add_control(general, "" if portrait_img is not None else (initials or "+"),
-                              general_help,
+            self._add_control(general, "+", "Assign general",
                               lambda: army_panel.open_general_picker(map_screen, army, self),
-                              image_surf=portrait_img, enabled=can_manage)
+                              enabled=can_manage)
             counts = Counter(queries.get_base_item_name(unit.get("type", "Unit"), context=map_screen)
                              for _key, unit, _province, _index in rows)
             self._type_counts = counts.most_common()
