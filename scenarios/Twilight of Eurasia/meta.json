@@ -1465,7 +1465,7 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "French",
-      "at_war_with": ["Germany"],
+      "at_war_with": [],
       "faction": "",
       "is_faction_leader": false,
       "pending_diplomacy": {},
@@ -1484,9 +1484,7 @@
         }
       },
       "military_access": ["Soviet Union"],
-      "war_durations": {
-        "Germany": 0
-      }
+      "war_durations": {}
     },
     "Gabon": {
       "name": "Gabon",
@@ -1553,7 +1551,7 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "German",
-      "at_war_with": ["France"],
+      "at_war_with": [],
       "faction": "",
       "is_faction_leader": false,
       "pending_diplomacy": {},
@@ -1572,9 +1570,7 @@
         }
       },
       "military_access": ["Soviet Union"],
-      "war_durations": {
-        "France": 0
-      }
+      "war_durations": {}
     },
     "Ghana": {
       "name": "Ghana",
@@ -5618,7 +5614,7 @@
       "leader_title": "",
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
-      "at_war_with": [],
+      "at_war_with": ["Rocky Mountain Federation"],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
@@ -5630,7 +5626,10 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": []
+      "military_attaches": [],
+      "war_durations": {
+        "Rocky Mountain Federation": 0
+      }
     },
     "Rocky Mountain Federation": {
       "name": "Rocky Mountain Federation",
@@ -5642,7 +5641,7 @@
       "leader_title": "",
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
-      "at_war_with": [],
+      "at_war_with": ["Republic of Texas"],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
@@ -5654,7 +5653,10 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": []
+      "military_attaches": [],
+      "war_durations": {
+        "Republic of Texas": 0
+      }
     },
     "Northern Mexican Federation": {
       "name": "Northern Mexican Federation",
