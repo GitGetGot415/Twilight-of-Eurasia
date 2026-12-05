@@ -1,10 +1,7 @@
 """Per-unit command controls for the Orders screen.
 
-The screen lists unit rows over the live map. A row shows one unit's icon,
-name, health, and current order. A commandable row also gets the icon commands
-(convert, disband, rename, and upgrade) and a cancel box. This module handles
-the rows, the command checks before calling ``map_logic.actions.unit_actions``,
-the embedded battle panel, and shared map input.
+The screen lists unit rows over the live map. This module handles their
+presentation and commands, the embedded battle panel, and shared map input.
 
 Each screen keeps its own layout, header, roster, and navigation.
 """
@@ -38,43 +35,19 @@ PANEL_HEIGHT = c.SCREEN_HEIGHT - dock.TOP - 8
 PANEL_INSET = 8
 BATTLE_PANEL_GAP = 8
 
-UNIT_ROW_X_OFFSET = 4
-UNIT_ICON_OFFSET_X = 7
-UNIT_ICON_OFFSET_Y = 4
-UNIT_ICON_SIZE = 32
-UNIT_NAME_OFFSET_X = 46
-UNIT_NAME_OFFSET_Y = 1
-UNIT_STATUS_OFFSET_Y = 20
-UNIT_HEALTH_BAR_OFFSET_Y = 35
-UNIT_HEALTH_BAR_HEIGHT = 3
-
-# Four icon commands: convert, disband, rename, and upgrade.
-# Live status appears in the hovered header.
-ACTION_START_OFFSET_X = 270
-ACTION_BUTTON_STEP_X = 28
-ACTION_BUTTON_OFFSET_Y = 6
-ACTION_COL_CONVERT = 0
-ACTION_COL_DISBAND = 1
-ACTION_COL_RENAME = 2
-ACTION_COL_UPGRADE = 3
-ACTION_COLUMNS = 4
+UNIT_ROW_HEIGHT = 27
+ROW_ACTION_SIZE = 21
+ROW_ACTION_GAP = 3
 ACTION_ICON_INSET = 2
-
-RENAME_BOX_OFFSET_X = UNIT_NAME_OFFSET_X
-RENAME_BOX_OFFSET_Y = 7
-RENAME_BOX_SIZE = (ACTION_START_OFFSET_X - UNIT_NAME_OFFSET_X - 8, 26)
-
-# The final slim column cancels whatever order the row currently carries,
-# including movement (which has no dedicated command glyph of its own).
-CANCEL_BOX_GAP_X = 2
-CANCEL_BOX_OFFSET_Y = 11
-CANCEL_BOX_SIZE = 16
-
+ORDER_STATUS_ICONS = {"MOVE": "Triangle", "CONVERT": "Trucking",
+                      "UPGRADE": "Upgrading", "DISBAND": "Disbanding"}
+UNIT_HEALTH_COLOR = (174, 146, 90)
+UNIT_ORG_COLOR = (107, 157, 136)
+UNIT_METER_TRACK_COLOR = (22, 28, 28)
 SCROLLBAR_WIDTH = 8
 
 
 WHEEL_SCROLL_STEP = 30
-UNIT_ICON_ZOOM = 1.5
 # A press and release closer than this is a click, not a drag.
 MAP_CLICK_DRAG_THRESHOLD = 4
 
@@ -84,24 +57,19 @@ class UnitCommandControls:
 
     The ``LiveMapScreen`` subclass provides ``PANEL_X``, ``PANEL_WIDTH``, ``panel_rect``,
     ``start_with_province``, ``inspect_province``, and ``refresh_ui``. Screens
-    can override the ``_handle_panel_event``, ``_handle_map_selection_event``,
-    and ``_cancel_box_region`` hooks.
+    can override the ``_handle_panel_event`` and ``_handle_map_selection_event`` hooks.
     """
 
     def _init_unit_commands(self):
         self.target_province = None
         self.map_screen = None
-        self.cancel_rects = []
         self.unit_row_icons = {}
         self.action_icons = {}
-        self._row_order_summaries = {}
         self._presentation_state = None
         self.battle_screen = None
         self.entered_from_combat_bubble = False
         self.return_to_province_menu = True
-        self.renaming_unit_index = None
-        self.renaming_unit_province = None
-        self.renaming_unit_actual_index = None
+        self.renaming_unit = None
         self.rename_text = ""
 
         # Start editable until the province and active unit view are known.
@@ -109,7 +77,7 @@ class UnitCommandControls:
 
         self.scroll.value = 0
         self.scroll.limit = 0
-        self.row_height = 40
+        self.row_height = UNIT_ROW_HEIGHT
 
         self.unit_library = queries.get_unit_library(self.map_screen)
 
@@ -132,9 +100,7 @@ class UnitCommandControls:
             delattr(map_ref, "_orders_entered_from_combat_bubble")
         self.battle_screen = None
         self.scroll.value = 0
-        self.renaming_unit_index = None
-        self.renaming_unit_province = None
-        self.renaming_unit_actual_index = None
+        self.renaming_unit = None
         self.rename_text = ""
         return open_battle_on_entry
 
@@ -251,155 +217,74 @@ class UnitCommandControls:
             return True
         return False
 
-    def fit_icon(self, icon, size_preset, padding=6):
-        """Shrinks an oversized unit sprite so it stays inside its button.
-
-        Unit art is drawn at roughly real-world scale, so a Railroad Gun or a
-        Battleship is many times the size of an infantryman and would otherwise
-        spill out over the neighbouring rows.
-        """
-        if not icon:
-            return icon
-
-        box_w, box_h = c.SIZES.get(size_preset, (50, 50))
-        box_w, box_h = box_w - padding, box_h - padding
-        w, h = icon.get_size()
-
-        if w <= box_w and h <= box_h:
-            return icon
-
-        ratio = min(box_w / w, box_h / h)
-        return pygame.transform.smoothscale(icon, (max(1, int(w * ratio)), max(1, int(h * ratio))))
-
-    def _get_action_icon(self, name, button_size=None):
+    def _get_action_icon(self, name, button_size, *, color=None):
         """Fill the button's icon area, scaling small glyphs up as well as down."""
-        button_size = button_size or c.SIZES["orders_action_icon"]
         icon_side = max(1, min(button_size) - 2 * ACTION_ICON_INSET)
-        key = (name, icon_side)
+        key = (name, icon_side, color)
         if key not in self.action_icons:
             self.action_icons[key] = symbol_loader.get_symbol(
-                name, zoom=1, fit_size=(icon_side, icon_side))
+                name, zoom=1, color=color, fit_size=(icon_side, icon_side))
         return self.action_icons[key]
 
-    def _add_action_button(self, unit_index, row_y, slot, help_text, callback, icon_name, row_guard,
-                           *, enabled, active, danger, sound_kind):
-        x = self.PANEL_X + ACTION_START_OFFSET_X + (slot * ACTION_BUTTON_STEP_X)
-        button = HudButton(x, row_y + ACTION_BUTTON_OFFSET_Y, "orders_action_icon", "", callback,
-                           image=self._get_action_icon(icon_name), danger=danger, sound_kind=sound_kind)
-        button.help_text = help_text
-        button.unit_index = unit_index
-        # A row inside a scroll list passes its hover guard. A fixed row passes
-        # None and is neither clipped to the list nor guarded by it.
-        button.is_scrollable = row_guard is not None
-        button.click_guard = row_guard
-        button.disabled = not enabled
-        button.is_selected = active
-        self.elements.append(button)
-        return button
-
-    def _build_unit_action_buttons(self, row_key, index, unit, province, row_y, row_guard):
-        """Builds the unit commands for one visible roster row."""
-        unit_name = unit.get("type", "")
-        order = unit.get("order", {})
-        if not isinstance(order, dict):
-            order = {}
-        order_type = order.get("type", "")
-        is_convoy = unit_name.startswith("Convoy")
-        is_truck = unit_name.startswith("Truck")
-        is_naval = queries.is_naval_unit(unit_name, context=self.map_screen)
+    def _unit_menu_buttons(self, rect, index, unit, province):
+        order = unit.get("order")
+        order_type = order.get("type") if isinstance(order, dict) else None
         buttons = []
         combat_cache = {}
 
-        def add(slot, help_text, callback, icon_name, *, enabled=True, active=False, danger=False, sound_kind="click"):
-            button = self._add_action_button(
-                row_key, row_y, slot, help_text, callback, icon_name, row_guard,
-                enabled=enabled, active=active, danger=danger, sound_kind=sound_kind)
+        def add(label, help_text, callback, *, enabled=True, danger=False, sound_kind="click"):
+            y = rect.y + 3 + len(buttons) * ROW_ACTION_SIZE
+            button = HudButton(rect.x + 3, y, (rect.width - 6, ROW_ACTION_SIZE),
+                               label, callback, font_preset="tiny", danger=danger,
+                               sound_kind=sound_kind)
+            button.help_text = help_text
+            button.disabled = not enabled
             buttons.append(button)
-            return button
 
-        def add_maintenance(kind, slot, icon, label, start):
+        def add_maintenance(kind, label, start):
             if order_type == kind:
-                return add(slot, f"Cancel {label}", lambda: self.cancel_unit_order(index, province),
-                           icon, active=True, sound_kind=None)
+                add(f"Cancel {label.lower()}", f"Cancel {label.lower()} order",
+                    lambda: self.cancel_unit_order(index, province), sound_kind=None)
+                return
             try:
                 prepared = unit_actions.maintenance_order(
                     self.map_screen, unit["owner"], province, unit, kind, combat_cache=combat_cache)
             except ValueError as error:
-                return add(slot, str(error), lambda: None, icon, enabled=False)
-            help_text, callback = start(prepared)
-            return add(slot, help_text, callback, icon)
-
-        # Convert between land, convoy, truck and ship forms.
-        if is_convoy:
-            convert_icon = "Unconvoying"
-        elif is_truck:
-            convert_icon = "Untrucking"
-        elif is_naval:
-            convert_icon = "Trucking"
-        else:
-            convert_icon = "Convoying"
-
-        def conversion_button(prepared):
-            label = {"Land Unit": "Convert convoy to land unit", "Ship": "Convert truck to ship",
-                     "Truck": "Convert ship to truck", "Convoy": "Convert land unit to convoy"}[prepared["to"]]
-            return label, lambda: self.convert_unit(index, province)
-
-        add_maintenance("CONVERT", ACTION_COL_CONVERT, convert_icon, "conversion", conversion_button)
-
-        if order_type == "DISBAND":
-            add(ACTION_COL_DISBAND, "Cancel disband order",
-                lambda idx=index, p=province: self.cancel_unit_order(idx, p), "Disbanding",
-                active=True, sound_kind=None)
-        else:
-            add(ACTION_COL_DISBAND, "Disband unit",
-                lambda idx=index, p=province: self.disband_unit(idx, p), "Disbanding", danger=True)
-
-        if self.renaming_unit_index == row_key:
-            btn_rename = add(ACTION_COL_CONVERT, "Save unit name (Enter)",
-                             lambda idx=index, p=province: self.save_unit_name(idx, p), "Text", active=True)
-        else:
-            btn_rename = add(ACTION_COL_RENAME, "Rename unit",
-                             lambda idx=index, p=province, key=row_key: self.start_renaming(idx, p, key), "Text")
-
-        def upgrade_button(prepared):
-            target = prepared["target_type"]
-            return f"Upgrade to {target}", lambda: self.upgrade_unit(index, target, province)
-
-        add_maintenance("UPGRADE", ACTION_COL_UPGRADE, "Upgrading", "upgrade order", upgrade_button)
-
-        # Rename gets the name field and one Save glyph to itself. This is the
-        # compact counterpart of the old row hiding its other buttons.
-        if self.renaming_unit_index == row_key:
-            for button in buttons:
-                if button is not btn_rename:
-                    button.visible = False
-
-    def start_renaming(self, index, province=None, row_key=None):
-        province = province or self.target_province
-        units = province.get("units", [])
-        if 0 <= index < len(units):
-            if self._command_blocked(units[index]):
+                add(label, str(error), lambda: None, enabled=False)
                 return
-            self.rename_text = units[index].get("custom_name", "")
-        self.renaming_unit_index = index if row_key is None else row_key
-        self.renaming_unit_province = province
-        self.renaming_unit_actual_index = index
+            help_text, callback = start(prepared)
+            add(label, help_text, callback)
+
+        add("Rename", "Rename unit", lambda: self.start_renaming(unit))
+        add_maintenance("CONVERT", "Convert", lambda prepared: (
+            f"Convert to {prepared['to']}", lambda: self.convert_unit(index, province)))
+        add_maintenance("UPGRADE", "Upgrade", lambda prepared: (
+            f"Upgrade to {prepared['target_type']}",
+            lambda: self.upgrade_unit(index, prepared["target_type"], province)))
+        if order_type == "DISBAND":
+            add("Cancel disband", "Cancel disband order",
+                lambda: self.cancel_unit_order(index, province), sound_kind=None)
+        else:
+            add("Disband", "Disband unit", lambda: self.disband_unit(index, province), danger=True)
+        return buttons
+
+    def start_renaming(self, unit):
+        if self._command_blocked(unit):
+            return
+        self.renaming_unit = unit
+        self.rename_text = unit.get("custom_name", "")
         self.refresh_ui()
 
-    def save_unit_name(self, index, province=None):
-        province = province or self.renaming_unit_province or self.target_province
-        units = province.get("units", [])
-        if 0 <= index < len(units):
-            if self._command_blocked(units[index]):
-                return
-            if self.rename_text.strip():
-                units[index]["custom_name"] = self.rename_text.strip()
-            else:
-                units[index].pop("custom_name", None)
-            self._mark_draft_changed()
-        self.renaming_unit_index = None
-        self.renaming_unit_province = None
-        self.renaming_unit_actual_index = None
+    def save_unit_name(self):
+        unit = self.renaming_unit
+        if unit is None or self._command_blocked(unit):
+            return
+        if self.rename_text.strip():
+            unit["custom_name"] = self.rename_text.strip()
+        else:
+            unit.pop("custom_name", None)
+        self.renaming_unit = None
+        self._mark_draft_changed()
         self.refresh_ui()
 
     def upgrade_unit(self, index, target_type, province=None):
@@ -457,7 +342,7 @@ class UnitCommandControls:
 
     @property
     def text_input_active(self):
-        return self.renaming_unit_index is not None or super().text_input_active
+        return self.renaming_unit is not None or super().text_input_active
 
     def touch_map_at(self, position):
         map_screen = self.map_screen
@@ -521,28 +406,14 @@ class UnitCommandControls:
             if self._handle_panel_event(event):
                 continue
 
-            if event.type == pygame.KEYDOWN and self.renaming_unit_index is not None:
+            if event.type == pygame.KEYDOWN and self.renaming_unit is not None:
                 if event.key == pygame.K_RETURN:
-                    self.save_unit_name(self.renaming_unit_actual_index,
-                                        self.renaming_unit_province)
+                    self.save_unit_name()
                 elif event.key == resolve_keybind(self, "BACK"):
-                    self.renaming_unit_index = None
-                    self.renaming_unit_province = None
-                    self.renaming_unit_actual_index = None
-                    self.refresh_ui()
+                    self._cancel_command_input()
                 else:
                     self.rename_text, _ = process_text_input(event, self.rename_text, max_length=UNIT_NAME_MAX_LENGTH)
                 return
-
-            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                # Guarded to the visible panel so a cancel box scrolled behind
-                # the panel's edge (clipped, no longer drawn) can't fire.
-                panel_rect = self._cancel_box_region()
-                if panel_rect is None or panel_rect.collidepoint(event.pos):
-                    for rect, idx, province in self.cancel_rects:
-                        if rect.collidepoint(event.pos):
-                            self.cancel_unit_order(idx, province)
-                            return
 
             # --- Scrollbar click/drag (grab the handle or jump via the track),
             # or grab the panel's own content and drag it directly ---
@@ -631,50 +502,37 @@ class UnitCommandControls:
             map_input.update_hover(self.map_screen, event.pos, workspace=self)
 
     def _order_summary(self, unit):
-        """Short status text and color for a compact roster row."""
-        order = unit.get("order", {})
-        if not self._has_active_order(order):
-            return "Ready", c.UI_TEXT_MUTED
+        if not queries.unit_has_active_order(unit):
+            return "Ready"
 
-        # A copy: the panel draws while a day's thread changes routes.
+        order = unit["order"]
         path = list(order.get("path", []))
         if path:
             step_word = "step" if len(path) == 1 else "steps"
-            return f"Move: {len(path)} {step_word} to P{path[-1]}", (255, 225, 80)
+            return f"Move: {len(path)} {step_word} to P{path[-1]}"
 
         order_type = order.get("type", "")
         turns = order.get("turns_left")
         turn_suffix = f" | {turns}t" if turns is not None else ""
-        if order_type == "MOVE":
-            # An empty MOVE is the engine's normal idle placeholder, not an
-            # order waiting for a destination.  _has_active_order filters it,
-            # but keep this fallback neutral for malformed legacy data.
-            return "Ready", c.UI_TEXT_MUTED
         if order_type == "CONVERT":
-            return f"Convert to {order.get('to', '?')}{turn_suffix}", (100, 180, 255)
+            return f"Convert to {order.get('to', '?')}{turn_suffix}"
         if order_type == "UPGRADE":
-            return f"Upgrade to {queries.get_unit_display_name(order.get('target_type', '?'))}{turn_suffix}", (255, 170, 70)
+            return f"Upgrade to {queries.get_unit_display_name(order.get('target_type', '?'))}{turn_suffix}"
         if order_type == "DISBAND":
-            return f"Disbanding{turn_suffix}", (255, 100, 100)
-        if order_type:
-            return order_type.title(), c.UI_TEXT_LIGHT
-        return "Order queued", c.UI_TEXT_LIGHT
+            return f"Disbanding{turn_suffix}"
+        return order_type.title() if order_type else "Order queued"
+
+    def _unit_row_rect(self, display_index):
+        content = self.scroll.content_rect
+        y = content.y + display_index * self.row_height + self.scroll.value
+        return pygame.Rect(content.x + 2, y, content.width - 4, self.row_height)
 
     @staticmethod
-    def _has_active_order(order):
-        """Whether an order warrants status color and an individual cancel X.
-
-        Movement resolution retains an empty MOVE dictionary as an idle
-        placeholder.  It has no destination or effect, so it must look and
-        behave exactly like a unit with no order at all.
-        """
-        if not isinstance(order, dict) or not order:
-            return False
-        return order.get("type") != "MOVE" or bool(order.get("path"))
-
-    def _unit_row_icon_rect(self, row_y):
-        return pygame.Rect(self.PANEL_X + UNIT_ICON_OFFSET_X, row_y + UNIT_ICON_OFFSET_Y,
-                           UNIT_ICON_SIZE, UNIT_ICON_SIZE)
+    def _row_action_rects(row):
+        menu = pygame.Rect(0, 0, ROW_ACTION_SIZE, ROW_ACTION_SIZE)
+        menu.midright = (row.right - 3, row.centery)
+        cancel = menu.move(-ROW_ACTION_SIZE - ROW_ACTION_GAP, 0)
+        return cancel, menu
 
     @staticmethod
     def _unit_row_health(unit):
@@ -683,108 +541,66 @@ class UnitCommandControls:
         except (TypeError, ValueError):
             return 0.0, 1.0
 
-    def _draw_unit_row(self, surface, row_key, unit, province, unit_index, row_y, display_index,
-                       owner_color, small_font, tiny_font, show_actions):
-        """Draws one 40px roster row underneath its transparent hitbox/icons."""
-        row_rect = pygame.Rect(
-            self.PANEL_X + UNIT_ROW_X_OFFSET, row_y,
-            self.PANEL_WIDTH - SCROLLBAR_WIDTH - UNIT_ROW_X_OFFSET - 2,
-            self.row_height)
+    @staticmethod
+    def _unit_org_ratio(unit):
+        return unit.get("org", c.MAX_ORG) / c.MAX_ORG
+
+    @staticmethod
+    def _draw_unit_meter(surface, rect, ratio, color):
+        pygame.draw.rect(surface, UNIT_METER_TRACK_COLOR, rect)
+        height = round(rect.height * max(0, min(1, ratio)))
+        if height:
+            pygame.draw.rect(surface, color, (rect.x, rect.bottom - height, rect.width, height))
+
+    def _draw_unit_row(self, surface, row, row_key, unit, display_index, owner_color,
+                       name_font, tiny_font):
         is_own = unit.get("owner") == self.map_screen.session.player_country
         selectable = is_own and not self._command_blocked_silent(unit)
         selected = selectable and self.map_screen.is_unit_selected(unit)
 
+        row_color = c.HUD_INSET_COLOR if display_index % 2 else c.HUD_PANEL_BG
         if selected:
             row_color = c.HUD_BUTTON_COLOR
-        elif display_index % 2:
-            row_color = c.HUD_PANEL_BG
-        else:
-            row_color = c.HUD_INSET_COLOR
-        pygame.draw.rect(surface, row_color, row_rect)
-        pygame.draw.rect(surface,
-                         c.HUD_ACCENT_COLOR if selected else c.HUD_PANEL_BORDER,
-                         row_rect, 1)
-
+        pygame.draw.rect(surface, row_color, row)
+        pygame.draw.line(surface, UNIT_METER_TRACK_COLOR,
+                         (row.left, row.bottom - 1), (row.right - 1, row.bottom - 1))
         row_owner_color = self.map_screen.nation_colors.get(
             queries.get_unit_combat_owner(unit), owner_color)
-        strip_color = row_owner_color if selected else tuple(max(35, channel // 2)
-                                                              for channel in row_owner_color)
-        pygame.draw.rect(surface, strip_color,
-                         (row_rect.x, row_rect.y, 4, row_rect.height))
+        if selected:
+            pygame.draw.rect(surface, row_owner_color, (row.left, row.top, 2, row.height - 1))
 
-        icon_box = self._unit_row_icon_rect(row_y)
+        hp, max_hp = self._unit_row_health(unit)
+        meter = pygame.Rect(row.x + 6, row.y + 3, 4, row.height - 7)
+        self._draw_unit_meter(surface, meter, hp / max_hp, UNIT_HEALTH_COLOR)
+        self._draw_unit_meter(surface, meter.move(6, 0), self._unit_org_ratio(unit), UNIT_ORG_COLOR)
+
+        icon_box = pygame.Rect(row.x + 21, row.y + 2, 40, row.height - 5)
         pygame.draw.rect(surface, c.HUD_INSET_COLOR, icon_box)
-        pygame.draw.rect(surface, c.HUD_PANEL_BORDER, icon_box, 1)
         icon = self.unit_row_icons.get(row_key)
         if icon:
             surface.blit(icon, icon.get_rect(center=icon_box.center))
 
-        name_x = self.PANEL_X + UNIT_NAME_OFFSET_X
-        action_x = self.PANEL_X + ACTION_START_OFFSET_X
-        text_width = action_x - name_x - 7
+        if is_own and queries.unit_has_active_order(unit):
+            order = unit["order"]
+            kind = "MOVE" if order.get("path") else order.get("type")
+            color = c.HUD_ACCENT_COLOR if kind == "MOVE" else None
+            status_icon = self._get_action_icon(ORDER_STATUS_ICONS.get(kind, "Circle"),
+                                                (18, 18), color=color)
+            if status_icon is not None:
+                surface.blit(status_icon, status_icon.get_rect(center=(row.x + 73, row.centery)))
 
-        if self.renaming_unit_index == row_key:
-            box_rect = pygame.Rect(
-                self.PANEL_X + RENAME_BOX_OFFSET_X,
-                row_y + RENAME_BOX_OFFSET_Y,
-                *RENAME_BOX_SIZE)
-            draw_text_box(surface, box_rect, self.rename_text, active=True,
-                          font=tiny_font, pad_x=5)
+        cancel, _menu = self._row_action_rects(row)
+        name_x = row.x + 85
+        name_width = cancel.left - name_x - 4
+        if self.renaming_unit is unit:
+            box = pygame.Rect(name_x, row.y + 2, name_width, row.height - 4)
+            draw_text_box(surface, box, self.rename_text, active=True, font=tiny_font, pad_x=5)
         else:
+            name = unit.get("custom_name") or queries.get_unit_display_name(
+                unit.get("type", "Unit"), self.unit_library)
             name_color = c.HUD_TEXT_COLOR if selectable else c.UI_TEXT_MUTED
-            name = fit_text(
-                unit.get("custom_name") or queries.get_unit_display_name(unit.get("type", "Unit"), self.unit_library),
-                small_font, text_width)
-            name_surf = small_font.render(name, True, name_color)
-            surface.blit(name_surf,
-                         (name_x, row_y + UNIT_NAME_OFFSET_Y))
-
-            hp, max_hp = self._unit_row_health(unit)
-            hp_ratio = max(0.0, min(1.0, hp / max_hp))
-            if is_own:
-                # A foreign unit's order (where it's headed, what it's doing)
-                # is never shown -- that would leak private intel the player
-                # has no business seeing. Its owner is fair game, same as the
-                # map/sidebar already reveal.
-                summary, summary_color = self._row_order_summaries[row_key]
-            else:
-                owner_id = unit.get("owner", "Unknown")
-                summary = queries.get_country_display_name(owner_id, self.map_screen.world.nation_data)
-                summary_color = c.UI_TEXT_MUTED
-            location = f"P{province['id']} | "
-            org = int(unit.get("org", c.MAX_ORG) / c.MAX_ORG * 100)
-            status = fit_text(f"{location}HP {int(hp_ratio * 100)}% | Org {org}% | {summary}",
-                              tiny_font, text_width)
-            surface.blit(tiny_font.render(status, True, summary_color),
-                         (name_x, row_y + UNIT_STATUS_OFFSET_Y))
-
-            bar_rect = pygame.Rect(name_x, row_y + UNIT_HEALTH_BAR_OFFSET_Y,
-                                   text_width, UNIT_HEALTH_BAR_HEIGHT)
-            pygame.draw.rect(surface, (65, 25, 25), bar_rect)
-            if hp_ratio > 0:
-                if hp_ratio > 0.6:
-                    health_color = (50, 175, 70)
-                elif hp_ratio > 0.3:
-                    health_color = (205, 155, 40)
-                else:
-                    health_color = (195, 55, 45)
-                fill_rect = bar_rect.copy()
-                fill_rect.width = max(1, int(bar_rect.width * hp_ratio))
-                pygame.draw.rect(surface, health_color, fill_rect)
-
-        order = unit.get("order")
-        has_order = self._has_active_order(order)
-        if (show_actions and is_own and has_order
-                and not self._command_blocked_silent(unit)):
-            cancel_x = (self.PANEL_X + ACTION_START_OFFSET_X
-                        + (ACTION_COLUMNS * ACTION_BUTTON_STEP_X) + CANCEL_BOX_GAP_X)
-            cancel_rect = pygame.Rect(cancel_x, row_y + CANCEL_BOX_OFFSET_Y,
-                                      CANCEL_BOX_SIZE, CANCEL_BOX_SIZE)
-            pygame.draw.rect(surface, (145, 25, 25), cancel_rect)
-            pygame.draw.rect(surface, (230, 120, 120), cancel_rect, 1)
-            x_label = tiny_font.render("X", True, (255, 255, 255))
-            surface.blit(x_label, x_label.get_rect(center=cancel_rect.center))
-            self.cancel_rects.append((cancel_rect, unit_index, province))
+            label = name_font.render(fit_text(name, name_font, name_width), True, name_color)
+            surface.blit(label, label.get_rect(midleft=(name_x, row.centery)))
 
     def draw_background(self, surface):
         # Defer to Map_Screen's own background (flat fill or checkerboard,
@@ -824,14 +640,13 @@ class UnitCommandControls:
         """Build one roster row's unit icon in its combat owner's color."""
         combat_owner = queries.get_unit_combat_owner(unit)
         row_owner_color = self.map_screen.nation_colors.get(combat_owner, (200, 200, 200))
-        icon = symbol_loader.get_symbol(
-            unit.get("type", ""), zoom=UNIT_ICON_ZOOM, color=row_owner_color, country=combat_owner)
-        self.unit_row_icons[row_key] = self.fit_icon(
-            icon, "small_square", padding=8)
+        self.unit_row_icons[row_key] = symbol_loader.get_symbol(
+            unit.get("type", ""), zoom=1, color=row_owner_color, country=combat_owner,
+            fit_size=(36, 18))
 
     def _active_command_help(self):
         """Tooltip guidance while a unit name is being edited."""
-        if self.renaming_unit_index is not None:
+        if self.renaming_unit is not None:
             return "Type a name | Enter saves | Esc cancels"
         return None
 
@@ -856,10 +671,8 @@ class UnitCommandControls:
 
     def _cancel_command_input(self):
         """Cancel an inline rename if one is in progress."""
-        if self.renaming_unit_index is not None:
-            self.renaming_unit_index = None
-            self.renaming_unit_province = None
-            self.renaming_unit_actual_index = None
+        if self.renaming_unit is not None:
+            self.renaming_unit = None
             self.refresh_ui()
             return True
         return False
@@ -879,10 +692,6 @@ class UnitCommandControls:
     def _handle_map_selection_event(self, event, on_ui):
         """Screen-specific map click input. Return True to consume the event."""
         return False
-
-    def _cancel_box_region(self):
-        """The rect that a click must land in to reach a row's cancel box."""
-        return self.scroll.content_rect
 
     def _return_to_clicked_province(self, position):
         """Leave for the map inspector after a short empty-map click.
