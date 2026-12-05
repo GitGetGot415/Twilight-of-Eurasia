@@ -52246,37 +52246,37 @@
       },
       {
         "unit_id": "ab90569bbe35418fad373a05e7467a0e",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Soviet Union",
         "health": 3072.0,
         "max_health": 3072,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "32nd Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "421c9b5788d348c4ad1f3c2dba2b2287",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Soviet Union",
         "health": 3072.0,
         "max_health": 3072,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "33rd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -63985,37 +63985,37 @@
       },
       {
         "unit_id": "ed946f93301f4cfb868da302397f89c2",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Soviet Union",
         "health": 3072.0,
         "max_health": 3072,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "3rd Mechanized Infantry Division (1990)"
+        "custom_name": "34th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "c137aee862054395a1020b5c097c160c",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Soviet Union",
         "health": 3072.0,
         "max_health": 3072,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "4th Mechanized Infantry Division (1990)"
+        "custom_name": "35th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -70182,37 +70182,37 @@
       },
       {
         "unit_id": "a5e7082dd87146a18764a1b10dc3f52a",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Soviet Union",
         "health": 3072.0,
         "max_health": 3072,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "5th Mechanized Infantry Division (1990)"
+        "custom_name": "36th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "ec53f20fe5544444b264dcb4d134a732",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Soviet Union",
         "health": 3072.0,
         "max_health": 3072,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "6th Mechanized Infantry Division (1990)"
+        "custom_name": "37th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "4dcb179a78284eb4bb898448466f1257",
@@ -70609,37 +70609,37 @@
       },
       {
         "unit_id": "20475371c8884e39bb847c2911f896db",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Iraq",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "f44f64390cfb419f89e944da9ba324af",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Iraq",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "c9fd8123c44742dca4266e3fe96625e1",
@@ -71958,37 +71958,37 @@
       },
       {
         "unit_id": "3c8a127ffdc1425ca6b5e895c4bbdcbc",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Egypt",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "1dd12d59ec85417cb0a9b537f2eef7ab",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Egypt",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -72711,37 +72711,37 @@
       },
       {
         "unit_id": "24f4132266b447f4b0184d4532582c7d",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Iraq",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "3rd Mechanized Infantry Division (1990)"
+        "custom_name": "3rd Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "f71217b18735407795af818b7dcdae96",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Iraq",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "4th Mechanized Infantry Division (1990)"
+        "custom_name": "4th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "cde8af01d65f4deeaa9adb3f81ba7e83",
@@ -72954,37 +72954,37 @@
       },
       {
         "unit_id": "8b3b3cd39ec84997ad2da3295cd8a731",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Iraq",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "5th Mechanized Infantry Division (1990)"
+        "custom_name": "5th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "b30c43b05cf04fc79b3e450e8934f858",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Iraq",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "6th Mechanized Infantry Division (1990)"
+        "custom_name": "6th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -75086,37 +75086,37 @@
       },
       {
         "unit_id": "5dee86df60c844ae8ea6a41f0ca8fb51",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Soviet Union",
         "health": 3072.0,
         "max_health": 3072,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "7th Mechanized Infantry Division (1990)"
+        "custom_name": "38th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "5e94ee1a60434d1d8c6afddf2af80c82",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Soviet Union",
         "health": 3072.0,
         "max_health": 3072,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "8th Mechanized Infantry Division (1990)"
+        "custom_name": "39th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -77028,37 +77028,37 @@
       },
       {
         "unit_id": "f679b66b716d4566962b3ffd9c19e82e",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Soviet Union",
         "health": 3072.0,
         "max_health": 3072,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "9th Mechanized Infantry Division (1990)"
+        "custom_name": "40th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "5e68707a468841779b485df98a6ac47e",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Soviet Union",
         "health": 3072.0,
         "max_health": 3072,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "10th Mechanized Infantry Division (1990)"
+        "custom_name": "41st Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -79341,37 +79341,37 @@
       },
       {
         "unit_id": "39b472249f664440897deaa48e8fd8c2",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "India",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "11th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "8448a7b82b194b3aad8ac20e950d6c21",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "India",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "12th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -84844,54 +84844,54 @@
       },
       {
         "unit_id": "2044a5fb097443ba84921a1916103db7",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Cuba",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "7a993962570c430aac10690e45efecd5",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Cuba",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "c05c3ee5a2d849d58ab284050f3069f0",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Cuba",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "3rd Mechanized Infantry Division (1990)"
+        "custom_name": "3rd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -85703,20 +85703,20 @@
       },
       {
         "unit_id": "eedba3fa7d45430cb60c46c6347bb47f",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Laos",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -86318,37 +86318,37 @@
       },
       {
         "unit_id": "8de33842c622412dac89f1c079fc57f1",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Sudan",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "2f895cc4be3447ceaf31e65a62b963bd",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Sudan",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -86413,20 +86413,20 @@
       },
       {
         "unit_id": "f1ba7ddf34c14304b84b098a3b75e484",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Vietnam",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -88137,20 +88137,20 @@
       },
       {
         "unit_id": "ef0c4e350bd34dcfaf6df527bc229e7b",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Laos",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -88724,37 +88724,37 @@
       },
       {
         "unit_id": "0a351f864217483cb62c4182ee990fb6",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "India",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "3rd Mechanized Infantry Division (1990)"
+        "custom_name": "13th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "056a320fb4414a6fa10bfef74555ccb2",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "India",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "4th Mechanized Infantry Division (1990)"
+        "custom_name": "14th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -90247,20 +90247,20 @@
       },
       {
         "unit_id": "f1ea57b598d8488198e4217c5ebc3070",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Vietnam",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -91205,20 +91205,20 @@
       },
       {
         "unit_id": "743ba209e8654f98b6a15ef89877e6d6",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Myanmar",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -91713,20 +91713,20 @@
       },
       {
         "unit_id": "adaa9fe4f25647a6bace35d7d487552e",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Thailand",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -92234,20 +92234,20 @@
       },
       {
         "unit_id": "2d41c4f5e8b640ec822aa027a313c799",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Thailand",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -92540,37 +92540,37 @@
       },
       {
         "unit_id": "2cc0cdc1e6bf467d8b3f93032151844d",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "India",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "5th Mechanized Infantry Division (1990)"
+        "custom_name": "15th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "ab0ad2bf0c9f4564b0b377339baf4a65",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "India",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "6th Mechanized Infantry Division (1990)"
+        "custom_name": "16th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -93162,20 +93162,20 @@
       },
       {
         "unit_id": "a5867e05eaa7437d82b7578af58f2818",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Laos",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "3rd Mechanized Infantry Division (1990)"
+        "custom_name": "3rd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -93806,20 +93806,20 @@
       },
       {
         "unit_id": "ee0c65d012454591b3caaff07bd09c11",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Thailand",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "3rd Mechanized Infantry Division (1990)"
+        "custom_name": "3rd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -94261,20 +94261,20 @@
       },
       {
         "unit_id": "23be61001e9a485bb26f8fb55cf6aa26",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Thailand",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "4th Mechanized Infantry Division (1990)"
+        "custom_name": "4th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -94635,20 +94635,20 @@
       },
       {
         "unit_id": "ac1978dfcafb4f08b60218f0e5b43e65",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Cambodia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -94918,20 +94918,20 @@
       },
       {
         "unit_id": "7d9baebe13ce48019f08e51b2f02c437",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Vietnam",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "3rd Mechanized Infantry Division (1990)"
+        "custom_name": "3rd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -95067,20 +95067,20 @@
       },
       {
         "unit_id": "c94a2efbb9d84da3a2f8c23002a5f175",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Cambodia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -96097,20 +96097,20 @@
       },
       {
         "unit_id": "2979b723fc804492aeb9ccde15e57c0c",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Ethiopia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -96745,20 +96745,20 @@
       },
       {
         "unit_id": "2187892bb36846639c4c9d85219173f1",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Cambodia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "3rd Mechanized Infantry Division (1990)"
+        "custom_name": "3rd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -97858,20 +97858,20 @@
       },
       {
         "unit_id": "d9d92752cc0b45f9bc1ce9579c34d89a",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Ethiopia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -98970,20 +98970,20 @@
       },
       {
         "unit_id": "acf26f59d63a4531b9043dc5e269218b",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Ethiopia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "3rd Mechanized Infantry Division (1990)"
+        "custom_name": "3rd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -99874,20 +99874,20 @@
       },
       {
         "unit_id": "901f9ae60f594478ae4a600c9d0560a8",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Sri Lanka",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -99940,20 +99940,20 @@
       },
       {
         "unit_id": "b51290e50bdb41fd8aa47b546c74d039",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Vietnam",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "4th Mechanized Infantry Division (1990)"
+        "custom_name": "4th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -101770,37 +101770,37 @@
       },
       {
         "unit_id": "aa0f15f3c7d647e1802c359ccc0acd0c",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Colombia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "70a98255faad4037af5d0277daa85e62",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Colombia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -102754,20 +102754,20 @@
       },
       {
         "unit_id": "b8644c40a10a414eaa618934da4a248c",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Ethiopia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "4th Mechanized Infantry Division (1990)"
+        "custom_name": "4th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -102873,20 +102873,20 @@
       },
       {
         "unit_id": "5e4a5b8a23ea47fe9a5c9a86b140b151",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Thailand",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "5th Mechanized Infantry Division (1990)"
+        "custom_name": "5th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -104166,20 +104166,20 @@
       },
       {
         "unit_id": "1d29a0c24a3b421caeec286e4a264ca0",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Indonesia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -106266,20 +106266,20 @@
       },
       {
         "unit_id": "6f3c6b41da834dc4959495883dba9f45",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Colombia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "3rd Mechanized Infantry Division (1990)"
+        "custom_name": "3rd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -107021,20 +107021,20 @@
       },
       {
         "unit_id": "e766bf2834c44e498edcf2bf8df64809",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Indonesia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -108102,54 +108102,54 @@
       },
       {
         "unit_id": "dc6f2a6f038946cdb923d0ca04a9245d",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Indonesia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "3rd Mechanized Infantry Division (1990)"
+        "custom_name": "3rd Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "1d4a9576ae054112b3eab330ae160b3b",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Indonesia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "4th Mechanized Infantry Division (1990)"
+        "custom_name": "4th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "9d8c18122d20480bb43bddd3652143ca",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Indonesia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "5th Mechanized Infantry Division (1990)"
+        "custom_name": "5th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -108566,37 +108566,37 @@
       },
       {
         "unit_id": "cab516a465be4bb0ba65a4a9e713c21a",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Rwanda",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "b597d154f6f04a9794b79f85971a7cf1",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Rwanda",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -108854,20 +108854,20 @@
       },
       {
         "unit_id": "f0947f74882d449580b10d4ce5dadf20",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Indonesia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "6th Mechanized Infantry Division (1990)"
+        "custom_name": "6th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -109313,37 +109313,37 @@
       },
       {
         "unit_id": "ee284ebaea5b46c2892ee40e7042e727",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Rwanda",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "3rd Mechanized Infantry Division (1990)"
+        "custom_name": "3rd Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "6ef7ad42ba634f01846cc7e1448618cd",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Rwanda",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "4th Mechanized Infantry Division (1990)"
+        "custom_name": "4th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -109673,37 +109673,37 @@
       },
       {
         "unit_id": "a28e9bb320ff42ba9115ba6fb57cf637",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Burundi",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "1st Mechanized Infantry Division (1990)"
+        "custom_name": "5th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "ad9fb80111c14d7da976c05ec0c712ad",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Burundi",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "2nd Mechanized Infantry Division (1990)"
+        "custom_name": "6th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -110080,20 +110080,20 @@
       },
       {
         "unit_id": "3847c191a4ad49c5bf94ba6d95b4ea8a",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Indonesia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "7th Mechanized Infantry Division (1990)"
+        "custom_name": "7th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -110322,20 +110322,20 @@
       },
       {
         "unit_id": "f7fb1523250f461386cfbc37e76d8d18",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Indonesia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "8th Mechanized Infantry Division (1990)"
+        "custom_name": "8th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "96da17f5935a4897a7f9f1e95a067b8c",
@@ -111464,20 +111464,20 @@
       },
       {
         "unit_id": "e59527075e1c4f3594a0022bf490bf0d",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Indonesia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "9th Mechanized Infantry Division (1990)"
+        "custom_name": "9th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "d8da32a5fdb740dd996b52b5b04c3d64",
@@ -112949,20 +112949,20 @@
       },
       {
         "unit_id": "10eedfe27d244a8695f0315ba62c6a76",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Indonesia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "10th Mechanized Infantry Division (1990)"
+        "custom_name": "10th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "bdee6b35ab8848b5b60ab617d5895da5",
@@ -114821,20 +114821,20 @@
       },
       {
         "unit_id": "15f9b257e92b42f79245ff50e5b19e2d",
-        "type": "Mechanized Infantry Type 1990",
+        "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Indonesia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
-        "attack": 980,
-        "defense": 196.0,
+        "attack": 1470.0,
+        "defense": 294.0,
         "level": 0,
         "order": {
           "type": "MOVE",
           "path": []
         },
         "naval_unit": false,
-        "custom_name": "11th Mechanized Infantry Division (1990)"
+        "custom_name": "11th Infantry Fighting Vehicle Division (1990)"
       },
       {
         "unit_id": "249f30dc923046ab9cecec2d183f1866",

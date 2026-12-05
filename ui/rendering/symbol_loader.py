@@ -246,7 +246,7 @@ def _filename_unit_key(family, level):
 
     # Type-based unit families use calendar years rather than Roman tiers.
     # Infantry is the current example, but accepting the same convention for
-    # motorized/mechanized/IFV art makes the filename system consistent.
+    # motorized/IFV art makes the filename system consistent.
     if level >= 1000:
         return f"{display_family} Type {level}"
     return f"{display_family} {c.ROMAN_NUMERALS.get(level, level)}"

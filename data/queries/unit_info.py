@@ -116,7 +116,6 @@ def get_base_unit_name(unit_name, unit_library=None, *, context=None):
 # connector word before the year/tier (e.g. "Infantry Type 1940" -> "Inf 1940").
 CONDENSED_UNIT_NAME_WORDS = {
     "Type": "",
-    "Mechanized": "Mech",
     "Motorized": "Mot",
     "Infantry": "Inf",
     "Breech-Loading": "Breech",
@@ -198,8 +197,8 @@ def get_unit_display_name(unit_name, unit_library=None, *, context=None):
 
 def get_condensed_unit_name(unit_name, unit_library=None, *, context=None):
     """Shortens a unit name via CONDENSED_UNIT_NAME_WORDS for space-constrained
-    displays (production unit list, garrison rosters). e.g. 'Mechanized
-    Infantry Type 1940' -> 'Mech Inf 1940', 'Medium Tank III' -> 'Med Tank III'.
+    displays (production unit list, garrison rosters). e.g. 'Motorized
+    Infantry Type 1990' -> 'Mot Inf 1990', 'Medium Tank III' -> 'Med Tank III'.
     Everywhere else should keep showing the full name."""
     # Convoys/Trucks wrap the carried unit's name in parens (e.g.
     # "Convoy (Infantry Type 1940)"); condense the inner name and keep the

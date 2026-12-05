@@ -95,7 +95,6 @@ NEXT_BAR_COLOR = (80, 160, 80)
 
 VEHICLE_INFANTRY_SECTIONS = (
     ("motorized", "MOTORIZED INFANTRY", "Motorized Infantry Type"),
-    ("mechanized", "MECHANIZED INFANTRY", "Mechanized Infantry Type"),
     ("ifv", "INFANTRY FIGHTING VEHICLES", "Infantry Fighting Vehicle Type"),
 )
 
