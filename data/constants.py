@@ -636,14 +636,7 @@ FLAG_SIZE = (60, 40)
 PORTRAIT_SIZE = (60, 60)
 
 # Fonts & Sounds
-FONT_PATH_DEFAULT = "assets/fonts/W95F.otf"
-FONT_PATH_MAP = "assets/fonts/PixelOperatorMonoHB.ttf"
-
-# UI Specific Font Paths
-FONT_PATH_DATE = "assets/fonts/PixelOperatorMonoHB.ttf"
-FONT_PATH_RESOURCES = "assets/fonts/W95F.otf"
-# Draws words that the fonts above have no glyphs for.
-FONT_PATH_FALLBACK = "assets/fonts/unifont.otf"
+FONT_PATH_DEFAULT = "assets/fonts/unifont.otf"
 
 SOUND_CLICK_PATH = "assets/sounds/Slider.wav"
 SOUND_SLIDER_PATH = "assets/sounds/Info.mp3"
