@@ -211,9 +211,8 @@ def _load_nation_records(context, save_meta, disabled_tech_keys):
         # Every country template starts with a handful of techs pre-researched
         # (e.g. "infantry_type": 1, so basic Infantry is buildable turn one) --
         # if one of those is now disabled, that stale level has to go too, or
-        # code that resolves "current researched year" from it (e.g.
-        # get_infantry_family_year) falls back to a phantom unit name that was
-        # just deleted from the library.
+        # code that resolves the current equipment year still sees the removed
+        # technology as researched.
         for nation in world_state.nation_data.values():
             research = nation.get("research")
             if research:

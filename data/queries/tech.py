@@ -6,7 +6,7 @@ from data.state_access import world_for, session_for
 from data.queries.content import get_time_appropriate_research
 from data.queries.unit_info import (
     get_base_unit_name,
-    get_infantry_family_year,
+    get_unit_research_year,
     get_unit_research_requirement,
     get_unit_tier,
     is_unit_unlocked,
@@ -67,16 +67,6 @@ def get_tech_unlocks(tech_key, level, *, context=None, unit_unlocks=None):
     for target_key, target_level in get_tech_level_gate_unlocks(tech_key, level, context=context):
         name = get_tech_display_name(target_key, context=context)
         unlocks.append(f"Research prerequisite: {name}, level {target_level}")
-    if tech_key == "trucks" and level == 1:
-        unlocks.append("Motorized Infantry (buildable up to your current Infantry tech)")
-        unlocks.append("Naval units can now be loaded into Trucks")
-
-    if tech_key == "armored_personnel_carriers" and level == 1:
-        unlocks.append("Mechanized Infantry (buildable up to your current Infantry tech)")
-
-    if tech_key == "infantry_fighting_vehicle" and level == 1:
-        unlocks.append("Infantry Fighting Vehicle (buildable up to your current Infantry tech)")
-
     if tech_key == "submarine":
         unlocks.append("Invisible to neutral/enemy nations unless engaged in active combat")
 
@@ -93,7 +83,7 @@ def get_upgrade_target(unit_type, player_research, unit_library, tech_tree, *, c
     track = current["research"]["tech"]
     yearly = ("year" in current["research"] or
               any("minimum_year" in requirement for requirement in current["requirements"]))
-    target = (get_infantry_family_year(track, player_research, tech_tree) if yearly
+    target = (get_unit_research_year(track, player_research, tech_tree) if yearly
               else player_research.get(track, 0))
     if target is None or target <= 0:
         return None

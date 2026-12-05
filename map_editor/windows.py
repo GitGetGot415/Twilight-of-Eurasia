@@ -1202,7 +1202,7 @@ class RulesWindow(Window):
             self.widgets[key] = widget
 
         # Units and buildings come in families ("Infantry", "Fort"); disabling
-        # a family removes every level of it and the research that unlocks it.
+        # a family removes every level of it and any research exclusive to it.
         self.disabled = {}
         for key, title, library in DISABLED_LISTS:
             column = ttk.Frame(body, padding=(16, 0, 0, 0))

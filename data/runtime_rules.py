@@ -46,6 +46,9 @@ class RuntimeRules:
                 if tech:
                     disabled.add(tech)
                 del library[name]
+        if disabled:
+            # Several unit families can share the same research track.
+            disabled.difference_update(queries.get_unit_metadata(name, units)["research"]["tech"] for name in units)
         for key in disabled:
             tree.pop(key, None)
         if disabled:

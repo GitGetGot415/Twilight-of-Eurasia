@@ -9,9 +9,6 @@
             "6": "Infantry 2015+"
         }
     },
-    "trucks": { "category": "INFANTRY", "max_lvl": 1, "cost": 1800, "req": {}, "years": [1990] },
-    "armored_personnel_carriers": { "category": "INFANTRY", "max_lvl": 1, "cost": 1800, "req": {"trucks": 1}, "years": [1990] },
-    "infantry_fighting_vehicle": { "category": "INFANTRY", "max_lvl": 1, "cost": 1800, "req": {"armored_personnel_carriers": 1}, "years": [1990] },
     "armored_car": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000],
         "level_icons": {
             "1": "Armored Car V",
@@ -19,7 +16,7 @@
             "3": "Armored Car VII",
             "4": "Armored Car VIII",
             "5": "Armored Car IX",
-            "6": "Armored Car "
+            "6": "Armored Car"
         }
     },
     "light_tank": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000],

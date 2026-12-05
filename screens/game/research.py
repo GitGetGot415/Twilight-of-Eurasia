@@ -5,7 +5,7 @@ from ui.navigation.screen import DockedPanelScreen, ScreenLayer
 from ui.panels import dock
 import data.constants as c
 from ui.widgets import ui_elements
-from ui.widgets.ui_elements import Button, draw_cost_string, draw_combat_stats, make_choice_button
+from ui.widgets.ui_elements import Button, draw_cost_string, draw_combat_stats
 from ui.rendering.font_manager import fonts
 from ui.rendering import symbol_loader
 from data import queries, research_display
@@ -31,12 +31,8 @@ MAX_RESEARCH_TURN_SIMULATION = 5000
 PANEL_WIDTH = 780
 PANEL_PAD = DockedPanelScreen.PAD
 HEADER_OUTPUT_GAP = 12        # Between the output and the close button
-CATEGORY_BTN_GAP = 5
-CATEGORY_BTN_HEIGHT = 30
-CATEGORY_BTN_Y = DockedPanelScreen.CONTENT_TOP
-
-# Active research slots, side by side in a strip under the categories, as in HoI4.
-SLOTS_Y = CATEGORY_BTN_Y + CATEGORY_BTN_HEIGHT + 6
+# Active research slots, side by side above the timeline.
+SLOTS_Y = DockedPanelScreen.CONTENT_TOP
 SLOTS_HEIGHT = 40
 SLOT_GAP = 6
 SLOT_TEXT_PAD = 6
@@ -47,7 +43,7 @@ SPECTATOR_HELP_LINES = ("EDIT COUNTRY RESEARCH:", "Click a tech to add it and it
 # The timeline below the slots. research_display.json places the node rows for
 # an axis at y 180, so they move down with the axis.
 TIMELINE_TOP = SLOTS_Y + SLOTS_HEIGHT
-TIMELINE_AXIS_Y = 246
+TIMELINE_AXIS_Y = TIMELINE_TOP + 44
 NODE_ROW_OFFSET_Y = TIMELINE_AXIS_Y - 180
 TIMELINE_TICK_HALF = 10
 TIMELINE_MONTH_TICK_HALF = 5
@@ -55,6 +51,8 @@ TIMELINE_YEAR_LABEL_OFFSET_Y = -40
 TIMELINE_YEARS = range(1990, 2001)
 RESEARCH_LAYOUT = research_display.get_config()["layout"]
 NODE_ROW_HALF_HEIGHT = RESEARCH_LAYOUT["row_center_offset"]
+RESEARCH_GROUPS = (("Infantry", "infantry_type"), ("Tanks", "armored_car"), ("Navy", "destroyer"))
+GROUP_LABEL_OFFSET_Y = 22
 
 # Horizontal scrollbar along the bottom of the panel.
 HSCROLLBAR_HEIGHT = 16
@@ -83,37 +81,8 @@ MODAL_BTN_Y_OFFSET = 430
 MODAL_ACTION_BTN_X = 50
 MODAL_CANCEL_BTN_X = 650
 
-# Completed-tech text list
-COMPLETED_START_Y = SLOTS_Y
-COMPLETED_COLUMN_WIDTH = 320
-COMPLETED_HEADER_STEP_Y = 40
-COMPLETED_ROW_STEP_Y = 24
-COMPLETED_INDENT_X = 10
-COMPLETED_RIGHT_MARGIN = 10
-
 # Scroll feel
 SCROLL_LERP = 0.15
-
-# --- Node row heights (visual layout, deliberately hand-tuned) ---
-
-# Tech keys whose display name is fixed and unrelated to their level.
-FIXED_TECH_NAMES = {
-    "trucks": "Trucks",
-    "armored_personnel_carriers": "Armored Personnel Carriers",
-    "infantry_fighting_vehicle": "Infantry Fighting Vehicle",
-}
-
-# Tech nodes whose icon isn't just its own display name (see draw_tech_nodes).
-# Trucks/APCs unlock a *capability* rather than a directly-buildable unit of the
-# same name, so they borrow the closest existing unit icon.
-TECH_ICON_OVERRIDES = {
-    "trucks": "Truck",
-    "armored_personnel_carriers": "Mechanized Infantry",
-}
-
-# Tech keys displayed as "<Name> Lvl <n>" instead of a roman numeral.
-LEVEL_SUFFIX_TECHS = {
-}
 
 DEFAULT_TECH_COST = 300
 
@@ -255,10 +224,11 @@ class ResearchDetailsScreen(ModalScreen):
         self.entity_name = research.get_entity_name(self.node["tech_key"], self.node["level"])
         self.modal_unlocks = queries.get_tech_unlocks(
             self.node["tech_key"], self.node["level"], context=map_screen)
-        self.modal_entities = list(dict.fromkeys(
-            name for name in [self.entity_name, *self.modal_unlocks]
-            if name in self.unit_library))
-        compact = len(self.modal_entities) > 1
+        if self.entity_name in self.unit_library:
+            self.modal_entities = [self.entity_name]
+        else:
+            self.modal_entities = [name for name in self.modal_unlocks if name in self.unit_library]
+        compact = len(self.modal_unlocks) > 2 or len(self.modal_entities) > 1
         self.modal_body_line_step = MODAL_COMPACT_LINE_STEP_Y if compact else MODAL_LINE_STEP_Y
         self.modal_subhead_step = MODAL_COMPACT_LINE_STEP_Y if compact else MODAL_SUBHEAD_STEP_Y
         self.modal_entity_padding = MODAL_COMPACT_ENTITY_PADDING_Y if compact else MODAL_ENTITY_PADDING_Y
@@ -347,7 +317,7 @@ class ResearchDetailsScreen(ModalScreen):
             surface.blit(font_small.render(txt1, True, c.UI_TEXT_MUTED), (text_x, y_off))
             y_off += MODAL_LINE_STEP_Y
 
-        # Draw stats for all relevant entities dynamically
+        # Draw the researched unit's stats below the unlock list.
         for entity in entities_to_show:
             # Draw a sub-header if the tech unlocks multiple things or if the unlocked item has a different name than the tech
             if entity != self.entity_name or len(entities_to_show) > 1:
@@ -395,7 +365,6 @@ class Research_Screen(DockedPanelScreen):
         self.research_edit_country = ""
         self.research_edit_token = None
         self.research_confirmation_pending = False
-        self.current_category = "INFANTRY" 
         self.header_output_rect = None
 
         # REPLACED DISK I/O WITH CACHED QUERIES
@@ -414,6 +383,13 @@ class Research_Screen(DockedPanelScreen):
         self.timeline_scroll.content_rect = pygame.Rect(self.panel_rect.x, TIMELINE_TOP, self.panel_rect.width,
                                                         self.panel_rect.bottom - TIMELINE_TOP)
 
+        label_font = fonts.get("small")
+        self.group_labels = [
+            (label_font.render(label, True, c.UI_TEXT_LIGHT),
+             (self.panel_rect.x + PANEL_PAD,
+              research_display.technology_row_y(tech) + NODE_ROW_OFFSET_Y - GROUP_LABEL_OFFSET_Y))
+            for label, tech in RESEARCH_GROUPS
+        ]
         self.setup_nodes()
 
     def on_enter(self, app, previous):
@@ -457,34 +433,20 @@ class Research_Screen(DockedPanelScreen):
         return f"{queries.get_country_display_name(self.subject, self.map_screen.world.nation_data)} Research"
 
     def setup_nodes(self):
-        """Dynamically positions nodes based on their associated year."""
-        # Keep JSON category order for scenario content.
-        self.categories = list(dict.fromkeys(data["category"] for data in self.tech_tree.values()))
-        self.categories.append("COMPLETED")
-        self.tech_years = {}
+        """Position every technology on the shared timeline."""
+        self.nodes = []
         for tech_key, data in self.tech_tree.items():
-            years = data.get("years", [1900] * data["max_lvl"])
-            for i, y in enumerate(years):
-                self.tech_years[(tech_key, i + 1)] = y
-
-        self.nodes = {cat: [] for cat in self.categories if cat != "COMPLETED"}
-
-        for tech_key, data in self.tech_tree.items():
-            cat = data["category"]
-            if cat in self.nodes:
-                max_lvl = data["max_lvl"]
-                for lvl in range(1, max_lvl + 1):
-                    year = self.tech_years.get((tech_key, lvl), 1900)
-                    row_y = research_display.technology_row_y(tech_key)
-                    self.nodes[cat].append({
-                        "key": tech_key,
-                        "lvl": lvl,
-                        "year": year,
-                        "base_y": row_y + NODE_ROW_OFFSET_Y
-                    })
+            row_y = research_display.technology_row_y(tech_key)
+            for lvl in range(1, data["max_lvl"] + 1):
+                self.nodes.append({
+                    "key": tech_key,
+                    "lvl": lvl,
+                    "year": self.tech_year(tech_key, lvl),
+                    "base_y": row_y + NODE_ROW_OFFSET_Y,
+                })
 
     def slots_rect(self):
-        """The strip of active research slots under the categories."""
+        """The strip of active research slots above the timeline."""
         return pygame.Rect(self.panel_rect.x + PANEL_PAD, SLOTS_Y,
                            self.panel_rect.width - 2 * PANEL_PAD, SLOTS_HEIGHT)
 
@@ -509,25 +471,16 @@ class Research_Screen(DockedPanelScreen):
         self._sync_tech_node_positions()
 
     def additional_events(self, event):
-        if self.current_category in self.nodes:
-            if event.type == pygame.MOUSEWHEEL:
-                self.timeline_scroll.value += event.y * self.pixels_per_year
+        if event.type == pygame.MOUSEWHEEL:
+            self.timeline_scroll.value += event.y * self.pixels_per_year
 
-            # A grab on the scrollbar itself takes priority over dragging the
-            # timeline content -- otherwise a mouse-down on the bar would arm
-            # both gestures and fight over the same motion events.
-            if not self.handle_timeline_scrollbar(event):
-                # Content-drag moves the timeline target, same as the wheel, and lets
-                # update()'s existing lerp ease scroll_x the rest of the way -- matches
-                # every other scrollable list instead of this being the one screen
-                # dragged with the right mouse button.
-                self.handle_content_drag(event, self.timeline_scroll, lo=self.min_scroll_x,
-                                         hi=self.max_scroll_x, refresh=False)
+        # A grab on the scrollbar takes priority over dragging the timeline.
+        if not self.handle_timeline_scrollbar(event):
+            self.handle_content_drag(event, self.timeline_scroll, lo=self.min_scroll_x,
+                                     hi=self.max_scroll_x, refresh=False)
 
-            # --- Clamp user input immediately ---
-            self.enforce_scroll_bounds()
-
-            self._sync_tech_node_positions()
+        self.enforce_scroll_bounds()
+        self._sync_tech_node_positions()
 
     @property
     def timeline_scroll(self):
@@ -598,10 +551,8 @@ class Research_Screen(DockedPanelScreen):
     def get_entity_name(self, tech_key, lvl):
         """The content identifier of a technology level or its unlocked unit.
 
-        An explicit content name takes precedence.
-        Content with several levels adds a Roman numeral to that name.
-        Tables define year labels, fixed names, and "<Name> Lvl <n>" labels.
-        Other techs use the title-cased key and a Roman numeral.
+        Explicit level names take precedence. Dated tracks use their equipment
+        year, and other multi-level tracks use Roman numerals.
         """
         tech = self.tech_tree.get(tech_key, {})
         level_name = tech.get("level_names", {}).get(str(lvl))
@@ -616,12 +567,6 @@ class Research_Screen(DockedPanelScreen):
             if self.tech_tree[tech_key]["max_lvl"] > 1:
                 return f"{content_name} {c.ROMAN_NUMERALS.get(lvl, str(lvl))}"
             return content_name
-
-        if tech_key in FIXED_TECH_NAMES:
-            return FIXED_TECH_NAMES[tech_key]
-
-        if tech_key in LEVEL_SUFFIX_TECHS:
-            return f"{LEVEL_SUFFIX_TECHS[tech_key]} Lvl {lvl}"
 
         return f"{base_name} {c.ROMAN_NUMERALS.get(lvl, str(lvl))}"
 
@@ -656,20 +601,12 @@ class Research_Screen(DockedPanelScreen):
             self.spectator_draft = queries.country_research_edit_state(map_ref.world.nation_data[self.subject])
         self.tech_tree = queries.get_tech_tree(map_ref)
         self.unit_library = queries.get_unit_library(map_ref)
-        self.current_category = "INFANTRY"
         self.details_screen = None
         # Research_Screen is a singleton built once at boot (see main.py), but the
         # scenario's tech_tree can be pruned (disabled units/buildings) on every
         # map load -- rebuild self.nodes from whatever tech_tree looks like now,
         # instead of the stale set of keys computed at startup.
         self.setup_nodes()
-        if self.current_category not in self.categories:
-            self.current_category = self.categories[0]
-        self.center_timeline_on_current_year()
-        self.refresh_ui()
-
-    def set_category(self, cat):
-        self.current_category = cat
         self.center_timeline_on_current_year()
         self.refresh_ui()
 
@@ -690,24 +627,10 @@ class Research_Screen(DockedPanelScreen):
 
         self.elements.append(self.make_close_button())
 
-        left = self.panel_rect.x + PANEL_PAD
-        available_width = self.panel_rect.width - 2 * PANEL_PAD
-        category_width = (available_width - CATEGORY_BTN_GAP * (len(self.categories) - 1)) // len(self.categories)
-        for i, cat in enumerate(self.categories):
-            button = make_choice_button(
-                left + i * (category_width + CATEGORY_BTN_GAP), CATEGORY_BTN_Y,
-                (category_width, CATEGORY_BTN_HEIGHT), cat, self.current_category == cat,
-                lambda c=cat: self.set_category(c), sound_kind="select_category", font_preset="button_small")
-            button.fit_text = True
-            self.elements.append(button)
-
-        if self.current_category == "COMPLETED":
-            self.cache_completed_text_list(res_levels)
-        else:
-            self.draw_tech_nodes(res_levels, queue)
-            self.cache_connections(res_levels)
-            self.elements.append(ScreenLayer(self, "draw_timeline_scrollbar"))
-            self._sync_tech_node_positions()
+        self.draw_tech_nodes(res_levels, queue)
+        self.cache_connections(res_levels)
+        self.elements.append(ScreenLayer(self, "draw_timeline_scrollbar"))
+        self._sync_tech_node_positions()
 
     def cache_header(self):
         """Prepare the output and editor instructions after changes."""
@@ -733,7 +656,7 @@ class Research_Screen(DockedPanelScreen):
                 midright=(close_left - HEADER_OUTPUT_GAP, dock.TAB_Y + dock.CLOSE_SIZE[1] // 2))
 
     def draw_tech_nodes(self, res_levels, queue):
-        for node in self.nodes.get(self.current_category, []):
+        for node in self.nodes:
             tech_key = node["key"]
             lvl = node["lvl"]
             year = node["year"]
@@ -741,11 +664,10 @@ class Research_Screen(DockedPanelScreen):
             
             display_name = self.get_display_name(tech_key, lvl)
             entity_name = self.get_entity_name(tech_key, lvl)
-            presentation = research_display.node_settings(
-                tech_key, self.current_category, lvl)
+            tech = self.tech_tree[tech_key]
+            presentation = research_display.node_settings(tech_key, tech["category"], lvl)
             raw_btn_w, raw_btn_h = research_display.button_dimensions(presentation["button_size"])
-            icon_name = self.tech_tree[tech_key].get("level_icons", {}).get(
-                str(lvl), TECH_ICON_OVERRIDES.get(tech_key, entity_name))
+            icon_name = tech.get("level_icons", {}).get(str(lvl), entity_name)
 
             # Style adjustments follow the central node settings. Icons scale independently.
             button_scale = symbol_loader.get_research_button_scale()
@@ -940,9 +862,6 @@ class Research_Screen(DockedPanelScreen):
         self.refresh_ui()
 
     def draw_timeline_axis(self, surface):
-        if self.current_category in ["COMPLETED"]:
-            return
-
         axis_y = TIMELINE_AXIS_Y
         panel = self.panel_rect
         pygame.draw.line(surface, (150, 150, 150), (panel.left, axis_y), (panel.right, axis_y), 3)
@@ -966,10 +885,9 @@ class Research_Screen(DockedPanelScreen):
     def cache_connections(self, res_levels):
         """Prepare prerequisite lines and arrows at state or category changes."""
         self.connection_segments = []
-        nodes = self.nodes.get(self.current_category, [])
-        lookup = {(n["key"], n["lvl"]): n for n in nodes}
+        lookup = {(n["key"], n["lvl"]): n for n in self.nodes}
         
-        for node in nodes:
+        for node in self.nodes:
             k = node["key"]
             l = node["lvl"]
 
@@ -1084,60 +1002,6 @@ class Research_Screen(DockedPanelScreen):
             surface, -self.scroll_x, -self.max_scroll_x, -self.min_scroll_x,
             track_x, track_y, track_w, HSCROLLBAR_HEIGHT)
 
-    def cache_completed_text_list(self, res_levels):
-        """Lay out the completed overview at the input/state boundary."""
-        self.completed_text_surfaces = []
-        text_font = fonts.get("small")
-        label_font = fonts.get("heading2")
-        
-        organized = {cat: [] for cat in self.categories if cat != "COMPLETED"}
-        for tech_id, data in self.tech_tree.items():
-            cat = data["category"]
-            lvl = res_levels.get(tech_id, 0)
-            organized[cat].append((tech_id, lvl, data["max_lvl"]))
-
-        start_x = self.panel_rect.x + PANEL_PAD
-        column_width = min(COMPLETED_COLUMN_WIDTH,
-                           (self.panel_rect.right - start_x - COMPLETED_RIGHT_MARGIN) // max(1, len(organized)))
-
-        def cache_text(text, font, color, x, y, width):
-            rendered = font.render(text, True, color)
-            if rendered.get_width() > width:
-                height = max(1, round(rendered.get_height() * width / rendered.get_width()))
-                rendered = pygame.transform.smoothscale(rendered, (width, height))
-            self.completed_text_surfaces.append((rendered, (x, y)))
-
-        for i, (cat_name, techs) in enumerate(organized.items()):
-            curr_x = start_x + (i * column_width)
-            curr_y = COMPLETED_START_Y
-            
-            cache_text(cat_name, label_font, c.COLOR_GOLD_HIGHLIGHT, curr_x, curr_y,
-                       column_width - COMPLETED_INDENT_X)
-            curr_y += COMPLETED_HEADER_STEP_Y
-            
-            techs.sort(key=lambda x: x[2] != 9999)
-            
-            for tech_id, lvl, max_lvl in techs:
-                display_name = self.tech_tree[tech_id].get("display_name", tech_id.replace('_', ' ').title())
-                
-                if max_lvl == 1:
-                    val_text = ": YES" if lvl >= 1 else ": NO"
-                elif tech_id in c.DATED_UNIT_RESEARCH_TRACKS:
-                    val_text = f": {self.tech_year(tech_id, lvl)}" if lvl > 0 else ": 0"
-                else:
-                    val_text = f": {lvl}"
-
-                color = (200, 200, 200) if lvl > 0 else (100, 100, 100)
-
-                cache_text(f"{display_name}{val_text}", text_font, color,
-                           curr_x + COMPLETED_INDENT_X, curr_y,
-                           column_width - 2 * COMPLETED_INDENT_X)
-                curr_y += COMPLETED_ROW_STEP_Y
-
-    def render_completed_text_list(self, surface):
-        for rendered, position in self.completed_text_surfaces:
-            surface.blit(rendered, position)
-
     def enforce_scroll_bounds(self):
         """Prevents the timeline from scrolling past the research timeline bounds."""
         self.timeline_scroll.value = max(self.min_scroll_x, min(self.timeline_scroll.value, self.max_scroll_x))
@@ -1150,12 +1014,11 @@ class Research_Screen(DockedPanelScreen):
         if self.header_output_rect is not None:
             surface.blit(self.header_output_surface, self.header_output_rect)
 
-        if self.current_category == "COMPLETED":
-            self.render_completed_text_list(surface)
-        else:
-            self.draw_slots(surface)
-            self.draw_timeline_axis(surface)
-            self.draw_connections(surface)
+        self.draw_slots(surface)
+        self.draw_timeline_axis(surface)
+        for label, position in self.group_labels:
+            surface.blit(label, position)
+        self.draw_connections(surface)
 
 
 

@@ -18,28 +18,12 @@ def invalidate_unit_metadata():
         symbols.clear_caches()
 
 
-def get_infantry_family_year(family_key, player_research, tech_tree):
-    """Return the highest equipment year unlocked for a dated track or infantry family.
-
-    motorized_infantry, mechanized_infantry, and infantry_fighting_vehicle aren't
-    leveled techs of their own (see c.VEHICLE_INFANTRY_GATES) - owning the
-    one-time "trucks"/"armored_personnel_carriers"/"infantry_fighting_vehicle"
-    unlock lets a nation build that unit family up to whatever year its
-    infantry_type research has reached, rather than requiring a separate
-    multi-decade research track for each.
-    """
-    gate_tech = c.VEHICLE_INFANTRY_GATES.get(family_key)
-    if gate_tech is not None:
-        if player_research.get(gate_tech, 0) < 1:
-            return None
-        year_source = "infantry_type"
-    else:
-        year_source = family_key
-
-    lvl = player_research.get(year_source, 0)
+def get_unit_research_year(tech_key, player_research, tech_tree):
+    """Return the highest equipment year unlocked on a research track."""
+    lvl = player_research.get(tech_key, 0)
     if lvl <= 0:
         return None
-    years = tech_tree.get(year_source, {}).get("years", [c.START_YEAR])
+    years = tech_tree.get(tech_key, {}).get("years", [c.START_YEAR])
     return years[max(0, min(lvl - 1, len(years) - 1))]
 
 
@@ -363,7 +347,7 @@ def unit_requirement_is_met(requirement, player_research, *, context=None):
     for item in requirement["all"]:
         tech = item["tech"]
         if "minimum_year" in item:
-            year = get_infantry_family_year(tech, player_research, queries.get_tech_tree(context))
+            year = get_unit_research_year(tech, player_research, queries.get_tech_tree(context))
             minimum = item["minimum_year"]
             if minimum is None or year is None or year < minimum:
                 return False
@@ -405,7 +389,6 @@ def get_unit_research_index(unit_library, *, context=None):
     schema = (
         tuple((name, repr(stats.get("metadata"))) for name, stats in unit_library.items()),
         tuple((key, tuple(info.get("years", ()))) for key, info in queries.get_tech_tree(context).items()),
-        tuple(sorted(c.VEHICLE_INFANTRY_GATES.items())),
         tuple(sorted((base, tuple(techs)) for base, techs in c.OBSOLESCENCE_RULES.items())),
     )
     indexes = for_world(context).indexes if context is not None else None

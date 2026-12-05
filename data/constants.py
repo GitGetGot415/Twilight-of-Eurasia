@@ -204,7 +204,6 @@ MAX_PUPPET_SIPHON = 0.50
 # ==========================================
 
 OBSOLESCENCE_RULES = {
-    "Cavalry": ["trucks"],
     "WW1 Armored Car": ["armored_car"],
     "WW1 Tank": ["medium_tank", "heavy_tank"],
     "Medium Tank": ["main_battle_tank"],
@@ -492,21 +491,6 @@ MAX_CONVERSION_TURNS = 9
 # is destroyed before the turn processor ever sees it. A unit doing any of
 # these cannot also move.
 MULTI_TURN_ORDER_TYPES = ("CONVERT", "DISBAND", "UPGRADE")
-
-# ==========================================
-# VEHICLE INFANTRY RESEARCH
-# ==========================================
-
-# motorized_infantry/mechanized_infantry/infantry_fighting_vehicle aren't
-# leveled techs of their own - each is unlocked by a one-time "vehicle" tech
-# and then tracks the nation's own infantry_type year exactly (see
-# queries.get_infantry_family_year).
-VEHICLE_INFANTRY_GATES = {
-    "motorized_infantry": "trucks",
-    "mechanized_infantry": "armored_personnel_carriers",
-    "infantry_fighting_vehicle": "infantry_fighting_vehicle",
-}
-
 
 # ==========================================
 # STAT ICONS

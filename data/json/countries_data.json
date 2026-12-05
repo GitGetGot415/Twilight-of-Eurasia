@@ -9,8 +9,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -42,8 +40,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -75,8 +71,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -108,8 +102,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -141,8 +133,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -174,8 +164,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -207,8 +195,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -240,8 +226,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -273,8 +257,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -306,8 +288,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -339,8 +319,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -372,8 +350,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -405,8 +381,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -438,8 +412,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -471,8 +443,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -504,8 +474,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -537,8 +505,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -570,8 +536,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -603,8 +567,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -636,8 +598,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -669,8 +629,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -702,8 +660,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -735,8 +691,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -768,8 +722,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -801,8 +753,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -834,8 +784,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -867,8 +815,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -900,8 +846,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -933,8 +877,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -966,8 +908,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -999,8 +939,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1032,8 +970,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1065,8 +1001,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1098,8 +1032,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1131,8 +1063,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1164,8 +1094,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1197,8 +1125,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1230,8 +1156,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1263,8 +1187,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1296,8 +1218,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1329,8 +1249,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1362,8 +1280,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1395,8 +1311,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1428,8 +1342,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1461,8 +1373,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1494,8 +1404,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1527,8 +1435,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1560,8 +1466,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1593,8 +1497,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1626,8 +1528,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1659,8 +1559,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1692,8 +1590,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1725,8 +1621,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1758,8 +1652,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1791,8 +1683,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1824,8 +1714,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1857,8 +1745,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1890,8 +1776,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1923,8 +1807,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1956,8 +1838,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -1989,8 +1869,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2022,8 +1900,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2055,8 +1931,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2088,8 +1962,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2121,8 +1993,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2154,8 +2024,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2187,8 +2055,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2220,8 +2086,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2253,8 +2117,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2286,8 +2148,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2319,8 +2179,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2352,8 +2210,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2385,8 +2241,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2418,8 +2272,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2451,8 +2303,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2484,8 +2334,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2517,8 +2365,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2550,8 +2396,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2583,8 +2427,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2616,8 +2458,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2649,8 +2489,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2682,8 +2520,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2715,8 +2551,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2748,8 +2582,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2781,8 +2613,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2814,8 +2644,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2847,8 +2675,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2880,8 +2706,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2913,8 +2737,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2946,8 +2768,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -2979,8 +2799,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3012,8 +2830,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3045,8 +2861,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3078,8 +2892,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3111,8 +2923,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3144,8 +2954,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3177,8 +2985,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3210,8 +3016,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3243,8 +3047,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3276,8 +3078,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3309,8 +3109,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3342,8 +3140,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3375,8 +3171,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3408,8 +3202,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3441,8 +3233,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3474,8 +3264,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3507,8 +3295,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3540,8 +3326,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3573,8 +3357,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3606,8 +3388,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3639,8 +3419,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3672,8 +3450,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3705,8 +3481,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3738,8 +3512,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3771,8 +3543,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3804,8 +3574,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3837,8 +3605,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3870,8 +3636,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3903,8 +3667,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3936,8 +3698,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -3969,8 +3729,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4002,8 +3760,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4035,8 +3791,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4068,8 +3822,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4101,8 +3853,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4134,8 +3884,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4167,8 +3915,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4200,8 +3946,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4233,8 +3977,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4266,8 +4008,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4299,8 +4039,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4332,8 +4070,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4365,8 +4101,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4398,8 +4132,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4431,8 +4163,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4464,8 +4194,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4497,8 +4225,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4530,8 +4256,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4563,8 +4287,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4596,8 +4318,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4629,8 +4349,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4662,8 +4380,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4695,8 +4411,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4728,8 +4442,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4761,8 +4473,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4794,8 +4504,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4827,8 +4535,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4860,8 +4566,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4893,8 +4597,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4926,8 +4628,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4959,8 +4659,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -4992,8 +4690,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -5025,8 +4721,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -5058,8 +4752,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -5091,8 +4783,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -5124,8 +4814,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -5157,8 +4845,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -5190,8 +4876,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -5223,8 +4907,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -5256,8 +4938,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "ww1_tank": 0,
             "armored_car": 0,
@@ -5289,8 +4969,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5322,9 +5000,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5362,9 +5037,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5402,9 +5074,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5442,9 +5111,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5487,9 +5153,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5532,9 +5195,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5577,9 +5237,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5622,9 +5279,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5667,9 +5321,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5712,9 +5363,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5757,9 +5405,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5802,9 +5447,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5847,9 +5489,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5892,9 +5531,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5937,9 +5573,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -5982,9 +5615,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -6027,9 +5657,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -6072,9 +5699,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -6117,9 +5741,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -6162,9 +5783,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -6207,9 +5825,6 @@
         "research": {
             "infantry_type": 1,
             "cavalry": 1,
-            "trucks": 0,
-            "armored_personnel_carriers": 0,
-            "infantry_fighting_vehicle": 0,
             "ww1_armored_car": 0,
             "armored_car": 0,
             "ww1_tank": 0,
@@ -6251,9 +5866,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6278,9 +5890,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6305,9 +5914,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6332,9 +5938,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6359,9 +5962,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6386,9 +5986,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6413,9 +6010,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6440,9 +6034,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6467,9 +6058,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6494,9 +6082,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6521,9 +6106,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6548,9 +6130,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6575,9 +6154,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6602,9 +6178,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6629,9 +6202,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6656,9 +6226,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6683,9 +6250,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6710,9 +6274,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6737,9 +6298,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6764,9 +6322,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6791,9 +6346,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6818,9 +6370,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6845,9 +6394,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6872,9 +6418,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6899,9 +6442,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6926,9 +6466,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6953,9 +6490,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -6980,9 +6514,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -7007,9 +6538,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -7034,9 +6562,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -7061,9 +6586,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -7088,9 +6610,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,
@@ -7115,9 +6634,6 @@
         ],
         "research": {
             "infantry_type": 1,
-            "trucks": 1,
-            "armored_personnel_carriers": 1,
-            "infantry_fighting_vehicle": 1,
             "armored_car": 1,
             "light_tank": 1,
             "main_battle_tank": 1,

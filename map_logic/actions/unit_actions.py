@@ -133,8 +133,6 @@ def maintenance_order(context, country_id, province, unit, kind, *, combat_cache
         return {"type": kind, "turns_left": 1, "to": "Land Unit"}
     if conversion := queries.truck_ship_conversion_order(unit, world.scenario_settings, context=context):
         packing_ship = conversion["to"] == "Truck"
-        if packing_ship and research.get("trucks", 0) < 1:
-            raise ValueError("Convert: requires Trucks research")
         if not coastal and (water if packing_ship else not water):
             raise ValueError("Convert: requires a coast")
         return conversion
