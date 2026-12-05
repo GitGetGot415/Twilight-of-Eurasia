@@ -12,8 +12,8 @@ from ui.widgets.ui_elements import (
     draw_combat_stats,
     draw_time_stat,
     draw_stat_separator,
-    draw_icon_row,
 )
+from ui import sound_effects
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from data import queries
@@ -28,7 +28,7 @@ from ui.dialogs.checkbox_list_screen import CheckboxItem, SectionHeader
 
 
 # The factory summary and Add Line control stay above the scrolling list.
-DOCK_WIDTH = 460
+DOCK_WIDTH = 540
 HEADER_Y = DockedPanelScreen.CONTENT_TOP
 HEADER_HEIGHT = 36
 CATALOG_BUTTON_X = DOCK_WIDTH - 130
@@ -48,6 +48,51 @@ BAR_TEXT_PAD_X = 8
 STAT_ROW_GAP = 4
 COMPACT_HEIGHT = 30
 ARTILLERY_TOGGLE_WIDTH = 38
+
+# Production line cards: a header strip (priority, name, efficiency, factories)
+# over a body of unit art, factory step buttons and the factory grid.
+CARD_WIDTH = DOCK_WIDTH - 2 * LIST_X
+CARD_HEADER_HEIGHT = 30
+CARD_BODY_HEIGHT = 100
+CARD_HEIGHT = CARD_HEADER_HEIGHT + CARD_BODY_HEIGHT
+CARD_BUTTON_SIZE = (24, 22)
+CARD_BUTTON_Y = (CARD_HEADER_HEIGHT - CARD_BUTTON_SIZE[1]) // 2
+CARD_PAD = 6
+MOVE_UP_X = 26
+MOVE_DOWN_X = MOVE_UP_X + CARD_BUTTON_SIZE[0] + 2
+NAME_X = MOVE_DOWN_X + CARD_BUTTON_SIZE[0] + 8
+# Header controls, measured back from the card's right edge.
+REMOVE_X = CARD_WIDTH - CARD_PAD - CARD_BUTTON_SIZE[0]
+PLUS_X = REMOVE_X - 8 - CARD_BUTTON_SIZE[0]
+COUNT_WIDTH = 56
+MINUS_X = PLUS_X - COUNT_WIDTH - CARD_BUTTON_SIZE[0]
+EFFICIENCY_WIDTH = 96
+EFFICIENCY_HEIGHT = 16
+EFFICIENCY_X = MINUS_X - 8 - EFFICIENCY_WIDTH
+# Body columns: art, step buttons, factory grid.
+ART_WIDTH = 200
+ART_BOX = (ART_WIDTH - 2 * CARD_PAD, CARD_BODY_HEIGHT - 24)
+NEXT_BAR_HEIGHT = 4
+STEP_X = ART_WIDTH + CARD_PAD
+STEP_SIZE = (44, 40)
+STEP_AMOUNTS = (5, 10)
+GRID_X = STEP_X + STEP_SIZE[0] + CARD_PAD
+GRID_COLUMNS = 5
+GRID_ROWS = -(-c.LINE_MAX_FACTORIES // GRID_COLUMNS)
+GRID_GAP = 4
+GRID_CELL = ((CARD_WIDTH - GRID_X - CARD_PAD - (GRID_COLUMNS - 1) * GRID_GAP) // GRID_COLUMNS,
+             (CARD_BODY_HEIGHT - 2 * CARD_PAD - (GRID_ROWS - 1) * GRID_GAP) // GRID_ROWS)
+GRID_ICON_SIZE = 22
+SUMMARY_ICON_SIZE = 24
+
+CARD_HEADER_COLOR = (34, 34, 34)
+CARD_BODY_COLOR = (48, 48, 48)
+ART_COLOR = (26, 30, 26)
+CELL_COLOR = (22, 22, 22)
+CELL_FILLED_COLOR = (70, 52, 44)
+CELL_BORDER_COLOR = (90, 90, 90)
+EFFICIENCY_COLOR = (200, 150, 60)
+NEXT_BAR_COLOR = (80, 160, 80)
 
 VEHICLE_INFANTRY_SECTIONS = (
     ("motorized", "MOTORIZED INFANTRY", "Motorized Infantry Type"),
@@ -88,6 +133,30 @@ SECTION_PANELS = [
 BAR_BORDER_COLOR = (100, 100, 100)
 BAR_YIELD_COLOR = (150, 255, 150)
 BAR_STAT_COLOR = (200, 200, 200)
+
+_ARROWS = {}
+
+
+def _arrow(up):
+    """A small triangle for the move up/down buttons."""
+    if up not in _ARROWS:
+        image = pygame.Surface((11, 6), pygame.SRCALPHA)
+        points = ((0, 5), (5, 0), (10, 5)) if up else ((0, 0), (5, 5), (10, 0))
+        pygame.draw.polygon(image, c.UI_TEXT_BRIGHT, points)
+        _ARROWS[up] = image
+    return _ARROWS[up]
+
+
+def _unit_art(unit):
+    """The unit's art at the largest whole scale that fits ART_BOX, so its
+    pixels stay even; art larger than the box is shrunk to fit."""
+    size = symbol_loader.get_native_size(unit)
+    if size is None:
+        return None
+    scale = min(ART_BOX[0] / size[0], ART_BOX[1] / size[1])
+    if scale >= 1:
+        scale = int(scale)
+    return symbol_loader.get_symbol(unit, 1, fit_size=(size[0] * scale, size[1] * scale))
 
 
 class Production_Screen(CountryIndustryPanel):
@@ -141,9 +210,11 @@ class Production_Screen(CountryIndustryPanel):
             if getattr(el, 'is_scrollable', False):
                 el.rect.y = el.base_y + int(self.scroll_y)
 
-    def _add_scroll_button(self, x_pos, y_offset, color, text, callback, *, size, font_preset="button_small"):
+    def _add_scroll_button(self, x_pos, y_offset, color, text, callback, *, size, font_preset="button_small",
+                           image=None):
         """Register a button that moves with the production list."""
-        btn = Button(x_pos, y_offset + int(self.scroll_y), size, color, text, callback, font_preset=font_preset)
+        btn = Button(x_pos, y_offset + int(self.scroll_y), size, color, text, callback, image=image,
+                     font_preset=font_preset)
         btn.base_y = y_offset
         btn.is_scrollable = True
         btn.click_guard = lambda: self.scroll.content_rect.collidepoint(pygame.mouse.get_pos())
@@ -191,7 +262,7 @@ class Production_Screen(CountryIndustryPanel):
 
     def _add_bar(self, kind, stats):
         if kind == "LINE":
-            bar_rect = pygame.Rect(LIST_X, self._list_y, DOCK_WIDTH - LIST_X - 132, BAR_HEIGHT)
+            bar_rect = pygame.Rect(LIST_X, self._list_y, CARD_WIDTH, CARD_HEIGHT)
         elif kind == "NOTE":
             bar_rect = pygame.Rect(LIST_X, self._list_y, DOCK_WIDTH - LIST_X - LIST_RIGHT_PAD, COMPACT_HEIGHT)
         else:
@@ -206,29 +277,46 @@ class Production_Screen(CountryIndustryPanel):
         if not lines:
             self._add_bar("NOTE", {"text": "Choose Add Line to start production."})
         for index, line in enumerate(lines):
-            button_y = self._list_y + (BAR_HEIGHT - COMPACT_HEIGHT) // 2
-            for column, (label, delta) in enumerate((("-", -1), ("+", 1))):
-                button = self._add_scroll_button(DOCK_WIDTH - 126 + column * 34, button_y, "blue", label,
-                                                 lambda i=index, d=delta: self.change_line(i, d), size="tiny_square",
-                                                 font_preset="normal")
-                button.disabled = (not editable or delta < 0 and line["factories"] <= 0
-                                   or delta > 0 and available <= 0)
-            remove = self._add_scroll_button(DOCK_WIDTH - 58, button_y, "red", "X",
-                                             lambda i=index: self.remove_line(i), size="tiny_square",
+            top = self._list_y
+            header_y = top + CARD_BUTTON_Y
+            more = editable and available > 0 and line["factories"] < c.LINE_MAX_FACTORIES
+
+            for x, step, image in ((MOVE_UP_X, -1, _arrow(up=True)), (MOVE_DOWN_X, 1, _arrow(up=False))):
+                button = self._add_scroll_button(LIST_X + x, header_y, "grey", "",
+                                                 lambda i=index, s=step: self.move_line(i, s),
+                                                 size=CARD_BUTTON_SIZE, image=image)
+                button.disabled = not editable or not 0 <= index + step < len(lines)
+
+            for x, label, delta in ((MINUS_X, "-", -1), (PLUS_X, "+", 1)):
+                button = self._add_scroll_button(LIST_X + x, header_y, "blue", label,
+                                                 lambda i=index, d=delta: self.change_line(i, d),
+                                                 size=CARD_BUTTON_SIZE, font_preset="normal")
+                button.disabled = not more if delta > 0 else not editable or line["factories"] <= 0
+            remove = self._add_scroll_button(LIST_X + REMOVE_X, header_y, "red", "X",
+                                             lambda i=index: self.remove_line(i), size=CARD_BUTTON_SIZE,
                                              font_preset="normal")
             remove.disabled = not editable
-            self._add_bar("LINE", line)
+
+            body_y = top + CARD_HEADER_HEIGHT
+            for row, amount in enumerate(STEP_AMOUNTS):
+                step_y = body_y + CARD_PAD + row * (CARD_BODY_HEIGHT - 2 * CARD_PAD - STEP_SIZE[1])
+                button = self._add_scroll_button(LIST_X + STEP_X, step_y, "blue", f"x{amount}",
+                                                 lambda i=index, n=amount: self.change_line(i, n),
+                                                 size=STEP_SIZE, font_preset="small")
+                button.disabled = not more
+                # Right-click takes the same number off.
+                button.right_callback = lambda i=index, n=amount: self.change_line(i, -n)
+                button.right_enabled = editable and line["factories"] > 0
+            self._add_bar("LINE", {"line": line, "index": index})
 
     def assigned_factories(self):
         return sum(line["factories"] for line in self.country_data().get("production", []))
 
     def _add_unit_row(self, unit_name, btn_color, x_offset=0):
-        has_line = any(line["unit"] == unit_name for line in self.country_data().get("production", []))
-        editable = self.can_edit() and not has_line
-        button = self._add_scroll_button(LIST_X + x_offset, self._list_y, btn_color,
+        button =self._add_scroll_button(LIST_X + x_offset, self._list_y, btn_color,
                                          queries.get_condensed_unit_name(unit_name, self.unit_library),
                                          lambda: self.add_line(unit_name), size=(UNIT_BUTTON_WIDTH - x_offset, BAR_HEIGHT))
-        button.disabled = not editable
+        button.disabled = not self.can_edit()
         button.fit_text = True
         # The artillery toggle shares the unit button's column, keeping the stat bars aligned.
         self._add_bar("UNIT", self.unit_library[unit_name])
@@ -350,6 +438,14 @@ class Production_Screen(CountryIndustryPanel):
         if 0 <= index < len(lines):
             self.apply_industry_action(production_actions.set_line_factories, index, lines[index]["factories"] + delta)
 
+    def move_line(self, index, step):
+        """One place up or down; with Shift, to the top or bottom."""
+        if pygame.key.get_mods() & pygame.KMOD_SHIFT:
+            target = 0 if step < 0 else len(self.country_data().get("production", [])) - 1
+        else:
+            target = index + step
+        self.apply_industry_action(production_actions.move_production_line, index, target)
+
     def remove_line(self, index):
         self.apply_industry_action(production_actions.remove_production_line, index, feedback="Production line removed")
 
@@ -395,6 +491,13 @@ class Production_Screen(CountryIndustryPanel):
 
 
     def additional_events(self, event):
+        if event.type == pygame.MOUSEBUTTONUP and event.button == 3:
+            for el in self.elements:
+                if (getattr(el, "right_enabled", False) and el.rect.collidepoint(event.pos)
+                        and el.click_guard()):
+                    sound_effects.play_ui_sound("click")
+                    el.right_callback()
+                    break
         if event.type == pygame.MOUSEWHEEL and self.scroll.content_rect.collidepoint(pygame.mouse.get_pos()):
             self.scroll.value += event.y * SCROLL_WHEEL_STEP
             self.enforce_scroll_bounds()
@@ -404,12 +507,17 @@ class Production_Screen(CountryIndustryPanel):
     def additional_draw(self, surface):
         if self.country_id is None:
             return
-        font = fonts.get("small")
-        assigned = f"{self.assigned_factories()}/{self.military_factories} assigned"
-        button_x = COUNTRY_BUTTON_X if self.spectating else CATALOG_BUTTON_X
-        assigned = fit_text(assigned, font, button_x - self.PAD - 8)
-        surface.blit(font.render("Military factories", True, c.COLOR_RESOURCE_MILITARY), (self.PAD, HEADER_Y))
-        surface.blit(font.render(assigned, True, c.COLOR_RESOURCE_MILITARY), (self.PAD, HEADER_Y + font.get_height()))
+        font = fonts.get("heading2")
+        summary_y = HEADER_Y + 15
+        icon = symbol_loader.get_symbol(c.MILITARY_FACTORY, 1, style="classic",
+                                        fit_size=(SUMMARY_ICON_SIZE, SUMMARY_ICON_SIZE))
+        x = self.PAD
+        if icon is not None:
+            surface.blit(icon, icon.get_rect(midleft=(x, summary_y)))
+            x += SUMMARY_ICON_SIZE + 8
+        assigned = font.render(f"{self.assigned_factories()} / {self.military_factories}", True,
+                               c.COLOR_RESOURCE_MILITARY)
+        surface.blit(assigned, assigned.get_rect(midleft=(x, summary_y)))
 
         # --- DRAW SCROLLING CONTENT ---
         # Every section is the same panel + label, so they are painted from the
@@ -434,9 +542,72 @@ class Production_Screen(CountryIndustryPanel):
             bar_font = fonts.get("small")
             for base_rect, stats, bar_type in self.active_bars:
                 bar_rect = base_rect.move(0, scroll)
+                if bar_type == "LINE":
+                    self._draw_card(surface, stats, bar_rect)
+                    continue
                 ui_elements.draw_pixel_background(surface, bar_rect, PRODUCTION_PANEL_STYLES["stats"])
                 pygame.draw.rect(surface, BAR_BORDER_COLOR, bar_rect, 1)
                 self._draw_bar(surface, bar_font, bar_type, stats, bar_rect)
+
+    def _draw_card(self, surface, card, rect):
+        font = fonts.get("small")
+        line = card["line"]
+        unit = line["unit"]
+        cost = queries.get_unit_cost(unit, self.map_screen)
+
+        # --- Header: priority, name, efficiency, factories ---
+        header = pygame.Rect(rect.x, rect.y, rect.width, CARD_HEADER_HEIGHT)
+        surface.fill(CARD_HEADER_COLOR, header)
+        number = font.render(str(card["index"] + 1), True, c.COLOR_GOLD_HIGHLIGHT)
+        surface.blit(number, number.get_rect(midleft=(rect.x + CARD_PAD, header.centery)))
+        name = queries.get_unit_display_name(unit, self.unit_library)
+        name_width = EFFICIENCY_X - NAME_X - 8
+        if font.size(name)[0] > name_width:
+            name = queries.get_condensed_unit_name(unit, self.unit_library)
+        name = font.render(fit_text(name, font, name_width), True, c.UI_TEXT_BRIGHT)
+        surface.blit(name, name.get_rect(midleft=(rect.x + NAME_X, header.centery)))
+
+        efficiency = pygame.Rect(rect.x + EFFICIENCY_X, header.centery - EFFICIENCY_HEIGHT // 2,
+                                 EFFICIENCY_WIDTH, EFFICIENCY_HEIGHT)
+        ui_elements.draw_progress_bar(surface, efficiency, line["efficiency"] / c.LINE_MAX_EFFICIENCY,
+                                      EFFICIENCY_COLOR, border_color=BAR_BORDER_COLOR)
+        percent_text = f"{round(line['efficiency'] * 100)}%"
+        percent = fonts.get("tiny").render(percent_text, True, c.UI_TEXT_BRIGHT)
+        percent_rect = percent.get_rect(center=efficiency.center)
+        surface.blit(fonts.get("tiny").render(percent_text, True, (0, 0, 0)), percent_rect.move(1, 1))
+        surface.blit(percent, percent_rect)
+        count = font.render(f"{line['factories']}/{c.LINE_MAX_FACTORIES}", True, c.COLOR_RESOURCE_MILITARY)
+        surface.blit(count, count.get_rect(center=(rect.x + PLUS_X - COUNT_WIDTH // 2, header.centery)))
+
+        # --- Body: unit art with output and stock, then the factory grid ---
+        body = pygame.Rect(rect.x, header.bottom, rect.width, CARD_BODY_HEIGHT)
+        surface.fill(CARD_BODY_COLOR, body)
+        art = pygame.Rect(body.x, body.y, ART_WIDTH, CARD_BODY_HEIGHT)
+        surface.fill(ART_COLOR, art)
+        image = _unit_art(unit)
+        if image is not None:
+            surface.blit(image, image.get_rect(center=(art.centerx, art.bottom - NEXT_BAR_HEIGHT - ART_BOX[1] // 2)))
+        output = queries.get_line_output(line) / cost if cost else 0
+        surface.blit(font.render(f"{output:.2f}/day", True, BAR_YIELD_COLOR), (art.x + CARD_PAD, art.y + 3))
+        stock = int(self.country_data().get("stockpile", {}).get(unit, 0))
+        stock = font.render(str(stock), True, c.COLOR_GOLD_HIGHLIGHT)
+        surface.blit(stock, stock.get_rect(bottomright=(art.right - CARD_PAD, art.bottom - NEXT_BAR_HEIGHT - 2)))
+        progress = min(1, line["progress"] / cost) if cost else 0
+        surface.fill(NEXT_BAR_COLOR, (art.x, art.bottom - NEXT_BAR_HEIGHT, round(art.width * progress),
+                                      NEXT_BAR_HEIGHT))
+
+        icon = symbol_loader.get_symbol(c.MILITARY_FACTORY, 1, style="classic",
+                                        fit_size=(GRID_ICON_SIZE, GRID_ICON_SIZE))
+        for slot in range(c.LINE_MAX_FACTORIES):
+            column, row = slot % GRID_COLUMNS, slot // GRID_COLUMNS
+            cell = pygame.Rect(body.x + GRID_X + column * (GRID_CELL[0] + GRID_GAP),
+                               body.y + CARD_PAD + row * (GRID_CELL[1] + GRID_GAP), *GRID_CELL)
+            filled = slot < line["factories"]
+            surface.fill(CELL_FILLED_COLOR if filled else CELL_COLOR, cell)
+            pygame.draw.rect(surface, CELL_BORDER_COLOR, cell, 1)
+            if filled and icon is not None:
+                surface.blit(icon, icon.get_rect(center=cell.center))
+        pygame.draw.rect(surface, BAR_BORDER_COLOR, rect, 1)
 
     def _draw_bar(self, surface, font, bar_type, stats, rect):
         gold = c.COLOR_GOLD_HIGHLIGHT
@@ -449,30 +620,6 @@ class Production_Screen(CountryIndustryPanel):
 
         y = rect.centery - font_height - STAT_ROW_GAP // 2
         second_y = y + font_height + STAT_ROW_GAP
-        if bar_type == "LINE":
-            unit = stats["unit"]
-            cost = queries.get_unit_cost(unit, self.map_screen)
-            stock = self.country_data().get("stockpile", {}).get(unit, 0)
-            icon = symbol_loader.get_symbol(unit, 1, fit_size=(20, 20))
-            if icon is not None:
-                surface.blit(icon, icon.get_rect(center=(x + 10, y + font_height // 2)))
-            factories = font.render(f"{stats['factories']} fac  {round(stats['efficiency'] * 100)}%", True, gold)
-            factories_x = rect.right - BAR_TEXT_PAD_X - factories.get_width()
-            name_width = factories_x - x - 35
-            name = queries.get_unit_display_name(unit, self.unit_library)
-            if font.size(name)[0] > name_width:
-                name = queries.get_condensed_unit_name(unit, self.unit_library)
-            name = fit_text(name, font, name_width)
-            surface.blit(font.render(name, True, c.UI_TEXT_BRIGHT), (x + 25, y))
-            surface.blit(factories, (factories_x, y))
-            output = queries.get_line_output(stats) / cost if cost else 0
-            x = draw_icon_row(surface, font, "", ((ui_elements.ICON_PRODUCTION, f"{output:.2f}/day"),),
-                              x, second_y, BAR_YIELD_COLOR, icon_size=16)
-            x = draw_stat_separator(surface, font, x, second_y)
-            progress = int(100 * stats["progress"] / cost) if cost else 0
-            surface.blit(font.render(f"Next {progress}%   Stock {int(stock)}", True, BAR_STAT_COLOR), (x, second_y))
-            return
-
         cost_x = draw_time_stat(surface, font, f"{max(1, stats.get('training_days', 1))}d", x, y, gold)
         cost_x = draw_stat_separator(surface, font, cost_x, y)
         costs = (

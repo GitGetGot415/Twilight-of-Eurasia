@@ -53,28 +53,35 @@ def prioritize_construction(context, country_id, index, *, authority="player"):
 # --- Production lines ---
 
 def add_production_line(context, country_id, unit_type, *, authority="player"):
-    """Adds a line for a unit with as many free military factories as it can take, up to one."""
+    """Adds a line for a unit with as many free military factories as it can take, up to one.
+    A unit can have several lines, as each takes at most LINE_MAX_FACTORIES."""
     country = _country(context, country_id, authority)
     library = queries.get_unit_library(context)
     if unit_type not in library or not queries.is_unit_unlocked(unit_type, country.get("research", {}), library,
                                                                 context=context):
         raise ValueError("That unit is not researched.")
     lines = country.setdefault("production", [])
-    if any(line["unit"] == unit_type for line in lines):
-        raise ValueError("That unit already has a production line.")
     lines.append({"unit": unit_type, "factories": 0, "efficiency": c.LINE_START_EFFICIENCY, "progress": 0})
     set_line_factories(context, country_id, len(lines) - 1, 1, authority=authority)
 
 
 def set_line_factories(context, country_id, index, factories, *, authority="player"):
-    """Gives a line this many military factories, as many as are free."""
+    """Gives a line this many military factories, as many as are free, up to LINE_MAX_FACTORIES."""
     country = _country(context, country_id, authority)
     line = _entry(country.get("production", []), index)
     if type(factories) is not int:
         raise ValueError("Invalid factory count.")
     industry = queries.get_country_industry(context, country_id)
     free = industry["military"] - industry["assigned_military"] + line["factories"]
-    line["factories"] = max(0, min(factories, free))
+    line["factories"] = max(0, min(factories, free, c.LINE_MAX_FACTORIES))
+
+
+def move_production_line(context, country_id, index, target, *, authority="player"):
+    """Moves a line to this place in the list. Lines first in the list keep
+    their factories longest when the country loses some."""
+    lines = _country(context, country_id, authority).get("production", [])
+    _entry(lines, index)
+    lines.insert(max(0, min(target, len(lines) - 1)), lines.pop(index))
 
 
 def remove_production_line(context, country_id, index, *, authority="player"):

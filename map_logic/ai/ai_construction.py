@@ -157,7 +157,8 @@ def _assign_factories(context, ai_name, data, spend, military, buildable):
 
     At most AI_FACTORY_MOVE_SHARE of the factories leave a line in one turn.
     A line the list does not want this time keeps its efficiency with no
-    factories; it goes only when its unit can no longer be built."""
+    factories; it goes only when its unit can no longer be built. A unit
+    wanting more than LINE_MAX_FACTORIES gets another line."""
     total = sum(spend.values())
     shares = {name: military * points / total for name, points in spend.items()}
     wanted = {name: int(share) for name, share in shares.items()}
@@ -172,27 +173,37 @@ def _assign_factories(context, ai_name, data, spend, military, buildable):
 
     # Take factories off the lines over their share, a few a turn.
     moves = max(1, round(military * ai_tuning.AI_FACTORY_MOVE_SHARE))
+    left = dict(wanted)
     for index, line in enumerate(lines):
-        cut = min(line["factories"] - wanted.get(line["unit"], 0), moves)
+        cut = min(line["factories"] - max(0, left.get(line["unit"], 0)), moves)
         if cut > 0:
             production_actions.set_line_factories(context, ai_name, index, line["factories"] - cut,
                                                   authority="ai")
             moves -= cut
+        left[line["unit"]] = left.get(line["unit"], 0) - line["factories"]
 
-    # Give the free factories to the lines furthest under their share.
-    current = {line["unit"]: line["factories"] for line in lines}
+    # Give the free factories to the units furthest under their share.
+    current = {}
+    for line in lines:
+        current[line["unit"]] = current.get(line["unit"], 0) + line["factories"]
     free = military - sum(current.values())
     for name in sorted(wanted, key=lambda name: wanted[name] - current.get(name, 0), reverse=True):
-        given = min(free, wanted[name] - current.get(name, 0))
-        if given <= 0:
-            continue
-        index = next((index for index, line in enumerate(lines) if line["unit"] == name), None)
-        if index is None:
-            production_actions.add_production_line(context, ai_name, name, authority="ai")
-            index = len(lines) - 1
-        production_actions.set_line_factories(context, ai_name, index, current.get(name, 0) + given,
-                                              authority="ai")
-        free -= given
+        need = min(free, wanted[name] - current.get(name, 0))
+        while need > 0:
+            index = next((index for index, line in enumerate(lines)
+                          if line["unit"] == name and line["factories"] < c.LINE_MAX_FACTORIES), None)
+            if index is None:
+                production_actions.add_production_line(context, ai_name, name, authority="ai")
+                index = len(lines) - 1
+                before = 0
+            else:
+                before = lines[index]["factories"]
+            production_actions.set_line_factories(context, ai_name, index, before + need, authority="ai")
+            given = lines[index]["factories"] - before
+            if given <= 0:
+                break
+            need -= given
+            free -= given
 
 
 def _naval_need(land_border_count, sea_border_count):

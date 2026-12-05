@@ -48,6 +48,8 @@ MILITARY_FACTORY_OUTPUT = 150
 LINE_START_EFFICIENCY = 0.1
 LINE_EFFICIENCY_GAIN = 0.01
 LINE_MAX_EFFICIENCY = 1.0
+# Military factories one production line can take.
+LINE_MAX_FACTORIES = 15
 # Share of its maximum health a damaged unit regains per day, paid for from
 # the stockpile and manpower in proportion.
 REINFORCE_PER_DAY = 0.1
