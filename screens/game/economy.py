@@ -295,15 +295,15 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
     def draw_background(self, surface):
         # Factory tools show the state layer. The fort tool uses the province view.
         map_screen = self.map_screen
-        previous_mode = map_screen.secondary_mode
+        previous_overlay = map_screen.construction_overlay
         previous_left, previous_top = map_screen.economy_map_left, map_screen.economy_map_top
-        map_screen.secondary_mode = "FORTS" if self.placement_item == FORT_TOOL else "ECONOMY"
+        map_screen.construction_overlay = "FORTS" if self.placement_item == FORT_TOOL else "FACTORIES"
         map_screen.economy_map_left = self.panel_rect.right
         map_screen.economy_map_top = self.HUD_RECT.bottom
         try:
             super().draw_background(surface)
         finally:
-            map_screen.secondary_mode = previous_mode
+            map_screen.construction_overlay = previous_overlay
             map_screen.economy_map_left, map_screen.economy_map_top = previous_left, previous_top
 
     def _draw_block(self, surface, y, title, color, right_text, line, detail):

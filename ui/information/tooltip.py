@@ -9,8 +9,7 @@ UNIT_PREVIEW_LIMIT = 5
 
 def _province_tooltip_lines(map_screen, prov):
     # --- FOG OF WAR VISIBILITY CHECK ---
-    show_details = (map_screen.secondary_mode == "ECONOMY"
-                    or map_screen.base_layer != "RELATIONS" or not dock.selection_province(map_screen))
+    show_details = map_screen.base_layer != "RELATIONS" or not dock.selection_province(map_screen)
     is_visible = show_details and queries.is_province_visible(map_screen, prov["id"])
 
     owner_id = prov.get('owner', 'Unclaimed')
@@ -51,12 +50,12 @@ def _province_tooltip_lines(map_screen, prov):
             core_names = [map_screen.world.nation_data.get(core, {}).get("name", core) for core in cores]
             lines.append(f"Cores: {', '.join(core_names)}")
 
-    # 2. Add contextual info based on secondary view mode
-    if not show_details or map_screen.secondary_mode == "BLANK":
+    # 2. Add unit info unless Relations selection suppresses details.
+    if not show_details:
         # With a selection open, show only the Relations score and header.
         pass
 
-    elif map_screen.secondary_mode == "UNITS":
+    else:
         units = overlay_renderer._unit_render_index(map_screen).view_units_by_province.get(id(prov), ())
         visible_units = queries.filter_visible_units(
             units, map_screen.session.player_country, prov, map_screen.world.nation_data)
@@ -85,29 +84,6 @@ def _province_tooltip_lines(map_screen, prov):
 
                 if len(units) > UNIT_PREVIEW_LIMIT:
                     lines.append(f"...and {len(units)-UNIT_PREVIEW_LIMIT} more")
-
-    elif map_screen.secondary_mode == "ECONOMY":
-        if not is_visible:
-            lines.append("Manpower: (Hidden by Fog of War)")
-        else:
-            lines.append(f"Manpower: +{queries.format_number(queries.get_province_manpower(prov))}/day")
-            if not queries.has_core(owner_id, prov) and owner_id not in c.UNPLAYABLE_NATIONS and not is_water:
-                lines.append(f"  *(Non-core: {c.NON_CORE_MANPOWER_SHARE:.0%} of the manpower)*")
-
-        lines.append("--- Buildings ---")
-        if not is_visible:
-            lines.append("(Hidden by Fog of War)")
-        else:
-            buildings = prov.get("buildings", [])
-            for name in dict.fromkeys(buildings):
-                count = buildings.count(name)
-                lines.append(f"- {name}" + (f" x{count}" if count > 1 else ""))
-            projects = map_screen.world.nation_data.get(owner_id, {}).get("construction", [])
-            for project in projects:
-                if project["province"] == prov["id"]:
-                    cost = queries.get_building_cost(project["building"], map_screen)
-                    percent = int(100 * project["progress"] / cost) if cost else 100
-                    lines.append(f"- {project['building']} (Under Construction, {percent}%)")
 
     return lines
 

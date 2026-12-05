@@ -546,7 +546,8 @@ def _draw_combat_bubble(surface, map_screen, record):
 
 def draw_combat_bubbles(map_screen, surface, records=None):
     """Draw asset-backed combat bubbles and return their shared records."""
-    if (map_screen.secondary_mode != "UNITS"
+    if (map_screen.session.selection_mode
+            or getattr(map_screen, "construction_overlay", None)
             or not combat_bubbles_are_visible(map_screen)):
         return []
     records = combat_bubble_records(map_screen) if records is None else records
@@ -563,7 +564,8 @@ def combat_bubble_at_screen_pos(map_screen, screen_pos):
     corners of the source PNG are not clickable.
     """
     if (map_screen.session.viewing_ai_moves
-            or map_screen.secondary_mode != "UNITS"
+            or map_screen.session.selection_mode
+            or getattr(map_screen, "construction_overlay", None)
             or not combat_bubbles_are_visible(map_screen)):
         return None
     click_x, click_y = screen_pos
@@ -759,43 +761,40 @@ def draw_movement_path(surface, map_screen, start_province, path_ids, color=(255
 
 def draw_overlay_content(map_screen, surface, draw_combat=True):
     """Orchestrates what icons/symbols to draw over the map."""
-    if map_screen.secondary_mode in ("BLANK", "ECONOMY"):
+    construction_overlay = getattr(map_screen, "construction_overlay", None)
+    if map_screen.session.selection_mode or construction_overlay == "FACTORIES":
         return []
 
-    # --- Render Combat Prediction Bubbles ---
-    combat_records = []
-    combat_unit_ids = set()
-    if map_screen.secondary_mode == "UNITS":
-        combat_records = combat_bubble_records(map_screen)
-        combat_unit_ids = {unit_id for record in combat_records
-                           for unit_id in record.get("hidden_unit_ids", set())}
-    # ---------------------------------------------
-    # The compact-marker helpers are shared with the economy/resource views
-    # while a transition is settling, so keep one index for the whole overlay
-    # pass even when the final map layer is not the unit layer.
-    unit_index = _unit_render_index(map_screen)
-    army_groups = compact_army_groups(map_screen, combat_unit_ids)
-    organized_unit_object_ids = unit_index.organized_unit_object_ids(map_screen)
-    area_groups = compact_area_unit_groups(
-        map_screen, combat_unit_ids, organized_unit_object_ids)
-    desired_groups = [*army_groups, *area_groups]
-    _space_compact_groups(desired_groups)
-    compact_groups, transition_units, compact_unit_object_ids = army_group_presentation(
-        map_screen, desired_groups, combat_unit_ids)
-    strategic_unit_alphas = strategic_unit_fade_alphas(map_screen)
-    # This is transient render state, consumed by map_renderer when it draws
-    # movement arrows later in the same frame; it is never part of a save.
-    map_screen.compact_army_unit_object_ids = compact_unit_object_ids
-
-    if map_screen.secondary_mode == "UNITS":
-        # Include training queues without deployed units. Cull inactive and
-        # off-screen provinces before checking fog and drawing their icons.
-        render_candidates = unit_index.culled_candidates(map_screen, surface)
-    else:
+    is_fort_overlay = construction_overlay == "FORTS"
+    if is_fort_overlay:
+        combat_records = []
+        combat_unit_ids = set()
         render_candidates = (
             (province, None, None)
             for province in map_screen.world.map_data.values()
         )
+    else:
+        # --- Render Combat Prediction Bubbles ---
+        combat_records = combat_bubble_records(map_screen)
+        combat_unit_ids = {unit_id for record in combat_records
+                           for unit_id in record.get("hidden_unit_ids", set())}
+        unit_index = _unit_render_index(map_screen)
+        army_groups = compact_army_groups(map_screen, combat_unit_ids)
+        organized_unit_object_ids = unit_index.organized_unit_object_ids(map_screen)
+        area_groups = compact_area_unit_groups(
+            map_screen, combat_unit_ids, organized_unit_object_ids)
+        desired_groups = [*army_groups, *area_groups]
+        _space_compact_groups(desired_groups)
+        compact_groups, transition_units, compact_unit_object_ids = army_group_presentation(
+            map_screen, desired_groups, combat_unit_ids)
+        strategic_unit_alphas = strategic_unit_fade_alphas(map_screen)
+        # This is transient render state, consumed by map_renderer when it draws
+        # movement arrows later in the same frame; it is never part of a save.
+        map_screen.compact_army_unit_object_ids = compact_unit_object_ids
+
+        # Include training queues without deployed units. Cull inactive and
+        # off-screen provinces before checking fog and drawing their icons.
+        render_candidates = unit_index.culled_candidates(map_screen, surface)
 
     for province, culled_sx, culled_sy in render_candidates:
         
@@ -833,7 +832,7 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                     and -CULL_MARGIN < sy < surface.get_height() + CULL_MARGIN):
 
                 # --- UNIT VIEW ---
-                if map_screen.secondary_mode == "UNITS":
+                if not is_fort_overlay:
                     # .get, like every other read of this key below it. A
                     # province dict is not guaranteed to carry one -- the editor
                     # and the map tools both build provinces without it.
@@ -903,7 +902,7 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                                 surface.blit(convert_sym, rect)
 
                 # --- FORT CONSTRUCTION ---
-                elif map_screen.secondary_mode == "FORTS":
+                else:
                     buildings = [name for name in province.get("buildings", ()) if name not in c.FACTORY_BUILDINGS]
                     if is_partial:
                         # Keep the type of infrastructure hidden in partial vision.
@@ -954,14 +953,14 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                             rect = hammer_sym.get_rect(center=(sx, sy))
                             surface.blit(hammer_sym, rect)
 
-    if map_screen.secondary_mode == "UNITS":
+    if not is_fort_overlay:
         draw_army_group_transition_units(map_screen, surface, transition_units)
         draw_compact_army_groups(map_screen, surface, compact_groups)
 
     # Map rendering passes draw_combat=False and paints these after movement
     # arrows. Direct callers retain the old self-contained
     # behavior by leaving draw_combat at its default.
-    if draw_combat and map_screen.secondary_mode == "UNITS":
+    if draw_combat and not is_fort_overlay:
         draw_combat_bubbles(map_screen, surface, combat_records)
     return combat_records
 

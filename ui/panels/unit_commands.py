@@ -207,13 +207,12 @@ class UnitCommandControls:
         self.refresh_ui()
 
     def handle_orders_key(self):
-        """Q. Shows the Units overlay -- see screens.game.map_input.handle_view_mode_keybind."""
-        map_input.handle_view_mode_keybind(self.map_screen, "UNITS", origin=self)
+        """Q. Open Orders -- see screens.game.map_input.open_orders_keybind."""
+        map_input.open_orders_keybind(self.map_screen, origin=self)
 
     def handle_economy_key(self):
-        """W. Shows the Economy overlay and opens Production -- see
-        screens.game.map_input.handle_view_mode_keybind."""
-        map_input.handle_view_mode_keybind(self.map_screen, "ECONOMY", origin=self)
+        """W. Open Production -- see screens.game.map_input.open_production_keybind."""
+        map_input.open_production_keybind(self.map_screen, origin=self)
 
     @staticmethod
     def _play_order_sound(kind, results):

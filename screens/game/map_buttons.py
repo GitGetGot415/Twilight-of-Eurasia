@@ -282,18 +282,7 @@ def _build_map_mode_buttons(map_screen):
             view_filter.title(), lambda view_filter=view_filter: map_screen.set_unit_view_filter(view_filter),
             image=icon, show_text=False, sound_kind="select_unit_filter")
 
-    overlay_buttons = (
-        ("btn_view_units", "Units", "UNITS", "unit"),
-        ("btn_view_economy", "Economy", "ECONOMY", "economy"),
-        ("btn_view_blank", "Blank", "BLANK", "blank"),
-    )
     row = len(queries.UNIT_VIEW_FILTERS)
-    for attr, label, mode, icon in overlay_buttons:
-        setattr(map_screen, attr, Button(
-            right_col, top + row * step_y, "small_square", "red", label,
-            lambda mode=mode: map_screen.set_view_mode(mode),
-            image=icons.get(icon), show_text=False, sound_kind="select_view"))
-        row += 1
     map_screen.btn_toggle_names = Button(right_col, top + row * step_y, "small_square", "blue", "Names",
                                          map_screen.toggle_country_names, image=icons.get("names"), show_text=False)
 
@@ -429,7 +418,6 @@ def render_buttons(map_screen):
         *map_screen.unit_view_buttons.values(),
         map_screen.btn_view_terrain, map_screen.btn_view_political, map_screen.btn_view_relations,
         map_screen.btn_view_cores, map_screen.btn_view_factions, map_screen.btn_view_states,
-        map_screen.btn_view_units, map_screen.btn_view_economy, map_screen.btn_view_blank,
         map_screen.btn_toggle_names,
     ]
     map_screen.elements = [
@@ -648,18 +636,13 @@ def _update_view_toggles(map_screen):
         (map_screen.btn_view_cores, map_screen.base_layer == "CORES"),
         (map_screen.btn_view_factions, map_screen.base_layer == "FACTIONS"),
         (map_screen.btn_view_states, map_screen.base_layer == "STATES"),
-        (map_screen.btn_view_units, map_screen.secondary_mode == "UNITS"),
-        (map_screen.btn_view_economy, map_screen.secondary_mode == "ECONOMY"),
-        (map_screen.btn_view_blank, map_screen.secondary_mode == "BLANK"),
         (map_screen.btn_toggle_names, map_screen.show_country_names)
     ]
     for btn, is_active in toggles:
         btn.visible = True
         btn.is_selected = is_active
-    # The unit filter only works in the Units view.
     for view_filter, button in map_screen.unit_view_buttons.items():
         button.visible = True
-        button.disabled = map_screen.secondary_mode != "UNITS"
         button.is_selected = view_filter == map_screen.unit_view_filter
 
 
@@ -726,7 +709,6 @@ def select_unassigned_units(map_screen):
     branch = _alert_state(map_screen)["army"]
     if branch is None:
         return
-    map_screen.set_view_mode("UNITS")
     map_screen.set_unit_view_filter(branch)
     map_screen.select_army(c.UNASSIGNED_ARMY_ID)
 

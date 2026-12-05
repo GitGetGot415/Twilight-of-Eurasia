@@ -211,7 +211,7 @@ class Battle_Screen(ModalScreen):
 
     def go_to(self, state_name):
         """Overridden so a generic `origin.go_to(state_name)` (as in
-        screens.game.map_input.handle_view_mode_keybind) closes this modal and
+        screens.game.map_input shortcut handlers) closes this modal and
         forwards on correctly instead of just setting next_state, which nothing
         would ever read -- see close_and_navigate.
         """

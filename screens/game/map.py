@@ -86,6 +86,7 @@ class Map(StateAccess, Screen):
     viewing_focus_country = ""
     viewing_research_mode = "VIEW"
     _viewport_scale_cache = None
+    construction_overlay = None
     economy_map_left = 0
     economy_map_top = 0
     # The docked panel's tab (ui/panels/dock.py).
@@ -272,8 +273,6 @@ class Map(StateAccess, Screen):
         self.pending_selection = None
         self.session.player_country = "None"
 
-        self.secondary_mode = "BLANK"
-
         self.base_layer = "POLITICAL"
         self.load_path = load_path
 
@@ -418,9 +417,6 @@ class Map(StateAccess, Screen):
     def toggle_country_names(self):
         self.show_country_names = not self.show_country_names
 
-    def set_view_mode(self, mode):
-        self.secondary_mode = mode
-
     def set_unit_view_filter(self, view_filter):
         """Switch the local unit overlay without changing any world state."""
         if view_filter not in queries.UNIT_VIEW_FILTERS:
@@ -444,12 +440,10 @@ class Map(StateAccess, Screen):
 
     def set_play_view_defaults(self):
         """Apply the player-facing map view after country selection finishes."""
-        self.secondary_mode = "UNITS"
         self.show_country_names = False
 
     def set_country_selection_view_defaults(self):
         """Apply the strategic country-picker's uncluttered political view."""
-        self.secondary_mode = "BLANK"
         self.show_country_names = True
 
     def focus_camera_on_country(self, country_id, animate=False):
@@ -1020,16 +1014,14 @@ class Map(StateAccess, Screen):
             map_buttons.update_button_states(self)
 
     def handle_orders_key(self):
-        """Q. Sets the view mode to Units, same as clicking that button, and
-        opens Orders for the selected tile -- see
-        screens.game.map_input.handle_view_mode_keybind.
+        """Q. Open Orders for the selected tile -- see screens.game.map_input.open_orders_keybind.
 
         Not gated on owning anything here: both screens read a province you have
         no units in, and refuse to edit units you do not command.
         """
         if self.session.selection_mode:
             return
-        map_input.handle_view_mode_keybind(self, "UNITS")
+        map_input.open_orders_keybind(self)
 
     def handle_pause_key(self):
         turn_manager.toggle_pause(self)
@@ -1040,10 +1032,10 @@ class Map(StateAccess, Screen):
         map_buttons.update_button_states(self)
 
     def handle_economy_key(self):
-        """W. Show the Economy overlay and optionally open national Production."""
+        """W. Open national Production."""
         if self.session.selection_mode:
             return
-        map_input.handle_view_mode_keybind(self, "ECONOMY")
+        map_input.open_production_keybind(self)
 
     def draw_background(self, surface):
         # Recomputed here (not just in update()) so callers that draw this

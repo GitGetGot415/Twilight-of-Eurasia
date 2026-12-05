@@ -148,8 +148,7 @@ def _handle_map_unit_selection(map_screen, event, on_ui):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 3:
             return True
 
-    if (map_screen.secondary_mode != "UNITS" or on_ui
-            or not map_screen.can_select_map_units()):
+    if on_ui or not map_screen.can_select_map_units():
         return False
 
     if (event.type == pygame.MOUSEBUTTONDOWN and (
@@ -335,14 +334,14 @@ def update_hover(map_screen, position, workspace=None):
     # first so clicking or hovering a battle cannot also select the tile
     # underneath it.
     map_screen.hovered_combat_bubble = None
-    if (map_screen.secondary_mode == "UNITS"
+    if (not map_screen.session.selection_mode
             and not map_screen.session.viewing_ai_moves):
         map_screen.hovered_combat_bubble = overlay_renderer.combat_bubble_at_screen_pos(
             map_screen, (mx, my))
 
     map_screen.hovered_unit_stack = (
         None if (map_screen.hovered_combat_bubble
-                 or map_screen.secondary_mode != "UNITS")
+                 or map_screen.session.selection_mode)
         else _unit_stack_at(map_screen, (mx, my)))
 
     # A visible stack or battle gets the hover feedback instead of the land beneath it.
@@ -490,29 +489,25 @@ def handle_map_events(map_screen, event):
         _select_map_province(map_screen, event.pos)
 
 
-def handle_view_mode_keybind(map_screen, mode, origin=None):
-    """The Orders and Production keys: change the overlay and open the screen it goes with."""
+def open_production_keybind(map_screen, origin=None):
+    """Open national Production from the active screen."""
     origin = origin or map_screen
     sound_effects.play_ui_sound("select_view")
-    map_screen.set_view_mode(mode)
-    if mode == "ECONOMY":
-        player = map_screen.session.player_country
-        if player == "Spectator" or queries.is_playable(player, map_screen.world.nation_data):
-            if origin is map_screen:
-                map_screen.change_state("PRODUCTION")
-            elif getattr(origin, "STATE", None) != "PRODUCTION":
-                origin.go_to("PRODUCTION")
-    else:
-        _jump_to_view_mode_screen(map_screen, mode, origin)
+    player = map_screen.session.player_country
+    if player == "Spectator" or queries.is_playable(player, map_screen.world.nation_data):
+        if origin is map_screen:
+            map_screen.change_state("PRODUCTION")
+        elif getattr(origin, "STATE", None) != "PRODUCTION":
+            origin.go_to("PRODUCTION")
 
 
-def _jump_to_view_mode_screen(map_screen, mode, origin=None):
-    """For handle_view_mode_keybind: jumps to whatever screen `mode` implies for the
-    selected province.
+def open_orders_keybind(map_screen, origin=None):
+    """Open Orders for the selected province, or return to the map when none is open.
 
     Transitions are issued against the active screen, which owns next_state/done.
     """
     origin = origin or map_screen
+    sound_effects.play_ui_sound("select_view")
     province = map_screen.selected_province
 
     def to_map():
@@ -525,33 +520,27 @@ def _jump_to_view_mode_screen(map_screen, mode, origin=None):
         else:
             origin.go_to(state_name)
 
-    if not province:
+    if not province or not queries.is_province_visible(map_screen, province["id"]):
         to_map()
         return
 
-    if mode == "UNITS":
-        if not queries.is_province_visible(map_screen, province["id"]):
-            to_map()
-            return
-        if queries.is_province_in_active_combat(map_screen, province):
-            # Orders is the single entry point for every province under attack.
-            # The Orders panel opens the battle panel beside it, so
-            # retreat and battle controls live together.
-            # Clicking Units while already there is a no-op rather than a
-            # self-transition that would reset the selected unit and scroll.
-            # The import is deferred here because the shared unit commands
-            # import this module. Every command screen
-            # already exists by the time a user can click this control.
-            from ui.panels.unit_commands import UnitCommandControls
-            if not isinstance(origin, (UnitCommandControls, battle_screen.Battle_Screen)):
-                to(orders_state(map_screen))
-        else:
-            # Orders_Screen already renders fine with nothing to show -- an
-            # empty unit list just skips the panel -- so an empty tile still
-            # opens it rather than bouncing back to the map.
+    if queries.is_province_in_active_combat(map_screen, province):
+        # Orders is the single entry point for every province under attack.
+        # The Orders panel opens the battle panel beside it, so
+        # retreat and battle controls live together.
+        # Clicking Orders while already there is a no-op rather than a
+        # self-transition that would reset the selected unit and scroll.
+        # The import is deferred here because the shared unit commands
+        # import this module. Every command screen
+        # already exists by the time a user can click this control.
+        from ui.panels.unit_commands import UnitCommandControls
+        if not isinstance(origin, (UnitCommandControls, battle_screen.Battle_Screen)):
             to(orders_state(map_screen))
     else:
-        to_map()
+        # Orders_Screen already renders fine with nothing to show -- an
+        # empty unit list just skips the panel -- so an empty tile still
+        # opens it rather than bouncing back to the map.
+        to(orders_state(map_screen))
 
 
 # Battle management is intentionally reached from Orders, so the map never

@@ -127,7 +127,8 @@ def draw_map_screen(map_screen, surface):
     # --- LAYER 1: THE BASE MAP ---
     current_base = map_screen.active_map
     factory = hovered_factory_province = highlight = outlines = None
-    if map_screen.secondary_mode == "ECONOMY" and not map_screen.session.is_saving:
+    construction_overlay = getattr(map_screen, "construction_overlay", None)
+    if construction_overlay == "FACTORIES" and not map_screen.session.is_saving:
         panel_left = map_screen.economy_map_left
         left = panel_left or (dock.RECT.right if dock.is_open(map_screen) and dock.tab(map_screen) == "COUNTRY"
                               else 0)
@@ -249,12 +250,13 @@ def draw_map_screen(map_screen, surface):
         order_editor = None
     if order_editor and order_editor.kind in ("offensive", "area"):
         order_editor.draw_map(surface)
-    if map_screen.secondary_mode == "UNITS":
+    show_units = not map_screen.session.selection_mode and not construction_overlay
+    if show_units:
         front_lines.draw(map_screen, surface, editor=order_editor)
     combat_records = overlay_renderer.draw_overlay_content(
         map_screen, surface, draw_combat=False)
     
-    if map_screen.secondary_mode == "UNITS":
+    if show_units:
         # The overlay rebuilds this transient set every frame.  Lightweight
         # screen doubles used by isolated render tests may not have drawn that
         # layer, in which case no unit is compacted.
@@ -294,7 +296,7 @@ def draw_map_screen(map_screen, surface):
                     overlay_renderer.draw_split_movement_path(surface, map_screen, province, path, speed, owner_color, force_visible=force_vis,
                                                               progress=queries.move_progress(unit))
 
-    if map_screen.secondary_mode == "UNITS":
+    if show_units:
         overlay_renderer.draw_combat_bubbles(map_screen, surface, combat_records)
 
     # --- LAYER 3.5: COUNTRY NAMES ---
@@ -328,7 +330,7 @@ def draw_map_screen(map_screen, surface):
                 rendered = [map_screen.small_font.render(line, True, c.UI_TEXT_BRIGHT) for line in lines]
                 tooltip.draw_text_tooltip(surface, rendered, pygame.mouse.get_pos())
         elif (not dock.selection_province(map_screen)
-              or map_screen.secondary_mode == "FORTS" or map_screen.base_layer == "RELATIONS"):
+              or construction_overlay == "FORTS" or map_screen.base_layer == "RELATIONS"):
             tooltip.draw_tooltip(map_screen, surface)
 
 
