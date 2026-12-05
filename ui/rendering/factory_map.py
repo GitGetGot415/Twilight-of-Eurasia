@@ -13,7 +13,6 @@ from ui.rendering.font_manager import fonts
 
 STATE_BORDER_COLOR = (211, 231, 223, 225)
 STATE_BORDER_EDGE_ALPHA = 115
-PROVINCE_SEAM_COLOR = (113, 131, 132, 125)
 STATE_HOVER_COLOR = (182, 246, 218, 64)
 LABEL_BACKGROUND_COLOR = (21, 29, 34, 244)
 LABEL_BORDER_COLOR = (103, 126, 126)
@@ -47,15 +46,9 @@ class FactoryMap:
         slots = pixels.slots
         self.state_ids = state_by_slot[slots]
         land = self.state_ids != 0
-        seams = np.zeros_like(land)
-        seams[:-1] |= slots[:-1] != slots[1:]
-        seams[:, :-1] |= slots[:, :-1] != slots[:, 1:]
-        if self.loop_map:
-            seams[-1] |= slots[-1] != slots[0]
-        seams &= land
 
         # Trace the outline by state name, so a change of province or owner
-        # inside a state never gets the same border as its perimeter.
+        # inside a state never gets a border inside its perimeter.
         edges = np.zeros_like(land)
         across = self.state_ids[1:] != self.state_ids[:-1]
         edges[1:] |= across
@@ -81,8 +74,6 @@ class FactoryMap:
         self.outlines = pygame.Surface(self.id_map.get_size(), pygame.SRCALPHA)
         self.outline_alpha = np.zeros_like(self.state_ids, dtype=np.uint8)
         rgb = pygame.surfarray.pixels3d(self.outlines)
-        rgb[seams] = PROVINCE_SEAM_COLOR[:3]
-        self.outline_alpha[seams] = PROVINCE_SEAM_COLOR[3]
         rgb[outer] = STATE_BORDER_COLOR[:3]
         self.outline_alpha[outer] = STATE_BORDER_EDGE_ALPHA
         self.outline_alpha[edges] = STATE_BORDER_COLOR[3]
