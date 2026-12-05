@@ -287,11 +287,14 @@ def _load_factions(context, save_meta):
             queries.save_faction_pre_war_map(fac, world_state.map_data, world_state.nation_data)
     # And for countries outside factions starting at war, so white peace and
     # capitulation know their borders too.
-    for country, record in world_state.nation_data.items():
+    war_maps = world_state.nation_data.get("WAR_PRE_MAPS")
+    for country, record in list(world_state.nation_data.items()):
         if (isinstance(record, dict) and record.get("at_war_with")
                 and not queries.get_country_faction(country, world_state.nation_data)
-                and country not in world_state.nation_data.get("WAR_PRE_MAPS", {})):
-            world_state.nation_data.setdefault("WAR_PRE_MAPS", {})[country] = {
+                and country not in (war_maps or {})):
+            if war_maps is None:
+                war_maps = world_state.nation_data.setdefault("WAR_PRE_MAPS", {})
+            war_maps[country] = {
                 str(province["id"]): country for province in world_state.map_data.values()
                 if province.get("owner") == country}
 
