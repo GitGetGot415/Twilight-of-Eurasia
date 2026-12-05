@@ -176,7 +176,7 @@ FACTION_RESEARCH_BONUS_CAP = 0.50
 
 # Research tracks whose equipment tiers are identified by year.
 DATED_UNIT_RESEARCH_TRACKS = (
-    "infantry_type", "cavalry", "armored_car", "light_tank", "main_battle_tank", "destroyer", "submarine",
+    "infantry_type", "armored_car", "light_tank", "main_battle_tank", "destroyer", "submarine",
 )
 
 # ==========================================
@@ -203,17 +203,7 @@ MAX_PUPPET_SIPHON = 0.50
 # UNIT OBSOLESCENCE
 # ==========================================
 
-OBSOLESCENCE_RULES = {
-    "WW1 Armored Car": ["armored_car"],
-    "WW1 Tank": ["medium_tank", "heavy_tank"],
-    "Medium Tank": ["main_battle_tank"],
-    "Heavy Tank": ["super_heavy_tank"],
-    "WW1 Railroad Gun": ["ww2_railroad_gun"],
-    "Landkreuzer P.1000 Ratte": ["landkreuzer_p1500_monster"],
-    "Carrack": ["ironclad"],
-    "Dreadnought": ["battleship"],
-    "Battleship": ["aircraft_carrier"],
-}
+OBSOLESCENCE_RULES = {}
 
 # ==========================================
 # GLOBAL COLORS & PALETTES

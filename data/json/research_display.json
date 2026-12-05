@@ -6,15 +6,9 @@
     "button_sizes": {
         "tech_square": [60, 60],
         "tech_square_medium": [100, 60],
-        "tech_square_carrack": [150, 120],
         "tech_square_wide": [150, 60],
         "tech_square_very_wide": [200, 60],
-        "tech_square_ultra_wide": [270, 60],
-        "tech_square_railroad_gun": [270, 110],
-        "tech_square_ww2_railroad_gun": [340, 120],
-        "tech_square_landkreuzer_p1000_ratte": [400, 130],
-        "tech_square_landkreuzer_p1500_monster": [600, 180],
-        "tech_square_railgun": [500, 220]
+        "tech_square_ultra_wide": [270, 60]
     },
     "categories": {
         "TANKS": {
@@ -25,30 +19,12 @@
         }
     },
     "technologies": {
-        "battleship": {"row": 4, "button_size": "tech_square_ultra_wide"},
-        "dreadnought": {"row": 3, "button_size": "tech_square_ultra_wide"},
-        "pre-dreadnought": {"row": 2, "button_size": "tech_square_very_wide"},
-        "ironclad": {"row": 2, "button_size": "tech_square_very_wide"},
-        "carrack": {"row": 2, "button_size": "tech_square_carrack"},
-        "submarine": {"row": 6, "button_size": "tech_square_ultra_wide"},
-        "ww2_railroad_gun": {"row": 6, "button_size": "tech_square_ww2_railroad_gun"},
-        "landkreuzer_p1000_ratte": {"row": 6, "button_size": "tech_square_landkreuzer_p1000_ratte"},
-        "landkreuzer_p1500_monster": {"row": 6, "button_size": "tech_square_landkreuzer_p1500_monster"},
-        "ww1_railroad_gun": {"row": 5, "button_size": "tech_square_railroad_gun"},
-        "railgun": {"row": 6, "button_size": "tech_square_railgun"},
-        "ww1_armored_car": {"row": 1, "button_size": "tech_square_medium"},
-        "armored_car": {"row": 2, "button_size": "tech_square_medium"},
-        "medium_tank": {"row": 3, "button_size": "tech_square_medium"},
-        "light_tank": {"row": 3, "button_size": "tech_square_medium"},
         "infantry_type": {"row": 1},
-        "cavalry": {"row": 4},
-        "ww1_tank": {"row": 2},
+        "armored_car": {"row": 2, "button_size": "tech_square_medium"},
+        "light_tank": {"row": 3, "button_size": "tech_square_medium"},
         "main_battle_tank": {"row": 4},
-        "heavy_tank": {"row": 4},
-        "super_heavy_tank": {"row": 4},
         "destroyer": {"row": 5},
-        "industry_4_0": {"row": 1},
-        "industry_5_0": {"row": 1}
+        "submarine": {"row": 6, "button_size": "tech_square_ultra_wide"}
     },
     "layout": {
         "row_y": [218, 308, 374, 440, 530, 596],
@@ -60,65 +36,18 @@
     "symbol_scales": {
         "Motorized Infantry": 0.4,
         "Mechanized Infantry": 0.4,
-        "Truck": 0.4,
-        "Cavalry": 0.8
+        "Truck": 0.4
     },
     "styles": {
         "classic": {
             "icon_scales": {
                 "Infantry*.png": 1.6,
-                "Cavalry*.png": 1.6,
-                "Infantry Fighting Vehicle.png": 1,
-                "Waltham System.png": 1.6,
-                "Lightbulb.png": 1.6,
-                "Machine Tools.png": 2,
-                "Industrial Robot.png": 1.6,
-                "Stanford Arm.png": 1.6,
-                "ASEA IRB 6.png": 1.6,
-                "Computer Numerical Control.png": 2,
-                "3D Printing.png": 2,
-                "Internet of Things.png": 2,
-                "Industry 4.0.png": 2,
-                "Industry 5.0.png": 2
+                "Infantry Fighting Vehicle.png": 1
             }
         },
         "hanskolmer": {
             "button_scale": 1,
-            "button_scale_overrides": {
-                "Artillery": {
-                    "width": 3,
-                    "height": 1.2
-                }
-            },
             "icon_scales": {
-                "austrian/artillery_1.png": 0.8,
-                "germanic/artillery_1.png": 0.8,
-                "british/artillery_1.png": 0.8,
-                "french/artillery.png": 0.8,
-                "germanic/artillery.png": 0.8,
-                "austrian/artillery_2.png": 0.8,
-                "germanic/artillery_2.png": 0.8,
-                "french/artillery_2.png": 0.8,
-                "germanic/artillery_3.png": 0.8,
-                "french/artillery_3.png": 0.8,
-                "french/heavy_artillery.png": 0.8,
-                "american/artillery_7.png": 0.8,
-                "american/heavy_artillery.png": 0.8,
-                "french/heavy_tank_2.png": 0.8,
-                "germanic/heavy_tank_3.png": 0.4,
-                "russian/heavy_tank_3.png": 0.3,
-                "germanic/heavy_tank_4.png": 0.3,
-                "russian/heavy_tank_4.png": 0.3,
-                "russian/super_heavy_tank_1.png": 0.3,
-                "french/medium_tank_2.png": 0.4,
-                "germanic/medium_tank_3.png": 0.4,
-                "american/medium_tank_3.png": 0.4,
-                "russian/medium_tank_3.png": 0.3,
-                "french/medium_tank_3.png": 0.4,
-                "french/medium_tank_4.png": 0.4,
-                "russian/medium_tank_4.png": 0.4,
-                "american/medium_tank_4.png": 0.4,
-                "british/ww1_tank.png": 0.3,
                 "french/light_tank_1.png": 0.5,
                 "french/light_tank_4.png": 0.5,
                 "germanic/light_tank_5.png": 0.5,
