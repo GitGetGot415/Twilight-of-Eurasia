@@ -6,7 +6,7 @@ unit). A land unit whose next province holds enemy land units does not walk in:
 it attacks across the border from where it stands. Every unit attacking one
 province fights every land unit in it at war with them, in one battle
 (combat_rules.land_battle), and the battle goes on hour by hour, each hour doing
-a twenty-fourth of a day's damage and taking organization with it
+a twenty-fourth of a day's damage and organization pressure
 (combat_processor.lose_org). A defender whose organization breaks retreats to a
 neighbouring province its side can hold, or is destroyed when it has none; an
 attacker whose organization breaks calls the attack off. Once the province holds
@@ -102,7 +102,7 @@ def _fight_land_battle(context, battle):
     # Every volley is measured before any lands, so the hour is simultaneous.
     for targets, total_atk in combat_rules.exchange(battle, nation_data):
         combat_processor.apply_group_damage(total_atk, targets,
-                                            nation_data=nation_data, scale=HOUR)
+                                            nation_data=nation_data, scale=HOUR, land=True)
 
 
 def process_battles(context):
@@ -127,7 +127,7 @@ def process_battles(context):
             continue
         attacks.setdefault(target["id"], (target, []))[1].append((unit, province))
 
-    attacking, defending = set(), set()
+    attacking, defending, frontline = set(), set(), set()
     for target, records in attacks.values():
         defenders = combat_rules.land_defenders(target, [unit for unit, _province in records], nation_data)
         for unit in defenders:
@@ -139,6 +139,7 @@ def process_battles(context):
             continue
         attacking.update(id(unit) for unit, _province in records)
         defending.update(id(unit) for unit in battle.sides[1].front + battle.sides[1].reserve)
+        frontline.update(id(unit) for side in battle.sides for unit in side.front)
         _fight_land_battle(context, battle)
     fought = combat_processor.process_combat(context, occupied, scale=HOUR)
 
@@ -159,10 +160,11 @@ def process_battles(context):
         # Retreats moved units into provinces that may have been empty.
         occupied = _occupied(world_state)
 
-    # Units that lost no organization this hour regain some.
+    # Land reserves and resting units can reorganize between engagements.
     for province in occupied:
         for unit in province.get("units", []):
-            if "org" in unit and unit["org"] >= org_before.get(id(unit), MAX_ORG):
+            if (id(unit) not in frontline and "org" in unit
+                    and unit["org"] >= org_before.get(id(unit), MAX_ORG)):
                 unit["org"] = min(MAX_ORG, unit["org"] + ORG_REGEN_PER_HOUR)
                 if unit["org"] >= MAX_ORG:
                     del unit["org"]

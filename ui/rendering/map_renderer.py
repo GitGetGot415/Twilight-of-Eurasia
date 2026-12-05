@@ -273,7 +273,7 @@ def draw_map_screen(map_screen, surface):
                     # If we are resolving global turns (viewing_ai_moves), hide future queued moves
                     # by truncating the path to only what happens this turn to prevent hotseat leaks
                     if map_screen.session.viewing_ai_moves:
-                        path = path[:speed]
+                        path = path[:int(speed)]
                         if not path:
                             continue
 

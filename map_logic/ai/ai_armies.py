@@ -107,7 +107,7 @@ def _visible_hostile_strength(context, world, country, province):
     """Strength of the units on province at war with country that country can see."""
     nation_data = world_for(context).nation_data
     visible = world.visible_provinces(country)
-    return sum(queries.calculate_unit_strength(unit) for unit in province.get("units", ())
+    return sum(queries.calculate_unit_strength(unit, nation_data) for unit in province.get("units", ())
                if unit.get("health", 0) > 0
                and queries.are_at_war(country, queries.get_unit_combat_owner(unit), nation_data)
                and queries.is_unit_visible_on_map(unit, country, province, nation_data, visible))
@@ -135,7 +135,7 @@ def _facing_strength(context, world, country, enemy, front):
             if (unit.get("health", 0) > 0
                     and (side == enemy or queries.are_at_war(country, side, nation_data))
                     and queries.is_unit_visible_on_map(unit, country, province, nation_data, visible)):
-                total += queries.calculate_unit_strength(unit)
+                total += queries.calculate_unit_strength(unit, nation_data)
     return total
 
 
@@ -248,7 +248,8 @@ def _front_armies(context, index, country, facing, divisions, armies):
         army["front_edges"] = [[friendly, opposing] for friendly in sorted(front)
                                for opposing in front[friendly]]
         army["defense_area"] = []
-        strength = sum(queries.calculate_unit_strength(divisions[unit_id][0]) for unit_id in army["unit_ids"])
+        strength = sum(queries.calculate_unit_strength(divisions[unit_id][0], nation_data)
+                       for unit_id in army["unit_ids"])
         ratio = strength / max(1.0, enemy_strength)
         attacking = (queries.are_at_war(country, enemy, nation_data)
                      and (ratio >= AI_ATTACK_RATIO or (army.get("offensive") and ratio >= AI_HALT_RATIO)))
@@ -520,7 +521,7 @@ def _navy(context, world, country, units):
     for target_id in sorted(hostile, key=lambda province_id: (-hostile[province_id], province_id)):
         group = [(unit, province, path) for unit, province, path in reach.get(target_id, ())
                  if id(unit) not in sent]
-        if group and (sum(queries.calculate_unit_strength(unit) for unit, _province, _path in group)
+        if group and (sum(queries.calculate_unit_strength(unit, nation_data) for unit, _province, _path in group)
                       >= AI_ATTACK_RATIO * hostile[target_id]):
             for unit, province, path in group:
                 if _apply(context, country, province, unit, {"type": "MOVE", "path": path}):

@@ -132,11 +132,8 @@ _BUILDABLE_CACHE_LIBRARY = None
 def buildable_units(research, unit_library, *, research_index=None):
     """The best unlocked, non-obsolete tier of each unit family.
 
-    The same set the production screen offers a player by default, for the same
-    reason: within a family the higher tier is the researched one, and letting
-    the AI reach for tiers a player cannot see would be its own kind of wrong.
-    Keeping it to one entry per family also holds the valuation at ~25 units
-    instead of the 602 in the library.
+    Recruitment uses one current preset per family. Equipment production can
+    also use older models, which the economy planner handles separately.
     """
     global _BUILDABLE_CACHE_LIBRARY
 
@@ -421,8 +418,10 @@ def threat_profile(world, nation, unit_library, candidates):
                 if not hostile:
                     continue
                 slots = combat_rules.combat_width_for_terrain(prov.get("terrain"))
-                volleys.append(queries.get_group_attack_sum(hostile, count=slots))
-                defenses.append(_mean(float(u.get("defense", 0)) for u in hostile))
+                front, _reserve = combat_rules.front_and_reserve(hostile, slots)
+                volleys.append(combat_rules.volley(front, world.nation_data, province=prov))
+                defenses.append(_mean(float(u.get("defense", 0))
+                                      * combat_rules.defense_multiplier(u, world.nation_data) for u in front))
                 # A FRONT size, not a headcount: the volley is divided across
                 # the enemy's front line, and everything behind it
                 # is out of reach. Handing the whole stack over reported each

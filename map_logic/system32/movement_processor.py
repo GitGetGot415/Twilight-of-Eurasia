@@ -6,6 +6,7 @@ from collections import deque
 
 import data.constants as c
 from data import queries
+from data.queries import equipment
 from map_logic.territory import ownership
 from map_logic.diplomacy import war_actions
 
@@ -89,7 +90,8 @@ def process_unit_maintenance_orders(context, order_types=None):
                 elif order_type == "UPGRADE":
                     target_type = order.get("target_type")
                     stockpile = country.get("stockpile", {})
-                    if target_type in unit_library and stockpile.get(target_type, 0) >= 1:
+                    if (not unit.get("equipment_requirements") and target_type in unit_library
+                            and stockpile.get(target_type, 0) >= 1):
                         stockpile[target_type] -= 1
                         _return_to_stockpile(country, unit, unit_library, manpower=False)
                         unit["type"] = target_type
@@ -113,7 +115,11 @@ def _return_to_stockpile(country, unit, unit_library, *, manpower=True):
     unit_type = queries.get_base_unit_type(unit)
     share = max(0.0, min(1.0, unit.get("health", 0) / max(1, unit.get("max_health", 1))))
     stockpile = country.setdefault("stockpile", {})
-    stockpile[unit_type] = stockpile.get(unit_type, 0) + share
+    if unit.get("equipment_requirements"):
+        for model, amount in unit["equipment"].items():
+            stockpile[model] = stockpile.get(model, 0) + amount
+    else:
+        stockpile[unit_type] = stockpile.get(unit_type, 0) + share
     if manpower:
         country["manpower"] = country.get("manpower", 0) + share * unit_library.get(unit_type, {}).get("cost_manpower", 0)
 

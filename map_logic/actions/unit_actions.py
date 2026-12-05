@@ -109,6 +109,8 @@ def maintenance_order(context, country_id, province, unit, kind, *, combat_cache
     research = world.nation_data.get(country_id, {}).get("research", {})
     in_combat = _in_combat(context, country_id, province, combat_cache)
     if kind == "UPGRADE":
+        if unit.get("equipment_requirements"):
+            raise ValueError("Land equipment upgrades automatically.")
         library = queries.get_unit_library(context)
         target = queries.get_upgrade_target(source, research, library, queries.get_tech_tree(context), context=context)
         if not target or not queries.is_unit_unlocked(target, research, library, context=context):

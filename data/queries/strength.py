@@ -62,9 +62,13 @@ def get_economic_power(nation, nation_data):
     return nation_data.get(nation, {}).get("manpower", 0) * ECONOMY_WEIGHT_MANPOWER
 
 
-def calculate_unit_strength(unit):
+def calculate_unit_strength(unit, nation_data=None):
     """Unified heuristic for a unit's military power."""
-    return unit.get("attack", 0) + unit.get("defense", 0) + (unit.get("health", 0) / MILITARY_STRENGTH_HEALTH_DIVISOR)
+    from map_logic.system32 import combat_rules
+
+    attack = unit.get("attack", 0) * combat_rules.effective_damage_multiplier(unit, nation_data)
+    defense = unit.get("defense", 0) * combat_rules.defense_multiplier(unit, nation_data)
+    return attack + defense + unit.get("health", 0) / MILITARY_STRENGTH_HEALTH_DIVISOR
 
 
 def get_top_attackers(units, count=None):
@@ -84,7 +88,7 @@ def get_group_attack_sum(units, count=None):
     return sum(u.get("attack", c.DEFAULT_UNIT_ATK) for u in get_top_attackers(units, count))
 
 
-def get_front_and_relief(units, count=None, terrain=None):
+def get_front_and_relief(units, count=None, terrain=None, *, nation_data=None):
     """The front line plus one relief wave: what a tile is worth reinforcing to.
 
     Measuring a tile by its front line alone undercounts it, since
@@ -96,7 +100,7 @@ def get_front_and_relief(units, count=None, terrain=None):
         from map_logic.system32 import combat_rules
 
         count = int(combat_rules.combat_width_for_terrain(terrain) * c.AI_RESERVE_DEPTH)
-    return sorted(units, key=calculate_unit_strength, reverse=True)[:count]
+    return sorted(units, key=lambda unit: calculate_unit_strength(unit, nation_data), reverse=True)[:count]
 
 
 def get_combat_predictions(context):

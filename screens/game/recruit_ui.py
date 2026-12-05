@@ -23,9 +23,10 @@ def project_text(project, context):
     return f"{_short_name(project['building'], False)} {percent}%"
 
 
-def deployment_text(item):
-    """A unit in training as "<short name> (Nd)"."""
-    return f"{_short_name(item['unit'], True)} ({item['days_left']}d)"
+def deployment_text(item, context):
+    """A unit in training as "<short name> 40%"."""
+    days = max(1, queries.get_unit_library(context).get(item["unit"], {}).get("training_days", 1))
+    return f"{_short_name(item['unit'], True)} {item['training'] / days:.0%}"
 
 
 def selection_queues(provinces, map_screen):
@@ -42,6 +43,6 @@ def selection_queues(provinces, map_screen):
         country = map_screen.world.nation_data.get(owner, {})
         b_queue.extend(project_text(project, map_screen) for project in country.get("construction", [])
                        if project["province"] in visible_ids)
-        u_queue.extend(deployment_text(item) for item in country.get("deployments", [])
+        u_queue.extend(deployment_text(item, map_screen) for item in country.get("deployments", [])
                        if item["province"] in visible_ids)
     return b_queue, u_queue

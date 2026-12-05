@@ -1283,20 +1283,21 @@ def draw_wrapped_icon_row(surface, font, entries, x, y, color, max_width,
 def get_combat_stat_entries(atk, df, hp, spd, labeled=True):
     """Builds the same combat-stat entries used by ``draw_combat_stats``."""
     defense_text = queries.format_number(df)
+    speed_text = f"{spd:.2f}".rstrip("0").rstrip(".") if isinstance(spd, float) else queries.format_number(spd)
 
     if labeled:
         stats = [
             (c.ICON_ATTACK, f"ATK: {queries.format_number(atk)}"),
             (c.ICON_DEFENSE, f"DEF: {defense_text}"),
             (c.ICON_HEALTH, f"HP: {queries.format_number(hp)}"),
-            (ICON_SPEED, f"SPD: {queries.format_number(spd)}"),
+            (ICON_SPEED, f"SPD: {speed_text}"),
         ]
     else:
         stats = [
             (c.ICON_ATTACK, queries.format_number(atk)),
             (c.ICON_DEFENSE, defense_text),
             (c.ICON_HEALTH, queries.format_number(hp)),
-            (ICON_SPEED, queries.format_number(spd)),
+            (ICON_SPEED, speed_text),
         ]
     if not df:
         stats.pop(1)

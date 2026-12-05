@@ -372,3 +372,11 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
             "force_time_appropriate_research", c.DEFAULT_FORCE_TIME_APPROPRIATE_RESEARCH,
             world_state.scenario_settings):
         queries.apply_time_appropriate_research_to_map(context, world_state.time_manager.year)
+    if session_state.selection_mode:
+        from data.queries import equipment
+
+        # Divisions placed by the scenario start with their issued equipment.
+        for province in world_state.map_data.values():
+            for unit in province.get("units", ()):
+                if "equipment" not in unit:
+                    equipment.fit_unit(unit, queries.get_base_unit_type(unit), unit_lib)

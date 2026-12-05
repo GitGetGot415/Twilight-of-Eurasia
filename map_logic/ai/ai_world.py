@@ -81,7 +81,7 @@ class AIWorld:
                 if u_owner:
                     self.units_by_owner[u_owner].append((u, prov))
                     self._military[u_owner] = (self._military.get(u_owner, 0)
-                                               + queries.calculate_unit_strength(u))
+                                               + queries.calculate_unit_strength(u, self.nation_data))
 
             for cored_by in prov.get("cores", []):
                 if owner and cored_by != owner:
@@ -172,10 +172,10 @@ class AIWorld:
             units = prov.get("units", [])
             friendly_units = [u for u in units if u.get("owner") in friendly]
             top_units = queries.get_front_and_relief(
-                friendly_units, terrain=prov.get("terrain"))
+                friendly_units, terrain=prov.get("terrain"), nation_data=nation_data)
 
             for u in top_units:
-                base_str = queries.calculate_unit_strength(u)
+                base_str = queries.calculate_unit_strength(u, nation_data)
                 owner = u.get("owner")
                 for other_u in units:
                     other_owner = other_u.get("owner")

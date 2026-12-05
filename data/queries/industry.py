@@ -6,9 +6,9 @@ too, and appear at its city (get_deployment_site).
 
 A country keeps four lists in its nation data:
     "construction"  projects in priority order: {"building", "province", "progress"}
-    "production"    production lines: {"unit", "factories", "efficiency", "progress"}
-    "stockpile"     equipment made and not yet deployed: {unit type: amount}
-    "deployments"   units in training: {"unit", "province", "days_left"}
+    "production"    lines: {"product", "factories", "efficiency", "progress"}
+    "stockpile"     available models and hulls: {product: amount}
+    "deployments"   units in training: {"unit", "province", "training", "manpower", "equipment"}
 map_logic/system32/industry_processor.py runs them each day.
 """
 
@@ -19,6 +19,7 @@ from data.queries.economy import has_core
 from data.queries.geometry import is_water_province
 from data.queries.states import get_state_city, get_state_provinces, get_state_size
 from data.state_access import world_for
+from data import queries
 
 
 def count_factories(map_data):
@@ -156,8 +157,10 @@ def deployment_error(context, country_id, province, unit_type):
     """Why this country cannot deploy this unit in this province's state, or ""."""
     world = world_for(context)
     country = world.nation_data.get(country_id, {})
-    stats = get_unit_library(context).get(unit_type)
-    if stats is None:
+    library = get_unit_library(context)
+    stats = library.get(unit_type)
+    if stats is None or (not stats.get("naval_unit") and not queries.is_unit_unlocked(
+            unit_type, country.get("research", {}), library, context=context)):
         return "That unit is unavailable."
     if is_water_province(province):
         return "Units deploy on land."
@@ -173,8 +176,9 @@ def deployment_error(context, country_id, province, unit_type):
         return "Naval units need a coastal province of yours in this state."
     if is_province_in_active_combat(context, site):
         return "Units cannot deploy into a battle."
-    if country.get("stockpile", {}).get(unit_type, 0) < 1:
-        return "No equipment for this unit in the stockpile."
-    if country.get("manpower", 0) < stats.get("cost_manpower", 0):
-        return "Not enough manpower."
+    if stats.get("naval_unit"):
+        if country.get("stockpile", {}).get(unit_type, 0) < 1:
+            return "No hull available."
+        if country.get("manpower", 0) < stats.get("cost_manpower", 0):
+            return "Not enough manpower."
     return ""

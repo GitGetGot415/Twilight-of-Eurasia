@@ -113,7 +113,7 @@ def move_route_enters_combat(context, unit, *, path=None, step=0, viewer=None):
     friendly = friendly_nations_view(side, world.nation_data)
     if path is None:
         path = unit.get("order", {}).get("path", [])
-    for province_id in path[:max(0, queries.unit_movement_speed(unit) - step)]:
+    for province_id in path[:max(0, int(queries.unit_movement_speed(unit)) - step)]:
         province = world.id_to_province.get(province_id)
         if province is None:
             continue

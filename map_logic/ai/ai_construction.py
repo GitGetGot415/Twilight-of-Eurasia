@@ -8,11 +8,10 @@ than AI_CIVILIAN_FACTORY_SHARE of all its factories, and military ones after.
 Production lines follow ai_unit_eval: a shopping list of the units worth most
 to the nation for the war it is in, picked one at a time against its role
 targets, decides which units get lines and how many military factories each
-gets, in proportion to the production points the list spends on it.
+gets, in proportion to the cost of equipment shortages and planned units.
 
-Deployment sends out whatever equipment the stockpile holds, beyond a reserve
-kept for reinforcement, while manpower lasts, in the states whose cored city
-it holds. At war, land units deploy in the states with an enemy next door, if
+Deployment queues divisions and crews available hulls in states whose cored
+cities it holds. At war, land units deploy in the states with an enemy next door, if
 there are any.
 
 Conscription at war gives up manpower for the damage bonus while the bank is
@@ -23,6 +22,7 @@ import random
 
 import data.constants as c
 from data import queries
+from data.queries import equipment
 from data.state_access import world_for
 from map_logic.actions import production_actions
 from map_logic.ai import ai_tuning, ai_unit_eval, ai_world
@@ -50,8 +50,8 @@ def process_ai_economy_decisions(context, *, countries=None):
         at_war = bool(queries.get_enemies(ai_name, world_state.nation_data))
         industry = queries.get_industry(ai_name, world_state.nation_data, factories.get(ai_name))
         _construct(context, ai_name, data, my_provs, industry, at_war)
-        _plan_production(context, world, ai_name, data, industry, unit_library, research_index)
-        _deploy(context, ai_name, data, my_provs, unit_library, at_war)
+        plans = _plan_production(context, world, ai_name, data, industry, unit_library, research_index)
+        _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, industry["military"])
         _set_conscription(data, my_provs, at_war)
 
 
@@ -114,10 +114,12 @@ def _construct(context, ai_name, data, my_provs, industry, at_war):
 # --- Production lines ---
 
 def _plan_production(context, world, ai_name, data, industry, unit_library, research_index):
-    """Points every military factory at the units the nation wants most."""
+    """Translate planned divisions and shortages into demand for equipment models."""
     if industry["military"] <= 0:
-        return
-    candidates = ai_unit_eval.buildable_units(data.get("research", {}), unit_library, research_index=research_index)
+        return []
+    research = data.get("research", {})
+    candidates = [name for name in ai_unit_eval.buildable_units(research, unit_library, research_index=research_index)
+                  if queries.is_unit_unlocked(name, research, unit_library, context=context)]
     volley, enemy_def, enemy_stack = ai_unit_eval.threat_profile(world, ai_name, unit_library, candidates)
     land_border = len(world.land_border_tiles.get(ai_name, ()))
     coast = len(world.coast_tiles.get(ai_name, ()))
@@ -125,30 +127,54 @@ def _plan_production(context, world, ai_name, data, industry, unit_library, rese
         volley=volley, stack=max(1.0, c.COMBAT_WIDTH), enemy_def=enemy_def, enemy_stack=enemy_stack,
         frontline=max(1, land_border), coast=coast, budget=ai_unit_eval.spending_budget(industry["military"]))
 
-    # What the nation has: units on the map, in training, and in the stockpile.
-    owned = [unit.get("type", "") for unit, _province in world.units_by_owner.get(ai_name, ())]
-    owned += [item["unit"] for item in data.get("deployments", [])]
-    owned += [name for name, amount in data.get("stockpile", {}).items() for _ in range(int(amount))]
+    units = [unit for unit, _province in world.units_by_owner.get(ai_name, ())]
+    queue = data.get("deployments", ())
+    stockpile = data.get("stockpile", {})
+    products, templates = equipment.catalog(unit_library)
+    available = equipment.available_products(unit_library, research, context=context)
+    owned = [queries.get_base_unit_type(unit) for unit in units]
+    owned += [item["unit"] for item in queue]
+    owned += [name for name, amount in stockpile.items()
+              if unit_library.get(name, {}).get("naval_unit") for _ in range(int(amount))]
     values = ai_unit_eval.evaluate(sorted(set(candidates) | set(owned)), unit_library, ctx)
     have = {}
     for name in owned:
         if name in values:
             value = values[name]
             have[value.role] = have.get(value.role, 0) + value.weight
-    buildable = {name: value for name, value in values.items() if name in set(candidates)}
+    buildable = {name: values[name] for name in candidates if name in values}
     targets = ai_unit_eval.role_targets(ctx, naval_need=_naval_need(land_border, coast), values=buildable)
 
-    # The shopping list, in production points per unit type.
     spend = {}
+    plans = []
     for _ in range(ai_tuning.AI_PRODUCTION_PICKS):
         pick, _score = ai_unit_eval.pick_next(buildable, have, targets)
         if pick is None:
             break
-        spend[pick.name] = spend.get(pick.name, 0) + max(1, pick.stats.get("cost", 0))
+        if pick.name in templates:
+            plans.append(pick.name)
+            orders = templates[pick.name].values()
+        else:
+            orders = [(pick.name, 1)]
+        for model, quantity in orders:
+            if model in available:
+                spend[model] = spend.get(model, 0) + quantity * products[model].cost
         have[pick.role] = have.get(pick.role, 0) + pick.weight
-    if not spend:
-        return
-    _assign_factories(context, ai_name, data, spend, industry["military"], set(candidates))
+
+    # Cover current land shortages before putting capacity into future divisions.
+    active_need = {}
+    models = equipment.models_by_slot(available)
+    for slot, missing in equipment.shortages(units, queue, templates, stockpile).items():
+        compatible = models.get(slot, ())
+        if compatible:
+            model = max(compatible, key=lambda name: spend.get(name, 0))
+            active_need[model] = missing * products[model].cost
+    # Preserve hull production while there is a land equipment shortage.
+    if active_need:
+        active_need.update((name, cost) for name, cost in spend.items() if not products[name].slot)
+    if allocation := active_need or spend:
+        _assign_factories(context, ai_name, data, allocation, industry["military"], available)
+    return plans
 
 
 def _assign_factories(context, ai_name, data, spend, military, buildable):
@@ -168,30 +194,30 @@ def _assign_factories(context, ai_name, data, spend, military, buildable):
 
     lines = data.setdefault("production", [])
     for index in reversed(range(len(lines))):
-        if lines[index]["unit"] not in buildable:
+        if lines[index]["product"] not in buildable:
             production_actions.remove_production_line(context, ai_name, index, authority="ai")
 
     # Take factories off the lines over their share, a few a turn.
     moves = max(1, round(military * ai_tuning.AI_FACTORY_MOVE_SHARE))
     left = dict(wanted)
     for index, line in enumerate(lines):
-        cut = min(line["factories"] - max(0, left.get(line["unit"], 0)), moves)
+        cut = min(line["factories"] - max(0, left.get(line["product"], 0)), moves)
         if cut > 0:
             production_actions.set_line_factories(context, ai_name, index, line["factories"] - cut,
                                                   authority="ai")
             moves -= cut
-        left[line["unit"]] = left.get(line["unit"], 0) - line["factories"]
+        left[line["product"]] = left.get(line["product"], 0) - line["factories"]
 
     # Give the free factories to the units furthest under their share.
     current = {}
     for line in lines:
-        current[line["unit"]] = current.get(line["unit"], 0) + line["factories"]
+        current[line["product"]] = current.get(line["product"], 0) + line["factories"]
     free = military - sum(current.values())
     for name in sorted(wanted, key=lambda name: wanted[name] - current.get(name, 0), reverse=True):
         need = min(free, wanted[name] - current.get(name, 0))
         while need > 0:
             index = next((index for index, line in enumerate(lines)
-                          if line["unit"] == name and line["factories"] < c.LINE_MAX_FACTORIES), None)
+                          if line["product"] == name and line["factories"] < c.LINE_MAX_FACTORIES), None)
             if index is None:
                 production_actions.add_production_line(context, ai_name, name, authority="ai")
                 index = len(lines) - 1
@@ -220,43 +246,37 @@ def _naval_need(land_border_count, sea_border_count):
 
 # --- Deployment ---
 
-def _deploy(context, ai_name, data, my_provs, unit_library, at_war):
-    """Deploys stockpiled equipment beyond a reserve for reinforcement."""
-    stockpile = data.get("stockpile", {})
-    if not any(amount >= 1 for amount in stockpile.values()):
-        return
-    fielded = {}
-    for prov in my_provs:
-        for unit in prov.get("units", ()):
-            if unit.get("owner") == ai_name:
-                fielded[unit.get("type")] = fielded.get(unit.get("type"), 0) + 1
-    # The cities units can deploy in, and the coast ships deploy at.
+def _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, factories):
+    """Queue a limited number of divisions and crew available warships."""
     sites = [prov for prov in my_provs
              if queries.get_victory_points(prov) and queries.has_core(ai_name, prov)
              and not queries.is_province_in_active_combat(context, prov)]
-    ports = None
-    # Threatened states first, so new units defend them. Looked for only when
-    # land equipment is waiting, as it checks every neighbour.
-    front = None
-    for name, amount in sorted(stockpile.items()):
-        reserve = fielded.get(name, 0) * ai_tuning.AI_REINFORCEMENT_RESERVE
-        if amount - 1 < reserve:
+    if not sites:
+        return
+    if plans:
+        threatened = {prov.get("state") for prov in my_provs
+                      if at_war and queries.has_core(ai_name, prov) and _is_frontline(context, ai_name, prov)}
+        options = [city for city in sites if city["state"] in threatened] or sites
+        queued = sum(not unit_library.get(item["unit"], {}).get("naval_unit")
+                     for item in data.get("deployments", ()))
+        capacity = max(0, min(factories, ai_tuning.AI_PRODUCTION_PICKS) - queued)
+        for name in plans[:capacity]:
+            production_actions.queue_deployment(context, ai_name, random.choice(options), name, authority="ai")
+
+    stockpile = data.get("stockpile", {})
+    fleet = [queries.get_base_unit_type(unit) for province in my_provs for unit in province.get("units", ())
+             if unit.get("owner") == ai_name and unit.get("naval_unit")]
+    for name in sorted(stockpile):
+        if not unit_library.get(name, {}).get("naval_unit") or stockpile[name] < 1:
             continue
-        if unit_library.get(name, {}).get("naval_unit", False):
-            if ports is None:
-                ports = [port for port in (queries.get_deployment_site(context, ai_name, city, name)
-                                           for city in sites)
-                         if port is not None and not queries.is_province_in_active_combat(context, port)]
-            options = ports
-        else:
-            if front is None:
-                threatened = {prov.get("state") for prov in my_provs
-                              if at_war and queries.has_core(ai_name, prov) and _is_frontline(context, ai_name, prov)}
-                front = [city for city in sites if city["state"] in threatened]
-            options = front or sites
-        while options and stockpile.get(name, 0) - 1 >= reserve:
+        ports = [port for port in (queries.get_deployment_site(context, ai_name, city, name) for city in sites)
+                 if port is not None and not queries.is_province_in_active_combat(context, port)]
+        reserve = fleet.count(name) * ai_tuning.AI_REINFORCEMENT_RESERVE
+        for _ in range(max(0, int(stockpile[name] - reserve))):
+            if not ports:
+                break
             try:
-                production_actions.queue_deployment(context, ai_name, random.choice(options), name, authority="ai")
+                production_actions.queue_deployment(context, ai_name, random.choice(ports), name, authority="ai")
             except ValueError:
                 break
 

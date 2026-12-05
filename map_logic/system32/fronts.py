@@ -170,7 +170,7 @@ def _threats(world_state, country, enemy, front):
         for enemy_id in across:
             if enemy_id not in strength:
                 strength[enemy_id] = sum(
-                    queries.calculate_unit_strength(unit)
+                    queries.calculate_unit_strength(unit, nation_data)
                     for unit in world_state.id_to_province[enemy_id].get("units", [])
                     if unit.get("health", 0) > 0
                     and (queries.get_unit_combat_owner(unit) == enemy

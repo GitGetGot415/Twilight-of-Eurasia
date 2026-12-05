@@ -1834,8 +1834,9 @@ def draw_split_movement_path(surface, map_screen, start_prov, path, speed, base_
     toward the first one."""
     if not path: return
     
-    immediate_path = path[:speed]
-    queued_path = path[speed:]
+    steps = int(speed)
+    immediate_path = path[:steps]
+    queued_path = path[steps:]
     
     if immediate_path:
         draw_movement_path(surface, map_screen, start_prov, immediate_path, color=base_color, force_visible=force_visible,

@@ -1,26 +1,27 @@
 from data.state_access import world_for
 import data.constants as c
 from data import queries
+from data.queries import equipment
 from map_logic.system32 import combat_rules
 from map_logic.territory import ownership
 import random # Imported for the random tiebreaker
 
-#: Losing a share of its maximum health costs a unit ORG_LOSS_PER_HEALTH times
-#: that share of its organization (c.MAX_ORG), so a unit breaks after losing a
-#: third of its health in one fight (see hour_processor).
+#: Converts damage-equivalent pressure into organization loss.
 ORG_LOSS_PER_HEALTH = 3.0
+LAND_CASUALTY_SHARE = 0.55
+BLOCKED_FIRE_ORG_SHARE = 0.35
 
 
-def lose_org(unit, health_loss):
-    """Take the organization that losing health_loss costs."""
-    if health_loss <= 0:
+def lose_org(unit, pressure):
+    """Apply organization pressure relative to the division's strength."""
+    if pressure <= 0:
         return
     max_health = unit.get("max_health") or c.DEFAULT_UNIT_HP
-    org = unit.get("org", c.MAX_ORG) - health_loss / max_health * ORG_LOSS_PER_HEALTH * c.MAX_ORG
+    org = unit.get("org", c.MAX_ORG) - pressure / max_health * ORG_LOSS_PER_HEALTH * c.MAX_ORG
     unit["org"] = max(0.0, org)
 
 
-def apply_group_damage(total_atk, target_units, *, nation_data=None, scale=1.0):
+def apply_group_damage(total_atk, target_units, *, nation_data=None, scale=1.0, land=False):
     """Distributes attack after health-scaled unit defense.
 
     `scale` is the share of a day the fight lasted: defense is taken off a
@@ -32,9 +33,15 @@ def apply_group_damage(total_atk, target_units, *, nation_data=None, scale=1.0):
     damage_per_unit = total_atk / len(target_units)
 
     for u in target_units:
-        actual_dmg = combat_rules.damage_after_defense(u, damage_per_unit, nation_data) * scale
-
-        lose_org(u, queries.apply_unit_health_loss(u, actual_dmg))
+        unblocked = combat_rules.damage_after_defense(u, damage_per_unit, nation_data)
+        damage = unblocked * scale
+        casualties = queries.apply_unit_health_loss(u, damage * LAND_CASUALTY_SHARE if land else damage)
+        equipment.lose_equipment(u, casualties / (u.get("max_health") or c.DEFAULT_UNIT_HP))
+        if land:
+            pressure = max(0, damage_per_unit - unblocked) * scale * BLOCKED_FIRE_ORG_SHARE
+            lose_org(u, damage + pressure)
+        else:
+            lose_org(u, casualties)
 
 def process_combat(context, provinces, scale=1.0):
     """Fights the enemies sharing a sea province, for `scale` of a day.

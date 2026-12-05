@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 import pygame
 import data.constants as c
 from ui.navigation.screen import DockedPanelScreen
@@ -6,20 +8,13 @@ from screens.game.industry_panel import CountryIndustryPanel
 from ui.background_styles import PRODUCTION_PANEL_STYLES
 from ui.widgets import ui_elements
 from ui.widgets.text_utils import fit_text
-from ui.widgets.ui_elements import (
-    Button,
-    draw_cost_string,
-    draw_combat_stats,
-    draw_time_stat,
-    draw_stat_separator,
-)
+from ui.widgets.ui_elements import Button
 from ui import sound_effects
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from data import queries
-from ui.dialogs import pickers
+from data.queries import equipment
 from map_logic.actions import production_actions
-from ui.dialogs.checkbox_list_screen import CheckboxItem, SectionHeader
 
 
 # ==========================================
@@ -40,14 +35,7 @@ LIST_RIGHT_PAD = 16
 ROW_GAP = 10
 SECTION_SPACING = 60
 
-UNIT_BUTTON_WIDTH = 120
-BAR_OFFSET_X = UNIT_BUTTON_WIDTH + 8
-BAR_WIDTH = DOCK_WIDTH - LIST_X - BAR_OFFSET_X - LIST_RIGHT_PAD
-BAR_HEIGHT = 48
-BAR_TEXT_PAD_X = 8
-STAT_ROW_GAP = 4
 COMPACT_HEIGHT = 30
-ARTILLERY_TOGGLE_WIDTH = 38
 
 # Production line cards: a header strip (priority, name, efficiency, factories)
 # over a body of unit art and the factory grid. Clicking a slot of the grid
@@ -93,11 +81,6 @@ CELL_HOVER_COLOR = (255, 255, 255)
 EFFICIENCY_COLOR = (200, 150, 60)
 NEXT_BAR_COLOR = (80, 160, 80)
 
-VEHICLE_INFANTRY_SECTIONS = (
-    ("motorized", "MOTORIZED INFANTRY", "Motorized Infantry Type"),
-    ("ifv", "INFANTRY FIGHTING VEHICLES", "Infantry Fighting Vehicle Type"),
-)
-
 # Colored section panels drawn behind each group of rows
 PANEL_X = 10
 PANEL_WIDTH = DOCK_WIDTH - 20
@@ -107,7 +90,7 @@ PANEL_LABEL_OFFSET_Y = -45
 
 # Clip list rows to the space below the fixed factory summary.
 SCROLL_BOTTOM_PAD = 8
-CLICK_GUARD_TOP = HEADER_Y + HEADER_HEIGHT + 8
+CLICK_GUARD_TOP = HEADER_Y + HEADER_HEIGHT + 24
 CLICK_GUARD_BOTTOM = c.SCREEN_HEIGHT - 10
 LIST_START_Y = CLICK_GUARD_TOP - PANEL_LABEL_OFFSET_Y + PANEL_PAD_TOP
 
@@ -120,12 +103,7 @@ SCROLL_LERP = 0.15
 # adding a row here plus the matching self.<prefix>_start_y / _end_y markers.
 SECTION_PANELS = [
     ("lines",    "PRODUCTION LINES",   (200, 100, 30),  (255, 150, 50),  "other"),
-    ("infantry", "INFANTRY",           (50, 150, 50),   c.COLOR_SUCCESS_GREEN, "infantry"),
-    *((prefix, label, (50, 150, 50), c.COLOR_SUCCESS_GREEN, "infantry")
-      for prefix, label, _family in VEHICLE_INFANTRY_SECTIONS),
-    ("tank",     "TANKS",              (40, 120, 40),   (80, 200, 80),   "tank"),
-    ("navy",     "NAVAL FORCES",       (50, 50, 150),   (100, 150, 255), "navy"),
-    ("custom",   "CUSTOM",             (200, 180, 50),  (255, 220, 100), "custom"),
+    ("equipment", "EQUIPMENT", (50, 150, 50), c.COLOR_SUCCESS_GREEN, "infantry"),
 ]
 
 BAR_BORDER_COLOR = (100, 100, 100)
@@ -153,10 +131,20 @@ def _cell_rect(card_rect, slot):
                        GRID_CELL, GRID_CELL)
 
 
-def _unit_art(unit, country, context):
-    """The art the research screen shows for this unit, fitted to ART_BOX."""
-    return symbol_loader.get_symbol(queries.get_unit_icon_name(unit, context=context), 1, country=country,
-                                    fit_size=ART_BOX)
+@lru_cache(maxsize=4)
+def _equipment_art(filename, directory):
+    source = ui_bars.get_ui_image(filename, directory=directory)
+    scale = min(ART_BOX[0] / source.get_width(), ART_BOX[1] / source.get_height(), 1)
+    return pygame.transform.smoothscale_by(source, scale)
+
+
+def _product_art(product, country, context):
+    if product.slot == equipment.RIFLES:
+        return _equipment_art("Assault Rifle.png", "assets/images")
+    if product.slot == equipment.TRUCKS:
+        return _equipment_art("Truck.png", "assets/classic")
+    return symbol_loader.get_symbol(queries.get_unit_icon_name(product.source, context=context), 1,
+                                    country=country, fit_size=ART_BOX)
 
 
 class Production_Screen(CountryIndustryPanel):
@@ -173,14 +161,10 @@ class Production_Screen(CountryIndustryPanel):
     def reset_panel(self):
         super().reset_panel()
         self.unit_library = queries.get_unit_library(self.map_screen)
-        self.infantry_groups, self.tank_groups, self.navy_groups = queries.get_ordered_unit_groups(
-            self.unit_library, context=self.map_screen)
         self.refresh_factory_capacity()
         self.show_catalog = False
         self.scroll_y = 0
 
-        self.heavy_artillery = False
-        self.custom_heavy_artillery = set()
 
     def refresh_factory_capacity(self):
         self.military_factories = (queries.get_country_industry(self.map_screen, self.country_id)["military"]
@@ -239,10 +223,15 @@ class Production_Screen(CountryIndustryPanel):
             setattr(self, f"{prefix}_end_y", 0)
 
         if self.country_id:
+            self.products, templates = equipment.catalog(self.unit_library)
             if self.show_catalog:
-                self._add_unit_sections()
-                self._section("custom", self._add_custom_rows)
+                self._section("equipment", self._add_equipment_rows)
             else:
+                country = self.country_data()
+                units = (unit for province in self.map_screen.world.map_data.values()
+                         for unit in province.get("units", ()) if unit.get("owner") == self.country_id)
+                self.shortages = equipment.shortages(
+                    units, country.get("deployments", ()), templates, country.get("stockpile", {}))
                 self._section("lines", self._add_line_rows)
 
         self.scroll.limit = min(0, CLICK_GUARD_BOTTOM - SCROLL_BOTTOM_PAD - self._list_y)
@@ -263,10 +252,8 @@ class Production_Screen(CountryIndustryPanel):
     def _add_bar(self, kind, stats):
         if kind == "LINE":
             bar_rect = pygame.Rect(LIST_X, self._list_y, CARD_WIDTH, CARD_HEIGHT)
-        elif kind == "NOTE":
-            bar_rect = pygame.Rect(LIST_X, self._list_y, DOCK_WIDTH - LIST_X - LIST_RIGHT_PAD, COMPACT_HEIGHT)
         else:
-            bar_rect = pygame.Rect(LIST_X + BAR_OFFSET_X, self._list_y, BAR_WIDTH, BAR_HEIGHT)
+            bar_rect = pygame.Rect(LIST_X, self._list_y, DOCK_WIDTH - LIST_X - LIST_RIGHT_PAD, COMPACT_HEIGHT)
         self.active_bars.append((bar_rect, stats, kind))
         self._list_y += bar_rect.height + ROW_GAP
 
@@ -301,125 +288,19 @@ class Production_Screen(CountryIndustryPanel):
     def assigned_factories(self):
         return sum(line["factories"] for line in self.country_data().get("production", []))
 
-    def _add_unit_row(self, unit_name, btn_color, x_offset=0):
-        button =self._add_scroll_button(LIST_X + x_offset, self._list_y, btn_color,
-                                         queries.get_condensed_unit_name(unit_name, self.unit_library),
-                                         lambda: self.add_line(unit_name), size=(UNIT_BUTTON_WIDTH - x_offset, BAR_HEIGHT))
-        button.disabled = not self.can_edit()
-        button.fit_text = True
-        # The artillery toggle shares the unit button's column, keeping the stat bars aligned.
-        self._add_bar("UNIT", self.unit_library[unit_name])
+    def _add_equipment_rows(self):
+        options = equipment.available_products(self.unit_library, self._owner_research(), context=self.map_screen)
+        order = (equipment.RIFLES, equipment.TRUCKS, equipment.ARMORED_VEHICLES, equipment.TANKS, "")
+        for name, product in sorted(options.items(), key=lambda item: (order.index(item[1].slot), item[1].label)):
+            self._add_scroll_button(LIST_X, self._list_y, "grey", product.label,
+                                    lambda name=name: self.add_line(name),
+                                    size=(290, COMPACT_HEIGHT), font_preset="small")
+            self._add_bar("NOTE", {"text": f"{product.cost:.1f}", "right": True})
+        if not options:
+            self._add_bar("NOTE", {"text": "No equipment researched"})
 
-    def _add_artillery_row(self, unit_name, btn_color, *, custom=False):
-        # Heavy Artillery shares Artillery's research and occupies the same row.
-        tier = queries.get_unit_tier(unit_name, self.unit_library, context=self.map_screen)
-        heavy = queries.get_unit_for_family_tier(self.unit_library, "Heavy Artillery", tier, context=self.map_screen)
-        if heavy is None or not queries.is_unit_unlocked(heavy, self._owner_research(), self.unit_library,
-                                                        context=self.map_screen):
-            self._add_unit_row(unit_name, btn_color)
-            return
-
-        heavy_selected = unit_name in self.custom_heavy_artillery if custom else self.heavy_artillery
-
-        def toggle_heavy():
-            if custom:
-                if heavy_selected:
-                    self.custom_heavy_artillery.discard(unit_name)
-                else:
-                    self.custom_heavy_artillery.add(unit_name)
-            else:
-                self.heavy_artillery = not self.heavy_artillery
-            self.refresh_ui()
-
-        button_y = self._list_y + (BAR_HEIGHT - COMPACT_HEIGHT) // 2
-        toggle = self._add_scroll_button(LIST_X, button_y, "orange" if heavy_selected else "blue", "Hvy",
-                                         toggle_heavy, size="tiny_square", font_preset="tiny")
-        toggle.disabled = not self.can_edit()
-        self._add_unit_row(heavy if heavy_selected else unit_name, btn_color, x_offset=ARTILLERY_TOGGLE_WIDTH)
-
-    def _highest_unlocked_tier(self, group_name):
-        """Return the latest unlocked equipment stage or numbered tier in a family."""
-        research = self._owner_research()
-        highest_lvl, highest_unlocked = -1, None
-        for name in self.unit_library:
-            if queries.get_base_unit_name(name, context=self.map_screen) == group_name:
-                lvl = queries.get_unit_tier(name, self.unit_library, context=self.map_screen)
-                if queries.is_unit_unlocked(name, research, self.unit_library, context=self.map_screen) and lvl > highest_lvl:
-                    highest_lvl, highest_unlocked = lvl, name
-        return highest_unlocked
-
-
-    def _add_unit_group_rows(self, groups, btn_color):
-        research = self._owner_research()
-        unlocked_units = []
-        for group_name in groups:
-            if queries.is_unit_obsolete(group_name, research):
-                continue
-
-            highest_unlocked = self._highest_unlocked_tier(group_name)
-            if highest_unlocked:
-                unlocked_units.append(highest_unlocked)
-
-        for unit_name in sorted(unlocked_units, key=self._unit_speed_sort_key):
-            self._add_unit_row(unit_name, btn_color)
-
-    def _unit_speed_sort_key(self, unit_name):
-        # Quickest-to-train units float to the top of their category;
-        # production cost is the tiebreaker when training time is equal.
-        stats = self.unit_library.get(unit_name, {})
-        return (stats.get('training_days', 0), stats.get('cost', 0))
-
-    def _add_infantry_rows(self):
-        self._add_unit_group_rows(("Infantry Type",), "green")
-        artillery = self._highest_unlocked_tier("Artillery")
-        if artillery is not None:
-            self._add_artillery_row(artillery, "green")
-        separate_groups = {family for _prefix, _label, family in VEHICLE_INFANTRY_SECTIONS}
-        separate_groups.update(("Infantry Type", "Artillery", "Heavy Artillery"))
-        other_infantry_groups = [group for group in self.infantry_groups if group not in separate_groups]
-        self._add_unit_group_rows(other_infantry_groups, "green")
-
-    def _add_unit_sections(self):
-        self._section("infantry", self._add_infantry_rows)
-        for prefix, _label, family in VEHICLE_INFANTRY_SECTIONS:
-            self._section(prefix, lambda: self._add_unit_group_rows((family,), "green"))
-        self._section("tank", lambda: self._add_unit_group_rows(self.tank_groups, "green"))
-        # Lines are national, so warships can be ordered from any province.
-        self._section("navy", lambda: self._add_unit_group_rows(self.navy_groups, "blue"))
-
-    def _add_custom_rows(self):
-        # --- CUSTOM UNIT LOGIC ---
-        # Lets a player build a specific researched tier (e.g. Medium Tank II) even
-        # when a higher tier is researched and would otherwise be the only option shown.
-        research = self._owner_research()
-        country = self.country_data()
-        saved_units = country.get("custom_production_units", [])
-        custom_units = [unit for unit in saved_units if unit in self.unit_library
-                        and queries.is_unit_unlocked(unit, research, self.unit_library, context=self.map_screen)]
-        editable = self.can_edit()
-        if editable and custom_units != saved_units:
-            country["custom_production_units"] = custom_units
-
-        manage = self._add_scroll_button(LIST_X, self._list_y, "pink", "Edit Custom Units", self.open_custom_unit_manager,
-                                         size=(UNIT_BUTTON_WIDTH, COMPACT_HEIGHT), font_preset="small")
-        manage.disabled = not editable
-        self._list_y += COMPACT_HEIGHT + ROW_GAP
-
-        # Stale entries (removed from the custom list since the last toggle) don't
-        # need to stick around in the per-row Heavy Artillery state.
-        self.custom_heavy_artillery.intersection_update(custom_units)
-
-        for unit_name in sorted(custom_units, key=self._unit_speed_sort_key):
-            base_name = queries.get_base_unit_name(unit_name, context=self.map_screen)
-            if base_name == "Artillery":
-                self._add_artillery_row(unit_name, "yellow", custom=True)
-            else:
-                self._add_unit_row(unit_name, "yellow")
-
-    def add_line(self, unit_name):
-        label = queries.get_unit_display_name(unit_name, self.unit_library)
-        if self.apply_industry_action(production_actions.add_production_line, unit_name,
-                                      feedback=f"Production line: {label}"):
+    def add_line(self, product):
+        if self.apply_industry_action(production_actions.add_production_line, product):
             self.toggle_catalog()
 
     def change_line(self, index, delta):
@@ -437,47 +318,6 @@ class Production_Screen(CountryIndustryPanel):
 
     def remove_line(self, index):
         self.apply_industry_action(production_actions.remove_production_line, index, feedback="Production line removed")
-
-    def open_custom_unit_manager(self):
-        if self.map_screen is None or not self.can_edit():
-            return
-        country = self.country_data()
-        if not country:
-            return
-
-        player_research = country.get("research", {})
-        current_custom = set(country.get("custom_production_units", []))
-
-        # Group every unit the player currently has the research level for, regardless
-        # of whether it's the group's highest tier (that restriction is what this menu exists to bypass).
-        # Heavy Artillery is selected with the Hvy toggle on its Custom Artillery row.
-        categorized = queries.get_grouped_units(
-            self.unit_library, by_family=False,
-            unit_filter=lambda name, _stats: (
-                queries.get_base_unit_name(name, self.unit_library, context=self.map_screen) != "Heavy Artillery"
-                and queries.is_unit_unlocked(name, player_research, self.unit_library, context=self.map_screen)
-            ), context=self.map_screen)
-
-        items = []
-        for category, names in categorized.items():
-            if not names:
-                continue
-            items.append(SectionHeader(category))
-            items.extend(CheckboxItem(name, queries.get_unit_display_name(name, self.unit_library),
-                                      checked=name in current_custom) for name in sorted(names))
-
-        def on_picked(picked):
-            if picked is None or not self.can_edit() or self.country_data() is not country:
-                return
-            country["custom_production_units"] = picked
-            self.map_screen.invalidate_map_presentation_cache()
-            self.refresh_ui()
-
-        pickers.open_checkbox_list(
-            self, "Manage Custom Production Units",
-            "Select researched units to add to the Custom build category:",
-            items, on_picked, confirm_label="Apply")
-
 
     def _slot_at(self, pos):
         """(line index, slot number from 1) of the factory slot at this screen point, or None."""
@@ -523,6 +363,13 @@ class Production_Screen(CountryIndustryPanel):
         assigned = font.render(f"{self.assigned_factories()} / {self.military_factories}", True,
                                c.COLOR_RESOURCE_MILITARY)
         surface.blit(assigned, assigned.get_rect(midleft=(x, summary_y)))
+        stocks = equipment.quantities(self.country_data().get("stockpile", {}))
+        summary = "  ".join(f"{label} {queries.format_number(stocks[slot])}" for slot, label in (
+            (equipment.RIFLES, "Rifles"), (equipment.TRUCKS, "Trucks"),
+            (equipment.ARMORED_VEHICLES, "Armor"), (equipment.TANKS, "Tanks")))
+        small = fonts.get("tiny")
+        surface.blit(small.render(fit_text(summary, small, DOCK_WIDTH - 2 * self.PAD), True, c.UI_TEXT_LIGHT),
+                     (self.PAD, HEADER_Y + HEADER_HEIGHT + 1))
 
         # --- DRAW SCROLLING CONTENT ---
         # Every section is the same panel + label, so they are painted from the
@@ -552,23 +399,22 @@ class Production_Screen(CountryIndustryPanel):
                     continue
                 ui_elements.draw_pixel_background(surface, bar_rect, PRODUCTION_PANEL_STYLES["stats"])
                 pygame.draw.rect(surface, BAR_BORDER_COLOR, bar_rect, 1)
-                self._draw_bar(surface, bar_font, bar_type, stats, bar_rect)
+                self._draw_bar(surface, bar_font, stats, bar_rect)
 
     def _draw_card(self, surface, card, rect):
         font = fonts.get("small")
         line = card["line"]
-        unit = line["unit"]
-        cost = queries.get_unit_cost(unit, self.map_screen)
+        model = line["product"]
+        product = self.products.get(model)
+        cost = product.cost if product else 0
 
         # --- Header: priority, name, efficiency, factories ---
         header = pygame.Rect(rect.x, rect.y, rect.width, CARD_HEADER_HEIGHT)
         surface.fill(CARD_HEADER_COLOR, header)
         number = font.render(str(card["index"] + 1), True, c.COLOR_GOLD_HIGHLIGHT)
         surface.blit(number, number.get_rect(midleft=(rect.x + CARD_PAD, header.centery)))
-        name = queries.get_unit_display_name(unit, self.unit_library)
+        name = product.label if product else model
         name_width = EFFICIENCY_X - NAME_X - 8
-        if font.size(name)[0] > name_width:
-            name = queries.get_condensed_unit_name(unit, self.unit_library)
         name = font.render(fit_text(name, font, name_width), True, c.UI_TEXT_BRIGHT)
         surface.blit(name, name.get_rect(midleft=(rect.x + NAME_X, header.centery)))
 
@@ -589,13 +435,15 @@ class Production_Screen(CountryIndustryPanel):
         surface.fill(CARD_BODY_COLOR, body)
         art = pygame.Rect(body.x, body.y, ART_WIDTH, CARD_BODY_HEIGHT)
         surface.fill(ART_COLOR, art)
-        image = _unit_art(unit, self.country_id, self.map_screen)
+        image = _product_art(product, self.country_id, self.map_screen) if product else None
         if image is not None:
             surface.blit(image, image.get_rect(center=(art.centerx, art.bottom - NEXT_BAR_HEIGHT - ART_BOX[1] // 2)))
         output = queries.get_line_output(line) / cost if cost else 0
         surface.blit(font.render(f"{output:.2f}/day", True, BAR_YIELD_COLOR), (art.x + CARD_PAD, art.y + 3))
-        stock = int(self.country_data().get("stockpile", {}).get(unit, 0))
-        stock = font.render(str(stock), True, c.COLOR_GOLD_HIGHLIGHT)
+        stock = self.country_data().get("stockpile", {}).get(model, 0)
+        shortage = self.shortages[product.slot] if product else 0
+        label = str(int(stock)) + (f" / -{shortage:.0f}" if shortage >= 0.5 else "")
+        stock = font.render(label, True, c.COLOR_GOLD_HIGHLIGHT)
         surface.blit(stock, stock.get_rect(topright=(art.right - CARD_PAD, art.y + 3)))
         progress = min(1, line["progress"] / cost) if cost else 0
         surface.fill(NEXT_BAR_COLOR, (art.x, art.bottom - NEXT_BAR_HEIGHT, round(art.width * progress),
@@ -615,26 +463,9 @@ class Production_Screen(CountryIndustryPanel):
                 surface.blit(icon, icon.get_rect(center=cell.center))
         pygame.draw.rect(surface, BAR_BORDER_COLOR, rect, 1)
 
-    def _draw_bar(self, surface, font, bar_type, stats, rect):
-        gold = c.COLOR_GOLD_HIGHLIGHT
-        x = rect.x + BAR_TEXT_PAD_X
-        font_height = font.get_height()
-        if bar_type == "NOTE":
-            y = rect.centery - font_height // 2
-            surface.blit(font.render(stats["text"], True, BAR_STAT_COLOR), (x, y))
-            return
-
-        y = rect.centery - font_height - STAT_ROW_GAP // 2
-        second_y = y + font_height + STAT_ROW_GAP
-        cost_x = draw_time_stat(surface, font, f"{max(1, stats.get('training_days', 1))}d", x, y, gold)
-        cost_x = draw_stat_separator(surface, font, cost_x, y)
-        costs = (
-            (ui_elements.ICON_PRODUCTION, stats.get("cost", 0)),
-            (ui_elements.RESOURCE_ICONS["manpower"], stats.get("cost_manpower", 0)),
-        )
-        draw_cost_string(surface, font, costs, cost_x, y, gold)
-        draw_combat_stats(
-            surface, font, "",
-            stats.get('attack', 0), stats.get('defense', 0), stats.get('health', 0), stats.get('speed', 0),
-            x, second_y, BAR_STAT_COLOR, labeled=False
-        )
+    def _draw_bar(self, surface, font, stats, rect):
+        text = font.render(stats["text"], True, BAR_STAT_COLOR)
+        if stats.get("right"):
+            surface.blit(text, text.get_rect(midright=(rect.right - 8, rect.centery)))
+        else:
+            surface.blit(text, text.get_rect(midleft=(rect.x + 8, rect.centery)))

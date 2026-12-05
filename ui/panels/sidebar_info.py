@@ -59,7 +59,7 @@ class _StatePanel:
 def unit_roster_row(profile, province, nation_data, is_combat):
     """Presentation numbers derived from the shared damage/defense rules."""
     damage = combat_rules.effective_damage_multiplier(profile, nation_data, province=province if is_combat else None)
-    defense = combat_rules.defense_multiplier(profile, nation_data) if is_combat else 1
+    defense = combat_rules.defense_multiplier(profile, nation_data)
     return {
         "profile": profile,
         "attack": profile.get("attack", 0) * damage,

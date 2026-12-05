@@ -2,6 +2,7 @@
 
 import data.constants as c
 from data import queries
+from data.queries import equipment
 from data.state_access import world_for, session_for
 
 
@@ -52,16 +53,14 @@ def prioritize_construction(context, country_id, index, *, authority="player"):
 
 # --- Production lines ---
 
-def add_production_line(context, country_id, unit_type, *, authority="player"):
-    """Adds a line for a unit with as many free military factories as it can take, up to one.
-    A unit can have several lines, as each takes at most LINE_MAX_FACTORIES."""
+def add_production_line(context, country_id, product, *, authority="player"):
+    """Start a line with one free military factory, if available."""
     country = _country(context, country_id, authority)
-    library = queries.get_unit_library(context)
-    if unit_type not in library or not queries.is_unit_unlocked(unit_type, country.get("research", {}), library,
-                                                                context=context):
-        raise ValueError("That unit is not researched.")
+    if product not in equipment.available_products(
+            queries.get_unit_library(context), country.get("research", {}), context=context):
+        raise ValueError("Equipment not researched.")
     lines = country.setdefault("production", [])
-    lines.append({"unit": unit_type, "factories": 0, "efficiency": c.LINE_START_EFFICIENCY, "progress": 0})
+    lines.append({"product": product, "factories": 0, "efficiency": c.LINE_START_EFFICIENCY, "progress": 0})
     set_line_factories(context, country_id, len(lines) - 1, 1, authority=authority)
 
 
@@ -93,33 +92,35 @@ def remove_production_line(context, country_id, index, *, authority="player"):
 # --- Deployment ---
 
 def queue_deployment(context, country_id, province, unit_type, *, authority="player"):
-    """Takes one unit's equipment from the stockpile and its manpower, and
-    starts its training. It appears in the province's state, at
-    get_deployment_site."""
+    """Queue a division at its training site, or reserve a finished ship and its crew."""
     country = _country(context, country_id, authority)
     if error := queries.deployment_error(context, country_id, province, unit_type):
         raise ValueError(error)
     province = queries.get_deployment_site(context, country_id, province, unit_type)
     stats = queries.get_unit_library(context)[unit_type]
-    country["stockpile"][unit_type] -= 1
-    country["manpower"] -= stats.get("cost_manpower", 0)
-    country.setdefault("deployments", []).append(
-        {"unit": unit_type, "province": province["id"], "days_left": max(1, stats.get("training_days", 1))})
+    item = {"unit": unit_type, "province": province["id"], "training": 0, "manpower": 0, "equipment": {}}
+    if stats.get("naval_unit"):
+        country["stockpile"][unit_type] -= 1
+        item["equipment"][unit_type] = 1
+        item["manpower"] = stats.get("cost_manpower", 0)
+        if item["manpower"]:
+            country["manpower"] -= item["manpower"]
+    country.setdefault("deployments", []).append(item)
 
 
 def cancel_deployment(context, country_id, index, *, authority="player"):
     country = _country(context, country_id, authority)
     queue = country.get("deployments", [])
     _entry(queue, index)
-    refund_deployment(context, country, queue.pop(index))
+    refund_deployment(country, queue.pop(index))
 
 
-def refund_deployment(context, country, item):
+def refund_deployment(country, item):
     """Returns a deployment's equipment and manpower."""
     stockpile = country.setdefault("stockpile", {})
-    stockpile[item["unit"]] = stockpile.get(item["unit"], 0) + 1
-    stats = queries.get_unit_library(context).get(item["unit"], {})
-    country["manpower"] = country.get("manpower", 0) + stats.get("cost_manpower", 0)
+    for model, amount in item["equipment"].items():
+        stockpile[model] = stockpile.get(model, 0) + amount
+    country["manpower"] = country.get("manpower", 0) + item["manpower"]
 
 
 # --- Scenario rewards ---

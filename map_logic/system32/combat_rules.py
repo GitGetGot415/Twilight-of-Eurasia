@@ -26,6 +26,7 @@ this module is meant to be safe to import from anywhere.
 from collections import namedtuple
 
 import data.constants as c
+from data.queries import equipment
 from data import runtime_rules
 from data.state_access import world_for
 from data.world_nations import WorldNations
@@ -186,8 +187,15 @@ def health_defense_multiplier(unit, nation_data=None):
 
 
 def defense_multiplier(unit, nation_data=None):
-    """Scale unit defense by health, Strategy, and active policies."""
-    return health_defense_multiplier(unit, nation_data)
+    """Scale defense by personnel, weapons, and equipment quality."""
+    return combat_readiness(unit, health_defense_multiplier(unit, nation_data), nation_data)
+
+
+def combat_readiness(unit, personnel, nation_data=None):
+    if not unit.get("equipment_requirements") or queries.is_in_transport(unit):
+        return personnel
+    coverage, quality = equipment.readiness(unit, queries.get_unit_library(nation_data))
+    return min(personnel, coverage) * quality
 
 
 def damage_after_defense(unit, attack_per_target, nation_data=None):
@@ -197,15 +205,14 @@ def damage_after_defense(unit, attack_per_target, nation_data=None):
 
 
 def effective_damage_multiplier(unit, nation_data=None, *, province=None):
-    """Scale damage by health, politics, and conscription.
+    """Scale damage by personnel, equipment, politics, and conscription.
 
     Combat resolution and unit panels must use the same product.
-    Health scaling alone would make displayed attack disagree with combat.
     Pass `nation_data` to apply each unit owner's politics and conscription.
     Omit it when comparing raw unit types for production or research.
     Pass `province`, the province fought over, to add the core territory
     damage modifier.
-    Health scaling still applies without country data.
+    Personnel and equipment still apply without country data.
     """
 
     national = (queries.get_country_damage_multiplier(unit.get("owner"), nation_data)
@@ -218,8 +225,8 @@ def effective_damage_multiplier(unit, nation_data=None, *, province=None):
         own_territory = (province.get("owner") == owner if cores_disabled
                          else owner in province.get("cores", ()))
         national *= c.CORE_TERRITORY_DAMAGE if own_territory else c.NON_CORE_TERRITORY_DAMAGE
-    health = health_damage_multiplier(unit, nation_data)
-    return health * national
+    personnel = health_damage_multiplier(unit, nation_data)
+    return combat_readiness(unit, personnel, nation_data) * national
 
 
 def volley(units, nation_data=None, *, province=None):

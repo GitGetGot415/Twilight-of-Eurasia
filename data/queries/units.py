@@ -9,6 +9,7 @@ from data.queries.unit_info import (
     unit_display_domain,
 )
 from data import queries
+from data.queries import equipment
 
 
 def is_in_transport(unit):
@@ -255,4 +256,10 @@ def get_best_unit_by_defense_then_attack_then_speed(units): return get_best_unit
 
 def unit_movement_speed(unit):
     """Provinces a unit walks in a day."""
-    return unit.get("speed", c.DEFAULT_UNIT_SPD)
+    speed = unit.get("speed", c.DEFAULT_UNIT_SPD)
+    trucks = unit.get("equipment_requirements", {}).get(equipment.TRUCKS)
+    if trucks and not is_in_transport(unit):
+        coverage = min(1, unit["equipment"].get(equipment.TRUCKS, 0) / trucks[1])
+        foot_speed = min(speed, 1)
+        return foot_speed + (speed - foot_speed) * coverage
+    return speed

@@ -2,6 +2,7 @@ import pygame
 
 import data.constants as c
 from data import queries
+from data.queries import equipment
 from map_logic.actions import production_actions
 from screens.game.industry_panel import CountryIndustryPanel
 from ui.camera import camera_handler
@@ -22,8 +23,8 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
     ROW_HEIGHT = 46
     TOP = CountryIndustryPanel.CONTENT_TOP + 58
     QUEUE = pygame.Rect(10, TOP, 320, c.SCREEN_HEIGHT - TOP - 10)
-    STOCKPILE = pygame.Rect(340, TOP, 230, QUEUE.height)
-    regions = {"queue": QUEUE, "stockpile": STOCKPILE}
+    TEMPLATES = pygame.Rect(340, TOP, 230, QUEUE.height)
+    regions = {"queue": QUEUE, "templates": TEMPLATES}
 
     def reset_panel(self):
         super().reset_panel()
@@ -37,18 +38,31 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
     def refresh_ui(self):
         self.elements = [self.make_close_button()]
         self.queue_rows = []
+        self.template_rows = []
         if self.spectating:
-            self.elements.append(self.country_button(self.STOCKPILE.x, self.CONTENT_TOP))
+            self.elements.append(self.country_button(self.TEMPLATES.x, self.CONTENT_TOP))
         if self.country_id is None:
             return
 
         country = self.country_data()
-        stockpile = country.get("stockpile", {})
-        if not self.can_edit() or stockpile.get(self.placement_item, 0) < 1:
+        _products, self.requirements = equipment.catalog(self.unit_library)
+        presets = {}
+        for unit in self.unit_library:
+            if not queries.is_unit_unlocked(unit, country.get("research", {}), self.unit_library,
+                                            context=self.map_screen):
+                continue
+            if unit in self.requirements:
+                meta = queries.get_unit_metadata(unit, self.unit_library)
+                family, tier = meta["family"], meta["tier_order"]
+                if family not in presets or tier > presets[family][0]:
+                    presets[family] = (tier, unit)
+        hulls = {unit: amount for unit, amount in country.get("stockpile", {}).items()
+                 if amount >= 1 and self.unit_library.get(unit, {}).get("naval_unit")}
+        land = {unit: None for _, unit in presets.values()}
+        options = land | hulls
+        if not self.can_edit() or self.placement_item not in options:
             self.placement_item = None
-        units = sorted(unit for unit, count in stockpile.items() if count >= 1 and unit in self.unit_library)
-        self.stockpile_empty = not units
-        self._add_stockpile(units, stockpile)
+        self._add_templates(options)
         self._add_queue(country.get("deployments", []))
 
     def _rows(self, name, count):
@@ -59,19 +73,21 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         scroll.value = max(scroll.limit, min(scroll.value, 0))
         return self.pane_rows(name, count, rect.top, rect.height)
 
-    def _add_stockpile(self, units, stockpile):
-        width = self.STOCKPILE.width - 20
+    def _add_templates(self, options):
+        width = self.TEMPLATES.width - 20
         font = fonts.get("small")
-        for index, y in self._rows("stockpile", len(units)):
+        units = sorted(options)
+        for index, y in self._rows("templates", len(units)):
             unit = units[index]
-            count = f" ×{int(stockpile[unit])}"
+            count = f" ×{int(options[unit])}" if options[unit] is not None else ""
             name = queries.get_unit_display_name(unit, self.unit_library)
             label = fit_text(name, font, width - font.size(count)[0] - 12) + count
-            button = Button(self.STOCKPILE.x + 4, y + 5, (width, 34), "green", label,
+            button = Button(self.TEMPLATES.x + 4, y + 5, (width, 34), "green", label,
                             lambda unit=unit: self.select_unit(unit), font_preset="small")
             button.disabled = not self.can_edit()
             button.is_selected = unit == self.placement_item
-            self.add_pane_row("stockpile", button)
+            self.add_pane_row("templates", button)
+            self.template_rows.append((button.rect, unit))
 
     def _add_queue(self, queue):
         world = self.map_screen.world
@@ -80,8 +96,17 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             item = queue[index]
             province = world.id_to_province.get(item["province"])
             location = (province or {}).get("state") or f"Province #{item['province']}"
-            timing = f"{item['days_left']}d left" if item["days_left"] > 0 else "Ready"
-            detail = fit_text(f"{location}  ·  {timing}", fonts.get("tiny"), self.QUEUE.width - 60)
+            stats = self.unit_library.get(item["unit"], {})
+            days = max(1, stats.get("training_days", 1))
+            counts = equipment.quantities(item["equipment"])
+            needed = [(slot, counts[slot], required)
+                      for slot, (_, required) in self.requirements.get(item["unit"], {}).items()]
+            needed.append(("MP", item["manpower"], stats.get("cost_manpower", 0)))
+            shortage = min(((slot, have, total) for slot, have, total in needed if total - have > 1e-8),
+                           key=lambda item: item[1] / item[2], default=None)
+            timing = f"{item['training']:.1f}/{days}d"
+            detail = timing + (f" · {shortage[0]} {shortage[1]:.0f}/{shortage[2]}" if shortage else f" · {location}")
+            detail = fit_text(detail, fonts.get("tiny"), self.QUEUE.width - 60)
             self.queue_rows.append((y, detail))
 
             width = self.QUEUE.width - 62
@@ -152,17 +177,12 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         if self.placement_item:
             name = queries.get_unit_display_name(self.placement_item, self.unit_library)
             hint = f"Click a state to deploy {name} at its city."
-        hint_width = (self.STOCKPILE.x if self.spectating else self.PANEL_WIDTH) - 20
+        hint_width = (self.TEMPLATES.x if self.spectating else self.PANEL_WIDTH) - 20
         surface.blit(font.render(fit_text(hint, font, hint_width), True, c.UI_TEXT_LIGHT), (10, self.CONTENT_TOP + 7))
 
-        for label, rect in (("Training Queue", self.QUEUE), ("Available Units", self.STOCKPILE)):
+        for label, rect in (("Training", self.QUEUE), ("Units", self.TEMPLATES)):
             surface.blit(font.render(label, True, c.UI_TEXT_BRIGHT), (rect.x + 4, rect.y - 20))
             pygame.draw.rect(surface, c.HUD_PANEL_BG, rect)
-        if not self.queue_rows:
-            surface.blit(font.render("Training queue is empty", True, c.UI_TEXT_MUTED), (self.QUEUE.x + 8, self.QUEUE.y + 8))
-        if self.stockpile_empty:
-            surface.blit(font.render("No available equipment", True, c.UI_TEXT_MUTED),
-                         (self.STOCKPILE.x + 8, self.STOCKPILE.y + 8))
 
     def draw_elements(self, surface):
         self.draw_panes(surface, foregrounds={"queue": self.draw_queue_details})
@@ -186,3 +206,19 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             _, error, text = self.target_at(position)
             label = fonts.get("small").render(error or text, True, c.UI_TEXT_BRIGHT)
             tooltip.draw_text_tooltip(surface, (label,), position)
+        elif self.TEMPLATES.collidepoint(position):
+            unit = next((unit for rect, unit in self.template_rows if rect.collidepoint(position)), None)
+            if unit:
+                self._draw_template_tooltip(surface, unit, position)
+
+    def _draw_template_tooltip(self, surface, unit, position):
+        stats = self.unit_library[unit]
+        country = self.country_data()
+        counts = equipment.quantities(country.get("stockpile", {}))
+        lines = [queries.get_unit_display_name(unit, self.unit_library)]
+        lines += [f"{slot} {counts[slot]:.0f}/{needed}"
+                  for slot, (_, needed) in self.requirements.get(unit, {}).items()]
+        lines += [f"MP {country.get('manpower', 0):.0f}/{stats.get('cost_manpower', 0)}"
+                  f" · {stats.get('training_days', 1)}d"]
+        font = fonts.get("tiny")
+        tooltip.draw_text_tooltip(surface, [font.render(line, True, c.UI_TEXT_LIGHT) for line in lines], position)

@@ -8,6 +8,7 @@ from data.state_access import world_for
 from data.queries.units import country_unit_stats
 from data.queries import movement
 from data import queries
+from data.queries import equipment
 
 
 def create_unit_dict(unit_type, owner, unit_library, nation_data=None):
@@ -17,7 +18,7 @@ def create_unit_dict(unit_type, owner, unit_library, nation_data=None):
     """
     stats = unit_library.get(unit_type, {})
     combat = country_unit_stats(stats, nation_data, owner)
-    return {
+    unit = {
         # Unlike Python's ``id()``, this survives save/load, tournament files,
         # and authoritative real-time snapshots.  UI selection remains local,
         # but persistent army rosters refer to this stable identity.
@@ -29,9 +30,12 @@ def create_unit_dict(unit_type, owner, unit_library, nation_data=None):
         "speed": combat["speed"],
         "attack": combat["attack"],
         "defense": combat["defense"],
+        "naval_unit": bool(stats.get("naval_unit")),
         "level": 0,
         "order": {"type": "MOVE", "path": []}
     }
+    equipment.fit_unit(unit, unit_type, unit_library)
+    return unit
 
 
 def ensure_unit_ids(map_data):

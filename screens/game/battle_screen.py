@@ -19,6 +19,7 @@ import pygame
 
 import data.constants as c
 from data import queries
+from data.queries import equipment
 from map_logic.system32 import combat_forecast, combat_processor, combat_rules
 from map_logic.system32.time_handler import HOURS_PER_DAY
 from ui.rendering.font_manager import fonts
@@ -101,7 +102,8 @@ def _hourly_losses(battle, nation_data):
             losses[key]["blocked"] += (share - after_defense) / HOURS_PER_DAY
             target_copies.append(target)
         combat_processor.apply_group_damage(
-            attack, target_copies, nation_data=nation_data, scale=1 / HOURS_PER_DAY)
+            attack, target_copies, nation_data=nation_data, scale=1 / HOURS_PER_DAY,
+            land=battle.width is not None)
 
     for key, unit in front.items():
         losses[key]["health"] = unit.get("health", 0) - copies[key].get("health", 0)
@@ -593,6 +595,16 @@ class Battle_Screen(ModalScreen):
             f"ATK {row['attack']:.1f} ({unit.get('attack', 0):g} base)    "
             f"DEF {row['defense']:.1f} ({unit.get('defense', 0):g} base)",
         ]
+        if requirements := unit.get("equipment_requirements"):
+            counts = equipment.quantities(unit["equipment"])
+            library = queries.get_unit_library(self.map_screen)
+            manpower = library.get(queries.get_base_unit_type(unit), {}).get("cost_manpower", 0)
+            if manpower:
+                lines.append(f"MP {equipment.health_share(unit) * manpower:.0f}/{manpower}")
+            lines.extend(f"{slot} {counts[slot]:.0f}/{needed}"
+                         for slot, (_, needed) in requirements.items())
+            if equipment.TRUCKS in requirements:
+                lines.append(f"{row['speed']:g} provinces/day")
         loss = self.losses.get(id(unit))
         if loss is None:
             lines.append("Reserve")

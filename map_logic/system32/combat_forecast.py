@@ -45,9 +45,12 @@ def simulate_battle(battle, nation_data, max_days=100):
                                       tuple(combat_rules.make_side(side, battle.width) for side in sides))
 
         exchanges = combat_rules.exchange(current, nation_data)
-        health_before = sum(unit.get("health", 0) for side in sides for unit in side)
+        strength_before = sum(unit.get("health", 0) + unit.get("org", MAX_ORG)
+                              for side in sides for unit in side)
         for targets, total_attack in exchanges:
-            combat_processor.apply_group_damage(total_attack, targets, nation_data=nation_data)
-        if sum(unit.get("health", 0) for side in sides for unit in side) >= health_before:
+            combat_processor.apply_group_damage(
+                total_attack, targets, nation_data=nation_data, land=battle.width is not None)
+        if sum(unit.get("health", 0) + unit.get("org", MAX_ORG)
+               for side in sides for unit in side) >= strength_before:
             break
     return {"winner_side": None, "winner_nation": None, "turns": None, "winner_org_fraction": None}
