@@ -1,5 +1,4 @@
 import threading
-import zlib
 
 import pygame
 import numpy as np
@@ -7,6 +6,7 @@ import data.constants as c
 from data import queries
 from map_logic.diplomacy import faction_records
 from ui.rendering import province_pixels
+from ui.rendering.map_utils import state_color
 
 FOG_OF_WAR_ALPHA = 160 # How dark unseen provinces get (0-255)
 
@@ -530,10 +530,6 @@ def refresh_cores_map(map_screen):
 
     _refresh_mode(map_screen, "Cores", "cores_map", "CORES", get_data)
 
-#: How far a state's color strays from its owner's, toward white or black.
-STATE_SHADE_SPREAD = 0.3
-
-
 def refresh_states_map(map_screen):
     """Each state in its owner's color, made a little lighter or darker by its name.
 
@@ -546,10 +542,7 @@ def refresh_states_map(map_screen):
         state = data.get("state")
         if not state or owner in c.UNOWNED_LAND_OWNERS or queries.is_water_province(data):
             return owner, color
-        shade = STATE_SHADE_SPREAD * (zlib.crc32(state.encode("utf-8")) % 201 / 100 - 1)
-        target = 255 if shade > 0 else 0
-        return f"{owner}|{state}", tuple(round(channel + (target - channel) * abs(shade))
-                                          for channel in color)
+        return f"{owner}|{state}", state_color(color, state)
 
     _refresh_mode(map_screen, "States", "states_map", "STATES", get_data)
 

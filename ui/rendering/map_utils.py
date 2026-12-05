@@ -1,7 +1,19 @@
+import zlib
+
 import pygame
 
 import data.constants as c
 from ui.rendering import province_pixels
+
+STATE_SHADE_SPREAD = 0.3
+
+
+def state_color(owner_color, state):
+    """Vary the owner's color toward white or black using the state name."""
+    shade = STATE_SHADE_SPREAD * (zlib.crc32(state.encode("utf-8")) % 201 / 100 - 1)
+    target = 255 if shade > 0 else 0
+    return tuple(round(channel + (target - channel) * abs(shade)) for channel in owner_color)
+
 
 def avoid_chroma(color):
     """Nudges a nation color off the chroma key used as the map's colorkey.

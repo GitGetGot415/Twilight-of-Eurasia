@@ -6,19 +6,20 @@ cities are drawn over it as canvas items.
 
 import os
 import tkinter as tk
-import zlib
 from math import ceil, floor
 
 import numpy as np
 from PIL import Image, ImageTk
 
 from map_editor.world import TERRAIN_COLORS, is_water
+from ui.rendering.map_utils import state_color
 
 OVERLAYS = ("Units", "Buildings")
 BACKGROUND_COLOR = (36, 38, 46)
 NO_PROVINCE_COLOR = (20, 20, 24)
 GROUP_BORDER_COLOR = (16, 16, 16)
 STATE_BORDER_COLOR = (54, 58, 64)
+STATES_VIEW_BORDER_COLOR = (200, 211, 222)
 SELECTED_COLOR = (255, 255, 255)
 UNSET_LAND_COLOR = (92, 92, 92)
 WATER_COLOR = (44, 66, 104)
@@ -199,8 +200,7 @@ class MapView(tk.Canvas):
         state = province.get("state")
         if not state:
             return UNSET_LAND_COLOR, ""
-        crc = zlib.crc32(state.encode("utf-8"))
-        return (64 + crc % 160, 64 + (crc >> 8) % 160, 64 + (crc >> 16) % 160), "state:" + state
+        return state_color(self._nation_color(owner), state), (owner, state)
 
     # --- Rendering ----------------------------------------------------------
 
@@ -234,6 +234,8 @@ class MapView(tk.Canvas):
         if self.mode in ("Political", "Cores"):
             rgb[_edges(self._states[labels])] = STATE_BORDER_COLOR
         rgb[_edges(self._groups[labels])] = GROUP_BORDER_COLOR
+        if self.mode == "States":
+            rgb[_state_edges(self._states[labels])] = STATES_VIEW_BORDER_COLOR
         if self.selected:
             rgb[_edges(labels == self.selected)] = SELECTED_COLOR
         rgb[~(row_inside[:, None] & col_inside[None, :])] = BACKGROUND_COLOR
@@ -353,4 +355,17 @@ def _edges(values):
     edges = np.zeros(values.shape, dtype=bool)
     edges[:, :-1] |= values[:, 1:] != values[:, :-1]
     edges[:-1, :] |= values[1:, :] != values[:-1, :]
+    return edges
+
+
+def _state_edges(states):
+    """Both pixels at a border shared by two named states."""
+    named = states != 0
+    across = (states[:, :-1] != states[:, 1:]) & named[:, :-1] & named[:, 1:]
+    down = (states[:-1, :] != states[1:, :]) & named[:-1, :] & named[1:, :]
+    edges = np.zeros(states.shape, dtype=bool)
+    edges[:, :-1] |= across
+    edges[:, 1:] |= across
+    edges[:-1, :] |= down
+    edges[1:, :] |= down
     return edges
