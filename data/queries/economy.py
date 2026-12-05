@@ -1,7 +1,6 @@
-"""Manpower, conscription, administrative actions, and coring costs."""
+"""Manpower, conscription, cores and conversion timers."""
 
 import data.constants as c
-import random
 from data.state_access import session_for, world_for
 from data.queries.content import get_category_setting
 from data.queries.geometry import is_water_province
@@ -22,48 +21,13 @@ def has_core(nation, province):
     """True if `nation` should be treated as cored on `province`.
 
     Under the "Disable Cores" scenario rule, every nation counts as cored on
-    every tile it owns -- no non-core penalties, and nothing left to manually
-    core or decore. This only affects that own-territory reading; it doesn't
+    every tile it owns -- no non-core penalties. This only affects that own-territory reading; it doesn't
     touch the underlying `cores` list on the province, which other systems
     (claims, puppet release, etc.) still rely on.
     """
     if getattr(c, "DISABLE_CORES", False):
         return True
     return nation in province.get("cores", [])
-
-
-ADMINISTRATIVE_ACTIONS = {
-    "CORE": ("Core Territory", "CORE_CONSTRUCTION_TURNS"),
-    "REMOVE_CORE": ("Remove Cores", "REMOVE_CORE_TURNS"),
-}
-
-#: The scenario's whole-turn range for each administrative timer.
-ADMINISTRATIVE_TURN_LIMITS = {
-    "CORE": ("MIN_CORE_CONSTRUCTION_TURNS", "MAX_CORE_CONSTRUCTION_TURNS"),
-    "REMOVE_CORE": ("MIN_REMOVE_CORE_TURNS", "MAX_REMOVE_CORE_TURNS"),
-}
-
-
-def get_administrative_turn_limits(order_type):
-    """The (minimum, maximum) turns a scenario may set for one administrative action."""
-    low, high = ADMINISTRATIVE_TURN_LIMITS[order_type]
-    return getattr(c, low), getattr(c, high)
-
-
-def get_administrative_turns(order_type, scenario_settings=None):
-    """The scenario's turns for one administrative action, within its limits.
-
-    Older scenarios can hold a value outside the limits; it is clamped here.
-    """
-    name, constant = ADMINISTRATIVE_ACTIONS[order_type]
-    default = getattr(c, constant)
-    raw = get_category_setting(scenario_settings, "administrative_turn_overrides", {}).get(name, default)
-    try:
-        turns = int(raw)
-    except (TypeError, ValueError):
-        turns = default
-    low, high = get_administrative_turn_limits(order_type)
-    return max(low, min(high, turns))
 
 
 CONVERSION_ACTIONS = {
@@ -93,186 +57,6 @@ def truck_ship_conversion_order(unit, scenario_settings=None, *, context=None):
         return None
     return {"type": "CONVERT", "to": target,
             "turns_left": get_conversion_turns("TRUCK_SHIP", scenario_settings)}
-
-
-def is_administrative_action_enabled(order_type, scenario_settings=None):
-    """Disabling an action leaves existing cores and their penalties intact."""
-    settings = scenario_settings or {}
-    name, _constant = ADMINISTRATIVE_ACTIONS[order_type]
-    default = c.DISABLE_CORES if scenario_settings is None else c.DEFAULT_DISABLE_CORES
-    return (not queries.get_scenario_flag("disable_cores", default, settings)
-            and name not in get_category_setting(settings, "administrative_disabled", []))
-
-
-def nation_has_any_core(nation, map_data):
-    return any(nation in province.get("cores", []) for province in map_data.values())
-
-
-def province_can_be_cored(nation, province, id_to_province, has_any_core):
-    """A nation's cores must grow from the coast or from its existing cores.
-
-    A nation with no cores at all can start anywhere. has_any_core comes from
-    nation_has_any_core, so a caller that checks many provinces scans the map once.
-    """
-    if not has_any_core or province.get("is_coastal", False):
-        return True
-    for neighbor_id in province.get("neighbors", []):
-        neighbor = id_to_province.get(neighbor_id)
-        if neighbor and nation in neighbor.get("cores", []):
-            return True
-    return False
-
-
-def province_has_garrison(nation, province):
-    return any(unit.get("owner") == nation for unit in province.get("units", []))
-
-
-def _core_manpower_cost(nation, map_data):
-    """Manpower to core one more territory."""
-    core_count = sum(1 for p in map_data.values() if nation in p.get("cores", []))
-    return c.CORE_BASE_COST_MANPOWER + (c.CORE_SCALING_COST_MANPOWER * core_count)
-
-
-def get_core_cost(nation, map_data, scenario_settings, nation_data):
-    """Calculates the cost to core a territory dynamically.
-
-    The political axis scales the price and shifts the scenario's turns. The
-    order records both when it is placed, so a later shift changes neither.
-    """
-    turns = get_administrative_turns("CORE", scenario_settings)
-    return {
-        "cost_manpower": _core_manpower_cost(nation, map_data),
-        "time": turns,
-        "group": "administration"
-    }
-
-
-def get_remove_core_cost(nation, map_data, scenario_settings, nation_data):
-    """Returns the cost dictionary for removing foreign cores."""
-    manpower_cost = max(0, _core_manpower_cost(nation, map_data) // 2)
-    return {
-        "cost_manpower": manpower_cost,
-        "time": get_administrative_turns("REMOVE_CORE", scenario_settings),
-        "group": "administration"
-    }
-
-
-def find_nearby_matching_core_tiles(origin_id, core_nation, current_owner, map_data, id_to_province, max_distance):
-    """BFS from origin province to find tiles within max_distance that have core_nation as a core and are owned by current_owner."""
-    candidates = []
-    visited = {origin_id}
-    queue = [(origin_id, 0)]
-    
-    while queue:
-        current_id, dist = queue.pop(0)
-        if dist >= max_distance:
-            continue
-            
-        current_prov = id_to_province.get(current_id)
-        if not current_prov:
-            continue
-            
-        for n_id in current_prov.get("neighbors", []):
-            if n_id in visited:
-                continue
-            visited.add(n_id)
-            
-            n_prov = id_to_province.get(n_id)
-            if not n_prov:
-                continue
-            
-            # Skip water tiles
-            if is_water_province(n_prov):
-                continue
-                
-            next_dist = dist + 1
-            
-            # Check if this tile qualifies as a rebellion spread target
-            if (n_id != origin_id 
-                and core_nation in n_prov.get("cores", []) 
-                and n_prov.get("owner") == current_owner
-                and not n_prov.get("units", [])):
-                candidates.append(n_prov)
-            
-            if next_dist < max_distance:
-                queue.append((n_id, next_dist))
-    
-    random.shuffle(candidates)
-    return candidates
-
-
-def generate_rebellion_name(cores_on_tile, nation_data):
-    """Generates a thematic rebellion name from core adjectives and a random term.
-    Returns (rebel_id, rebel_display_name)."""
-    
-    # Build combined adjective from all cores on the tile
-    adjectives = []
-    for core in cores_on_tile:
-        core_data = nation_data.get(core, {})
-        if core_data.get("is_rebellion", False):
-            continue
-            
-        adj = core_data.get("adjective", "")
-        if not adj:
-            # Fallback: try loading from disk
-            from data.io import country_io
-            disk_data = country_io.get_country_stats(core)
-            adj = disk_data.get("adjective", core)
-        if adj:
-            adjectives.append(adj)
-    
-    combined_adj = "-".join(adjectives) if adjectives else "Unknown"
-    
-    # Pick a random term
-    term = random.choice(c.REBELLION_TERMS)
-    
-    base_name = f"{combined_adj} {term}"
-    
-    # Check for name collisions — only add number if needed, starting at 2
-    existing_names = {d.get("name", "") for d in nation_data.values() if isinstance(d, dict)}
-    
-    if base_name not in existing_names:
-        final_name = base_name
-    else:
-        suffix = 2
-        while f"{base_name} {suffix}" in existing_names:
-            suffix += 1
-        final_name = f"{base_name} {suffix}"
-    
-    # Generate a safe ID (lowercase)
-    rebel_id = final_name.lower()
-    # Ensure ID uniqueness too
-    if rebel_id in nation_data:
-        suffix = 2
-        while f"{rebel_id} {suffix}" in nation_data:
-            suffix += 1
-        rebel_id = f"{rebel_id} {suffix}"
-    
-    return rebel_id, final_name
-
-
-def _modify_resources(nation_data_block, costs_dict, is_refund=False):
-    """Unified helper to add or subtract resources from a nation."""
-    modifier = 1 if is_refund else -1
-    for res in c.ECON_RESOURCE_KEYS:
-        new_val = nation_data_block.get(res, 0) + (costs_dict.get(f"cost_{res}", 0) * modifier)
-        nation_data_block[res] = max(0, new_val) if not is_refund else new_val
-
-
-def refund_resources(nation_data_block, costs_dict): _modify_resources(nation_data_block, costs_dict, is_refund=True)
-
-
-def deduct_resources(nation_data_block, costs_dict): _modify_resources(nation_data_block, costs_dict, is_refund=False)
-
-
-def refund_queue_item(nation_data_block, item):
-    """Refunds what one cancelled coring order paid."""
-    refund_resources(nation_data_block, item.get("refund", {}))
-
-
-def can_afford(nation_data_block, costs_dict):
-    """Returns True if the nation has enough resources to cover the costs."""
-    return all(nation_data_block.get(res, 0) >= costs_dict.get(f"cost_{res}", 0) for res in c.ECON_RESOURCE_KEYS)
 
 
 def get_conscription_damage_bonus(country_data):

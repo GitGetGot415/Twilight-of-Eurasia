@@ -533,7 +533,7 @@ class MapFolder:
         color = (province_id & 255, (province_id >> 8) & 255, province_id >> 16)
         key = str(color)
         record = {"id": province_id, "terrain": like["terrain"], "is_coastal": False, "center": like["center"],
-                  "neighbors": [], "owner": like["owner"], "units": [], "building_queue": [],
+                  "neighbors": [], "owner": like["owner"], "units": [],
                   "orders": [], "buildings": [], "cores": list(like["cores"]),
                   "map_color": color}
         if like.get("state"):

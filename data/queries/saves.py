@@ -70,7 +70,6 @@ def build_saved_province_data(data):
         "cores": data.get("cores", []),
         "is_coastal": data.get("is_coastal", False),
         "units": data.get("units", []),
-        "building_queue": data.get("building_queue", []),
         "orders": data.get("orders", []),
         "buildings": data.get("buildings", []),
     }

@@ -28,7 +28,7 @@ def get_country_stats(name):
 
     The fallback is DEFAULT_NATION_COLOR rather than a grey of its own: this is
     the disk-side counterpart of nation_colors_from, and the two used to hand
-    back different shades for the same missing nation, so a rebellion colored
+    back different shades for the same missing nation, so a nation colored
     from here came out visibly darker than the same nation everywhere else.
     """
     data = load_all_country_data()

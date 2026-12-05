@@ -23,11 +23,6 @@ def project_text(project, context):
     return f"{_short_name(project['building'], False)} {percent}%"
 
 
-def administration_text(order):
-    """A coring order as "<name> (Nt)"."""
-    return f"{_short_name(order['item_name'], False)} ({order['turns_remaining']}t)"
-
-
 def deployment_text(item):
     """A unit in training as "<short name> (Nd)"."""
     return f"{_short_name(item['unit'], True)} ({item['days_left']}d)"
@@ -35,13 +30,12 @@ def deployment_text(item):
 
 def selection_queues(provinces, map_screen):
     """(projects, training) as short texts for the visible tiles of a selection:
-    construction and coring, then units in training. None when fog hides it all."""
+    construction, then units in training. None when fog hides it all."""
     visible_by_owner = defaultdict(set)
     b_queue, u_queue = [], []
     for province in provinces:
         if queries.is_province_visible(map_screen, province["id"]):
             visible_by_owner[province.get("owner")].add(province["id"])
-            b_queue.extend(administration_text(order) for order in province.get("building_queue", []))
     if not visible_by_owner:
         return None
     for owner, visible_ids in visible_by_owner.items():

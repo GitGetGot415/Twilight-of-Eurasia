@@ -7,8 +7,6 @@
         "force_time_appropriate_research": false,
         "unit_disabled": [],
         "building_disabled": [],
-        "administrative_turn_overrides": {},
-        "administrative_disabled": [],
         "conversion_turn_overrides": {},
         "damage_at_zero_health": 0.0,
         "fog_of_war_strength": "normal",

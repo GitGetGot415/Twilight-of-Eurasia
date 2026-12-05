@@ -4,7 +4,6 @@ The selected state's name and owner flag sit at the top, then compact rows for
 its victory points and cores, battles and queues. A footer shows the province
 under the cursor while it is in the state, or else the clicked one.
 """
-from collections import Counter
 from dataclasses import dataclass, field
 from functools import lru_cache
 
@@ -17,7 +16,6 @@ from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
 from ui.widgets.text_utils import fit_text
-from map_logic.actions import production_actions
 from map_logic.system32 import combat_rules
 from screens.game import recruit_ui
 
@@ -32,8 +30,6 @@ HEADER_H = 40
 HEADER_FLAG_SIZE = (36, 24)
 ROW_H = 22
 ICON_H = 16
-ADMIN_BUTTON_SIZE = (155, 28)
-ADMIN_BUTTON_GAP = 6
 MAX_BATTLES = 3
 MAX_QUEUE_ROWS = 3
 FOOTER_H = 44
@@ -57,7 +53,6 @@ class _StatePanel:
     blits: list
     owner_rect: pygame.Rect | None
     battles: list
-    administration: dict
     footers: dict = field(default_factory=dict)
 
 
@@ -138,10 +133,9 @@ def prepare_province_sidebar(map_screen, province):
     battles = _battles(map_screen, provinces)
     queues = recruit_ui.selection_queues(provinces, map_screen)
     queue_rows = min(MAX_QUEUE_ROWS, max(map(len, queues))) if queues else 0
-    administration = _administration_options(map_screen, province, provinces)
 
     state = province.get("state")
-    height = (HEADER_H + (ROW_H if state else 0) + (ADMIN_BUTTON_SIZE[1] + 6 if administration else 0)
+    height = (HEADER_H + (ROW_H if state else 0)
               + ROW_H * (min(MAX_BATTLES, len(battles)) + queue_rows) + 6 + FOOTER_H + PAD)
     rect = pygame.Rect(0, c.SCREEN_HEIGHT - height, dock.WIDTH, height)
     blits = _Blits()
@@ -178,13 +172,6 @@ def prepare_province_sidebar(map_screen, province):
             row_x = _row_flag(blits, core, nation_data, row_x, y)
         y += ROW_H
 
-    if administration:
-        button_x = x
-        for option in administration.values():
-            option[0].topleft = (button_x, y + 3)
-            button_x = option[0].right + ADMIN_BUTTON_GAP
-        y += ADMIN_BUTTON_SIZE[1] + 6
-
     # --- Battles: [flags] 5 v 3 [flags], one per row ---
     battle_rows = []
     for index, (tile, battle) in enumerate(battles[:MAX_BATTLES]):
@@ -215,58 +202,9 @@ def prepare_province_sidebar(map_screen, province):
                 _row_text(blits, item, text_x, row_y, QUEUE_TEXT_COLOR, column_x + column_w - 4 - text_x)
         y += queue_rows * ROW_H
 
-    presentation = _StatePanel(province, provinces, rect, blits, owner_rect, battle_rows, administration)
+    presentation = _StatePanel(province, provinces, rect, blits, owner_rect, battle_rows)
     map_screen._province_sidebar = presentation
     return presentation
-
-
-def _administration_options(map_screen, anchor, provinces):
-    owner = map_screen.session.player_country
-    if owner == "Spectator":
-        owner = anchor.get("owner")
-    world = map_screen.world
-    if not queries.is_playable(owner, world.nation_data) or not production_actions.production_permission(map_screen, owner):
-        return {}
-
-    owned = [tile for tile in provinces if tile.get("owner") == owner and not queries.is_water_province(tile)]
-    candidates = (
-        ("CORE", "Core Territory", "Cancel Coring", "purple", lambda tile: not queries.has_core(owner, tile)),
-        ("REMOVE_CORE", "Remove Cores", "Cancel Core Removal", "red",
-         lambda tile: any(core != owner for core in tile.get("cores", []))),
-    )
-    options = {}
-    for order_type, label, cancel_label, color, applicable in candidates:
-        targets = [(tile, index) for tile in owned for index, item in enumerate(tile.get("building_queue", []))
-                   if item.get("order_type") == order_type]
-        if targets:
-            # Cancel from the end so removing a queue entry preserves earlier indices.
-            targets.reverse()
-            label, color, enabled = cancel_label, "red", True
-            message = f"Cancel and refund {len(targets)} queued."
-        else:
-            if not queries.is_administrative_action_enabled(order_type, world.scenario_settings):
-                continue
-            eligible = [tile for tile in owned if applicable(tile)]
-            if not eligible:
-                continue
-            costs = Counter()
-            message = ""
-            for tile in eligible:
-                try:
-                    order = production_actions.administrative_order(map_screen, owner, tile, order_type)
-                except ValueError as error:
-                    message = str(error)
-                    continue
-                costs.update(order["refund"])
-                targets.append((tile, None))
-            enabled = bool(targets) and queries.can_afford(world.nation_data[owner], costs)
-            if targets:
-                cost = queries.format_number(costs.get("cost_manpower", 0))
-                message = f"{len(targets)}/{len(eligible)} eligible · {cost} manpower · {order['turns_remaining']} turns"
-                if not enabled:
-                    message = f"Requires {cost} manpower."
-        options[order_type] = (pygame.Rect((0, 0), ADMIN_BUTTON_SIZE), label, color, enabled, message, targets)
-    return options
 
 
 def selected_sidebar(map_screen):

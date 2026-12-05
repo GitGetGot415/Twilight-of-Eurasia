@@ -253,8 +253,7 @@ def get_condensed_building_name(building_name):
     """Shortens a building name via CONDENSED_BUILDING_NAME_WORDS for the same
     space-constrained displays as get_condensed_unit_name. e.g. 'Military
     Factory' -> 'Mil Fac'.
-    Names with no recognized words (e.g. "Core Territory") pass through
-    unchanged. Everywhere else should keep showing the full name."""
+    Names with no recognized words pass through unchanged. Everywhere else should keep showing the full name."""
     return _condense_words(building_name, CONDENSED_BUILDING_NAME_WORDS)
 
 

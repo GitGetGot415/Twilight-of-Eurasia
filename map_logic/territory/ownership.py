@@ -46,10 +46,6 @@ def conquer_province(context, province, new_owner, *, refresh_visuals=True, chec
             else:
                 world_state.front_owner_changes.setdefault(province["id"], old_owner)
         
-        # --- BUGFIX: Clear coring progress on capture ---
-        if "building_queue" in province:
-            province["building_queue"] = [q for q in province["building_queue"] if q.get("order_type") != "CORE"]
-        
         # 2. Visual Update
         # A day's background thread repaints the layers once it is done instead
         # (turn_manager); painting a surface the screen is drawing breaks the blit.
@@ -131,7 +127,7 @@ def retire_landless_nation(context, nation, *, force=False):
     force=True permits spectator annexation to end a faction-backed exile.
 
     Two jobs used to be one, behind a gate that only opened for a puppet the
-    player had created or a rebellion put down mid-war. Everything else -- an
+    player had created. Everything else -- an
     ordinary conquest, or annexing a puppet the scenario shipped with -- left a
     landless nation sitting on its faction's roster forever: saves/Tannu Tuva
     Gone but not forgotten had three of them, only one of which was a puppet.
@@ -195,12 +191,8 @@ def retire_landless_nation(context, nation, *, force=False):
     if borders is not None:
         borders.pop(nation, None)
 
-    # --- Only for a puppet the player created, or a rebellion put down while
-    # the war was still running: erase the cores and the nation with them. ---
-    should_delete = bool(data.get("is_created_integrated_puppet", False))
-    if data.get("is_rebellion", False) and data.get("at_war_with", []):
-        should_delete = True
-    if not should_delete:
+    # --- Only for a puppet the player created: erase the cores and the nation with them. ---
+    if not data.get("is_created_integrated_puppet", False):
         return
 
     for p in world_state.map_data.values():

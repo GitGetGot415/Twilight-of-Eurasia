@@ -1,5 +1,5 @@
 """The AI's economy, once a turn for each AI nation: construction, production
-lines, deployments, coring, and standing down militia at peace.
+lines, deployments, and standing down militia at peace.
 
 Construction keeps every available civilian factory busy. At war it builds
 military factories; at peace it builds civilian factories while they are less
@@ -54,7 +54,6 @@ def process_ai_economy_decisions(context, *, countries=None):
         _deploy(context, ai_name, data, my_provs, unit_library, at_war)
         _set_conscription(data, my_provs, at_war)
         _disband_peacetime_militia(context, ai_name, my_provs, at_war)
-        _apply_coring_priority(context, ai_name, data, my_provs)
 
 
 def _is_frontline(context, ai_name, prov):
@@ -276,23 +275,3 @@ def _disband_peacetime_militia(context, ai_name, my_provs, at_war):
                     and u.get("order", {}).get("type") != "DISBAND"):
                 unit_actions.apply_action(context, ai_name, prov, u, {"type": "DISBAND"}, authority="ai")
 
-
-# --- Coring ---
-
-def _apply_coring_priority(context, ai_name, data, my_provs):
-    """Spends surplus manpower coring the best uncored province, factories first."""
-    world_state = world_for(context)
-    if (not queries.is_administrative_action_enabled("CORE", world_state.scenario_settings)
-            or data.get("manpower", 0) <= ai_tuning.AI_SURPLUS_MANPOWER_FOR_CORING):
-        return
-    has_any_core = queries.nation_has_any_core(ai_name, world_state.map_data)
-    valid_uncored = [p for p in my_provs if ai_name not in p.get("cores", [])
-                     and not any(q.get("order_type") == "CORE" for q in p.get("building_queue", []))
-                     and queries.province_can_be_cored(ai_name, p, world_state.id_to_province, has_any_core)]
-    if not valid_uncored:
-        return
-    valid_uncored.sort(key=lambda p: (queries.has_factory(p), p.get("is_coastal", False)), reverse=True)
-    try:
-        production_actions.submit_administration(context, ai_name, valid_uncored[0], "CORE", authority="ai")
-    except ValueError:
-        pass

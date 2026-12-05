@@ -96,7 +96,7 @@ def toggle_scenario_flag(scenario_settings, flag_name, default=False):
 EDITOR_CATEGORY_SETTINGS = {
     "units": ("unit_disabled",),
     "buildings": ("building_disabled",),
-    "other": ("administrative_turn_overrides", "administrative_disabled", "conversion_turn_overrides"),
+    "other": ("conversion_turn_overrides",),
 }
 
 #: The Use Defaults setting of each category. On, the category uses the map's defaults.

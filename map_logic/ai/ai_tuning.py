@@ -88,8 +88,6 @@ AI_NAVAL_SPEND_SHARE = 0.2
 
 AI_MIN_COAST_FOR_NAVY = 8 # Tiles needed to justify building a navy
 
-AI_SURPLUS_MANPOWER_FOR_CORING = 2000 # Manpower above this triggers AI to prioritize coring uncored provinces
-
 # ==========================================
 # AI ECONOMY (map_logic/ai/ai_construction.py)
 # ==========================================

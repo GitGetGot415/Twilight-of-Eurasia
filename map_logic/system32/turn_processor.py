@@ -6,7 +6,6 @@ from map_logic.ai import (ai_armies, ai_research, ai_construction, ai_diplomacy,
 from map_logic.system32 import (
     combat_processor,
     movement_processor,
-    economy_processor,
     industry_processor,
     research_processor,
     hour_processor,
@@ -217,7 +216,7 @@ def snapshot_history(context):
 
 async def _resolve_day(context, new_turn):
     """Phase 2: the date, maintenance, the day's economy, and
-    on a new turn coring and research (no map refreshes). Movement and
+    on a new turn research (no map refreshes). Movement and
     battles run hourly (run_hour).
 
     Yields with `await asyncio.sleep(0)` between the major sub-phases -- see
@@ -247,9 +246,6 @@ async def _resolve_day(context, new_turn):
 
     # Construction, production and deployments, so new units can defend
     industry_processor.process_day(context)
-    if new_turn:
-        print("[SYSTEM] Processing Coring Orders...")
-        economy_processor.process_queues(context)
     await asyncio.sleep(0)
 
     combat_processor.check_for_post_combat_captures(context)

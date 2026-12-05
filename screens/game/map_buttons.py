@@ -17,14 +17,13 @@ import pygame
 import data.constants as c
 from data import queries
 from map_logic import focus_trees
-from map_logic.actions import production_actions
 from map_logic.diplomacy import actions as diplomacy_actions
 from map_logic.system32 import turn_manager
 from screens.game import country_summary, spectator_controls
 from screens.setup import player_setup
 from ui.bars import flag_renderer, top_bar_text, ui_bars
 from ui.information import tooltip
-from ui.panels import dock, sidebar_info
+from ui.panels import dock
 from ui.widgets import ui_elements
 from ui.widgets.text_utils import wrap_text
 from ui.widgets.ui_elements import Button, Slider
@@ -322,16 +321,9 @@ def _add_country_action_button(map_screen, attr, row, color, label, action, **ap
 
 
 def _build_dock_buttons(map_screen):
-    """The docked panel's close button, and the buttons of each tab."""
+    """The docked panel's close button, and the Country tab's buttons."""
     map_screen.btn_close_info = Button(dock.CLOSE_X, dock.TAB_Y, dock.CLOSE_SIZE, "red", "X",
                                        map_screen.deselect_province, font_preset="normal", sound_kind="back")
-
-    map_screen.province_admin_buttons = {
-        order_type: Button(0, 0, sidebar_info.ADMIN_BUTTON_SIZE, "grey", "",
-                           lambda key=order_type: change_province_administration(map_screen, key),
-                           font_preset="small")
-        for order_type in queries.ADMINISTRATIVE_ACTIONS
-    }
 
     # Country tab: the foreign set, one button per row of FOREIGN_ROWS.
     map_screen.ai_response_images = _load_ai_response_images()
@@ -447,7 +439,6 @@ def render_buttons(map_screen):
         map_screen.btn_speed_down, map_screen.btn_clock,
         map_screen.btn_speed_up, map_screen.btn_system_menu,
         map_screen.btn_close_info,
-        *map_screen.province_admin_buttons.values(),
         *map_screen.country_action_buttons,
         map_screen.btn_interesting_countries, map_screen.btn_random_country,
         map_screen.btn_back_to_menu, map_screen.btn_spectator,
@@ -618,11 +609,10 @@ def draw_hud_over_map(map_screen, surface):
 def draw_hud_button_tooltip(map_screen, surface, buttons=None):
     position = pygame.mouse.get_pos()
     if buttons is None:
-        buttons = (*hud_row_buttons(map_screen), *map_screen.map_mode_buttons,
-                   *map_screen.province_admin_buttons.values())
+        buttons = (*hud_row_buttons(map_screen), *map_screen.map_mode_buttons)
     for button in buttons:
         if button.visible and button.rect.collidepoint(position):
-            label = map_screen.small_font.render(getattr(button, "hover_hint", button.text), True, (255, 255, 255))
+            label = map_screen.small_font.render(button.text, True, (255, 255, 255))
             tooltip.draw_text_tooltip(surface, (label,), position)
             return
 
@@ -843,43 +833,6 @@ def _update_foreign_country_buttons(map_screen, owner):
         shown += 1
 
 
-def change_province_administration(map_screen, order_type):
-    session = map_screen.session
-    if (session.world_busy or session.ai_is_thinking
-            or session.is_refreshing or session.is_saving or session.viewing_ai_moves):
-        return
-    sidebar = sidebar_info.selected_sidebar(map_screen)
-    option = sidebar.administration.get(order_type) if sidebar else None
-    if option is None or not option[3]:
-        return
-    targets = option[-1]
-    cancelling = targets[0][1] is not None
-    try:
-        for province, queued in targets:
-            owner = province["owner"]
-            if cancelling:
-                production_actions.cancel_administration(map_screen, owner, province, queued)
-            else:
-                production_actions.submit_administration(map_screen, owner, province, order_type)
-        message = f"Cancelled & refunded ({len(targets)})" if cancelling else f"Queued ({len(targets)})"
-    except ValueError as error:
-        message = str(error)
-    map_screen.invalidate_map_presentation_cache()
-    map_screen.show_feedback(message)
-    update_button_states(map_screen)
-
-
-def _update_province_tab(map_screen):
-    sidebar = sidebar_info.selected_sidebar(map_screen)
-    if sidebar is None:
-        return
-    for order_type, (rect, label, color, enabled, hint, _targets) in sidebar.administration.items():
-        button = map_screen.province_admin_buttons[order_type]
-        button.rect.topleft = rect.topleft
-        button.apply_state(visible=True, enabled=enabled, text=label, color=color)
-        button.hover_hint = hint
-
-
 def _update_dock_buttons(map_screen):
     """The docked panel's close button and the buttons of the tab showing."""
     if not dock.is_open(map_screen):
@@ -891,7 +844,6 @@ def _update_dock_buttons(map_screen):
     map_screen.btn_close_info.rect.topright = (panel.right - dock.PAD, panel.top + 6)
 
     if tab == "PROVINCE":
-        _update_province_tab(map_screen)
         return
     if country is not None and country != map_screen.session.player_country:
         country_summary.prepare_foreign_summary(map_screen, country)

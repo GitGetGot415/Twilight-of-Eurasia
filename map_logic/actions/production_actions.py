@@ -1,11 +1,8 @@
-"""Check and apply changes to construction, production lines, deployments and coring orders."""
+"""Check and apply changes to construction, production lines and deployments."""
 
 import data.constants as c
 from data import queries
 from data.state_access import world_for, session_for
-
-
-COST_KEYS = tuple(f"cost_{resource}" for resource in c.ECON_RESOURCE_KEYS)
 
 
 def production_permission(context, country_id, *, authority="player"):
@@ -116,60 +113,6 @@ def refund_deployment(context, country, item):
     stockpile[item["unit"]] = stockpile.get(item["unit"], 0) + 1
     stats = queries.get_unit_library(context).get(item["unit"], {})
     country["manpower"] = country.get("manpower", 0) + stats.get("cost_manpower", 0)
-
-
-# --- Coring orders (each province's building queue) ---
-
-def administrative_order(context, country_id, province, order_type):
-    """The coring order this country can place here now, without placing it."""
-    world = world_for(context)
-    if province.get("owner") != country_id or country_id not in world.nation_data:
-        raise ValueError("Players may only change queues in their own provinces.")
-    if order_type not in queries.ADMINISTRATIVE_ACTIONS:
-        raise ValueError("Invalid administrative order.")
-    if not queries.is_administrative_action_enabled(order_type, world.scenario_settings):
-        raise ValueError("That administrative action is disabled.")
-    can_reach = queries.province_can_be_cored(country_id, province, world.id_to_province,
-                                              queries.nation_has_any_core(country_id, world.map_data))
-    if order_type == "CORE":
-        if country_id in province.get("cores", []):
-            raise ValueError("That territory is already cored.")
-        if not can_reach:
-            raise ValueError("That territory must touch the coast or one of your cores.")
-        cost = queries.get_core_cost(country_id, world.map_data, world.scenario_settings, world.nation_data)
-    else:
-        if not any(core != country_id for core in province.get("cores", [])):
-            raise ValueError("That territory has no foreign cores to remove.")
-        if not queries.province_has_garrison(country_id, province):
-            raise ValueError("Removing cores requires your units in that territory.")
-        if not can_reach:
-            raise ValueError("That territory must touch the coast or one of your cores.")
-        cost = queries.get_remove_core_cost(country_id, world.map_data, world.scenario_settings, world.nation_data)
-    if any(item.get("order_type") == order_type for item in province.get("building_queue", [])):
-        raise ValueError("That order is already queued here.")
-    return {"order_type": order_type, "item_name": queries.ADMINISTRATIVE_ACTIONS[order_type][0],
-            "turns_remaining": max(1, cost["time"]), "group": "administration",
-            "refund": {key: cost.get(key, 0) for key in COST_KEYS}}
-
-
-def submit_administration(context, country_id, province, order_type, *, authority="player"):
-    """Pays for a coring order and queues it in the province."""
-    country = _country(context, country_id, authority)
-    order = administrative_order(context, country_id, province, order_type)
-    if not queries.can_afford(country, order["refund"]):
-        raise ValueError("Not enough manpower!")
-    queries.deduct_resources(country, order["refund"])
-    province.setdefault("building_queue", []).append(order)
-    return order
-
-
-def cancel_administration(context, country_id, province, index, *, authority="player"):
-    country = _country(context, country_id, authority)
-    if province.get("owner") != country_id:
-        raise ValueError("Players may only change queues in their own provinces.")
-    queue = province.get("building_queue", [])
-    _entry(queue, index)
-    queries.refund_queue_item(country, queue.pop(index))
 
 
 # --- Scenario rewards ---

@@ -57,13 +57,6 @@ REINFORCE_PER_DAY = 0.1
 # if the days per turn is set to default then it uses the scenario default
 DEFAULT_DAYS_PER_TURN = get_starting_value("game_setup", "base_days_per_turn")
 
-CORE_BASE_COST_MANPOWER = 1000
-CORE_SCALING_COST_MANPOWER = 500
-
-CORE_CONSTRUCTION_TURNS = 24
-
-REMOVE_CORE_TURNS = 2
-
 # Show the sky checkerboard's reflection on the ocean. The pattern follows
 # the map camera's position, zoom, and tilt. Disabled by default.
 CHECKERBOARD_WATER = get_starting_value("settings_config.json", "checkerboard_water")
@@ -490,13 +483,6 @@ TRUCK_CONVERT_TURNS = 2
 # The editor and shared rules use the same inclusive timing limits.
 MIN_CONVERSION_TURNS = 1
 MAX_CONVERSION_TURNS = 9
-# Scenario limits for the administrative timers. The coring minimum leaves a
-# fully authoritarian country, which cores POLITICS_AXIS_EFFECTS' 10 turns
-# faster, at 2 turns or more.
-MIN_CORE_CONSTRUCTION_TURNS = 12
-MAX_CORE_CONSTRUCTION_TURNS = 24
-MIN_REMOVE_CORE_TURNS = 1
-MAX_REMOVE_CORE_TURNS = 9
 
 # Orders that span more than one turn and are therefore a standing commitment,
 # not a plan to be re-derived. The AI wipes its units' orders every turn so it
@@ -582,27 +568,6 @@ REL_MOD_PUPPET_OF = 20   # our view of the nation that puppeted us
 REL_MOD_PER_DISPUTE = -5
 REL_MOD_MAX_DISPUTE_PENALTY = -50
 
-REL_MOD_REMOVE_CORE = -30
-REL_MOD_MAX_REMOVE_CORE_PENALTY = -150
-
-
-# ==========================================
-# REBELLION SETTINGS
-# ==========================================
-
-REBELLION_MIN_MILITIA = 4
-REBELLION_MAX_MILITIA = 8
-REBELLION_SECONDARY_MILITIA = 2
-REBELLION_TERTIARY_MILITIA = 1
-REBELLION_MAX_SPREAD_DISTANCE = 3
-
-REBELLION_TERMS = [
-    "Rebellion", "Uprising", "Revolt", "Unrest", "Riot",
-    "Radicals", "Dissenters", "Revolutionaries", "Insurrection",
-    "Mutiny", "Insurgency", "Resistance", "Liberation Front",
-    "Movement", "Defiance", "Sedition", "Agitation",
-    "Partisans", "Guerrillas", "Separatists", "Outcry",
-]
 
 # ==========================================
 # FILE PATHS
