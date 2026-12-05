@@ -77,7 +77,6 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         self._selected_display_records = []
         self._selected_display_ids = frozenset()
         self._army = None
-        self._army_order_buttons = {}
         self._row_menu_rect = None
         self._row_menu_buttons = []
         self._panel_right_pressed = False
@@ -512,7 +511,6 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         focused = army_panel.focused_army((army,), self._selected_display_ids) if army else None
         can_manage = not self.read_only and map_screen.can_select_map_units()
         army_panel.active_order_editor(map_screen, self, focused)
-        self._army_order_buttons = {}
         self._general_name = ""
         self._type_counts = []
         self._type_tooltip = None
@@ -589,16 +587,6 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         if len(player_units) > 1:
             x += TOOL_GAP
             self._add_batch_commands(command, can_manage)
-
-        if focused is not None:
-            x += TOOL_GAP
-            for key, label, enabled in army_panel.order_options(map_screen, focused):
-                button = command(
-                    army_panel.ORDER_ICONS[key], label,
-                    lambda kind=key: army_panel.activate_order(map_screen, focused, kind, self),
-                    enabled=can_manage and enabled and self.battle_screen is None,
-                    danger=key == "clear_orders")
-                self._army_order_buttons[key] = button
 
         return y + COMMAND_HEIGHT
 
@@ -911,10 +899,6 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
             self.battle_screen.draw_embedded(surface)
 
     def draw_live(self, surface):
-        editor = self.map_screen.army_order_editor
-        for key, button in self._army_order_buttons.items():
-            button.is_selected = (editor is not None and editor.workspace is self
-                                  and editor.army_id == self._army["id"] and editor.kind == key)
         super().draw_live(surface)
         if self._row_menu_rect is not None:
             ui_elements.draw_hud_frame(surface, self._row_menu_rect)

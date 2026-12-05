@@ -691,7 +691,7 @@ def focused_army(armies, selected_ids):
 
 
 def order_options(map_screen, army):
-    """Options shared by the map strip and Orders header."""
+    """Available orders for the selected army."""
     inactive = army.get("front") and not army.get("front_edges")
     front_label = "Redraw frontline" if inactive else "Frontline"
     branches = queries.army_roster_domains(army, map_screen.army_unit_domains)
@@ -1002,7 +1002,7 @@ def _hit_areas(map_screen, orders_screen=None):
     bar, armies = _layout(map_screen, show_create=show_create, orders_screen=orders_screen)
     if not armies and not show_create:
         return []
-    if orders_screen is not None or focused_army(armies, _selected_ids(map_screen)) is None:
+    if focused_army(armies, _selected_ids(map_screen)) is None:
         return [bar]
     return [bar, _strip_rect(bar)]
 
@@ -1118,9 +1118,9 @@ def handle_event(map_screen, event, orders_screen=None):
         return True
     if event.type != pygame.MOUSEBUTTONDOWN:
         return False
-    over_strip = orders_screen is None and army is not None and _strip_rect(bar).collidepoint(event.pos)
+    over_strip = army is not None and _strip_rect(bar).collidepoint(event.pos)
     if event.button == 3:
-        if orders_screen is None or not bar.collidepoint(event.pos):
+        if orders_screen is None or not (over_strip or bar.collidepoint(event.pos)):
             return False
         map_screen._army_bar_right_click_active = True
         target = _assignment_target_at(map_screen, event.pos, bar, armies, orders_screen)
@@ -1134,7 +1134,7 @@ def handle_event(map_screen, event, orders_screen=None):
         buttons = _order_buttons(map_screen, bar, army)
         for key, _label, rect, enabled in buttons:
             if rect.collidepoint(event.pos) and enabled:
-                activate_order(map_screen, army, key)
+                activate_order(map_screen, army, key, orders_screen)
                 break
         return True
     if not bar.collidepoint(event.pos):
@@ -1312,7 +1312,7 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
         handle_x = track.x + int((track.width - handle_w) * scroll.value / scroll.limit)
         ui_elements.draw_slider(surface, track, pygame.Rect(handle_x, track.y, handle_w, track.height))
     army = focused_army(armies, selected_ids)
-    if orders_screen is None and army is not None:
+    if army is not None:
         editor = active_order_editor(map_screen, orders_screen, army)
         buttons = _order_buttons(map_screen, bar, army)
         hover_lines = _draw_order_strip(surface, _strip_rect(bar), buttons, editor, position) or hover_lines
