@@ -533,7 +533,7 @@ class ScenarioPanel(ttk.Frame):
         self.columnconfigure(1, weight=1)
         self.day = ttk.Spinbox(self, from_=1, to=DAYS_PER_MONTH, width=6)
         self.month = ttk.Spinbox(self, from_=1, to=12, width=6)
-        self.year = ttk.Spinbox(self, from_=c.START_YEAR, to=c.END_YEAR, width=8)
+        self.year = ttk.Entry(self, width=8)
         self.author = ttk.Entry(self)
         for row, (label, widget) in enumerate((("Start day", self.day), ("Start month", self.month),
                                                ("Start year", self.year), ("Author", self.author))):
@@ -580,8 +580,10 @@ class ScenarioPanel(ttk.Frame):
     def load_form(self):
         meta = self.app.world.meta
         date = meta["date"]
-        for spinbox, value in ((self.day, date["day"]), (self.month, date["month"] + 1), (self.year, date["year"])):
-            spinbox.set(value)
+        self.day.set(date["day"])
+        self.month.set(date["month"] + 1)
+        self.year.delete(0, "end")
+        self.year.insert(0, date["year"])
         metadata = self._metadata()
         self.author.delete(0, "end")
         self.author.insert(0, metadata.get("author", ""))

@@ -260,9 +260,11 @@ def get_time_appropriate_research(start_year, *, context=None):
     struct = queries.get_tech_tree(context)
     research = {}
     for tech, entry in struct.items():
-        inclusive = entry.get("category") == "INFANTRY" or start_year == c.START_YEAR
+        inclusive = (tech in c.DATED_UNIT_RESEARCH_TRACKS
+                     or entry.get("category") == "INFANTRY"
+                     or start_year == c.START_YEAR)
         level = sum(year < start_year or (inclusive and year == start_year) for year in entry["years"])
-        if tech in ("infantry_type", "militia"):
+        if tech == "infantry_type":
             level = max(1, level)
         research[tech] = level
     return research

@@ -30,11 +30,9 @@ FAST_HOURS_MS = 8
 
 
 def can_run(context):
-    """The clock needs a playing country (or a spectator) and a campaign that has not ended."""
+    """The clock runs once a player or spectator has entered the map."""
     session_state = session_for(context)
-    return (not session_state.selection_mode
-            and session_state.player_country not in ("None", "Editor")
-            and not world_for(context).time_manager.campaign_ended)
+    return not session_state.selection_mode and session_state.player_country not in ("None", "Editor")
 
 
 def toggle_pause(context):
@@ -127,5 +125,3 @@ def _finish_day(context):
         return
     context.invalidate_map_presentation_cache()
     context.refresh_country_labels()
-    if world_for(context).time_manager.campaign_ended:
-        session_state.clock_paused = True

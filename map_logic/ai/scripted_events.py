@@ -249,7 +249,7 @@ def _give_territory(run, nation, _data, act):
 def _spawn_unit(run, nation, _data, act):
     library = queries.get_unit_library(run.context)
     unit_type = act.get("unit_type") or queries.get_unit_for_family_year(
-        library, "Infantry Type", c.DEFAULT_EQUIPMENT_YEAR, context=run.context)
+        library, "Infantry Type", c.START_YEAR, context=run.context)
     for target, province in _target_provinces(run, act):
         if act.get("ai_generate", False) and province.get("owner") != nation:
             continue

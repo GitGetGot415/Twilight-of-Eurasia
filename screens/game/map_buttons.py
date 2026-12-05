@@ -647,12 +647,10 @@ def _update_clock_buttons(map_screen, is_thinking):
     session = map_screen.session
     for button in (map_screen.btn_speed_down, map_screen.btn_clock, map_screen.btn_speed_up):
         button.visible = not is_thinking
-    ended = map_screen.world.time_manager.campaign_ended
-    map_screen.btn_speed_down.disabled = ended or session.clock_speed <= turn_manager.SPEEDS[0]
-    map_screen.btn_speed_up.disabled = ended or session.clock_speed >= turn_manager.SPEEDS[-1]
-    map_screen.btn_clock.disabled = ended
-    map_screen.btn_clock.is_selected = session.clock_paused and not ended
-    map_screen.btn_clock.text = "▶" if session.clock_paused or ended else "Ⅱ"
+    map_screen.btn_speed_down.disabled = session.clock_speed <= turn_manager.SPEEDS[0]
+    map_screen.btn_speed_up.disabled = session.clock_speed >= turn_manager.SPEEDS[-1]
+    map_screen.btn_clock.is_selected = session.clock_paused
+    map_screen.btn_clock.text = "▶" if session.clock_paused else "Ⅱ"
 
 
 def _alert_state(map_screen):

@@ -230,10 +230,9 @@ def evaluate(names, unit_library, ctx):
         # into more zero-defense bodies reduces incoming damage by nothing at
         # all. This term used to be flat, on the reasoning that dividing damage
         # across more defenders helps whatever the body is made of; the combat
-        # model says otherwise, and the flat version is why a nation with cheap
-        # manpower would fill its queues with militia. Scaled by health it would
-        # count health twice, since durability above already has it; scaled by
-        # what a body soaks, it does the one thing it should.
+        # model says otherwise, and the flat version overvalued cheap units.
+        # Scaling by health would count it twice, since durability already has it.
+        # Scale by the damage each body absorbs.
         soak_share = min(defense, share) / share if share > 0 else 0.0
         combat = (offense + durability / mean_durability
                   + ai_tuning.AI_W_SOAK * soak_share)
@@ -402,8 +401,8 @@ def threat_profile(world, nation, unit_library, candidates):
     """What this nation is up against: (volley, enemy_defense, enemy_stack).
 
     Measured off the units actually standing on its fronts, so an AI facing
-    heavy armour values armour-piercing attack while one facing militia does
-    not. At peace there is no front to read, so it assumes an opponent fielding
+    heavy armour values armour-piercing attack more than one facing infantry.
+    At peace there is no front to read, so it assumes an opponent fielding
     what it could field itself -- which keeps both terms meaningful instead of
     collapsing to zero and making every unit look immortal and every attack
     look devastating.

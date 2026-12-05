@@ -52,12 +52,11 @@ NODE_ROW_OFFSET_Y = TIMELINE_AXIS_Y - 180
 TIMELINE_TICK_HALF = 10
 TIMELINE_MONTH_TICK_HALF = 5
 TIMELINE_YEAR_LABEL_OFFSET_Y = -40
-TIMELINE_YEAR_PADDING = 5     # Extra years drawn either side of the viewport
+TIMELINE_YEARS = range(1990, 2001)
 RESEARCH_LAYOUT = research_display.get_config()["layout"]
 NODE_ROW_HALF_HEIGHT = RESEARCH_LAYOUT["row_center_offset"]
 
-# Horizontal scrollbar along the bottom of the panel, letting the whole
-# 1990 - 2010 timeline be dragged at once.
+# Horizontal scrollbar along the bottom of the panel.
 HSCROLLBAR_HEIGHT = 16
 HSCROLLBAR_MARGIN_X = 20
 HSCROLLBAR_MARGIN_BOTTOM = 8
@@ -97,15 +96,8 @@ SCROLL_LERP = 0.15
 
 # --- Node row heights (visual layout, deliberately hand-tuned) ---
 
-# Tech families whose display name is "<Class> Type <year>" rather than a
-# roman numeral tier, keyed off the year list in the tech tree.
-YEAR_TIER_TECHS = {
-    "infantry_type": "Infantry Type",
-}
-
 # Tech keys whose display name is fixed and unrelated to their level.
 FIXED_TECH_NAMES = {
-    "civilian_car": "Civilian Car",
     "trucks": "Trucks",
     "armored_personnel_carriers": "Armored Personnel Carriers",
     "infantry_fighting_vehicle": "Infantry Fighting Vehicle",
@@ -416,8 +408,9 @@ class Research_Screen(DockedPanelScreen):
         # --- Timeline Variables ---
         # The timeline pane holds the target offset; scroll_x eases toward it.
         self.scroll_x = 0
-        self.min_scroll_x = self.max_scroll_x = 0
         self.pixels_per_year = RESEARCH_LAYOUT["pixels_per_year"]
+        self.min_scroll_x = (TIMELINE_YEARS[0] - TIMELINE_YEARS[-1]) * self.pixels_per_year
+        self.max_scroll_x = 0
         self.timeline_scroll.content_rect = pygame.Rect(self.panel_rect.x, TIMELINE_TOP, self.panel_rect.width,
                                                         self.panel_rect.bottom - TIMELINE_TOP)
 
@@ -581,8 +574,8 @@ class Research_Screen(DockedPanelScreen):
         """Jumps the timeline target to wherever the scrollbar handle was dragged.
 
         year_to_x's scroll_x convention runs backwards from a left-to-right
-        scrollbar (scroll_x is most positive at the timeline's START_YEAR end
-        and most negative at its END_YEAR end -- see year_to_x), so the
+        scrollbar (scroll_x is most positive at the first year
+        and most negative at the last year -- see year_to_x), so the
         min/max passed to the generic horizontal-scrollbar math are negated
         and swapped to land the handle at the correct end.
         """
@@ -615,13 +608,14 @@ class Research_Screen(DockedPanelScreen):
         if level_name:
             return level_name
         content_name = tech.get("display_name")
+        base_name = tech_key.replace('_', ' ').title()
+        if tech_key in c.DATED_UNIT_RESEARCH_TRACKS:
+            return f"{content_name or base_name} Type {self.tech_year(tech_key, lvl)}"
+
         if content_name:
             if self.tech_tree[tech_key]["max_lvl"] > 1:
                 return f"{content_name} {c.ROMAN_NUMERALS.get(lvl, str(lvl))}"
             return content_name
-
-        if tech_key in YEAR_TIER_TECHS:
-            return f"{YEAR_TIER_TECHS[tech_key]} {self.tech_year(tech_key, lvl)}"
 
         if tech_key in FIXED_TECH_NAMES:
             return FIXED_TECH_NAMES[tech_key]
@@ -629,15 +623,19 @@ class Research_Screen(DockedPanelScreen):
         if tech_key in LEVEL_SUFFIX_TECHS:
             return f"{LEVEL_SUFFIX_TECHS[tech_key]} Lvl {lvl}"
 
-        base_name = tech_key.replace('_', ' ').title()
         return f"{base_name} {c.ROMAN_NUMERALS.get(lvl, str(lvl))}"
 
     def year_to_x(self, year, include_scroll=True):
         """Screen x of a year on the timeline. The node buttons position
         themselves before the scroll offset is applied, hence the flag."""
-        current_year = self.map_screen.world.time_manager.year
-        x = (year - current_year) * self.pixels_per_year + self.panel_rect.centerx
+        x = (year - TIMELINE_YEARS[0]) * self.pixels_per_year + self.panel_rect.centerx
         return x + self.scroll_x if include_scroll else x
+
+    def center_timeline_on_current_year(self):
+        year = self.map_screen.world.time_manager.year
+        self.scroll_x = self.panel_rect.centerx - self.year_to_x(year, include_scroll=False)
+        self.timeline_scroll.value = self.scroll_x
+        self.enforce_scroll_bounds()
 
     def tech_cost(self, tech_key):
         return self.tech_tree.get(tech_key, {}).get("cost", DEFAULT_TECH_COST)
@@ -660,8 +658,6 @@ class Research_Screen(DockedPanelScreen):
         self.unit_library = queries.get_unit_library(map_ref)
         self.current_category = "INFANTRY"
         self.details_screen = None
-        self.scroll_x = 0
-        self.timeline_scroll.value = 0
         # Research_Screen is a singleton built once at boot (see main.py), but the
         # scenario's tech_tree can be pruned (disabled units/buildings) on every
         # map load -- rebuild self.nodes from whatever tech_tree looks like now,
@@ -669,14 +665,12 @@ class Research_Screen(DockedPanelScreen):
         self.setup_nodes()
         if self.current_category not in self.categories:
             self.current_category = self.categories[0]
-        self.enforce_scroll_bounds()
+        self.center_timeline_on_current_year()
         self.refresh_ui()
 
     def set_category(self, cat):
         self.current_category = cat
-        self.scroll_x = 0
-        self.timeline_scroll.value = 0
-        self.enforce_scroll_bounds()
+        self.center_timeline_on_current_year()
         self.refresh_ui()
 
     def _mark_draft_changed(self):
@@ -949,33 +943,24 @@ class Research_Screen(DockedPanelScreen):
         if self.current_category in ["COMPLETED"]:
             return
 
-        current_year = self.map_screen.world.time_manager.year
         axis_y = TIMELINE_AXIS_Y
-
         panel = self.panel_rect
         pygame.draw.line(surface, (150, 150, 150), (panel.left, axis_y), (panel.right, axis_y), 3)
         year_font = fonts.get("heading2")
 
-        half_width = panel.width // 2
-        start_year = int((-self.scroll_x - half_width) / self.pixels_per_year) + current_year - TIMELINE_YEAR_PADDING
-        end_year = int((half_width - self.scroll_x) / self.pixels_per_year) + current_year + TIMELINE_YEAR_PADDING
-
-        # --- Clamp the visual tick marks ---
-        start_year = max(c.START_YEAR, start_year)
-        end_year = min(c.END_YEAR + 1, end_year) # +1 so the actual END_YEAR is drawn
-        # ----------------------------------------
-
-        for year in range(start_year, end_year):
+        for year in TIMELINE_YEARS:
             x = self.year_to_x(year)
-
-            pygame.draw.line(surface, (200, 200, 200), (x, axis_y - TIMELINE_TICK_HALF), (x, axis_y + TIMELINE_TICK_HALF), 2)
-            txt = year_font.render(str(year), True, c.UI_TEXT_LIGHT)
-            surface.blit(txt, (x - txt.get_width()//2, axis_y + TIMELINE_YEAR_LABEL_OFFSET_Y))
-            if year < c.END_YEAR:
-                for month in range(1, 12):
-                    month_x = round(x + month * self.pixels_per_year / 12)
-                    pygame.draw.line(surface, (150, 150, 150),
-                                     (month_x, axis_y - TIMELINE_MONTH_TICK_HALF),
+            if panel.left <= x < panel.right:
+                pygame.draw.line(surface, (200, 200, 200), (x, axis_y - TIMELINE_TICK_HALF),
+                                 (x, axis_y + TIMELINE_TICK_HALF), 2)
+                txt = year_font.render(str(year), True, c.UI_TEXT_LIGHT)
+                surface.blit(txt, (x - txt.get_width() // 2, axis_y + TIMELINE_YEAR_LABEL_OFFSET_Y))
+            if year == TIMELINE_YEARS[-1]:
+                break
+            for month in range(1, 12):
+                month_x = round(x + month * self.pixels_per_year / 12)
+                if panel.left <= month_x < panel.right:
+                    pygame.draw.line(surface, (150, 150, 150), (month_x, axis_y - TIMELINE_MONTH_TICK_HALF),
                                      (month_x, axis_y + TIMELINE_MONTH_TICK_HALF))
 
     def cache_connections(self, res_levels):
@@ -1089,9 +1074,7 @@ class Research_Screen(DockedPanelScreen):
                 surface.blit(line, (box.x + SLOT_TEXT_PAD, text_top + row * line_h))
 
     def draw_timeline_scrollbar(self, surface):
-        """Scrollbar along the bottom of the panel, so the entire
-        1990 - 2010 timeline can be dragged in one go instead
-        of only via the wheel or a drag on the (much narrower) node area."""
+        """Draw the scrollbar for the full research timeline."""
         track_x = self.panel_rect.x + HSCROLLBAR_MARGIN_X
         track_y = c.SCREEN_HEIGHT - HSCROLLBAR_MARGIN_BOTTOM - HSCROLLBAR_HEIGHT
         track_w = self.panel_rect.width - (2 * HSCROLLBAR_MARGIN_X)
@@ -1139,7 +1122,7 @@ class Research_Screen(DockedPanelScreen):
                 
                 if max_lvl == 1:
                     val_text = ": YES" if lvl >= 1 else ": NO"
-                elif tech_id in YEAR_TIER_TECHS:
+                elif tech_id in c.DATED_UNIT_RESEARCH_TRACKS:
                     val_text = f": {self.tech_year(tech_id, lvl)}" if lvl > 0 else ": 0"
                 else:
                     val_text = f": {lvl}"
@@ -1157,14 +1140,8 @@ class Research_Screen(DockedPanelScreen):
 
     def enforce_scroll_bounds(self):
         """Prevents the timeline from scrolling past the research timeline bounds."""
-        if self.map_screen:
-            current_year = self.map_screen.world.time_manager.year
-            # Negative scroll moves the camera to future years (right), positive to past years (left)
-            self.min_scroll_x = -((c.END_YEAR - current_year) * self.pixels_per_year)
-            self.max_scroll_x = -((c.START_YEAR - current_year) * self.pixels_per_year)
-
-            self.timeline_scroll.value = max(self.min_scroll_x, min(self.timeline_scroll.value, self.max_scroll_x))
-            self.scroll_x = max(self.min_scroll_x, min(self.scroll_x, self.max_scroll_x))
+        self.timeline_scroll.value = max(self.min_scroll_x, min(self.timeline_scroll.value, self.max_scroll_x))
+        self.scroll_x = max(self.min_scroll_x, min(self.scroll_x, self.max_scroll_x))
 
     def additional_draw(self, surface):
         if not self.map_screen or self.subject not in self.map_screen.world.nation_data:

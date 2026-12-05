@@ -163,7 +163,6 @@ TOP_BAR_UI_CENTER_Y = 10
 # ==========================================
 
 START_YEAR = 1990
-END_YEAR = 2010
 
 BASE_RESEARCH_POINTS_PER_DAY = 10
 RESEARCH_SLOTS = 3 # Number of techs a nation can research simultaneously
@@ -175,11 +174,10 @@ FACTION_NAME_MAX_LENGTH = 60
 FACTION_RESEARCH_BONUS_PER_MEMBER = 0.10
 FACTION_RESEARCH_BONUS_CAP = 0.50
 
-# Equipment year used by the starting package and older default unit choices.
-DEFAULT_EQUIPMENT_YEAR = 1992
-
-# Save these year lists so inserted equipment stages preserve completed research.
-DATED_UNIT_RESEARCH_TRACKS = ("infantry_type", "cavalry", "militia")
+# Research tracks whose equipment tiers are identified by year.
+DATED_UNIT_RESEARCH_TRACKS = (
+    "infantry_type", "cavalry", "armored_car", "light_tank", "main_battle_tank", "destroyer", "submarine",
+)
 
 # ==========================================
 # TRUCES

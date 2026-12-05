@@ -27,9 +27,9 @@ PIPS_X = SPEED_UP_X - 2 * CLOCK_GAP - PIPS_WIDTH
 SPEED_DOWN_X = PIPS_X - 2 * CLOCK_GAP - CLOCK_BUTTON_SIZE[0]
 
 
-def date_rect():
-    """Reserve space for a two-digit day and three-letter month in the monospace font."""
-    width = fonts.get("date_bar").size("00:00  00 Mon 0000")[0] + 2 * DATE_PAD_X
+def date_rect(year):
+    """Reserve space for a two-digit day, three-letter month and the current year."""
+    width = fonts.get("date_bar").size(f"00:00  00 Mon {year:04d}")[0] + 2 * DATE_PAD_X
     return pygame.Rect(SPEED_DOWN_X - CLOCK_GAP - width, TOP_BUTTON_Y, width, CLOCK_BUTTON_SIZE[1])
 
 
@@ -40,7 +40,7 @@ def clock_buttons(map_screen):
 
 def clock_rect(map_screen):
     """The right of the top bar, from the clock to the Menu button."""
-    left = date_rect().left - CLOCK_GAP
+    left = date_rect(map_screen.world.time_manager.year).left - CLOCK_GAP
     return pygame.Rect(left, 0, c.SCREEN_WIDTH - left, c.TOP_UI_HEIGHT)
 
 
@@ -57,20 +57,12 @@ def draw_clock(map_screen, surface):
 
 def draw_top_text(map_screen, surface):
     """Draw the date and five speed pips in the clock's shared frame."""
-    rect = date_rect()
+    time_manager = map_screen.world.time_manager
+    rect = date_rect(time_manager.year)
     frame = rect.union(map_screen.btn_clock.rect).inflate(2 * CLOCK_GAP, 2 * CLOCK_GAP)
     draw_hud_frame(surface, frame, c.HUD_INSET_COLOR)
-    time_manager = map_screen.world.time_manager
     month = time_manager.months[time_manager.month_index][:3]
     date = f"{time_manager.day} {month} {time_manager.year}"
-    ended = time_manager.campaign_ended
-    if ended:
-        font = fonts.get("tiny")
-        for text, y in (("Campaign ended", rect.centery - 6), (date, rect.centery + 7)):
-            label = font.render(text, True, c.HUD_TEXT_COLOR)
-            surface.blit(label, label.get_rect(center=(rect.centerx, y)))
-        return
-
     text = f"{time_manager.get_time_string()}  {date}"
     label = fonts.get("date_bar").render(text, True, c.HUD_TEXT_COLOR)
     surface.blit(label, label.get_rect(midleft=(rect.left + DATE_PAD_X, rect.centery)))

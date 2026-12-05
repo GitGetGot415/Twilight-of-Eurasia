@@ -19,8 +19,7 @@ def invalidate_unit_metadata():
 
 
 def get_infantry_family_year(family_key, player_research, tech_tree):
-    """Returns the highest year unlocked for infantry_type/motorized_infantry/
-    mechanized_infantry/infantry_fighting_vehicle, or None if nothing is unlocked yet.
+    """Return the highest equipment year unlocked for a dated track or infantry family.
 
     motorized_infantry, mechanized_infantry, and infantry_fighting_vehicle aren't
     leveled techs of their own (see c.VEHICLE_INFANTRY_GATES) - owning the
@@ -136,7 +135,6 @@ CONDENSED_UNIT_NAME_WORDS = {
     "Mechanized": "Mech",
     "Motorized": "Mot",
     "Infantry": "Inf",
-    "Militia": "Mil",
     "Breech-Loading": "Breech",
     "Metallic-Cartridge": "Cartridge",
     "Magazine-Rifle": "Mag-Rifle",
@@ -146,8 +144,6 @@ CONDENSED_UNIT_NAME_WORDS = {
     "Semi-Automatic": "Semi-Auto",
     "Battle-Rifle": "Battle",
     "Assault-Rifle": "Assault",
-    "Night-Equipped": "Night",
-    "Optics-Equipped": "Optics",
     "Drone-Integrated": "Drone",
     "Sensor-Integrated": "Sensor",
     "Support-Weapon": "Support",

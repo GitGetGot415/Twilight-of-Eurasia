@@ -1,5 +1,5 @@
 """The AI's economy, once a turn for each AI nation: construction, production
-lines, deployments, and standing down militia at peace.
+lines, deployments, and conscription.
 
 Construction keeps every available civilian factory busy. At war it builds
 military factories; at peace it builds civilian factories while they are less
@@ -24,7 +24,7 @@ import random
 import data.constants as c
 from data import queries
 from data.state_access import world_for
-from map_logic.actions import production_actions, unit_actions
+from map_logic.actions import production_actions
 from map_logic.ai import ai_tuning, ai_unit_eval, ai_world
 
 
@@ -53,7 +53,6 @@ def process_ai_economy_decisions(context, *, countries=None):
         _plan_production(context, world, ai_name, data, industry, unit_library, research_index)
         _deploy(context, ai_name, data, my_provs, unit_library, at_war)
         _set_conscription(data, my_provs, at_war)
-        _disband_peacetime_militia(context, ai_name, my_provs, at_war)
 
 
 def _is_frontline(context, ai_name, prov):
@@ -261,17 +260,4 @@ def _set_conscription(data, my_provs, at_war):
     low, high = ai_tuning.AI_MANPOWER_BANK_LOW_DAYS, ai_tuning.AI_MANPOWER_BANK_HIGH_DAYS
     surplus = min(1.0, max(0.0, (data.get("manpower", 0) / gross - low) / (high - low)))
     data["conscription_slider"] = round(1.0 - surplus * (1.0 - ai_tuning.AI_MIN_CONSCRIPTION), 2)
-
-
-def _disband_peacetime_militia(context, ai_name, my_provs, at_war):
-    """Militia are for wars. At peace, stand them down; their equipment and
-    manpower go back to the stockpile."""
-    if at_war:
-        return
-    for prov in my_provs:
-        for u in prov.get("units", []):
-            if (u.get("owner") == ai_name
-                    and queries.get_base_unit_name(u.get("type", ""), context=context) == "Militia"
-                    and u.get("order", {}).get("type") != "DISBAND"):
-                unit_actions.apply_action(context, ai_name, prov, u, {"type": "DISBAND"}, authority="ai")
 

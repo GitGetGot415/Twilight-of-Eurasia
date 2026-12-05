@@ -85,7 +85,7 @@ def process_ai_research(context, *, countries=None):
 def _fill_queue(queue, ranked, research, unit_library, tech_tree, *, research_index=None):
     """Takes the best techs, keeping at least one slot for the best tech that
     actually unlocks a unit. Which tech that is still comes from the valuation,
-    so a nation facing armour and a nation facing militia make different choices.
+    so the units a nation faces can change what it researches.
     """
     reserved = ai_tuning.AI_RESEARCH_MILITARY_SLOTS
     index = (queries.get_unit_research_index(unit_library)

@@ -84,8 +84,6 @@ async def run_day(context):
     `await asyncio.sleep(0)` calls between phases are harmless there.
     """
     world_state = world_for(context)
-    if world_state.time_manager.campaign_ended:
-        return
     _resolve_hour(context)
     new_turn = world_state.time_manager.next_day_starts_turn(
         queries.get_days_per_turn(world_state.scenario_settings))

@@ -36,26 +36,15 @@
         "landkreuzer_p1500_monster": {"row": 6, "button_size": "tech_square_landkreuzer_p1500_monster"},
         "ww1_railroad_gun": {"row": 5, "button_size": "tech_square_railroad_gun"},
         "railgun": {"row": 6, "button_size": "tech_square_railgun"},
-        "civilian_car": {"row": 1, "button_size": "tech_square_medium"},
         "ww1_armored_car": {"row": 1, "button_size": "tech_square_medium"},
         "armored_car": {"row": 1, "button_size": "tech_square_medium"},
         "medium_tank": {"row": 3, "button_size": "tech_square_medium"},
-        "light_tank": {"row": 2, "levels": {
-            "1": {"button_size": "tech_square_medium"},
-            "2": {"button_size": "tech_square_medium"},
-            "3": {"button_size": "tech_square_medium"},
-            "4": {"button_size": "tech_square_medium"},
-            "5": {"button_size": "tech_square_medium"},
-            "6": {"button_size": "tech_square_medium"},
-            "7": {"button_size": "tech_square_medium"},
-            "8": {"button_size": "tech_square_medium"}
-        }},
-        "trucks": {"row": 5, "button_size": "tech_square_medium"},
-        "armored_personnel_carriers": {"row": 5, "button_size": "tech_square_medium"},
-        "infantry_fighting_vehicle": {"row": 5, "button_size": "tech_square_medium"},
+        "light_tank": {"row": 2, "button_size": "tech_square_medium"},
+        "trucks": {"row": 2, "button_size": "tech_square_medium"},
+        "armored_personnel_carriers": {"row": 3, "button_size": "tech_square_medium"},
+        "infantry_fighting_vehicle": {"row": 4, "button_size": "tech_square_medium"},
         "infantry_type": {"row": 1},
         "cavalry": {"row": 4},
-        "militia": {"row": 3},
         "ww1_tank": {"row": 2},
         "main_battle_tank": {"row": 3},
         "heavy_tank": {"row": 4},
@@ -75,15 +64,13 @@
         "Motorized Infantry": 0.4,
         "Mechanized Infantry": 0.4,
         "Truck": 0.4,
-        "Cavalry": 0.8,
-        "Militia": 0.8
+        "Cavalry": 0.8
     },
     "styles": {
         "classic": {
             "icon_scales": {
                 "Infantry*.png": 1.6,
                 "Cavalry*.png": 1.6,
-                "Militia*.png": 1.6,
                 "Infantry Fighting Vehicle.png": 1,
                 "Waltham System.png": 1.6,
                 "Lightbulb.png": 1.6,
