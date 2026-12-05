@@ -3,9 +3,9 @@
 A land battle is fought for one province by every unit attacking it from the
 provinces next door against the land units holding it (combat_rules.land_battle);
 a sea battle by the enemies sharing a sea province. Each side's front line fights
-and its reserve waits behind it, both picked by the combat rules, so there is
-nothing here to edit: the panel shows the two sides, the width, and the shared
-forecast (combat_forecast).
+and its reserve waits behind it, both picked by the combat rules. The panel
+shows both rosters, the forecast, and an hour of damage previewed on copies
+of the current front line.
 
 The Orders screen owns a compact unit-command panel on the left and this panel
 fills the clear space beside it when opened. A ModalScreen rather than a
@@ -13,22 +13,22 @@ registered state, because it is an inspector rather than a mode -- see the class
 docstring. Orders stays one step away, so retreat stays reachable mid-battle.
 """
 
+from functools import lru_cache
+
 import pygame
 
 import data.constants as c
 from data import queries
-from map_logic.system32 import combat_forecast, combat_rules
+from map_logic.system32 import combat_forecast, combat_processor, combat_rules
+from map_logic.system32.time_handler import HOURS_PER_DAY
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
 from ui.panels import sidebar_info
 from ui.bars import ui_bars
 from ui.navigation.modal_screen import ModalScreen
-from ui.background_styles import BATTLE_CARD_COLORS, COMBAT_PANEL_STYLES, battle_card_color
-from ui import dialogs
-from ui.widgets.ui_elements import (
-    draw_pixel_panel, draw_wrapped_icon_row, get_combat_stat_entries, make_info_button,
-)
-from ui.widgets.text_utils import wrap_text
+from ui.background_styles import COMBAT_PANEL_STYLES
+from ui.information import tooltip
+from ui.widgets.text_utils import fit_text, wrap_text
 
 from ui.rendering import symbol_loader
 
@@ -38,28 +38,63 @@ PANE_FRONT = "front"
 PANE_ENEMY = "enemy"
 UNIT_PANES = (PANE_FRONT, PANE_ENEMY)
 
-CARD_COLUMNS = 4
-CARD_H = 86
-CARD_GAP = 4
-CARD_ICON_SIZE = 24
-CARD_PADDING = 4
-CARD_STAT_H = 16
-ROW_H = CARD_H + CARD_GAP
-COL_GAP = 10
-HEADER_H = 26
-SCROLLBAR_W = 15
-SCROLLBAR_GAP = 4
-UNIT_ICON_SIZE = 48
-COLOR_HELP_BUTTON_TOP = 8
+ROW_H = 34
+ROW_INSET = 7
+STAT_W = 44
+BAR_GAP = 4
+COL_GAP = 12
+BANNER_H = 60
+SIDE_HEADER_H = 66
+SCROLLBAR_W = 12
+UNIT_ICON_SIZE = (24, 18)
 
-# The projected winner lives below the scrolling panes and above the fixed
-# footer controls, so it stays visible while a roster is scrolled.
-OUTCOME_H = 48
-OUTCOME_GAP = 8
+ROW_COLOR = (37, 39, 41)
+RESERVE_COLOR = (30, 32, 34)
+SECTION_COLOR = (48, 51, 53)
+LINE_COLOR = (92, 96, 98)
+ORG_COLOR = (110, 192, 136)
+HEALTH_COLOR = (227, 171, 87)
+BAR_TRACK_COLOR = (18, 20, 21)
 
 
 # The embedded inspector sits close under its title to leave room for the rosters.
 EMBEDDED_TITLE_Y_OFFSET = 8
+
+
+@lru_cache(maxsize=16)
+def _terrain_banner(terrain, size):
+    image = ui_bars.get_ui_image(f"{terrain}.png", directory=sidebar_info.TERRAINS_DIR)
+    banner = pygame.Surface(size)
+    banner.fill(RESERVE_COLOR)
+    scale = max(size[0] / image.get_width(), size[1] / image.get_height())
+    image = pygame.transform.smoothscale_by(image, scale)
+    image.set_alpha(104)
+    banner.blit(image, image.get_rect(center=banner.get_rect().center))
+    return banner
+
+
+def _hourly_losses(battle, nation_data):
+    """Run the current volley on copies and record its incoming and blocked attack."""
+    front = {id(unit): unit for side in battle.sides for unit in side.front}
+    copies = {key: dict(unit) for key, unit in front.items()}
+    losses = {key: dict(incoming=0.0, blocked=0.0) for key in front}
+    for targets, attack in combat_rules.exchange(battle, nation_data):
+        share = attack / len(targets)
+        target_copies = []
+        for unit in targets:
+            key = id(unit)
+            target = copies[key]
+            after_defense = combat_rules.damage_after_defense(target, share, nation_data)
+            losses[key]["incoming"] += share / HOURS_PER_DAY
+            losses[key]["blocked"] += (share - after_defense) / HOURS_PER_DAY
+            target_copies.append(target)
+        combat_processor.apply_group_damage(
+            attack, target_copies, nation_data=nation_data, scale=1 / HOURS_PER_DAY)
+
+    for key, unit in front.items():
+        losses[key]["health"] = unit.get("health", 0) - copies[key].get("health", 0)
+        losses[key]["org"] = unit.get("org", c.MAX_ORG) - copies[key].get("org", c.MAX_ORG)
+    return losses
 
 
 class Battle_Screen(ModalScreen):
@@ -76,13 +111,12 @@ class Battle_Screen(ModalScreen):
     PANEL_SIZE = (1240, 680)
     ROW_HEIGHT = ROW_H
     PAD = 16
-    PANEL_BG, PANEL_BORDER, PANEL_BORDER_WIDTH = c.PANEL_THEME_DANGER
+    PANEL_BORDER = LINE_COLOR
+    PANEL_BORDER_WIDTH = 2
     PANEL_STYLE = COMBAT_PANEL_STYLES["main"]
 
     def __init__(self, map_screen, province, origin_screen=None, embedded_rect=None):
         self.province = province
-        # Both set before super(), because ModalScreen.__init__ asks for the
-        # title and the title depends on whether any of these units are ours.
         self.map_screen = map_screen
         self.player = map_screen.session.player_country
         # The screen this battle was pushed over, normally Orders -- see
@@ -94,38 +128,31 @@ class Battle_Screen(ModalScreen):
         if embedded_rect is not None:
             self.panel_rect = pygame.Rect(embedded_rect)
             self.TITLE_Y_OFFSET = EMBEDDED_TITLE_Y_OFFSET
-        # Fog of war: the same rule the Orders panel uses. A province you
-        # cannot see is not one whose order of battle you get to read.
-        self.visible = queries.is_province_visible(map_screen, province["id"])
-        self.regions = {}
-        self.outcome = None
-        # {pane: [(rect, payload)]}, filled by refresh_ui and read by the
-        # foreground painters. Safe to cache because Screen.scroll_by calls
-        # refresh_ui on every wheel notch, so the rects never go stale.
-        self.row_paint = {}
         self.refresh_ui()
 
     # ------------------------------------------------------------------ #
     #                              THE FIGHT                             #
     # ------------------------------------------------------------------ #
 
-    def rebuild(self, *, unit_icon_size=(UNIT_ICON_SIZE, UNIT_ICON_SIZE)):
+    def rebuild(self):
         """Re-reads the battle, which the combat rules pick afresh every hour."""
         self.province = self.map_screen.world.id_to_province.get(self.province["id"], self.province)
-        self.battle = combat_rules.battle_at(self.map_screen, self.province)
+        # Match the fog-of-war visibility used by Orders.
+        self.visible = queries.is_province_visible(self.map_screen, self.province["id"])
+        self.battle = combat_rules.battle_at(self.map_screen, self.province) if self.visible else None
         self.combat_row_data = {}
         if self.battle is None:
             return
+        nation_data = self.map_screen.world.nation_data
         for unit in self.battle_units():
-            row = sidebar_info.unit_roster_row(unit, self.province, self.map_screen.world.nation_data, True)
+            row = sidebar_info.unit_roster_row(unit, self.province, nation_data, True)
             combat_owner = queries.get_unit_combat_owner(unit)
             row["unit_icon"] = symbol_loader.get_symbol(
                 unit["type"], zoom=1, country=combat_owner,
                 color=self.map_screen.nation_colors.get(combat_owner, c.UI_TEXT_LIGHT),
-                fit_size=unit_icon_size)
-            row["entries"] = get_combat_stat_entries(
-                row["attack"], row["defense"], int(unit.get("health", 0)),
-                row["speed"], labeled=False)
+                fit_size=UNIT_ICON_SIZE)
+            row["name"] = unit.get("custom_name") or queries.get_unit_display_name(
+                unit["type"], context=self.map_screen)
             self.combat_row_data[id(unit)] = row
 
     def battle_units(self):
@@ -148,25 +175,6 @@ class Battle_Screen(ModalScreen):
         if self.battle.width is None:
             return ""
         return "Attacking" if side is self.battle.sides[0] else "Defending"
-
-    @staticmethod
-    def side_units(side):
-        """All units visually contributing to a combat side."""
-        return list(side.front) + list(side.reserve)
-
-    def side_display_nations(self, side):
-        """Actual owners in stable order for a side's visual presentation."""
-        return list(side.nations)
-
-    def my_units(self):
-        """The units in this battle the player may actually give orders to."""
-        if self.battle is None:
-            return []
-        return [u for u in self.battle_units() if u.get("owner") == self.player]
-
-    def can_command(self, unit):
-        """Whether this particular unit takes orders from the player."""
-        return unit.get("owner") == self.player
 
     # ------------------------------------------------------------------ #
     #                              COMMANDS                              #
@@ -232,296 +240,200 @@ class Battle_Screen(ModalScreen):
     # ------------------------------------------------------------------ #
 
     def _layout(self):
-        p = self.panel_rect
-        top = p.y + 64
-        footer_top = p.bottom - 66
-        self.outcome_rect = pygame.Rect(
-            p.x + self.PAD, footer_top - OUTCOME_H,
-            max(1, p.width - 2 * self.PAD), OUTCOME_H)
-        view_h = max(HEADER_H + 1,
-                     self.outcome_rect.top - OUTCOME_GAP - top)
-        x = p.x + self.PAD
-        self.regions = {}
-        col_w = (p.width - 2 * self.PAD - COL_GAP) // 2
-        for pane in UNIT_PANES:
-            self.regions[pane] = pygame.Rect(
-                x, top + HEADER_H, col_w, view_h - HEADER_H)
-            x += col_w + COL_GAP
-        self.list_top = top
-        self.view_h = view_h
+        panel = self.panel_rect
+        self.banner_rect = pygame.Rect(
+            panel.x + self.PAD, panel.y + 40, max(1, panel.width - 2 * self.PAD), BANNER_H)
+        top = self.banner_rect.bottom + SIDE_HEADER_H
+        self.footer_top = panel.bottom - 58
+        width = max(1, (self.banner_rect.width - COL_GAP) // 2)
+        height = max(1, self.footer_top - 8 - top)
+        self.regions = {
+            pane: pygame.Rect(self.banner_rect.x + index * (width + COL_GAP), top, width, height)
+            for index, pane in enumerate(UNIT_PANES)
+        }
 
-    def pane_rects(self):
-        return self.regions
-
-    def show_color_help(self):
-        dialogs.show_info(
-            "Battle Card Colors",
-            f"{BATTLE_CARD_COLORS['frontline'].capitalize()}: Front line units.\n"
-            f"{BATTLE_CARD_COLORS['reserve'].capitalize()}: Reserves.\n\n"
-            "Muted, grayer cards: Units you cannot control.")
-
-    # ------------------------------------------------------------------ #
-    #                             RENDERING                              #
-    # ------------------------------------------------------------------ #
-
-    def _build_footer(self, btn_y):
-        p = self.panel_rect
-        if self.embedded:
+    def _build_footer(self):
+        panel = self.panel_rect
+        y = self.footer_top + 6
+        if not self.embedded:
             self.elements.append(
-                self.button(p.right - self.PAD - 130, btn_y, 130,
-                            "red", "Close Battle", self.exit_screen, sound_kind="back"))
-        else:
-            self.elements.append(
-                self.button(p.x + self.PAD, btn_y, 150,
-                            "blue", "Unit Orders", self.go_to_orders))
-            self.elements.append(
-                self.button(p.right - self.PAD - 110, btn_y, 110,
-                            "red", "Close", self.exit_screen, sound_kind="back"))
+                self.button(panel.x + self.PAD, y, 150, "blue", "Unit Orders", self.go_to_orders))
+        self.elements.append(
+            self.button(panel.right - self.PAD - 96, y, 96, "grey", "Close", self.exit_screen,
+                        sound_kind="back"))
 
     def refresh_ui(self):
         self.rebuild()
         self._layout()
         self.elements = []
         self.row_paint = {}
-        self.card_surfaces = {}
-        self.side_counts = {}
-        self.outcome = None
-        p = self.panel_rect
-
-        btn_y = p.bottom - 52
-        self._build_footer(btn_y)
-        color_help = make_info_button(0, p.y + COLOR_HELP_BUTTON_TOP, self.show_color_help)
-        color_help.rect.right = p.right - self.PAD
-        self.elements.append(color_help)
-
-        if not self.visible or self.battle is None:
+        self._build_footer()
+        if self.battle is None:
             return
 
-        self.outcome = combat_forecast.simulate_battle(self.battle, self.map_screen.world.nation_data)
+        nation_data = self.map_screen.world.nation_data
+        self.outcome = combat_forecast.simulate_battle(self.battle, nation_data)
+        self.losses = _hourly_losses(self.battle, nation_data)
         for side, pane in zip(self.near_far(), UNIT_PANES):
-            units = self.side_units(side)
-            self.side_counts[pane] = (len(side.front), len(side.reserve))
-            self._unit_cards(pane, units, reserve_ids={id(unit) for unit in side.reserve})
+            self._build_rows(pane, side)
 
-    def _unit_cards(self, pane, unit_list, *, reserve_ids):
-        """Passive, cached cards; only the footer actions are buttons."""
+    def _build_rows(self, pane, side):
         rect = self.regions[pane]
-        card_w = (rect.width - SCROLLBAR_W - SCROLLBAR_GAP
-                  - (CARD_COLUMNS - 1) * CARD_GAP) // CARD_COLUMNS
-        self.row_paint[pane] = []
-        rows = (len(unit_list) + CARD_COLUMNS - 1) // CARD_COLUMNS
-        # The battle can have fewer cards than when the roster was scrolled.
+        width = max(1, rect.width - SCROLLBAR_W - 3)
+        # The reserve heading scrolls with the roster, dividing the two groups.
+        entries = list(side.front) + [None] + list(side.reserve)
         scroll = self.pane(pane)
-        limit = min(0, rect.height - rows * self.ROW_HEIGHT)
-        scroll.value = max(limit, min(0, scroll.value))
-        for grid_row, y in self.pane_rows(pane, rows, rect.y, rect.height):
-            for column in range(CARD_COLUMNS):
-                index = grid_row * CARD_COLUMNS + column
-                if index >= len(unit_list):
-                    break
-                unit = unit_list[index]
-                card_rect = pygame.Rect(
-                    rect.x + column * (card_w + CARD_GAP), y, card_w, CARD_H)
-                self.row_paint[pane].append((card_rect, (unit, "")))
-                self.card_surfaces[pane, id(unit)] = self._card_surface(
-                    unit, card_rect.size, id(unit) in reserve_ids)
+        scroll.content_rect = rect
+        scroll.value = max(min(0, rect.height - len(entries) * ROW_H), min(0, scroll.value))
+        self.row_paint[pane] = []
+        for index, y in self.pane_rows(pane, len(entries), rect.y, rect.height):
+            unit = entries[index]
+            row_rect = pygame.Rect(rect.x, y, width, ROW_H - 2)
+            if unit is None:
+                image = pygame.Surface(row_rect.size)
+                image.fill(SECTION_COLOR)
+                self.label(image, f"Reserve {len(side.reserve)}", (ROW_INSET, 8))
+            else:
+                image = self._unit_row(unit, row_rect.size, reserve=index > len(side.front))
+            self.row_paint[pane].append((row_rect, image, unit))
 
-    def _card_surface(self, unit, size, is_reserve):
-        surface = pygame.Surface(size, pygame.SRCALPHA)
-        color = battle_card_color(frontline=not is_reserve, controllable=self.can_command(unit))
-        draw_pixel_panel(surface, surface.get_rect(), color,
-                         self.PANEL_BORDER)
+    def _unit_row(self, unit, size, *, reserve):
+        surface = pygame.Surface(size)
+        surface.fill(RESERVE_COLOR if reserve else ROW_COLOR)
         row = self.combat_row_data[id(unit)]
+        font = fonts.get("tiny")
+        nation_data = self.map_screen.world.nation_data
+        owner = queries.get_unit_combat_owner(unit)
+        x = flag_icons.draw_flag_centered(surface, owner, nation_data, ROW_INSET, 0, size[1])
         icon = row["unit_icon"]
         if icon is not None:
-            icon = pygame.transform.scale_by(icon, CARD_ICON_SIZE / max(icon.get_size()))
-            surface.blit(icon, icon.get_rect(
-                center=(size[0] // 2, CARD_PADDING + CARD_ICON_SIZE // 2)))
-        # Use the same stat entries as Orders. Always show defense, including zero.
-        entries = dict(row["entries"])
-        entries.setdefault(c.ICON_DEFENSE, queries.format_number(row["defense"]))
-        for index, key in enumerate((c.ICON_ATTACK, c.ICON_HEALTH, c.ICON_DEFENSE)):
-            draw_wrapped_icon_row(
-                surface, fonts.get("small"), [(key, entries[key])],
-                CARD_PADDING, CARD_PADDING * 2 + CARD_ICON_SIZE + index * CARD_STAT_H,
-                c.UI_TEXT_LIGHT, max(1, size[0] - CARD_PADDING * 2), icon_size=16)
+            surface.blit(icon, icon.get_rect(center=(x + UNIT_ICON_SIZE[0] // 2, size[1] // 2)))
+        x += UNIT_ICON_SIZE[0] + 5
+        stats_right = size[0] - ROW_INSET
+        name_width = max(1, stats_right - 2 * STAT_W - x - 5)
+        name = fit_text(row["name"], font, name_width)
+        self.label(surface, name, (x, 3), c.UI_TEXT_LIGHT if reserve else c.UI_TEXT_BRIGHT, "tiny")
+
+        health = unit.get("health", 0) / (unit.get("max_health") or c.DEFAULT_UNIT_HP)
+        org = unit.get("org", c.MAX_ORG) / c.MAX_ORG
+        bar_width = max(1, (name_width - BAR_GAP) // 2)
+        for index, (fraction, color) in enumerate(((org, ORG_COLOR), (health, HEALTH_COLOR))):
+            bar = pygame.Rect(x + index * (bar_width + BAR_GAP), size[1] - 9, bar_width, 4)
+            pygame.draw.rect(surface, BAR_TRACK_COLOR, bar)
+            bar.width = round(bar.width * max(0.0, min(1.0, fraction)))
+            pygame.draw.rect(surface, color, bar)
+
+        for offset, stat in ((STAT_W, "attack"), (0, "defense")):
+            text = font.render(queries.format_number(row[stat]), True, c.UI_TEXT_LIGHT)
+            surface.blit(text, text.get_rect(midright=(stats_right - offset, size[1] // 2)))
         return surface
 
-    # -- painting -------------------------------------------------------- #
-
-    def _paint_side_flags(self, surface, side, x, rect, font, max_flags):
-        """A side's flags in a row, counting the overflow rather than truncating.
-
-        A coalition of six will not fit in the column, and a truncated list of
-        flags is worse than a short one with a number: it looks like the whole
-        side is two nations.
-        """
-        display_nations = self.side_display_nations(side)
-        for nation in display_nations[:max_flags]:
-            x = flag_icons.draw_flag_centered(surface, nation, self.map_screen.world.nation_data,
-                                              x, rect.y, rect.height)
-        extra = len(display_nations) - max_flags
-        if extra > 0:
-            more = font.render(f"+{extra}", True, c.UI_TEXT_MUTED)
-            surface.blit(more, (x, rect.y + (rect.height - font.get_height()) // 2))
-            x += more.get_width() + 6
-        return x
-
-    def _paint_side_heading(self, surface, rect, side, count_text):
-        """Paints a side's flags and front/reserve count above its unit column."""
-        header_rect = pygame.Rect(rect.x, rect.y - HEADER_H, rect.width, HEADER_H)
-        small = fonts.get("small")
-        count_surf = small.render(count_text, True, c.UI_TEXT_DIM)
-        available_width = max(1, header_rect.width - count_surf.get_width() - 8)
-        flag_step = flag_icons.ROW_FLAG_SIZE[0] + 6
-        display_nations = self.side_display_nations(side)
-        max_flags = len(display_nations)
-        while max_flags > 1:
-            extra = len(display_nations) - max_flags
-            extra_width = small.size(f"+{extra}")[0] + 6 if extra else 0
-            if max_flags * flag_step + extra_width <= available_width:
-                break
-            max_flags -= 1
-        self._paint_side_flags(
-            surface, side, header_rect.x, header_rect, small,
-            max_flags=max(1, max_flags))
-        surface.blit(
-            count_surf,
-            count_surf.get_rect(midright=(header_rect.right, header_rect.centery)))
-
-    def _paint_outcome(self, surface):
-        """The shared forecast's expected winner, and how soon."""
-        rect = self.outcome_rect
-        ui_bars.draw_translucent_panel(
-            surface, rect, (0, 0, 0, 90),
-            border_color=c.UI_TEXT_MUTED, border_width=1)
-
-        small = fonts.get("small")
-        heading = small.render("OUTLOOK", True, c.UI_TEXT_DIM)
-        surface.blit(heading, (rect.x + 8, rect.y + 4))
-
-        outcome = self.outcome or {}
-        winner_index = outcome.get("winner_side")
-        if winner_index is None:
-            for index, line in enumerate(wrap_text("No clear winner expected", small, rect.width - 16)):
-                surface.blit(small.render(line, True, c.UI_TEXT_MUTED),
-                             (rect.x + 8, rect.y + 24 + index * small.get_height()))
-            return
-
-        side = self.battle.sides[winner_index]
-        days = outcome.get("turns")
-        if days is None:
-            turns_text = "time unknown"
-        elif days == 0:
-            turns_text = "already winning"
-        elif days == 1:
-            turns_text = "in 1 day"
+    def _paint_banner(self, surface):
+        rect = self.banner_rect
+        terrain = self.province.get("terrain") or "Unknown"
+        art_key = terrain.replace(" ", "_").title()
+        surface.blit(_terrain_banner(art_key, rect.size), rect)
+        pygame.draw.rect(surface, LINE_COLOR, rect, 1)
+        terrain_label = terrain.replace("_", " ").title()
+        if self.battle.width is None:
+            summary = f"{terrain_label}  ·  Sea battle"
         else:
-            turns_text = f"in {days} days"
+            directions = self.battle.directions
+            direction_label = "direction" if directions == 1 else "directions"
+            summary = f"{terrain_label}  ·  Width {self.battle.width}  ·  {directions} {direction_label}"
+        self._center_banner_text(surface, summary, rect.y + 9, c.UI_TEXT_BRIGHT)
 
-        line_y = rect.y + 24
-        prefix = small.render("Expected winner:", True, c.UI_TEXT_LIGHT)
-        surface.blit(prefix, (rect.x + 8, line_y))
-        x = rect.x + 8 + prefix.get_width() + 8
-        turn_surf = small.render(turns_text, True, c.UI_TEXT_LIGHT)
-        turn_x = rect.right - 8 - turn_surf.get_width()
-        available_width = max(1, turn_x - x - 8)
-        turn_y = line_y
-        if available_width < flag_icons.ROW_FLAG_SIZE[0]:
-            # Stack the same winner, flags and duration inside narrow panels.
-            x = rect.x + 8
-            line_y += small.get_height() + 4
-            available_width = max(1, rect.width - 16)
-            turn_x = x
-            turn_y = line_y + small.get_height() + 4
+        winner_index = self.outcome.get("winner_side")
+        outlook = "No clear winner"
+        if winner_index is not None:
+            winner = self.outcome.get("winner_nation") or self.battle.sides[winner_index].nations[0]
+            name = queries.get_country_display_name(winner, self.map_screen.world.nation_data)
+            outlook = f"{name} favored"
+            days = self.outcome.get("turns")
+            if days:
+                outlook += "  ·  ~1 day" if days == 1 else f"  ·  ~{days} days"
+        self._center_banner_text(surface, outlook, rect.y + 32, c.UI_TEXT_LIGHT)
 
-        # Show as many coalition flags as fit, retaining a +N marker for any
-        # remaining members.
-        flag_step = flag_icons.ROW_FLAG_SIZE[0] + 6
-        display_nations = self.side_display_nations(side)
-        max_flags = len(display_nations)
-        while max_flags > 1:
-            extra = len(display_nations) - max_flags
-            extra_width = small.size(f"+{extra}")[0] + 6 if extra else 0
-            if max_flags * flag_step + extra_width <= available_width:
-                break
-            max_flags -= 1
-        line_rect = pygame.Rect(x, line_y, max(1, available_width), small.get_height())
-        self._paint_side_flags(surface, side, x, line_rect, small,
-                               max_flags=max(1, max_flags))
-        surface.blit(turn_surf, (turn_x, turn_y))
+    def _center_banner_text(self, surface, text, y, color):
+        font = fonts.get("small")
+        label = font.render(fit_text(text, font, self.banner_rect.width - 16), True, color)
+        surface.blit(label, label.get_rect(midtop=(self.banner_rect.centerx, y)))
+
+    def _paint_side_heading(self, surface, rect, side):
+        font = fonts.get("tiny")
+        x = rect.x + ROW_INSET
+        y = rect.y - SIDE_HEADER_H
+        role = self.side_label(side)
+        role_text = font.render(role, True, c.UI_TEXT_BRIGHT)
+        role_rect = role_text.get_rect(topright=(rect.right - ROW_INSET, y + 5))
+        surface.blit(role_text, role_rect)
+
+        nation_data = self.map_screen.world.nation_data
+        flag_width = flag_icons.ROW_FLAG_SIZE[0] + 6
+        available = role_rect.left - x - 6
+        max_flags = max(1, available // flag_width)
+        if len(side.nations) > max_flags:
+            max_flags = max(1, (available - font.size(f"+{len(side.nations)}")[0]) // flag_width)
+        for nation in side.nations[:max_flags]:
+            x = flag_icons.draw_flag_centered(surface, nation, nation_data, x, y, 24)
+        if len(side.nations) > max_flags:
+            self.label(surface, f"+{len(side.nations) - max_flags}", (x, y + 5), preset="tiny")
+        elif len(side.nations) == 1:
+            name = queries.get_country_display_name(side.nations[0], nation_data)
+            self.label(surface, fit_text(name, font, role_rect.left - x - 6), (x, y + 5),
+                       c.UI_TEXT_LIGHT, "tiny")
+
+        health = sum(self.losses[id(unit)]["health"] for unit in side.front)
+        org = sum(self.losses[id(unit)]["org"] for unit in side.front)
+        x = rect.x + ROW_INSET
+        summary = f"Est. / h    HP −{health:.1f}    ORG −{org:.1f}"
+        self.label(surface, fit_text(summary, font, rect.width - 2 * ROW_INSET),
+                   (x, y + 26), c.UI_TEXT_LIGHT, "tiny")
+
+        header = pygame.Rect(rect.x, rect.y - 20, rect.width - SCROLLBAR_W - 3, 18)
+        pygame.draw.rect(surface, SECTION_COLOR, header)
+        count = str(len(side.front))
+        if self.battle.width is not None:
+            count += f" / {self.battle.width}"
+        self.label(surface, f"Front {count}", (x, header.y + 2), preset="tiny")
+        for offset, label in ((STAT_W, "ATK"), (0, "DEF")):
+            text = font.render(label, True, c.UI_TEXT_DIM)
+            surface.blit(text, text.get_rect(midright=(header.right - ROW_INSET - offset, header.centery)))
 
     def _paint_units(self, pane):
-        """Blit cached cards without hover states or gameplay queries."""
         def paint(surface):
-            for rect, (unit, _note) in self.row_paint.get(pane, ()):
-                surface.blit(self.card_surfaces[pane, id(unit)], rect)
+            pointer = pygame.mouse.get_pos()
+            for rect, image, unit in self.row_paint.get(pane, ()):
+                surface.blit(image, rect)
+                if unit is not None and rect.collidepoint(pointer):
+                    pygame.draw.rect(surface, LINE_COLOR, rect, 1)
         return paint
 
     def draw_elements(self, surface):
-        """Rows crop to their own pane, and their decoration crops with them.
-
-        Each side has one clip region shared by its front and reserve cards.
-        """
         self.draw_panes(surface, foregrounds={pane: self._paint_units(pane) for pane in UNIT_PANES})
 
-    def _composition(self, side):
-        """`Vichy France 5  +  German Reich 1` -- a side's members and their units."""
-        counts = {}
-        for unit in self.side_units(side):
-            owner = unit.get("owner", "?")
-            counts[owner] = counts.get(owner, 0) + 1
-        return "  +  ".join(
-            f"{queries.get_country_display_name(nation, self.map_screen.world.nation_data)} {count}"
-            for nation, count in counts.items())
-
     def get_panel_title(self):
-        owner = self.province.get("owner", "Unclaimed")
-        verb = "Manage" if getattr(self, "battle", None) is not None and self.my_units() else "View"
-        owner_name = queries.get_country_display_name(owner, self.map_screen.world.nation_data)
-        return f"{verb} Battle - Province {self.province.get('id')} ({owner_name})"
+        return f"Battle · Province {self.province['id']}"
 
     def draw_body(self, surface):
-        p = self.panel_rect
-
-        if not self.visible:
-            self.label(surface, "This province is hidden by fog of war.",
-                       (p.x + self.PAD, self.list_top), preset="normal")
-            return
-
         if self.battle is None:
-            self.label(surface, "Nobody is fighting for this province.",
-                       (p.x + self.PAD, self.list_top), preset="normal")
+            message = "No active battle" if self.visible else "Hidden by fog of war"
+            self.label(surface, message, self.banner_rect.topleft)
             return
 
-        near, far = self.near_far()
-        if self.battle.width is None:
-            summary = "Sea battle   |   every ship fights"
-        else:
-            summary = (f"Combat width {self.battle.width} per side   |   attacked from "
-                       f"{self.battle.directions} province{'s' if self.battle.directions > 1 else ''}")
-        if not (self.is_mine(near) or self.is_mine(far)):
-            summary += "   |   OBSERVING - you have no units in this battle"
-        self.label(surface, summary, (p.x + self.PAD, p.y + 30))
-        self.label(surface, f"{self._composition(near)}   v   {self._composition(far)}",
-                   (p.x + self.PAD, p.y + 48))
+        self._paint_banner(surface)
+        for side, pane in zip(self.near_far(), UNIT_PANES):
+            self._paint_side_heading(surface, self.regions[pane], side)
 
-        for side, pane in zip((near, far), UNIT_PANES):
-            front, reserve = self.side_counts[pane]
-            label = self.side_label(side)
-            self._paint_side_heading(
-                surface, self.regions[pane], side,
-                f"{label + ': ' if label else ''}{front} front / {reserve} reserve")
-        self._paint_outcome(surface)
+        x = self.banner_rect.x + (166 if not self.embedded else 0)
+        y = self.footer_top + 14
+        for label, color in (("ORG", ORG_COLOR), ("HP", HEALTH_COLOR)):
+            pygame.draw.rect(surface, color, (x, y + 5, 12, 4))
+            self.label(surface, label, (x + 17, y), c.UI_TEXT_LIGHT, "tiny")
+            x += 48
 
     def draw_embedded(self, surface):
-        """Paints the battle inspector into the right side of Orders.
-
-        Unlike ModalScreen.draw(), this does not repaint the captured map or
-        dim the whole display. Orders has already drawn its live map and owns
-        the neighboring left panel; this method paints only this panel's
-        frame, contents, controls, and scrollbars.
-        """
+        """Paint the inspector beside the live Orders panel."""
         if not self.embedded:
             self.draw(surface)
             return
@@ -532,19 +444,46 @@ class Battle_Screen(ModalScreen):
         self.draw_foreground(surface)
 
     def draw_foreground(self, surface):
-        for pane in UNIT_PANES:
-            rect = self.regions.get(pane)
-            if rect:
-                # Rows are clipped above this fixed edge as they scroll into
-                # the footer, instead of disappearing a whole row early.
-                pygame.draw.line(surface, c.UI_TEXT_MUTED,
-                                 (rect.left, rect.bottom), (rect.right - 1, rect.bottom))
-                # The shared helper shows negative scroll ranges and clears
-                # stale hitboxes when a pane no longer needs a scrollbar.
-                self.draw_pane_scrollbar(
-                    surface, pane, rect.right - SCROLLBAR_W, rect.y, rect.height,
-                    width=SCROLLBAR_W)
+        if self.battle is None:
+            return
+        pointer = pygame.mouse.get_pos()
+        hovered = None
+        for pane, rect in self.regions.items():
+            self.draw_pane_scrollbar(
+                surface, pane, rect.right - SCROLLBAR_W, rect.y, rect.height, width=SCROLLBAR_W)
+            if rect.collidepoint(pointer):
+                hovered = next((unit for row_rect, _image, unit in self.row_paint[pane]
+                                if unit is not None and row_rect.collidepoint(pointer)), None)
+        if hovered is not None:
+            self._draw_unit_tooltip(surface, hovered, pointer)
+
+    def _draw_unit_tooltip(self, surface, unit, pointer):
+        row = self.combat_row_data[id(unit)]
+        org = unit.get("org", c.MAX_ORG)
+        health = unit.get("health", 0)
+        maximum = unit.get("max_health") or c.DEFAULT_UNIT_HP
+        lines = [
+            row["name"],
+            f"ORG {org:.1f}/{c.MAX_ORG:g}    HP {health:.1f}/{maximum:g}",
+            f"ATK {row['attack']:.1f} ({unit.get('attack', 0):g} base)    "
+            f"DEF {row['defense']:.1f} ({unit.get('defense', 0):g} base)",
+        ]
+        loss = self.losses.get(id(unit))
+        if loss is None:
+            lines.append("Reserve")
+        else:
+            lines.extend((
+                "Next hour · current lineup",
+                f"Incoming {loss['incoming']:.1f}    Blocked {loss['blocked']:.1f}",
+                f"HP −{loss['health']:.1f}    ORG −{loss['org']:.1f}",
+            ))
+        font = fonts.get("tiny")
+        tooltip.draw_text_tooltip(surface, [
+            font.render(line, True, c.UI_TEXT_BRIGHT)
+            for text in lines
+            for line in wrap_text(text, font, min(350, surface.get_width() - 20))
+        ], pointer)
 
     def additional_events(self, event):
-        self.route_pane_scroll(event)
-
+        if self.battle is not None:
+            self.route_pane_scroll(event)
