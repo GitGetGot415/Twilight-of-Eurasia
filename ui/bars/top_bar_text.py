@@ -68,8 +68,7 @@ def draw_top_text(map_screen, surface):
     rect = date_rect(time_manager.year)
     frame = rect.union(map_screen.btn_clock.rect).inflate(2 * CLOCK_GAP, 2 * CLOCK_GAP)
     draw_hud_frame(surface, frame, c.HUD_INSET_COLOR)
-    month = time_manager.months[time_manager.month_index][:3]
-    date = f"{time_manager.day} {month} {time_manager.year}"
+    date = time_manager.get_date_string()
     text = f"{time_manager.get_time_string()}  {date}"
     label = fonts.get("date_bar").render(text, True, c.HUD_TEXT_COLOR)
     surface.blit(label, label.get_rect(midleft=(rect.left + DATE_PAD_X, rect.centery)))

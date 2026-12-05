@@ -41,7 +41,7 @@ class TimeHandler:
     def _format_date(self, date_index):
         year, day_of_year = divmod(date_index, DAYS_PER_YEAR)
         month_index, day = divmod(day_of_year, DAYS_PER_MONTH)
-        return f"{day + 1} {self.months[month_index]}, {year} AD"
+        return f"{day + 1} {self.months[month_index][:3]} {year}"
 
     def days_until_turn(self, turns, days_per_turn):
         """Days from now until `turns` turn boundaries have completed."""
