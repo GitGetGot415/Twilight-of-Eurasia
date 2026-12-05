@@ -1,5 +1,8 @@
 """Province geometry and map/screen coordinate helpers."""
 
+import collections
+import math
+
 import data.constants as c
 from data.state_access import world_for
 
@@ -43,6 +46,118 @@ def get_country_map_center(country_id, map_data, loop_map=False, map_width=None)
     tiles = core_tiles or [province for province in map_data.values()
                            if province.get("owner") == country_id and province.get("center")]
     return get_average_province_center(tiles, loop_map, map_width)
+
+
+def _rect_gap(a, b):
+    dx = max(0, max(a[0], b[0]) - min(a[1], b[1]))
+    dy = max(0, max(a[2], b[2]) - min(a[3], b[3]))
+    return math.hypot(dx, dy)
+
+
+def _unwrap_bounds(bounds, anchor_x, loop_map, map_width):
+    if not loop_map or not map_width:
+        return bounds
+    dx = (bounds[0] + bounds[1]) / 2 - anchor_x
+    if dx > map_width / 2:
+        return (bounds[0] - map_width, bounds[1] - map_width, bounds[2], bounds[3])
+    if dx < -map_width / 2:
+        return (bounds[0] + map_width, bounds[1] + map_width, bounds[2], bounds[3])
+    return bounds
+
+
+def get_country_focus_region(country_id, map_data, id_to_province=None, loop_map=False,
+                             map_width=None, province_bounds=None):
+    """Return ((center_x, center_y), width, height) framing a country's main territory.
+
+    Uses owned provinces (falling back to cores) and groups adjacent provinces so
+    contiguous territory and nearby island clusters stay together while distant
+    tiny overseas outposts do not force world-scale zoom.
+    """
+    def _has_geometry(province):
+        return (province_bounds is not None and province_bounds(province) is not None) or bool(province.get("center"))
+
+    tiles = [province for province in map_data.values()
+             if province.get("owner") == country_id and _has_geometry(province)]
+    if not tiles:
+        tiles = [province for province in map_data.values()
+                 if country_id in province.get("cores", ()) and _has_geometry(province)]
+    if not tiles:
+        return None
+
+    tile_ids = {province["id"] for province in tiles if "id" in province}
+    by_id = id_to_province or {province["id"]: province for province in tiles if "id" in province}
+    visited = set()
+    components = []
+    for province in tiles:
+        pid = province.get("id")
+        if pid is not None and pid in visited:
+            continue
+        if pid is not None:
+            visited.add(pid)
+        queue = collections.deque([province])
+        component = []
+        while queue:
+            curr = queue.popleft()
+            component.append(curr)
+            for neighbor_id in curr.get("neighbors", ()):
+                if neighbor_id in tile_ids and neighbor_id not in visited:
+                    neighbor = by_id.get(neighbor_id)
+                    if neighbor is not None:
+                        visited.add(neighbor_id)
+                        queue.append(neighbor)
+        components.append(component)
+
+    components.sort(key=len, reverse=True)
+    main_center = get_average_province_center(components[0], loop_map, map_width)
+    if main_center is not None:
+        anchor_x = main_center[0]
+    else:
+        first_box = province_bounds(components[0][0])
+        anchor_x = (first_box[0] + first_box[1]) / 2
+
+    def _tile_box(province):
+        box = province_bounds(province) if province_bounds is not None else None
+        if box is None:
+            cx, cy = province["center"]
+            box = (cx, cx + 1, cy, cy + 1)
+        return _unwrap_bounds(box, anchor_x, loop_map, map_width)
+
+    comp_boxes = []
+    for component in components:
+        boxes = [_tile_box(province) for province in component]
+        comp_boxes.append((
+            len(component),
+            (min(b[0] for b in boxes), max(b[1] for b in boxes),
+             min(b[2] for b in boxes), max(b[3] for b in boxes)),
+        ))
+
+    frame_box = comp_boxes[0][1]
+    remaining = comp_boxes[1:]
+    total_tiles = len(tiles)
+    changed = True
+    while changed and remaining:
+        changed = False
+        remaining.sort(key=lambda item: _rect_gap(frame_box, item[1]))
+        span = max(frame_box[1] - frame_box[0], frame_box[3] - frame_box[2], 40)
+        kept = []
+        for count, comp_box in remaining:
+            if count / total_tiles >= 0.15 or _rect_gap(frame_box, comp_box) <= max(120, span * 0.6):
+                frame_box = (
+                    min(frame_box[0], comp_box[0]),
+                    max(frame_box[1], comp_box[1]),
+                    min(frame_box[2], comp_box[2]),
+                    max(frame_box[3], comp_box[3]),
+                )
+                changed = True
+            else:
+                kept.append((count, comp_box))
+        remaining = kept
+
+    center_x = (frame_box[0] + frame_box[1]) / 2
+    if loop_map and map_width:
+        center_x %= map_width
+    center_y = (frame_box[2] + frame_box[3]) / 2
+    return (center_x, center_y), max(1, frame_box[1] - frame_box[0]), max(1, frame_box[3] - frame_box[2])
 
 
 def is_water_province(province):

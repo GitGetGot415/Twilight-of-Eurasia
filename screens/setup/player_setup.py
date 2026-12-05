@@ -15,6 +15,8 @@ def select_player_country(map_screen, province):
 def _stage_player_country(map_screen, country, province):
     map_screen.pending_selection = country
     map_screen.selected_province = province
+    if hasattr(map_screen, "focus_camera_on_country"):
+        map_screen.focus_camera_on_country(country, animate=True)
     name = queries.get_country_display_name(country, map_screen.world.nation_data)
     map_screen.show_feedback(f"Selected {name}...")
 

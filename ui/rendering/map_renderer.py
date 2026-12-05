@@ -1,7 +1,7 @@
 import os
 
 import pygame
-from ui.rendering import cities, country_names, factory_map, front_lines, hover_renderer, overlay_renderer, province_borders, province_select
+from ui.rendering import cities, country_names, factory_map, front_lines, overlay_renderer, province_borders, province_select
 from ui.panels import dock, sidebar_info, turn_progress
 from data import queries
 import data.constants as c
@@ -232,10 +232,6 @@ def draw_map_screen(map_screen, surface):
         hovered = map_screen.hovered_province if factory is None and not map_screen.hide_tooltip else None
         province_select.draw_outlines(map_screen, surface, dock.selection_province(map_screen), hovered)
 
-    # --- LAYER 2: STARTING COUNTRY HOVER ---
-    if map_screen.session.selection_mode and factory is None and map_screen.hovered_province:
-        hover_renderer.draw_hover_glow(map_screen, surface)
-
     # --- LAYER 2.5: CITIES (under units and buildings) ---
     if factory is None:
         cities.draw_cities(map_screen, surface)
@@ -307,10 +303,6 @@ def draw_map_screen(map_screen, surface):
     else:
         factory.draw_labels(map_screen, surface, factory_viewport, hovered_factory_province)
     
-    # --- LAYER 3.8: STARTING COUNTRY MARKER ---
-    if map_screen.session.selection_mode and map_screen.selected_province:
-        province_select.draw_province_select(map_screen, surface)
-
     if order_editor and order_editor.kind == "front":
         order_editor.draw_map(surface)
 
@@ -329,14 +321,14 @@ def draw_map_screen(map_screen, surface):
         _draw_selection_hud(map_screen, surface)
 
     # --- LAYER 6: FEEDBACK & TOOLTIPS ---
-    if not map_screen.hide_tooltip:
+    if not map_screen.hide_tooltip and not map_screen.session.selection_mode:
         if factory is not None:
             if hovered_factory_province is not None:
                 lines = factory_map.tooltip_lines(map_screen, hovered_factory_province)
                 rendered = [map_screen.small_font.render(line, True, c.UI_TEXT_BRIGHT) for line in lines]
                 tooltip.draw_text_tooltip(surface, rendered, pygame.mouse.get_pos())
-        elif (not dock.selection_province(map_screen) or (not map_screen.session.selection_mode
-              and (map_screen.secondary_mode == "FORTS" or map_screen.base_layer == "RELATIONS"))):
+        elif (not dock.selection_province(map_screen)
+              or map_screen.secondary_mode == "FORTS" or map_screen.base_layer == "RELATIONS"):
             tooltip.draw_tooltip(map_screen, surface)
 
 

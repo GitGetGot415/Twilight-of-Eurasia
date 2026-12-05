@@ -370,7 +370,6 @@ def select_random_country(map_screen):
     if countries:
         country = random.choice(sorted(countries))
         player_setup.preselect_player_country(map_screen, country)
-        map_screen.focus_camera_on_country(country, animate=True)
 
 
 def _build_selection_buttons(map_screen):

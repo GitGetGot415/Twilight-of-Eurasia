@@ -31,7 +31,7 @@ from ui.panels import diplomatic_popups, army_panel, dock
 from ui.camera.camera_handler import MapCamera
 from ui.camera import camera_handler
 from map_logic.diplomacy import guarantees, war_actions
-from ui.rendering import map_renderer, overlay_renderer, refresh_map
+from ui.rendering import map_renderer, overlay_renderer, province_pixels, refresh_map
 from ui.rendering.font_manager import fonts
 from ui.rendering.country_names import update_country_centers as calc_country_centers, refresh_name_text
 from screens.setup import player_setup
@@ -49,9 +49,11 @@ MAX_Y_TILT_FACTOR = 0.0 # The maximum compression of the Y axis (0.6 = 60% of or
 # so the orders panel doesn't cover the unit the camera just centered on.
 ORDERS_PANEL_CAMERA_X_OFFSET = 0
 
-# Keep the initial country framing just above the strategic compression level:
+# Keep direct position focus just above the strategic compression level:
 # ungrouped units remain visible without opening at an overly close zoom.
 COUNTRY_FOCUS_UNIT_ZOOM_MARGIN = 0.1
+COUNTRY_FOCUS_FRAME_FILL = 0.7
+COUNTRY_FOCUS_MAX_ZOOM = 6.0
 
 # While the clock runs, country labels are redone at most this often.
 CENTERS_UPDATE_MS = 1000
@@ -451,22 +453,43 @@ class Map(StateAccess, Screen):
         self.show_country_names = True
 
     def focus_camera_on_country(self, country_id, animate=False):
-        """Frame a country's core-territory center at the unit-visible zoom."""
-        center = queries.get_country_map_center(
-            country_id, self.world.map_data, self.world.loop_map, self.world.map_w)
-        if center is None:
+        """Center the camera on a country and zoom to fit its main territory."""
+        id_map = getattr(self, "id_map", None)
+        pixels = province_pixels.for_id_map(id_map) if id_map is not None else None
+
+        def _bounds_for_province(province):
+            if pixels is None or not province.get("map_color"):
+                return None
+            slot = pixels.slot_for(province["map_color"])
+            return pixels.bounds_of(slot) if slot is not None else None
+
+        region = queries.get_country_focus_region(
+            country_id,
+            self.world.map_data,
+            getattr(self.world, "id_to_province", None),
+            self.world.loop_map,
+            self.world.map_w,
+            province_bounds=_bounds_for_province if pixels is not None else None,
+        )
+        if region is None:
             return False
 
-        self.focus_camera_on_position(center, animate)
+        center, width, height = region
+        tilt = getattr(self.camera, "tilt_factor", 1.0)
+        viewport_h = max(1, c.SCREEN_HEIGHT - self.total_ui_h)
+        fit_zoom = min(
+            (c.SCREEN_WIDTH * COUNTRY_FOCUS_FRAME_FILL) / width,
+            (viewport_h * COUNTRY_FOCUS_FRAME_FILL) / max(1.0, height * tilt),
+        )
+        target_zoom = max(self.min_zoom, min(c.MAX_CAMERA_ZOOM, COUNTRY_FOCUS_MAX_ZOOM, fit_zoom))
+        self.focus_camera_on_position(center, animate, target_zoom=target_zoom)
         return True
 
-    def focus_camera_on_position(self, center, animate=False):
-        """Frame a world position at the unit-visible zoom."""
-        target_zoom = max(
-            self.min_zoom,
-            min(c.MAX_CAMERA_ZOOM,
-                overlay_renderer.ARMY_GROUP_ICON_MAX_ZOOM + COUNTRY_FOCUS_UNIT_ZOOM_MARGIN),
-        )
+    def focus_camera_on_position(self, center, animate=False, target_zoom=None):
+        """Frame a world position at the requested or default unit-visible zoom."""
+        if target_zoom is None:
+            target_zoom = overlay_renderer.ARMY_GROUP_ICON_MAX_ZOOM + COUNTRY_FOCUS_UNIT_ZOOM_MARGIN
+        target_zoom = max(self.min_zoom, min(c.MAX_CAMERA_ZOOM, target_zoom))
         camera_handler.focus_camera_on_position(
             self.camera, center, c.SCREEN_WIDTH, c.SCREEN_HEIGHT,
             self.total_ui_h, target_zoom, animate)

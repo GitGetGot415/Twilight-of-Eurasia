@@ -1,5 +1,5 @@
 import pygame
-from ui.rendering import map_renderer, map_utils, overlay_renderer, refresh_map
+from ui.rendering import map_renderer, overlay_renderer, refresh_map
 from map_logic.actions import unit_actions
 import data.constants as c
 from screens.setup import player_setup
@@ -349,17 +349,8 @@ def update_hover(map_screen, position, workspace=None):
     map_screen.hovered_province = (
         None if (map_screen.hovered_combat_bubble or map_screen.hovered_unit_stack)
         else _interactive_province(map_screen, (mx, my)))
-
-    if map_screen.session.selection_mode and map_screen.hovered_province:
-        curr_id = map_screen.hovered_province["id"]
-        if curr_id != map_screen.last_hovered_id:
-            map_screen.hover_glow_surf, map_screen.hover_glow_rect = map_utils.create_glow_surface(
-                map_screen.id_map, map_screen.hovered_province["map_color"]
-            )
-            map_screen.last_hovered_id = curr_id
-    else:
-        map_screen.last_hovered_id = None
-        map_screen.hover_glow_surf = None
+    map_screen.last_hovered_id = None
+    map_screen.hover_glow_surf = None
 
 
 def _can_inspect_province(map_screen, province):
