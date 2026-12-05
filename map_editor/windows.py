@@ -18,6 +18,7 @@ from PIL import Image
 from data import queries
 from data.io import starting_defaults
 from map_editor.choice_box import ChoiceBox
+from map_editor.diplomacy import DiplomacyWindow  # noqa: F401
 from map_editor.world import DELETE, encode_image
 from map_logic import focus_trees, scenario_options, scenario_rules
 from map_logic.ai import scripted_events
@@ -1357,4 +1358,3 @@ class GlobalRulesWindow(Window):
 
     def _apply(self):
         self.apply_changes([(self.app.world.meta, "global_rules", copy.deepcopy(self.rules))])
-

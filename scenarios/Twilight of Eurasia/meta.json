@@ -1465,7 +1465,7 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "French",
-      "at_war_with": [],
+      "at_war_with": ["Germany"],
       "faction": "",
       "is_faction_leader": false,
       "pending_diplomacy": {},
@@ -1483,7 +1483,10 @@
           }
         }
       },
-      "military_access": ["Soviet Union"]
+      "military_access": ["Soviet Union"],
+      "war_durations": {
+        "Germany": 0
+      }
     },
     "Gabon": {
       "name": "Gabon",
@@ -1550,7 +1553,7 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "German",
-      "at_war_with": [],
+      "at_war_with": ["France"],
       "faction": "",
       "is_faction_leader": false,
       "pending_diplomacy": {},
@@ -1568,7 +1571,10 @@
           }
         }
       },
-      "military_access": ["Soviet Union"]
+      "military_access": ["Soviet Union"],
+      "war_durations": {
+        "France": 0
+      }
     },
     "Ghana": {
       "name": "Ghana",

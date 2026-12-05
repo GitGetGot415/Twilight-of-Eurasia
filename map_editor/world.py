@@ -660,6 +660,15 @@ class MapFolder:
                     changes.append((province, "units", units))
             self.apply(changes)
             self.apply(_reference_changes(self.meta, name, None))
+            factions = self.meta.get("factions")
+            if isinstance(factions, dict):
+                cleaned = {
+                    fid: {**rec, "leader": None if not rec.get("leader") else rec["leader"]}
+                    for fid, rec in factions.items()
+                    if isinstance(rec, dict) and rec.get("members")
+                }
+                if cleaned != factions:
+                    self.apply([(self.meta, "factions", cleaned)])
             self.apply(self._deleted_countries_change(gone=name))
 
     def _deleted_countries_change(self, gone=None, back=None):

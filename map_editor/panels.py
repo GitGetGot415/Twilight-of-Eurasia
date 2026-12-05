@@ -323,9 +323,12 @@ class CountryPanel(ttk.Frame):
         ttk.Button(apply_row, text="Apply", command=self._apply).pack(side="left")
         editors = ttk.Frame(self)
         editors.grid(row=13, column=0, columnspan=3, sticky="ew", pady=(10, 0))
-        for text, window in (("Research...", windows.ResearchWindow), ("Focus tree...", windows.FocusTreeWindow),
-                             ("Events...", windows.EventsWindow)):
-            ttk.Button(editors, text=text, command=lambda w=window: self._open(w)).pack(side="left", padx=(0, 4))
+        for index, (text, window) in enumerate((
+                ("Research...", windows.ResearchWindow), ("Focus tree...", windows.FocusTreeWindow),
+                ("Events...", windows.EventsWindow), ("Diplomacy...", windows.DiplomacyWindow))):
+            ttk.Button(editors, text=text, command=lambda w=window: self._open(w)).grid(
+                row=index // 2, column=index % 2, sticky="ew", padx=(0, 4), pady=(0, 4))
+        editors.columnconfigure((0, 1), weight=1)
 
     def refresh(self):
         """Refill the list. The form is left alone (see load_form)."""
@@ -411,8 +414,12 @@ class CountryPanel(ttk.Frame):
         self.app.edit(changes, reload_forms=True)
 
     def _open(self, window):
-        if self.country is not None:
-            window(self.app, self.country)
+        if self.country is None:
+            return
+        if window is windows.DiplomacyWindow and self.country in c.UNPLAYABLE_NATIONS:
+            messagebox.showinfo("Diplomacy", f"{self.country} cannot have diplomatic relations.", parent=self)
+            return
+        window(self.app, self.country)
 
     def _ask_name(self, title, prompt, initial=""):
         name = (simpledialog.askstring(title, prompt, initialvalue=initial, parent=self) or "").strip()
