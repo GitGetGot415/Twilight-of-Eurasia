@@ -680,8 +680,6 @@ def _focused_army(armies, selected_ids):
 
 def _order_buttons(map_screen, bar, armies, army):
     """[(key, label, rect, enabled)] of the order strip above the bar."""
-    first = int(armies[0]["id"] == c.UNASSIGNED_ARMY_ID)
-    index = armies.index(army)
     inactive = army.get("front") and not army.get("front_edges")
     front_label = "Redraw Frontline" if inactive else ("Edit frontline" if army.get("front") else "Assign frontline")
     branches = queries.army_roster_domains(army, map_screen.army_unit_domains)
@@ -698,8 +696,6 @@ def _order_buttons(map_screen, bar, armies, army):
     buttons = [("front", front_label, land),
                ("offensive", "Plan offensive", land and bool(army.get("front")) and not inactive),
                ("area", "Set target area", len(branches) == 1),
-               ("left", "Move army left", index > first),
-               ("right", "Move army right", index < len(armies) - 1),
                ("clear_orders", "Clear orders", has_orders),
                ("disband", "Disband army", True)]
     sizes = [118 if key == "front" and inactive else ORDER_BUTTON_SIZE for key, _label, _enabled in buttons]
@@ -841,10 +837,6 @@ def _order(map_screen, army, key, orders_screen):
     if key in ("front", "offensive", "area"):
         _edit_order(map_screen, orders_screen, army, key)
         return
-    elif key in ("left", "right"):
-        if queries.move_army(country, army["id"], -1 if key == "left" else 1, nation_data, map_data,
-                             domain=map_screen.unit_view_filter, context=map_screen):
-            map_screen.show_feedback(f"Moved {army['name']} {key}")
     elif key == "clear_orders":
         _clear_army_orders(map_screen, army)
         map_screen.show_feedback(f"Cleared {army['name']} orders")
@@ -936,6 +928,23 @@ def _handle_order_editor(map_screen, editor, event):
     return True
 
 
+def _reorder_dragged_army(map_screen, bar, armies, drag):
+    first = int(bool(armies) and armies[0]["id"] == c.UNASSIGNED_ARMY_ID)
+    drag_index = next((i for i, item in enumerate(armies) if item["id"] == drag["army_id"]), None)
+    if drag_index is None or drag_index < first or len(armies) - first < 2:
+        return
+    scroll_x = map_screen.scroll_state("army_panel").value
+    drag_cx = drag["mouse_pos"][0] - drag["offset_x"] + CARD_WIDTH / 2
+    step = CARD_WIDTH + CARD_GAP
+    first_cx = _card_rect(bar, first, scroll_x).centerx
+    target_index = max(first, min(len(armies) - 1, first + round((drag_cx - first_cx) / step)))
+    if target_index != drag_index:
+        if queries.move_army_to(map_screen.session.player_country, drag["army_id"],
+                                armies[target_index]["id"],
+                                map_screen.world.nation_data, map_screen.world.map_data):
+            _refresh_presentation(map_screen)
+
+
 def handle_event(map_screen, event, orders_screen=None):
     """Consume army-card input before it can select a province underneath."""
     # Orders uses right-button release to issue movement.  A press on an army
@@ -945,6 +954,25 @@ def handle_event(map_screen, event, orders_screen=None):
             and map_screen._army_bar_right_click_active):
         map_screen._army_bar_right_click_active = False
         return True
+    drag = getattr(map_screen, "_army_card_drag", None)
+    if drag is not None:
+        if event.type == pygame.MOUSEMOTION:
+            drag["mouse_pos"] = event.pos
+            if not drag["active"] and pygame.Vector2(event.pos).distance_squared_to(drag["start_pos"]) >= 5 ** 2:
+                drag["active"] = True
+            if drag["active"] and _visible(map_screen, orders_screen):
+                bar, armies = _layout(map_screen, show_create=orders_screen is not None, orders_screen=orders_screen)
+                _reorder_dragged_army(map_screen, bar, armies, drag)
+            return True
+        if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+            map_screen._army_card_drag = None
+            if drag["active"]:
+                _refresh_presentation(map_screen)
+            elif _visible(map_screen, orders_screen):
+                map_screen.select_army(drag["army_id"], open_orders=orders_screen is None)
+            if orders_screen is not None:
+                orders_screen.refresh_ui()
+            return True
     if not _visible(map_screen, orders_screen):
         return False
     show_create = orders_screen is not None
@@ -1008,6 +1036,16 @@ def handle_event(map_screen, event, orders_screen=None):
                         else:
                             _open_general_picker(map_screen, army, orders_screen)
                     return True
+            if army["id"] != c.UNASSIGNED_ARMY_ID and map_screen.can_select_map_units() and not map_screen.session.world_busy:
+                map_screen._army_card_drag = {
+                    "army_id": army["id"],
+                    "start_pos": event.pos,
+                    "mouse_pos": event.pos,
+                    "offset_x": event.pos[0] - rect.x,
+                    "offset_y": event.pos[1] - rect.y,
+                    "active": False,
+                }
+                return True
             map_screen.select_army(army["id"], open_orders=orders_screen is None)
             if orders_screen is not None:
                 orders_screen.refresh_ui()
@@ -1075,13 +1113,6 @@ def _draw_order_strip(surface, buttons, position):
                                             alpha=255 if enabled else 115)
             if icon is not None:
                 surface.blit(icon, icon.get_rect(center=rect.center))
-        else:
-            x, y = rect.center
-            direction = -1 if key == "left" else 1
-            line_color = CARD_TEXT_COLOR if enabled else (125, 135, 150)
-            pygame.draw.lines(surface, line_color, False,
-                              [(x - 3 * direction, y - 6), (x + 3 * direction, y),
-                               (x - 3 * direction, y + 6)], 2)
         if rect.collidepoint(position):
             hovered = (label,)
     return hovered
@@ -1102,16 +1133,25 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
     surface.set_clip(card_area)
     position = pygame.mouse.get_pos()
     hover_lines = ()
+    drag = getattr(map_screen, "_army_card_drag", None)
+    active_drag = drag if drag and drag["active"] else None
+    dragged_card = None
     generals = queries.get_generals(map_screen.session.player_country, map_screen.world.nation_data)
     for index, army in enumerate(armies):
         rect = _card_rect(bar, index, scroll.value)
+        card_ids = {unit_id for unit_id in army.get("unit_ids", [])
+                    if map_screen.army_unit_domains.get(unit_id) == map_screen.unit_view_filter}
+        selected = bool(selected_ids) and selected_ids == card_ids
+        general_name = generals.get(army.get("general_id"))
+        if active_drag and army["id"] == active_drag["army_id"]:
+            dragged_card = (army, selected, general_name, len(card_ids))
+            if rect.colliderect(card_area):
+                pygame.draw.rect(surface, (20, 28, 48), rect)
+                pygame.draw.rect(surface, (75, 110, 170), rect, 1)
+            continue
         if rect.colliderect(card_area):
-            card_ids = {unit_id for unit_id in army.get("unit_ids", [])
-                        if map_screen.army_unit_domains.get(unit_id) == map_screen.unit_view_filter}
-            selected = bool(selected_ids) and selected_ids == card_ids
-            general_name = generals.get(army.get("general_id"))
             _draw_card(surface, army, rect, selected, general_name, len(card_ids))
-            if card_area.collidepoint(position) and rect.collidepoint(position):
+            if not active_drag and card_area.collidepoint(position) and rect.collidepoint(position):
                 hover_lines = (army["name"],)
                 if army["id"] != c.UNASSIGNED_ARMY_ID:
                     symbol, general = _card_buttons(rect)
@@ -1135,7 +1175,7 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
             label = fonts.get("tiny").render("New fleet" if map_screen.unit_view_filter == "NAVAL" else "New army",
                                               True, label_color)
             surface.blit(label, label.get_rect(center=(create_rect.centerx, create_rect.centery + 15)))
-            if card_area.collidepoint(position) and create_rect.collidepoint(position):
+            if not active_drag and card_area.collidepoint(position) and create_rect.collidepoint(position):
                 hover_lines = ("Create a group from selected units",)
     surface.set_clip(clip)
     if scroll.limit < 0:
@@ -1154,7 +1194,14 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
             rect = status.get_rect(midbottom=(_strip_rect(buttons).centerx, _strip_rect(buttons).top - 4))
             ui_elements.draw_pixel_panel(surface, rect.inflate(12, 6), BAR_BG, (100, 145, 215))
             surface.blit(status, rect)
-    if hover_lines and not getattr(map_screen, "unit_selection_drag", None):
+    if dragged_card is not None:
+        army_item, selected, general_name, unit_count = dragged_card
+        drag_rect = pygame.Rect(
+            active_drag["mouse_pos"][0] - active_drag["offset_x"],
+            active_drag["mouse_pos"][1] - active_drag["offset_y"],
+            CARD_WIDTH, CARD_HEIGHT)
+        _draw_card(surface, army_item, drag_rect, selected, general_name, unit_count)
+    if hover_lines and not active_drag and not getattr(map_screen, "unit_selection_drag", None):
         font = fonts.get("tiny")
         tooltip.draw_text_tooltip(surface, [
             font.render(_fit(font, line, 350), True, CARD_TEXT_COLOR) for line in hover_lines

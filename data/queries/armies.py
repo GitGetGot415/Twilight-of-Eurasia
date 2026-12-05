@@ -390,24 +390,17 @@ def disband_army(country_id, army_id, nation_data, map_data):
     return len(armies) != original_len
 
 
-def move_army(country_id, army_id, direction, nation_data, map_data, *, domain=None, context=None):
-    """Move an army one display slot up or down in its owner's roster."""
-    if army_id == c.UNASSIGNED_ARMY_ID:
+def move_army_to(country_id, army_id, target_army_id, nation_data, map_data):
+    """Move an army to another army's slot in its owner's roster."""
+    if army_id == c.UNASSIGNED_ARMY_ID or target_army_id == c.UNASSIGNED_ARMY_ID or army_id == target_army_id:
         return False
     normalize_armies(nation_data, map_data)
     armies = get_armies(country_id, nation_data, map_data)
-    index = next((i for i, army in enumerate(armies)
-                  if army.get("id") == army_id), None)
-    if index is None or direction not in (-1, 1):
+    source = next((i for i, army in enumerate(armies) if army.get("id") == army_id), None)
+    target = next((i for i, army in enumerate(armies) if army.get("id") == target_army_id), None)
+    if source is None or target is None or source == target:
         return False
-    target = index + direction
-    if domain is not None:
-        unit_domains = army_unit_domains(country_id, map_data, context=context)
-        while 0 <= target < len(armies) and domain not in army_roster_domains(armies[target], unit_domains):
-            target += direction
-    if not 0 <= target < len(armies):
-        return False
-    armies[index], armies[target] = armies[target], armies[index]
+    armies.insert(target, armies.pop(source))
     return True
 
 

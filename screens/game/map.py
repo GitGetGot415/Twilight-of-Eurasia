@@ -78,6 +78,7 @@ class Map(StateAccess, Screen):
     army_order_editor = None
     _front_lines_cache = None
     _army_bar_right_click_active = False
+    _army_card_drag = None
     diplomatic_scroll_max = 0
     viewing_research_country = ""
     viewing_focus_country = ""
@@ -424,6 +425,7 @@ class Map(StateAccess, Screen):
             raise ValueError(f"Unknown unit view filter: {view_filter}")
         if view_filter != self.unit_view_filter:
             army_panel.cancel_order_editor(self)
+            self._army_card_drag = None
             self.unit_view_filter = view_filter
             self._unit_render_index_cache = None
             self._combat_unit_view_cache = None
