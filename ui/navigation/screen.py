@@ -1012,9 +1012,9 @@ class LiveMapScreen(Screen):
 class DockedPanelScreen(LiveMapScreen):
     """A menu panel docked on the left of the live map, as in HoI4.
 
-    The map stays visible beside the panel, and the map's top bar and menu row
-    stay on top and clickable: another menu button opens its panel in place of
-    this one, and this panel's own button closes it. The map still supports
+    The map stays visible beside the panel, with its top bar, menu row, and
+    map controls still clickable. Another menu button opens its panel in place
+    of this one, and this panel's own button closes it. The map still supports
     camera controls and any tools provided by the panel. The clock keeps running.
 
     A subclass sets PANEL_WIDTH, STATE (its name in main.Controller.states),
@@ -1062,7 +1062,7 @@ class DockedPanelScreen(LiveMapScreen):
     def hud_buttons(self):
         # The map package imports the screens built on this one.
         from screens.game import map_buttons
-        return map_buttons.hud_row_buttons(self.map_screen)
+        return map_buttons.hud_over_map_buttons(self.map_screen)
 
     def own_menu_button(self):
         return getattr(self.map_screen, self.MENU_BUTTON) if self.MENU_BUTTON else None
@@ -1071,8 +1071,9 @@ class DockedPanelScreen(LiveMapScreen):
         self.go_to("MAP" if self.STATE == "POLITICS" else "POLITICS")
 
     def touch_map_at(self, position):
-        """The map beside the panel and below the top bar and menu row."""
-        if self.panel_rect.collidepoint(position) or self.HUD_RECT.collidepoint(position):
+        """The map outside the panel and HUD controls."""
+        if (self.panel_rect.collidepoint(position) or self.HUD_RECT.collidepoint(position)
+                or self.map_screen.map_mode_rect.collidepoint(position)):
             return None
         return self.map_screen
 
@@ -1091,8 +1092,8 @@ class DockedPanelScreen(LiveMapScreen):
             on_panel = pos is not None and self.panel_rect.collidepoint(pos)
             on_ui = pos is None or self.touch_map_at(pos) is not map_screen
 
-            # The map's menu row. A button that changes the map's state opens
-            # that panel or screen from here instead.
+            # A menu button that changes the map's state opens that panel or
+            # screen from here instead.
             for button in self.hud_buttons():
                 button.handle_event(event)
             if map_screen.done:
@@ -1121,14 +1122,15 @@ class DockedPanelScreen(LiveMapScreen):
             self.additional_events(event)
 
     def draw_background(self, surface):
-        """The map with its top bar, the menu row, then the panel's frame and header."""
+        """The map with its HUD, then the panel's frame and header."""
         map_screen = self.map_screen
         map_screen.draw_background(surface)
         map_screen.draw_clean_map_background(surface, top_hud=True)
+        ui_bars.draw_map_mode_bars(map_screen, surface)
         own = self.own_menu_button()
         for button in self.hud_buttons():
             selected = button.is_selected
-            button.is_selected = button is own
+            button.is_selected = button is own or (selected and button in map_screen.map_mode_buttons)
             button.draw(surface)
             button.is_selected = selected
 

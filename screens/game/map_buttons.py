@@ -564,7 +564,7 @@ def hud_row_buttons(map_screen):
 
 
 def hud_over_map_buttons(map_screen):
-    """The map's buttons that stay on screen over Orders: hud_row_buttons and the map modes."""
+    """The menu row, alerts, and map controls shown over map panels."""
     return [*hud_row_buttons(map_screen), *map_screen.map_mode_buttons]
 
 
