@@ -1,12 +1,13 @@
 """The map canvas. Each frame samples the visible part of the province lookup
 and colors it from a per-province color table, so a redraw costs the same at
-any zoom and an edit only rebuilds the small table. Units and buildings are
-drawn over it as canvas items when zoomed in, and so are cities.
+any zoom and an edit only rebuilds the small table. Units, buildings and
+cities are drawn over it as canvas items.
 """
 
 import os
 import tkinter as tk
 import zlib
+from math import ceil, floor
 
 import numpy as np
 from PIL import Image, ImageTk
@@ -23,8 +24,9 @@ UNSET_LAND_COLOR = (92, 92, 92)
 WATER_COLOR = (44, 66, 104)
 # Detailed views and the shape tools show province borders from this zoom.
 PROVINCE_BORDER_ZOOM = 2.0
-# Map overlays appear from this zoom.
+# Units and buildings appear from this zoom.
 OVERLAY_ZOOM = 1.0
+CITY_NAME_ZOOM = 4.0
 MIN_ZOOM, MAX_ZOOM = 0.1, 16.0
 # A right press that moves less than this many screen pixels is a click, not a pan.
 CLICK_SLOP = 4
@@ -242,7 +244,8 @@ class MapView(tk.Canvas):
 
     def _draw_overlays(self, width, height):
         self.delete("overlay")
-        if not (self.overlays or self.show_cities) or self.zoom < OVERLAY_ZOOM or not len(self._overlay_index):
+        overlays = self.overlays if self.zoom >= OVERLAY_ZOOM else ()
+        if not (overlays or self.show_cities) or not len(self._overlay_index):
             return
         world = self.world
         offset_x = self._overlay_centers[:, 0] - self.origin_x
@@ -251,23 +254,28 @@ class MapView(tk.Canvas):
         screen_x = offset_x * self.zoom
         screen_y = (self._overlay_centers[:, 1] - self.origin_y) * self.zoom
         margin = 40 * self.scale
-        visible = (screen_x > -margin) & (screen_x < width + margin) & (screen_y > -margin) & (screen_y < height + margin)
+        visible_y = (screen_y > -margin) & (screen_y < height + margin)
+        world_width = world.width * self.zoom
+        copies = range(floor(-margin / world_width), ceil((width + margin) / world_width)) if world.loops else (0,)
         font = ("Segoe UI", 8, "bold")
         gap = 9 * self.scale
-        for index, x, y in zip(self._overlay_index[visible], screen_x[visible], screen_y[visible]):
-            province = world.provinces.get(int(index))
-            if province is None:
-                continue
-            # Buildings sit on the province center as in the game; the unit
-            # badge goes just above them.
-            above = y
-            if "Buildings" in self.overlays and province["buildings"]:
-                half = self._draw_building_stack(province["buildings"], x, y)
-                above = y - half - gap
-            if "Units" in self.overlays and province["units"]:
-                self._draw_unit_badge(province, x, above, font)
-            if self.show_cities and province.get("city"):
-                self._draw_city(province, x, y, font)
+        for copy in copies:
+            positions_x = screen_x + copy * world_width
+            visible = visible_y & (positions_x > -margin) & (positions_x < width + margin)
+            for index, x, y in zip(self._overlay_index[visible], positions_x[visible], screen_y[visible]):
+                province = world.provinces.get(int(index))
+                if province is None:
+                    continue
+                # Buildings sit on the province center as in the game; the unit
+                # badge goes just above them.
+                above = y
+                if "Buildings" in overlays and province["buildings"]:
+                    half = self._draw_building_stack(province["buildings"], x, y)
+                    above = y - half - gap
+                if "Units" in overlays and province["units"]:
+                    self._draw_unit_badge(province, x, above, font)
+                if self.show_cities and province.get("city"):
+                    self._draw_city(province, x, y, font)
 
     def _draw_building_stack(self, buildings, x, y):
         """Draw a province's buildings on top of each other, centered on (x, y),
@@ -309,10 +317,12 @@ class MapView(tk.Canvas):
             x += 2 * half_w + 2
 
     def _draw_city(self, province, x, y, font):
-        """A square on the province center with the city's name and victory points below it."""
-        half = 3 * self.scale
-        self.create_rectangle(x - half, y - half, x + half, y + half, fill="white", outline="black",
-                              tags="overlay")
+        """A city dot with its name and victory points visible at close zoom."""
+        half = 2 * self.scale
+        self.create_oval(x - half, y - half, x + half, y + half, fill="white", outline="black",
+                         tags="overlay")
+        if self.zoom < CITY_NAME_ZOOM:
+            return
         text = f"{province['city']} ({province.get('victory_points', 1)})"
         for dx, dy, color in ((1, 1, "black"), (0, 0, "white")):
             self.create_text(x + dx, y + half + 2 + dy, text=text, anchor="n", fill=color, font=font,
