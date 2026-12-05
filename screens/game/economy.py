@@ -274,14 +274,17 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
     def draw_background(self, surface):
         map_screen = self.map_screen
         previous_overlay = map_screen.construction_overlay
+        previous_factory_type = map_screen.construction_factory_type
         previous_left, previous_top = map_screen.economy_map_left, map_screen.economy_map_top
         map_screen.construction_overlay = "FACTORIES"
+        map_screen.construction_factory_type = self.placement_item
         map_screen.economy_map_left = self.panel_rect.right
         map_screen.economy_map_top = self.HUD_RECT.bottom
         try:
             super().draw_background(surface)
         finally:
             map_screen.construction_overlay = previous_overlay
+            map_screen.construction_factory_type = previous_factory_type
             map_screen.economy_map_left, map_screen.economy_map_top = previous_left, previous_top
 
     def _draw_block(self, surface, y, title, color, right_text, line, detail):

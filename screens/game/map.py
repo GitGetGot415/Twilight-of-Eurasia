@@ -88,6 +88,7 @@ class Map(StateAccess, Screen):
     viewing_research_mode = "VIEW"
     _viewport_scale_cache = None
     construction_overlay = None
+    construction_factory_type = None
     economy_map_left = 0
     economy_map_top = 0
     # The docked panel's tab (ui/panels/dock.py).

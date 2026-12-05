@@ -134,16 +134,18 @@ class FactoryMap:
 
     def update_outlines(self, map_screen):
         """Shade visible player states by factory count and queue/cap stripes."""
+        factory_type = getattr(map_screen, "construction_factory_type", None)
         key = (
             map_screen.session.player_country,
             getattr(map_screen, "_economy_revision", None),
             id(getattr(map_screen, "visible_provinces", None)),
             id(getattr(map_screen, "partial_visible_provinces", None)),
+            factory_type,
         )
         if key[1] is not None and key == self.visual_key:
             return False
 
-        visuals = tuple(_state_visual(map_screen, site) for site in self.sites)
+        visuals = tuple(_state_visual(map_screen, site, factory_type) for site in self.sites)
         if visuals == self.state_visuals:
             self.visual_key = key
             return False
@@ -264,13 +266,18 @@ def _factory_fill_color(built):
                  for low, high in zip(MIN_FACTORY_COLOR, MAX_FACTORY_COLOR))
 
 
-def _state_visual(map_screen, site):
+def _state_visual(map_screen, site, factory_type):
     if not _show_site(map_screen, site):
         return None
     civilian, military, queued, maximum = queries.get_factory_capacity(
         map_screen, site["owner"], site)
     built = civilian + military
-    fill = _factory_fill_color(built)
+    color_count = built
+    if factory_type == c.CIVILIAN_FACTORY:
+        color_count = civilian
+    elif factory_type == c.MILITARY_FACTORY:
+        color_count = military
+    fill = _factory_fill_color(color_count)
     if maximum > 0 and built + queued >= maximum:
         stripe = FULL_STRIPE_COLOR
     elif queued > 0:
