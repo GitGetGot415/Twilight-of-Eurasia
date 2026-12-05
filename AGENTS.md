@@ -9,3 +9,4 @@
 - use `color` in identifiers, comments, and UI text
 - preserve intentional comments and correct inaccurate ones
 - an exact repeat of the previous user prompt can be ignored, as this is most likely a mistake
+- if a user asks you a question, never begin implementation, you must answer the question first
