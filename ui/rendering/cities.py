@@ -1,4 +1,4 @@
-"""City markers: a square on each state's city and, zoomed in, its name.
+"""City markers: a square and name on each state's city when zoomed in.
 
 Cities are geography, so they show through fog of war in every map mode.
 """
@@ -8,8 +8,7 @@ import pygame
 from data import queries
 from ui.rendering.font_manager import fonts
 
-# Squares appear from this camera zoom, names from the second.
-CITY_MARKER_ZOOM = 0.7
+# Markers and names both appear from this camera zoom.
 CITY_NAME_ZOOM = 2.5
 MARKER_SIZE = 6
 MARKER_COLOR = (235, 235, 235)
@@ -33,12 +32,11 @@ def _name_surfaces(name):
 
 def draw_cities(map_screen, surface):
     zoom = map_screen.camera.zoom
-    if zoom < CITY_MARKER_ZOOM:
+    if zoom < CITY_NAME_ZOOM:
         return
     world = map_screen.world
     offsets = (0, -world.map_w, world.map_w) if world.loop_map else (0,)
     width, height = surface.get_size()
-    show_names = zoom >= CITY_NAME_ZOOM
     half = MARKER_SIZE // 2
     markers = []
     labels = []
@@ -51,9 +49,8 @@ def draw_cities(map_screen, surface):
             marker = pygame.Rect(sx - half, sy - half, MARKER_SIZE, MARKER_SIZE)
             pygame.draw.rect(surface, MARKER_COLOR, marker)
             pygame.draw.rect(surface, OUTLINE_COLOR, marker, 1)
-            if show_names:
-                markers.append(marker)
-                labels.append((province, marker))
+            markers.append(marker)
+            labels.append((province, marker))
 
     # Keep each marker visible and give higher-value cities room for their names first.
     for province, marker in sorted(labels, key=lambda item: -queries.get_victory_points(item[0])):
