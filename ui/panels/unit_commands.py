@@ -905,10 +905,10 @@ class UnitCommandControls:
         return self.scroll.content_rect
 
     def _return_to_clicked_province(self, position):
-        """Leave for the clicked province's menu after a short empty-map click.
+        """Leave for the map inspector after a short empty-map click.
 
         Outside an armed modal command, a short map click returns to the
-        clicked province's menu.
+        state or unnamed tile under the pointer.
         """
         if map_input._select_map_province(self.map_screen, position):
             self.return_to_province_menu = True

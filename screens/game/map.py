@@ -27,7 +27,7 @@ from screens.game import map_buttons, map_input
 from ui.widgets import ui_elements
 from ui import sound_effects
 from ui.widgets.ui_elements import Button
-from ui.panels import diplomatic_popups, army_panel
+from ui.panels import diplomatic_popups, army_panel, dock
 from ui.camera.camera_handler import MapCamera
 from ui.camera import camera_handler
 from map_logic.diplomacy import guarantees, war_actions
@@ -89,6 +89,7 @@ class Map(StateAccess, Screen):
     economy_map_top = 0
     # The docked panel's tab (ui/panels/dock.py).
     dock_tab = "PROVINCE"
+    selected_state_anchor = None
     system_menu_open = False
     system_menu_rect = None
     menu_row_rect = None
@@ -98,9 +99,8 @@ class Map(StateAccess, Screen):
 
     def refresh_ui(self):
         # Screen can refresh during construction before Map has a selection.
-        province = getattr(self, "selected_province", None)
-        if province is not None:
-            sidebar_info.prepare_province_sidebar(self, province)
+        if dock.selection_province(self):
+            sidebar_info.selected_sidebar(self)
             ui_info_popup.prepare_relation_indicators(self)
 
     def on_enter(self, app, previous):
@@ -345,13 +345,13 @@ class Map(StateAccess, Screen):
         self.feedback_timer = 0
 
     def draw_clean_map_background(self, surface, top_hud=False):
-        """Temporarily hides UI elements and province selection to draw a clean map background.
+        """Temporarily hides UI elements and map selection to draw a clean background.
 
         top_hud keeps the flag and resources in the top bar, for the menu panels
         docked beside the map (DockedPanelScreen).
         """
-        temp_prov = self.selected_province
-        self.selected_province = None
+        selection = self.selected_province, self.selected_state_anchor
+        self.selected_province = self.selected_state_anchor = None
 
         # Save previous states to be completely safe
         prev_hud = self.hide_hud
@@ -372,7 +372,7 @@ class Map(StateAccess, Screen):
         self.hide_hud = prev_hud
         self.hide_tooltip = prev_tooltip
         self.hide_resource_hud = prev_resources
-        self.selected_province = temp_prov
+        self.selected_province, self.selected_state_anchor = selection
 
     # --- Properties ---
     @property
@@ -525,14 +525,14 @@ class Map(StateAccess, Screen):
         self.next_state, self.done = next_state, True
 
     def deselect_province(self, feedback=True):
-        self.selected_province = None
+        self.selected_province = self.selected_state_anchor = None
         self.hovered_province = self.hover_glow_surf = self.last_hovered_id = None
         self._province_sidebar = None
         self.scroll_state("sidebar").content_rect = None
         self._relation_indicator_cache = None
         self.hovered_unit_stack = None
         # Back keys run before queued mouse events. Cancel presses and hide
-        # province controls before a later release can use the cleared selection.
+        # inspector controls before a later release can use the cleared selection.
         for element in self.elements:
             if isinstance(element, Button):
                 element.is_pressed = False
@@ -606,7 +606,7 @@ class Map(StateAccess, Screen):
         self._front_lines_cache = None
         army_panel.prepare(self)
         # Refresh the inspector with the new turn and fog state.
-        if self.selected_province is not None:
+        if dock.selection_province(self):
             self.refresh_ui()
         # Classification belongs to this state boundary, not the frame loop.
         overlay_renderer._unit_render_index(self)
@@ -993,7 +993,7 @@ class Map(StateAccess, Screen):
         if self.system_menu_open:
             self.system_menu_open = False
             map_buttons.update_button_states(self)
-        elif self.selected_province:
+        elif dock.selection_province(self):
             self.deselect_province()
         else:
             self.system_menu_open = True
@@ -1081,7 +1081,7 @@ class Map(StateAccess, Screen):
         if not (self.session.viewing_ai_moves
                 or self.session.ai_is_thinking or self.session.is_refreshing or self.session.is_saving):
             ui_info_popup.draw_relation_indicators(self, surface)
-            if self.selected_province and not self.hide_tooltip:
+            if dock.is_open(self) and not self.hide_tooltip:
                 map_buttons.draw_bilateral_response_tooltip(self, surface)
 
         army_panel.draw(self, surface)

@@ -3,6 +3,7 @@ from map_logic.actions import production_actions
 from screens.game import map_input
 from ui.dialogs import pickers
 from ui.navigation.screen import DockedPanelScreen
+from ui.panels import dock
 from ui.widgets.ui_elements import Button
 
 
@@ -16,7 +17,7 @@ class CountryIndustryPanel(DockedPanelScreen):
         player = game_map.session.player_country
         self.spectating = player == "Spectator"
         if self.spectating:
-            owner = (game_map.selected_province or {}).get("owner")
+            owner = dock.country(game_map)
             player = owner if queries.is_playable(owner, game_map.world.nation_data) else self.country_id
         self.open_panel(game_map)
         self.select_country(player)

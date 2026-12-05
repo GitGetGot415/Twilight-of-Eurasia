@@ -14,7 +14,7 @@ from ui.information import ui_info_popup
 
 
 
-# The three scrolling parts of the docked panel: Buildings/Garrison, Diplomatic
+# The three scrolling parts of the docked panel: Combat Zone, Diplomatic
 # Info and the production queue. Each publishes a rect and a scroll ceiling under
 # these attribute prefixes, and all three want identical treatment -- take the
 # wheel and be draggable.
@@ -57,7 +57,7 @@ def _unit_stack_at(map_screen, position):
 
 
 def _select_map_province(map_screen, position):
-    """Run the normal primary-click province selection after a box-select check."""
+    """Run the normal map selection after a box-select check."""
     if (map_screen.session.viewing_ai_moves
             or map_screen.system_menu_open
             or map_ui_bar_at_position(map_screen, position)):
@@ -66,16 +66,23 @@ def _select_map_province(map_screen, position):
 
 
 def select_province_at(map_screen, position):
-    """Select the province at a screen position and open it in the docked panel."""
+    """Open the state at this position, or the tile details if it has no state."""
     province = queries.get_clicked_province(position, map_screen)
     if province is None or not _can_inspect_province(map_screen, province):
         return False
-    map_screen.selected_province = province
-    dock.open_for_province(map_screen, province)
-    sidebar_info.prepare_province_sidebar(map_screen, province)
+    state = province.get("state")
+    if state:
+        map_screen.selected_state_anchor = province
+        map_screen.selected_province = None
+        map_screen.dock_tab = "PROVINCE"
+    else:
+        map_screen.selected_state_anchor = None
+        map_screen.selected_province = province
+        dock.open_for_province(map_screen, province)
+    sidebar_info.selected_sidebar(map_screen)
     ui_info_popup.prepare_relation_indicators(map_screen)
     camera_handler.center_camera_on_province(
-        map_screen.camera, province["center"], c.SCREEN_WIDTH, c.SCREEN_HEIGHT,
+        map_screen.camera, dock.selection_center(map_screen, province), c.SCREEN_WIDTH, c.SCREEN_HEIGHT,
         map_screen.total_ui_h, x_offset=dock.CAMERA_X_OFFSET)
     sound_effects.play_ui_sound("click_province")
     return True
@@ -271,7 +278,7 @@ def _handle_panel_scrolling(map_screen, event, mx, my):
             return True
 
     # --- SCROLLABLE INFO PANEL WHEEL INTERCEPT ---
-    # Lets the mouse wheel scroll long Buildings/Garrison, Diplomatic Info, and
+    # Lets the mouse wheel scroll long Combat Zone, Diplomatic Info, and
     # queue-overlay lists instead of always zooming the map camera. Only
     # relevant while those panels are actually on screen.
     if event.type == pygame.MOUSEWHEEL and _panels_are_live(map_screen):
@@ -302,8 +309,9 @@ def _handle_camera(map_screen, event, on_ui):
     """Camera controls. Always allowed, so you can move while editing."""
     if event.type == pygame.MOUSEWHEEL:
         map_screen.camera.handle_input(event, map_screen, False)
-        if map_screen.selected_province and not map_screen.session.selection_mode:
-            camera_handler.center_camera_on_province(map_screen.camera, map_screen.selected_province["center"],
+        province = dock.selection_province(map_screen)
+        if province and not map_screen.session.selection_mode:
+            camera_handler.center_camera_on_province(map_screen.camera, dock.selection_center(map_screen, province),
                                                      c.SCREEN_WIDTH, c.SCREEN_HEIGHT, map_screen.total_ui_h,
                                                      x_offset=dock.CAMERA_X_OFFSET)
         return True
@@ -348,13 +356,12 @@ def update_hover(map_screen, position, workspace=None):
                  or map_screen.secondary_mode != "UNITS")
         else _unit_stack_at(map_screen, (mx, my)))
 
-    # A visible unit stack is the more precise hover target.  Suppress
-    # the province glow beneath it so the unit itself gets the feedback.
+    # A visible stack or battle gets the hover feedback instead of the land beneath it.
     map_screen.hovered_province = (
         None if (map_screen.hovered_combat_bubble or map_screen.hovered_unit_stack)
         else _interactive_province(map_screen, (mx, my)))
 
-    if map_screen.hovered_province:
+    if map_screen.session.selection_mode and map_screen.hovered_province:
         curr_id = map_screen.hovered_province["id"]
         if curr_id != map_screen.last_hovered_id:
             map_screen.hover_glow_surf, map_screen.hover_glow_rect = map_utils.create_glow_surface(

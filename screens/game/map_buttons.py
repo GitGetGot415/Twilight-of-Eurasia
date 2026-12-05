@@ -576,7 +576,7 @@ def cached_foreign_rows(map_screen, owner):
 
 def take_foreign_action(map_screen, attr):
     """The player clicked a foreign-country button."""
-    owner = (map_screen.selected_province or {}).get("owner")
+    owner = dock.country(map_screen)
     row = cached_foreign_rows(map_screen, owner).get(attr) if owner else None
     if row is None or not row[1]:
         return
@@ -858,23 +858,25 @@ def _update_foreign_country_buttons(map_screen, owner):
 
 def change_province_administration(map_screen, order_type):
     session = map_screen.session
-    province = map_screen.selected_province
-    if (province is None or session.world_busy or session.ai_is_thinking
+    if (session.world_busy or session.ai_is_thinking
             or session.is_refreshing or session.is_saving or session.viewing_ai_moves):
         return
-    owner = province.get("owner")
-    queued = next((index for index, item in enumerate(province.get("building_queue", []))
-                   if item.get("order_type") == order_type), None)
-    try:
-        if queued is None:
-            project = production_actions.submit_administration(map_screen, owner, province, order_type)
-            message = f"Queued {project['item_name']}"
-        else:
-            production_actions.cancel_administration(map_screen, owner, province, queued)
-            message = "Cancelled & Refunded"
-    except ValueError as error:
-        map_screen.show_feedback(str(error))
+    sidebar = sidebar_info.selected_sidebar(map_screen)
+    option = sidebar.administration.get(order_type) if sidebar else None
+    if option is None or not option[3]:
         return
+    targets = option[-1]
+    cancelling = targets[0][1] is not None
+    try:
+        for province, queued in targets:
+            owner = province["owner"]
+            if cancelling:
+                production_actions.cancel_administration(map_screen, owner, province, queued)
+            else:
+                production_actions.submit_administration(map_screen, owner, province, order_type)
+        message = f"Cancelled & refunded ({len(targets)})" if cancelling else f"Queued ({len(targets)})"
+    except ValueError as error:
+        message = str(error)
     map_screen.invalidate_map_presentation_cache()
     map_screen.show_feedback(message)
     update_button_states(map_screen)
@@ -882,7 +884,9 @@ def change_province_administration(map_screen, order_type):
 
 def _update_province_tab(map_screen):
     sidebar = sidebar_info.selected_sidebar(map_screen)
-    for order_type, (rect, label, color, enabled, hint) in sidebar.administration.items():
+    if sidebar is None:
+        return
+    for order_type, (rect, label, color, enabled, hint, _targets) in sidebar.administration.items():
         button = map_screen.province_admin_buttons[order_type]
         button.rect.topleft = rect.topleft
         button.apply_state(visible=True, enabled=enabled, text=label, color=color)
@@ -896,7 +900,8 @@ def _update_dock_buttons(map_screen):
     tab = dock.tab(map_screen)
     country = dock.country(map_screen)
     map_screen.btn_close_info.visible = True
-    map_screen.btn_dock_province.visible = True
+    label = "State" if dock.selection_province(map_screen).get("state") else "Province"
+    map_screen.btn_dock_province.apply_state(visible=True, text=label)
     map_screen.btn_dock_country.visible = country is not None
     map_screen.btn_dock_province.is_selected = tab == "PROVINCE"
     map_screen.btn_dock_country.is_selected = tab == "COUNTRY"

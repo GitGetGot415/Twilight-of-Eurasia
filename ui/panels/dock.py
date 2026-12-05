@@ -1,6 +1,6 @@
 """The panel docked on the left of the map, under the top bar and menu row.
 
-It shows a selected province (Province tab) or its owner (Country tab); the
+It shows the selected state or province, or its owner in the Country tab. The
 player's own country is shown in the Politics panel instead. The modules that
 fill it take their positions from here, and map_renderer draws it. The menu panels (Research, Production,
 Economy, ...) dock in the same place with the same top edge, header and frame;
@@ -35,7 +35,7 @@ CLOSE_SIZE = (28, 28)
 CLOSE_X = RECT.right - PAD - CLOSE_SIZE[0]
 CONTENT_TOP = TAB_Y + TAB_SIZE[1] + 8
 
-# --- Province tab: details above the local queues ---
+# --- State or tile details above the local queues ---
 QUEUE_RECT = pygame.Rect(PAD, BOTTOM - 110, INNER_WIDTH, 110)
 DETAILS_BOTTOM = QUEUE_RECT.top - 8
 
@@ -53,17 +53,32 @@ ACTION_ROW_HEIGHT = 30
 ACTION_BUTTON_SIZE = (INNER_WIDTH - 14, ACTION_ROW_HEIGHT)
 ACTIONS_MAX_HEIGHT = 5 * ACTION_ROW_HEIGHT
 
-# How far to shift the camera so a selected province centres in the map right of the panel.
+# How far to shift the camera so the selection centres in the map right of the panel.
 CAMERA_X_OFFSET = WIDTH // 2
 
 
+def selection_province(map_screen):
+    """The selected province or the clicked province anchoring a state selection."""
+    return getattr(map_screen, "selected_province", None) or getattr(map_screen, "selected_state_anchor", None)
+
+
+def selection_provinces(map_screen, anchor):
+    """The tiles included in the dock's details."""
+    return queries.get_state_provinces(map_screen, anchor.get("state")) or [anchor]
+
+
+def selection_center(map_screen, anchor):
+    city = queries.get_state_city(map_screen, anchor.get("state"))
+    return (city or anchor)["center"]
+
+
 def is_open(map_screen):
-    return not map_screen.session.selection_mode and bool(map_screen.selected_province)
+    return not map_screen.session.selection_mode and bool(selection_province(map_screen))
 
 
 def country(map_screen):
     """The country of the Country tab, or None when there is none."""
-    province = map_screen.selected_province
+    province = selection_province(map_screen)
     country_id = province.get("owner", "Unclaimed") if province else None
     if country_id in c.UNPLAYABLE_NATIONS or country_id not in map_screen.world.nation_data:
         return None

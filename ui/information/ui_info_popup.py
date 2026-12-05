@@ -58,7 +58,7 @@ def _relation_factor_text(kind, detail):
 
 def prepare_relation_indicators(map_screen):
     """Update directional opinions when the selection or map state changes."""
-    province = map_screen.selected_province
+    province = dock.selection_province(map_screen)
     player = map_screen.session.player_country
     owner = province.get("owner") if province else None
     nation_data = map_screen.world.nation_data
@@ -87,7 +87,7 @@ def prepare_relation_indicators(map_screen):
 def _relation_indicators(map_screen):
     # Some map input callers use lightweight screens without the province HUD.
     cached = getattr(map_screen, "_relation_indicator_cache", None)
-    province = map_screen.selected_province
+    province = dock.selection_province(map_screen)
     if (cached is None or not province or map_screen.session.selection_mode
             or dock.tab(map_screen) != "COUNTRY"):
         return ()

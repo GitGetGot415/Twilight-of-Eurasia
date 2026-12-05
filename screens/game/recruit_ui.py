@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 import pygame
 import data.constants as c
 from data import queries
@@ -46,19 +48,21 @@ def deployment_text(item):
     return f"{_short_name(item['unit'], True)} ({item['days_left']}d)"
 
 
-def draw_map_queue_overlay(surface, target_province, map_screen, panel_rect):
+def draw_map_queue_overlay(surface, provinces, map_screen, panel_rect):
     """Draws a read-only split queue in `panel_rect` of the map's docked panel:
-    what the owner is building here (projects and coring orders) and the units
-    training here."""
-    country = map_screen.world.nation_data.get(target_province.get("owner"), {})
-    here = target_province["id"]
-    b_queue = [project_text(project, map_screen) for project in country.get("construction", [])
-               if project["province"] == here]
-    b_queue += [administration_text(order) for order in target_province.get("building_queue", [])]
-    u_queue = [deployment_text(item) for item in country.get("deployments", []) if item["province"] == here]
-
-    # --- FOG OF WAR VISIBILITY CHECK ---
-    is_visible = queries.is_province_visible(map_screen, target_province["id"])
+    construction, coring and training on visible tiles in the selection."""
+    visible_by_owner = defaultdict(set)
+    b_queue, u_queue = [], []
+    for province in provinces:
+        if queries.is_province_visible(map_screen, province["id"]):
+            visible_by_owner[province.get("owner")].add(province["id"])
+            b_queue.extend(administration_text(order) for order in province.get("building_queue", []))
+    for owner, visible_ids in visible_by_owner.items():
+        country = map_screen.world.nation_data.get(owner, {})
+        b_queue.extend(project_text(project, map_screen) for project in country.get("construction", [])
+                       if project["province"] in visible_ids)
+        u_queue.extend(deployment_text(item) for item in country.get("deployments", [])
+                       if item["province"] in visible_ids)
 
     style = PRODUCTION_QUEUE_STYLES["map"]
     ui_elements.draw_pixel_panel(surface, panel_rect, style["color"], PANEL_BORDER_COLOR,
@@ -70,11 +74,10 @@ def draw_map_queue_overlay(surface, target_province, map_screen, panel_rect):
 
     columns = ((b_queue, panel_rect.x + 10), (u_queue, panel_rect.centerx + 10))
 
-    surface.blit(font.render("Buildings", True, (255, 255, 255)), (columns[0][1], panel_rect.y + 10))
-    surface.blit(font.render("Units", True, (255, 255, 255)), (columns[1][1], panel_rect.y + 10))
+    surface.blit(font.render("Projects", True, (255, 255, 255)), (columns[0][1], panel_rect.y + 10))
+    surface.blit(font.render("Training", True, (255, 255, 255)), (columns[1][1], panel_rect.y + 10))
 
-    # If the province is hidden by fog, draw the hidden text under both columns and stop
-    if not is_visible:
+    if not visible_by_owner:
         if map_screen is not None:
             map_screen.scroll_state("queue").content_rect = None
         hidden_txt = small_font.render("(Hidden by Fog of War)", True, MUTED_TEXT_COLOR)

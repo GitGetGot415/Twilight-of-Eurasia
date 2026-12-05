@@ -13,6 +13,7 @@ from ui import dialogs
 from ui.background_styles import EDITOR_PANEL_STYLES
 from ui.navigation import screen_runner
 from ui.navigation.screen import EditorFormScreen, NationListOverlayScreen
+from ui.panels import dock
 from ui.widgets.table_screen import TableColumn, TableScreen
 from ui.widgets.ui_elements import Button, TextField
 
@@ -27,7 +28,7 @@ def force_peace_menu(map_screen):
 def _selected_country_for_removal(map_screen):
     if not queries.can_use_spectator_country_actions(map_screen):
         return None
-    country = (map_screen.selected_province or {}).get("owner")
+    country = dock.country(map_screen)
     return country if queries.is_playable(country, map_screen.world.nation_data) else None
 
 
@@ -88,8 +89,8 @@ def _spec_faction_action(map_screen, fn, verb, wants_map_data=False):
     only in which faction function they called, whether it wanted
     map_data, and the past-tense verb in the feedback line.
     """
-    if not map_screen.selected_province: return
-    source_nation = map_screen.selected_province.get("owner")
+    source_nation = dock.country(map_screen)
+    if not source_nation: return
     if wants_map_data:
         fn(map_screen.world.map_data, map_screen.world.nation_data, source_nation)
     else:
@@ -159,9 +160,8 @@ _UNKNOWN_ACTION = SpectatorAction(
 
 
 def open_spectator_action_menu(map_screen, action_type):
-    if not map_screen.selected_province: return
-    source_nation = map_screen.selected_province.get("owner")
-    if source_nation in c.UNPLAYABLE_NATIONS: return
+    source_nation = dock.country(map_screen)
+    if not source_nation: return
 
     if action_type == "INVITE_FACTION":
         leadership_error = queries.faction_request_leadership_error(

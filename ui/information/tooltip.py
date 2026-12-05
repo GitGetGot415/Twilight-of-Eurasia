@@ -1,6 +1,7 @@
 import pygame
 import data.constants as c
 from data import queries
+from ui.panels import dock
 from ui.rendering import overlay_renderer
 
 UNIT_PREVIEW_LIMIT = 5
@@ -9,7 +10,7 @@ UNIT_PREVIEW_LIMIT = 5
 def _province_tooltip_lines(map_screen, prov):
     # --- FOG OF WAR VISIBILITY CHECK ---
     show_details = (map_screen.secondary_mode == "ECONOMY"
-                    or map_screen.base_layer != "RELATIONS" or not map_screen.selected_province)
+                    or map_screen.base_layer != "RELATIONS" or not dock.selection_province(map_screen))
     is_visible = show_details and queries.is_province_visible(map_screen, prov["id"])
 
     owner_id = prov.get('owner', 'Unclaimed')
@@ -52,7 +53,7 @@ def _province_tooltip_lines(map_screen, prov):
 
     # 2. Add contextual info based on secondary view mode
     if not show_details or map_screen.secondary_mode == "BLANK":
-        # With a province selected, show only the Relations score and header.
+        # With a selection open, show only the Relations score and header.
         pass
 
     elif map_screen.secondary_mode == "UNITS":

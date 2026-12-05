@@ -1,3 +1,4 @@
+from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -8,6 +9,7 @@ from ui.bars import ui_bars
 from ui.panels import dock
 from ui.widgets.ui_elements import draw_combat_stats
 from ui.widgets import flag_icons
+from ui.widgets.text_utils import wrap_text
 from map_logic.actions import production_actions
 from map_logic.system32 import combat_rules
 
@@ -18,7 +20,7 @@ TERRAINS_DIR = "assets/terrains"
 # ==========================================
 
 
-# The province details fill the docked panel's Province tab above its queues.
+# The state or tile details fill the dock above its queues.
 info_rect = pygame.Rect(dock.RECT.x, dock.CONTENT_TOP, dock.WIDTH, dock.DETAILS_BOTTOM - dock.CONTENT_TOP)
 ADMIN_BUTTON_SIZE = (155, 28)
 ADMIN_BUTTON_GAP = 6
@@ -34,9 +36,10 @@ class _Blits(list):
 @dataclass
 class _ProvinceSidebar:
     province: dict
+    provinces: list
     header: list
     rows: list
-    scroll_rect: pygame.Rect
+    scroll_rect: pygame.Rect | None
     administration: dict
 
 
@@ -74,8 +77,8 @@ def prepare_unit_roster(map_screen, province):
     return units
 
 
-def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, width):
-    """Draws the ACTIVE GARRISON / COMBAT ZONE unit list for `province`, top-left
+def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, width, *, show_location=False):
+    """Draws the Combat Zone unit list for `province`, top-left
     anchored at (x, y) and wrapped to `width`. `units` should already be fog-of-war
     filtered (see queries.filter_visible_units); `is_visible` is the province's own
     fog-of-war state.
@@ -92,15 +95,10 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
     # access without being in the battle, and listing it as a side -- with its
     # units highlighted as the ones dealing damage -- would be untrue.
     battle, rows = map_screen._unit_roster_cache[province["id"]]
-    is_combat = battle is not None
-
-    # --- Active Garrison / Combat Zone ---
-    # While a fight is active, the Combat Zone display (grouped by side) fully
-    # replaces the Active Garrison list rather than both showing side by side.
-    if is_combat:
-        header = map_screen.font.render("--- COMBAT ZONE ---", True, (255, 50, 50))
-    else:
-        header = map_screen.font.render("--- ACTIVE GARRISON ---", True, (255, 255, 255))
+    if battle is None:
+        return current_y
+    label = f"Combat · {province['id']}" if show_location else "Combat Zone"
+    header = map_screen.font.render(label, True, (255, 50, 50))
     surface.blit(header, (text_x, current_y))
     current_y += 25
 
@@ -117,7 +115,7 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
         txt = map_screen.small_font.render("(Empty)", True, c.UI_TEXT_MUTED)
         surface.blit(txt, (text_x + 5, current_y))
         current_y += 25
-    elif is_combat:
+    else:
         def draw_side(side_id, side_units, front_ids=None, reserve_count=0):
             """One nation's rows on one side of the battle. `front_ids` are the
             ones in the front line.
@@ -175,7 +173,7 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
                 surface.blit(hp_surf, (row_x, current_y))
                 row_x += hp_surf.get_width() + 6
 
-                # Condensed, icon-based combat stats, matching the garrison list
+                # Condensed, icon-based combat stats.
                 draw_combat_stats(
                     surface, map_screen.small_font, "",
                     row["attack"], row["defense"],
@@ -219,39 +217,6 @@ def draw_unit_roster(map_screen, surface, province, units, is_visible, x, y, wid
             current_y += 22
             for side_id in dict.fromkeys(u.get("owner") for u in others):
                 draw_side(side_id, [u for u in others if u.get("owner") == side_id])
-    else:
-        for u in units:
-            row = rows[id(u)]
-            profile = row["profile"]
-            u_name = queries.get_condensed_unit_name(profile.get("type", "Unit"))
-            u_owner_id = u.get("owner", "Unknown")
-
-            row_x = text_x + 5
-
-            # Unit name
-            name_surf = map_screen.small_font.render(f"- {u_name}", True, c.UI_TEXT_LIGHT)
-            surface.blit(name_surf, (row_x, current_y))
-            row_x += name_surf.get_width() + 4
-
-            hp_surf = map_screen.small_font.render(
-                queries.format_health_percent(profile), True, c.UI_TEXT_MUTED)
-            surface.blit(hp_surf, (row_x, current_y))
-            row_x += hp_surf.get_width() + 4
-
-            # Owner flag instead of a country name string
-            row_x = flag_icons.draw_flag_centered(
-                surface, u_owner_id, map_screen.world.nation_data, row_x, current_y,
-                name_surf.get_height())
-
-            # Condensed, icon-based combat stats, matching the production tab's style
-            draw_combat_stats(
-                surface, map_screen.small_font, "",
-                row["attack"], row["defense"], int(profile.get("health", 0)), row["speed"],
-                row_x, current_y, (200, 200, 200), labeled=False
-            )
-
-            current_y += 20
-
     return current_y
 
 
@@ -265,102 +230,113 @@ def _terrain_picture(terrain):
 
 
 def prepare_province_sidebar(map_screen, province):
-    """Prepare the province readout, including only the details visible to this player."""
-    units = prepare_unit_roster(map_screen, province)
-    visible = queries.is_province_visible(map_screen, province["id"])
-    owner = queries.get_country_display_name(province.get("owner", "Unclaimed"), map_screen.world.nation_data)
-    terrain = province.get("terrain", "Unknown")
+    """Prepare the details and combat readout for the selected territory."""
     font = map_screen.small_font
-
+    provinces = dock.selection_provinces(map_screen, province)
+    terrains = Counter(tile.get("terrain", "Unknown") for tile in provinces)
+    terrain = terrains.most_common(1)[0][0]
     header, rows = _Blits(), _Blits()
     picture = _terrain_picture(terrain)
     x, y = info_rect.x + 10, info_rect.y + 10
     header.blit(picture, (x, y))
     y += picture.get_height() + 10
-    lines = [f"Province ID: {province['id']}", f"Owner: {owner.upper()}"]
     state = province.get("state")
+    owners = Counter(tile.get("owner", "Unclaimed") for tile in provinces)
+    names = [queries.get_country_display_name(owner, map_screen.world.nation_data)
+             for owner in owners]
+    lines = [f"Province ID: {province['id']}"]
     if state:
-        size = queries.get_state_size(map_screen, state)
-        lines.append(f"State: {state.upper()} ({size} PROVINCES)")
         city = queries.get_state_city(map_screen, state)
-        if city is not None:
-            lines.append(f"{queries.get_victory_points(city)} VP")
-            if visible:
-                buildings = city.get("buildings", ())
-                lines.append(f"Factories: {buildings.count(c.CIVILIAN_FACTORY)} CIV, "
-                             f"{buildings.count(c.MILITARY_FACTORY)} MIL "
-                             f"/ {size * c.FACTORY_SLOTS_PER_PROVINCE} SLOTS")
-    lines.append(f"Terrain: {terrain.replace('_', ' ').upper()}")
+        count = len(provinces)
+        area = f"{count} {'province' if count == 1 else 'provinces'}"
+        lines = [state, f"{area}  ·  {queries.get_victory_points(city) if city else 0} VP"]
+    owner_text = names[0] if len(owners) == 1 else ", ".join(
+        f"{name} ({count})" for name, count in zip(names, owners.values()))
+    terrains_text = ", ".join(kind.replace("_", " ").title() if len(terrains) == 1
+                              else f"{kind.replace('_', ' ').title()} ({count})"
+                              for kind, count in terrains.most_common())
+    lines += [f"Owner: {owner_text}", f"Terrain: {terrains_text}"]
     for line in lines:
-        header.blit(font.render(line, True, (255, 255, 255)), (x, y))
-        y += 25
+        for display in wrap_text(line, font, info_rect.width - 20):
+            header.blit(font.render(display, True, c.UI_TEXT_LIGHT), (x, y))
+            y += font.get_linesize() + 5
 
-    administration = _administration_options(map_screen, province, x, y)
+    administration = _administration_options(map_screen, province, provinces, x, y)
     if administration:
         y += ADMIN_BUTTON_SIZE[1] + 4
     y += 10
     scroll_rect = pygame.Rect(info_rect.x, y, info_rect.width, info_rect.bottom - y)
-    rows.blit(map_screen.font.render("--- BUILDINGS ---", True, (255, 255, 255)), (x, y))
-    y += 25
-    buildings = province.get("buildings", ())
-    if visible and buildings:
-        for building in buildings:
-            rows.blit(font.render(f"- {building}", True, c.UI_TEXT_LIGHT), (x + 5, y))
-            y += 20
-    else:
-        label = "(None)" if visible else "(Hidden by Fog of War)"
-        rows.blit(font.render(label, True, c.UI_TEXT_MUTED), (x + 5, y))
-        y += 25
-
-    bottom = draw_unit_roster(map_screen, rows, province, units, visible, info_rect.x, y + 10, info_rect.width)
-    scroll_max = max(0, bottom - scroll_rect.bottom)
-    presentation = _ProvinceSidebar(province, header, rows, scroll_rect, administration)
+    show_location = len(provinces) > 1
+    for tile in provinces:
+        if tile["id"] in map_screen.extreme_hidden_provinces:
+            continue
+        units = prepare_unit_roster(map_screen, tile)
+        visible = queries.is_province_visible(map_screen, tile["id"])
+        y = draw_unit_roster(map_screen, rows, tile, units, visible, info_rect.x, y, info_rect.width,
+                             show_location=show_location)
+    scroll_max = max(0, y - scroll_rect.bottom)
+    presentation = _ProvinceSidebar(province, provinces, header, rows, scroll_rect if rows else None, administration)
     map_screen._province_sidebar = presentation
     map_screen.sidebar_scroll_max = scroll_max
     scroll = map_screen.scroll_state("sidebar")
-    scroll.content_rect = scroll_rect
+    scroll.content_rect = presentation.scroll_rect
     scroll.value = max(0, min(scroll.value, scroll_max))
     return presentation
 
 
-def _administration_options(map_screen, province, x, y):
-    owner = province.get("owner")
+def _administration_options(map_screen, anchor, provinces, x, y):
+    owner = map_screen.session.player_country
+    if owner == "Spectator":
+        owner = anchor.get("owner")
     world = map_screen.world
-    if (not queries.is_playable(owner, world.nation_data) or queries.is_water_province(province)
-            or not production_actions.production_permission(map_screen, owner)):
+    if not queries.is_playable(owner, world.nation_data) or not production_actions.production_permission(map_screen, owner):
         return {}
 
-    queued = {item.get("order_type") for item in province.get("building_queue", [])}
+    owned = [tile for tile in provinces if tile.get("owner") == owner and not queries.is_water_province(tile)]
     candidates = (
-        ("CORE", "Core Territory", "Cancel Coring", "purple", not queries.has_core(owner, province)),
+        ("CORE", "Core Territory", "Cancel Coring", "purple", lambda tile: not queries.has_core(owner, tile)),
         ("REMOVE_CORE", "Remove Cores", "Cancel Core Removal", "red",
-         any(core != owner for core in province.get("cores", []))),
+         lambda tile: any(core != owner for core in tile.get("cores", []))),
     )
     options = {}
     for order_type, label, cancel_label, color, applicable in candidates:
-        if order_type in queued:
-            label, color, enabled, message = cancel_label, "red", True, "Cancel and refund this order."
-        elif applicable and queries.is_administrative_action_enabled(order_type, world.scenario_settings):
-            enabled = False
-            try:
-                order = production_actions.administrative_order(map_screen, owner, province, order_type)
-            except ValueError as error:
-                message = str(error)
-            else:
-                enabled = queries.can_afford(world.nation_data[owner], order["refund"])
-                cost = queries.format_number(order["refund"].get("cost_manpower", 0))
-                turns = order["turns_remaining"]
-                message = f"{cost} manpower · {turns} turns" if enabled else f"Requires {cost} manpower."
+        targets = [(tile, index) for tile in owned for index, item in enumerate(tile.get("building_queue", []))
+                   if item.get("order_type") == order_type]
+        if targets:
+            # Cancel from the end so removing a queue entry preserves earlier indices.
+            targets.reverse()
+            label, color, enabled = cancel_label, "red", True
+            message = f"Cancel and refund {len(targets)} queued."
         else:
-            continue
+            if not queries.is_administrative_action_enabled(order_type, world.scenario_settings):
+                continue
+            eligible = [tile for tile in owned if applicable(tile)]
+            if not eligible:
+                continue
+            costs = Counter()
+            message = ""
+            for tile in eligible:
+                try:
+                    order = production_actions.administrative_order(map_screen, owner, tile, order_type)
+                except ValueError as error:
+                    message = str(error)
+                    continue
+                costs.update(order["refund"])
+                targets.append((tile, None))
+            enabled = bool(targets) and queries.can_afford(world.nation_data[owner], costs)
+            if targets:
+                cost = queries.format_number(costs.get("cost_manpower", 0))
+                message = f"{len(targets)}/{len(eligible)} eligible · {cost} manpower · {order['turns_remaining']} turns"
+                if not enabled:
+                    message = f"Requires {cost} manpower."
         rect = pygame.Rect((x, y), ADMIN_BUTTON_SIZE)
-        options[order_type] = (rect, label, color, enabled, message)
+        options[order_type] = (rect, label, color, enabled, message, targets)
         x += rect.width + ADMIN_BUTTON_GAP
     return options
 
 
 def selected_sidebar(map_screen):
-    province = map_screen.selected_province
+    province = dock.selection_province(map_screen)
     if province is None:
         return None
     presentation = map_screen._province_sidebar
@@ -370,15 +346,14 @@ def selected_sidebar(map_screen):
     return presentation
 
 
-def draw_sidebar_info(map_screen, surface):
-    """Draw the cached province header and scrollable details."""
-    presentation = selected_sidebar(map_screen)
-    if presentation is None:
-        return
+def draw_sidebar_info(map_screen, surface, presentation):
+    """Draw the cached territory header and scrollable combat details."""
     surface.blits(presentation.header, doreturn=False)
     rect = presentation.scroll_rect
     # Set every frame: the Country tab clears it while that tab is showing.
     map_screen.scroll_state("sidebar").content_rect = rect
+    if rect is None:
+        return
     offset = map_screen.scroll_state("sidebar").value
     visible_rows = [(image, (x, y - offset)) for image, (x, y) in presentation.rows
                     if y - offset < rect.bottom and y - offset + image.get_height() > rect.top]

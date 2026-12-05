@@ -170,6 +170,7 @@ def map_message_popups_visible(map_screen):
     let them intercept clicks until the player returns to the open map.
     """
     return not any((
+        getattr(map_screen, "selected_state_anchor", None),
         map_screen.selected_province,
         map_screen.session.selection_mode,
         map_screen.session.is_saving,

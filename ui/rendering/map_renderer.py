@@ -104,12 +104,11 @@ def draw_map_background(map_screen, surface, ocean_color):
         surface.set_clip(old_clip)
 
 
-def _draw_map_region(map_screen, surface, source, size, position, layers, highlight):
+def _draw_map_region(map_screen, surface, source, size, position, layers, highlights):
     for layer in layers:
         if layer is not None:
             surface.blit(_scaled_map_region(map_screen, layer, source, size), position)
-    if highlight is not None:
-        texture, bounds = highlight
+    for texture, bounds in highlights:
         visible = source.clip(bounds)
         if visible:
             scale_x, scale_y = size[0] / source.width, size[1] / source.height
@@ -140,7 +139,16 @@ def draw_map_screen(map_screen, surface):
                 and (panel_left or map_screen.touch_map_at(pointer) is map_screen)):
             hovered_factory_province = factory.site_at(map_screen, pointer, left)
             highlight = factory.highlight(hovered_factory_province)
+    selected_state = hovered_state = None
+    if not map_screen.session.selection_mode:
+        selected_state = (dock.selection_province(map_screen) or {}).get("state")
+        if factory is None and not map_screen.hide_tooltip:
+            hovered_state = (map_screen.hovered_province or {}).get("state")
+    state_selection = province_select.state_highlight(map_screen, selected_state)
+    if hovered_state != selected_state:
+        highlight = province_select.state_highlight(map_screen, hovered_state, hovered=True) or highlight
     map_layers = current_base, outlines, map_screen.fog_map
+    highlights = tuple(item for item in (state_selection, highlight) if item is not None)
 
     vw = surface.get_width() / map_screen.camera.zoom
     vh = (surface.get_height() - map_screen.total_ui_h) / (map_screen.camera.zoom * map_screen.camera.tilt_factor)
@@ -172,7 +180,7 @@ def draw_map_screen(map_screen, surface):
             scaled_w1 = int(w1*map_screen.camera.zoom)
             scaled_h1 = int(h1*map_screen.camera.zoom*map_screen.camera.tilt_factor)
             _draw_map_region(map_screen, surface, source_rect, (scaled_w1, scaled_h1),
-                             (0, map_screen.top_ui_height + int(render_y_offset)), map_layers, highlight)
+                             (0, map_screen.top_ui_height + int(render_y_offset)), map_layers, highlights)
                 
         if w1 < vw and h1 > 0:
             # Clamp to map_w: on a very wide/ultrawide viewport (e.g. the
@@ -191,7 +199,7 @@ def draw_map_screen(map_screen, surface):
                 wrap_rect = pygame.Rect(0, y1, wrap_w, h1)
                 _draw_map_region(map_screen, surface, wrap_rect, (scaled_wrap_w, scaled_h1),
                                  (int(w1*map_screen.camera.zoom),
-                                  map_screen.top_ui_height + int(render_y_offset)), map_layers, highlight)
+                                  map_screen.top_ui_height + int(render_y_offset)), map_layers, highlights)
     else:
         src_rect = pygame.Rect(x1, y1, int(vw), int(vh))
         clipped = src_rect.clip(current_base.get_rect())
@@ -207,7 +215,7 @@ def draw_map_screen(map_screen, surface):
             
             # Base Map
             _draw_map_region(map_screen, surface, clipped, (scaled_w, scaled_h),
-                             render_position, map_layers, highlight)
+                             render_position, map_layers, highlights)
 
     # While a save runs on its thread, only its progress bar is drawn over the map,
     # so rendering does not compete with the save for the GIL.
@@ -218,11 +226,8 @@ def draw_map_screen(map_screen, surface):
             top_bar_text.draw_top_text(map_screen, surface)
         return
 
-    # --- LAYER 2: SELECTION & HOVER ---
-    # A selected province opens a transparent menu window over the map. Keep
-    # the normal hover glow in that visible window so another tile still has
-    # clear feedback before the player clicks it.
-    if factory is None and map_screen.hovered_province:
+    # --- LAYER 2: STARTING COUNTRY HOVER ---
+    if map_screen.session.selection_mode and factory is None and map_screen.hovered_province:
         hover_renderer.draw_hover_glow(map_screen, surface)
 
     # --- LAYER 2.5: CITIES (under units and buildings) ---
@@ -296,8 +301,8 @@ def draw_map_screen(map_screen, surface):
     else:
         factory.draw_labels(map_screen, surface, factory_viewport, hovered_factory_province)
     
-    # --- LAYER 3.8: SELECTED PROVINCE ---
-    if map_screen.selected_province:
+    # --- LAYER 3.8: STARTING COUNTRY MARKER ---
+    if map_screen.session.selection_mode and map_screen.selected_province:
         province_select.draw_province_select(map_screen, surface)
 
     if order_editor and order_editor.kind != "offensive":
@@ -324,7 +329,7 @@ def draw_map_screen(map_screen, surface):
                 lines = factory_map.tooltip_lines(map_screen, hovered_factory_province)
                 rendered = [map_screen.small_font.render(line, True, c.UI_TEXT_BRIGHT) for line in lines]
                 tooltip.draw_text_tooltip(surface, rendered, pygame.mouse.get_pos())
-        elif (not map_screen.selected_province or (not map_screen.session.selection_mode
+        elif (not dock.selection_province(map_screen) or (not map_screen.session.selection_mode
               and (map_screen.secondary_mode == "FORTS" or map_screen.base_layer == "RELATIONS"))):
             tooltip.draw_tooltip(map_screen, surface)
 
@@ -336,8 +341,9 @@ def _draw_dock(map_screen, surface):
     dock.draw_frame(surface)
     if dock.tab(map_screen) == "PROVINCE":
         map_screen.scroll_state("diplomatic").content_rect = None
-        sidebar_info.draw_sidebar_info(map_screen, surface)
-        recruit_ui.draw_map_queue_overlay(surface, map_screen.selected_province, map_screen, dock.QUEUE_RECT)
+        sidebar = sidebar_info.selected_sidebar(map_screen)
+        sidebar_info.draw_sidebar_info(map_screen, surface, sidebar)
+        recruit_ui.draw_map_queue_overlay(surface, sidebar.provinces, map_screen, dock.QUEUE_RECT)
         return
     # Only one tab's scrolling parts may take the wheel.
     map_screen.scroll_state("sidebar").content_rect = None
