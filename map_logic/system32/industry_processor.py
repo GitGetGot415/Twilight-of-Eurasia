@@ -52,14 +52,7 @@ def _construct(context, country_id, country, industry):
         province = world.id_to_province[project["province"]]
         if project["building"] in c.FACTORY_BUILDINGS:
             province.setdefault("buildings", []).append(project["building"])
-        else:
-            # A fort adds one level to whatever the province has now.
-            fort = queries.next_fort(province)
-            if fort is None:
-                continue
-            province["buildings"] = [name for name in province.get("buildings", [])
-                                     if not name.startswith("Fort Lvl ")] + [fort]
-        _feedback(context, country_id, f"CONSTRUCTED: {project['building']}")
+            _feedback(context, country_id, f"CONSTRUCTED: {project['building']}")
 
 
 def _produce(context, country, industry):

@@ -20,12 +20,8 @@ def lose_org(unit, health_loss):
     unit["org"] = max(0.0, org)
 
 
-def apply_group_damage(total_atk, target_units, defense_bonus_fn=None, *, nation_data=None, scale=1.0):
-    """Distributes attack after health-scaled unit defense and flat bonuses.
-
-    Fortification defense is a property of the tile, not the individual unit,
-    so it must not be reduced when a unit is wounded.  The callback remains
-    generic because it is also useful for other tile-wide defensive effects.
+def apply_group_damage(total_atk, target_units, *, nation_data=None, scale=1.0):
+    """Distributes attack after health-scaled unit defense.
 
     `scale` is the share of a day the fight lasted: defense is taken off a
     whole day's attack, and the damage left is then scaled, so an hour of
@@ -36,8 +32,7 @@ def apply_group_damage(total_atk, target_units, defense_bonus_fn=None, *, nation
     damage_per_unit = total_atk / len(target_units)
 
     for u in target_units:
-        defense_bonus = defense_bonus_fn(u) if defense_bonus_fn else 0
-        actual_dmg = combat_rules.damage_after_defense(u, damage_per_unit, nation_data, defense_bonus) * scale
+        actual_dmg = combat_rules.damage_after_defense(u, damage_per_unit, nation_data) * scale
 
         lose_org(u, queries.apply_unit_health_loss(u, actual_dmg))
 

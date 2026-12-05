@@ -28458,7 +28458,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 20"],
+    "buildings": [],
     "cores": ["Switzerland"],
     "state": "Z\u00fcrich",
     "victory_points": 2
@@ -28595,7 +28595,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 20"],
+    "buildings": [],
     "cores": ["Switzerland"],
     "state": "Bern"
   },
@@ -29947,7 +29947,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 20"],
+    "buildings": [],
     "cores": ["Switzerland"],
     "state": "Z\u00fcrich"
   },
@@ -30233,7 +30233,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 20", "Military Factory", "Civilian Factory"],
+    "buildings": ["Military Factory", "Civilian Factory"],
     "cores": ["Switzerland"],
     "state": "Bern",
     "victory_points": 3
@@ -30653,7 +30653,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 20"],
+    "buildings": [],
     "cores": ["Switzerland"],
     "state": "Sitten"
   },
@@ -52967,7 +52967,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 15"],
+    "buildings": [],
     "cores": ["Korea"],
     "state": "Wonsan",
     "victory_points": 1
@@ -54140,7 +54140,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 15"],
+    "buildings": [],
     "cores": ["Korea"],
     "state": "Pyongyang"
   },
@@ -55350,7 +55350,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 10"],
+    "buildings": [],
     "cores": ["Afghanistan"],
     "state": "Feyzabad"
   },
@@ -55928,7 +55928,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 15"],
+    "buildings": [],
     "cores": ["Korea"],
     "state": "Chuncheon",
     "victory_points": 1
@@ -56537,7 +56537,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 15"],
+    "buildings": [],
     "cores": ["Korea"],
     "state": "Seoul",
     "victory_points": 3
@@ -57348,7 +57348,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 10"],
+    "buildings": [],
     "cores": ["Afghanistan"],
     "state": "Maz\u0101r-e Shar\u012bf"
   },
@@ -57929,7 +57929,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 10"],
+    "buildings": [],
     "cores": ["Afghanistan"],
     "state": "Feyzabad"
   },
@@ -58542,7 +58542,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 10"],
+    "buildings": [],
     "cores": ["Afghanistan"],
     "state": "Kondoz",
     "victory_points": 1
@@ -60588,7 +60588,7 @@
     "owner": "Algeria",
     "units": [],
     "orders": [],
-    "buildings": ["Fort Lvl 10"],
+    "buildings": [],
     "cores": ["Algeria"],
     "state": "Constantine",
     "victory_points": 1
@@ -60970,7 +60970,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 10"],
+    "buildings": [],
     "cores": ["Afghanistan"],
     "state": "Kabul",
     "victory_points": 2
@@ -63002,7 +63002,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 10"],
+    "buildings": [],
     "cores": ["Afghanistan"],
     "state": "Bamian"
   },
@@ -63439,7 +63439,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 10"],
+    "buildings": [],
     "cores": ["Afghanistan"],
     "state": "Her\u0101t",
     "victory_points": 1
@@ -67439,7 +67439,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 10"],
+    "buildings": [],
     "cores": ["Afghanistan"],
     "state": "Jalalabad"
   },
@@ -67838,7 +67838,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 10"],
+    "buildings": [],
     "cores": ["Afghanistan"],
     "state": "Kandahar"
   },
@@ -69830,7 +69830,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 10"],
+    "buildings": [],
     "cores": ["Afghanistan"],
     "state": "Farah"
   },
@@ -82550,7 +82550,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 10", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
     "cores": ["Communist China"],
     "state": "Taichung",
     "victory_points": 3
@@ -84730,7 +84730,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Fort Lvl 10"],
+    "buildings": [],
     "cores": ["Communist China"],
     "state": "Taipei"
   },

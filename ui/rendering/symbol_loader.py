@@ -14,7 +14,7 @@ from data.queries import get_base_item_name
 # both are loaded into the shared symbol registry by symbol_loader.
 CLASSIC_UNIT_ART_DIR = "assets/classic"
 COMBAT_BUBBLES_DIR = "assets/combat_bubbles"
-# Factory and fort building art, kept out of the flat
+# Factory building art, kept out of the flat
 # assets/images set since building names/levels multiply fast. Loaded into
 # the same SYMBOLS name->Surface map as ASSETS_DIR -- see symbol_loader.load_symbols.
 BUILDINGS_DIR = "assets/buildings"
@@ -113,7 +113,7 @@ def load_symbols():
         _load_flat_symbols(path)
     _load_army_symbols(c.ARMY_SYMBOLS_DIR)
 
-    # Factory and fort building art lives in its own folder (see
+    # Factory building art lives in its own folder (see
     # BUILDINGS_DIR) but still resolves through the same flat name->Surface
     # map as everything above, since _resolve_against only ever looks names
     # up in SYMBOLS -- it has no idea which folder a symbol came from.

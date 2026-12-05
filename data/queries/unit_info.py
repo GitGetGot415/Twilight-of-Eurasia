@@ -241,8 +241,8 @@ def get_base_item_name(name, *, context=None):
     (for example the disabled-content lists).
 
     Unlike get_base_unit_name this also folds the tier separators away, so
-    "Infantry Type 1936" and "Fort Lvl 3" both come back as "Infantry" and
-    "Fort". The trailing-numeral test runs through roman_to_int rather than a
+    "Infantry Type 1936" and "Artillery II" both come back as "Infantry" and
+    "Artillery". The trailing-numeral test runs through roman_to_int rather than a
     hardcoded numeral list, so it keeps working past whatever tier someone adds.
     """
     library = queries.get_unit_library(context)

@@ -1201,7 +1201,7 @@ class RulesWindow(Window):
                 widget.grid(row=row, column=1, sticky="w", padx=(8, 0), pady=1)
             self.widgets[key] = widget
 
-        # Units and buildings come in families ("Infantry", "Fort"); disabling
+        # Units and buildings come in families ("Infantry", "Civilian Factory"); disabling
         # a family removes every level of it and any research exclusive to it.
         self.disabled = {}
         for key, title, library in DISABLED_LISTS:

@@ -122,16 +122,6 @@ DISABLE_CORES = get_starting_value("scenario_settings.json", "disable_cores")
 DEFAULT_DISABLE_CORES = get_starting_value("scenario_settings.json", "disable_cores")
 
 # ==========================================
-# FORTS
-# ==========================================
-
-# Forts are available independently of the research tree.  Their level is
-# also the amount of defense they provide to friendly units during combat on
-# the tile.
-FORT_MAX_LEVEL = 20
-FORT_DEFENSE_PER_LEVEL = 10
-
-# ==========================================
 # ECONOMY SCREEN
 # ==========================================
 

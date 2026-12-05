@@ -18,7 +18,6 @@ The submodules are layered. A module imports only from modules earlier in this l
     units           Unit instances: stats refresh, owner changes, health loss, movement speed, and view filters.
     tech            Technology and research queries, unit unlock lookups, and research-edit previews.
     economy         Manpower, conscription, cores, and conversion timers.
-    forts           Fort levels and fort defense bonuses.
     industry        Factories, construction, production lines, the equipment stockpile, and deployments.
     movement        Unit move steps and path-finding.
     strength        Military and economic strength, attacker ranking, and combat predictions.
@@ -61,7 +60,6 @@ from data.queries.movement_access import *
 from data.queries.units import *
 from data.queries.tech import *
 from data.queries.economy import *
-from data.queries.forts import *
 from data.queries.industry import *
 from data.queries.movement import *
 from data.queries.strength import *

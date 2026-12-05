@@ -65,8 +65,6 @@ def unit_roster_row(profile, province, nation_data, is_combat):
         "attack": profile.get("attack", 0) * damage,
         "defense": profile.get("defense", 0) * defense,
         "speed": queries.unit_movement_speed(profile),
-        "fort": queries.get_fort_defense_bonus(
-            province, profile, nation_data, combat_active=is_combat),
     }
 
 

@@ -753,8 +753,6 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         lines = [f"HP {hp:,.0f} / {max_hp:,.0f} | Org {self._unit_org_ratio(unit):.0%}"]
         number = queries.format_number
         defense = number(stats["defense"])
-        if stats["fort"]:
-            defense += f" + {number(stats['fort'])}"
         lines.append(f"Attack {number(stats['attack'])} | Defense {defense} | Speed {number(stats['speed'])}")
         return lines
 

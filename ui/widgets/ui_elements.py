@@ -1280,11 +1280,9 @@ def draw_wrapped_icon_row(surface, font, entries, x, y, color, max_width,
 
     return end_x, end_y
 
-def get_combat_stat_entries(atk, df, hp, spd, labeled=True, defense_bonus=0):
+def get_combat_stat_entries(atk, df, hp, spd, labeled=True):
     """Builds the same combat-stat entries used by ``draw_combat_stats``."""
     defense_text = queries.format_number(df)
-    if defense_bonus:
-        defense_text += f" + {queries.format_number(defense_bonus)}"
 
     if labeled:
         stats = [
@@ -1300,7 +1298,7 @@ def get_combat_stat_entries(atk, df, hp, spd, labeled=True, defense_bonus=0):
             (c.ICON_HEALTH, queries.format_number(hp)),
             (ICON_SPEED, queries.format_number(spd)),
         ]
-    if not df and not defense_bonus:
+    if not df:
         stats.pop(1)
     return stats
 
@@ -1313,17 +1311,15 @@ def draw_cost_string(surface, font, costs, x, y, color):
                           icon_size=16, icon_gap=4, empty_text="Free")
 
 def draw_combat_stats(surface, font, base_text, atk, df, hp, spd, x, y, color,
-                      labeled=True, defense_bonus=0):
+                      labeled=True):
     """Attack/defense/health/speed row.
 
-    Defense is hidden entirely when both base defense and its optional tile
-    bonus are 0, the same way a free cost is hidden in
-    draw_cost_string.  A tile bonus is shown separately as ``base + bonus``
-    (for example ``0 + 50`` for infantry on a level-5 fort).
+    Defense is hidden entirely when base defense is 0, the same way a free
+    cost is hidden in draw_cost_string.
     `labeled=False` drops the "ATK:"-style prefixes and shows bare numbers
     next to each icon, for compact single-line layouts.
     """
-    stats = get_combat_stat_entries(atk, df, hp, spd, labeled, defense_bonus)
+    stats = get_combat_stat_entries(atk, df, hp, spd, labeled)
     return draw_icon_row(surface, font, base_text, stats, x, y, color)
 
 def draw_time_stat(surface, font, value, x, y, color, icon_name="Clock"):

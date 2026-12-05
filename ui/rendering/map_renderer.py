@@ -318,7 +318,7 @@ def draw_map_screen(map_screen, surface):
                 rendered = [map_screen.small_font.render(line, True, c.UI_TEXT_BRIGHT) for line in lines]
                 tooltip.draw_text_tooltip(surface, rendered, pygame.mouse.get_pos())
         elif (not dock.selection_province(map_screen)
-              or construction_overlay == "FORTS" or map_screen.base_layer == "RELATIONS"):
+              or map_screen.base_layer == "RELATIONS"):
             tooltip.draw_tooltip(map_screen, surface)
 
 

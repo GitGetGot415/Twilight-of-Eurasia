@@ -190,9 +190,9 @@ def defense_multiplier(unit, nation_data=None):
     return health_defense_multiplier(unit, nation_data)
 
 
-def damage_after_defense(unit, attack_per_target, nation_data=None, defense_bonus=0):
-    """Apply effective unit defense and add the situational defense bonus."""
-    defense = unit.get("defense", 0) * defense_multiplier(unit, nation_data) + defense_bonus
+def damage_after_defense(unit, attack_per_target, nation_data=None):
+    """Apply effective unit defense."""
+    defense = unit.get("defense", 0) * defense_multiplier(unit, nation_data)
     return max(0, attack_per_target - defense)
 
 

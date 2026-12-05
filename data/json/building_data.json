@@ -1,24 +1,4 @@
 {
     "Civilian Factory": {"group": "industry", "cost": 10800},
-    "Military Factory": {"group": "industry", "cost": 7200},
-    "Fort Lvl 1": {"group": "fortification", "cost": 500},
-    "Fort Lvl 2": {"group": "fortification", "cost": 500},
-    "Fort Lvl 3": {"group": "fortification", "cost": 500},
-    "Fort Lvl 4": {"group": "fortification", "cost": 500},
-    "Fort Lvl 5": {"group": "fortification", "cost": 500},
-    "Fort Lvl 6": {"group": "fortification", "cost": 500},
-    "Fort Lvl 7": {"group": "fortification", "cost": 500},
-    "Fort Lvl 8": {"group": "fortification", "cost": 500},
-    "Fort Lvl 9": {"group": "fortification", "cost": 500},
-    "Fort Lvl 10": {"group": "fortification", "cost": 500},
-    "Fort Lvl 11": {"group": "fortification", "cost": 500},
-    "Fort Lvl 12": {"group": "fortification", "cost": 500},
-    "Fort Lvl 13": {"group": "fortification", "cost": 500},
-    "Fort Lvl 14": {"group": "fortification", "cost": 500},
-    "Fort Lvl 15": {"group": "fortification", "cost": 500},
-    "Fort Lvl 16": {"group": "fortification", "cost": 500},
-    "Fort Lvl 17": {"group": "fortification", "cost": 500},
-    "Fort Lvl 18": {"group": "fortification", "cost": 500},
-    "Fort Lvl 19": {"group": "fortification", "cost": 500},
-    "Fort Lvl 20": {"group": "fortification", "cost": 500}
+    "Military Factory": {"group": "industry", "cost": 7200}
 }

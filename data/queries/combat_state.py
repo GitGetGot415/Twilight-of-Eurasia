@@ -4,6 +4,7 @@ import data.constants as c
 import itertools
 from data.state_access import world_for
 from data.queries.diplomacy import are_at_war, get_enemies
+from data.queries.factions import are_in_same_faction
 from data import queries
 
 
@@ -93,8 +94,7 @@ def is_hostile_territory(moving_nation, target_owner, nation_data):
 
 
 # Combat locations are always described from one nation's perspective.  These
-# names deliberately match the map bubbles, but are rules-facing categories so
-# future mechanics do not have to reimplement the fort-territory test.
+# names deliberately match the map bubbles, but are rules-facing categories.
 COMBAT_LOCATION_DEFENSE = "defense"
 
 
@@ -102,3 +102,41 @@ COMBAT_LOCATION_OFFENSE = "offense"
 
 
 COMBAT_LOCATION_GENERIC = "generic"
+
+
+def is_defended_territory(province, nation, nation_data):
+    """Whether ``nation`` counts as defending this province: its owner or a faction member."""
+    owner = province.get("owner")
+    return bool(owner and nation and
+                (nation == owner or are_in_same_faction(owner, nation, nation_data)))
+
+
+def combat_side_defends_tile(province, side_nations, nation_data):
+    """Whether a combat side defends this province: it includes the owner or the owner's faction.
+
+    When neither side qualifies, as in a fight on a third country's land, both sides are attacking.
+    """
+    return any(is_defended_territory(province, nation, nation_data)
+               for nation in side_nations)
+
+
+def get_combat_location_category(battle, perspective_nation, nation_data):
+    """Classify a battle (combat_rules.Battle) from the viewer's aligned side.
+
+    A viewer who is not engaged on either side gets the generic shape. This
+    includes spectators, editors, and countries merely observing a battle.
+    An aligned viewer's side is defending when it holds the province or is in
+    the owner's faction, and attacking otherwise.
+    """
+    if (battle is None or perspective_nation is None
+            or perspective_nation in ("Spectator", "Editor")):
+        return COMBAT_LOCATION_GENERIC
+
+    friendly_nations = queries.get_all_friendly_nations(
+        perspective_nation, nation_data)
+    for side in battle.sides:
+        if any(nation in friendly_nations for nation in side.nations):
+            return (COMBAT_LOCATION_DEFENSE
+                    if combat_side_defends_tile(battle.province, side.nations, nation_data)
+                    else COMBAT_LOCATION_OFFENSE)
+    return COMBAT_LOCATION_GENERIC

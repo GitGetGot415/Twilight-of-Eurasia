@@ -15,8 +15,7 @@ def simulate_battle(battle, nation_data, max_days=100):
 
     A unit leaves the fight when it dies or its organization breaks, as it would
     retreat or call off its attack (hour_processor); organization does not come
-    back during the forecast. The front lines are picked again every day, and
-    the defenders of a land battle keep their fort bonus.
+    back during the forecast. The front lines are picked again every day.
 
     Returns {"winner_side", "winner_nation", "turns"}: the index in battle.sides
     of the side left standing, the nation of that side with the most health
@@ -25,7 +24,6 @@ def simulate_battle(battle, nation_data, max_days=100):
     """
     sides = [[dict(unit) for unit in side.front + side.reserve] for side in battle.sides]
     province = battle.province
-    land = battle.width is not None
 
     for day in range(max_days + 1):
         sides = [[unit for unit in side if unit.get("health", 0) > 0 and unit.get("org", MAX_ORG) > 0]
@@ -38,17 +36,11 @@ def simulate_battle(battle, nation_data, max_days=100):
 
         current = combat_rules.Battle(province, battle.width, battle.directions,
                                       tuple(combat_rules.make_side(side, battle.width) for side in sides))
-        defender_ids = {id(unit) for unit in current.sides[1].front} if land else set()
-
-        def defense_bonus(unit):
-            if id(unit) not in defender_ids:
-                return 0
-            return queries.get_fort_defense_bonus(province, unit, nation_data, combat_active=True)
 
         exchanges = combat_rules.exchange(current, nation_data)
         health_before = sum(unit.get("health", 0) for side in sides for unit in side)
         for targets, total_attack in exchanges:
-            combat_processor.apply_group_damage(total_attack, targets, defense_bonus, nation_data=nation_data)
+            combat_processor.apply_group_damage(total_attack, targets, nation_data=nation_data)
         if sum(unit.get("health", 0) for side in sides for unit in side) >= health_before:
             break
     return {"winner_side": None, "winner_nation": None, "turns": None}

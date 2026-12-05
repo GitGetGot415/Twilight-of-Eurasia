@@ -283,11 +283,8 @@ class MapView(tk.Canvas):
                     self._draw_city(province, x, y, font)
 
     def _draw_building_stack(self, buildings, x, y):
-        """Draw a province's buildings on top of each other, centered on (x, y),
-        as the game draws them: forts at the bottom and one factory sprite on top,
-        whose level is the province's factory count. Forts share the factory
-        sprite's bottom edge, since their sprites grow taller with level.
-        Returns half the factory height."""
+        """Draw a province's buildings centered on (x, y): one factory sprite
+        whose level is the province's factory count. Returns half its height."""
         library = self.world.building_library
         reference = self._icon(_building_icon("Factory Lvl 1"))
         half = reference.height() / 2 if reference else 8 * self.scale
@@ -297,11 +294,7 @@ class MapView(tk.Canvas):
             shown.append(f"Factory Lvl {min(factories, FACTORY_ART_MAX_LEVEL)}")
         for name in shown:
             icon = self._icon(_building_icon(name))
-            if icon is None:
-                continue
-            if library.get(name, {}).get("group") == "fortification":
-                self.create_image(x, y + half, image=icon, anchor="s", tags="overlay")
-            else:
+            if icon is not None:
                 self.create_image(x, y, image=icon, tags="overlay")
         return half
 

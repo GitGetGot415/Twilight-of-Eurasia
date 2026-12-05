@@ -125,7 +125,7 @@ class Battle_Screen(ModalScreen):
                 fit_size=unit_icon_size)
             row["entries"] = get_combat_stat_entries(
                 row["attack"], row["defense"], int(unit.get("health", 0)),
-                row["speed"], labeled=False, defense_bonus=row["fort"])
+                row["speed"], labeled=False)
             self.combat_row_data[id(unit)] = row
 
     def battle_units(self):
@@ -337,8 +337,7 @@ class Battle_Screen(ModalScreen):
             icon = pygame.transform.scale_by(icon, CARD_ICON_SIZE / max(icon.get_size()))
             surface.blit(icon, icon.get_rect(
                 center=(size[0] // 2, CARD_PADDING + CARD_ICON_SIZE // 2)))
-        # Use the same stat entries as Orders, including the
-        # separate fort bonus. Always show defense, including zero.
+        # Use the same stat entries as Orders. Always show defense, including zero.
         entries = dict(row["entries"])
         entries.setdefault(c.ICON_DEFENSE, queries.format_number(row["defense"]))
         for index, key in enumerate((c.ICON_ATTACK, c.ICON_HEALTH, c.ICON_DEFENSE)):

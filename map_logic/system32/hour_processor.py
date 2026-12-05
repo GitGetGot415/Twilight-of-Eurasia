@@ -99,17 +99,9 @@ def _retreat(context, unit, province):
 def _fight_land_battle(context, battle):
     """One hour of a land battle."""
     nation_data = world_for(context).nation_data
-    target = battle.province
-    defender_ids = {id(unit) for unit in battle.sides[1].front}
-
-    def fort_bonus(unit):
-        if id(unit) not in defender_ids:
-            return 0
-        return queries.get_fort_defense_bonus(target, unit, nation_data, combat_active=True)
-
     # Every volley is measured before any lands, so the hour is simultaneous.
     for targets, total_atk in combat_rules.exchange(battle, nation_data):
-        combat_processor.apply_group_damage(total_atk, targets, fort_bonus,
+        combat_processor.apply_group_damage(total_atk, targets,
                                             nation_data=nation_data, scale=HOUR)
 
 

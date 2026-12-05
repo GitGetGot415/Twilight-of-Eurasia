@@ -52,11 +52,9 @@ CIVS_ASSIGNED_X = QUEUE_RECT.right - 104
 PRIORITY_X = QUEUE_RECT.right - 67
 LOCATION_SIZE = (120, 28)
 ACTION_SIZE = (28, 28)
-FORT_TOOL = "Fort"
 BUILD_TOOLS = (
     (c.CIVILIAN_FACTORY, "orange"),
     (c.MILITARY_FACTORY, "red"),
-    (FORT_TOOL, "blue"),
 )
 
 CONSCRIPTION_DAMAGE_COLOR_STOPS = (
@@ -98,7 +96,7 @@ def building_icon(building, size):
     elif building == c.MILITARY_FACTORY:
         name, color = "Military Factory", None
     else:
-        name, color = "Fort Lvl 1" if building == FORT_TOOL else building, None
+        name, color = building, None
     return symbol_loader.get_symbol(name, 1, color, fit_size=(size, size))
 
 
@@ -113,7 +111,6 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         self.econ_cache = None
         self.placement_item = None
         self.placement_press = None
-        self.placement_preview = None
         self.build_buttons = {}
         self.panel_elements = []
         self.queue_rows = []
@@ -134,7 +131,6 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         self.econ_cache = None
         self.placement_item = None
         self.placement_press = None
-        self.placement_preview = None
         self.build_buttons.clear()
         self.scroll.cancel()
         self.scroll.value = 0
@@ -220,7 +216,6 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         for name, button in self.build_buttons.items():
             button.is_selected = name == self.placement_item
         self.placement_press = None
-        self.placement_preview = None
 
     def change_project(self, action, project):
         index = next((i for i, item in enumerate(self.projects) if item is project), None)
@@ -238,7 +233,6 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
             self.map_screen.show_feedback(str(error))
             return
         self.map_screen.invalidate_map_presentation_cache()
-        self.placement_preview = None
         if action is production_actions.prioritize_construction:
             self.scroll.value = 0
         if feedback:
@@ -246,25 +240,12 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         self.refresh_ui()
 
     def placement_target(self, position):
-        """(province, building, error, what a click there builds)."""
+        """(province, building, error)."""
         map_screen = self.map_screen
         building = self.placement_item
-        if building in c.FACTORY_BUILDINGS:
-            site = factory_map.for_map(map_screen).site_at(map_screen, position, self.panel_rect.right)
-            error = queries.construction_error(map_screen, self.country_id, site, building) if site else ""
-            return site, building, error, ""
-
-        province = queries.get_clicked_province(position, map_screen)
-        if province is None:
-            return None, None, "Choose land.", ""
-        key = (province["id"], building)
-        if self.placement_preview is None or self.placement_preview[0] != key:
-            building = (queries.next_fort(province) if province.get("owner") == self.country_id else "Fort Lvl 1")
-            error = (queries.construction_error(map_screen, self.country_id, province, building)
-                     if building else "Max level.")
-            self.placement_preview = (key, building, error, building or "")
-        _, building, error, text = self.placement_preview
-        return province, building, error, text
+        site = factory_map.for_map(map_screen).site_at(map_screen, position, self.panel_rect.right)
+        error = queries.construction_error(map_screen, self.country_id, site, building) if site else ""
+        return site, building, error
 
     def handle_events(self, events):
         if self.live_content_busy:
@@ -281,23 +262,20 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
     def refresh_live_contents(self):
         if self.country_id in self.map_screen.world.nation_data:
             self.refresh_economy_preview()
-        self.placement_preview = None
         self.refresh_ui()
 
     def place_at(self, position):
-        province, building, error, _text = self.placement_target(position)
+        province, building, error = self.placement_target(position)
         if error:
             self.map_screen.show_feedback(error)
         elif province is not None:
-            feedback = None if building in c.FACTORY_BUILDINGS else f"Queued {building}"
-            self.apply_construction(production_actions.queue_construction, province, building, feedback=feedback)
+            self.apply_construction(production_actions.queue_construction, province, building)
 
     def draw_background(self, surface):
-        # Factory tools show the state layer. The fort tool uses the province view.
         map_screen = self.map_screen
         previous_overlay = map_screen.construction_overlay
         previous_left, previous_top = map_screen.economy_map_left, map_screen.economy_map_top
-        map_screen.construction_overlay = "FORTS" if self.placement_item == FORT_TOOL else "FACTORIES"
+        map_screen.construction_overlay = "FACTORIES"
         map_screen.economy_map_left = self.panel_rect.right
         map_screen.economy_map_top = self.HUD_RECT.bottom
         try:
@@ -357,8 +335,7 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         title = fonts.get("heading2").render("Construction", True, c.UI_TEXT_BRIGHT)
         surface.blit(title, (PAD, CONSTRUCTION_Y))
         if self.placement_item:
-            hint = "Click a province" if self.placement_item == FORT_TOOL else "Click a state"
-            hint_text = fonts.get("tiny").render(hint, True, c.UI_TEXT_MUTED)
+            hint_text = fonts.get("tiny").render("Click a state", True, c.UI_TEXT_MUTED)
             surface.blit(hint_text, hint_text.get_rect(midleft=(PAD + title.get_width() + 10,
                                                                CONSTRUCTION_Y + title.get_height() // 2)))
         for label, x in (("Location", LOCATION_X), ("Task", TASK_X), ("Priority", PRIORITY_X), ("Build", TOOL_X + 4)):
@@ -400,9 +377,6 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
             lines = [tool]
         elif not self.over_map(pos):
             return
-        elif self.placement_item == FORT_TOOL:
-            _, _, error, text = self.placement_target(pos)
-            lines = [error or text]
         else:
             site = factory_map.for_map(self.map_screen).site_at(self.map_screen, pos, self.panel_rect.right)
             lines = factory_map.tooltip_lines(self.map_screen, site, self.placement_item or c.CIVILIAN_FACTORY)
