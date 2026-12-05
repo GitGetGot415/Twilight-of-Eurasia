@@ -60,7 +60,6 @@
         "main_battle_tank": {"row": 3},
         "heavy_tank": {"row": 4},
         "super_heavy_tank": {"row": 4},
-        "electromagnetic_launcher": {"row": 6},
         "destroyer": {"row": 1},
         "industry_4_0": {"row": 1},
         "industry_5_0": {"row": 1}

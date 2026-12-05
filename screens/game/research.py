@@ -109,7 +109,6 @@ FIXED_TECH_NAMES = {
     "trucks": "Trucks",
     "armored_personnel_carriers": "Armored Personnel Carriers",
     "infantry_fighting_vehicle": "Infantry Fighting Vehicle",
-    "electromagnetic_launcher": "Electromagnetic Launcher",
 }
 
 # Tech nodes whose icon isn't just its own display name (see draw_tech_nodes).
