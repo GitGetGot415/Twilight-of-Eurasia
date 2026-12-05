@@ -31,7 +31,7 @@ BAR_BG = c.HUD_PANEL_BG
 #: The bar is centred along the bottom of the map, left of the map modes.
 BAR_GAP = 8
 BAR_PAD = 4
-CARD_WIDTH = 72
+CARD_WIDTH = 86
 CARD_HEIGHT = 104
 CARD_GAP = 5
 CARD_FOOTER_HEIGHT = 22
@@ -1201,15 +1201,17 @@ def _draw_card(surface, army, rect, selected, general_name, unit_count, general_
 
     portrait_color = _blend_color(card_color, BAR_BG, 0.55)
     pygame.draw.rect(surface, portrait_color, portrait_area)
-    pygame.draw.line(surface, symbol_color, portrait_area.topleft, portrait_area.bottomleft, 2)
+    portrait_side = min(portrait_area.width, portrait_area.height)
+    portrait_size = (portrait_side, portrait_side)
     if general_portrait:
-        portrait = queries.decode_b64_to_surf(general_portrait, (42, 42), is_portrait=True)
+        portrait = queries.decode_b64_to_surf(general_portrait, portrait_size, is_portrait=True)
     elif general_name:
         initials = "".join(word[0] for word in general_name.split()[:2]).upper()
         portrait = fonts.get("heading2").render(initials, True, CARD_TEXT_COLOR)
     else:
-        portrait = queries.decode_b64_to_surf("DEFAULT", (42, 42), is_portrait=True)
+        portrait = queries.decode_b64_to_surf("DEFAULT", portrait_size, is_portrait=True)
     surface.blit(portrait, portrait.get_rect(center=portrait_area.center))
+    pygame.draw.line(surface, symbol_color, portrait_area.topleft, portrait_area.bottomleft, 2)
 
     symbol, general = _card_buttons(rect)
     for button in (symbol, general):
