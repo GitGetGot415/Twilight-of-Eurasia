@@ -50,6 +50,7 @@ TIMELINE_TOP = SLOTS_Y + SLOTS_HEIGHT
 TIMELINE_AXIS_Y = 246
 NODE_ROW_OFFSET_Y = TIMELINE_AXIS_Y - 180
 TIMELINE_TICK_HALF = 10
+TIMELINE_MONTH_TICK_HALF = 5
 TIMELINE_YEAR_LABEL_OFFSET_Y = -40
 TIMELINE_YEAR_PADDING = 5     # Extra years drawn either side of the viewport
 RESEARCH_LAYOUT = research_display.get_config()["layout"]
@@ -92,7 +93,6 @@ COMPLETED_INDENT_X = 10
 COMPLETED_RIGHT_MARGIN = 10
 
 # Scroll feel
-SCROLL_WHEEL_STEP = 70
 SCROLL_LERP = 0.15
 
 # --- Node row heights (visual layout, deliberately hand-tuned) ---
@@ -519,7 +519,7 @@ class Research_Screen(DockedPanelScreen):
     def additional_events(self, event):
         if self.current_category in self.nodes:
             if event.type == pygame.MOUSEWHEEL:
-                self.timeline_scroll.value += event.y * SCROLL_WHEEL_STEP
+                self.timeline_scroll.value += event.y * self.pixels_per_year
 
             # A grab on the scrollbar itself takes priority over dragging the
             # timeline content -- otherwise a mouse-down on the bar would arm
@@ -969,10 +969,15 @@ class Research_Screen(DockedPanelScreen):
         for year in range(start_year, end_year):
             x = self.year_to_x(year)
 
-            # Removed the modulo 5 check; draws a major tick and text for every year
             pygame.draw.line(surface, (200, 200, 200), (x, axis_y - TIMELINE_TICK_HALF), (x, axis_y + TIMELINE_TICK_HALF), 2)
             txt = year_font.render(str(year), True, c.UI_TEXT_LIGHT)
             surface.blit(txt, (x - txt.get_width()//2, axis_y + TIMELINE_YEAR_LABEL_OFFSET_Y))
+            if year < c.END_YEAR:
+                for month in range(1, 12):
+                    month_x = round(x + month * self.pixels_per_year / 12)
+                    pygame.draw.line(surface, (150, 150, 150),
+                                     (month_x, axis_y - TIMELINE_MONTH_TICK_HALF),
+                                     (month_x, axis_y + TIMELINE_MONTH_TICK_HALF))
 
     def cache_connections(self, res_levels):
         """Prepare prerequisite lines and arrows at state or category changes."""

@@ -69,7 +69,7 @@
         "row_y": [200, 270, 340, 410, 480, 550],
         "default_row_y": 350,
         "row_center_offset": 30,
-        "pixels_per_year": 70,
+        "pixels_per_year": 240,
         "modal_icon_box": 120
     },
     "symbol_scales": {
