@@ -8,6 +8,7 @@ import pygame
 
 import data.constants as c
 from data import queries
+from map_logic.actions import unit_actions
 from ui.background_styles import ARMY_EDITOR_STYLES, ARMY_BUTTON_STYLES
 from ui.dialogs import ask_string, pickers
 from ui.dialogs.list_select_screen import ListSelectScreen
@@ -37,9 +38,10 @@ ORDER_GAP = 6
 ORDER_BUTTON_GAP = 4
 ORDER_STRIP_PAD = 3
 ORDER_BUTTON_COLORS = {"default": (62, 88, 135), "offensive": (140, 50, 45),
-                       "halt": (130, 100, 40), "disband": (130, 45, 45)}
+                       "halt": (130, 100, 40), "clear_orders": (145, 80, 45),
+                       "disband": (130, 45, 45)}
 ORDER_ICONS = {"front": "Flag", "offensive": "Attack", "halt": "No Mission",
-               "area": "Target", "disband": "Disbanding"}
+               "area": "Target", "clear_orders": "Eraser", "disband": "Disbanding"}
 CARD_TEXT_COLOR = (230, 239, 250)
 RECRUIT_GENERAL = object()
 CARD_SATURATION = 0.45
@@ -685,12 +687,22 @@ def _order_buttons(map_screen, bar, armies, army):
     front_label = "Redraw Frontline" if inactive else ("Edit frontline" if army.get("front") else "Assign frontline")
     branches = queries.army_roster_domains(army, map_screen.army_unit_domains)
     land = branches == {"LAND"}
+    members = set(army.get("unit_ids", ()))
+    has_unit_orders = any(
+        unit.get("owner") == map_screen.session.player_country
+        and unit.get("unit_id") in members and unit.get("order")
+        for province in map_screen.world.map_data.values()
+        for unit in province.get("units", ())
+    )
+    has_orders = bool(army.get("front") or army.get("offensive")
+                      or army.get("defense_area") or has_unit_orders)
     buttons = [("front", front_label, land),
                ("offensive", "Plan offensive", land and bool(army.get("front")) and not inactive),
                ("halt", "Halt offensive", land and bool(army.get("offensive"))),
                ("area", "Set target area", len(branches) == 1),
                ("left", "Move army left", index > first),
                ("right", "Move army right", index < len(armies) - 1),
+               ("clear_orders", "Clear orders", has_orders),
                ("disband", "Disband army", True)]
     sizes = [118 if key == "front" and inactive else ORDER_BUTTON_SIZE for key, _label, _enabled in buttons]
     width = sum(sizes) + (len(buttons) - 1) * ORDER_BUTTON_GAP
@@ -811,6 +823,20 @@ def _open_general_picker(map_screen, army, orders_screen):
     screen_runner._run_pygame_sub_screen(map_screen, picker, on_done=apply_choice)
 
 
+def _clear_army_orders(map_screen, army):
+    """Clear an army's front, offensive, target area, and member unit orders."""
+    country = map_screen.session.player_country
+    nation_data, map_data = map_screen.world.nation_data, map_screen.world.map_data
+    queries.set_army_front(country, army["id"], None, nation_data, map_data, edges=())
+    queries.set_army_defense_area(country, army["id"], [], nation_data, map_data)
+    members = set(army.get("unit_ids", ()))
+    for province in map_data.values():
+        for unit in province.get("units", ()):
+            if (unit.get("owner") == country and unit.get("unit_id") in members
+                    and "order" in unit):
+                unit_actions.cancel_action(map_screen, country, province, unit)
+
+
 def _order(map_screen, army, key, orders_screen):
     country = map_screen.session.player_country
     nation_data, map_data = map_screen.world.nation_data, map_screen.world.map_data
@@ -825,6 +851,9 @@ def _order(map_screen, army, key, orders_screen):
         if queries.move_army(country, army["id"], -1 if key == "left" else 1, nation_data, map_data,
                              domain=map_screen.unit_view_filter, context=map_screen):
             map_screen.show_feedback(f"Moved {army['name']} {key}")
+    elif key == "clear_orders":
+        _clear_army_orders(map_screen, army)
+        map_screen.show_feedback(f"Cleared {army['name']} orders")
     elif key == "disband":
         if queries.disband_army(country, army["id"], nation_data, map_data):
             map_screen.show_feedback(f"Disbanded {army['name']}")
@@ -968,8 +997,10 @@ def handle_event(map_screen, event, orders_screen=None):
     if over_strip:
         for key, _label, rect, enabled in buttons:
             if rect.collidepoint(event.pos) and enabled and map_screen.can_select_map_units():
+                toggled_off = editor is not None and editor.kind == key
                 cancel_order_editor(map_screen)
-                _order(map_screen, army, key, orders_screen)
+                if not toggled_off:
+                    _order(map_screen, army, key, orders_screen)
                 if orders_screen is not None:
                     orders_screen.refresh_ui()
                 break

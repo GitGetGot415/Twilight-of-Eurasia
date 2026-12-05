@@ -184,6 +184,7 @@ class ArmyOrderEditor:
         self.selection = set()
         self.placement_paths = None
         self.border_press = None
+        self._pending_front_apply = False
         self.preview = None
         self.retained = set()
         self.tile_shades = {}
@@ -203,12 +204,17 @@ class ArmyOrderEditor:
         return self.border
 
     def layout(self, bar, strip):
+        if self.kind == "front":
+            self.rect = pygame.Rect(0, 0, 0, 0)
+            return self.rect
         self.rect = pygame.Rect(0, strip.top - 64, 450, 60)
         left = self.workspace.panel_rect.right + 8 if self.workspace is not self.map_screen else 8
         self.rect.x = max(left, min(bar.centerx - self.rect.width // 2, c.SCREEN_WIDTH - self.rect.width - 8))
         return self.rect
 
     def _buttons(self):
+        if self.kind == "front":
+            return ()
         items = [("Apply", 65, self.apply, self.can_apply()),
                  ("Cancel", 68, self.cancel, True), ("Clear", 62, self.clear, True)]
         x = self.rect.x + 8
@@ -217,16 +223,10 @@ class ArmyOrderEditor:
             x += width + 5
 
     def draw_controls(self, surface):
-        ui_elements.draw_pixel_panel(surface, self.rect, PANEL_COLOR, BORDER_COLOR)
         if self.kind == "front":
-            if self.placement_paths is not None:
-                text = "Click to place the endpoint"
-            elif self.selection:
-                text = "Drag an endpoint or click a closed border to resize"
-            else:
-                text = "Click a country's border to select it"
-        else:
-            text = f"{TITLES[self.kind]} • {len(self.tiles)} provinces selected"
+            return
+        ui_elements.draw_pixel_panel(surface, self.rect, PANEL_COLOR, BORDER_COLOR)
+        text = f"{TITLES[self.kind]} • {len(self.tiles)} provinces selected"
         small = fonts.get("small")
         surface.blit(small.render(text, True, c.UI_TEXT_LIGHT), (self.rect.left + 8, self.rect.top + 5))
         for label, rect, _callback, enabled in self._buttons():
@@ -269,6 +269,8 @@ class ArmyOrderEditor:
             if self.preview is not None:
                 self.selection = self.preview
                 self.finish_drag()
+                self.apply()
+                self.map_screen._ignore_left_until_release = True
             return
 
         selected = self.selection & border.paths.keys()
@@ -287,6 +289,8 @@ class ArmyOrderEditor:
             self.enemy = enemy
             self.front_cleared = False
             self.selection = {edge for edge, owner in border.enemies.items() if owner == enemy}
+            self.border_press = position
+            self._pending_front_apply = True
         elif contact in selected:
             # An enclave's border can be a closed loop with no endpoint to grab.
             component = selected & border.paths_from(contact).keys()
@@ -297,6 +301,7 @@ class ArmyOrderEditor:
         self.placement_paths = border.paths_from(anchor)
         self.retained = retained
         self.border_press = position
+        self._pending_front_apply = False
         self.preview = None
 
     def point_at(self, position):
@@ -312,16 +317,25 @@ class ArmyOrderEditor:
 
     def release_map(self, position):
         pressed, self.border_press = self.border_press, None
+        pending_apply, self._pending_front_apply = self._pending_front_apply, False
+        if pending_apply:
+            self.finish_drag()
+            if position is not None:
+                self.apply()
+            return
         if position is None or pressed is None or pygame.Vector2(pressed).distance_squared_to(position) < 5 ** 2:
             return
         self.point_at(position)
         if self.preview is not None:
             self.selection = self.preview
             self.finish_drag()
+            if self.kind == "front":
+                self.apply()
 
     def finish_drag(self):
         self.placement_paths = None
         self.border_press = None
+        self._pending_front_apply = False
         self.preview = None
 
     def apply(self):
@@ -349,15 +363,19 @@ class ArmyOrderEditor:
             army = queries.set_army_offensive(*args, targets, world.nation_data, world.map_data)
         else:
             army = queries.set_army_defense_area(*args, sorted(self.tiles), world.nation_data, world.map_data)
-        self.cancel()
         if army is None:
+            self.cancel()
             map_screen.show_feedback("That army order is no longer available.")
             return
+        if self.kind != "front":
+            self.cancel()
         if self.kind == "area":
             queries.queue_army_defense_orders(map_screen, *args)
             map_screen.invalidate_map_presentation_cache()
         else:
             give_front_orders(map_screen, self.army_id)
+        if self.workspace is not map_screen and hasattr(self.workspace, "refresh_ui"):
+            self.workspace.refresh_ui()
         map_screen.show_feedback("Army orders updated.")
 
     def offensive_preview(self, front_paths):
