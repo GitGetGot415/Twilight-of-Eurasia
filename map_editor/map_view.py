@@ -359,7 +359,7 @@ def _edges(values):
 
 
 def _state_edges(states):
-    """Both pixels at a border shared by two named states."""
+    """Four-pixel outlines along borders shared by named states."""
     named = states != 0
     across = (states[:, :-1] != states[:, 1:]) & named[:, :-1] & named[:, 1:]
     down = (states[:-1, :] != states[1:, :]) & named[:-1, :] & named[1:, :]
@@ -368,4 +368,9 @@ def _state_edges(states):
     edges[:, 1:] |= across
     edges[:-1, :] |= down
     edges[1:, :] |= down
-    return edges
+    thick = edges.copy()
+    thick[:, :-1] |= edges[:, 1:]
+    thick[:, 1:] |= edges[:, :-1]
+    thick[:-1, :] |= edges[1:, :]
+    thick[1:, :] |= edges[:-1, :]
+    return thick & named
