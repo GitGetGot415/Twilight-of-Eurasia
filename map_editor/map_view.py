@@ -11,6 +11,7 @@ from math import ceil, floor
 import numpy as np
 from PIL import Image, ImageTk
 
+from data.queries.states import get_victory_points
 from map_editor.world import TERRAIN_COLORS, is_water
 from ui.rendering.map_utils import state_color
 
@@ -276,7 +277,7 @@ class MapView(tk.Canvas):
                     above = y - half - gap
                 if "Units" in overlays and province["units"]:
                     self._draw_unit_badge(province, x, above, font)
-                if self.show_cities and province.get("city"):
+                if self.show_cities and get_victory_points(province):
                     self._draw_city(province, x, y, font)
 
     def _draw_building_stack(self, buildings, x, y):
@@ -325,7 +326,7 @@ class MapView(tk.Canvas):
                          tags="overlay")
         if not self.show_city_names:
             return
-        text = f"{province['city']} ({province.get('victory_points', 1)})"
+        text = f"{province['state']} ({get_victory_points(province)})"
         for dx, dy, color in ((1, 1, "black"), (0, 0, "white")):
             self.create_text(x + dx, y + half + 2 + dy, text=text, anchor="n", fill=color, font=font,
                              tags="overlay")

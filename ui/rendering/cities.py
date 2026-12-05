@@ -57,7 +57,7 @@ def draw_cities(map_screen, surface):
 
     # Keep each marker visible and give higher-value cities room for their names first.
     for province, marker in sorted(labels, key=lambda item: -queries.get_victory_points(item[0])):
-        text, shadow = _name_surfaces(province["city"])
+        text, shadow = _name_surfaces(province["state"])
         rect = text.get_rect(midtop=(marker.centerx, marker.bottom + NAME_GAP))
         bounds = rect.union(rect.move(1, 1))
         if bounds.collidelist(markers) >= 0:

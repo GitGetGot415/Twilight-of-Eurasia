@@ -3,9 +3,9 @@
 A state is only its name. Its provinces are the ones carrying that name, and
 they may be split between owners once war moves the borders.
 
-A state can have one city province. It carries the city's name in "city"
-and its worth in "victory_points". The map editor places cities, which stay
-fixed during the game.
+A state and its city share the name in "state". Positive "victory_points"
+identify the city province. The map editor places cities, which stay fixed
+during the game.
 """
 
 from data.state_access import world_for
@@ -34,7 +34,7 @@ def _index(context):
             state = province.get("state")
             if state:
                 sizes[state] = sizes.get(state, 0) + 1
-                if province.get("city"):
+                if get_victory_points(province):
                     cities[state] = province
         _state_index = (first, cities, sizes)
     return _state_index
@@ -57,4 +57,4 @@ def get_state_city(context, state):
 
 def get_victory_points(province):
     """A city province's victory points; 0 for any other province."""
-    return province.get("victory_points", 0) if province.get("city") else 0
+    return max(0, province.get("victory_points", 0)) if province.get("state") else 0

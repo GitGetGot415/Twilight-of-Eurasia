@@ -90,7 +90,7 @@ def _construct(context, ai_name, data, my_provs, industry, at_war):
     # [city, free slots] of each state whose city is cored and away from the front.
     sites = []
     for prov in my_provs:
-        if (prov.get("city") and prov.get("state") and queries.has_core(ai_name, prov)
+        if (queries.get_victory_points(prov) and queries.has_core(ai_name, prov)
                 and not _is_frontline(context, ai_name, prov)):
             used, total = queries.get_factory_slots(context, ai_name, prov)
             if used < total:
@@ -223,7 +223,7 @@ def _deploy(context, ai_name, data, my_provs, unit_library, at_war):
                 fielded[unit.get("type")] = fielded.get(unit.get("type"), 0) + 1
     # The cities units can deploy in, and the coast ships deploy at.
     sites = [prov for prov in my_provs
-             if prov.get("city") and prov.get("state") and queries.has_core(ai_name, prov)
+             if queries.get_victory_points(prov) and queries.has_core(ai_name, prov)
              and not queries.is_province_in_active_combat(context, prov)]
     ports = None
     # Threatened states first, so new units defend them. Looked for only when

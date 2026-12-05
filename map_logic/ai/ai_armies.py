@@ -159,7 +159,7 @@ def _targets(index, enemy):
     """Where an offensive against enemy heads: its cities, whose victory points
     decide when it capitulates, or all its land."""
     land = index.provinces.get(enemy, ())
-    cities = [province["id"] for province in land if province.get("city")]
+    cities = [province["id"] for province in land if queries.get_victory_points(province)]
     return sorted(cities or [province["id"] for province in land])
 
 

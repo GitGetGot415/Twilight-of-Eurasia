@@ -190,8 +190,9 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
             self.queue_rows.append((y, project, points[index] // c.CONSTRUCTION_PER_FACTORY))
             province_id = project["province"]
             province = self.map_screen.world.id_to_province.get(province_id)
-            location_key = "state" if project["building"] in c.FACTORY_BUILDINGS else "city"
-            location = (province or {}).get(location_key) or f"Province #{province_id}"
+            location = f"Province #{province_id}"
+            if province and (project["building"] in c.FACTORY_BUILDINGS or queries.get_victory_points(province)):
+                location = province.get("state") or location
             name = fit_text(location, fonts.get("small"), LOCATION_SIZE[0] - 8)
             locate = Button(LOCATION_X, y + 7, LOCATION_SIZE, "grey", name,
                             lambda province=province: self.focus_province(province), font_preset="small")

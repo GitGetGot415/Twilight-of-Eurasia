@@ -284,7 +284,7 @@ def prepare_province_sidebar(map_screen, province):
         lines.append(f"State: {state.upper()} ({size} PROVINCES)")
         city = queries.get_state_city(map_screen, state)
         if city is not None:
-            lines.append(f"City: {city['city'].upper()} ({queries.get_victory_points(city)} VP)")
+            lines.append(f"{queries.get_victory_points(city)} VP")
             if visible:
                 buildings = city.get("buildings", ())
                 lines.append(f"Factories: {buildings.count(c.CIVILIAN_FACTORY)} CIV, "

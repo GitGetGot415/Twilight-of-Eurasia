@@ -142,7 +142,7 @@ def construction_error(context, country_id, province, building):
         if site is None:
             return "This province is in no state with a city."
         if site.get("owner") != country_id:
-            return f"Factories need the state's city, {site['city']}."
+            return f"Factories need the state's city, {site['state']}."
         if not has_core(country_id, site):
             return "Core required."
         used, total = get_factory_slots(context, country_id, site)
@@ -190,9 +190,9 @@ def deployment_error(context, country_id, province, unit_type):
     if city is None:
         return "This province is in no state with a city."
     if city.get("owner") != country_id:
-        return f"Units deploy in states whose city you hold, not {city['city']}."
+        return f"Units deploy in states whose city you hold, not {city['state']}."
     if not has_core(country_id, city):
-        return f"Must core {city['city']} before deploying!"
+        return f"Must core {city['state']} before deploying!"
     site = get_deployment_site(context, country_id, province, unit_type)
     if site is None:
         return "Naval units need a coastal province of yours in this state."

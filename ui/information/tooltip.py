@@ -38,12 +38,11 @@ def _province_tooltip_lines(map_screen, prov):
         lines = [f"ID: {prov['id']} | {owner_display}"]
 
     if map_screen.base_layer == "STATES" and prov.get("state"):
-        lines.append(f"State: {prov['state']}")
         city = queries.get_state_city(map_screen, prov["state"])
-        if city is not None:
-            lines.append(f"City: {city['city']} ({queries.get_victory_points(city)} VP)")
-    elif prov.get("city"):
-        lines.append(f"City: {prov['city']} ({queries.get_victory_points(prov)} VP)")
+        points = f" ({queries.get_victory_points(city)} VP)" if city is not None else ""
+        lines.append(f"State: {prov['state']}{points}")
+    elif points := queries.get_victory_points(prov):
+        lines.append(f"City: {prov['state']} ({points} VP)")
 
     if map_screen.base_layer == "CORES":
         cores = prov.get("cores", [])

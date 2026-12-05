@@ -28,8 +28,7 @@ TOOL_HINTS = {
     "core_remove": "Click or drag to remove the brush country's core from whole states.",
     "terrain": "Click or drag over provinces to give them the terrain in the Terrain box.",
     "state": "Click or drag to move provinces into a state and give them its owner and cores.",
-    "city": "Click a province to make it its state's city. Name the city and set its victory points "
-            "in the Province tab.",
+    "city": "Click to place a city. Set City VP in Province or rename it in States.",
     "draw": "Drag to move borders: the brush gives map pixels to the selected province "
             "(Ctrl+click picks it).",
     "erase": "Drag to remove map pixels from every province.",
@@ -365,9 +364,9 @@ class EditorApp:
         province = self.world.provinces.get(index)
         if province is None:
             return
-        state, city = province.get("state"), province.get("city")
+        state = province.get("state")
         self.status.set(f"Province {province['id']}  {province['owner']}  {province['terrain']}"
-                        f"{'  ' + state if state else ''}{'  City: ' + city if city else ''}"
+                        f"{'  ' + state if state else ''}"
                         f"   Zoom {self.view.zoom:.2f}")
 
     def _press(self, index, event):

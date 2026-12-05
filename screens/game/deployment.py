@@ -79,8 +79,7 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         for index, y in self._rows("queue", len(queue)):
             item = queue[index]
             province = world.id_to_province.get(item["province"])
-            location = ((province or {}).get("city") or (province or {}).get("state")
-                        or f"Province #{item['province']}")
+            location = (province or {}).get("state") or f"Province #{item['province']}"
             timing = f"{item['days_left']}d left" if item["days_left"] > 0 else "Ready"
             detail = fit_text(f"{location}  ·  {timing}", fonts.get("tiny"), self.QUEUE.width - 60)
             self.queue_rows.append((y, detail))
@@ -122,7 +121,7 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         if error:
             return province, error, ""
         site = queries.get_deployment_site(self.map_screen, self.country_id, province, self.placement_item)
-        where = site.get("city") or f"the coast of {site['state']}"
+        where = site["state"] if queries.get_victory_points(site) else f"the coast of {site['state']}"
         return province, "", f"Queue training in {where}"
 
     def place_at(self, position):
