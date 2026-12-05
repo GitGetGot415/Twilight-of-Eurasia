@@ -1,11 +1,47 @@
 {
-    "infantry_type": { "category": "INFANTRY", "cost": 900, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000], "max_lvl": 6, "display_name": "Infantry" },
+    "infantry_type": { "category": "INFANTRY", "cost": 900, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000], "max_lvl": 6, "display_name": "Infantry",
+        "level_icons": {
+            "1": "Infantry 1940-1954",
+            "2": "Infantry 1955-1969",
+            "3": "Infantry 1970-1984",
+            "4": "Infantry 1985-1999",
+            "5": "Infantry 2000-2014",
+            "6": "Infantry 2015+"
+        }
+    },
     "trucks": { "category": "INFANTRY", "max_lvl": 1, "cost": 1800, "req": {}, "years": [1990] },
     "armored_personnel_carriers": { "category": "INFANTRY", "max_lvl": 1, "cost": 1800, "req": {"trucks": 1}, "years": [1990] },
     "infantry_fighting_vehicle": { "category": "INFANTRY", "max_lvl": 1, "cost": 1800, "req": {"armored_personnel_carriers": 1}, "years": [1990] },
-    "armored_car": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000] },
-    "light_tank": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000] },
-    "main_battle_tank": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000] },
+    "armored_car": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000],
+        "level_icons": {
+            "1": "Armored Car V",
+            "2": "Armored Car VI",
+            "3": "Armored Car VII",
+            "4": "Armored Car VIII",
+            "5": "Armored Car IX",
+            "6": "Armored Car "
+        }
+    },
+    "light_tank": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000],
+        "level_icons": {
+            "1": "Light Tank IV",
+            "2": "Light Tank V",
+            "3": "Light Tank VI",
+            "4": "Light Tank VII",
+            "5": "Light Tank VIII",
+            "6": "Light Tank"
+        }
+    },
+    "main_battle_tank": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000],
+        "level_icons": {
+            "1": "Medium Tank IV",
+            "2": "Main Battle Tank I",
+            "3": "Main Battle Tank II",
+            "4": "Main Battle Tank III",
+            "5": "Main Battle Tank IV",
+            "6": "Main Battle Tank"
+        }
+    },
     "destroyer": { "category": "NAVY", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000] },
     "submarine": { "category": "NAVY", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000] }
 }
