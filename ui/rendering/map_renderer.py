@@ -140,7 +140,9 @@ def draw_map_screen(map_screen, surface):
             hovered_factory_province = factory.site_at(map_screen, pointer, left)
             highlight = factory.highlight(hovered_factory_province)
     map_layers = current_base, outlines, map_screen.fog_map
-    highlights = (highlight,) if highlight is not None else ()
+    province_fill = None if map_screen.session.selection_mode else province_select.province_fill(
+        map_screen, dock.selection_province(map_screen))
+    highlights = tuple(item for item in (province_fill, highlight) if item is not None)
 
     vw = surface.get_width() / map_screen.camera.zoom
     vh = (surface.get_height() - map_screen.total_ui_h) / (map_screen.camera.zoom * map_screen.camera.tilt_factor)
