@@ -126,6 +126,21 @@ def encode_surf_to_b64(surf):
     return encode_rgba_to_b64(pygame.image.tobytes(surf, "RGBA"), surf.get_size())
 
 
+def load_portrait_b64(file_path, size=None):
+    """Load an image file, scale it to portrait size, and encode as Base64 PNG."""
+    target_size = tuple(size or c.PORTRAIT_SIZE)
+    img = pygame.image.load(file_path)
+    if pygame.display.get_surface() is not None:
+        img = img.convert_alpha()
+    else:
+        rgba = pygame.Surface(img.get_size(), pygame.SRCALPHA)
+        rgba.blit(img, (0, 0))
+        img = rgba
+    if img.get_size() != target_size:
+        img = pygame.transform.smoothscale(img, target_size)
+    return encode_surf_to_b64(img)
+
+
 def load_png_b64(text):
     """Return the surface of Base64 PNG text at its own size.
 

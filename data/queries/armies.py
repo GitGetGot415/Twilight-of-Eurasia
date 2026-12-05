@@ -269,6 +269,35 @@ def get_generals(country_id, nation_data):
     return generals if isinstance(generals, dict) else {}
 
 
+def get_general_portraits(country_id, nation_data):
+    """Return a country's general IDs mapped to Base64 PNG portrait strings."""
+    country = (nation_data or {}).get(country_id)
+    portraits = country.get("general_portraits") if isinstance(country, dict) else None
+    return portraits if isinstance(portraits, dict) else {}
+
+
+def get_general_portrait(country_id, general_id, nation_data):
+    """Return one general's Base64 PNG portrait text, or None for default."""
+    if not isinstance(general_id, str):
+        return None
+    value = get_general_portraits(country_id, nation_data).get(general_id)
+    return value if isinstance(value, str) and value and value != "DEFAULT" else None
+
+
+def _set_general_portrait(country_id, general_id, portrait_data, nation_data):
+    country = (nation_data or {}).get(country_id)
+    if not isinstance(country, dict):
+        return
+    portraits = get_general_portraits(country_id, nation_data)
+    if isinstance(portrait_data, str) and portrait_data and portrait_data != "DEFAULT":
+        portraits[general_id] = portrait_data
+        country["general_portraits"] = portraits
+    elif general_id in portraits:
+        portraits.pop(general_id, None)
+        if not portraits:
+            country.pop("general_portraits", None)
+
+
 def get_unassigned_army(country_id, nation_data, map_data, *, domain=None, context=None):
     """Build the fixed list entry from current owned units outside saved armies.
 
@@ -439,7 +468,7 @@ def _editable_army(country_id, army_id, nation_data, map_data):
                  if item.get("id") == army_id), None)
 
 
-def recruit_army_general(country_id, army_id, name, nation_data, map_data):
+def recruit_army_general(country_id, army_id, name, nation_data, map_data, portrait_data=None):
     """Add a named general to the country and put them in command of the army."""
     if not isinstance(name, str) or not name.strip():
         return None
@@ -450,8 +479,21 @@ def recruit_army_general(country_id, army_id, name, nation_data, map_data):
     general_id = uuid.uuid4().hex
     generals[general_id] = name.strip()
     nation_data[country_id]["generals"] = generals
+    _set_general_portrait(country_id, general_id, portrait_data, nation_data)
     army["general_id"] = general_id
     return army
+
+
+def update_army_general(country_id, general_id, name, nation_data, portrait_data=None):
+    """Update an existing general's name and portrait."""
+    if not isinstance(name, str) or not name.strip() or not isinstance(general_id, str):
+        return None
+    generals = get_generals(country_id, nation_data)
+    if not isinstance(generals.get(general_id), str):
+        return None
+    generals[general_id] = name.strip()
+    _set_general_portrait(country_id, general_id, portrait_data, nation_data)
+    return general_id
 
 
 def assign_army_general(country_id, army_id, general_id, nation_data, map_data):
