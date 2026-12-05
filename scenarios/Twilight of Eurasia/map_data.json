@@ -32595,7 +32595,7 @@
     "cores": ["Moldova", "Soviet Union"],
     "json_key": "(170, 5, 0)",
     "map_color": [170, 5, 0],
-    "state": "Edine\u021b"
+    "state": "Orhei"
   },
   "(171, 5, 0)": {
     "id": 1451,
@@ -34043,7 +34043,7 @@
     "cores": ["Romania"],
     "json_key": "(222, 5, 0)",
     "map_color": [222, 5, 0],
-    "state": "S\u0103laj"
+    "state": "Satu Mare"
   },
   "(223, 5, 0)": {
     "id": 1503,
@@ -34059,7 +34059,7 @@
     "cores": ["Romania"],
     "json_key": "(223, 5, 0)",
     "map_color": [223, 5, 0],
-    "state": "Suceava"
+    "state": "Bac\u0103u"
   },
   "(224, 5, 0)": {
     "id": 1504,
@@ -36395,7 +36395,7 @@
     "cores": ["Moldova", "Soviet Union"],
     "json_key": "(67, 6, 0)",
     "map_color": [67, 6, 0],
-    "state": "Edine\u021b"
+    "state": "Comrat"
   },
   "(68, 6, 0)": {
     "id": 1604,
@@ -37761,7 +37761,7 @@
     "cores": ["Romania"],
     "json_key": "(129, 6, 0)",
     "map_color": [129, 6, 0],
-    "state": "Sibiu"
+    "state": "Mure\u0219"
   },
   "(130, 6, 0)": {
     "id": 1666,
@@ -38797,7 +38797,7 @@
     "cores": ["Yugoslavia"],
     "json_key": "(174, 6, 0)",
     "map_color": [174, 6, 0],
-    "state": "Kragujevac"
+    "state": "Belgrade"
   },
   "(175, 6, 0)": {
     "id": 1711,
@@ -39297,7 +39297,7 @@
     "cores": ["Romania"],
     "json_key": "(197, 6, 0)",
     "map_color": [197, 6, 0],
-    "state": "Gala\u021bi"
+    "state": "Ia\u0219i"
   },
   "(198, 6, 0)": {
     "id": 1734,
@@ -41658,7 +41658,7 @@
     "cores": ["Romania"],
     "json_key": "(37, 7, 0)",
     "map_color": [37, 7, 0],
-    "state": "Gala\u021bi"
+    "state": "Buz\u0103u"
   },
   "(38, 7, 0)": {
     "id": 1830,
