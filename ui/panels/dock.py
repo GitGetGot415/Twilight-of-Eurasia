@@ -27,7 +27,7 @@ PAD = 10
 RECT = pygame.Rect(0, TOP, WIDTH, c.SCREEN_HEIGHT - TOP)
 INNER_WIDTH = WIDTH - 2 * PAD
 BOTTOM = RECT.bottom - PAD
-PANEL_RGBA = (30, 30, 30, 245)
+PANEL_RGBA = (*c.HUD_PANEL_BG, 245)
 
 # --- The close button at the top right ---
 TAB_Y = TOP + 6
@@ -113,7 +113,7 @@ def diplomatic_info_rect(relations_shown, actions_rect):
 
 def draw_frame(surface, rect=RECT):
     """The panel's background. The menu panels (DockedPanelScreen) pass their wider rect."""
-    ui_bars.draw_translucent_panel(surface, rect, PANEL_RGBA, border_color=c.UI_TEXT_LIGHT, border_width=1)
+    ui_bars.draw_translucent_panel(surface, rect, PANEL_RGBA, border_color=c.HUD_PANEL_BORDER, border_width=1)
 
 
 def draw_country_header(map_screen, surface, country_id):

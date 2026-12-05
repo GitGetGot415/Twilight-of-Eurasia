@@ -26,7 +26,7 @@ from ui.information import tooltip
 from ui.panels import dock
 from ui.widgets import ui_elements
 from ui.widgets.text_utils import wrap_text
-from ui.widgets.ui_elements import Button, Slider
+from ui.widgets.ui_elements import Button, HudButton, Slider
 
 # ============================================================================ #
 #                                   LAYOUT                                     #
@@ -67,18 +67,11 @@ CAMERA_TILT_SLIDER_WIDTH = SYSTEM_MENU_BUTTON_SIZE[0] - 20
 # --- Map modes: a box of two columns in the bottom-right corner ---
 # The left column changes the map itself, the right column what is drawn over
 # it, starting with the Land/Naval unit filter.
-MAP_MODE_BUTTON_SIZE = c.SIZES["small_square"]
-MAP_MODE_GAP = 6
-MAP_MODE_PAD = 6
-MAP_MODE_COLUMNS = 2
-MAP_MODE_ROWS = 6
-MAP_MODE_RECT = pygame.Rect(0, 0, MAP_MODE_COLUMNS * MAP_MODE_BUTTON_SIZE[0] + (MAP_MODE_COLUMNS - 1) * MAP_MODE_GAP
-                            + 2 * MAP_MODE_PAD,
-                            MAP_MODE_ROWS * MAP_MODE_BUTTON_SIZE[1] + (MAP_MODE_ROWS - 1) * MAP_MODE_GAP
-                            + 2 * MAP_MODE_PAD)
-MAP_MODE_RECT.bottomright = (c.SCREEN_WIDTH, c.SCREEN_HEIGHT)
-UNIT_VIEW_BUTTON_COLORS = {"NAVAL": "blue", "LAND": "green"}
-UNIT_VIEW_ICON_PADDING = 4
+MAP_MODE_BUTTON_SIZE = (34, 34)
+MAP_FILTER_BUTTON_SIZE = (26, 24)
+MAP_MODE_GAP = 3
+MAP_MODE_PAD = 4
+MAP_MODE_MARGIN = 8
 
 # --- Country selection: HoI4's start screen ---
 SELECTION_TOP_BUTTON_SIZE = (190, 36)
@@ -128,7 +121,7 @@ def _fitted_icon(name, size):
     return image
 
 
-class AlertButton(Button):
+class AlertButton(HudButton):
     """An alert: its subject's icon, with a warning sign in the top-right corner."""
     warning = None
 
@@ -155,15 +148,14 @@ def _build_top_bar_buttons(map_screen):
     """Build the clock controls and the system menu."""
     size = top_bar_text.CLOCK_BUTTON_SIZE
     y = top_bar_text.TOP_BUTTON_Y
-    clock_x = top_bar_text.date_rect().left - top_bar_text.CLOCK_GAP - size[0]
-    speed_down_x = clock_x - top_bar_text.CLOCK_GAP - size[0]
-    map_screen.btn_speed_down = Button(speed_down_x, y, size, "blue", "-",
-                                       lambda: map_screen.handle_speed_key(-1))
-    map_screen.btn_clock = Button(clock_x, y, size, "green", ">", map_screen.handle_pause_key)
-    map_screen.btn_speed_up = Button(top_bar_text.SPEED_UP_X, y, size, "blue", "+",
-                                     lambda: map_screen.handle_speed_key(1))
-    map_screen.btn_system_menu = Button(top_bar_text.MENU_BUTTON_X, y, top_bar_text.MENU_BUTTON_SIZE, "grey",
-                                        "Menu", lambda: toggle_system_menu(map_screen), font_preset="normal")
+    map_screen.btn_speed_down = HudButton(top_bar_text.SPEED_DOWN_X, y, size, "−",
+                                          lambda: map_screen.handle_speed_key(-1))
+    map_screen.btn_speed_up = HudButton(top_bar_text.SPEED_UP_X, y, size, "+",
+                                        lambda: map_screen.handle_speed_key(1))
+    map_screen.btn_clock = HudButton(top_bar_text.CLOCK_X, y, size, "▶", map_screen.handle_pause_key)
+    map_screen.btn_system_menu = HudButton(top_bar_text.MENU_BUTTON_X, top_bar_text.MENU_BUTTON_Y,
+                                           top_bar_text.MENU_BUTTON_SIZE, "Menu",
+                                           lambda: toggle_system_menu(map_screen))
 
     def closing(action):
         def run():
@@ -173,15 +165,15 @@ def _build_top_bar_buttons(map_screen):
 
     x = SYSTEM_MENU_X + SYSTEM_MENU_PAD
     items = (
-        ("btn_gp_save", "Save", "pink", map_screen.save_map_data, "click"),
-        ("btn_gp_settings", "Settings", "pink", lambda: map_screen.change_state("SETTINGS"), "open_settings"),
-        ("btn_gp_music", "Music", "pink", lambda: map_screen.change_state("MUSIC_PLAYER"), "open_music"),
-        ("btn_exit_to_menu", "Exit to Menu", "red", map_screen.exit_to_menu, "back"),
+        ("btn_gp_save", "Save", map_screen.save_map_data, "click"),
+        ("btn_gp_settings", "Settings", lambda: map_screen.change_state("SETTINGS"), "open_settings"),
+        ("btn_gp_music", "Music", lambda: map_screen.change_state("MUSIC_PLAYER"), "open_music"),
+        ("btn_exit_to_menu", "Exit to Menu", map_screen.exit_to_menu, "back"),
     )
-    for index, (attr, label, color, action, sound_kind) in enumerate(items):
-        setattr(map_screen, attr, Button(x, SYSTEM_MENU_Y + SYSTEM_MENU_PAD + index * SYSTEM_MENU_STEP_Y,
-                                         SYSTEM_MENU_BUTTON_SIZE, color, label, closing(action),
-                                         font_preset="normal", sound_kind=sound_kind))
+    for index, (attr, label, action, sound_kind) in enumerate(items):
+        setattr(map_screen, attr, HudButton(x, SYSTEM_MENU_Y + SYSTEM_MENU_PAD + index * SYSTEM_MENU_STEP_Y,
+                                            SYSTEM_MENU_BUTTON_SIZE, label, closing(action),
+                                            sound_kind=sound_kind))
     slider_y = map_screen.btn_exit_to_menu.rect.bottom + CAMERA_TILT_SLIDER_GAP
     map_screen.slider_camera_tilt = Slider(x + 10, slider_y, CAMERA_TILT_SLIDER_WIDTH, "Camera Tilt",
                                            map_screen.camera_tilt_slider_val, map_screen.set_camera_tilt)
@@ -212,9 +204,8 @@ def _build_menu_row(map_screen):
     )
     map_screen.menu_row_buttons = []
     for attr, label, icon_name, action, sound_kind in menu_row:
-        button = Button(MENU_ROW_X, MENU_ROW_Y, MENU_BUTTON_SIZE, "pink", label, action,
-                        image=_fitted_icon(icon_name, MENU_ICON_SIZE), show_text=False,
-                        sound_kind=sound_kind)
+        button = HudButton(MENU_ROW_X, MENU_ROW_Y, MENU_BUTTON_SIZE, label, action,
+                           image=_fitted_icon(icon_name, MENU_ICON_SIZE), sound_kind=sound_kind)
         setattr(map_screen, attr, button)
         map_screen.menu_row_buttons.append(button)
 
@@ -223,35 +214,26 @@ def _build_menu_row(map_screen):
 
     # As in HoI4, an alert shows only while there is something to do.
     alerts = (
-        ("btn_focus_alert", "No national focus selected", "red", "focus", open_focus_tree),
-        ("btn_research_alert", "Free research slot", "yellow", "research", research_callback),
-        ("btn_civilian_alert", "Idle civilian factories: start more construction", "yellow", "industry",
+        ("btn_focus_alert", "No national focus selected", "focus", open_focus_tree),
+        ("btn_research_alert", "Free research slot", "research", research_callback),
+        ("btn_civilian_alert", "Idle civilian factories: start more construction", "industry",
          lambda: map_screen.change_state("ECONOMY")),
-        ("btn_military_alert", "Idle military factories: assign them to production lines", "yellow",
+        ("btn_military_alert", "Idle military factories: assign them to production lines",
          "production", lambda: map_screen.change_state("PRODUCTION")),
-        ("btn_army_alert", "Units not in an army", "yellow", "unit", lambda: select_unassigned_units(map_screen)),
+        ("btn_army_alert", "Units not in an army", "unit", lambda: select_unassigned_units(map_screen)),
     )
     warning = _fitted_icon("warning", ALERT_WARNING_SIZE)
     map_screen.alert_buttons = []
     y = STRIP_TOP + (STRIP_HEIGHT - ALERT_BUTTON_SIZE[1]) // 2
-    for attr, label, color, icon_name, action in alerts:
-        button = AlertButton(0, y, ALERT_BUTTON_SIZE, color, label, action,
-                             image=_fitted_icon(icon_name, ALERT_ICON_SIZE), show_text=False)
+    for attr, label, icon_name, action in alerts:
+        button = AlertButton(0, y, ALERT_BUTTON_SIZE, label, action, image=_fitted_icon(icon_name, ALERT_ICON_SIZE))
         button.warning = warning
         setattr(map_screen, attr, button)
         map_screen.alert_buttons.append(button)
 
 
 def _build_map_mode_buttons(map_screen):
-    """The map modes in the bottom-right corner: map layers on the left column;
-    the unit filter and what is drawn over the map on the right column."""
-    icons = ui_elements.UI_ICONS
-    map_screen.map_mode_rect = MAP_MODE_RECT.copy()
-    left = MAP_MODE_RECT.x + MAP_MODE_PAD
-    top = MAP_MODE_RECT.y + MAP_MODE_PAD
-    step_y = MAP_MODE_BUTTON_SIZE[1] + MAP_MODE_GAP
-    right_col = left + MAP_MODE_BUTTON_SIZE[0] + MAP_MODE_GAP
-
+    """Put map layers below a smaller row of filters and overlays."""
     map_layer_buttons = (
         ("btn_view_terrain", "Terrain", "TERRAIN", "terrain"),
         ("btn_view_political", "Political", "POLITICAL", "political"),
@@ -260,31 +242,32 @@ def _build_map_mode_buttons(map_screen):
         ("btn_view_factions", "Factions", "FACTIONS", "faction"),
         ("btn_view_states", "States", "STATES", "state"),
     )
-    for row, (attr, label, layer, icon) in enumerate(map_layer_buttons):
-        setattr(map_screen, attr, Button(
-            left, top + row * step_y, "small_square", "green", label,
-            lambda layer=layer: map_screen.set_map_layer(layer), image=icons.get(icon), show_text=False,
-            sound_kind="select_mode"))
+    step_x = MAP_MODE_BUTTON_SIZE[0] + MAP_MODE_GAP
+    filter_step = MAP_FILTER_BUTTON_SIZE[0] + MAP_MODE_GAP
+    width = len(map_layer_buttons) * step_x - MAP_MODE_GAP + 2 * MAP_MODE_PAD
+    height = MAP_MODE_BUTTON_SIZE[1] + MAP_FILTER_BUTTON_SIZE[1] + MAP_MODE_GAP + 2 * MAP_MODE_PAD
+    tray = pygame.Rect(0, 0, width, height)
+    tray.bottomright = (c.SCREEN_WIDTH - MAP_MODE_MARGIN, c.SCREEN_HEIGHT - MAP_MODE_MARGIN)
+    map_screen.map_mode_rect = tray
+    top = tray.top + MAP_MODE_PAD
+    layer_y = top + MAP_FILTER_BUTTON_SIZE[1] + MAP_MODE_GAP
+    for column, (attr, label, layer, icon) in enumerate(map_layer_buttons):
+        setattr(map_screen, attr, HudButton(
+            tray.left + MAP_MODE_PAD + column * step_x, layer_y, MAP_MODE_BUTTON_SIZE, label,
+            lambda layer=layer: map_screen.set_map_layer(layer), image=_fitted_icon(icon, 21),
+            tab=True, sound_kind="select_mode"))
 
     map_screen.unit_view_buttons = {}
-    for row, view_filter in enumerate(queries.UNIT_VIEW_FILTERS):
-        icon = icons.get(view_filter.lower())
-        if icon is not None:
-            # Fit the pixel art once during construction, keeping its aspect
-            # ratio and leaving room for the selected button's border.
-            scale = min((MAP_MODE_BUTTON_SIZE[0] - 2 * UNIT_VIEW_ICON_PADDING) / icon.get_width(),
-                        (MAP_MODE_BUTTON_SIZE[1] - 2 * UNIT_VIEW_ICON_PADDING) / icon.get_height())
-            icon = pygame.transform.scale(icon, (
-                max(1, round(icon.get_width() * scale)),
-                max(1, round(icon.get_height() * scale))))
-        map_screen.unit_view_buttons[view_filter] = Button(
-            right_col, top + row * step_y, "small_square", UNIT_VIEW_BUTTON_COLORS[view_filter],
+    names_x = tray.right - MAP_MODE_PAD - MAP_FILTER_BUTTON_SIZE[0]
+    first_filter_x = names_x - len(queries.UNIT_VIEW_FILTERS) * filter_step
+    for column, view_filter in enumerate(queries.UNIT_VIEW_FILTERS):
+        map_screen.unit_view_buttons[view_filter] = HudButton(
+            first_filter_x + column * filter_step, top, MAP_FILTER_BUTTON_SIZE,
             view_filter.title(), lambda view_filter=view_filter: map_screen.set_unit_view_filter(view_filter),
-            image=icon, show_text=False, sound_kind="select_unit_filter")
+            image=_fitted_icon(view_filter.lower(), 16), sound_kind="select_unit_filter")
 
-    row = len(queries.UNIT_VIEW_FILTERS)
-    map_screen.btn_toggle_names = Button(right_col, top + row * step_y, "small_square", "blue", "Names",
-                                         map_screen.toggle_country_names, image=icons.get("names"), show_text=False)
+    map_screen.btn_toggle_names = HudButton(names_x, top, MAP_FILTER_BUTTON_SIZE, "Names",
+                                            map_screen.toggle_country_names, image=_fitted_icon("names", 16))
 
 
 def _load_ai_response_images():
@@ -664,13 +647,12 @@ def _update_clock_buttons(map_screen, is_thinking):
     session = map_screen.session
     for button in (map_screen.btn_speed_down, map_screen.btn_clock, map_screen.btn_speed_up):
         button.visible = not is_thinking
-    map_screen.btn_speed_down.disabled = session.clock_speed <= turn_manager.SPEEDS[0]
-    map_screen.btn_speed_up.disabled = session.clock_speed >= turn_manager.SPEEDS[-1]
-    if map_screen.world.time_manager.campaign_ended:
-        map_screen.btn_clock.apply_state(enabled=False, text=">", color="grey")
-        return
-    map_screen.btn_clock.apply_state(enabled=True, text=">" if session.clock_paused else "||",
-                                     color="green" if session.clock_paused else "red")
+    ended = map_screen.world.time_manager.campaign_ended
+    map_screen.btn_speed_down.disabled = ended or session.clock_speed <= turn_manager.SPEEDS[0]
+    map_screen.btn_speed_up.disabled = ended or session.clock_speed >= turn_manager.SPEEDS[-1]
+    map_screen.btn_clock.disabled = ended
+    map_screen.btn_clock.is_selected = session.clock_paused and not ended
+    map_screen.btn_clock.text = "▶" if session.clock_paused or ended else "Ⅱ"
 
 
 def _alert_state(map_screen):

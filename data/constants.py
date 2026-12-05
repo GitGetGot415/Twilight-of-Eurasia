@@ -256,8 +256,6 @@ SIZES = {
     "puppet_option": (100, 30),
     "character_portrait_tile": (190, 190),
     # Compact Orders roster: three header controls and six icon commands per row.
-    "orders_header_button": (112, 30),
-    "orders_clear_button": (150, 30),
     "orders_action_icon": (28, 28),
     "left_ui_bar": (120, 50),
     "song": (580, 30),
@@ -320,13 +318,19 @@ UI_ACCENT_BLUE = (100, 150, 255)
 # Modal panels: the dim layer behind them, the box itself, and where the title
 # sits relative to the box's top edge.
 MODAL_OVERLAY_ALPHA = 200
-MODAL_BG = (35, 35, 45)
-MODAL_BORDER = UI_ACCENT_BLUE
+MODAL_BG = (37, 42, 43)
+MODAL_BORDER = (91, 97, 92)
 MODAL_TITLE_Y_OFFSET = 14
 
 # Panels layered over the live map (sidebar, order queue, diplomacy popup).
-HUD_PANEL_BG = (30, 30, 50)
-HUD_PANEL_BORDER = (100, 100, 250)
+HUD_PANEL_BG = MODAL_BG
+HUD_PANEL_BORDER = MODAL_BORDER
+HUD_BUTTON_COLOR = (53, 61, 61)
+HUD_HOVER_COLOR = (66, 74, 73)
+HUD_INSET_COLOR = (29, 34, 35)
+HUD_TEXT_COLOR = (228, 223, 210)
+HUD_ACCENT_COLOR = (192, 163, 107)
+HUD_DANGER_COLOR = (96, 48, 45)
 
 # Tool-window panel themes: (background, border, border width). Unpack one
 # straight into a MapOverlayScreen subclass and it gets the whole look:
@@ -341,13 +345,13 @@ HUD_PANEL_BORDER = (100, 100, 250)
 # MODAL_BG apart from the deliberately red-tinted danger one.
 PANEL_THEME_DANGER  = ((40, 30, 30), (255, 50, 50), 3)   # declaring war, leaving, wiping the map
 PANEL_THEME_CONFIRM = (MODAL_BG, (76, 175, 80), 3)       # agreeing to something: peace, trade
-PANEL_THEME_INFO    = (MODAL_BG, UI_ACCENT_BLUE, 2)      # showing state: puppets, diplomacy
+PANEL_THEME_INFO    = (MODAL_BG, HUD_PANEL_BORDER, 2)   # showing state: puppets, diplomacy
 PANEL_THEME_EDIT    = (MODAL_BG, (255, 152, 0), 2)       # editing scenario data: research, date
 PANEL_THEME_SPECIAL = (MODAL_BG, (150, 100, 250), 2)     # brushes and personality tuning
 
 # The info theme for panels that sit over the live map and want it to
 # stay half-visible behind them -- the alpha is the point, not decoration.
-PANEL_THEME_INFO_OVER_MAP    = ((*HUD_PANEL_BG, 230), UI_ACCENT_BLUE, 2)
+PANEL_THEME_INFO_OVER_MAP    = ((*HUD_PANEL_BG, 230), HUD_PANEL_BORDER, 2)
 
 # Pixels per wheel notch. Screen.scroll_speed mirrors this; panels that roll
 # their own wheel handling should read it from here rather than redeclaring it.

@@ -3,51 +3,44 @@ import data.constants as c
 from map_logic.system32 import turn_manager
 from ui.rendering.font_manager import fonts
 from ui.bars import ui_bars
+from ui.widgets.ui_elements import draw_hud_frame
 
 # ==========================================
 # LAYOUT
 # ==========================================
 
 # The clock sits at the right of the top bar, left of Menu.
-TOP_BUTTON_Y = 6
-CLOCK_BUTTON_SIZE = (32, 32)
+TOP_BUTTON_Y = 8
+CLOCK_BUTTON_SIZE = (26, 28)
 MENU_BUTTON_SIZE = (64, 32)
-CLOCK_GAP = 4
+CLOCK_GAP = 3
 MENU_BUTTON_X = c.SCREEN_WIDTH - 8 - MENU_BUTTON_SIZE[0]
-SPEED_UP_X = MENU_BUTTON_X - 12 - CLOCK_BUTTON_SIZE[0]
+MENU_BUTTON_Y = (c.TOP_UI_HEIGHT - MENU_BUTTON_SIZE[1]) // 2
+CLOCK_X = MENU_BUTTON_X - 12 - CLOCK_BUTTON_SIZE[0]
+SPEED_UP_X = CLOCK_X - CLOCK_GAP - CLOCK_BUTTON_SIZE[0]
+DATE_PAD_X = 8
 
-DATE_PAD_X = 6
-DATE_BOX_Y = 3
-DATE_BOX_HEIGHT = c.TOP_UI_HEIGHT - 2 * DATE_BOX_Y
-DATE_TEXT_Y = DATE_BOX_Y + 2
-DATE_TEXT_COLOR = (255, 255, 255)
-TOP_BAR_TEXT_BG_ALPHA = 180
-TOP_BAR_TEXT_BG_COLOR = (30, 30, 40)
-TOP_BAR_TEXT_BORDER_COLOR = (100, 100, 100)
-
-# One pip per clock speed along the bottom of the date box.
-PIP_SIZE = (12, 4)
+PIP_WIDTH = 5
 PIP_GAP = 3
-PIP_BOTTOM_MARGIN = 4
-PIP_ON_COLOR = (90, 220, 90)
-PIP_PAUSED_COLOR = (220, 90, 90)
-PIP_OFF_COLOR = (70, 70, 80)
+PIPS_WIDTH = len(turn_manager.SPEEDS) * (PIP_WIDTH + PIP_GAP) - PIP_GAP
+PIPS_X = SPEED_UP_X - 2 * CLOCK_GAP - PIPS_WIDTH
+SPEED_DOWN_X = PIPS_X - 2 * CLOCK_GAP - CLOCK_BUTTON_SIZE[0]
 
 
 def date_rect():
     """Reserve space for a two-digit day and three-letter month in the monospace font."""
-    width = fonts.get("date_bar").size("00:00, 00 Mon 0000")[0] + 2 * DATE_PAD_X
-    return pygame.Rect(SPEED_UP_X - CLOCK_GAP - width, DATE_BOX_Y, width, DATE_BOX_HEIGHT)
+    width = fonts.get("date_bar").size("00:00  00 Mon 0000")[0] + 2 * DATE_PAD_X
+    return pygame.Rect(SPEED_DOWN_X - CLOCK_GAP - width, TOP_BUTTON_Y, width, CLOCK_BUTTON_SIZE[1])
 
 
 def clock_buttons(map_screen):
     """The buttons at the right of the top bar: the clock's, then Menu."""
-    return map_screen.btn_speed_down, map_screen.btn_clock, map_screen.btn_speed_up, map_screen.btn_system_menu
+    return map_screen.btn_speed_down, map_screen.btn_speed_up, map_screen.btn_clock, map_screen.btn_system_menu
 
 
 def clock_rect(map_screen):
     """The right of the top bar, from the clock to the Menu button."""
-    left = map_screen.btn_speed_down.rect.left
+    left = date_rect().left - CLOCK_GAP
     return pygame.Rect(left, 0, c.SCREEN_WIDTH - left, c.TOP_UI_HEIGHT)
 
 
@@ -63,32 +56,27 @@ def draw_clock(map_screen, surface):
 
 
 def draw_top_text(map_screen, surface):
-    """Draws the date and the clock speed pips at the right of the top bar."""
+    """Draw the date and five speed pips in the clock's shared frame."""
     rect = date_rect()
-    ui_bars.draw_translucent_panel(surface, rect, (*TOP_BAR_TEXT_BG_COLOR, TOP_BAR_TEXT_BG_ALPHA),
-                                   border_color=TOP_BAR_TEXT_BORDER_COLOR, border_width=1)
+    frame = rect.union(map_screen.btn_clock.rect).inflate(2 * CLOCK_GAP, 2 * CLOCK_GAP)
+    draw_hud_frame(surface, frame, c.HUD_INSET_COLOR)
     time_manager = map_screen.world.time_manager
     month = time_manager.months[time_manager.month_index][:3]
     date = f"{time_manager.day} {month} {time_manager.year}"
     ended = time_manager.campaign_ended
-    text = "Campaign Ended" if ended else f"{time_manager.get_time_string()}, {date}"
-    date_surf = fonts.get("date_bar").render(text, True, DATE_TEXT_COLOR)
-    surface.blit(date_surf, date_surf.get_rect(midtop=(rect.centerx, DATE_TEXT_Y)))
-
     if ended:
-        final_date = fonts.get("tiny").render(date, True, DATE_TEXT_COLOR)
-        surface.blit(final_date, final_date.get_rect(midtop=(rect.centerx, DATE_TEXT_Y + date_surf.get_height())))
+        font = fonts.get("tiny")
+        for text, y in (("Campaign ended", rect.centery - 6), (date, rect.centery + 7)):
+            label = font.render(text, True, c.HUD_TEXT_COLOR)
+            surface.blit(label, label.get_rect(center=(rect.centerx, y)))
         return
 
-    session = map_screen.session
-    speeds = turn_manager.SPEEDS
-    pips_width = len(speeds) * PIP_SIZE[0] + (len(speeds) - 1) * PIP_GAP
-    x = rect.centerx - pips_width // 2
-    y = rect.bottom - PIP_BOTTOM_MARGIN - PIP_SIZE[1]
-    for speed in speeds:
-        if speed > session.clock_speed:
-            color = PIP_OFF_COLOR
-        else:
-            color = PIP_PAUSED_COLOR if session.clock_paused else PIP_ON_COLOR
-        pygame.draw.rect(surface, color, (x, y, *PIP_SIZE))
-        x += PIP_SIZE[0] + PIP_GAP
+    text = f"{time_manager.get_time_string()}  {date}"
+    label = fonts.get("date_bar").render(text, True, c.HUD_TEXT_COLOR)
+    surface.blit(label, label.get_rect(midleft=(rect.left + DATE_PAD_X, rect.centery)))
+
+    for index, speed in enumerate(turn_manager.SPEEDS):
+        x = PIPS_X + index * (PIP_WIDTH + PIP_GAP)
+        height = 5 + 2 * index
+        color = c.HUD_ACCENT_COLOR if speed <= map_screen.session.clock_speed else c.HUD_PANEL_BORDER
+        pygame.draw.rect(surface, color, (x, rect.centery + 6 - height, PIP_WIDTH, height))

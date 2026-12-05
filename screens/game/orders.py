@@ -1,7 +1,7 @@
 import pygame
 import data.constants as c
 from ui.navigation.screen import LiveMapScreen
-from ui.widgets.ui_elements import Button
+from ui.widgets.ui_elements import Button, HudButton
 from ui.rendering.font_manager import fonts
 from data import queries
 from map_logic.actions import unit_actions
@@ -11,11 +11,10 @@ from ui.bars import flag_renderer, ui_bars
 from ui.panels import army_panel
 from ui.panels.unit_commands import (
     UnitCommandControls,
-    PANEL_Y, PANEL_HEIGHT, PANEL_INSET, PANEL_BORDER_COLOR, SCROLLBAR_WIDTH,
+    PANEL_Y, PANEL_HEIGHT, PANEL_INSET, SCROLLBAR_WIDTH,
     UNIT_ROW_X_OFFSET, ACTION_START_OFFSET_X, MAP_CLICK_DRAG_THRESHOLD,
 )
 from screens.game import map_buttons, map_input
-from ui.background_styles import ORDERS_PANEL_STYLES
 from ui.widgets import ui_elements
 from ui import sound_effects
 
@@ -33,16 +32,14 @@ from ui.panels import sidebar_info
 PANEL_BOTTOM_INSET = 8
 HEADER_TITLE_OFFSET_Y = 7
 HEADER_META_OFFSET_Y = 36
-TOP_BTN_ROW_OFFSET_Y = 57
-HEADER_HELP_OFFSET_Y = 151
-HEADER_HELP_LINE_GAP = 2
-LIST_TOP_OFFSET_Y = 185
+TOP_BTN_ROW_OFFSET_Y = 54
+HEADER_BUTTON_HEIGHT = 28
+LIST_TOP_OFFSET_Y = TOP_BTN_ROW_OFFSET_Y + HEADER_BUTTON_HEIGHT + 6
 UNIT_TOOLTIP_TEXT_WIDTH = 380
 
 TOP_BTN_GAP_X = 6
 BATCH_LABEL_INSET = 4
-BATCH_BTN_ROW_OFFSET_Y = TOP_BTN_ROW_OFFSET_Y + 31
-BATTLE_UNGROUP_ROW_OFFSET_Y = BATCH_BTN_ROW_OFFSET_Y + 31
+BATCH_BTN_ROW_OFFSET_Y = LIST_TOP_OFFSET_Y - 2
 
 
 class _OrdersRowHitbox(Button):
@@ -81,7 +78,7 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         self._row_portrait_tooltips = {}
         self._selected_display_records = []
         self._selected_display_ids = frozenset()
-        self._panel_title_text = "ORDERS | MAP COMMAND"
+        self._panel_title_text = "Orders"
         self.panel_rect = pygame.Rect(self.PANEL_X, PANEL_Y, self.PANEL_WIDTH, PANEL_HEIGHT)
         self.panel_top = PANEL_Y + LIST_TOP_OFFSET_Y
         self.panel_max_h = self.panel_rect.bottom - self.panel_top
@@ -91,8 +88,8 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         army = queries.common_army_for_units(
             player_units, self.map_screen.world.nation_data)
         if army is not None and army.get("name"):
-            return f"ORDERS | {army['name']}"
-        return "ORDERS | MAP COMMAND"
+            return army["name"]
+        return "Orders"
 
     def _units_in_active_view(self, units):
         return [unit for unit in units
@@ -323,6 +320,17 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         self.map_screen.ungroup_selection()
         self.refresh_ui()
 
+    def disband_army(self, army_id):
+        map_screen = self.map_screen
+        if self.read_only or map_screen.session.world_busy or not map_screen.can_select_map_units():
+            return
+        world = map_screen.world
+        if queries.disband_army(map_screen.session.player_country, army_id, world.nation_data, world.map_data):
+            army_panel.cancel_order_editor(map_screen)
+            map_screen.invalidate_map_presentation_cache()
+            map_screen.show_feedback("Army disbanded")
+            self.refresh_ui()
+
     def _batch_command_candidates(self, command, records=None):
         """Return selected units which can use one batch command.
 
@@ -389,8 +397,7 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
 
     @staticmethod
     def _fit_batch_button(button, width):
-        """Keep complete action/count labels inside the four-column header."""
-        button.rect.width = width
+        """Keep complete action/count labels inside their buttons."""
         size = fonts.presets["tiny"]["size"]
         while size > 1 and button.font.size(button.text)[0] > width - 2 * BATCH_LABEL_INSET:
             size -= 1
@@ -462,21 +469,10 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
 
     def refresh_ui(self):
         selected_records = self.map_screen.selected_unit_records()
-        # Keep the command box no taller than its current roster requires.
-        # Once the roster reaches the normal map-panel limit it uses the
-        # existing scroll region exactly as before.
         initial_rows = self._visible_rows(selected_records)
-        desired_height = (LIST_TOP_OFFSET_Y
-                          + max(1, len(initial_rows)) * self.row_height
-                          + PANEL_BOTTOM_INSET)
-        self.panel_rect.height = min(PANEL_HEIGHT, desired_height)
-        self.panel_max_h = self.panel_rect.bottom - self.panel_top
-
-        close_button = Button(self.panel_rect.right - 38, self.panel_rect.y + 7,
-                              "tiny_square", "red", "X", self.exit_screen,
-                              font_preset="tiny", sound_kind="back")
+        close_button = HudButton(self.panel_rect.right - 38, self.panel_rect.y + 7,
+                                 "tiny_square", "×", self.exit_screen, sound_kind="back")
         self.elements = [close_button]
-        self.action_buttons = []
         self.unit_row_icons = {}
 
         player_country = self.map_screen.session.player_country
@@ -518,52 +514,45 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
                             ("Manage Battle" if target_player_units else "View Battle"))
             battle_callback = (self.close_battle_panel if self.battle_screen is not None
                                else self.go_to_battle)
-            battle_button = Button(
-                self.panel_rect.right - PANEL_INSET - 112,
-                PANEL_Y + TOP_BTN_ROW_OFFSET_Y,
-                "orders_header_button", "red", battle_label,
-                battle_callback, font_preset="tiny")
+            battle_button = HudButton(
+                self.panel_rect.right - PANEL_INSET - 112, PANEL_Y + TOP_BTN_ROW_OFFSET_Y,
+                (112, HEADER_BUTTON_HEIGHT), battle_label, battle_callback, font_preset="tiny")
             self.elements.append(battle_button)
 
-        total_content_h = len(rows) * self.row_height
-        self.scroll.limit = min(0, self.panel_max_h - total_content_h)
-        self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
-        self.scroll.content_rect = pygame.Rect(
-            self.PANEL_X + 2, self.panel_top,
-            self.PANEL_WIDTH - SCROLLBAR_WIDTH - 2, self.panel_max_h)
-        row_guard = self.content_hover_guard()
-
+        roster_top = LIST_TOP_OFFSET_Y if in_battle or not self.read_only else TOP_BTN_ROW_OFFSET_Y
         if not self.read_only:
             button_x = self.PANEL_X + PANEL_INSET
+            button_y = PANEL_Y + TOP_BTN_ROW_OFFSET_Y
             all_selected = bool(all_player_units) and all(
                 self.map_screen.is_unit_selected(unit) for unit in all_player_units)
-            all_color = "blue" if all_selected else "grey"
-            btn_all = Button(button_x, PANEL_Y + TOP_BTN_ROW_OFFSET_Y,
-                             "orders_header_button", all_color, "Select All",
-                             lambda: self.select_unit("ALL"), font_preset="tiny", sound_kind=None)
+            btn_all = HudButton(button_x, button_y, (77, HEADER_BUTTON_HEIGHT), "Select all",
+                                lambda: self.select_unit("ALL"), font_preset="tiny", sound_kind=None)
             btn_all.is_selected = all_selected
             self.elements.append(btn_all)
             button_x = btn_all.rect.right + TOP_BTN_GAP_X
 
-            btn_clear = Button(button_x, PANEL_Y + TOP_BTN_ROW_OFFSET_Y,
-                               "orders_clear_button", "red",
-                               "Clear ALL Orders", self.clear_all_orders,
-                               font_preset="tiny", sound_kind=None)
+            btn_clear = HudButton(button_x, button_y, (94, HEADER_BUTTON_HEIGHT), "Clear orders",
+                                  self.clear_all_orders, font_preset="tiny", sound_kind=None)
+            btn_clear.help_text = "Clear individual orders for the selected units."
             self.elements.append(btn_clear)
             button_x = btn_clear.rect.right + TOP_BTN_GAP_X
 
             if player_units:
-                # A battle command occupies the top-right slot only during
-                # combat. Keep the normal three controls on one line, while
-                # using a third header row in that exceptional view.
-                ungroup_y = PANEL_Y + (BATTLE_UNGROUP_ROW_OFFSET_Y if in_battle
-                                        else TOP_BTN_ROW_OFFSET_Y)
-                btn_ungroup = Button(button_x, ungroup_y,
-                                     "orders_header_button", "grey", "Ungroup",
-                                     self.ungroup_selected, font_preset="tiny")
+                btn_ungroup = HudButton(button_x, button_y, (72, HEADER_BUTTON_HEIGHT), "Ungroup",
+                                        self.ungroup_selected, font_preset="tiny")
+                btn_ungroup.help_text = "Remove selected units from their armies."
                 self.elements.append(btn_ungroup)
+                army = queries.common_army_for_units(player_units, self.map_screen.world.nation_data)
+                if army and set(army["unit_ids"]) == self._selected_display_ids:
+                    btn_disband = HudButton(
+                        btn_ungroup.rect.right + TOP_BTN_GAP_X, button_y, (28, HEADER_BUTTON_HEIGHT),
+                        "×", lambda army_id=army["id"]: self.disband_army(army_id),
+                        image=self._get_action_icon("Disbanding"), danger=True)
+                    btn_disband.help_text = "Disband army. Its units remain available."
+                    self.elements.append(btn_disband)
 
             if len(player_units) > 1:
+                roster_top += HEADER_BUTTON_HEIGHT + TOP_BTN_GAP_X
                 batch_actions = (
                     ("Disband", "DISBAND", self.disband_selected_units),
                     ("Upgrade", "UPGRADE", self.upgrade_selected_units),
@@ -590,21 +579,33 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
                     callback = (
                         (lambda action=order_type: self.cancel_selected_batch_orders(action))
                         if is_active_for_every_selection else start_order)
-                    color = ("red" if is_active_for_every_selection else
-                             "green" if count else "grey")
-                    button = Button(batch_x, PANEL_Y + BATCH_BTN_ROW_OFFSET_Y,
-                                    "orders_header_button", color,
-                                    button_label, callback,
-                                    font_preset="tiny",
-                                    sound_kind=None if is_active_for_every_selection else "click")
+                    button = HudButton(batch_x, PANEL_Y + BATCH_BTN_ROW_OFFSET_Y,
+                                       (batch_width, HEADER_BUTTON_HEIGHT), button_label, callback,
+                                       font_preset="tiny",
+                                       sound_kind=None if is_active_for_every_selection else "click",
+                                       danger=order_type == "DISBAND" and not is_active_for_every_selection)
                     self._fit_batch_button(button, batch_width)
-                    button.apply_state(enabled=bool(count), color=color)
+                    button.disabled = not count
+                    button.is_selected = is_active_for_every_selection
                     button.help_text = (
                         f"Cancel {label.lower()} for {count} selected units."
                         if is_active_for_every_selection else
                         f"{label} every eligible selected unit, replacing its current order.")
                     self.elements.append(button)
                     batch_x = button.rect.right + TOP_BTN_GAP_X
+
+        # Give unused header space back to the roster.
+        self.panel_top = PANEL_Y + roster_top
+        desired_height = roster_top + max(1, len(rows)) * self.row_height + PANEL_BOTTOM_INSET
+        self.panel_rect.height = min(PANEL_HEIGHT, desired_height)
+        self.panel_max_h = self.panel_rect.bottom - self.panel_top
+        total_content_h = len(rows) * self.row_height
+        self.scroll.limit = min(0, self.panel_max_h - total_content_h)
+        self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
+        self.scroll.content_rect = pygame.Rect(
+            self.PANEL_X + 2, self.panel_top,
+            self.PANEL_WIDTH - SCROLLBAR_WIDTH - 2, self.panel_max_h)
+        row_guard = self.content_hover_guard()
 
         tiny_font = fonts.get("tiny")
         for display_index, (row_key, unit, province, index) in enumerate(rows):
@@ -725,49 +726,21 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
             return self._row_portrait_tooltips.get(self._roster_rows[index][0], ())
         return ()
 
-    def _draw_panel_header(self, surface, rows, player_units, read_only):
+    def _draw_panel_header(self, surface):
         title_font = fonts.get("heading2")
         tiny_font = fonts.get("tiny")
         title = fit_text(self._panel_title_text,
                          title_font, self.PANEL_WIDTH - 62)
-        surface.blit(title_font.render(title, True, (255, 255, 255)),
+        surface.blit(title_font.render(title, True, c.HUD_TEXT_COLOR),
                      (self.PANEL_X + PANEL_INSET,
                       PANEL_Y + HEADER_TITLE_OFFSET_Y))
 
-        if read_only:
-            meta = "READ ONLY | NO COMMANDABLE UNITS SELECTED"
-        else:
-            selected_count = len(self._selected_display_records)
-            meta = f"{selected_count} SELECTED"
+        meta = "Read only" if self.read_only else f"{len(self._selected_display_records)} selected"
         surface.blit(tiny_font.render(meta, True, c.UI_TEXT_LIGHT),
                      (self.PANEL_X + PANEL_INSET,
                       PANEL_Y + HEADER_META_OFFSET_Y))
 
-        mouse_pos = pygame.mouse.get_pos()
-        help_text = None
-        if self.scroll.content_rect.collidepoint(mouse_pos):
-            help_text = self._hovered_action_help(mouse_pos)
-
-        if help_text is None:
-            help_text = self._active_command_help()
-        if help_text is None:
-            if read_only:
-                help_text = "Intelligence view: orders cannot be changed here"
-            elif not player_units:
-                help_text = "Click a unit stack, or left-drag a box around stacks to select units"
-            elif len(player_units) > 1:
-                help_text = "Right-click a province to move selected units. Shift+right-click queues a waypoint."
-            else:
-                help_text = "Right-click the map to move | click the row to deselect | hover a command icon for details"
-
-        help_lines = self._header_help_lines(help_text, tiny_font)
-        help_y = PANEL_Y + HEADER_HELP_OFFSET_Y
-        for line in help_lines:
-            surface.blit(tiny_font.render(line, True, c.UI_TEXT_MUTED),
-                         (self.PANEL_X + PANEL_INSET, help_y))
-            help_y += tiny_font.get_height() + HEADER_HELP_LINE_GAP
-
-        pygame.draw.line(surface, (80, 85, 95),
+        pygame.draw.line(surface, c.HUD_PANEL_BORDER,
                          (self.PANEL_X + 1, self.panel_top - 1),
                          (self.panel_rect.right - 1, self.panel_top - 1), 1)
 
@@ -788,22 +761,16 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         small_font = fonts.get("small")
         tiny_font = fonts.get("tiny")
 
-        read_only = self.read_only
         owner_color = self.map_screen.nation_colors.get(self.map_screen.session.player_country, (255, 255, 0))
         rows = self._roster_rows
-        player_units = [unit for _key, unit, _province, _index in rows
-                        if self.map_screen.is_unit_selected(unit)]
 
         # Force every selected unit's own path through fog-of-war before the
         # opaque roster is painted.
         self._draw_selected_order_paths(
             surface, [(unit, origin) for _key, unit, origin, _index in rows], owner_color)
 
-        style = ORDERS_PANEL_STYLES["main"]
-        ui_elements.draw_pixel_panel(
-            surface, self.panel_rect, style["color"], PANEL_BORDER_COLOR,
-            gradient_strength=style["gradient_strength"])
-        self._draw_panel_header(surface, rows, player_units, read_only)
+        ui_elements.draw_hud_frame(surface, self.panel_rect)
+        self._draw_panel_header(surface)
 
         content_rect = self.scroll.content_rect or pygame.Rect(
             self.PANEL_X + 2, self.panel_top,
@@ -815,7 +782,7 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         # controls on their right.
         with ui_bars.clip_scroll_region(surface, content_rect):
             if not rows:
-                empty_text = "(No units selected)"
+                empty_text = "No units"
                 surface.blit(tiny_font.render(empty_text, True, c.UI_TEXT_MUTED),
                              (self.PANEL_X + PANEL_INSET, self.panel_top + self.scroll.value))
             else:
@@ -853,10 +820,23 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
             self.battle_screen.draw_embedded(surface)
 
     def draw_live(self, surface):
-        """Draw the portrait and menu-row tooltips above the buttons."""
+        """Draw roster and HUD tooltips above the buttons."""
         super().draw_live(surface)
         if self.map_screen and not self.map_screen.unit_selection_drag:
             position = pygame.mouse.get_pos()
-            tooltip.draw_text_tooltip(surface, self._hovered_portrait_tooltip(position), position)
+            over_roster = self.scroll.content_rect.collidepoint(position)
+            help_text = next((button.help_text for button in self.elements
+                              if getattr(button, "help_text", None) and button.visible
+                              and (not getattr(button, "is_scrollable", False) or over_roster)
+                              and button.rect.collidepoint(position)), None)
+            if help_text is None and over_roster:
+                help_text = self._active_command_help()
+            if help_text:
+                font = fonts.get("tiny")
+                lines = [font.render(line, True, c.HUD_TEXT_COLOR)
+                         for line in wrap_text(help_text, font, UNIT_TOOLTIP_TEXT_WIDTH)]
+            else:
+                lines = self._hovered_portrait_tooltip(position)
+            tooltip.draw_text_tooltip(surface, lines, position)
             map_buttons.draw_hud_button_tooltip(
                 self.map_screen, surface, map_buttons.hud_over_map_buttons(self.map_screen))

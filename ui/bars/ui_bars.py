@@ -5,7 +5,6 @@ import math
 from contextlib import contextmanager
 from functools import lru_cache
 import data.constants as c
-from ui.background_styles import MAP_BAR_STYLES
 
 from ui.rendering.font_manager import fonts
 from ui.widgets import text_utils, ui_elements
@@ -385,14 +384,8 @@ def get_sheared_checkerboard(tile, size, shear):
     return pattern
 
 
-def _draw_map_bar(surface, rect, style_name):
-    style = MAP_BAR_STYLES[style_name]
-    ui_elements.draw_pixel_panel(surface, rect, style["color"],
-                                gradient_strength=style["gradient_strength"])
-
-
 def draw_top_bar(surface, rect):
-    _draw_map_bar(surface, rect, "top")
+    ui_elements.draw_hud_frame(surface, rect)
 
 
 def draw_ui_bars(map_screen, surface):
@@ -401,14 +394,14 @@ def draw_ui_bars(map_screen, surface):
     # The strip under the top bar behind the menu row. It stays with the top
     # bar over Orders and the docked panels.
     if not map_screen.session.selection_mode and map_screen.menu_row_rect is not None:
-        _draw_map_bar(surface, map_screen.menu_row_rect, "top")
+        ui_elements.draw_hud_frame(surface, map_screen.menu_row_rect)
     draw_map_mode_bars(map_screen, surface)
     if (not map_screen.session.selection_mode and not map_screen.hide_hud
             and map_screen.system_menu_rect is not None):
-        _draw_map_bar(surface, map_screen.system_menu_rect, "system_menu")
+        ui_elements.draw_hud_frame(surface, map_screen.system_menu_rect)
 
 
 def draw_map_mode_bars(map_screen, surface):
     """The background of the map-mode box."""
     if not map_screen.session.selection_mode and not map_screen.hide_hud:
-        _draw_map_bar(surface, map_screen.map_mode_rect, "map_modes")
+        ui_elements.draw_hud_frame(surface, map_screen.map_mode_rect)

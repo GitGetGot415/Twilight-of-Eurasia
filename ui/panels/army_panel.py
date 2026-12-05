@@ -24,7 +24,7 @@ from ui.navigation import screen_runner
 from ui.navigation.modal_screen import ModalScreen
 
 
-BAR_BG = (15, 22, 42, 225)
+BAR_BG = c.HUD_PANEL_BG
 #: The bar is centred along the bottom of the map, left of the map modes.
 BAR_GAP = 8
 BAR_PAD = 4
@@ -37,11 +37,9 @@ ORDER_BUTTON_SIZE = 32
 ORDER_GAP = 6
 ORDER_BUTTON_GAP = 4
 ORDER_STRIP_PAD = 3
-ORDER_BUTTON_COLORS = {"default": (62, 88, 135), "offensive": (140, 50, 45),
-                       "clear_orders": (145, 80, 45), "disband": (130, 45, 45)}
 ORDER_ICONS = {"front": "Flag", "offensive": "Attack",
-               "area": "Target", "clear_orders": "Eraser", "disband": "Disbanding"}
-CARD_TEXT_COLOR = (230, 239, 250)
+               "area": "Target", "clear_orders": "Eraser"}
+CARD_TEXT_COLOR = c.HUD_TEXT_COLOR
 RECRUIT_GENERAL = object()
 CARD_SATURATION = 0.45
 CARD_DARKEN = 0.42
@@ -678,39 +676,34 @@ def _focused_army(armies, selected_ids):
                  and selected_ids == set(army.get("unit_ids", []))), None)
 
 
-def _order_buttons(map_screen, bar, armies, army):
+def _order_buttons(map_screen, bar, army, editor):
     """[(key, label, rect, enabled)] of the order strip above the bar."""
     inactive = army.get("front") and not army.get("front_edges")
-    front_label = "Redraw Frontline" if inactive else ("Edit frontline" if army.get("front") else "Assign frontline")
+    front_label = "Redraw frontline" if inactive else "Frontline"
     branches = queries.army_roster_domains(army, map_screen.army_unit_domains)
     land = branches == {"LAND"}
-    members = set(army.get("unit_ids", ()))
-    has_unit_orders = any(
-        unit.get("owner") == map_screen.session.player_country
-        and unit.get("unit_id") in members and unit.get("order")
-        for province in map_screen.world.map_data.values()
-        for unit in province.get("units", ())
-    )
+    has_unit_orders = any(unit.get("order") for unit, _ in map_screen.selected_unit_records())
     has_orders = bool(army.get("front") or army.get("offensive")
                       or army.get("defense_area") or has_unit_orders)
-    buttons = [("front", front_label, land),
-               ("offensive", "Plan offensive", land and bool(army.get("front")) and not inactive),
-               ("area", "Set target area", len(branches) == 1),
-               ("clear_orders", "Clear orders", has_orders),
-               ("disband", "Disband army", True)]
-    sizes = [118 if key == "front" and inactive else ORDER_BUTTON_SIZE for key, _label, _enabled in buttons]
-    width = sum(sizes) + (len(buttons) - 1) * ORDER_BUTTON_GAP
-    x = bar.centerx - width // 2
-    y = bar.top - ORDER_GAP - ORDER_BUTTON_SIZE
-    rects = []
-    for (key, label, enabled), size in zip(buttons, sizes):
-        rects.append((key, label, pygame.Rect(x, y, size, ORDER_BUTTON_SIZE), enabled))
-        x += size + ORDER_BUTTON_GAP
-    return rects
+    buttons = [("front", f"{front_label} • Click a border or drag a segment", land),
+               ("offensive", "Offensive • Paint enemy provinces",
+                land and bool(army.get("front")) and not inactive),
+               ("area", "Target area • Paint provinces", len(branches) == 1),
+               ("clear_orders", "Clear army orders", has_orders)]
+    if editor is not None:
+        buttons.extend((("confirm", "Confirm • Enter", editor.can_apply), ("cancel", "Cancel • Esc", True)))
+    inner = _strip_rect(bar, editor).inflate(-2 * ORDER_STRIP_PAD, -2 * ORDER_STRIP_PAD)
+    step = ORDER_BUTTON_SIZE + ORDER_BUTTON_GAP
+    return [(key, label, pygame.Rect(inner.x + index * step, inner.y, ORDER_BUTTON_SIZE, ORDER_BUTTON_SIZE),
+             enabled)
+            for index, (key, label, enabled) in enumerate(buttons)]
 
 
-def _strip_rect(buttons):
-    rect = buttons[0][2].unionall([button[2] for button in buttons[1:]])
+def _strip_rect(bar, editor):
+    count = len(ORDER_ICONS) + (2 if editor is not None else 0)
+    width = count * ORDER_BUTTON_SIZE + (count - 1) * ORDER_BUTTON_GAP
+    rect = pygame.Rect(bar.centerx - width // 2, bar.top - ORDER_GAP - ORDER_BUTTON_SIZE,
+                       width, ORDER_BUTTON_SIZE)
     return rect.inflate(2 * ORDER_STRIP_PAD, 2 * ORDER_STRIP_PAD)
 
 
@@ -832,18 +825,12 @@ def _clear_army_orders(map_screen, army):
 
 
 def _order(map_screen, army, key, orders_screen):
-    country = map_screen.session.player_country
-    nation_data, map_data = map_screen.world.nation_data, map_screen.world.map_data
-    if key in ("front", "offensive", "area"):
-        _edit_order(map_screen, orders_screen, army, key)
-        return
-    elif key == "clear_orders":
+    if key == "clear_orders":
         _clear_army_orders(map_screen, army)
         map_screen.show_feedback(f"Cleared {army['name']} orders")
-    elif key == "disband":
-        if queries.disband_army(country, army["id"], nation_data, map_data):
-            map_screen.show_feedback(f"Disbanded {army['name']}")
-    _refresh_presentation(map_screen)
+        _refresh_presentation(map_screen)
+    else:
+        _edit_order(map_screen, orders_screen, army, key)
 
 
 def _orders_can_manage_armies(map_screen, orders_screen):
@@ -877,7 +864,10 @@ def _hit_areas(map_screen, orders_screen=None):
     army = _focused_army(armies, _selected_ids(map_screen))
     if army is None:
         return [bar]
-    return [bar, _strip_rect(_order_buttons(map_screen, bar, armies, army))]
+    editor = map_screen.army_order_editor
+    if editor is not None and (editor.army_id != army["id"] or editor.workspace is not (orders_screen or map_screen)):
+        editor = None
+    return [bar, _strip_rect(bar, editor)]
 
 
 def blocks_map_touch(map_screen, position, orders_screen=None):
@@ -898,19 +888,25 @@ def _active_order_editor(map_screen, orders_screen, army):
 def _handle_order_editor(map_screen, editor, event):
     from screens.game import map_input
 
-    if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-        editor.cancel()
-        return True
+    if event.type == pygame.KEYDOWN:
+        if event.key == pygame.K_ESCAPE:
+            editor.cancel()
+            return True
+        if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            editor.apply()
+            return True
     if event.type not in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP,
                           pygame.MOUSEMOTION, pygame.MOUSEWHEEL):
         return False
     position = getattr(event, "pos", pygame.mouse.get_pos())
     over_map = editor.workspace.touch_map_at(position) is map_screen
-    if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and editor.border_press is not None:
+    if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and editor.dragging:
         editor.release_map(position if over_map and not map_screen.session.world_busy else None)
         return True
     if not over_map:
         editor.hover_edge = None
+        if event.type == pygame.MOUSEMOTION and editor.paint_from is not None:
+            editor.paint_from = position
         return False
     if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
         if not map_screen.session.world_busy:
@@ -919,7 +915,7 @@ def _handle_order_editor(map_screen, editor, event):
     if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
         return True
     pan_buttons = map_input.mouse_buttons_for_map_panning(in_orders=editor.workspace is not map_screen) - {1}
-    if editor.border_press is None or event.type != pygame.MOUSEMOTION:
+    if not editor.dragging or event.type != pygame.MOUSEMOTION:
         map_screen.camera.handle_input(event, map_screen, False, pan_buttons=pan_buttons or {2})
     if event.type == pygame.MOUSEMOTION and not map_screen.session.world_busy:
         editor.point_at(position)
@@ -980,7 +976,6 @@ def handle_event(map_screen, event, orders_screen=None):
     if not armies and not show_create:
         return False
     army = _focused_army(armies, _selected_ids(map_screen))
-    buttons = _order_buttons(map_screen, bar, armies, army) if army is not None else []
     editor = _active_order_editor(map_screen, orders_screen, army)
     if editor and _handle_order_editor(map_screen, editor, event):
         return True
@@ -990,7 +985,7 @@ def handle_event(map_screen, event, orders_screen=None):
         return True
     if event.type != pygame.MOUSEBUTTONDOWN:
         return False
-    over_strip = bool(buttons) and _strip_rect(buttons).collidepoint(event.pos)
+    over_strip = army is not None and _strip_rect(bar, editor).collidepoint(event.pos)
     if event.button == 3:
         if orders_screen is None or not (over_strip or bar.collidepoint(event.pos)):
             return False
@@ -1003,14 +998,18 @@ def handle_event(map_screen, event, orders_screen=None):
     if event.button != 1:
         return False
     if over_strip:
+        buttons = _order_buttons(map_screen, bar, army, editor)
         for key, _label, rect, enabled in buttons:
             if rect.collidepoint(event.pos) and enabled and map_screen.can_select_map_units():
-                toggled_off = editor is not None and editor.kind == key
-                cancel_order_editor(map_screen)
-                if not toggled_off:
-                    _order(map_screen, army, key, orders_screen)
-                if orders_screen is not None:
-                    orders_screen.refresh_ui()
+                if key == "confirm":
+                    editor.apply()
+                else:
+                    toggled_off = editor is not None and editor.kind == key
+                    cancel_order_editor(map_screen)
+                    if key != "cancel" and not toggled_off and not map_screen.session.world_busy:
+                        _order(map_screen, army, key, orders_screen)
+                    if key == "clear_orders" and orders_screen is not None:
+                        orders_screen.refresh_ui()
                 break
         return True
     if not bar.collidepoint(event.pos):
@@ -1099,21 +1098,24 @@ def _draw_card(surface, army, rect, selected, general_name, unit_count):
     surface.blit(label, label.get_rect(center=general.center))
 
 
-def _draw_order_strip(surface, buttons, position):
-    ui_elements.draw_pixel_panel(surface, _strip_rect(buttons), BAR_BG, (100, 145, 215))
+def _draw_order_strip(surface, rect, buttons, editor, position):
+    ui_elements.draw_hud_frame(surface, rect)
     hovered = ()
     for key, label, rect, enabled in buttons:
-        color = ORDER_BUTTON_COLORS.get(key, ORDER_BUTTON_COLORS["default"])
-        ui_elements.draw_pixel_button(surface, rect, color, disabled=not enabled)
-        if key == "front" and rect.width > ORDER_BUTTON_SIZE:
-            text = fonts.get("tiny").render(label, True, CARD_TEXT_COLOR)
-            surface.blit(text, text.get_rect(center=rect.center))
-        elif key in ORDER_ICONS:
+        under_pointer = rect.collidepoint(position)
+        selected = editor is not None and key == editor.kind
+        ui_elements.draw_hud_button(surface, rect, hovered=under_pointer and enabled,
+                                    selected=selected, disabled=not enabled, danger=key == "clear_orders")
+        color = c.HUD_ACCENT_COLOR if selected else c.HUD_TEXT_COLOR if enabled else c.UI_TEXT_MUTED
+        if key in ORDER_ICONS:
             icon = symbol_loader.get_symbol(ORDER_ICONS[key], zoom=1, fit_size=(20, 20),
                                             alpha=255 if enabled else 115)
             if icon is not None:
                 surface.blit(icon, icon.get_rect(center=rect.center))
-        if rect.collidepoint(position):
+        else:
+            icon = fonts.get("normal").render("✓" if key == "confirm" else "×", True, color)
+            surface.blit(icon, icon.get_rect(center=rect.center))
+        if under_pointer:
             hovered = (label,)
     return hovered
 
@@ -1126,7 +1128,7 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
     if not armies and not show_create:
         return
     selected_ids = _selected_ids(map_screen, selected_ids)
-    ui_elements.draw_pixel_panel(surface, bar, BAR_BG, (100, 145, 215))
+    ui_elements.draw_hud_frame(surface, bar)
     scroll = map_screen.scroll_state("army_panel")
     clip = surface.get_clip()
     card_area = bar.inflate(-2, -2).clip(clip)
@@ -1186,14 +1188,9 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
         ui_elements.draw_slider(surface, track, pygame.Rect(handle_x, track.y, handle_w, track.height))
     army = _focused_army(armies, selected_ids)
     if army is not None:
-        buttons = _order_buttons(map_screen, bar, armies, army)
-        hover_lines = _draw_order_strip(surface, buttons, position) or hover_lines
         editor = _active_order_editor(map_screen, orders_screen, army)
-        if not editor and army.get("front") and not army.get("front_edges"):
-            status = fonts.get("tiny").render("Frontline needs reassignment", True, c.UI_TEXT_LIGHT)
-            rect = status.get_rect(midbottom=(_strip_rect(buttons).centerx, _strip_rect(buttons).top - 4))
-            ui_elements.draw_pixel_panel(surface, rect.inflate(12, 6), BAR_BG, (100, 145, 215))
-            surface.blit(status, rect)
+        buttons = _order_buttons(map_screen, bar, army, editor)
+        hover_lines = _draw_order_strip(surface, _strip_rect(bar, editor), buttons, editor, position) or hover_lines
     if dragged_card is not None:
         army_item, selected, general_name, unit_count = dragged_card
         drag_rect = pygame.Rect(

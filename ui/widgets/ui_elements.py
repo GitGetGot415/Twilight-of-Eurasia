@@ -217,6 +217,30 @@ def draw_pixel_button(surface, rect, color, *, hover_color=None, pressed_color=N
                      border_width=width, recessed=depressed, gradient_strength=gradient_strength)
 
 
+def draw_hud_frame(surface, rect, color=c.HUD_PANEL_BG, border_color=c.HUD_PANEL_BORDER):
+    draw_pixel_panel(surface, rect, color, border_color, gradient_strength=0.5, border_width=1)
+
+
+def draw_hud_button(surface, rect, *, hovered=False, pressed=False, selected=False,
+                    disabled=False, tab=False, danger=False):
+    inset = pressed or (selected and not tab)
+    if inset or disabled:
+        color = c.HUD_INSET_COLOR
+    elif hovered:
+        color = c.HUD_HOVER_COLOR
+    else:
+        color = c.HUD_DANGER_COLOR if danger else c.HUD_BUTTON_COLOR
+    draw_pixel_panel(surface, rect, color, c.HUD_PANEL_BORDER, border_width=1, recessed=inset)
+    if selected and tab:
+        pygame.draw.rect(surface, c.HUD_ACCENT_COLOR,
+                         (rect.left + 3, rect.bottom - 3, rect.width - 6, 2))
+
+
+@lru_cache(maxsize=96)
+def _hud_label(font, text, color):
+    return font.render(text, True, color)
+
+
 def draw_progress_bar(surface, rect, ratio, color=PROGRESS_FILL_COLOR, *,
                       track_color=(40, 40, 60), border_color=(200, 200, 200), disabled=False):
     """Clip a cached full-width fill so progress changes reuse the same shading."""
@@ -516,6 +540,31 @@ class Button:
                     if self.sound_kind is not None:
                         sound_effects.play_ui_sound(self.sound_kind)
                     self.callback()
+
+class HudButton(Button):
+    """A compact HUD control with the standard Button input handling."""
+
+    def __init__(self, x, y, size, text, callback, *, image=None, tab=False, danger=False,
+                 font_preset="normal", sound_kind="click"):
+        super().__init__(x, y, size, "grey", text, callback, image=image,
+                         font_preset=font_preset, sound_kind=sound_kind)
+        self.tab = tab
+        self.danger = danger
+
+    def draw(self, surface):
+        if not self.visible:
+            return
+        hovered = not self.disabled and self.rect.collidepoint(pygame.mouse.get_pos())
+        draw_hud_button(surface, self.rect, hovered=hovered, pressed=hovered and self.is_pressed,
+                        selected=self.is_selected, disabled=self.disabled, tab=self.tab, danger=self.danger)
+        color = (c.UI_TEXT_MUTED if self.disabled else c.HUD_ACCENT_COLOR
+                 if self.is_selected and not self.tab else c.HUD_TEXT_COLOR)
+        if self.image is not None:
+            icon = self.image
+        else:
+            icon = _hud_label(self.font, self.text, color)
+        surface.blit(icon, icon.get_rect(center=self.rect.center))
+
 
 #: Where a back button sits, by the kind of screen it is on.
 BACK_BTN_STYLES = {

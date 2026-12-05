@@ -1,4 +1,6 @@
 """Draw front lines, offensive targets, and arrows in each army's color."""
+from math import ceil, floor
+
 import numpy as np
 import pygame
 
@@ -12,6 +14,17 @@ OUTLINE_COLOR = (15, 15, 20)
 def _border(segments, color_of, edges):
     return segments.lines([(color_of[first_id], color_of[second_id])
                            for first_id, second_id in edges])
+
+
+def target_perimeter(map_screen, targets):
+    world = map_screen.world
+    provinces = world.id_to_province
+    edges = [(pid, neighbor) for pid in sorted(targets) if pid in provinces
+             for neighbor in provinces[pid].get("neighbors", ())
+             if neighbor not in targets and neighbor in provinces]
+    segments = border_segments.for_map(map_screen)
+    return segments.lines([(provinces[pid]["map_color"], provinces[neighbor]["map_color"])
+                           for pid, neighbor in edges])
 
 
 def _lines(map_screen):
@@ -36,13 +49,10 @@ def _lines(map_screen):
             edges = ((friendly, enemy) for friendly, across in front.items() for enemy in across)
             front_paths = _border(segments, color_of, edges)
             arrow = offensive_arrow(world_state, front_paths, targets)
-        perimeter = ((target, neighbor) for target in targets if target in world_state.id_to_province
-                     for neighbor in world_state.id_to_province[target].get("neighbors", ())
-                     if neighbor not in targets and neighbor in color_of)
-        target_paths = _border(segments, color_of, perimeter)
+        target_paths = target_perimeter(map_screen, targets) if targets else ()
         color = tuple(queries.normalize_army_symbol_color(army.get("symbol_color")))
         unit_ids = frozenset(army.get("unit_ids", []))
-        drawn.append((color, front_paths, unit_ids, army["id"], target_paths, arrow))
+        drawn.append((color, front_paths, unit_ids, army["id"], target_paths, arrow, not front))
     map_screen._front_lines_cache = drawn
     return drawn
 
@@ -54,27 +64,34 @@ def draw(map_screen, surface, *, editor=None):
         return
     width = max(2, min(6, round(2.5 * map_screen.camera.zoom)))
     selected = frozenset(map_screen.selected_unit_ids)
-    for color, front_paths, unit_ids, army_id, target_paths, arrow in sorted(
+    for color, front_paths, unit_ids, army_id, target_paths, arrow, defense in sorted(
             drawn, key=lambda item: item[2] == selected):
-        line_width = width + 2 if unit_ids == selected else width
+        focused = unit_ids == selected
+        line_width = width + 2 if focused else width
         editing = editor.kind if editor and editor.army_id == army_id else None
+        if editing in ("front", "area"):
+            continue
+        if not focused:
+            color = tuple(round(channel * 0.55 + 28) for channel in color)
         if editing == "offensive":
             arrow = editor.offensive_preview(front_paths)
-        if target_paths:
-            draw_paths(map_screen, surface, target_paths, color, line_width)
-        if editing != "front":
-            if arrow is not None:
-                _draw_arrow(map_screen, surface, arrow, color)
-            if front_paths:
-                front_width = max(line_width, 8 if unit_ids == selected else 5)
-                draw_paths(map_screen, surface, front_paths, color, front_width, rounded=True)
+        elif target_paths:
+            draw_paths(map_screen, surface, target_paths, color, line_width if defense else max(2, width - 1),
+                       dashed=defense)
+        if arrow is not None:
+            _draw_arrow(map_screen, surface, arrow, color, alpha=165 if focused else 100)
+        if front_paths:
+            front_width = max(line_width, 8 if focused else 4)
+            draw_paths(map_screen, surface, front_paths, color, front_width, rounded=True)
 
 
 def offensive_arrow(world, front_paths, targets):
     """Find the point on the front nearest a province in the middle of the target area."""
     if not front_paths or not targets:
         return None
-    provinces = [world.id_to_province[pid] for pid in sorted(targets)]
+    provinces = [world.id_to_province[pid] for pid in sorted(targets) if pid in world.id_to_province]
+    if not provinces:
+        return None
     center = queries.get_average_province_center(provinces, world.loop_map, world.map_w)
     if center is None:
         return None
@@ -94,7 +111,7 @@ def offensive_arrow(world, front_paths, targets):
     return start, target
 
 
-def _draw_arrow(map_screen, surface, arrow, color):
+def _draw_arrow(map_screen, surface, arrow, color, *, alpha):
     start, tip = (pygame.Vector2(queries.world_to_screen(point, map_screen)) for point in arrow)
     length = start.distance_to(tip)
     if length < 4:
@@ -115,13 +132,34 @@ def _draw_arrow(map_screen, surface, arrow, color):
     world = map_screen.world
     wrap = world.map_w * map_screen.camera.zoom
     offsets = (0, -wrap, wrap) if world.loop_map else (0,)
+    left = floor(min(point.x for point in points))
+    top = floor(min(point.y for point in points))
+    right = ceil(max(point.x for point in points)) + 1
+    bottom = ceil(max(point.y for point in points)) + 1
     for offset in offsets:
-        polygon = [(x + offset, y) for x, y in points]
-        pygame.draw.polygon(surface, color, polygon)
-        pygame.draw.polygon(surface, OUTLINE_COLOR, polygon, min(3, max(1, round(length / 14))))
+        bounds = pygame.Rect(floor(left + offset), top, right - left + 1, bottom - top)
+        visible = bounds.clip(surface.get_clip())
+        if not visible.width or not visible.height:
+            continue
+        overlay = pygame.Surface(visible.size, pygame.SRCALPHA)
+        polygon = [(x + offset - visible.left, y - visible.top) for x, y in points]
+        pygame.draw.polygon(overlay, (*color, alpha), polygon)
+        pygame.draw.polygon(overlay, (*OUTLINE_COLOR, alpha), polygon, min(3, max(1, round(length / 14))))
+        surface.blit(overlay, visible)
 
 
-def draw_paths(map_screen, surface, lines, color, width, *, outline=2, rounded=False):
+def _dashes(points, length=9, gap=5):
+    distances = np.concatenate(([0.0], np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))))
+    total = distances[-1]
+    for start in range(0, ceil(total), length + gap):
+        end = min(start + length, total)
+        first = distances.searchsorted(start, side="right")
+        last = distances.searchsorted(end)
+        stops = (start, *distances[first:last], end)
+        yield list(zip(np.interp(stops, distances, points[:, 0]), np.interp(stops, distances, points[:, 1])))
+
+
+def draw_paths(map_screen, surface, lines, color, width, *, outline=2, rounded=False, dashed=False):
     camera = map_screen.camera
     world_state = map_screen.world
     scale = np.array((camera.zoom, camera.zoom * camera.tilt_factor))
@@ -139,6 +177,9 @@ def draw_paths(map_screen, surface, lines, color, width, *, outline=2, rounded=F
             points = (line + shift) * scale + top
             low, high = points.min(axis=0), points.max(axis=0)
             if (high < low_clip).any() or (low > high_clip).any():
+                continue
+            if dashed:
+                visible.extend((dash, ()) for dash in _dashes(points))
                 continue
             joins = points[((points >= low_clip) & (points <= high_clip)).all(axis=1)].tolist() if rounded else []
             visible.append((points.tolist(), joins))

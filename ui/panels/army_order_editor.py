@@ -16,9 +16,8 @@ BORDER_PICK_RADIUS = 22
 HANDLE_PICK_RADIUS = 19
 AVAILABLE_WIDTH = 6
 FRONT_WIDTH = 10
-AVAILABLE_COLOR = (188, 217, 242)
-OTHER_BORDER_COLOR = (110, 139, 166)
-EXTENSION_COLOR = (255, 214, 115)
+AVAILABLE_COLOR = (205, 199, 184)
+OTHER_BORDER_COLOR = (126, 126, 111)
 
 
 def give_front_orders(map_screen, army_id):
@@ -175,14 +174,34 @@ class ArmyOrderEditor:
         self.selection = set()
         self.placement_paths = None
         self.border_press = None
-        self._pending_front_apply = False
+        self.border_anchor = None
+        self.whole_border_on_click = False
         self.preview = None
         self.retained = set()
+        self.paint_from = None
+        self.paint_adds = False
         self.tile_shades = {}
         self._offensive_preview = None
+        self._area_preview = None
         if kind == "front" and army.get("front_edges"):
             edges = {tuple(edge) for edge in army["front_edges"]}
             self.selection = {contact for contact in self._get_border().paths if contact[:2] in edges}
+        self.initial_order = self._draft_order()
+
+    def _draft_order(self):
+        if self.kind == "front":
+            return self.enemy, frozenset(contact[:2] for contact in self.selection)
+        return frozenset(self.tiles)
+
+    @property
+    def dragging(self):
+        return self.border_press is not None or self.paint_from is not None
+
+    @property
+    def can_apply(self):
+        return (not self.dragging and self.placement_paths is None
+                and (self.kind != "front" or bool(self.selection))
+                and self._draft_order() != self.initial_order)
 
     def _get_border(self):
         revision = self.map_screen._presentation_cache_revision
@@ -199,20 +218,18 @@ class ArmyOrderEditor:
 
     def click_map(self, position):
         if self.kind != "front":
-            province = queries.get_clicked_province(position, self.map_screen)
-            if province and (self.kind == "area" or province.get("owner") == self.enemy):
-                self.tiles.symmetric_difference_update({province["id"]})
-                self.apply()
+            province_id = self._paintable_at(position)
+            if province_id is not None:
+                self.paint_from = position
+                self.paint_adds = province_id not in self.tiles
+                self._paint_to(position)
             return
 
         border = self._get_border()
         if self.placement_paths is not None:
             self.point_at(position)
             if self.preview is not None:
-                self.selection = self.preview
-                self.finish_drag()
-                self.apply()
-                self.map_screen._ignore_left_until_release = True
+                self._keep_front(border, self.preview)
             return
 
         selected = self.selection & border.paths.keys()
@@ -226,27 +243,53 @@ class ArmyOrderEditor:
         contact = border.at(position)
         if contact is None:
             return
-        enemy = border.enemies[contact]
-        if not selected or enemy != self.enemy:
-            self.enemy = enemy
-            self.selection = {edge for edge, owner in border.enemies.items() if owner == enemy}
-            self.border_press = position
-            self._pending_front_apply = True
-        elif contact in selected:
+        if contact in selected:
             # An enclave's border can be a closed loop with no endpoint to grab.
             component = selected & border.paths_from(contact).keys()
             if not any(border.endpoints(component)):
                 self._start_placement(border, contact, self.selection - component, position)
+                return
+        self._start_placement(border, contact, set(), position, whole_border_on_click=True)
 
-    def _start_placement(self, border, anchor, retained, position):
+    def _start_placement(self, border, anchor, retained, position, *, whole_border_on_click=False):
         self.placement_paths = border.paths_from(anchor)
+        self.border_anchor = anchor
         self.retained = retained
         self.border_press = position
-        self._pending_front_apply = False
-        self.preview = None
+        self.whole_border_on_click = whole_border_on_click
+        self.point_at(position)
+
+    def _keep_front(self, border, selection):
+        self.enemy = border.enemies[self.border_anchor]
+        self.selection = selection
+        self.finish_drag()
+
+    def _paintable_at(self, position):
+        province = queries.get_clicked_province(position, self.map_screen)
+        if province and (self.kind == "area" or province.get("owner") == self.enemy):
+            return province["id"]
+
+    def _paint_to(self, position):
+        start = pygame.Vector2(self.paint_from)
+        end = pygame.Vector2(position)
+        steps = max(1, ceil(start.distance_to(end) / 4))
+        for step in range(1, steps + 1):
+            point = start.lerp(end, step / steps)
+            # A stroke that crosses a panel only paints the visible map.
+            if self.workspace.touch_map_at(point) is not self.map_screen:
+                continue
+            province_id = self._paintable_at(point)
+            if province_id is not None:
+                if self.paint_adds:
+                    self.tiles.add(province_id)
+                else:
+                    self.tiles.discard(province_id)
+        self.paint_from = position
 
     def point_at(self, position):
         if self.kind != "front":
+            if self.paint_from is not None:
+                self._paint_to(position)
             return
         self.hover_edge = contact = self._get_border().at(position, self.placement_paths)
         self.preview = None
@@ -257,30 +300,38 @@ class ArmyOrderEditor:
                 contact = self.placement_paths[contact]
 
     def release_map(self, position):
+        if self.kind != "front":
+            if position is not None and self.paint_from is not None:
+                self._paint_to(position)
+            self.finish_drag()
+            return
         pressed, self.border_press = self.border_press, None
-        pending_apply, self._pending_front_apply = self._pending_front_apply, False
-        if pending_apply:
+        if position is None:
             self.finish_drag()
-            if position is not None:
-                self.apply()
             return
-        if position is None or pressed is None or pygame.Vector2(pressed).distance_squared_to(position) < 5 ** 2:
+        border = self._get_border()
+        if pressed is None or self.placement_paths is None:
             return
-        self.point_at(position)
-        if self.preview is not None:
-            self.selection = self.preview
+        if pygame.Vector2(pressed).distance_squared_to(position) < 5 ** 2:
+            if self.whole_border_on_click:
+                enemy = border.enemies[self.border_anchor]
+                self._keep_front(border, {edge for edge, owner in border.enemies.items() if owner == enemy})
+        else:
+            self.point_at(position)
+            if self.preview is not None:
+                self._keep_front(border, self.preview)
+                return
             self.finish_drag()
-            if self.kind == "front":
-                self.apply()
 
     def finish_drag(self):
         self.placement_paths = None
         self.border_press = None
-        self._pending_front_apply = False
+        self.border_anchor = None
+        self.paint_from = None
         self.preview = None
 
     def apply(self):
-        if self.kind == "front" and not self.selection:
+        if not self.can_apply:
             return
         map_screen = self.map_screen
         world = map_screen.world
@@ -299,6 +350,12 @@ class ArmyOrderEditor:
             army = queries.set_army_front(*args, self.enemy, world.nation_data, world.map_data,
                                           edges=edges)
         elif self.kind == "offensive":
+            current = next((army for army in queries.get_armies(self.country, world.nation_data, world.map_data)
+                            if army["id"] == self.army_id), None)
+            if not current or current.get("front") != self.enemy or not fronts.army_front(world, self.country, current):
+                self.cancel()
+                map_screen.show_feedback("Frontline no longer available.")
+                return
             targets = [pid for pid in sorted(self.tiles)
                        if world.id_to_province.get(pid, {}).get("owner") == self.enemy]
             army = queries.set_army_offensive(*args, targets, world.nation_data, world.map_data)
@@ -308,6 +365,7 @@ class ArmyOrderEditor:
             self.cancel()
             map_screen.show_feedback("That army order is no longer available.")
             return
+        self.cancel()
         if self.kind == "area":
             queries.queue_army_defense_orders(map_screen, *args)
             map_screen.invalidate_map_presentation_cache()
@@ -343,15 +401,20 @@ class ArmyOrderEditor:
             selected = self.selection & contacts
             if self.preview is not None and self.hover_edge in contacts:
                 selected = self.preview & contacts
-                border.draw(surface, selected, EXTENSION_COLOR, FRONT_WIDTH)
+                border.draw(surface, selected, c.HUD_ACCENT_COLOR, FRONT_WIDTH)
             else:
                 border.draw(surface, selected, self.color, FRONT_WIDTH)
             for point, _contact in border.endpoints(selected):
                 self._draw_border_dot(surface, point, c.UI_TEXT_LIGHT, 9)
             return
 
-        for pid in self.tiles:
+        for pid in self.tiles & self.map_screen.world.id_to_province.keys():
             self._draw_tile(surface, pid, self.color)
+        if self.kind == "area" and self.tiles:
+            key = self.map_screen.id_map, frozenset(self.tiles)
+            if self._area_preview is None or self._area_preview[0] != key:
+                self._area_preview = key, front_lines.target_perimeter(self.map_screen, self.tiles)
+            front_lines.draw_paths(self.map_screen, surface, self._area_preview[1], self.color, 4, dashed=True)
 
     def _draw_border_dot(self, surface, point, color, radius):
         for offset in self._offsets():

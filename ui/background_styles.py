@@ -12,16 +12,7 @@ import data.constants as c
 COLOR_SLIDER_TRACK = (100, 100, 100)
 COLOR_SLIDER_HANDLE = (200, 200, 200)
 
-MAP_FRAME_COLOR = (50, 80, 50)
-MAP_PANEL_COLOR = (40, 80, 80)
 EDITOR_BG = (23, 35, 61, 245)
-
-# Each bar can override the common color and the gradient strength.
-MAP_BAR_STYLES = {
-    "top": {"color": MAP_FRAME_COLOR, "gradient_strength": 0.0},
-    "map_modes": {"color": MAP_PANEL_COLOR, "gradient_strength": 0.0},
-    "system_menu": {"color": MAP_PANEL_COLOR, "gradient_strength": 0.0},
-}
 
 TEXT_INPUT_STYLES = {
     "inactive": {"color": (0, 0, 0), "gradient_strength": 0.0},
@@ -79,10 +70,6 @@ def battle_card_color(*, frontline, controllable):
 
 ECONOMY_PANEL_STYLES = {
     "resource": {"color": (40, 40, 50), "gradient_strength": 1.0},
-}
-
-ORDERS_PANEL_STYLES = {
-    "main": {"color": c.HUD_PANEL_BG, "gradient_strength": 1.0},
 }
 
 DEFAULT_GRADIENT_EDITOR_PANELS = 0.5
