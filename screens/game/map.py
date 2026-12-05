@@ -749,7 +749,7 @@ class Map(StateAccess, Screen):
     def cancel_pointer_input(self):
         super().cancel_pointer_input()
         if self.army_order_editor is not None:
-            self.army_order_editor.finish_drag()
+            self.army_order_editor.cancel_drag()
         for popup in self.diplomatic_popups:
             popup.is_dragging = False
 

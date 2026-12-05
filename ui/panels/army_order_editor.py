@@ -186,7 +186,7 @@ class ArmyOrderEditor:
         if kind == "front" and army.get("front_edges"):
             edges = {tuple(edge) for edge in army["front_edges"]}
             self.selection = {contact for contact in self._get_border().paths if contact[:2] in edges}
-        self.initial_order = self._draft_order()
+        self.last_applied_order = self._draft_order()
 
     def _draft_order(self):
         if self.kind == "front":
@@ -196,12 +196,6 @@ class ArmyOrderEditor:
     @property
     def dragging(self):
         return self.border_press is not None or self.paint_from is not None
-
-    @property
-    def can_apply(self):
-        return (not self.dragging and self.placement_paths is None
-                and (self.kind != "front" or bool(self.selection))
-                and self._draft_order() != self.initial_order)
 
     def _get_border(self):
         revision = self.map_screen._presentation_cache_revision
@@ -263,6 +257,7 @@ class ArmyOrderEditor:
         self.enemy = border.enemies[self.border_anchor]
         self.selection = selection
         self.finish_drag()
+        self._apply()
 
     def _paintable_at(self, position):
         province = queries.get_clicked_province(position, self.map_screen)
@@ -304,6 +299,7 @@ class ArmyOrderEditor:
             if position is not None and self.paint_from is not None:
                 self._paint_to(position)
             self.finish_drag()
+            self._apply()
             return
         pressed, self.border_press = self.border_press, None
         if position is None:
@@ -330,8 +326,14 @@ class ArmyOrderEditor:
         self.paint_from = None
         self.preview = None
 
-    def apply(self):
-        if not self.can_apply:
+    def cancel_drag(self):
+        if self.paint_from is not None:
+            self.tiles = set(self.last_applied_order)
+        self.finish_drag()
+
+    def _apply(self):
+        order = self._draft_order()
+        if order == self.last_applied_order:
             return
         map_screen = self.map_screen
         world = map_screen.world
@@ -365,7 +367,9 @@ class ArmyOrderEditor:
             self.cancel()
             map_screen.show_feedback("That army order is no longer available.")
             return
-        self.cancel()
+        if self.kind != "front":
+            self.tiles = set(army["offensive" if self.kind == "offensive" else "defense_area"])
+        self.last_applied_order = self._draft_order()
         if self.kind == "area":
             queries.queue_army_defense_orders(map_screen, *args)
             map_screen.invalidate_map_presentation_cache()
