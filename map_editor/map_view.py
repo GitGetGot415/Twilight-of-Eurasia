@@ -27,7 +27,6 @@ WATER_COLOR = (44, 66, 104)
 PROVINCE_BORDER_ZOOM = 2.0
 # Units and buildings appear from this zoom.
 OVERLAY_ZOOM = 1.0
-CITY_NAME_ZOOM = 4.0
 MIN_ZOOM, MAX_ZOOM = 0.1, 16.0
 # A right press that moves less than this many screen pixels is a click, not a pan.
 CLICK_SLOP = 4
@@ -46,6 +45,7 @@ class MapView(tk.Canvas):
         self.mode = "Political"
         self.overlays = set()
         self.show_cities = False
+        self.show_city_names = False
         self.focus_country = None
         self.selected = 0
         self.brush_outline = None
@@ -319,11 +319,11 @@ class MapView(tk.Canvas):
             x += 2 * half_w + 2
 
     def _draw_city(self, province, x, y, font):
-        """A city dot with its name and victory points visible at close zoom."""
+        """A city dot with a name and victory points while editing cities."""
         half = 2 * self.scale
         self.create_oval(x - half, y - half, x + half, y + half, fill="white", outline="black",
                          tags="overlay")
-        if self.zoom < CITY_NAME_ZOOM:
+        if not self.show_city_names:
             return
         text = f"{province['city']} ({province.get('victory_points', 1)})"
         for dx, dy, color in ((1, 1, "black"), (0, 0, "white")):

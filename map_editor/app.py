@@ -332,6 +332,7 @@ class EditorApp:
             if box is not None:
                 box.master.pack(side="top", fill="x")
         self.view.show_cities = tool in ("state", "city")
+        self.view.show_city_names = tool == "city"
         self.tool_hint.set(TOOL_HINTS[tool])
         self.fill_box.configure(state="readonly" if tool in ("terrain", "state") else "disabled")
         self.size_box.configure(state="normal" if tool in SHAPE_TOOLS else "disabled")
