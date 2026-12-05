@@ -154,16 +154,10 @@ def _cell_rect(card_rect, slot):
                        GRID_CELL, GRID_CELL)
 
 
-def _unit_art(unit):
-    """The unit's art at the largest whole scale that fits ART_BOX, so its
-    pixels stay even; art larger than the box is shrunk to fit."""
-    size = symbol_loader.get_native_size(unit)
-    if size is None:
-        return None
-    scale = min(ART_BOX[0] / size[0], ART_BOX[1] / size[1])
-    if scale >= 1:
-        scale = int(scale)
-    return symbol_loader.get_symbol(unit, 1, fit_size=(size[0] * scale, size[1] * scale))
+def _unit_art(unit, country, context):
+    """The art the research screen shows for this unit, fitted to ART_BOX."""
+    return symbol_loader.get_symbol(queries.get_unit_icon_name(unit, context=context), 1, country=country,
+                                    fit_size=ART_BOX)
 
 
 class Production_Screen(CountryIndustryPanel):
@@ -596,14 +590,14 @@ class Production_Screen(CountryIndustryPanel):
         surface.fill(CARD_BODY_COLOR, body)
         art = pygame.Rect(body.x, body.y, ART_WIDTH, CARD_BODY_HEIGHT)
         surface.fill(ART_COLOR, art)
-        image = _unit_art(unit)
+        image = _unit_art(unit, self.country_id, self.map_screen)
         if image is not None:
             surface.blit(image, image.get_rect(center=(art.centerx, art.bottom - NEXT_BAR_HEIGHT - ART_BOX[1] // 2)))
         output = queries.get_line_output(line) / cost if cost else 0
         surface.blit(font.render(f"{output:.2f}/day", True, BAR_YIELD_COLOR), (art.x + CARD_PAD, art.y + 3))
         stock = int(self.country_data().get("stockpile", {}).get(unit, 0))
         stock = font.render(str(stock), True, c.COLOR_GOLD_HIGHLIGHT)
-        surface.blit(stock, stock.get_rect(bottomright=(art.right - CARD_PAD, art.bottom - NEXT_BAR_HEIGHT - 2)))
+        surface.blit(stock, stock.get_rect(topright=(art.right - CARD_PAD, art.y + 3)))
         progress = min(1, line["progress"] / cost) if cost else 0
         surface.fill(NEXT_BAR_COLOR, (art.x, art.bottom - NEXT_BAR_HEIGHT, round(art.width * progress),
                                       NEXT_BAR_HEIGHT))

@@ -337,6 +337,20 @@ def get_unit_research_requirement(unit_name, unit_library=None, *, context=None)
     return _unit_research_pair(queries.get_unit_metadata(unit_name, unit_library, context=context)["research"], context=context)
 
 
+def get_unit_icon_name(unit_name, unit_library=None, *, context=None):
+    """The art the research screen shows for this unit: its tech level's
+    "level_icons" entry, or else the unit's own name.
+
+    Only a tech's own family uses its icons: Motorized Infantry unlocks with
+    Infantry research but has no node there, so it keeps its own art."""
+    tech, level = get_unit_research_requirement(unit_name, unit_library, context=context)
+    info = queries.get_tech_tree(context).get(tech, {})
+    name = info.get("display_name") or tech.replace("_", " ").title()
+    if get_base_unit_name(unit_name, unit_library, context=context) not in (name, f"{name} Type"):
+        return unit_name
+    return info.get("level_icons", {}).get(str(level), unit_name)
+
+
 def get_unit_requirements(unit_name, unit_library=None, *, context=None):
     """Return explicit compound requirements for one unit."""
     return {"all": queries.get_unit_metadata(unit_name, unit_library, context=context)["requirements"]}
