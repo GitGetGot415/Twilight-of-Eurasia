@@ -5,7 +5,7 @@ import numpy as np
 import data.constants as c
 from data import queries
 from map_logic.diplomacy import faction_records
-from ui.rendering import province_pixels
+from ui.rendering import province_borders, province_pixels
 from ui.rendering.map_utils import state_color
 
 FOG_OF_WAR_ALPHA = 160 # How dark unseen provinces get (0-255)
@@ -232,6 +232,7 @@ def invalidate_map_surface_cache(map_screen, *attrs):
         _LEVEL_CACHE.clear()
         _FILLED = None
         province_pixels.clear()
+        province_borders.clear()
 
 
 def _map_surface_inputs(map_screen, get_owner_and_color):

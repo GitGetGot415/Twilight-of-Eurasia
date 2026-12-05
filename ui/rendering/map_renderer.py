@@ -1,7 +1,7 @@
 import os
 
 import pygame
-from ui.rendering import cities, country_names, factory_map, front_lines, hover_renderer, overlay_renderer, province_select
+from ui.rendering import cities, country_names, factory_map, front_lines, hover_renderer, overlay_renderer, province_borders, province_select
 from ui.panels import dock, sidebar_info, turn_progress
 from data import queries
 import data.constants as c
@@ -103,10 +103,14 @@ def draw_map_background(map_screen, surface, ocean_color):
         surface.set_clip(old_clip)
 
 
-def _draw_map_region(map_screen, surface, source, size, position, layers, highlights):
-    for layer in layers:
+def _draw_map_region(map_screen, surface, source, size, position, layers, highlights, show_province_borders=False):
+    for index, layer in enumerate(layers):
         if layer is not None:
             surface.blit(_scaled_map_region(map_screen, layer, source, size), position)
+        if index == 0 and show_province_borders:
+            borders = province_borders.for_region(map_screen, source, size)
+            if borders is not None:
+                surface.blit(borders, position)
     for texture, bounds in highlights:
         visible = source.clip(bounds)
         if visible:
@@ -174,7 +178,8 @@ def draw_map_screen(map_screen, surface):
             scaled_w1 = int(w1*map_screen.camera.zoom)
             scaled_h1 = int(h1*map_screen.camera.zoom*map_screen.camera.tilt_factor)
             _draw_map_region(map_screen, surface, source_rect, (scaled_w1, scaled_h1),
-                             (0, map_screen.top_ui_height + int(render_y_offset)), map_layers, highlights)
+                             (0, map_screen.top_ui_height + int(render_y_offset)), map_layers, highlights,
+                             show_province_borders=factory is None)
                 
         if w1 < vw and h1 > 0:
             # Clamp to map_w: on a very wide/ultrawide viewport (e.g. the
@@ -193,7 +198,8 @@ def draw_map_screen(map_screen, surface):
                 wrap_rect = pygame.Rect(0, y1, wrap_w, h1)
                 _draw_map_region(map_screen, surface, wrap_rect, (scaled_wrap_w, scaled_h1),
                                  (int(w1*map_screen.camera.zoom),
-                                  map_screen.top_ui_height + int(render_y_offset)), map_layers, highlights)
+                                  map_screen.top_ui_height + int(render_y_offset)), map_layers, highlights,
+                                 show_province_borders=factory is None)
     else:
         src_rect = pygame.Rect(x1, y1, int(vw), int(vh))
         clipped = src_rect.clip(current_base.get_rect())
@@ -209,7 +215,8 @@ def draw_map_screen(map_screen, surface):
             
             # Base Map
             _draw_map_region(map_screen, surface, clipped, (scaled_w, scaled_h),
-                             render_position, map_layers, highlights)
+                             render_position, map_layers, highlights,
+                             show_province_borders=factory is None)
 
     # While a save runs on its thread, only its progress bar is drawn over the map,
     # so rendering does not compete with the save for the GIL.
