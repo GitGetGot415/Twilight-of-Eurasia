@@ -110,9 +110,9 @@ def get_base_unit_name(unit_name, unit_library=None, *, context=None):
     return queries.get_unit_metadata(unit_name, unit_library, context=context)["family"]
 
 
-# Word-for-word shorthand used ONLY by get_condensed_unit_name, for the tightly
-# spaced production unit list and garrison rosters. Every other screen shows
-# the full proper name. "Type" is dropped outright since it's a redundant
+# Word-for-word shorthand used by get_condensed_unit_name for tightly spaced
+# displays such as the deployment queue and garrison rosters.
+# "Type" is dropped outright since it's a redundant
 # connector word before the year/tier (e.g. "Infantry Type 1940" -> "Inf 1940").
 CONDENSED_UNIT_NAME_WORDS = {
     "Type": "",
@@ -197,7 +197,7 @@ def get_unit_display_name(unit_name, unit_library=None, *, context=None):
 
 def get_condensed_unit_name(unit_name, unit_library=None, *, context=None):
     """Shortens a unit name via CONDENSED_UNIT_NAME_WORDS for space-constrained
-    displays (production unit list, garrison rosters). e.g. 'Motorized
+    displays (deployment queue, production unit list, garrison rosters). e.g. 'Motorized
     Infantry Type 1990' -> 'Mot Inf 1990', 'Medium Tank III' -> 'Med Tank III'.
     Everywhere else should keep showing the full name."""
     # Convoys/Trucks wrap the carried unit's name in parens (e.g.

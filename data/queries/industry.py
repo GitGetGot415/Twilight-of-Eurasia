@@ -9,7 +9,8 @@ A country keeps four lists in its nation data:
     "production"    lines: {"product", "factories", "efficiency", "progress"}
     "stockpile"     available models and hulls: {product: amount}
     "deployments"   units in training: {"unit", "province", "training", "manpower", "equipment"}
-                    province is None until an area is chosen, and "army_id" is optional
+                    "group_id" identifies a training group, "army_id" is optional,
+                    and province can be None until an area is chosen
 map_logic/system32/industry_processor.py runs them each day.
 """
 
@@ -148,6 +149,15 @@ def get_deployment_armies(context, country_id, unit_type):
     domain = queries.unit_group_domain({"type": unit_type}, context=context)
     domains = queries.army_unit_domains(country_id, world.map_data, context=context)
     return [army for army in armies if queries.army_roster_domains(army, domains) == {domain}]
+
+
+def deployment_groups(queue):
+    """Group queued units in their displayed order."""
+    groups = {}
+    for item in queue:
+        key = item.get("group_id") or (item["unit"], item["province"])
+        groups.setdefault(key, []).append(item)
+    return groups
 
 
 def deployment_group_army(items):

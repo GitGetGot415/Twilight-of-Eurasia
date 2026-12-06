@@ -71,13 +71,12 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         stockpile = country.get("stockpile", {})
         ships = {unit: amount for unit, amount in stockpile.items()
                  if amount >= 1 and self.unit_library.get(unit, {}).get("naval_unit")}
-        queue = country.get("deployments", [])
-        if self.placement_item and (not self.can_edit() or not any(
-                (item["unit"], item["province"]) == self.placement_item for item in queue)):
+        self.groups = queries.deployment_groups(country.get("deployments", []))
+        if self.placement_item and (not self.can_edit() or self.placement_item not in self.groups):
             self.placement_item = None
         self._add_templates(land, ships, stockpile, country.get("manpower", 0))
         armies = {army["id"]: army["name"] for army in country.get("armies", [])}
-        self._add_queue(queue, armies)
+        self._add_queue(armies)
 
     def _rows(self, name, heights, reveal=None):
         rect = self.regions[name]
@@ -129,7 +128,7 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
                 self._label("templates", "Ships", rect.width, midleft=(rect.x + 4, rect.centery))
                 continue
             self.cards["templates"].append(rect)
-            name = queries.get_unit_display_name(unit, self.unit_library)
+            name = queries.get_condensed_unit_name(unit, self.unit_library, context=self.map_screen)
             self._unit_art("templates", unit, (rect.x + 24, rect.centery), (40, 35))
             self._label("templates", name, rect.width - 56, midleft=(rect.x + 50, rect.y + 12))
             hulls = ships.get(unit)
@@ -148,11 +147,9 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             lines.append(f"{max(1, stats.get('training_days', 1))}d")
             self.tooltips["templates"].append((rect, lines))
 
-    def _add_queue(self, queue, armies):
-        groups = {}
-        for item in queue:
-            key = item["unit"], item["province"]
-            groups.setdefault(key, []).append(item)
+    def _add_queue(self, armies):
+        groups = self.groups
+        positions = {key: index for index, key in enumerate(groups)}
         self.collapsed_groups.intersection_update(groups)
         rows = []
         reveal = None
@@ -167,26 +164,33 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         heights = [self.GROUP_HEIGHT if item is None else self.UNIT_HEIGHT for _, item in rows]
         for index, rect in self._rows("queue", heights, reveal):
             key, item = rows[index]
-            province = self.map_screen.world.id_to_province.get(key[1])
+            province = self.map_screen.world.id_to_province.get(groups[key][0]["province"])
             if item is None:
                 army_name = armies.get(queries.deployment_group_army(groups[key]))
-                self._add_group(rect, key, len(groups[key]), province, army_name)
+                self._add_group(rect, key, province, army_name, positions[key])
             else:
                 self._add_trainee(rect, item, province)
 
-    def _add_group(self, rect, key, count, province, army_name):
-        unit, province_id = key
+    def _add_group(self, rect, key, province, army_name, position):
+        group = self.groups[key]
+        unit, province_id = group[0]["unit"], group[0]["province"]
         self.cards["queue"].append(rect)
         expanded = key not in self.collapsed_groups
         self._button("queue", pygame.Rect(rect.x + 5, rect.y + 4, 24, 23), "▾" if expanded else "▸",
                      lambda: self.toggle_group(key))
         self._unit_art("queue", unit, (rect.x + 49, rect.y + 15), (34, 24))
-        name = queries.get_unit_display_name(unit, self.unit_library)
-        count_text = f"×{count}"
+        name = queries.get_condensed_unit_name(unit, self.unit_library, context=self.map_screen)
+        count_text = f"×{len(group)}"
         count_width = fonts.get("small").size(count_text)[0]
-        self._label("queue", name, rect.width - 82 - count_width, midleft=(rect.x + 70, rect.y + 15))
+        self._label("queue", name, rect.width - 132 - count_width, midleft=(rect.x + 70, rect.y + 15))
         self._label("queue", count_text, count_width, color=c.HUD_ACCENT_COLOR,
-                    midright=(rect.right - 7, rect.y + 15))
+                    midright=(rect.right - 57, rect.y + 15))
+        for label, direction, right, available in (("↑", -1, 53, position > 0),
+                                                   ("↓", 1, 28, position < len(self.groups) - 1)):
+            button = self._button("queue", pygame.Rect(rect.right - right, rect.y + 4, 23, 23), label,
+                                  lambda step=direction: self.move_group(key, step),
+                                  enabled=self.can_edit() and available)
+            self.tooltips["queue"].append((button.rect, ("Move up" if direction < 0 else "Move down",)))
         location = (province or {}).get("state", "Set area")
         picking = self.placement_item == key
         area_width = rect.width - (176 if province_id is not None else 152)
@@ -203,8 +207,8 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
                                    f"→ {army_name}" if army_name else "→",
                                    lambda: self.pick_army(key), enabled=self.can_edit())
         add_button = self._button("queue", pygame.Rect(rect.right - 33, rect.y + 30, 28, 22), "+",
-                                  lambda: self.add_group_unit(key, province),
-                                  enabled=self.can_edit() and (province_id is None or province is not None))
+                                  lambda: self.apply_industry_action(production_actions.extend_deployment_group, key),
+                                  enabled=self.can_edit())
         self.tooltips["queue"].extend(((location_button.rect, ("Choose a state on the map" if picking else location,)),
                                        (army_button.rect, (army_name or "Assign on deployment",)),
                                        (add_button.rect, ("Add unit",))))
@@ -263,35 +267,31 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             map_screen.total_ui_h, x_offset=self.PANEL_WIDTH // 2)
 
     def pick_army(self, key):
-        unit, province_id = key
+        group = self.groups[key]
+        unit = group[0]["unit"]
         armies = queries.get_deployment_armies(self.map_screen, self.country_id, unit)
         options = [("Unassigned", c.UNASSIGNED_ARMY_ID)] + [(army["name"], army["id"]) for army in armies]
-        group = (item for item in self.country_data().get("deployments", [])
-                 if (item["unit"], item["province"]) == key)
         destination = queries.deployment_group_army(group)
         if destination not in {army["id"] for army in armies}:
             destination = c.UNASSIGNED_ARMY_ID
 
         def assign(army_id):
             target = None if army_id == c.UNASSIGNED_ARMY_ID else army_id
-            self.apply_industry_action(production_actions.set_deployment_army, unit, province_id, target)
+            self.apply_industry_action(production_actions.set_deployment_army, key, target)
 
         title = "Fleet" if self.unit_library.get(unit, {}).get("naval_unit") else "Army"
         pickers.open_listbox_selector(self, title, "", options, assign, selected_value=destination)
 
-    def add_group_unit(self, key, province):
-        unit, province_id = key
-        if province is not None:
-            site = queries.get_deployment_site(self.map_screen, self.country_id, province, unit)
-            if site is not None and site["id"] != province_id:
-                self.map_screen.show_feedback("Choose the new deployment site on the map.")
-                return
-        self.add_to_queue(unit, province)
-
-    def add_to_queue(self, unit, province=None):
-        self.reveal_group = unit, province["id"] if province is not None else None
-        if not self.apply_industry_action(production_actions.queue_deployment, province, unit):
+    def move_group(self, key, direction):
+        self.reveal_group = key
+        if not self.apply_industry_action(production_actions.move_deployment_group, key, direction):
             self.reveal_group = None
+
+    def add_to_queue(self, unit):
+        def start_group(context, country_id):
+            self.reveal_group = production_actions.queue_deployment(context, country_id, None, unit)
+
+        self.apply_industry_action(start_group)
 
     def pick_area(self, key, province):
         if self.placement_item != key and province is not None:
@@ -303,12 +303,11 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         self.refresh_ui()
 
     def change_group_site(self, key, site):
-        unit, old_id = key
         picking = self.placement_item == key
         if picking:
             self.placement_item = None
-        self.reveal_group = unit, site["id"] if site is not None else None
-        if not self.apply_industry_action(production_actions.set_deployment_site, unit, old_id, site):
+        self.reveal_group = key
+        if not self.apply_industry_action(production_actions.set_deployment_site, key, site):
             if picking:
                 self.placement_item = key
             self.reveal_group = None
@@ -323,7 +322,8 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         province = queries.get_clicked_province(position, self.map_screen)
         if province is None:
             return None, "Choose a land province."
-        site, error = queries.deployment_target(self.map_screen, self.country_id, province, self.placement_item[0])
+        unit = self.groups[self.placement_item][0]["unit"]
+        site, error = queries.deployment_target(self.map_screen, self.country_id, province, unit)
         if error:
             return None, error
         return site, f"Set area · {site['state']}"

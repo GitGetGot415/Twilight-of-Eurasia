@@ -1,5 +1,7 @@
 """Check and apply changes to construction, production lines and deployments."""
 
+from uuid import uuid4
+
 import data.constants as c
 from data import queries
 from data.queries import equipment
@@ -94,44 +96,76 @@ def remove_production_line(context, country_id, index, *, authority="player"):
 def queue_deployment(context, country_id, province, unit_type, *, authority="player"):
     """Start training a unit with an optional deployment area."""
     country = _country(context, country_id, authority)
-    if error := queries.recruitment_error(context, country_id, unit_type):
-        raise ValueError(error)
     province_id = None
     if province is not None:
         site, error = queries.deployment_target(context, country_id, province, unit_type)
         if error:
             raise ValueError(error)
         province_id = site["id"]
+    item = _recruit(context, country_id, country, unit_type, province_id)
+    item["group_id"] = uuid4().hex
+    country.setdefault("deployments", []).append(item)
+    return item["group_id"]
+
+
+def _recruit(context, country_id, country, unit_type, province_id):
+    if error := queries.recruitment_error(context, country_id, unit_type):
+        raise ValueError(error)
     stats = queries.get_unit_library(context)[unit_type]
     item = {"unit": unit_type, "province": province_id, "training": 0, "manpower": 0, "equipment": {}}
-    queue = country.setdefault("deployments", [])
-    group = (queued for queued in queue if queued["unit"] == unit_type and queued["province"] == province_id)
-    if army_id := queries.deployment_group_army(group):
-        item["army_id"] = army_id
     if stats.get("naval_unit"):
         country["stockpile"][unit_type] -= 1
         item["equipment"][unit_type] = 1
         item["manpower"] = stats.get("cost_manpower", 0)
         if item["manpower"]:
             country["manpower"] -= item["manpower"]
-    queue.append(item)
+    return item
 
 
-def _deployment_group(country, unit_type, province_id):
-    group = [item for item in country.get("deployments", [])
-             if item["unit"] == unit_type and item["province"] == province_id]
+def _deployment_group(country, key):
+    group = queries.deployment_groups(country.get("deployments", [])).get(key)
     if not group:
         raise ValueError("That training group no longer exists.")
     return group
 
 
-def set_deployment_site(context, country_id, unit_type, province_id, province, *, authority="player"):
+def extend_deployment_group(context, country_id, key, *, authority="player"):
+    country = _country(context, country_id, authority)
+    group = _deployment_group(country, key)
+    last = group[-1]
+    queue = country["deployments"]
+    index = next(index for index, queued in enumerate(queue) if queued is last)
+    item = _recruit(context, country_id, country, last["unit"], last["province"])
+    if group_id := last.get("group_id"):
+        item["group_id"] = group_id
+    if army_id := queries.deployment_group_army(group):
+        item["army_id"] = army_id
+    queue.insert(index + 1, item)
+
+
+def move_deployment_group(context, country_id, key, direction, *, authority="player"):
+    country = _country(context, country_id, authority)
+    queue = country.get("deployments", [])
+    groups = queries.deployment_groups(queue)
+    if key not in groups:
+        raise ValueError("That training group no longer exists.")
+    if direction not in (-1, 1):
+        raise ValueError("Invalid queue direction.")
+    order = list(groups)
+    index = order.index(key)
+    target = index + direction
+    if 0 <= target < len(order):
+        order[index], order[target] = order[target], order[index]
+        queue[:] = [item for group_key in order for item in groups[group_key]]
+
+
+def set_deployment_site(context, country_id, key, province, *, authority="player"):
     """Change the group's deployment area and release any units that are ready."""
     country = _country(context, country_id, authority)
-    group = _deployment_group(country, unit_type, province_id)
+    group = _deployment_group(country, key)
     new_id = None
     if province is not None:
-        site, error = queries.deployment_target(context, country_id, province, unit_type)
+        site, error = queries.deployment_target(context, country_id, province, group[0]["unit"])
         if error:
             raise ValueError(error)
         new_id = site["id"]
@@ -141,12 +175,12 @@ def set_deployment_site(context, country_id, unit_type, province_id, province, *
         deploy_ready_units(context, country_id, group, [])
 
 
-def set_deployment_army(context, country_id, unit_type, province_id, army_id, *, authority="player"):
+def set_deployment_army(context, country_id, key, army_id, *, authority="player"):
     """Set or clear the army or fleet for every queued unit in this group."""
     country = _country(context, country_id, authority)
-    group = _deployment_group(country, unit_type, province_id)
+    group = _deployment_group(country, key)
     if army_id is not None:
-        armies = queries.get_deployment_armies(context, country_id, unit_type)
+        armies = queries.get_deployment_armies(context, country_id, group[0]["unit"])
         if not any(army["id"] == army_id for army in armies):
             raise ValueError("That army or fleet is unavailable.")
     for item in group:
