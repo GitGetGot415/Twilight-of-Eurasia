@@ -20074,7 +20074,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Belgium"],
-    "state": "Hasselt"
+    "state": "Malmedy",
+    "victory_points": 1
   },
   "(23, 4, 0)": {
     "id": 1047,
