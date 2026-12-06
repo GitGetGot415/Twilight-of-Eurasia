@@ -2,7 +2,7 @@
 
 run_screen() covers screens layered on the live map and dialogs opened from the menus.
 
-run_screen() takes an on_done(screen) callback instead of returning the finished
+run_screen() takes an on_done() callback instead of returning the finished
 screen, and pushes the screen onto ui/navigation/modal_stack.py, where main.py's
 loop pumps its frames. See ui/navigation/modal_stack.py's docstring for why this
 path does not block.
@@ -99,17 +99,15 @@ class _ScreenModal:
     """Pushed onto the modal stack in place of a blocking loop -- see
     ui/navigation/modal_stack.py for why nothing here is allowed to block.
 
-    `clear_hover_for` is the map screen to wipe hovered_province on when the
-    sub-screen closes: a screen layered over the live map leaves the province
-    under the cursor highlighted otherwise. `pass_screen` is False for the
-    callers whose on_done takes no argument.
+    `map_screen` gets its hovered_province wiped when the sub-screen closes: a
+    screen layered over the live map leaves the province under the cursor
+    highlighted otherwise.
     """
 
-    def __init__(self, screen, on_done, clear_hover_for=None, pass_screen=True):
+    def __init__(self, screen, on_done, map_screen=None):
         self.screen = screen
         self.on_done = on_done
-        self.clear_hover_for = clear_hover_for
-        self.pass_screen = pass_screen
+        self.map_screen = map_screen
         screen.done = False
 
     def handle_events(self, events):
@@ -123,32 +121,19 @@ class _ScreenModal:
         self.screen.update()
         if self.screen.done:
             modal_stack.pop()
-            if self.clear_hover_for is not None:
-                self.clear_hover_for.hovered_province = None
+            if self.map_screen is not None:
+                self.map_screen.hovered_province = None
             if self.on_done:
-                self.on_done(self.screen) if self.pass_screen else self.on_done()
+                self.on_done()
 
     def draw(self, surface):
         self.screen.draw(surface)
 
 
-def run_screen(screen_or_factory, on_done=None, clear_hover_for=None, pass_screen=True):
-    """Runs a screen until it marks itself done, then calls on_done(screen).
+def run_screen(screen, on_done=None, map_screen=None):
+    """Runs a screen until it marks itself done, then calls on_done().
 
-    A zero-argument factory works in place of a screen; it is called right away.
-    main.py's loop is already running, so this hands off to the modal stack
-    instead of blocking.
+    Pass map_screen for a screen layered over the live map. main.py's loop is
+    already running, so this hands off to the modal stack instead of blocking.
     """
-    screen = screen_or_factory() if callable(screen_or_factory) else screen_or_factory
-    modal_stack.push(_ScreenModal(screen, on_done, clear_hover_for, pass_screen))
-
-
-def _run_pygame_sub_screen(map_screen, screen_obj, on_done=None):
-    """Pushes screen_obj onto the modal stack until it marks itself done, then
-    calls on_done() if given. Never blocks -- see ui/navigation/modal_stack.py.
-
-    Kept as the name ~25 call sites already use (21 of them via an in-function
-    import). It is the map-layered flavour of run_screen: the hosting map gets
-    its hover cleared on close, and on_done takes no argument.
-    """
-    run_screen(screen_obj, on_done, clear_hover_for=map_screen, pass_screen=False)
+    modal_stack.push(_ScreenModal(screen, on_done, map_screen))

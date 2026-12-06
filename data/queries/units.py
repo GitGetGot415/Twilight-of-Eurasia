@@ -103,8 +103,7 @@ def embark_unit(unit, *, context=None):
     pct = unit.get("health", 1) / max(1, unit.get("max_health", 1))
 
     unit["type"] = f"Convoy ({base_type})"
-    nation_data = queries.context_nation_data(context)
-    unit.update(_transport_stats("Convoy", nation_data, unit.get("owner")))
+    unit.update(_transport_stats("Convoy"))
     unit["health"] = unit["max_health"] * pct
 
 
@@ -144,10 +143,9 @@ def unit_map_stack_key(unit, *, context=None):
     return unit_display_domain(unit, context=context)
 
 
-def can_view_unit_orders(unit, player_country, viewing_ai_moves=False):
+def can_view_unit_orders(unit, player_country):
     """Use the same order visibility for map arrows and mission badges."""
-    return (unit.get("owner") == player_country or player_country == "Spectator"
-            or viewing_ai_moves)
+    return unit.get("owner") == player_country or player_country == "Spectator"
 
 
 def unit_matches_view_filter(unit, view_filter, *, context=None):
@@ -186,21 +184,16 @@ def revert_transport(unit, *, context=None):
         if key in unit: del unit[key]
 
 
-def refresh_unit_stats(map_data, nation_data, unit_library, owners=None):
-    """Apply library stats to every map unit.
-
-    Runs on load for every unit. The politics step limits refreshes to affected owners.
-    """
-    units = [unit for province in map_data.values() for unit in province.get("units", [])]
-    for unit in units:
-        if owners is None or unit.get("owner") in owners:
-            apply_library_stats(unit, unit_library, nation_data)
+def refresh_unit_stats(map_data, unit_library):
+    """Apply library stats to every map unit. Runs on load."""
+    for province in map_data.values():
+        for unit in province.get("units", []):
+            apply_library_stats(unit, unit_library)
 
 
-def library_unit_stats(stats, health_multiplier=1.0):
+def library_unit_stats(stats):
     """Return the combat fields a unit record copies from its library entry."""
-    health = stats.get("health", c.DEFAULT_UNIT_HP)
-    result = {"max_health": health if health_multiplier == 1.0 or health <= 0 else max(1, round(health * health_multiplier)),
+    result = {"max_health": stats.get("health", c.DEFAULT_UNIT_HP),
               "attack": stats.get("attack", c.DEFAULT_UNIT_ATK),
               "defense": stats.get("defense", c.DEFAULT_UNIT_DEF),
               "speed": stats.get("speed", c.DEFAULT_UNIT_SPD)}
@@ -209,27 +202,21 @@ def library_unit_stats(stats, health_multiplier=1.0):
     return result
 
 
-def country_unit_stats(stats, nation_data, owner, *, transport=False):
-    """Derive effective record stats from the library or a transport's own base stats."""
-    return library_unit_stats(stats)
-
-
-def _transport_stats(carrier, nation_data, owner):
+def _transport_stats(carrier):
     naval = carrier == "Convoy"
     if naval:
         stats = {"health": c.CONVOY_MAX_HP, "attack": c.CONVOY_ATK, "defense": c.CONVOY_DEF,
                  "speed": c.CONVOY_SPEED, "naval_unit": True}
     else:
         stats = {"health": c.TRUCK_MAX_HP, "attack": c.TRUCK_ATK, "defense": c.TRUCK_DEF, "speed": 1}
-    return {**country_unit_stats(stats, nation_data, owner, transport=True), "naval_unit": naval}
+    return {**library_unit_stats(stats), "naval_unit": naval}
 
 
-def apply_library_stats(unit, unit_library, nation_data=None):
+def apply_library_stats(unit, unit_library):
     """Set a unit's combat stats from the unit library and keep its health fraction.
 
     Library entries supply the base stats. Unit records hold the effective
-    values and refresh on load, type changes, and relevant politics changes.
-    With ``nation_data``, Quality and active policies modify the combat stats.
+    values and refresh on load and type changes.
     A Convoy or Truck takes its own stats from the shared constants and keeps
     the carried unit's library stats in its original_* fields.
     Return False for a type that is not in the library, and leave the unit unchanged.
@@ -241,11 +228,10 @@ def apply_library_stats(unit, unit_library, nation_data=None):
         return False
     old_max = unit.get("max_health")
     old_max_org = unit.get("max_org")
-    owner = unit.get("owner")
-    values = country_unit_stats(stats, nation_data, owner)
+    values = library_unit_stats(stats)
     if carrier:
         unit.update({"original_" + field: value for field, value in values.items()})
-        values = {**_transport_stats(carrier, nation_data, owner), "max_org": values["max_org"]}
+        values = {**_transport_stats(carrier), "max_org": values["max_org"]}
     else:
         values["naval_unit"] = bool(stats.get("naval_unit", False))
     # Rescale only a changed maximum. Repeated loads keep exact health values.

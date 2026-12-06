@@ -10,6 +10,7 @@ KEY_REPEAT_INTERVAL = 40
 # Frames per second at most while a day runs on its background thread: fewer
 # frames leave it more of the interpreter, so the day finishes sooner.
 DAY_RUNNING_FPS = 30
+TARGET_FPS = 60
 
 
 def _relaunch_with_project_venv():
@@ -490,10 +491,10 @@ class Controller:
         startup_music_pending = True
         while True:
             # --- THE MAGIC CPU FIX ---
-            fps = self.target_fps
+            fps = TARGET_FPS
             map_screen = self.states["MAP"]
             if map_screen is not None and map_screen.session.day_running:
-                fps = min(fps, DAY_RUNNING_FPS) if fps else DAY_RUNNING_FPS
+                fps = DAY_RUNNING_FPS
             self.clock.tick(fps)
 
             # --- SONG END CHECK ---

@@ -43,7 +43,7 @@ class AIWorld:
         #: (get_neighboring_nations drops them, so this must too).
         self.neighbors = collections.defaultdict(set)
         #: frozenset({a, b}) -> set of province ids forming their shared front.
-        #: Both sides of the border, the zone border_strength measures.
+        #: Both sides of the border.
         self.border_tiles = collections.defaultdict(set)
         #: (holder, corer) -> how many of holder's provinces are corer's cores.
         #: Unfiltered: get_relation_score's dispute penalty counts every owner,
@@ -57,7 +57,6 @@ class AIWorld:
         self._military = {}
         self._alliance = {}
         self._econ_power = {}
-        self._border_strength = {}
         self._relation = {}
         self._core_claim_targets = {}
         self._visible = {}
@@ -102,7 +101,7 @@ class AIWorld:
                 if not n_owner or n_owner == owner:
                     continue
 
-                # Both sides of the adjacency, the zone border_strength measures.
+                # Both sides of the adjacency.
                 pair = frozenset((owner, n_owner))
                 self.border_tiles[pair].add(prov_id)
                 self.border_tiles[pair].add(n_id)
@@ -141,53 +140,6 @@ class AIWorld:
             cached = queries.get_economic_power(nation, self.nation_data)
             self._econ_power[nation] = cached
         return cached
-
-    def border_strength(self, nation_a, nation_b):
-        """(a's strength, b's strength) on their shared front.
-
-        Both sides are measured over the same tile set, friendlies included,
-        capped at combat width per tile, with anyone already fighting a third
-        party counting for less.
-        """
-        key = (nation_a, nation_b)
-        cached = self._border_strength.get(key)
-        if cached is not None:
-            return cached
-
-        tiles = self.border_tiles.get(frozenset((nation_a, nation_b)), ())
-        result = (self._front_strength(tiles, nation_a, nation_b),
-                  self._front_strength(tiles, nation_b, nation_a))
-        self._border_strength[key] = result
-        self._border_strength[(nation_b, nation_a)] = (result[1], result[0])
-        return result
-
-    def _front_strength(self, prov_ids, evaluating_nation, opposing_nation):
-        """evaluating_nation's side's strength on these tiles against opposing_nation."""
-        nation_data = self.nation_data
-        friendly = queries.get_all_friendly_nations(evaluating_nation, nation_data)
-        strength = 0
-
-        for prov_id in prov_ids:
-            prov = self.id_to_province.get(prov_id)
-            if not prov:
-                continue
-
-            units = prov.get("units", [])
-            friendly_units = [u for u in units if u.get("owner") in friendly]
-            top_units = queries.get_front_and_relief(
-                friendly_units, terrain=prov.get("terrain"), nation_data=nation_data)
-
-            for u in top_units:
-                base_str = queries.calculate_unit_strength(u, nation_data)
-                owner = u.get("owner")
-                for other_u in units:
-                    other_owner = other_u.get("owner")
-                    if other_owner != opposing_nation and queries.are_at_war(owner, other_owner, nation_data):
-                        base_str *= c.AI_BORDER_DISTRACTION_MULTIPLIER
-                        break
-                strength += base_str
-
-        return strength
 
     def visible_provinces(self, viewer):
         """Province ids `viewer` sees, or None when it sees everything.

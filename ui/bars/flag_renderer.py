@@ -24,7 +24,7 @@ def flag_country(map_screen):
 def flag_button_rect(map_screen):
     """The flag's hitbox while the Politics panel is available."""
     session = map_screen.session
-    if session.is_saving or session.ai_is_thinking or session.viewing_ai_moves:
+    if session.is_saving:
         return None
     return FLAG_RECT.copy() if flag_country(map_screen) is not None else None
 

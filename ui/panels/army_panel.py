@@ -141,7 +141,7 @@ def _open_editor(map_screen, army, on_done=None):
         "color_channel": None,
         "name_active": False,
     }
-    screen_runner._run_pygame_sub_screen(map_screen, _ArmyEditorModal(map_screen), on_done=on_done)
+    screen_runner.run_screen(_ArmyEditorModal(map_screen), on_done, map_screen)
 
 
 def _name_field_rect(rect):
@@ -234,7 +234,7 @@ def _draw_emblem(surface, symbol, custom_symbol, color, rotation, center, size, 
         return
     else:
         key = f"{c.ARMY_SYMBOL_KEY_PREFIX}{symbol}"
-        emblem = symbol_loader.get_symbol(key, 1, color=tuple(color), style="classic",
+        emblem = symbol_loader.get_symbol(key, 1, color=tuple(color),
                                           fit_size=(size, size))
     if emblem:
         rotation = queries.normalize_army_symbol_rotation(rotation)
@@ -276,7 +276,7 @@ def _open_custom_symbol_editor(map_screen, editor_state):
         "pixels": _custom_symbol_pixels(editor_state["custom_symbol"]),
         "brush": c.ARMY_CUSTOM_SYMBOL_RED,
     }
-    screen_runner._run_pygame_sub_screen(map_screen, _ArmyEditorModal(map_screen, custom=True))
+    screen_runner.run_screen(_ArmyEditorModal(map_screen, custom=True), map_screen=map_screen)
 
 
 def _custom_symbol_editor_state(map_screen):
@@ -604,9 +604,6 @@ def _visible(map_screen, orders_screen=None):
     """Return whether the army bar may occupy the current map workspace."""
     if orders_screen is not None and getattr(orders_screen, "battle_screen", None) is not None:
         return False
-    # The loading screen covers the map, so the bar has nothing to act on.
-    if map_screen.session.ai_is_thinking or map_screen.session.is_refreshing:
-        return False
     return (not map_screen.session.selection_mode
             and (map_screen.army_panel_visible_in_orders
                  or not dock.is_open(map_screen))
@@ -624,12 +621,7 @@ def prepare(map_screen):
 
 
 def _refresh_presentation(map_screen):
-    # Lightweight UI test doubles do not provide the full map cache owner.
-    invalidate = getattr(map_screen, "invalidate_map_presentation_cache", None)
-    if invalidate is not None:
-        invalidate()
-    else:
-        prepare(map_screen)
+    map_screen.invalidate_map_presentation_cache()
 
 
 def _armies(map_screen, orders_screen=None):
@@ -638,11 +630,10 @@ def _armies(map_screen, orders_screen=None):
     armies = [army for army in queries.get_armies(map_screen.session.player_country,
                                                  map_screen.world.nation_data, map_screen.world.map_data)
               if map_screen.unit_view_filter in queries.army_roster_domains(army, map_screen.army_unit_domains)]
-    # Test doubles may omit cached presentation data. Real maps prepare it at state changes.
     unassigned = map_screen.unassigned_army_card
     cache_country = map_screen.unassigned_army_country
     return ([unassigned] + armies
-            if c.SHOW_UNCLAIMED and cache_country == map_screen.session.player_country
+            if cache_country == map_screen.session.player_country
             and unassigned and unassigned["unit_ids"]
             else armies)
 
@@ -854,7 +845,6 @@ class _GeneralSetupModal(ModalScreen):
                     self._sync_buttons()
 
     def draw_body(self, surface):
-        rect = self.panel_rect
         text_font = fonts.get("tiny")
         style = ARMY_EDITOR_STYLES["emblem_preview"]
         ui_elements.draw_pixel_panel(surface, self.portrait_rect, style["color"], (110, 155, 215),
@@ -925,14 +915,14 @@ def open_general_picker(map_screen, army, orders_screen):
         general_id = choice[0]
         if general_id is RECRUIT_GENERAL:
             modal = _GeneralSetupModal(map_screen, "Recruit general", on_save=recruit)
-            screen_runner._run_pygame_sub_screen(map_screen, modal)
+            screen_runner.run_screen(modal, map_screen=map_screen)
         elif general_id is EDIT_GENERAL:
             modal = _GeneralSetupModal(
                 map_screen, "Edit general",
                 name=generals.get(current_id, ""),
                 portrait_data=queries.get_general_portrait(country, current_id, world.nation_data),
                 on_save=edit_current)
-            screen_runner._run_pygame_sub_screen(map_screen, modal)
+            screen_runner.run_screen(modal, map_screen=map_screen)
         else:
             refresh(queries.assign_army_general(country, army_id, general_id, world.nation_data, world.map_data))
 
@@ -940,7 +930,7 @@ def open_general_picker(map_screen, army, orders_screen):
     picker = ListSelectScreen(map_screen, "Assign general", prompt, items, choice.append,
                               is_enabled=lambda item: item[1] not in assigned_elsewhere,
                               selected_value=current_id)
-    screen_runner._run_pygame_sub_screen(map_screen, picker, on_done=apply_choice)
+    screen_runner.run_screen(picker, apply_choice, map_screen)
 
 
 def _clear_army_orders(map_screen, army):

@@ -28,7 +28,7 @@ TERRAIN_COLORS = {
 }
 
 # Owner groupings for logic and UI checks
-UNPLAYABLE_NATIONS = ["None", "Unclaimed", "The Rot", "Ocean", "Lakes", "Spectator", "GLOBAL_EVENTS", "FACTION_WAR_MAPS"]
+UNPLAYABLE_NATIONS = ["None", "Unclaimed", "The Rot", "Ocean", "Lakes", "Spectator", "GLOBAL_EVENTS"]
 
 # Width and Height
 SCREEN_WIDTH = 1280
@@ -69,34 +69,6 @@ LINE_MAX_FACTORIES = 15
 # the stockpile and manpower in proportion.
 REINFORCE_PER_DAY = 0.1
 
-# Show the sky checkerboard's reflection on the ocean. The pattern follows
-# the map camera's position, zoom, and tilt. Disabled by default.
-CHECKERBOARD_WATER = get_starting_value("settings_config.json", "checkerboard_water")
-
-# How active battles are presented in the map's Units view. Combat bubbles are
-# always opaque. COMPACT hides the ships of a sea battle beneath its bubble;
-# FULL leaves them visible. A land battle's bubble sits on the border between
-# the two sides, so its units are visible either way.
-DEFAULT_BATTLE_DISPLAY_MODE = get_starting_value("settings_config.json", "battle_display_mode")
-BATTLE_DISPLAY_MODE = DEFAULT_BATTLE_DISPLAY_MODE
-
-# Whether army markers animate while compacting or expanding on the strategic
-# map.  This is a presentation preference only; it never changes unit state.
-DEFAULT_ARMY_GROUP_ANIMATIONS = get_starting_value("settings_config.json", "army_group_animations")
-ARMY_GROUP_ANIMATIONS = DEFAULT_ARMY_GROUP_ANIMATIONS
-
-# Show the fixed army card for owned units outside saved army groups.
-DEFAULT_SHOW_UNCLAIMED = get_starting_value("settings_config.json", "show_unclaimed")
-SHOW_UNCLAIMED = DEFAULT_SHOW_UNCLAIMED
-
-# Which unit art set ui.rendering.symbol_loader draws unit icons from.
-# "classic" is the flat assets/classic unit art set the game has always shipped with;
-# any other style (e.g. "hanskolmer") discovers unit art from filenames under
-# its own assets/<style> folder. Both fall back to "classic" when they do not
-# cover a request. See screens/menus/unit_art.py for the picker.
-DEFAULT_UNIT_ART_STYLE = get_starting_value("settings_config.json", "unit_art_style")
-UNIT_ART_STYLE = DEFAULT_UNIT_ART_STYLE
-UNIT_ART_STYLES = ("classic", "hanskolmer")
 
 GAME_TITLE = "Twilight of Eurasia"
 # The one scenario that New Game starts.
@@ -260,9 +232,6 @@ SIZES = {
     "browser_place": (210, 30),
     # Tab button in the unit stats editors.
     "browser_tool": (170, 40),
-    # Checkbox list: one toggleable row, and the small buttons above it.
-    "checkbox_row": (700, 30),
-    "checkbox_tool": (150, 32),
     # Editor forms (unit/country editors).
     "form_row": (420, 30),
     "form_tool": (130, 32),
@@ -328,10 +297,6 @@ PANEL_THEME_INFO    = (MODAL_BG, HUD_PANEL_BORDER, 2)   # showing state: puppets
 PANEL_THEME_EDIT    = (MODAL_BG, (255, 152, 0), 2)       # editing scenario data: research, date
 PANEL_THEME_SPECIAL = (MODAL_BG, (150, 100, 250), 2)     # brushes and personality tuning
 
-# The info theme for panels that sit over the live map and want it to
-# stay half-visible behind them -- the alpha is the point, not decoration.
-PANEL_THEME_INFO_OVER_MAP    = ((*HUD_PANEL_BG, 230), HUD_PANEL_BORDER, 2)
-
 # Pixels per wheel notch. Screen.scroll_speed mirrors this; panels that roll
 # their own wheel handling should read it from here rather than redeclaring it.
 SCROLL_STEP = 30
@@ -349,7 +314,7 @@ INPUT_BORDER_ACTIVE = (255, 255, 255)
 BACK_BTN_TOPLEFT = (20, 20)
 
 # Owner names that mean "nobody owns this". Deliberately NOT UNPLAYABLE_NATIONS:
-# that list also carries "The Rot"/"Spectator"/"GLOBAL_EVENTS"/"FACTION_WAR_MAPS"
+# that list also carries "The Rot"/"Spectator"/"GLOBAL_EVENTS"
 # and omits "", so substituting it would change which provinces count as empty.
 OWNERLESS_OWNERS = ("Unclaimed", "None", "Ocean", "Lakes")
 UNOWNED_LAND_OWNERS = ("Unclaimed", "None", "")
@@ -370,9 +335,9 @@ MAX_CAMERA_ZOOM = 10.0
 APPLY_TILT_TO_OVERLAYS = False # Whether the tilt compresses icons and text overlays
 
 # Water brightness stuff
-OCEAN_DARK_BLUE = tuple(get_starting_value("settings_config.json", "ocean_dark_color"))
+OCEAN_DARK_BLUE = (10, 20, 40)
 # OCEAN_DARK_BLUE = (5, 10, 20)
-OCEAN_LIGHT_BLUE = tuple(get_starting_value("settings_config.json", "ocean_light_color"))
+OCEAN_LIGHT_BLUE = (40, 100, 180)
 # OCEAN_LIGHT_BLUE = (20, 40, 80)
 
 # ==========================================
@@ -493,7 +458,6 @@ NON_CORE_TERRITORY_DAMAGE = 0.9
 DAYS_TO_WAIT_BEFORE_WAR = get_starting_value("scenario_settings.json", "days_to_wait_before_war") # Days the AI waits before declaring wars
 AI_WAR_DECLARATION_CHANCE = get_starting_value("scenario_settings.json", "ai_war_declaration_chance") # Chance to declare war when conditions are met
 
-AI_BORDER_DISTRACTION_MULTIPLIER = 0.5 # Multiplier for border units actively engaged in combat with a third party
 
 # ==========================================
 # AI UNIT VALUATION (map_logic/ai/ai_unit_eval.py)
@@ -572,26 +536,14 @@ UNDELETABLE_ALBUMS = (
     "Experimental", "Greater Diplomacy 1", "Greater Diplomacy 2", "Greater Diplomacy 3",
     "Greater Diplomacy 4", "Greater Diplomacy 5",
 )
-# These two are rebindable in Settings, so main.py overwrites them at startup
-# with whatever was persisted. The DEFAULT_ forms are the shipped values, and
-# are what settings loading falls back to -- reading the mutable name there
-# would hand back the last value loaded instead of the actual default.
-DEFAULT_SAVES_DIR = get_starting_value("settings_config.json", "saves_dir")
-DEFAULT_SCENARIOS_CUSTOM_DIR = get_starting_value("settings_config.json", "custom_scenarios_dir")
-
-SAVES_DIR = DEFAULT_SAVES_DIR
-SCENARIOS_CUSTOM_DIR = DEFAULT_SCENARIOS_CUSTOM_DIR
+# main.py overwrites this at startup with the saves_dir in the settings file.
+SAVES_DIR = get_starting_value("settings_config.json", "saves_dir")
 
 # Default Map Assets
 DEFAULT_FLAG_PATH = "assets/flags/default_flag.png"
 DEFAULT_PORTRAIT_PATH = "assets/portraits/default_portrait.png"
 
-DEFAULT_CHECKERBOARD_SCROLL_SPEED = get_starting_value("settings_config.json", "checkerboard_scroll_speed")  # pixels/sec
-CHECKERBOARD_SCROLL_SPEED = DEFAULT_CHECKERBOARD_SCROLL_SPEED
-MAX_CHECKERBOARD_SCROLL_SPEED = 100
-DEFAULT_CHECKERBOARD_GRADIENT_STRENGTH = get_starting_value("settings_config.json", "checkerboard_gradient_strength")
-CHECKERBOARD_GRADIENT_STRENGTH = DEFAULT_CHECKERBOARD_GRADIENT_STRENGTH
-MAX_CHECKERBOARD_GRADIENT_STRENGTH = 2.0
+CHECKERBOARD_SCROLL_SPEED = 16  # pixels/sec
 
 FLAG_SIZE = (60, 40)
 PORTRAIT_SIZE = (60, 60)
@@ -665,24 +617,12 @@ MOUSE_BUTTON_ACTIONS = default_mouse_button_actions()
 # ==========================================
 # RUNTIME SETTINGS
 # ==========================================
-# A handful of settings are mirrored onto this module because the code that
-# reads them -- the renderer, the camera, the save paths -- is too low-level to
-# reach the Controller. Every one of them used to be copied across by hand at
-# six different call sites, and the lists had already fallen out of step.
+# Two settings are mirrored onto this module because the code that reads them
+# -- the save paths and map input -- is too low-level to reach the Controller.
 
 #: setting name (as used by data/io/settings_schema.py) -> constant name here.
 RUNTIME_SETTINGS = {
     "saves_dir": "SAVES_DIR",
-    "custom_scenarios_dir": "SCENARIOS_CUSTOM_DIR",
-    "ocean_light_color": "OCEAN_LIGHT_BLUE",
-    "ocean_dark_color": "OCEAN_DARK_BLUE",
-    "checkerboard_water": "CHECKERBOARD_WATER",
-    "checkerboard_gradient_strength": "CHECKERBOARD_GRADIENT_STRENGTH",
-    "checkerboard_scroll_speed": "CHECKERBOARD_SCROLL_SPEED",
-    "unit_art_style": "UNIT_ART_STYLE",
-    "battle_display_mode": "BATTLE_DISPLAY_MODE",
-    "army_group_animations": "ARMY_GROUP_ANIMATIONS",
-    "show_unclaimed": "SHOW_UNCLAIMED",
     "mouse_button_actions": "MOUSE_BUTTON_ACTIONS",
 }
 
@@ -692,17 +632,9 @@ def apply_runtime_settings(values):
 
     `values` is any mapping keyed by setting name; keys it does not carry are
     left alone, so a screen that changed one setting can pass just that one.
-    Order is the declaration order above, which is the order the boot path used
-    -- data/platform.py reads SAVES_DIR when asked, not at import, so nothing
-    downstream depends on a different order, but keeping one is free.
     """
     for name, constant in RUNTIME_SETTINGS.items():
         if name in values:
             globals()[constant] = (
                 normalize_mouse_button_actions(values[name])
                 if name == "mouse_button_actions" else values[name])
-
-
-# Country identity fields shared by local editors.
-COUNTRY_APPEARANCE_FIELDS = ("name", "adjective", "leader_name", "leader_title",
-                             "flag_data", "portrait_data", "color")

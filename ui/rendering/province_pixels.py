@@ -107,7 +107,3 @@ def for_id_map(id_map):
     return _CACHED
 
 
-def clear():
-    """Forget the cached id map, for the manual Refresh Maps action."""
-    global _CACHED
-    _CACHED = None

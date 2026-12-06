@@ -14,11 +14,10 @@ class UnitActionResult:
 
 def place_units(context, province, country, unit_type, quantity=1, *, before_change=None):
     """Place units directly for an editor brush or an authored scenario reward."""
-    world = world_for(context)
     library = queries.get_unit_library(context)
     if unit_type not in library:
         raise ValueError("This unit's family is disabled in the map's defaults.")
-    units = [queries.create_unit_dict(unit_type, country, library, world.nation_data) for _ in range(quantity)]
+    units = [queries.create_unit_dict(unit_type, country, library) for _ in range(quantity)]
     if units and before_change:
         before_change()
     province.setdefault("units", []).extend(units)

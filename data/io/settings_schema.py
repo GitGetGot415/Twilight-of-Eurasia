@@ -6,7 +6,6 @@ Keybinds use the caller's defaults and pygame key names in keybind_io.
 
 from collections import namedtuple
 from dataclasses import dataclass
-import math
 
 import data.constants as c
 from data.io import starting_defaults
@@ -33,41 +32,16 @@ def _coerce_music_pitch_timeline(value):
     return c.DEFAULT_MUSIC_PITCH_TIMELINE
 
 
-def _coerce_checkerboard_gradient(value):
-    """Keep saved gradient values within the slider range."""
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-        return c.DEFAULT_CHECKERBOARD_GRADIENT_STRENGTH
-    return max(0.0, min(float(value), c.MAX_CHECKERBOARD_GRADIENT_STRENGTH))
-
-
-def _coerce_checkerboard_speed(value):
-    """Keep saved movement speeds within the slider range."""
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-        return c.DEFAULT_CHECKERBOARD_SCROLL_SPEED
-    return max(0.0, min(float(value), c.MAX_CHECKERBOARD_SCROLL_SPEED))
-
-
 SETTINGS_FIELDS = (
     _field("sfx_volume", "sfx_volume"),
     _field("music_volume", "music_volume"),
     _field("music_pitch", "music_pitch"),
     _field("sfx_pitch", "sfx_pitch"),
-    _field("target_fps", "target_fps"),
     _field("show_fps", "show_fps"),
     _field("saves_dir", "saves_dir"),
-    _field("custom_scenarios_dir", "custom_scenarios_dir"),
-    _field("ocean_light_color", "ocean_light_color", coerce=tuple),
-    _field("ocean_dark_color", "ocean_dark_color", coerce=tuple),
-    _field("checkerboard_water", "checkerboard_water"),
-    _field("unit_art_style", "unit_art_style"),
-    _field("battle_display_mode", "battle_display_mode"),
     _field("mouse_button_actions", "mouse_button_actions", coerce=c.normalize_mouse_button_actions),
-    _field("army_group_animations", "army_group_animations"),
     _field("music_pitch_timeline", "music_pitch_timeline",
            coerce=_coerce_music_pitch_timeline),
-    _field("show_unclaimed", "show_unclaimed"),
-    _field("checkerboard_gradient_strength", "checkerboard_gradient_strength", coerce=_coerce_checkerboard_gradient),
-    _field("checkerboard_scroll_speed", "checkerboard_scroll_speed", coerce=_coerce_checkerboard_speed),
 )
 
 SETTINGS_ORDER = tuple(field.name for field in SETTINGS_FIELDS)
@@ -76,17 +50,10 @@ SETTINGS_ORDER = tuple(field.name for field in SETTINGS_FIELDS)
 _FIELDS_BY_NAME = {field.name: field for field in SETTINGS_FIELDS}
 
 
-FIXED_DISPLAY_SETTINGS = {
-    "army_group_animations", "battle_display_mode", "checkerboard_gradient_strength",
-    "checkerboard_scroll_speed", "checkerboard_water", "ocean_dark_color",
-    "ocean_light_color", "show_unclaimed", "target_fps", "unit_art_style",
-}
-
-
 def read_setting(saved, name, default=None):
     """Read one setting from saved JSON."""
     field = _FIELDS_BY_NAME[name]
-    raw = None if name in FIXED_DISPLAY_SETTINGS else saved.get(field.json_key)
+    raw = saved.get(field.json_key)
     if raw is None:
         return field.default() if default is None else default
     return field.coerce(raw) if field.coerce else raw
@@ -107,8 +74,7 @@ def _filled_values(values):
 def to_json_dict(values):
     """The on-disk shape, minus keybinds (keybind_io adds those)."""
     filled = _filled_values(values)
-    return {field.json_key: filled[field.name] for field in SETTINGS_FIELDS
-            if field.name not in FIXED_DISPLAY_SETTINGS}
+    return {field.json_key: filled[field.name] for field in SETTINGS_FIELDS}
 
 
 def from_json_dict(saved):

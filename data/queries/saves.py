@@ -1,10 +1,10 @@
 """Save-dictionary builders and country-record compaction."""
 
 import copy
+from datetime import datetime
 import data.constants as c
 from data.state_access import session_for, world_for
 from data.queries.countries import INTERESTING_COUNTRY_RANKS
-from map_logic.diplomacy import faction_records
 from data.queries.content import get_research_years
 from data import queries
 
@@ -168,22 +168,14 @@ def compact_save_nation_data(save_dict, map_data):
     return save_dict
 
 
-def normalize_saved_diplomacy(context):
-    """Canonicalize faction identities before exporting live choices."""
-    world_state = world_for(context)
-    if hasattr(world_state, "factions"):
-        faction_records.records_for(world_state)
-
-
 def build_save_dict(context, *, include_provinces=True, compact_nations=False):
     """Standardize save state; only disk saves opt into country compaction."""
     world_state = world_for(context)
-    normalize_saved_diplomacy(world_state)
     session_state = session_for(context)
     scenario_settings = world_state.scenario_settings or {}
 
     save_dict = {
-        "generated_at": queries.datetime.now().isoformat(),
+        "generated_at": datetime.now().isoformat(),
         "date": {
             "hour": world_state.time_manager.hour,
             "day": world_state.time_manager.day,
@@ -199,9 +191,8 @@ def build_save_dict(context, *, include_provinces=True, compact_nations=False):
         "global_rules": world_state.global_rules,
         "default_research": world_state.default_research,
         "research_years": get_research_years(context=context),
-        "nation_data": faction_records.saved_country_projection(world_state.nation_data),
-        "factions": copy.deepcopy(world_state.factions) if hasattr(world_state, "factions")
-                    else faction_records.canonical_records(world_state.nation_data),
+        "nation_data": dict(world_state.nation_data),
+        "factions": copy.deepcopy(world_state.factions),
     }
     if world_state.default_focus_tree:
         save_dict["default_focus_tree"] = copy.deepcopy(world_state.default_focus_tree)

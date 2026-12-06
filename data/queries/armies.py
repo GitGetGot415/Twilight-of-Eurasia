@@ -5,19 +5,16 @@ import os
 import random
 import uuid
 from data.state_access import world_for
-from data.queries.units import country_unit_stats
+from data.queries.units import library_unit_stats
 from data.queries import movement
 from data import queries
 from data.queries import equipment
 
 
-def create_unit_dict(unit_type, owner, unit_library, nation_data=None):
-    """Generates a standard base unit dictionary to avoid redundant stat parsing.
-
-    Pass ``nation_data`` to apply the owner's Quality and policies.
-    """
+def create_unit_dict(unit_type, owner, unit_library):
+    """Generates a standard base unit dictionary to avoid redundant stat parsing."""
     stats = unit_library.get(unit_type, {})
-    combat = country_unit_stats(stats, nation_data, owner)
+    combat = library_unit_stats(stats)
     unit = {
         # Unlike Python's ``id()``, this survives save/load, tournament files,
         # and authoritative real-time snapshots.  UI selection remains local,
@@ -197,8 +194,7 @@ def normalize_armies(nation_data, map_data):
     live_by_owner = _army_unit_ids_by_owner(map_data)
     valid_ids = map_province_ids(map_data)
     for country_id, country in (nation_data or {}).items():
-        if (country_id in ("GLOBAL_EVENTS", "FACTION_WAR_MAPS")
-                or country_id in c.UNPLAYABLE_NATIONS or not isinstance(country, dict)):
+        if country_id in c.UNPLAYABLE_NATIONS or not isinstance(country, dict):
             continue
         raw_armies = country.get("armies", [])
         if not isinstance(raw_armies, list):

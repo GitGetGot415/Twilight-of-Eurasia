@@ -1,7 +1,6 @@
 import pygame
 import os
 import re
-import json
 from fnmatch import fnmatchcase
 import numpy as np
 import data.constants as c
@@ -9,71 +8,19 @@ import data.constants as c
 from data import queries, research_display
 from data.queries import get_base_item_name
 
-# Classic unit art is kept in its own flat style folder, just like the
-# alternate art styles below. Combat bubbles have their own flat folder too;
-# both are loaded into the shared symbol registry by symbol_loader.
 CLASSIC_UNIT_ART_DIR = "assets/classic"
 COMBAT_BUBBLES_DIR = "assets/combat_bubbles"
 # Factory building art, kept out of the flat
 # assets/images set since building names/levels multiply fast. Loaded into
 # the same SYMBOLS name->Surface map as ASSETS_DIR -- see symbol_loader.load_symbols.
 BUILDINGS_DIR = "assets/buildings"
-# Alternate unit-art sets live in their own folder under here, named after the
-# style (e.g. assets/hanskolmer). Each has a unit_art.json file for culture
-# metadata and can contain baseline/tiered art filenames such as
-# artillery.png and infantry_<year>.png.
-UNIT_ART_STYLES_DIR = "assets"
 
 
 SYMBOLS = {}
 COLORED_SYMBOLS = {}
 
-#: Alternate unit-art sets, keyed by style name (e.g. "hanskolmer") -> {unit
-#: name key -> [variant, ...]}. Entries are discovered from filenames in the
-#: style folder: `family.png` is a baseline and `family_<level>.png` is a
-#: tiered override. Standard infantry uses its year in place of a level, so
-#: `infantry_1914.png` applies from 1914 until a newer infantry file exists.
-#: Each variant is {"countries": frozenset|None, "surface": Surface,
-#: "filename": str} -- `countries` is None for art that applies to whoever
-#: asks, or the set of country ids (the same strings keying
-#: data/json/countries_data.json, e.g. "Germany") for culture-scoped art.
-#: `filename` is the raw relative path, kept around so get_research_scale can
-#: look up research sizing by filename without deriving it from
-#: the Surface. "classic" is never a key here -- it just means "use SYMBOLS",
-#: which stays a flat name -> Surface map since it has no country variants or
-#: per-style sizing.
-STYLE_SYMBOLS = {}
-
-#: Per-style filename-driven unit art, keyed by normalized family name ->
-#: level/year -> generated STYLE_SYMBOLS key. A None level is a family
-#: baseline (`artillery.png`); numeric levels are either Roman-numeral unit
-#: tiers (`artillery_2.png`) or calendar years for Type-based families
-#: (`infantry_1914.png`).
-STYLE_FILENAME_ART = {}
-
-#: Per-style research-screen sizing, keyed by style name -> {"icon_scales":
-#: {filename: float}, "button_scale": float, "button_scale_overrides":
-#: {name_key: {"width": float, "height": float}}}.
-#: Bundled settings come from data/json/research_display.json.
-#: Optional style-folder research_scale.json files override these settings.
-STYLE_RESEARCH_DISPLAY = {}
-
-#: Per-style culture groups, keyed by style name -> {culture name: [country
-#: id, ...]}, straight from that style's unit_art.json "_cultures" section.
-#: A restricted art entry always names a whole culture (never an individual
-#: country), so every member of a group shares identical art -- this lets the
-#: Unit Art settings screen offer one tab per culture (e.g. "Germanic")
-#: instead of one per country (Germany, German Reich, German Empire, ...).
-#: See style_cultures and culture_representative.
-STYLE_CULTURES = {}
-
-#: What each (style, country, requested name) resolved to: (source_style,
-#: base_name) in whichever of SYMBOLS/STYLE_SYMBOLS[source_style] actually
-#: holds the image, or None for "no such icon anywhere". `country` is part of
-#: the key because it can change the *outcome*, not just which picture a fixed
-#: outcome points to: a name key with only a Germany-scoped variant is simply
-#: not present in the style for France, and resolution has to fall through to
-#: classic exactly as if the key were missing.
+#: What each requested name resolved to: its key in SYMBOLS, or None for "no
+#: such icon anywhere".
 #:
 #: The resolution in _resolve_against tries five fallbacks in turn and two of
 #: them walk every loaded symbol building a regex per key. The map asks for
@@ -108,7 +55,7 @@ def clear_caches():
 
 
 def load_symbols():
-    """Load flat icons, classic art, bubbles, army emblems, and alternate styles."""
+    """Load flat icons, classic art, bubbles, army emblems, and building art."""
     for path in (c.ASSETS_DIR, CLASSIC_UNIT_ART_DIR, COMBAT_BUBBLES_DIR):
         _load_flat_symbols(path)
     _load_army_symbols(c.ARMY_SYMBOLS_DIR)
@@ -123,11 +70,6 @@ def load_symbols():
                 name = os.path.splitext(file)[0]
                 img = pygame.image.load(os.path.join(BUILDINGS_DIR, file)).convert_alpha()
                 SYMBOLS[name] = img
-
-    _load_research_display("classic", CLASSIC_UNIT_ART_DIR)
-    for style in c.UNIT_ART_STYLES:
-        if style != "classic":
-            load_style_symbols(style)
 
     # Both caches below are keyed on names resolved against the loaded set.
     clear_caches()
@@ -157,61 +99,6 @@ def _load_army_symbols(path):
                 pygame.image.load(os.path.join(path, file)).convert_alpha())
 
 
-def _load_variant(style, style_dir, name_key, entry, cultures=None):
-    """One art variant for `name_key`.
-
-    `entry` is either a plain filename string (applies to every country) or
-    {"file": ..., "countries": [...]} (restricted to those country ids --
-    the same strings that key data/json/countries_data.json, e.g. "Germany",
-    "German Reich"). The "countries" value can also be a string referencing
-    a culture group from the style's _cultures metadata. Returns None on
-    anything unusable so the caller can skip it rather than fail the whole
-    style.
-    """
-    if isinstance(entry, str):
-        filename, countries = entry, None
-    elif isinstance(entry, dict):
-        filename, countries = entry.get("file"), entry.get("countries")
-    else:
-        print(f"Warning: {style} unit art '{name_key}' has an entry that is "
-              f"neither a filename nor an object: {entry!r}")
-        return None
-
-    if not filename:
-        print(f"Warning: {style} unit art '{name_key}' has an entry with no 'file'")
-        return None
-
-    # Resolve culture group references to actual country lists
-    if isinstance(countries, str):
-        if cultures and countries in cultures:
-            countries = cultures[countries]
-        else:
-            print(f"Warning: {style} unit art '{name_key}' references unknown "
-                  f"culture group '{countries}'")
-            return None
-
-    img_path = os.path.join(style_dir, filename)
-    if not os.path.exists(img_path):
-        print(f"Warning: {style} unit art '{name_key}' -> '{filename}' not found in {style_dir}")
-        return None
-
-    try:
-        surface = pygame.image.load(img_path).convert_alpha()
-    except pygame.error as e:
-        # Same posture as the missing-file branch above: one art file the
-        # running platform can't decode shouldn't take the entire game down.
-        # Which formats load depends on the platform's SDL_image build.
-        print(f"Warning: {style} unit art '{name_key}' -> '{filename}' "
-              f"could not be loaded ({e}); skipping")
-        return None
-
-    return {"countries": frozenset(countries) if countries else None,
-            "surface": surface,
-            "filename": filename}
-
-
-UNIT_ART_FILENAME_RE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*\.png$", re.IGNORECASE)
-ROMAN_FILENAME_TOKEN_RE = re.compile(r"^[ivxlcdm]+$", re.IGNORECASE)
 ROMAN_TO_INT = {roman.casefold(): number for number, roman in c.ROMAN_NUMERALS.items()}
 
 
@@ -220,219 +107,17 @@ def _normalize_family(name):
     return re.sub(r"\s+", "_", name.strip()).casefold()
 
 
-def _display_family_name(family):
-    """Converts a filename family such as ``heavy_tank`` to display casing."""
-    words = family.replace("_", " ").split()
-    return " ".join(
-        {"ww1": "WW1", "ww2": "WW2"}.get(word, word.title())
-        for word in words
-    )
+def get_research_scale(name):
+    """Return the resolved image's research multiplier from research_display's icon_scales.
 
-
-def _parse_filename_level(token):
-    """Converts an optional numeric or Roman filename suffix to an integer."""
-    if token is None:
-        return None
-    if token.isdigit():
-        return int(token)
-    return ROMAN_TO_INT.get(token.casefold())
-
-
-def _filename_unit_key(family, level):
-    """The generated unit-name key represented by a discovered filename."""
-    display_family = _display_family_name(family)
-    if level is None:
-        return display_family
-
-    # Type-based unit families use calendar years rather than Roman tiers.
-    # Infantry is the current example, but accepting the same convention for
-    # motorized/IFV art makes the filename system consistent.
-    if level >= 1000:
-        return f"{display_family} Type {level}"
-    return f"{display_family} {c.ROMAN_NUMERALS.get(level, level)}"
-
-
-def _filename_countries(relative_dir, cultures):
-    """Returns the country ids for a discovered file's culture folder.
-
-    The first directory below the style folder is the culture name (for
-    example ``british``). Keeping the lookup case-insensitive makes the file
-    convention forgiving while preserving the exact country ids from
-    ``_cultures``. Files directly in the style folder are unrestricted.
+    Apply this multiplier after node settings. Keys are image filenames or
+    wildcard patterns. Unlisted images use 1.0.
     """
-    if relative_dir in ("", "."):
-        return None
-
-    culture_name = relative_dir.replace(os.sep, "/").split("/", 1)[0]
-    if culture_name.casefold() == "generic":
-        return None
-
-    for configured_name, countries in (cultures or {}).items():
-        if configured_name.casefold() == culture_name.casefold():
-            return countries
-
-    print(f"Warning: unit art folder '{relative_dir}' has no matching "
-          "culture in the style's unit_art.json; skipping")
-    return []
-
-
-def _load_filename_symbols(style, style_dir, cultures, symbols):
-    """Discovers unit art from ``family[_level].png`` files.
-
-    A discovered image is stored under a generated game-unit key. Resolution
-    later selects the greatest discovered level/year not greater than the
-    requested unit's level/year, and `_table_has` still applies the normal
-    country or unrestricted-variant rules to that key's variants.
-
-    Standard infantry remains special only in one respect: ``infantry_1914``
-    is a year-based file, while ``infantry_1`` is ignored because it is not a
-    valid infantry year.
-    """
-    discovered = {}
-
-    for root, dirs, files in os.walk(style_dir):
-        dirs.sort()
-        for filename in sorted(files):
-            if not UNIT_ART_FILENAME_RE.fullmatch(filename):
-                continue
-
-            filename_parts = os.path.splitext(filename)[0].split("_")
-            level_token = None
-            if len(filename_parts) > 1 and (
-                filename_parts[-1].isdigit()
-                or ROMAN_FILENAME_TOKEN_RE.fullmatch(filename_parts[-1])
-            ):
-                level_token = filename_parts.pop()
-
-            family = "_".join(filename_parts).casefold()
-            level = _parse_filename_level(level_token)
-            if family == "infantry" and (level is None or level < 1000):
-                continue
-
-            # These are asset identifiers, not native filesystem paths. Keep
-            # their serialized/displayed form portable while os.path.join in
-            # _load_variant still resolves them correctly on every platform.
-            relative_path = os.path.relpath(
-                os.path.join(root, filename), style_dir
-            ).replace(os.sep, "/")
-            relative_dir = os.path.relpath(root, style_dir)
-            countries = _filename_countries(relative_dir, cultures)
-            if countries == []:
-                continue
-
-            name_key = _filename_unit_key(family, level)
-            entry = {"file": relative_path, "countries": countries} if countries else relative_path
-            variant = _load_variant(style, style_dir, name_key, entry, cultures)
-            if variant is not None:
-                discovered.setdefault((family, level), []).append(variant)
-
-    filename_art = {}
-    for (family, level), variants in discovered.items():
-        name_key = _filename_unit_key(family, level)
-        symbols[name_key] = variants
-        filename_art.setdefault(family, {})[level] = name_key
-
-    STYLE_FILENAME_ART[style] = filename_art
-
-
-def load_style_symbols(style):
-    """(Re)loads one alternate unit-art style from its asset folder.
-
-    ``unit_art.json`` supplies culture metadata; the actual unit art is
-    discovered from filenames (see _load_filename_symbols). A bare
-    ``family.png`` is a baseline and ``family_<level>.png`` overrides it from
-    that tier/year onward. The containing culture folder determines which
-    countries can use each image. Missing folder/image entries are skipped
-    rather than raised, since an incomplete style is meant to fall back to
-    classic per-unit, not refuse to load at all.
-    """
-    style_dir = os.path.join(UNIT_ART_STYLES_DIR, style)
-    manifest_path = os.path.join(style_dir, "unit_art.json")
-
-    symbols = {}
-    cultures = {}
-    if os.path.exists(manifest_path):
-        try:
-            with open(manifest_path, "r", encoding="utf-8") as f:
-                manifest = json.load(f)
-        except (json.JSONDecodeError, OSError) as e:
-            print(f"Warning: could not read {manifest_path}: {e}")
-            manifest = {}
-
-        cultures = manifest.get("_cultures", {})
-
-    STYLE_CULTURES[style] = cultures
-    _load_filename_symbols(style, style_dir, cultures, symbols)
-    STYLE_SYMBOLS[style] = symbols
-    _load_research_display(style, style_dir)
-    clear_caches()
-
-
-def _load_research_display(style, style_dir):
-    """Load central style settings and supported style-folder overrides."""
-    path = os.path.join(style_dir, "research_scale.json")
-    config = dict(research_display.get_config().get("styles", {}).get(style, {}))
-
-    # Keep existing custom styles compatible. Bundled values use the central file.
-    if os.path.exists(path):
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                overrides = json.load(f)
-        except (json.JSONDecodeError, OSError) as e:
-            print(f"Warning: could not read {path}: {e}")
-            overrides = {}
-        for field in ("icon_scales", "button_scale_overrides"):
-            config[field] = {**config.get(field, {}), **overrides.get(field, {})}
-        if "button_scale" in overrides:
-            config["button_scale"] = overrides["button_scale"]
-
-    STYLE_RESEARCH_DISPLAY[style] = {
-        "icon_scales": config.get("icon_scales", {}),
-        "button_scale": config.get("button_scale", 1.0),
-        "button_scale_overrides": config.get("button_scale_overrides", {}),
-    }
-
-
-def _pick_variant_entry(variants, country):
-    """The variant dict `country` should see among a name key's variants: an
-    exact country match wins, otherwise the first unrestricted (generic)
-    variant.
-
-    Callers that reach this already know (via _table_has) that one of those
-    two cases applies, so the final `variants[0]` is only a safety net."""
-    generic = None
-    for variant in variants:
-        countries = variant["countries"]
-        if countries is None:
-            if generic is None:
-                generic = variant
-        elif country and country in countries:
-            return variant
-    return generic or variants[0]
-
-
-def _pick_variant(variants, country):
-    """The Surface `country` should see among a name key's variants -- see
-    _pick_variant_entry."""
-    return _pick_variant_entry(variants, country)["surface"]
-
-
-def get_research_scale(name, style=None, country=None):
-    """Return the resolved image's research multiplier from the style's icon_scales.
-
-    Styles can use different native image sizes. Apply this multiplier after node settings.
-    Keys are relative image filenames or wildcard patterns. Unlisted images use 1.0.
-    """
-    resolved = _resolve_name(name, style, country)
+    resolved = _resolve_name(name)
     if resolved is None:
         return 1.0
-    source_style, base_name = resolved
-    if source_style == "classic":
-        filename = base_name + ".png"
-    else:
-        variant = _pick_variant_entry(STYLE_SYMBOLS[source_style][base_name], country)
-        filename = variant["filename"]
-    icon_scales = STYLE_RESEARCH_DISPLAY.get(source_style, {}).get("icon_scales", {})
+    filename = resolved + ".png"
+    icon_scales = research_display.get_config().get("icon_scales", {})
     if filename in icon_scales:
         return icon_scales[filename]
     for pattern, scale in icon_scales.items():
@@ -440,62 +125,6 @@ def get_research_scale(name, style=None, country=None):
             return scale
     return 1.0
 
-
-def get_research_button_scale(style=None):
-    """Return the active style's button_scale. Unlisted styles use 1.0.
-
-    An omitted style uses c.UNIT_ART_STYLE, as other symbol lookups do.
-    """
-    if style is None:
-        style = c.UNIT_ART_STYLE
-    return STYLE_RESEARCH_DISPLAY.get(style, {}).get("button_scale", 1.0)
-
-
-def get_research_button_scale_overrides(name, style=None, country=None):
-    """(width_scale, height_scale) for this specific tech's research-screen
-    button, from the style's "button_scale_overrides" map
-    -- layered on top of the style's overall get_research_button_scale, for
-    a unit whose button needs to be wider/taller than the rest (e.g.
-    hanskolmer's long artillery pieces).
-
-    Matched first against the exact generated name key (e.g. "Artillery I"),
-    then against the bare family name ("Artillery"), so one override can
-    widen every tier without listing each one. (1.0, 1.0) if nothing resolves,
-    the style is classic, or no override matches either name.
-    """
-    resolved = _resolve_name(name, style, country)
-    if resolved is None:
-        return 1.0, 1.0
-    source_style, base_name = resolved
-    if source_style == "classic":
-        return 1.0, 1.0
-
-    overrides = STYLE_RESEARCH_DISPLAY.get(source_style, {}).get("button_scale_overrides", {})
-    entry = overrides.get(base_name)
-    if entry is None:
-        family_name = re.sub(r'\s+[IVXLCDM]+$', '', base_name, flags=re.IGNORECASE).strip()
-        entry = overrides.get(family_name)
-    if entry is None:
-        return 1.0, 1.0
-    return entry.get("width", 1.0), entry.get("height", 1.0)
-
-
-def _table_has(table, key, country):
-    """Whether `table[key]` has a picture `country` would actually be shown.
-
-    Classic's SYMBOLS is a flat name -> Surface map with no country variants,
-    so presence there always counts. A style's entry is a variant list, and a
-    key that exists only for other countries must read as absent -- exactly
-    like a key that was never in the loaded style table -- so resolution falls through
-    to the next fallback (and eventually to classic) instead of showing the
-    wrong nation's art.
-    """
-    if key not in table:
-        return False
-    entry = table[key]
-    if isinstance(entry, list):
-        return any(v["countries"] is None or (country and country in v["countries"]) for v in entry)
-    return True
 
 # --- NEW: NumPy Colorizer ---
 def colorize_red_image(img, new_color):
@@ -536,12 +165,9 @@ def colorize_red_image(img, new_color):
 
     return new_img
 
-def _resolve_against(name, table, country):
-    """Which key of `table` (a SYMBOLS-shaped dict, or one style's entry in
-    STYLE_SYMBOLS) `name` should draw for `country`, or None if nothing in it
-    applies. Pure name arithmetic, except every candidate key is also checked
-    with _table_has so a key that exists only for a different country is
-    treated exactly like a key that isn't there at all."""
+def _resolve_against(name, table):
+    """Which key of `table` (a SYMBOLS-shaped dict) `name` should draw, or
+    None if nothing in it applies."""
     # 1. Resolve base name
     base_name = name
 
@@ -553,7 +179,7 @@ def _resolve_against(name, table, country):
         base_name = carrier_match.group(1)
 
     # --- NEW: RANGE-BASED IMAGE LOOKUP (Lvl X-Y) ---
-    if not _table_has(table, base_name, country):
+    if base_name not in table:
         lvl_match = re.search(r'^(.*?)\s+Lvl\s+(\d+)$', name, re.IGNORECASE)
         if lvl_match:
             base_type = lvl_match.group(1)
@@ -566,10 +192,10 @@ def _resolve_against(name, table, country):
                 range_match = re.match(rf'^{re.escape(base_type)}\s+Lvl\s+(\d+)-(\d+)$', sym_key, re.IGNORECASE)
                 if range_match:
                     start_lvl, end_lvl = int(range_match.group(1)), int(range_match.group(2))
-                    if start_lvl <= target_lvl <= end_lvl and _table_has(table, sym_key, country):
+                    if start_lvl <= target_lvl <= end_lvl:
                         base_name = sym_key
 
-    if not _table_has(table, base_name, country):
+    if base_name not in table:
         # Check if there is a 4-digit year in the name (e.g., "Infantry Type 1860")
         year_match = re.search(r'\b(\d{4})\b', name)
         if year_match:
@@ -580,10 +206,8 @@ def _resolve_against(name, table, country):
 
             range_found = False
             # Look for an image formatted as "BaseType YYYY-YYYY" (e.g. "Infantry 1850-1900").
-            # Ranges can overlap (e.g. a country-specific range nested inside a
-            # broader generic one); keep scanning rather than stopping at the
-            # first hit so a later-listed matching key overrides an earlier one,
-                    # same as everywhere else in this style table.
+            # Ranges can overlap; keep scanning rather than stopping at the first
+            # hit so a later-listed matching key overrides an earlier one.
             for sym_key in table.keys():
                 pattern = rf'^{re.escape(base_type)}\s+(\d{{4}})-(\d{{4}})$'
                 range_match = re.match(pattern, sym_key, re.IGNORECASE)
@@ -591,23 +215,23 @@ def _resolve_against(name, table, country):
                 if range_match:
                     start_year, end_year = int(range_match.group(1)), int(range_match.group(2))
                     # Check if our requested year falls within the bounds of this image file
-                    if start_year <= year <= end_year and _table_has(table, sym_key, country):
+                    if start_year <= year <= end_year:
                         base_name = sym_key
                         range_found = True
 
             # If no specific era image matched, fallback to generic base type (e.g., "Infantry")
-            if not range_found and _table_has(table, base_type, country):
+            if not range_found and base_type in table:
                 base_name = base_type
 
     # Original fallback for Roman Numerals (Tanks & Navy)
-    if not _table_has(table, base_name, country):
+    if base_name not in table:
         base_name = re.sub(r'\s+[IVXLCDM]+$', '', name, flags=re.IGNORECASE).strip()
 
     # Fallback for Lvl # (Research, Buildings, etc.)
-    if not _table_has(table, base_name, country):
+    if base_name not in table:
         base_name = re.sub(r'\s+Lvl\s+\d+$', '', name, flags=re.IGNORECASE).strip()
 
-    if not _table_has(table, base_name, country):
+    if base_name not in table:
         return None
 
     return base_name
@@ -664,105 +288,28 @@ def _unit_art_request(name):
     return _normalize_family(name), None
 
 
-def _resolve_filename_unit(name, style, country):
-    """Resolves a unit name using the style folder's filename art.
-
-    A numbered file starts applying at its level and carries forward until a
-    newer eligible file exists. Country filtering happens before choosing the
-    newest level, so a request never accidentally selects another culture's
-    later image just because that image exists in the style.
-    """
-    if style == "classic":
-        return None
-
-    family, requested_level = _unit_art_request(name)
-    if family == "infantry" and (requested_level is None or requested_level < 1000):
-        return None
-
-    family_art = STYLE_FILENAME_ART.get(style, {}).get(family)
-    if not family_art:
-        return None
-
-    style_table = STYLE_SYMBOLS.get(style, {})
-    if requested_level is None:
-        baseline = family_art.get(None)
-        return baseline if baseline and _table_has(style_table, baseline, country) else None
-
-    eligible = []
-    for image_level, key in family_art.items():
-        if image_level is not None and image_level <= requested_level:
-            if _table_has(style_table, key, country):
-                eligible.append((image_level, key))
-
-    if eligible:
-        return max(eligible)[1]
-
-    baseline = family_art.get(None)
-    return baseline if baseline and _table_has(style_table, baseline, country) else None
-
-
-def resolve(name, style=None, country=None):
-    """Public form of _resolve_name, for callers outside this module that need
-    to know what a name resolves to (and where from) without drawing it --
-    the Unit Art settings screen groups units by shared art this way."""
-    return _resolve_name(name, style, country)
-
-
-def _resolve_name(name, style=None, country=None):
-    """Which (source_style, key) pair `name` should draw for `country`, or
-    None if nothing matches in `style` or in classic. `style` defaults to the
-    globally active c.UNIT_ART_STYLE; `country` (a country id, the same
-    strings that key data/json/countries_data.json) defaults to "nobody in
-    particular", which only ever sees unrestricted art.
+def _resolve_name(name):
+    """Which SYMBOLS key `name` should draw, or None if nothing matches.
 
     The same answer every time for a given set of loaded symbols, which is
     the only reason it is safe to memoise -- see RESOLVED_NAMES for why it is
     worth memoising.
     """
-    if style is None:
-        style = c.UNIT_ART_STYLE
-    key = (style, country, name)
-    if key in RESOLVED_NAMES:
-        return RESOLVED_NAMES[key]
-    resolved = _resolve_name_uncached(name, style, country)
-    RESOLVED_NAMES[key] = resolved
-    return resolved
-
-
-def _resolve_name_uncached(name, style=None, country=None):
-    if style is None:
-        style = c.UNIT_ART_STYLE
-
-    if style != "classic":
-        resolved = _resolve_filename_unit(name, style, country)
-        if resolved is not None:
-            return (style, resolved)
-
-        style_table = STYLE_SYMBOLS.get(style)
-        if style_table:
-            resolved = _resolve_against(name, style_table, country)
-            if resolved is not None:
-                return (style, resolved)
-
-    # No style requested, the style has nothing for this name, or nothing in
-    # it applies to this country -- classic is both the default and the
-    # universal fallback (and has no country variants of its own).
-    resolved = _classic_resolve(name, SYMBOLS, country)
-    if resolved is None:
-        return None
-    return ("classic", resolved)
+    if name not in RESOLVED_NAMES:
+        RESOLVED_NAMES[name] = _classic_resolve(name, SYMBOLS)
+    return RESOLVED_NAMES[name]
 
 
 _CLASSIC_SYMBOL_PATHS = None
 
 
-def _classic_resolve(name, table, country=None):
+def _classic_resolve(name, table):
     """Resolve `name` against classic art `table`, honoring tech level_icons."""
     unit_library = queries.get_unit_library()
     classic_name = queries.get_unit_icon_name(name, unit_library) if name in unit_library else name
     resolved = _resolve_classic_era(classic_name, table)
     if resolved is None:
-        resolved = _resolve_against(classic_name, table, country)
+        resolved = _resolve_against(classic_name, table)
     if resolved is None and name in unit_library:
         family = get_base_item_name(name, unit_library)
         resolved = family if family in table else None
@@ -785,38 +332,25 @@ def classic_symbol_path(name):
     return _CLASSIC_SYMBOL_PATHS.get(resolved)
 
 
-def _resolved_base_img(name, style, country):
+def _resolved_base_img(name):
     """The unscaled Surface `get_symbol`/`get_native_size` would draw for this
-    request, plus (source_style, base_name), or (None, None, None) if nothing
-    resolves."""
-    resolved = _resolve_name(name, style, country)
+    name, plus its SYMBOLS key, or (None, None) if nothing resolves."""
+    resolved = _resolve_name(name)
     if resolved is None:
-        return None, None, None
-    source_style, base_name = resolved
-
-    if source_style == "classic":
-        base_img = SYMBOLS[base_name]
-    else:
-        base_img = _pick_variant(STYLE_SYMBOLS[source_style][base_name], country)
-    return base_img, source_style, base_name
+        return None, None
+    return SYMBOLS[resolved], resolved
 
 
-def get_native_size(name, style=None, country=None):
+def get_native_size(name):
     """The unscaled pixel size of whatever `get_symbol` would draw for this
-    name/style/country, or None if nothing resolves. Lets a caller work out a
-    zoom that fits a fixed on-screen box without scaling the image first just
-    to measure it."""
-    base_img, _, _ = _resolved_base_img(name, style, country)
+    name, or None if nothing resolves. Lets a caller work out a zoom that fits
+    a fixed on-screen box without scaling the image first just to measure it."""
+    base_img, _ = _resolved_base_img(name)
     return base_img.get_size() if base_img else None
 
 
-def get_symbol(name, zoom, color=None, alpha=255, style=None, country=None, *, fit_size=None,
-               grayscale=False):
+def get_symbol(name, zoom, color=None, alpha=255, *, fit_size=None, grayscale=False):
     """Returns the scaled icon, or None if no loaded symbol matches the name.
-
-    `style` defaults to the globally active c.UNIT_ART_STYLE; anything that
-    style's folder doesn't cover for this name (or doesn't cover for
-    `country`, a country id) falls back to classic.
 
     `fit_size` fits the native image into a pixel box, preserving proportions
     and enlarging small images. It replaces zoom and map-specific scale tuning
@@ -829,7 +363,7 @@ def get_symbol(name, zoom, color=None, alpha=255, style=None, country=None, *, f
     for: setting it afterwards would leave the next caller of that name and size
     holding a see-through icon.
     """
-    base_img, source_style, base_name = _resolved_base_img(name, style, country)
+    base_img, base_name = _resolved_base_img(name)
     if base_img is None:
         return None
 
@@ -842,10 +376,7 @@ def get_symbol(name, zoom, color=None, alpha=255, style=None, country=None, *, f
         size = (max(1, round(width * ratio)), max(1, round(height * ratio)))
 
     # Keyed on the picture itself (identity-hashed, since Surfaces never
-    # define __eq__) rather than (style, base_name, country): most countries
-    # share the same generic variant of a given key, and keying on the
-    # resolved image lets them share one cache entry instead of minting a
-    # duplicate per country that happens to see identical art.
+    # define __eq__), so names that resolve to the same art share an entry.
     img_key = id(base_img)
 
     key = (img_key, color, alpha, size, grayscale)

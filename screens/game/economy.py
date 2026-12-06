@@ -183,8 +183,7 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
 
     def apply_construction(self, action, *args, feedback=None):
         session = self.map_screen.session
-        if (session.world_busy or session.ai_is_thinking or session.is_refreshing
-                or session.is_saving or session.viewing_ai_moves):
+        if session.world_busy or session.is_saving:
             return
         try:
             action(self.map_screen, self.country_id, *args)

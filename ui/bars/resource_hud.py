@@ -47,7 +47,7 @@ def draw_top_resources(map_screen, surface):
     for rect, icon_name, value, color, _ in _tiles(map_screen, font):
         surface.fill(TILE_COLOR, rect)
         pygame.draw.rect(surface, c.HUD_PANEL_BORDER, rect, 1)
-        icon = symbol_loader.get_symbol(icon_name, 1, style="classic", fit_size=(ICON_SIZE, ICON_SIZE))
+        icon = symbol_loader.get_symbol(icon_name, 1, fit_size=(ICON_SIZE, ICON_SIZE))
         if icon is not None:
             surface.blit(icon, icon.get_rect(center=(rect.x + TILE_PAD + ICON_SIZE // 2, rect.centery)))
         label = font.render(value, True, color)

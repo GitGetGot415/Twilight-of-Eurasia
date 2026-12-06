@@ -1,5 +1,3 @@
-import os
-import shutil
 import math
 import pygame
 import data.constants as c
@@ -7,12 +5,12 @@ from data import queries
 from ui.bars import flag_renderer, resource_hud, top_bar_text, ui_bars
 
 from ui.information import feedback_text
-from ui.panels import dock, loading_bar
+from ui.panels import dock
 from map_logic.diplomacy import actions
 from map_logic.system32.time_handler import HOURS_PER_DAY
 from ui.widgets.scroll_state import ScrollPaneOwner
 from ui.widgets import text_utils
-from ui.widgets.ui_elements import Button, TextField, make_back_button
+from ui.widgets.ui_elements import Button
 from ui.sound_effects import play_ui_sound
 from ui.rendering.font_manager import fonts
 
@@ -532,8 +530,7 @@ class Screen(ScrollPaneOwner):
             # a flat fill -- see ui_bars.get_checkerboard_tile.
             self.draw_checkerboard_background(surface, self.bg_color)
 
-    def draw_checkerboard_background(self, surface, base_color, *, tile=None, reflection_y=None,
-                                     reflection_scale=1.0, reflection_shear=0.0, scroll_y_scale=1.0,
+    def draw_checkerboard_background(self, surface, base_color, *, tile=None, scroll_y_scale=1.0,
                                      scroll_x_scale=1.0, origin=(0, 0), tile_scale=(1.0, 1.0)):
         # Draw the tile in a grid slightly larger than the screen, offset by a
         # time-based amount that grows down and to the right. Since the tile
@@ -551,27 +548,6 @@ class Screen(ScrollPaneOwner):
 
         start_x = (origin[0] - offset_x) % period_x - period_x
         start_y = (origin[1] - offset_y) % period_y - period_y
-        if reflection_y is not None:
-            # Mirror and scale the original pattern about the waterline, including its movement.
-            source_height = period_y / reflection_scale
-            source_offset = (phase * scroll_y_scale) % source_height
-            reflected_origin = reflection_y + reflection_scale * (reflection_y - origin[1] + source_offset)
-            start_y = reflected_origin % period_y - period_y
-            if reflection_shear:
-                water_top = max(0, reflection_y, surface.get_clip().top)
-                water_height = surface.get_clip().bottom - water_top
-                if water_height <= 0:
-                    return
-                pattern = ui_bars.get_sheared_checkerboard(
-                    tile, (surface.get_width(), water_height), reflection_shear)
-                source_y = (water_top - start_y) % tile_h
-                # Cancel the cached row offset at the horizon to keep the reflection aligned.
-                source_x = (-start_x - reflection_shear * (water_top - reflection_y)
-                            + reflection_shear * source_y) % tile_w
-                ui_bars.draw_checkerboard_region(
-                    surface, pattern, pygame.Rect(0, water_top, surface.get_width(), water_height),
-                    (source_x, source_y), tile.get_alpha())
-                return
         clip = surface.get_clip()
         if clip.width <= 0 or clip.height <= 0:
             return
@@ -652,157 +628,6 @@ class Screen(ScrollPaneOwner):
 
     def update(self):
         pass
-
-class ButtonMenuScreen(Screen):
-    """A title, an optional caption, one centered column of large buttons, and Back."""
-    title_y = 100
-    title_shadow = True
-    caption = None
-
-    CAPTION_Y = 165
-    BUTTON_TOP = 220
-    BUTTON_GAP = 110
-
-    def __init__(self):
-        super().__init__()
-        self.refresh_ui()
-
-    def menu_buttons(self):
-        """Returns one (label, color, callback) row per button, with an optional fourth icon."""
-        raise NotImplementedError
-
-    @classmethod
-    def build_menu_buttons(cls, rows):
-        """Builds the centered column from (label, color, callback) rows, with an optional fourth icon."""
-        return [Button("centered", cls.BUTTON_TOP + i * cls.BUTTON_GAP, "large", color, label,
-                       callback, image=icon[0] if icon else None)
-                for i, (label, color, callback, *icon) in enumerate(rows)]
-
-    def refresh_ui(self):
-        self.elements = self.build_menu_buttons(self.menu_buttons())
-        self.elements.append(make_back_button(self.exit_screen))
-
-    def additional_draw(self, surface):
-        if self.caption:
-            text = fonts.get("normal").render(self.caption, True, (220, 220, 220))
-            surface.blit(text, text.get_rect(midtop=(c.SCREEN_WIDTH // 2, self.CAPTION_Y)))
-
-
-class MenuListScreen(Screen):
-    """A title, one centered scrolling list, and Back: the scenario and map pickers.
-
-    The list stops above the buttons that some of these screens place along the
-    bottom. A screen with other views overrides has_menu_list for those views.
-    """
-    MENU_LIST_TOP = 150
-    MENU_LIST_BOTTOM = c.SCREEN_HEIGHT - 120
-
-    def has_menu_list(self):
-        return True
-
-    def additional_events(self, event):
-        if self.has_menu_list():
-            self.handle_list_scroll(event, content=True)
-
-    def additional_draw(self, surface):
-        if self.has_menu_list():
-            self.draw_list_scrollbar(surface, c.SCREEN_WIDTH - 40, self.MENU_LIST_TOP,
-                                     self.MENU_LIST_BOTTOM - self.MENU_LIST_TOP)
-
-
-class RefreshingMenuListScreen(MenuListScreen):
-    """A menu list that can show map_refresh's progress bar over itself.
-
-    map_refresh.refresh_map_directories writes the four refresh values below.
-    While it runs, the buttons are hidden and input is ignored.
-
-    A view with no list is a page of ButtonMenuScreen.build_menu_buttons, so its
-    title sits where ButtonMenuScreen places it.
-    """
-    is_refreshing = False
-    refresh_total = 0
-    refresh_completed = 0
-    refresh_status = ""
-
-    @property
-    def title_y(self):
-        return Screen.title_y if self.has_menu_list() else ButtonMenuScreen.title_y
-
-    @property
-    def title_shadow(self):
-        return Screen.title_shadow if self.has_menu_list() else ButtonMenuScreen.title_shadow
-
-    def update(self):
-        super().update()
-        for el in self.elements:
-            el.visible = not self.is_refreshing
-
-    def handle_events(self, events):
-        if not self.is_refreshing:
-            super().handle_events(events)
-
-    def draw(self, surface):
-        super().draw(surface)
-        if self.is_refreshing:
-            loading_bar.draw_simple_refresh_bar(surface, self.refresh_status,
-                                                  self.refresh_completed, self.refresh_total)
-
-
-class FolderListState(Screen):
-    """Base for the menus that list folders on disk (saves, custom maps).
-
-    Subclasses point `managed_dir` at a directory and get the rename and delete
-    popups for free.
-    """
-
-    def __init__(self):
-        super().__init__()
-
-    # -- the directory being managed; a property so sub-state screens can swap it
-    @property
-    def managed_dir(self):
-        raise NotImplementedError
-
-    # ---------------------------------------------------------------- #
-    #                         RENAME / DELETE                          #
-    # ---------------------------------------------------------------- #
-
-    @staticmethod
-    def is_valid_name_char(char):
-        return char.isalnum() or char in " _-"
-
-    def start_rename(self, name):
-        """Opens the popup that asks for a new name."""
-        # ui.dialogs imports this module, so this import must stay local.
-        from ui import dialogs
-
-        dialogs.ask_string("Rename", f"Enter a new name for '{name}':",
-                           lambda new_name: self.finish_rename(name, new_name),
-                           initial=name, is_valid_char=self.is_valid_name_char)
-
-    def finish_rename(self, old_name, new_name):
-        """Applies the popup's answer. Cancel gives None, which changes nothing."""
-        name = (new_name or "").strip()
-        if name and name != old_name:
-            old_path = os.path.join(self.managed_dir, old_name)
-            new_path = os.path.join(self.managed_dir, name)
-            if not os.path.exists(new_path):
-                os.rename(old_path, new_path)
-        self.refresh_ui()
-
-    def start_delete(self, name):
-        """Opens the popup that asks the player to confirm the deletion."""
-        # ui.dialogs imports this module, so this import must stay local.
-        from ui import dialogs
-
-        dialogs.ask_yes_no("Delete", f"Delete '{name}'? This cannot be undone.",
-                           lambda confirmed: self.delete_item(name) if confirmed else None)
-
-    def delete_item(self, name):
-        path = os.path.join(self.managed_dir, name)
-        if os.path.exists(path):
-            shutil.rmtree(path)
-        self.refresh_ui()
 
 
 class MapOverlayScreen(Screen):
@@ -983,8 +808,7 @@ class LiveMapScreen(Screen):
         game_map = self.map_screen
         was_busy = self.live_content_busy
         game_map.update()
-        if (game_map.session.thread_error or game_map.session.ai_is_thinking
-                or game_map.session.player_country != self._live_player):
+        if game_map.session.thread_error or game_map.session.player_country != self._live_player:
             if not self.done:
                 self.go_to("MAP")
         elif self.live_content_busy:
@@ -1164,178 +988,3 @@ class DockedPanelScreen(LiveMapScreen):
         resource_hud.draw_tooltip(self.map_screen, surface)
 
 
-class EditorOverlayScreen(MapOverlayScreen):
-    """Settings shared by the map editor's tool windows.
-
-    The map does not pan behind them, Back returns to the map, and they use the
-    modal title style.
-    """
-    pans_camera = False
-    back_state = "MAP"
-    TITLE_PRESET = "heading2"
-    TITLE_Y_OFFSET = c.MODAL_TITLE_Y_OFFSET
-
-    def draw_content(self, surface):
-        self.draw_panel(surface)
-
-
-class EditorFormScreen(EditorOverlayScreen):
-    """Editor tool window with one column of text fields and one action button.
-
-    A subclass sets self.fields (a dict of TextField) before it calls refresh_ui
-    and implements apply. The field column is placed from the panel center.
-    """
-    FIELD_CENTER_OFFSET = 0
-    FIELD_TOP = 80
-    FIELD_GAP = 70
-    ACTION_LABEL = "Apply"
-    ACTION_COLOR = "green"
-    initial_fields = None
-
-    @property
-    def listening_for(self):
-        return any(field.active for field in self.fields.values())
-
-    def apply(self):
-        raise NotImplementedError
-
-    def field_values(self):
-        return {key: field.text for key, field in self.fields.items()}
-
-    def has_unsaved_changes(self):
-        return self.field_values() != self.initial_fields
-
-    def handle_back_key(self):
-        if not self.listening_for:
-            super().handle_back_key()
-            return
-        for field in self.fields.values():
-            if field.active:
-                field.active = False
-                field.cancel_pointer_input()
-
-    def refresh_ui(self):
-        if self.initial_fields is None:
-            self.initial_fields = self.field_values()
-        p = self.panel_rect
-        for row, field in enumerate(self.fields.values()):
-            field.rect.topleft = (p.centerx + self.FIELD_CENTER_OFFSET, p.y + self.FIELD_TOP + row * self.FIELD_GAP)
-        self.action_button = Button(self.centered_x("medium"), p.bottom - 55, "medium", self.ACTION_COLOR,
-                                    self.ACTION_LABEL, self.apply)
-        self.elements = [
-            make_back_button(self.exit_screen, style="map"),
-            self.action_button,
-        ] + list(self.fields.values())
-
-
-class NationListOverlayScreen(EditorOverlayScreen):
-    """Standard scrollable picker for the living nations on an editor map.
-
-    Starting economy, politics, AI personality, and research each had the same panel,
-    scroll bounds, button wiring, and scrollbar contract. They now only say
-    how to label/color one country, what opening it should perform, and any
-    header content unique to that tool. Geometry remains class-local so a
-    future editor can intentionally choose a different list shape.
-    """
-    scroll_anywhere = True
-
-    LIST_PANEL_SIZE = (620, 560)
-    LIST_ROW_HEIGHT = 40
-    LIST_HEADER_HEIGHT = 90
-    LIST_BOTTOM_MARGIN = 20
-    LIST_SCROLLBAR_WIDTH = 15
-    LIST_NOTE_POS = (24, 58)
-    SEARCH_INSET = 100
-    SEARCH_RIGHT_INSET = 24
-    SEARCH_HEIGHT = 34
-    SEARCH_GAP = 8
-    #: Explanatory text above the rows, or None for no note.
-    LIST_NOTE = None
-    #: The screen edit() opens, built as EDIT_SCREEN(map_screen, country_id).
-    EDIT_SCREEN = None
-
-    def __init__(self, map_screen):
-        super().__init__(map_screen, pygame.Rect(0, 0, *self.LIST_PANEL_SIZE))
-        countries = queries.get_living_nations(map_screen.world.map_data)
-        self.country_items = queries.country_picker_items(countries, map_screen.world.nation_data, sort_by_name=True)
-        self.country_labels = {country_id: label for label, country_id in self.country_items}
-        self.active_countries = list(self.country_labels)
-        panel = self.panel_rect
-        self.search_field = TextField(panel.x + self.SEARCH_INSET, panel.y + self.LIST_HEADER_HEIGHT,
-                                      panel.width - self.SEARCH_INSET - self.SEARCH_RIGHT_INSET,
-                                      self.SEARCH_HEIGHT, label="Search:", on_change=self.update_search)
-        self.list_top = self.search_field.rect.bottom + self.SEARCH_GAP * 2
-        self.refresh_ui()
-
-    @property
-    def listening_for(self):
-        return self.search_field.active
-
-    def update_search(self, _text):
-        self.scroll.value = 0
-        self.refresh_ui()
-
-    def handle_back_key(self):
-        if self.search_field.active or self.search_field.text:
-            self.search_field.active = False
-            self.search_field.set_text("")
-        else:
-            super().handle_back_key()
-
-    def country_label(self, country_id):
-        if country_id in self.country_labels:
-            return self.country_labels[country_id]
-        return queries.get_country_display_name(country_id, self.map_screen.world.nation_data)
-
-    def list_header_elements(self):
-        """Fixed controls in the panel header, excluding the shared Back button."""
-        return []
-
-    def country_button(self, country_id, x, y):
-        """Builds the one row that represents ``country_id`` in this tool."""
-        raise NotImplementedError
-
-    def edit(self, country_id):
-        """Opens EDIT_SCREEN for one country and rebuilds the rows afterward."""
-        # screen_runner imports this module, so this import must stay local.
-        from ui.navigation.screen_runner import _run_pygame_sub_screen
-
-        _run_pygame_sub_screen(self.map_screen, self.EDIT_SCREEN(self.map_screen, country_id),
-                               on_done=self.refresh_ui)
-
-    def draw_list_header(self, surface):
-        """Draws LIST_NOTE above the scrolling rows."""
-        if self.LIST_NOTE:
-            note = fonts.get("small").render(self.LIST_NOTE, True, c.UI_TEXT_MUTED)
-            surface.blit(note, (self.panel_rect.x + self.LIST_NOTE_POS[0],
-                                self.panel_rect.y + self.LIST_NOTE_POS[1]))
-
-    def refresh_ui(self):
-        panel = self.panel_rect
-        self.elements = [make_back_button(self.exit_screen, style="map"), self.search_field] + self.list_header_elements()
-        self.visible_countries = text_utils.filter_picker_items(self.country_items, self.search_field.text)
-        view_h = panel.bottom - self.list_top - self.LIST_BOTTOM_MARGIN
-        row_x = panel.centerx - (c.SIZES["list_row"][0] // 2)
-        cull_top = self.list_top - self.SEARCH_GAP
-        cull_bottom = panel.bottom - self.LIST_BOTTOM_MARGIN
-        self.scroll.content_rect = pygame.Rect(panel.x, cull_top, panel.width, cull_bottom - cull_top)
-
-        for index, y in self.layout_list_rows(len(self.visible_countries), self.LIST_ROW_HEIGHT,
-                                              self.list_top, view_h=view_h, cull_top=cull_top,
-                                              cull_bottom=cull_bottom):
-            button = self.country_button(self.visible_countries[index][1], row_x, y)
-            button.sound_kind = "select_category"
-            self.add_list_row(button)
-
-        self.list_view_h = view_h
-
-    def draw_content(self, surface):
-        self.draw_panel(surface)
-        self.draw_list_scrollbar(surface, self.panel_rect.right - self.LIST_SCROLLBAR_WIDTH,
-                                 self.list_top,
-                                 self.list_view_h, width=self.LIST_SCROLLBAR_WIDTH)
-        self.draw_list_header(surface)
-        if not self.visible_countries:
-            message = "No matches found." if self.search_field.text else "Nothing to show."
-            label = fonts.get("normal").render(message, True, c.UI_TEXT_LIGHT)
-            surface.blit(label, label.get_rect(center=(self.panel_rect.centerx, self.list_top + self.list_view_h // 2)))

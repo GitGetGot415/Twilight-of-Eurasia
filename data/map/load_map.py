@@ -96,7 +96,6 @@ def _clear_loaded_world(context):
     replace_mapping(world_state, "id_to_province", {})
     replace_mapping(world_state, "nation_data", {})
     world_state.factions = {}
-    world_state.factions_initialized = False
     replace_mapping(world_state, "raw_json_data", {})
     replace_mapping(world_state, "scenario_metadata", {})
     world_state.default_focus_tree = {}
@@ -167,15 +166,10 @@ def _load_nation_records(context, save_meta, disabled_tech_keys):
     queries.merge_country_templates(world_state.nation_data)
 
     # including the countries' political and economic positions.
-    if queries.get_scenario_flag("disable_factions", c.DEFAULT_DISABLE_FACTIONS, world_state.scenario_settings):
-        for c_name, c_data in world_state.nation_data.items():
-            c_data["faction"] = ""
-
     if queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world_state.scenario_settings):
         playable_nations = [n for n in world_state.nation_data.keys() if queries.is_playable(n, world_state.nation_data)]
         for c_name in playable_nations:
             c_data = world_state.nation_data[c_name]
-            c_data["faction"] = ""
             if "master" in c_data:
                 c_data["master"] = ""
             c_data["puppets"] = []
@@ -252,7 +246,7 @@ def _load_factions(context, save_meta):
     if (queries.get_scenario_flag("disable_factions", c.DEFAULT_DISABLE_FACTIONS, world_state.scenario_settings)
             or queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world_state.scenario_settings)):
         world_state.factions.clear()
-        faction_records.project(context)
+        faction_records.reindex(context)
 
     # Init Pre-War Maps for Factions starting at war
     for record in world_state.factions.values():
@@ -322,7 +316,7 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
 
     # Units always take their stats from the active library.
     yield "Preparing Units..."
-    queries.refresh_unit_stats(world_state.map_data, world_state.nation_data, unit_lib)
+    queries.refresh_unit_stats(world_state.map_data, unit_lib)
     yield "Preparing Diplomacy..."
     _load_factions(context, save_meta)
 

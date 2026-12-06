@@ -32,14 +32,14 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
         # map_data.json now carries the full current province state.
         save_dict = queries.build_save_dict(
             self, include_provinces=False, compact_nations=True)
-        self.session.progress["save"].completed = 1
+        self.session.save_stage = 1
         await asyncio.sleep(0)
 
         # Indented JSON makes saves and scenario exports easy to inspect and
         # diff. Short lists and objects stay on one line to keep files smaller.
         with open(os.path.join(save_path, "meta.json"), "w") as f:
             f.write(dump_save_text(save_dict))
-        self.session.progress["save"].completed = 2
+        self.session.save_stage = 2
         await asyncio.sleep(0)
 
         # Structural map and current province state, so the save is self-contained.
@@ -48,13 +48,13 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
         provinces, id_map = geometry
         with open(os.path.join(save_path, "map_data.json"), "w") as f:
             f.write(dump_save_text(provinces))
-        self.session.progress["save"].completed = 3
+        self.session.save_stage = 3
         await asyncio.sleep(0)
 
         # Terrain, political, and cores surfaces are derived from map/province data
         # and regenerated during Map initialization, so only id_map.png is saved.
         pygame.image.save(id_map, os.path.join(save_path, "id_map.png"))
-        self.session.progress["save"].completed = 4
+        self.session.save_stage = 4
 
         self.show_feedback(f"Saved: {save_name} to {save_path}")
         return save_path

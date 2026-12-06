@@ -5,6 +5,7 @@ import pygame
 from ui.rendering import cities, country_names, factory_map, front_lines, overlay_renderer, province_borders, province_select
 from ui.panels import dock, sidebar_info, loading_bar
 from data import queries
+from data.session_state import SAVE_STAGES
 import data.constants as c
 from ui.widgets import flag_icons
 from ui.widgets.text_utils import fit_text
@@ -59,7 +60,7 @@ def clear_viewport_scale_cache(map_screen):
 
 
 def draw_map_background(map_screen, surface, ocean_color):
-    """Anchor the sky and its water reflection to the camera's map horizon."""
+    """Anchor the sky to the camera's map horizon."""
     surface.fill(ocean_color)
     camera = map_screen.camera
     checkerboard_scale = camera.zoom * MAP_CHECKERBOARD_SCALE
@@ -86,20 +87,6 @@ def draw_map_background(map_screen, surface, ocean_color):
                     surface, menu.MENU_CHECKERBOARD_COLOR, tile=overlay, origin=origin,
                     scroll_x_scale=camera.zoom, scroll_y_scale=camera.zoom,
                     tile_scale=(checkerboard_scale, checkerboard_scale))
-
-        water_top = max(viewport.top, horizon)
-        water_rect = pygame.Rect(0, water_top, viewport.width, max(0, viewport.bottom - water_top))
-        surface.set_clip(old_clip.clip(viewport).clip(water_rect))
-        if c.CHECKERBOARD_WATER and surface.get_clip().height:
-            water_base = ui_bars.get_checkerboard_tile(ocean_color)
-            reflected = menu._menu_checkerboard_overlay(water_base, 255, True)
-            water_height = max(1.0, reflected.get_height() * checkerboard_scale * camera.tilt_factor)
-            reflection_scale = water_height / max(1.0, tile.get_height() * checkerboard_scale)
-            map_screen.draw_checkerboard_background(
-                surface, ocean_color, tile=reflected, origin=origin,
-                reflection_y=horizon, reflection_scale=reflection_scale,
-                scroll_x_scale=camera.zoom, scroll_y_scale=camera.zoom,
-                tile_scale=(checkerboard_scale, checkerboard_scale * camera.tilt_factor))
     finally:
         surface.set_clip(old_clip)
 
@@ -221,7 +208,7 @@ def draw_map_screen(map_screen, surface):
     # While a save runs on its thread, only its progress bar is drawn over the map,
     # so rendering does not compete with the save for the GIL.
     if map_screen.session.is_saving:
-        loading_bar.draw_simple_refresh_bar(surface, map_screen.session.loading_status_text, map_screen.session.progress["save"].completed, map_screen.session.progress["save"].total)
+        loading_bar.draw_simple_refresh_bar(surface, "Saving Game...", map_screen.session.save_stage, SAVE_STAGES)
         ui_bars.draw_ui_bars(map_screen, surface)
         if not map_screen.session.selection_mode:
             top_bar_text.draw_top_text(map_screen, surface)
@@ -256,9 +243,7 @@ def draw_map_screen(map_screen, surface):
         map_screen, surface, draw_combat=False)
     
     if show_units:
-        # The overlay rebuilds this transient set every frame.  Lightweight
-        # screen doubles used by isolated render tests may not have drawn that
-        # layer, in which case no unit is compacted.
+        # The overlay rebuilds this transient set every frame.
         compacted_units = map_screen.compact_army_unit_object_ids
         unit_index = overlay_renderer._unit_render_index(map_screen)
         for unit, province in unit_index.order_records:
@@ -280,14 +265,6 @@ def draw_map_screen(map_screen, surface):
                 path = order.get("path", [])
                 if path:
                     steps = queries.move_route_day_steps(map_screen, unit, path)
-
-                    # While watching AI moves (viewing_ai_moves), hide future queued moves
-                    # by truncating the path to only what happens today
-                    if map_screen.session.viewing_ai_moves:
-                        path = path[:steps]
-                        if not path:
-                            continue
-
                     # Dynamically pull the color of the unit's owner (fallback to yellow)
                     owner_color = map_screen.nation_colors.get(
                         unit.get("owner", "Unclaimed"), (255, 255, 0))

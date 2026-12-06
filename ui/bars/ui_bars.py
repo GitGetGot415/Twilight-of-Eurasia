@@ -19,23 +19,14 @@ CHECKERBOARD_TEMPLATE_FILE = "Checkerboard.png"
 # Cache the images using a tuple (filename, scale, directory) as the key
 _ui_images_cache = {}
 
-# Recolored checkerboard tiles, cached by color and gradient strength so each screen only
-# pays the generation cost once
+# Recolored checkerboard tiles, cached by color so each screen only pays the
+# generation cost once
 _checkerboard_cache = {}
-_checkerboard_scroll_clock = None
 
 
 def checkerboard_scroll_offset():
-    """Advance one shared animation phase without jumps when its speed changes."""
-    global _checkerboard_scroll_clock
-    ticks = pygame.time.get_ticks()
-    if _checkerboard_scroll_clock is None:
-        offset = ticks * c.CHECKERBOARD_SCROLL_SPEED / 1000.0
-    else:
-        previous_ticks, offset, previous_speed = _checkerboard_scroll_clock
-        offset += max(0, ticks - previous_ticks) * previous_speed / 1000.0
-    _checkerboard_scroll_clock = (ticks, offset, c.CHECKERBOARD_SCROLL_SPEED)
-    return offset
+    """The shared checkerboard animation phase, in pixels."""
+    return pygame.time.get_ticks() * c.CHECKERBOARD_SCROLL_SPEED / 1000.0
 
 
 @lru_cache(maxsize=32)
@@ -324,10 +315,8 @@ def get_checkerboard_tile(base_color):
     always-small cache.
     """
     quantized = tuple(min(255, max(0, round(ch / 4) * 4)) for ch in base_color)
-    gradient_strength = c.CHECKERBOARD_GRADIENT_STRENGTH
-    cache_key = (quantized, gradient_strength)
-    if cache_key in _checkerboard_cache:
-        return _checkerboard_cache[cache_key]
+    if quantized in _checkerboard_cache:
+        return _checkerboard_cache[quantized]
     base_color = quantized
 
     template = get_ui_image(CHECKERBOARD_TEMPLATE_FILE, directory=c.BACKGROUNDS_DIR)
@@ -358,31 +347,13 @@ def get_checkerboard_tile(base_color):
             color = shade_a if (row + col) % 2 == 0 else shade_b
             ui_elements.draw_pixel_panel(
                 tile, pygame.Rect(col * square, row * square, square, square),
-                color, border_color=None, border_width=0,
-                gradient_strength=gradient_strength,
+                color, border_color=None, border_width=0, gradient_strength=0.0,
             )
     pygame.draw.line(tile, shade_seam, (0, square), (tile_size, square))
     pygame.draw.line(tile, shade_seam, (square, 0), (square, tile_size))
 
-    _checkerboard_cache[cache_key] = tile
+    _checkerboard_cache[quantized] = tile
     return tile
-
-@lru_cache(maxsize=2)
-def get_sheared_checkerboard(tile, size, shear):
-    """Cache a tiled pattern with horizontal row offsets and level horizontal lines."""
-    tile_w, tile_h = tile.get_size()
-    width, height = size
-    pattern = pygame.Surface((width + tile_w, height + tile_h), pygame.SRCALPHA)
-    # Copy opaque rows, then apply opacity once. RGB source alpha otherwise produces opaque dark pixels.
-    opaque_tile = tile.copy()
-    opaque_tile.set_alpha(255)
-    for y in range(pattern.get_height()):
-        offset = round(shear * y) % tile_w
-        for x in range(offset - tile_w, pattern.get_width(), tile_w):
-            pattern.blit(opaque_tile, (x, y), (0, y % tile_h, tile_w, 1))
-    pattern.set_alpha(tile.get_alpha())
-    return pattern
-
 
 def draw_top_bar(surface, rect):
     ui_elements.draw_hud_frame(surface, rect)

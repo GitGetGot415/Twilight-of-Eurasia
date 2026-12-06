@@ -76,13 +76,8 @@ def get_config(path=CONFIG_PATH):
                 raise ValueError(f"{tech_key} row must name a position in layout.row_y.")
         for scale in config.get("symbol_scales", {}).values():
             _positive(scale, "symbol_scales")
-        for style in config.get("styles", {}).values():
-            _positive(style.get("button_scale", 1.0), "style.button_scale")
-            for scale in style.get("icon_scales", {}).values():
-                _positive(scale, "style.icon_scales")
-            for override in style.get("button_scale_overrides", {}).values():
-                for field in ("width", "height"):
-                    _positive(override.get(field, 1.0), f"style.{field}")
+        for scale in config.get("icon_scales", {}).values():
+            _positive(scale, "icon_scales")
     except (KeyError, TypeError, AttributeError, ValueError) as error:
         raise ValueError(f"Invalid {path}: {error}") from error
     return config

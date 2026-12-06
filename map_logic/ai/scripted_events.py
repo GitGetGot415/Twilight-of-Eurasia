@@ -9,7 +9,7 @@ import data.constants as c
 from data import queries
 from data.io import country_io
 from data.state_access import world_for, session_for
-from map_logic import scenario_options, scenario_rules
+from map_logic import scenario_options
 from map_logic.diplomacy import actions as diplomacy_actions
 from map_logic.diplomacy import global_rules
 from map_logic.territory import ownership
@@ -36,13 +36,13 @@ def _random_value(run, _nation, condition):
         return None
     value = random.random()
     op = condition.get("operator", "==")
-    return op != "!=" and scenario_rules.compare_number(value, op, condition.get("value", ""), float)
+    return op != "!=" and scenario_options.compare_number(value, op, condition.get("value", ""), float)
 
 
 def _variable(run, _nation, condition):
     op, value = condition.get("operator", "=="), condition.get("value", "")
-    record = scenario_rules.script_variable(run.world, condition.get("variable", ""))
-    return scenario_rules.compare_script_variable(record, op, value)
+    record = scenario_options.script_variable(run.world, condition.get("variable", ""))
+    return scenario_options.compare_script_variable(record, op, value)
 
 
 def _living(condition):
@@ -247,11 +247,11 @@ def _spawn_unit(run, nation, _data, act):
         if act.get("ai_generate", False) and province.get("owner") != nation:
             continue
         province.setdefault("units", []).append(
-            queries.create_unit_dict(unit_type, target, library, world_for(run.context).nation_data))
+            queries.create_unit_dict(unit_type, target, library))
 
 
 def _set_variable(run, _nation, _data, act):
-    scenario_rules.update_script_variable(run.world, act.get("target"), act.get("unit_type", "Set"), act.get("message", "0"))
+    scenario_options.update_script_variable(run.world, act.get("target"), act.get("unit_type", "Set"), act.get("message", "0"))
 
 
 def _send_request(run, nation, target, action):
@@ -268,7 +268,6 @@ class Action:
     field: str
     help_text: str = ""
     response: tuple | None = None
-    edits_identity: bool = False
     option: scenario_options.Rule | None = None
 
 
@@ -309,7 +308,7 @@ def _response(action, verdict, *, help_text=""):
 
 
 def _edit(key, field, *, help_text=""):
-    return Action(partial(_edit_field, field=key), field, help_text, edits_identity=True)
+    return Action(partial(_edit_field, field=key), field, help_text)
 
 
 SHARED_ACTION_IDS = ("research_progress", "research_level", "grant_core", "transfer_province",
@@ -336,7 +335,7 @@ ACTIONS = {
     'Edit Name': _edit("name", 'text', help_text='Edit Name / Leader / Title: Changes cosmetic names for the event owner'),
     'Edit Leader Name': _edit("leader_name", 'text'),
     'Edit Leader Title': _edit("leader_title", 'text'),
-    'Edit Color': Action(_edit_color, 'color', help_text='Edit Color / Flag / Portrait: Modifies cosmetic visual aspects', edits_identity=True),
+    'Edit Color': Action(_edit_color, 'color', help_text='Edit Color / Flag / Portrait: Modifies cosmetic visual aspects'),
     'Edit Flag': _edit("flag_data", 'flag'),
     'Edit Portrait': _edit("portrait_data", 'portrait'),
     **{rule.label: _shared_action(rule) for rule in map(scenario_options.REWARDS.__getitem__, SHARED_ACTION_IDS)},
@@ -344,7 +343,7 @@ ACTIONS = {
 }
 
 CHAIN_OPS = ["AND", "OR", "XOR", "NOR", "NAND"]
-NUMERIC_OPS = [*scenario_rules.COMPARISON_OPERATORS, *scenario_rules.RANGE_OPERATORS]
+NUMERIC_OPS = [*scenario_options.COMPARISON_OPERATORS, *scenario_options.RANGE_OPERATORS]
 RANDOM_OPS = [op for op in NUMERIC_OPS if op != "!="]
 
 

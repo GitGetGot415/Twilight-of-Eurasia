@@ -27,15 +27,6 @@ def get_unit_research_year(tech_key, player_research, tech_tree):
     return years[max(0, min(lvl - 1, len(years) - 1))]
 
 
-def get_unit_for_family_tier(unit_library, family, tier, *, context=None):
-    """Find an exact family tier without constructing a content identifier."""
-    for name in unit_library:
-        metadata = queries.get_unit_metadata(name, unit_library, context=context)
-        if metadata["family"] == family and metadata["tier_order"] == tier:
-            return name
-    return None
-
-
 def get_unit_for_family_year(unit_library, family, year, *, context=None):
     """Find the latest equipment stage available at or before a year."""
     candidates = [(get_unit_tier(name, unit_library, context=context), name)
@@ -469,12 +460,6 @@ def get_grouped_units(unit_library, by_family=True, unit_filter=None, *, context
         if entry not in bucket:
             bucket.append(entry)
     return groups
-
-
-def get_ordered_unit_groups(unit_library, *, context=None):
-    """Returns unit families in the canonical production category order."""
-    groups = get_grouped_units(unit_library, context=context)
-    return tuple(groups[group] for group in UNIT_GROUPS)
 
 
 def province_for_order(context, province_id):

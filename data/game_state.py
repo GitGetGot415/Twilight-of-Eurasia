@@ -22,7 +22,6 @@ class WorldState:
     runtime_rules: RuntimeRules = field(default_factory=RuntimeRules)
     factions: dict = field(default_factory=dict)
     faction_membership: dict = field(default_factory=dict)
-    factions_initialized: bool = False
     diplomacy_revision: int = 0
     script_variables: list = field(default_factory=list)
     global_rules: list = field(default_factory=list)
@@ -41,10 +40,6 @@ class WorldState:
     def __setattr__(self, name, value):
         if name == "nation_data":
             value = WorldNations(self, value)
-            if "nation_data" in self.__dict__:
-                object.__setattr__(self, "factions", {})
-                object.__setattr__(self, "faction_membership", {})
-                object.__setattr__(self, "factions_initialized", False)
         object.__setattr__(self, name, value)
 
     def __copy__(self):

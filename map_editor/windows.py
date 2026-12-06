@@ -20,7 +20,7 @@ from data.io import starting_defaults
 from map_editor.choice_box import ChoiceBox
 from map_editor.diplomacy import DiplomacyWindow  # noqa: F401
 from map_editor.world import DELETE, encode_image
-from map_logic import focus_trees, scenario_options, scenario_rules
+from map_logic import focus_trees, scenario_options
 from map_logic.ai import scripted_events
 from map_logic.diplomacy import global_rules
 
@@ -196,13 +196,13 @@ class RuleFields:
             else:
                 choices = {
                     "technology": sorted(world.tech_tree),
-                    "operator": list(scenario_rules.COMPARISON_OPERATORS),
+                    "operator": list(scenario_options.COMPARISON_OPERATORS),
                     "country": countries, "source_country": countries,
                     "unit_type": sorted(world.unit_library),
                     "building": world.building_names,
                     "resource": list(c.ECON_RESOURCE_KEYS),
                     "variable": [v["name"] for v in world.meta.get("script_variables", [])],
-                    "operation": list(scenario_rules.VARIABLE_MATH_OPERATORS),
+                    "operation": list(scenario_options.VARIABLE_MATH_OPERATORS),
                     "request": list(scenario_options.DIPLOMATIC_ACTIONS),
                 }.get(field)
                 if choices is None:
@@ -962,7 +962,7 @@ class ConditionDialog(Dialog):
             self.variable.grid(row=row, column=1, sticky="ew", pady=2)
             row += 1
             record = next((v for v in self.variables if v["name"] == condition.get("variable")), None)
-            operators = list(scenario_rules.variable_operators(record or {"type": "int"}))
+            operators = list(scenario_options.variable_operators(record or {"type": "int"}))
             hint = "Value"
         else:
             operators, hint = CONDITION_FIELDS.get(definition.field, (["=="], "Value"))
@@ -1055,7 +1055,7 @@ class ActionDialog(Dialog):
                                                              values=[v["name"] for v in self.variables]))
             self.target.set(action.get("target", ""))
             self.unit_type = self._row("Operation", ChoiceBox(frame,
-                                                                 values=scenario_rules.VARIABLE_MATH_OPERATORS))
+                                                                 values=scenario_options.VARIABLE_MATH_OPERATORS))
             self.unit_type.set(action.get("unit_type", "Set"))
             self.message = self._row("Value", ttk.Entry(frame))
         elif field in ("target", "territory", "unit"):

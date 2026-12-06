@@ -24,14 +24,14 @@ DAYS_PER_MONTH = 30
 NEW_COUNTRY_FIELDS = {
     "manpower": 0, "construction": [], "production": [], "stockpile": {}, "deployments": [],
     "leader_name": "", "leader_title": "",
-    "flag_data": "DEFAULT", "portrait_data": "DEFAULT", "at_war_with": [], "faction": "",
-    "is_faction_leader": False, "puppets": [], "master": "", "armies": [], "temp_modifiers": {},
+    "flag_data": "DEFAULT", "portrait_data": "DEFAULT", "at_war_with": [],
+    "puppets": [], "master": "", "armies": [], "temp_modifiers": {},
     "requests": [], "peace_conferences": [], "wargoals": {}, "inbox": [], "relations": {},
     "war_durations": {}, "scripted_events": [], "focus_tree": {}, "military_access": [], "guarantees": [],
 }
 RECOMMENDATION_RANKS = ("major", "minor")
 IMAGE_FILES = [("Images", "*.png *.jpg *.jpeg *.bmp *.gif"), ("All files", "*.*")]
-RESERVED_COUNTRY_IDS = {"GLOBAL_EVENTS", "FACTION_WAR_MAPS", "WAR_PRE_MAPS", *c.UNPLAYABLE_NATIONS}
+RESERVED_COUNTRY_IDS = {"GLOBAL_EVENTS", "WAR_PRE_MAPS", *c.UNPLAYABLE_NATIONS}
 
 
 def _hex(color):

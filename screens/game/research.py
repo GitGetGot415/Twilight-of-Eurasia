@@ -15,7 +15,7 @@ from ui.background_styles import RESEARCH_PANEL_STYLES
 from ui.widgets.text_utils import fit_text, wrap_text
 from ui.dialogs.list_select_screen import ListSelectScreen
 from ui.navigation.modal_screen import ModalScreen
-from ui.navigation.screen_runner import _run_pygame_sub_screen
+from ui.navigation.screen_runner import run_screen
 from ui import dialogs
 from map_logic.system32.research_processor import select_research
 
@@ -679,11 +679,8 @@ class Research_Screen(DockedPanelScreen):
             raw_btn_w, raw_btn_h = research_display.button_dimensions(presentation["button_size"])
             icon_name = tech.get("level_icons", {}).get(str(lvl), entity_name)
 
-            # Style adjustments follow the central node settings. Icons scale independently.
-            button_scale = symbol_loader.get_research_button_scale()
-            width_scale, height_scale = symbol_loader.get_research_button_scale_overrides(icon_name, country=self.subject)
-            btn_w = max(1, int(raw_btn_w * button_scale * width_scale))
-            btn_h = max(1, int(raw_btn_h * button_scale * height_scale))
+            btn_w = max(1, int(raw_btn_w))
+            btn_h = max(1, int(raw_btn_h))
             x_offset = btn_w // 2
 
             base_x = self.year_to_x(year, include_scroll=False) - x_offset
@@ -708,10 +705,10 @@ class Research_Screen(DockedPanelScreen):
             btn_color = STATUS_COLORS[status]
 
             icon_scale = presentation["icon_scale"]
-            # Use the resolved image's style, including country variants and Classic fallbacks.
-            icon_scale *= symbol_loader.get_research_scale(icon_name, country=self.subject)
+            # Use the resolved image's research scale.
+            icon_scale *= symbol_loader.get_research_scale(icon_name)
 
-            icon = symbol_loader.get_symbol(icon_name, icon_scale, country=self.subject)
+            icon = symbol_loader.get_symbol(icon_name, icon_scale)
             
             node_info = {
                 "tech_key": tech_key,
@@ -753,7 +750,7 @@ class Research_Screen(DockedPanelScreen):
             return
         self.cancel_active_drags()
         self.details_screen = ResearchDetailsScreen(self, node_info)
-        _run_pygame_sub_screen(self.map_screen, self.details_screen, on_done=self._details_closed)
+        run_screen(self.details_screen, self._details_closed, self.map_screen)
 
     def _details_closed(self):
         self.details_screen = None

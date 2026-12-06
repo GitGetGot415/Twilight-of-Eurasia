@@ -6,7 +6,6 @@ from collections import deque
 
 import data.constants as c
 from data import queries
-from data.queries import equipment
 from map_logic.territory import ownership
 from map_logic.diplomacy import war_actions
 
@@ -97,7 +96,7 @@ def process_unit_maintenance_orders(context, order_types=None):
                         stockpile[target_type] -= 1
                         _return_to_stockpile(country, unit, unit_library, manpower=False)
                         unit["type"] = target_type
-                        queries.apply_library_stats(unit, unit_library, world_state.nation_data)
+                        queries.apply_library_stats(unit, unit_library)
                     unit["order"] = {"type": "MOVE", "path": []}
 
             units_to_keep.append(unit)

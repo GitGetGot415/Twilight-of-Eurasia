@@ -38,7 +38,7 @@ class _UnitRenderIndex:
     """
 
     def __init__(self, world, view_filter=queries.DEFAULT_UNIT_VIEW_FILTER,
-                 player_country=None, viewing_ai_moves=False):
+                 player_country=None):
         # Unit types in training, by the province they will deploy in.
         deploying = {}
         for country in world.nation_data.values():
@@ -80,7 +80,7 @@ class _UnitRenderIndex:
         # their orders every frame.
         self.order_records = tuple(
             (unit, province) for unit, province in view_records
-            if player_country is None or queries.can_view_unit_orders(unit, player_country, viewing_ai_moves))
+            if player_country is None or queries.can_view_unit_orders(unit, player_country))
         self.player_country = player_country
         self._organized_unit_object_ids = None
         self.live_by_object_id = {
@@ -117,25 +117,6 @@ class _UnitRenderIndex:
             return ()
 
         cam = map_screen.camera
-        # Lightweight map doubles used by editor/tests may only expose zoom
-        # and tilt.  Keep their established per-province path; real Map
-        # instances always provide camera.pos and take the vectorized route.
-        if not hasattr(cam, "pos"):
-            candidates = []
-            for province in self.occupied_provinces:
-                offsets = ([0, -map_screen.world.map_w, map_screen.world.map_w]
-                           if map_screen.world.loop_map and map_screen.world.map_w else [0])
-                positions = [queries.world_to_screen(
-                    province["center"], map_screen, offset)
-                    for offset in offsets]
-                sx, sy = positions[0]
-                sx, sy = int(sx), int(sy)
-                if any(-CULL_MARGIN < int(copy_sx) < surface.get_width() + CULL_MARGIN
-                       and -CULL_MARGIN < int(copy_sy) < surface.get_height() + CULL_MARGIN
-                       for copy_sx, copy_sy in positions):
-                    candidates.append((province, float(sx), float(sy)))
-            return tuple(candidates)
-
         centers = self.centers
         screen_x = (centers[:, 0] - cam.pos.x) * cam.zoom
         screen_y = ((centers[:, 1] - cam.pos.y) * cam.zoom
@@ -170,23 +151,14 @@ class _UnitRenderIndex:
 
 def _unit_render_index(map_screen):
     """Return the unit index for the current presentation revision."""
-    revision = map_screen._presentation_cache_revision
-    # Compatibility for render tools and test doubles predating view filters.
     view_filter = map_screen.unit_view_filter
     player_country = map_screen.session.player_country
-    viewing_ai_moves = map_screen.session.viewing_ai_moves
-    # A real Map owns explicit invalidation boundaries.  Small test/editor
-    # doubles do not, so rebuild for them and reflect direct list mutations
-    # rather than retaining stale unit references.
-    if revision is None:
-        return _UnitRenderIndex(map_screen.world, view_filter, player_country, viewing_ai_moves)
-
     cached = map_screen._unit_render_index_cache
-    cache_key = (revision, view_filter, player_country, viewing_ai_moves)
+    cache_key = (map_screen._presentation_cache_revision, view_filter, player_country)
     if cached is not None and cached[0] == cache_key:
         return cached[1]
 
-    index = _UnitRenderIndex(map_screen.world, view_filter, player_country, viewing_ai_moves)
+    index = _UnitRenderIndex(map_screen.world, view_filter, player_country)
     map_screen._unit_render_index_cache = (cache_key, index)
     return index
 
@@ -263,26 +235,15 @@ def _combat_information_available(map_screen, province_id):
     return visible is None or province_id in visible
 
 
-def strategic_detail_markers_are_visible(map_screen):
-    """Whether unit-level strategic markers belong at the current zoom."""
-    # Lightweight query/render doubles without a camera retain the ordinary
-    # detailed presentation.  A live strategic map instead replaces combat
-    # and movement detail with formation markers once it reaches army-group
-    # zoom.
-    return (map_screen.camera is None
-            or not uses_compact_army_icons(map_screen))
-
-
 def combat_bubbles_are_visible(map_screen):
-    """Whether combat bubbles belong in the current unit-overlay detail level."""
-    return strategic_detail_markers_are_visible(map_screen)
+    """Whether combat bubbles belong at the current zoom. At army-group zoom
+    formation markers replace combat and movement detail."""
+    return not uses_compact_army_icons(map_screen)
 
 
 def _combat_records_for_unit_view(map_screen, records):
     """Project cached full-battle forecasts onto identifiable filtered units."""
     index = _unit_render_index(map_screen)
-    # Optional only for older render tools/test doubles. Live maps own this
-    # presentation cache and invalidate its unit index at state boundaries.
     cached = map_screen._combat_unit_view_cache
     if cached is not None and cached[0] is records and cached[1] is index:
         return cached[2]
@@ -306,19 +267,13 @@ def combat_bubble_records(map_screen):
     # A combat forecast can simulate up to 100 volleys for every visible
     # clash.  It is presentation data between state changes, not animation
     # work: Map.invalidate_map_presentation_cache() advances this revision at
-    # every local-order, fog, map-layer, snapshot and hour boundary.  Small
-    # isolated render doubles intentionally have no revision and keep the
-    # straightforward uncached behaviour those callers expect.
-    revision = map_screen._presentation_cache_revision
-    cache_key = None
-    if revision is not None:
-        cache_key = (revision, map_screen.session.player_country,
-                     id(map_screen.visible_provinces),
-                     id(map_screen.partial_visible_provinces),
-                     c.BATTLE_DISPLAY_MODE)
-        cached = map_screen._combat_bubble_records_cache
-        if cached is not None and cached[0] == cache_key:
-            return _combat_records_for_unit_view(map_screen, cached[1])
+    # every local-order, fog, map-layer, snapshot and hour boundary.
+    cache_key = (map_screen._presentation_cache_revision, map_screen.session.player_country,
+                 id(map_screen.visible_provinces),
+                 id(map_screen.partial_visible_provinces))
+    cached = map_screen._combat_bubble_records_cache
+    if cached is not None and cached[0] == cache_key:
+        return _combat_records_for_unit_view(map_screen, cached[1])
 
     player = map_screen.session.player_country
     records = []
@@ -329,7 +284,6 @@ def combat_bubble_records(map_screen):
         if not _combat_is_visible(map_screen, [province["id"]]):
             continue
         battle = prediction["battle"]
-        current_unit_ids = {id(unit) for unit in province.get("units", [])}
         battle_unit_ids = {id(unit) for side in battle.sides for unit in side.front + side.reserve}
         actual_battle = not prediction["potential"]
         combat_estimate = combat_forecast.simulate_battle(battle, nation_data)
@@ -365,18 +319,10 @@ def combat_bubble_records(map_screen):
             "estimated_days": combat_estimate["days"],
             "information_available": information_available,
             "unit_ids": battle_unit_ids,
-            # In compact mode the ships of a sea battle are hidden under its
-            # bubble. A land battle's bubble sits on the border, covering
-            # neither side, so its units always stay visible.
-            "hidden_unit_ids": (
-                battle_unit_ids & current_unit_ids
-                if actual_battle and direction is None and c.BATTLE_DISPLAY_MODE == "COMPACT"
-                else set()),
             "orders_province_id": province["id"],
         })
 
-    if cache_key is not None:
-        map_screen._combat_bubble_records_cache = (cache_key, records)
+    map_screen._combat_bubble_records_cache = (cache_key, records)
     return _combat_records_for_unit_view(map_screen, records)
 
 
@@ -551,8 +497,7 @@ def combat_bubble_at_screen_pos(map_screen, screen_pos):
     zoom and tilt transforms used for drawing.  In particular, transparent
     corners of the source PNG are not clickable.
     """
-    if (map_screen.session.viewing_ai_moves
-            or map_screen.session.selection_mode
+    if (map_screen.session.selection_mode
             or getattr(map_screen, "construction_overlay", None)
             or not combat_bubbles_are_visible(map_screen)):
         return None
@@ -762,18 +707,14 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
 
     # --- Render Combat Prediction Bubbles ---
     combat_records = combat_bubble_records(map_screen)
-    combat_unit_ids = {unit_id for record in combat_records
-                       for unit_id in record.get("hidden_unit_ids", set())}
     unit_index = _unit_render_index(map_screen)
-    army_groups = compact_army_groups(map_screen, combat_unit_ids)
+    army_groups = compact_army_groups(map_screen)
     organized_unit_object_ids = unit_index.organized_unit_object_ids(map_screen)
-    area_groups = compact_area_unit_groups(
-        map_screen, combat_unit_ids, organized_unit_object_ids)
+    area_groups = compact_area_unit_groups(map_screen, organized_unit_object_ids)
     desired_groups = [*army_groups, *area_groups]
     _space_compact_groups(desired_groups)
     compact_groups, transition_units, compact_unit_object_ids = army_group_presentation(
-        map_screen, desired_groups, combat_unit_ids)
-    strategic_unit_alphas = strategic_unit_fade_alphas(map_screen)
+        map_screen, desired_groups)
     # This is transient render state, consumed by map_renderer when it draws
     # movement arrows later in the same frame; it is never part of a save.
     map_screen.compact_army_unit_object_ids = compact_unit_object_ids
@@ -829,24 +770,15 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                 # separate layers.
                 visible_units = [unit for unit in queries.filter_visible_units(
                     unit_index.view_units_by_province.get(id(province), ()), map_screen.session.player_country,
-                    province, map_screen.world.nation_data)
-                    if id(unit) not in combat_unit_ids]
+                    province, map_screen.world.nation_data)]
                 display_units = [unit for unit in visible_units
                                  if id(unit) not in compact_unit_object_ids]
-                units_by_alpha = {}
                 order_editor = getattr(map_screen, "army_order_editor", None)
                 editor_alpha = getattr(order_editor, "unit_box_alpha", 255)
-                for unit in display_units:
-                    alpha = min(strategic_unit_alphas.get(id(unit), 255),
-                                editor_alpha)
-                    if alpha > 0:
-                        units_by_alpha.setdefault(alpha, []).append(unit)
-                for alpha, alpha_units in units_by_alpha.items():
+                if display_units and editor_alpha > 0:
                     draw_unit_icon(map_screen, surface, sx, sy, province,
-                                   is_partial, units=alpha_units,
-                                   units_are_visible=True, alpha=alpha)
-                status_units = [unit for unit in display_units
-                                if strategic_unit_alphas.get(id(unit), 255) == 255]
+                                   is_partial, units=display_units,
+                                   units_are_visible=True, alpha=editor_alpha)
 
                 if not is_partial and id(province) in unit_index.training_province_object_ids:
                     training_sym = status_icon(map_screen, ICON_TRAINING)
@@ -855,14 +787,14 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                         surface.blit(training_sym, rect)
 
                 # --- Disband Indicator ---
-                if not is_partial and any(u.get("order", {}).get("type") == "DISBAND" for u in status_units):
+                if not is_partial and any(u.get("order", {}).get("type") == "DISBAND" for u in display_units):
                     disband_sym = status_icon(map_screen, ICON_DISBANDING)
                     if disband_sym:
                         rect = disband_sym.get_rect(center=(sx, sy))
                         surface.blit(disband_sym, rect)
 
                 # --- Upgrade Indicator ---
-                if not is_partial and any(u.get("order", {}).get("type") == "UPGRADE" for u in status_units):
+                if not is_partial and any(u.get("order", {}).get("type") == "UPGRADE" for u in display_units):
                     upgrade_sym = status_icon(map_screen, ICON_UPGRADING)
                     if upgrade_sym:
                         rect = upgrade_sym.get_rect(center=(sx, sy))
@@ -946,22 +878,6 @@ def uses_compact_army_icons(map_screen):
     return map_screen.camera.zoom <= ARMY_GROUP_ICON_MAX_ZOOM
 
 
-def strategic_unit_fade_alphas(map_screen):
-    """Clear legacy strategic-fade state and leave unit opacity unchanged.
-
-    Strategic zoom now represents every fully visible non-combat unit with an
-    army or area marker, rather than fading unorganized and foreign units out.
-    The marker presentation owns its own short compression animation, so this
-    compatibility helper intentionally returns no per-unit opacity overrides.
-    """
-    states = map_screen.strategic_unit_fade_states
-    if states is None:
-        states = {}
-        map_screen.strategic_unit_fade_states = states
-    states.clear()
-    return {}
-
-
 def _cache_box(key, build):
     box = UNIT_BOXES.get(key)
     if box is None:
@@ -983,8 +899,8 @@ _BOX_TEMPLATES = {}
 _BOX_TEMPLATE_CACHE_LIMIT = 500
 
 
-def _get_box_template(symbol_name, border_color, owner=None):
-    key = (symbol_name, tuple(border_color), c.UNIT_ART_STYLE, owner)
+def _get_box_template(symbol_name, border_color):
+    key = (symbol_name, tuple(border_color))
     cached = _BOX_TEMPLATES.get(key)
     if cached is not None:
         return cached
@@ -995,7 +911,7 @@ def _get_box_template(symbol_name, border_color, owner=None):
 
     box_surf.fill(UNIT_BOX_BG_COLOR)
     pygame.draw.rect(box_surf, border_color, box_surf.get_rect(), 4)
-    symbol = (symbol_loader.get_symbol(symbol_name, 2.5, color=border_color, country=owner)
+    symbol = (symbol_loader.get_symbol(symbol_name, 2.5, color=border_color)
               if symbol_name else None)
 
     text_x = 10
@@ -1017,17 +933,16 @@ def _get_box_template(symbol_name, border_color, owner=None):
     return result
 
 
-def unit_box(symbol_name, border_color, count, size, owner=None):
+def unit_box(symbol_name, border_color, count, size):
     """One nation's box: its color, the unit it leads with, and how many.
 
     Drawn at UNIT_BOX_WIDTH x UNIT_BOX_HEIGHT and supersampled down to `size`,
-    which is what keeps it crisp at any zoom. `owner` is the stack's nation id, so a style with nation-specific art
-    (see symbol_loader.py) draws the right one.
+    which is what keeps it crisp at any zoom.
     """
     def build():
         internal_h = UNIT_BOX_HEIGHT
         internal_w = UNIT_BOX_WIDTH
-        template, text_x = _get_box_template(symbol_name, border_color, owner)
+        template, text_x = _get_box_template(symbol_name, border_color)
         box_surf = template.copy()
         text_color = UNIT_BOX_TEXT_COLOR
         shadow_color = (0, 0, 0)
@@ -1057,8 +972,7 @@ def unit_box(symbol_name, border_color, count, size, owner=None):
         # Supersampling/Anti-aliasing final stretch down
         return pygame.transform.smoothscale(box_surf, size)
 
-    return _cache_box((symbol_name, tuple(border_color), count, size,
-                       c.UNIT_ART_STYLE, owner), build)
+    return _cache_box((symbol_name, tuple(border_color), count, size), build)
 
 
 def unknown_box(size):
@@ -1128,14 +1042,13 @@ def army_emblem_surface(army, size):
         badge = symbol_loader.get_custom_army_symbol(custom_symbol, size, color)
     else:
         key = f"{c.ARMY_SYMBOL_KEY_PREFIX}{army['symbol']}"
-        native_size = symbol_loader.get_native_size(key, style="classic")
+        native_size = symbol_loader.get_native_size(key)
         if not native_size:
             return None
         zoom = (size * 2) / max(native_size)
         badge = symbol_loader.get_symbol(
             key, zoom,
-            color=tuple(army.get("symbol_color", c.DEFAULT_ARMY_SYMBOL_COLOR)),
-            style="classic")
+            color=tuple(army.get("symbol_color", c.DEFAULT_ARMY_SYMBOL_COLOR)))
     if not badge:
         return None
     rotation = queries.normalize_army_symbol_rotation(army.get("symbol_rotation"))
@@ -1164,7 +1077,7 @@ def unit_symbol_name(unit):
     return unit_type
 
 
-def compact_army_group_icon(army, best_unit, owner_color, owner, size, count,
+def compact_army_group_icon(army, best_unit, owner_color, size, count,
                             zoom=ARMY_GROUP_ICON_MAX_ZOOM):
     """Return a larger circular formation marker with its icon and count."""
     if isinstance(size, tuple):
@@ -1184,7 +1097,7 @@ def compact_army_group_icon(army, best_unit, owner_color, owner, size, count,
             tuple(army.get("symbol_color") or ()), army.get("symbol_rotation"),
             army.get("symbol_flipped"))
     key = ("compact-group", army_signature, unit_symbol_name(best_unit),
-           tuple(owner_color), owner, count, diameter, c.UNIT_ART_STYLE)
+           tuple(owner_color), count, diameter)
 
     def build():
         marker = pygame.Surface((diameter, diameter), pygame.SRCALPHA)
@@ -1199,7 +1112,7 @@ def compact_army_group_icon(army, best_unit, owner_color, owner, size, count,
         formation_icon = army_emblem_surface(army, max(8, round(diameter * 0.58)))
         if formation_icon is None and not has_authored_emblem:
             formation_icon = symbol_loader.get_symbol(
-                unit_symbol_name(best_unit), 2.5, color=owner_color, country=owner)
+                unit_symbol_name(best_unit), 2.5, color=owner_color)
         if formation_icon:
             max_icon_size = max(1, round(diameter * 0.46))
             if (formation_icon.get_width() > max_icon_size
@@ -1242,13 +1155,12 @@ def _army_average_center(records, map_screen):
         map_screen.world.map_w)
 
 
-def compact_army_groups(map_screen, combat_unit_ids):
+def compact_army_groups(map_screen):
     """Build separate domain markers for each local army.
 
     A marker requires every live member to be resolved, then represents only
-    members matching the current view. Those divisions remain in their normal
-    per-province view while any is in a combat bubble; selecting all matching
-    members expands the marker immediately.
+    members matching the current view. Selecting all matching members expands
+    the marker immediately.
     """
     if not uses_compact_army_icons(map_screen):
         return []
@@ -1280,8 +1192,6 @@ def compact_army_groups(map_screen, combat_unit_ids):
                    if id(unit) in unit_index.view_unit_object_ids]
         if not records:
             continue
-        if any(id(unit) in combat_unit_ids for unit, _province in records):
-            continue
         # A partial selection remains visible and controllable, but it must
         # not displace the marker. Its center and fallback art describe all
         # matching members; only unselected ones are hidden by the marker.
@@ -1294,7 +1204,7 @@ def compact_army_groups(map_screen, combat_unit_ids):
             if not best_unit:
                 continue
             owner_color = map_screen.nation_colors.get(player_country, (200, 200, 200))
-            icon = compact_army_group_icon(army, best_unit, owner_color, player_country,
+            icon = compact_army_group_icon(army, best_unit, owner_color,
                                            box_size, len(units), zoom=map_screen.camera.zoom)
             groups.append({"army": army, "units": units,
                            "presentation_id": (army["id"] if stack_key == ("LAND", None)
@@ -1348,7 +1258,7 @@ def _nearby_area_clusters(records, map_screen):
     return [cluster["records"] for cluster in clusters]
 
 
-def compact_area_unit_groups(map_screen, combat_unit_ids, organized_unit_object_ids):
+def compact_area_unit_groups(map_screen, organized_unit_object_ids):
     """Build fog-safe strategic markers for ungrouped and foreign units.
 
     Persistent armies retain their existing average-position markers.  Units
@@ -1375,7 +1285,7 @@ def compact_area_unit_groups(map_screen, combat_unit_ids, organized_unit_object_
         for unit in queries.filter_visible_units(
                 unit_index.view_units_by_province.get(id(province), ()), player_country, province,
                 map_screen.world.nation_data):
-            if id(unit) in combat_unit_ids or id(unit) in organized_unit_object_ids:
+            if id(unit) in organized_unit_object_ids:
                 continue
             owner = unit.get("owner")
             if not isinstance(owner, str):
@@ -1394,7 +1304,7 @@ def compact_area_unit_groups(map_screen, combat_unit_ids, organized_unit_object_
             if not best_unit:
                 continue
             owner_color = map_screen.nation_colors.get(owner, (200, 200, 200))
-            icon = compact_army_group_icon(None, best_unit, owner_color, owner,
+            icon = compact_army_group_icon(None, best_unit, owner_color,
                                            box_size, len(units), zoom=map_screen.camera.zoom)
             anchor_province = cluster_records[0][1]
             anchor_id = anchor_province.get("id", anchor_province["center"])
@@ -1438,28 +1348,16 @@ def _compact_group_presentation_id(group):
     return army.get("id") if army else None
 
 
-def army_group_presentation(map_screen, desired_groups, combat_unit_ids):
+def army_group_presentation(map_screen, desired_groups):
     """Animate army markers into and out of the expanded unit presentation."""
     states = map_screen.army_group_transition_states
     if states is None:
         states = {}
         map_screen.army_group_transition_states = states
-    viewer = (map_screen.session.player_country, map_screen.session.viewing_ai_moves)
+    viewer = map_screen.session.player_country
     if getattr(map_screen, "_army_group_viewer", viewer) != viewer:
         states.clear()
     map_screen._army_group_viewer = viewer
-    if not c.ARMY_GROUP_ANIMATIONS:
-        # The setting is allowed to change while a marker is moving. Drop any
-        # in-flight state so it cannot resume later, then publish exactly the
-        # groups requested for this frame with no transitional unit displays.
-        states.clear()
-        suppressed_unit_ids = {
-            id(unit)
-            for group in desired_groups
-            for unit in group["units"]
-        }
-        return list(desired_groups), [], suppressed_unit_ids
-
     now = pygame.time.get_ticks() / 1000.0
     unit_index = _unit_render_index(map_screen)
     live_records = unit_index.live_by_object_id
@@ -1572,7 +1470,7 @@ def army_group_presentation(map_screen, desired_groups, combat_unit_ids):
         records = [live_records[unit_id] for unit_id in state["unit_ids"]
                    if unit_id in live_records and unit_id not in desired_unit_ids
                    and unit_index.stack_keys[unit_id] == state["stack_key"]]
-        if not records or any(id(unit) in combat_unit_ids for unit, _province in records):
+        if not records:
             del states[army_id]
             continue
         if state["phase"] != "expand":
@@ -1775,7 +1673,7 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
         owner_color = map_screen.nation_colors.get(owner, (200, 200, 200))
 
         final_surf = unit_box(unit_symbol_name(best_unit), owner_color, unit_count,
-                              (scaled_w, scaled_h), owner=owner)
+                              (scaled_w, scaled_h))
         rect = final_surf.get_rect(center=(sx, int(current_sy)))
         if alpha < 255:
             icon_surface = pygame.Surface(final_surf.get_size(), pygame.SRCALPHA)

@@ -200,14 +200,12 @@ class UnitCommandControls:
 
         Every order-issuing method needs this check, not just the buttons that call it.
         """
-        # Lightweight UI test doubles omit optional mode/controller hooks.
         map_ref = self.map_screen
         if self.read_only:
             return True
         if unit.get("owner") != map_ref.session.player_country:
             return True
-        can_command = getattr(map_ref, "can_select_map_units", None)
-        return bool(can_command and not can_command())
+        return not map_ref.can_select_map_units()
 
     def _command_blocked(self, unit):
         """Like _command_blocked_silent, but also surfaces feedback to the player."""
@@ -460,11 +458,8 @@ class UnitCommandControls:
         # Exclude Orders turns a map-pan binding into main-map-only panning,
         # leaving that button free for the normal Orders move gesture.
         pan_buttons = map_input.mouse_buttons_for_map_panning(in_orders=True)
-        # ``camera`` is optional only for lightweight Orders test doubles;
-        # every playable map supplies it.
         camera = self.map_screen.camera
-        if (camera is not None
-                and not (event.type == pygame.MOUSEWHEEL and on_ui)):
+        if not (event.type == pygame.MOUSEWHEEL and on_ui):
             camera.handle_input(event, self.map_screen, on_ui, pan_buttons=pan_buttons)
             if (event.type == pygame.MOUSEBUTTONUP
                     and camera.finish_pan_drag(event.button)

@@ -64,8 +64,7 @@ class CountryIndustryPanel(DockedPanelScreen):
 
     def apply_industry_action(self, action, *args, feedback=None):
         session = self.map_screen.session
-        if (not self.can_edit() or session.world_busy or session.viewing_ai_moves
-                or session.ai_is_thinking or session.is_refreshing or session.is_saving):
+        if not self.can_edit() or session.world_busy or session.is_saving:
             return False
         try:
             action(self.map_screen, self.country_id, *args)

@@ -11,13 +11,6 @@ _LAND_CACHE = None
 _REGION_CACHE = {}
 
 
-def clear():
-    """Discard cached province-border surfaces."""
-    global _LAND_CACHE
-    _LAND_CACHE = None
-    _REGION_CACHE.clear()
-
-
 def _land_surface(map_screen):
     """Cached 32-bit surface: 0 on water/void, slot+1 on each land province."""
     global _LAND_CACHE

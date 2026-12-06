@@ -5,7 +5,7 @@ import numpy as np
 import data.constants as c
 from data import queries
 from map_logic.diplomacy import faction_records
-from ui.rendering import province_borders, province_pixels
+from ui.rendering import province_pixels
 from ui.rendering.map_utils import core_color, state_color
 
 FOG_OF_WAR_ALPHA = 160 # How dark unseen provinces get (0-255)
@@ -208,31 +208,13 @@ def _cached_shading_levels(layout, layout_key):
     return entry[1]
 
 
-def invalidate_map_surface_cache(map_screen, *attrs):
-    """Invalidate incrementally painted layers, or force a complete rebuild.
+def invalidate_map_surface_cache(map_screen, attr):
+    """Invalidate an incrementally painted layer.
 
-    Incremental editor/capture painting mutates a cached surface's pixels, so
-    input comparison alone cannot certify that surface on its next refresh.
-    With no attrs this also drops geometry shading and the id map's pixel
-    index for the manual Refresh Maps action, including externally edited map
-    assets.
+    Capture painting mutates a cached surface's pixels, so input comparison
+    alone cannot certify that surface on its next refresh.
     """
-    global _FILLED
-    # Optional for editor/test screens that have not rendered a layer yet.
-    cache = map_screen._map_surface_cache
-    if cache is not None:
-        if attrs:
-            for attr in attrs:
-                cache.pop(attr, None)
-        else:
-            cache.clear()
-    if not attrs or "fog_map" in attrs:
-        map_screen._fog_surface_cache = None
-    if not attrs:
-        _LEVEL_CACHE.clear()
-        _FILLED = None
-        province_pixels.clear()
-        province_borders.clear()
+    map_screen._map_surface_cache.pop(attr, None)
 
 
 def _map_surface_inputs(map_screen, get_owner_and_color):
@@ -396,11 +378,8 @@ def _refresh_mode(map_screen, label, attr, mode, get_data):
     """
     timer = pygame.time.get_ticks()
     inputs = _map_surface_inputs(map_screen, get_data)
-    # Screen-local, bounded to one surface per mode. Lightweight screen doubles
-    # and callers outside Map.__init__ can initialize this cache on first use.
+    # Screen-local, bounded to one surface per mode.
     cache = map_screen._map_surface_cache
-    if cache is None:
-        cache = map_screen._map_surface_cache = {}
     cached = cache.get(attr)
     surface = None
     if (cached is not None and cached[0] is map_screen.id_map
@@ -422,8 +401,6 @@ def refresh_terrain_map(map_screen):
     inputs = tuple((color_key, data.get("terrain", "plains"))
                    for color_key, data in map_screen.world.map_data.items())
     cache = map_screen._map_surface_cache
-    if cache is None:
-        cache = map_screen._map_surface_cache = {}
     cached = cache.get("terrain_map")
     if (cached is not None and cached[0] is map_screen.id_map
             and cached[1] == inputs and getattr(map_screen, "terrain_map", None) is cached[2]):
@@ -461,7 +438,7 @@ RELATIONS_VIEWPOINT_COLOR = (0, 0, 255)
 def _hovered_relations_viewpoint(map_screen):
     province = map_screen._relations_hovered_province
     if (map_screen.map_mode == "RELATIONS" and not map_screen.session.selection_mode
-            and not map_screen.session.viewing_ai_moves and province and not queries.is_water_province(province)):
+            and province and not queries.is_water_province(province)):
         owner = province.get("owner")
         if owner in map_screen.world.nation_data and owner not in c.UNPLAYABLE_NATIONS and owner not in c.UNOWNED_LAND_OWNERS:
             return owner
@@ -591,42 +568,6 @@ def refresh_faction_territories_map(map_screen):
 BYSTANDER_COLOR = (100, 100, 100)
 
 
-def build_ownership_preview_map(map_screen, colors, transfers, baseline=None):
-    """Build a political preview from projected transfers and owner colors."""
-
-    def get_data(data):
-        prov_id = int(data["id"])
-        owner = transfers.get(prov_id)
-        if owner is None and baseline is not None:
-            owner = baseline.get(prov_id)
-        if owner is None:
-            owner = data.get("owner", "Unclaimed")
-
-        if owner in colors:
-            return owner, colors[owner]
-        if owner in c.UNOWNED_LAND_OWNERS:
-            return owner, UNOWNED_COLOR
-        return owner, BYSTANDER_COLOR
-
-    return _build_map_surface(map_screen, get_data)
-
-
-def draw_ownership_preview_map(surface, map_screen, preview, *, show_names=True):
-    """Draw a political preview with the live map camera and restore the map."""
-    previous_layer = map_screen.base_layer
-    previous_map = map_screen.active_map
-    previous_names = map_screen.show_country_names
-    try:
-        map_screen.base_layer = "POLITICAL"
-        map_screen.active_map = preview
-        map_screen.show_country_names = show_names and previous_names
-        map_screen.draw_clean_map_background(surface)
-    finally:
-        map_screen.base_layer = previous_layer
-        map_screen.active_map = previous_map
-        map_screen.show_country_names = previous_names
-
-
 def refresh_fog_map(map_screen):
     """Builds a semi-transparent fog surface to darken unseen provinces."""
     timer = pygame.time.get_ticks()
@@ -673,7 +614,6 @@ def refresh_fog_map(map_screen):
         inputs.append((color_key, alpha))
 
     inputs = tuple(inputs)
-    # Optional for lightweight screen doubles; Map owns the live cache.
     cached = map_screen._fog_surface_cache
     if cached is not None and cached[0] is map_screen.id_map and cached[1] == inputs:
         map_screen.fog_map = cached[2]

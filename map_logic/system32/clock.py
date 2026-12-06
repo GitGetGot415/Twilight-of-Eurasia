@@ -62,7 +62,7 @@ def update_clock(context):
         # starts changing the units they read.
         return
     if (session_state.clock_paused or session_state.day_running or session_state.thread_error
-            or session_state.ai_is_thinking or session_state.is_saving or not can_run(context)):
+            or session_state.is_saving or not can_run(context)):
         return
     if now - session_state.hour_started_at < SECONDS_PER_HOUR[session_state.clock_speed] * 1000:
         return

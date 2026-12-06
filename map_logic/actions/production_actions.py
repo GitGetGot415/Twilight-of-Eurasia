@@ -213,7 +213,7 @@ def deploy_ready_units(context, country_id, items, counters):
             continue
         if not counters:
             counters.append(queries.build_active_unit_counters(world.map_data, context=context))
-        unit = queries.create_unit_dict(unit_type, country_id, library, world.nation_data)
+        unit = queries.create_unit_dict(unit_type, country_id, library)
         if requirements.get(unit_type):
             unit["equipment"] = item["equipment"]
         unit["custom_name"] = queries.generate_unit_custom_name(unit, counters[0], context=context)

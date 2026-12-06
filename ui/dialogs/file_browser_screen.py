@@ -344,7 +344,6 @@ class FileBrowserScreen(ModalScreen):
 
     `mode` is one of:
       "open_file"     -- pick a single file, on_confirm(full_path)
-      "open_files"    -- pick one or more files, on_confirm([full_path, ...])
       "select_folder" -- pick the highlighted or current folder, on_confirm(folder_path)
       "save_file"     -- choose a new or existing file, on_confirm(full_path)
       "save_folder"   -- name a new or existing save folder, on_confirm(folder_path)
@@ -398,12 +397,11 @@ class FileBrowserScreen(ModalScreen):
         self.confirm_label = confirm_label or ("Save" if mode.startswith("save_") else
                                                "Select Folder" if mode == "select_folder" else "Open")
 
-        # Picked files. They survive navigation in "open_files", so a multi-select can span folders.
+        # The picked file, at most one.
         self.selected = set()
         self.selected_folder = None
-        # The row the arrow keys move from and the row a Shift range starts at.
+        # The row the arrow keys move from.
         self.cursor = None
-        self.anchor = None
         self.show_hidden = False
         self.show_all_types = False
         self.type_menu_open = False
@@ -542,9 +540,8 @@ class FileBrowserScreen(ModalScreen):
         self.current_dir = path
         self.scroll.value = 0
         self.selected_folder = None
-        self.cursor = self.anchor = None
-        if self.mode != "open_files":
-            self.selected.clear()
+        self.cursor = None
+        self.selected.clear()
         self._load_entries()
         self._sync_path_field()
         self._sync_name_field()
@@ -615,7 +612,7 @@ class FileBrowserScreen(ModalScreen):
                 self.show_all_types = True  # A typed file always wins over the filter.
             self._navigate(os.path.dirname(path))
             self.selected.add(path)
-            self.cursor = self.anchor = path
+            self.cursor = path
             self._sync_name_field()
             if confirm:
                 self._confirm()
@@ -647,56 +644,29 @@ class FileBrowserScreen(ModalScreen):
         return None
 
     def _clear_current_selection(self):
-        """Clears this folder's highlight. A multi-select keeps its picks from other folders."""
         self.selected_folder = None
-        if self.mode == "open_files":
-            self.selected -= {self._full_path(e.name) for e in self.entries}
-        else:
-            self.selected.clear()
+        self.selected.clear()
 
-    def _select_index(self, index, ctrl=False, shift=False):
+    def _select_index(self, index):
         entry = self.entries[index]
         full = self._full_path(entry.name)
-        multi = self.mode == "open_files"
-        anchor_index = self._index_of(self.anchor)
-
-        if shift and multi and anchor_index is not None:
-            low, high = sorted((anchor_index, index))
-            picks = {self._full_path(e.name) for e in self.entries[low:high + 1] if e.kind == "file"}
-            if not ctrl:
-                self._clear_current_selection()
-            self.selected_folder = None
-            self.selected |= picks
-        elif entry.kind == "dir":
-            if not (ctrl and multi):
-                self._clear_current_selection()
+        self._clear_current_selection()
+        if entry.kind == "dir":
             self.selected_folder = full
-        elif ctrl and multi:
-            self.selected_folder = None
-            self.selected ^= {full}
         else:
-            self._clear_current_selection()
             self.selected.add(full)
-
-        if not (shift and multi and anchor_index is not None):
-            self.anchor = full
         self.cursor = full
         self._sync_name_field()
 
     def _row_click(self, entry):
         full = self._full_path(entry.name)
         now = pygame.time.get_ticks()
-        mods = pygame.key.get_mods()
-        ctrl, shift = bool(mods & pygame.KMOD_CTRL), bool(mods & pygame.KMOD_SHIFT)
         is_double = self._last_click[0] == full and now - self._last_click[1] <= self.DOUBLE_CLICK_MS
         self._last_click = (None, 0) if is_double else (full, now)
-
-        # A modified click only edits the selection, so quick Ctrl-clicks can
-        # build a multi-select without confirming it.
-        if is_double and not (ctrl or shift):
+        if is_double:
             self._activate(entry)
             return
-        self._select_index(self.entries.index(entry), ctrl, shift)
+        self._select_index(self.entries.index(entry))
         self.refresh_ui()
 
     def _activate(self, entry):
@@ -772,16 +742,11 @@ class FileBrowserScreen(ModalScreen):
             return bool(self.selected_folder) or self.current_dir != DRIVE_VIEW
         return bool(self.selected)
 
-    def _confirm_text(self):
-        if self.mode == "open_files" and self.selected:
-            return f"{self.confirm_label} ({len(self.selected)})"
-        return self.confirm_label
-
     def _update_confirm(self):
         """Open also works for a highlighted folder or a typed name, as in a native dialog."""
         if self.confirm_btn:
             self.confirm_btn.apply_state(enabled=self._has_valid_selection() or bool(self.name_field.text.strip()),
-                                         text=self._confirm_text(), color="green")
+                                         text=self.confirm_label, color="green")
 
     def _open_action(self):
         if self.mode.startswith("save_"):
@@ -829,8 +794,6 @@ class FileBrowserScreen(ModalScreen):
             return
         if self.mode == "select_folder":
             result = self.selected_folder or self.current_dir
-        elif self.mode == "open_files":
-            result = sorted(self.selected)
         else:
             result = next(iter(self.selected))
         self.on_confirm(result)
@@ -884,18 +847,18 @@ class FileBrowserScreen(ModalScreen):
         elif event.key == pygame.K_BACKSPACE:
             self._go_up()
         elif event.key in (pygame.K_UP, pygame.K_DOWN):
-            self._move_cursor(-1 if event.key == pygame.K_UP else 1, bool(mods & pygame.KMOD_SHIFT))
+            self._move_cursor(-1 if event.key == pygame.K_UP else 1)
         elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
             self._open_action()
         elif event.unicode.isprintable() and event.unicode and not mods & pygame.KMOD_CTRL:
             self._jump_to_typed(event.unicode)
 
-    def _move_cursor(self, delta, shift):
+    def _move_cursor(self, delta):
         if not self.entries:
             return
         index = self._index_of(self.cursor)
         index = 0 if index is None else max(0, min(len(self.entries) - 1, index + delta))
-        self._select_index(index, shift=shift)
+        self._select_index(index)
         self._scroll_to(index)
         self.refresh_ui()
 
@@ -1053,7 +1016,7 @@ class FileBrowserScreen(ModalScreen):
     def _add_form(self):
         btn_size = (self.FORM_BTN_W, self.FORM_ROW_H)
         self.elements.append(self.name_field)
-        self.confirm_btn = Button(self.form_btn_x, self.form_y, btn_size, "green", self._confirm_text(),
+        self.confirm_btn = Button(self.form_btn_x, self.form_y, btn_size, "green", self.confirm_label,
                                   self._open_action, font_preset="button_small")
         self._update_confirm()
         self.elements.append(self.confirm_btn)
@@ -1165,14 +1128,14 @@ class FileBrowserScreen(ModalScreen):
 
 def run_file_browser(title, start_dir=None, mode="open_file", extensions=None,
                      confirm_label=None, game_state=None, on_result=None, initial_name=""):
-    """Answers on_result(path) -- or (list of paths), or None if cancelled.
+    """Answers on_result(path), or None if cancelled.
 
     Hands off to the modal stack and returns immediately.
     """
 
     result = {}
-    screen_runner.run_screen(lambda: FileBrowserScreen(game_state, title, start_dir,
-                                         lambda picked: result.setdefault("picked", picked),
-                                         mode=mode, extensions=extensions,
-                                         confirm_label=confirm_label, initial_name=initial_name),
-               on_done=lambda screen: on_result(result.get("picked")) if on_result else None)
+    screen_runner.run_screen(FileBrowserScreen(game_state, title, start_dir,
+                                               lambda picked: result.setdefault("picked", picked),
+                                               mode=mode, extensions=extensions,
+                                               confirm_label=confirm_label, initial_name=initial_name),
+                             on_done=lambda: on_result(result.get("picked")) if on_result else None)

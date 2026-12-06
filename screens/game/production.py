@@ -146,8 +146,7 @@ def _product_art(product, country, context, box=ART_BOX):
         return _equipment_art("Assault Rifle.png", "assets/images", box)
     if product.slot == equipment.TRUCKS:
         return _equipment_art("Truck.png", "assets/classic", box)
-    return symbol_loader.get_symbol(queries.get_unit_icon_name(product.source, context=context), 1,
-                                    country=country, fit_size=box)
+    return symbol_loader.get_symbol(queries.get_unit_icon_name(product.source, context=context), 1, fit_size=box)
 
 
 class Production_Screen(CountryIndustryPanel):
@@ -418,7 +417,7 @@ class Production_Screen(CountryIndustryPanel):
             return
         font = fonts.get("heading2")
         summary_y = HEADER_Y + 15
-        icon = symbol_loader.get_symbol(c.MILITARY_FACTORY, 1, style="classic",
+        icon = symbol_loader.get_symbol(c.MILITARY_FACTORY, 1,
                                         fit_size=(SUMMARY_ICON_SIZE, SUMMARY_ICON_SIZE))
         x = self.PAD
         if icon is not None:
@@ -532,7 +531,7 @@ class Production_Screen(CountryIndustryPanel):
         surface.fill(NEXT_BAR_COLOR, (art.x, art.bottom - NEXT_BAR_HEIGHT, round(art.width * progress),
                                       NEXT_BAR_HEIGHT))
 
-        icon = symbol_loader.get_symbol(c.MILITARY_FACTORY, 1, style="classic",
+        icon = symbol_loader.get_symbol(c.MILITARY_FACTORY, 1,
                                         fit_size=(GRID_ICON_SIZE, GRID_ICON_SIZE))
         mouse = pygame.mouse.get_pos()
         hover = self.can_edit() and self.scroll.content_rect.collidepoint(mouse)

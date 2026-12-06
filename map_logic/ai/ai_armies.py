@@ -33,7 +33,7 @@ import math
 
 import data.constants as c
 from data import queries
-from data.state_access import world_for, session_for
+from data.state_access import world_for
 from map_logic.actions import unit_actions
 from map_logic.ai import ai_world
 from map_logic.system32 import fronts
@@ -62,15 +62,12 @@ SEA_TRIP_DAYS = 60
 def process_ai_unit_orders(context, *, countries=None):
     """Give the units of these AI countries (every active one by default) their orders."""
     world_state = world_for(context)
-    progress = session_for(context).progress["movement_tasks"]
     countries = queries.get_active_ai_nations(context) if countries is None else countries
-    progress.total, progress.completed = len(countries), 0
     world = ai_world.for_screen(context)
     queries.ensure_unit_ids(world_state.map_data)
     index = fronts.Index(world_state)
     with queries.diplomacy_snapshot():
-        for done, country in enumerate(countries):
-            progress.completed = done
+        for country in countries:
             units = list(world.units_by_owner.get(country, ()))
             if not units:
                 continue
@@ -79,7 +76,6 @@ def process_ai_unit_orders(context, *, countries=None):
             if enemies:
                 _navy(context, world, country, units)
             _landings(context, index, country, units)
-    progress.completed = progress.total
 
 
 def _enemies(context, country):

@@ -1247,39 +1247,6 @@ def draw_icon_row(surface, font, base_text, entries, x, y, color,
 
     return curr_x
 
-def draw_wrapped_icon_row(surface, font, entries, x, y, color, max_width,
-                          line_height=None, icon_size=None, icon_gap=4):
-    """Draws an icon/value row that wraps complete entries to new lines.
-
-    Unlike character-wrapping text, an icon and its value always stay together.
-    The returned position is the end of the final line, which is useful to
-    callers that want to place another label after the wrapped content.
-    """
-    line_height = font.get_height() if line_height is None else line_height
-    end_x = x
-    end_y = y
-    line_end = x + max(1, max_width)
-    size = max(16, font.get_height()) if icon_size is None else icon_size
-
-    for icon_name, display_text in entries:
-        icon_surf = scale_icon(icon_name, size)
-        value_surf = font.render(f"{display_text}   ", True, color)
-        entry_width = value_surf.get_width()
-        if icon_surf:
-            entry_width += size + icon_gap
-
-        if end_x > x and end_x + entry_width > line_end:
-            end_x = x
-            end_y += line_height
-
-        if icon_surf:
-            surface.blit(icon_surf, (end_x, end_y + 2))
-            end_x += size + icon_gap
-        surface.blit(value_surf, (end_x, end_y))
-        end_x += value_surf.get_width()
-
-    return end_x, end_y
-
 def get_combat_stat_entries(atk, df, hp, spd, labeled=True):
     """Builds the same combat-stat entries used by ``draw_combat_stats``."""
     defense_text = queries.format_number(df)
@@ -1323,15 +1290,3 @@ def draw_combat_stats(surface, font, base_text, atk, df, hp, spd, x, y, color,
     stats = get_combat_stat_entries(atk, df, hp, spd, labeled)
     return draw_icon_row(surface, font, base_text, stats, x, y, color)
 
-def draw_time_stat(surface, font, value, x, y, color, icon_name="Clock"):
-    """Single 'clock icon + count' stat, used where a full "Build Time:
-    N days" label would take up too much space (e.g. compact list rows)."""
-    return draw_icon_row(surface, font, "", [(icon_name, str(value))], x, y, color,
-                          icon_size=16, icon_gap=4)
-
-def draw_stat_separator(surface, font, x, y, color=(130, 130, 130)):
-    """Draws a '| ' divider between differently-colored stat segments packed
-    onto the same line, and returns the x position just past it."""
-    sep_surf = font.render("| ", True, color)
-    surface.blit(sep_surf, (x, y))
-    return x + sep_surf.get_width()

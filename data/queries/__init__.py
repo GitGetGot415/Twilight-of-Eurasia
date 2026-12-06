@@ -27,26 +27,13 @@ The submodules are layered. A module imports only from modules earlier in this l
     saves           Save-dictionary builders and country-record compaction.
     images          Flag and portrait image encoding, decoding, and caching.
     files           ZIP extraction, import folder names, music album folders, research-project construction, and country appearance helpers.
-    editor          Map editor paint regions and undo/redo state.
 
-Patch seams: tests and a few callers rebind a name on this package, for example
-`mock.patch.object(queries, "get_unit_library", ...)`. A submodule must see that rebind,
-so it reads those names as `queries.NAME` instead of importing them.
-Add a name to that rule when a new test patches it on `queries` and another query calls it.
-A submodule also reads `queries.NAME` to call a module later in the list, which it cannot import.
+A submodule reads `queries.NAME` to call a module later in the list, which it cannot import.
 Import every other name from its submodule.
 
 UI, AI, and rule modules import queries. Load those callers inside helpers to avoid cycles and screen
 initialization. NumPy stays local to pixel-geometry helpers, which backend state can omit.
 """
-
-from data.state_access import world_for
-import os
-import random
-import subprocess
-import sys
-from datetime import datetime
-import pygame
 
 from data.queries.content import *
 from data.queries.geometry import *

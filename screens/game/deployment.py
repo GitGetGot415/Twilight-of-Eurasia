@@ -114,7 +114,7 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         self._icon(pane, name, center, size)
 
     def _icon(self, pane, name, center, size):
-        icon = symbol_loader.get_symbol(name, 1, country=self.country_id, fit_size=size)
+        icon = symbol_loader.get_symbol(name, 1, fit_size=size)
         if icon is not None:
             self.decorations[pane].append((icon, icon.get_rect(center=center)))
 

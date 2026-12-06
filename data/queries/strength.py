@@ -2,7 +2,6 @@
 
 from collections import Counter
 
-import data.constants as c
 from data.state_access import world_for, session_for
 from data.queries.combat_state import get_unit_combat_owner
 from data import queries
@@ -69,38 +68,6 @@ def calculate_unit_strength(unit, nation_data=None):
     attack = unit.get("attack", 0) * combat_rules.effective_damage_multiplier(unit, nation_data)
     defense = unit.get("defense", 0) * combat_rules.defense_multiplier(unit, nation_data)
     return attack + defense + unit.get("health", 0) / MILITARY_STRENGTH_HEALTH_DIVISOR
-
-
-def get_top_attackers(units, count=None):
-    """The highest-attack units in a list, capped at a typical battle's front line.
-
-    An ESTIMATE, for the AI and the UI. It is not what the resolver does and
-    must never be used to decide a fight: how many of these units actually fire
-    depends on the terrain and on how many provinces an attack comes from,
-    which only combat_rules.land_battle can answer.
-    """
-    if count is None: count = c.COMBAT_WIDTH
-    return sorted(units, key=lambda x: x.get("attack", c.DEFAULT_UNIT_ATK), reverse=True)[:count]
-
-
-def get_group_attack_sum(units, count=None):
-    """Combined attack of a typical front line. An estimate -- see get_top_attackers."""
-    return sum(u.get("attack", c.DEFAULT_UNIT_ATK) for u in get_top_attackers(units, count))
-
-
-def get_front_and_relief(units, count=None, terrain=None, *, nation_data=None):
-    """The front line plus one relief wave: what a tile is worth reinforcing to.
-
-    Measuring a tile by its front line alone undercounts it, since
-    the units behind the front are what replace it as it dies. Measuring by the
-    whole stack overcounts it, since everything past the relief wave will not
-    reach a slot before the tile resolves.
-    """
-    if count is None:
-        from map_logic.system32 import combat_rules
-
-        count = int(combat_rules.combat_width_for_terrain(terrain) * c.AI_RESERVE_DEPTH)
-    return sorted(units, key=lambda unit: calculate_unit_strength(unit, nation_data), reverse=True)[:count]
 
 
 def get_combat_predictions(context):

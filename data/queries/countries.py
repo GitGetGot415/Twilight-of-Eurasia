@@ -6,7 +6,6 @@ from collections import Counter
 import unicodedata
 
 from data.state_access import session_for, viewer_context, world_for
-from data.queries.geometry import is_water_province
 from data import queries
 
 
@@ -144,9 +143,7 @@ def can_use_spectator_country_actions(context):
     """Permit immediate country changes only during local spectator planning."""
     session_state = session_for(context)
     return (session_state.player_country == "Spectator"
-            and not (session_state.selection_mode
-                     or session_state.ai_is_thinking or session_state.viewing_ai_moves
-                     or session_state.is_refreshing or session_state.is_saving))
+            and not (session_state.selection_mode or session_state.is_saving))
 
 
 def get_living_nations(map_data):

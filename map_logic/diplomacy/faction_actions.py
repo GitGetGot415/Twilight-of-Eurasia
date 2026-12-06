@@ -4,6 +4,7 @@ Works alongside war_actions.py and puppet_actions.py. These modules import
 each other where the concerns interact.
 """
 from data import queries
+from data.state_access import world_for
 from map_logic.diplomacy.war_actions import sever_military_access, finalize_neutral
 import data.constants as c
 
@@ -14,7 +15,6 @@ from map_logic.diplomacy.puppet_actions import pull_puppets_out_of_faction, pull
 def rename_faction(nation_data, leader, old_name, new_name):
     """Rename a faction while retaining its identity, membership, and war bookkeeping.
 
-    World records own the data. Country fields remain compatibility projections.
     Only the current leader can rename it. Existing faction names are rejected."""
     if not isinstance(old_name, str) or not isinstance(new_name, str):
         return False
@@ -30,22 +30,11 @@ def rename_faction(nation_data, leader, old_name, new_name):
     if queries.get_faction_members(new_name, nation_data):
         return False
 
-    members = queries.get_faction_members(old_name, nation_data)
-    if not members:
-        return False
-
     record = faction_records.find(nation_data, old_name)
-    if record is not None:
-        record["name"] = new_name
-        faction_records.project(nation_data)
-    else:
-        for member in members:
-            queries.set_country_faction(nation_data, member, new_name)
-        borders = faction_records.pre_war_map(nation_data, old_name)
-        if borders is not None:
-            faction_records.set_pre_war_map(nation_data, old_name, None)
-            faction_records.set_pre_war_map(nation_data, new_name, borders)
-
+    if record is None:
+        return False
+    record["name"] = new_name
+    faction_records.reindex(nation_data)
     return True
 
 
@@ -85,8 +74,8 @@ def leave_faction(nation_data, leaver):
         _keep_own_pre_war_borders(nation_data, leaver, fac)
         queries.remove_member_from_pre_war_map(leaver, fac, nation_data)
 
-    queries.set_country_faction(nation_data, leaver, "")
-    queries.set_faction_leadership(nation_data, leaver, False)
+    faction_records.set_membership(nation_data, leaver, "")
+    faction_records.set_leadership(nation_data, leaver, False)
     pull_puppets_out_of_faction(leaver, nation_data)
     return fac
 
@@ -98,12 +87,12 @@ def promote_new_leader(nation_data, faction):
                if queries.can_choose_own_faction(member, nation_data)]
     if not members or any(queries.is_faction_leader(member, nation_data) for member in members):
         return
-    world = queries.world_for(nation_data)
+    world = world_for(nation_data)
     size = {member: 0 for member in members}
     for province in world.map_data.values():
         if province.get("owner") in size:
             size[province["owner"]] += 1
-    queries.set_faction_leadership(nation_data, max(sorted(members), key=size.get), True)
+    faction_records.set_leadership(nation_data, max(sorted(members), key=size.get), True)
 
 
 def _keep_own_pre_war_borders(nation_data, leaver, fac):
@@ -135,19 +124,19 @@ def resent_departure(nation_data, a, b):
 
 def finalize_create_faction(map_data, nation_data, creator):
 
-    if queries.get_scenario_flag("disable_factions", c.DEFAULT_DISABLE_FACTIONS, queries.world_for(nation_data).scenario_settings):
+    if queries.get_scenario_flag("disable_factions", c.DEFAULT_DISABLE_FACTIONS, world_for(nation_data).scenario_settings):
         return
 
     master = nation_data.get(creator, {}).get("master", "")
     leader = master if master else creator
 
     fac = f"The {nation_data[leader].get('name', leader)} Pact"
-    queries.set_country_faction(nation_data, leader, fac)
-    queries.set_faction_leadership(nation_data, leader, True)
+    faction_records.set_membership(nation_data, leader, fac)
+    faction_records.set_leadership(nation_data, leader, True)
 
     if master:
-        queries.set_country_faction(nation_data, creator, fac)
-        queries.set_faction_leadership(nation_data, creator, False)
+        faction_records.set_membership(nation_data, creator, fac)
+        faction_records.set_leadership(nation_data, creator, False)
 
     if queries.is_faction_at_war(fac, nation_data):
         queries.save_faction_pre_war_map(fac, map_data, nation_data)
@@ -181,8 +170,8 @@ def disband_faction(nation_data, faction):
     faction_records.set_pre_war_map(nation_data, faction, None)
 
     for member in members:
-        queries.set_country_faction(nation_data, member, "")
-        queries.set_faction_leadership(nation_data, member, False)
+        faction_records.set_membership(nation_data, member, "")
+        faction_records.set_leadership(nation_data, member, False)
     return members
 
 
@@ -207,7 +196,7 @@ def finalize_faction_join(map_data, nation_data, host, joiner):
     """Returns True if the join happened, False if it was skipped."""
 
     # A puppet has no alignment of its own; it follows its master in through
-    # pull_puppets_into_faction below, which sets `faction` directly and so does
+    # pull_puppets_into_faction below, which sets the membership directly and so does
     # not come back through here.
     if not queries.can_choose_own_faction(joiner, nation_data):
         return False
@@ -222,8 +211,8 @@ def finalize_faction_join(map_data, nation_data, host, joiner):
     if not fac:
         return False
 
-    queries.set_country_faction(nation_data, joiner, fac)
-    queries.set_faction_leadership(nation_data, joiner, False)
+    faction_records.set_membership(nation_data, joiner, fac)
+    faction_records.set_leadership(nation_data, joiner, False)
 
     settle_with_faction(nation_data, joiner, fac)
 

@@ -143,11 +143,13 @@ def open_dialog(make_dialog, on_result):
 
     make_dialog(surface) builds the dialog over the current display.
     """
-    def deliver(dialog):
+    dialog = make_dialog(pygame.display.get_surface())
+
+    def deliver():
         if on_result:
             if dialog.PASSES_RESULT:
                 on_result(dialog.result)
             else:
                 on_result()
 
-    screen_runner.run_screen(lambda: make_dialog(pygame.display.get_surface()), deliver)
+    screen_runner.run_screen(dialog, deliver)

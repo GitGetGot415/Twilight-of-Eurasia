@@ -37,25 +37,8 @@
         "Motorized Infantry": 0.4,
         "Truck": 0.4
     },
-    "styles": {
-        "classic": {
-            "icon_scales": {
-                "Infantry*.png": 1.6,
-                "Infantry Fighting Vehicle.png": 1
-            }
-        },
-        "hanskolmer": {
-            "button_scale": 1,
-            "icon_scales": {
-                "french/light_tank_1.png": 0.5,
-                "french/light_tank_4.png": 0.5,
-                "germanic/light_tank_5.png": 0.5,
-                "french/light_tank_5.png": 0.6,
-                "russian/light_tank_5.png": 0.5,
-                "germanic/light_tank_6.png": 0.5,
-                "french/light_tank_6.png": 0.5,
-                "american/light_tank_6.png": 0.5
-            }
-        }
+    "icon_scales": {
+        "Infantry*.png": 1.6,
+        "Infantry Fighting Vehicle.png": 1
     }
 }

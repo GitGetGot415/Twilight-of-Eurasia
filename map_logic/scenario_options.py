@@ -1,16 +1,106 @@
-"""Definitions and validation for authored scenario conditions and effects."""
+"""Definitions and validation for authored scenario conditions and effects,
+plus the comparison and scenario variable rules they share with scripted events."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
+import operator
 
 import data.constants as c
 from data import queries
-from map_logic import scenario_rules
 from map_logic.actions import production_actions, unit_actions
 from map_logic.diplomacy import guarantees
 from map_logic.system32 import research_processor
 from map_logic.system32.time_handler import DAYS_PER_MONTH, MONTHS_PER_YEAR
 from map_logic.territory import ownership
+
+
+_ALL_COMPARISONS = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
+                    ">=": operator.ge, "<=": operator.le}
+COMPARISON_OPERATORS = tuple(_ALL_COMPARISONS)
+TEXT_COMPARISON_OPERATORS = ("==", "!=")
+RANGE_OPERATORS = ("BETWEEN (INC)", "BETWEEN (EXC)")
+
+
+def compare_values(current, op, target):
+    compare = _ALL_COMPARISONS.get(op)
+    return compare(current, target) if compare else False
+
+
+def int_value(text):
+    return int(float(text))
+
+
+def compare_number(current, op, value, parse):
+    """Compare a number to a single value or a comma-separated BETWEEN range."""
+    text = str(value)
+    try:
+        if "BETWEEN" in op:
+            parts = text.split(",")
+            if len(parts) < 2:
+                return False
+            low, high = parse(parts[0].strip()), parse(parts[1].strip())
+            return low <= current <= high if op == "BETWEEN (INC)" else low < current < high
+        target = parse(text.strip())
+    except ValueError:
+        return False
+    return compare_values(current, op, target)
+
+
+_VARIABLE_MATH = {
+    "Set": lambda _current, change: change,
+    "Add": operator.add,
+    "Subtract": operator.sub,
+    "Multiply": operator.mul,
+    "Divide": lambda current, change: current / change if change != 0 else current,
+}
+VARIABLE_MATH_OPERATORS = tuple(_VARIABLE_MATH)
+
+
+def script_variable(world, name):
+    return next((item for item in world.script_variables if item["name"] == name), None)
+
+
+def update_script_variable(world, name, op, value):
+    """Apply the shared scenario variable operation and return its result."""
+    record = script_variable(world, name)
+    if record is None:
+        return "Scenario variable is unavailable."
+    if record["type"] not in ("int", "double"):
+        if op != "Set":
+            return "Text variables support Set."
+        revised = str(value)
+    else:
+        try:
+            current = float(record["value"])
+            change = float(value)
+            math = _VARIABLE_MATH.get(op)
+            if math:
+                current = math(current, change)
+            revised = str(int(current)) if record["type"] == "int" else str(current)
+        except (ValueError, OverflowError):
+            return "Invalid scenario variable value."
+    if revised == record["value"]:
+        return "Scenario variable already has this value."
+    record["value"] = revised
+    return ""
+
+
+def variable_operators(record):
+    return COMPARISON_OPERATORS if record and record["type"] in ("int", "double") else TEXT_COMPARISON_OPERATORS
+
+
+def compare_script_variable(record, op, value):
+    if op not in variable_operators(record):
+        return False
+    kind, current = (record["type"], record["value"]) if record else ("string", "0")
+    if kind not in ("int", "double"):
+        return compare_values(str(current), op, str(value))
+    parse = int_value if kind == "int" else float
+    try:
+        return compare_values(parse(current), op, parse(str(value).strip()))
+    except (ValueError, OverflowError):
+        return False
+
 
 
 @dataclass(frozen=True)
@@ -45,7 +135,7 @@ DIPLOMATIC_ACTIONS = {
 
 def _research_level(world, country, technology, level, operator):
     current = world.nation_data[country].get("research", {}).get(technology, 0)
-    return scenario_rules.compare_values(current, operator, level)
+    return compare_values(current, operator, level)
 
 
 def _owns_province(world, country, province):
@@ -57,7 +147,7 @@ def _owns_building(world, country, building):
 
 
 def _resources(world, country, resource, amount, operator):
-    return scenario_rules.compare_values(world.nation_data[country].get(resource, 0), operator, amount)
+    return compare_values(world.nation_data[country].get(resource, 0), operator, amount)
 
 
 def _war_state(world, country_id, country, *, at_war):
@@ -77,8 +167,8 @@ def _country_relationship(label, description, check, *, require_living=True):
 
 
 def _variable_matches(world, _country, variable, value, operator):
-    record = scenario_rules.script_variable(world, variable)
-    return record is not None and scenario_rules.compare_script_variable(record, operator, value)
+    record = script_variable(world, variable)
+    return record is not None and compare_script_variable(record, operator, value)
 
 
 def parse_date(value):
@@ -94,7 +184,7 @@ def parse_date(value):
 
 def _date(world, _country, date, operator):
     time = world.time_manager
-    return scenario_rules.compare_values((time.year, time.month_index + 1, time.day), operator, parse_date(date))
+    return compare_values((time.year, time.month_index + 1, time.day), operator, parse_date(date))
 
 
 def _grant_core(context, country, province, must_control=True):
@@ -260,9 +350,9 @@ REWARDS = {
     "transfer_units": Rule("Transfer Units", ("provinces", "source_country", "unit_type", "country", "quantity"),
                            "Transfer up to {quantity} × {unit_type} ({source_country}) in {provinces} to {country}", _edit_tile_units),
     "set_variable": Rule("Set Scenario Variable", ("variable", "value"), "Set {variable} to {value}",
-                         lambda ctx, _, variable, value: scenario_rules.update_script_variable(ctx.world, variable, "Set", value)),
+                         lambda ctx, _, variable, value: update_script_variable(ctx.world, variable, "Set", value)),
     "modify_variable": Rule("Modify Scenario Variable", ("variable", "operation", "value"), "{operation} {variable} with {value}",
-                            lambda ctx, _, variable, operation, value: scenario_rules.update_script_variable(ctx.world, variable, operation, value)),
+                            lambda ctx, _, variable, operation, value: update_script_variable(ctx.world, variable, operation, value)),
     # Keep the stored reward identifier used by existing trees.
     "draft_diplomacy": Rule("Take Diplomatic Action", ("request", "country", "message"), "{request} ({country})", _send_diplomacy),
     "leave_faction": Rule("Leave Faction", (), "Leave the faction",
@@ -295,11 +385,11 @@ def validate_parameters(rule, parameters):
             if field == "resource":
                 valid = valid and value in c.ECON_RESOURCE_KEYS
             if field == "operator":
-                valid = valid and value in scenario_rules.COMPARISON_OPERATORS
+                valid = valid and value in COMPARISON_OPERATORS
             if field == "date":
                 valid = valid and parse_date(value) is not None
             if field == "operation":
-                valid = valid and value in scenario_rules.VARIABLE_MATH_OPERATORS
+                valid = valid and value in VARIABLE_MATH_OPERATORS
             if field == "request":
                 valid = valid and value in DIPLOMATIC_ACTIONS
         if not valid:

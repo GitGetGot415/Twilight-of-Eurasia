@@ -103,10 +103,10 @@ def assign_puppet(map_data, nation_data, master, puppet, puppet_type=c.PUPPET_TY
     # Transfer leadership if puppet was a leader
     if queries.is_faction_leader(puppet, nation_data):
         fac = queries.get_country_faction(puppet, nation_data)
-        queries.set_faction_leadership(nation_data, puppet, False)
+        faction_records.set_leadership(nation_data, puppet, False)
         if fac:
-            queries.set_country_faction(nation_data, master, fac)
-            queries.set_faction_leadership(nation_data, master, True)
+            faction_records.set_membership(nation_data, master, fac)
+            faction_records.set_leadership(nation_data, master, True)
 
     # Auto-pull puppet into master's faction
     master_fac = queries.get_country_faction(master, nation_data)
@@ -155,16 +155,16 @@ def pull_puppets_into_faction(master, fac, map_data, nation_data):
     from map_logic.diplomacy.faction_actions import settle_with_faction
 
     def _set_fac(p):
-        queries.set_country_faction(nation_data, p, fac)
-        queries.set_faction_leadership(nation_data, p, False)
+        faction_records.set_membership(nation_data, p, fac)
+        faction_records.set_leadership(nation_data, p, False)
         settle_with_faction(nation_data, p, fac)
 
     apply_to_puppets_recursively(master, nation_data, _set_fac)
 
 def pull_puppets_out_of_faction(master, nation_data):
     def _clear_fac(p):
-        queries.set_country_faction(nation_data, p, "")
-        queries.set_faction_leadership(nation_data, p, False)
+        faction_records.set_membership(nation_data, p, "")
+        faction_records.set_leadership(nation_data, p, False)
     apply_to_puppets_recursively(master, nation_data, _clear_fac)
 
 def finalize_annexation(map_data, nation_data, master, puppet, context, *, force=False):
@@ -212,7 +212,7 @@ def _clear_country_relationships(nation_data, country):
     table_fields = ("relations", "wargoals", "temp_modifiers", "truces", "war_durations")
     queue_fields = ("inbox", "requests")
     for country_id, record in nation_data.items():
-        if country_id in ("GLOBAL_EVENTS", "FACTION_WAR_MAPS", "WAR_PRE_MAPS"):
+        if country_id in ("GLOBAL_EVENTS", "WAR_PRE_MAPS"):
             continue
         if record.get("master") == country:
             record["master"] = ""
@@ -231,7 +231,6 @@ def _clear_country_relationships(nation_data, country):
     individual_maps.pop(country, None)
     for maps in (faction_records.pre_war_maps(nation_data), individual_maps):
         for borders in maps.values():
-            # Older shared records can also contain ordinary country defaults.
             if not isinstance(borders, dict):
                 continue
             for province_id, owner in list(borders.items()):
@@ -291,7 +290,7 @@ def finalize_spectator_country_removal(context, country, annexer=None):
     _clear_country_relationships(nation_data, country)
     if country in nation_data:
         data = nation_data[country]
-        queries.set_country_faction(nation_data, country, "")
+        faction_records.set_membership(nation_data, country, "")
         data.update(master="", puppet_type="", puppets=[], faction="", is_faction_leader=False,
                     at_war_with=[], wargoals={}, scripted_events=[], armies=[])
     queries.normalize_armies(nation_data, map_data)

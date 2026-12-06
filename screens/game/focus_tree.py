@@ -4,7 +4,7 @@ import pygame
 
 import data.constants as c
 from data import queries
-from map_logic import focus_rules, focus_trees
+from map_logic import focus_trees, scenario_options
 from ui.navigation.screen import LiveMapScreen
 from ui.rendering.font_manager import fonts
 from ui.widgets import ui_elements
@@ -114,7 +114,7 @@ class FocusTreeScreen(LiveMapScreen):
     def can_select(self):
         session = self.map_screen.session
         return (self.country_id == session.player_country
-                and not self.live_content_busy and not session.ai_is_thinking and not session.selection_mode)
+                and not self.live_content_busy and not session.selection_mode)
 
     def board_data(self):
         world = self.map_screen.world
@@ -236,7 +236,7 @@ class FocusTreeScreen(LiveMapScreen):
 
         def add_reward_entry(entry):
             nonlocal cursor_y
-            description = focus_rules.describe(world, entry, focus_rules.REWARDS)
+            description = scenario_options.describe(world, entry, scenario_options.REWARDS)
             if entry.get("kind") == "grant_resources":
                 icon_name = ui_elements.RESOURCE_ICONS.get(entry.get("resource"))
                 icon = ui_elements.scale_icon(icon_name, max(12, body_font.get_height() - 2)) if icon_name else None
@@ -291,7 +291,7 @@ class FocusTreeScreen(LiveMapScreen):
         if conditions:
             add_section_heading("Start Conditions")
             for entry in conditions:
-                add_lines(f"• {focus_rules.describe(world, entry, focus_rules.CONDITIONS)}",
+                add_lines(f"• {scenario_options.describe(world, entry, scenario_options.CONDITIONS)}",
                           body_font, c.UI_TEXT_BRIGHT, x_offset=DETAIL_INDENT)
 
         for field, heading in (("start_effects", "Starting Rewards"), ("effects", "Completion Rewards")):

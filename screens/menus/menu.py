@@ -114,9 +114,9 @@ def _menu_gradient_colors():
 
 
 @lru_cache(maxsize=2)
-def _menu_checkerboard_overlay(tile, opacity, reflected=False):
+def _menu_checkerboard_overlay(tile, opacity):
     """Cache a transparent copy without changing the shared checkerboard tile."""
-    overlay = pygame.transform.flip(tile, False, True) if reflected else tile.copy()
+    overlay = tile.copy()
     overlay.set_alpha(opacity)
     return overlay
 

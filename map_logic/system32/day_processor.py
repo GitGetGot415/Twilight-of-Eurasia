@@ -1,4 +1,4 @@
-from data.state_access import world_for, session_for
+from data.state_access import world_for
 import asyncio
 from map_logic.diplomacy import actions, guarantees, peace, war_actions
 from map_logic.ai import (ai_armies, ai_research, ai_construction, ai_diplomacy,
@@ -15,12 +15,6 @@ from map_logic.system32 import (
 from map_logic import focus_trees
 import data.constants as c
 from data import queries
-
-
-def _reset_ai_progress(session_state, ai_total):
-    for phase, total in (("proactive_tasks", ai_total), ("movement_tasks", ai_total), ("responsive_tasks", 0)):
-        session_state.progress[phase].total = total
-        session_state.progress[phase].completed = 0
 
 
 def run_hour(context):
@@ -97,7 +91,6 @@ def _planners(world_state, nations):
 async def _prepare_day(context):
     """Phase 1: the AI's decisions, then scripted events and diplomacy upkeep."""
     world_state = world_for(context)
-    session_state = session_for(context)
     print("\n" + "="*40)
     print("--- [PHASE 1] AI PREPARATION START ---")
 
@@ -122,18 +115,15 @@ async def _prepare_day(context):
                 ai_diplomacy.process_planners(context, planners)
                 await asyncio.sleep(0)
 
-                session_state.loading_status_text = "Running AI Research..."
                 print("[SYSTEM] Running AI Research...")
                 ai_research.process_ai_research(context, countries=planners)
                 focus_trees.queue_ai_focuses(context, planners)
                 await asyncio.sleep(0)
 
-                session_state.loading_status_text = "Running AI Economy & Construction..."
                 print("[SYSTEM] Running AI Economy & Construction...")
                 ai_construction.process_ai_economy_decisions(context, countries=planners)
                 await asyncio.sleep(0)
 
-            session_state.loading_status_text = "Generating AI Movement Orders..."
             print("[SYSTEM] Generating AI Movement Orders...")
 
             ai_armies.process_ai_unit_orders(context, countries=unit_nations)
@@ -147,11 +137,8 @@ async def _prepare_day(context):
     elif ai_disabled:
         print("[SYSTEM] AI is OFF. Skipping standard AI actions...")
 
-        _reset_ai_progress(session_state, 0)
-
     # --- Process Scripted Events ---
     # After the AI, so it can't immediately issue orders to units spawned by events today
-    session_state.loading_status_text = "Running Scripted Events..."
     print("[SYSTEM] Running Scripted Events...")
     scripted_events.process_scripted_events(context)
     await asyncio.sleep(0)

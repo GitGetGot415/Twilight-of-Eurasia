@@ -1,39 +1,19 @@
-"""Own participants, control permissions, and processing progress."""
+"""Own participants, control permissions, and save progress."""
 
-import copy
 from dataclasses import dataclass, field
 
-@dataclass
-class Progress:
-    """Completed and total work for one loading bar. A total of -1 means an earlier phase is still counting."""
-    completed: int = 0
-    total: int = 0
-
-
-# The loading bars, in drawing order after save progress.
-PROGRESS_PHASES = ("save", "proactive_tasks", "movement_tasks",
-                   "responsive_tasks", "refresh_tasks")
+# The steps of a save (data/map/save_map.py), for its progress bar.
 SAVE_STAGES = 4
-
-
-def new_progress():
-    progress = {phase: Progress() for phase in PROGRESS_PHASES}
-    progress["save"].total = SAVE_STAGES
-    return progress
 
 
 @dataclass
 class SessionState:
     player_country: str = "None"
     selection_mode: bool = False
-    viewing_ai_moves: bool = False
-    # Local conversation appearance. Only disk saves include these preferences.
-    ai_is_thinking: bool = False
-    is_refreshing: bool = False
     is_saving: bool = False
-    progress: dict = field(default_factory=new_progress)
+    # Save steps finished, out of SAVE_STAGES.
+    save_stage: int = 0
     thread_error: object = None
-    loading_status_text: str = "Waiting..."
     # The real-time clock (map_logic/system32/clock.py). A new game starts paused.
     clock_paused: bool = True
     clock_speed: int = 3
@@ -50,12 +30,6 @@ class SessionState:
     world_busy: bool = False
     # Object IDs of units that moved during the current day.
     _units_with_move_order_today: set = field(default_factory=set)
-
-    def __copy__(self):
-        result = object.__new__(type(self))
-        result.__dict__.update(self.__dict__)
-        result.progress = {phase: copy.copy(counter) for phase, counter in self.progress.items()}
-        return result
 
     @property
     def human_country(self):

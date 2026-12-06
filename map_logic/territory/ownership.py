@@ -49,8 +49,7 @@ def conquer_province(context, province, new_owner, *, refresh_visuals=True, chec
         # 2. Visual Update
         # A day's background thread repaints the layers once it is done instead
         # (clock); painting a surface the screen is drawing breaks the blit.
-        if (refresh_visuals and context.presentation_enabled and not session_state.world_busy
-                and not session_state.viewing_ai_moves and not session_state.ai_is_thinking):
+        if refresh_visuals and context.presentation_enabled and not session_state.world_busy:
             new_color = list(country_io.effective_nation_color(
                 new_owner, world_state.nation_data, (255, 255, 255))) # Fallback to white if unclaimed
             
@@ -218,8 +217,7 @@ def refresh_core_tint(context, province, cores=None):
     Pass cores=None to paint the blank tile the eraser leaves behind.
     """
     session_state = session_for(context)
-    if (not context.presentation_enabled or session_state.world_busy
-            or session_state.viewing_ai_moves or session_state.ai_is_thinking):
+    if not context.presentation_enabled or session_state.world_busy:
         return
     color = get_mixed_core_color(cores, world_for(context).nation_data) if cores is not None else (255, 255, 255)
     refresh_map.invalidate_map_surface_cache(context, "cores_map")

@@ -56,9 +56,7 @@ def _unit_stack_at(map_screen, position):
 
 def _select_map_province(map_screen, position):
     """Run the normal map selection after a box-select check."""
-    if (map_screen.session.viewing_ai_moves
-            or map_screen.system_menu_open
-            or map_ui_bar_at_position(map_screen, position)):
+    if map_screen.system_menu_open or map_ui_bar_at_position(map_screen, position):
         return False
     return select_province_at(map_screen, position)
 
@@ -228,9 +226,6 @@ def _handle_blocking_state(map_screen, event, mx, my):
     if map_screen.session.is_saving:
         return True # Block all other map events while saving!
 
-    if map_screen.session.ai_is_thinking:
-        return True # Block all other map events while AI is processing!
-
     return False
 
 
@@ -333,8 +328,7 @@ def update_hover(map_screen, position, workspace=None):
     # first so clicking or hovering a battle cannot also select the tile
     # underneath it.
     map_screen.hovered_combat_bubble = None
-    if (not map_screen.session.selection_mode
-            and not map_screen.session.viewing_ai_moves):
+    if not map_screen.session.selection_mode:
         map_screen.hovered_combat_bubble = overlay_renderer.combat_bubble_at_screen_pos(
             map_screen, (mx, my))
 
@@ -362,10 +356,10 @@ def _interactive_province(map_screen, pos):
 def update_relations_hover(map_screen, *, workspace=None):
     """Resolve the live pointer after camera movement and reuse each country's view while hovered."""
     if (map_screen.map_mode != "RELATIONS" or map_screen.session.selection_mode
-            or map_screen.session.is_refreshing or map_screen.session.ai_is_thinking or map_screen.session.is_saving):
+            or map_screen.session.is_saving):
         return
     province = None
-    if not map_screen.session.viewing_ai_moves and pygame.mouse.get_focused():
+    if pygame.mouse.get_focused():
         position = pygame.mouse.get_pos()
         if (workspace or map_screen).touch_map_at(position) is map_screen:
             province = _interactive_province(map_screen, position)
@@ -392,7 +386,7 @@ def _handle_combat_bubble_click(map_screen, event, on_ui, origin=None):
     """A province combat bubble opens that tile's Orders view with its battle
     inspector already visible. Midpoint records are not produced anymore."""
     if (event.type != pygame.MOUSEBUTTONDOWN or event.button != 1
-            or map_screen.session.viewing_ai_moves or on_ui
+            or on_ui
             or map_screen._ignore_left_until_release):
         return False
     bubble = overlay_renderer.combat_bubble_at_screen_pos(map_screen, event.pos)
@@ -438,7 +432,7 @@ def _handle_state_panel_click(map_screen, event):
         map_screen.dock_tab = "COUNTRY"
         sound_effects.play_ui_sound("click")
         return True
-    if map_screen.session.viewing_ai_moves or map_screen._ignore_left_until_release:
+    if map_screen._ignore_left_until_release:
         return False
     for rect, province in panel.battles:
         if rect.collidepoint(event.pos):

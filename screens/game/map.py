@@ -76,7 +76,6 @@ class Map(StateAccess, Screen):
     ai_response_images = MappingProxyType({})
     unit_view_buttons = MappingProxyType({})
     hovered_combat_bubble = None
-    strategic_unit_fade_states = None
     army_custom_symbol_state = None
     army_panel_visible_in_orders = False
     army_order_editor = None
@@ -213,11 +212,8 @@ class Map(StateAccess, Screen):
         self.error_copied = False
 
         # --- BACKGROUND PROCESSING FLAGS ---
-        self.session.ai_is_thinking = False
-        self.session.is_refreshing = False
         self.session.is_saving = False
-        self.session.progress["save"].completed = 0
-        self.session.progress["save"].total = 4
+        self.session.save_stage = 0
         self.session.thread_error = None
 
         # --- REAL-TIME CLOCK ---
@@ -231,16 +227,6 @@ class Map(StateAccess, Screen):
         # Map layers not redrawn since the world last changed (see rebuild_map_layers_after_day).
         self.stale_map_layers = set()
 
-        # --- NEW PROGRESS BAR TRACKERS ---
-        self.session.loading_status_text = "Waiting..."
-        self.session.progress["proactive_tasks"].total = 0
-        self.session.progress["proactive_tasks"].completed = 0
-        self.session.progress["movement_tasks"].total = 0
-        self.session.progress["movement_tasks"].completed = 0
-        # Each AI nation's menu of legal moves, held between the proactive
-        # pass that builds it and the director pass that picks from it.
-        self.session.progress["responsive_tasks"].total = 0
-        self.session.progress["responsive_tasks"].completed = 0
         self.diplomatic_popups = []
 
         # The day's AI map snapshot (map_logic/ai/ai_world.py). Only ever set
@@ -258,10 +244,6 @@ class Map(StateAccess, Screen):
         self._relations_hovered_province = None
         self._relations_scores = {}
         self.visible_provinces = None
-
-        # --- NEW REFRESH TRACKERS ---
-        self.session.progress["refresh_tasks"].total = 0
-        self.session.progress["refresh_tasks"].completed = 0
 
         # Country selection keeps country names visible, but still shows units
         # so the player can assess the nation they are about to command.
@@ -283,8 +265,6 @@ class Map(StateAccess, Screen):
             # A resumed game is already operational; it should not reopen in
             # the country-selection presentation.
             self.set_play_view_defaults()
-
-        self.session.viewing_ai_moves = False
 
     def _init_ui_layout(self):
         # --- 3. Visuals & UI Setup ---
@@ -568,9 +548,7 @@ class Map(StateAccess, Screen):
                 game_state=self, title="Save Game", directory=True)
             return
         self.session.is_saving = True
-        self.session.loading_status_text = "Saving Game..."
-        self.session.progress["save"].completed = 0
-        self.session.progress["save"].total = 4
+        self.session.save_stage = 0
 
         # Force the loading screen to appear before run_background starts its thread.
         self.draw(pygame.display.get_surface())
@@ -742,7 +720,7 @@ class Map(StateAccess, Screen):
 
     def touch_map_at(self, position):
         if (self.session.thread_error
-                or self.session.is_saving or self.session.ai_is_thinking
+                or self.session.is_saving
                 or map_input._map_position_is_on_ui(self, position)
                 or army_panel.blocks_map_touch(self, position)):
             return None
@@ -808,17 +786,12 @@ class Map(StateAccess, Screen):
     # --- Map-level unit selection and movement ---------------------------------
 
     def can_select_map_units(self):
-        if (self.session.selection_mode or self.session.viewing_ai_moves
-                or self.session.ai_is_thinking or self.session.player_country in (
-                    "None", "Spectator")):
+        if self.session.selection_mode or self.session.player_country in ("None", "Spectator"):
             return False
         return True
 
     def is_unit_selected(self, unit):
-        selected = self.selected_unit_ids
-        # ``id(unit)`` remains accepted for lightweight legacy test doubles,
-        # while live maps use the persistent identity introduced for armies.
-        return unit.get("unit_id") in selected or id(unit) in selected
+        return unit.get("unit_id") in self.selected_unit_ids
 
     def clear_map_unit_selection(self):
         self.selected_unit_ids.clear()
@@ -828,7 +801,6 @@ class Map(StateAccess, Screen):
         """Remove specific stacks without disturbing selections elsewhere."""
         for unit in units:
             self.selected_unit_ids.discard(unit.get("unit_id"))
-            self.selected_unit_ids.discard(id(unit))
 
     def select_map_units(self, units, additive=False, *, sound_kind="select_unit"):
         """Select commandable units represented by one or more visible stacks."""
@@ -887,9 +859,8 @@ class Map(StateAccess, Screen):
         for province in self.world.map_data.values():
             for unit in province.get("units", []):
                 unit_id = unit.get("unit_id")
-                legacy_id = id(unit)
-                if unit_id in self.selected_unit_ids or legacy_id in self.selected_unit_ids:
-                    live_ids.update((unit_id, legacy_id))
+                if unit_id in self.selected_unit_ids:
+                    live_ids.add(unit_id)
                     if unit.get("owner") == self.session.player_country:
                         records.append((unit, province))
         self.selected_unit_ids.intersection_update(live_ids)
@@ -1050,7 +1021,7 @@ class Map(StateAccess, Screen):
         # background without running Map_Screen.update() first -- Orders_Screen,
         # MapOverlayScreen (claims/peace/trade/nation creation) -- still get a live,
         # zoom-responsive color instead of a stale one. The shared renderer
-        # anchors the sky and optional water reflection to the map camera.
+        # anchors the sky to the map camera.
         self.bg_color = camera_handler.get_dynamic_ocean_color(self.camera, self.min_zoom)
         map_renderer.draw_map_background(self, surface, self.bg_color)
 
@@ -1099,8 +1070,7 @@ class Map(StateAccess, Screen):
         if not self.hide_tooltip:
             map_buttons.draw_hud_button_tooltip(self, surface)
             resource_hud.draw_tooltip(self, surface)
-        if not (self.session.viewing_ai_moves
-                or self.session.ai_is_thinking or self.session.is_refreshing or self.session.is_saving):
+        if not self.session.is_saving:
             ui_info_popup.draw_relation_indicators(self, surface)
             if dock.is_open(self) and not self.hide_tooltip:
                 map_buttons.draw_bilateral_response_tooltip(self, surface)
@@ -1157,19 +1127,15 @@ class Map(StateAccess, Screen):
             self.update_country_centers()
 
         # Only spawn popups when the player is fully in control and no day is changing the world
-        is_playing = not self.session.viewing_ai_moves and \
-                     not self.session.ai_is_thinking and \
-                     not self.session.world_busy and \
-                     not self.session.selection_mode
+        is_playing = not self.session.world_busy and not self.session.selection_mode
 
         if is_playing:
             self._refresh_resource_hud_economy()
 
-        if (is_playing and not self.session.is_refreshing and self._popup_presentation_revision
-                != self._presentation_cache_revision):
+        if is_playing and self._popup_presentation_revision != self._presentation_cache_revision:
             diplomatic_popups.spawn_popups_for_player(self)
             self._popup_presentation_revision = self._presentation_cache_revision
-        if is_playing and not self.session.is_refreshing:
+        if is_playing:
             diplomatic_popups.ask_decisions(self)
 
         self.bg_color = camera_handler.get_dynamic_ocean_color(self.camera, self.min_zoom)

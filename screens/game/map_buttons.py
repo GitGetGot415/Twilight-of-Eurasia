@@ -164,7 +164,7 @@ def _build_top_bar_buttons(map_screen):
         return run
 
     music = top_bar_text.music_button_rect(map_screen.world.time_manager.year)
-    music_icon = symbol_loader.get_symbol("Music", 1, style="classic", fit_size=(20, 20))
+    music_icon = symbol_loader.get_symbol("Music", 1, fit_size=(20, 20))
     map_screen.btn_gp_music = HudButton(music.x, music.y, music.size, "Music",
                                         closing(lambda: map_screen.change_state("MUSIC_PLAYER")),
                                         image=music_icon, sound_kind="open_music")
@@ -645,14 +645,14 @@ def _update_system_menu(map_screen, has_player_country):
     for button in (map_screen.btn_gp_settings, map_screen.btn_exit_to_menu, map_screen.slider_camera_tilt):
         button.visible = True
     map_screen.btn_gp_save.visible = True
-    map_screen.btn_gp_save.disabled = not has_player_country or map_screen.session.viewing_ai_moves
+    map_screen.btn_gp_save.disabled = not has_player_country
 
 
-def _update_clock_buttons(map_screen, is_thinking):
+def _update_clock_buttons(map_screen, is_saving):
     """The clock buttons beside the date, hidden while a save runs."""
     session = map_screen.session
     for button in (map_screen.btn_speed_down, map_screen.btn_clock, map_screen.btn_speed_up):
-        button.visible = not is_thinking
+        button.visible = not is_saving
     map_screen.btn_speed_down.disabled = session.clock_speed <= clock.SPEEDS[0]
     map_screen.btn_speed_up.disabled = session.clock_speed >= clock.SPEEDS[-1]
     map_screen.btn_clock.is_selected = session.clock_paused
@@ -833,22 +833,20 @@ def update_button_states(map_screen):
     # Leave the map controls and the system menu available, but expose no
     # country-owned actions until the state has a real owner.
     has_player_country = map_screen.session.player_country in map_screen.world.nation_data
-    is_thinking = map_screen.session.ai_is_thinking or map_screen.session.is_refreshing or map_screen.session.is_saving
-    busy = is_thinking or map_screen.session.viewing_ai_moves
+    is_saving = map_screen.session.is_saving
 
     _update_view_toggles(map_screen)
     _update_system_menu(map_screen, has_player_country)
     music = map_screen.btn_gp_music
     music.rect.x = top_bar_text.music_button_rect(map_screen.world.time_manager.year).x
     music.visible = True
-    music.disabled = is_thinking or map_screen.session.world_busy
+    music.disabled = is_saving or map_screen.session.world_busy
     if map_screen.session.player_country != "Spectator" and not has_player_country:
         layout_country_action_buttons(map_screen)
         return
 
-    _update_clock_buttons(map_screen, is_thinking)
-    if not busy:
+    _update_clock_buttons(map_screen, is_saving)
+    if not is_saving:
         _update_menu_row(map_screen)
-    if not is_thinking:
         _update_dock_buttons(map_screen)
     layout_country_action_buttons(map_screen)

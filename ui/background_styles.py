@@ -47,23 +47,6 @@ COMBAT_PANEL_STYLES = {
 }
 
 BATTLE_CARD_MUTED_WEIGHT = 0.8
-BATTLE_CARD_COLORS = {
-    "frontline": "purple",
-    "reserve": "blue",
-}
-
-
-def battle_card_color(*, frontline, controllable):
-    """Preserve battle status colors while muting cards outside player control."""
-    preset = BATTLE_CARD_COLORS["frontline" if frontline else "reserve"]
-    color = c.UI_COLORS[preset][0]
-    if controllable:
-        return color
-    return tuple(round(channel * (1 - BATTLE_CARD_MUTED_WEIGHT)
-                       + neutral * BATTLE_CARD_MUTED_WEIGHT)
-                 for channel, neutral in zip(color, c.UI_COLORS["grey"][0]))
-
-
 ECONOMY_PANEL_STYLES = {
     "resource": {"color": (40, 40, 50), "gradient_strength": 1.0},
 }
