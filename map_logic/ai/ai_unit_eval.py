@@ -35,6 +35,7 @@ import collections
 import data.constants as c
 from map_logic.ai import ai_tuning
 from data import queries
+from data.queries import equipment
 
 from data.runtime_rules import ActiveLibrary
 from map_logic.system32 import combat_rules
@@ -111,9 +112,10 @@ def effective_attack(attack, ctx):
 # Pricing
 # ----------------------------------------------------------------------------
 
-def unit_pain(stats):
+def unit_pain(unit_type, stats, unit_library=None):
     """What one unit costs: its production points and its weighted manpower."""
-    return float(stats.get("cost", 0)) + float(stats.get("cost_manpower", 0)) * ai_tuning.AI_MANPOWER_PRICE
+    return (float(equipment.unit_cost(unit_type, unit_library))
+            + float(stats.get("cost_manpower", 0)) * ai_tuning.AI_MANPOWER_PRICE)
 
 
 # ----------------------------------------------------------------------------
@@ -242,7 +244,7 @@ def evaluate(names, unit_library, ctx):
         else:
             role = ROLE_LINE
 
-        pain = unit_pain(stats)
+        pain = unit_pain(name, stats, unit_library)
         score = combat / pain if pain > 0 else 0.0
 
         values[name] = UnitValue(name=name, role=role, score=score, combat=combat,

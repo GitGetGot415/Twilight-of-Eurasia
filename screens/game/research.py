@@ -9,6 +9,7 @@ from ui.widgets.ui_elements import Button, draw_cost_string, draw_combat_stats
 from ui.rendering.font_manager import fonts
 from ui.rendering import symbol_loader
 from data import queries, research_display
+from data.queries import equipment
 from ui.bars import ui_bars
 from ui.background_styles import RESEARCH_PANEL_STYLES
 from ui.widgets.text_utils import fit_text, wrap_text
@@ -356,7 +357,7 @@ class ResearchDetailsScreen(ModalScreen):
                 cost_label = font_small.render("Cost:   ", True, (200, 200, 200))
                 surface.blit(cost_label, (text_x, y_off))
                 draw_cost_string(
-                    surface, font_small, ((ui_elements.ICON_PRODUCTION, s.get('cost', 0)),
+                    surface, font_small, ((ui_elements.ICON_PRODUCTION, equipment.unit_cost(entity, self.unit_library)),
                                           (ui_elements.RESOURCE_ICONS["manpower"], s.get('cost_manpower', 0))),
                     text_x + cost_label.get_width(), y_off, (200, 200, 200)
                 )

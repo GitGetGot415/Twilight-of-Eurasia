@@ -6,16 +6,50 @@ from dataclasses import dataclass
 from data import queries
 
 
+# ==========================================
+# EQUIPMENT CONFIGURATION
+# ==========================================
+
 RIFLES = "Rifles"
 TRUCKS = "Trucks"
 ARMORED_VEHICLES = "Armored vehicles"
 TANKS = "Tanks"
+
+# Unit families from unit_data.json that supply rifle tiers, require rifles/trucks,
+# or are excluded from division equipment templates.
+RIFLE_SOURCE_FAMILY = "Infantry Type"
+MOTORIZED_INFANTRY_FAMILY = "Motorized Infantry Type"
+IFV_FAMILY = "Infantry Fighting Vehicle Type"
+CARRIER_FAMILIES = ("Convoy", "Truck")
+
 VEHICLE_SLOTS = {
-    "Infantry Fighting Vehicle Type": ARMORED_VEHICLES,
+    IFV_FAMILY: ARMORED_VEHICLES,
     "Armored Car": ARMORED_VEHICLES,
     "Light Tank": TANKS,
     "Main Battle Tank": TANKS,
 }
+
+# Equipment counts required per division, and cost per item/ship (constant across all year/level variants of a family).
+RIFLES_PER_DIVISION = 1000
+TRUCKS_PER_DIVISION = 100
+VEHICLES_PER_DIVISION = 100
+RIFLE_COST = 1
+TRUCK_COST = 20
+VEHICLE_COSTS = {
+    IFV_FAMILY: 40,
+    "Armored Car": 60,
+    "Light Tank": 80,
+    "Main Battle Tank": 120,
+}
+NAVAL_COSTS = {
+    "Destroyer": 10000,
+    "Submarine": 6000,
+}
+
+# Combat readiness weights when a division carries both rifles and armored vehicles.
+MIXED_RIFLE_WEIGHT = 0.25
+MIXED_ARMOR_WEIGHT = 0.75
+
 _default_catalog = None
 
 
@@ -42,39 +76,35 @@ def catalog(library):
     rifles = {}
     for name, stats in (defaults | library).items():
         meta = stats.get("metadata", {})
-        if meta.get("family") == "Infantry Type":
+        if meta.get("family") == RIFLE_SOURCE_FAMILY:
             tier = meta["tier_order"]
             model = f"{RIFLES}|{name}"
             rifles[tier] = model
             products[model] = Product(RIFLES, f"Rifles {meta.get('tier_label', tier)}",
-                                      stats["cost"] / 100, max(1, stats["attack"]), name, tier)
-    if not rifles:
-        rifles[0] = RIFLES
-        products[RIFLES] = Product(RIFLES, RIFLES, 12.6, 1, "")
-    products[TRUCKS] = Product(TRUCKS, TRUCKS, 21, 1, "")
+                                      RIFLE_COST, max(1, stats["attack"]), name, tier)
+    products[TRUCKS] = Product(TRUCKS, TRUCKS, TRUCK_COST, 1, "")
 
     for name, stats in library.items():
         meta = stats.get("metadata", {})
         family = meta.get("family")
         if stats.get("naval_unit"):
-            products[name] = Product("", meta.get("display_name", name), stats.get("cost", 0), 1, name)
+            products[name] = Product("", meta.get("display_name", name), NAVAL_COSTS.get(family, 0), 1, name)
             continue
-        if family in ("Convoy", "Truck") or name in ("Convoy", "Truck"):
+        if family in CARRIER_FAMILIES or name in CARRIER_FAMILIES:
             continue
         tier = meta.get("tier_order", 0)
         rifle = rifles[max((year for year in rifles if year <= tier), default=min(rifles))]
         requirements = {}
         slot = VEHICLE_SLOTS.get(family)
-        if slot is None or family == "Infantry Fighting Vehicle Type":
-            requirements[RIFLES] = (rifle, 100)
-        if family == "Motorized Infantry Type":
-            requirements[TRUCKS] = (TRUCKS, 30)
+        if slot is None or family == IFV_FAMILY:
+            requirements[RIFLES] = (rifle, RIFLES_PER_DIVISION)
+        if family == MOTORIZED_INFANTRY_FAMILY:
+            requirements[TRUCKS] = (TRUCKS, TRUCKS_PER_DIVISION)
         if slot:
             model = f"{slot}|{name}"
-            cost = max(1, stats["cost"] - (100 * products[rifle].cost if RIFLES in requirements else 0))
-            products[model] = Product(slot, meta.get("display_name", name), cost / 30,
+            products[model] = Product(slot, meta.get("display_name", name), VEHICLE_COSTS.get(family, 0),
                                       max(1, stats["attack"]), name, tier)
-            requirements[slot] = (model, 30)
+            requirements[slot] = (model, VEHICLES_PER_DIVISION)
         templates[name] = requirements
 
     result = products, templates
@@ -96,6 +126,14 @@ def available_products(library, research, *, context=None):
         elif name in products:
             unlocked.add(name)
     return {name: product for name, product in products.items() if name in unlocked and product.cost > 0}
+
+
+def unit_cost(unit_type, library=None):
+    products, templates = catalog(queries.get_unit_library() if library is None else library)
+    if unit_type in templates:
+        return sum(products[model].cost * qty for model, qty in templates[unit_type].values())
+    product = products.get(unit_type)
+    return product.cost if product else 0
 
 
 def slot_for(model):
@@ -134,7 +172,7 @@ def readiness(unit, library):
     for slot, (preferred, needed) in requirements.items():
         if slot == TRUCKS:
             continue
-        weight = (0.25 if slot == RIFLES else 0.75) if mixed else 1.0
+        weight = (MIXED_RIFLE_WEIGHT if slot == RIFLES else MIXED_ARMOR_WEIGHT) if mixed else 1.0
         total_weight += weight
         coverage += weight * min(1, counts[slot] / needed)
         preferred_power = products[preferred].power if preferred in products else 1

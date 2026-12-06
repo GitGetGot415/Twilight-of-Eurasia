@@ -82,7 +82,8 @@ def get_building_cost(name, context=None):
 
 def get_unit_cost(unit_type, context=None):
     """Production points one unit's equipment takes."""
-    return get_unit_library(context).get(unit_type, {}).get("cost", 0)
+    from data.queries import equipment
+    return equipment.unit_cost(unit_type, get_unit_library(context))
 
 
 def get_line_output(line):
