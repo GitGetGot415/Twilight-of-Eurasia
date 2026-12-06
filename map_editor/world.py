@@ -375,6 +375,47 @@ class MapFolder:
                 "attack": stats["attack"], "defense": stats["defense"], "level": 0,
                 "order": {"type": "MOVE", "path": []}, "naval_unit": stats.get("naval_unit", False)}
 
+    def unit_changes(self, provinces, unit_type, owner=None, *, remove=False):
+        """Add or remove one unit of `unit_type` per eligible province.
+
+        When `owner` is None, Add uses each land province's own owner and Remove
+        drops the last unit of `unit_type` regardless of owner. Naval units are
+        only allowed on water or coastal land; land units only on land.
+        """
+        if unit_type not in self.unit_library:
+            return [], "Choose a unit type first."
+        is_naval = bool(self.unit_library[unit_type].get("naval_unit", False))
+        changes = []
+        reason = ""
+        for province in provinces:
+            if remove:
+                units = province["units"]
+                match = next(
+                    (i for i in range(len(units) - 1, -1, -1)
+                     if units[i].get("type") == unit_type
+                     and (owner is None or units[i].get("owner") == owner)),
+                    None,
+                )
+                if match is not None:
+                    changes.append((province, "units", units[:match] + units[match + 1:]))
+                continue
+
+            if is_naval:
+                if not is_water(province) and not self._is_coastal(province):
+                    reason = "Naval units can only be placed on water or coastal land."
+                    continue
+            elif is_water(province):
+                reason = "Land units cannot be placed on water."
+                continue
+
+            resolved_owner = province["owner"] if owner is None else owner
+            if resolved_owner not in self.nations or resolved_owner in c.UNPLAYABLE_NATIONS:
+                reason = ("Choose an owner country to place units on water or unowned land."
+                          if owner is None else f"{resolved_owner or 'No country'} cannot own units.")
+                continue
+            changes.append((province, "units", province["units"] + [self.new_unit(unit_type, resolved_owner)]))
+        return changes, reason
+
     def connected(self, province, same):
         """Provinces reachable from `province` through neighbors for which
         `same(neighbor)` holds, staying on land or on water."""

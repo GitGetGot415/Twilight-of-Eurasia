@@ -18,7 +18,7 @@ TITLE = "Twilight of Eurasia Map Editor"
 TOOL_GROUPS = (
     ("", (("Select", "select"),)),
     ("Paint states", (("Owner", "owner"), ("Add core", "core_add"), ("Remove core", "core_remove"))),
-    ("Provinces", (("Terrain", "terrain"), ("State", "state"), ("City", "city"))),
+    ("Provinces", (("Terrain", "terrain"), ("State", "state"), ("City", "city"), ("Unit", "unit"))),
     ("Reshape", (("Draw", "draw"), ("Erase", "erase"), ("Cut", "cut"))),
 )
 TOOL_HINTS = {
@@ -29,6 +29,7 @@ TOOL_HINTS = {
     "terrain": "Click or drag over provinces to give them the terrain in the Terrain box.",
     "state": "Click or drag to move provinces into a state and give them its owner and cores.",
     "city": "Click to place a city. Set City VP in Province or rename it in States.",
+    "unit": "Click or drag to add or remove units. Ctrl+click picks a unit from the province.",
     "draw": "Drag to move borders: the brush gives map pixels to the selected province "
             "(Ctrl+click picks it).",
     "erase": "Drag to remove map pixels from every province.",
@@ -48,6 +49,8 @@ SHAPE_TOOLS = ("draw", "erase")
 COUNTRY_TOOLS = ("owner", "core_add", "core_remove")
 # Terrain and State can affect one province, connected matching provinces, or the whole state.
 FILL_MODES = ("Off", "Connected", "State")
+PROVINCE_OWNER = "Province owner"
+UNIT_ACTIONS = ("Add", "Remove")
 HELP = ("Left: use tool, drag to paint   Right click: pick country and state   "
         "Ctrl+Left: pick the brush (Draw: the province to draw)   Right/Middle drag: pan   Wheel: zoom")
 PAN_STEP = 120
@@ -66,6 +69,9 @@ class EditorApp:
         self.brush_country = tk.StringVar()
         self.brush_terrain = tk.StringVar(value="plains")
         self.brush_state = tk.StringVar()
+        self.brush_unit_action = tk.StringVar(value="Add")
+        self.brush_unit = tk.StringVar()
+        self.brush_unit_owner = tk.StringVar(value=PROVINCE_OWNER)
         self.brush_size = tk.IntVar(value=1)
         self.overlays = {name: tk.BooleanVar(value=False) for name in OVERLAYS}
         self.status = tk.StringVar()
@@ -135,22 +141,39 @@ class EditorApp:
 
         brush_row = ttk.Frame(self.body)
         self._brush_boxes = {}
-        self._active_brush_box = None
+        self._brush_bars = {}
+        self._active_brush_bar = None
         for name, variable, width, options in (
             ("country", self.brush_country, 22, {}),
             ("terrain", self.brush_terrain, 12, {"values": list(TERRAIN_COLORS)}),
             # An unused state name creates a state where it is painted.
             ("state", self.brush_state, 18, {"free": True}),
         ):
-            toolbar = ttk.Frame(brush_row, padding=(6, 4))
-            ttk.Label(toolbar, text=name.capitalize()).pack(side="left")
-            box = ChoiceBox(toolbar, textvariable=variable, width=width, **options)
+            bar = ttk.Frame(brush_row, padding=(6, 4))
+            ttk.Label(bar, text=name.capitalize()).pack(side="left")
+            box = ChoiceBox(bar, textvariable=variable, width=width, **options)
             box.pack(side="left", padx=(4, 8))
             self._brush_boxes[name] = box
+            self._brush_bars[name] = (bar, (box,))
+
+        unit_bar = ttk.Frame(brush_row, padding=(6, 4))
+        unit_boxes = []
+        for label, variable, width, values in (
+            ("Action", self.brush_unit_action, 8, UNIT_ACTIONS),
+            ("Unit", self.brush_unit, 28, sorted(self.world.unit_library)),
+            ("Owner", self.brush_unit_owner, 20, self._unit_owner_choices()),
+        ):
+            ttk.Label(unit_bar, text=label).pack(side="left")
+            box = ChoiceBox(unit_bar, textvariable=variable, width=width, values=values)
+            box.pack(side="left", padx=(4, 8))
+            unit_boxes.append(box)
+        self._brush_boxes["unit_action"], self._brush_boxes["unit"], self._brush_boxes["unit_owner"] = unit_boxes
+        self._brush_bars["unit"] = (unit_bar, tuple(unit_boxes))
+
         # Keep room for the brush controls even when the active tool hides them.
         brush_row.update_idletasks()
-        brush_row.configure(width=max(box.master.winfo_reqwidth() for box in self._brush_boxes.values()),
-                            height=max(box.master.winfo_reqheight() for box in self._brush_boxes.values()))
+        brush_row.configure(width=max(bar.winfo_reqwidth() for bar, _ in self._brush_bars.values()),
+                            height=max(bar.winfo_reqheight() for bar, _ in self._brush_bars.values()))
         brush_row.pack_propagate(False)
         brush_row.pack(side="top", fill="x")
         ttk.Label(self.body, textvariable=self.tool_hint, foreground="#444",
@@ -211,6 +234,10 @@ class EditorApp:
         self.world = world
         self.brush_country.set("")
         self.brush_state.set("")
+        self.brush_unit_action.set("Add")
+        units = sorted(world.unit_library)
+        self.brush_unit.set(units[0] if units else "")
+        self.brush_unit_owner.set(PROVINCE_OWNER)
         self._build_body()
         self.select(0)
         self.changed(reload_forms=True)
@@ -267,6 +294,9 @@ class EditorApp:
     def country_names(self):
         return sorted(self.world.nations, key=str.lower)
 
+    def _unit_owner_choices(self):
+        return [PROVINCE_OWNER, *(name for name in self.country_names() if name not in c.UNPLAYABLE_NATIONS)]
+
     def edit(self, changes, *, reload_forms=False):
         if self.world.apply(changes):
             self.changed(reload_forms=reload_forms)
@@ -276,6 +306,8 @@ class EditorApp:
         painting never overwrites a half-typed Country or Scenario form."""
         self._brush_boxes["country"].configure(values=self.country_names())
         self._brush_boxes["state"].configure(values=sorted(self.world.province_counts("state"), key=str.lower))
+        self._brush_boxes["unit"].configure(values=sorted(self.world.unit_library))
+        self._brush_boxes["unit_owner"].configure(values=self._unit_owner_choices())
         if self.view.selected not in self.world.provinces:
             self.view.selected = 0
         self.view.refresh_colors()
@@ -324,20 +356,24 @@ class EditorApp:
         if self.body is None:
             return
         tool = self.tool.get()
-        box = self._brush_boxes.get("country" if tool in COUNTRY_TOOLS else tool)
-        if box is not self._active_brush_box:
-            if self._active_brush_box is not None:
-                self._active_brush_box.commit()
-                self._active_brush_box.master.pack_forget()
-            self._active_brush_box = box
-            if box is not None:
-                box.master.pack(side="top", fill="x")
+        bar = self._brush_bars.get("country" if tool in COUNTRY_TOOLS else tool)
+        if bar is not self._active_brush_bar:
+            if self._active_brush_bar is not None:
+                old_frame, old_boxes = self._active_brush_bar
+                for box in old_boxes:
+                    box.commit()
+                old_frame.pack_forget()
+            self._active_brush_bar = bar
+            if bar is not None:
+                bar[0].pack(side="top", fill="x")
+        if tool == "unit" and not self.overlays["Units"].get():
+            self.overlays["Units"].set(True)
         self._cut_start = None
         self.view.clear_cut_line()
         self.view.show_cities = tool in ("state", "city")
         self.view.show_city_names = tool == "city"
         self.tool_hint.set(TOOL_HINTS[tool])
-        self.fill_box.configure(state="readonly" if tool in ("terrain", "state") else "disabled")
+        self.fill_box.configure(state="readonly" if tool in ("terrain", "state", "unit") else "disabled")
         self.size_box.configure(state="normal" if tool in SHAPE_TOOLS else "disabled")
         self._update_brush_outline()
         mode = TOOL_MODES.get(tool, self.view.mode)
@@ -379,8 +415,9 @@ class EditorApp:
 
     def _press(self, index, event):
         # A brush name typed but not yet entered counts for this click.
-        if self._active_brush_box is not None:
-            self._active_brush_box.commit()
+        if self._active_brush_bar is not None:
+            for box in self._active_brush_bar[1]:
+                box.commit()
         self.view.focus_set()
         tool = self.tool.get()
         if tool == "cut":
@@ -483,6 +520,15 @@ class EditorApp:
             self.changed()
         elif tool == "state":
             self.edit(world.state_changes(provinces, self.brush_state.get().strip()))
+        elif tool == "unit":
+            owner = self.brush_unit_owner.get()
+            resolved_owner = None if owner == PROVINCE_OWNER else owner
+            remove = self.brush_unit_action.get() == "Remove"
+            changes, reason = world.unit_changes(provinces, self.brush_unit.get(), resolved_owner, remove=remove)
+            if changes:
+                self.edit(changes)
+            elif reason and len(provinces) == 1:
+                self.status.set(reason)
 
     # Draw paints the selected province's area; Erase leaves no province.
 
@@ -539,7 +585,7 @@ class EditorApp:
 
     def _same_as(self, province):
         """What Fill spreads through: provinces that match the clicked one."""
-        field = self.tool.get()
+        field = "owner" if self.tool.get() == "unit" else self.tool.get()
         return lambda other: other.get(field) == province.get(field)
 
     def _pick(self, province):
@@ -548,6 +594,11 @@ class EditorApp:
             self.brush_terrain.set(province["terrain"])
         elif tool == "state":
             self.brush_state.set(province.get("state", ""))
+        elif tool == "unit":
+            if province["units"]:
+                unit = province["units"][-1]
+                self.brush_unit.set(unit["type"])
+                self.brush_unit_owner.set(PROVINCE_OWNER if unit["owner"] == province["owner"] else unit["owner"])
         elif province["owner"] in self.world.nations:
             self.brush_country.set(province["owner"])
 
