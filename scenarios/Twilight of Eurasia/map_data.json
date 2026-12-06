@@ -94721,7 +94721,7 @@
     "is_coastal": true,
     "center": [5705, 1089],
     "neighbors": [4599],
-    "owner": "Palau",
+    "owner": "Japanese Empire",
     "units": [
       {
         "unit_id": "10eb756422cc249b2ed039aa26a4497a",
@@ -94743,7 +94743,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Palau"],
+    "cores": ["Japanese Empire"],
     "state": "Koror",
     "victory_points": 4
   },
