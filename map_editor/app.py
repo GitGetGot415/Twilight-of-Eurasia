@@ -66,7 +66,7 @@ class EditorApp:
         self.brush_country = tk.StringVar()
         self.brush_terrain = tk.StringVar(value="plains")
         self.brush_state = tk.StringVar()
-        self.brush_size = tk.IntVar(value=6)
+        self.brush_size = tk.IntVar(value=1)
         self.overlays = {name: tk.BooleanVar(value=False) for name in OVERLAYS}
         self.status = tk.StringVar()
         self.tool_hint = tk.StringVar()
@@ -316,9 +316,9 @@ class EditorApp:
 
     def _brush_radius(self):
         try:
-            return max(1, int(self.brush_size.get()))
+            return max(0, int(self.brush_size.get()) - 1)
         except (tk.TclError, ValueError):
-            return 1
+            return 0
 
     def _tool_changed(self):
         if self.body is None:
@@ -352,7 +352,7 @@ class EditorApp:
             tool = self.tool.get()
             self.view.brush_outline = self._brush_radius() if tool in SHAPE_TOOLS else None
             self.view.show_seams = tool in SHAPE_TOOLS or tool == "cut"
-            if not self.view.brush_outline:
+            if self.view.brush_outline is None:
                 self.view.delete("brush")
 
     def select(self, index):

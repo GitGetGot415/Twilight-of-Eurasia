@@ -178,10 +178,21 @@ class MapView(tk.Canvas):
     def _draw_brush(self, x, y):
         """The drawing tools show their brush size around the cursor."""
         self.delete("brush")
-        if self.brush_outline and self.zoom:
-            radius = self.brush_outline * self.zoom
-            self.create_oval(x - radius, y - radius, x + radius, y + radius,
-                             outline="white", dash=(3, 3), tags="brush")
+        if self.brush_outline is not None and self.zoom:
+            if self.brush_outline == 0:
+                if self.zoom >= 3:
+                    map_x, map_y = self.raw_map_pixel(x, y)
+                    left = (map_x - self.origin_x) * self.zoom
+                    top = (map_y - self.origin_y) * self.zoom
+                    self.create_rectangle(left, top, left + self.zoom, top + self.zoom,
+                                          outline="white", tags="brush")
+                else:
+                    self.create_rectangle(x - 1.5, y - 1.5, x + 1.5, y + 1.5,
+                                          outline="white", tags="brush")
+            else:
+                radius = self.brush_outline * self.zoom
+                self.create_oval(x - radius, y - radius, x + radius, y + radius,
+                                 outline="white", dash=(3, 3), tags="brush")
 
     # --- Colors -----------------------------------------------------------
 
