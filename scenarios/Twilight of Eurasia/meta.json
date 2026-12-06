@@ -5807,8 +5807,8 @@
       "puppet_type": "Autonomous",
       "military_attaches": []
     },
-    "French Guiana": {
-      "name": "French Guiana",
+    "Guyane": {
+      "name": "Guyane",
       "research": {
         "infantry_type": 1,
         "armored_car": 0,
@@ -5826,7 +5826,7 @@
       "portrait_data": "DEFAULT",
       "pending_diplomacy": {},
       "relations": {},
-      "adjective": "French Guiana",
+      "adjective": "Guyane",
       "diplo_responses": {},
       "color": [228, 199, 182],
       "military_attaches": []
