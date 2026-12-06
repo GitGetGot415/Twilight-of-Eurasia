@@ -7,6 +7,7 @@ are replaced, never changed in place: undo puts the old object back.
 """
 
 import base64
+from collections import deque
 from contextlib import contextmanager
 import io
 import json
@@ -46,6 +47,32 @@ DELETE = object()
 
 def is_water(province):
     return province["terrain"] in c.WATER_TERRAINS
+
+
+def _line_pixels(x0, y0, x1, y1):
+    """4-connected integer pixels along the segment from (x0, y0) to (x1, y1)."""
+    dx, dy = abs(x1 - x0), abs(y1 - y0)
+    sx = 1 if x1 > x0 else -1
+    sy = 1 if y1 > y0 else -1
+    x, y = x0, y0
+    err = dx - dy
+    points = [(x, y)]
+    while x != x1 or y != y1:
+        e2 = 2 * err
+        if e2 > -dy and e2 < dx:
+            points.append((x + sx, y))
+            err -= dy
+            err += dx
+            x += sx
+            y += sy
+        elif e2 > -dy:
+            err -= dy
+            x += sx
+        else:
+            err += dx
+            y += sy
+        points.append((x, y))
+    return points
 
 
 def _unique(name, taken):
@@ -529,6 +556,254 @@ class MapFolder:
         self.next_index += 1
         self.apply([(self.map_data, key, record), (self.provinces, index, record)])
         return index
+
+    def cut_line(self, x0, y0, x1, y1):
+        """Split any province crossed from edge to edge by the segment (x0, y0)->(x1, y1).
+
+        Returns the indices of newly created provinces in one undo step.
+        """
+        points = _line_pixels(x0, y0, x1, y1)
+        if len(points) < 2:
+            return []
+        unique_points = []
+        seen = set()
+        for px, py in points:
+            if not (0 <= py < self.height):
+                continue
+            if self.loops:
+                px %= self.width
+            elif not (0 <= px < self.width):
+                continue
+            pt = (px, py)
+            if pt not in seen:
+                seen.add(pt)
+                unique_points.append(pt)
+        if len(unique_points) < 2:
+            return []
+
+        touched_indices = sorted({int(self.areas[py, px]) for px, py in unique_points} - {0})
+        if not touched_indices:
+            return []
+
+        created = []
+        with self.step():
+            for index in touched_indices:
+                province = self.provinces.get(index)
+                if province is None:
+                    continue
+                pieces = self._split_pieces(index, unique_points)
+                if not pieces:
+                    continue
+                # Keep the largest piece in the original province; assign each extra piece to a new province.
+                y0_box, x0_box, comp_map = pieces
+                h, w = comp_map.shape
+                box = (slice(y0_box, y0_box + h), slice(x0_box, x0_box + w))
+                region = self.areas[box]
+                old_areas = region.copy()
+                extra_ids = sorted(set(np.unique(comp_map).tolist()) - {0, 1})
+                for comp_id in extra_ids:
+                    new_index = self.new_province(province)
+                    region[comp_map == comp_id] = new_index
+                    self._touched.add(new_index)
+                    created.append(new_index)
+                self._touched.add(index)
+                self._step.append(PixelPatch(box, old_areas, region.copy()))
+            if created:
+                self.dirty = self.geometry_dirty = True
+                self.finish_shapes()
+        return created
+
+    def _split_pieces(self, index, line_points):
+        """Return (y0, x0, comp_map) if `line_points` splits a connected piece of `index`, else None.
+
+        comp_map has 1 for pixels staying in `index`, 2..k for newly split pieces, and 0 elsewhere.
+        """
+        ys, xs = np.nonzero(self.areas == index)
+        if len(xs) < 2:
+            return None
+        y0, y1 = int(ys.min()), int(ys.max()) + 1
+        x0, x1 = int(xs.min()), int(xs.max()) + 1
+        h, w = y1 - y0, x1 - x0
+        wraps = self.loops and x0 == 0 and x1 == self.width
+
+        mask = self.areas[y0:y1, x0:x1] == index
+        barrier = np.zeros((h, w), dtype=bool)
+        for px, py in line_points:
+            if y0 <= py < y1 and x0 <= px < x1:
+                barrier[py - y0, px - x0] = True
+        barrier &= mask
+        if not barrier.any():
+            return None
+
+        # grid values: 0 = outside province, 1 = uncut province, 255 = barrier pixel, 2.. = component id.
+        uncut = mask & ~barrier
+        if not uncut.any():
+            return None
+        grid = bytearray(uncut.tobytes())
+        by, bx = np.nonzero(barrier)
+        barrier_flat = [int(y) * w + int(x) for y, x in zip(by, bx)]
+        for pos in barrier_flat:
+            grid[pos] = 255
+
+        def neighbors(pos):
+            r, c_idx = divmod(pos, w)
+            if r > 0:
+                yield pos - w
+            if r + 1 < h:
+                yield pos + w
+            if c_idx > 0:
+                yield pos - 1
+            elif wraps:
+                yield pos + w - 1
+            if c_idx + 1 < w:
+                yield pos + 1
+            elif wraps:
+                yield pos - w + 1
+
+        seeds = []
+        for pos in barrier_flat:
+            for nb in neighbors(pos):
+                if grid[nb] == 1:
+                    seeds.append(nb)
+        if len(seeds) < 2:
+            return None
+
+        comp_sizes = {}
+        comp_seeds = {}
+        next_comp = 2
+        for seed in seeds:
+            if grid[seed] != 1:
+                continue
+            comp_id = next_comp
+            next_comp += 1
+            grid[seed] = comp_id
+            q = deque([seed])
+            size = 0
+            while q:
+                cur = q.popleft()
+                size += 1
+                for nb in neighbors(cur):
+                    if grid[nb] == 1:
+                        grid[nb] = comp_id
+                        q.append(nb)
+            comp_sizes[comp_id] = size
+            comp_seeds[comp_id] = seed
+
+        if len(comp_sizes) < 2:
+            return None
+
+        # Group only components that belonged to the same connected island before the cut.
+        parent = {cid: cid for cid in comp_sizes}
+
+        def find(cid):
+            while parent[cid] != cid:
+                parent[cid] = parent[parent[cid]]
+                cid = parent[cid]
+            return cid
+
+        def union(a, b):
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                parent[rb] = ra
+
+        # Any components touching the same barrier run were connected before the cut.
+        visited_barrier = set()
+        for pos in barrier_flat:
+            if pos in visited_barrier:
+                continue
+            visited_barrier.add(pos)
+            bq = deque([pos])
+            touching = set()
+            while bq:
+                cur = bq.popleft()
+                for nb in neighbors(cur):
+                    val = grid[nb]
+                    if val == 255 and nb not in visited_barrier:
+                        visited_barrier.add(nb)
+                        bq.append(nb)
+                    elif 2 <= val < 255:
+                        touching.add(val)
+            if len(touching) >= 2:
+                first = next(iter(touching))
+                for other in touching:
+                    union(first, other)
+
+        # Fallback: if a curvy province was entered/exited twice, check mask connectivity for any ungrouped piece.
+        roots = {find(cid) for cid in comp_sizes}
+        if len(roots) == len(comp_sizes):
+            for cid in sorted(comp_sizes, key=comp_sizes.__getitem__):
+                if any(find(other) == find(cid) for other in comp_sizes if other != cid):
+                    continue
+                seen_mask = {comp_seeds[cid]}
+                mq = deque([comp_seeds[cid]])
+                while mq:
+                    cur = mq.popleft()
+                    for nb in neighbors(cur):
+                        val = grid[nb]
+                        if val == 0 or nb in seen_mask:
+                            continue
+                        if 2 <= val < 255 and val != cid:
+                            union(cid, val)
+                            mq.clear()
+                            break
+                        seen_mask.add(nb)
+                        mq.append(nb)
+
+        groups = {}
+        for cid in comp_sizes:
+            groups.setdefault(find(cid), []).append(cid)
+        # Ignore 1-3 px corner grazes along jagged borders so cuts never spawn micro-provinces.
+        min_piece = 4
+        split_groups = [cids for cids in groups.values()
+                        if sum(comp_sizes[cid] >= min_piece for cid in cids) >= 2]
+        if not split_groups:
+            return None
+
+        # The largest component in the split stays in `index` (mapped to 1); all other real pieces get 2..k.
+        all_split = [cid for cids in split_groups for cid in cids]
+        real_split = [cid for cid in all_split if comp_sizes[cid] >= min_piece]
+        tiny_split = {cid for cid in all_split if comp_sizes[cid] < min_piece}
+        keep_cid = max(real_split, key=comp_sizes.__getitem__)
+        remap = {keep_cid: 1}
+        next_out = 2
+        for cid in sorted(real_split):
+            if cid != keep_cid:
+                remap[cid] = next_out
+                next_out += 1
+        # Any unsplit disconnected islands stay in the original province (mapped to 1).
+        for cid in comp_sizes:
+            if cid not in tiny_split:
+                remap.setdefault(cid, 1)
+
+        out = np.frombuffer(grid, dtype=np.uint8).reshape((h, w)).copy()
+        for cid in tiny_split:
+            out[out == cid] = 255
+        absorb = np.nonzero(out == 255)
+        absorb_flat = [int(y) * w + int(x) for y, x in zip(*absorb)]
+        comp_map = np.zeros((h, w), dtype=np.int32)
+        for cid, target in remap.items():
+            comp_map[out == cid] = target
+        # Untouched uncut pixels (still 1 in grid, e.g. an untouched island) also stay in `index`.
+        comp_map[out == 1] = 1
+
+        # Assign barrier and tiny-splinter pixels to adjacent pieces (preferring 1 so borders stay tight).
+        assigned_queue = deque()
+        for pos in absorb_flat:
+            r, c_idx = divmod(pos, w)
+            adj = [comp_map[nb // w, nb % w] for nb in neighbors(pos) if comp_map[nb // w, nb % w] > 0]
+            if adj:
+                comp_map[r, c_idx] = 1 if 1 in adj else min(adj)
+                assigned_queue.append(pos)
+        while assigned_queue:
+            cur = assigned_queue.popleft()
+            label = int(comp_map[cur // w, cur % w])
+            for nb in neighbors(cur):
+                nr, nc = divmod(nb, w)
+                if out[nr, nc] == 255 and comp_map[nr, nc] == 0:
+                    comp_map[nr, nc] = label
+                    assigned_queue.append(nb)
+
+        return y0, x0, comp_map
 
     def paint_disc(self, x, y, radius, index):
         """Give the pixels within `radius` of (x, y) to province `index`, or to

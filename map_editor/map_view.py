@@ -51,6 +51,8 @@ class MapView(tk.Canvas):
         self.focus_country = None
         self.selected = 0
         self.brush_outline = None
+        self.show_seams = False
+        self.cut_line = None
         self.zoom = None
         self.origin_x = self.origin_y = 0.0
         self._pan_start = None
@@ -85,6 +87,31 @@ class MapView(tk.Canvas):
         if self.world.loops:
             map_x %= self.world.width
         return map_x, map_y
+
+    def raw_map_pixel(self, x, y):
+        """Unwrapped map pixel under a canvas point, used for drag lines."""
+        return int((self.origin_x + x / self.zoom) // 1), int((self.origin_y + y / self.zoom) // 1)
+
+    def canvas_point(self, map_x, map_y):
+        """Canvas coordinates for an unwrapped map pixel center."""
+        return (map_x + 0.5 - self.origin_x) * self.zoom, (map_y + 0.5 - self.origin_y) * self.zoom
+
+    def set_cut_line(self, start, end):
+        self.cut_line = (start, end)
+        self._draw_cut_line()
+
+    def clear_cut_line(self):
+        self.cut_line = None
+        self.delete("cut_line")
+
+    def _draw_cut_line(self):
+        self.delete("cut_line")
+        if self.cut_line and self.zoom:
+            (x0, y0), (x1, y1) = self.cut_line
+            cx0, cy0 = self.canvas_point(x0, y0)
+            cx1, cy1 = self.canvas_point(x1, y1)
+            self.create_line(cx0, cy0, cx1, cy1, fill="black", width=3, tags="cut_line")
+            self.create_line(cx0, cy0, cx1, cy1, fill="white", width=1.5, dash=(4, 4), tags="cut_line")
 
     def province_at(self, x, y):
         """The province index under a canvas point, 0 for none."""
@@ -237,7 +264,7 @@ class MapView(tk.Canvas):
         rgb[_edges(self._groups[labels])] = GROUP_BORDER_COLOR
         if self.mode == "States":
             rgb[_state_edges(self._states[labels])] = STATES_VIEW_BORDER_COLOR
-        if self.brush_outline is not None:
+        if self.show_seams:
             rgb[_edges(labels)] = SHAPE_SEAM_COLOR
         if self.selected:
             rgb[_edges(labels == self.selected)] = SELECTED_COLOR
@@ -246,6 +273,7 @@ class MapView(tk.Canvas):
         self._photo = ImageTk.PhotoImage(Image.fromarray(rgb))
         self.itemconfigure(self._image_item, image=self._photo)
         self._draw_overlays(width, height)
+        self._draw_cut_line()
 
     def _draw_overlays(self, width, height):
         self.delete("overlay")

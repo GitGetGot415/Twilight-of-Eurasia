@@ -19,7 +19,7 @@ TOOL_GROUPS = (
     ("", (("Select", "select"),)),
     ("Paint states", (("Owner", "owner"), ("Add core", "core_add"), ("Remove core", "core_remove"))),
     ("Provinces", (("Terrain", "terrain"), ("State", "state"), ("City", "city"))),
-    ("Reshape", (("Draw", "draw"), ("Erase", "erase"))),
+    ("Reshape", (("Draw", "draw"), ("Erase", "erase"), ("Cut", "cut"))),
 )
 TOOL_HINTS = {
     "select": "Click a province to edit it in the Province tab.",
@@ -32,6 +32,7 @@ TOOL_HINTS = {
     "draw": "Drag to move borders: the brush gives map pixels to the selected province "
             "(Ctrl+click picks it).",
     "erase": "Drag to remove map pixels from every province.",
+    "cut": "Drag a line across a province to split it in two.",
 }
 TOOL_MODES = {
     "owner": "Political",
@@ -72,6 +73,7 @@ class EditorApp:
         self.windows = []
         self._stroke = None
         self._shape_stroke = None
+        self._cut_start = None
 
         self._build_menu()
         root.protocol("WM_DELETE_WINDOW", self.quit)
@@ -330,6 +332,8 @@ class EditorApp:
             self._active_brush_box = box
             if box is not None:
                 box.master.pack(side="top", fill="x")
+        self._cut_start = None
+        self.view.clear_cut_line()
         self.view.show_cities = tool in ("state", "city")
         self.view.show_city_names = tool == "city"
         self.tool_hint.set(TOOL_HINTS[tool])
@@ -345,7 +349,11 @@ class EditorApp:
 
     def _update_brush_outline(self):
         if self.body is not None:
-            self.view.brush_outline = self._brush_radius() if self.tool.get() in SHAPE_TOOLS else None
+            tool = self.tool.get()
+            self.view.brush_outline = self._brush_radius() if tool in SHAPE_TOOLS else None
+            self.view.show_seams = tool in SHAPE_TOOLS or tool == "cut"
+            if not self.view.brush_outline:
+                self.view.delete("brush")
 
     def select(self, index):
         self.view.selected = index
@@ -375,6 +383,9 @@ class EditorApp:
             self._active_brush_box.commit()
         self.view.focus_set()
         tool = self.tool.get()
+        if tool == "cut":
+            self._cut_press(index, event)
+            return
         if tool in SHAPE_TOOLS:
             self._shape_press(index, event)
             return
@@ -410,6 +421,9 @@ class EditorApp:
             self._paint([province])
 
     def _drag(self, index, event):
+        if self._cut_start is not None:
+            self.view.set_cut_line(self._cut_start, self.view.raw_map_pixel(event.x, event.y))
+            return
         if self._shape_stroke is not None:
             self._shape_drag(event)
             return
@@ -419,7 +433,21 @@ class EditorApp:
             return
         self._paint([self.world.provinces[index]])
 
-    def _release(self, _index, _event):
+    def _release(self, _index, event):
+        if self._cut_start is not None:
+            start = self._cut_start
+            self._cut_start = None
+            self.view.clear_cut_line()
+            end = self.view.raw_map_pixel(event.x, event.y)
+            created = self.world.cut_line(*start, *end)
+            if created:
+                self.select(created[-1])
+                self.changed()
+                self.status.set(f"Split into {len(created) + 1} provinces." if len(created) == 1
+                                else f"Created {len(created)} new provinces from cut.")
+            else:
+                self.status.set("Drag a line all the way across a province to split it.")
+            return
         if self._shape_stroke is not None:
             self._shape_stroke = None
             self.world.finish_shapes()
@@ -457,6 +485,15 @@ class EditorApp:
             self.edit(world.state_changes(provinces, self.brush_state.get().strip()))
 
     # Draw paints the selected province's area; Erase leaves no province.
+
+    def _cut_press(self, index, event):
+        if event.state & CONTROL_MASK:
+            if index:
+                self.select(index)
+            return
+        start = self.view.raw_map_pixel(event.x, event.y)
+        self._cut_start = start
+        self.view.set_cut_line(start, start)
 
     def _shape_press(self, index, event):
         if event.state & CONTROL_MASK:
