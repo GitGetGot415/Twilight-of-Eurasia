@@ -28,7 +28,7 @@ UNIT_MANPOWER_COST = 1000
 UNIT_FAMILIES = {
     "Infantry Type": {
         "health": (2000, 200),
-        "attack": (750, 50),
+        "attack": (250, 50),
         "defense": (0, 0),
         "org": 100,
         "speed": 1,
@@ -40,7 +40,7 @@ UNIT_FAMILIES = {
     },
     "Motorized Infantry Type": {
         "health": (2000, 200),
-        "attack": (750, 50),
+        "attack": (250, 50),
         "defense": (0, 0),
         "org": 90,
         "speed": 2,
@@ -52,7 +52,7 @@ UNIT_FAMILIES = {
     },
     "Infantry Fighting Vehicle Type": {
         "health": (2000, 200),
-        "attack": (1500, 100),
+        "attack": (500, 100),
         "defense": (300, 20),
         "org": 80,
         "speed": 2,
@@ -64,7 +64,7 @@ UNIT_FAMILIES = {
     },
     "Armored Car": {
         "health": (3000, 200),
-        "attack": (2000, 100),
+        "attack": (1000, 100),
         "defense": (250, 10),
         "org": 70,
         "speed": 4,
@@ -76,7 +76,7 @@ UNIT_FAMILIES = {
     },
     "Light Tank": {
         "health": (5000, 200),
-        "attack": (4000, 200),
+        "attack": (2000, 100),
         "defense": (250, 10),
         "org": 65,
         "speed": 3,
@@ -88,7 +88,7 @@ UNIT_FAMILIES = {
     },
     "Main Battle Tank": {
         "health": (10000, 1000),
-        "attack": (10000, 1000),
+        "attack": (4000, 200),
         "defense": (500, 20),
         "org": 60,
         "speed": 2,
@@ -100,7 +100,7 @@ UNIT_FAMILIES = {
     },
     "Destroyer": {
         "health": (12000, 200),
-        "attack": (9000, 200),
+        "attack": (4000, 200),
         "defense": (650, 10),
         "org": 80,
         "speed": 1,
@@ -112,7 +112,7 @@ UNIT_FAMILIES = {
     },
     "Submarine": {
         "health": (6000, 100),
-        "attack": (3000, 200),
+        "attack": (2000, 100),
         "defense": (0, 0),
         "org": 70,
         "speed": 1,
