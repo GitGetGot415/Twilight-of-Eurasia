@@ -313,7 +313,8 @@ class EditorApp:
         """Redraw after the world changed. Forms reload only when asked, so
         painting never overwrites a half-typed Country or Scenario form."""
         self._brush_boxes["country"].configure(values=self.country_names())
-        self._brush_boxes["state"].configure(values=sorted(self.world.province_counts("state"), key=str.lower))
+        land_states = self.world.province_counts("state", land_only=True)
+        self._brush_boxes["state"].configure(values=sorted(land_states, key=str.lower))
         self._brush_boxes["unit"].configure(values=sorted(self.world.unit_library))
         self._brush_boxes["unit_owner"].configure(values=self._unit_owner_choices())
         if self.view.selected not in self.world.provinces:
@@ -449,7 +450,7 @@ class EditorApp:
             return
         if tool == "city":
             self.select(index)
-            if province.get("state"):
+            if province.get("state") and not is_water(province):
                 self.edit(self.world.moved_city_changes(province))
             else:
                 self.status.set("Only a province in a state can be a city.")
@@ -468,7 +469,7 @@ class EditorApp:
             connected = self.world.connected(province, self._same_as(province))
             self._paint([province, *(p for p in connected if p is not province)])
         elif fill == "State" and province.get("state"):
-            self._paint(self.world.state_provinces(province["state"]))
+            self._paint(self.world.state_provinces(province["state"], water=is_water(province)))
         else:
             self._paint([province])
 
@@ -608,7 +609,8 @@ class EditorApp:
         if tool == "terrain":
             self.brush_terrain.set(province["terrain"])
         elif tool == "state":
-            self.brush_state.set(province.get("state", ""))
+            if not is_water(province):
+                self.brush_state.set(province.get("state", ""))
         elif tool == "unit":
             if province["units"]:
                 unit = province["units"][-1]

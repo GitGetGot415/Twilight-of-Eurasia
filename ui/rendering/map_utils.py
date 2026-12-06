@@ -6,6 +6,7 @@ import data.constants as c
 from ui.rendering import province_pixels
 
 STATE_SHADE_SPREAD = 0.3
+WATER_COLOR = (44, 66, 104)
 
 
 def state_color(owner_color, state):

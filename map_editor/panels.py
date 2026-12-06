@@ -199,7 +199,7 @@ class ProvincePanel(ttk.Frame):
         """Set the city's victory points on the selected province."""
         if self.province is None:
             return
-        if not self.province.get("state"):
+        if not self.province.get("state") or is_water(self.province):
             messagebox.showinfo("City", "Only a province in a state can be a city.")
             return
         try:
@@ -537,7 +537,7 @@ class StatesPanel(ttk.Frame):
             row=4, column=1, padx=(4, 0), sticky="ew")
 
     def refresh(self):
-        counts = self.app.world.province_counts("state")
+        counts = self.app.world.province_counts("state", land_only=True)
         city_points = {p["state"]: p["victory_points"] for p in self.app.world.provinces.values()
                        if get_victory_points(p)}
         self._listed = sorted(counts, key=str.lower)

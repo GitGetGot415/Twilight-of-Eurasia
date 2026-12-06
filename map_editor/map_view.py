@@ -15,7 +15,7 @@ from data.io import country_io
 from data.queries.states import get_victory_points
 from map_editor.world import TERRAIN_COLORS, country_image, is_water
 from ui.rendering import symbol_loader
-from ui.rendering.map_utils import core_color, state_color
+from ui.rendering.map_utils import WATER_COLOR, core_color, state_color
 
 OVERLAYS = ("Units", "Buildings")
 BACKGROUND_COLOR = (36, 38, 46)
@@ -24,9 +24,9 @@ GROUP_BORDER_COLOR = (16, 16, 16)
 STATE_BORDER_COLOR = (54, 58, 64)
 STATES_VIEW_BORDER_COLOR = (200, 211, 222)
 SHAPE_SEAM_COLOR = (175, 185, 202)
+JUNCTION_COLOR = (255, 96, 80)
 SELECTED_COLOR = (255, 255, 255)
 UNSET_LAND_COLOR = (92, 92, 92)
-WATER_COLOR = (44, 66, 104)
 # Detailed views show province borders from this zoom.
 PROVINCE_BORDER_ZOOM = 2.0
 # Units and buildings appear from this zoom.
@@ -207,11 +207,13 @@ class MapView(tk.Canvas):
     def refresh_colors(self):
         """Rebuild the per-province color table and border groups for the mode."""
         world = self.world
-        if self.display_mode == "Cores":
+        mode = self.display_mode
+        if mode == "Cores":
             self._core_nation_colors = country_io.nation_colors_from(world.nations)
         colors = np.zeros((world.next_index, 3), dtype=np.uint8)
         groups = np.zeros(world.next_index, dtype=np.int32)
         states = np.zeros_like(groups)
+        water = np.zeros(world.next_index, dtype=bool)
         colors[0] = NO_PROVINCE_COLOR
         group_ids = {}
         state_ids = {}
@@ -220,9 +222,10 @@ class MapView(tk.Canvas):
             colors[i] = color
             groups[i] = group_ids.setdefault(group, len(group_ids) + 1)
             state = province.get("state")
-            if state and not is_water(province):
+            water[i] = is_water(province)
+            if state and (mode == "States" or not water[i]):
                 states[i] = state_ids.setdefault(state, len(state_ids) + 1)
-        self._colors, self._groups, self._states = colors, groups, states
+        self._colors, self._groups, self._states, self._water = colors, groups, states, water
         self._overlay_index = np.array(list(world.provinces), dtype=np.int64)
         self._overlay_centers = np.array([p["center"] for p in world.provinces.values()], dtype=float).reshape(-1, 2)
         self.request_render()
@@ -237,12 +240,14 @@ class MapView(tk.Canvas):
             return TERRAIN_COLORS.get(province["terrain"], UNSET_LAND_COLOR), province["terrain"]
         if mode == "Political":
             return self._nation_color(owner), owner
+        state = province.get("state")
         if is_water(province):
+            if mode == "States" and state:
+                return state_color(WATER_COLOR, state), (owner, state)
             return WATER_COLOR, "water"
         if mode == "Cores":
             group, color = core_color(province["cores"], self._core_nation_colors, UNSET_LAND_COLOR)
             return color, group
-        state = province.get("state")
         if not state:
             return UNSET_LAND_COLOR, ""
         return state_color(self._nation_color(owner), state), (owner, state)
@@ -285,6 +290,11 @@ class MapView(tk.Canvas):
             rgb[_edges(labels)] = SHAPE_SEAM_COLOR
         if self.selected:
             rgb[_edges(labels == self.selected)] = SELECTED_COLOR
+        if self.show_seams and self.zoom >= 1:
+            # At this zoom the viewport samples every map pixel, including across the seam.
+            junctions = _water_junctions(labels, self._water)
+            for y, x in zip(*np.nonzero(junctions)):
+                rgb[max(0, y - 2):y + 4, max(0, x - 2):x + 4] = JUNCTION_COLOR
         rgb[~(row_inside[:, None] & col_inside[None, :])] = BACKGROUND_COLOR
 
         self._photo = ImageTk.PhotoImage(Image.fromarray(rgb))
@@ -457,6 +467,17 @@ def _edges(values):
     edges[:, :-1] |= values[:, 1:] != values[:, :-1]
     edges[:-1, :] |= values[1:, :] != values[:-1, :]
     return edges
+
+
+def _water_junctions(labels, water):
+    """Four distinct province IDs sharing a corner, with at least one water tile."""
+    top_left, top_right = labels[:-1, :-1], labels[:-1, 1:]
+    bottom_left, bottom_right = labels[1:, :-1], labels[1:, 1:]
+    four = ((top_left != top_right) & (top_left != bottom_left) & (top_left != bottom_right)
+            & (top_right != bottom_left) & (top_right != bottom_right) & (bottom_left != bottom_right))
+    occupied = (top_left != 0) & (top_right != 0) & (bottom_left != 0) & (bottom_right != 0)
+    touches_water = water[top_left] | water[top_right] | water[bottom_left] | water[bottom_right]
+    return four & occupied & touches_water
 
 
 def _state_edges(states):

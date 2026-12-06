@@ -3,7 +3,7 @@
 A state is only its name. Its provinces are the ones carrying that name, and
 they may be split between owners once war moves the borders.
 
-A state and its city share the name in "state". Positive "victory_points"
+A land state and its city share the name in "state". Positive "victory_points"
 identify the city province. The map editor places cities, which stay fixed
 during the game.
 """

@@ -6,7 +6,7 @@ import data.constants as c
 from data import queries
 from map_logic.diplomacy import faction_records
 from ui.rendering import province_pixels
-from ui.rendering.map_utils import core_color, state_color
+from ui.rendering.map_utils import WATER_COLOR, core_color, state_color
 
 FOG_OF_WAR_ALPHA = 160 # How dark unseen provinces get (0-255)
 
@@ -217,7 +217,7 @@ def invalidate_map_surface_cache(map_screen, attr):
     map_screen._map_surface_cache.pop(attr, None)
 
 
-def _map_surface_inputs(map_screen, get_owner_and_color):
+def _map_surface_inputs(map_screen, get_owner_and_color, *, show_water_states=False):
     """Resolve the exact grouping and color inputs at a state boundary.
 
     Keys include province colors and iteration order as well as their resolved
@@ -231,7 +231,8 @@ def _map_surface_inputs(map_screen, get_owner_and_color):
 
         if terrain_type in VISUAL_WATER_MAPPING:
             owner = VISUAL_WATER_MAPPING[terrain_type]
-            color = c.COLOR_CHROMA_PINK
+            state = data.get("state") if show_water_states else None
+            color = state_color(WATER_COLOR, state) if state else c.COLOR_CHROMA_PINK
         else:
             owner, color = get_owner_and_color(data)
 
@@ -377,7 +378,7 @@ def _refresh_mode(map_screen, label, attr, mode, get_data):
     remembering to change both strings.
     """
     timer = pygame.time.get_ticks()
-    inputs = _map_surface_inputs(map_screen, get_data)
+    inputs = _map_surface_inputs(map_screen, get_data, show_water_states=mode == "STATES")
     # Screen-local, bounded to one surface per mode.
     cache = map_screen._map_surface_cache
     cached = cache.get(attr)
@@ -494,7 +495,7 @@ def refresh_states_map(map_screen):
         owner = data.get("owner", "Unclaimed")
         color = map_screen.nation_colors.get(owner, UNOWNED_COLOR)
         state = data.get("state")
-        if not state or owner in c.UNOWNED_LAND_OWNERS or queries.is_water_province(data):
+        if not state or owner in c.UNOWNED_LAND_OWNERS:
             return owner, color
         return f"{owner}|{state}", state_color(color, state)
 

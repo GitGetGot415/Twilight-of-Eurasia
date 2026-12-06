@@ -236,11 +236,11 @@ class MapFolder:
 
     # --- Province edits (each returns the change triples) ---------------
 
-    def state_provinces(self, name):
-        """The land provinces of a named state."""
+    def state_provinces(self, name, *, water=False):
+        """The matching land or water provinces of a named state."""
         if not name:
             return []
-        return [p for p in self.provinces.values() if p.get("state") == name and not is_water(p)]
+        return [p for p in self.provinces.values() if p.get("state") == name and is_water(p) == water]
 
     def owner_changes(self, province, country):
         if is_water(province) or country not in self.nations:
@@ -351,10 +351,12 @@ class MapFolder:
                 was_water = is_water(province)
                 changes.append((province, "terrain", terrain))
                 if terrain in c.WATER_TERRAINS:
-                    changes += [(province, "owner", c.WATER_MAPPING[terrain]), (province, "cores", []),
-                                (province, "state", DELETE)] + self.no_city_changes(province)
+                    changes += [(province, "owner", c.WATER_MAPPING[terrain]), (province, "cores", [])]
+                    changes += self.no_city_changes(province)
+                    if not was_water or terrain == "lakes":
+                        changes.append((province, "state", DELETE))
                 elif was_water:
-                    changes.append((province, "owner", LAND_OWNER))
+                    changes += [(province, "owner", LAND_OWNER), (province, "state", DELETE)]
             self.apply(changes)
             self._update_coastal({p["id"] for p in provinces})
 
@@ -569,9 +571,11 @@ class MapFolder:
         sector = round(math.atan2(-dy, dx) / (math.pi / 4)) % 8
         return f"{COMPASS_NAMES[sector]} {country}"
 
-    def province_counts(self, field):
+    def province_counts(self, field, *, land_only=False):
         counts = {}
         for province in self.provinces.values():
+            if land_only and is_water(province):
+                continue
             value = province.get(field)
             if value:
                 counts[value] = counts.get(value, 0) + 1
@@ -887,7 +891,16 @@ class MapFolder:
                     new_neighbors[index] = set()
                     continue
                 new_neighbors[index] = self._area_neighbors(index, ys, xs)
-                changes.append((province, "center", [int(xs.mean()), int(ys.mean())]))
+                if is_water(province):
+                    # Keep the center in navigable water, even in a concave tile.
+                    center_xs = xs
+                    if self.loops and xs.min() == 0 and xs.max() == self.width - 1:
+                        center_xs = (xs + self.width // 2) % self.width
+                    nearest = np.argmin((center_xs - center_xs.mean()) ** 2 + (ys - ys.mean()) ** 2)
+                    center = [int(xs[nearest]), int(ys[nearest])]
+                else:
+                    center = [int(xs.mean()), int(ys.mean())]
+                changes.append((province, "center", center))
             others = set()
             for index, found in new_neighbors.items():
                 old = {self.index_of[n] for n in self.provinces[index]["neighbors"] if n in self.index_of}

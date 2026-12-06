@@ -133,7 +133,8 @@ def prepare_province_sidebar(map_screen, province):
     queue_rows = min(MAX_QUEUE_ROWS, max(map(len, queues))) if queues else 0
 
     state = province.get("state")
-    height = (HEADER_H + (ROW_H if state else 0)
+    show_land_details = state and not queries.is_water_province(province)
+    height = (HEADER_H + (ROW_H if show_land_details else 0)
               + ROW_H * (min(MAX_BATTLES, len(battles)) + queue_rows) + 6 + FOOTER_H + PAD)
     rect = pygame.Rect(0, c.SCREEN_HEIGHT - height, dock.WIDTH, height)
     blits = _Blits()
@@ -156,7 +157,7 @@ def prepare_province_sidebar(map_screen, province):
     y = rect.y + HEADER_H
 
     # --- Victory points and cores ---
-    if state:
+    if show_land_details:
         city = queries.get_state_city(map_screen, state)
         row_x = _row_icon(blits, "Star", x, y)
         row_x = _row_text(blits, str(queries.get_victory_points(city) if city else 0), row_x, y) + 16
