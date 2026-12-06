@@ -11,10 +11,12 @@ from math import ceil, floor
 import numpy as np
 from PIL import Image, ImageDraw, ImageTk
 
+import data.constants as c
 from data.io import country_io
 from data.queries.states import get_victory_points
 from map_editor.world import TERRAIN_COLORS, country_image, is_water
 from ui.rendering import symbol_loader
+from ui.rendering.factory_map import FACTORY_COLOR_CAP, factory_fill_color
 from ui.rendering.map_utils import WATER_COLOR, core_color, state_color
 
 OVERLAYS = ("Units", "Buildings")
@@ -29,15 +31,14 @@ SELECTED_COLOR = (255, 255, 255)
 UNSET_LAND_COLOR = (92, 92, 92)
 # Detailed views show province borders from this zoom.
 PROVINCE_BORDER_ZOOM = 2.0
-# Units and buildings appear from this zoom.
+# Unit badges and building icons appear from this zoom.
 OVERLAY_ZOOM = 1.0
 MIN_ZOOM, MAX_ZOOM = 0.1, 16.0
 # A right press that moves less than this many screen pixels is a click, not a pan.
 CLICK_SLOP = 4
 BUILDING_ICONS_DIR = "assets/buildings"
-# Draw order of building groups, bottom first, as in the game.
-# The highest "Factory Lvl N" sprite in assets/buildings
-FACTORY_ART_MAX_LEVEL = 25
+FACTORY_COLORS = np.array([factory_fill_color(count) for count in range(FACTORY_COLOR_CAP + 1)],
+                          dtype=np.uint8)
 
 class MapView(tk.Canvas):
     def __init__(self, master, world, *, scale, on_press, on_drag, on_release, on_hover, on_right_click):
@@ -214,6 +215,8 @@ class MapView(tk.Canvas):
         groups = np.zeros(world.next_index, dtype=np.int32)
         states = np.zeros_like(groups)
         water = np.zeros(world.next_index, dtype=bool)
+        factories = np.zeros(world.next_index, dtype=np.uint8)
+        state_stats = world.state_statistics()
         colors[0] = NO_PROVINCE_COLOR
         group_ids = {}
         state_ids = {}
@@ -225,7 +228,10 @@ class MapView(tk.Canvas):
             water[i] = is_water(province)
             if state and (mode == "States" or not water[i]):
                 states[i] = state_ids.setdefault(state, len(state_ids) + 1)
+            if not water[i] and state in state_stats:
+                factories[i] = min(state_stats[state]["factories"], FACTORY_COLOR_CAP)
         self._colors, self._groups, self._states, self._water = colors, groups, states, water
+        self._factories = factories
         self._overlay_index = np.array(list(world.provinces), dtype=np.int64)
         self._overlay_centers = np.array([p["center"] for p in world.provinces.values()], dtype=float).reshape(-1, 2)
         self.request_render()
@@ -276,6 +282,10 @@ class MapView(tk.Canvas):
         labels = world.areas[np.clip(rows, 0, world.height - 1)[:, None],
                              np.clip(cols, 0, world.width - 1)[None, :]]
         rgb = self._colors[labels]
+        if "Buildings" in self.overlays:
+            land_states = (self._states != 0) & ~self._water
+            highlighted = land_states[labels]
+            rgb[highlighted] = FACTORY_COLORS[self._factories[labels[highlighted]]]
 
         mode = self.display_mode
         if self.brush_outline is None and mode in ("Terrain", "States") and self.zoom >= PROVINCE_BORDER_ZOOM:
@@ -326,31 +336,27 @@ class MapView(tk.Canvas):
                 province = world.provinces.get(int(index))
                 if province is None:
                     continue
-                # Buildings sit on the province center as in the game; the unit
-                # badge goes just above them.
+                # Keep unit badges above building icons when both are shown.
                 above = y
                 if "Buildings" in overlays and province["buildings"]:
                     half = self._draw_building_stack(province["buildings"], x, y)
-                    above = y - half - gap
+                    if half:
+                        above = y - half - gap
                 if "Units" in overlays and province["units"]:
                     self._draw_unit_badge(province, x, above, font, anchored_bottom=above < y)
                 if self.show_cities and get_victory_points(province):
                     self._draw_city(province, x, y, font)
 
     def _draw_building_stack(self, buildings, x, y):
-        """Draw a province's buildings centered on (x, y): one factory sprite
-        whose level is the province's factory count. Returns half its height."""
-        library = self.world.building_library
-        reference = self._icon(_building_icon("Factory Lvl 1"))
-        half = reference.height() / 2 if reference else 8 * self.scale
-        shown = [name for name in buildings if library.get(name, {}).get("group") != "industry"]
-        factories = len(buildings) - len(shown)
-        if factories:
-            shown.append(f"Factory Lvl {min(factories, FACTORY_ART_MAX_LEVEL)}")
-        for name in shown:
+        """Draw non-factory building icons and return half the tallest height."""
+        half = 0
+        for name in buildings:
+            if name in c.FACTORY_BUILDINGS:
+                continue
             icon = self._icon(_building_icon(name))
             if icon is not None:
                 self.create_image(x, y, image=icon, tags="overlay")
+                half = max(half, icon.height() / 2)
         return half
 
     def _draw_unit_badge(self, province, x, y, font, *, anchored_bottom=False):

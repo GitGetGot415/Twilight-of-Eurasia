@@ -277,6 +277,8 @@ class MapFolder:
                     changes.extend(self.no_city_changes(province))
                 else:
                     city = province
+        if city is not None:
+            changes.extend(self._move_state_buildings(members + land, city))
         return changes
 
     # --- Cities ---------------------------------------------------------------
@@ -291,15 +293,24 @@ class MapFolder:
     def no_city_changes(province):
         return [(province, "victory_points", DELETE)] if "victory_points" in province else []
 
+    @staticmethod
+    def _move_state_buildings(members, city):
+        sources = [p for p in members if p is not city and p["buildings"]]
+        if not sources:
+            return []
+        buildings = city["buildings"] + [building for p in sources for building in p["buildings"]]
+        return [(city, "buildings", buildings)] + [(p, "buildings", []) for p in sources]
+
     def city_changes(self, province, points):
-        """Set the state's city and its victory points. Zero removes the city."""
+        """Set the state's city and its victory points. Zero removes an empty city."""
         if is_water(province) or not province.get("state"):
             return []
         if points <= 0:
-            return self.no_city_changes(province)
-        old = self.state_city(province["state"])
+            return [] if get_victory_points(province) and province["buildings"] else self.no_city_changes(province)
+        members = self.state_provinces(province["state"])
+        old = next((p for p in members if get_victory_points(p)), None)
         changes = self.no_city_changes(old) if old is not None and old is not province else []
-        return changes + [(province, "victory_points", points)]
+        return changes + [(province, "victory_points", points)] + self._move_state_buildings(members, province)
 
     def moved_city_changes(self, province):
         """Move the state's city here with its points, or place a new one."""

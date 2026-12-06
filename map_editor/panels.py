@@ -159,7 +159,7 @@ class ProvincePanel(ttk.Frame):
 
         self.cores = self._section(5, "State cores", (), (
             ("Add", self._add_core), ("Remove", self._remove_core)))
-        self.buildings = self._section(7, "Buildings", world.building_names, (
+        self.buildings = self._section(7, "State buildings", world.building_names, (
             ("Add", self._add_building), ("Remove", self._remove_building)))
         self.units = self._section(9, "Units", sorted(world.unit_library), (
             ("Add", self._add_unit), ("Remove", self._remove_unit)), multiple=True)
@@ -203,6 +203,11 @@ class ProvincePanel(ttk.Frame):
         self.unit_owner.configure(values=countries)
         land = province is not None and not is_water(province)
         members = self.app.world.state_provinces(province.get("state")) if land else []
+        city = next((p for p in members if get_victory_points(p)), None)
+        building_control_state = "normal" if city is not None else "disabled"
+        self.buildings.choice.configure(state=building_control_state)
+        for button in self.buildings.buttons:
+            button.configure(state=building_control_state)
         self.owner.configure(state="normal" if members else "disabled")
         self.cores.choice.configure(values=countries, state="normal" if members else "disabled")
         if self.cores.choice.get() not in countries:
@@ -228,7 +233,7 @@ class ProvincePanel(ttk.Frame):
             entry.delete(0, "end")
             entry.insert(0, value)
         _fill(self.cores, self._core_names)
-        _fill(self.buildings, province["buildings"])
+        _fill(self.buildings, city["buildings"] if city is not None else ())
         _fill(self.units, [f"{unit.get('custom_name') or unit['type']}  ({unit['owner']})"
                            for unit in province["units"]])
         for index in kept:
@@ -275,6 +280,9 @@ class ProvincePanel(ttk.Frame):
             points = int(self.victory_points.get() or 0)
         except ValueError:
             return
+        if points <= 0 and get_victory_points(self.province) and self.province["buildings"]:
+            self.app.status.set("Move the city or clear its buildings first.")
+            return
         self._edit(self.app.world.city_changes(self.province, points))
 
     def _add_core(self):
@@ -287,14 +295,22 @@ class ProvincePanel(ttk.Frame):
             self._edit(self.app.world.core_changes(self.province, self._core_names[index], False))
 
     def _add_building(self):
-        if self.province is not None and self.buildings.choice.get():
-            self._edit([(self.province, "buildings", self.province["buildings"] + [self.buildings.choice.get()])])
+        city = self._building_city()
+        building = self.buildings.choice.get()
+        if city is not None and building:
+            self._edit([(city, "buildings", city["buildings"] + [building])])
 
     def _remove_building(self):
+        city = self._building_city()
         index = _selected_index(self.buildings)
-        if self.province is not None and index is not None:
-            buildings = self.province["buildings"]
-            self._edit([(self.province, "buildings", buildings[:index] + buildings[index + 1:])])
+        if city is not None and index is not None:
+            buildings = city["buildings"]
+            self._edit([(city, "buildings", buildings[:index] + buildings[index + 1:])])
+
+    def _building_city(self):
+        if self.province is None or is_water(self.province):
+            return None
+        return self.app.world.state_city(self.province.get("state"))
 
     def _add_unit(self):
         province, unit_type = self.province, self.units.choice.get()

@@ -4365,7 +4365,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Norway"],
     "state": "Oslo"
   },
@@ -5091,7 +5091,7 @@
     "owner": "Norway",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Norway"],
     "state": "Oslo",
     "victory_points": 1
@@ -14280,7 +14280,7 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["United Kingdom"],
     "state": "Birmingham"
   },
@@ -14724,7 +14724,7 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["United Kingdom"],
     "state": "Birmingham",
     "victory_points": 3
@@ -16844,7 +16844,7 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory"],
+    "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["United Kingdom"],
     "state": "London",
     "victory_points": 5
@@ -17460,7 +17460,7 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["United Kingdom"],
     "state": "London"
   },
@@ -26368,7 +26368,7 @@
     "owner": "Mongolia",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Mongolia"],
     "state": "Choibalsan",
     "victory_points": 1
@@ -28881,7 +28881,7 @@
     "owner": "Mongolia",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Mongolia"],
     "state": "Choibalsan"
   },
@@ -50917,7 +50917,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Turkey"],
     "state": "Van"
   },
@@ -52876,7 +52876,7 @@
     "owner": "Turkey",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Turkey"],
     "state": "Van",
     "victory_points": 1
@@ -54761,7 +54761,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Spain"],
     "state": "C\u00f3rdoba"
   },
@@ -56044,7 +56044,7 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Spain"],
     "state": "C\u00f3rdoba",
     "victory_points": 1
@@ -63307,7 +63307,7 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Cyprus"],
     "state": "Nicosia"
   },
@@ -63780,7 +63780,7 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Cyprus"],
     "state": "Nicosia",
     "victory_points": 4
@@ -79612,7 +79612,7 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Egypt"],
     "state": "Sohag",
     "victory_points": 2
@@ -80306,7 +80306,7 @@
     "owner": "Egypt",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Egypt"],
     "state": "Sohag"
   },
@@ -81710,7 +81710,7 @@
     "owner": "Communist China",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory", "Civilian Factory"],
+    "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
     "cores": ["Communist China"],
     "state": "Taipei",
     "victory_points": 4
@@ -82584,7 +82584,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
+    "buildings": [],
     "cores": ["Communist China"],
     "state": "Taipei"
   },
@@ -83270,7 +83270,7 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Communist China"],
     "state": "Guangzhou",
     "victory_points": 5
@@ -84381,7 +84381,7 @@
     "owner": "Communist China",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Communist China"],
     "state": "Guangzhou"
   },
@@ -92138,7 +92138,7 @@
     "owner": "Ethiopia",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Eritrea", "Ethiopia"],
     "state": "Asmara",
     "victory_points": 2
@@ -94646,7 +94646,7 @@
     "owner": "Ethiopia",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Eritrea", "Ethiopia"],
     "state": "Asmara"
   },
@@ -98313,7 +98313,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Guinea"],
     "state": "Conakry",
     "victory_points": 2
@@ -98883,7 +98883,7 @@
     "owner": "Costa Rica",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["Costa Rica"],
     "state": "San Jos\u00e9"
   },
@@ -99055,7 +99055,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Ethiopia"],
     "state": "Addis Ababa",
     "victory_points": 5
@@ -99140,7 +99140,7 @@
     "owner": "Guinea",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["Guinea"],
     "state": "Conakry"
   },
@@ -99348,7 +99348,7 @@
     "owner": "Costa Rica",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Costa Rica"],
     "state": "San Jos\u00e9",
     "victory_points": 2
@@ -101244,7 +101244,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Ethiopia"],
     "state": "Addis Ababa"
   },
@@ -102157,7 +102157,7 @@
     "owner": "Liberia",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Liberia"],
     "state": "Monrovia"
   },
@@ -102287,7 +102287,7 @@
     "owner": "Liberia",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Liberia"],
     "state": "Monrovia",
     "victory_points": 2
@@ -102377,7 +102377,7 @@
     "owner": "Togo",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["Togo"],
     "state": "Lom\u00e9"
   },
@@ -102883,7 +102883,7 @@
     "owner": "Togo",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Togo"],
     "state": "Lom\u00e9",
     "victory_points": 2
@@ -114390,7 +114390,7 @@
     "owner": "Papua New Guinea",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Papua New Guinea"],
     "state": "Port Moresby"
   },
@@ -114796,7 +114796,7 @@
     "owner": "Papua New Guinea",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Papua New Guinea"],
     "state": "Port Moresby",
     "victory_points": 1

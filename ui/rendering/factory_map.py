@@ -270,7 +270,7 @@ def _deployment_visual(map_screen, site, country, unit):
     return None
 
 
-def _factory_fill_color(built):
+def factory_fill_color(built):
     """Pure black at 0 factories, scaling to bright saturated green as factories increase."""
     if built <= 0:
         return EMPTY_STATE_COLOR
@@ -290,7 +290,7 @@ def _state_visual(map_screen, site, factory_type):
         color_count = civilian
     elif factory_type == c.MILITARY_FACTORY:
         color_count = military
-    fill = _factory_fill_color(color_count)
+    fill = factory_fill_color(color_count)
     if maximum > 0 and built + queued >= maximum:
         stripe = FULL_STRIPE_COLOR
     elif queued > 0:
