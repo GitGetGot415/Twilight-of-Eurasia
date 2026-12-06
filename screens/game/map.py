@@ -522,6 +522,7 @@ class Map(StateAccess, Screen):
 
     def deselect_province(self, feedback=True):
         self.selected_province = self.selected_state_anchor = None
+        self.dock_tab = "PROVINCE"
         self.hovered_province = None
         self._province_sidebar = None
         self._relation_indicator_cache = None

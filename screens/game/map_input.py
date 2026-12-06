@@ -66,15 +66,21 @@ def select_province_at(map_screen, position):
     province = queries.get_clicked_province(position, map_screen)
     if province is None or not _can_inspect_province(map_screen, province):
         return False
+    diplomacy_open = dock.is_open(map_screen) and dock.tab(map_screen) == "COUNTRY"
+    previous_country = dock.country(map_screen) if diplomacy_open else None
     state = province.get("state")
     if state:
         map_screen.selected_state_anchor = province
         map_screen.selected_province = None
-        map_screen.dock_tab = "PROVINCE"
     else:
         map_screen.selected_state_anchor = None
         map_screen.selected_province = province
-        dock.open_for_province(map_screen, province)
+    country = dock.country(map_screen) if previous_country else None
+    if country:
+        if country != previous_country:
+            dock.open_country(map_screen)
+    else:
+        map_screen.dock_tab = "PROVINCE"
     sidebar_info.selected_sidebar(map_screen)
     ui_info_popup.prepare_relation_indicators(map_screen)
     sound_effects.play_ui_sound("click_province")
@@ -429,7 +435,7 @@ def _handle_state_panel_click(map_screen, event):
         return False
     panel = sidebar_info.selected_sidebar(map_screen)
     if panel.owner_rect and panel.owner_rect.collidepoint(event.pos) and dock.country(map_screen):
-        map_screen.dock_tab = "COUNTRY"
+        dock.open_country(map_screen)
         sound_effects.play_ui_sound("click")
         return True
     if map_screen._ignore_left_until_release:

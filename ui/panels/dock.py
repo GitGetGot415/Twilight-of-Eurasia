@@ -93,11 +93,13 @@ def rect(map_screen):
     return sidebar_info.selected_sidebar(map_screen).rect
 
 
-def open_for_province(map_screen, province):
-    """A foreign country's land opens on its Country tab, anything else on Province."""
-    foreign = queries.is_foreign_playable(province.get("owner"), map_screen.session.player_country,
-                                          map_screen.world.nation_data)
-    map_screen.dock_tab = "COUNTRY" if foreign else "PROVINCE"
+def open_country(map_screen):
+    """Open diplomacy at the top of its panels for the selected country."""
+    map_screen.dock_tab = "COUNTRY"
+    for name in ("country_actions", "diplomatic"):
+        scroll = map_screen.scroll_state(name)
+        scroll.value = 0
+        scroll.cancel()
 
 
 def diplomatic_info_rect(relations_shown, actions_rect):
