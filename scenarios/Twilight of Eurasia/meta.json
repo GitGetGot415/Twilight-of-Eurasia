@@ -34,51 +34,6 @@
         "country": "Japanese Empire",
         "rank": "major",
         "description": "Build up the fleet as Soviet influence weakens."
-      },
-      {
-        "country": "United Kingdom",
-        "rank": "major",
-        "description": "Keep Britain independent as the Soviet bloc strains."
-      },
-      {
-        "country": "India",
-        "rank": "major",
-        "description": "Defend an independent course between the Soviet bloc and the Indian Ocean."
-      },
-      {
-        "country": "France",
-        "rank": "major",
-        "description": "Manage demands for Soviet withdrawal while keeping France united."
-      },
-      {
-        "country": "Poland",
-        "rank": "minor",
-        "description": "Navigate Soviet influence and growing demands for autonomy."
-      },
-      {
-        "country": "Turkey",
-        "rank": "minor",
-        "description": "Guard the Soviet frontier as tensions grow across the border."
-      },
-      {
-        "country": "Korea",
-        "rank": "minor",
-        "description": "Defend the peninsula and manage ties with Moscow and Beijing."
-      },
-      {
-        "country": "Sovereign League of Cahokia",
-        "rank": "minor",
-        "description": "Hold the river routes that join the Mississippi and Missouri regions."
-      },
-      {
-        "country": "Mexica Federation",
-        "rank": "minor",
-        "description": "Lead the federation on the central Mexican plateau."
-      },
-      {
-        "country": "Colombia",
-        "rank": "minor",
-        "description": "Maintain Colombian sovereignty over the autonomous Canal District."
       }
     ]
   },
