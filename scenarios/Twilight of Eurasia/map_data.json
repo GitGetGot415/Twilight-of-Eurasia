@@ -3215,7 +3215,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Pacific Republic"],
     "state": "Whitehorse",
     "victory_points": 1
   },
@@ -3886,7 +3886,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Pacific Republic"],
     "state": "Whitehorse"
   },
   "(237, 0, 0)": {
@@ -6409,11 +6409,11 @@
     "is_coastal": false,
     "center": [932, 297],
     "neighbors": [378, 543, 375],
-    "owner": "Pacific Republic",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pacific Republic"],
+    "cores": ["Iron Confederacy"],
     "state": "Calgary"
   },
   "(122, 1, 0)": {
@@ -6422,11 +6422,11 @@
     "is_coastal": false,
     "center": [982, 301],
     "neighbors": [377, 587, 543, 383],
-    "owner": "Pacific Republic",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pacific Republic"],
+    "cores": ["Iron Confederacy"],
     "state": "Calgary"
   },
   "(123, 1, 0)": {
@@ -6506,11 +6506,11 @@
     "is_coastal": false,
     "center": [1017, 308],
     "neighbors": [378, 587, 548, 413],
-    "owner": "Pacific Republic",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pacific Republic"],
+    "cores": ["Iron Confederacy"],
     "state": "Calgary"
   },
   "(128, 1, 0)": {
@@ -6690,7 +6690,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Northern Saskatchewan"
   },
   "(135, 1, 0)": {
@@ -6703,7 +6703,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Northern Manitoba"
   },
   "(136, 1, 0)": {
@@ -6755,7 +6755,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Northern Saskatchewan"
   },
   "(140, 1, 0)": {
@@ -6807,7 +6807,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Northern Saskatchewan"
   },
   "(144, 1, 0)": {
@@ -6970,7 +6970,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Northern Manitoba"
   },
   "(151, 1, 0)": {
@@ -7116,7 +7116,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Fort McMurray",
     "victory_points": 2
   },
@@ -7225,7 +7225,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Laurentian Republic"],
     "state": "Oxford House"
   },
   "(166, 1, 0)": {
@@ -7449,7 +7449,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Laurentian Republic"],
     "state": "Oxford House",
     "victory_points": 1
   },
@@ -8395,7 +8395,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Laurentian Republic"],
     "state": "Oxford House"
   },
   "(220, 1, 0)": {
@@ -8703,7 +8703,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Northern Saskatchewan"
   },
   "(233, 1, 0)": {
@@ -9110,7 +9110,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Northern Manitoba"
   },
   "(2, 2, 0)": {
@@ -9318,7 +9318,7 @@
       {
         "unit_id": "fec656995c224184ba44ed4ac6fabc83",
         "type": "Submarine Type 1990",
-        "owner": "Arctic Federation",
+        "owner": "Laurentian Republic",
         "health": 5600,
         "max_health": 5600,
         "speed": 1,
@@ -9335,7 +9335,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Laurentian Republic"],
     "state": "Oxford House"
   },
   "(15, 2, 0)": {
@@ -9644,11 +9644,11 @@
     "is_coastal": false,
     "center": [931, 340],
     "neighbors": [771, 551, 587, 687, 375, 377, 378, 668],
-    "owner": "Pacific Republic",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pacific Republic"],
+    "cores": ["Iron Confederacy"],
     "state": "Calgary"
   },
   "(32, 2, 0)": {
@@ -9880,7 +9880,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Laurentian Republic"],
     "state": "Oxford House"
   },
   "(48, 2, 0)": {
@@ -10131,7 +10131,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Arctic Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Northern Manitoba"
   },
   "(62, 2, 0)": {
@@ -10415,11 +10415,11 @@
     "is_coastal": false,
     "center": [986, 345],
     "neighbors": [676, 548, 543, 687, 727, 378, 383],
-    "owner": "Pacific Republic",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pacific Republic"],
+    "cores": ["Iron Confederacy"],
     "state": "Calgary"
   },
   "(76, 2, 0)": {
@@ -12468,11 +12468,11 @@
     "is_coastal": false,
     "center": [952, 372],
     "neighbors": [771, 587, 855, 727, 888, 543],
-    "owner": "Pacific Republic",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pacific Republic"],
+    "cores": ["Iron Confederacy"],
     "state": "Calgary"
   },
   "(176, 2, 0)": {
@@ -13160,11 +13160,11 @@
     "is_coastal": false,
     "center": [985, 373],
     "neighbors": [676, 587, 687, 856, 888],
-    "owner": "Pacific Republic",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pacific Republic"],
+    "cores": ["Iron Confederacy"],
     "state": "Calgary"
   },
   "(216, 2, 0)": {
@@ -15941,11 +15941,11 @@
     "is_coastal": false,
     "center": [1007, 402],
     "neighbors": [676, 871, 1066, 1079, 727, 888],
-    "owner": "Pacific Republic",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pacific Republic"],
+    "cores": ["Iron Confederacy"],
     "state": "Calgary",
     "victory_points": 3
   },
@@ -16628,11 +16628,11 @@
     "is_coastal": false,
     "center": [982, 400],
     "neighbors": [1000, 727, 687, 1079, 855, 856],
-    "owner": "Pacific Republic",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pacific Republic"],
+    "cores": ["Iron Confederacy"],
     "state": "Calgary"
   },
   "(121, 3, 0)": {
@@ -20950,7 +20950,7 @@
       {
         "unit_id": "ae82555c7f2342a1b5622281df929c70",
         "type": "Infantry Type 1990",
-        "owner": "Great Lakes Republic",
+        "owner": "Laurentian Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -20967,7 +20967,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Laurentian Republic"],
     "state": "Thunder Bay"
   },
   "(71, 4, 0)": {
@@ -21423,7 +21423,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Laurentian Republic"],
     "state": "Thunder Bay"
   },
   "(91, 4, 0)": {
@@ -21965,7 +21965,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Laurentian Republic"],
     "state": "Thunder Bay",
     "victory_points": 1
   },
@@ -23184,7 +23184,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Laurentian Republic"],
     "state": "Thunder Bay"
   },
   "(184, 4, 0)": {
@@ -25608,11 +25608,11 @@
     "is_coastal": false,
     "center": [1382, 462],
     "neighbors": [1025, 1381, 1527, 1114, 1307],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Minneapolis"
   },
   "(52, 5, 0)": {
@@ -25626,7 +25626,7 @@
       {
         "unit_id": "b9d953c63b884331aa3fea047fbbf58d",
         "type": "Infantry Type 1990",
-        "owner": "Great Lakes Republic",
+        "owner": "Laurentian Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -25643,7 +25643,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Laurentian Republic"],
     "state": "Thunder Bay"
   },
   "(53, 5, 0)": {
@@ -26658,11 +26658,11 @@
     "is_coastal": true,
     "center": [1412, 467],
     "neighbors": [1289, 1522, 1331, 1527, 1114, 1147],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Minneapolis"
   },
   "(102, 5, 0)": {
@@ -29553,11 +29553,11 @@
     "is_coastal": true,
     "center": [1401, 484],
     "neighbors": [1381, 1289, 1675, 1676, 1587, 1527],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Minneapolis"
   },
   "(243, 5, 0)": {
@@ -29638,11 +29638,11 @@
     "is_coastal": false,
     "center": [1378, 485],
     "neighbors": [1381, 1675, 1648, 1522, 1331, 1464, 1307],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Minneapolis"
   },
   "(248, 5, 0)": {
@@ -29823,11 +29823,11 @@
     "is_coastal": true,
     "center": [1466, 487],
     "neighbors": [1289, 1577, 1707, 1649, 1662],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Sault Ste. Marie"
   },
   "(2, 6, 0)": {
@@ -30787,11 +30787,11 @@
     "is_coastal": true,
     "center": [1432, 490],
     "neighbors": [1537, 1289, 1706, 1587, 1662],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "La Crosse"
   },
   "(42, 6, 0)": {
@@ -30974,11 +30974,11 @@
     "is_coastal": true,
     "center": [1416, 488],
     "neighbors": [1289, 1706, 1577, 1676, 1522],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "La Crosse"
   },
   "(52, 6, 0)": {
@@ -32060,12 +32060,12 @@
     "is_coastal": false,
     "center": [1363, 498],
     "neighbors": [1600, 1728, 1800, 1675, 1527, 1464],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [
       {
         "unit_id": "d1bbc6eee3c542ffa601583bcb87b2e0",
         "type": "Infantry Type 1990",
-        "owner": "Iron Confederacy",
+        "owner": "Three Fires Confederacy",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -32082,7 +32082,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Minneapolis"
   },
   "(113, 6, 0)": {
@@ -32091,11 +32091,11 @@
     "is_coastal": true,
     "center": [1489, 498],
     "neighbors": [1537, 1289, 1707, 1677, 1650],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Sault Ste. Marie"
   },
   "(114, 6, 0)": {
@@ -32104,11 +32104,11 @@
     "is_coastal": true,
     "center": [1513, 495],
     "neighbors": [1289, 1651, 1677, 1649],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Sault Ste. Marie"
   },
   "(115, 6, 0)": {
@@ -32117,11 +32117,11 @@
     "is_coastal": true,
     "center": [1538, 494],
     "neighbors": [1289, 1650, 1677, 1569],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Sault Ste. Marie",
     "victory_points": 1
   },
@@ -32298,11 +32298,11 @@
     "is_coastal": false,
     "center": [1450, 499],
     "neighbors": [1537, 1577, 1706, 1803, 1707, 1774],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Sault Ste. Marie"
   },
   "(127, 6, 0)": {
@@ -32575,11 +32575,11 @@
     "is_coastal": false,
     "center": [1385, 500],
     "neighbors": [1800, 1801, 1676, 1648, 1522, 1527],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Minneapolis"
   },
   "(140, 6, 0)": {
@@ -32588,11 +32588,11 @@
     "is_coastal": false,
     "center": [1407, 502],
     "neighbors": [1801, 1706, 1802, 1675, 1522, 1587],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "La Crosse"
   },
   "(141, 6, 0)": {
@@ -33133,12 +33133,12 @@
     "is_coastal": false,
     "center": [926, 510],
     "neighbors": [1472, 1922, 1705, 1869, 1494, 1725],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [
       {
         "unit_id": "3a00a814ffa24e5b9591937199a4c19b",
         "type": "Infantry Type 1990",
-        "owner": "Columbia Federation",
+        "owner": "Pacific Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -33165,11 +33165,11 @@
     "is_coastal": false,
     "center": [952, 507],
     "neighbors": [1472, 1704, 1869, 1295, 1785],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Iron Confederacy"],
+    "cores": ["Pacific Republic"],
     "state": "Enterprise",
     "victory_points": 1
   },
@@ -33179,12 +33179,12 @@
     "is_coastal": false,
     "center": [1430, 505],
     "neighbors": [1859, 1577, 1802, 1803, 1676, 1587, 1662],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [
       {
         "unit_id": "d8a4b1f685014cb19dcac4d416da08cc",
         "type": "Infantry Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Three Fires Confederacy",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -33201,7 +33201,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "La Crosse"
   },
   "(171, 6, 0)": {
@@ -33210,11 +33210,11 @@
     "is_coastal": true,
     "center": [1476, 506],
     "neighbors": [1537, 1677, 1774, 1870, 1649, 1662],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Sault Ste. Marie"
   },
   "(172, 6, 0)": {
@@ -33352,11 +33352,11 @@
     "is_coastal": true,
     "center": [834, 508],
     "neighbors": [1819, 1881, 1668, 6779],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Pacific Republic"],
     "state": "Portland"
   },
   "(180, 6, 0)": {
@@ -33536,7 +33536,7 @@
     "is_coastal": false,
     "center": [902, 512],
     "neighbors": [1857, 1922, 1704, 1494, 1753, 1535],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -34068,11 +34068,11 @@
     "is_coastal": false,
     "center": [859, 520],
     "neighbors": [1857, 1635, 1668, 1753, 1914, 1819, 2044],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Pacific Republic"],
     "state": "Portland",
     "victory_points": 1
   },
@@ -34082,7 +34082,7 @@
     "is_coastal": false,
     "center": [875, 508],
     "neighbors": [1857, 1635, 1752, 1725, 1535],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -34535,11 +34535,11 @@
     "is_coastal": false,
     "center": [1462, 514],
     "neighbors": [1924, 1803, 1707, 1870, 1908, 1662],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Madison"
   },
   "(239, 6, 0)": {
@@ -34548,11 +34548,11 @@
     "is_coastal": true,
     "center": [1545, 513],
     "neighbors": [1827, 1915, 1677, 1895],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Saginaw"
   },
   "(240, 6, 0)": {
@@ -34987,11 +34987,11 @@
     "is_coastal": false,
     "center": [1362, 521],
     "neighbors": [1728, 1890, 1858, 1801, 1675, 2029, 1648, 2046],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Minneapolis"
   },
   "(9, 7, 0)": {
@@ -35000,11 +35000,11 @@
     "is_coastal": false,
     "center": [1399, 525],
     "neighbors": [1890, 1859, 1800, 2024, 1802, 1675, 1676],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Minneapolis",
     "victory_points": 3
   },
@@ -35014,11 +35014,11 @@
     "is_coastal": false,
     "center": [1414, 517],
     "neighbors": [1801, 1706, 1859, 1676],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "La Crosse"
   },
   "(11, 7, 0)": {
@@ -35027,11 +35027,11 @@
     "is_coastal": false,
     "center": [1444, 515],
     "neighbors": [1859, 1924, 1706, 1774, 1662],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Madison"
   },
   "(12, 7, 0)": {
@@ -35380,11 +35380,11 @@
     "is_coastal": false,
     "center": [844, 516],
     "neighbors": [1668, 1715, 1752, 1881, 1914],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Pacific Republic"],
     "state": "Portland"
   },
   "(28, 7, 0)": {
@@ -35708,11 +35708,11 @@
     "is_coastal": true,
     "center": [1555, 525],
     "neighbors": [2053, 1994, 1677, 1775, 1915],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Saginaw"
   },
   "(36, 7, 0)": {
@@ -36250,7 +36250,7 @@
     "is_coastal": false,
     "center": [878, 531],
     "neighbors": [1922, 1725, 2122, 1752, 1753, 2044, 2013],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -36276,11 +36276,11 @@
     "is_coastal": false,
     "center": [1430, 529],
     "neighbors": [1924, 2024, 1801, 1706, 1803, 1802, 2069],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "La Crosse",
     "victory_points": 1
   },
@@ -36290,7 +36290,7 @@
     "is_coastal": true,
     "center": [1639, 526],
     "neighbors": [1767, 1960, 1871, 1776, 2001, 2047],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "4a663d80d4d641fb977975957f112ab9",
@@ -36496,11 +36496,11 @@
     "is_coastal": false,
     "center": [944, 529],
     "neighbors": [1922, 1991, 1704, 1705, 2068, 1785],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Iron Confederacy"],
+    "cores": ["Pacific Republic"],
     "state": "Enterprise"
   },
   "(78, 7, 0)": {
@@ -36509,12 +36509,12 @@
     "is_coastal": true,
     "center": [1480, 530],
     "neighbors": [2086, 1707, 1677, 1774, 1908, 1946],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [
       {
         "unit_id": "09e57e6f686541dc8421ef2e7b8f9c6e",
         "type": "Infantry Type 1990",
-        "owner": "Great Lakes Republic",
+        "owner": "Three Fires Confederacy",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -36531,7 +36531,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Milwaukee"
   },
   "(79, 7, 0)": {
@@ -36540,7 +36540,7 @@
     "is_coastal": true,
     "center": [1618, 526],
     "neighbors": [1860, 1767, 1677, 2001, 1947],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "cae9bdf1d2384f7d8e6653c5ca129f0f",
@@ -36709,11 +36709,11 @@
     "is_coastal": true,
     "center": [832, 532],
     "neighbors": [2080, 2092, 1715, 1914, 1819, 6779],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Pacific Republic"],
     "state": "Portland"
   },
   "(90, 7, 0)": {
@@ -36827,11 +36827,11 @@
     "is_coastal": false,
     "center": [1375, 529],
     "neighbors": [1800, 1801, 2024, 2029],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Minneapolis"
   },
   "(99, 7, 0)": {
@@ -36892,12 +36892,12 @@
     "is_coastal": true,
     "center": [1523, 527],
     "neighbors": [1993, 1915, 1677, 1987, 1775],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "88d349c22e7e4406b59563deb09660e9",
         "type": "Infantry Type 1990",
-        "owner": "Great Lakes Republic",
+        "owner": "Haudenosaunee Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -36914,7 +36914,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Saginaw"
   },
   "(104, 7, 0)": {
@@ -37219,12 +37219,12 @@
     "is_coastal": false,
     "center": [1459, 534],
     "neighbors": [2113, 2114, 1924, 1870, 1774, 1946],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [
       {
         "unit_id": "ef017a4ac71049718fc3411bf6aeead5",
         "type": "Infantry Type 1990",
-        "owner": "Great Lakes Republic",
+        "owner": "Three Fires Confederacy",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -37241,7 +37241,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Madison"
   },
   "(117, 7, 0)": {
@@ -37354,11 +37354,11 @@
     "is_coastal": false,
     "center": [846, 533],
     "neighbors": [2080, 1752, 1881, 1819, 2044],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Pacific Republic"],
     "state": "Portland"
   },
   "(123, 7, 0)": {
@@ -37367,11 +37367,11 @@
     "is_coastal": false,
     "center": [1539, 530],
     "neighbors": [1827, 2053, 1895, 1993, 1775],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Saginaw"
   },
   "(124, 7, 0)": {
@@ -37462,7 +37462,7 @@
     "is_coastal": false,
     "center": [909, 531],
     "neighbors": [1857, 1725, 1704, 1991, 1869, 2038, 2013],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -37506,11 +37506,11 @@
     "is_coastal": false,
     "center": [1446, 536],
     "neighbors": [2113, 1859, 1803, 1774, 1908, 2069],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Madison"
   },
   "(133, 7, 0)": {
@@ -37936,11 +37936,11 @@
     "is_coastal": false,
     "center": [1470, 537],
     "neighbors": [2086, 2114, 1908, 1870],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Milwaukee"
   },
   "(155, 7, 0)": {
@@ -37949,7 +37949,7 @@
     "is_coastal": true,
     "center": [1602, 536],
     "neighbors": [2001, 2107, 1677, 1871],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "f77bb2b478be4fda8f0eaa44eef5223f",
@@ -38772,11 +38772,11 @@
     "is_coastal": true,
     "center": [1517, 544],
     "neighbors": [1895, 2184, 1993, 1677, 2130],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Detroit"
   },
   "(196, 7, 0)": {
@@ -38785,11 +38785,11 @@
     "is_coastal": true,
     "center": [1576, 544],
     "neighbors": [2178, 1994, 1677, 2106, 2107],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Saginaw"
   },
   "(197, 7, 0)": {
@@ -38877,12 +38877,12 @@
     "is_coastal": false,
     "center": [938, 551],
     "neighbors": [1922, 2252, 1869, 2253, 2068, 2038],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [
       {
         "unit_id": "a13025ddc504497f9e0a6afe2262e402",
         "type": "Infantry Type 1990",
-        "owner": "Columbia Federation",
+        "owner": "Pacific Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -38899,7 +38899,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Iron Confederacy"],
+    "cores": ["Pacific Republic"],
     "state": "Enterprise"
   },
   "(200, 7, 0)": {
@@ -38922,11 +38922,11 @@
     "is_coastal": false,
     "center": [1529, 541],
     "neighbors": [1987, 2115, 2053, 1895, 2130, 1915],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Saginaw"
   },
   "(202, 7, 0)": {
@@ -38935,11 +38935,11 @@
     "is_coastal": true,
     "center": [1563, 541],
     "neighbors": [1827, 1988, 2053, 1677, 2106],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Saginaw",
     "victory_points": 2
   },
@@ -39029,7 +39029,7 @@
     "is_coastal": true,
     "center": [1613, 544],
     "neighbors": [1860, 2107, 1871, 2131, 1947, 2047],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "59b401d6f0544dbdbf35986796f058f6",
@@ -39278,7 +39278,7 @@
     "is_coastal": false,
     "center": [890, 552],
     "neighbors": [1857, 1922, 2122, 2292, 2038],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -39823,12 +39823,12 @@
     "is_coastal": false,
     "center": [910, 553],
     "neighbors": [1922, 1991, 2252, 2292, 2013],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [
       {
         "unit_id": "9c6af8a8f171446f817f619a949f0ca2",
         "type": "Infantry Type 1990",
-        "owner": "Columbia Federation",
+        "owner": "Pacific Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -39845,7 +39845,7 @@
       {
         "unit_id": "6371cbb948834e9daf06d6d4bf2e7246",
         "type": "Armored Car Type 1990",
-        "owner": "Columbia Federation",
+        "owner": "Pacific Republic",
         "health": 2800,
         "max_health": 2800,
         "speed": 4,
@@ -39862,7 +39862,7 @@
       {
         "unit_id": "98123acaf991441a8a97144d59f3ac55",
         "type": "Armored Car Type 1990",
-        "owner": "Columbia Federation",
+        "owner": "Pacific Republic",
         "health": 2800,
         "max_health": 2800,
         "speed": 4,
@@ -39879,7 +39879,7 @@
       {
         "unit_id": "dad70b20925d44e08f19b1076922c1f4",
         "type": "Armored Car Type 1990",
-        "owner": "Columbia Federation",
+        "owner": "Pacific Republic",
         "health": 2800,
         "max_health": 2800,
         "speed": 4,
@@ -39896,7 +39896,7 @@
       {
         "unit_id": "4b1f1fa280fd46f8b74101e5e30604d4",
         "type": "Armored Car Type 1990",
-        "owner": "Columbia Federation",
+        "owner": "Pacific Republic",
         "health": 2800,
         "max_health": 2800,
         "speed": 4,
@@ -39913,7 +39913,7 @@
       {
         "unit_id": "afd9be17f9d14acc90f7696cf9721a8a",
         "type": "Light Tank Type 1990",
-        "owner": "Columbia Federation",
+        "owner": "Pacific Republic",
         "health": 5400,
         "max_health": 5400,
         "speed": 3,
@@ -39930,7 +39930,7 @@
       {
         "unit_id": "18bfec3778df427f8f1c4b7db8aeb250",
         "type": "Light Tank Type 1990",
-        "owner": "Columbia Federation",
+        "owner": "Pacific Republic",
         "health": 5400,
         "max_health": 5400,
         "speed": 3,
@@ -40039,11 +40039,11 @@
     "is_coastal": false,
     "center": [858, 550],
     "neighbors": [2080, 1857, 2122, 1752, 1914],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Pacific Republic"],
     "state": "Portland"
   },
   "(253, 7, 0)": {
@@ -40052,11 +40052,11 @@
     "is_coastal": false,
     "center": [1122, 552],
     "neighbors": [2151, 1992, 1831, 1839, 2105],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Cheyenne"
   },
   "(254, 7, 0)": {
@@ -40070,7 +40070,7 @@
       {
         "unit_id": "856c6b0fffa444d6860cbebcde2210a6",
         "type": "Infantry Type 1990",
-        "owner": "Iron Confederacy",
+        "owner": "Sovereign League of Cahokia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -40096,7 +40096,7 @@
     "is_coastal": true,
     "center": [1628, 549],
     "neighbors": [1860, 1960, 2001, 2131, 2070],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
@@ -40249,12 +40249,12 @@
     "is_coastal": false,
     "center": [1549, 546],
     "neighbors": [1827, 2115, 1993, 1994, 2169, 2106, 1915],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "45ddbfdb81844964a537c4b1b201b268",
         "type": "Infantry Type 1990",
-        "owner": "Great Lakes Republic",
+        "owner": "Haudenosaunee Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -40271,7 +40271,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Saginaw"
   },
   "(6, 8, 0)": {
@@ -40584,11 +40584,11 @@
     "is_coastal": false,
     "center": [1431, 552],
     "neighbors": [2113, 1859, 1924, 2024, 2153, 2229],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Madison"
   },
   "(22, 8, 0)": {
@@ -40764,11 +40764,11 @@
     "is_coastal": false,
     "center": [839, 557],
     "neighbors": [2307, 2122, 2092, 2296, 1881, 1914, 2044],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Pacific Republic"],
     "state": "Portland"
   },
   "(33, 8, 0)": {
@@ -40861,11 +40861,11 @@
     "is_coastal": true,
     "center": [1476, 555],
     "neighbors": [2114, 2243, 1677, 1870, 2259, 1946],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Milwaukee",
     "victory_points": 2
   },
@@ -40978,11 +40978,11 @@
     "is_coastal": true,
     "center": [826, 561],
     "neighbors": [2080, 1881, 2307, 6764, 6779],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Columbia Federation"],
+    "cores": ["Pacific Republic"],
     "state": "Portland"
   },
   "(45, 8, 0)": {
@@ -41273,11 +41273,11 @@
     "is_coastal": false,
     "center": [1102, 563],
     "neighbors": [2151, 2216, 1967, 1839, 2396, 2045, 1845],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Cheyenne"
   },
   "(58, 8, 0)": {
@@ -41286,11 +41286,11 @@
     "is_coastal": true,
     "center": [1567, 553],
     "neighbors": [2178, 1988, 2053, 1994, 2194, 2169],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Detroit"
   },
   "(59, 8, 0)": {
@@ -41299,7 +41299,7 @@
     "is_coastal": true,
     "center": [1594, 555],
     "neighbors": [2178, 1988, 1677, 2001, 2194, 2131, 1947],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "98bec1de6c35401f9e735c3f3c875101",
@@ -41482,11 +41482,11 @@
     "is_coastal": false,
     "center": [1448, 556],
     "neighbors": [2114, 1924, 1908, 2069, 2229],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Madison",
     "victory_points": 2
   },
@@ -41496,12 +41496,12 @@
     "is_coastal": false,
     "center": [1465, 558],
     "neighbors": [2113, 2243, 2086, 1908, 2229, 1946],
-    "owner": "Great Lakes Republic",
+    "owner": "Three Fires Confederacy",
     "units": [
       {
         "unit_id": "5c8a0f87db4a48fa866bf17b8c9d46ed",
         "type": "Infantry Type 1990",
-        "owner": "Great Lakes Republic",
+        "owner": "Three Fires Confederacy",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -41518,7 +41518,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Three Fires Confederacy"],
     "state": "Milwaukee"
   },
   "(67, 8, 0)": {
@@ -41527,11 +41527,11 @@
     "is_coastal": false,
     "center": [1542, 556],
     "neighbors": [2053, 1993, 2218, 2130, 2232, 2169],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Detroit"
   },
   "(68, 8, 0)": {
@@ -41637,7 +41637,7 @@
     "is_coastal": false,
     "center": [869, 564],
     "neighbors": [2080, 1857, 2292, 2296, 2044, 2013],
-    "owner": "Columbia Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -41811,11 +41811,11 @@
     "is_coastal": false,
     "center": [1527, 557],
     "neighbors": [2115, 1987, 2184, 1993, 2232],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Detroit"
   },
   "(83, 8, 0)": {
@@ -41894,11 +41894,11 @@
     "is_coastal": false,
     "center": [1263, 566],
     "neighbors": [2368, 1889, 2177, 1959, 2327, 2143],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Omaha"
   },
   "(88, 8, 0)": {
@@ -42086,11 +42086,11 @@
     "is_coastal": false,
     "center": [1236, 567],
     "neighbors": [2368, 2166, 2135, 1959],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Omaha"
   },
   "(96, 8, 0)": {
@@ -42263,11 +42263,11 @@
     "is_coastal": false,
     "center": [1136, 573],
     "neighbors": [1992, 2193, 2105, 2396, 2045, 2431],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Cheyenne"
   },
   "(104, 8, 0)": {
@@ -42276,11 +42276,11 @@
     "is_coastal": false,
     "center": [1198, 569],
     "neighbors": [1986, 2404, 2405, 2023, 2193, 2166],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Omaha"
   },
   "(105, 8, 0)": {
@@ -42600,11 +42600,11 @@
     "is_coastal": false,
     "center": [1216, 572],
     "neighbors": [2368, 1986, 2405, 1959, 2152, 2143],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Omaha"
   },
   "(119, 8, 0)": {
@@ -42657,11 +42657,11 @@
     "is_coastal": true,
     "center": [1559, 563],
     "neighbors": [2115, 2053, 2218, 2194, 2131, 2297, 2106],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Detroit"
   },
   "(122, 8, 0)": {
@@ -42869,11 +42869,11 @@
     "is_coastal": false,
     "center": [1299, 567],
     "neighbors": [1889, 1923, 2308, 2228, 2135, 2327, 2046],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Omaha"
   },
   "(130, 8, 0)": {
@@ -42979,11 +42979,11 @@
     "is_coastal": true,
     "center": [1517, 566],
     "neighbors": [1987, 2310, 1677, 2130, 2232, 2329],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Detroit"
   },
   "(137, 8, 0)": {
@@ -43186,11 +43186,11 @@
     "is_coastal": false,
     "center": [1172, 572],
     "neighbors": [2404, 2151, 2152, 1992, 2023, 2417, 2431],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Cheyenne",
     "victory_points": 1
   },
@@ -43200,11 +43200,11 @@
     "is_coastal": true,
     "center": [1572, 562],
     "neighbors": [2178, 2131, 2169, 2106, 2107],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Detroit",
     "victory_points": 3
   },
@@ -43722,11 +43722,11 @@
     "is_coastal": false,
     "center": [1083, 576],
     "neighbors": [1930, 2347, 1967, 2105, 2396, 2430],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Cheyenne"
   },
   "(169, 8, 0)": {
@@ -43748,11 +43748,11 @@
     "is_coastal": false,
     "center": [1546, 568],
     "neighbors": [2115, 2340, 2297, 2329, 2232, 2169],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Detroit"
   },
   "(171, 8, 0)": {
@@ -43897,11 +43897,11 @@
     "is_coastal": false,
     "center": [1330, 589],
     "neighbors": [2177, 2497, 2308, 2217, 2580, 2585, 2046],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Omaha",
     "victory_points": 3
   },
@@ -43968,12 +43968,12 @@
     "is_coastal": false,
     "center": [1530, 568],
     "neighbors": [2115, 2184, 2218, 2130, 2329],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "1b208bf952f6437987899a2a4eece831",
         "type": "Infantry Type 1990",
-        "owner": "Great Lakes Republic",
+        "owner": "Haudenosaunee Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -43990,7 +43990,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Detroit"
   },
   "(185, 8, 0)": {
@@ -44489,12 +44489,12 @@
     "is_coastal": false,
     "center": [952, 586],
     "neighbors": [2496, 1991, 2252, 2068, 2262, 2550],
-    "owner": "California Republic",
+    "owner": "Iron Confederacy",
     "units": [
       {
         "unit_id": "0a39174e53cc404dbaeb498be5b5bba1",
         "type": "Infantry Type 1990",
-        "owner": "California Republic",
+        "owner": "Iron Confederacy",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -44511,7 +44511,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Elko"
   },
   "(206, 8, 0)": {
@@ -44661,11 +44661,11 @@
     "is_coastal": false,
     "center": [989, 586],
     "neighbors": [2272, 2060, 2253, 2446, 2068, 2550, 2558],
-    "owner": "California Republic",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Elko",
     "victory_points": 3
   },
@@ -44849,11 +44849,11 @@
     "is_coastal": true,
     "center": [1020, 580],
     "neighbors": [1930, 2060, 2446, 2262, 2332],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Salt Lake City"
   },
   "(225, 8, 0)": {
@@ -45303,12 +45303,12 @@
     "is_coastal": true,
     "center": [1558, 579],
     "neighbors": [2340, 2406, 2218, 2418, 2131, 2354, 2169],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "f2ac5c8bac5e42b88230cb7c21b84a5d",
         "type": "Infantry Type 1990",
-        "owner": "Great Lakes Republic",
+        "owner": "Haudenosaunee Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -45325,7 +45325,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Cleveland"
   },
   "(250, 8, 0)": {
@@ -45347,12 +45347,12 @@
     "is_coastal": true,
     "center": [1755, 577],
     "neighbors": [2211, 2312, 2233, 2300, 6872],
-    "owner": "Hudson Republic",
+    "owner": "Republic of New England",
     "units": [
       {
         "unit_id": "22aa79f5036c4f13826eb3ac45d16fa5",
         "type": "Infantry Type 1990",
-        "owner": "Hudson Republic",
+        "owner": "Republic of New England",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -45369,7 +45369,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Hudson Republic"],
+    "cores": ["Republic of New England"],
     "state": "Hartford",
     "victory_points": 2
   },
@@ -45520,11 +45520,11 @@
     "is_coastal": false,
     "center": [1309, 588],
     "neighbors": [2177, 2228, 2580, 2327, 2559],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Omaha"
   },
   "(5, 9, 0)": {
@@ -45546,11 +45546,11 @@
     "is_coastal": true,
     "center": [1517, 587],
     "neighbors": [2498, 2184, 2474, 2319, 2329, 1677],
-    "owner": "Great Lakes Republic",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Fort Wayne"
   },
   "(7, 9, 0)": {
@@ -45572,11 +45572,11 @@
     "is_coastal": true,
     "center": [1736, 580],
     "neighbors": [2381, 2223, 2233, 2299, 6872],
-    "owner": "Hudson Republic",
+    "owner": "Republic of New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Hudson Republic"],
+    "cores": ["Republic of New England"],
     "state": "Hartford"
   },
   "(9, 9, 0)": {
@@ -45666,11 +45666,11 @@
     "is_coastal": true,
     "center": [1499, 587],
     "neighbors": [2498, 2310, 1677, 2385, 2545, 2259],
-    "owner": "Great Lakes Republic",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Fort Wayne"
   },
   "(16, 9, 0)": {
@@ -45894,11 +45894,11 @@
     "is_coastal": false,
     "center": [1283, 593],
     "neighbors": [2368, 2177, 2308, 2135, 2584, 2559],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Omaha"
   },
   "(24, 9, 0)": {
@@ -45920,11 +45920,11 @@
     "is_coastal": false,
     "center": [1530, 582],
     "neighbors": [2340, 2310, 2184, 2218, 2474, 2232],
-    "owner": "Great Lakes Republic",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Fort Wayne",
     "victory_points": 2
   },
@@ -45934,11 +45934,11 @@
     "is_coastal": true,
     "center": [1608, 581],
     "neighbors": [2448, 2298, 2131, 2370],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Cleveland"
   },
   "(27, 9, 0)": {
@@ -46204,12 +46204,12 @@
     "is_coastal": false,
     "center": [1542, 584],
     "neighbors": [2297, 2474, 2218, 2418, 2329],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "8421e2b290f54a558403fc7118b55f04",
         "type": "Infantry Type 1990",
-        "owner": "Great Lakes Republic",
+        "owner": "Haudenosaunee Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -46226,7 +46226,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Cleveland"
   },
   "(37, 9, 0)": {
@@ -46366,11 +46366,11 @@
     "is_coastal": true,
     "center": [1056, 597],
     "neighbors": [2599, 2216, 1930, 2666, 2446, 2332, 2430],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Salt Lake City",
     "victory_points": 3
   },
@@ -46598,11 +46598,11 @@
     "is_coastal": true,
     "center": [1578, 583],
     "neighbors": [2370, 2406, 2447, 2131, 2419, 2297],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Cleveland"
   },
   "(51, 9, 0)": {
@@ -46855,12 +46855,12 @@
     "is_coastal": false,
     "center": [1247, 595],
     "neighbors": [2405, 2584, 2579, 2166, 2327, 2135, 2143],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [
       {
         "unit_id": "99fb17bcd37b48b5aec8ba973aa6f3b9",
         "type": "Infantry Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Iron Confederacy",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -46877,7 +46877,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Omaha"
   },
   "(65, 9, 0)": {
@@ -46899,11 +46899,11 @@
     "is_coastal": true,
     "center": [1595, 588],
     "neighbors": [2448, 2354, 2419, 2131, 2517, 2330, 2525],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Cleveland",
     "victory_points": 3
   },
@@ -47338,11 +47338,11 @@
     "is_coastal": false,
     "center": [1109, 598],
     "neighbors": [2630, 2151, 2216, 2567, 2105, 2430, 2431],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Denver"
   },
   "(93, 9, 0)": {
@@ -47445,11 +47445,11 @@
     "is_coastal": false,
     "center": [1193, 594],
     "neighbors": [2405, 2152, 2193, 2578, 2417],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Denver"
   },
   "(101, 9, 0)": {
@@ -47458,11 +47458,11 @@
     "is_coastal": false,
     "center": [1213, 605],
     "neighbors": [2368, 2404, 2152, 2578, 2707, 2579, 2166],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Denver"
   },
   "(102, 9, 0)": {
@@ -47471,12 +47471,12 @@
     "is_coastal": false,
     "center": [1564, 593],
     "neighbors": [2535, 2447, 2354, 2418, 2297, 2546],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "990befb3995049cc903a7f442dd90897",
         "type": "Infantry Type 1990",
-        "owner": "Great Lakes Republic",
+        "owner": "Haudenosaunee Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -47493,7 +47493,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Cleveland"
   },
   "(103, 9, 0)": {
@@ -47687,11 +47687,11 @@
     "is_coastal": false,
     "center": [1174, 598],
     "neighbors": [2404, 2193, 2578, 2583, 2431],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Denver"
   },
   "(114, 9, 0)": {
@@ -47700,11 +47700,11 @@
     "is_coastal": false,
     "center": [1551, 595],
     "neighbors": [2340, 2406, 2474, 2546, 2297],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Cleveland"
   },
   "(115, 9, 0)": {
@@ -47713,11 +47713,11 @@
     "is_coastal": false,
     "center": [1586, 592],
     "neighbors": [2517, 2354, 2370, 2447],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Cleveland"
   },
   "(116, 9, 0)": {
@@ -47913,11 +47913,11 @@
     "is_coastal": false,
     "center": [1085, 600],
     "neighbors": [2630, 2599, 2216, 2347, 2396],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Salt Lake City"
   },
   "(127, 9, 0)": {
@@ -47926,11 +47926,11 @@
     "is_coastal": false,
     "center": [1144, 600],
     "neighbors": [2151, 2567, 2417, 2193, 2611, 2583, 2396],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Denver"
   },
   "(128, 9, 0)": {
@@ -48228,11 +48228,11 @@
     "is_coastal": true,
     "center": [1027, 606],
     "neighbors": [2272, 2666, 2347, 2262, 2332, 2558],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Salt Lake City"
   },
   "(143, 9, 0)": {
@@ -48241,11 +48241,11 @@
     "is_coastal": false,
     "center": [1575, 595],
     "neighbors": [2406, 2535, 2536, 2354, 2419, 2517],
-    "owner": "Great Lakes Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Great Lakes Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Cleveland"
   },
   "(144, 9, 0)": {
@@ -48254,11 +48254,11 @@
     "is_coastal": false,
     "center": [1607, 596],
     "neighbors": [2560, 2370, 2371, 2502, 2330, 2298, 2525],
-    "owner": "Ohio Valley Federation",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Columbus (Ohio)"
   },
   "(145, 9, 0)": {
@@ -48298,12 +48298,12 @@
     "is_coastal": true,
     "center": [1751, 592],
     "neighbors": [6872],
-    "owner": "Hudson Republic",
+    "owner": "Republic of New England",
     "units": [
       {
         "unit_id": "05a26a070fa04b5c8b1f9a0dad014f78",
         "type": "Infantry Type 1990",
-        "owner": "Hudson Republic",
+        "owner": "Republic of New England",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -48320,7 +48320,7 @@
       {
         "unit_id": "eaba096d84c3409793fe15554de529d9",
         "type": "Submarine Type 1990",
-        "owner": "Hudson Republic",
+        "owner": "Republic of New England",
         "health": 5600,
         "max_health": 5600,
         "speed": 1,
@@ -48337,7 +48337,7 @@
       {
         "unit_id": "eb3d69b532414f35b545c6531f5d2812",
         "type": "Submarine Type 1990",
-        "owner": "Hudson Republic",
+        "owner": "Republic of New England",
         "health": 5600,
         "max_health": 5600,
         "speed": 1,
@@ -48354,7 +48354,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Hudson Republic"],
+    "cores": ["Republic of New England"],
     "state": "Hartford"
   },
   "(147, 9, 0)": {
@@ -48865,11 +48865,11 @@
     "is_coastal": false,
     "center": [1534, 605],
     "neighbors": [2593, 2498, 2658, 2340, 2310, 2418, 2546, 2329],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Indianapolis"
   },
   "(171, 9, 0)": {
@@ -49272,11 +49272,11 @@
     "is_coastal": false,
     "center": [1508, 606],
     "neighbors": [2657, 2593, 2310, 2474, 2319, 2545, 2615],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Indianapolis"
   },
   "(195, 9, 0)": {
@@ -49784,11 +49784,11 @@
     "is_coastal": false,
     "center": [1587, 602],
     "neighbors": [2370, 2536, 2447, 2419, 2525],
-    "owner": "Ohio Valley Federation",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Columbus (Ohio)"
   },
   "(214, 9, 0)": {
@@ -49960,11 +49960,11 @@
     "is_coastal": false,
     "center": [1598, 609],
     "neighbors": [2560, 2370, 2536, 2448, 2641, 2642, 2517, 2650],
-    "owner": "Ohio Valley Federation",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Columbus (Ohio)"
   },
   "(222, 9, 0)": {
@@ -50214,12 +50214,12 @@
     "is_coastal": false,
     "center": [1563, 617],
     "neighbors": [2406, 2536, 2447, 2641, 2546, 2742, 2684],
-    "owner": "Ohio Valley Federation",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "bd65cfde3bcc4bf3b02924babfc60d37",
         "type": "Infantry Type 1990",
-        "owner": "Ohio Valley Federation",
+        "owner": "Haudenosaunee Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -50236,7 +50236,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Columbus (Ohio)"
   },
   "(232, 9, 0)": {
@@ -50245,11 +50245,11 @@
     "is_coastal": false,
     "center": [1578, 611],
     "neighbors": [2535, 2447, 2641, 2517, 2525],
-    "owner": "Ohio Valley Federation",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Columbus (Ohio)",
     "victory_points": 1
   },
@@ -50395,11 +50395,11 @@
     "is_coastal": false,
     "center": [1550, 610],
     "neighbors": [2474, 2418, 2684, 2535, 2406, 2658],
-    "owner": "Ohio Valley Federation",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Columbus (Ohio)"
   },
   "(243, 9, 0)": {
@@ -50465,11 +50465,11 @@
     "is_coastal": false,
     "center": [958, 619],
     "neighbors": [2496, 2253, 2706, 2262, 2775, 2558],
-    "owner": "California Republic",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Elko"
   },
   "(247, 9, 0)": {
@@ -50590,11 +50590,11 @@
     "is_coastal": false,
     "center": [993, 621],
     "neighbors": [2792, 2666, 2775, 2446, 2550, 2262],
-    "owner": "California Republic",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Elko"
   },
   "(255, 9, 0)": {
@@ -50603,11 +50603,11 @@
     "is_coastal": false,
     "center": [1301, 617],
     "neighbors": [2308, 2767, 2580, 2327, 2584],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Hutchinson"
   },
   "(0, 10, 0)": {
@@ -50621,7 +50621,7 @@
       {
         "unit_id": "a35d66a838d64cc38e871292a028dccc",
         "type": "Infantry Type 1990",
-        "owner": "Pennsylvania Republic",
+        "owner": "Commonwealth of Virginia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -50745,11 +50745,11 @@
     "is_coastal": false,
     "center": [1111, 630],
     "neighbors": [2630, 2926, 2927, 2611, 2746, 2396, 2431],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Denver"
   },
   "(8, 10, 0)": {
@@ -50993,11 +50993,11 @@
     "is_coastal": false,
     "center": [1192, 617],
     "neighbors": [2404, 2405, 2417, 2739, 2707, 2583],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Denver"
   },
   "(19, 10, 0)": {
@@ -51006,11 +51006,11 @@
     "is_coastal": false,
     "center": [1243, 621],
     "neighbors": [2368, 2405, 2766, 2707, 2740, 2584],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Hutchinson"
   },
   "(20, 10, 0)": {
@@ -51059,11 +51059,11 @@
     "is_coastal": false,
     "center": [1169, 621],
     "neighbors": [2726, 2417, 2578, 2611, 2739, 2431],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Denver",
     "victory_points": 2
   },
@@ -51073,11 +51073,11 @@
     "is_coastal": false,
     "center": [1278, 621],
     "neighbors": [2368, 2767, 2579, 2740, 2327, 2559],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Hutchinson"
   },
   "(25, 10, 0)": {
@@ -51263,12 +51263,12 @@
     "is_coastal": false,
     "center": [1521, 615],
     "neighbors": [2474, 2657, 2498, 2658],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [
       {
         "unit_id": "75c2d6ae5027400fa629a57f027b439f",
         "type": "Infantry Type 1990",
-        "owner": "Ohio Valley Federation",
+        "owner": "Sovereign League of Cahokia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -51285,7 +51285,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Indianapolis",
     "victory_points": 2
   },
@@ -51449,12 +51449,12 @@
     "is_coastal": false,
     "center": [1068, 620],
     "neighbors": [2725, 2630, 2666, 2347, 2746, 2430],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [
       {
         "unit_id": "9dd2c874afdd4d75bc2ec0577d2b6ad4",
         "type": "Infantry Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Iron Confederacy",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -51471,7 +51471,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Salt Lake City"
   },
   "(40, 10, 0)": {
@@ -51697,11 +51697,11 @@
     "is_coastal": false,
     "center": [1134, 635],
     "neighbors": [2726, 2567, 2927, 2583, 2940, 2431],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Denver"
   },
   "(52, 10, 0)": {
@@ -52035,11 +52035,11 @@
     "is_coastal": false,
     "center": [1090, 625],
     "neighbors": [2567, 2599, 2746, 2396, 2430],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Salt Lake City"
   },
   "(71, 10, 0)": {
@@ -52216,11 +52216,11 @@
     "is_coastal": false,
     "center": [1581, 624],
     "neighbors": [2757, 2535, 2536, 2742, 2650, 2525],
-    "owner": "Ohio Valley Federation",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Columbus (Ohio)"
   },
   "(82, 10, 0)": {
@@ -52568,11 +52568,11 @@
     "is_coastal": false,
     "center": [1514, 628],
     "neighbors": [2593, 2498, 2658, 2741, 2615, 2809, 2714],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Indianapolis"
   },
   "(98, 10, 0)": {
@@ -52581,11 +52581,11 @@
     "is_coastal": false,
     "center": [1530, 624],
     "neighbors": [2657, 2593, 2474, 2741, 2684, 2546],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Indianapolis"
   },
   "(99, 10, 0)": {
@@ -52740,11 +52740,11 @@
     "is_coastal": false,
     "center": [1031, 629],
     "neighbors": [2725, 2599, 2793, 2347, 2446, 2558, 2792],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Salt Lake City"
   },
   "(107, 10, 0)": {
@@ -53155,11 +53155,11 @@
     "is_coastal": false,
     "center": [1548, 632],
     "neighbors": [2658, 2535, 2831, 2546, 2741, 2742],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Cincinnati",
     "victory_points": 2
   },
@@ -53637,11 +53637,11 @@
     "is_coastal": false,
     "center": [1215, 639],
     "neighbors": [2405, 2956, 2766, 2578, 2579, 2739, 2846],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Denver"
   },
   "(148, 10, 0)": {
@@ -53928,11 +53928,11 @@
     "is_coastal": false,
     "center": [1056, 642],
     "neighbors": [2918, 2599, 2793, 2666, 2925, 2746],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Salt Lake City"
   },
   "(166, 10, 0)": {
@@ -53941,11 +53941,11 @@
     "is_coastal": false,
     "center": [1160, 646],
     "neighbors": [2611, 2963, 2739, 2583, 2940, 2846],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Denver"
   },
   "(167, 10, 0)": {
@@ -53972,7 +53972,7 @@
       {
         "unit_id": "5a08183c4dad4f26a53072d09356e71e",
         "type": "Infantry Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Pennsylvania Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -54233,11 +54233,11 @@
     "is_coastal": false,
     "center": [1190, 638],
     "neighbors": [2726, 2578, 2707, 2583, 2846],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Denver"
   },
   "(180, 10, 0)": {
@@ -54246,12 +54246,12 @@
     "is_coastal": false,
     "center": [1268, 647],
     "neighbors": [2976, 2956, 2766, 2767, 2579, 2965, 2584],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [
       {
         "unit_id": "998777eaf05048a1b8a1c348f671b86c",
         "type": "Infantry Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Comancheria",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -54268,7 +54268,7 @@
       {
         "unit_id": "af40124525fd400da1933e9d0b829d02",
         "type": "Main Battle Tank Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Comancheria",
         "health": 9500,
         "max_health": 9500,
         "speed": 2,
@@ -54285,7 +54285,7 @@
       {
         "unit_id": "e806ceb61ab84500a235966946579713",
         "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Comancheria",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
@@ -54302,7 +54302,7 @@
       {
         "unit_id": "636ef735902b4bfc8dc650be7b9b134b",
         "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Comancheria",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
@@ -54319,7 +54319,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Hutchinson"
   },
   "(181, 10, 0)": {
@@ -54328,11 +54328,11 @@
     "is_coastal": false,
     "center": [1530, 638],
     "neighbors": [2657, 2658, 2857, 2831, 2866, 2809, 2684],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Cincinnati"
   },
   "(182, 10, 0)": {
@@ -54341,11 +54341,11 @@
     "is_coastal": false,
     "center": [1567, 638],
     "neighbors": [2848, 2757, 2535, 2831, 2641, 2684],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Cincinnati"
   },
   "(183, 10, 0)": {
@@ -54394,11 +54394,11 @@
     "is_coastal": false,
     "center": [1082, 644],
     "neighbors": [2725, 2630, 2599, 2567, 2925, 2926],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Salt Lake City"
   },
   "(187, 10, 0)": {
@@ -54713,11 +54713,11 @@
     "is_coastal": false,
     "center": [1237, 649],
     "neighbors": [2956, 2740, 2579, 2707],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Hutchinson"
   },
   "(207, 10, 0)": {
@@ -54726,11 +54726,11 @@
     "is_coastal": false,
     "center": [1297, 647],
     "neighbors": [2740, 2580, 2965, 2584, 2780, 2559],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Hutchinson",
     "victory_points": 2
   },
@@ -55509,11 +55509,11 @@
     "is_coastal": false,
     "center": [1002, 650],
     "neighbors": [2918, 2984, 2793, 2775, 2874, 2558, 2666],
-    "owner": "California Republic",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Elko"
   },
   "(233, 10, 0)": {
@@ -55522,11 +55522,11 @@
     "is_coastal": false,
     "center": [1026, 649],
     "neighbors": [2792, 2666, 2725, 2918],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Iron Confederacy"],
     "state": "Salt Lake City"
   },
   "(234, 10, 0)": {
@@ -56605,11 +56605,11 @@
     "is_coastal": false,
     "center": [1548, 647],
     "neighbors": [2848, 2857, 2891, 2741, 2742, 2684],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Cincinnati"
   },
   "(16, 11, 0)": {
@@ -56873,11 +56873,11 @@
     "is_coastal": false,
     "center": [1195, 654],
     "neighbors": [2726, 2956, 2739, 2964, 2707, 2963],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Denver"
   },
   "(31, 11, 0)": {
@@ -56899,11 +56899,11 @@
     "is_coastal": false,
     "center": [1571, 655],
     "neighbors": [2757, 3016, 2891, 2892, 2831, 2742],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Cincinnati"
   },
   "(33, 11, 0)": {
@@ -57053,12 +57053,12 @@
     "is_coastal": false,
     "center": [1533, 656],
     "neighbors": [2891, 2831, 2866, 2741, 3005],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [
       {
         "unit_id": "ede570e112c849439e38f65a5be98358",
         "type": "Infantry Type 1990",
-        "owner": "Ohio Valley Federation",
+        "owner": "Sovereign League of Cahokia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -57075,7 +57075,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Cincinnati"
   },
   "(42, 11, 0)": {
@@ -57295,11 +57295,11 @@
     "is_coastal": false,
     "center": [1523, 657],
     "neighbors": [2978, 2857, 2741, 2809, 3005],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Cincinnati"
   },
   "(51, 11, 0)": {
@@ -57995,11 +57995,11 @@
     "is_coastal": false,
     "center": [1550, 661],
     "neighbors": [2848, 3016, 2857, 2831, 3028, 3005],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Cincinnati"
   },
   "(76, 11, 0)": {
@@ -58008,11 +58008,11 @@
     "is_coastal": false,
     "center": [1599, 660],
     "neighbors": [2848, 2757, 2985, 3021, 2992, 2776, 2810, 3006, 3016],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Cincinnati"
   },
   "(77, 11, 0)": {
@@ -58402,12 +58402,12 @@
     "is_coastal": false,
     "center": [1039, 675],
     "neighbors": [2725, 3079, 2984, 2793, 2792, 2925, 3186, 3167],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [
       {
         "unit_id": "de594886dc864669a66484716a6d3d49",
         "type": "Infantry Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Comancheria",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -58424,7 +58424,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Phoenix"
   },
   "(103, 11, 0)": {
@@ -58619,11 +58619,11 @@
     "is_coastal": false,
     "center": [1063, 666],
     "neighbors": [2725, 2918, 3079, 2926, 2746],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Phoenix"
   },
   "(110, 11, 0)": {
@@ -58632,11 +58632,11 @@
     "is_coastal": false,
     "center": [1090, 673],
     "neighbors": [3142, 3079, 2567, 2925, 2927, 2746],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Phoenix"
   },
   "(111, 11, 0)": {
@@ -58645,11 +58645,11 @@
     "is_coastal": false,
     "center": [1114, 672],
     "neighbors": [3142, 2567, 2926, 2611, 3064, 2940],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Albuquerque"
   },
   "(112, 11, 0)": {
@@ -58855,11 +58855,11 @@
     "is_coastal": false,
     "center": [1139, 668],
     "neighbors": [2726, 2927, 2611, 2963, 3064],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Albuquerque"
   },
   "(125, 11, 0)": {
@@ -59208,11 +59208,11 @@
     "is_coastal": false,
     "center": [1235, 665],
     "neighbors": [2976, 2766, 2707, 2964, 2740, 3035, 3036, 2846],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Oklahoma City"
   },
   "(141, 11, 0)": {
@@ -59356,11 +59356,11 @@
     "is_coastal": false,
     "center": [1163, 676],
     "neighbors": [2726, 2964, 3094, 3128, 3064, 2940, 2846],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Santa Fe (New Mexico)",
     "victory_points": 1
   },
@@ -59370,11 +59370,11 @@
     "is_coastal": false,
     "center": [1194, 672],
     "neighbors": [2956, 2963, 3094, 3035, 2846],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Santa Fe (New Mexico)"
   },
   "(149, 11, 0)": {
@@ -59383,11 +59383,11 @@
     "is_coastal": false,
     "center": [1289, 670],
     "neighbors": [2976, 3076, 2767, 2740, 2970, 2780],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Oklahoma City"
   },
   "(150, 11, 0)": {
@@ -59598,11 +59598,11 @@
     "is_coastal": false,
     "center": [1274, 681],
     "neighbors": [3076, 3174, 2956, 2740, 2965, 3158, 3194, 3036],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Oklahoma City"
   },
   "(161, 11, 0)": {
@@ -59703,11 +59703,11 @@
     "is_coastal": false,
     "center": [1014, 687],
     "neighbors": [2918, 2792, 3179, 2874, 3167],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Phoenix"
   },
   "(169, 11, 0)": {
@@ -60190,11 +60190,11 @@
     "is_coastal": false,
     "center": [1534, 676],
     "neighbors": [2978, 3176, 2857, 2891, 2866, 3028, 3069],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Knoxville"
   },
   "(190, 11, 0)": {
@@ -60615,11 +60615,11 @@
     "is_coastal": false,
     "center": [1549, 682],
     "neighbors": [3016, 3176, 2891, 3095, 3196, 3005],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Knoxville",
     "victory_points": 1
   },
@@ -60709,11 +60709,11 @@
     "is_coastal": false,
     "center": [1217, 690],
     "neighbors": [3272, 2956, 3247, 2964, 3316, 3094, 3036],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Lubbock"
   },
   "(220, 11, 0)": {
@@ -60722,11 +60722,11 @@
     "is_coastal": false,
     "center": [1242, 685],
     "neighbors": [2976, 2956, 3247, 3158, 3035],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Lubbock"
   },
   "(221, 11, 0)": {
@@ -61250,12 +61250,12 @@
     "is_coastal": false,
     "center": [1129, 694],
     "neighbors": [3234, 3142, 3278, 2927, 2963, 3128, 2940],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [
       {
         "unit_id": "2e41202408d44e158d50bbe3e552fbe8",
         "type": "Infantry Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Comancheria",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -61272,7 +61272,7 @@
       {
         "unit_id": "00edfb6dedce4f7d9eafd7d025acca70",
         "type": "Light Tank Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Comancheria",
         "health": 5400,
         "max_health": 5400,
         "speed": 3,
@@ -61289,7 +61289,7 @@
       {
         "unit_id": "a64513d3602442ec8c5865787453a9b7",
         "type": "Armored Car Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Comancheria",
         "health": 2800,
         "max_health": 2800,
         "speed": 4,
@@ -61306,7 +61306,7 @@
       {
         "unit_id": "632566accb1a497eb14d94c2cb6c5cdc",
         "type": "Armored Car Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Comancheria",
         "health": 2800,
         "max_health": 2800,
         "speed": 4,
@@ -61323,7 +61323,7 @@
       {
         "unit_id": "cb1147e31d354b64b10ed8b08b87f7ec",
         "type": "Armored Car Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Comancheria",
         "health": 2800,
         "max_health": 2800,
         "speed": 4,
@@ -61340,7 +61340,7 @@
       {
         "unit_id": "9bb016c5595b41ff8db76255245ddbda",
         "type": "Armored Car Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Comancheria",
         "health": 2800,
         "max_health": 2800,
         "speed": 4,
@@ -61357,7 +61357,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Albuquerque",
     "victory_points": 2
   },
@@ -61437,11 +61437,11 @@
     "is_coastal": false,
     "center": [1515, 687],
     "neighbors": [2978, 3176, 3115, 3056, 3217, 3195, 3005],
-    "owner": "Ohio Valley Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Ohio Valley Federation"],
+    "cores": ["Sovereign League of Cahokia"],
     "state": "Knoxville"
   },
   "(254, 11, 0)": {
@@ -61549,11 +61549,11 @@
     "is_coastal": false,
     "center": [1306, 687],
     "neighbors": [3168, 2976, 3194, 3047, 2965, 2970],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Oklahoma City",
     "victory_points": 2
   },
@@ -61607,12 +61607,12 @@
     "is_coastal": false,
     "center": [1070, 689],
     "neighbors": [3142, 2918, 2925, 2926, 3186],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [
       {
         "unit_id": "632889475ca6487cbb16aafd21ea0afc",
         "type": "Infantry Type 1990",
-        "owner": "Rocky Mountain Federation",
+        "owner": "Comancheria",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -61629,7 +61629,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Phoenix"
   },
   "(8, 12, 0)": {
@@ -61964,11 +61964,11 @@
     "is_coastal": false,
     "center": [1192, 694],
     "neighbors": [3272, 3214, 2963, 2964, 3128, 3035],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Santa Fe (New Mexico)"
   },
   "(23, 12, 0)": {
@@ -62554,11 +62554,11 @@
     "is_coastal": false,
     "center": [1157, 699],
     "neighbors": [3214, 3278, 2963, 3094, 3064],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Santa Fe (New Mexico)"
   },
   "(57, 12, 0)": {
@@ -62877,11 +62877,11 @@
     "is_coastal": false,
     "center": [1088, 707],
     "neighbors": [3329, 3234, 3079, 2926, 2927, 3186, 3064],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Phoenix"
   },
   "(71, 12, 0)": {
@@ -63265,11 +63265,11 @@
     "is_coastal": false,
     "center": [1253, 710],
     "neighbors": [2976, 3174, 3036, 3247, 3383, 3292],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Lubbock"
   },
   "(87, 12, 0)": {
@@ -63383,11 +63383,11 @@
     "is_coastal": false,
     "center": [1030, 709],
     "neighbors": [2918, 2984, 3179, 3291, 3186, 3323],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Phoenix"
   },
   "(96, 12, 0)": {
@@ -63548,11 +63548,11 @@
     "is_coastal": false,
     "center": [1275, 703],
     "neighbors": [2976, 3307, 3158, 3194, 3292],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Oklahoma City"
   },
   "(103, 12, 0)": {
@@ -63724,11 +63724,11 @@
     "is_coastal": false,
     "center": [1056, 712],
     "neighbors": [3329, 3142, 2918, 3079, 3382, 3323, 3167],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Phoenix"
   },
   "(115, 12, 0)": {
@@ -63830,11 +63830,11 @@
     "is_coastal": false,
     "center": [1300, 708],
     "neighbors": [2976, 3168, 3076, 3174, 3335, 3307, 3317],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Oklahoma City"
   },
   "(123, 12, 0)": {
@@ -63843,11 +63843,11 @@
     "is_coastal": false,
     "center": [1517, 713],
     "neighbors": [3265, 3176, 3310, 3374, 3217, 3378, 3352, 3069],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Birmingham (Alabama)"
   },
   "(124, 12, 0)": {
@@ -64185,12 +64185,12 @@
     "is_coastal": false,
     "center": [1178, 709],
     "neighbors": [3272, 3306, 3278, 3094, 3128],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [
       {
         "unit_id": "f327912757d6455087a5195875d2ed19",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Texas",
+        "owner": "Comancheria",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -64207,7 +64207,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Santa Fe (New Mexico)"
   },
   "(143, 12, 0)": {
@@ -64229,11 +64229,11 @@
     "is_coastal": false,
     "center": [1440, 713],
     "neighbors": [3363, 3143, 3336, 3309, 3227, 3037, 3135],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Jackson"
   },
   "(145, 12, 0)": {
@@ -64242,11 +64242,11 @@
     "is_coastal": false,
     "center": [1497, 707],
     "neighbors": [3235, 3273, 3115, 3310, 3195, 3069],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Birmingham (Alabama)"
   },
   "(146, 12, 0)": {
@@ -64513,11 +64513,11 @@
     "is_coastal": false,
     "center": [1456, 709],
     "neighbors": [3216, 3336, 3235, 3143],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Jackson"
   },
   "(156, 12, 0)": {
@@ -64677,11 +64677,11 @@
     "is_coastal": false,
     "center": [1115, 718],
     "neighbors": [3329, 3142, 3278, 3377, 3064],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Albuquerque"
   },
   "(163, 12, 0)": {
@@ -64690,11 +64690,11 @@
     "is_coastal": false,
     "center": [1470, 713],
     "neighbors": [3143, 3336, 3273, 3114, 3115, 3217, 3227, 3357],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Jackson"
   },
   "(164, 12, 0)": {
@@ -64923,11 +64923,11 @@
     "is_coastal": false,
     "center": [1231, 718],
     "neighbors": [3372, 3316, 3158, 3383, 3035, 3036],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Lubbock",
     "victory_points": 1
   },
@@ -65448,11 +65448,11 @@
     "is_coastal": false,
     "center": [1201, 728],
     "neighbors": [3489, 3306, 3214, 3316, 3094, 3035],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Santa Fe (New Mexico)"
   },
   "(201, 12, 0)": {
@@ -65461,11 +65461,11 @@
     "is_coastal": false,
     "center": [1481, 718],
     "neighbors": [3393, 3235, 3310, 3217, 3357],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Birmingham (Alabama)"
   },
   "(202, 12, 0)": {
@@ -65614,11 +65614,11 @@
     "is_coastal": false,
     "center": [1147, 734],
     "neighbors": [3234, 3306, 3500, 3214, 3535, 3377, 3546, 3064, 3128],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Albuquerque"
   },
   "(207, 12, 0)": {
@@ -65821,11 +65821,11 @@
     "is_coastal": false,
     "center": [1004, 731],
     "neighbors": [3457, 3179, 3342, 3440, 3323, 3167],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["Comancheria"],
     "state": "Yuma",
     "victory_points": 1
   },
@@ -65835,11 +65835,11 @@
     "is_coastal": false,
     "center": [1270, 726],
     "neighbors": [3427, 3174, 3307, 3410, 3158, 3383],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Lubbock"
   },
   "(221, 12, 0)": {
@@ -65914,11 +65914,11 @@
     "is_coastal": false,
     "center": [1339, 723],
     "neighbors": [3168, 3429, 3373, 3317, 3222, 3159, 3318],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Dallas"
   },
   "(227, 12, 0)": {
@@ -66177,11 +66177,11 @@
     "is_coastal": false,
     "center": [1179, 733],
     "neighbors": [3489, 3272, 3500, 3278, 3214],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Santa Fe (New Mexico)"
   },
   "(235, 12, 0)": {
@@ -66190,11 +66190,11 @@
     "is_coastal": false,
     "center": [1287, 723],
     "neighbors": [3174, 3335, 3410, 3194, 3292],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Lubbock"
   },
   "(236, 12, 0)": {
@@ -66229,11 +66229,11 @@
     "is_coastal": false,
     "center": [1496, 725],
     "neighbors": [3393, 3273, 3403, 3217, 3378, 3195],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Birmingham (Alabama)",
     "victory_points": 4
   },
@@ -66309,12 +66309,12 @@
     "is_coastal": false,
     "center": [1214, 735],
     "neighbors": [3489, 3272, 3372, 3247, 3035],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [
       {
         "unit_id": "f028c9c18e35432aae3789c6b608129e",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Texas",
+        "owner": "Comancheria",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -66331,7 +66331,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "El Paso"
   },
   "(245, 12, 0)": {
@@ -66340,11 +66340,11 @@
     "is_coastal": false,
     "center": [1317, 723],
     "neighbors": [3168, 3298, 3335, 3373, 3194, 3389],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Lubbock"
   },
   "(246, 12, 0)": {
@@ -66353,11 +66353,11 @@
     "is_coastal": false,
     "center": [1360, 728],
     "neighbors": [3298, 3429, 3369, 3215, 3222, 3450],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Dallas"
   },
   "(247, 12, 0)": {
@@ -66437,11 +66437,11 @@
     "is_coastal": false,
     "center": [1026, 730],
     "neighbors": [3457, 3402, 3186, 3291, 3167, 3382],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Phoenix",
     "victory_points": 3
   },
@@ -66637,11 +66637,11 @@
     "is_coastal": false,
     "center": [1080, 729],
     "neighbors": [3234, 3142, 3435, 3377, 3186, 3382],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Phoenix"
   },
   "(2, 13, 0)": {
@@ -66804,11 +66804,11 @@
     "is_coastal": false,
     "center": [1300, 731],
     "neighbors": [3307, 3410, 3317, 3477, 3194, 3389],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Lubbock"
   },
   "(8, 13, 0)": {
@@ -66817,11 +66817,11 @@
     "is_coastal": false,
     "center": [1453, 727],
     "neighbors": [3363, 3235, 3216, 3416, 3227, 3357],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Jackson"
   },
   "(9, 13, 0)": {
@@ -67334,11 +67334,11 @@
     "is_coastal": false,
     "center": [1469, 738],
     "neighbors": [3393, 3521, 3235, 3336, 3273, 3416],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Jackson"
   },
   "(30, 13, 0)": {
@@ -67483,11 +67483,11 @@
     "is_coastal": false,
     "center": [1436, 734],
     "neighbors": [3392, 3461, 3336, 3309, 3216, 3416],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Jackson"
   },
   "(36, 13, 0)": {
@@ -67579,11 +67579,11 @@
     "is_coastal": false,
     "center": [1380, 740],
     "neighbors": [3490, 3308, 3215, 3540, 3318, 3450, 3390],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "New Orleans"
   },
   "(42, 13, 0)": {
@@ -67618,11 +67618,11 @@
     "is_coastal": false,
     "center": [1231, 741],
     "neighbors": [3489, 3501, 3247, 3316, 3383],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "El Paso"
   },
   "(45, 13, 0)": {
@@ -67631,11 +67631,11 @@
     "is_coastal": false,
     "center": [1333, 736],
     "neighbors": [3298, 3428, 3429, 3317, 3483, 3389],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Dallas"
   },
   "(46, 13, 0)": {
@@ -67644,11 +67644,11 @@
     "is_coastal": false,
     "center": [1525, 743],
     "neighbors": [3404, 3502, 3378, 3507, 3352, 3195],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Birmingham (Alabama)"
   },
   "(47, 13, 0)": {
@@ -67683,11 +67683,11 @@
     "is_coastal": false,
     "center": [1113, 745],
     "neighbors": [3329, 3234, 3435, 3278, 3535],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Albuquerque"
   },
   "(50, 13, 0)": {
@@ -67696,11 +67696,11 @@
     "is_coastal": false,
     "center": [1509, 739],
     "neighbors": [3403, 3310, 3502, 3374, 3506, 3195],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Birmingham (Alabama)"
   },
   "(51, 13, 0)": {
@@ -67767,11 +67767,11 @@
     "is_coastal": false,
     "center": [1057, 746],
     "neighbors": [3329, 3402, 3435, 3186, 3545, 3578, 3323],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Phoenix"
   },
   "(55, 13, 0)": {
@@ -67780,11 +67780,11 @@
     "is_coastal": false,
     "center": [1250, 741],
     "neighbors": [3427, 3372, 3501, 3247, 3158, 3292],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Lubbock"
   },
   "(56, 13, 0)": {
@@ -67912,11 +67912,11 @@
     "is_coastal": false,
     "center": [1311, 743],
     "neighbors": [3428, 3335, 3373, 3317, 3477, 3483, 3551],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Dallas"
   },
   "(62, 13, 0)": {
@@ -67925,11 +67925,11 @@
     "is_coastal": false,
     "center": [1396, 738],
     "neighbors": [3490, 3369, 3308, 3309, 3391],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "New Orleans"
   },
   "(63, 13, 0)": {
@@ -67938,11 +67938,11 @@
     "is_coastal": false,
     "center": [1407, 744],
     "neighbors": [3392, 3490, 3530, 3309, 3390],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "New Orleans"
   },
   "(64, 13, 0)": {
@@ -67951,11 +67951,11 @@
     "is_coastal": false,
     "center": [1420, 745],
     "neighbors": [3363, 3461, 3530, 3309, 3511, 3391],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "New Orleans"
   },
   "(65, 13, 0)": {
@@ -67964,11 +67964,11 @@
     "is_coastal": false,
     "center": [1481, 744],
     "neighbors": [3521, 3273, 3403, 3310, 3547, 3357],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Birmingham (Alabama)"
   },
   "(66, 13, 0)": {
@@ -68082,11 +68082,11 @@
     "is_coastal": false,
     "center": [1035, 745],
     "neighbors": [3545, 3457, 3323, 3382],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Phoenix"
   },
   "(75, 13, 0)": {
@@ -68095,12 +68095,12 @@
     "is_coastal": false,
     "center": [1492, 745],
     "neighbors": [3393, 3310, 3506, 3378, 3547],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [
       {
         "unit_id": "a210036cad684ccfaad6297645ca9598",
         "type": "Infantry Type 1990",
-        "owner": "Gulf Republic",
+        "owner": "Republic of Louisiana",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -68117,7 +68117,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Birmingham (Alabama)"
   },
   "(76, 13, 0)": {
@@ -68226,11 +68226,11 @@
     "is_coastal": false,
     "center": [1286, 742],
     "neighbors": [3427, 3335, 3307, 3477, 3482, 3292],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Abilene"
   },
   "(83, 13, 0)": {
@@ -68462,12 +68462,12 @@
     "is_coastal": false,
     "center": [1454, 745],
     "neighbors": [3521, 3363, 3461, 3336, 3357],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [
       {
         "unit_id": "87c42c80ebbb4c3bb0adb30b0d6c2a40",
         "type": "Infantry Type 1990",
-        "owner": "Gulf Republic",
+        "owner": "Republic of Louisiana",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -68484,7 +68484,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Jackson"
   },
   "(89, 13, 0)": {
@@ -68642,11 +68642,11 @@
     "is_coastal": false,
     "center": [1268, 746],
     "neighbors": [3501, 3410, 3539, 3383, 3482, 3292],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Abilene",
     "victory_points": 1
   },
@@ -68656,11 +68656,11 @@
     "is_coastal": false,
     "center": [1325, 743],
     "neighbors": [3389, 3483, 3373],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Dallas",
     "victory_points": 2
   },
@@ -68670,12 +68670,12 @@
     "is_coastal": false,
     "center": [1349, 746],
     "neighbors": [3298, 3373, 3536, 3318, 3450, 3483],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [
       {
         "unit_id": "115ca4b254b34692b06bf79b4094b8b5",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Texas",
+        "owner": "Republic of Tejas",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -68692,7 +68692,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Dallas"
   },
   "(102, 13, 0)": {
@@ -68804,11 +68804,11 @@
     "is_coastal": false,
     "center": [1082, 752],
     "neighbors": [3329, 3589, 3535, 3377, 3382, 3578],
-    "owner": "Rocky Mountain Federation",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Rocky Mountain Federation"],
+    "cores": ["Comancheria"],
     "state": "Phoenix"
   },
   "(108, 13, 0)": {
@@ -68904,12 +68904,12 @@
     "is_coastal": true,
     "center": [972, 749],
     "neighbors": [3457, 3529, 3246, 3342, 3291, 6967, 6977],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [
       {
         "unit_id": "798559cdafbf4659b9fcfaaf0cebc107",
         "type": "Infantry Type 1990",
-        "owner": "Northern Mexican Federation",
+        "owner": "Republic of Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -68926,7 +68926,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Tijuana",
     "victory_points": 2
   },
@@ -69091,11 +69091,11 @@
     "is_coastal": false,
     "center": [1365, 755],
     "neighbors": [3429, 3369, 3536, 3540, 3318, 3610],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Dallas"
   },
   "(123, 13, 0)": {
@@ -69218,12 +69218,12 @@
     "is_coastal": true,
     "center": [1008, 753],
     "neighbors": [3529, 3402, 3323, 3440, 3545, 3291, 7079],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [
       {
         "unit_id": "8cc1b07ff7754a18ae1a1ce34528e423",
         "type": "Infantry Type 1990",
-        "owner": "Northern Mexican Federation",
+        "owner": "Republic of Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -69240,7 +69240,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Hermosillo"
   },
   "(130, 13, 0)": {
@@ -69306,11 +69306,11 @@
     "is_coastal": false,
     "center": [1441, 753],
     "neighbors": [3392, 3521, 3363, 3580, 3511, 3416, 3612],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Jackson",
     "victory_points": 2
   },
@@ -69726,11 +69726,11 @@
     "is_coastal": false,
     "center": [1301, 756],
     "neighbors": [3335, 3410, 3482, 3579, 3389, 3551],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Abilene"
   },
   "(150, 13, 0)": {
@@ -69792,11 +69792,11 @@
     "is_coastal": false,
     "center": [1283, 758],
     "neighbors": [3427, 3631, 3410, 3539, 3636, 3477, 3579],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Abilene"
   },
   "(155, 13, 0)": {
@@ -69805,11 +69805,11 @@
     "is_coastal": false,
     "center": [1330, 756],
     "neighbors": [3428, 3429, 3596, 3373, 3536, 3389, 3551],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Dallas"
   },
   "(156, 13, 0)": {
@@ -70022,11 +70022,11 @@
     "is_coastal": false,
     "center": [1210, 760],
     "neighbors": [3272, 3306, 3500, 3372, 3501, 3568, 3316],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "El Paso"
   },
   "(162, 13, 0)": {
@@ -70035,12 +70035,12 @@
     "is_coastal": false,
     "center": [1393, 757],
     "neighbors": [3369, 3530, 3540, 3390, 3391],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [
       {
         "unit_id": "3f08ed70853e4229b56d51fedc29125a",
         "type": "Infantry Type 1990",
-        "owner": "Gulf Republic",
+        "owner": "Republic of Louisiana",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -70057,7 +70057,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "New Orleans"
   },
   "(163, 13, 0)": {
@@ -70308,11 +70308,11 @@
     "is_coastal": false,
     "center": [1171, 763],
     "neighbors": [3489, 3306, 3691, 3278, 3568, 3546],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "El Paso",
     "victory_points": 1
   },
@@ -70322,11 +70322,11 @@
     "is_coastal": false,
     "center": [1237, 768],
     "neighbors": [3489, 3427, 3720, 3372, 3568, 3539, 3383, 3609],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "El Paso"
   },
   "(174, 13, 0)": {
@@ -70335,11 +70335,11 @@
     "is_coastal": false,
     "center": [1518, 760],
     "neighbors": [3626, 3374, 3632, 3506, 3378, 3507],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Birmingham (Alabama)"
   },
   "(175, 13, 0)": {
@@ -70457,11 +70457,11 @@
     "is_coastal": false,
     "center": [1501, 762],
     "neighbors": [3403, 3502, 3632, 3378, 3547],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Birmingham (Alabama)"
   },
   "(179, 13, 0)": {
@@ -70558,11 +70558,11 @@
     "is_coastal": false,
     "center": [1429, 762],
     "neighbors": [3392, 3461, 3530, 3611, 3612],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Jackson"
   },
   "(184, 13, 0)": {
@@ -70758,11 +70758,11 @@
     "is_coastal": false,
     "center": [1465, 761],
     "neighbors": [3393, 3620, 3461, 3416, 3547, 3580, 3357],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Jackson"
   },
   "(194, 13, 0)": {
@@ -70900,11 +70900,11 @@
     "is_coastal": true,
     "center": [982, 767],
     "neighbors": [3457, 3440, 3608, 6967, 7079],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Tijuana"
   },
   "(202, 13, 0)": {
@@ -70913,12 +70913,12 @@
     "is_coastal": false,
     "center": [1408, 764],
     "neighbors": [3392, 3490, 3651, 3540, 3511, 3611, 3391],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [
       {
         "unit_id": "a5731a83656f4eb6b9c6837398a118cc",
         "type": "Infantry Type 1990",
-        "owner": "Gulf Republic",
+        "owner": "Republic of Louisiana",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -70935,7 +70935,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "New Orleans"
   },
   "(203, 13, 0)": {
@@ -71016,12 +71016,12 @@
     "is_coastal": false,
     "center": [1117, 768],
     "neighbors": [3589, 3435, 3278, 3377, 3668, 3669, 3546],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [
       {
         "unit_id": "7496d0a7536440afbb17892a2b8b9658",
         "type": "Infantry Type 1990",
-        "owner": "Northern Mexican Federation",
+        "owner": "Rio Bravo Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -71038,7 +71038,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Ciudad Ju\u00e1rez"
   },
   "(208, 13, 0)": {
@@ -71047,11 +71047,11 @@
     "is_coastal": false,
     "center": [1348, 765],
     "neighbors": [3650, 3429, 3596, 3610, 3450, 3483],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Dallas"
   },
   "(209, 13, 0)": {
@@ -71087,12 +71087,12 @@
     "is_coastal": false,
     "center": [1266, 764],
     "neighbors": [3427, 3501, 3631, 3609, 3482],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [
       {
         "unit_id": "22b731badeb94e7f9ec6bf57277ba2a2",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Texas",
+        "owner": "Comancheria",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -71109,7 +71109,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Abilene"
   },
   "(212, 13, 0)": {
@@ -71118,11 +71118,11 @@
     "is_coastal": false,
     "center": [1385, 767],
     "neighbors": [3490, 3651, 3369, 3530, 3610, 3639, 3450],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "New Orleans"
   },
   "(213, 13, 0)": {
@@ -71219,12 +71219,12 @@
     "is_coastal": true,
     "center": [1039, 768],
     "neighbors": [3457, 3402, 3662, 3382, 3578, 7079],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [
       {
         "unit_id": "c59d5a64bc6649e781bc4e57991c808b",
         "type": "Infantry Type 1990",
-        "owner": "Northern Mexican Federation",
+        "owner": "Republic of Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -71241,7 +71241,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Hermosillo"
   },
   "(218, 13, 0)": {
@@ -71250,11 +71250,11 @@
     "is_coastal": false,
     "center": [1150, 774],
     "neighbors": [3691, 3500, 3278, 3535, 3669],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Ciudad Ju\u00e1rez",
     "victory_points": 2
   },
@@ -71264,11 +71264,11 @@
     "is_coastal": false,
     "center": [1484, 765],
     "neighbors": [3393, 3521, 3620, 3403, 3632, 3506],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Birmingham (Alabama)"
   },
   "(220, 13, 0)": {
@@ -71334,12 +71334,12 @@
     "is_coastal": false,
     "center": [1313, 767],
     "neighbors": [3655, 3596, 3477, 3579, 3483, 3389],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [
       {
         "unit_id": "57a5a8f9c08c44e7a23773dcc5c26a70",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Texas",
+        "owner": "Republic of Tejas",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -71356,7 +71356,7 @@
       {
         "unit_id": "16a9bbe5e30e4df49b839240d2e8fc04",
         "type": "Main Battle Tank Type 1990",
-        "owner": "Republic of Texas",
+        "owner": "Republic of Tejas",
         "health": 9500,
         "max_health": 9500,
         "speed": 2,
@@ -71373,7 +71373,7 @@
       {
         "unit_id": "e0b9e612daf944199bb9005bddc4bffc",
         "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Republic of Texas",
+        "owner": "Republic of Tejas",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
@@ -71390,7 +71390,7 @@
       {
         "unit_id": "c90d74d9453c4c7a851bf1f215bea33d",
         "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Republic of Texas",
+        "owner": "Republic of Tejas",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
@@ -71407,7 +71407,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Dallas"
   },
   "(224, 13, 0)": {
@@ -71870,11 +71870,11 @@
     "is_coastal": false,
     "center": [1197, 784],
     "neighbors": [3489, 3720, 3691, 3500, 3501],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "El Paso"
   },
   "(241, 13, 0)": {
@@ -72143,12 +72143,12 @@
     "is_coastal": false,
     "center": [1063, 780],
     "neighbors": [3746, 3589, 3435, 3662, 3705, 3382, 3545],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [
       {
         "unit_id": "8f0ffa31fae94b94a4eed06099f37596",
         "type": "Infantry Type 1990",
-        "owner": "Northern Mexican Federation",
+        "owner": "Republic of Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -72165,7 +72165,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Hermosillo"
   },
   "(251, 13, 0)": {
@@ -72174,11 +72174,11 @@
     "is_coastal": false,
     "center": [1295, 771],
     "neighbors": [3687, 3655, 3636, 3477, 3482, 3551],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Abilene"
   },
   "(252, 13, 0)": {
@@ -72187,12 +72187,12 @@
     "is_coastal": true,
     "center": [1458, 774],
     "neighbors": [3521, 3620, 3461, 3612, 7144],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [
       {
         "unit_id": "612f8d9193804fdcadea67f3db35f3fb",
         "type": "Submarine Type 1990",
-        "owner": "Gulf Republic",
+        "owner": "Republic of Louisiana",
         "health": 5600,
         "max_health": 5600,
         "speed": 1,
@@ -72209,7 +72209,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Jackson"
   },
   "(253, 13, 0)": {
@@ -72482,12 +72482,12 @@
     "is_coastal": false,
     "center": [1088, 776],
     "neighbors": [3435, 3535, 3668, 3705, 3578],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [
       {
         "unit_id": "28d7e2f90eea44e68e26710851e37216",
         "type": "Infantry Type 1990",
-        "owner": "Northern Mexican Federation",
+        "owner": "Republic of Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -72504,7 +72504,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Hermosillo"
   },
   "(6, 14, 0)": {
@@ -72592,11 +72592,11 @@
     "is_coastal": false,
     "center": [1329, 777],
     "neighbors": [3650, 3655, 3692, 3536, 3483, 3551],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Dallas"
   },
   "(13, 14, 0)": {
@@ -72837,11 +72837,11 @@
     "is_coastal": true,
     "center": [990, 785],
     "neighbors": [3529, 3743, 6967, 6969, 7079],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Tijuana"
   },
   "(25, 14, 0)": {
@@ -72850,11 +72850,11 @@
     "is_coastal": false,
     "center": [1250, 789],
     "neighbors": [3720, 3501, 3631, 3760, 3539, 3636],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Abilene"
   },
   "(26, 14, 0)": {
@@ -72863,11 +72863,11 @@
     "is_coastal": true,
     "center": [1364, 781],
     "neighbors": [3650, 3536, 3540, 3734, 3639, 3450, 7162],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Dallas"
   },
   "(27, 14, 0)": {
@@ -72876,11 +72876,11 @@
     "is_coastal": false,
     "center": [1418, 774],
     "neighbors": [3651, 3530, 3670, 3511, 3612],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "New Orleans"
   },
   "(28, 14, 0)": {
@@ -72889,11 +72889,11 @@
     "is_coastal": true,
     "center": [1441, 775],
     "neighbors": [3461, 3693, 3670, 3511, 3611, 3580, 7144],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "New Orleans"
   },
   "(29, 14, 0)": {
@@ -73066,12 +73066,12 @@
     "is_coastal": true,
     "center": [1479, 775],
     "neighbors": [3521, 3632, 3547, 3580, 7144],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [
       {
         "unit_id": "b2aedfdb76cc4aacb867768e57c38fb1",
         "type": "Destroyer Type 1990",
-        "owner": "Gulf Republic",
+        "owner": "Republic of Louisiana",
         "health": 11200,
         "max_health": 11200,
         "speed": 1,
@@ -73088,7 +73088,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "Birmingham (Alabama)"
   },
   "(37, 14, 0)": {
@@ -73434,11 +73434,11 @@
     "is_coastal": false,
     "center": [1266, 777],
     "neighbors": [3609, 3482, 3539, 3636],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Abilene"
   },
   "(48, 14, 0)": {
@@ -73500,12 +73500,12 @@
     "is_coastal": false,
     "center": [1278, 786],
     "neighbors": [3687, 3631, 3760, 3609, 3482, 3579],
-    "owner": "Republic of Texas",
+    "owner": "Comancheria",
     "units": [
       {
         "unit_id": "25ead85cbc7142eb86896a1af7becf7b",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Texas",
+        "owner": "Comancheria",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -73522,7 +73522,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Comancheria"],
     "state": "Abilene"
   },
   "(53, 14, 0)": {
@@ -73660,11 +73660,11 @@
     "is_coastal": true,
     "center": [1381, 784],
     "neighbors": [3610, 3651, 3540, 7146, 7162],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "New Orleans"
   },
   "(56, 14, 0)": {
@@ -73892,11 +73892,11 @@
     "is_coastal": false,
     "center": [1347, 783],
     "neighbors": [3596, 3692, 3536, 3734, 3610],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Dallas"
   },
   "(67, 14, 0)": {
@@ -73905,12 +73905,12 @@
     "is_coastal": true,
     "center": [1400, 784],
     "neighbors": [3530, 3540, 3670, 3639, 3611, 7146],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [
       {
         "unit_id": "88a66179355f4a47bd01a9a76453936d",
         "type": "Destroyer Type 1990",
-        "owner": "Gulf Republic",
+        "owner": "Republic of Louisiana",
         "health": 11200,
         "max_health": 11200,
         "speed": 1,
@@ -73927,7 +73927,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "New Orleans"
   },
   "(68, 14, 0)": {
@@ -73993,11 +73993,11 @@
     "is_coastal": false,
     "center": [1307, 783],
     "neighbors": [3687, 3721, 3596, 3692, 3579, 3551],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Houston"
   },
   "(72, 14, 0)": {
@@ -74138,11 +74138,11 @@
     "is_coastal": true,
     "center": [1044, 789],
     "neighbors": [3746, 3545, 3578, 7079],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Hermosillo"
   },
   "(79, 14, 0)": {
@@ -74234,11 +74234,11 @@
     "is_coastal": false,
     "center": [1115, 791],
     "neighbors": [3589, 3759, 3535, 3669, 3705],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Ciudad Ju\u00e1rez"
   },
   "(85, 14, 0)": {
@@ -74247,12 +74247,12 @@
     "is_coastal": false,
     "center": [1134, 790],
     "neighbors": [3691, 3759, 3535, 3668, 3546],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [
       {
         "unit_id": "9f62271fbe324ca882d81c2a78c9ebd0",
         "type": "Infantry Type 1990",
-        "owner": "Northern Mexican Federation",
+        "owner": "Rio Bravo Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -74269,7 +74269,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Ciudad Ju\u00e1rez"
   },
   "(86, 14, 0)": {
@@ -74278,11 +74278,11 @@
     "is_coastal": true,
     "center": [1421, 787],
     "neighbors": [3651, 3693, 3611, 3612, 7146],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "New Orleans"
   },
   "(87, 14, 0)": {
@@ -74540,11 +74540,11 @@
     "is_coastal": false,
     "center": [1290, 795],
     "neighbors": [3655, 3721, 3760, 3636, 3579],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Houston"
   },
   "(104, 14, 0)": {
@@ -74611,11 +74611,11 @@
     "is_coastal": false,
     "center": [1168, 807],
     "neighbors": [3844, 3720, 3817, 3500, 3759, 3568, 3669, 3546],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Ciudad Ju\u00e1rez"
   },
   "(108, 14, 0)": {
@@ -74624,11 +74624,11 @@
     "is_coastal": false,
     "center": [1324, 794],
     "neighbors": [3650, 3655, 3721, 3596, 3792, 3734],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Houston"
   },
   "(109, 14, 0)": {
@@ -74637,11 +74637,11 @@
     "is_coastal": true,
     "center": [1440, 794],
     "neighbors": [3612, 3670, 7144, 7146],
-    "owner": "Gulf Republic",
+    "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Gulf Republic"],
+    "cores": ["Republic of Louisiana"],
     "state": "New Orleans",
     "victory_points": 4
   },
@@ -74883,11 +74883,11 @@
     "is_coastal": false,
     "center": [1090, 799],
     "neighbors": [3746, 3589, 3759, 3668, 3798, 3578],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Hermosillo"
   },
   "(122, 14, 0)": {
@@ -75201,11 +75201,11 @@
     "is_coastal": false,
     "center": [1233, 813],
     "neighbors": [3817, 3691, 3501, 3568, 3760, 3609, 3871],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Torre\u00f3n"
   },
   "(137, 14, 0)": {
@@ -75214,11 +75214,11 @@
     "is_coastal": false,
     "center": [1303, 802],
     "neighbors": [3687, 3655, 3692, 3792, 3760],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Houston"
   },
   "(138, 14, 0)": {
@@ -75403,11 +75403,11 @@
     "is_coastal": true,
     "center": [1341, 802],
     "neighbors": [3650, 3692, 3792, 3610, 7162, 7163],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Houston",
     "victory_points": 2
   },
@@ -75642,11 +75642,11 @@
     "is_coastal": true,
     "center": [1013, 810],
     "neighbors": [3608, 3848, 6969, 7079],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Tijuana"
   },
   "(160, 14, 0)": {
@@ -75681,11 +75681,11 @@
     "is_coastal": true,
     "center": [1063, 809],
     "neighbors": [3662, 3798, 3705, 3578, 7079],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Hermosillo",
     "victory_points": 2
   },
@@ -75958,11 +75958,11 @@
     "is_coastal": false,
     "center": [1121, 820],
     "neighbors": [3691, 3947, 3668, 3861, 3669, 3798, 3705, 3844],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Ciudad Ju\u00e1rez"
   },
   "(176, 14, 0)": {
@@ -75971,11 +75971,11 @@
     "is_coastal": false,
     "center": [1276, 817],
     "neighbors": [3874, 3687, 3720, 3721, 3792, 3636, 3609, 3871],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Houston"
   },
   "(177, 14, 0)": {
@@ -76724,11 +76724,11 @@
     "is_coastal": true,
     "center": [1308, 819],
     "neighbors": [3874, 3721, 3692, 3760, 3734, 7163],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Houston"
   },
   "(209, 14, 0)": {
@@ -76941,12 +76941,12 @@
     "is_coastal": true,
     "center": [1089, 831],
     "neighbors": [3746, 3947, 3759, 3705, 7078, 7079],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [
       {
         "unit_id": "a80078c4eabc4e0882c609675068ed88",
         "type": "Infantry Type 1990",
-        "owner": "Northern Mexican Federation",
+        "owner": "Republic of Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -76963,7 +76963,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Hermosillo"
   },
   "(215, 14, 0)": {
@@ -77295,12 +77295,12 @@
     "is_coastal": false,
     "center": [1217, 839],
     "neighbors": [3844, 3974, 3720, 3691, 3930, 3871],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [
       {
         "unit_id": "3c67b1ec5ae34e2b87777837da4d03ab",
         "type": "Infantry Type 1990",
-        "owner": "Northern Mexican Federation",
+        "owner": "Rio Bravo Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -77317,7 +77317,7 @@
       {
         "unit_id": "d057c7dbaba94e55afa170353956c45e",
         "type": "Infantry Type 1990",
-        "owner": "Northern Mexican Federation",
+        "owner": "Rio Bravo Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -77334,7 +77334,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Torre\u00f3n"
   },
   "(234, 14, 0)": {
@@ -77919,11 +77919,11 @@
     "is_coastal": false,
     "center": [1170, 836],
     "neighbors": [3817, 3691, 3948, 3861, 3930, 3759],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Ciudad Ju\u00e1rez"
   },
   "(5, 15, 0)": {
@@ -78007,11 +78007,11 @@
     "is_coastal": true,
     "center": [1019, 834],
     "neighbors": [3908, 3743, 6969, 7079, 7194],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "La Paz (Mexico)"
   },
   "(9, 15, 0)": {
@@ -78269,11 +78269,11 @@
     "is_coastal": false,
     "center": [1133, 846],
     "neighbors": [3948, 3947, 3844, 3759],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Ciudad Ju\u00e1rez"
   },
   "(22, 15, 0)": {
@@ -78522,11 +78522,11 @@
     "is_coastal": false,
     "center": [1267, 853],
     "neighbors": [3874, 3974, 3720, 3817, 3760, 3991, 3992],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Monterrey"
   },
   "(32, 15, 0)": {
@@ -78561,11 +78561,11 @@
     "is_coastal": true,
     "center": [1296, 848],
     "neighbors": [3792, 3760, 3992, 3871, 7163],
-    "owner": "Republic of Texas",
+    "owner": "Republic of Tejas",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Texas"],
+    "cores": ["Republic of Tejas"],
     "state": "Houston"
   },
   "(35, 15, 0)": {
@@ -79081,12 +79081,12 @@
     "is_coastal": true,
     "center": [1057, 874],
     "neighbors": [3848, 3916, 7078, 7079, 7194],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [
       {
         "unit_id": "85a538d1cc7d414c9e9bac949c99bd0e",
         "type": "Infantry Type 1990",
-        "owner": "Northern Mexican Federation",
+        "owner": "Republic of Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -79103,7 +79103,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "La Paz (Mexico)",
     "victory_points": 2
   },
@@ -79512,11 +79512,11 @@
     "is_coastal": false,
     "center": [1184, 860],
     "neighbors": [3844, 3974, 3817, 3948, 4019, 4024],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Durango"
   },
   "(91, 15, 0)": {
@@ -79841,12 +79841,12 @@
     "is_coastal": true,
     "center": [1116, 868],
     "neighbors": [4070, 3948, 3759, 3538, 3861, 3798, 4024, 7078],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [
       {
         "unit_id": "94d19ef9137846b9bc43acb562506f78",
         "type": "Infantry Type 1990",
-        "owner": "Northern Mexican Federation",
+        "owner": "Republic of Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -79863,7 +79863,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Culiac\u00e1n",
     "victory_points": 1
   },
@@ -79873,11 +79873,11 @@
     "is_coastal": false,
     "center": [1153, 863],
     "neighbors": [3844, 3947, 3861, 4024, 3930],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Durango"
   },
   "(109, 15, 0)": {
@@ -80528,11 +80528,11 @@
     "is_coastal": false,
     "center": [1229, 870],
     "neighbors": [3817, 4046, 4019, 3991, 3930, 3871],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Torre\u00f3n",
     "victory_points": 2
   },
@@ -80879,11 +80879,11 @@
     "is_coastal": false,
     "center": [1263, 884],
     "neighbors": [4067, 3974, 4134, 4046, 4174, 3992, 4095, 3871],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Monterrey",
     "victory_points": 2
   },
@@ -80893,11 +80893,11 @@
     "is_coastal": true,
     "center": [1297, 878],
     "neighbors": [3874, 4067, 3991, 3871, 7160, 7163],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Tampico"
   },
   "(153, 15, 0)": {
@@ -81391,11 +81391,11 @@
     "is_coastal": false,
     "center": [1192, 885],
     "neighbors": [4100, 3974, 4046, 4087, 4024, 3930],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Durango"
   },
   "(180, 15, 0)": {
@@ -81544,11 +81544,11 @@
     "is_coastal": false,
     "center": [1158, 887],
     "neighbors": [4100, 4070, 3947, 3948, 4019, 3930],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Durango"
   },
   "(185, 15, 0)": {
@@ -81975,11 +81975,11 @@
     "is_coastal": false,
     "center": [1230, 891],
     "neighbors": [3974, 4019, 4087, 3991, 4095],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Zacatecas"
   },
   "(207, 15, 0)": {
@@ -82341,12 +82341,12 @@
     "is_coastal": true,
     "center": [1287, 899],
     "neighbors": [4134, 3991, 3992, 4159, 7160],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [
       {
         "unit_id": "7f55648f1cb849b68d7421521cb38ade",
         "type": "Infantry Type 1990",
-        "owner": "Northern Mexican Federation",
+        "owner": "Rio Bravo Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -82363,7 +82363,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Tampico"
   },
   "(228, 15, 0)": {
@@ -82399,11 +82399,11 @@
     "is_coastal": true,
     "center": [1150, 903],
     "neighbors": [4100, 3947, 3538, 4024, 4188],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Culiac\u00e1n"
   },
   "(231, 15, 0)": {
@@ -82724,11 +82724,11 @@
     "is_coastal": false,
     "center": [1209, 903],
     "neighbors": [4100, 4046, 4019, 4153, 4095],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Zacatecas",
     "victory_points": 1
   },
@@ -82866,11 +82866,11 @@
     "is_coastal": false,
     "center": [1240, 914],
     "neighbors": [4174, 4046, 3991, 4087, 4153, 4250],
-    "owner": "Northern Mexican Federation",
+    "owner": "Mexica Federation",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Mexica Federation"],
     "state": "San Luis Potos\u00ed",
     "victory_points": 2
   },
@@ -83002,12 +83002,12 @@
     "is_coastal": false,
     "center": [1179, 908],
     "neighbors": [4217, 4070, 4019, 4087, 4024, 4153, 4188],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [
       {
         "unit_id": "4cf47467684a4fed878aba88ac060680",
         "type": "Infantry Type 1990",
-        "owner": "Northern Mexican Federation",
+        "owner": "Rio Bravo Republic",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -83024,7 +83024,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Durango",
     "victory_points": 2
   },
@@ -83630,11 +83630,11 @@
     "is_coastal": false,
     "center": [1273, 915],
     "neighbors": [4067, 4174, 3991, 4222, 4159],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Tampico"
   },
   "(39, 16, 0)": {
@@ -84020,11 +84020,11 @@
     "is_coastal": false,
     "center": [1208, 925],
     "neighbors": [4100, 4087, 4217, 4250, 4095],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Zacatecas"
   },
   "(58, 16, 0)": {
@@ -84184,11 +84184,11 @@
     "is_coastal": true,
     "center": [1295, 919],
     "neighbors": [4067, 4134, 4235, 4222, 7160],
-    "owner": "Northern Mexican Federation",
+    "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Rio Bravo Republic"],
     "state": "Tampico",
     "victory_points": 2
   },
@@ -84435,11 +84435,11 @@
     "is_coastal": false,
     "center": [1257, 928],
     "neighbors": [4134, 3991, 4250, 4222, 4095],
-    "owner": "Northern Mexican Federation",
+    "owner": "Mexica Federation",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Mexica Federation"],
     "state": "San Luis Potos\u00ed"
   },
   "(79, 16, 0)": {
@@ -84776,11 +84776,11 @@
     "is_coastal": true,
     "center": [1175, 934],
     "neighbors": [4100, 4294, 4070, 3538, 4217],
-    "owner": "Northern Mexican Federation",
+    "owner": "Republic of Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Republic of Sonora"],
     "state": "Culiac\u00e1n"
   },
   "(93, 16, 0)": {
@@ -87113,11 +87113,11 @@
     "is_coastal": true,
     "center": [1175, 961],
     "neighbors": [4330, 3538, 4338, 4217, 4188],
-    "owner": "Northern Mexican Federation",
+    "owner": "Purepecha Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Purepecha Republic"],
     "state": "Colima"
   },
   "(199, 16, 0)": {
@@ -87912,11 +87912,11 @@
     "is_coastal": true,
     "center": [1191, 978],
     "neighbors": [4294, 4365, 4338, 4217, 4316, 7297],
-    "owner": "Northern Mexican Federation",
+    "owner": "Purepecha Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Purepecha Republic"],
     "state": "Colima",
     "victory_points": 1
   },
@@ -89240,11 +89240,11 @@
     "is_coastal": false,
     "center": [1271, 1005],
     "neighbors": [4313, 4331, 4444, 4391],
-    "owner": "Northern Mexican Federation",
+    "owner": "Mexica Federation",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Northern Mexican Federation"],
+    "cores": ["Mexica Federation"],
     "state": "Chilpancingo",
     "victory_points": 1
   },

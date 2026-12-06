@@ -186,7 +186,7 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "military_attaches": [],
-      "deleted_countries": ["Persian SSR"]
+      "deleted_countries": ["Persian SSR", "Columbia Federation", "Great Lakes Republic", "Ohio Valley Federation", "Gulf Republic", "Republic of Texas", "Rocky Mountain Federation", "Northern Mexican Federation"]
     },
     "Albania": {
       "name": "People's Socialist Republic of Albania",
@@ -482,7 +482,8 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 0, 255],
-      "military_attaches": []
+      "military_attaches": [],
+      "military_access": ["United Kingdom"]
     },
     "Benin": {
       "name": "Benin",
@@ -1508,7 +1509,9 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 255, 128],
-      "military_attaches": []
+      "military_attaches": [],
+      "master": "United Kingdom",
+      "puppet_type": "Autonomous"
     },
     "Guatemala": {
       "name": "Guatemala",
@@ -1703,7 +1706,8 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 255, 255],
-      "military_attaches": []
+      "military_attaches": [],
+      "military_access": ["United Kingdom"]
     },
     "India": {
       "name": "India",
@@ -1899,7 +1903,9 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 64],
-      "military_attaches": []
+      "military_attaches": [],
+      "master": "United Kingdom",
+      "puppet_type": "Autonomous"
     },
     "Jordan": {
       "name": "Jordan",
@@ -3650,7 +3656,9 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 255, 255],
-      "military_attaches": []
+      "military_attaches": [],
+      "master": "United Kingdom",
+      "puppet_type": "Autonomous"
     },
     "The Gambia": {
       "name": "The Gambia",
@@ -3722,7 +3730,9 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 0, 128],
-      "military_attaches": []
+      "military_attaches": [],
+      "master": "United Kingdom",
+      "puppet_type": "Autonomous"
     },
     "Tunisia": {
       "name": "Tunisia",
@@ -3892,9 +3902,9 @@
       "armies": [],
       "color": [255, 0, 128],
       "quality_position": 4,
-      "guarantees": ["Pakistan", "Republic of South Africa"],
+      "guarantees": ["Pakistan", "Republic of South Africa", "Iceland", "Republic of New England", "Commonwealth of Virginia", "Pacific Republic", "Alaska", "Belize"],
       "military_attaches": [],
-      "puppets": ["Australia", "New Zealand", "Free France", "Free Italy"]
+      "puppets": ["Australia", "New Zealand", "Free France", "Free Italy", "Maritime Federation", "Greenland", "The Bahamas", "Jamaica", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Trinidad and Tobago"]
     },
     "Uruguay": {
       "name": "Uruguay",
@@ -4290,7 +4300,8 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": []
+      "military_attaches": [],
+      "military_access": ["United Kingdom"]
     },
     "Marshall Islands": {
       "name": "Marshall Islands",
@@ -4314,30 +4325,6 @@
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
-      "military_attaches": []
-    },
-    "Great Lakes Republic": {
-      "name": "Great Lakes Republic",
-      "adjective": "Great Lakes",
-      "color": [67, 157, 174],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
       "military_attaches": []
     },
     "Korea": {
@@ -4532,7 +4519,9 @@
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
-      "military_attaches": []
+      "military_attaches": [],
+      "master": "United Kingdom",
+      "puppet_type": "Autonomous"
     },
     "Grenada": {
       "research": {
@@ -4556,7 +4545,9 @@
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
-      "military_attaches": []
+      "military_attaches": [],
+      "master": "United Kingdom",
+      "puppet_type": "Autonomous"
     },
     "Saint Vincent and the Grenadines": {
       "research": {
@@ -4580,7 +4571,9 @@
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
-      "military_attaches": []
+      "military_attaches": [],
+      "master": "United Kingdom",
+      "puppet_type": "Autonomous"
     },
     "Republic of New England": {
       "name": "Republic of New England",
@@ -4604,7 +4597,8 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": []
+      "military_attaches": [],
+      "military_access": ["United Kingdom"]
     },
     "Hudson Republic": {
       "name": "Hudson Republic",
@@ -4628,7 +4622,8 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": []
+      "military_attaches": [],
+      "military_access": ["United Kingdom"]
     },
     "Pennsylvania Republic": {
       "name": "Pennsylvania Republic",
@@ -4676,7 +4671,8 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": []
+      "military_attaches": [],
+      "military_access": ["United Kingdom"]
     },
     "Carolina Federation": {
       "name": "Carolina Federation",
@@ -4748,7 +4744,8 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": []
+      "military_attaches": [],
+      "military_access": ["United Kingdom"]
     },
     "Haudenosaunee Republic": {
       "name": "Haudenosaunee Republic",
@@ -4868,7 +4865,9 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": []
+      "military_attaches": [],
+      "master": "United Kingdom",
+      "puppet_type": "Autonomous"
     },
     "Pacific Republic": {
       "name": "Pacific Republic",
@@ -4892,7 +4891,8 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": []
+      "military_attaches": [],
+      "military_access": ["United Kingdom"]
     },
     "Mexica Federation": {
       "name": "Mexica Federation",
@@ -5038,160 +5038,10 @@
       },
       "military_attaches": []
     },
-    "Columbia Federation": {
-      "name": "Columbia Federation",
-      "adjective": "Columbian",
-      "color": [101, 143, 100],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": []
-    },
     "California Republic": {
       "name": "California Republic",
       "adjective": "Californian",
       "color": [210, 156, 58],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": []
-    },
-    "Ohio Valley Federation": {
-      "name": "Ohio Valley Federation",
-      "adjective": "Ohio Valley",
-      "color": [152, 137, 100],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": []
-    },
-    "Gulf Republic": {
-      "name": "Gulf Republic",
-      "adjective": "Gulf",
-      "color": [68, 133, 100],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": []
-    },
-    "Republic of Texas": {
-      "name": "Republic of Texas",
-      "adjective": "Texan",
-      "color": [176, 70, 48],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": ["Rocky Mountain Federation"],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": [],
-      "war_durations": {
-        "Rocky Mountain Federation": 0
-      }
-    },
-    "Rocky Mountain Federation": {
-      "name": "Rocky Mountain Federation",
-      "adjective": "Rocky Mountain",
-      "color": [120, 133, 72],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": ["Republic of Texas"],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": [],
-      "war_durations": {
-        "Republic of Texas": 0
-      }
-    },
-    "Northern Mexican Federation": {
-      "name": "Northern Mexican Federation",
-      "adjective": "Northern Mexican",
-      "color": [109, 164, 131],
       "is_playable": true,
       "manpower": 0,
       "leader_name": "",
@@ -5357,7 +5207,8 @@
       },
       "master": "Colombia",
       "puppet_type": "Autonomous",
-      "military_attaches": []
+      "military_attaches": [],
+      "military_access": ["United Kingdom"]
     },
     "Guyane": {
       "name": "Guyane",
@@ -5489,6 +5340,150 @@
       "war_durations": {},
       "master": "United Kingdom",
       "puppet_type": "Autonomous"
+    },
+    "Three Fires Confederacy": {
+      "name": "Three Fires Confederacy",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Anishinaabe",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [67, 157, 174],
+      "military_attaches": []
+    },
+    "Republic of Louisiana": {
+      "name": "Republic of Louisiana",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Louisianan",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [58, 118, 182],
+      "military_attaches": []
+    },
+    "Comancheria": {
+      "name": "Comancheria",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Comanche",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [176, 70, 48],
+      "military_attaches": []
+    },
+    "Republic of Tejas": {
+      "name": "Republic of Tejas",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Tejano",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [188, 146, 54],
+      "military_attaches": []
+    },
+    "Republic of Sonora": {
+      "name": "Republic of Sonora",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Sonoran",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [109, 164, 131],
+      "military_attaches": []
+    },
+    "Rio Bravo Republic": {
+      "name": "R\u00edo Bravo Republic",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "R\u00edo Bravan",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [74, 145, 165],
+      "military_attaches": []
     }
   },
   "factions": {
@@ -5496,6 +5491,12 @@
       "name": "Warsaw Pact",
       "leader": "Soviet Union",
       "members": ["Albania", "Austria", "Belgium", "Bulgaria", "Denmark", "France", "Germany", "Greece", "Hungary", "Italy", "Luxembourg", "Netherlands", "Poland", "Romania", "Yugoslavia", "Soviet Union", "Czechoslovakia", "Persia"],
+      "pre_war_borders": {}
+    },
+    "faction-722cedabf5924d5f98c55353158e63c6": {
+      "name": "The Commonwealth",
+      "leader": "United Kingdom",
+      "members": ["United Kingdom", "Australia", "New Zealand", "Free France", "Free Italy", "Maritime Federation", "Greenland", "The Bahamas", "Jamaica", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Trinidad and Tobago"],
       "pre_war_borders": {}
     }
   },
