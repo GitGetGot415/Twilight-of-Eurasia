@@ -7025,7 +7025,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Latvia", "Soviet Union"],
-    "state": "Daugavpils"
+    "state": "R\u0113zekne"
   },
   "(155, 1, 0)": {
     "id": 411,
@@ -9430,8 +9430,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Lithuania", "Soviet Union"],
-    "state": "Utena",
-    "victory_points": 1
+    "state": "\u0160iauliai"
   },
   "(22, 2, 0)": {
     "id": 534,
@@ -27245,8 +27244,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Baia Mare",
-    "victory_points": 1
+    "state": "Cluj-Napoca"
   },
   "(137, 5, 0)": {
     "id": 1417,
@@ -27861,7 +27859,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Baia Mare"
+    "state": "Cluj-Napoca"
   },
   "(170, 5, 0)": {
     "id": 1450,
@@ -29665,7 +29663,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Bra\u0219ov"
+    "state": "Miercurea Cuic"
   },
   "(251, 5, 0)": {
     "id": 1531,
@@ -31033,7 +31031,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Cluj-Napoca"
+    "state": "Arad"
   },
   "(59, 6, 0)": {
     "id": 1595,
@@ -33431,7 +33429,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Miercurea Cuic"
+    "state": "Bra\u0219ov"
   },
   "(186, 6, 0)": {
     "id": 1722,
@@ -34840,7 +34838,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Craiova"
+    "state": "Ploie\u0219ti"
   },
   "(2, 7, 0)": {
     "id": 1794,
@@ -37500,7 +37498,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Buz\u0103u"
+    "state": "Bucharest"
   },
   "(134, 7, 0)": {
     "id": 1926,
@@ -39079,7 +39077,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Venice"
+    "state": "Ancona",
+    "victory_points": 1
   },
   "(214, 7, 0)": {
     "id": 2006,
@@ -40341,7 +40340,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Venice"
+    "state": "Ancona"
   },
   "(12, 8, 0)": {
     "id": 2060,
@@ -42312,7 +42311,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bulgaria"],
-    "state": "Ruse"
+    "state": "Plovdiv"
   },
   "(111, 8, 0)": {
     "id": 2159,
@@ -44039,7 +44038,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bulgaria"],
-    "state": "Burgas"
+    "state": "Plovdiv"
   },
   "(191, 8, 0)": {
     "id": 2239,
@@ -45131,7 +45130,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Kastamonu"
+    "state": "\u00c7orum"
   },
   "(243, 8, 0)": {
     "id": 2291,
@@ -45233,8 +45232,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Kastamonu",
-    "victory_points": 1
+    "state": "Karab\u00fck"
   },
   "(248, 8, 0)": {
     "id": 2296,
@@ -55440,7 +55438,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Eski\u015fehir"
+    "state": "Antalya"
   },
   "(231, 10, 0)": {
     "id": 2791,
@@ -59748,7 +59746,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Gaziantep"
+    "state": "\u0130skenderun",
+    "victory_points": 1
   },
   "(173, 11, 0)": {
     "id": 2989,
