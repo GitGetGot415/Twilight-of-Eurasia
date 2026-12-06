@@ -566,10 +566,11 @@ class ScenarioPanel(ttk.Frame):
         self.pick_country = ChoiceBox(self)
         self.pick_rank = ChoiceBox(self, values=RECOMMENDATION_RANKS, width=8)
         self.pick_rank.set("major")
-        self.pick_text = ttk.Entry(self)
+        self.pick_text = tk.Text(self, height=5, width=30, wrap="word")
         for row, (label, widget) in enumerate((("Country", self.pick_country), ("Rank", self.pick_rank),
-                                               ("Pitch", self.pick_text)), start=9):
-            ttk.Label(self, text=label).grid(row=row, column=0, sticky="w", pady=2)
+                                               ("Description", self.pick_text)), start=9):
+            ttk.Label(self, text=label).grid(row=row, column=0,
+                                               sticky="nw" if widget is self.pick_text else "w", pady=2)
             widget.grid(row=row, column=1, sticky="ew" if widget is not self.pick_rank else "w", pady=2)
         buttons = ttk.Frame(self)
         buttons.grid(row=12, column=0, columnspan=2, sticky="w", pady=(4, 0))
@@ -610,8 +611,8 @@ class ScenarioPanel(ttk.Frame):
         entry = self._entries()[index]
         self.pick_country.set(entry["country"])
         self.pick_rank.set(entry["rank"])
-        self.pick_text.delete(0, "end")
-        self.pick_text.insert(0, entry.get("description", ""))
+        self.pick_text.delete("1.0", "end")
+        self.pick_text.insert("1.0", entry.get("description", ""))
 
     def _set_entries(self, entries, select=None):
         self.app.edit([(self._metadata(), "interesting_countries", entries)])
@@ -623,7 +624,7 @@ class ScenarioPanel(ttk.Frame):
         if not country:
             return
         entry = {"country": country, "rank": self.pick_rank.get() or "major",
-                 "description": self.pick_text.get().strip()}
+                 "description": self.pick_text.get("1.0", "end").strip()}
         entries = [dict(item) for item in self._entries()]
         listed = [item["country"] for item in entries]
         if country in listed:
