@@ -36,6 +36,9 @@ ROW_GAP = 10
 SECTION_SPACING = 60
 
 COMPACT_HEIGHT = 30
+EQUIPMENT_HEIGHT = 60
+EQUIPMENT_ART_BOX = (96, 44)
+EQUIPMENT_SLOTS = (equipment.RIFLES, equipment.TRUCKS, equipment.ARMORED_VEHICLES, equipment.TANKS, "")
 
 # Production line cards: a header strip (priority, name, efficiency, factories)
 # over a body of unit art and the factory grid. Clicking a slot of the grid
@@ -131,20 +134,20 @@ def _cell_rect(card_rect, slot):
                        GRID_CELL, GRID_CELL)
 
 
-@lru_cache(maxsize=4)
-def _equipment_art(filename, directory):
+@lru_cache(maxsize=16)
+def _equipment_art(filename, directory, box):
     source = ui_bars.get_ui_image(filename, directory=directory)
-    scale = min(ART_BOX[0] / source.get_width(), ART_BOX[1] / source.get_height(), 1)
+    scale = min(box[0] / source.get_width(), box[1] / source.get_height(), 1)
     return pygame.transform.smoothscale_by(source, scale)
 
 
-def _product_art(product, country, context):
+def _product_art(product, country, context, box=ART_BOX):
     if product.slot == equipment.RIFLES:
-        return _equipment_art("Assault Rifle.png", "assets/images")
+        return _equipment_art("Assault Rifle.png", "assets/images", box)
     if product.slot == equipment.TRUCKS:
-        return _equipment_art("Truck.png", "assets/classic")
+        return _equipment_art("Truck.png", "assets/classic", box)
     return symbol_loader.get_symbol(queries.get_unit_icon_name(product.source, context=context), 1,
-                                    country=country, fit_size=ART_BOX)
+                                    country=country, fit_size=box)
 
 
 class Production_Screen(CountryIndustryPanel):
@@ -163,6 +166,8 @@ class Production_Screen(CountryIndustryPanel):
         self.unit_library = queries.get_unit_library(self.map_screen)
         self.refresh_factory_capacity()
         self.show_catalog = False
+        self.hidden_equipment_slots = set()
+        self.show_older_models = False
         self.scroll_y = 0
 
 
@@ -217,7 +222,8 @@ class Production_Screen(CountryIndustryPanel):
             self.elements.append(catalog)
 
         self.active_bars = []
-        self._list_y = LIST_START_Y
+        list_top = CLICK_GUARD_TOP + (36 if self.show_catalog else 0)
+        self._list_y = LIST_START_Y + list_top - CLICK_GUARD_TOP
         for prefix, *_rest in SECTION_PANELS:
             setattr(self, f"{prefix}_start_y", 0)
             setattr(self, f"{prefix}_end_y", 0)
@@ -235,7 +241,7 @@ class Production_Screen(CountryIndustryPanel):
                 self._section("lines", self._add_line_rows)
 
         self.scroll.limit = min(0, CLICK_GUARD_BOTTOM - SCROLL_BOTTOM_PAD - self._list_y)
-        self.scroll.content_rect = pygame.Rect(0, CLICK_GUARD_TOP, DOCK_WIDTH, CLICK_GUARD_BOTTOM - CLICK_GUARD_TOP)
+        self.scroll.content_rect = pygame.Rect(0, list_top, DOCK_WIDTH, CLICK_GUARD_BOTTOM - list_top)
         self.enforce_scroll_bounds()
 
     def _section(self, prefix, add_rows):
@@ -252,6 +258,8 @@ class Production_Screen(CountryIndustryPanel):
     def _add_bar(self, kind, stats):
         if kind == "LINE":
             bar_rect = pygame.Rect(LIST_X, self._list_y, CARD_WIDTH, CARD_HEIGHT)
+        elif kind == "EQUIPMENT":
+            bar_rect = pygame.Rect(LIST_X, self._list_y, CARD_WIDTH, EQUIPMENT_HEIGHT)
         else:
             bar_rect = pygame.Rect(LIST_X, self._list_y, DOCK_WIDTH - LIST_X - LIST_RIGHT_PAD, COMPACT_HEIGHT)
         self.active_bars.append((bar_rect, stats, kind))
@@ -290,14 +298,53 @@ class Production_Screen(CountryIndustryPanel):
 
     def _add_equipment_rows(self):
         options = equipment.available_products(self.unit_library, self._owner_research(), context=self.map_screen)
-        order = (equipment.RIFLES, equipment.TRUCKS, equipment.ARMORED_VEHICLES, equipment.TANKS, "")
-        for name, product in sorted(options.items(), key=lambda item: (order.index(item[1].slot), item[1].label)):
-            self._add_scroll_button(LIST_X, self._list_y, "grey", product.label,
-                                    lambda name=name: self.add_line(name),
-                                    size=(290, COMPACT_HEIGHT), font_preset="small")
-            self._add_bar("NOTE", {"text": f"{product.cost:.1f}", "right": True})
-        if not options:
-            self._add_bar("NOTE", {"text": "No equipment researched"})
+        self._add_catalog_filters()
+        latest = {}
+        for name, product in options.items():
+            metadata = self.unit_library.get(product.source, {}).get("metadata", {})
+            family = product.slot, metadata.get("family", product.source)
+            tier = metadata.get("tier_order", product.tier)
+            if family not in latest or tier > latest[family][0]:
+                latest[family] = tier, name
+        visible = options.keys() if self.show_older_models else {name for _, name in latest.values()}
+        rows = sorted(((name, options[name]) for name in visible
+                       if options[name].slot not in self.hidden_equipment_slots),
+                      key=lambda item: (EQUIPMENT_SLOTS.index(item[1].slot), item[1].label, item[0]))
+        for name, product in rows:
+            add = self._add_scroll_button(LIST_X + CARD_WIDTH - 39, self._list_y + 16, "green", "+",
+                                          lambda name=name: self.add_line(name), size=(28, 28))
+            add.disabled = not self.can_edit() or self.assigned_factories() >= self.military_factories
+            self._add_bar("EQUIPMENT", product)
+        if not rows:
+            self._add_bar("NOTE", {"text": "No matching equipment" if options else "No equipment researched"})
+
+    def _add_catalog_filters(self):
+        samples = {product.slot: product for product in self.products.values()}
+        labels = ("Rifles", "Trucks", "Armor", "Tanks", "Ships")
+        for index, (slot, label) in enumerate(zip(EQUIPMENT_SLOTS, labels)):
+            sample = samples.get(slot)
+            icon = _product_art(sample, self.country_id, self.map_screen, (27, 21)) if sample else None
+            button = ui_elements.HudButton(LIST_X + index * 49, CLICK_GUARD_TOP, (46, 28), label,
+                                           lambda slot=slot: self._toggle_equipment_filter(slot),
+                                           image=icon, tab=True, font_preset="tiny")
+            button.is_selected = slot not in self.hidden_equipment_slots
+            self.elements.append(button)
+        older = ui_elements.HudButton(LIST_X + 253, CLICK_GUARD_TOP, (167, 28), "Show older models",
+                                      self._toggle_older_models, tab=True, font_preset="tiny")
+        older.is_selected = self.show_older_models
+        self.elements.append(older)
+
+    def _toggle_equipment_filter(self, slot):
+        self.hidden_equipment_slots ^= {slot}
+        self._refresh_catalog_filters()
+
+    def _toggle_older_models(self):
+        self.show_older_models = not self.show_older_models
+        self._refresh_catalog_filters()
+
+    def _refresh_catalog_filters(self):
+        self.scroll_y = self.scroll.value = 0
+        self.refresh_ui()
 
     def add_line(self, product):
         if self.apply_industry_action(production_actions.add_production_line, product):
@@ -397,9 +444,28 @@ class Production_Screen(CountryIndustryPanel):
                 if bar_type == "LINE":
                     self._draw_card(surface, stats, bar_rect)
                     continue
+                if bar_type == "EQUIPMENT":
+                    self._draw_equipment_card(surface, stats, bar_rect)
+                    continue
                 ui_elements.draw_pixel_background(surface, bar_rect, PRODUCTION_PANEL_STYLES["stats"])
                 pygame.draw.rect(surface, BAR_BORDER_COLOR, bar_rect, 1)
                 self._draw_bar(surface, bar_font, stats, bar_rect)
+
+    def _product_name(self, product):
+        if product.slot in (equipment.RIFLES, equipment.TRUCKS):
+            return product.label
+        return queries.get_condensed_unit_name(product.source, self.unit_library, context=self.map_screen)
+
+    def _draw_equipment_card(self, surface, product, rect):
+        ui_elements.draw_hud_frame(surface, rect, color=ART_COLOR)
+        image = _product_art(product, self.country_id, self.map_screen, EQUIPMENT_ART_BOX)
+        if image is not None:
+            surface.blit(image, image.get_rect(center=(rect.x + 57, rect.centery)))
+        font = fonts.get("small")
+        name = font.render(fit_text(self._product_name(product), font, rect.width - 220), True, c.UI_TEXT_BRIGHT)
+        surface.blit(name, name.get_rect(midleft=(rect.x + 113, rect.centery)))
+        cost = font.render(f"{product.cost:g}", True, c.COLOR_GOLD_HIGHLIGHT)
+        surface.blit(cost, cost.get_rect(midright=(rect.right - 48, rect.centery)))
 
     def _draw_card(self, surface, card, rect):
         font = fonts.get("small")
@@ -413,7 +479,7 @@ class Production_Screen(CountryIndustryPanel):
         surface.fill(CARD_HEADER_COLOR, header)
         number = font.render(str(card["index"] + 1), True, c.COLOR_GOLD_HIGHLIGHT)
         surface.blit(number, number.get_rect(midleft=(rect.x + CARD_PAD, header.centery)))
-        name = product.label if product else model
+        name = self._product_name(product) if product else model
         name_width = EFFICIENCY_X - NAME_X - 8
         name = font.render(fit_text(name, font, name_width), True, c.UI_TEXT_BRIGHT)
         surface.blit(name, name.get_rect(midleft=(rect.x + NAME_X, header.centery)))
