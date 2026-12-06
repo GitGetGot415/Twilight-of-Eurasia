@@ -536,7 +536,7 @@ class UnitCommandControls:
 
     @staticmethod
     def _unit_org_ratio(unit):
-        return unit.get("org", c.MAX_ORG) / c.MAX_ORG
+        return queries.unit_org(unit) / queries.unit_max_org(unit)
 
     @staticmethod
     def _draw_unit_meter(surface, rect, ratio, color):

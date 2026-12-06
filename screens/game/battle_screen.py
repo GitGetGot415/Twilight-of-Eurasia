@@ -107,7 +107,7 @@ def _hourly_losses(battle, nation_data):
 
     for key, unit in front.items():
         losses[key]["health"] = unit.get("health", 0) - copies[key].get("health", 0)
-        losses[key]["org"] = unit.get("org", c.MAX_ORG) - copies[key].get("org", c.MAX_ORG)
+        losses[key]["org"] = queries.unit_org(unit) - queries.unit_org(copies[key])
     return losses
 
 
@@ -332,7 +332,7 @@ class Battle_Screen(ModalScreen):
         self.label(surface, name, (x, 3), c.UI_TEXT_LIGHT if reserve else c.UI_TEXT_BRIGHT, "tiny")
 
         health = unit.get("health", 0) / (unit.get("max_health") or c.DEFAULT_UNIT_HP)
-        org = unit.get("org", c.MAX_ORG) / c.MAX_ORG
+        org = queries.unit_org(unit) / queries.unit_max_org(unit)
         bar_width = max(1, (name_width - BAR_GAP) // 2)
         for index, (fraction, color) in enumerate(((org, ORG_COLOR), (health, HEALTH_COLOR))):
             bar = pygame.Rect(x + index * (bar_width + BAR_GAP), size[1] - 9, bar_width, 4)
@@ -586,12 +586,13 @@ class Battle_Screen(ModalScreen):
 
     def _draw_unit_tooltip(self, surface, unit, pointer):
         row = self.combat_row_data[id(unit)]
-        org = unit.get("org", c.MAX_ORG)
+        org = queries.unit_org(unit)
+        max_org = queries.unit_max_org(unit)
         health = unit.get("health", 0)
         maximum = unit.get("max_health") or c.DEFAULT_UNIT_HP
         lines = [
             row["name"],
-            f"ORG {org:.1f}/{c.MAX_ORG:g}    HP {health:.1f}/{maximum:g}",
+            f"ORG {org:.1f}/{max_org:g}    HP {health:.1f}/{maximum:g}",
             f"ATK {row['attack']:.1f} ({unit.get('attack', 0):g} base)    "
             f"DEF {row['defense']:.1f} ({unit.get('defense', 0):g} base)",
         ]

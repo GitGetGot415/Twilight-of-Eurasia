@@ -27,6 +27,7 @@ def create_unit_dict(unit_type, owner, unit_library, nation_data=None):
         "owner": owner,
         "health": combat["max_health"],
         "max_health": combat["max_health"],
+        "max_org": combat["max_org"],
         "speed": combat["speed"],
         "attack": combat["attack"],
         "defense": combat["defense"],

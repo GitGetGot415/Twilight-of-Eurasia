@@ -340,7 +340,7 @@ def _attack(context, world_state, country, enemy, army, front, standing):
     steps = _steps_from(world_state, targets)
     far = len(world_state.id_to_province)
     for unit, province in standing:
-        if unit.get("org", MAX_ORG) < ATTACK_MIN_ORG:
+        if queries.unit_org(unit) < ATTACK_MIN_ORG / MAX_ORG * queries.unit_max_org(unit):
             continue
         across = [enemy_id for enemy_id in front[province["id"]]
                   if queries.can_unit_move_step(unit, province, world_state.id_to_province[enemy_id],

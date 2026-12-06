@@ -6,7 +6,6 @@ They must get the same answer, so the simulation lives here rather than in a
 UI module the AI would otherwise have to import.
 """
 from data import queries
-from data.constants import MAX_ORG
 from map_logic.system32 import combat_processor, combat_rules
 
 
@@ -26,7 +25,7 @@ def simulate_battle(battle, nation_data, max_days=100):
     province = battle.province
 
     for day in range(max_days + 1):
-        sides = [[unit for unit in side if unit.get("health", 0) > 0 and unit.get("org", MAX_ORG) > 0]
+        sides = [[unit for unit in side if unit.get("health", 0) > 0 and queries.unit_org(unit) > 0]
                  for side in sides]
         live = [index for index, side in enumerate(sides) if side]
         if len(live) < 2:
@@ -35,8 +34,8 @@ def simulate_battle(battle, nation_data, max_days=100):
             org_fraction = None
             if winner is not None:
                 side = battle.sides[winner]
-                starting_org = sum(unit.get("org", MAX_ORG) for unit in side.front + side.reserve)
-                remaining_org = sum(unit.get("org", MAX_ORG) for unit in sides[winner])
+                starting_org = sum(queries.unit_org(unit) for unit in side.front + side.reserve)
+                remaining_org = sum(queries.unit_org(unit) for unit in sides[winner])
                 org_fraction = remaining_org / starting_org if starting_org > 0 else 0.0
             return {"winner_side": winner, "winner_nation": ranked[0] if ranked else None,
                     "turns": day, "winner_org_fraction": org_fraction}
@@ -45,12 +44,12 @@ def simulate_battle(battle, nation_data, max_days=100):
                                       tuple(combat_rules.make_side(side, battle.width) for side in sides))
 
         exchanges = combat_rules.exchange(current, nation_data)
-        strength_before = sum(unit.get("health", 0) + unit.get("org", MAX_ORG)
+        strength_before = sum(unit.get("health", 0) + queries.unit_org(unit)
                               for side in sides for unit in side)
         for targets, total_attack in exchanges:
             combat_processor.apply_group_damage(
                 total_attack, targets, nation_data=nation_data, land=battle.width is not None)
-        if sum(unit.get("health", 0) + unit.get("org", MAX_ORG)
+        if sum(unit.get("health", 0) + queries.unit_org(unit)
                for side in sides for unit in side) >= strength_before:
             break
     return {"winner_side": None, "winner_nation": None, "turns": None, "winner_org_fraction": None}

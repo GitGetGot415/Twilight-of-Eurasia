@@ -20,7 +20,6 @@ the same province fight there (combat_processor.process_combat).
 from data.state_access import world_for
 from data import queries
 from map_logic.system32 import combat_processor, combat_rules, movement_processor
-from data.constants import MAX_ORG
 from map_logic.system32.time_handler import HOURS_PER_DAY
 
 #: Organization a unit regains in an hour without losing any.
@@ -114,7 +113,7 @@ def process_battles(context):
     if movement_processor.separate_enemies(context, occupied):
         occupied = _occupied(world_state)
     # Battles move no unit until the retreats at the end.
-    org_before = {id(unit): unit.get("org", MAX_ORG)
+    org_before = {id(unit): queries.unit_org(unit)
                   for province in occupied for unit in province["units"]}
 
     attacks = {}
@@ -123,7 +122,7 @@ def process_battles(context):
         if (target is None or not queries.unit_attacks_across(context, unit, target)
                 or not queries.can_unit_move_step(unit, province, target, nation_data, context=context)):
             continue
-        if unit.get("org", MAX_ORG) <= 0:
+        if queries.unit_org(unit) <= 0:
             _call_off(unit)
             continue
         attacks.setdefault(target["id"], (target, []))[1].append((unit, province))
@@ -151,7 +150,7 @@ def process_battles(context):
         units[:] = [unit for unit in units if unit.get("health", 0) > 0]
         if not queries.is_water_province(province):
             broken.extend((unit, province) for unit in units
-                          if unit.get("org", MAX_ORG) <= 0)
+                          if queries.unit_org(unit) <= 0)
     for unit, province in broken:
         if id(unit) in defending:
             _retreat(context, unit, province)
@@ -164,10 +163,11 @@ def process_battles(context):
     # Land reserves and resting units can reorganize between engagements.
     for province in occupied:
         for unit in province.get("units", []):
+            max_org = queries.unit_max_org(unit)
             if (id(unit) not in frontline and "org" in unit
-                    and unit["org"] >= org_before.get(id(unit), MAX_ORG)):
-                unit["org"] = min(MAX_ORG, unit["org"] + ORG_REGEN_PER_HOUR)
-                if unit["org"] >= MAX_ORG:
+                    and unit["org"] >= org_before.get(id(unit), max_org)):
+                unit["org"] = min(max_org, unit["org"] + ORG_REGEN_PER_HOUR)
+                if unit["org"] >= max_org:
                     del unit["org"]
     return bool(attacks) or fought
 

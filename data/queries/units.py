@@ -95,6 +95,7 @@ def embark_unit(unit, *, context=None):
     unit["original_type"] = base_type
     unit["original_speed"] = unit.get("speed", 1)
     unit["original_max_health"] = unit.get("max_health", c.DEFAULT_UNIT_HP)
+    unit["original_max_org"] = unit_max_org(unit)
     unit["original_attack"] = unit.get("attack", c.DEFAULT_UNIT_ATK)
     unit["original_defense"] = unit.get("defense", c.DEFAULT_UNIT_DEF)
     unit["transport_mode"] = "convoy"
@@ -110,6 +111,16 @@ def embark_unit(unit, *, context=None):
 def set_unit_owner(unit, country_id, *, context=None):
     """Transfer a unit to another country."""
     unit["owner"] = country_id
+
+
+def unit_max_org(unit):
+    """Maximum organization for a unit instance."""
+    return unit.get("max_org") or c.MAX_ORG
+
+
+def unit_org(unit):
+    """Current organization for a unit instance (full max_org when omitted)."""
+    return unit.get("org", unit_max_org(unit))
 
 
 def apply_unit_health_loss(unit, damage):
@@ -160,6 +171,7 @@ def revert_transport(unit, *, context=None):
     unit["type"] = base_type
     unit["speed"] = unit.get("original_speed", 1)
     unit["max_health"] = unit.get("original_max_health", c.DEFAULT_UNIT_HP)
+    unit["max_org"] = unit.get("original_max_org", c.MAX_ORG)
     unit["attack"] = unit.get("original_attack", c.DEFAULT_UNIT_ATK)
     unit["defense"] = unit.get("original_defense", c.DEFAULT_UNIT_DEF)
 
@@ -167,7 +179,7 @@ def revert_transport(unit, *, context=None):
     unit["naval_unit"] = is_naval_unit(unit["type"], context=context)
     unit.pop("transport_mode", None)
 
-    for key in ["original_type", "original_speed", "original_max_health", "original_attack", "original_defense"]:
+    for key in ["original_type", "original_speed", "original_max_health", "original_max_org", "original_attack", "original_defense"]:
         if key in unit: del unit[key]
 
 
@@ -186,6 +198,7 @@ def library_unit_stats(stats, health_multiplier=1.0):
     """Return the combat fields a unit record copies from its library entry."""
     health = stats.get("health", c.DEFAULT_UNIT_HP)
     return {"max_health": health if health_multiplier == 1.0 or health <= 0 else max(1, round(health * health_multiplier)),
+            "max_org": stats.get("max_org", c.MAX_ORG),
             "attack": stats.get("attack", c.DEFAULT_UNIT_ATK),
             "defense": stats.get("defense", c.DEFAULT_UNIT_DEF),
             "speed": stats.get("speed", c.DEFAULT_UNIT_SPD)}
@@ -222,6 +235,7 @@ def apply_library_stats(unit, unit_library, nation_data=None):
     if stats is None:
         return False
     old_max = unit.get("max_health")
+    old_max_org = unit.get("max_org")
     owner = unit.get("owner")
     values = country_unit_stats(stats, nation_data, owner)
     if carrier:
@@ -234,6 +248,11 @@ def apply_library_stats(unit, unit_library, nation_data=None):
         unit["health"] = values["max_health"]
     elif values["max_health"] != old_max:
         unit["health"] = values["max_health"] * unit["health"] / max(1, old_max or 1)
+    if "org" in unit:
+        if values["max_org"] != old_max_org:
+            unit["org"] = min(values["max_org"], values["max_org"] * unit["org"] / max(1.0, old_max_org or c.MAX_ORG))
+        if unit["org"] >= values["max_org"]:
+            del unit["org"]
     unit.update(values)
     return True
 

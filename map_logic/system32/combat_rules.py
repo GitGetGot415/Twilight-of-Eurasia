@@ -66,7 +66,7 @@ def front_and_reserve(units, width):
 
     A width of None puts everybody in front.
     """
-    ordered = sorted(units, key=lambda unit: (unit.get("org", c.MAX_ORG), unit.get("health", 0)),
+    ordered = sorted(units, key=lambda unit: (queries.unit_org(unit), unit.get("health", 0)),
                      reverse=True)
     if width is None:
         return ordered, []
