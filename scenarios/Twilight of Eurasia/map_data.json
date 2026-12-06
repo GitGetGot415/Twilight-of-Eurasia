@@ -60202,7 +60202,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Syria"],
-    "state": "Ar Raqqah"
+    "state": "Al \u1e28asakah"
   },
   "(195, 11, 0)": {
     "id": 3011,
@@ -62512,7 +62512,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Syria"],
-    "state": "Ar Raqqah"
+    "state": "Al \u1e28asakah"
   },
   "(58, 12, 0)": {
     "id": 3130,
@@ -74903,7 +74903,7 @@
     "terrain": "inland_sea",
     "is_coastal": false,
     "center": [3785, 959],
-    "neighbors": [4357, 4231, 3727, 4637, 4126, 4258, 2981, 3750, 4006, 4137, 4660, 3765, 3770, 3645, 4543, 4554, 4300, 3789, 4047, 4181, 3676, 3937, 3689, 4473, 4461, 4592, 3826, 4595, 3829, 3704, 3961, 4346],
+    "neighbors": [4357, 4231, 3727, 4637, 4126, 4258, 2981, 3750, 4137, 4660, 3765, 3770, 3645, 4543, 4554, 4300, 3789, 4047, 4181, 3676, 3937, 3689, 4473, 4461, 4592, 3826, 4595, 3829, 3704, 4346, 4006, 6445],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -77432,7 +77432,7 @@
     "terrain": "mountain",
     "is_coastal": true,
     "center": [3688, 836],
-    "neighbors": [3712, 3875, 3789, 3919, 3961],
+    "neighbors": [3712, 3875, 3789, 6445, 3919],
     "owner": "Egypt",
     "units": [
       {
@@ -78496,7 +78496,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3664, 840],
-    "neighbors": [3936, 3841, 3883, 3789, 3919, 3829],
+    "neighbors": [3936, 3841, 3883, 3789, 3829, 3919],
     "owner": "Egypt",
     "units": [],
     "orders": [],
@@ -78595,7 +78595,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Egypt"],
-    "state": "Sohag"
+    "state": "Al Fayyum"
   },
   "(43, 15, 0)": {
     "id": 3883,
@@ -78608,7 +78608,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Egypt"],
-    "state": "Sohag"
+    "state": "Al Fayyum"
   },
   "(44, 15, 0)": {
     "id": 3884,
@@ -78713,7 +78713,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Saudi Arabia"],
-    "state": "Riyadh"
+    "state": "Buraydah"
   },
   "(52, 15, 0)": {
     "id": 3892,
@@ -79093,7 +79093,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Saudi Arabia"],
-    "state": "Madinah"
+    "state": "Tabuk"
   },
   "(74, 15, 0)": {
     "id": 3914,
@@ -79164,13 +79164,14 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3678, 850],
-    "neighbors": [3936, 3875, 3829, 3961, 3966],
+    "neighbors": [3829, 3875, 3936, 3961, 3966, 6445],
     "owner": "Egypt",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Egypt"],
-    "state": "Luxor"
+    "state": "Luxor",
+    "victory_points": 2
   },
   "(80, 15, 0)": {
     "id": 3920,
@@ -79509,7 +79510,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3654, 871],
-    "neighbors": [3875, 4102, 3883, 3919, 4028, 3966],
+    "neighbors": [3875, 4102, 3883, 4028, 3966, 3919],
     "owner": "Egypt",
     "units": [
       {
@@ -79810,7 +79811,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Saudi Arabia"],
-    "state": "Riyadh"
+    "state": "Dammam"
   },
   "(110, 15, 0)": {
     "id": 3950,
@@ -80219,16 +80220,15 @@
   "(121, 15, 0)": {
     "id": 3961,
     "terrain": "desert",
-    "is_coastal": true,
-    "center": [3692, 869],
-    "neighbors": [3712, 4006, 3919, 3829, 4126, 4028, 3966],
+    "is_coastal": false,
+    "center": [3689, 871],
+    "neighbors": [3919, 3966, 4006, 4028, 4126, 6445],
     "owner": "Egypt",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Egypt"],
-    "state": "Luxor",
-    "victory_points": 2
+    "state": "Sohag"
   },
   "(122, 15, 0)": {
     "id": 3962,
@@ -80307,7 +80307,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3669, 866],
-    "neighbors": [3936, 3961, 4028, 3919],
+    "neighbors": [3936, 4028, 3919, 3961],
     "owner": "Egypt",
     "units": [],
     "orders": [],
@@ -81049,8 +81049,8 @@
     "id": 4006,
     "terrain": "desert",
     "is_coastal": true,
-    "center": [3710, 888],
-    "neighbors": [3712, 3961, 4126],
+    "center": [3708, 889],
+    "neighbors": [3712, 4028, 4126, 6445, 3961],
     "owner": "Egypt",
     "units": [
       {
@@ -81074,7 +81074,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Egypt"],
-    "state": "Luxor"
+    "state": "Sohag"
   },
   "(167, 15, 0)": {
     "id": 4007,
@@ -81201,7 +81201,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Saudi Arabia"],
-    "state": "Riyadh"
+    "state": "Buraydah"
   },
   "(174, 15, 0)": {
     "id": 4014,
@@ -81531,7 +81531,7 @@
     "terrain": "desert",
     "is_coastal": true,
     "center": [3675, 890],
-    "neighbors": [3936, 4102, 4126, 3961, 4154, 3966],
+    "neighbors": [3936, 4102, 4126, 4154, 3966, 4006, 3961],
     "owner": "Egypt",
     "units": [],
     "orders": [],
@@ -82378,7 +82378,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Saudi Arabia"],
-    "state": "Riyadh"
+    "state": "Buraydah"
   },
   "(234, 15, 0)": {
     "id": 4074,
@@ -83404,7 +83404,7 @@
     "terrain": "desert",
     "is_coastal": true,
     "center": [3706, 914],
-    "neighbors": [3712, 4006, 4176, 4181, 3961, 4154, 4028, 4253],
+    "neighbors": [3712, 4176, 4181, 4154, 4028, 4253, 4006, 3961],
     "owner": "Egypt",
     "units": [
       {
@@ -83428,7 +83428,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Egypt"],
-    "state": "Luxor"
+    "state": "Sohag"
   },
   "(31, 16, 0)": {
     "id": 4127,
@@ -84451,7 +84451,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Egypt"],
-    "state": "Luxor"
+    "state": "Sohag"
   },
   "(81, 16, 0)": {
     "id": 4177,
@@ -84536,7 +84536,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Egypt"],
-    "state": "Luxor"
+    "state": "Sohag"
   },
   "(86, 16, 0)": {
     "id": 4182,
@@ -99539,7 +99539,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Sudan", "Sudan People's Liberation Movement"],
-    "state": "Juba"
+    "state": "Malakal"
   },
   "(34, 19, 0)": {
     "id": 4898,
@@ -100936,7 +100936,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Sudan", "Sudan People's Liberation Movement"],
-    "state": "Juba"
+    "state": "Malakal"
   },
   "(97, 19, 0)": {
     "id": 4961,
@@ -130620,5 +130620,18 @@
     "cores": ["Belgium"],
     "state": "Maastricht",
     "victory_points": 1
+  },
+  "(45, 25, 0)": {
+    "id": 6445,
+    "terrain": "desert",
+    "is_coastal": true,
+    "center": [3698, 860],
+    "neighbors": [3712, 3829, 4006, 3919, 3961],
+    "owner": "Egypt",
+    "units": [],
+    "orders": [],
+    "buildings": [],
+    "cores": ["Egypt"],
+    "state": "Luxor"
   }
 }
