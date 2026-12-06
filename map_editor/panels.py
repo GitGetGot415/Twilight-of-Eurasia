@@ -541,39 +541,35 @@ class ScenarioPanel(ttk.Frame):
         self.day = ttk.Spinbox(self, from_=1, to=DAYS_PER_MONTH, width=6)
         self.month = ttk.Spinbox(self, from_=1, to=12, width=6)
         self.year = ttk.Entry(self, width=8)
-        self.author = ttk.Entry(self)
         for row, (label, widget) in enumerate((("Start day", self.day), ("Start month", self.month),
-                                               ("Start year", self.year), ("Author", self.author))):
+                                               ("Start year", self.year))):
             ttk.Label(self, text=label).grid(row=row, column=0, sticky="w", pady=2)
-            widget.grid(row=row, column=1, sticky="ew" if widget is self.author else "w", pady=2)
-        ttk.Label(self, text="Description").grid(row=4, column=0, sticky="nw", pady=2)
-        self.description = tk.Text(self, height=5, width=30, wrap="word")
-        self.description.grid(row=4, column=1, sticky="ew", pady=2)
+            widget.grid(row=row, column=1, sticky="w", pady=2)
         self.loop_map = tk.BooleanVar()
         ttk.Checkbutton(self, text="Map wraps east to west", variable=self.loop_map).grid(
-            row=5, column=0, columnspan=2, sticky="w", pady=2)
+            row=3, column=0, columnspan=2, sticky="w", pady=2)
         apply_row = ttk.Frame(self)
-        apply_row.grid(row=6, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        apply_row.grid(row=4, column=0, columnspan=2, sticky="w", pady=(8, 0))
         ttk.Button(apply_row, text="Apply", command=self._apply).pack(side="left")
         ttk.Button(apply_row, text="Game rules...", command=lambda: windows.RulesWindow(app)).pack(
             side="left", padx=(4, 0))
 
         ttk.Label(self, text="Recommended countries", font=("Segoe UI", 9, "bold")).grid(
-            row=7, column=0, columnspan=2, sticky="w", pady=(14, 2))
+            row=5, column=0, columnspan=2, sticky="w", pady=(14, 2))
         list_frame, self.recommended = _list_box(self, 7)
-        list_frame.grid(row=8, column=0, columnspan=2, sticky="nsew")
+        list_frame.grid(row=6, column=0, columnspan=2, sticky="nsew")
         self.recommended.bind("<<ListboxSelect>>", lambda e: self._load_recommendation())
         self.pick_country = ChoiceBox(self)
         self.pick_rank = ChoiceBox(self, values=RECOMMENDATION_RANKS, width=8)
         self.pick_rank.set("major")
         self.pick_text = tk.Text(self, height=5, width=30, wrap="word")
         for row, (label, widget) in enumerate((("Country", self.pick_country), ("Rank", self.pick_rank),
-                                               ("Description", self.pick_text)), start=9):
+                                               ("Description", self.pick_text)), start=7):
             ttk.Label(self, text=label).grid(row=row, column=0,
                                                sticky="nw" if widget is self.pick_text else "w", pady=2)
             widget.grid(row=row, column=1, sticky="ew" if widget is not self.pick_rank else "w", pady=2)
         buttons = ttk.Frame(self)
-        buttons.grid(row=12, column=0, columnspan=2, sticky="w", pady=(4, 0))
+        buttons.grid(row=10, column=0, columnspan=2, sticky="w", pady=(4, 0))
         for text, command in (("Add / update", self._save_recommendation), ("Remove", self._remove_recommendation),
                               ("Up", lambda: self._move_recommendation(-1)),
                               ("Down", lambda: self._move_recommendation(1))):
@@ -592,11 +588,6 @@ class ScenarioPanel(ttk.Frame):
         self.month.set(date["month"] + 1)
         self.year.delete(0, "end")
         self.year.insert(0, date["year"])
-        metadata = self._metadata()
-        self.author.delete(0, "end")
-        self.author.insert(0, metadata.get("author", ""))
-        self.description.delete("1.0", "end")
-        self.description.insert("1.0", metadata.get("description", ""))
         self.loop_map.set(bool(meta.get("loop_map", True)))
         self.refresh()
 
@@ -653,10 +644,7 @@ class ScenarioPanel(ttk.Frame):
         if not (1 <= day <= DAYS_PER_MONTH and 1 <= month <= 12):
             messagebox.showerror("Scenario", f"Days run 1-{DAYS_PER_MONTH} and months 1-12.", parent=self)
             return
-        metadata = self._metadata()
         self.app.edit([(meta["date"], "day", day), (meta["date"], "month", month - 1), (meta["date"], "year", year),
-                       (metadata, "author", self.author.get().strip()),
-                       (metadata, "description", self.description.get("1.0", "end").strip()),
                        (meta, "loop_map", self.loop_map.get())], reload_forms=True)
 
 
