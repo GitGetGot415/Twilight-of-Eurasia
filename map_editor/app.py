@@ -9,7 +9,7 @@ from tkinter import filedialog, messagebox, ttk
 import data.constants as c
 from map_editor import panels
 from map_editor.choice_box import ChoiceBox
-from map_editor.map_view import OVERLAYS, MapView
+from map_editor.map_view import MapView
 from map_editor.world import TERRAIN_COLORS, MapFolder, is_water
 
 TITLE = "Twilight of Eurasia Map Editor"
@@ -75,7 +75,7 @@ class EditorApp:
         self.brush_unit_owner = tk.StringVar(value=PROVINCE_OWNER)
         self.brush_size = tk.IntVar(value=1)
         self.draw_whole_province = tk.BooleanVar(value=False)
-        self.overlays = {name: tk.BooleanVar(value=False) for name in OVERLAYS}
+        self.show_buildings = tk.BooleanVar(value=False)
         self.show_cores = tk.BooleanVar(value=False)
         self.status = tk.StringVar()
         self.tool_hint = tk.StringVar()
@@ -95,8 +95,7 @@ class EditorApp:
         self.tool.trace_add("write", lambda *_: self._tool_changed())
         self.brush_size.trace_add("write", lambda *_: self._update_shape_controls())
         self.draw_whole_province.trace_add("write", lambda *_: self._update_shape_controls())
-        for var in self.overlays.values():
-            var.trace_add("write", lambda *_: self._set_overlays())
+        self.show_buildings.trace_add("write", lambda *_: self._set_overlays())
         self.open(path)
 
     # --- Window -------------------------------------------------------------
@@ -141,8 +140,7 @@ class EditorApp:
                 self.size_box.pack(side="left")
         ttk.Separator(toolbar, orient="vertical").pack(side="left", fill="y", padx=8)
         ttk.Label(toolbar, text="Show").pack(side="left")
-        for name, var in self.overlays.items():
-            ttk.Checkbutton(toolbar, text=name, variable=var).pack(side="left", padx=(4, 0))
+        ttk.Checkbutton(toolbar, text="Buildings", variable=self.show_buildings).pack(side="left", padx=(4, 0))
         ttk.Checkbutton(toolbar, text="Cores", variable=self.show_cores, command=self._set_cores_view).pack(
             side="left", padx=(4, 0))
 
@@ -201,7 +199,6 @@ class EditorApp:
         self.view = MapView(panes, self.world, scale=self.scale, on_press=self._press, on_drag=self._drag,
                             on_release=self._release, on_hover=self._hover, on_right_click=self._right_click)
         self.view.show_cores = self.show_cores.get()
-        self._set_overlays()
         self._tool_changed()
         if self.view.show_cores:
             self.view.refresh_colors()
@@ -365,7 +362,10 @@ class EditorApp:
 
     def _set_overlays(self):
         if self.body is not None:
-            self.view.overlays = {name for name, var in self.overlays.items() if var.get()}
+            overlays = {"Buildings"} if self.show_buildings.get() else set()
+            if self.tool.get() == "unit":
+                overlays.add("Units")
+            self.view.overlays = overlays
             self.view.request_render()
 
     def _brush_radius(self):
@@ -388,8 +388,7 @@ class EditorApp:
             self._active_brush_bar = bar
             if bar is not None:
                 bar[0].pack(side="top", fill="x")
-        if tool == "unit" and not self.overlays["Units"].get():
-            self.overlays["Units"].set(True)
+        self._set_overlays()
         self._cut_start = None
         self.view.clear_cut_line()
         self.view.show_cities = tool in ("state", "city")

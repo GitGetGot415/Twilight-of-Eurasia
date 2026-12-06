@@ -212,7 +212,7 @@
       "color": [128, 0, 64],
       "military_attaches": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Algeria": {
       "name": "Algeria",
@@ -360,7 +360,7 @@
       "color": [255, 180, 255],
       "military_attaches": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Azerbaijan": {
       "name": "Azerbaijan",
@@ -458,7 +458,7 @@
       "color": [255, 255, 0],
       "military_attaches": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Belize": {
       "name": "Belize",
@@ -653,7 +653,7 @@
       "military_attaches": [],
       "military_access": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Burkina Faso": {
       "name": "Burkina Faso",
@@ -1017,7 +1017,7 @@
       "color": [128, 64, 64],
       "military_attaches": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Djibouti": {
       "name": "Djibouti",
@@ -1358,7 +1358,7 @@
       "military_access": [],
       "war_durations": {},
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Gabon": {
       "name": "Gabon",
@@ -1434,7 +1434,7 @@
       "military_access": [],
       "war_durations": {},
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Ghana": {
       "name": "Ghana",
@@ -1484,7 +1484,7 @@
       "color": [0, 255, 255],
       "military_attaches": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Greenland": {
       "name": "Greenland",
@@ -1679,7 +1679,7 @@
       "military_attaches": [],
       "military_access": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Iceland": {
       "name": "Iceland",
@@ -1851,7 +1851,7 @@
       "military_attaches": [],
       "military_access": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Ivory Coast": {
       "name": "Ivory Coast",
@@ -2213,7 +2213,7 @@
       "color": [0, 128, 192],
       "military_attaches": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Madagascar": {
       "name": "Madagascar",
@@ -2578,7 +2578,7 @@
       "color": [255, 128, 0],
       "military_attaches": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "New Zealand": {
       "name": "New Zealand",
@@ -2944,7 +2944,7 @@
       "military_attaches": [],
       "military_access": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Portugal": {
       "name": "Portugal",
@@ -3116,7 +3116,7 @@
       "military_attaches": [],
       "military_access": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Rwanda": {
       "name": "Rwanda",
@@ -4091,7 +4091,7 @@
       "color": [128, 128, 255],
       "military_attaches": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Zambia": {
       "name": "Zambia",
@@ -4166,7 +4166,7 @@
       "quality_position": -2,
       "military_attaches": [],
       "guarantees": ["Korea"],
-      "puppets": ["Persia", "Austria", "Belgium", "Bulgaria", "Czechoslovakia", "France", "Germany", "Greece", "Hungary", "Italy", "Luxembourg", "Netherlands", "Poland", "Romania", "Denmark", "Albania", "Yugoslavia"]
+      "puppets": ["Albania", "Austria", "Belgium", "Czechoslovakia", "Denmark", "France", "Germany", "Greece", "Hungary", "Italy", "Luxembourg", "Netherlands", "Persia", "Poland", "Romania", "Yugoslavia", "Bulgaria"]
     },
     "Czechoslovakia": {
       "name": "Czechoslovak Socialist Republic",
@@ -4193,7 +4193,7 @@
       "military_attaches": [],
       "military_access": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Afghanistan": {
       "name": "Afghanistan",
@@ -5432,7 +5432,7 @@
       "quality_position": -2,
       "military_attaches": [],
       "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "puppet_type": "Autonomous"
     },
     "Free France": {
       "name": "Free France",

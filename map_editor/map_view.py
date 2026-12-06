@@ -19,7 +19,6 @@ from ui.rendering import symbol_loader
 from ui.rendering.factory_map import FACTORY_COLOR_CAP, factory_fill_color
 from ui.rendering.map_utils import WATER_COLOR, core_color, state_color
 
-OVERLAYS = ("Units", "Buildings")
 BACKGROUND_COLOR = (36, 38, 46)
 NO_PROVINCE_COLOR = (20, 20, 24)
 GROUP_BORDER_COLOR = (16, 16, 16)
