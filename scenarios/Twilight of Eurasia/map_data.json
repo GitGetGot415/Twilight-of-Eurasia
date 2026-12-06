@@ -3186,7 +3186,7 @@
     "is_coastal": false,
     "center": [580, 231],
     "neighbors": [328, 260, 236, 183],
-    "owner": "Arctic Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -3854,7 +3854,7 @@
     "is_coastal": false,
     "center": [667, 248],
     "neighbors": [192, 256, 328],
-    "owner": "Arctic Federation",
+    "owner": "Pacific Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -6477,7 +6477,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pacific Republic"],
-    "state": "Kelowna"
+    "state": "Calgary"
   },
   "(128, 1, 0)": {
     "id": 384,
@@ -7186,7 +7186,7 @@
     "is_coastal": true,
     "center": [1413, 309],
     "neighbors": [617, 559, 80, 434, 475],
-    "owner": "Arctic Federation",
+    "owner": "Laurentian Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -7410,7 +7410,7 @@
     "is_coastal": false,
     "center": [1366, 333],
     "neighbors": [617, 573, 421, 391],
-    "owner": "Arctic Federation",
+    "owner": "Laurentian Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -8355,7 +8355,7 @@
     "is_coastal": true,
     "center": [1470, 337],
     "neighbors": [805, 421, 526, 559, 80],
-    "owner": "Arctic Federation",
+    "owner": "Laurentian Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -9277,7 +9277,7 @@
     "is_coastal": true,
     "center": [1516, 353],
     "neighbors": [578, 805, 904, 873, 80, 475],
-    "owner": "Arctic Federation",
+    "owner": "Laurentian Republic",
     "units": [
       {
         "unit_id": "fec656995c224184ba44ed4ac6fabc83",
@@ -9840,7 +9840,7 @@
     "is_coastal": false,
     "center": [1436, 353],
     "neighbors": [421, 805, 617, 857, 475, 733],
-    "owner": "Arctic Federation",
+    "owner": "Laurentian Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -20901,7 +20901,7 @@
     "is_coastal": true,
     "center": [1495, 434],
     "neighbors": [1093, 805, 873, 1289, 1207, 1147],
-    "owner": "Great Lakes Republic",
+    "owner": "Laurentian Republic",
     "units": [
       {
         "unit_id": "ae82555c7f2342a1b5622281df929c70",
@@ -21375,7 +21375,7 @@
     "is_coastal": false,
     "center": [1409, 440],
     "neighbors": [1025, 1381, 1331, 857, 1147, 733],
-    "owner": "Great Lakes Republic",
+    "owner": "Laurentian Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -21916,7 +21916,7 @@
     "is_coastal": true,
     "center": [1447, 443],
     "neighbors": [1093, 1094, 1381, 1289, 857, 1114],
-    "owner": "Great Lakes Republic",
+    "owner": "Laurentian Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -23135,7 +23135,7 @@
     "is_coastal": true,
     "center": [1532, 447],
     "neighbors": [1094, 904, 873, 1289, 1007, 1332],
-    "owner": "Great Lakes Republic",
+    "owner": "Laurentian Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -25575,7 +25575,7 @@
     "is_coastal": true,
     "center": [1549, 464],
     "neighbors": [1569, 1413, 1191, 1289, 1007, 1207],
-    "owner": "Great Lakes Republic",
+    "owner": "Laurentian Republic",
     "units": [
       {
         "unit_id": "b9d953c63b884331aa3fea047fbbf58d",
@@ -36237,7 +36237,7 @@
     "is_coastal": true,
     "center": [1639, 526],
     "neighbors": [1767, 1960, 1871, 1776, 2001, 2047],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Laurentian Republic",
     "units": [
       {
         "unit_id": "4a663d80d4d641fb977975957f112ab9",
@@ -36487,7 +36487,7 @@
     "is_coastal": true,
     "center": [1618, 526],
     "neighbors": [1860, 1767, 1677, 2001, 1947],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Laurentian Republic",
     "units": [
       {
         "unit_id": "cae9bdf1d2384f7d8e6653c5ca129f0f",
@@ -37896,7 +37896,7 @@
     "is_coastal": true,
     "center": [1602, 536],
     "neighbors": [2001, 2107, 1677, 1871],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Laurentian Republic",
     "units": [
       {
         "unit_id": "f77bb2b478be4fda8f0eaa44eef5223f",
@@ -38974,7 +38974,7 @@
     "is_coastal": true,
     "center": [1613, 544],
     "neighbors": [1860, 2107, 1871, 2131, 1947, 2047],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Laurentian Republic",
     "units": [
       {
         "unit_id": "59b401d6f0544dbdbf35986796f058f6",
@@ -40039,7 +40039,7 @@
     "is_coastal": true,
     "center": [1628, 549],
     "neighbors": [1860, 1960, 2001, 2131, 2070],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Laurentian Republic",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
@@ -41240,7 +41240,7 @@
     "is_coastal": true,
     "center": [1594, 555],
     "neighbors": [2178, 1988, 1677, 2001, 2194, 2131, 1947],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Laurentian Republic",
     "units": [
       {
         "unit_id": "98bec1de6c35401f9e735c3f3c875101",
@@ -58534,8 +58534,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Afghanistan"],
-    "state": "Kondoz",
-    "victory_points": 1
+    "state": "Feyzabad"
   },
   "(108, 11, 0)": {
     "id": 2924,
@@ -60415,7 +60414,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Afghanistan"],
-    "state": "Kondoz"
+    "state": "Kabul"
   },
   "(209, 11, 0)": {
     "id": 3025,
@@ -86422,7 +86421,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Oman"],
-    "state": "Sohar"
+    "state": "Muscat"
   },
   "(167, 16, 0)": {
     "id": 4263,
@@ -86761,7 +86760,7 @@
     "is_coastal": true,
     "center": [2806, 968],
     "neighbors": [4376, 4089, 3652, 4393],
-    "owner": "Mauritania",
+    "owner": "Mali",
     "units": [
       {
         "unit_id": "660bca0c51f34d6fb1743ff79bb43740",
@@ -86783,7 +86782,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Mauritania"],
+    "cores": ["Mauritania", "Mali"],
     "state": "Nouakchott"
   },
   "(185, 16, 0)": {
@@ -88893,11 +88892,11 @@
     "is_coastal": false,
     "center": [2823, 1001],
     "neighbors": [4417, 4393, 4396, 4501, 4280],
-    "owner": "Mauritania",
+    "owner": "Mali",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Mauritania"],
+    "cores": ["Mauritania", "Mali"],
     "state": "Nouakchott"
   },
   "(25, 17, 0)": {
@@ -89149,11 +89148,11 @@
     "is_coastal": true,
     "center": [2798, 1017],
     "neighbors": [4376, 3652, 4501, 4280, 4541],
-    "owner": "Mauritania",
+    "owner": "Mali",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Mauritania"],
+    "cores": ["Mauritania", "Mali"],
     "state": "Nouakchott",
     "victory_points": 2
   },
@@ -89208,11 +89207,11 @@
     "is_coastal": false,
     "center": [2870, 1023],
     "neighbors": [4417, 4538, 4376, 4506, 4571, 4445],
-    "owner": "Mauritania",
+    "owner": "Mali",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Mauritania"],
+    "cores": ["Mauritania", "Mali"],
     "state": "Kiffa",
     "victory_points": 1
   },
@@ -89467,7 +89466,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yemen"],
-    "state": "Mukalla"
+    "state": "Al Ghayz\u0327ah"
   },
   "(56, 17, 0)": {
     "id": 4408,
@@ -89605,7 +89604,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yemen"],
-    "state": "Mukalla"
+    "state": "Sanaa"
   },
   "(61, 17, 0)": {
     "id": 4413,
@@ -89737,11 +89736,11 @@
     "is_coastal": false,
     "center": [2840, 1016],
     "neighbors": [4376, 4506, 4396, 4501],
-    "owner": "Mauritania",
+    "owner": "Mali",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Mauritania"],
+    "cores": ["Mauritania", "Mali"],
     "state": "Kiffa"
   },
   "(66, 17, 0)": {
@@ -90232,7 +90231,7 @@
     "is_coastal": false,
     "center": [2901, 1032],
     "neighbors": [4464, 4569, 4571, 4396],
-    "owner": "Mauritania",
+    "owner": "Mali",
     "units": [
       {
         "unit_id": "834c96251cff44ada2d9eebdd1c32e61",
@@ -90254,7 +90253,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Mauritania"],
+    "cores": ["Mauritania", "Mali"],
     "state": "Nema"
   },
   "(94, 17, 0)": {
@@ -90410,7 +90409,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yemen"],
-    "state": "Mukalla"
+    "state": "Al Ghayz\u0327ah"
   },
   "(103, 17, 0)": {
     "id": 4455,
@@ -90554,11 +90553,11 @@
     "is_coastal": false,
     "center": [2961, 1038],
     "neighbors": [4426, 4569, 4572, 4445, 4574],
-    "owner": "Mauritania",
+    "owner": "Mali",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Mauritania"],
+    "cores": ["Mauritania", "Mali"],
     "state": "Nema",
     "victory_points": 1
   },
@@ -91286,11 +91285,11 @@
     "is_coastal": false,
     "center": [2844, 1042],
     "neighbors": [4417, 4553, 4396, 4501, 4538],
-    "owner": "Mauritania",
+    "owner": "Mali",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Mauritania"],
+    "cores": ["Mauritania", "Mali"],
     "state": "Kiffa"
   },
   "(155, 17, 0)": {
@@ -93652,7 +93651,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Mek'ele"
+    "state": "Mekele"
   },
   "(7, 18, 0)": {
     "id": 4615,
@@ -93665,7 +93664,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Mek'ele",
+    "state": "Mekele",
     "victory_points": 3
   },
   "(8, 18, 0)": {
@@ -93679,7 +93678,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Mek'ele"
+    "state": "Semera"
   },
   "(9, 18, 0)": {
     "id": 4617,
@@ -94383,7 +94382,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Mek'ele"
+    "state": "Semera"
   },
   "(43, 18, 0)": {
     "id": 4651,
@@ -94732,7 +94731,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Bahir Dar"
+    "state": "Mekele"
   },
   "(60, 18, 0)": {
     "id": 4668,
@@ -94952,7 +94951,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Bahir Dar"
+    "state": "Mekele"
   },
   "(70, 18, 0)": {
     "id": 4678,
@@ -95413,7 +95412,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Mek'ele"
+    "state": "Semera",
+    "victory_points": 1
   },
   "(89, 18, 0)": {
     "id": 4697,
@@ -95639,7 +95639,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Guinea"],
-    "state": "Kindia"
+    "state": "Conakry"
   },
   "(102, 18, 0)": {
     "id": 4710,
@@ -96207,7 +96207,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Guinea"],
-    "state": "Kindia"
+    "state": "Conakry"
   },
   "(125, 18, 0)": {
     "id": 4733,
@@ -96784,7 +96784,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Mek'ele"
+    "state": "Dire Dawa"
   },
   "(153, 18, 0)": {
     "id": 4761,
@@ -97109,7 +97109,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Guinea"],
-    "state": "Kindia"
+    "state": "Conakry"
   },
   "(167, 18, 0)": {
     "id": 4775,
@@ -97417,7 +97417,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Guinea"],
-    "state": "Kindia"
+    "state": "Conakry"
   },
   "(184, 18, 0)": {
     "id": 4792,
@@ -97532,7 +97532,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Guinea"],
-    "state": "Kindia"
+    "state": "Conakry"
   },
   "(190, 18, 0)": {
     "id": 4798,
@@ -97821,7 +97821,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Mek'ele"
+    "state": "Dire Dawa"
   },
   "(205, 18, 0)": {
     "id": 4813,
@@ -97999,7 +97999,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Jijiga"
+    "state": "Dire Dawa",
+    "victory_points": 1
   },
   "(212, 18, 0)": {
     "id": 4820,
@@ -99017,8 +99018,7 @@
     "orders": [],
     "buildings": ["Military Factory"],
     "cores": ["Guinea"],
-    "state": "Kindia",
-    "victory_points": 1
+    "state": "Conakry"
   },
   "(6, 19, 0)": {
     "id": 4870,
@@ -99328,7 +99328,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Venezuela"],
-    "state": "Ciudad Guayana"
+    "state": "Barcelona (Venezuela)"
   },
   "(24, 19, 0)": {
     "id": 4888,
@@ -99478,7 +99478,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Medell\u00edn"
+    "state": "Monter\u00eda"
   },
   "(30, 19, 0)": {
     "id": 4894,
@@ -101048,8 +101048,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Liberia"],
-    "state": "Voinjama",
-    "victory_points": 1
+    "state": "Monrovia"
   },
   "(102, 19, 0)": {
     "id": 4966,
@@ -101491,7 +101490,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Togo"],
-    "state": "Kpalim\u00e9"
+    "state": "Lom\u00e9"
   },
   "(126, 19, 0)": {
     "id": 4990,
@@ -101750,7 +101749,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Quibd\u00f3"
+    "state": "Monter\u00eda"
   },
   "(139, 19, 0)": {
     "id": 5003,
@@ -101829,7 +101828,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Liberia"],
-    "state": "Voinjama"
+    "state": "Monrovia"
   },
   "(141, 19, 0)": {
     "id": 5005,
@@ -102032,8 +102031,7 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Liberia"],
-    "state": "Zwedru",
-    "victory_points": 1
+    "state": "Monrovia"
   },
   "(151, 19, 0)": {
     "id": 5015,
@@ -102252,8 +102250,7 @@
     "orders": [],
     "buildings": ["Military Factory"],
     "cores": ["Togo"],
-    "state": "Kpalim\u00e9",
-    "victory_points": 1
+    "state": "Lom\u00e9"
   },
   "(162, 19, 0)": {
     "id": 5026,
@@ -103726,7 +103723,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Liberia"],
-    "state": "Zwedru"
+    "state": "Monrovia"
   },
   "(228, 19, 0)": {
     "id": 5092,
@@ -104016,7 +104013,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Cali"
+    "state": "Bogota"
   },
   "(242, 19, 0)": {
     "id": 5106,
@@ -105200,7 +105197,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Cali"
+    "state": "Villavicencio"
   },
   "(52, 20, 0)": {
     "id": 5172,
@@ -105436,7 +105433,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Cali"
+    "state": "Pasto"
   },
   "(66, 20, 0)": {
     "id": 5186,
@@ -105540,7 +105537,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Pasto"
+    "state": "Villavicencio"
   },
   "(71, 20, 0)": {
     "id": 5191,
@@ -105821,7 +105818,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Ipiales"
+    "state": "Pasto"
   },
   "(83, 20, 0)": {
     "id": 5203,
@@ -106106,7 +106103,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Ipiales",
+    "state": "Pasto",
     "victory_points": 1
   },
   "(94, 20, 0)": {
@@ -106180,7 +106177,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Pasto"
+    "state": "Villavicencio"
   },
   "(97, 20, 0)": {
     "id": 5217,
@@ -106728,8 +106725,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Pasto",
-    "victory_points": 1
+    "state": "Pasto"
   },
   "(124, 20, 0)": {
     "id": 5244,
@@ -107866,7 +107862,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Yurimaguas"
+    "state": "Iquitos",
+    "victory_points": 1
   },
   "(173, 20, 0)": {
     "id": 5293,
@@ -108185,7 +108182,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Brazil"],
-    "state": "Bel\u00e9m"
+    "state": "Vila Velha"
   },
   "(188, 20, 0)": {
     "id": 5308,
@@ -108449,7 +108446,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of the Congo"],
-    "state": "Ouesso"
+    "state": "Brazzaville"
   },
   "(200, 20, 0)": {
     "id": 5320,
@@ -109227,7 +109224,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Yurimaguas"
+    "state": "Iquitos"
   },
   "(227, 20, 0)": {
     "id": 5347,
@@ -110083,7 +110080,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Yurimaguas"
+    "state": "Moyobamba"
   },
   "(12, 21, 0)": {
     "id": 5388,
@@ -110495,7 +110492,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Tanzania"],
-    "state": "Mbeya"
+    "state": "Mwanza"
   },
   "(34, 21, 0)": {
     "id": 5410,
@@ -110729,7 +110726,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Yurimaguas"
+    "state": "Moyobamba"
   },
   "(41, 21, 0)": {
     "id": 5417,
@@ -110869,7 +110866,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Tanzania"],
-    "state": "Mbeya"
+    "state": "Dodoma"
   },
   "(49, 21, 0)": {
     "id": 5425,
@@ -110907,7 +110904,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Tanzania"],
-    "state": "Mbeya"
+    "state": "Mwanza"
   },
   "(52, 21, 0)": {
     "id": 5428,
@@ -111935,8 +111932,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Yurimaguas",
-    "victory_points": 1
+    "state": "Moyobamba"
   },
   "(101, 21, 0)": {
     "id": 5477,
@@ -112972,7 +112968,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Tanzania"],
-    "state": "Mbeya"
+    "state": "Dodoma"
   },
   "(146, 21, 0)": {
     "id": 5522,
@@ -113432,7 +113428,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Tanzania"],
-    "state": "Dar es Salaam"
+    "state": "Dodoma"
   },
   "(166, 21, 0)": {
     "id": 5542,
