@@ -67,7 +67,7 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             family, tier = meta["family"], meta["tier_order"]
             if family not in presets or tier > presets[family][0]:
                 presets[family] = tier, unit
-        land = sorted(unit for _, unit in presets.values())
+        land = {unit for _, unit in presets.values()}
         stockpile = country.get("stockpile", {})
         ships = {unit: amount for unit, amount in stockpile.items()
                  if amount >= 1 and self.unit_library.get(unit, {}).get("naval_unit")}
@@ -119,13 +119,21 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             self.decorations[pane].append((icon, icon.get_rect(center=center)))
 
     def _add_templates(self, land, ships, stockpile, manpower):
-        units = land + ([None] + sorted(ships) if ships else [])
-        heights = [self.TEMPLATE_HEIGHT if unit else self.SECTION_HEIGHT for unit in units]
+        groups = queries.get_grouped_units(self.unit_library, by_family=False,
+                                           unit_filter=lambda unit, _: unit in land, context=self.map_screen)
+        sections = (("Infantry", groups[queries.UNIT_GROUP_INFANTRY]),
+                    ("Tanks", groups[queries.UNIT_GROUP_TANKS]), ("Ships", ships))
+        rows = []
+        for title, units in sections:
+            if units:
+                rows.append((title, None))
+                rows.extend((None, unit) for unit in sorted(units))
+        heights = [self.TEMPLATE_HEIGHT if unit else self.SECTION_HEIGHT for _, unit in rows]
         counts = equipment.quantities(stockpile)
         for index, rect in self._rows("templates", heights):
-            unit = units[index]
+            title, unit = rows[index]
             if unit is None:
-                self._label("templates", "Ships", rect.width, midleft=(rect.x + 4, rect.centery))
+                self._label("templates", title, rect.width, midleft=(rect.x + 4, rect.centery))
                 continue
             self.cards["templates"].append(rect)
             name = queries.get_condensed_unit_name(unit, self.unit_library, context=self.map_screen)
