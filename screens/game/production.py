@@ -160,6 +160,7 @@ class Production_Screen(CountryIndustryPanel):
         super().__init__()
         self.active_bars = []
         self.scroll_y = 0
+        self.factory_slot_press = None
 
     def reset_panel(self):
         super().reset_panel()
@@ -211,6 +212,7 @@ class Production_Screen(CountryIndustryPanel):
         return btn
 
     def refresh_ui(self):
+        self.factory_slot_press = None
         self.elements = [self.make_close_button()]
         if self.spectating:
             self.elements.append(self.country_button(COUNTRY_BUTTON_X, HEADER_Y))
@@ -387,14 +389,29 @@ class Production_Screen(CountryIndustryPanel):
 
     def additional_events(self, event):
         if event.type == pygame.MOUSEWHEEL and self.scroll.content_rect.collidepoint(pygame.mouse.get_pos()):
+            self.factory_slot_press = None
             self.scroll.value += event.y * SCROLL_WHEEL_STEP
             self.enforce_scroll_bounds()
-        dragged = self.handle_content_drag(event, refresh=False)
-        if dragged:
+        if self.handle_content_drag(event, refresh=False):
+            self.factory_slot_press = None
             self.enforce_scroll_bounds()
-        elif (event.type == pygame.MOUSEBUTTONUP and event.button == 1 and self.can_edit()
-              and (slot := self._slot_at(event.pos)) is not None):
-            self.click_slot(*slot)
+            return
+        if event.type not in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP) or event.button != 1:
+            return
+        pressed, self.factory_slot_press = self.factory_slot_press, None
+        hit = self._slot_at(event.pos) if self.can_edit() else None
+        if hit is None:
+            return
+        index, slot = hit
+        line = self.country_data()["production"][index]
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            self.factory_slot_press = line, slot
+        elif pressed and pressed[0] is line and pressed[1] == slot:
+            self.click_slot(index, slot)
+
+    def cancel_pointer_input(self):
+        super().cancel_pointer_input()
+        self.factory_slot_press = None
 
     def additional_draw(self, surface):
         if self.country_id is None:
