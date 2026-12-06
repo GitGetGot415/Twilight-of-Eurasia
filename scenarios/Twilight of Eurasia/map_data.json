@@ -8700,7 +8700,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Edinburgh"
+    "state": "Edinburgh",
+    "victory_points": 2
   },
   "(234, 1, 0)": {
     "id": 490,
@@ -9544,8 +9545,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Edinburgh",
-    "victory_points": 2
+    "state": "Edinburgh"
   },
   "(28, 2, 0)": {
     "id": 540,
@@ -10564,7 +10564,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Newcastle"
+    "state": "Blackpool"
   },
   "(84, 2, 0)": {
     "id": 596,
@@ -10957,7 +10957,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Newcastle"
+    "state": "Blackpool",
+    "victory_points": 1
   },
   "(107, 2, 0)": {
     "id": 619,
@@ -11085,7 +11086,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Leeds"
+    "state": "Manchester"
   },
   "(114, 2, 0)": {
     "id": 626,
@@ -12174,7 +12175,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Manchester"
+    "state": "Manchester",
+    "victory_points": 3
   },
   "(167, 2, 0)": {
     "id": 679,
@@ -12332,8 +12334,8 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["United Kingdom"],
-    "state": "Manchester",
-    "victory_points": 3
+    "state": "Liverpool",
+    "victory_points": 4
   },
   "(171, 2, 0)": {
     "id": 683,
@@ -13000,7 +13002,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Leeds"
+    "state": "Nottingham"
   },
   "(209, 2, 0)": {
     "id": 721,
@@ -13088,7 +13090,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Manchester"
+    "state": "Nottingham"
   },
   "(213, 2, 0)": {
     "id": 725,
@@ -13648,7 +13650,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Manchester"
+    "state": "Birmingham"
   },
   "(237, 2, 0)": {
     "id": 749,
@@ -13674,7 +13676,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Chester"
+    "state": "Wrexham"
   },
   "(239, 2, 0)": {
     "id": 751,
@@ -13705,7 +13707,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Chester"
+    "state": "Wrexham",
+    "victory_points": 1
   },
   "(240, 2, 0)": {
     "id": 752,
@@ -14415,7 +14418,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Kingston upon Hull"
+    "state": "Nottingham"
   },
   "(14, 3, 0)": {
     "id": 782,
@@ -14688,7 +14691,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Birmingham (England)",
+    "state": "Birmingham",
     "victory_points": 3
   },
   "(33, 3, 0)": {
@@ -15361,7 +15364,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Kingston upon Hull"
+    "state": "Norwich"
   },
   "(65, 3, 0)": {
     "id": 833,
@@ -15775,8 +15778,8 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["United Kingdom"],
-    "state": "Birmingham (England)"
+    "cores": ["Arctic Federation"],
+    "state": "Oxford"
   },
   "(83, 3, 0)": {
     "id": 851,
@@ -15965,8 +15968,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Swansea",
-    "victory_points": 2
+    "state": "Cardiff",
+    "victory_points": 1
   },
   "(92, 3, 0)": {
     "id": 860,
@@ -16112,8 +16115,9 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["United Kingdom"],
-    "state": "Birmingham (England)"
+    "cores": ["Arctic Federation"],
+    "state": "Oxford",
+    "victory_points": 1
   },
   "(94, 3, 0)": {
     "id": 862,
@@ -16617,7 +16621,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Swansea"
+    "state": "Cardiff"
   },
   "(123, 3, 0)": {
     "id": 891,
@@ -16746,7 +16750,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Nottingham"
+    "state": "Portsmouth"
   },
   "(130, 3, 0)": {
     "id": 898,
@@ -17290,8 +17294,8 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["United Kingdom"],
-    "state": "Birmingham (England)"
+    "cores": ["Arctic Federation"],
+    "state": "Oxford"
   },
   "(154, 3, 0)": {
     "id": 922,
@@ -17761,8 +17765,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Cardiff",
-    "victory_points": 2
+    "state": "Bath",
+    "victory_points": 1
   },
   "(180, 3, 0)": {
     "id": 948,
@@ -17806,7 +17810,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "London"
+    "state": "Canterbury"
   },
   "(182, 3, 0)": {
     "id": 950,
@@ -18437,7 +18441,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Southend-on-Sea"
+    "state": "Canterbury"
   },
   "(211, 3, 0)": {
     "id": 979,
@@ -18450,7 +18454,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Southend-on-Sea"
+    "state": "Canterbury",
+    "victory_points": 1
   },
   "(212, 3, 0)": {
     "id": 980,
@@ -18791,7 +18796,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Cardiff"
+    "state": "Bath"
   },
   "(223, 3, 0)": {
     "id": 991,
@@ -27134,7 +27139,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ukraine", "Soviet Union"],
-    "state": "Odessa"
+    "state": "Mykolayiv"
   },
   "(129, 5, 0)": {
     "id": 1409,
@@ -29339,7 +29344,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ukraine", "Soviet Union"],
-    "state": "Odessa"
+    "state": "Mykolayiv"
   },
   "(232, 5, 0)": {
     "id": 1512,
@@ -37209,7 +37214,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Banja Luka"
+    "state": "Zagreb"
   },
   "(118, 7, 0)": {
     "id": 1910,
@@ -40380,7 +40385,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Lugo"
+    "state": "Oviedo"
   },
   "(14, 8, 0)": {
     "id": 2062,
@@ -40969,8 +40974,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Lugo",
-    "victory_points": 1
+    "state": "Vigo"
   },
   "(48, 8, 0)": {
     "id": 2096,
@@ -42945,7 +42949,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Ourense"
+    "state": "Oviedo"
   },
   "(138, 8, 0)": {
     "id": 2186,
@@ -43713,8 +43717,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Ourense",
-    "victory_points": 1
+    "state": "Vigo"
   },
   "(172, 8, 0)": {
     "id": 2220,
@@ -43983,7 +43986,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Burgos"
+    "state": "Alcal\u00e1 de Henares"
   },
   "(187, 8, 0)": {
     "id": 2235,
@@ -43996,7 +43999,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Alcal\u00e1 de Henares"
+    "state": "Zaragoza"
   },
   "(188, 8, 0)": {
     "id": 2236,
@@ -44009,7 +44012,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Barcelona (Spain)"
+    "state": "Barcelona (Spain)",
+    "victory_points": 1
   },
   "(189, 8, 0)": {
     "id": 2237,
@@ -44472,7 +44476,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Valladolid"
+    "state": "Salamanca"
   },
   "(207, 8, 0)": {
     "id": 2255,
@@ -45646,7 +45650,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Burgos"
+    "state": "Valladolid"
   },
   "(18, 9, 0)": {
     "id": 2322,
@@ -46676,7 +46680,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Alcal\u00e1 de Henares"
+    "state": "Castello"
   },
   "(59, 9, 0)": {
     "id": 2363,
@@ -48980,7 +48984,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Alcal\u00e1 de Henares"
+    "state": "Albacete"
   },
   "(182, 9, 0)": {
     "id": 2486,
@@ -49749,7 +49753,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Bursa"
+    "state": "\u00c7anakkale",
+    "victory_points": 1
   },
   "(215, 9, 0)": {
     "id": 2519,
@@ -49924,7 +49929,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Alcal\u00e1 de Henares"
+    "state": "Albacete"
   },
   "(223, 9, 0)": {
     "id": 2527,
@@ -50613,7 +50618,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Bursa"
+    "state": "\u00c7anakkale"
   },
   "(3, 10, 0)": {
     "id": 2563,
@@ -51065,7 +51070,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Valencia (Spain)"
+    "state": "Valencia"
   },
   "(28, 10, 0)": {
     "id": 2588,
@@ -51446,7 +51451,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Valencia (Spain)",
+    "state": "Valencia",
     "victory_points": 2
   },
   "(42, 10, 0)": {
@@ -52206,7 +52211,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Denizli"
+    "state": "\u0130zmir",
+    "victory_points": 1
   },
   "(85, 10, 0)": {
     "id": 2645,
@@ -52417,7 +52423,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Ja\u00e9n"
+    "state": "Toledo"
   },
   "(93, 10, 0)": {
     "id": 2653,
@@ -52475,7 +52481,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Denizli"
+    "state": "\u0130zmir"
   },
   "(96, 10, 0)": {
     "id": 2656,
@@ -53040,7 +53046,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "M\u00e9rida (Spain)"
+    "state": "C\u00e1ceres"
   },
   "(120, 10, 0)": {
     "id": 2680,
@@ -53138,7 +53144,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "M\u00e9rida (Spain)",
+    "state": "M\u00e9rida",
     "victory_points": 1
   },
   "(126, 10, 0)": {
@@ -53445,7 +53451,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "M\u00e9rida (Spain)"
+    "state": "M\u00e9rida"
   },
   "(140, 10, 0)": {
     "id": 2700,
@@ -53724,7 +53730,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Valencia (Spain)"
+    "state": "Murcia"
   },
   "(157, 10, 0)": {
     "id": 2717,
@@ -54611,7 +54617,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "C\u00f3rdoba (Spain)"
+    "state": "C\u00f3rdoba"
   },
   "(203, 10, 0)": {
     "id": 2763,
@@ -55992,7 +55998,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "C\u00f3rdoba (Spain)",
+    "state": "C\u00f3rdoba",
     "victory_points": 1
   },
   "(252, 10, 0)": {
@@ -57986,7 +57992,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Almer\u00eda"
+    "state": "Granada\u200e"
   },
   "(79, 11, 0)": {
     "id": 2895,
@@ -57999,8 +58005,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Almer\u00eda",
-    "victory_points": 1
+    "state": "Murcia"
   },
   "(80, 11, 0)": {
     "id": 2896,
