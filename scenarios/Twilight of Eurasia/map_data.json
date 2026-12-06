@@ -30478,7 +30478,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Trieste"
+    "state": "Bolzano",
+    "victory_points": 1
   },
   "(31, 6, 0)": {
     "id": 1567,
@@ -32444,7 +32445,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Trieste"
+    "state": "Venice"
   },
   "(135, 6, 0)": {
     "id": 1671,
@@ -32601,7 +32602,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Ljubljana"
+    "state": "Zagreb"
   },
   "(143, 6, 0)": {
     "id": 1679,
@@ -34748,7 +34749,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Zagreb"
+    "state": "Split"
   },
   "(252, 6, 0)": {
     "id": 1788,
@@ -37201,7 +37202,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Zagreb"
+    "state": "Split",
+    "victory_points": 1
   },
   "(118, 7, 0)": {
     "id": 1910,
@@ -38316,7 +38318,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Pljevlja"
+    "state": "Kragujevac"
   },
   "(177, 7, 0)": {
     "id": 1969,
@@ -38503,7 +38505,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Pljevlja"
+    "state": "Novi Sad"
   },
   "(182, 7, 0)": {
     "id": 1974,
@@ -39080,7 +39082,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Banja Luka"
+    "state": "Split"
   },
   "(215, 7, 0)": {
     "id": 2007,
@@ -39584,7 +39586,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Sarajevo"
+    "state": "Pljevlja"
   },
   "(241, 7, 0)": {
     "id": 2033,
@@ -39597,7 +39599,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Pljevlja"
+    "state": "Prizren"
   },
   "(242, 7, 0)": {
     "id": 2034,
@@ -40587,8 +40589,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Santander",
-    "victory_points": 1
+    "state": "Burgos"
   },
   "(25, 8, 0)": {
     "id": 2073,
@@ -40742,7 +40743,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Santander"
+    "state": "Burgos"
   },
   "(34, 8, 0)": {
     "id": 2082,
@@ -41498,7 +41499,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Prizren"
+    "state": "Pristina"
   },
   "(70, 8, 0)": {
     "id": 2118,
@@ -43783,7 +43784,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Naples"
+    "state": "L'Aquila"
   },
   "(178, 8, 0)": {
     "id": 2226,
@@ -45093,7 +45094,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Naples"
+    "state": "Potenza"
   },
   "(241, 8, 0)": {
     "id": 2289,
@@ -45372,8 +45373,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Valladolid",
-    "victory_points": 1
+    "state": "Madrid"
   },
   "(254, 8, 0)": {
     "id": 2302,
@@ -45637,7 +45637,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Valladolid"
+    "state": "Madrid"
   },
   "(18, 9, 0)": {
     "id": 2322,
@@ -52422,7 +52422,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Albacete"
+    "state": "Toledo"
   },
   "(94, 10, 0)": {
     "id": 2654,
@@ -53130,8 +53130,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "M\u00e9rida",
-    "victory_points": 1
+    "state": "Seville"
   },
   "(126, 10, 0)": {
     "id": 2686,
@@ -53437,7 +53436,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "M\u00e9rida"
+    "state": "Seville"
   },
   "(140, 10, 0)": {
     "id": 2700,
@@ -53606,7 +53605,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "C\u00f3rdoba"
+    "state": "Toledo"
   },
   "(150, 10, 0)": {
     "id": 2710,
@@ -57026,7 +57025,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Seville"
+    "state": "C\u00f3rdoba"
   },
   "(43, 11, 0)": {
     "id": 2859,
@@ -65148,8 +65147,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Morocco"],
-    "state": "Meknes",
-    "victory_points": 1
+    "state": "Rabat"
   },
   "(191, 12, 0)": {
     "id": 3263,
@@ -66582,7 +66580,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [2953, 729],
-    "neighbors": [3364, 3430, 2030, 3441, 3345, 3412, 3261],
+    "neighbors": [3364, 3430, 2030, 3345, 3261, 3412, 3441],
     "owner": "Morocco",
     "units": [],
     "orders": [],
@@ -67072,13 +67070,13 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [2984, 732],
-    "neighbors": [3330, 3242, 3412, 3294, 3417, 3261, 3262],
+    "neighbors": [3330, 3242, 3294, 3417, 3261, 3262, 3412],
     "owner": "Morocco",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Morocco"],
-    "state": "Meknes"
+    "state": "Casablanca"
   },
   "(18, 13, 0)": {
     "id": 3346,
@@ -68285,8 +68283,8 @@
     "id": 3412,
     "terrain": "mountain",
     "is_coastal": false,
-    "center": [2971, 742],
-    "neighbors": [3330, 3523, 3441, 3345, 3417],
+    "center": [2971, 743],
+    "neighbors": [3330, 3345, 3417, 3523, 3441],
     "owner": "Morocco",
     "units": [],
     "orders": [],
@@ -68424,13 +68422,13 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [2990, 747],
-    "neighbors": [3523, 3524, 3431, 3345, 3412, 3294],
+    "neighbors": [3524, 3431, 3345, 3294, 3412, 3523],
     "owner": "Morocco",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Morocco"],
-    "state": "Meknes"
+    "state": "Errachidia"
   },
   "(90, 13, 0)": {
     "id": 3418,
@@ -68632,7 +68630,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [2937, 755],
-    "neighbors": [3330, 3364, 3591, 3441, 3512, 3643],
+    "neighbors": [3330, 3364, 3512, 3643, 3441, 3591],
     "owner": "Morocco",
     "units": [
       {
@@ -68688,7 +68686,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Morocco"],
-    "state": "Meknes"
+    "state": "Errachidia"
   },
   "(104, 13, 0)": {
     "id": 3432,
@@ -68867,7 +68865,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [2958, 752],
-    "neighbors": [3330, 3523, 3430, 3591, 3412],
+    "neighbors": [3330, 3412, 3430, 3523, 3591],
     "owner": "Morocco",
     "units": [],
     "orders": [],
@@ -70714,7 +70712,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [2971, 765],
-    "neighbors": [3524, 3591, 3441, 3412, 3417, 3644],
+    "neighbors": [3412, 3417, 3524, 3644, 3441, 3591],
     "owner": "Morocco",
     "units": [
       {
@@ -70738,20 +70736,21 @@
     "orders": [],
     "buildings": [],
     "cores": ["Morocco"],
-    "state": "Agadir"
+    "state": "Errachidia"
   },
   "(196, 13, 0)": {
     "id": 3524,
     "terrain": "desert",
     "is_coastal": false,
     "center": [2994, 764],
-    "neighbors": [3417, 3523, 3644, 3431],
+    "neighbors": [3417, 3431, 3644, 3523],
     "owner": "Morocco",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Morocco"],
-    "state": "Meknes"
+    "state": "Errachidia",
+    "victory_points": 1
   },
   "(197, 13, 0)": {
     "id": 3525,
@@ -72451,8 +72450,8 @@
     "id": 3591,
     "terrain": "mountain",
     "is_coastal": false,
-    "center": [2945, 777],
-    "neighbors": [3523, 3430, 3441, 3698, 3643, 3644],
+    "center": [2946, 777],
+    "neighbors": [3430, 3441, 3523, 3643, 3644, 3698],
     "owner": "Morocco",
     "units": [],
     "orders": [],
@@ -73690,7 +73689,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [2920, 782],
-    "neighbors": [3430, 3591, 2441, 3722, 3698, 3512],
+    "neighbors": [3430, 2441, 3722, 3512, 3698, 3591],
     "owner": "Morocco",
     "units": [],
     "orders": [],
@@ -73704,13 +73703,13 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [2972, 784],
-    "neighbors": [3698, 3523, 3524, 3591],
+    "neighbors": [3524, 3698, 3523, 3591],
     "owner": "Morocco",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Morocco"],
-    "state": "Agadir"
+    "state": "Errachidia"
   },
   "(61, 14, 0)": {
     "id": 3645,
@@ -74626,7 +74625,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [2944, 797],
-    "neighbors": [3781, 3591, 3722, 3643, 3644],
+    "neighbors": [3643, 3644, 3722, 3781, 3591],
     "owner": "Morocco",
     "units": [
       {
@@ -75148,7 +75147,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [2910, 798],
-    "neighbors": [3781, 2441, 3793, 3698, 3643],
+    "neighbors": [3781, 2441, 3793, 3643, 3698],
     "owner": "Morocco",
     "units": [],
     "orders": [],
