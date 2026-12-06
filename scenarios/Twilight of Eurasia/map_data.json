@@ -11939,8 +11939,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
-    "state": "E\u0142k",
-    "victory_points": 1
+    "state": "Olsztyn"
   },
   "(149, 2, 0)": {
     "id": 661,
@@ -12123,7 +12122,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
-    "state": "E\u0142k"
+    "state": "Olsztyn"
   },
   "(163, 2, 0)": {
     "id": 675,
@@ -14327,7 +14326,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
-    "state": "Szczecin"
+    "state": "Zielona G\u00f3ra"
   },
   "(7, 3, 0)": {
     "id": 775,
@@ -108899,7 +108898,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Palangkaraya"
+    "state": "Samarinda"
   },
   "(209, 20, 0)": {
     "id": 5329,
@@ -109379,7 +109378,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Makassar"
+    "state": "Kendari"
   },
   "(228, 20, 0)": {
     "id": 5348,
@@ -109512,7 +109511,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Palu"
+    "state": "Kendari"
   },
   "(238, 20, 0)": {
     "id": 5358,
@@ -113597,8 +113596,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Kladar",
-    "victory_points": 1
+    "state": "Merauke"
   },
   "(167, 21, 0)": {
     "id": 5543,
@@ -121756,7 +121754,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Australia"],
-    "state": "Cairns"
+    "state": "Brisbane"
   },
   "(61, 23, 0)": {
     "id": 5949,
@@ -125151,7 +125149,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Australia"],
-    "state": "Brisbane"
+    "state": "Canberra"
   },
   "(248, 23, 0)": {
     "id": 6136,
@@ -125327,7 +125325,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Australia"],
-    "state": "Brisbane"
+    "state": "Canberra"
   },
   "(0, 24, 0)": {
     "id": 6144,
@@ -125371,7 +125369,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Australia"],
-    "state": "Adelaide"
+    "state": "Melbourne"
   },
   "(2, 24, 0)": {
     "id": 6146,
@@ -125591,7 +125589,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Australia"],
-    "state": "Brisbane"
+    "state": "Canberra"
   },
   "(12, 24, 0)": {
     "id": 6156,
@@ -125959,7 +125957,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Australia"],
-    "state": "Brisbane"
+    "state": "Canberra"
   },
   "(32, 24, 0)": {
     "id": 6176,
@@ -126209,7 +126207,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Australia"],
-    "state": "Brisbane"
+    "state": "Canberra"
   },
   "(43, 24, 0)": {
     "id": 6187,
@@ -126568,7 +126566,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Australia"],
-    "state": "Canberra"
+    "state": "Melbourne"
   },
   "(62, 24, 0)": {
     "id": 6206,
@@ -127284,7 +127282,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Australia"],
-    "state": "Canberra"
+    "state": "Melbourne"
   },
   "(99, 24, 0)": {
     "id": 6243,
@@ -128697,7 +128695,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["New Zealand"],
-    "state": "Auckland"
+    "state": "New Plymouth"
   },
   "(173, 24, 0)": {
     "id": 6317,
@@ -128723,7 +128721,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["New Zealand"],
-    "state": "Palmerston North"
+    "state": "New Plymouth"
   },
   "(175, 24, 0)": {
     "id": 6319,
@@ -128820,7 +128818,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["New Zealand"],
-    "state": "Hastings"
+    "state": "Wellington"
   },
   "(181, 24, 0)": {
     "id": 6325,
@@ -128877,8 +128875,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["New Zealand"],
-    "state": "Hastings",
-    "victory_points": 1
+    "state": "Wellington"
   },
   "(184, 24, 0)": {
     "id": 6328,
@@ -128918,7 +128915,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["New Zealand"],
-    "state": "Palmerston North"
+    "state": "New Plymouth"
   },
   "(187, 24, 0)": {
     "id": 6331,
@@ -128957,8 +128954,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["New Zealand"],
-    "state": "Palmerston North",
-    "victory_points": 1
+    "state": "Wellington"
   },
   "(190, 24, 0)": {
     "id": 6334,
@@ -129049,7 +129045,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["New Zealand"],
-    "state": "Palmerston North"
+    "state": "Wellington"
   },
   "(197, 24, 0)": {
     "id": 6341,
@@ -129115,8 +129111,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["New Zealand"],
-    "state": "Nelson",
-    "victory_points": 1
+    "state": "Greymouth"
   },
   "(202, 24, 0)": {
     "id": 6346,
@@ -129244,7 +129239,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["New Zealand"],
-    "state": "Nelson"
+    "state": "Christchurch"
   },
   "(209, 24, 0)": {
     "id": 6353,
@@ -129679,7 +129674,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["New Zealand"],
-    "state": "Invercargill"
+    "state": "Greymouth"
   },
   "(238, 24, 0)": {
     "id": 6382,
@@ -129815,8 +129810,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["New Zealand"],
-    "state": "Invercargill",
-    "victory_points": 1
+    "state": "Dunedin"
   },
   "(243, 24, 0)": {
     "id": 6387,
