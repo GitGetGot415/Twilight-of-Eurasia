@@ -2,7 +2,7 @@
 
 Land divisions are grouped into one army for every country the AI is at war
 with across a land border. At peace, or when no enemy shares a land border,
-one army watches the border with the strongest neighbour that is not a friend.
+one army watches the border with each neighbour that is not a friend.
 Each front gets a share of the divisions weighted by the enemy strength facing
 it (fronts.quotas), and a division stays in its army while that army still
 wants it, so armies do not reshuffle every day.
@@ -139,14 +139,12 @@ def _facing_strength(context, world, country, enemy, front):
     return total
 
 
-def _rival(context, world, country):
-    """The strongest bordering country that is not a friend, or None."""
+def _rivals(context, world, country):
+    """Every bordering country that is not a friend."""
     nation_data = world_for(context).nation_data
     friends = set(queries.get_all_friendly_nations(country, nation_data))
-    rivals = [(world.border_strength(country, neighbor)[1], neighbor)
-              for neighbor in sorted(world.neighbors.get(country, ()))
-              if neighbor in nation_data and neighbor not in friends]
-    return max(rivals)[1] if rivals else None
+    return [neighbor for neighbor in sorted(world.neighbors.get(country, ()))
+            if neighbor in nation_data and neighbor not in friends]
 
 
 def _center(provinces):
@@ -190,10 +188,10 @@ def _organize_armies(context, world, index, country, enemies, units):
             for unit_id in trip["unit_ids"]:
                 del divisions[unit_id]
     if not facing:
-        rival = _rival(context, world, country)
-        front = fronts.front_provinces(world_state, country, rival, index) if rival else {}
-        if front:
-            facing[rival] = (front, _facing_strength(context, world, country, rival, front))
+        for rival in _rivals(context, world, country):
+            front = fronts.front_provinces(world_state, country, rival, index)
+            if front:
+                facing[rival] = (front, _facing_strength(context, world, country, rival, front))
 
     roster = _front_armies(context, index, country, facing, divisions, armies) if facing and divisions else []
     if trip is None:
