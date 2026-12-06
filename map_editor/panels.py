@@ -89,8 +89,8 @@ class ProvincePanel(ttk.Frame):
         ttk.Button(self, text="Set", width=5, command=self._set_state).grid(row=3, column=2, padx=(4, 0))
         ttk.Button(self, text="Set", width=5, command=self._set_city).grid(row=4, column=2, padx=(4, 0))
 
-        self.cores = self._section(5, "State cores", None, (
-            ("Add brush country", self._add_core), ("Remove", self._remove_core)))
+        self.cores = self._section(5, "Province cores", (), (
+            ("Add", self._add_core), ("Remove", self._remove_core)))
         self.buildings = self._section(7, "Buildings", world.building_names, (
             ("Add", self._add_building), ("Remove", self._remove_building)))
         self.units = self._section(9, "Units", sorted(world.unit_library), (
@@ -129,14 +129,19 @@ class ProvincePanel(ttk.Frame):
         # An edit reloads the same province; its selected units stay selected.
         kept = self.units.curselection() if province is not None and province is self.province else ()
         self.province = province
-        self.owner.configure(values=self.app.country_names())
-        self.unit_owner.configure(values=[name for name in self.app.country_names()
-                                          if name not in c.UNPLAYABLE_NATIONS])
-        members = self.app.world.state_provinces(province.get("state")) if province and not is_water(province) else []
+        names = self.app.country_names()
+        countries = [name for name in names if name not in c.UNPLAYABLE_NATIONS]
+        self.owner.configure(values=names)
+        self.unit_owner.configure(values=countries)
+        land = province is not None and not is_water(province)
+        members = self.app.world.state_provinces(province.get("state")) if land else []
         self.owner.configure(state="normal" if members else "disabled")
+        self.cores.choice.configure(values=countries, state="normal" if land else "disabled")
+        if self.cores.choice.get() not in countries:
+            self.cores.choice.set("")
         for button in self.cores.buttons:
-            button.configure(state="normal" if members else "disabled")
-        self._core_names = list(dict.fromkeys(core for p in members for core in p["cores"]))
+            button.configure(state="normal" if land else "disabled")
+        self._core_names = list(province["cores"]) if land else []
         if province is None:
             self.header.configure(text="No province selected")
             for widget in (self.owner, self.terrain):
@@ -205,12 +210,12 @@ class ProvincePanel(ttk.Frame):
 
     def _add_core(self):
         if self.province is not None:
-            self._edit(self.app.world.core_changes(self.province, self.app.brush_country.get(), True))
+            self._edit(self.app.world.core_changes(self.province, self.cores.choice.get(), True, whole_state=False))
 
     def _remove_core(self):
         index = _selected_index(self.cores)
         if self.province is not None and index is not None:
-            self._edit(self.app.world.core_changes(self.province, self._core_names[index], False))
+            self._edit(self.app.world.core_changes(self.province, self._core_names[index], False, whole_state=False))
 
     def _add_building(self):
         if self.province is not None and self.buildings.choice.get():

@@ -6,7 +6,7 @@ import data.constants as c
 from data import queries
 from map_logic.diplomacy import faction_records
 from ui.rendering import province_borders, province_pixels
-from ui.rendering.map_utils import state_color
+from ui.rendering.map_utils import core_color, state_color
 
 FOG_OF_WAR_ALPHA = 160 # How dark unseen provinces get (0-255)
 
@@ -503,22 +503,7 @@ def update_relations_view(map_screen, province):
 def refresh_cores_map(map_screen):
     """Rebuilds the cores map surface instantly using a NumPy LUT."""
     def get_data(data):
-        cores = data.get("cores", [])
-        if not cores:
-            owner = "Unclaimed"
-            color = map_screen.nation_colors.get(owner, UNOWNED_COLOR)
-        elif len(cores) == 1:
-            owner = cores[0]
-            color = map_screen.nation_colors.get(owner, UNOWNED_COLOR)
-        else:
-            owner = ",".join(sorted(cores)) 
-            r = g = b = valid = 0
-            for core_name in cores:
-                c_color = map_screen.nation_colors.get(core_name)
-                if c_color:
-                    r += c_color[0]; g += c_color[1]; b += c_color[2]; valid += 1
-            color = (r // valid, g // valid, b // valid) if valid > 0 else UNOWNED_COLOR
-        return owner, color
+        return core_color(data.get("cores", []), map_screen.nation_colors, UNOWNED_COLOR)
 
     _refresh_mode(map_screen, "Cores", "cores_map", "CORES", get_data)
 

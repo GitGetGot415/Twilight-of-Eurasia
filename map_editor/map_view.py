@@ -15,7 +15,7 @@ from data.io import country_io
 from data.queries.states import get_victory_points
 from map_editor.world import TERRAIN_COLORS, country_image, is_water
 from ui.rendering import symbol_loader
-from ui.rendering.map_utils import state_color
+from ui.rendering.map_utils import core_color, state_color
 
 OVERLAYS = ("Units", "Buildings")
 BACKGROUND_COLOR = (36, 38, 46)
@@ -50,7 +50,7 @@ class MapView(tk.Canvas):
         self.overlays = set()
         self.show_cities = False
         self.show_city_names = False
-        self.focus_country = None
+        self.show_cores = False
         self.selected = 0
         self.brush_outline = None
         self.show_seams = False
@@ -200,9 +200,15 @@ class MapView(tk.Canvas):
 
     # --- Colors -----------------------------------------------------------
 
+    @property
+    def display_mode(self):
+        return "Cores" if self.show_cores else self.mode
+
     def refresh_colors(self):
         """Rebuild the per-province color table and border groups for the mode."""
         world = self.world
+        if self.display_mode == "Cores":
+            self._core_nation_colors = country_io.nation_colors_from(world.nations)
         colors = np.zeros((world.next_index, 3), dtype=np.uint8)
         groups = np.zeros(world.next_index, dtype=np.int32)
         states = np.zeros_like(groups)
@@ -226,20 +232,16 @@ class MapView(tk.Canvas):
 
     def _province_color(self, province):
         owner = province["owner"]
-        if self.mode == "Terrain":
+        mode = self.display_mode
+        if mode == "Terrain":
             return TERRAIN_COLORS.get(province["terrain"], UNSET_LAND_COLOR), province["terrain"]
-        if self.mode == "Political":
+        if mode == "Political":
             return self._nation_color(owner), owner
         if is_water(province):
             return WATER_COLOR, "water"
-        if self.mode == "Cores":
-            if self.focus_country not in province["cores"]:
-                return UNSET_LAND_COLOR, owner
-            color = self._nation_color(self.focus_country)
-            if owner != self.focus_country:
-                # A core held by someone else is drawn half-strength.
-                color = tuple((channel + unset) // 2 for channel, unset in zip(color, UNSET_LAND_COLOR))
-            return color, ("core", self.focus_country)
+        if mode == "Cores":
+            group, color = core_color(province["cores"], self._core_nation_colors, UNSET_LAND_COLOR)
+            return color, group
         state = province.get("state")
         if not state:
             return UNSET_LAND_COLOR, ""
@@ -270,13 +272,14 @@ class MapView(tk.Canvas):
                              np.clip(cols, 0, world.width - 1)[None, :]]
         rgb = self._colors[labels]
 
-        if self.brush_outline is None and self.mode in ("Terrain", "States") and self.zoom >= PROVINCE_BORDER_ZOOM:
+        mode = self.display_mode
+        if self.brush_outline is None and mode in ("Terrain", "States") and self.zoom >= PROVINCE_BORDER_ZOOM:
             darken = _edges(labels)
             rgb[darken] = (rgb[darken] * 0.6).astype(np.uint8)
-        if self.mode in ("Political", "Cores"):
+        if mode in ("Political", "Cores"):
             rgb[_edges(self._states[labels])] = STATE_BORDER_COLOR
         rgb[_edges(self._groups[labels])] = GROUP_BORDER_COLOR
-        if self.mode == "States":
+        if mode == "States":
             rgb[_state_edges(self._states[labels])] = STATES_VIEW_BORDER_COLOR
         if self.show_seams:
             rgb[_edges(labels)] = SHAPE_SEAM_COLOR

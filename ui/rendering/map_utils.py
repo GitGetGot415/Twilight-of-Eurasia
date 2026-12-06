@@ -15,6 +15,17 @@ def state_color(owner_color, state):
     return tuple(round(channel + (target - channel) * abs(shade)) for channel in owner_color)
 
 
+def core_color(cores, nation_colors, unowned_color):
+    """Return the core border group and its color, blending overlapping cores."""
+    if not cores:
+        return "Unclaimed", nation_colors.get("Unclaimed", unowned_color)
+    if len(cores) == 1:
+        return cores[0], nation_colors.get(cores[0], unowned_color)
+    colors = [nation_colors[country] for country in cores if country in nation_colors]
+    color = tuple(sum(channel) // len(colors) for channel in zip(*colors)) if colors else unowned_color
+    return ",".join(sorted(cores)), color
+
+
 def avoid_chroma(color):
     """Nudges a nation color off the chroma key used as the map's colorkey.
 

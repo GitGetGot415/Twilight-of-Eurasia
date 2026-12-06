@@ -36,6 +36,7 @@ TOOL_HINTS = {
     "cut": "Drag a line across a province to split it in two.",
 }
 TOOL_MODES = {
+    "select": "Political",
     "owner": "Political",
     "core_add": "Cores",
     "core_remove": "Cores",
@@ -74,6 +75,7 @@ class EditorApp:
         self.brush_unit_owner = tk.StringVar(value=PROVINCE_OWNER)
         self.brush_size = tk.IntVar(value=1)
         self.overlays = {name: tk.BooleanVar(value=False) for name in OVERLAYS}
+        self.show_cores = tk.BooleanVar(value=False)
         self.status = tk.StringVar()
         self.tool_hint = tk.StringVar()
         self.windows = []
@@ -139,6 +141,8 @@ class EditorApp:
         ttk.Label(toolbar, text="Show").pack(side="left")
         for name, var in self.overlays.items():
             ttk.Checkbutton(toolbar, text=name, variable=var).pack(side="left", padx=(4, 0))
+        ttk.Checkbutton(toolbar, text="Cores", variable=self.show_cores, command=self._set_cores_view).pack(
+            side="left", padx=(4, 0))
 
         brush_row = ttk.Frame(self.body)
         self._brush_boxes = {}
@@ -190,9 +194,11 @@ class EditorApp:
         panes.pack(fill="both", expand=True)
         self.view = MapView(panes, self.world, scale=self.scale, on_press=self._press, on_drag=self._drag,
                             on_release=self._release, on_hover=self._hover, on_right_click=self._right_click)
-        self.view.focus_country = self.brush_country.get()
+        self.view.show_cores = self.show_cores.get()
         self._set_overlays()
         self._tool_changed()
+        if self.view.show_cores:
+            self.view.refresh_colors()
         for key, dx, dy in (("Left", -1, 0), ("Right", 1, 0), ("Up", 0, -1), ("Down", 0, 1)):
             step = PAN_STEP * self.scale
             self.view.bind(f"<{key}>", lambda e, dx=dx, dy=dy, step=step: self.view.pan_by(dx * step, dy * step))
@@ -338,10 +344,11 @@ class EditorApp:
 
     def _brush_country_changed(self):
         if self.body is not None:
-            self.view.focus_country = self.brush_country.get()
-            if self.view.mode == "Cores":
-                self.view.refresh_colors()
             self.country_panel.load_form()
+
+    def _set_cores_view(self):
+        self.view.show_cores = self.show_cores.get()
+        self.view.refresh_colors()
 
     def _update_unit_brush_fields(self):
         if self.body is not None and "unit" in self._brush_boxes:
