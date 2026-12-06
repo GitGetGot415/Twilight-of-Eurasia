@@ -33,8 +33,7 @@ def process_day(context):
         _produce(country, industry, products)
         queue = country.get("deployments", ())
         for item in tuple(queue):
-            site = world.id_to_province.get(item["province"], {})
-            if site.get("owner") != name or item["unit"] not in library:
+            if item["unit"] not in library:
                 queue.remove(item)
                 production_actions.refund_deployment(country, item)
         running[name] = country
@@ -103,12 +102,10 @@ def _produce(country, industry, products):
 
 
 def _deploy(context, country_id, country, counters, library, templates, models):
-    """Fill draft shortages in queue order and deploy divisions that finish training."""
-    world = world_for(context)
+    """Train units in queue order and deploy ready units with an available area."""
     queue = country.get("deployments", ())
     stockpile = country.setdefault("stockpile", {})
-    for item in tuple(queue):
-        province = world.id_to_province[item["province"]]
+    for item in queue:
         stats = library[item["unit"]]
         days = max(1, stats.get("training_days", 1))
         requirements = templates.get(item["unit"])
@@ -125,17 +122,8 @@ def _deploy(context, country_id, country, counters, library, templates, models):
             if required_manpower:
                 readiness = min(readiness, item["manpower"] / required_manpower)
         item["training"] = min(days * readiness, item["training"] + 1)
-        if item["training"] < days - 1e-8 or queries.is_province_in_active_combat(context, province):
-            continue
-        queue.remove(item)
-        if not counters:
-            counters.append(queries.build_active_unit_counters(world.map_data, context=context))
-        unit = queries.create_unit_dict(item["unit"], country_id, library, world.nation_data)
-        if requirements:
-            unit["equipment"] = item["equipment"]
-        unit["custom_name"] = queries.generate_unit_custom_name(unit, counters[0], context=context)
-        province.setdefault("units", []).append(unit)
-        _feedback(context, country_id, f"DEPLOYED: {queries.get_unit_display_name(item['unit'], context=context)}")
+    if queue:
+        production_actions.deploy_ready_units(context, country_id, queue, counters)
 
 
 def _reinforce(context, library, models):

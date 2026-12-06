@@ -6,12 +6,14 @@ from data.queries import equipment
 from map_logic.actions import production_actions
 from screens.game.industry_panel import CountryIndustryPanel
 from ui.camera import camera_handler
+from ui.dialogs import pickers
 from ui.information import tooltip
 from ui.navigation.map_placement import MapPlacement
+from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
+from ui.widgets import ui_elements
 from ui.widgets.scroll_panes import ScrollPanes
 from ui.widgets.text_utils import fit_text
-from ui.widgets.ui_elements import Button
 
 
 class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
@@ -20,105 +22,239 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
     PANEL_WIDTH = 580
     PANEL_TITLE = "Recruit & Deploy"
 
-    ROW_HEIGHT = 46
-    TOP = CountryIndustryPanel.CONTENT_TOP + 58
-    QUEUE = pygame.Rect(10, TOP, 320, c.SCREEN_HEIGHT - TOP - 10)
-    TEMPLATES = pygame.Rect(340, TOP, 230, QUEUE.height)
-    regions = {"queue": QUEUE, "templates": TEMPLATES}
+    GROUP_HEIGHT = 60
+    UNIT_HEIGHT = 34
+    TEMPLATE_HEIGHT = 50
+    SECTION_HEIGHT = 25
+    SUPPLY_COLOR = (138, 162, 102)
+    TRAINING_COLOR = (103, 156, 173)
 
     def reset_panel(self):
         super().reset_panel()
+        top = self.CONTENT_TOP + (58 if self.spectating else 24)
+        height = c.SCREEN_HEIGHT - top - 10
+        self.regions = {"queue": pygame.Rect(10, top, 338, height),
+                        "templates": pygame.Rect(358, top, 212, height)}
         for name in self.regions:
-            self.pane(name).value = 0
-            self.pane(name).cancel()
+            scroll = self.pane(name)
+            scroll.value = 0
+            scroll.cancel()
+        self.collapsed_groups = set()
+        self.reveal_group = None
         self.placement_item = None
         self.placement_press = None
         self.unit_library = queries.get_unit_library(self.map_screen)
 
     def refresh_ui(self):
         self.elements = [self.make_close_button()]
-        self.queue_rows = []
-        self.template_rows = []
+        self.cards = {name: [] for name in self.regions}
+        self.decorations = {name: [] for name in self.regions}
+        self.tooltips = {name: [] for name in self.regions}
+        self.meters = []
         if self.spectating:
-            self.elements.append(self.country_button(self.TEMPLATES.x, self.CONTENT_TOP))
+            self.elements.append(self.country_button(self.regions["templates"].x, self.CONTENT_TOP))
         if self.country_id is None:
             return
 
         country = self.country_data()
-        _products, self.requirements = equipment.catalog(self.unit_library)
+        _, self.requirements = equipment.catalog(self.unit_library)
+        research = country.get("research", {})
         presets = {}
-        for unit in self.unit_library:
-            if not queries.is_unit_unlocked(unit, country.get("research", {}), self.unit_library,
-                                            context=self.map_screen):
+        for unit in self.requirements:
+            if not queries.is_unit_unlocked(unit, research, self.unit_library, context=self.map_screen):
                 continue
-            if unit in self.requirements:
-                meta = queries.get_unit_metadata(unit, self.unit_library)
-                family, tier = meta["family"], meta["tier_order"]
-                if family not in presets or tier > presets[family][0]:
-                    presets[family] = (tier, unit)
-        hulls = {unit: amount for unit, amount in country.get("stockpile", {}).items()
+            meta = queries.get_unit_metadata(unit, self.unit_library)
+            family, tier = meta["family"], meta["tier_order"]
+            if family not in presets or tier > presets[family][0]:
+                presets[family] = tier, unit
+        land = sorted(unit for _, unit in presets.values())
+        stockpile = country.get("stockpile", {})
+        ships = {unit: amount for unit, amount in stockpile.items()
                  if amount >= 1 and self.unit_library.get(unit, {}).get("naval_unit")}
-        land = {unit: None for _, unit in presets.values()}
-        options = land | hulls
-        if not self.can_edit() or self.placement_item not in options:
+        queue = country.get("deployments", [])
+        if self.placement_item and (not self.can_edit() or not any(
+                (item["unit"], item["province"]) == self.placement_item for item in queue)):
             self.placement_item = None
-        self._add_templates(options)
-        self._add_queue(country.get("deployments", []))
+        self._add_templates(land, ships, stockpile, country.get("manpower", 0))
+        armies = {army["id"]: army["name"] for army in country.get("armies", [])}
+        self._add_queue(queue, armies)
 
-    def _rows(self, name, count):
+    def _rows(self, name, heights, reveal=None):
         rect = self.regions[name]
         scroll = self.pane(name)
         scroll.content_rect = rect
-        scroll.limit = min(0, rect.height - count * self.ROW_HEIGHT)
-        scroll.value = max(scroll.limit, min(scroll.value, 0))
-        return self.pane_rows(name, count, rect.top, rect.height)
+        scroll.guard = lambda: rect.collidepoint(pygame.mouse.get_pos())
+        scroll.limit = min(0, rect.height - sum(heights))
+        if reveal is not None:
+            top = sum(heights[:reveal])
+            scroll.value = min(-top, max(scroll.value, rect.height - top - heights[reveal]))
+        scroll.scroll_by(0)
+        y = rect.top + scroll.value
+        for index, height in enumerate(heights):
+            if y >= rect.bottom:
+                break
+            if y + height > rect.top:
+                yield index, pygame.Rect(rect.x + 3, y + 1, rect.width - 18, height - 3)
+            y += height
 
-    def _add_templates(self, options):
-        width = self.TEMPLATES.width - 20
-        font = fonts.get("small")
-        units = sorted(options)
-        for index, y in self._rows("templates", len(units)):
+    def _button(self, pane, rect, label, callback, *, enabled=True, selected=False, danger=False):
+        font = fonts.get("tiny")
+        button = ui_elements.HudButton(rect.x, rect.y, rect.size, fit_text(label, font, rect.width - 8),
+                                       callback, font_preset="tiny", danger=danger)
+        button.disabled = not enabled
+        button.is_selected = selected
+        return self.add_pane_row(pane, button)
+
+    def _label(self, pane, text, width, *, font="small", color=c.UI_TEXT_BRIGHT, **anchor):
+        font = fonts.get(font)
+        image = font.render(fit_text(text, font, width), True, color)
+        self.decorations[pane].append((image, image.get_rect(**anchor)))
+
+    def _unit_art(self, pane, unit, center, size):
+        name = queries.get_unit_icon_name(unit, self.unit_library, context=self.map_screen)
+        self._icon(pane, name, center, size)
+
+    def _icon(self, pane, name, center, size):
+        icon = symbol_loader.get_symbol(name, 1, country=self.country_id, fit_size=size)
+        if icon is not None:
+            self.decorations[pane].append((icon, icon.get_rect(center=center)))
+
+    def _add_templates(self, land, ships, stockpile, manpower):
+        units = land + ([None] + sorted(ships) if ships else [])
+        heights = [self.TEMPLATE_HEIGHT if unit else self.SECTION_HEIGHT for unit in units]
+        counts = equipment.quantities(stockpile)
+        for index, rect in self._rows("templates", heights):
             unit = units[index]
-            count = f" ×{int(options[unit])}" if options[unit] is not None else ""
+            if unit is None:
+                self._label("templates", "Ships", rect.width, midleft=(rect.x + 4, rect.centery))
+                continue
+            self.cards["templates"].append(rect)
             name = queries.get_unit_display_name(unit, self.unit_library)
-            label = fit_text(name, font, width - font.size(count)[0] - 12) + count
-            button = Button(self.TEMPLATES.x + 4, y + 5, (width, 34), "green", label,
-                            lambda unit=unit: self.select_unit(unit), font_preset="small")
-            button.disabled = not self.can_edit()
-            button.is_selected = unit == self.placement_item
-            self.add_pane_row("templates", button)
-            self.template_rows.append((button.rect, unit))
+            self._unit_art("templates", unit, (rect.x + 24, rect.centery), (40, 35))
+            self._label("templates", name, rect.width - 56, midleft=(rect.x + 50, rect.y + 12))
+            hulls = ships.get(unit)
+            action = "Train" if hulls is None else "Crew"
+            self._button("templates", pygame.Rect(rect.x + 49, rect.y + 23, 67, 21), action,
+                         lambda unit=unit: self.add_to_queue(unit), enabled=self.can_edit())
+            stats = self.unit_library[unit]
+            lines = [name]
+            if hulls is not None:
+                self._label("templates", f"×{int(hulls)}", 64, font="tiny", color=c.HUD_ACCENT_COLOR,
+                            midright=(rect.right - 6, rect.y + 33))
+                lines.append(f"Hulls {int(hulls)}")
+            lines.extend(f"{slot} {counts[slot]:.0f}/{needed}"
+                         for slot, (_, needed) in self.requirements.get(unit, {}).items())
+            lines.append(f"MP {manpower:.0f}/{stats.get('cost_manpower', 0)}")
+            lines.append(f"{max(1, stats.get('training_days', 1))}d")
+            self.tooltips["templates"].append((rect, lines))
 
-    def _add_queue(self, queue):
-        world = self.map_screen.world
-        font = fonts.get("small")
-        for index, y in self._rows("queue", len(queue)):
-            item = queue[index]
-            province = world.id_to_province.get(item["province"])
-            location = (province or {}).get("state") or f"Province #{item['province']}"
-            stats = self.unit_library.get(item["unit"], {})
-            days = max(1, stats.get("training_days", 1))
-            counts = equipment.quantities(item["equipment"])
-            needed = [(slot, counts[slot], required)
-                      for slot, (_, required) in self.requirements.get(item["unit"], {}).items()]
-            needed.append(("MP", item["manpower"], stats.get("cost_manpower", 0)))
-            shortage = min(((slot, have, total) for slot, have, total in needed if total - have > 1e-8),
-                           key=lambda item: item[1] / item[2], default=None)
-            timing = f"{item['training']:.1f}/{days}d"
-            detail = timing + (f" · {shortage[0]} {shortage[1]:.0f}/{shortage[2]}" if shortage else f" · {location}")
-            detail = fit_text(detail, fonts.get("tiny"), self.QUEUE.width - 60)
-            self.queue_rows.append((y, detail))
+    def _add_queue(self, queue, armies):
+        groups = {}
+        for item in queue:
+            key = item["unit"], item["province"]
+            groups.setdefault(key, []).append(item)
+        self.collapsed_groups.intersection_update(groups)
+        rows = []
+        reveal = None
+        for key, items in groups.items():
+            if key == self.reveal_group:
+                reveal = len(rows)
+            rows.append((key, None))
+            if key not in self.collapsed_groups:
+                rows.extend((key, item) for item in items)
+        self.reveal_group = None
 
-            width = self.QUEUE.width - 62
-            name = queries.get_unit_display_name(item["unit"], self.unit_library)
-            locate = Button(self.QUEUE.x + 4, y + 2, (width, 24), "grey", fit_text(name, font, width - 12),
-                            lambda province=province: self.focus_province(province), font_preset="small")
-            locate.disabled = province is None
-            self.add_pane_row("queue", locate)
-            cancel = Button(self.QUEUE.right - 48, y + 7, (28, 28), "red", "X",
-                            lambda item=item: self.cancel_deployment(item), font_preset="normal")
-            cancel.disabled = not self.can_edit()
-            self.add_pane_row("queue", cancel)
+        heights = [self.GROUP_HEIGHT if item is None else self.UNIT_HEIGHT for _, item in rows]
+        for index, rect in self._rows("queue", heights, reveal):
+            key, item = rows[index]
+            province = self.map_screen.world.id_to_province.get(key[1])
+            if item is None:
+                army_name = armies.get(queries.deployment_group_army(groups[key]))
+                self._add_group(rect, key, len(groups[key]), province, army_name)
+            else:
+                self._add_trainee(rect, item, province)
+
+    def _add_group(self, rect, key, count, province, army_name):
+        unit, province_id = key
+        self.cards["queue"].append(rect)
+        expanded = key not in self.collapsed_groups
+        self._button("queue", pygame.Rect(rect.x + 5, rect.y + 4, 24, 23), "▾" if expanded else "▸",
+                     lambda: self.toggle_group(key))
+        self._unit_art("queue", unit, (rect.x + 49, rect.y + 15), (34, 24))
+        name = queries.get_unit_display_name(unit, self.unit_library)
+        count_text = f"×{count}"
+        count_width = fonts.get("small").size(count_text)[0]
+        self._label("queue", name, rect.width - 82 - count_width, midleft=(rect.x + 70, rect.y + 15))
+        self._label("queue", count_text, count_width, color=c.HUD_ACCENT_COLOR,
+                    midright=(rect.right - 7, rect.y + 15))
+        location = (province or {}).get("state", "Set area")
+        picking = self.placement_item == key
+        area_width = rect.width - (176 if province_id is not None else 152)
+        location_button = self._button("queue", pygame.Rect(rect.x + 5, rect.y + 30, area_width, 22),
+                                       "Choose on map" if picking else location,
+                                       lambda: self.pick_area(key, province),
+                                       enabled=self.can_edit() or province is not None, selected=picking)
+        if province_id is not None:
+            clear = self._button("queue", pygame.Rect(location_button.rect.right + 3, rect.y + 30, 21, 22),
+                                 "×", lambda: self.change_group_site(key, None),
+                                 enabled=self.can_edit())
+            self.tooltips["queue"].append((clear.rect, ("Clear deployment area",)))
+        army_button = self._button("queue", pygame.Rect(rect.right - 141, rect.y + 30, 103, 22),
+                                   f"→ {army_name}" if army_name else "→",
+                                   lambda: self.pick_army(key), enabled=self.can_edit())
+        add_button = self._button("queue", pygame.Rect(rect.right - 33, rect.y + 30, 28, 22), "+",
+                                  lambda: self.add_group_unit(key, province),
+                                  enabled=self.can_edit() and (province_id is None or province is not None))
+        self.tooltips["queue"].extend(((location_button.rect, ("Choose a state on the map" if picking else location,)),
+                                       (army_button.rect, (army_name or "Assign on deployment",)),
+                                       (add_button.rect, ("Add unit",))))
+
+    def _add_trainee(self, rect, item, province):
+        unit = item["unit"]
+        stats = self.unit_library.get(unit, {})
+        required = self.requirements.get(unit, {})
+        counts = equipment.quantities(item["equipment"])
+        needs = [(slot, counts[slot], amount) for slot, (_, amount) in required.items() if amount > 0]
+        naval = stats.get("naval_unit")
+        if naval:
+            needs.append(("Hull", item["equipment"].get(unit, 0), 1))
+        manpower = stats.get("cost_manpower", 0)
+        if manpower and (required or naval):
+            needs.append(("MP", item["manpower"], manpower))
+        needs.sort(key=lambda need: need[1] / need[2])
+        supply = needs[0][1] / needs[0][2] if needs else 1.0
+        days = max(1, stats.get("training_days", 1))
+        training = item["training"]
+        timing = f"{training:.1f}/{days}d"
+        ready = training >= days - 1e-8
+        blocked = (ready and province is not None
+                   and queries.is_province_in_active_combat(self.map_screen, province))
+
+        x, y = rect.x + 19, rect.centery
+        supply_rect = pygame.Rect(x + 19, y - 6, 78, 12)
+        training_rect = pygame.Rect(x + 120, y - 6, 78, 12)
+        self._icon("queue", "Stack", (x + 8, y), (14, 14))
+        self._icon("queue", "Training", (x + 109, y), (14, 14))
+        self.meters.extend(((supply_rect, supply, self.SUPPLY_COLOR),
+                            (training_rect, training / days, self.TRAINING_COLOR)))
+        status = "Combat" if blocked else "Ready" if ready else timing
+        self._label("queue", status, 65, font="tiny",
+                    color=c.HUD_ACCENT_COLOR if ready else c.UI_TEXT_LIGHT,
+                    midleft=(training_rect.right + 5, y))
+        self._button("queue", pygame.Rect(rect.right - 29, y - 11, 24, 22), "×",
+                     lambda: self.cancel_deployment(item), enabled=self.can_edit(), danger=True)
+        supply_lines = [f"{slot} {have:.0f}/{total}" for slot, have, total in needs] or ["Supply 100%"]
+        training_lines = [f"Training {timing}"]
+        if blocked:
+            training_lines.append("Waiting for combat to end")
+        elif ready and province is None:
+            training_lines.append("Waiting for a deployment area")
+        self.tooltips["queue"].extend(((supply_rect.inflate(34, 6).move(-8, 0), supply_lines),
+                                       (training_rect.inflate(30, 6).move(-6, 0), training_lines)))
+
+    def toggle_group(self, key):
+        self.collapsed_groups ^= {key}
+        self.refresh_ui()
 
     def focus_province(self, province):
         map_screen = self.map_screen
@@ -126,10 +262,56 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             map_screen.camera, province["center"], c.SCREEN_WIDTH, c.SCREEN_HEIGHT,
             map_screen.total_ui_h, x_offset=self.PANEL_WIDTH // 2)
 
-    def select_unit(self, unit):
-        self.placement_item = None if self.placement_item == unit else unit
+    def pick_army(self, key):
+        unit, province_id = key
+        armies = queries.get_deployment_armies(self.map_screen, self.country_id, unit)
+        options = [("Unassigned", c.UNASSIGNED_ARMY_ID)] + [(army["name"], army["id"]) for army in armies]
+        group = (item for item in self.country_data().get("deployments", [])
+                 if (item["unit"], item["province"]) == key)
+        destination = queries.deployment_group_army(group)
+        if destination not in {army["id"] for army in armies}:
+            destination = c.UNASSIGNED_ARMY_ID
+
+        def assign(army_id):
+            target = None if army_id == c.UNASSIGNED_ARMY_ID else army_id
+            self.apply_industry_action(production_actions.set_deployment_army, unit, province_id, target)
+
+        title = "Fleet" if self.unit_library.get(unit, {}).get("naval_unit") else "Army"
+        pickers.open_listbox_selector(self, title, "", options, assign, selected_value=destination)
+
+    def add_group_unit(self, key, province):
+        unit, province_id = key
+        if province is not None:
+            site = queries.get_deployment_site(self.map_screen, self.country_id, province, unit)
+            if site is not None and site["id"] != province_id:
+                self.map_screen.show_feedback("Choose the new deployment site on the map.")
+                return
+        self.add_to_queue(unit, province)
+
+    def add_to_queue(self, unit, province=None):
+        self.reveal_group = unit, province["id"] if province is not None else None
+        if not self.apply_industry_action(production_actions.queue_deployment, province, unit):
+            self.reveal_group = None
+
+    def pick_area(self, key, province):
+        if self.placement_item != key and province is not None:
+            self.focus_province(province)
+        if not self.can_edit():
+            return
+        self.placement_item = None if self.placement_item == key else key
         self.placement_press = None
         self.refresh_ui()
+
+    def change_group_site(self, key, site):
+        unit, old_id = key
+        picking = self.placement_item == key
+        if picking:
+            self.placement_item = None
+        self.reveal_group = unit, site["id"] if site is not None else None
+        if not self.apply_industry_action(production_actions.set_deployment_site, unit, old_id, site):
+            if picking:
+                self.placement_item = key
+            self.reveal_group = None
 
     def cancel_deployment(self, item):
         queue = self.country_data().get("deployments", [])
@@ -138,25 +320,20 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             self.apply_industry_action(production_actions.cancel_deployment, index, feedback="Cancelled & Refunded")
 
     def target_at(self, position):
-        """(province, error, where a click there trains the unit)."""
         province = queries.get_clicked_province(position, self.map_screen)
         if province is None:
-            return None, "Choose a land province.", ""
-        error = queries.deployment_error(self.map_screen, self.country_id, province, self.placement_item)
+            return None, "Choose a land province."
+        site, error = queries.deployment_target(self.map_screen, self.country_id, province, self.placement_item[0])
         if error:
-            return province, error, ""
-        site = queries.get_deployment_site(self.map_screen, self.country_id, province, self.placement_item)
-        where = site["state"] if queries.get_victory_points(site) else f"the coast of {site['state']}"
-        return province, "", f"Queue training in {where}"
+            return None, error
+        return site, f"Set area · {site['state']}"
 
     def place_at(self, position):
-        province, error, _text = self.target_at(position)
-        if error:
-            self.map_screen.show_feedback(error)
+        site, label = self.target_at(position)
+        if site is None:
+            self.map_screen.show_feedback(label)
             return
-        name = queries.get_unit_display_name(self.placement_item, self.unit_library)
-        self.apply_industry_action(production_actions.queue_deployment, province, self.placement_item,
-                                   feedback=f"Training: {name}")
+        self.change_group_site(self.placement_item, site)
 
     def handle_events(self, events):
         if self.live_content_busy:
@@ -173,52 +350,42 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         if self.country_id is None:
             return
         font = fonts.get("small")
-        hint = "Choose a unit, then click a state to deploy it in."
-        if self.placement_item:
-            name = queries.get_unit_display_name(self.placement_item, self.unit_library)
-            hint = f"Click a state to deploy {name} at its city."
-        hint_width = (self.TEMPLATES.x if self.spectating else self.PANEL_WIDTH) - 20
-        surface.blit(font.render(fit_text(hint, font, hint_width), True, c.UI_TEXT_LIGHT), (10, self.CONTENT_TOP + 7))
+        for name, title in (("queue", "Training"), ("templates", "Templates")):
+            rect = self.regions[name]
+            surface.blit(font.render(title, True, c.UI_TEXT_BRIGHT), (rect.x + 4, rect.y - 20))
+            surface.fill(c.HUD_INSET_COLOR, rect)
 
-        for label, rect in (("Training", self.QUEUE), ("Units", self.TEMPLATES)):
-            surface.blit(font.render(label, True, c.UI_TEXT_BRIGHT), (rect.x + 4, rect.y - 20))
-            pygame.draw.rect(surface, c.HUD_PANEL_BG, rect)
+    def _draw_pane(self, surface, name):
+        for rect in self.cards[name]:
+            ui_elements.draw_hud_frame(surface, rect)
+        surface.blits(self.decorations[name], doreturn=False)
+        if name == "queue":
+            for rect, ratio, color in self.meters:
+                ui_elements.draw_progress_bar(surface, rect, ratio, color, border_color=c.HUD_PANEL_BORDER)
 
     def draw_elements(self, surface):
-        self.draw_panes(surface, foregrounds={"queue": self.draw_queue_details})
+        self.draw_panes(surface, backdrops={name: lambda dest, pane=name: self._draw_pane(dest, pane)
+                                           for name in self.regions})
         if self.country_id is not None:
             for name, rect in self.regions.items():
                 self.draw_pane_scrollbar(surface, name, rect.right - 12, rect.top, rect.height, width=10)
 
-    def draw_queue_details(self, surface):
-        font = fonts.get("tiny")
-        for y, detail in self.queue_rows:
-            surface.blit(font.render(detail, True, c.UI_TEXT_LIGHT), (self.QUEUE.x + 8, y + 28))
-            pygame.draw.line(surface, c.HUD_PANEL_BORDER, (self.QUEUE.x, y + self.ROW_HEIGHT - 1),
-                             (self.QUEUE.right - 1, y + self.ROW_HEIGHT - 1))
-
     def draw(self, surface):
         super().draw(surface)
-        if self.live_content_busy:
+        if self.live_content_busy or self.map_screen.session.thread_error or self.country_id is None:
             return
         position = pygame.mouse.get_pos()
-        if self.placement_item and pygame.mouse.get_focused() and self.over_map(position):
-            _, error, text = self.target_at(position)
-            label = fonts.get("small").render(error or text, True, c.UI_TEXT_BRIGHT)
-            tooltip.draw_text_tooltip(surface, (label,), position)
-        elif self.TEMPLATES.collidepoint(position):
-            unit = next((unit for rect, unit in self.template_rows if rect.collidepoint(position)), None)
-            if unit:
-                self._draw_template_tooltip(surface, unit, position)
-
-    def _draw_template_tooltip(self, surface, unit, position):
-        stats = self.unit_library[unit]
-        country = self.country_data()
-        counts = equipment.quantities(country.get("stockpile", {}))
-        lines = [queries.get_unit_display_name(unit, self.unit_library)]
-        lines += [f"{slot} {counts[slot]:.0f}/{needed}"
-                  for slot, (_, needed) in self.requirements.get(unit, {}).items()]
-        lines += [f"MP {country.get('manpower', 0):.0f}/{stats.get('cost_manpower', 0)}"
-                  f" · {stats.get('training_days', 1)}d"]
-        font = fonts.get("tiny")
-        tooltip.draw_text_tooltip(surface, [font.render(line, True, c.UI_TEXT_LIGHT) for line in lines], position)
+        if not pygame.mouse.get_focused():
+            return
+        lines = ()
+        if self.placement_item and self.over_map(position):
+            _, label = self.target_at(position)
+            lines = (label,)
+        else:
+            for pane, rect in self.regions.items():
+                if rect.collidepoint(position):
+                    lines = next((lines for area, lines in self.tooltips[pane] if area.collidepoint(position)), ())
+                    break
+        if lines:
+            font = fonts.get("tiny")
+            tooltip.draw_text_tooltip(surface, [font.render(line, True, c.UI_TEXT_LIGHT) for line in lines], position)

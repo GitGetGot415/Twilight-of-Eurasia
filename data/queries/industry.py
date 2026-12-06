@@ -9,11 +9,11 @@ A country keeps four lists in its nation data:
     "production"    lines: {"product", "factories", "efficiency", "progress"}
     "stockpile"     available models and hulls: {product: amount}
     "deployments"   units in training: {"unit", "province", "training", "manpower", "equipment"}
+                    province is None until an area is chosen, and "army_id" is optional
 map_logic/system32/industry_processor.py runs them each day.
 """
 
 import data.constants as c
-from data.queries.combat_state import is_province_in_active_combat
 from data.queries.content import get_building_library, get_unit_library
 from data.queries.economy import has_core
 from data.queries.geometry import is_water_province
@@ -139,6 +139,23 @@ def construction_error(context, country_id, province, building):
     return ""
 
 
+def get_deployment_armies(context, country_id, unit_type):
+    """Existing armies or fleets that can receive this type of unit."""
+    world = world_for(context)
+    armies = queries.get_armies(country_id, world.nation_data, world.map_data)
+    if not armies:
+        return []
+    domain = queries.unit_group_domain({"type": unit_type}, context=context)
+    domains = queries.army_unit_domains(country_id, world.map_data, context=context)
+    return [army for army in armies if queries.army_roster_domains(army, domains) == {domain}]
+
+
+def deployment_group_army(items):
+    """The army shared by all members of a training group, if any."""
+    assignments = {item.get("army_id") for item in items}
+    return assignments.pop() if len(assignments) == 1 else None
+
+
 def get_deployment_site(context, country_id, province, unit_type):
     """Where a unit deployed in this province's state appears: the state's city.
 
@@ -154,8 +171,8 @@ def get_deployment_site(context, country_id, province, unit_type):
     return min(coast, key=lambda other: other["id"], default=None)
 
 
-def deployment_error(context, country_id, province, unit_type):
-    """Why this country cannot deploy this unit in this province's state, or ""."""
+def recruitment_error(context, country_id, unit_type):
+    """Why this country cannot prepare this unit, or an empty string."""
     world = world_for(context)
     country = world.nation_data.get(country_id, {})
     library = get_unit_library(context)
@@ -163,23 +180,28 @@ def deployment_error(context, country_id, province, unit_type):
     if stats is None or (not stats.get("naval_unit") and not queries.is_unit_unlocked(
             unit_type, country.get("research", {}), library, context=context)):
         return "That unit is unavailable."
-    if is_water_province(province):
-        return "Units deploy on land."
-    city = get_state_city(context, province.get("state"))
-    if city is None:
-        return "This province is in no state with a city."
-    if city.get("owner") != country_id:
-        return f"Units deploy in states whose city you hold, not {city['state']}."
-    if not has_core(country_id, city):
-        return f"Must core {city['state']} before deploying!"
-    site = get_deployment_site(context, country_id, province, unit_type)
-    if site is None:
-        return "Naval units need a coastal province of yours in this state."
-    if is_province_in_active_combat(context, site):
-        return "Units cannot deploy into a battle."
     if stats.get("naval_unit"):
         if country.get("stockpile", {}).get(unit_type, 0) < 1:
             return "No hull available."
         if country.get("manpower", 0) < stats.get("cost_manpower", 0):
             return "Not enough manpower."
     return ""
+
+
+def deployment_target(context, country_id, province, unit_type):
+    """Return the spawn province and any error when selecting a deployment area."""
+    if unit_type not in get_unit_library(context):
+        return None, "That unit is unavailable."
+    if is_water_province(province):
+        return None, "Units deploy on land."
+    city = get_state_city(context, province.get("state"))
+    if city is None:
+        return None, "This province is in no state with a city."
+    if city.get("owner") != country_id:
+        return None, f"You must hold the city in {city['state']}."
+    if not has_core(country_id, city):
+        return None, f"Must core {city['state']} before deploying!"
+    site = get_deployment_site(context, country_id, province, unit_type)
+    if site is None:
+        return None, "Naval units need a coastal province of yours in this state."
+    return site, ""

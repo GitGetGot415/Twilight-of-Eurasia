@@ -43,7 +43,8 @@ class _UnitRenderIndex:
         deploying = {}
         for country in world.nation_data.values():
             for item in country.get("deployments", ()):
-                deploying.setdefault(item["province"], []).append(item["unit"])
+                if item["province"] is not None:
+                    deploying.setdefault(item["province"], []).append(item["unit"])
         occupied = []
         records = []
         centers = []

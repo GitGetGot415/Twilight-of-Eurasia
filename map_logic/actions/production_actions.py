@@ -92,20 +92,110 @@ def remove_production_line(context, country_id, index, *, authority="player"):
 # --- Deployment ---
 
 def queue_deployment(context, country_id, province, unit_type, *, authority="player"):
-    """Queue a division at its training site, or reserve a finished ship and its crew."""
+    """Start training a unit with an optional deployment area."""
     country = _country(context, country_id, authority)
-    if error := queries.deployment_error(context, country_id, province, unit_type):
+    if error := queries.recruitment_error(context, country_id, unit_type):
         raise ValueError(error)
-    province = queries.get_deployment_site(context, country_id, province, unit_type)
+    province_id = None
+    if province is not None:
+        site, error = queries.deployment_target(context, country_id, province, unit_type)
+        if error:
+            raise ValueError(error)
+        province_id = site["id"]
     stats = queries.get_unit_library(context)[unit_type]
-    item = {"unit": unit_type, "province": province["id"], "training": 0, "manpower": 0, "equipment": {}}
+    item = {"unit": unit_type, "province": province_id, "training": 0, "manpower": 0, "equipment": {}}
+    queue = country.setdefault("deployments", [])
+    group = (queued for queued in queue if queued["unit"] == unit_type and queued["province"] == province_id)
+    if army_id := queries.deployment_group_army(group):
+        item["army_id"] = army_id
     if stats.get("naval_unit"):
         country["stockpile"][unit_type] -= 1
         item["equipment"][unit_type] = 1
         item["manpower"] = stats.get("cost_manpower", 0)
         if item["manpower"]:
             country["manpower"] -= item["manpower"]
-    country.setdefault("deployments", []).append(item)
+    queue.append(item)
+
+
+def _deployment_group(country, unit_type, province_id):
+    group = [item for item in country.get("deployments", [])
+             if item["unit"] == unit_type and item["province"] == province_id]
+    if not group:
+        raise ValueError("That training group no longer exists.")
+    return group
+
+
+def set_deployment_site(context, country_id, unit_type, province_id, province, *, authority="player"):
+    """Change the group's deployment area and release any units that are ready."""
+    country = _country(context, country_id, authority)
+    group = _deployment_group(country, unit_type, province_id)
+    new_id = None
+    if province is not None:
+        site, error = queries.deployment_target(context, country_id, province, unit_type)
+        if error:
+            raise ValueError(error)
+        new_id = site["id"]
+    for item in group:
+        item["province"] = new_id
+    if new_id is not None:
+        deploy_ready_units(context, country_id, group, [])
+
+
+def set_deployment_army(context, country_id, unit_type, province_id, army_id, *, authority="player"):
+    """Set or clear the army or fleet for every queued unit in this group."""
+    country = _country(context, country_id, authority)
+    group = _deployment_group(country, unit_type, province_id)
+    if army_id is not None:
+        armies = queries.get_deployment_armies(context, country_id, unit_type)
+        if not any(army["id"] == army_id for army in armies):
+            raise ValueError("That army or fleet is unavailable.")
+    for item in group:
+        if army_id is None:
+            item.pop("army_id", None)
+        else:
+            item["army_id"] = army_id
+
+
+def deploy_ready_units(context, country_id, items, counters):
+    """Deploy trained units at a valid, safe site and leave the rest queued."""
+    world = world_for(context)
+    country = world.nation_data[country_id]
+    library = queries.get_unit_library(context)
+    _, requirements = equipment.catalog(library)
+    deployed = set()
+    arrivals = {}
+    for item in items:
+        if item["province"] is None:
+            continue
+        province = world.id_to_province.get(item["province"], {})
+        city = queries.get_state_city(context, province.get("state")) or {}
+        if (province.get("owner") != country_id or city.get("owner") != country_id
+                or not queries.has_core(country_id, city)):
+            item["province"] = None
+            continue
+        unit_type = item["unit"]
+        days = max(1, library[unit_type].get("training_days", 1))
+        if item["training"] < days - 1e-8 or queries.is_province_in_active_combat(context, province):
+            continue
+        if not counters:
+            counters.append(queries.build_active_unit_counters(world.map_data, context=context))
+        unit = queries.create_unit_dict(unit_type, country_id, library, world.nation_data)
+        if requirements.get(unit_type):
+            unit["equipment"] = item["equipment"]
+        unit["custom_name"] = queries.generate_unit_custom_name(unit, counters[0], context=context)
+        province.setdefault("units", []).append(unit)
+        deployed.add(id(item))
+        if army_id := item.get("army_id"):
+            arrivals.setdefault(army_id, []).append(unit["unit_id"])
+        if country_id == session_for(context).player_country:
+            context.show_feedback(f"DEPLOYED: {queries.get_unit_display_name(unit_type, context=context)}")
+
+    if deployed:
+        queue = country["deployments"]
+        queue[:] = [item for item in queue if id(item) not in deployed]
+    for army_id, unit_ids in arrivals.items():
+        queries.assign_units_to_army(country_id, army_id, unit_ids, world.nation_data, world.map_data,
+                                     context=context)
 
 
 def cancel_deployment(context, country_id, index, *, authority="player"):
