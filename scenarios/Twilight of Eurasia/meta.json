@@ -5806,6 +5806,30 @@
       "master": "Colombia",
       "puppet_type": "Autonomous",
       "military_attaches": []
+    },
+    "French Guiana": {
+      "name": "French Guiana",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 0,
+        "light_tank": 0,
+        "main_battle_tank": 0,
+        "destroyer": 0,
+        "submarine": 0
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "at_war_with": [],
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "pending_diplomacy": {},
+      "relations": {},
+      "adjective": "French Guiana",
+      "diplo_responses": {},
+      "color": [228, 199, 182],
+      "military_attaches": []
     }
   },
   "factions": {},
