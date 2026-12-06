@@ -247,10 +247,10 @@ class MapFolder:
             return []
         return [(p, "owner", country) for p in self.state_provinces(province.get("state"))]
 
-    def core_changes(self, province, country, add, *, whole_state=True):
+    def core_changes(self, province, country, add):
         if is_water(province) or country not in self.nations:
             return []
-        members = self.state_provinces(province.get("state")) if whole_state else (province,)
+        members = self.state_provinces(province.get("state"))
         if add:
             return [(p, "cores", p["cores"] + [country]) for p in members if country not in p["cores"]]
         return [(p, "cores", [core for core in p["cores"] if core != country])

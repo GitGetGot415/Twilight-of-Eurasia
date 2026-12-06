@@ -89,7 +89,7 @@ class ProvincePanel(ttk.Frame):
         ttk.Button(self, text="Set", width=5, command=self._set_state).grid(row=3, column=2, padx=(4, 0))
         ttk.Button(self, text="Set", width=5, command=self._set_city).grid(row=4, column=2, padx=(4, 0))
 
-        self.cores = self._section(5, "Province cores", (), (
+        self.cores = self._section(5, "State cores", (), (
             ("Add", self._add_core), ("Remove", self._remove_core)))
         self.buildings = self._section(7, "Buildings", world.building_names, (
             ("Add", self._add_building), ("Remove", self._remove_building)))
@@ -136,12 +136,12 @@ class ProvincePanel(ttk.Frame):
         land = province is not None and not is_water(province)
         members = self.app.world.state_provinces(province.get("state")) if land else []
         self.owner.configure(state="normal" if members else "disabled")
-        self.cores.choice.configure(values=countries, state="normal" if land else "disabled")
+        self.cores.choice.configure(values=countries, state="normal" if members else "disabled")
         if self.cores.choice.get() not in countries:
             self.cores.choice.set("")
         for button in self.cores.buttons:
-            button.configure(state="normal" if land else "disabled")
-        self._core_names = list(province["cores"]) if land else []
+            button.configure(state="normal" if members else "disabled")
+        self._core_names = list(dict.fromkeys(core for p in members for core in p["cores"])) if members else []
         if province is None:
             self.header.configure(text="No province selected")
             for widget in (self.owner, self.terrain):
@@ -210,12 +210,12 @@ class ProvincePanel(ttk.Frame):
 
     def _add_core(self):
         if self.province is not None:
-            self._edit(self.app.world.core_changes(self.province, self.cores.choice.get(), True, whole_state=False))
+            self._edit(self.app.world.core_changes(self.province, self.cores.choice.get(), True))
 
     def _remove_core(self):
         index = _selected_index(self.cores)
         if self.province is not None and index is not None:
-            self._edit(self.app.world.core_changes(self.province, self._core_names[index], False, whole_state=False))
+            self._edit(self.app.world.core_changes(self.province, self._core_names[index], False))
 
     def _add_building(self):
         if self.province is not None and self.buildings.choice.get():
