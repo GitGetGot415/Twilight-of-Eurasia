@@ -1126,7 +1126,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iceland"],
-    "state": "Selfoss"
+    "state": "Reykjav\u00edk"
   },
   "(68, 0, 0)": {
     "id": 68,
@@ -9942,7 +9942,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Denmark"],
-    "state": "Sor\u00f8"
+    "state": "Copenhagen"
   },
   "(54, 2, 0)": {
     "id": 566,
@@ -10572,12 +10572,12 @@
     "is_coastal": true,
     "center": [3254, 337],
     "neighbors": [549, 619, 627, 532, 313],
-    "owner": "Germany",
+    "owner": "Denmark",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Germany"],
-    "state": "Kiel"
+    "cores": ["Denmark"],
+    "state": "Vejle"
   },
   "(85, 2, 0)": {
     "id": 597,
@@ -13321,7 +13321,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Hamburg"
+    "state": "Hanover"
   },
   "(224, 2, 0)": {
     "id": 736,
@@ -14345,7 +14345,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Hanover"
+    "state": "Bielefeld"
   },
   "(10, 3, 0)": {
     "id": 778,
@@ -14978,7 +14978,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Emden"
+    "state": "M\u00fcnster"
   },
   "(47, 3, 0)": {
     "id": 815,
@@ -15392,7 +15392,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Emden"
+    "state": "M\u00fcnster"
   },
   "(66, 3, 0)": {
     "id": 834,
@@ -15405,7 +15405,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Berlin"
+    "state": "Cottbus"
   },
   "(67, 3, 0)": {
     "id": 835,
@@ -16157,7 +16157,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "M\u00fcnster"
+    "state": "Bielefeld",
+    "victory_points": 1
   },
   "(96, 3, 0)": {
     "id": 864,
@@ -16460,7 +16461,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "M\u00fcnster"
+    "state": "Bielefeld"
   },
   "(115, 3, 0)": {
     "id": 883,
@@ -17676,7 +17677,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "M\u00fcnster"
+    "state": "Bielefeld"
   },
   "(175, 3, 0)": {
     "id": 943,
@@ -19577,7 +19578,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "N\u00fcrnberg"
+    "state": "W\u00fcrzburg"
   },
   "(252, 3, 0)": {
     "id": 1020,
@@ -20088,7 +20089,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "N\u00fcrnberg"
+    "state": "Erfurt"
   },
   "(24, 4, 0)": {
     "id": 1048,
@@ -21062,7 +21063,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Charleville-M\u00e9zi\u00e8res"
+    "state": "Lille"
   },
   "(80, 4, 0)": {
     "id": 1104,
@@ -21093,7 +21094,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Stuttgart"
+    "state": "W\u00fcrzburg"
   },
   "(81, 4, 0)": {
     "id": 1105,
@@ -21534,7 +21535,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Charleville-M\u00e9zi\u00e8res"
+    "state": "Reims"
   },
   "(100, 4, 0)": {
     "id": 1124,
@@ -21715,7 +21716,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "N\u00fcrnberg"
+    "state": "Regensburg"
   },
   "(111, 4, 0)": {
     "id": 1135,
@@ -21882,7 +21883,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Stuttgart"
+    "state": "W\u00fcrzburg",
+    "victory_points": 1
   },
   "(121, 4, 0)": {
     "id": 1145,
@@ -22193,7 +22195,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Reims"
+    "state": "Paris"
   },
   "(139, 4, 0)": {
     "id": 1163,
@@ -22388,8 +22390,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Charleville-M\u00e9zi\u00e8res",
-    "victory_points": 1
+    "state": "Reims"
   },
   "(147, 4, 0)": {
     "id": 1171,
@@ -23818,7 +23819,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Reims"
+    "state": "Troyes"
   },
   "(218, 4, 0)": {
     "id": 1242,
@@ -25792,7 +25793,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Reims"
+    "state": "Troyes",
+    "victory_points": 1
   },
   "(62, 5, 0)": {
     "id": 1342,
@@ -25840,7 +25842,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Reims"
+    "state": "Troyes"
   },
   "(63, 5, 0)": {
     "id": 1343,
@@ -25866,7 +25868,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Freiburg"
+    "state": "Stuttgart"
   },
   "(65, 5, 0)": {
     "id": 1345,
@@ -32287,7 +32289,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Milan"
+    "state": "Turin"
   },
   "(128, 6, 0)": {
     "id": 1664,
@@ -33975,7 +33977,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Venice"
+    "state": "Brescia"
   },
   "(213, 6, 0)": {
     "id": 1749,
@@ -35046,7 +35048,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Turin"
+    "state": "Genoa"
   },
   "(14, 7, 0)": {
     "id": 1806,
@@ -35874,7 +35876,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Venice"
+    "state": "Bologna"
   },
   "(49, 7, 0)": {
     "id": 1841,
@@ -36135,7 +36137,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Marseille"
+    "state": "Grenoble"
   },
   "(62, 7, 0)": {
     "id": 1854,
@@ -36554,7 +36556,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Turin"
+    "state": "Genoa",
+    "victory_points": 1
   },
   "(83, 7, 0)": {
     "id": 1875,
@@ -36962,7 +36965,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Turin"
+    "state": "Genoa"
   },
   "(106, 7, 0)": {
     "id": 1898,
@@ -36993,7 +36996,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Turin"
+    "state": "Bologna"
   },
   "(107, 7, 0)": {
     "id": 1899,
@@ -38482,7 +38485,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Grenoble"
+    "state": "Marseille"
   },
   "(180, 7, 0)": {
     "id": 1972,
@@ -38787,7 +38790,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Bologna"
+    "state": "Florence"
   },
   "(198, 7, 0)": {
     "id": 1990,
@@ -39071,7 +39074,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Florence"
+    "state": "Venice"
   },
   "(214, 7, 0)": {
     "id": 2006,
@@ -40333,7 +40336,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Florence"
+    "state": "Venice"
   },
   "(12, 8, 0)": {
     "id": 2060,
@@ -45085,7 +45088,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "L'Aquila"
+    "state": "Naples"
   },
   "(240, 8, 0)": {
     "id": 2288,
@@ -51355,7 +51358,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Bursa"
+    "state": "Eski\u015fehir"
   },
   "(38, 10, 0)": {
     "id": 2598,
@@ -52203,7 +52206,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Bursa"
+    "state": "Denizli"
   },
   "(85, 10, 0)": {
     "id": 2645,
@@ -52472,7 +52475,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Bursa"
+    "state": "Denizli"
   },
   "(96, 10, 0)": {
     "id": 2656,
@@ -53637,7 +53640,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Bursa"
+    "state": "Eski\u015fehir"
   },
   "(152, 10, 0)": {
     "id": 2712,
