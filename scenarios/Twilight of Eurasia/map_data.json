@@ -20937,7 +20937,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Saarbr\u00fccken"
+    "state": "Mannheim"
   },
   "(72, 4, 0)": {
     "id": 1096,
@@ -23036,7 +23036,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3214, 438],
-    "neighbors": [1124, 1263, 1202, 1116, 1213, 1279],
+    "neighbors": [1124, 1202, 1116, 1213, 1263, 1279],
     "owner": "Germany",
     "units": [],
     "orders": [],
@@ -23299,7 +23299,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3200, 439],
-    "neighbors": [1124, 1227, 1132, 1263, 1201, 1298],
+    "neighbors": [1124, 1227, 1132, 1201, 1298, 1263],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -24223,8 +24223,8 @@
     "id": 1263,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [3209, 446],
-    "neighbors": [1279, 1201, 1298, 1213, 1343],
+    "center": [3210, 447],
+    "neighbors": [1201, 1213, 1298, 1343, 1279],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -24332,7 +24332,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Uliastay"
+    "state": "Ulaangom"
   },
   "(245, 4, 0)": {
     "id": 1269,
@@ -24486,8 +24486,8 @@
     "id": 1279,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [3221, 449],
-    "neighbors": [1384, 1291, 1263, 1201, 1202, 1374, 1343],
+    "center": [3222, 450],
+    "neighbors": [1201, 1202, 1263, 1291, 1343, 1374, 1384],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -24772,7 +24772,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3197, 450],
-    "neighbors": [1354, 1227, 1263, 1213, 1343],
+    "neighbors": [1354, 1227, 1213, 1263, 1343],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -25845,8 +25845,8 @@
     "id": 1343,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [3210, 456],
-    "neighbors": [1406, 1354, 1263, 1298, 1374, 1279],
+    "center": [3209, 457],
+    "neighbors": [1263, 1298, 1354, 1406, 1279, 1374],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -26499,8 +26499,8 @@
     "id": 1374,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [3216, 462],
-    "neighbors": [1343, 1384, 1480, 1466, 1406, 1279],
+    "center": [3216, 463],
+    "neighbors": [1279, 1343, 1384, 1406, 1466, 1480],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -26650,7 +26650,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3223, 463],
-    "neighbors": [1480, 1385, 1481, 1291, 1374, 1279],
+    "neighbors": [1480, 1385, 1481, 1291, 1279, 1374],
     "owner": "Germany",
     "units": [
       {
@@ -27047,7 +27047,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3201, 464],
-    "neighbors": [1414, 1354, 1466, 1374, 1343],
+    "neighbors": [1414, 1354, 1466, 1343, 1374],
     "owner": "France",
     "units": [
       {
@@ -39555,7 +39555,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [2890, 645],
-    "neighbors": [3330, 2568, 2441, 2064, 3104, 3364, 2094, 2867, 2868, 3512, 3261, 1347, 2758, 3022, 3177, 2154, 2282, 2421, 2678, 2933, 889],
+    "neighbors": [3330, 2568, 2441, 2064, 3104, 3364, 2094, 2867, 2868, 3512, 3261, 1347, 2758, 3177, 2154, 2282, 2421, 2678, 2933, 889, 3022],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -40427,7 +40427,7 @@
     "terrain": "inland_sea",
     "is_coastal": false,
     "center": [3125, 627],
-    "neighbors": [2048, 2947, 2063, 3091, 2581, 3098, 2716, 1949, 3104, 2466, 2979, 2596, 2601, 2986, 2987, 2730, 2224, 2994, 1971, 2355, 3124, 2743, 2236, 1980, 2878, 2941, 2894, 3023, 2895, 3022, 2004, 3029, 2920, 3049, 3178, 2156, 2668, 3180, 2030, 2803, 3197],
+    "neighbors": [2048, 2947, 2063, 3091, 2581, 3098, 2716, 1949, 3104, 2466, 2979, 2596, 2601, 2986, 2987, 2730, 2224, 2994, 1971, 2355, 3124, 2743, 2236, 1980, 2878, 2941, 2894, 3023, 2895, 2004, 3029, 2920, 3049, 3178, 2156, 2668, 3180, 2030, 2803, 3197, 3022],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -58670,7 +58670,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [2973, 665],
-    "neighbors": [3022, 2030, 2802, 2868, 2941],
+    "neighbors": [2030, 2802, 2868, 2941, 3022],
     "owner": "Spain",
     "units": [],
     "orders": [],
@@ -58813,7 +58813,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [2985, 664],
-    "neighbors": [2920, 2858, 3022, 2064, 2802, 2933],
+    "neighbors": [2920, 2858, 2064, 2802, 2933, 3022],
     "owner": "Spain",
     "units": [],
     "orders": [],
@@ -59726,7 +59726,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Algeria"],
-    "state": "Annaba"
+    "state": "Biskra"
   },
   "(172, 11, 0)": {
     "id": 2988,
@@ -60372,7 +60372,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [2981, 673],
-    "neighbors": [2064, 2941, 2933, 2030],
+    "neighbors": [2030, 2064, 2933, 2941],
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
@@ -62111,7 +62111,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Tunisia"],
-    "state": "Tunis"
+    "state": "Sfax"
   },
   "(34, 12, 0)": {
     "id": 3106,
@@ -62462,7 +62462,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Tunisia"],
-    "state": "Sfax"
+    "state": "Bizerte"
   },
   "(54, 12, 0)": {
     "id": 3126,
@@ -64133,7 +64133,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Algeria"],
-    "state": "Biskra"
+    "state": "El Oued"
   },
   "(139, 12, 0)": {
     "id": 3211,
@@ -65723,7 +65723,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Morocco"],
-    "state": "Fes"
+    "state": "Oujda"
   },
   "(214, 12, 0)": {
     "id": 3286,
@@ -65971,7 +65971,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Tunisia"],
-    "state": "Gab\u00e8s"
+    "state": "Gafsa"
   },
   "(230, 12, 0)": {
     "id": 3302,
@@ -66383,7 +66383,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Morocco"],
-    "state": "Fes"
+    "state": "Oujda"
   },
   "(248, 12, 0)": {
     "id": 3320,
@@ -68518,7 +68518,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Banghazi"
+    "state": "Tobruk"
   },
   "(92, 13, 0)": {
     "id": 3420,
@@ -68531,7 +68531,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Banghazi"
+    "state": "Tobruk"
   },
   "(93, 13, 0)": {
     "id": 3421,
@@ -69531,7 +69531,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Banghazi"
+    "state": "Tobruk"
   },
   "(142, 13, 0)": {
     "id": 3470,
@@ -69749,7 +69749,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Tripoli"
+    "state": "N\u0101l\u016bt"
   },
   "(152, 13, 0)": {
     "id": 3480,
@@ -70498,7 +70498,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Tripoli"
+    "state": "N\u0101l\u016bt"
   },
   "(181, 13, 0)": {
     "id": 3509,
@@ -70825,7 +70825,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Tripoli"
+    "state": "N\u0101l\u016bt"
   },
   "(198, 13, 0)": {
     "id": 3526,
@@ -70838,7 +70838,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Banghazi"
+    "state": "Tobruk"
   },
   "(199, 13, 0)": {
     "id": 3527,
@@ -70940,7 +70940,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Tripoli"
+    "state": "Sirte"
   },
   "(204, 13, 0)": {
     "id": 3532,
@@ -71290,7 +71290,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Tripoli"
+    "state": "N\u0101l\u016bt"
   },
   "(221, 13, 0)": {
     "id": 3549,
@@ -71624,7 +71624,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Tripoli"
+    "state": "Sirte"
   },
   "(232, 13, 0)": {
     "id": 3560,
@@ -71709,7 +71709,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Tripoli"
+    "state": "N\u0101l\u016bt"
   },
   "(237, 13, 0)": {
     "id": 3565,
@@ -72369,7 +72369,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Tripoli"
+    "state": "Sirte"
   },
   "(2, 14, 0)": {
     "id": 3586,
@@ -72532,7 +72532,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Tripoli"
+    "state": "N\u0101l\u016bt"
   },
   "(9, 14, 0)": {
     "id": 3593,
@@ -72638,7 +72638,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Banghazi"
+    "state": "Tobruk"
   },
   "(17, 14, 0)": {
     "id": 3601,
@@ -73261,7 +73261,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Libya"],
-    "state": "Tripoli"
+    "state": "Sirte"
   },
   "(38, 14, 0)": {
     "id": 3622,
@@ -74711,7 +74711,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Morocco"],
-    "state": "Guelmim"
+    "state": "Agadir"
   },
   "(115, 14, 0)": {
     "id": 3699,
