@@ -1,7 +1,7 @@
 import pygame
 from ui.navigation.screen import DockedPanelScreen
 import data.constants as c
-from ui.widgets.ui_elements import Button, Slider
+from ui.widgets.ui_elements import Button
 from ui.widgets.text_utils import fit_text, wrap_text
 from data import queries
 from map_logic.actions import production_actions
@@ -30,13 +30,8 @@ ROW_HEIGHT = 70
 ROW_TEXT_PAD = 5
 DETAIL_MAX_LINES = 2
 
-# The conscription slider below the blocks
-SLIDER_WIDTH = 300
-CONSCRIPTION_SLIDER_Y = ROW_START_Y + 2 * ROW_STEP_Y + 22
-SLIDER_SIDE_CAPTION_GAP = 12
-
 # Construction queue and the build tools beside it.
-CONSTRUCTION_Y = CONSCRIPTION_SLIDER_Y + 35
+CONSTRUCTION_Y = ROW_START_Y + 2 * ROW_STEP_Y + 8
 QUEUE_HEADER_Y = CONSTRUCTION_Y + 29
 QUEUE_ROW_HEIGHT = 42
 TOOL_SIZE = 38
@@ -56,27 +51,6 @@ BUILD_TOOLS = (
     (c.CIVILIAN_FACTORY, "orange"),
     (c.MILITARY_FACTORY, "red"),
 )
-
-CONSCRIPTION_DAMAGE_COLOR_STOPS = (
-    (0.0, c.UI_ACCENT_BLUE),
-    (0.05, c.COLOR_SUCCESS_GREEN),
-    (0.10, c.COLOR_GOLD_HIGHLIGHT),
-    (0.20, (255, 80, 80)),
-)
-
-def conscription_damage_color(bonus):
-    """Interpolate exponentially between the damage bonus color stops."""
-    if bonus <= CONSCRIPTION_DAMAGE_COLOR_STOPS[0][0]:
-        return CONSCRIPTION_DAMAGE_COLOR_STOPS[0][1]
-    for (low, low_color), (high, high_color) in zip(
-            CONSCRIPTION_DAMAGE_COLOR_STOPS, CONSCRIPTION_DAMAGE_COLOR_STOPS[1:]):
-        if bonus <= high:
-            fraction = (bonus - low) / (high - low)
-            blend = 2.0 ** fraction - 1.0
-            return tuple(round(start + (end - start) * blend)
-                         for start, end in zip(low_color, high_color))
-    return CONSCRIPTION_DAMAGE_COLOR_STOPS[-1][1]
-
 
 def format_amount(value, *, signed=False):
     """Round every economy screen figure to the nearest whole number."""
@@ -139,10 +113,6 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         self.panel_elements = [self.make_close_button()]
         country = self.map_screen.world.nation_data.get(self.country_id)
         if country is not None:
-            self.conscription_slider = Slider(
-                PAD + 10, CONSCRIPTION_SLIDER_Y, SLIDER_WIDTH, "Conscription (Keep Manpower %)",
-                queries.get_conscription_rate(country), self.set_conscription, click_track=True)
-            self.panel_elements.append(self.conscription_slider)
             for index, (building, color) in enumerate(BUILD_TOOLS):
                 button = Button(TOOL_X, QUEUE_RECT.top + index * (TOOL_SIZE + 6), (TOOL_SIZE, TOOL_SIZE),
                                 color, building, lambda tool=building: self.select_build_tool(tool),
@@ -153,21 +123,10 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         self.refresh_ui()
 
     def refresh_economy_preview(self):
-        """Cache income and the slider caption when economy inputs change."""
-        country = self.map_screen.world.nation_data[self.country_id]
+        """Cache manpower and factory income when economy inputs change."""
         self.econ_cache = queries.get_economy_projections(
             self.country_id, self.map_screen.world.map_data, self.map_screen.world.nation_data,
             context=self.map_screen)
-        bonus = queries.get_conscription_damage_bonus(country)
-        self.conscription_damage_caption = f"Damage: +{bonus:.2%}"
-        self.conscription_damage_color = conscription_damage_color(bonus)
-
-    def set_conscription(self, val):
-        if not self.map_screen: return
-        if not queries.valid_slider_rate(val): return
-        self.map_screen.world.nation_data[self.country_id]["conscription_slider"] = val
-        self.refresh_economy_preview()
-        self.map_screen.invalidate_map_presentation_cache()
 
     def refresh_ui(self):
         self.elements = self.panel_elements.copy()
@@ -325,12 +284,6 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
                          f"   |   Build points: {construction}/day",
                          f"Military on production lines: {industry['assigned_military']}"
                          f"   |   Idle: {industry['military'] - industry['assigned_military']}")
-
-        font_small = fonts.get("small")
-        damage_txt = font_small.render(self.conscription_damage_caption, True, self.conscription_damage_color)
-        surface.blit(damage_txt, damage_txt.get_rect(midleft=(
-            self.conscription_slider.rect.right + SLIDER_SIDE_CAPTION_GAP,
-            self.conscription_slider.rect.centery)))
         self.draw_construction(surface)
 
     def draw_construction(self, surface):

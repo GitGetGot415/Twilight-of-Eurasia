@@ -1,5 +1,5 @@
 """The AI's economy, once a turn for each AI nation: construction, production
-lines, deployments, and conscription.
+lines, and deployments.
 
 Construction keeps every available civilian factory busy. At war it builds
 military factories; at peace it builds civilian factories while they are less
@@ -13,9 +13,6 @@ gets, in proportion to the cost of equipment shortages and planned units.
 Deployment queues divisions and crews available hulls in states whose cored
 cities it holds. At war, land units deploy in the states with an enemy next door, if
 there are any.
-
-Conscription at war gives up manpower for the damage bonus while the bank is
-large.
 """
 
 import random
@@ -52,7 +49,6 @@ def process_ai_economy_decisions(context, *, countries=None):
         _construct(context, ai_name, data, my_provs, industry, at_war)
         plans = _plan_production(context, world, ai_name, data, industry, unit_library, research_index)
         _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, industry["military"])
-        _set_conscription(data, my_provs, at_war)
 
 
 def _is_frontline(context, ai_name, prov):
@@ -279,16 +275,4 @@ def _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, facto
                 production_actions.queue_deployment(context, ai_name, random.choice(ports), name, authority="ai")
             except ValueError:
                 break
-
-
-def _set_conscription(data, my_provs, at_war):
-    """At war, gives up manpower for the damage bonus while the bank is large
-    (see AI_MANPOWER_BANK_LOW_DAYS). At peace, keeps it all."""
-    gross = sum(queries.get_province_manpower(prov) for prov in my_provs)
-    if not at_war or gross <= 0:
-        data["conscription_slider"] = 1.0
-        return
-    low, high = ai_tuning.AI_MANPOWER_BANK_LOW_DAYS, ai_tuning.AI_MANPOWER_BANK_HIGH_DAYS
-    surplus = min(1.0, max(0.0, (data.get("manpower", 0) / gross - low) / (high - low)))
-    data["conscription_slider"] = round(1.0 - surplus * (1.0 - ai_tuning.AI_MIN_CONSCRIPTION), 2)
 

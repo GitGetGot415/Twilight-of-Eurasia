@@ -20,7 +20,7 @@ SCREEN_WIDTH = 1280
 SCREEN_HEIGHT = 720
 
 # Economy Data
-# Manpower each owned province adds per day, before the conscription slider.
+# Manpower each owned province adds per day.
 # A province its owner has no core on adds NON_CORE_MANPOWER_SHARE of it.
 MANPOWER_PER_PROVINCE = 20
 NON_CORE_MANPOWER_SHARE = 0.1
@@ -120,13 +120,6 @@ DEFAULT_DISABLE_FACTIONS = get_starting_value("scenario_settings.json", "disable
 # --- CORES ---
 DISABLE_CORES = get_starting_value("scenario_settings.json", "disable_cores")
 DEFAULT_DISABLE_CORES = get_starting_value("scenario_settings.json", "disable_cores")
-
-# ==========================================
-# ECONOMY SCREEN
-# ==========================================
-
-DEFAULT_CONSCRIPTION_RATE = get_starting_value("country_defaults", "conscription_slider")
-CONSCRIPTION_MAX_DAMAGE_BONUS = 0.20
 
 # ==========================================
 # AUDIO DEFAULTS

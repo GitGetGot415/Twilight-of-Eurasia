@@ -96,8 +96,5 @@
     "game_setup": {
         "use_scripted_events": true,
         "base_days_per_turn": 15
-    },
-    "country_defaults": {
-        "conscription_slider": 1.0
     }
 }

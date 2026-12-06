@@ -1,18 +1,9 @@
-"""Manpower, conscription, and cores."""
+"""Manpower and cores."""
 
 import data.constants as c
 from data.state_access import session_for, world_for
 from data.queries.geometry import is_water_province
 from data import queries
-
-
-def get_conscription_rate(country):
-    return country.get("conscription_slider", c.DEFAULT_CONSCRIPTION_RATE)
-
-
-def valid_slider_rate(value, maximum=1.0):
-    """Accept a numeric share of income for an economy slider, including both endpoints."""
-    return type(value) in (int, float) and 0 <= value <= maximum
 
 
 def has_core(nation, province):
@@ -26,26 +17,6 @@ def has_core(nation, province):
     if getattr(c, "DISABLE_CORES", False):
         return True
     return nation in province.get("cores", [])
-
-
-def get_conscription_damage_bonus(country_data):
-    """Return the extra damage fraction from reduced conscription.
-
-    Two exponential segments meet smoothly at half conscription.
-    Full, half, quarter, and zero conscription give zero, quarter, half, and full bonus.
-    Missing slider values use the configured conscription default.
-    """
-    conscription = max(0.0, min(1.0, get_conscription_rate(country_data)))
-    bonus_at_half = c.CONSCRIPTION_MAX_DAMAGE_BONUS / 4.0
-    if conscription <= 0.5:
-        return c.CONSCRIPTION_MAX_DAMAGE_BONUS * 2.0 ** (-4.0 * conscription)
-    return bonus_at_half * (2.0 ** (2.0 * (1.0 - conscription)) - 1.0)
-
-
-def get_country_damage_multiplier(country_id, nation_data):
-    """Return national damage modifiers without any unit health penalty."""
-    country = nation_data.get(country_id, {})
-    return 1.0 + queries.get_conscription_damage_bonus(country)
 
 
 def get_siphon_rates(nation_data_block):
@@ -109,14 +80,13 @@ def economy_circle(country, nation_data):
 #: Every manpower breakdown entry, in Economy screen order: (key, label).
 MANPOWER_BREAKDOWN_ENTRIES = (
     ("provinces", "Provinces"),
-    ("conscription", "Relaxed Conscription"),
     ("siphon", "Siphoned to Master"),
     ("siphon_income", "Siphon Income"),
 )
 
 
 def get_province_manpower(province):
-    """Manpower a province adds to its owner per day, before conscription."""
+    """Manpower a province adds to its owner per day."""
     owner = province.get("owner")
     if not owner or owner in c.UNPLAYABLE_NATIONS or is_water_province(province):
         return 0.0
@@ -140,15 +110,14 @@ def calculate_manpower(map_data, nation_data, *, only=None):
         if name in c.UNPLAYABLE_NATIONS or (only is not None and name not in only):
             continue
         amount = gross.get(name, 0.0)
-        kept = amount * get_conscription_rate(nation_data[name])
         result[name] = dict.fromkeys((key for key, _label in MANPOWER_BREAKDOWN_ENTRIES), 0.0)
-        result[name].update(provinces=amount, conscription=kept - amount)
+        result[name]["provinces"] = amount
     for name, entry in result.items():
         country = nation_data[name]
         master = country.get("master", "")
         if master in result and country.get("puppet_type") == c.PUPPET_TYPE_INTEGRATED:
             rate = min(c.MAX_PUPPET_SIPHON, get_siphon_rates(country).get("manpower", 0.0))
-            paid = (entry["provinces"] + entry["conscription"]) * rate
+            paid = entry["provinces"] * rate
             entry["siphon"] -= paid
             result[master]["siphon_income"] += paid
     for entry in result.values():

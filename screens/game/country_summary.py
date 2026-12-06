@@ -55,13 +55,9 @@ class CountrySummary:
     def _military_lines(self):
         military = self.summary["military"]
         scope = "Total" if military["complete"] else "Visible"
-        multiplier = military["damage_multiplier"]
         return [
-            f"Damage modifier: {multiplier - 1.0:+.2%} ({multiplier:.3g}x)",
-            f"{scope} damage output: {military['raw_damage_output']:,.2f} "
-            f"x {multiplier:.6g} = {military['damage_output']:,.2f}",
+            f"{scope} damage output: {military['damage_output']:,.2f}",
             f"{scope} units: {military['unit_count']:,}",
-            f"Conscription bonus: +{military['conscription_damage_bonus']:.2%}",
         ]
 
     def _diplomacy_lines(self):
@@ -119,8 +115,7 @@ class CountrySummary:
             height += ECONOMY_ROW_HEIGHT * (len(economy_data["resources"]) + 1)
             details_y = height + CARD_PADDING
             industry = economy_data["industry"]
-            details = [f"Conscription (manpower kept): {economy_data['conscription']:.0%}",
-                       f"Civilian factories: {industry['civilian']} ({industry['consumer_goods']} on consumer goods)",
+            details = [f"Civilian factories: {industry['civilian']} ({industry['consumer_goods']} on consumer goods)",
                        f"Military factories: {industry['military']} ({industry['assigned_military']} on production lines)"]
             economy_details = [font.render(line, True, c.UI_TEXT_BRIGHT) for text in details for line in wrap_text(text, font, width)]
             height = details_y + sum(line.get_height() + LINE_GAP for line in economy_details) + CARD_PADDING

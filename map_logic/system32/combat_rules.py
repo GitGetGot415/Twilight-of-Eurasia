@@ -205,18 +205,17 @@ def damage_after_defense(unit, attack_per_target, nation_data=None):
 
 
 def effective_damage_multiplier(unit, nation_data=None, *, province=None):
-    """Scale damage by personnel, equipment, politics, and conscription.
+    """Scale damage by personnel, equipment, and core territory.
 
     Combat resolution and unit panels must use the same product.
-    Pass `nation_data` to apply each unit owner's politics and conscription.
+    Pass `nation_data` for scenario rules and equipment readiness.
     Omit it when comparing raw unit types for production or research.
     Pass `province`, the province fought over, to add the core territory
     damage modifier.
     Personnel and equipment still apply without country data.
     """
 
-    national = (queries.get_country_damage_multiplier(unit.get("owner"), nation_data)
-                if nation_data else 1.0)
+    national = 1.0
     if nation_data and province is not None:
         owner = unit.get("owner")
         cores_disabled = c.DISABLE_CORES

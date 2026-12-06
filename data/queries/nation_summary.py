@@ -6,7 +6,6 @@ from data.state_access import session_for, world_for
 from data.queries.diplomacy import get_enemies
 from data.queries.factions import are_in_same_faction, get_faction_members
 from data.queries.countries import get_country_display_name
-from data.queries.economy import get_conscription_rate, get_country_damage_multiplier
 from data import queries
 
 
@@ -23,7 +22,6 @@ def shares_country_economy(viewer, country_id, nation_data):
 def _country_economy_summary(country, projections):
     return {
         "available": True,
-        "conscription": get_conscription_rate(country),
         "industry": projections["industry"],
         "resources": [{"resource": "manpower", "stockpile": country.get("manpower", 0),
                        "income": projections["manpower"]["total"]}],
@@ -93,10 +91,7 @@ def get_country_summary(context, country_id):
         "country_id": country_id, "name": get_country_display_name(country_id, nation_data),
         "military": {
             "complete": complete_army, "unit_count": len(units),
-            "raw_damage_output": combat_rules.volley(units),
             "damage_output": combat_rules.volley(units, nation_data=nation_data),
-            "damage_multiplier": get_country_damage_multiplier(country_id, nation_data),
-            "conscription_damage_bonus": queries.get_conscription_damage_bonus(country),
         },
         "diplomacy": {"faction": faction,
                       "faction_leader": queries.get_faction_leader(faction, nation_data) if faction else None,

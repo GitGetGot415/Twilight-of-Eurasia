@@ -109,15 +109,6 @@ AI_FACTORY_MOVE_SHARE = 0.2
 # deploying, per unit of that type it already fields.
 AI_REINFORCEMENT_RESERVE = 0.1
 
-# Conscription at war, from how many days of full manpower income the bank
-# holds: all of it is kept up to AI_MANPOWER_BANK_LOW_DAYS, and from there less
-# and less, down to AI_MIN_CONSCRIPTION at AI_MANPOWER_BANK_HIGH_DAYS, for the
-# damage bonus. Spending faster than the kept income shrinks the bank, which
-# raises conscription again. At peace the AI keeps all of it.
-AI_MANPOWER_BANK_LOW_DAYS = 30
-AI_MANPOWER_BANK_HIGH_DAYS = 180
-AI_MIN_CONSCRIPTION = 0.1
-
 # How many of the RESEARCH_SLOTS are held for a tech that unlocks a unit.
 # Which military tech fills the slot still comes from the valuation.
 AI_RESEARCH_MILITARY_SLOTS = 1
