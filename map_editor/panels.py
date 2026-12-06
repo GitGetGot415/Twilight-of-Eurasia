@@ -178,6 +178,7 @@ class ProvincePanel(ttk.Frame):
             return
         index = self.app.world.new_province(self.province)
         self.app.select(index)
+        self.app.draw_whole_province.set(False)
         self.app.tool.set("draw")
         self.app.changed()
         self.app.status.set("New province made. Draw its area over the old one with the Draw tool.")

@@ -14,7 +14,7 @@ from map_editor.world import TERRAIN_COLORS, MapFolder, is_water
 
 TITLE = "Twilight of Eurasia Map Editor"
 # Owner and core tools paint states. Terrain, state membership and cities are
-# edited by province. Reshaping moves borders pixel by pixel.
+# edited by province. Reshaping can move borders or absorb entire provinces.
 TOOL_GROUPS = (
     ("", (("Select", "select"),)),
     ("Paint states", (("Owner", "owner"), ("Add core", "core_add"), ("Remove core", "core_remove"))),
@@ -44,7 +44,7 @@ TOOL_MODES = {
     "state": "States",
     "city": "States",
 }
-# Tools that paint pixels rather than whole provinces.
+# Tools that paint province geometry.
 SHAPE_TOOLS = ("draw", "erase")
 # Tools that paint with the brush country.
 COUNTRY_TOOLS = ("owner", "core_add", "core_remove")
@@ -74,6 +74,7 @@ class EditorApp:
         self.brush_unit = tk.StringVar()
         self.brush_unit_owner = tk.StringVar(value=PROVINCE_OWNER)
         self.brush_size = tk.IntVar(value=1)
+        self.draw_whole_province = tk.BooleanVar(value=False)
         self.overlays = {name: tk.BooleanVar(value=False) for name in OVERLAYS}
         self.show_cores = tk.BooleanVar(value=False)
         self.status = tk.StringVar()
@@ -92,7 +93,8 @@ class EditorApp:
         self.brush_country.trace_add("write", lambda *_: self._brush_country_changed())
         self.brush_unit_action.trace_add("write", lambda *_: self._update_unit_brush_fields())
         self.tool.trace_add("write", lambda *_: self._tool_changed())
-        self.brush_size.trace_add("write", lambda *_: self._update_brush_outline())
+        self.brush_size.trace_add("write", lambda *_: self._update_shape_controls())
+        self.draw_whole_province.trace_add("write", lambda *_: self._update_shape_controls())
         for var in self.overlays.values():
             var.trace_add("write", lambda *_: self._set_overlays())
         self.open(path)
@@ -160,6 +162,10 @@ class EditorApp:
             box.pack(side="left", padx=(4, 8))
             self._brush_boxes[name] = box
             self._brush_bars[name] = (bar, (box,))
+
+        draw_bar = ttk.Frame(brush_row, padding=(6, 4))
+        ttk.Checkbutton(draw_bar, text="Whole province", variable=self.draw_whole_province).pack(side="left")
+        self._brush_bars["draw"] = (draw_bar, ())
 
         unit_bar = ttk.Frame(brush_row, padding=(6, 4))
         unit_boxes = []
@@ -388,10 +394,8 @@ class EditorApp:
         self.view.clear_cut_line()
         self.view.show_cities = tool in ("state", "city")
         self.view.show_city_names = tool == "city"
-        self.tool_hint.set(TOOL_HINTS[tool])
         self.fill_box.configure(state="readonly" if tool in ("terrain", "state", "unit") else "disabled")
-        self.size_box.configure(state="normal" if tool in SHAPE_TOOLS else "disabled")
-        self._update_brush_outline()
+        self._update_shape_controls()
         mode = TOOL_MODES.get(tool, self.view.mode)
         if mode != self.view.mode:
             self.view.mode = mode
@@ -399,10 +403,15 @@ class EditorApp:
         else:
             self.view.request_render()
 
-    def _update_brush_outline(self):
+    def _update_shape_controls(self):
         if self.body is not None:
             tool = self.tool.get()
-            self.view.brush_outline = self._brush_radius() if tool in SHAPE_TOOLS else None
+            whole = tool == "draw" and self.draw_whole_province.get()
+            pixel_brush = tool in SHAPE_TOOLS and not whole
+            self.tool_hint.set("Ctrl+click the receiving province, then paint over provinces to absorb."
+                               if whole else TOOL_HINTS[tool])
+            self.size_box.configure(state="normal" if pixel_brush else "disabled")
+            self.view.brush_outline = self._brush_radius() if pixel_brush else None
             self.view.show_seams = tool in SHAPE_TOOLS or tool == "cut"
             if self.view.brush_outline is None:
                 self.view.delete("brush")
@@ -562,29 +571,35 @@ class EditorApp:
             if index:
                 self.select(index)
             return
-        target = 0 if self.tool.get() == "erase" else self.view.selected
-        if self.tool.get() == "draw" and not target:
+        draw = self.tool.get() == "draw"
+        target = self.view.selected if draw else 0
+        if draw and not target:
             self.status.set("Ctrl+click the province to draw with, or Split one from the Province tab.")
             return
         point = self.view.map_pixel(event.x, event.y)
-        self._shape_stroke = (target, point)
+        whole = draw and self.draw_whole_province.get()
+        self._shape_stroke = (target, point, whole)
         self.world.begin_step()
-        self._stamp(target, *point)
+        self._stamp(target, *point, whole=whole)
 
     def _shape_drag(self, event):
-        target, (last_x, last_y) = self._shape_stroke
+        target, (last_x, last_y), whole = self._shape_stroke
         x, y = self.view.map_pixel(event.x, event.y)
-        radius = self._brush_radius()
+        radius = 0 if whole else self._brush_radius()
         distance = max(abs(x - last_x), abs(y - last_y))
         # Stamps along the path leave no gaps; a jump across the date line is not a path.
         steps = 1 if distance > self.world.width / 2 else max(1, int(distance / max(1, radius / 2)))
         for step in range(1, steps + 1):
             self._stamp(target, round(last_x + (x - last_x) * step / steps),
-                        round(last_y + (y - last_y) * step / steps))
-        self._shape_stroke = (target, (x, y))
+                        round(last_y + (y - last_y) * step / steps), whole=whole)
+        self._shape_stroke = (target, (x, y), whole)
 
-    def _stamp(self, target, x, y):
-        self.world.paint_disc(x, y, self._brush_radius(), target)
+    def _stamp(self, target, x, y, *, whole):
+        if whole:
+            if not self.world.absorb_province(x, y, target):
+                return
+        else:
+            self.world.paint_disc(x, y, self._brush_radius(), target)
         self.view.request_render()
 
     def _right_click(self, index):

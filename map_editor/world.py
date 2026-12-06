@@ -121,14 +121,14 @@ def country_image(record, country, field):
 
 
 class PixelPatch:
-    """One brush stamp: the province lookup before and after inside a box."""
+    """The province lookup before and after one shape edit."""
 
-    def __init__(self, box, old_areas, new_areas):
-        self.box = box
+    def __init__(self, pixels, old_areas, new_areas):
+        self.pixels = pixels
         self.areas = (old_areas, new_areas)
 
     def put(self, world, new):
-        world.areas[self.box] = self.areas[new]
+        world.areas[self.pixels] = self.areas[new]
 
 
 class MapFolder:
@@ -873,6 +873,21 @@ class MapFolder:
         with self.step():
             self._step.append(PixelPatch(box, old_areas, region.copy()))
         self.dirty = self.geometry_dirty = True
+
+    def absorb_province(self, x, y, target):
+        """Paint the province at (x, y) into target. Call finish_shapes at stroke end."""
+        if target not in self.provinces or not (0 <= x < self.width and 0 <= y < self.height):
+            return False
+        source = int(self.areas[y, x])
+        if not source or source == target:
+            return False
+        patch = PixelPatch(np.nonzero(self.areas == source), source, target)
+        with self.step():
+            patch.put(self, True)
+            self._step.append(patch)
+        self._touched.update((source, target))
+        self.dirty = self.geometry_dirty = True
+        return True
 
     def finish_shapes(self):
         """Update centers, neighbors and coastal flags of the provinces a stroke
