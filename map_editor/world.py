@@ -23,6 +23,7 @@ import data.constants as c
 from data.map.save_text import dump_save_text
 from data.queries import equipment
 from data.queries.geometry import province_color_from_key
+from data.queries.industry import count_factories
 from data.queries.saves import serialize_map_provinces
 from data.queries.states import get_victory_points
 
@@ -580,6 +581,20 @@ class MapFolder:
             if value:
                 counts[value] = counts.get(value, 0) + 1
         return counts
+
+    def country_stats(self, country):
+        """Summarize the country from the current map edits."""
+        owned = {i: p for i, p in self.provinces.items() if p["owner"] == country}
+        land = [p for p in owned.values() if not is_water(p)]
+        factories = count_factories(owned).get(country, {})
+        return {
+            "provinces": len(owned),
+            "states": len({p["state"] for p in land if p.get("state")}),
+            "victory_points": sum(get_victory_points(p) for p in land),
+            "civilian": factories.get(c.CIVILIAN_FACTORY, 0),
+            "military": factories.get(c.MILITARY_FACTORY, 0),
+            "units": sum(unit.get("owner") == country for p in self.provinces.values() for unit in p["units"]),
+        }
 
     # --- Province shapes ----------------------------------------------------
 

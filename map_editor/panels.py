@@ -326,8 +326,8 @@ class CountryPanel(ttk.Frame):
             ttk.Button(row, text="Import...", command=lambda f=field: self._import_image(f)).pack(side="left")
             ttk.Button(row, text="Default", command=lambda f=field: self._default_image(f)).pack(side="left", padx=2)
 
-        self.province_count = ttk.Label(self)
-        self.province_count.grid(row=12, column=0, columnspan=3, sticky="w", pady=(6, 0))
+        self.stats_label = ttk.Label(self, wraplength=round(280 * app.scale))
+        self.stats_label.grid(row=12, column=0, columnspan=3, sticky="w", pady=(6, 0))
         apply_row = ttk.Frame(self)
         apply_row.grid(row=13, column=0, columnspan=3, sticky="ew", pady=(6, 0))
         ttk.Button(apply_row, text="Apply", command=self._apply).pack(side="left")
@@ -351,9 +351,14 @@ class CountryPanel(ttk.Frame):
             index = self._listed.index(self.country)
             self.list.selection_set(index)
             self.list.see(index)
-        counts = self.app.world.province_counts("owner")
-        self.province_count.configure(text=f"Provinces owned: {counts.get(self.country, 0)}"
-                                      if self.country else "")
+        text = ""
+        if self.country:
+            stats = self.app.world.country_stats(self.country)
+            civilian, military = stats["civilian"], stats["military"]
+            text = (f"States {stats['states']:,}   Provinces {stats['provinces']:,}   VP {stats['victory_points']:,}\n"
+                    f"Factories {civilian + military:,} (Civ {civilian:,} · Mil {military:,})   "
+                    f"Units {stats['units']:,}")
+        self.stats_label.configure(text=text)
 
     def load_form(self):
         name = self.app.brush_country.get()
