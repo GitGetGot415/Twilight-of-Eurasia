@@ -86154,7 +86154,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Sudan"],
-    "state": "Port Sudan"
+    "state": "Khartoum"
   },
   "(158, 16, 0)": {
     "id": 4254,
@@ -87594,7 +87594,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Sudan"],
-    "state": "Port Sudan"
+    "state": "Khartoum"
   },
   "(224, 16, 0)": {
     "id": 4320,
@@ -93165,7 +93165,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Eritrea", "Ethiopia"],
-    "state": "Assab"
+    "state": "Asmara"
   },
   "(244, 17, 0)": {
     "id": 4596,
@@ -94541,8 +94541,7 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Eritrea", "Ethiopia"],
-    "state": "Assab",
-    "victory_points": 1
+    "state": "Asmara"
   },
   "(53, 18, 0)": {
     "id": 4661,
@@ -96633,7 +96632,7 @@
     "is_coastal": false,
     "center": [3674, 1141],
     "neighbors": [4897, 4776, 4713, 4682, 4851],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -98680,7 +98679,7 @@
     "is_coastal": false,
     "center": [3543, 1166],
     "neighbors": [4901, 4968, 4974, 4655, 4692, 4921, 4799],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -98693,7 +98692,7 @@
     "is_coastal": false,
     "center": [3688, 1160],
     "neighbors": [4960, 4897, 4868, 4713, 4818, 4755, 4947],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -98889,7 +98888,7 @@
     "is_coastal": false,
     "center": [3627, 1168],
     "neighbors": [4897, 4995, 4776, 4723, 4692, 4922, 4734],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -99536,7 +99535,7 @@
     "is_coastal": false,
     "center": [3653, 1181],
     "neighbors": [4960, 4995, 4776, 4851, 4755, 4863],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -99588,7 +99587,7 @@
     "is_coastal": false,
     "center": [3576, 1169],
     "neighbors": [4968, 4922, 4850, 4692],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [
       {
         "unit_id": "739148b152854a69ac5c5b471f6e57c6",
@@ -100056,7 +100055,7 @@
     "is_coastal": false,
     "center": [3606, 1182],
     "neighbors": [4995, 4901, 4968, 5039, 4692, 4863],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -100881,7 +100880,7 @@
     "is_coastal": false,
     "center": [3678, 1203],
     "neighbors": [4897, 5057, 4995, 4947, 4851, 5087],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [
       {
         "unit_id": "b926a0ff08474c3aac25761c0860ee63",
@@ -101031,7 +101030,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Jijiga"
+    "state": "Degehabur",
+    "victory_points": 1
   },
   "(100, 19, 0)": {
     "id": 4964,
@@ -101092,7 +101092,7 @@
     "is_coastal": false,
     "center": [3575, 1194],
     "neighbors": [4901, 4974, 5039, 4850, 4922],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -101610,7 +101610,7 @@
     "is_coastal": false,
     "center": [3628, 1210],
     "neighbors": [4960, 4897, 5087, 5039, 5071, 4922, 4863],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -102127,7 +102127,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Jijiga"
+    "state": "Nagelle Borana",
+    "victory_points": 1
   },
   "(156, 19, 0)": {
     "id": 5020,
@@ -102314,7 +102315,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Jijiga"
+    "state": "Nagelle Borana"
   },
   "(166, 19, 0)": {
     "id": 5030,
@@ -102327,7 +102328,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Jijiga"
+    "state": "Degehabur"
   },
   "(167, 19, 0)": {
     "id": 5031,
@@ -102529,7 +102530,7 @@
     "is_coastal": false,
     "center": [3586, 1219],
     "neighbors": [4995, 4968, 5101, 4974, 5071, 4922],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -102647,7 +102648,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Jijiga"
+    "state": "Degehabur"
   },
   "(182, 19, 0)": {
     "id": 5046,
@@ -102780,7 +102781,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Gambela"
+    "state": "Arba Minch",
+    "victory_points": 1
   },
   "(188, 19, 0)": {
     "id": 5052,
@@ -102884,7 +102886,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Jijiga"
+    "state": "Nagelle Borana"
   },
   "(192, 19, 0)": {
     "id": 5056,
@@ -102905,7 +102907,7 @@
     "is_coastal": false,
     "center": [3699, 1231],
     "neighbors": [4960, 5125, 4947, 5109, 5047, 5051, 5087],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -103105,7 +103107,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Gambela"
+    "state": "Arba Minch"
   },
   "(202, 19, 0)": {
     "id": 5066,
@@ -103214,7 +103216,7 @@
     "is_coastal": false,
     "center": [3620, 1235],
     "neighbors": [4995, 5129, 5101, 5039, 5087],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [
       {
         "unit_id": "ded7ca22ad5144eca754f08f496c1f32",
@@ -103603,7 +103605,7 @@
     "is_coastal": false,
     "center": [3650, 1249],
     "neighbors": [4960, 5057, 4995, 5129, 5163, 5071, 5109],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [],
     "orders": [],
     "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
@@ -103668,7 +103670,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Jijiga"
+    "state": "Nagelle Borana"
   },
   "(227, 19, 0)": {
     "id": 5091,
@@ -103900,7 +103902,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ethiopia"],
-    "state": "Jijiga"
+    "state": "Nagelle Borana"
   },
   "(234, 19, 0)": {
     "id": 5098,
@@ -104070,7 +104072,7 @@
     "is_coastal": false,
     "center": [3682, 1256],
     "neighbors": [5057, 5125, 5163, 5146, 5087],
-    "owner": "Sudan People's Liberation Movement",
+    "owner": "Sudan",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -106465,7 +106467,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Uganda"],
-    "state": "Mbarara"
+    "state": "Kampala"
   },
   "(113, 20, 0)": {
     "id": 5233,
@@ -107409,7 +107411,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Uganda"],
-    "state": "Mbarara"
+    "state": "Kampala"
   },
   "(146, 20, 0)": {
     "id": 5266,
@@ -107911,8 +107913,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Kindu",
-    "victory_points": 2
+    "state": "Kisangani"
   },
   "(176, 20, 0)": {
     "id": 5296,
@@ -107957,7 +107958,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Kindu"
+    "state": "Kisangani"
   },
   "(178, 20, 0)": {
     "id": 5298,
@@ -109301,7 +109302,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Kindu"
+    "state": "Mbuji-Mayi"
   },
   "(232, 20, 0)": {
     "id": 5352,
@@ -109795,7 +109796,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Mbuji-Mayi"
+    "state": "Kananga"
   },
   "(255, 20, 0)": {
     "id": 5375,
@@ -111300,7 +111301,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Mbuji-Mayi"
+    "state": "Kananga"
   },
   "(71, 21, 0)": {
     "id": 5447,
@@ -111607,7 +111608,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Mbuji-Mayi"
+    "state": "Kananga"
   },
   "(85, 21, 0)": {
     "id": 5461,
@@ -111813,7 +111814,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Mbuji-Mayi"
+    "state": "Kananga"
   },
   "(94, 21, 0)": {
     "id": 5470,
@@ -112440,7 +112441,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Mbuji-Mayi"
+    "state": "Kananga",
+    "victory_points": 1
   },
   "(125, 21, 0)": {
     "id": 5501,
@@ -113648,7 +113650,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Katanga"],
-    "state": "Lubumbashi"
+    "state": "Kolwezi"
   },
   "(178, 21, 0)": {
     "id": 5554,
@@ -113864,7 +113866,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Katanga"],
-    "state": "Lubumbashi"
+    "state": "Kolwezi"
   },
   "(193, 21, 0)": {
     "id": 5569,
@@ -113928,7 +113930,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3561, 1503],
-    "neighbors": [5506, 5510, 5620, 5589, 5559],
+    "neighbors": [5506, 5510, 5589, 5559, 5620],
     "owner": "Katanga",
     "units": [
       {
@@ -114430,7 +114432,7 @@
     "terrain": "hills",
     "is_coastal": true,
     "center": [3583, 1517],
-    "neighbors": [5506, 5572, 5576, 5643, 5620, 5591],
+    "neighbors": [5506, 5572, 5576, 5643, 5591, 5620],
     "owner": "Katanga",
     "units": [],
     "orders": [],
@@ -114668,7 +114670,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Katanga"],
-    "state": "Lubumbashi"
+    "state": "Kolwezi"
   },
   "(225, 21, 0)": {
     "id": 5601,
@@ -114826,7 +114828,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3515, 1521],
-    "neighbors": [5568, 5600, 5641, 5620, 5559, 5629],
+    "neighbors": [5568, 5600, 5641, 5559, 5629, 5620],
     "owner": "Katanga",
     "units": [
       {
@@ -114935,7 +114937,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Katanga"],
-    "state": "Lubumbashi"
+    "state": "Kolwezi"
   },
   "(232, 21, 0)": {
     "id": 5608,
@@ -115150,14 +115152,15 @@
     "id": 5620,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [3545, 1534],
-    "neighbors": [5572, 5607, 5641, 5643, 5589, 5559, 5657],
+    "center": [3546, 1534],
+    "neighbors": [5559, 5572, 5589, 5607, 5641, 5643, 5657],
     "owner": "Katanga",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Katanga"],
-    "state": "Lubumbashi"
+    "state": "Kolwezi",
+    "victory_points": 1
   },
   "(245, 21, 0)": {
     "id": 5621,
@@ -115654,7 +115657,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3533, 1553],
-    "neighbors": [5607, 5620, 5686, 5657, 5629],
+    "neighbors": [5607, 5686, 5657, 5629, 5620],
     "owner": "Zambia",
     "units": [],
     "orders": [],
@@ -115681,7 +115684,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3595, 1553],
-    "neighbors": [5664, 5635, 5672, 5620, 5589, 5591, 5657],
+    "neighbors": [5664, 5635, 5672, 5589, 5591, 5657, 5620],
     "owner": "Katanga",
     "units": [
       {
@@ -115954,7 +115957,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3552, 1575],
-    "neighbors": [5664, 5641, 5707, 5643, 5620, 5686, 5724],
+    "neighbors": [5664, 5641, 5707, 5643, 5686, 5724, 5620],
     "owner": "Zambia",
     "units": [
       {
@@ -116415,7 +116418,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Madagascar"],
-    "state": "Antsiranana"
+    "state": "Toamasina"
   },
   "(51, 22, 0)": {
     "id": 5683,
@@ -117354,7 +117357,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Madagascar"],
-    "state": "Mahajanga"
+    "state": "Antsiranana"
   },
   "(102, 22, 0)": {
     "id": 5734,
@@ -117721,7 +117724,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Madagascar"],
-    "state": "Mahajanga"
+    "state": "Antsiranana"
   },
   "(118, 22, 0)": {
     "id": 5750,
@@ -120928,7 +120931,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Madagascar"],
-    "state": "Antananarivo"
+    "state": "Toamasina"
   },
   "(27, 23, 0)": {
     "id": 5915,
@@ -121775,7 +121778,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3378, 1751],
-    "neighbors": [5961, 5994, 5944, 5875, 5912, 5980],
+    "neighbors": [5961, 5944, 5875, 5912, 5980, 5994],
     "owner": "Republic of South Africa",
     "units": [
       {
@@ -121806,7 +121809,7 @@
     "terrain": "desert",
     "is_coastal": true,
     "center": [3360, 1750],
-    "neighbors": [5960, 5994, 5430, 5912, 5918],
+    "neighbors": [5960, 5430, 5912, 5918, 5994],
     "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
@@ -122177,7 +122180,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [3385, 1777],
-    "neighbors": [5991, 5960, 5994, 6029, 5944, 6011, 6044],
+    "neighbors": [5944, 5960, 5991, 6011, 6044, 5994, 6029],
     "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
@@ -122396,7 +122399,7 @@
     "terrain": "desert",
     "is_coastal": true,
     "center": [3360, 1775],
-    "neighbors": [5960, 5961, 5995, 6029, 5980, 5430],
+    "neighbors": [5430, 5960, 5961, 5980, 5995, 6029],
     "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
@@ -122409,7 +122412,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [3256, 1954],
-    "neighbors": [6080, 6370, 6183, 5994, 5738, 6029, 6063, 6159, 6196, 5430, 6105, 6203, 6137],
+    "neighbors": [6080, 6370, 6183, 5738, 6063, 6159, 6196, 5430, 6105, 6203, 6137, 5994, 6029],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -122634,7 +122637,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3400, 1791],
-    "neighbors": [5980, 5991, 6035, 6044, 6045],
+    "neighbors": [5991, 6035, 6044, 6045, 5980],
     "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
@@ -123025,14 +123028,14 @@
     "id": 6029,
     "terrain": "desert",
     "is_coastal": true,
-    "center": [3364, 1800],
-    "neighbors": [5980, 5994, 5995, 6063, 6044],
+    "center": [3365, 1800],
+    "neighbors": [5980, 5994, 5995, 6044, 6063],
     "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Namibia"],
-    "state": "Keetmanshoop"
+    "state": "Windhoek"
   },
   "(142, 23, 0)": {
     "id": 6030,
@@ -123259,7 +123262,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3386, 1815],
-    "neighbors": [6080, 6029, 6063, 6011, 5980, 6045],
+    "neighbors": [6080, 6063, 6011, 6045, 5980, 6029],
     "owner": "Republic of South Africa",
     "units": [
       {
@@ -124417,8 +124420,8 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of South Africa"],
-    "state": "Kimberley"
+    "cores": ["Namibia"],
+    "state": "Keetmanshoop"
   },
   "(218, 23, 0)": {
     "id": 6106,
@@ -125034,7 +125037,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of South Africa"],
-    "state": "Kimberley"
+    "state": "Cape Town"
   },
   "(250, 23, 0)": {
     "id": 6138,
