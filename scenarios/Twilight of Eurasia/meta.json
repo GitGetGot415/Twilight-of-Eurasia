@@ -165,7 +165,7 @@
       "deleted_countries": ["Persian SSR"]
     },
     "Albania": {
-      "name": "Albania",
+      "name": "People's Socialist Republic of Albania",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -196,7 +196,10 @@
             "reason": ""
           }
         }
-      }
+      },
+      "faction": "Warsaw Pact",
+      "master": "Soviet Union",
+      "puppet_type": "Integrated"
     },
     "Algeria": {
       "name": "Algeria",
@@ -320,7 +323,9 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 0],
-      "military_attaches": []
+      "military_attaches": [],
+      "master": "United Kingdom",
+      "puppet_type": "Autonomous"
     },
     "Austria": {
       "name": "People's Republic of Austria",
@@ -347,7 +352,7 @@
       "military_attaches": [],
       "faction": "Warsaw Pact",
       "master": "Soviet Union",
-      "puppet_type": "Autonomous"
+      "puppet_type": "Integrated"
     },
     "Azerbaijan": {
       "name": "Azerbaijan",
@@ -449,7 +454,7 @@
       "color": [255, 255, 0],
       "military_attaches": [],
       "master": "Soviet Union",
-      "puppet_type": "Autonomous"
+      "puppet_type": "Integrated"
     },
     "Belize": {
       "name": "Belize",
@@ -655,7 +660,7 @@
       "military_access": [],
       "faction": "Warsaw Pact",
       "master": "Soviet Union",
-      "puppet_type": "Autonomous"
+      "puppet_type": "Integrated"
     },
     "Burkina Faso": {
       "name": "Burkina Faso",
@@ -1083,7 +1088,9 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 64, 64],
-      "military_attaches": []
+      "military_attaches": [],
+      "master": "Soviet Union",
+      "puppet_type": "Integrated"
     },
     "Djibouti": {
       "name": "Djibouti",
@@ -1448,7 +1455,7 @@
       "military_access": [],
       "war_durations": {},
       "master": "Soviet Union",
-      "puppet_type": "Autonomous"
+      "puppet_type": "Integrated"
     },
     "Gabon": {
       "name": "Gabon",
@@ -1536,7 +1543,7 @@
       "military_access": [],
       "war_durations": {},
       "master": "Soviet Union",
-      "puppet_type": "Autonomous"
+      "puppet_type": "Integrated"
     },
     "Ghana": {
       "name": "Ghana",
@@ -1598,7 +1605,7 @@
         }
       },
       "master": "Soviet Union",
-      "puppet_type": "Autonomous"
+      "puppet_type": "Integrated"
     },
     "Greenland": {
       "name": "Greenland",
@@ -1805,7 +1812,7 @@
       },
       "military_access": [],
       "master": "Soviet Union",
-      "puppet_type": "Autonomous"
+      "puppet_type": "Integrated"
     },
     "Iceland": {
       "name": "Iceland",
@@ -2001,7 +2008,7 @@
       },
       "military_access": [],
       "master": "Soviet Union",
-      "puppet_type": "Autonomous"
+      "puppet_type": "Integrated"
     },
     "Ivory Coast": {
       "name": "Ivory Coast",
@@ -2379,7 +2386,7 @@
       "color": [0, 128, 192],
       "military_attaches": [],
       "master": "Soviet Union",
-      "puppet_type": "Autonomous"
+      "puppet_type": "Integrated"
     },
     "Madagascar": {
       "name": "Madagascar",
@@ -2765,7 +2772,7 @@
       "color": [255, 128, 0],
       "military_attaches": [],
       "master": "Soviet Union",
-      "puppet_type": "Autonomous"
+      "puppet_type": "Integrated"
     },
     "New Zealand": {
       "name": "New Zealand",
@@ -3173,7 +3180,7 @@
       },
       "military_access": [],
       "master": "Soviet Union",
-      "puppet_type": "Autonomous"
+      "puppet_type": "Integrated"
     },
     "Portugal": {
       "name": "Portugal",
@@ -3368,7 +3375,7 @@
       "military_access": [],
       "faction": "Warsaw Pact",
       "master": "Soviet Union",
-      "puppet_type": "Autonomous"
+      "puppet_type": "Integrated"
     },
     "Rwanda": {
       "name": "Rwanda",
@@ -4181,7 +4188,8 @@
           }
         }
       },
-      "military_attaches": []
+      "military_attaches": [],
+      "puppets": ["Australia"]
     },
     "Uruguay": {
       "name": "Uruguay",
@@ -4393,7 +4401,10 @@
             "reason": ""
           }
         }
-      }
+      },
+      "faction": "Warsaw Pact",
+      "master": "Soviet Union",
+      "puppet_type": "Integrated"
     },
     "Zambia": {
       "name": "Zambia",
@@ -4594,7 +4605,7 @@
       "guarantees": ["Korea"],
       "faction": "Warsaw Pact",
       "is_faction_leader": true,
-      "puppets": ["Poland", "Romania", "Bulgaria", "Czechoslovakia", "Hungary", "Austria", "Greece", "Italy", "Germany", "Netherlands", "Belgium", "Luxembourg", "France", "Persia"]
+      "puppets": ["Persia", "Austria", "Belgium", "Bulgaria", "Czechoslovakia", "France", "Germany", "Greece", "Hungary", "Italy", "Luxembourg", "Netherlands", "Poland", "Romania", "Denmark", "Albania", "Yugoslavia"]
     },
     "Czechoslovakia": {
       "name": "Czechoslovak Socialist Republic",
@@ -4632,7 +4643,7 @@
       "military_access": [],
       "faction": "Warsaw Pact",
       "master": "Soviet Union",
-      "puppet_type": "Autonomous"
+      "puppet_type": "Integrated"
     },
     "Afghanistan": {
       "name": "Afghanistan",
@@ -5897,7 +5908,7 @@
     "faction-9324d74bd32e4554b64438d1336c35f0": {
       "name": "Warsaw Pact",
       "leader": "Soviet Union",
-      "members": ["Austria", "Belgium", "Bulgaria", "Denmark", "France", "Germany", "Greece", "Hungary", "Italy", "Luxembourg", "Netherlands", "Poland", "Romania", "Soviet Union", "Czechoslovakia", "Persia"],
+      "members": ["Albania", "Austria", "Belgium", "Bulgaria", "Denmark", "France", "Germany", "Greece", "Hungary", "Italy", "Luxembourg", "Netherlands", "Poland", "Romania", "Yugoslavia", "Soviet Union", "Czechoslovakia", "Persia"],
       "pre_war_borders": {}
     }
   },
