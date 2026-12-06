@@ -3894,7 +3894,7 @@
       "quality_position": 4,
       "guarantees": ["Pakistan", "Republic of South Africa"],
       "military_attaches": [],
-      "puppets": ["Australia", "New Zealand"]
+      "puppets": ["Australia", "New Zealand", "Free France", "Free Italy"]
     },
     "Uruguay": {
       "name": "Uruguay",
@@ -5433,6 +5433,62 @@
       "military_attaches": [],
       "master": "Soviet Union",
       "puppet_type": "Integrated"
+    },
+    "Free France": {
+      "name": "Free France",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "French",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [0, 128, 255],
+      "military_attaches": [],
+      "military_access": [],
+      "war_durations": {},
+      "master": "United Kingdom",
+      "puppet_type": "Autonomous"
+    },
+    "Free Italy": {
+      "name": "Free Italy",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Italian",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [0, 128, 128],
+      "military_attaches": [],
+      "military_access": [],
+      "war_durations": {},
+      "master": "United Kingdom",
+      "puppet_type": "Autonomous"
     }
   },
   "factions": {

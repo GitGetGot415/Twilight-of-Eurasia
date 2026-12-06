@@ -38151,7 +38151,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Sapporo"
+    "state": "Kushiro"
   },
   "(167, 7, 0)": {
     "id": 1959,
@@ -39020,7 +39020,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Sapporo"
+    "state": "Kushiro",
+    "victory_points": 1
   },
   "(209, 7, 0)": {
     "id": 2001,
@@ -39269,7 +39270,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Sapporo"
+    "state": "Kushiro"
   },
   "(221, 7, 0)": {
     "id": 2013,
@@ -40659,8 +40660,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Biarritz",
-    "victory_points": 1
+    "state": "Bilbao"
   },
   "(26, 8, 0)": {
     "id": 2074,
@@ -41265,7 +41265,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Sapporo"
+    "state": "Kushiro"
   },
   "(57, 8, 0)": {
     "id": 2105,
@@ -41335,7 +41335,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Biarritz"
+    "state": "Bilbao"
   },
   "(61, 8, 0)": {
     "id": 2109,
@@ -41956,7 +41956,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Biarritz"
+    "state": "Bilbao"
   },
   "(91, 8, 0)": {
     "id": 2139,
@@ -42927,7 +42927,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Biarritz"
+    "state": "Barcelona"
   },
   "(134, 8, 0)": {
     "id": 2182,
@@ -43005,7 +43005,7 @@
     "is_coastal": true,
     "center": [3249, 563],
     "neighbors": [2265, 6877, 6878],
-    "owner": "France",
+    "owner": "Free France",
     "units": [
       {
         "unit_id": "f3e49644e9cc4f2aa9bb6af5be05bc27",
@@ -44719,7 +44719,7 @@
     "is_coastal": true,
     "center": [3248, 572],
     "neighbors": [2186, 6877, 6878],
-    "owner": "France",
+    "owner": "Free France",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -45128,7 +45128,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Zaragoza"
+    "state": "Barcelona"
   },
   "(239, 8, 0)": {
     "id": 2287,
@@ -46551,7 +46551,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Rize"
+    "state": "Kars"
   },
   "(47, 9, 0)": {
     "id": 2351,
@@ -46802,7 +46802,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Ankara"
+    "state": "Karab\u00fck"
   },
   "(62, 9, 0)": {
     "id": 2366,
@@ -47251,7 +47251,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Karab\u00fck"
+    "state": "Ankara"
   },
   "(86, 9, 0)": {
     "id": 2390,
@@ -47384,8 +47384,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Rize",
-    "victory_points": 1
+    "state": "Trabzon"
   },
   "(96, 9, 0)": {
     "id": 2400,
@@ -47516,7 +47515,7 @@
     "is_coastal": true,
     "center": [3251, 590],
     "neighbors": [2457, 2486, 6877, 6879],
-    "owner": "Italy",
+    "owner": "Free Italy",
     "units": [
       {
         "unit_id": "df8755a812184481ac7bff7cf5c0de2e",
@@ -47597,8 +47596,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Ordu",
-    "victory_points": 1
+    "state": "Samsun"
   },
   "(108, 9, 0)": {
     "id": 2412,
@@ -47848,7 +47846,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Ankara"
+    "state": "\u0130zmit"
   },
   "(123, 9, 0)": {
     "id": 2427,
@@ -48003,7 +48001,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Erzurum"
+    "state": "Kars"
   },
   "(132, 9, 0)": {
     "id": 2436,
@@ -48209,7 +48207,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Ordu"
+    "state": "Trabzon"
   },
   "(141, 9, 0)": {
     "id": 2445,
@@ -48496,7 +48494,7 @@
     "is_coastal": true,
     "center": [3242, 598],
     "neighbors": [2408, 2570, 2486, 2588, 6879],
-    "owner": "Italy",
+    "owner": "Free Italy",
     "units": [
       {
         "unit_id": "0a72d69ddb8b41f38f3e59a065b87262",
@@ -49043,7 +49041,7 @@
     "is_coastal": true,
     "center": [3256, 602],
     "neighbors": [2408, 2457, 2588, 1949, 6877],
-    "owner": "Italy",
+    "owner": "Free Italy",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -50415,7 +50413,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Yozgat"
+    "state": "Sivas"
   },
   "(244, 9, 0)": {
     "id": 2548,
@@ -50804,7 +50802,7 @@
     "is_coastal": true,
     "center": [3242, 615],
     "neighbors": [2457, 2588, 6876, 6879],
-    "owner": "Italy",
+    "owner": "Free Italy",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -50822,8 +50820,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Yozgat",
-    "victory_points": 1
+    "state": "\u00c7orum"
   },
   "(12, 10, 0)": {
     "id": 2572,
@@ -50922,8 +50919,7 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Turkey"],
-    "state": "A\u011fr\u0131",
-    "victory_points": 1
+    "state": "Van"
   },
   "(13, 10, 0)": {
     "id": 2573,
@@ -51129,7 +51125,7 @@
     "is_coastal": true,
     "center": [3251, 614],
     "neighbors": [2457, 2570, 1949, 2486, 6876],
-    "owner": "Italy",
+    "owner": "Free Italy",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
@@ -51516,7 +51512,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Yozgat"
+    "state": "Konya"
   },
   "(43, 10, 0)": {
     "id": 2603,
@@ -51573,7 +51569,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "A\u011fr\u0131"
+    "state": "Van"
   },
   "(46, 10, 0)": {
     "id": 2606,
@@ -51679,7 +51675,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Elaz\u0131\u011f"
+    "state": "Erzurum"
   },
   "(50, 10, 0)": {
     "id": 2610,
@@ -52278,8 +52274,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Mu\u015f",
-    "victory_points": 1
+    "state": "Erzurum"
   },
   "(86, 10, 0)": {
     "id": 2646,
@@ -53796,7 +53791,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Mu\u015f"
+    "state": "Siirt"
   },
   "(158, 10, 0)": {
     "id": 2718,
@@ -56126,7 +56121,7 @@
     "is_coastal": true,
     "center": [3319, 645],
     "neighbors": [2833, 1949, 6875, 7009],
-    "owner": "Italy",
+    "owner": "Free Italy",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
@@ -56140,7 +56135,7 @@
     "is_coastal": true,
     "center": [3353, 646],
     "neighbors": [2835, 2899, 6875, 7008],
-    "owner": "Italy",
+    "owner": "Free Italy",
     "units": [
       {
         "unit_id": "96f1339af22f4613876dd7c45e6ae708",
@@ -56636,7 +56631,7 @@
     "is_coastal": true,
     "center": [3329, 649],
     "neighbors": [2817, 2835, 6875, 7009],
-    "owner": "Italy",
+    "owner": "Free Italy",
     "units": [
       {
         "unit_id": "d166ca92918a4b72a7d2f95b419c9d14",
@@ -56697,7 +56692,7 @@
     "is_coastal": true,
     "center": [3339, 650],
     "neighbors": [2818, 2833, 2899, 6875, 7009],
-    "owner": "Italy",
+    "owner": "Free Italy",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -57526,7 +57521,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Konya"
+    "state": "Karaman"
   },
   "(61, 11, 0)": {
     "id": 2877,
@@ -58105,7 +58100,7 @@
     "is_coastal": true,
     "center": [3352, 659],
     "neighbors": [2818, 2835, 7008, 7009],
-    "owner": "Italy",
+    "owner": "Free Italy",
     "units": [
       {
         "unit_id": "dafdaf89d2a647aa997be8f35d8cd8e4",
@@ -90171,7 +90166,7 @@
     "is_coastal": true,
     "center": [1936, 1005],
     "neighbors": [7341],
-    "owner": "France",
+    "owner": "Free France",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -93363,7 +93358,7 @@
     "is_coastal": true,
     "center": [1973, 1066],
     "neighbors": [7342],
-    "owner": "France",
+    "owner": "Free France",
     "units": [
       {
         "unit_id": "6c3dcd74ea6c462cb1b0964c7dd561a6",
@@ -109636,7 +109631,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Palembang"
+    "state": "Bengkulu"
   },
   "(244, 20, 0)": {
     "id": 5364,
@@ -110566,7 +110561,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Palembang"
+    "state": "Bengkulu"
   },
   "(29, 21, 0)": {
     "id": 5405,
@@ -111207,7 +111202,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Palembang"
+    "state": "Bengkulu"
   },
   "(59, 21, 0)": {
     "id": 5435,
@@ -115184,7 +115179,7 @@
     "is_coastal": true,
     "center": [554, 1511],
     "neighbors": [7553],
-    "owner": "France",
+    "owner": "Free France",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -118918,7 +118913,7 @@
     "is_coastal": true,
     "center": [322, 1632],
     "neighbors": [7992],
-    "owner": "France",
+    "owner": "Free France",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -119423,7 +119418,7 @@
     "is_coastal": true,
     "center": [352, 1648],
     "neighbors": [7997],
-    "owner": "France",
+    "owner": "Free France",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -121363,7 +121358,7 @@
     "is_coastal": true,
     "center": [4093, 1717],
     "neighbors": [8116],
-    "owner": "France",
+    "owner": "Free France",
     "units": [
       {
         "unit_id": "bf46447583e74baa809cbc285752871b",
@@ -130291,7 +130286,7 @@
     "is_coastal": true,
     "center": [4347, 2230],
     "neighbors": [8649],
-    "owner": "France",
+    "owner": "Free France",
     "units": [],
     "orders": [],
     "buildings": [],
