@@ -2819,7 +2819,7 @@
     "is_coastal": true,
     "center": [1698, 231],
     "neighbors": [290, 261, 175, 287, 6570, 6573, 6574, 6610, 6614],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -2917,7 +2917,7 @@
     "is_coastal": true,
     "center": [1771, 224],
     "neighbors": [169, 261, 6574, 6644],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -4453,7 +4453,7 @@
     "is_coastal": true,
     "center": [1783, 265],
     "neighbors": [290, 169, 495, 175, 370, 277, 6641, 6644],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -4585,7 +4585,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Maritime Federation"],
-    "state": "Sept-\u00celes"
+    "state": "Labrador City"
   },
   "(13, 1, 0)": {
     "id": 269,
@@ -4740,7 +4740,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Maritime Federation"],
-    "state": "Sept-\u00celes"
+    "state": "Labrador City"
   },
   "(22, 1, 0)": {
     "id": 278,
@@ -4921,7 +4921,7 @@
     "is_coastal": true,
     "center": [1704, 283],
     "neighbors": [290, 169, 564, 479, 6610],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -4980,7 +4980,7 @@
     "is_coastal": false,
     "center": [1741, 289],
     "neighbors": [287, 261, 169, 495, 479],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -6317,7 +6317,7 @@
     "is_coastal": false,
     "center": [1817, 309],
     "neighbors": [261, 495, 277, 605, 414],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -7131,7 +7131,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Maritime Federation"],
-    "state": "Sept-\u00celes"
+    "state": "Labrador City"
   },
   "(159, 1, 0)": {
     "id": 415,
@@ -8443,12 +8443,12 @@
     "is_coastal": false,
     "center": [1718, 347],
     "neighbors": [290, 940, 495, 564, 699, 828, 287],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Laurentian Republic"],
-    "state": "Val-d'Or"
+    "state": "Puvirnituq"
   },
   "(224, 1, 0)": {
     "id": 480,
@@ -8829,7 +8829,7 @@
     "is_coastal": false,
     "center": [1782, 340],
     "neighbors": [290, 261, 370, 761, 699, 605, 479],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -9018,7 +9018,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Maritime Federation"],
-    "state": "Sept-\u00celes"
+    "state": "Labrador City"
   },
   "(251, 1, 0)": {
     "id": 507,
@@ -9958,12 +9958,12 @@
     "is_coastal": true,
     "center": [1668, 355],
     "neighbors": [80, 479, 828, 287, 6610],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Laurentian Republic"],
-    "state": "Val-d'Or"
+    "state": "Puvirnituq"
   },
   "(53, 2, 0)": {
     "id": 565,
@@ -10451,7 +10451,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Maritime Federation"],
-    "state": "Sept-\u00celes"
+    "state": "Labrador City"
   },
   "(77, 2, 0)": {
     "id": 589,
@@ -10567,7 +10567,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Maritime Federation"],
-    "state": "Sept-\u00celes"
+    "state": "Labrador City",
+    "victory_points": 1
   },
   "(83, 2, 0)": {
     "id": 595,
@@ -10777,7 +10778,7 @@
     "is_coastal": false,
     "center": [1840, 374],
     "neighbors": [842, 495, 370, 594, 1045, 761, 414],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -12664,7 +12665,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Schwerin"
+    "state": "Rostock"
   },
   "(185, 2, 0)": {
     "id": 697,
@@ -12698,7 +12699,7 @@
     "is_coastal": false,
     "center": [1753, 384],
     "neighbors": [940, 495, 761, 989, 479],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -12873,7 +12874,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Schwerin"
+    "state": "Rostock"
   },
   "(198, 2, 0)": {
     "id": 710,
@@ -13993,7 +13994,7 @@
     "is_coastal": false,
     "center": [1809, 393],
     "neighbors": [605, 495, 1045, 699, 989],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -15048,7 +15049,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Cottbus"
+    "state": "Berlin"
   },
   "(48, 3, 0)": {
     "id": 816,
@@ -15271,7 +15272,7 @@
     "is_coastal": true,
     "center": [1671, 400],
     "neighbors": [940, 80, 977, 564, 1208, 1082, 479],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -15444,7 +15445,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Cottbus"
+    "state": "Berlin"
   },
   "(67, 3, 0)": {
     "id": 835,
@@ -15631,7 +15632,7 @@
     "is_coastal": true,
     "center": [1875, 401],
     "neighbors": [594, 1045, 858, 605, 6813, 6817],
-    "owner": "Maritime Federation",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory"],
@@ -15968,7 +15969,7 @@
     "is_coastal": true,
     "center": [1920, 403],
     "neighbors": [842, 912, 594, 506, 6813],
-    "owner": "Maritime Federation",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -16878,8 +16879,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Cottbus",
-    "victory_points": 2
+    "state": "Dresden"
   },
   "(134, 3, 0)": {
     "id": 902,
@@ -17018,7 +17018,7 @@
     "is_coastal": true,
     "center": [1984, 402],
     "neighbors": [506, 588, 858, 6812, 6813, 6816],
-    "owner": "Maritime Federation",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -17346,7 +17346,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Cottbus"
+    "state": "Leipzig"
   },
   "(155, 3, 0)": {
     "id": 923,
@@ -17688,7 +17688,7 @@
     "is_coastal": false,
     "center": [1712, 425],
     "neighbors": [1353, 1290, 1130, 1208, 699, 828, 989, 479],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -18761,7 +18761,7 @@
     "is_coastal": false,
     "center": [1775, 426],
     "neighbors": [1154, 1130, 940, 1365, 1045, 761, 699],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -19894,7 +19894,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Czechoslovakia"],
-    "state": "Usti Nad Labem"
+    "state": "Pilsen"
   },
   "(10, 4, 0)": {
     "id": 1034,
@@ -20099,12 +20099,12 @@
     "is_coastal": true,
     "center": [1837, 429],
     "neighbors": [1154, 605, 842, 761, 989, 6817],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Laurentian Republic"],
-    "state": "Alma"
+    "state": "Qu\u00e9bec"
   },
   "(22, 4, 0)": {
     "id": 1046,
@@ -20162,8 +20162,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Czechoslovakia"],
-    "state": "Usti Nad Labem",
-    "victory_points": 1
+    "state": "Pilsen"
   },
   "(25, 4, 0)": {
     "id": 1049,
@@ -20538,7 +20537,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Czechoslovakia"],
-    "state": "Brno"
+    "state": "Ostrava"
   },
   "(45, 4, 0)": {
     "id": 1069,
@@ -20753,7 +20752,7 @@
     "is_coastal": false,
     "center": [1655, 429],
     "neighbors": [1262, 977, 1208, 828, 1181],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -21681,7 +21680,7 @@
     "is_coastal": false,
     "center": [1749, 441],
     "neighbors": [1353, 940, 989, 1365],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -21908,12 +21907,12 @@
     "is_coastal": true,
     "center": [1938, 434],
     "neighbors": [6812, 6813],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
-    "state": "Qu\u00e9bec"
+    "cores": ["Maritime Federation"],
+    "state": "Sept-\u00celes"
   },
   "(120, 4, 0)": {
     "id": 1144,
@@ -22073,7 +22072,7 @@
     "is_coastal": true,
     "center": [1801, 448],
     "neighbors": [1045, 989, 1391, 1365, 6817],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [
       {
         "unit_id": "a2f2abca07d24368834d5f2cdc5ea25d",
@@ -22888,7 +22887,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Czechoslovakia"],
-    "state": "\u017dilina"
+    "state": "Ko\u0161ice"
   },
   "(163, 4, 0)": {
     "id": 1187,
@@ -22953,7 +22952,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Laurentian Republic"],
-    "state": "Greater Sudbury"
+    "state": "Timmins"
   },
   "(168, 4, 0)": {
     "id": 1192,
@@ -23007,8 +23006,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Czechoslovakia"],
-    "state": "\u017dilina",
-    "victory_points": 1
+    "state": "Ostrava"
   },
   "(172, 4, 0)": {
     "id": 1196,
@@ -23193,7 +23191,7 @@
     "is_coastal": false,
     "center": [1680, 449],
     "neighbors": [1474, 1290, 940, 1262, 1372, 1465, 1082, 828],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -23739,7 +23737,7 @@
     "is_coastal": true,
     "center": [1896, 448],
     "neighbors": [1240, 1373, 6813],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -23845,7 +23843,7 @@
     "is_coastal": true,
     "center": [1868, 449],
     "neighbors": [1318, 1232, 1366, 1373, 6813, 6817],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -24256,7 +24254,7 @@
     "is_coastal": false,
     "center": [1655, 460],
     "neighbors": [1474, 1528, 1208, 1082, 1181],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -24695,7 +24693,7 @@
     "is_coastal": false,
     "center": [1708, 463],
     "neighbors": [1353, 940, 1552, 1208, 1372],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -25292,7 +25290,7 @@
     "is_coastal": true,
     "center": [1831, 463],
     "neighbors": [1478, 1513, 1366, 1240, 6817],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -25465,8 +25463,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Czechoslovakia"],
-    "state": "Nitra",
-    "victory_points": 1
+    "state": "Bratislava"
   },
   "(45, 5, 0)": {
     "id": 1325,
@@ -26127,7 +26124,7 @@
     "is_coastal": false,
     "center": [1729, 465],
     "neighbors": [1509, 1130, 1290, 940, 1552, 1365],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -26392,12 +26389,12 @@
     "is_coastal": false,
     "center": [1760, 464],
     "neighbors": [1509, 1353, 1130, 1391, 1524, 1497, 989, 1154],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Laurentian Republic"],
-    "state": "Qu\u00e9bec"
+    "state": "Montr\u00e9al"
   },
   "(86, 5, 0)": {
     "id": 1366,
@@ -26405,7 +26402,7 @@
     "is_coastal": false,
     "center": [1852, 464],
     "neighbors": [1318, 1513, 1525, 1240, 1498, 1373],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -26521,7 +26518,7 @@
     "is_coastal": false,
     "center": [1695, 474],
     "neighbors": [1638, 1290, 1552, 1208, 1465],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -26565,7 +26562,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Czechoslovakia"],
-    "state": "Nitra"
+    "state": "Bratislava"
   },
   "(96, 5, 0)": {
     "id": 1376,
@@ -26860,7 +26857,7 @@
     "is_coastal": true,
     "center": [1791, 468],
     "neighbors": [1154, 1524, 1365, 6817],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -27766,7 +27763,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Laurentian Republic"],
-    "state": "Ottawa"
+    "state": "Greater Sudbury"
   },
   "(163, 5, 0)": {
     "id": 1443,
@@ -28189,12 +28186,12 @@
     "is_coastal": false,
     "center": [1682, 479],
     "neighbors": [1474, 1636, 1638, 1208, 1372],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Laurentian Republic"],
-    "state": "Montr\u00e9al"
+    "state": "Val-d'Or"
   },
   "(186, 5, 0)": {
     "id": 1466,
@@ -28433,7 +28430,7 @@
     "is_coastal": false,
     "center": [1667, 479],
     "neighbors": [1636, 1528, 1262, 1208, 1465],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -28539,7 +28536,7 @@
     "is_coastal": true,
     "center": [1808, 480],
     "neighbors": [1318, 1513, 1524, 1628, 1629, 6817],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [
       {
         "unit_id": "6497c34e05394a9f874f24500c0973cf",
@@ -28948,7 +28945,7 @@
     "is_coastal": false,
     "center": [1766, 483],
     "neighbors": [1509, 1639, 1524, 1365, 1718],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -29279,7 +29276,7 @@
     "is_coastal": false,
     "center": [1745, 481],
     "neighbors": [1639, 1353, 1552, 1588, 1365, 1497],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [
       {
         "unit_id": "5f04a2ec89aa474cb6d95349572a2a32",
@@ -29580,7 +29577,7 @@
     "is_coastal": true,
     "center": [1782, 486],
     "neighbors": [1478, 1391, 1365, 1718, 1497, 1628, 6817],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
@@ -29651,7 +29648,7 @@
     "is_coastal": false,
     "center": [1641, 484],
     "neighbors": [1474, 1442, 1636, 1262, 1620, 1181],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -30197,7 +30194,7 @@
     "is_coastal": false,
     "center": [1713, 491],
     "neighbors": [1509, 1638, 1353, 1290, 1778, 1588, 1372],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -30987,7 +30984,7 @@
     "is_coastal": false,
     "center": [1732, 493],
     "neighbors": [1509, 1639, 1738, 1552, 1778],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -31534,7 +31531,7 @@
     "is_coastal": false,
     "center": [1635, 496],
     "neighbors": [1442, 1636, 1767, 1776, 1523, 1528],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -31638,7 +31635,7 @@
     "is_coastal": false,
     "center": [1794, 496],
     "neighbors": [1478, 1745, 1524, 1718, 1815, 1629],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [
       {
         "unit_id": "c2fc77846f2142c9830f1b6681287828",
@@ -31829,7 +31826,7 @@
     "is_coastal": false,
     "center": [1660, 496],
     "neighbors": [1474, 1638, 1708, 1776, 1777, 1620, 1528, 1465],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -31856,7 +31853,7 @@
     "is_coastal": false,
     "center": [1691, 496],
     "neighbors": [1636, 1708, 1552, 1778, 1465, 1372],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [
       {
         "unit_id": "e35de4dd47ae427c9969a239076d2e6a",
@@ -31887,7 +31884,7 @@
     "is_coastal": false,
     "center": [1756, 496],
     "neighbors": [1509, 1738, 1744, 1588, 1497, 1718],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -33223,7 +33220,7 @@
     "is_coastal": false,
     "center": [1680, 508],
     "neighbors": [1636, 1638, 1872, 1777, 1778],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "ced8a60d24c744708146eda7a5532c1a",
@@ -33409,7 +33406,7 @@
     "is_coastal": false,
     "center": [1776, 506],
     "neighbors": [1744, 1524, 1815, 1497, 1851, 1628, 1639],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -33760,7 +33757,7 @@
     "is_coastal": false,
     "center": [1737, 509],
     "neighbors": [1861, 1639, 1744, 1873, 1778, 1588],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [
       {
         "unit_id": "c8d334a3df9447509c446883746f2903",
@@ -33911,7 +33908,7 @@
     "is_coastal": false,
     "center": [1756, 509],
     "neighbors": [1639, 1738, 1873, 1718, 1851],
-    "owner": "Laurentian Republic",
+    "owner": "Quebec",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -34353,7 +34350,7 @@
     "is_coastal": true,
     "center": [1636, 509],
     "neighbors": [1860, 1677, 1871, 1776, 1523, 1620],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "f03ffe0e31aa49eaba37ba7e14178e2e",
@@ -34561,7 +34558,7 @@
     "is_coastal": true,
     "center": [1652, 516],
     "neighbors": [1636, 1860, 1767, 1960, 1777, 1620],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -34574,7 +34571,7 @@
     "is_coastal": true,
     "center": [1664, 518],
     "neighbors": [1636, 1960, 1708, 1776, 1872],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -34587,7 +34584,7 @@
     "is_coastal": true,
     "center": [1707, 514],
     "neighbors": [1861, 1638, 1960, 1738, 1708, 1552, 1872, 1588, 1882],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "57ba130b60844affb541587c066b7c6e",
@@ -36321,7 +36318,7 @@
     "is_coastal": false,
     "center": [1731, 526],
     "neighbors": [2025, 1738, 1873, 1778, 2039, 1882, 1948],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Republic of New England",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -36571,7 +36568,7 @@
     "is_coastal": true,
     "center": [1683, 522],
     "neighbors": [1960, 1777, 1778, 1708],
-    "owner": "Laurentian Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -36584,12 +36581,12 @@
     "is_coastal": false,
     "center": [1756, 525],
     "neighbors": [1861, 1738, 1744, 2002, 1851, 1948],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Republic of New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
-    "state": "Albany"
+    "cores": ["Republic of New England"],
+    "state": "Montpelier"
   },
   "(82, 7, 0)": {
     "id": 1874,
@@ -36727,7 +36724,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Haudenosaunee Republic"],
-    "state": "Albany"
+    "state": "Syracuse"
   },
   "(91, 7, 0)": {
     "id": 1883,
@@ -37980,7 +37977,7 @@
     "is_coastal": false,
     "center": [1743, 537],
     "neighbors": [1861, 2087, 1873, 2002, 2039],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Republic of New England",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -38777,7 +38774,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Haudenosaunee Republic"],
-    "state": "Detroit"
+    "state": "Saginaw"
   },
   "(196, 7, 0)": {
     "id": 1988,
@@ -38954,7 +38951,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Haudenosaunee Republic"],
-    "state": "Buffalo"
+    "state": "Syracuse",
+    "victory_points": 1
   },
   "(204, 7, 0)": {
     "id": 1996,
@@ -39495,7 +39493,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Haudenosaunee Republic"],
-    "state": "Albany"
+    "state": "Syracuse"
   },
   "(234, 7, 0)": {
     "id": 2026,
@@ -39956,7 +39954,7 @@
     "is_coastal": false,
     "center": [1731, 546],
     "neighbors": [2179, 1861, 2087, 2025, 2123, 1948],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Republic of New England",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -40875,12 +40873,13 @@
     "is_coastal": false,
     "center": [1745, 553],
     "neighbors": [2179, 2211, 2002, 2039, 2233, 1948],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Republic of New England",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Haudenosaunee Republic"],
-    "state": "Albany"
+    "state": "Albany",
+    "victory_points": 3
   },
   "(40, 8, 0)": {
     "id": 2088,
@@ -41545,7 +41544,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Haudenosaunee Republic"],
-    "state": "Buffalo"
+    "state": "Syracuse"
   },
   "(69, 8, 0)": {
     "id": 2117,
@@ -41655,7 +41654,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Haudenosaunee Republic"],
-    "state": "Albany"
+    "state": "Syracuse"
   },
   "(76, 8, 0)": {
     "id": 2124,
@@ -41912,7 +41911,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Haudenosaunee Republic"],
-    "state": "Buffalo"
+    "state": "Syracuse"
   },
   "(89, 8, 0)": {
     "id": 2137,
@@ -42894,13 +42893,12 @@
     "is_coastal": false,
     "center": [1736, 561],
     "neighbors": [2087, 2123, 2223, 2039, 2233],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Republic of New England",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Haudenosaunee Republic"],
-    "state": "Albany",
-    "victory_points": 3
+    "state": "Albany"
   },
   "(132, 8, 0)": {
     "id": 2180,
@@ -43287,7 +43285,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Haudenosaunee Republic"],
-    "state": "Buffalo"
+    "state": "Syracuse"
   },
   "(153, 8, 0)": {
     "id": 2201,
@@ -43612,7 +43610,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Haudenosaunee Republic"],
-    "state": "Buffalo"
+    "state": "Syracuse"
   },
   "(163, 8, 0)": {
     "id": 2211,
@@ -43813,12 +43811,12 @@
     "is_coastal": false,
     "center": [1723, 570],
     "neighbors": [2179, 2312, 2281, 2123, 2381, 2200, 2233],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Republic of New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
-    "state": "Buffalo"
+    "cores": ["Republic of New England"],
+    "state": "Hartford"
   },
   "(176, 8, 0)": {
     "id": 2224,
@@ -43999,7 +43997,7 @@
     "is_coastal": false,
     "center": [1742, 570],
     "neighbors": [2179, 2211, 2087, 2312, 2223, 2299],
-    "owner": "Haudenosaunee Republic",
+    "owner": "Republic of New England",
     "units": [
       {
         "unit_id": "7aa61e89a9a1402bb10411e543f64766",
@@ -44021,8 +44019,8 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
-    "state": "Albany"
+    "cores": ["Republic of New England"],
+    "state": "Hartford"
   },
   "(186, 8, 0)": {
     "id": 2234,
@@ -44675,7 +44673,7 @@
     "is_coastal": true,
     "center": [1631, 573],
     "neighbors": [2273, 2371, 2341, 2131, 2195, 2298],
-    "owner": "Pennsylvania Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -44862,7 +44860,7 @@
     "is_coastal": false,
     "center": [1649, 575],
     "neighbors": [2341, 2280, 2195, 2263, 2170, 2333],
-    "owner": "Pennsylvania Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -44971,12 +44969,12 @@
     "is_coastal": false,
     "center": [1672, 576],
     "neighbors": [2273, 2116, 2440, 2380, 2320, 2170, 2333],
-    "owner": "Pennsylvania Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Pennsylvania Republic"],
-    "state": "Philadelphia"
+    "state": "Pittsburgh"
   },
   "(233, 8, 0)": {
     "id": 2281,
@@ -45334,7 +45332,7 @@
     "is_coastal": true,
     "center": [1620, 579],
     "neighbors": [2371, 2448, 2131, 2263, 2330],
-    "owner": "Pennsylvania Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -45991,7 +45989,7 @@
     "is_coastal": false,
     "center": [1656, 586],
     "neighbors": [2273, 2341, 2280, 2475, 2380],
-    "owner": "Pennsylvania Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -46235,7 +46233,7 @@
     "is_coastal": false,
     "center": [1640, 585],
     "neighbors": [2273, 2371, 2475, 2263, 2333],
-    "owner": "Pennsylvania Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -46913,7 +46911,7 @@
     "is_coastal": false,
     "center": [1625, 591],
     "neighbors": [2341, 2502, 2475, 2448, 2263, 2298],
-    "owner": "Pennsylvania Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
@@ -47054,7 +47052,7 @@
     "is_coastal": false,
     "center": [1664, 592],
     "neighbors": [2280, 2537, 2440, 2475, 2333],
-    "owner": "Pennsylvania Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "f024870dc49547a9a7b872103784977a",
@@ -47108,8 +47106,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Hudson Republic"],
-    "state": "New York",
-    "victory_points": 2
+    "state": "Trenton"
   },
   "(78, 9, 0)": {
     "id": 2382,
@@ -48258,8 +48255,8 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
-    "state": "Columbus (Ohio)"
+    "cores": ["Georgia Republic"],
+    "state": "Columbus"
   },
   "(145, 9, 0)": {
     "id": 2449,
@@ -48298,7 +48295,7 @@
     "is_coastal": true,
     "center": [1751, 592],
     "neighbors": [6872],
-    "owner": "Republic of New England",
+    "owner": "Hudson Republic",
     "units": [
       {
         "unit_id": "05a26a070fa04b5c8b1f9a0dad014f78",
@@ -48354,8 +48351,9 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
-    "state": "Hartford"
+    "cores": ["Hudson Republic"],
+    "state": "New York",
+    "victory_points": 2
   },
   "(147, 9, 0)": {
     "id": 2451,
@@ -48878,7 +48876,7 @@
     "is_coastal": false,
     "center": [1642, 598],
     "neighbors": [2371, 2341, 2502, 2537, 2380, 2552, 2333],
-    "owner": "Pennsylvania Republic",
+    "owner": "Haudenosaunee Republic",
     "units": [
       {
         "unit_id": "198caa8915244ed6b2cb37fdda7f2ee6",
@@ -49788,8 +49786,8 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
-    "state": "Columbus (Ohio)"
+    "cores": ["Georgia Republic"],
+    "state": "Columbus"
   },
   "(214, 9, 0)": {
     "id": 2518,
@@ -49895,7 +49893,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Hudson Republic"],
-    "state": "New York"
+    "state": "Trenton",
+    "victory_points": 1
   },
   "(218, 9, 0)": {
     "id": 2522,
@@ -49964,8 +49963,8 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
-    "state": "Columbus (Ohio)"
+    "cores": ["Georgia Republic"],
+    "state": "Columbus"
   },
   "(222, 9, 0)": {
     "id": 2526,
@@ -50236,8 +50235,8 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
-    "state": "Columbus (Ohio)"
+    "cores": ["Georgia Republic"],
+    "state": "Columbus"
   },
   "(232, 9, 0)": {
     "id": 2536,
@@ -50249,8 +50248,8 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
-    "state": "Columbus (Ohio)",
+    "cores": ["Georgia Republic"],
+    "state": "Columbus",
     "victory_points": 1
   },
   "(233, 9, 0)": {
@@ -50399,8 +50398,8 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
-    "state": "Columbus (Ohio)"
+    "cores": ["Georgia Republic"],
+    "state": "Columbus"
   },
   "(243, 9, 0)": {
     "id": 2547,
@@ -51295,7 +51294,7 @@
     "is_coastal": true,
     "center": [1721, 615],
     "neighbors": [2504, 2521, 2617, 6871, 6872],
-    "owner": "Pennsylvania Republic",
+    "owner": "Hudson Republic",
     "units": [
       {
         "unit_id": "ebe0e2db319b4cbd9322cc48f5a7b95f",
@@ -51351,8 +51350,8 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
-    "state": "Dover"
+    "cores": ["Hudson Republic"],
+    "state": "Trenton"
   },
   "(35, 10, 0)": {
     "id": 2595,
@@ -52220,8 +52219,8 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
-    "state": "Columbus (Ohio)"
+    "cores": ["Georgia Republic"],
+    "state": "Columbus"
   },
   "(82, 10, 0)": {
     "id": 2642,
@@ -58008,12 +58007,12 @@
     "is_coastal": false,
     "center": [1599, 660],
     "neighbors": [2848, 2757, 2985, 3021, 2992, 2776, 2810, 3006, 3016],
-    "owner": "Sovereign League of Cahokia",
+    "owner": "Commonwealth of Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sovereign League of Cahokia"],
-    "state": "Cincinnati"
+    "cores": ["Commonwealth of Virginia"],
+    "state": "Washington,  D.C."
   },
   "(77, 11, 0)": {
     "id": 2893,
@@ -60220,7 +60219,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Charlotte"
+    "state": "Raleigh"
   },
   "(192, 11, 0)": {
     "id": 3008,
@@ -62007,7 +62006,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Charlotte"
+    "state": "Raleigh"
   },
   "(26, 12, 0)": {
     "id": 3098,
@@ -62926,7 +62925,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Charlotte"
+    "state": "Raleigh"
   },
   "(73, 12, 0)": {
     "id": 3145,
@@ -63737,13 +63736,12 @@
     "is_coastal": false,
     "center": [1582, 703],
     "neighbors": [3209, 3274, 3084, 3311, 3312, 3188, 3095, 3096, 3260],
-    "owner": "Georgia Republic",
+    "owner": "Carolina Federation",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Georgia Republic"],
-    "state": "Greenville",
-    "victory_points": 2
+    "cores": ["Carolina Federation"],
+    "state": "Columbia"
   },
   "(116, 12, 0)": {
     "id": 3188,
@@ -66255,12 +66253,12 @@
     "is_coastal": false,
     "center": [1596, 723],
     "neighbors": [3274, 3339, 3375, 3311, 3187, 3384, 3324],
-    "owner": "Georgia Republic",
+    "owner": "Carolina Federation",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Georgia Republic"],
-    "state": "Greenville"
+    "cores": ["Carolina Federation"],
+    "state": "Columbia"
   },
   "(241, 12, 0)": {
     "id": 3313,
@@ -67271,7 +67269,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia Republic"],
-    "state": "Columbus"
+    "state": "Tifton"
   },
   "(25, 13, 0)": {
     "id": 3353,
@@ -67284,7 +67282,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia Republic"],
-    "state": "Columbus"
+    "state": "Tifton"
   },
   "(26, 13, 0)": {
     "id": 3354,
@@ -67791,7 +67789,7 @@
     "is_coastal": true,
     "center": [1611, 739],
     "neighbors": [3492, 3375, 3312, 3348, 3324, 7072],
-    "owner": "Georgia Republic",
+    "owner": "Carolina Federation",
     "units": [
       {
         "unit_id": "ebb06fd8bd934f67b60a15ee390f5505",
@@ -67813,8 +67811,8 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Georgia Republic"],
-    "state": "Greenville"
+    "cores": ["Carolina Federation"],
+    "state": "Columbia"
   },
   "(57, 13, 0)": {
     "id": 3385,
@@ -68129,8 +68127,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia Republic"],
-    "state": "Columbus",
-    "victory_points": 1
+    "state": "Tifton"
   },
   "(77, 13, 0)": {
     "id": 3405,
@@ -68345,7 +68342,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia Republic"],
-    "state": "Columbus"
+    "state": "Tifton",
+    "victory_points": 1
   },
   "(84, 13, 0)": {
     "id": 3412,
@@ -70491,7 +70489,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia Republic"],
-    "state": "Columbus"
+    "state": "Tifton"
   },
   "(180, 13, 0)": {
     "id": 3508,
@@ -70774,7 +70772,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia Republic"],
-    "state": "Columbus"
+    "state": "Tifton"
   },
   "(195, 13, 0)": {
     "id": 3523,
@@ -81236,7 +81234,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Guwahati"
+    "state": "Aizawl"
   },
   "(172, 15, 0)": {
     "id": 4012,
@@ -81337,7 +81335,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Guwahati"
+    "state": "Aizawl"
   },
   "(177, 15, 0)": {
     "id": 4017,
@@ -85461,7 +85459,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mexica Federation"],
-    "state": "Puebla"
+    "state": "San Luis Potos\u00ed"
   },
   "(127, 16, 0)": {
     "id": 4223,
@@ -86947,7 +86945,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mexica Federation"],
-    "state": "Puebla"
+    "state": "Mexico City"
   },
   "(189, 16, 0)": {
     "id": 4285,
@@ -89243,8 +89241,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mexica Federation"],
-    "state": "Chilpancingo",
-    "victory_points": 1
+    "state": "Mexico City"
   },
   "(41, 17, 0)": {
     "id": 4393,

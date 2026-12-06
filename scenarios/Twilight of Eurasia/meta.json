@@ -5484,6 +5484,31 @@
       "armies": [],
       "color": [74, 145, 165],
       "military_attaches": []
+    },
+    "Quebec": {
+      "name": "Quebec",
+      "adjective": "Quebecoise",
+      "color": [0, 255, 255],
+      "is_playable": true,
+      "manpower": 0,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "military_attaches": [],
+      "military_access": []
     }
   },
   "factions": {
