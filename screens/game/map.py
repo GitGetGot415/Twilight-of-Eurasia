@@ -16,6 +16,7 @@ from data import queries
 from ui.dialogs import pickers
 from ui.dialogs import file_exchange
 from data.state_access import StateAccess
+from data.io import country_io
 from data.map import load_map, save_map
 from data.platform import LoadingSteps, run_background
 
@@ -676,6 +677,7 @@ class Map(StateAccess, Screen):
 
     def rebuild_map_layers_after_day(self):
         """Redraw the layers a day changed. Layers whose inputs did not change reuse their cached surface."""
+        country_io.sync_nation_colors(self)
         layers = self._shown_map_layers()
         self.stale_map_layers.update(set(self.ALL_MAP_LAYERS) - set(layers))
         self.rebuild_map_layers(*layers)
@@ -688,8 +690,14 @@ class Map(StateAccess, Screen):
 
     def refresh_diplomacy_maps(self, land=False):
         """Redraw the overlays diplomacy changes; with land, the borders as well."""
+        previous_colors = getattr(self, "nation_colors", None)
+        country_io.sync_nation_colors(self)
+        colors_changed = previous_colors != self.nation_colors
         layers = ("relations", "factions", "faction_territories", "fog")
-        self.refresh_map_layers(*layers, *(("political", "cores") if land else ()))
+        land_layers = ("political", "cores", "states") if (land or colors_changed) else ()
+        if colors_changed and not land:
+            self.stale_map_layers.update({"political", "cores", "states"} - set(land_layers))
+        self.refresh_map_layers(*layers, *land_layers)
         if land:
             self.update_country_centers()
 

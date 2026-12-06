@@ -51,8 +51,8 @@ def conquer_province(context, province, new_owner, *, refresh_visuals=True, chec
         # (clock); painting a surface the screen is drawing breaks the blit.
         if (refresh_visuals and context.presentation_enabled and not session_state.world_busy
                 and not session_state.viewing_ai_moves and not session_state.ai_is_thinking):
-            nations_dict = country_io.get_nation_colors()
-            new_color = list(nations_dict.get(new_owner, (255, 255, 255))) # Fallback to white if unclaimed
+            new_color = list(country_io.effective_nation_color(
+                new_owner, world_state.nation_data, (255, 255, 255))) # Fallback to white if unclaimed
             
             new_color = map_utils.avoid_chroma(new_color)
             
@@ -191,9 +191,9 @@ def retire_landless_nation(context, nation, *, force=False):
     if borders is not None:
         borders.pop(nation, None)
 
-def get_mixed_core_color(cores):
+def get_mixed_core_color(cores, nation_data=None):
     """Helper function to average the colors of all cores on a tile."""
-    nations_dict = country_io.get_nation_colors() 
+    nations_dict = country_io.nation_colors_from(nation_data) if nation_data is not None else country_io.get_nation_colors() 
     if not cores:
         return (255, 255, 255)
     if len(cores) == 1:
@@ -221,7 +221,7 @@ def refresh_core_tint(context, province, cores=None):
     if (not context.presentation_enabled or session_state.world_busy
             or session_state.viewing_ai_moves or session_state.ai_is_thinking):
         return
-    color = get_mixed_core_color(cores) if cores is not None else (255, 255, 255)
+    color = get_mixed_core_color(cores, world_for(context).nation_data) if cores is not None else (255, 255, 255)
     refresh_map.invalidate_map_surface_cache(context, "cores_map")
     map_utils.update_single_province_surface(
         context.cores_map, context.id_map, province["map_color"], color)

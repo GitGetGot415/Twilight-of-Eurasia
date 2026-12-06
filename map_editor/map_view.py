@@ -11,6 +11,7 @@ from math import ceil, floor
 import numpy as np
 from PIL import Image, ImageTk
 
+from data.io import country_io
 from data.queries.states import get_victory_points
 from map_editor.world import TERRAIN_COLORS, is_water
 from ui.rendering.map_utils import state_color
@@ -218,8 +219,7 @@ class MapView(tk.Canvas):
         self.request_render()
 
     def _nation_color(self, country):
-        record = self.world.nations.get(country)
-        return tuple(record["color"]) if record and "color" in record else UNSET_LAND_COLOR
+        return country_io.effective_nation_color(country, self.world.nations, UNSET_LAND_COLOR)
 
     def _province_color(self, province):
         owner = province["owner"]

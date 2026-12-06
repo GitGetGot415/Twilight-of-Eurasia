@@ -4,6 +4,7 @@ import pygame
 
 import data.constants as c
 from data import queries
+from data.io import country_io
 from ui.dialogs import pickers
 
 from map_logic.diplomacy.puppet_actions import finalize_spectator_country_removal
@@ -34,6 +35,7 @@ def _selected_country_for_removal(map_screen):
 
 def _refresh_country_removal(map_screen):
     map_screen.clear_map_unit_selection()
+    country_io.sync_nation_colors(map_screen)
     map_screen.refresh_map_layers(*map_screen.ALL_MAP_LAYERS)
     map_screen.update_country_centers()
     # map_buttons imports these spectator controls before its button helpers exist.

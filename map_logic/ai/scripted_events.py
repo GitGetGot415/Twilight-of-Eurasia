@@ -7,6 +7,7 @@ import random
 
 import data.constants as c
 from data import queries
+from data.io import country_io
 from data.state_access import world_for, session_for
 from map_logic import scenario_options, scenario_rules
 from map_logic.diplomacy import actions as diplomacy_actions
@@ -214,8 +215,7 @@ def _edit_color(run, nation, data, act):
         return
     if len(color) == 3:
         data["color"] = list(color)
-        if hasattr(run.context, "nation_colors"):
-            run.context.nation_colors[nation] = color
+        country_io.sync_nation_colors(run.context)
         run.context.centers_need_update = True
 
 
