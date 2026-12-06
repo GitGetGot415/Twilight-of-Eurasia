@@ -7012,7 +7012,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Latvia", "Soviet Union"],
-    "state": "Daugavpils"
+    "state": "Riga"
   },
   "(154, 1, 0)": {
     "id": 410,
@@ -9185,7 +9185,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Lithuania", "Soviet Union"],
-    "state": "Utena"
+    "state": "Vilnius"
   },
   "(9, 2, 0)": {
     "id": 521,
