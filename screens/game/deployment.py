@@ -127,7 +127,8 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         for title, units in sections:
             if units:
                 rows.append((title, None))
-                rows.extend((None, unit) for unit in sorted(units))
+                ordered = sorted(units, key=lambda unit: (equipment.unit_cost(unit, self.unit_library), unit))
+                rows.extend((None, unit) for unit in ordered)
         heights = [self.TEMPLATE_HEIGHT if unit else self.SECTION_HEIGHT for _, unit in rows]
         counts = equipment.quantities(stockpile)
         for index, rect in self._rows("templates", heights):

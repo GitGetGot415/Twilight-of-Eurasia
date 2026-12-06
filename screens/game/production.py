@@ -309,7 +309,7 @@ class Production_Screen(CountryIndustryPanel):
         visible = options.keys() if self.show_older_models else {name for _, name in latest.values()}
         rows = sorted(((name, options[name]) for name in visible
                        if options[name].slot not in self.hidden_equipment_slots),
-                      key=lambda item: (EQUIPMENT_SLOTS.index(item[1].slot), item[1].label, item[0]))
+                      key=lambda item: (item[1].cost, item[1].label, item[0]))
         for name, product in rows:
             add = self._add_scroll_button(LIST_X + CARD_WIDTH - 39, self._list_y + 16, "green", "+",
                                           lambda name=name: self.add_line(name), size=(28, 28))
