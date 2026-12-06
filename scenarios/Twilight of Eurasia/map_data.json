@@ -45584,7 +45584,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ordos"
+    "state": "Wuzhong"
   },
   "(14, 9, 0)": {
     "id": 2318,
@@ -46041,7 +46041,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Dalain Hob"
+    "state": "Wuzhong"
   },
   "(34, 9, 0)": {
     "id": 2338,
@@ -48578,7 +48578,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Lanzhou"
+    "state": "Dalain Hob"
   },
   "(159, 9, 0)": {
     "id": 2463,
@@ -48866,7 +48866,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ordos"
+    "state": "Wuzhong"
   },
   "(174, 9, 0)": {
     "id": 2478,
@@ -49144,7 +49144,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Dalain Hob"
+    "state": "Lanzhou"
   },
   "(191, 9, 0)": {
     "id": 2495,
@@ -49327,7 +49327,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ordos"
+    "state": "Wuzhong"
   },
   "(197, 9, 0)": {
     "id": 2501,
@@ -50017,7 +50017,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ordos"
+    "state": "Wuzhong"
   },
   "(228, 9, 0)": {
     "id": 2532,
@@ -51858,7 +51858,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ordos"
+    "state": "Wuzhong"
   },
   "(62, 10, 0)": {
     "id": 2622,
@@ -53328,7 +53328,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ordos"
+    "state": "Wuzhong"
   },
   "(137, 10, 0)": {
     "id": 2697,
@@ -53811,7 +53811,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Dalain Hob"
+    "state": "Lanzhou"
   },
   "(163, 10, 0)": {
     "id": 2723,
@@ -56010,7 +56010,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "\u015eanl\u0131urfa"
+    "state": "Malatya"
   },
   "(254, 10, 0)": {
     "id": 2814,
@@ -56775,7 +56775,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Xi\u2019an"
+    "state": "Wuzhong"
   },
   "(28, 11, 0)": {
     "id": 2844,
@@ -58150,7 +58150,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Qingyang"
+    "state": "Lanzhou"
   },
   "(91, 11, 0)": {
     "id": 2907,
@@ -62136,7 +62136,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Lanzhou"
+    "state": "Xining"
   },
   "(38, 12, 0)": {
     "id": 3110,
@@ -64784,7 +64784,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Lanzhou"
+    "state": "Xining"
   },
   "(173, 12, 0)": {
     "id": 3245,
@@ -66726,7 +66726,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ya'an"
+    "state": "Yushu"
   },
   "(7, 13, 0)": {
     "id": 3335,
@@ -76543,7 +76543,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Bazhong"
+    "state": "Zigong"
   },
   "(201, 14, 0)": {
     "id": 3785,
@@ -77139,7 +77139,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Kaili"
+    "state": "Guiyang"
   },
   "(228, 14, 0)": {
     "id": 3812,
@@ -77344,7 +77344,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Baoshan"
+    "state": "Zigong"
   },
   "(241, 14, 0)": {
     "id": 3825,
@@ -77770,7 +77770,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Changsha"
+    "state": "Huaihua"
   },
   "(1, 15, 0)": {
     "id": 3841,
@@ -79403,7 +79403,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Baoshan"
+    "state": "Guiyang"
   },
   "(89, 15, 0)": {
     "id": 3929,
@@ -79732,7 +79732,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Changsha"
+    "state": "Huaihua"
   },
   "(106, 15, 0)": {
     "id": 3946,
@@ -80757,7 +80757,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Baoshan"
+    "state": "Kunming"
   },
   "(149, 15, 0)": {
     "id": 3989,
@@ -81293,7 +81293,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Chuxiong"
+    "state": "Baoshan"
   },
   "(179, 15, 0)": {
     "id": 4019,
@@ -82357,7 +82357,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Hechi"
+    "state": "Baise"
   },
   "(233, 15, 0)": {
     "id": 4073,
@@ -84199,7 +84199,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Nanning"
+    "state": "Baise"
   },
   "(69, 16, 0)": {
     "id": 4165,
@@ -106234,7 +106234,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Samarinda"
+    "state": "Tanjung Selor"
   },
   "(100, 20, 0)": {
     "id": 5220,
