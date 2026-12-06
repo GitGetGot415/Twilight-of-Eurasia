@@ -161,7 +161,8 @@
       "diplo_responses": {},
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
-      "military_attaches": []
+      "military_attaches": [],
+      "deleted_countries": ["Persian SSR"]
     },
     "Albania": {
       "name": "Albania",
@@ -343,7 +344,10 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 180, 255],
-      "military_attaches": []
+      "military_attaches": [],
+      "faction": "Warsaw Pact",
+      "master": "Soviet Union",
+      "puppet_type": "Autonomous"
     },
     "Azerbaijan": {
       "name": "Azerbaijan",
@@ -437,13 +441,15 @@
       "portrait_data": "DEFAULT",
       "adjective": "Belgian",
       "at_war_with": [],
-      "faction": "",
+      "faction": "Warsaw Pact",
       "is_faction_leader": false,
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [255, 255, 0],
-      "military_attaches": []
+      "military_attaches": [],
+      "master": "Soviet Union",
+      "puppet_type": "Autonomous"
     },
     "Belize": {
       "name": "Belize",
@@ -646,7 +652,10 @@
           }
         }
       },
-      "military_access": ["Soviet Union"]
+      "military_access": [],
+      "faction": "Warsaw Pact",
+      "master": "Soviet Union",
+      "puppet_type": "Autonomous"
     },
     "Burkina Faso": {
       "name": "Burkina Faso",
@@ -1068,7 +1077,7 @@
       "portrait_data": "DEFAULT",
       "adjective": "Danish",
       "at_war_with": [],
-      "faction": "",
+      "faction": "Warsaw Pact",
       "is_faction_leader": false,
       "pending_diplomacy": {},
       "diplo_responses": {},
@@ -1419,7 +1428,7 @@
       "portrait_data": "DEFAULT",
       "adjective": "French",
       "at_war_with": [],
-      "faction": "",
+      "faction": "Warsaw Pact",
       "is_faction_leader": false,
       "pending_diplomacy": {},
       "diplo_responses": {},
@@ -1436,8 +1445,10 @@
           }
         }
       },
-      "military_access": ["Soviet Union"],
-      "war_durations": {}
+      "military_access": [],
+      "war_durations": {},
+      "master": "Soviet Union",
+      "puppet_type": "Autonomous"
     },
     "Gabon": {
       "name": "Gabon",
@@ -1505,7 +1516,7 @@
       "portrait_data": "DEFAULT",
       "adjective": "German",
       "at_war_with": [],
-      "faction": "",
+      "faction": "Warsaw Pact",
       "is_faction_leader": false,
       "pending_diplomacy": {},
       "diplo_responses": {},
@@ -1522,8 +1533,10 @@
           }
         }
       },
-      "military_access": ["Soviet Union"],
-      "war_durations": {}
+      "military_access": [],
+      "war_durations": {},
+      "master": "Soviet Union",
+      "puppet_type": "Autonomous"
     },
     "Ghana": {
       "name": "Ghana",
@@ -1567,7 +1580,7 @@
       "portrait_data": "DEFAULT",
       "adjective": "Greek",
       "at_war_with": [],
-      "faction": "",
+      "faction": "Warsaw Pact",
       "is_faction_leader": false,
       "pending_diplomacy": {},
       "diplo_responses": {},
@@ -1583,7 +1596,9 @@
             "reason": ""
           }
         }
-      }
+      },
+      "master": "Soviet Union",
+      "puppet_type": "Autonomous"
     },
     "Greenland": {
       "name": "Greenland",
@@ -1771,7 +1786,7 @@
       "portrait_data": "DEFAULT",
       "adjective": "Hungarian",
       "at_war_with": [],
-      "faction": "",
+      "faction": "Warsaw Pact",
       "is_faction_leader": false,
       "pending_diplomacy": {},
       "diplo_responses": {},
@@ -1788,7 +1803,9 @@
           }
         }
       },
-      "military_access": ["Soviet Union"]
+      "military_access": [],
+      "master": "Soviet Union",
+      "puppet_type": "Autonomous"
     },
     "Iceland": {
       "name": "Iceland",
@@ -1965,7 +1982,7 @@
       "portrait_data": "DEFAULT",
       "adjective": "Italian",
       "at_war_with": [],
-      "faction": "",
+      "faction": "Warsaw Pact",
       "is_faction_leader": false,
       "pending_diplomacy": {},
       "diplo_responses": {},
@@ -1982,7 +1999,9 @@
           }
         }
       },
-      "military_access": ["Soviet Union"]
+      "military_access": [],
+      "master": "Soviet Union",
+      "puppet_type": "Autonomous"
     },
     "Ivory Coast": {
       "name": "Ivory Coast",
@@ -2352,13 +2371,15 @@
       "portrait_data": "DEFAULT",
       "adjective": "Luxembourgish",
       "at_war_with": [],
-      "faction": "",
+      "faction": "Warsaw Pact",
       "is_faction_leader": false,
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 192],
-      "military_attaches": []
+      "military_attaches": [],
+      "master": "Soviet Union",
+      "puppet_type": "Autonomous"
     },
     "Madagascar": {
       "name": "Madagascar",
@@ -2736,13 +2757,15 @@
       "portrait_data": "DEFAULT",
       "adjective": "Dutch",
       "at_war_with": [],
-      "faction": "",
+      "faction": "Warsaw Pact",
       "is_faction_leader": false,
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [255, 128, 0],
-      "military_attaches": []
+      "military_attaches": [],
+      "master": "Soviet Union",
+      "puppet_type": "Autonomous"
     },
     "New Zealand": {
       "name": "New Zealand",
@@ -3131,7 +3154,7 @@
       "portrait_data": "DEFAULT",
       "adjective": "Polish",
       "at_war_with": [],
-      "faction": "",
+      "faction": "Warsaw Pact",
       "is_faction_leader": false,
       "pending_diplomacy": {},
       "diplo_responses": {},
@@ -3148,7 +3171,9 @@
           }
         }
       },
-      "military_access": ["Soviet Union"]
+      "military_access": [],
+      "master": "Soviet Union",
+      "puppet_type": "Autonomous"
     },
     "Portugal": {
       "name": "Portugal",
@@ -3340,7 +3365,10 @@
           }
         }
       },
-      "military_access": ["Soviet Union"]
+      "military_access": [],
+      "faction": "Warsaw Pact",
+      "master": "Soviet Union",
+      "puppet_type": "Autonomous"
     },
     "Rwanda": {
       "name": "Rwanda",
@@ -4563,7 +4591,10 @@
         }
       },
       "military_attaches": [],
-      "guarantees": ["Korea"]
+      "guarantees": ["Korea"],
+      "faction": "Warsaw Pact",
+      "is_faction_leader": true,
+      "puppets": ["Poland", "Romania", "Bulgaria", "Czechoslovakia", "Hungary", "Austria", "Greece", "Italy", "Germany", "Netherlands", "Belgium", "Luxembourg", "France", "Persia"]
     },
     "Czechoslovakia": {
       "name": "Czechoslovak Socialist Republic",
@@ -4598,7 +4629,10 @@
           }
         }
       },
-      "military_access": ["Soviet Union"]
+      "military_access": [],
+      "faction": "Warsaw Pact",
+      "master": "Soviet Union",
+      "puppet_type": "Autonomous"
     },
     "Afghanistan": {
       "name": "Afghanistan",
@@ -5659,31 +5693,6 @@
       },
       "military_attaches": []
     },
-    "Persian SSR": {
-      "name": "Persian People's Republic",
-      "adjective": "Persian",
-      "color": [43, 157, 97],
-      "is_playable": true,
-      "manpower": 2300,
-      "leader_name": "",
-      "leader_title": "Chair of the Independence Council",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "quality_position": -2,
-      "military_attaches": []
-    },
     "Far Eastern Command": {
       "name": "Far Eastern Command",
       "adjective": "Far Eastern",
@@ -5854,8 +5863,43 @@
       "diplo_responses": {},
       "color": [214, 92, 74],
       "military_attaches": []
+    },
+    "Persia": {
+      "name": "Persian People's Republic",
+      "adjective": "Persian",
+      "color": [43, 157, 97],
+      "is_playable": true,
+      "manpower": 2300,
+      "leader_name": "",
+      "leader_title": "Chair of the Independence Council",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "quality_position": -2,
+      "military_attaches": [],
+      "faction": "Warsaw Pact",
+      "master": "Soviet Union",
+      "puppet_type": "Integrated"
     }
   },
-  "factions": {},
+  "factions": {
+    "faction-9324d74bd32e4554b64438d1336c35f0": {
+      "name": "Warsaw Pact",
+      "leader": "Soviet Union",
+      "members": ["Austria", "Belgium", "Bulgaria", "Denmark", "France", "Germany", "Greece", "Hungary", "Italy", "Luxembourg", "Netherlands", "Poland", "Romania", "Soviet Union", "Czechoslovakia", "Persia"],
+      "pre_war_borders": {}
+    }
+  },
   "default_focus_tree": {}
 }

@@ -51800,7 +51800,7 @@
     "is_coastal": false,
     "center": [3951, 625],
     "neighbors": [2499, 2764, 2765, 2542, 2733, 2647, 2783],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "dee0b71c7e58483d94c0a3005a0568e3",
@@ -51822,7 +51822,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Ardabil"
   },
   "(59, 10, 0)": {
@@ -52224,7 +52224,7 @@
     "is_coastal": false,
     "center": [3894, 625],
     "neighbors": [2564, 2628, 2605, 2541, 2672, 2771, 2718],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "ac1141b973a84e44be30875c2526be70",
@@ -52280,7 +52280,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Or\u016bm\u012byeh"
   },
   "(87, 10, 0)": {
@@ -53741,7 +53741,7 @@
     "is_coastal": true,
     "center": [3904, 635],
     "neighbors": [2820, 2628, 2733, 2771, 2646, 2842],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "db7fd0cc406c4832a4305a9c35c7e967",
@@ -53763,7 +53763,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Or\u016bm\u012byeh"
   },
   "(159, 10, 0)": {
@@ -53993,11 +53993,11 @@
     "is_coastal": true,
     "center": [3921, 635],
     "neighbors": [2628, 2820, 2542, 2900, 2618, 2718, 2783],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Tabriz"
   },
   "(174, 10, 0)": {
@@ -54628,11 +54628,11 @@
     "is_coastal": false,
     "center": [3947, 646],
     "neighbors": [2765, 2929, 2900, 2618, 2783],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Tabriz"
   },
   "(205, 10, 0)": {
@@ -54641,11 +54641,11 @@
     "is_coastal": true,
     "center": [3965, 644],
     "neighbors": [2887, 2764, 2510, 2929, 2930, 2647, 2618],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Ardabil",
     "victory_points": 2
   },
@@ -55297,11 +55297,11 @@
     "is_coastal": false,
     "center": [3931, 643],
     "neighbors": [2618, 2764, 2733, 2900],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Tabriz",
     "victory_points": 2
   },
@@ -56152,7 +56152,7 @@
     "is_coastal": false,
     "center": [4116, 654],
     "neighbors": [2950, 2888, 2828, 2701, 2619],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "69af4bb2fa5b490d891fd4748b9e5c57",
@@ -56225,7 +56225,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Gorgan"
   },
   "(6, 11, 0)": {
@@ -56351,7 +56351,7 @@
     "is_coastal": true,
     "center": [4082, 656],
     "neighbors": [2821, 2950, 2982, 2510, 3032, 2619],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "dfa2a48a74f64922af363d98fac442dc",
@@ -56424,7 +56424,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Gorgan",
     "victory_points": 2
   },
@@ -56744,7 +56744,7 @@
     "is_coastal": true,
     "center": [3902, 650],
     "neighbors": [2820, 2771, 2869, 2934, 2935, 2718],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "c67048d49487482d8aa0d26830927435",
@@ -56766,7 +56766,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Or\u016bm\u012byeh",
     "victory_points": 2
   },
@@ -57643,7 +57643,7 @@
     "is_coastal": true,
     "center": [3988, 660],
     "neighbors": [3018, 2765, 2510, 2930, 2996, 2974],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "a82c921136884cf6aa322d494577d4b4",
@@ -57733,7 +57733,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Rasht",
     "victory_points": 2
   },
@@ -57743,7 +57743,7 @@
     "is_coastal": false,
     "center": [4136, 674],
     "neighbors": [2821, 2950, 2701, 2931, 3191, 3199],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "e8382ee52bd1428294c75eb8dbb8dc9b",
@@ -57833,7 +57833,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Mashhad"
   },
   "(73, 11, 0)": {
@@ -58074,11 +58074,11 @@
     "is_coastal": true,
     "center": [3932, 660],
     "neighbors": [3011, 2820, 2764, 2733, 2929, 2935, 2783],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Tabriz"
   },
   "(85, 11, 0)": {
@@ -58615,11 +58615,11 @@
     "is_coastal": false,
     "center": [3953, 664],
     "neighbors": [3011, 2764, 2765, 2930, 2995, 2900, 3067],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Zanjan"
   },
   "(114, 11, 0)": {
@@ -58628,11 +58628,11 @@
     "is_coastal": false,
     "center": [3972, 663],
     "neighbors": [2887, 2765, 2929, 2995, 2996],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Zanjan",
     "victory_points": 1
   },
@@ -58642,11 +58642,11 @@
     "is_coastal": false,
     "center": [4161, 678],
     "neighbors": [2662, 2888, 2701, 3033, 3199],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Mashhad",
     "victory_points": 2
   },
@@ -58697,11 +58697,11 @@
     "is_coastal": true,
     "center": [3913, 667],
     "neighbors": [3011, 2820, 3045, 2900, 2934, 2842, 3070],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Or\u016bm\u012byeh"
   },
   "(120, 11, 0)": {
@@ -59005,7 +59005,7 @@
     "is_coastal": false,
     "center": [4100, 676],
     "neighbors": [3108, 2821, 2888, 2828, 3191, 3032],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "efc74f591b164b7e8baab0a08aa1968f",
@@ -59078,7 +59078,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Semnan"
   },
   "(135, 11, 0)": {
@@ -59515,11 +59515,11 @@
     "is_coastal": true,
     "center": [4022, 671],
     "neighbors": [2982, 2887, 3018, 2510, 3071],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Sari"
   },
   "(159, 11, 0)": {
@@ -59618,11 +59618,11 @@
     "is_coastal": true,
     "center": [4051, 672],
     "neighbors": [2828, 2510, 3032, 2974, 3071],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Sari",
     "victory_points": 1
   },
@@ -59879,7 +59879,7 @@
     "is_coastal": false,
     "center": [3965, 677],
     "neighbors": [3137, 2929, 2930, 2996, 3067],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "27c3249e7c824fa393bba3b968cecf77",
@@ -59901,7 +59901,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Zanjan"
   },
   "(180, 11, 0)": {
@@ -59910,11 +59910,11 @@
     "is_coastal": false,
     "center": [3985, 679],
     "neighbors": [3137, 2887, 3018, 2930, 2995, 3154],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Rasht"
   },
   "(181, 11, 0)": {
@@ -60211,7 +60211,7 @@
     "is_coastal": false,
     "center": [3933, 672],
     "neighbors": [2929, 2900, 2935, 3067, 3070],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "66784e659cee43d7938f609c3ebbf0e2",
@@ -60233,7 +60233,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Sanandaj"
   },
   "(196, 11, 0)": {
@@ -60320,11 +60320,11 @@
     "is_coastal": false,
     "center": [4004, 678],
     "neighbors": [2887, 3154, 2996, 2974, 3071],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Rasht"
   },
   "(203, 11, 0)": {
@@ -60612,11 +60612,11 @@
     "is_coastal": false,
     "center": [4068, 682],
     "neighbors": [3108, 2950, 2982, 2828, 3130, 3071],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Semnan"
   },
   "(217, 11, 0)": {
@@ -60625,11 +60625,11 @@
     "is_coastal": false,
     "center": [4182, 691],
     "neighbors": [2662, 3281, 3155, 2931, 2901, 3199],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Mashhad"
   },
   "(218, 11, 0)": {
@@ -61353,11 +61353,11 @@
     "is_coastal": false,
     "center": [3950, 685],
     "neighbors": [3137, 3011, 3204, 2929, 2995, 3070],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Sanandaj"
   },
   "(252, 11, 0)": {
@@ -61392,11 +61392,11 @@
     "is_coastal": false,
     "center": [3931, 688],
     "neighbors": [3011, 3203, 3045, 3204, 2935, 3067],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Sanandaj",
     "victory_points": 1
   },
@@ -61406,11 +61406,11 @@
     "is_coastal": false,
     "center": [4026, 687],
     "neighbors": [2982, 3018, 3212, 3154, 3032, 3130, 2974],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Tehran",
     "victory_points": 3
   },
@@ -62144,11 +62144,11 @@
     "is_coastal": false,
     "center": [4090, 696],
     "neighbors": [2950, 3280, 3252, 3191, 3032, 3130],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Semnan"
   },
   "(37, 12, 0)": {
@@ -62539,11 +62539,11 @@
     "is_coastal": false,
     "center": [4050, 700],
     "neighbors": [3108, 3212, 3280, 3032, 3257, 3071],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Semnan",
     "victory_points": 1
   },
@@ -62649,11 +62649,11 @@
     "is_coastal": false,
     "center": [3966, 701],
     "neighbors": [3204, 3313, 3154, 2995, 2996, 3256, 3067, 3288],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Qom"
   },
   "(66, 12, 0)": {
@@ -63119,11 +63119,11 @@
     "is_coastal": false,
     "center": [3992, 698],
     "neighbors": [3137, 3018, 3212, 2996, 3256, 3071],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Qom"
   },
   "(83, 12, 0)": {
@@ -63786,11 +63786,11 @@
     "is_coastal": false,
     "center": [4118, 714],
     "neighbors": [3108, 3396, 2950, 2888, 3252, 3199],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Yazd"
   },
   "(120, 12, 0)": {
@@ -63910,11 +63910,11 @@
     "is_coastal": false,
     "center": [4142, 713],
     "neighbors": [3396, 2888, 3281, 2931, 3350, 3191, 3033],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Mashhad"
   },
   "(128, 12, 0)": {
@@ -63964,7 +63964,7 @@
     "is_coastal": false,
     "center": [3920, 708],
     "neighbors": [3204, 3045, 3070, 3230, 3326],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "27ca2ac9079543cfa0328e91b6abf578",
@@ -64020,7 +64020,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Kermanshah"
   },
   "(132, 12, 0)": {
@@ -64029,7 +64029,7 @@
     "is_coastal": false,
     "center": [3940, 708],
     "neighbors": [3137, 3203, 3288, 3326, 3067, 3070],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "a7f7f3c5cee04ecda9f1896bdc6ab65b",
@@ -64051,7 +64051,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Kermanshah",
     "victory_points": 2
   },
@@ -64153,11 +64153,11 @@
     "is_coastal": false,
     "center": [4011, 706],
     "neighbors": [3279, 3154, 3256, 3257, 3130, 3071],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Qom",
     "victory_points": 2
   },
@@ -65037,11 +65037,11 @@
     "is_coastal": false,
     "center": [4098, 723],
     "neighbors": [3395, 3108, 3396, 3280, 3191],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Yazd"
   },
   "(181, 12, 0)": {
@@ -65107,11 +65107,11 @@
     "is_coastal": false,
     "center": [3991, 716],
     "neighbors": [3137, 3366, 3212, 3279, 3313, 3154],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Qom"
   },
   "(185, 12, 0)": {
@@ -65120,11 +65120,11 @@
     "is_coastal": false,
     "center": [4037, 731],
     "neighbors": [3432, 3212, 3534, 3279, 3280, 3408, 3130],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Isfahan"
   },
   "(186, 12, 0)": {
@@ -65622,11 +65622,11 @@
     "is_coastal": false,
     "center": [4019, 722],
     "neighbors": [3366, 3212, 3408, 3256, 3257],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Isfahan"
   },
   "(208, 12, 0)": {
@@ -65635,11 +65635,11 @@
     "is_coastal": false,
     "center": [4064, 723],
     "neighbors": [3395, 3108, 3432, 3252, 3257, 3130],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Isfahan"
   },
   "(209, 12, 0)": {
@@ -65648,11 +65648,11 @@
     "is_coastal": false,
     "center": [4173, 728],
     "neighbors": [3155, 3509, 3350, 3033, 3355, 3199],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Birjand"
   },
   "(210, 12, 0)": {
@@ -65776,11 +65776,11 @@
     "is_coastal": false,
     "center": [3952, 722],
     "neighbors": [3137, 3204, 3400, 3313, 3326],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Khorramabad"
   },
   "(217, 12, 0)": {
@@ -66263,11 +66263,11 @@
     "is_coastal": false,
     "center": [3977, 726],
     "neighbors": [3137, 3366, 3400, 3288, 3256],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Khorramabad",
     "victory_points": 2
   },
@@ -66471,11 +66471,11 @@
     "is_coastal": false,
     "center": [3932, 729],
     "neighbors": [3203, 3204, 3400, 3370, 3288, 3421, 3230],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Kermanshah"
   },
   "(255, 12, 0)": {
@@ -67217,7 +67217,7 @@
     "is_coastal": false,
     "center": [4157, 743],
     "neighbors": [3396, 3281, 3509, 3541, 3199],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "c48eb6dd6cf94932bfeaa1120954ef61",
@@ -67239,7 +67239,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Birjand",
     "victory_points": 2
   },
@@ -67534,11 +67534,11 @@
     "is_coastal": false,
     "center": [3996, 740],
     "neighbors": [3557, 3400, 3279, 3408, 3313, 3256, 3455],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Isfahan"
   },
   "(39, 13, 0)": {
@@ -67984,11 +67984,11 @@
     "is_coastal": false,
     "center": [4091, 748],
     "neighbors": [3396, 3432, 3280, 3252, 3549, 3550],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Yazd"
   },
   "(68, 13, 0)": {
@@ -67997,11 +67997,11 @@
     "is_coastal": false,
     "center": [4124, 745],
     "neighbors": [3395, 3528, 3252, 3541, 3350, 3191, 3550, 3199],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Yazd"
   },
   "(69, 13, 0)": {
@@ -68050,11 +68050,11 @@
     "is_coastal": false,
     "center": [3964, 741],
     "neighbors": [3366, 3496, 3313, 3288, 3421, 3326, 3455],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Ahvaz"
   },
   "(73, 13, 0)": {
@@ -68193,11 +68193,11 @@
     "is_coastal": false,
     "center": [4018, 749],
     "neighbors": [3557, 3366, 3534, 3279, 3257],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Isfahan",
     "victory_points": 2
   },
@@ -68757,11 +68757,11 @@
     "is_coastal": false,
     "center": [4062, 747],
     "neighbors": [3395, 3534, 3280, 3573, 3257, 3549],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Yazd",
     "victory_points": 2
   },
@@ -69183,11 +69183,11 @@
     "is_coastal": false,
     "center": [3981, 754],
     "neighbors": [3557, 3366, 3400, 3496, 3566],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Ahvaz",
     "victory_points": 2
   },
@@ -70145,7 +70145,7 @@
     "is_coastal": true,
     "center": [3961, 766],
     "neighbors": [3400, 3566, 3700, 3421, 3582, 3455],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "b63135f268d443ddae27c5e487f151a9",
@@ -70252,7 +70252,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Ahvaz"
   },
   "(169, 13, 0)": {
@@ -70506,11 +70506,11 @@
     "is_coastal": false,
     "center": [4177, 762],
     "neighbors": [3281, 3541, 3574, 3350, 3355],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Birjand"
   },
   "(182, 13, 0)": {
@@ -70877,11 +70877,11 @@
     "is_coastal": false,
     "center": [4125, 771],
     "neighbors": [3715, 3396, 3723, 3541, 3550],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Kerman",
     "victory_points": 2
   },
@@ -70993,11 +70993,11 @@
     "is_coastal": false,
     "center": [4035, 779],
     "neighbors": [3681, 3557, 3432, 3408, 3573, 3767, 3257, 3771],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Shiraz",
     "victory_points": 2
   },
@@ -71121,11 +71121,11 @@
     "is_coastal": false,
     "center": [4152, 780],
     "neighbors": [3715, 3396, 3814, 3528, 3509, 3350, 3574],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Kerman"
   },
   "(214, 13, 0)": {
@@ -71298,11 +71298,11 @@
     "is_coastal": false,
     "center": [4073, 769],
     "neighbors": [3395, 3432, 3729, 3573, 3550],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Yazd"
   },
   "(222, 13, 0)": {
@@ -71311,11 +71311,11 @@
     "is_coastal": false,
     "center": [4096, 781],
     "neighbors": [3395, 3396, 3528, 3723, 3729, 3549],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Kerman"
   },
   "(223, 13, 0)": {
@@ -71558,11 +71558,11 @@
     "is_coastal": false,
     "center": [4010, 773],
     "neighbors": [3681, 3366, 3566, 3534, 3408, 3455],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Ahvaz"
   },
   "(230, 13, 0)": {
@@ -71748,7 +71748,7 @@
     "is_coastal": true,
     "center": [3983, 774],
     "neighbors": [3681, 3557, 3496, 3700, 3455],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "b8b3a344e5e1431fa34a2bec7e50ca36",
@@ -71838,7 +71838,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Ahvaz"
   },
   "(239, 13, 0)": {
@@ -72029,11 +72029,11 @@
     "is_coastal": false,
     "center": [4054, 784],
     "neighbors": [3432, 3534, 3729, 3767, 3549],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Shiraz"
   },
   "(246, 13, 0)": {
@@ -72042,11 +72042,11 @@
     "is_coastal": false,
     "center": [4182, 791],
     "neighbors": [3814, 3790, 3541, 3509, 3484, 3355, 3740],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Zahedan",
     "victory_points": 2
   },
@@ -74445,11 +74445,11 @@
     "is_coastal": true,
     "center": [4012, 797],
     "neighbors": [3557, 3534, 3566, 3700, 3771],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Bandar-e Bushehr",
     "victory_points": 2
   },
@@ -75033,7 +75033,7 @@
     "is_coastal": false,
     "center": [4139, 811],
     "neighbors": [3814, 3528, 3723, 3541, 3830, 3864],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "1106d1c1d9754123831204902e25c4e3",
@@ -75123,7 +75123,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Kerman"
   },
   "(132, 14, 0)": {
@@ -75223,11 +75223,11 @@
     "is_coastal": false,
     "center": [4112, 805],
     "neighbors": [3715, 3528, 3729, 3830, 3802, 3550],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Kerman"
   },
   "(140, 14, 0)": {
@@ -75319,11 +75319,11 @@
     "is_coastal": false,
     "center": [4078, 812],
     "neighbors": [3723, 3886, 3573, 3767, 3802, 3549, 3550],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Shiraz"
   },
   "(146, 14, 0)": {
@@ -76080,11 +76080,11 @@
     "is_coastal": false,
     "center": [4056, 819],
     "neighbors": [3886, 3534, 3729, 3573, 3771],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Shiraz"
   },
   "(184, 14, 0)": {
@@ -76133,7 +76133,7 @@
     "is_coastal": true,
     "center": [4032, 819],
     "neighbors": [3681, 3886, 3534, 3700, 3767],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "ea98e57c2ef94e28963915b5e5eb8ba4",
@@ -76223,7 +76223,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Bandar-e Bushehr"
   },
   "(188, 14, 0)": {
@@ -76678,11 +76678,11 @@
     "is_coastal": false,
     "center": [4210, 831],
     "neighbors": [3876, 3814, 3951, 3574, 3740, 3902],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Zahedan"
   },
   "(207, 14, 0)": {
@@ -77009,7 +77009,7 @@
     "is_coastal": true,
     "center": [4096, 829],
     "neighbors": [3723, 3886, 3729, 3700, 3830],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "49ca3339ddd24e9cb4aab2cd3429ee9e",
@@ -77065,7 +77065,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Bandar-e-Abbas",
     "victory_points": 2
   },
@@ -77236,11 +77236,11 @@
     "is_coastal": false,
     "center": [4172, 827],
     "neighbors": [3715, 3790, 3892, 3541, 3574, 3864, 3902],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Zahedan"
   },
   "(231, 14, 0)": {
@@ -77519,7 +77519,7 @@
     "is_coastal": true,
     "center": [4123, 842],
     "neighbors": [3715, 3723, 3917, 3700, 3892, 3864, 3802],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "9c40d364271449e6bee35675a18325d4",
@@ -77541,7 +77541,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Bandar-e-Abbas"
   },
   "(247, 14, 0)": {
@@ -78288,7 +78288,7 @@
     "is_coastal": false,
     "center": [4141, 843],
     "neighbors": [3814, 3715, 3892, 3830],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [
       {
         "unit_id": "c2d8bcd95642419caeaf3f7c4878be46",
@@ -78344,7 +78344,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Kerman"
   },
   "(25, 15, 0)": {
@@ -78697,11 +78697,11 @@
     "is_coastal": true,
     "center": [4069, 841],
     "neighbors": [3729, 3700, 3767, 3802, 3771],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Bandar-e-Abbas"
   },
   "(47, 15, 0)": {
@@ -78776,11 +78776,11 @@
     "is_coastal": true,
     "center": [4160, 854],
     "neighbors": [3814, 3917, 3830, 3864, 3902],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Zahedan"
   },
   "(53, 15, 0)": {
@@ -78945,11 +78945,11 @@
     "is_coastal": true,
     "center": [4188, 857],
     "neighbors": [3814, 3917, 3790, 3951, 3892],
-    "owner": "Persian SSR",
+    "owner": "Persia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Persian SSR"],
+    "cores": ["Persia"],
     "state": "Zahedan"
   },
   "(63, 15, 0)": {
