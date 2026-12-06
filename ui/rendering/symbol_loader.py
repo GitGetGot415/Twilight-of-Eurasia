@@ -733,8 +733,6 @@ def _resolve_name_uncached(name, style=None, country=None):
     if style is None:
         style = c.UNIT_ART_STYLE
 
-    unit_name = name
-
     if style != "classic":
         resolved = _resolve_filename_unit(name, style, country)
         if resolved is not None:
@@ -749,20 +747,26 @@ def _resolve_name_uncached(name, style=None, country=None):
     # No style requested, the style has nothing for this name, or nothing in
     # it applies to this country -- classic is both the default and the
     # universal fallback (and has no country variants of its own).
-    resolved = _resolve_classic_era(unit_name)
-    if resolved is None:
-        resolved = _resolve_against(name, SYMBOLS, country)
-    # Stage names such as "Motorized Supported Rifle Infantry II" do not contain
-    # their family name, so a family with one image needs its metadata to find it.
-    if resolved is None and name in queries.get_unit_library():
-        family = get_base_item_name(name)
-        resolved = family if family in SYMBOLS else None
+    resolved = _classic_resolve(name, SYMBOLS, country)
     if resolved is None:
         return None
     return ("classic", resolved)
 
 
 _CLASSIC_SYMBOL_PATHS = None
+
+
+def _classic_resolve(name, table, country=None):
+    """Resolve `name` against classic art `table`, honoring tech level_icons."""
+    unit_library = queries.get_unit_library()
+    classic_name = queries.get_unit_icon_name(name, unit_library) if name in unit_library else name
+    resolved = _resolve_classic_era(classic_name, table)
+    if resolved is None:
+        resolved = _resolve_against(classic_name, table, country)
+    if resolved is None and name in unit_library:
+        family = get_base_item_name(name, unit_library)
+        resolved = family if family in table else None
+    return resolved
 
 
 def classic_symbol_path(name):
@@ -777,12 +781,7 @@ def classic_symbol_path(name):
         _CLASSIC_SYMBOL_PATHS = paths
     if not name or not _CLASSIC_SYMBOL_PATHS:
         return None
-    resolved = _resolve_classic_era(name, _CLASSIC_SYMBOL_PATHS)
-    if resolved is None:
-        resolved = _resolve_against(name, _CLASSIC_SYMBOL_PATHS, None)
-    if resolved is None and name in queries.get_unit_library():
-        family = get_base_item_name(name)
-        resolved = family if family in _CLASSIC_SYMBOL_PATHS else None
+    resolved = _classic_resolve(name, _CLASSIC_SYMBOL_PATHS)
     return _CLASSIC_SYMBOL_PATHS.get(resolved)
 
 
