@@ -613,13 +613,15 @@ def _resolve_against(name, table, country):
     return base_name
 
 
-def _resolve_classic_era(name):
+def _resolve_classic_era(name, table=None):
     """Select classic era artwork from the unit's equipment year."""
+    if table is None:
+        table = SYMBOLS
     family, year = _unit_art_request(name)
     if year is None or year < 1000:
         return None
     resolved = None
-    for key in SYMBOLS:
+    for key in table:
         match = re.fullmatch(r"(.+?) (\d{4})(?:-(\d{4})|(\+))", key)
         if match and _normalize_family(match.group(1)) == family:
             start = int(match.group(2))
@@ -758,6 +760,30 @@ def _resolve_name_uncached(name, style=None, country=None):
     if resolved is None:
         return None
     return ("classic", resolved)
+
+
+_CLASSIC_SYMBOL_PATHS = None
+
+
+def classic_symbol_path(name):
+    """Return the PNG path in CLASSIC_UNIT_ART_DIR for `name`, without loading Pygame surfaces."""
+    global _CLASSIC_SYMBOL_PATHS
+    if _CLASSIC_SYMBOL_PATHS is None:
+        paths = {}
+        if os.path.isdir(CLASSIC_UNIT_ART_DIR):
+            for entry in sorted(os.listdir(CLASSIC_UNIT_ART_DIR)):
+                if entry.lower().endswith(".png"):
+                    paths[os.path.splitext(entry)[0]] = os.path.join(CLASSIC_UNIT_ART_DIR, entry)
+        _CLASSIC_SYMBOL_PATHS = paths
+    if not name or not _CLASSIC_SYMBOL_PATHS:
+        return None
+    resolved = _resolve_classic_era(name, _CLASSIC_SYMBOL_PATHS)
+    if resolved is None:
+        resolved = _resolve_against(name, _CLASSIC_SYMBOL_PATHS, None)
+    if resolved is None and name in queries.get_unit_library():
+        family = get_base_item_name(name)
+        resolved = family if family in _CLASSIC_SYMBOL_PATHS else None
+    return _CLASSIC_SYMBOL_PATHS.get(resolved)
 
 
 def _resolved_base_img(name, style, country):

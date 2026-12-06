@@ -9,11 +9,12 @@ import tkinter as tk
 from math import ceil, floor
 
 import numpy as np
-from PIL import Image, ImageTk
+from PIL import Image, ImageDraw, ImageTk
 
 from data.io import country_io
 from data.queries.states import get_victory_points
-from map_editor.world import TERRAIN_COLORS, is_water
+from map_editor.world import TERRAIN_COLORS, country_image, is_water
+from ui.rendering import symbol_loader
 from ui.rendering.map_utils import state_color
 
 OVERLAYS = ("Units", "Buildings")
@@ -61,6 +62,8 @@ class MapView(tk.Canvas):
         self._render_pending = False
         self._photo = None
         self._icons = {}
+        self._unit_badges = {}
+        self._unit_sprites = {}
         self._image_item = self.create_image(0, 0, anchor="nw")
         self.refresh_colors()
 
@@ -297,7 +300,7 @@ class MapView(tk.Canvas):
             offset_x %= world.width
         screen_x = offset_x * self.zoom
         screen_y = (self._overlay_centers[:, 1] - self.origin_y) * self.zoom
-        margin = 40 * self.scale
+        margin = 60 * self.scale
         visible_y = (screen_y > -margin) & (screen_y < height + margin)
         world_width = world.width * self.zoom
         copies = range(floor(-margin / world_width), ceil((width + margin) / world_width)) if world.loops else (0,)
@@ -317,7 +320,7 @@ class MapView(tk.Canvas):
                     half = self._draw_building_stack(province["buildings"], x, y)
                     above = y - half - gap
                 if "Units" in overlays and province["units"]:
-                    self._draw_unit_badge(province, x, above, font)
+                    self._draw_unit_badge(province, x, above, font, anchored_bottom=above < y)
                 if self.show_cities and get_victory_points(province):
                     self._draw_city(province, x, y, font)
 
@@ -337,21 +340,85 @@ class MapView(tk.Canvas):
                 self.create_image(x, y, image=icon, tags="overlay")
         return half
 
-    def _draw_unit_badge(self, province, x, y, font):
-        """A box in the owner's color with the unit count; a second owner's
-        units get their own box beside it."""
+    def _draw_unit_badge(self, province, x, y, font, *, anchored_bottom=False):
+        """Show each (owner, unit type) row in the stack with its flag, unit sprite, and count."""
         counts = {}
         for unit in province["units"]:
-            counts[unit.get("owner")] = counts.get(unit.get("owner"), 0) + 1
-        half_w, half_h = 11 * self.scale, 7 * self.scale
-        x -= (len(counts) - 1) * half_w
-        for owner, count in counts.items():
-            color = self._nation_color(owner)
-            text_color = "black" if sum(color) > 380 else "white"
-            self.create_rectangle(x - half_w, y - half_h, x + half_w, y + half_h, fill=_hex(color),
-                                  outline="black", tags="overlay")
-            self.create_text(x, y, text=str(count), fill=text_color, font=font, tags="overlay")
-            x += 2 * half_w + 2
+            key = (unit.get("owner"), unit.get("type", ""))
+            counts[key] = counts.get(key, 0) + 1
+
+        row_h = max(14, round(15 * self.scale))
+        row_gap = max(2, round(2 * self.scale))
+        flag_w = max(12, round(15 * self.scale))
+        flag_gap = max(2, round(2 * self.scale))
+        box_w = max(36, round(40 * self.scale))
+        total_w = flag_w + flag_gap + box_w
+        total_h = len(counts) * row_h + max(0, len(counts) - 1) * row_gap
+        row_y = (y - total_h + row_h / 2) if anchored_bottom else (y - (total_h - row_h) / 2)
+        count_x = x - total_w / 2 + flag_w + flag_gap + box_w - max(6, round(7 * self.scale))
+
+        for (owner, unit_type), count in counts.items():
+            badge = self._unit_badge_image(owner, unit_type, row_h, flag_w, flag_gap, box_w)
+            self.create_image(x, row_y, image=badge, tags="overlay")
+            self.create_text(count_x, row_y, text=str(count), fill="#dcdcdc", font=font, tags="overlay")
+            row_y += row_h + row_gap
+
+    def _unit_sprite(self, unit_type, color, max_w, max_h):
+        """Colorized classic sprite for `unit_type`, resized to fit inside (max_w, max_h)."""
+        key = (unit_type, tuple(color), max_w, max_h)
+        if key not in self._unit_sprites:
+            path = symbol_loader.classic_symbol_path(unit_type)
+            sprite = None
+            if path and os.path.isfile(path):
+                picture = Image.open(path).convert("RGBA")
+                arr = np.array(picture, dtype=np.float32)
+                max_gb = np.maximum(arr[:, :, 1], arr[:, :, 2])
+                redness = np.clip((arr[:, :, 0] - max_gb) / (arr[:, :, 0] + 1e-5), 0, 1)[:, :, np.newaxis]
+                colorized = (arr[:, :, 0:1] / 255.0) * np.array(color, dtype=np.float32)
+                arr[:, :, :3] = arr[:, :, :3] * (1.0 - redness) + colorized * redness
+                picture = Image.fromarray(arr.astype(np.uint8), "RGBA")
+                scale = min(max_w / picture.width, max_h / picture.height)
+                size = (max(1, round(picture.width * scale)), max(1, round(picture.height * scale)))
+                sprite = picture.resize(size, Image.LANCZOS)
+            self._unit_sprites[key] = sprite
+        return self._unit_sprites[key]
+
+    def _unit_badge_image(self, owner, unit_type, row_h, flag_w, flag_gap, box_w):
+        """Cached (flag + unit box) image for one (owner, unit_type) stack row."""
+        color = tuple(self._nation_color(owner))
+        record = self.world.nations.get(owner)
+        flag_data = record.get("flag_data", "DEFAULT") if record else "DEFAULT"
+        key = (owner, unit_type, color, flag_data, row_h, flag_w, box_w)
+        cached = self._unit_badges.get(key)
+        if cached is not None:
+            return cached
+
+        flag_h = max(8, round(flag_w * 2 / 3))
+        total_w = flag_w + flag_gap + box_w
+        canvas = Image.new("RGBA", (total_w, row_h), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(canvas)
+
+        flag = country_image(record, owner, "flag_data").resize((flag_w, flag_h), Image.LANCZOS)
+        flag_y = (row_h - flag_h) // 2
+        canvas.paste(flag, (0, flag_y), flag)
+        draw.rectangle((0, flag_y, flag_w - 1, flag_y + flag_h - 1), outline=(15, 15, 15, 255))
+
+        box_x = flag_w + flag_gap
+        draw.rectangle((box_x, 0, box_x + box_w - 1, row_h - 1), fill=(30, 30, 30, 255), outline=(*color, 255))
+
+        sprite_slot_w = max(8, box_w - max(14, round(15 * self.scale)))
+        sprite_slot_h = max(6, row_h - 4)
+        sprite = self._unit_sprite(unit_type, color, sprite_slot_w, sprite_slot_h)
+        if sprite is not None:
+            sx = box_x + 2 + (sprite_slot_w - sprite.width) // 2
+            sy = (row_h - sprite.height) // 2
+            canvas.paste(sprite, (sx, sy), sprite)
+
+        if len(self._unit_badges) >= 2000:
+            self._unit_badges.clear()
+        photo = ImageTk.PhotoImage(canvas)
+        self._unit_badges[key] = photo
+        return photo
 
     def _draw_city(self, province, x, y, font):
         """A city dot with a name and victory points while editing cities."""
@@ -379,10 +446,6 @@ class MapView(tk.Canvas):
 
 def _building_icon(name):
     return os.path.join(BUILDING_ICONS_DIR, f"{name}.png")
-
-
-def _hex(color):
-    return "#%02x%02x%02x" % tuple(color)
 
 
 def _edges(values):
