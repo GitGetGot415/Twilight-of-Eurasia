@@ -93,7 +93,7 @@ UNIT_FAMILIES = {
         "production_group": "Tanks",
     },
     "Destroyer": {
-        "health": (11400, 200),
+        "health": (12000, 200),
         "attack": (9000, 200),
         "defense": (650, 10),
         "speed": 1,
@@ -104,7 +104,7 @@ UNIT_FAMILIES = {
         "production_group": "Navy",
     },
     "Submarine": {
-        "health": (5700, 100),
+        "health": (6000, 100),
         "attack": (3000, 200),
         "defense": (0, 0),
         "speed": 1,
