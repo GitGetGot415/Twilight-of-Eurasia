@@ -31,6 +31,7 @@ NEW_COUNTRY_FIELDS = {
 }
 RECOMMENDATION_RANKS = ("major", "minor")
 IMAGE_FILES = [("Images", "*.png *.jpg *.jpeg *.bmp *.gif"), ("All files", "*.*")]
+RESERVED_COUNTRY_IDS = {"GLOBAL_EVENTS", "FACTION_WAR_MAPS", "WAR_PRE_MAPS", *c.UNPLAYABLE_NATIONS}
 
 
 def _hex(color):
@@ -289,21 +290,24 @@ class CountryPanel(ttk.Frame):
 
         self.key_label = ttk.Label(self, font=("Segoe UI", 10, "bold"))
         self.key_label.grid(row=3, column=0, columnspan=3, sticky="w", pady=(8, 0))
+        ttk.Label(self, text="ID").grid(row=4, column=0, sticky="w", pady=2)
+        self.id_entry = ttk.Entry(self)
+        self.id_entry.grid(row=4, column=1, columnspan=2, sticky="ew", pady=2)
         self.fields = {}
         for row, (field, label) in enumerate((("name", "Name"), ("adjective", "Adjective"),
                                               ("leader_name", "Leader name"), ("leader_title", "Leader title")),
-                                             start=4):
+                                             start=5):
             ttk.Label(self, text=label).grid(row=row, column=0, sticky="w", pady=2)
             self.fields[field] = ttk.Entry(self)
             self.fields[field].grid(row=row, column=1, columnspan=2, sticky="ew", pady=2)
         self.playable = tk.BooleanVar()
-        ttk.Checkbutton(self, text="Playable", variable=self.playable).grid(row=8, column=0, columnspan=2, sticky="w")
-        ttk.Label(self, text="Color").grid(row=9, column=0, sticky="w", pady=2)
+        ttk.Checkbutton(self, text="Playable", variable=self.playable).grid(row=9, column=0, columnspan=2, sticky="w")
+        ttk.Label(self, text="Color").grid(row=10, column=0, sticky="w", pady=2)
         self.swatch = tk.Button(self, width=6, relief="groove", command=self._choose_color)
-        self.swatch.grid(row=9, column=1, sticky="w", pady=2)
+        self.swatch.grid(row=10, column=1, sticky="w", pady=2)
 
         images = ttk.Frame(self)
-        images.grid(row=10, column=0, columnspan=3, sticky="ew", pady=(6, 0))
+        images.grid(row=11, column=0, columnspan=3, sticky="ew", pady=(6, 0))
         for column, (field, title) in enumerate((("flag_data", "Flag"), ("portrait_data", "Portrait"))):
             box = ttk.Frame(images)
             box.grid(row=0, column=column, sticky="nw", padx=(0, 12))
@@ -317,12 +321,12 @@ class CountryPanel(ttk.Frame):
             ttk.Button(row, text="Default", command=lambda f=field: self._default_image(f)).pack(side="left", padx=2)
 
         self.province_count = ttk.Label(self)
-        self.province_count.grid(row=11, column=0, columnspan=3, sticky="w", pady=(6, 0))
+        self.province_count.grid(row=12, column=0, columnspan=3, sticky="w", pady=(6, 0))
         apply_row = ttk.Frame(self)
-        apply_row.grid(row=12, column=0, columnspan=3, sticky="ew", pady=(6, 0))
+        apply_row.grid(row=13, column=0, columnspan=3, sticky="ew", pady=(6, 0))
         ttk.Button(apply_row, text="Apply", command=self._apply).pack(side="left")
         editors = ttk.Frame(self)
-        editors.grid(row=13, column=0, columnspan=3, sticky="ew", pady=(10, 0))
+        editors.grid(row=14, column=0, columnspan=3, sticky="ew", pady=(10, 0))
         for index, (text, window) in enumerate((
                 ("Research...", windows.ResearchWindow), ("Focus tree...", windows.FocusTreeWindow),
                 ("Events...", windows.EventsWindow), ("Diplomacy...", windows.DiplomacyWindow))):
@@ -350,6 +354,14 @@ class CountryPanel(ttk.Frame):
         record = self.app.world.nations.get(name)
         self.country = name if record is not None else None
         self.key_label.configure(text=name if record is not None else "No country selected")
+        self.id_entry.configure(state="normal")
+        self.id_entry.delete(0, "end")
+        if record is not None and name not in RESERVED_COUNTRY_IDS:
+            self.id_entry.insert(0, name)
+        else:
+            if record is not None:
+                self.id_entry.insert(0, name)
+            self.id_entry.configure(state="disabled")
         for field, entry in self.fields.items():
             entry.delete(0, "end")
             if record is not None:
@@ -405,13 +417,38 @@ class CountryPanel(ttk.Frame):
     def _apply(self):
         if self.country is None:
             return
-        record = self.app.world.nations[self.country]
-        changes = [(record, field, entry.get().strip()) for field, entry in self.fields.items()]
-        changes.append((record, "is_playable", self.playable.get()))
-        if self.color:
-            changes.append((record, "color", self.color))
-        changes += [(record, field, value) for field, value in self.images.items()]
-        self.app.edit(changes, reload_forms=True)
+        world = self.app.world
+        new_id = self.id_entry.get().strip()
+        renamed = new_id != self.country
+        if renamed:
+            if not new_id:
+                messagebox.showerror("Country ID", "Country ID cannot be empty.", parent=self)
+                return
+            if self.country in RESERVED_COUNTRY_IDS:
+                messagebox.showerror("Country ID", f"{self.country} cannot be renamed.", parent=self)
+                return
+            if new_id in RESERVED_COUNTRY_IDS:
+                messagebox.showerror("Country ID", f"{new_id} is a reserved ID.", parent=self)
+                return
+            if new_id in world.nations:
+                messagebox.showerror("Country ID", f"{new_id} already exists.", parent=self)
+                return
+
+        with world.step():
+            if renamed:
+                world.rename_country(self.country, new_id)
+                self.country = new_id
+            record = world.nations[self.country]
+            changes = [(record, field, entry.get().strip()) for field, entry in self.fields.items()]
+            changes.append((record, "is_playable", self.playable.get()))
+            if self.color:
+                changes.append((record, "color", self.color))
+            changes += [(record, field, value) for field, value in self.images.items()]
+            changed = world.apply(changes) or renamed
+        if renamed and self.app.brush_country.get() != self.country:
+            self.app.brush_country.set(self.country)
+        if changed:
+            self.app.changed(reload_forms=True)
 
     def _open(self, window):
         if self.country is None:
@@ -424,6 +461,9 @@ class CountryPanel(ttk.Frame):
     def _ask_name(self, title, prompt, initial=""):
         name = (simpledialog.askstring(title, prompt, initialvalue=initial, parent=self) or "").strip()
         if not name:
+            return None
+        if name in RESERVED_COUNTRY_IDS:
+            messagebox.showerror(title, f"{name} is a reserved ID.", parent=self)
             return None
         if name in self.app.world.nations:
             messagebox.showerror(title, f"{name} already exists.", parent=self)
@@ -449,7 +489,10 @@ class CountryPanel(ttk.Frame):
     def _rename_country(self):
         if self.country is None:
             return
-        new = self._ask_name("Rename country", f"New name for {self.country}. Every province, event, "
+        if self.country in RESERVED_COUNTRY_IDS:
+            messagebox.showerror("Rename country", f"{self.country} cannot be renamed.", parent=self)
+            return
+        new = self._ask_name("Rename country", f"New ID for {self.country}. Every province, event, "
                              "focus and relation that names it is updated.", self.country)
         if new is None:
             return
