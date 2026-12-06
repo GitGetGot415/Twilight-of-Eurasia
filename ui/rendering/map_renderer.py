@@ -140,21 +140,32 @@ def draw_map_screen(map_screen, surface):
     current_base = map_screen.active_map
     factory = hovered_factory_province = highlight = outlines = None
     construction_overlay = getattr(map_screen, "construction_overlay", None)
-    if construction_overlay == "FACTORIES" and not map_screen.session.is_saving:
-        panel_left = map_screen.economy_map_left
+    deployment_picker = getattr(map_screen, "deployment_picker", None)
+    if (construction_overlay == "FACTORIES" or deployment_picker) and not map_screen.session.is_saving:
+        panel_left = deployment_picker.panel_rect.right if deployment_picker else map_screen.economy_map_left
         left = panel_left or (dock.RECT.right if dock.is_open(map_screen) and dock.tab(map_screen) == "COUNTRY"
                               else 0)
-        top = max(map_screen.top_ui_height, map_screen.economy_map_top)
+        panel_top = deployment_picker.HUD_RECT.bottom if deployment_picker else map_screen.economy_map_top
+        top = max(map_screen.top_ui_height, panel_top)
         bottom = surface.get_height() - map_screen.total_ui_h + map_screen.top_ui_height
         factory_viewport = pygame.Rect(left, top, surface.get_width() - left, bottom - top)
         factory = factory_map.for_map(map_screen)
-        if factory.update_outlines(map_screen):
+        if deployment_picker:
+            unit = deployment_picker.groups[deployment_picker.placement_item][0]["unit"]
+            deployment = deployment_picker.country_id, unit
+        else:
+            deployment = None
+        if factory.update_outlines(map_screen, deployment):
             clear_viewport_scale_cache(map_screen)
         outlines = factory.outlines
         pointer = pygame.mouse.get_pos()
         if (pygame.mouse.get_focused() and factory_viewport.collidepoint(pointer)
                 and (panel_left or map_screen.touch_map_at(pointer) is map_screen)):
-            hovered_factory_province = factory.site_at(map_screen, pointer, left)
+            if deployment_picker:
+                if deployment_picker.over_map(pointer):
+                    hovered_factory_province, _ = deployment_picker.target_at(pointer)
+            else:
+                hovered_factory_province = factory.site_at(map_screen, pointer, left)
             highlight = factory.highlight(hovered_factory_province)
     map_layers = current_base, outlines, map_screen.fog_map
     province_fill = None if map_screen.session.selection_mode else province_select.province_fill(
@@ -290,7 +301,7 @@ def draw_map_screen(map_screen, surface):
     # --- LAYER 3.5: COUNTRY NAMES ---
     if factory is None:
         country_names.draw_country_names(map_screen, surface)
-    else:
+    elif not deployment_picker:
         factory.draw_labels(map_screen, surface, factory_viewport, hovered_factory_province)
     
     if order_editor and order_editor.kind == "front":
@@ -313,7 +324,7 @@ def draw_map_screen(map_screen, surface):
     # --- LAYER 6: FEEDBACK & TOOLTIPS ---
     if not map_screen.hide_tooltip and not map_screen.session.selection_mode:
         if factory is not None:
-            if hovered_factory_province is not None:
+            if hovered_factory_province is not None and not deployment_picker:
                 lines = factory_map.tooltip_lines(map_screen, hovered_factory_province)
                 rendered = [map_screen.small_font.render(line, True, c.UI_TEXT_BRIGHT) for line in lines]
                 tooltip.draw_text_tooltip(surface, rendered, pygame.mouse.get_pos())

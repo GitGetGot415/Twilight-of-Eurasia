@@ -346,6 +346,17 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
                 continue
             super().handle_events([event])
 
+    def draw_background(self, surface):
+        if not self.placement_item:
+            super().draw_background(surface)
+            return
+        map_screen = self.map_screen
+        map_screen.deployment_picker = self
+        try:
+            super().draw_background(surface)
+        finally:
+            map_screen.deployment_picker = None
+
     def additional_draw(self, surface):
         if self.country_id is None:
             return

@@ -132,8 +132,8 @@ class FactoryMap:
         self.lut32[base + 2] = self._pack_rgba(outer_rgb)
         self.lut32[base + 3] = self._edge_pixel
 
-    def update_outlines(self, map_screen):
-        """Shade visible player states by factory count and queue/cap stripes."""
+    def update_outlines(self, map_screen, deployment=None):
+        """Shade visible states for factory construction or unit deployment."""
         factory_type = getattr(map_screen, "construction_factory_type", None)
         key = (
             map_screen.session.player_country,
@@ -141,11 +141,16 @@ class FactoryMap:
             id(getattr(map_screen, "visible_provinces", None)),
             id(getattr(map_screen, "partial_visible_provinces", None)),
             factory_type,
+            deployment,
         )
         if key[1] is not None and key == self.visual_key:
             return False
 
-        visuals = tuple(_state_visual(map_screen, site, factory_type) for site in self.sites)
+        if deployment is None:
+            visuals = tuple(_state_visual(map_screen, site, factory_type) for site in self.sites)
+        else:
+            country, unit = deployment
+            visuals = tuple(_deployment_visual(map_screen, site, country, unit) for site in self.sites)
         if visuals == self.state_visuals:
             self.visual_key = key
             return False
@@ -255,6 +260,14 @@ def for_map(map_screen):
 def _show_site(map_screen, site):
     return (site is not None and site.get("owner") == map_screen.session.player_country
             and queries.is_province_visible(map_screen, site["id"]))
+
+
+def _deployment_visual(map_screen, site, country, unit):
+    if site is not None and site.get("owner") == country and queries.is_province_visible(map_screen, site["id"]):
+        target, _ = queries.deployment_target(map_screen, country, site, unit)
+        if target is not None:
+            return MIN_FACTORY_COLOR, MIN_FACTORY_COLOR
+    return None
 
 
 def _factory_fill_color(built):
