@@ -75397,11 +75397,11 @@
     "is_coastal": true,
     "center": [2838, 797],
     "neighbors": [2441],
-    "owner": "United Kingdom",
+    "owner": "Spain",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Spain", "United Kingdom"],
+    "cores": ["Spain"],
     "state": "Santa Cruz de Tenerife"
   },
   "(156, 14, 0)": {
@@ -76205,11 +76205,11 @@
     "is_coastal": true,
     "center": [2796, 807],
     "neighbors": [2441],
-    "owner": "United Kingdom",
+    "owner": "Spain",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Spain", "United Kingdom"],
+    "cores": ["Spain"],
     "state": "Santa Cruz de Tenerife",
     "victory_points": 1
   },
@@ -77104,11 +77104,11 @@
     "is_coastal": true,
     "center": [2814, 813],
     "neighbors": [2441],
-    "owner": "United Kingdom",
+    "owner": "Spain",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Spain", "United Kingdom"],
+    "cores": ["Spain"],
     "state": "Santa Cruz de Tenerife"
   },
   "(225, 14, 0)": {
@@ -121185,7 +121185,7 @@
     "is_coastal": true,
     "center": [4093, 1717],
     "neighbors": [5776],
-    "owner": "United Kingdom",
+    "owner": "France",
     "units": [
       {
         "unit_id": "bf46447583e74baa809cbc285752871b",
