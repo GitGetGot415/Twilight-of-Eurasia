@@ -53919,7 +53919,7 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["California Republic"],
-    "state": "Stockton",
+    "state": "Sacramento",
     "victory_points": 6
   },
   "(165, 10, 0)": {
@@ -54652,7 +54652,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["California Republic"],
-    "state": "Stockton"
+    "state": "Sacramento"
   },
   "(202, 10, 0)": {
     "id": 2762,
@@ -55642,7 +55642,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["California Republic"],
-    "state": "Stockton"
+    "state": "Sacramento"
   },
   "(240, 10, 0)": {
     "id": 2800,
@@ -59187,7 +59187,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["California Republic"],
-    "state": "Stockton"
+    "state": "Sacramento"
   },
   "(139, 11, 0)": {
     "id": 2955,
@@ -59200,7 +59200,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["California Republic"],
-    "state": "Stockton"
+    "state": "Sacramento"
   },
   "(140, 11, 0)": {
     "id": 2956,
@@ -59361,8 +59361,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Comancheria"],
-    "state": "Santa Fe (New Mexico)",
-    "victory_points": 1
+    "state": "Albuquerque"
   },
   "(148, 11, 0)": {
     "id": 2964,
@@ -59375,7 +59374,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Comancheria"],
-    "state": "Santa Fe (New Mexico)"
+    "state": "Albuquerque"
   },
   "(149, 11, 0)": {
     "id": 2965,
@@ -60318,7 +60317,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["California Republic"],
-    "state": "Stockton"
+    "state": "Sacramento"
   },
   "(198, 11, 0)": {
     "id": 3014,
@@ -61242,7 +61241,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["California Republic"],
-    "state": "Stockton"
+    "state": "Sacramento"
   },
   "(248, 11, 0)": {
     "id": 3064,
@@ -61358,8 +61357,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Comancheria"],
-    "state": "Albuquerque",
-    "victory_points": 2
+    "state": "Albuquerque"
   },
   "(249, 11, 0)": {
     "id": 3065,
@@ -61969,7 +61967,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Comancheria"],
-    "state": "Santa Fe (New Mexico)"
+    "state": "Albuquerque"
   },
   "(23, 12, 0)": {
     "id": 3095,
@@ -62559,7 +62557,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Comancheria"],
-    "state": "Santa Fe (New Mexico)"
+    "state": "Albuquerque",
+    "victory_points": 2
   },
   "(57, 12, 0)": {
     "id": 3129,
@@ -62869,7 +62868,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["California Republic"],
-    "state": "Stockton"
+    "state": "Sacramento"
   },
   "(70, 12, 0)": {
     "id": 3142,
@@ -63727,9 +63726,10 @@
     "owner": "Comancheria",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Comancheria"],
-    "state": "Phoenix"
+    "state": "Phoenix",
+    "victory_points": 3
   },
   "(115, 12, 0)": {
     "id": 3187,
@@ -64208,7 +64208,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Comancheria"],
-    "state": "Santa Fe (New Mexico)"
+    "state": "Albuquerque"
   },
   "(143, 12, 0)": {
     "id": 3215,
@@ -65453,7 +65453,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Comancheria"],
-    "state": "Santa Fe (New Mexico)"
+    "state": "Albuquerque"
   },
   "(201, 12, 0)": {
     "id": 3273,
@@ -65826,8 +65826,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Comancheria"],
-    "state": "Yuma",
-    "victory_points": 1
+    "state": "Phoenix"
   },
   "(220, 12, 0)": {
     "id": 3292,
@@ -66182,7 +66181,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Comancheria"],
-    "state": "Santa Fe (New Mexico)"
+    "state": "Albuquerque"
   },
   "(235, 12, 0)": {
     "id": 3307,
@@ -66440,10 +66439,9 @@
     "owner": "Comancheria",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Comancheria"],
-    "state": "Phoenix",
-    "victory_points": 3
+    "state": "Phoenix"
   },
   "(252, 12, 0)": {
     "id": 3324,
@@ -67273,7 +67271,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia Republic"],
-    "state": "Columbus (Georgia)"
+    "state": "Columbus"
   },
   "(25, 13, 0)": {
     "id": 3353,
@@ -67286,7 +67284,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia Republic"],
-    "state": "Columbus (Georgia)"
+    "state": "Columbus"
   },
   "(26, 13, 0)": {
     "id": 3354,
@@ -68131,7 +68129,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia Republic"],
-    "state": "Columbus (Georgia)",
+    "state": "Columbus",
     "victory_points": 1
   },
   "(77, 13, 0)": {
@@ -68347,7 +68345,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia Republic"],
-    "state": "Columbus (Georgia)"
+    "state": "Columbus"
   },
   "(84, 13, 0)": {
     "id": 3412,
@@ -70493,7 +70491,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia Republic"],
-    "state": "Columbus (Georgia)"
+    "state": "Columbus"
   },
   "(180, 13, 0)": {
     "id": 3508,
@@ -70776,7 +70774,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia Republic"],
-    "state": "Columbus (Georgia)"
+    "state": "Columbus"
   },
   "(195, 13, 0)": {
     "id": 3523,
