@@ -56,6 +56,30 @@
     "submarine": [1990, 1992, 1994, 1996, 1998, 2000]
   },
   "nation_data": {
+    "Katanga": {
+      "name": "Katanga",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Katangan",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [210, 165, 55],
+      "military_attaches": []
+    },
     "Unclaimed": {
       "name": "Unclaimed",
       "research": {
@@ -187,16 +211,6 @@
       "armies": [],
       "color": [128, 0, 64],
       "military_attaches": [],
-      "temp_modifiers": {
-        "Soviet Union": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "master": "Soviet Union",
       "puppet_type": "Integrated"
     },
@@ -637,16 +651,6 @@
       "armies": [],
       "color": [0, 128, 0],
       "military_attaches": [],
-      "temp_modifiers": {
-        "Soviet Union": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_access": [],
       "master": "Soviet Union",
       "puppet_type": "Integrated"
@@ -721,16 +725,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 0, 255],
-      "temp_modifiers": {
-        "Communist China": {
-          "Liberation ties": {
-            "value": 22,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_attaches": []
     },
     "Cameroon": {
@@ -901,56 +895,6 @@
       "armies": [],
       "color": [255, 0, 0],
       "quality_position": 2,
-      "temp_modifiers": {
-        "Korea": {
-          "Korean partnership": {
-            "value": 32,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Vietnam": {
-          "Liberation ties": {
-            "value": 24,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Cambodia": {
-          "Liberation ties": {
-            "value": 22,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Laos": {
-          "Liberation ties": {
-            "value": 24,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Myanmar": {
-          "Liberation ties": {
-            "value": 18,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Malaysia": {
-          "Liberation ties": {
-            "value": 15,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_attaches": []
     },
     "Costa Rica": {
@@ -1026,7 +970,7 @@
       "military_attaches": []
     },
     "Democratic Republic of the Congo": {
-      "name": "Democratic Republic of the Congo",
+      "name": "People's Republic of the Congo",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -1386,16 +1330,6 @@
       "armies": [],
       "color": [159, 255, 255],
       "quality_position": 0,
-      "temp_modifiers": {
-        "Soviet Union": {
-          "Constrained neutrality": {
-            "value": -12,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_attaches": []
     },
     "France": {
@@ -1421,16 +1355,6 @@
       "armies": [],
       "color": [0, 0, 255],
       "military_attaches": [],
-      "temp_modifiers": {
-        "Soviet Union": {
-          "Soviet ties": {
-            "value": 15,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_access": [],
       "war_durations": {},
       "master": "Soviet Union",
@@ -1507,16 +1431,6 @@
       "armies": [],
       "color": [128, 0, 255],
       "military_attaches": [],
-      "temp_modifiers": {
-        "Soviet Union": {
-          "Soviet ties": {
-            "value": 15,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_access": [],
       "war_durations": {},
       "master": "Soviet Union",
@@ -1569,16 +1483,6 @@
       "armies": [],
       "color": [0, 255, 255],
       "military_attaches": [],
-      "temp_modifiers": {
-        "Soviet Union": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "master": "Soviet Union",
       "puppet_type": "Integrated"
     },
@@ -1773,16 +1677,6 @@
       "armies": [],
       "color": [255, 128, 0],
       "military_attaches": [],
-      "temp_modifiers": {
-        "Soviet Union": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_access": [],
       "master": "Soviet Union",
       "puppet_type": "Integrated"
@@ -1930,16 +1824,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [51, 153, 255],
-      "temp_modifiers": {
-        "Palestine": {
-          "Unresolved settlement": {
-            "value": -22,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_attaches": []
     },
     "Italy": {
@@ -1965,16 +1849,6 @@
       "armies": [],
       "color": [0, 255, 0],
       "military_attaches": [],
-      "temp_modifiers": {
-        "Soviet Union": {
-          "Soviet ties": {
-            "value": 15,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_access": [],
       "master": "Soviet Union",
       "puppet_type": "Integrated"
@@ -2169,16 +2043,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [200, 60, 60],
-      "temp_modifiers": {
-        "Communist China": {
-          "Liberation ties": {
-            "value": 24,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_attaches": []
     },
     "Latvia": {
@@ -2421,20 +2285,10 @@
       "diplo_responses": {},
       "armies": [],
       "color": [234, 234, 0],
-      "temp_modifiers": {
-        "Communist China": {
-          "Liberation ties": {
-            "value": 15,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_attaches": []
     },
     "Mali": {
-      "name": "Mali",
+      "name": "Mali Federation",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -2594,12 +2448,15 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "Moroccan",
-      "at_war_with": [],
+      "at_war_with": ["Western Sahara"],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [128, 64, 64],
-      "military_attaches": []
+      "military_attaches": [],
+      "war_durations": {
+        "Western Sahara": 0
+      }
     },
     "Mozambique": {
       "name": "Mozambique",
@@ -2647,16 +2504,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 128, 192],
-      "temp_modifiers": {
-        "Communist China": {
-          "Liberation ties": {
-            "value": 18,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_attaches": []
     },
     "Namibia": {
@@ -2877,16 +2724,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 0, 0],
-      "temp_modifiers": {
-        "Sweden": {
-          "Nordic cooperation": {
-            "value": 26,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_attaches": []
     },
     "Oman": {
@@ -2936,16 +2773,6 @@
       "armies": [],
       "color": [0, 128, 0],
       "quality_position": 0,
-      "temp_modifiers": {
-        "United Kingdom": {
-          "Security ties": {
-            "value": 22,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_attaches": []
     },
     "Palau": {
@@ -2994,16 +2821,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 191, 0],
-      "temp_modifiers": {
-        "Israel": {
-          "Unresolved settlement": {
-            "value": -22,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_attaches": []
     },
     "Papua New Guinea": {
@@ -3125,16 +2942,6 @@
       "armies": [],
       "color": [255, 128, 192],
       "military_attaches": [],
-      "temp_modifiers": {
-        "Soviet Union": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_access": [],
       "master": "Soviet Union",
       "puppet_type": "Integrated"
@@ -3161,17 +2968,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 0],
-      "military_attaches": [],
-      "temp_modifiers": {
-        "Soviet Union": {
-          "Soviet ties": {
-            "value": 15,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      }
+      "military_attaches": []
     },
     "Puerto Rico": {
       "name": "Puerto Rico",
@@ -3317,16 +3114,6 @@
       "armies": [],
       "color": [255, 255, 0],
       "military_attaches": [],
-      "temp_modifiers": {
-        "Soviet Union": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_access": [],
       "master": "Soviet Union",
       "puppet_type": "Integrated"
@@ -3593,17 +3380,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 255, 0],
-      "military_attaches": [],
-      "temp_modifiers": {
-        "Soviet Union": {
-          "Soviet ties": {
-            "value": 15,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      }
+      "military_attaches": []
     },
     "Sri Lanka": {
       "name": "Sri Lanka",
@@ -3646,12 +3423,15 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "Sudanese",
-      "at_war_with": [],
+      "at_war_with": ["Sudan People's Liberation Movement"],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [247, 199, 9],
-      "military_attaches": []
+      "military_attaches": [],
+      "war_durations": {
+        "Sudan People's Liberation Movement": 0
+      }
     },
     "Sudan People's Liberation Movement": {
       "name": "Sudan People's Liberation Movement",
@@ -3670,12 +3450,15 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "South Sudanese",
-      "at_war_with": [],
+      "at_war_with": ["Sudan"],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [67, 173, 190],
-      "military_attaches": []
+      "military_attaches": [],
+      "war_durations": {
+        "Sudan": 0
+      }
     },
     "Suriname": {
       "name": "Suriname",
@@ -3723,16 +3506,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 255],
-      "temp_modifiers": {
-        "Norway": {
-          "Nordic cooperation": {
-            "value": 26,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_attaches": []
     },
     "Switzerland": {
@@ -4119,17 +3892,7 @@
       "armies": [],
       "color": [255, 0, 128],
       "quality_position": 4,
-      "guarantees": ["Pakistan"],
-      "temp_modifiers": {
-        "Pakistan": {
-          "Security ties": {
-            "value": 22,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
+      "guarantees": ["Pakistan", "Republic of South Africa"],
       "military_attaches": [],
       "puppets": ["Australia", "New Zealand"]
     },
@@ -4251,16 +4014,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [191, 0, 0],
-      "temp_modifiers": {
-        "Communist China": {
-          "Liberation ties": {
-            "value": 24,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_attaches": []
     },
     "Western Sahara": {
@@ -4280,12 +4033,15 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "Western Saharan",
-      "at_war_with": [],
+      "at_war_with": ["Morocco"],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [200, 255, 0],
-      "military_attaches": []
+      "military_attaches": [],
+      "war_durations": {
+        "Morocco": 0
+      }
     },
     "Yemen": {
       "name": "Yemen",
@@ -4334,16 +4090,6 @@
       "armies": [],
       "color": [128, 128, 255],
       "military_attaches": [],
-      "temp_modifiers": {
-        "Soviet Union": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "master": "Soviet Union",
       "puppet_type": "Integrated"
     },
@@ -4372,7 +4118,7 @@
       "military_attaches": []
     },
     "Zimbabwe": {
-      "name": "Zimbabwe",
+      "name": "Rhodesia",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -4387,7 +4133,7 @@
       "leader_title": "",
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
-      "adjective": "Zimbabwean",
+      "adjective": "Rhodesian",
       "at_war_with": [],
       "pending_diplomacy": {},
       "diplo_responses": {},
@@ -4418,128 +4164,6 @@
       "armies": [],
       "color": [128, 0, 0],
       "quality_position": -2,
-      "temp_modifiers": {
-        "Finland": {
-          "Constrained neutrality": {
-            "value": -12,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "France": {
-          "Soviet ties": {
-            "value": 15,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Germany": {
-          "Soviet ties": {
-            "value": 15,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Italy": {
-          "Soviet ties": {
-            "value": 15,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Spain": {
-          "Soviet ties": {
-            "value": 15,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Portugal": {
-          "Soviet ties": {
-            "value": 15,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Poland": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Czechoslovakia": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Hungary": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Romania": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Bulgaria": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Albania": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Yugoslavia": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Greece": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Korea": {
-          "Soviet patronage": {
-            "value": 30,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_attaches": [],
       "guarantees": ["Korea"],
       "puppets": ["Persia", "Austria", "Belgium", "Bulgaria", "Czechoslovakia", "France", "Germany", "Greece", "Hungary", "Italy", "Luxembourg", "Netherlands", "Poland", "Romania", "Denmark", "Albania", "Yugoslavia"]
@@ -4567,16 +4191,6 @@
       "armies": [],
       "color": [0, 128, 192],
       "military_attaches": [],
-      "temp_modifiers": {
-        "Soviet Union": {
-          "Soviet security ties": {
-            "value": 28,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_access": [],
       "master": "Soviet Union",
       "puppet_type": "Integrated"
@@ -4750,24 +4364,6 @@
       "armies": [],
       "quality_position": -2,
       "military_access": ["Communist China"],
-      "temp_modifiers": {
-        "Communist China": {
-          "Korean partnership": {
-            "value": 32,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        },
-        "Soviet Union": {
-          "Soviet patronage": {
-            "value": 30,
-            "decay": 0,
-            "days": null,
-            "reason": ""
-          }
-        }
-      },
       "military_attaches": []
     },
     "Bahrain": {

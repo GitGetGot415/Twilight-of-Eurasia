@@ -1,4 +1,27 @@
 {
+    "Katanga": {
+        "name": "Katanga",
+        "color": [
+            210,
+            165,
+            55
+        ],
+        "research": {
+            "infantry_type": 1,
+            "armored_car": 0,
+            "light_tank": 0,
+            "main_battle_tank": 0,
+            "destroyer": 0,
+            "submarine": 0
+        },
+        "manpower": 0,
+        "is_playable": true,
+        "at_war_with": [],
+        "leader_name": "",
+        "leader_title": "",
+        "portrait_data": "",
+        "adjective": "Katangan"
+    },
     "Ocean": {
         "name": "Ocean",
         "color": [

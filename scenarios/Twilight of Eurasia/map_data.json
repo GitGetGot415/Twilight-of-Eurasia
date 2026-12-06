@@ -52620,7 +52620,7 @@
     "is_coastal": false,
     "center": [4406, 630],
     "neighbors": [2785, 2629, 2437, 2734, 2520],
-    "owner": "Soviet Union",
+    "owner": "Afghanistan",
     "units": [
       {
         "unit_id": "620f8a8fdcf74d7aa73cdb5a06db281c",
@@ -52642,7 +52642,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Tajikistan", "Soviet Union"],
+    "cores": ["Afghanistan"],
     "state": "Khorugh"
   },
   "(105, 10, 0)": {
@@ -54006,11 +54006,11 @@
     "is_coastal": false,
     "center": [4425, 645],
     "neighbors": [2785, 2664, 2924, 2673, 2968, 2520],
-    "owner": "Soviet Union",
+    "owner": "Afghanistan",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Tajikistan", "Soviet Union"],
+    "cores": ["Afghanistan"],
     "state": "Khorugh"
   },
   "(175, 10, 0)": {
@@ -55359,11 +55359,11 @@
     "is_coastal": false,
     "center": [4393, 651],
     "neighbors": [2784, 2629, 2664, 2734, 2968, 2936],
-    "owner": "Soviet Union",
+    "owner": "Afghanistan",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Tajikistan", "Soviet Union"],
+    "cores": ["Afghanistan"],
     "state": "Khorugh",
     "victory_points": 1
   },
@@ -75397,11 +75397,11 @@
     "is_coastal": true,
     "center": [2838, 797],
     "neighbors": [2441],
-    "owner": "Spain",
+    "owner": "United Kingdom",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Spain"],
+    "cores": ["Spain", "United Kingdom"],
     "state": "Santa Cruz de Tenerife"
   },
   "(156, 14, 0)": {
@@ -76205,11 +76205,11 @@
     "is_coastal": true,
     "center": [2796, 807],
     "neighbors": [2441],
-    "owner": "Spain",
+    "owner": "United Kingdom",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Spain"],
+    "cores": ["Spain", "United Kingdom"],
     "state": "Santa Cruz de Tenerife",
     "victory_points": 1
   },
@@ -77104,11 +77104,11 @@
     "is_coastal": true,
     "center": [2814, 813],
     "neighbors": [2441],
-    "owner": "Spain",
+    "owner": "United Kingdom",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Spain"],
+    "cores": ["Spain", "United Kingdom"],
     "state": "Santa Cruz de Tenerife"
   },
   "(225, 14, 0)": {
@@ -79498,11 +79498,11 @@
     "is_coastal": true,
     "center": [2835, 871],
     "neighbors": [3793, 3652, 4089],
-    "owner": "Western Sahara",
+    "owner": "Morocco",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Western Sahara"],
+    "cores": ["Morocco", "Western Sahara"],
     "state": "Ad Dakhla"
   },
   "(96, 15, 0)": {
@@ -82668,7 +82668,7 @@
     "is_coastal": true,
     "center": [2807, 919],
     "neighbors": [4280, 3652, 3935],
-    "owner": "Western Sahara",
+    "owner": "Morocco",
     "units": [
       {
         "unit_id": "0033e6f982764861817f65128070f3e8",
@@ -82707,7 +82707,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Western Sahara"],
+    "cores": ["Morocco", "Western Sahara"],
     "state": "Ad Dakhla",
     "victory_points": 4
   },
@@ -90523,11 +90523,11 @@
     "is_coastal": true,
     "center": [3789, 1026],
     "neighbors": [3712, 4468, 4502, 4346, 4543],
-    "owner": "Eritrea",
+    "owner": "Ethiopia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Eritrea"],
+    "cores": ["Eritrea", "Ethiopia"],
     "state": "Keren"
   },
   "(110, 17, 0)": {
@@ -90615,12 +90615,12 @@
     "is_coastal": false,
     "center": [3770, 1025],
     "neighbors": [4485, 4461, 4529, 4502, 4346],
-    "owner": "Eritrea",
+    "owner": "Ethiopia",
     "units": [
       {
         "unit_id": "aceb3623163644febcb21e4a962b5cce",
         "type": "Infantry Type 1990",
-        "owner": "Eritrea",
+        "owner": "Ethiopia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -90637,7 +90637,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Eritrea"],
+    "cores": ["Eritrea", "Ethiopia"],
     "state": "Keren"
   },
   "(117, 17, 0)": {
@@ -91211,12 +91211,12 @@
     "is_coastal": false,
     "center": [2809, 1046],
     "neighbors": [4417, 4600, 4553, 4393, 4376, 4601, 4506, 4541],
-    "owner": "Senegal",
+    "owner": "Mali",
     "units": [
       {
         "unit_id": "75c6358ffd52429ea4bf92202c3d8ddf",
         "type": "Infantry Type 1990",
-        "owner": "Senegal",
+        "owner": "Mali",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -91233,7 +91233,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Senegal"],
+    "cores": ["Senegal", "Mali"],
     "state": "Dakar"
   },
   "(150, 17, 0)": {
@@ -91242,11 +91242,11 @@
     "is_coastal": false,
     "center": [3778, 1037],
     "neighbors": [4461, 4529, 4468, 4542, 4543],
-    "owner": "Eritrea",
+    "owner": "Ethiopia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Eritrea"],
+    "cores": ["Eritrea", "Ethiopia"],
     "state": "Keren"
   },
   "(151, 17, 0)": {
@@ -91738,11 +91738,11 @@
     "is_coastal": false,
     "center": [3763, 1053],
     "neighbors": [4579, 4485, 4614, 4468, 4502, 4542, 4543],
-    "owner": "Eritrea",
+    "owner": "Ethiopia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Eritrea"],
+    "cores": ["Eritrea", "Ethiopia"],
     "state": "Keren"
   },
   "(178, 17, 0)": {
@@ -92004,11 +92004,11 @@
     "is_coastal": true,
     "center": [2783, 1058],
     "neighbors": [3652, 4393, 4560, 4501, 4600],
-    "owner": "Senegal",
+    "owner": "Mali",
     "units": [],
     "orders": [],
     "buildings": ["Military Factory", "Civilian Factory"],
-    "cores": ["Senegal"],
+    "cores": ["Senegal", "Mali"],
     "state": "Dakar",
     "victory_points": 4
   },
@@ -92018,11 +92018,11 @@
     "is_coastal": false,
     "center": [3778, 1050],
     "neighbors": [4529, 4502, 4543],
-    "owner": "Eritrea",
+    "owner": "Ethiopia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Eritrea"],
+    "cores": ["Eritrea", "Ethiopia"],
     "state": "Keren",
     "victory_points": 1
   },
@@ -92032,11 +92032,11 @@
     "is_coastal": true,
     "center": [3795, 1059],
     "neighbors": [3712, 4614, 4615, 4616, 4461, 4529, 4595, 4502, 4542],
-    "owner": "Eritrea",
+    "owner": "Ethiopia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Eritrea"],
+    "cores": ["Eritrea", "Ethiopia"],
     "state": "Asmara",
     "victory_points": 2
   },
@@ -92308,11 +92308,11 @@
     "is_coastal": false,
     "center": [2836, 1059],
     "neighbors": [4506, 4602, 4501, 4601, 4538, 4607],
-    "owner": "Senegal",
+    "owner": "Mali",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Senegal"],
+    "cores": ["Senegal", "Mali"],
     "state": "Dakar"
   },
   "(202, 17, 0)": {
@@ -92806,11 +92806,11 @@
     "is_coastal": false,
     "center": [3755, 1067],
     "neighbors": [4529, 4485, 4617, 4614],
-    "owner": "Eritrea",
+    "owner": "Ethiopia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Eritrea"],
+    "cores": ["Eritrea", "Ethiopia"],
     "state": "Keren"
   },
   "(228, 17, 0)": {
@@ -93142,12 +93142,12 @@
     "is_coastal": true,
     "center": [3831, 1074],
     "neighbors": [3712, 4616, 4660, 4543],
-    "owner": "Eritrea",
+    "owner": "Ethiopia",
     "units": [
       {
         "unit_id": "265ee459fa6542fca0066a605efe9dfc",
         "type": "Infantry Type 1990",
-        "owner": "Eritrea",
+        "owner": "Ethiopia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -93164,7 +93164,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Eritrea"],
+    "cores": ["Eritrea", "Ethiopia"],
     "state": "Assab"
   },
   "(244, 17, 0)": {
@@ -93330,12 +93330,12 @@
     "is_coastal": true,
     "center": [2789, 1076],
     "neighbors": [4651, 4560, 4501, 4663, 4601, 4541],
-    "owner": "The Gambia",
+    "owner": "Mali",
     "units": [
       {
         "unit_id": "2d572bfd184845cb8a6d20b003499d7d",
         "type": "Infantry Type 1990",
-        "owner": "The Gambia",
+        "owner": "Mali",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -93352,8 +93352,8 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["The Gambia"],
-    "state": "Kaolack",
+    "cores": ["The Gambia", "Mali"],
+    "state": "Banjul",
     "victory_points": 4
   },
   "(249, 17, 0)": {
@@ -93362,12 +93362,12 @@
     "is_coastal": false,
     "center": [2807, 1072],
     "neighbors": [4553, 4651, 4501, 4600, 4607],
-    "owner": "The Gambia",
+    "owner": "Mali",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["The Gambia"],
-    "state": "Kaolack"
+    "cores": ["The Gambia", "Mali"],
+    "state": "Banjul"
   },
   "(250, 17, 0)": {
     "id": 4602,
@@ -93375,11 +93375,11 @@
     "is_coastal": false,
     "center": [2854, 1082],
     "neighbors": [4640, 4643, 4675, 4709, 4680, 4553, 4538, 4571, 4607],
-    "owner": "Senegal",
+    "owner": "Mali",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Senegal"],
+    "cores": ["Senegal", "Mali"],
     "state": "Tambacounda"
   },
   "(251, 17, 0)": {
@@ -93441,12 +93441,12 @@
     "is_coastal": false,
     "center": [2827, 1075],
     "neighbors": [4640, 4675, 4553, 4651, 4601, 4602],
-    "owner": "The Gambia",
+    "owner": "Mali",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["The Gambia"],
-    "state": "Kaolack"
+    "cores": ["The Gambia", "Mali"],
+    "state": "Banjul"
   },
   "(0, 18, 0)": {
     "id": 4608,
@@ -94162,11 +94162,11 @@
     "is_coastal": false,
     "center": [2833, 1085],
     "neighbors": [4602, 4675, 4607],
-    "owner": "Senegal",
+    "owner": "Mali",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Senegal"],
+    "cores": ["Senegal", "Mali"],
     "state": "Tambacounda",
     "victory_points": 1
   },
@@ -94399,11 +94399,11 @@
     "is_coastal": false,
     "center": [2802, 1092],
     "neighbors": [4675, 4708, 4711, 4663, 4600, 4601, 4607],
-    "owner": "Senegal",
+    "owner": "Mali",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Senegal"],
+    "cores": ["Senegal", "Mali"],
     "state": "Ziguinchor"
   },
   "(44, 18, 0)": {
@@ -94536,11 +94536,11 @@
     "is_coastal": true,
     "center": [3853, 1095],
     "neighbors": [3712, 4616, 4554, 4720, 4595, 4696],
-    "owner": "Eritrea",
+    "owner": "Ethiopia",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Eritrea"],
+    "cores": ["Eritrea", "Ethiopia"],
     "state": "Assab",
     "victory_points": 1
   },
@@ -94647,11 +94647,11 @@
     "is_coastal": true,
     "center": [2784, 1096],
     "neighbors": [4600, 4711, 4651, 4560],
-    "owner": "Senegal",
+    "owner": "Mali",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
-    "cores": ["Senegal"],
+    "cores": ["Senegal", "Mali"],
     "state": "Ziguinchor",
     "victory_points": 2
   },
@@ -94912,12 +94912,12 @@
     "is_coastal": false,
     "center": [2822, 1097],
     "neighbors": [4640, 4708, 4709, 4651, 4718, 4602, 4607],
-    "owner": "Senegal",
+    "owner": "Mali",
     "units": [
       {
         "unit_id": "fd288694aeaa4105b6903254006e1b38",
         "type": "Infantry Type 1990",
-        "owner": "Senegal",
+        "owner": "Mali",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -94934,7 +94934,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Senegal"],
+    "cores": ["Senegal", "Mali"],
     "state": "Tambacounda"
   },
   "(68, 18, 0)": {
@@ -95047,12 +95047,12 @@
     "is_coastal": false,
     "center": [2862, 1100],
     "neighbors": [4602, 4643, 4732, 4709],
-    "owner": "Senegal",
+    "owner": "Mali",
     "units": [
       {
         "unit_id": "33c1ec01cffc43ee99506cd9c2a8b3cb",
         "type": "Infantry Type 1990",
-        "owner": "Senegal",
+        "owner": "Mali",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -95069,7 +95069,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Senegal"],
+    "cores": ["Senegal", "Mali"],
     "state": "Tambacounda"
   },
   "(73, 18, 0)": {
@@ -96637,7 +96637,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Malakal",
     "victory_points": 1
   },
@@ -96801,12 +96801,12 @@
     "is_coastal": true,
     "center": [4001, 1129],
     "neighbors": [4777, 4554, 4803, 4837],
-    "owner": "Puntland",
+    "owner": "Somalia",
     "units": [
       {
         "unit_id": "6d47860bf77f4696b2b3813e4ac034ff",
         "type": "Infantry Type 1990",
-        "owner": "Puntland",
+        "owner": "Somalia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -96823,7 +96823,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Puntland"],
+    "cores": ["Somalia"],
     "state": "Bosaso"
   },
   "(154, 18, 0)": {
@@ -97607,11 +97607,11 @@
     "is_coastal": true,
     "center": [3875, 1146],
     "neighbors": [4554, 4819, 4852, 4889, 4766],
-    "owner": "Somaliland",
+    "owner": "Somalia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Somaliland"],
+    "cores": ["Somaliland", "Somalia"],
     "state": "Hargeisa"
   },
   "(194, 18, 0)": {
@@ -97620,11 +97620,11 @@
     "is_coastal": true,
     "center": [3956, 1137],
     "neighbors": [4554, 4803, 4829, 4822],
-    "owner": "Somaliland",
+    "owner": "Somalia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Somaliland"],
+    "cores": ["Somaliland", "Somalia"],
     "state": "Hargeisa"
   },
   "(195, 18, 0)": {
@@ -97633,11 +97633,11 @@
     "is_coastal": true,
     "center": [3981, 1145],
     "neighbors": [4802, 4837, 4554, 4909, 4822, 4761, 4924],
-    "owner": "Puntland",
+    "owner": "Somalia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Puntland"],
+    "cores": ["Somalia"],
     "state": "Bosaso",
     "victory_points": 2
   },
@@ -98043,12 +98043,12 @@
     "is_coastal": false,
     "center": [3967, 1151],
     "neighbors": [4802, 4899, 4803, 4924, 4829],
-    "owner": "Somaliland",
+    "owner": "Somalia",
     "units": [
       {
         "unit_id": "10f793ec552941afb516cf8862ff8837",
         "type": "Infantry Type 1990",
-        "owner": "Somaliland",
+        "owner": "Somalia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -98065,7 +98065,7 @@
       {
         "unit_id": "9ca31315c9ce44bfa711c50c2b7adba3",
         "type": "Infantry Type 1990",
-        "owner": "Somaliland",
+        "owner": "Somalia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -98082,7 +98082,7 @@
       {
         "unit_id": "973ffa366fb440fdbe2120d00573829a",
         "type": "Infantry Type 1990",
-        "owner": "Somaliland",
+        "owner": "Somalia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -98099,7 +98099,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Somaliland"],
+    "cores": ["Somaliland", "Somalia"],
     "state": "Hargeisa"
   },
   "(215, 18, 0)": {
@@ -98208,11 +98208,11 @@
     "is_coastal": true,
     "center": [3942, 1147],
     "neighbors": [4833, 4802, 4899, 4554, 4822],
-    "owner": "Somaliland",
+    "owner": "Somalia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Somaliland"],
+    "cores": ["Somaliland", "Somalia"],
     "state": "Hargeisa"
   },
   "(222, 18, 0)": {
@@ -98313,11 +98313,11 @@
     "is_coastal": true,
     "center": [3926, 1154],
     "neighbors": [4898, 4899, 4554, 4852, 4829],
-    "owner": "Somaliland",
+    "owner": "Somalia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Somaliland"],
+    "cores": ["Somaliland", "Somalia"],
     "state": "Hargeisa"
   },
   "(226, 18, 0)": {
@@ -98385,11 +98385,11 @@
     "is_coastal": true,
     "center": [3999, 1150],
     "neighbors": [4761, 4777, 4909, 4803],
-    "owner": "Puntland",
+    "owner": "Somalia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Puntland"],
+    "cores": ["Somalia"],
     "state": "Bosaso"
   },
   "(230, 18, 0)": {
@@ -98684,7 +98684,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Wau"
   },
   "(243, 18, 0)": {
@@ -98697,7 +98697,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Malakal"
   },
   "(244, 18, 0)": {
@@ -98706,12 +98706,12 @@
     "is_coastal": true,
     "center": [3897, 1161],
     "neighbors": [4833, 4801, 4963, 4898, 4961, 4554, 4889],
-    "owner": "Somaliland",
+    "owner": "Somalia",
     "units": [
       {
         "unit_id": "46ec05bb5eb64cfc94f57c26a1f62f3c",
         "type": "Infantry Type 1990",
-        "owner": "Somaliland",
+        "owner": "Somalia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -98728,7 +98728,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Somaliland"],
+    "cores": ["Somaliland", "Somalia"],
     "state": "Hargeisa",
     "victory_points": 4
   },
@@ -98893,7 +98893,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Wau"
   },
   "(0, 19, 0)": {
@@ -99540,7 +99540,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Juba"
   },
   "(34, 19, 0)": {
@@ -99549,11 +99549,11 @@
     "is_coastal": false,
     "center": [3921, 1173],
     "neighbors": [4833, 4899, 4963, 4852],
-    "owner": "Somaliland",
+    "owner": "Somalia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Somaliland"],
+    "cores": ["Somaliland", "Somalia"],
     "state": "Hargeisa"
   },
   "(35, 19, 0)": {
@@ -99562,11 +99562,11 @@
     "is_coastal": false,
     "center": [3951, 1173],
     "neighbors": [4833, 4898, 4963, 4970, 4822, 4924, 4829],
-    "owner": "Somaliland",
+    "owner": "Somalia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Somaliland"],
+    "cores": ["Somaliland", "Somalia"],
     "state": "Hargeisa"
   },
   "(36, 19, 0)": {
@@ -99644,7 +99644,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Wau"
   },
   "(38, 19, 0)": {
@@ -99745,11 +99745,11 @@
     "is_coastal": true,
     "center": [3990, 1171],
     "neighbors": [4777, 4803, 4924, 4837],
-    "owner": "Puntland",
+    "owner": "Somalia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Puntland"],
+    "cores": ["Somalia"],
     "state": "Bosaso"
   },
   "(46, 19, 0)": {
@@ -100060,7 +100060,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Wau"
   },
   "(59, 19, 0)": {
@@ -100082,11 +100082,11 @@
     "is_coastal": true,
     "center": [3977, 1182],
     "neighbors": [4899, 4803, 4777, 4970, 4909, 4822, 5020],
-    "owner": "Puntland",
+    "owner": "Somalia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Puntland"],
+    "cores": ["Somalia"],
     "state": "Garoowe"
   },
   "(61, 19, 0)": {
@@ -100937,7 +100937,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Juba"
   },
   "(97, 19, 0)": {
@@ -101096,7 +101096,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Wau",
     "victory_points": 2
   },
@@ -101137,12 +101137,12 @@
     "is_coastal": false,
     "center": [3964, 1191],
     "neighbors": [4899, 4963, 4924, 5015, 5020],
-    "owner": "Puntland",
+    "owner": "Somalia",
     "units": [
       {
         "unit_id": "e320e9b7b7174c76b47abf995a50a90f",
         "type": "Infantry Type 1990",
-        "owner": "Puntland",
+        "owner": "Somalia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -101159,7 +101159,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Puntland"],
+    "cores": ["Somalia"],
     "state": "Garoowe",
     "victory_points": 2
   },
@@ -101614,7 +101614,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Juba"
   },
   "(132, 19, 0)": {
@@ -102135,12 +102135,12 @@
     "is_coastal": true,
     "center": [3968, 1212],
     "neighbors": [5093, 4777, 4970, 5015, 4924],
-    "owner": "Puntland",
+    "owner": "Somalia",
     "units": [
       {
         "unit_id": "a4dd8241e1a149acb3ec80f49a465bbf",
         "type": "Infantry Type 1990",
-        "owner": "Puntland",
+        "owner": "Somalia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -102157,7 +102157,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Puntland"],
+    "cores": ["Somalia"],
     "state": "Garoowe"
   },
   "(157, 19, 0)": {
@@ -102533,7 +102533,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Juba"
   },
   "(176, 19, 0)": {
@@ -102909,7 +102909,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Torit"
   },
   "(194, 19, 0)": {
@@ -103270,7 +103270,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Juba"
   },
   "(208, 19, 0)": {
@@ -103607,7 +103607,7 @@
     "units": [],
     "orders": [],
     "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Juba",
     "victory_points": 3
   },
@@ -104074,7 +104074,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sudan People's Liberation Movement"],
+    "cores": ["Sudan", "Sudan People's Liberation Movement"],
     "state": "Torit",
     "victory_points": 1
   },
@@ -105600,59 +105600,7 @@
     "center": [3478, 1313],
     "neighbors": [5283, 5224, 5162, 5135, 5272, 5177],
     "owner": "Democratic Republic of the Congo",
-    "units": [
-      {
-        "unit_id": "3a2ec8252be04d2796f18a36500a9334",
-        "type": "Light Tank Type 1990",
-        "owner": "Uganda",
-        "health": 5400,
-        "max_health": 5400,
-        "speed": 3,
-        "attack": 3900,
-        "defense": 260,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Light Tank Division (1990)"
-      },
-      {
-        "unit_id": "fe45bd5bbdee433aa052ff3d61d0310d",
-        "type": "Armored Car Type 1990",
-        "owner": "Uganda",
-        "health": 2800,
-        "max_health": 2800,
-        "speed": 4,
-        "attack": 2200,
-        "defense": 240,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Armored Car Division (1990)"
-      },
-      {
-        "unit_id": "4eb855ef7a514dc783c69f9a0896be37",
-        "type": "Armored Car Type 1990",
-        "owner": "Uganda",
-        "health": 2800,
-        "max_health": 2800,
-        "speed": 4,
-        "attack": 2200,
-        "defense": 240,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Armored Car Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
@@ -105996,7 +105944,7 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory"],
     "cores": ["Equatorial Guinea"],
-    "state": "Ciudad de la Paz",
+    "state": "Bata",
     "victory_points": 2
   },
   "(88, 20, 0)": {
@@ -106895,7 +106843,59 @@
     "center": [3675, 1322],
     "neighbors": [5226, 5163, 5232, 5265, 5275],
     "owner": "Uganda",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "3a2ec8252be04d2796f18a36500a9334",
+        "type": "Light Tank Type 1990",
+        "owner": "Uganda",
+        "health": 5400,
+        "max_health": 5400,
+        "speed": 3,
+        "attack": 3900,
+        "defense": 260,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false,
+        "custom_name": "1st Light Tank Division (1990)"
+      },
+      {
+        "unit_id": "fe45bd5bbdee433aa052ff3d61d0310d",
+        "type": "Armored Car Type 1990",
+        "owner": "Uganda",
+        "health": 2800,
+        "max_health": 2800,
+        "speed": 4,
+        "attack": 2200,
+        "defense": 240,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false,
+        "custom_name": "1st Armored Car Division (1990)"
+      },
+      {
+        "unit_id": "4eb855ef7a514dc783c69f9a0896be37",
+        "type": "Armored Car Type 1990",
+        "owner": "Uganda",
+        "health": 2800,
+        "max_health": 2800,
+        "speed": 4,
+        "attack": 2200,
+        "defense": 240,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false,
+        "custom_name": "2nd Armored Car Division (1990)"
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Uganda"],
@@ -108550,6 +108550,57 @@
         },
         "naval_unit": false,
         "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
+      },
+      {
+        "unit_id": "e826cd9b71884b08b452f6e4b6003ce7",
+        "type": "Light Tank Type 1990",
+        "owner": "Rwanda",
+        "health": 5400,
+        "max_health": 5400,
+        "speed": 3,
+        "attack": 3900,
+        "defense": 260,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false,
+        "custom_name": "1st Light Tank Division (1990)"
+      },
+      {
+        "unit_id": "ee284ebaea5b46c2892ee40e7042e727",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Rwanda",
+        "health": 3200,
+        "max_health": 3200,
+        "speed": 2,
+        "attack": 1470.0,
+        "defense": 294.0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false,
+        "custom_name": "3rd Infantry Fighting Vehicle Division (1990)"
+      },
+      {
+        "unit_id": "6ef7ad42ba634f01846cc7e1448618cd",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Rwanda",
+        "health": 3200,
+        "max_health": 3200,
+        "speed": 2,
+        "attack": 1470.0,
+        "defense": 294.0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false,
+        "custom_name": "4th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -109246,59 +109297,7 @@
     "center": [3522, 1392],
     "neighbors": [5283, 5348, 5287, 5295, 5398, 5439],
     "owner": "Democratic Republic of the Congo",
-    "units": [
-      {
-        "unit_id": "e826cd9b71884b08b452f6e4b6003ce7",
-        "type": "Light Tank Type 1990",
-        "owner": "Rwanda",
-        "health": 5400,
-        "max_health": 5400,
-        "speed": 3,
-        "attack": 3900,
-        "defense": 260,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Light Tank Division (1990)"
-      },
-      {
-        "unit_id": "ee284ebaea5b46c2892ee40e7042e727",
-        "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Rwanda",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 2,
-        "attack": 1470.0,
-        "defense": 294.0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "3rd Infantry Fighting Vehicle Division (1990)"
-      },
-      {
-        "unit_id": "6ef7ad42ba634f01846cc7e1448618cd",
-        "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Rwanda",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 2,
-        "attack": 1470.0,
-        "defense": 294.0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "4th Infantry Fighting Vehicle Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
@@ -111616,11 +111615,11 @@
     "is_coastal": true,
     "center": [3584, 1435],
     "neighbors": [5473, 5506, 5478, 5510, 5356, 5421, 5398],
-    "owner": "Democratic Republic of the Congo",
+    "owner": "Katanga",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Democratic Republic of the Congo"],
+    "cores": ["Katanga"],
     "state": "Kalemie"
   },
   "(86, 21, 0)": {
@@ -111963,11 +111962,11 @@
     "is_coastal": true,
     "center": [3615, 1461],
     "neighbors": [5506, 5421, 5461, 5566, 5576],
-    "owner": "Democratic Republic of the Congo",
+    "owner": "Katanga",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Democratic Republic of the Congo"],
+    "cores": ["Katanga"],
     "state": "Kalemie",
     "victory_points": 1
   },
@@ -112532,12 +112531,12 @@
     "is_coastal": true,
     "center": [3587, 1471],
     "neighbors": [5572, 5510, 5478, 5576, 5589, 5461],
-    "owner": "Democratic Republic of the Congo",
+    "owner": "Katanga",
     "units": [
       {
         "unit_id": "aa57f711bc474dd586e604c206812128",
         "type": "Armored Car Type 1990",
-        "owner": "Burundi",
+        "owner": "Katanga",
         "health": 2800,
         "max_health": 2800,
         "speed": 4,
@@ -112554,7 +112553,7 @@
       {
         "unit_id": "f428c5f3ad16472a86617ba889291935",
         "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Burundi",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
@@ -112571,7 +112570,7 @@
       {
         "unit_id": "6d20817d565b4a96a6637e3130dbeadf",
         "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Burundi",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
@@ -112588,7 +112587,7 @@
       {
         "unit_id": "2a945678ec0f4c7aab7309207d802e78",
         "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Burundi",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
@@ -112605,7 +112604,7 @@
       {
         "unit_id": "dca42983d1774c7cbd782205a3dcf589",
         "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Burundi",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
@@ -112622,7 +112621,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Democratic Republic of the Congo"],
+    "cores": ["Katanga"],
     "state": "Kalemie"
   },
   "(131, 21, 0)": {
@@ -112689,11 +112688,11 @@
     "is_coastal": false,
     "center": [3560, 1467],
     "neighbors": [5473, 5506, 5572, 5515, 5461, 5559],
-    "owner": "Democratic Republic of the Congo",
+    "owner": "Katanga",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Democratic Republic of the Congo"],
+    "cores": ["Katanga"],
     "state": "Lubumbashi"
   },
   "(135, 21, 0)": {
@@ -112825,11 +112824,11 @@
     "is_coastal": false,
     "center": [3536, 1471],
     "neighbors": [5568, 5473, 5510, 5553, 5559, 5501],
-    "owner": "Democratic Republic of the Congo",
+    "owner": "Katanga",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Democratic Republic of the Congo"],
+    "cores": ["Katanga"],
     "state": "Lubumbashi"
   },
   "(140, 21, 0)": {
@@ -113644,11 +113643,11 @@
     "is_coastal": false,
     "center": [3498, 1487],
     "neighbors": [5600, 5568, 5575, 5515, 5517, 5500, 5501],
-    "owner": "Democratic Republic of the Congo",
+    "owner": "Katanga",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Democratic Republic of the Congo"],
+    "cores": ["Katanga"],
     "state": "Lubumbashi"
   },
   "(178, 21, 0)": {
@@ -113723,11 +113722,11 @@
     "is_coastal": false,
     "center": [3539, 1500],
     "neighbors": [5568, 5572, 5510, 5607, 5515, 5620],
-    "owner": "Democratic Republic of the Congo",
+    "owner": "Katanga",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Democratic Republic of the Congo"],
+    "cores": ["Katanga"],
     "state": "Lubumbashi"
   },
   "(184, 21, 0)": {
@@ -113860,11 +113859,11 @@
     "is_coastal": false,
     "center": [3517, 1496],
     "neighbors": [5600, 5607, 5515, 5553, 5559],
-    "owner": "Democratic Republic of the Congo",
+    "owner": "Katanga",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Democratic Republic of the Congo"],
+    "cores": ["Katanga"],
     "state": "Lubumbashi"
   },
   "(193, 21, 0)": {
@@ -113930,12 +113929,12 @@
     "is_coastal": false,
     "center": [3561, 1503],
     "neighbors": [5506, 5510, 5620, 5589, 5559],
-    "owner": "Democratic Republic of the Congo",
+    "owner": "Katanga",
     "units": [
       {
         "unit_id": "53a35d79a00d4ae18734bcb7907294a8",
         "type": "Infantry Type 1990",
-        "owner": "Democratic Republic of the Congo",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -113952,7 +113951,7 @@
       {
         "unit_id": "b537abbeec374acca2c7d98919e2cfaf",
         "type": "Infantry Type 1990",
-        "owner": "Democratic Republic of the Congo",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -113969,7 +113968,7 @@
       {
         "unit_id": "e1775345b5464a35a4fe79007f7fdfd4",
         "type": "Infantry Type 1990",
-        "owner": "Democratic Republic of the Congo",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -113986,7 +113985,7 @@
       {
         "unit_id": "a5f58534b022472b8570c3376bf07269",
         "type": "Infantry Type 1990",
-        "owner": "Democratic Republic of the Congo",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -114003,7 +114002,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Democratic Republic of the Congo"],
+    "cores": ["Katanga"],
     "state": "Lubumbashi"
   },
   "(197, 21, 0)": {
@@ -114432,11 +114431,11 @@
     "is_coastal": true,
     "center": [3583, 1517],
     "neighbors": [5506, 5572, 5576, 5643, 5620, 5591],
-    "owner": "Democratic Republic of the Congo",
+    "owner": "Katanga",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Democratic Republic of the Congo"],
+    "cores": ["Katanga"],
     "state": "Lubumbashi"
   },
   "(214, 21, 0)": {
@@ -114664,11 +114663,11 @@
     "is_coastal": false,
     "center": [3495, 1511],
     "neighbors": [5568, 5607, 5575, 5553, 5629],
-    "owner": "Democratic Republic of the Congo",
+    "owner": "Katanga",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Democratic Republic of the Congo"],
+    "cores": ["Katanga"],
     "state": "Lubumbashi"
   },
   "(225, 21, 0)": {
@@ -114828,12 +114827,12 @@
     "is_coastal": false,
     "center": [3515, 1521],
     "neighbors": [5568, 5600, 5641, 5620, 5559, 5629],
-    "owner": "Democratic Republic of the Congo",
+    "owner": "Katanga",
     "units": [
       {
         "unit_id": "8d084afaa9224d30b4d7169012c2a470",
         "type": "Infantry Type 1990",
-        "owner": "Democratic Republic of the Congo",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -114850,7 +114849,7 @@
       {
         "unit_id": "e84cec0e05c145de8cef67c338661265",
         "type": "Infantry Type 1990",
-        "owner": "Democratic Republic of the Congo",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -114867,7 +114866,7 @@
       {
         "unit_id": "491034527281418eaa6e8d96abaf0c4e",
         "type": "Infantry Type 1990",
-        "owner": "Democratic Republic of the Congo",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -114884,7 +114883,7 @@
       {
         "unit_id": "581385c0d5c844cc8857eda5503a466c",
         "type": "Infantry Type 1990",
-        "owner": "Democratic Republic of the Congo",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -114901,7 +114900,7 @@
       {
         "unit_id": "b30524b81826440f9a4a9880cf4e3bc1",
         "type": "Infantry Type 1990",
-        "owner": "Democratic Republic of the Congo",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -114918,7 +114917,7 @@
       {
         "unit_id": "75c4c84486894eb7924fa19e7e69618c",
         "type": "Infantry Type 1990",
-        "owner": "Democratic Republic of the Congo",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -114935,7 +114934,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Democratic Republic of the Congo"],
+    "cores": ["Katanga"],
     "state": "Lubumbashi"
   },
   "(232, 21, 0)": {
@@ -115153,11 +115152,11 @@
     "is_coastal": false,
     "center": [3545, 1534],
     "neighbors": [5572, 5607, 5641, 5643, 5589, 5559, 5657],
-    "owner": "Democratic Republic of the Congo",
+    "owner": "Katanga",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Democratic Republic of the Congo"],
+    "cores": ["Katanga"],
     "state": "Lubumbashi"
   },
   "(245, 21, 0)": {
@@ -115683,12 +115682,12 @@
     "is_coastal": false,
     "center": [3595, 1553],
     "neighbors": [5664, 5635, 5672, 5620, 5589, 5591, 5657],
-    "owner": "Democratic Republic of the Congo",
+    "owner": "Katanga",
     "units": [
       {
         "unit_id": "e270ac97ddd04fa1b9f6f6e91d04ad30",
         "type": "Infantry Type 1990",
-        "owner": "Democratic Republic of the Congo",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -115705,7 +115704,7 @@
       {
         "unit_id": "43781d19b6664a3187eacd01f2f564d7",
         "type": "Infantry Type 1990",
-        "owner": "Democratic Republic of the Congo",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -115722,7 +115721,7 @@
       {
         "unit_id": "4fb3989492a140ec941ee696ca0a7728",
         "type": "Infantry Type 1990",
-        "owner": "Democratic Republic of the Congo",
+        "owner": "Katanga",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -115739,7 +115738,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Democratic Republic of the Congo"],
+    "cores": ["Katanga"],
     "state": "Lubumbashi",
     "victory_points": 3
   },
@@ -116573,11 +116572,11 @@
     "is_coastal": true,
     "center": [3891, 1573],
     "neighbors": [5638],
-    "owner": "France",
+    "owner": "Comoros",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["France"],
+    "cores": ["Comoros"],
     "state": "Dzaoudzi",
     "victory_points": 1
   },
@@ -119121,7 +119120,7 @@
     "is_coastal": true,
     "center": [3319, 1660],
     "neighbors": [5795, 5829, 5765, 5870, 5430],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -119191,12 +119190,12 @@
     "is_coastal": false,
     "center": [3354, 1664],
     "neighbors": [5825, 5795, 5830, 5870, 5879, 5758],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [
       {
         "unit_id": "67f0019d12c042b4836255b8eabf72c0",
         "type": "Infantry Type 1990",
-        "owner": "Namibia",
+        "owner": "Republic of South Africa",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -119213,7 +119212,7 @@
       {
         "unit_id": "f242d7101cc8410683289add14f941b0",
         "type": "Infantry Type 1990",
-        "owner": "Namibia",
+        "owner": "Republic of South Africa",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -119239,7 +119238,7 @@
     "is_coastal": false,
     "center": [3390, 1665],
     "neighbors": [5829, 5833, 5866, 5875, 5781, 5879, 5758],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -119279,12 +119278,12 @@
     "is_coastal": false,
     "center": [3436, 1667],
     "neighbors": [5830, 5866, 5803, 5781, 5854],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [
       {
         "unit_id": "8c952804c79d4a538558096bd2bc4117",
         "type": "Infantry Type 1990",
-        "owner": "Namibia",
+        "owner": "Republic of South Africa",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -119301,7 +119300,7 @@
       {
         "unit_id": "eab10173fe4648d0abc4289239833bdd",
         "type": "Infantry Type 1990",
-        "owner": "Namibia",
+        "owner": "Republic of South Africa",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -119930,7 +119929,7 @@
     "is_coastal": false,
     "center": [3436, 1692],
     "neighbors": [5830, 5833, 5906, 5875, 5854],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -119983,7 +119982,7 @@
     "is_coastal": true,
     "center": [3332, 1695],
     "neighbors": [5825, 5829, 5430, 5879, 5918],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -120083,7 +120082,7 @@
     "is_coastal": false,
     "center": [3397, 1710],
     "neighbors": [5830, 5960, 5866, 5912, 5906, 5941, 5879, 5944],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -120135,7 +120134,7 @@
     "is_coastal": false,
     "center": [3364, 1694],
     "neighbors": [5829, 5830, 5870, 5875, 5912, 5918],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -120733,7 +120732,7 @@
     "is_coastal": false,
     "center": [3441, 1716],
     "neighbors": [5924, 5866, 5875, 5941, 5854],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -120880,7 +120879,7 @@
     "is_coastal": false,
     "center": [3370, 1723],
     "neighbors": [5960, 5961, 5875, 5879, 5918],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -120994,7 +120993,7 @@
     "is_coastal": true,
     "center": [3348, 1724],
     "neighbors": [5961, 5870, 5430, 5879, 5912],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -121186,12 +121185,12 @@
     "is_coastal": true,
     "center": [4093, 1717],
     "neighbors": [5776],
-    "owner": "France",
+    "owner": "United Kingdom",
     "units": [
       {
         "unit_id": "bf46447583e74baa809cbc285752871b",
         "type": "Infantry Type 1990",
-        "owner": "France",
+        "owner": "United Kingdom",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -121208,7 +121207,7 @@
       {
         "unit_id": "d23ab6f831e94de69f036ac048afc123",
         "type": "Submarine Type 1990",
-        "owner": "France",
+        "owner": "United Kingdom",
         "health": 5600,
         "max_health": 5600,
         "speed": 1,
@@ -121472,12 +121471,12 @@
     "is_coastal": false,
     "center": [3430, 1746],
     "neighbors": [5986, 5924, 5991, 5906, 5875, 5944],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [
       {
         "unit_id": "81d4f1e3352a49f1bdaae2f5585f429e",
         "type": "Infantry Type 1990",
-        "owner": "Namibia",
+        "owner": "Republic of South Africa",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -121530,7 +121529,7 @@
     "is_coastal": false,
     "center": [3404, 1746],
     "neighbors": [5991, 5960, 5875, 5941, 5980],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
@@ -121777,12 +121776,12 @@
     "is_coastal": false,
     "center": [3378, 1751],
     "neighbors": [5961, 5994, 5944, 5875, 5912, 5980],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [
       {
         "unit_id": "aa97cdc00e7e4913a7545b90656575d5",
         "type": "Infantry Type 1990",
-        "owner": "Namibia",
+        "owner": "Republic of South Africa",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -121808,7 +121807,7 @@
     "is_coastal": true,
     "center": [3360, 1750],
     "neighbors": [5960, 5994, 5430, 5912, 5918],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
@@ -122179,7 +122178,7 @@
     "is_coastal": false,
     "center": [3385, 1777],
     "neighbors": [5991, 5960, 5994, 6029, 5944, 6011, 6044],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -122359,7 +122358,7 @@
     "is_coastal": false,
     "center": [3427, 1779],
     "neighbors": [5986, 6023, 6035, 5941, 5944, 6010, 6011, 5980],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -122398,7 +122397,7 @@
     "is_coastal": true,
     "center": [3360, 1775],
     "neighbors": [5960, 5961, 5995, 6029, 5980, 5430],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -122636,7 +122635,7 @@
     "is_coastal": false,
     "center": [3400, 1791],
     "neighbors": [5980, 5991, 6035, 6044, 6045],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -123028,7 +123027,7 @@
     "is_coastal": true,
     "center": [3364, 1800],
     "neighbors": [5980, 5994, 5995, 6063, 6044],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -123125,7 +123124,7 @@
     "is_coastal": false,
     "center": [3429, 1810],
     "neighbors": [6023, 5991, 6011, 6045, 6078],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -123261,12 +123260,12 @@
     "is_coastal": false,
     "center": [3386, 1815],
     "neighbors": [6080, 6029, 6063, 6011, 5980, 6045],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [
       {
         "unit_id": "8185737ba36c4ffcbccc02c52bd3332f",
         "type": "Infantry Type 1990",
-        "owner": "Namibia",
+        "owner": "Republic of South Africa",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -123292,7 +123291,7 @@
     "is_coastal": false,
     "center": [3406, 1820],
     "neighbors": [6080, 6035, 6011, 6044, 6078],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -123618,7 +123617,7 @@
     "is_coastal": true,
     "center": [3367, 1822],
     "neighbors": [6080, 5995, 6044, 6029],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -123851,7 +123850,7 @@
     "is_coastal": false,
     "center": [3421, 1842],
     "neighbors": [6080, 6023, 6035, 6099, 6105, 6045],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -123877,7 +123876,7 @@
     "is_coastal": true,
     "center": [3383, 1838],
     "neighbors": [5995, 6063, 6105, 6044, 6045, 6078],
-    "owner": "Namibia",
+    "owner": "Republic of South Africa",
     "units": [],
     "orders": [],
     "buildings": [],
