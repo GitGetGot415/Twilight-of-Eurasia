@@ -104251,7 +104251,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Mbandaka"
+    "state": "Lisala"
   },
   "(255, 19, 0)": {
     "id": 5119,
@@ -104416,7 +104416,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Bunia"
+    "state": "Lisala"
   },
   "(5, 20, 0)": {
     "id": 5125,
@@ -104595,7 +104595,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Mbandaka"
+    "state": "Lisala"
   },
   "(16, 20, 0)": {
     "id": 5136,
@@ -105074,7 +105074,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Bunia"
+    "state": "Lisala"
   },
   "(43, 20, 0)": {
     "id": 5163,
@@ -105221,7 +105221,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Mbandaka"
+    "state": "Lisala"
   },
   "(53, 20, 0)": {
     "id": 5173,
@@ -105304,7 +105304,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Mbandaka"
+    "state": "Lisala"
   },
   "(58, 20, 0)": {
     "id": 5178,
@@ -105605,7 +105605,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Mbandaka"
+    "state": "Lisala",
+    "victory_points": 1
   },
   "(74, 20, 0)": {
     "id": 5194,
@@ -108329,7 +108330,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Kinshasa"
+    "state": "Kikwit"
   },
   "(197, 20, 0)": {
     "id": 5317,
@@ -109353,7 +109354,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Kinshasa"
+    "state": "Kikwit"
   },
   "(236, 20, 0)": {
     "id": 5356,
@@ -109562,7 +109563,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Kinshasa"
+    "state": "Kikwit"
   },
   "(248, 20, 0)": {
     "id": 5368,
@@ -109901,7 +109902,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Kinshasa"
+    "state": "Kikwit"
   },
   "(3, 21, 0)": {
     "id": 5379,
@@ -110844,7 +110845,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Kinshasa"
+    "state": "Kikwit",
+    "victory_points": 1
   },
   "(48, 21, 0)": {
     "id": 5424,
@@ -111029,7 +111031,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Kinshasa"
+    "state": "Kikwit"
   },
   "(57, 21, 0)": {
     "id": 5433,
@@ -111731,7 +111733,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Kinshasa"
+    "state": "Kikwit"
   },
   "(93, 21, 0)": {
     "id": 5469,
@@ -111852,7 +111854,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Kinshasa"
+    "state": "Kikwit"
   },
   "(97, 21, 0)": {
     "id": 5473,
@@ -112694,7 +112696,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Katanga"],
-    "state": "Lubumbashi"
+    "state": "Kamina"
   },
   "(135, 21, 0)": {
     "id": 5511,
@@ -112785,7 +112787,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Democratic Republic of the Congo"],
-    "state": "Kinshasa"
+    "state": "Kikwit"
   },
   "(138, 21, 0)": {
     "id": 5514,
@@ -112830,7 +112832,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Katanga"],
-    "state": "Lubumbashi"
+    "state": "Kamina"
   },
   "(140, 21, 0)": {
     "id": 5516,
@@ -113728,7 +113730,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Katanga"],
-    "state": "Lubumbashi"
+    "state": "Kamina",
+    "victory_points": 1
   },
   "(184, 21, 0)": {
     "id": 5560,
@@ -114004,7 +114007,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Katanga"],
-    "state": "Lubumbashi"
+    "state": "Kamina"
   },
   "(197, 21, 0)": {
     "id": 5573,
