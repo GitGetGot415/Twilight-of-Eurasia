@@ -376,7 +376,6 @@ DEFAULT_UNIT_HP = 100
 DEFAULT_UNIT_ATK = 5
 DEFAULT_UNIT_DEF = 0
 DEFAULT_UNIT_SPD = 1
-DEFAULT_UNIT_ORG = 100.0
 
 #: The roman numeral alphabet, largest first. Both directions of the conversion
 #: read it, so they cannot disagree about which symbols exist: data/queries/unit_info.py's

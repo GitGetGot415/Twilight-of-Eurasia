@@ -27,8 +27,8 @@ import data.constants as c
 from data import queries
 from data.state_access import world_for
 
-#: A division below this fraction of its max organization holds instead of attacking.
-ATTACK_MIN_ORG_SHARE = 0.3
+#: A division with less organization than this holds instead of attacking.
+ATTACK_MIN_ORG = 30.0
 #: How much more a front province is wanted with the strongest enemy force
 #: across the border than with none.
 THREAT_WEIGHT = 2.0
@@ -339,7 +339,7 @@ def _attack(context, world_state, country, enemy, army, front, standing):
     steps = _steps_from(world_state, targets)
     far = len(world_state.id_to_province)
     for unit, province in standing:
-        if queries.unit_org(unit) < ATTACK_MIN_ORG_SHARE * queries.unit_max_org(unit):
+        if queries.unit_org(unit) < ATTACK_MIN_ORG:
             continue
         across = [enemy_id for enemy_id in front[province["id"]]
                   if queries.can_unit_move_step(unit, province, world_state.id_to_province[enemy_id],
