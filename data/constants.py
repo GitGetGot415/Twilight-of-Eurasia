@@ -412,10 +412,10 @@ ROMAN_NUMERALS = {i: _gen_roman(i) for i in range(1, 101)}
 # every province an attack comes from past the first adds
 # COMBAT_WIDTH_PER_DIRECTION of it, up to MAX_COMBAT_WIDTH_MULTIPLIER times the
 # width. Sea battles have no width.
-COMBAT_WIDTH = 8
+COMBAT_WIDTH = 6
 COMBAT_WIDTH_BY_TERRAIN = {
-    "mountain": 6,
-    "plains": 10,
+    "mountain": 4,
+    "plains": 8,
 }
 COMBAT_WIDTH_PER_DIRECTION = 0.5
 MAX_COMBAT_WIDTH_MULTIPLIER = 2.0
