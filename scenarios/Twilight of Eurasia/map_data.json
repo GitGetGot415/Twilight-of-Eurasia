@@ -37710,7 +37710,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Florence"
+    "state": "Venice"
   },
   "(144, 7, 0)": {
     "id": 1936,
@@ -40091,7 +40091,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Florence"
+    "state": "L'Aquila"
   },
   "(2, 8, 0)": {
     "id": 2050,
@@ -41178,7 +41178,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Sapporo"
+    "state": "Hakodate"
   },
   "(56, 8, 0)": {
     "id": 2104,
@@ -41900,7 +41900,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Bilbao"
+    "state": "Biarritz"
   },
   "(91, 8, 0)": {
     "id": 2139,
@@ -42291,7 +42291,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Florence"
+    "state": "Rome"
   },
   "(110, 8, 0)": {
     "id": 2158,
@@ -42871,7 +42871,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Zaragoza"
+    "state": "Barcelona (Spain)"
   },
   "(134, 8, 0)": {
     "id": 2182,
@@ -43037,7 +43037,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Florence"
+    "state": "Rome"
   },
   "(140, 8, 0)": {
     "id": 2188,
@@ -43736,7 +43736,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Zaragoza"
+    "state": "Barcelona (Spain)"
   },
   "(174, 8, 0)": {
     "id": 2222,
@@ -43832,7 +43832,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Sapporo"
+    "state": "Hakodate",
+    "victory_points": 1
   },
   "(180, 8, 0)": {
     "id": 2228,
@@ -44004,8 +44005,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Barcelona (Spain)",
-    "victory_points": 2
+    "state": "Barcelona (Spain)"
   },
   "(189, 8, 0)": {
     "id": 2237,
@@ -45071,7 +45071,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Zaragoza"
+    "state": "Barcelona (Spain)"
   },
   "(239, 8, 0)": {
     "id": 2287,
@@ -46561,7 +46561,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Castello"
+    "state": "Barcelona (Spain)"
   },
   "(52, 9, 0)": {
     "id": 2356,
@@ -46791,7 +46791,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Aomori"
+    "state": "Aomori",
+    "victory_points": 1
   },
   "(64, 9, 0)": {
     "id": 2368,
@@ -47625,8 +47626,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Aomori",
-    "victory_points": 1
+    "state": "Aomori"
   },
   "(113, 9, 0)": {
     "id": 2417,
@@ -50724,7 +50724,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Portugal"],
-    "state": "Porto"
+    "state": "Lisbon"
   },
   "(9, 10, 0)": {
     "id": 2569,
@@ -50981,8 +50981,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Ma\u00f3",
-    "victory_points": 1
+    "state": "Palma"
   },
   "(22, 10, 0)": {
     "id": 2582,
@@ -52401,7 +52400,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Portugal"],
-    "state": "\u00c9vora"
+    "state": "Lisbon"
   },
   "(92, 10, 0)": {
     "id": 2652,
@@ -58677,7 +58676,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Ceuta"
+    "state": "C\u00e1diz",
+    "victory_points": 1
   },
   "(118, 11, 0)": {
     "id": 2934,
@@ -60373,12 +60373,12 @@
     "is_coastal": true,
     "center": [2981, 673],
     "neighbors": [2064, 2941, 2933, 2030],
-    "owner": "Spain",
+    "owner": "United Kingdom",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Ceuta",
+    "state": "Gibraltar",
     "victory_points": 1
   },
   "(207, 11, 0)": {
@@ -62097,7 +62097,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Morocco"],
-    "state": "Fes"
+    "state": "Tangier",
+    "victory_points": 1
   },
   "(33, 12, 0)": {
     "id": 3105,
@@ -63569,7 +63570,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Morocco"],
-    "state": "Fes"
+    "state": "Rabat"
   },
   "(106, 12, 0)": {
     "id": 3178,
@@ -82552,8 +82553,7 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
     "cores": ["Communist China"],
-    "state": "Taichung",
-    "victory_points": 3
+    "state": "Taipei"
   },
   "(237, 15, 0)": {
     "id": 4077,
@@ -83529,7 +83529,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Taichung"
+    "state": "Taipei"
   },
   "(35, 16, 0)": {
     "id": 4131,
@@ -110125,8 +110125,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Vanimo",
-    "victory_points": 1
+    "state": "Wewak"
   },
   "(11, 21, 0)": {
     "id": 5387,
@@ -110988,7 +110987,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Madang"
+    "state": "Lae"
   },
   "(54, 21, 0)": {
     "id": 5430,
@@ -111174,7 +111173,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Vanimo"
+    "state": "Daru"
   },
   "(63, 21, 0)": {
     "id": 5439,
@@ -111393,7 +111392,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Jayapura"
+    "state": "Merauke"
   },
   "(73, 21, 0)": {
     "id": 5449,
@@ -111434,8 +111433,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Madang",
-    "victory_points": 1
+    "state": "Lae"
   },
   "(76, 21, 0)": {
     "id": 5452,
@@ -111631,8 +111629,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Mt.  Hagen",
-    "victory_points": 1
+    "state": "Lae"
   },
   "(83, 21, 0)": {
     "id": 5459,
@@ -111645,7 +111642,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Jayapura"
+    "state": "Merauke"
   },
   "(84, 21, 0)": {
     "id": 5460,
@@ -111755,7 +111752,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Mendi"
+    "state": "Daru"
   },
   "(91, 21, 0)": {
     "id": 5467,
@@ -112032,7 +112029,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Madang"
+    "state": "Lae"
   },
   "(104, 21, 0)": {
     "id": 5480,
@@ -112108,7 +112105,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Jayapura"
+    "state": "Merauke"
   },
   "(107, 21, 0)": {
     "id": 5483,
@@ -112312,7 +112309,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Jayapura"
+    "state": "Merauke"
   },
   "(117, 21, 0)": {
     "id": 5493,
@@ -112325,7 +112322,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Mt.  Hagen"
+    "state": "Lae"
   },
   "(118, 21, 0)": {
     "id": 5494,
@@ -112401,8 +112398,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Mendi",
-    "victory_points": 1
+    "state": "Lae"
   },
   "(121, 21, 0)": {
     "id": 5497,
@@ -112415,7 +112411,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Madang"
+    "state": "Lae"
   },
   "(122, 21, 0)": {
     "id": 5498,
@@ -112920,7 +112916,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Kerema"
+    "state": "Port Moresby"
   },
   "(143, 21, 0)": {
     "id": 5519,
@@ -113087,7 +113083,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Kerema"
+    "state": "Port Moresby"
   },
   "(149, 21, 0)": {
     "id": 5525,
@@ -113219,7 +113215,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Jayapura"
+    "state": "Merauke",
+    "victory_points": 1
   },
   "(155, 21, 0)": {
     "id": 5531,
@@ -113390,8 +113387,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Kerema",
-    "victory_points": 1
+    "state": "Port Moresby"
   },
   "(160, 21, 0)": {
     "id": 5536,
@@ -113476,7 +113472,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Kerema"
+    "state": "Port Moresby"
   },
   "(165, 21, 0)": {
     "id": 5541,
@@ -113502,7 +113498,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Jayapura"
+    "state": "Kladar",
+    "victory_points": 1
   },
   "(167, 21, 0)": {
     "id": 5543,
@@ -113822,7 +113819,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Popondetta"
+    "state": "Port Moresby"
   },
   "(186, 21, 0)": {
     "id": 5562,
@@ -114286,8 +114283,7 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Papua New Guinea"],
-    "state": "Popondetta",
-    "victory_points": 1
+    "state": "Port Moresby"
   },
   "(208, 21, 0)": {
     "id": 5584,
@@ -114654,7 +114650,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Popondetta"
+    "state": "Port Moresby"
   },
   "(220, 21, 0)": {
     "id": 5596,
@@ -114707,7 +114703,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Popondetta"
+    "state": "Port Moresby"
   },
   "(224, 21, 0)": {
     "id": 5600,
@@ -115106,7 +115102,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Papua New Guinea"],
-    "state": "Popondetta"
+    "state": "Port Moresby"
   },
   "(237, 21, 0)": {
     "id": 5613,
@@ -115396,7 +115392,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Angola"],
-    "state": "Huambo"
+    "state": "Luanda"
   },
   "(251, 21, 0)": {
     "id": 5627,
