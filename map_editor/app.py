@@ -50,7 +50,7 @@ COUNTRY_TOOLS = ("owner", "core_add", "core_remove")
 # Terrain and State can affect one province, connected matching provinces, or the whole state.
 FILL_MODES = ("Off", "Connected", "State")
 PROVINCE_OWNER = "Province owner"
-UNIT_ACTIONS = ("Add", "Remove")
+UNIT_ACTIONS = ("Add", "Remove", "Remove All")
 HELP = ("Left: use tool, drag to paint   Right click: pick country and state   "
         "Ctrl+Left: pick the brush (Draw: the province to draw)   Right/Middle drag: pan   Wheel: zoom")
 PAN_STEP = 120
@@ -88,6 +88,7 @@ class EditorApp:
                                   ("<Control-o>", self.ask_open)):
             root.bind(sequence, lambda e, command=command: command())
         self.brush_country.trace_add("write", lambda *_: self._brush_country_changed())
+        self.brush_unit_action.trace_add("write", lambda *_: self._update_unit_brush_fields())
         self.tool.trace_add("write", lambda *_: self._tool_changed())
         self.brush_size.trace_add("write", lambda *_: self._update_brush_outline())
         for var in self.overlays.values():
@@ -159,7 +160,7 @@ class EditorApp:
         unit_bar = ttk.Frame(brush_row, padding=(6, 4))
         unit_boxes = []
         for label, variable, width, values in (
-            ("Action", self.brush_unit_action, 8, UNIT_ACTIONS),
+            ("Action", self.brush_unit_action, 11, UNIT_ACTIONS),
             ("Unit", self.brush_unit, 28, sorted(self.world.unit_library)),
             ("Owner", self.brush_unit_owner, 20, self._unit_owner_choices()),
         ):
@@ -169,6 +170,7 @@ class EditorApp:
             unit_boxes.append(box)
         self._brush_boxes["unit_action"], self._brush_boxes["unit"], self._brush_boxes["unit_owner"] = unit_boxes
         self._brush_bars["unit"] = (unit_bar, tuple(unit_boxes))
+        self._update_unit_brush_fields()
 
         # Keep room for the brush controls even when the active tool hides them.
         brush_row.update_idletasks()
@@ -340,6 +342,12 @@ class EditorApp:
             if self.view.mode == "Cores":
                 self.view.refresh_colors()
             self.country_panel.load_form()
+
+    def _update_unit_brush_fields(self):
+        if self.body is not None and "unit" in self._brush_boxes:
+            state = "disabled" if self.brush_unit_action.get() == "Remove All" else "normal"
+            self._brush_boxes["unit"].configure(state=state)
+            self._brush_boxes["unit_owner"].configure(state=state)
 
     def _set_overlays(self):
         if self.body is not None:
@@ -523,8 +531,8 @@ class EditorApp:
         elif tool == "unit":
             owner = self.brush_unit_owner.get()
             resolved_owner = None if owner == PROVINCE_OWNER else owner
-            remove = self.brush_unit_action.get() == "Remove"
-            changes, reason = world.unit_changes(provinces, self.brush_unit.get(), resolved_owner, remove=remove)
+            changes, reason = world.unit_changes(
+                provinces, self.brush_unit.get(), resolved_owner, action=self.brush_unit_action.get())
             if changes:
                 self.edit(changes)
             elif reason and len(provinces) == 1:

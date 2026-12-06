@@ -375,20 +375,22 @@ class MapFolder:
                 "attack": stats["attack"], "defense": stats["defense"], "level": 0,
                 "order": {"type": "MOVE", "path": []}, "naval_unit": stats.get("naval_unit", False)}
 
-    def unit_changes(self, provinces, unit_type, owner=None, *, remove=False):
-        """Add or remove one unit of `unit_type` per eligible province.
+    def unit_changes(self, provinces, unit_type, owner=None, *, action="Add"):
+        """Apply `action` ('Add', 'Remove', or 'Remove All') to units on `provinces`.
 
         When `owner` is None, Add uses each land province's own owner and Remove
         drops the last unit of `unit_type` regardless of owner. Naval units are
         only allowed on water or coastal land; land units only on land.
         """
+        if action == "Remove All":
+            return [(province, "units", []) for province in provinces if province["units"]], ""
         if unit_type not in self.unit_library:
             return [], "Choose a unit type first."
         is_naval = bool(self.unit_library[unit_type].get("naval_unit", False))
         changes = []
         reason = ""
         for province in provinces:
-            if remove:
+            if action == "Remove":
                 units = province["units"]
                 match = next(
                     (i for i in range(len(units) - 1, -1, -1)
