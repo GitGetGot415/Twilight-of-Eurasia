@@ -312,8 +312,6 @@ def _build_dock_buttons(map_screen):
 
     _add_country_action_button(map_screen, "btn_spec_focus_tree", 0, "blue", "View Focus Tree",
                                lambda: open_spectator_focus_tree(map_screen))
-    _add_country_action_button(map_screen, "btn_spec_create_nation", 1, "blue", "Create Nation",
-                               lambda: open_spectator_create_nation(map_screen))
 
     # Spectator god powers. Only one of the buttons sharing a row is shown for a given country.
     spectator_buttons = (
@@ -743,17 +741,9 @@ def open_spectator_focus_tree(map_screen):
         map_screen.change_state("FOCUS_TREE")
 
 
-def open_spectator_create_nation(map_screen):
-    from screens.game.puppets_screen import open_spectator_create_nation as open_create_nation
-
-    open_create_nation(map_screen, dock.country(map_screen))
-
-
 def _update_spectator_country_buttons(map_screen, owner):
     if focus_trees.tree_for(map_screen.world, owner):
         map_screen.btn_spec_focus_tree.visible = True
-    if queries.can_release_nations_for(map_screen, owner):
-        map_screen.btn_spec_create_nation.visible = True
     if not queries.is_playable(owner, map_screen.world.nation_data):
         return
     can_remove_country = queries.can_use_spectator_country_actions(map_screen)

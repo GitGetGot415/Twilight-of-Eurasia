@@ -140,17 +140,6 @@ def get_neighboring_nations(nation, map_data, id_to_province):
     return neighbors
 
 
-def can_release_nations_for(context, country_id):
-    """Permit own-country releases or local spectator releases for a selected country."""
-    world_state = world_for(context)
-    session_state = session_for(context)
-    if country_id not in world_state.nation_data or country_id in c.UNPLAYABLE_NATIONS:
-        return False
-    if session_state.player_country == "Spectator":
-        return True
-    return country_id == session_state.player_country
-
-
 def can_use_spectator_country_actions(context):
     """Permit immediate country changes only during local spectator planning."""
     session_state = session_for(context)
@@ -158,31 +147,6 @@ def can_use_spectator_country_actions(context):
             and not (session_state.selection_mode
                      or session_state.ai_is_thinking or session_state.viewing_ai_moves
                      or session_state.is_refreshing or session_state.is_saving))
-
-
-def _release_cores(province, nation_data):
-    cores = province.get("cores", [])
-    return [core for core in cores if nation_data.get(core, {}).get("release_source") not in cores]
-
-
-def puppet_release_candidates(master, map_data, nation_data):
-    """List release sources on owned land, with copied cores folded into their source."""
-    return {core for province in map_data.values() if province.get("owner") == master and not is_water_province(province)
-            for core in _release_cores(province, nation_data) if core != master and core not in c.UNPLAYABLE_NATIONS}
-
-
-def get_puppet_release_provinces(master, core_nation, map_data, keep_cores=False, release_queue=(), *, nation_data=None):
-    """Return eligible land after earlier queued releases take their territory."""
-    if (core_nation == master or core_nation in c.UNPLAYABLE_NATIONS
-            or master in c.UNPLAYABLE_NATIONS):
-        return []
-    return [province for province in map_data.values()
-            if province.get("owner") == master and not is_water_province(province)
-            and core_nation in _release_cores(province, nation_data or {})
-            and not (keep_cores and master in province.get("cores", []))
-            and not any(entry["core_nation"] in province.get("cores", [])
-                        and not (entry.get("keep_cores", False) and master in province.get("cores", []))
-                        for entry in release_queue)]
 
 
 def get_living_nations(map_data):

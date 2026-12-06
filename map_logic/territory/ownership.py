@@ -191,34 +191,6 @@ def retire_landless_nation(context, nation, *, force=False):
     if borders is not None:
         borders.pop(nation, None)
 
-    # --- Only for a puppet the player created: erase the cores and the nation with them. ---
-    if not data.get("is_created_integrated_puppet", False):
-        return
-
-    for p in world_state.map_data.values():
-        if nation in p.get("cores", []):
-            p["cores"].remove(nation)
-            refresh_core_tint(context, p, p["cores"])
-            context.centers_need_update = True
-
-    for n_id, n_data in list(world_state.nation_data.items()):
-        if not isinstance(n_data, dict):
-            continue
-        if nation in n_data.get("puppets", []):
-            n_data["puppets"].remove(nation)
-        if n_data.get("master") == nation:
-            n_data["master"] = ""
-            n_data["puppet_type"] = ""
-        for dict_key in ["relations", "wargoals"]:
-            if nation in n_data.get(dict_key, {}):
-                del n_data[dict_key][nation]
-        # Remove messages sent by the dead entity to avoid ghost notifications
-        if "inbox" in n_data:
-            n_data["inbox"] = [msg for msg in n_data["inbox"]
-                               if msg.get("sender") != nation]
-
-    del world_state.nation_data[nation]
-
 def get_mixed_core_color(cores):
     """Helper function to average the colors of all cores on a tile."""
     nations_dict = country_io.get_nation_colors() 

@@ -28,10 +28,6 @@ DIALOG_STYLES = {
 }
 
 # Game panels retain their borders and layout in their screen modules.
-PUPPET_PANEL_STYLES = {
-    "release_nations": {"color": c.PANEL_THEME_INFO_OVER_MAP[0], "gradient_strength": 0.5},
-}
-
 COUNTRY_SUMMARY_STYLES = {
     "card": {"color": (35, 41, 53), "gradient_strength": 1.0},
 }

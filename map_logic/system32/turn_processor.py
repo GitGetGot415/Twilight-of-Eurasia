@@ -165,7 +165,6 @@ async def _prepare_day(context, new_turn):
     session_state.loading_status_text = "Processing Diplomacy..."
     print("[SYSTEM] Processing Diplomacy...")
     actions.tick_turn(context)
-    puppet_actions.process_release_queue(context)
     # Editor changes and scripted events can write wars and guarantees directly.
     guarantees.reconcile(world_state.nation_data)
     war_actions.reconcile_military_access(world_state.nation_data)

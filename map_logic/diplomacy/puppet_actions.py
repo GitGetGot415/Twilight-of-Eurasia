@@ -7,18 +7,12 @@ each other where the concerns interact.
 
 # Faction actions call subject actions. Keep imports of faction mutations local to avoid that reciprocal dependency.
 
-import copy
-from dataclasses import dataclass
-import uuid
-
-from data.state_access import world_for, session_for
+from data.state_access import world_for
 from map_logic.territory import ownership
 from data import queries
-from map_logic.diplomacy.diplomacy_events import notify
 from map_logic.diplomacy.war_actions import sever_military_access, link_war, remove_enemy, finalize_neutral
 import data.constants as c
 
-from data.io import country_io
 from map_logic.territory.ownership import retire_landless_nation
 from map_logic.diplomacy import faction_records
 
@@ -30,8 +24,6 @@ def break_puppet_link(nation_data, master, puppet):
     if puppet in nation_data:
         nation_data[puppet]["master"] = ""
         nation_data[puppet]["puppet_type"] = ""
-        if "is_created_integrated_puppet" in nation_data[puppet]:
-            del nation_data[puppet]["is_created_integrated_puppet"]
 
 def apply_to_puppets_recursively(master, nation_data, action_func):
     """Apply a diplomatic state down a puppet tree, visiting each country once.
@@ -218,14 +210,13 @@ def _clear_country_relationships(nation_data, country):
     """Remove live relations and requests. Preserve historical world events."""
     list_fields = ("at_war_with", "puppets", "guarantees", "military_access", "peace_conferences")
     table_fields = ("relations", "wargoals", "temp_modifiers", "truces", "war_durations")
-    queue_fields = ("release_puppet_queue", "inbox", "requests")
+    queue_fields = ("inbox", "requests")
     for country_id, record in nation_data.items():
         if country_id in ("GLOBAL_EVENTS", "FACTION_WAR_MAPS", "WAR_PRE_MAPS"):
             continue
         if record.get("master") == country:
             record["master"] = ""
             record["puppet_type"] = ""
-            record.pop("is_created_integrated_puppet", None)
         for field in list_fields + queue_fields:
             if field in record:
                 record[field] = [item for item in record[field] if not _references_country(item, country)]
@@ -302,7 +293,7 @@ def finalize_spectator_country_removal(context, country, annexer=None):
         data = nation_data[country]
         queries.set_country_faction(nation_data, country, "")
         data.update(master="", puppet_type="", puppets=[], faction="", is_faction_leader=False,
-                    at_war_with=[], wargoals={}, scripted_events=[], armies=[], release_puppet_queue=[])
+                    at_war_with=[], wargoals={}, scripted_events=[], armies=[])
     queries.normalize_armies(nation_data, map_data)
     context.centers_need_update = True
     return True
@@ -316,249 +307,3 @@ def finalize_take_puppets(map_data, nation_data, master, target_puppet):
     for p in puppets_to_take:
         p_type = nation_data.get(p, {}).get("puppet_type", c.PUPPET_TYPE_AUTONOMOUS)
         assign_puppet(map_data, nation_data, master, p, p_type)
-
-
-RELEASE_RESTORE = "restore"
-RELEASE_ADD_LAND = "add_land"
-RELEASE_RETURN_LAND = "return_land"
-RELEASE_CREATE = "create"
-RELEASE_ACTIONS = (RELEASE_RESTORE, RELEASE_ADD_LAND, RELEASE_RETURN_LAND, RELEASE_CREATE)
-
-
-@dataclass
-class PuppetReleasePlan:
-    action: str | None
-    country: str | None
-    provinces: list[dict]
-    reason: str = ""
-    matching_subjects: tuple[str, ...] = ()
-    blocked_action: str | None = None
-
-    def destination(self):
-        return {"action": self.action, "country": self.country}
-
-    def separate_destination(self):
-        if self.provinces and self.action != RELEASE_RESTORE:
-            return {"action": RELEASE_CREATE, "country": None}
-        return None
-
-
-def plan_puppet_release(map_data, nation_data, master, core_nation, release_type, keep_cores=False,
-                        *, reserved=(), destination=None):
-    """Resolve a release's recipient and eligible provinces. Never change world state."""
-    if (release_type not in c.PUPPET_RELEASE_TYPES or master not in nation_data
-            or master == core_nation or core_nation in c.UNPLAYABLE_NATIONS or master in c.UNPLAYABLE_NATIONS):
-        return PuppetReleasePlan(None, None, [], "Invalid nation release.")
-    provinces = [province for province in queries.get_puppet_release_provinces(
-        master, core_nation, map_data, keep_cores, nation_data=nation_data) if province["id"] not in reserved]
-
-    source = nation_data.get(core_nation, {})
-    active = bool(queries.get_country_faction(core_nation, nation_data)) or any(
-        province.get("owner") == core_nation for province in map_data.values())
-    subjects = [subject for subject in nation_data[master].get("puppets", [])
-                if nation_data.get(subject, {}).get("master") == master and queries.is_playable(subject, nation_data)
-                and (subject == core_nation or nation_data[subject].get("release_source") == core_nation)]
-    matching = tuple(subject for subject in subjects if nation_data[subject].get("puppet_type") == release_type)
-    plan = PuppetReleasePlan(None, None, provinces, matching_subjects=matching)
-    if matching:
-        plan.action, plan.country = RELEASE_ADD_LAND, matching[0]
-    elif subjects and (release_type != c.PUPPET_RELEASE_INDEPENDENT or core_nation in subjects):
-        subject = subjects[0]
-        name = queries.get_country_display_name(subject, nation_data)
-        plan.blocked_action = RELEASE_ADD_LAND
-        plan.reason = f"{name} is {nation_data[subject]['puppet_type']}."
-    elif active and release_type == c.PUPPET_RELEASE_INDEPENDENT and source.get("is_playable"):
-        plan.action, plan.country = RELEASE_RETURN_LAND, core_nation
-    elif active:
-        name = queries.get_country_display_name(core_nation, nation_data)
-        plan.blocked_action = RELEASE_RETURN_LAND
-        plan.reason = f"{name} still exists."
-    elif release_type != c.PUPPET_RELEASE_INDEPENDENT and would_create_puppet_cycle(master, core_nation, nation_data):
-        plan.blocked_action = RELEASE_RESTORE
-        plan.reason = "Restoring this country as a subject would create a subject cycle."
-    else:
-        plan.action, plan.country = RELEASE_RESTORE, core_nation
-
-    if not provinces:
-        return PuppetReleasePlan(None, plan.country, [], "No eligible provinces.",
-                                 blocked_action=plan.action or plan.blocked_action)
-    if destination is None:
-        return plan
-    if destination == plan.separate_destination():
-        return PuppetReleasePlan(RELEASE_CREATE, None, provinces, blocked_action=plan.action or plan.blocked_action)
-    if isinstance(destination, dict) and destination.get("action") == RELEASE_ADD_LAND and destination.get("country") in matching:
-        plan.country = destination["country"]
-    if not plan.action or destination != plan.destination():
-        return PuppetReleasePlan(None, None, [], "The planned destination has changed.",
-                                 blocked_action=plan.action or plan.blocked_action)
-    return plan
-
-
-def queued_puppet_release_plans(map_data, nation_data, master, queue):
-    """Preview all entries in the order that they first become due."""
-    plans, reserved = {}, set()
-    for entry in sorted(queue, key=lambda item: max(1, item.get("turns_left", 1))):
-        core_nation = entry["core_nation"]
-        plan = plan_puppet_release(map_data, nation_data, master, core_nation, entry["release_type"],
-                                   entry.get("keep_cores", False), reserved=reserved, destination=entry.get("destination"))
-        plans[core_nation] = plan
-        if plan.action:
-            reserved.update(province["id"] for province in plan.provinces)
-    return plans, reserved
-
-
-def canonical_puppet_release_queue(map_data, nation_data, master, entries, old_queue=()):
-    """Validate player choices, keep existing countdowns and bind new orders to their destinations."""
-    if master not in nation_data or master in c.UNPLAYABLE_NATIONS or not isinstance(entries, list):
-        raise ValueError("Invalid source country or nation release queue.")
-    previous = {entry["core_nation"]: entry for entry in old_queue}
-    result, seen = [], set()
-    for entry in entries:
-        if not isinstance(entry, dict):
-            raise ValueError("Invalid nation release entry.")
-        subject = entry.get("core_nation")
-        keep_cores = entry.get("keep_cores", False)
-        release_type = entry.get("release_type", c.PUPPET_TYPE_INTEGRATED)
-        destination = entry.get("destination")
-        if (not isinstance(subject, str) or subject == master or subject in c.UNPLAYABLE_NATIONS
-                or subject in seen or not isinstance(keep_cores, bool)
-                or release_type not in c.PUPPET_RELEASE_TYPES
-                or ("destination" in entry and (not isinstance(destination, dict)
-                    or set(destination) != {"action", "country"} or destination["action"] not in RELEASE_ACTIONS
-                    or (destination["country"] is not None and not isinstance(destination["country"], str))))):
-            raise ValueError("Invalid nation release choice.")
-        old = previous.get(subject)
-        order = {"core_nation": subject, "keep_cores": keep_cores, "release_type": release_type,
-                 "turns_left": old.get("turns_left", 1) if old else 1}
-        if old:
-            if (old.get("keep_cores", False) != keep_cores or old["release_type"] != release_type
-                    or (destination is not None and destination != old.get("destination"))):
-                raise ValueError("Cancel the existing nation release before changing its options.")
-            if "destination" in old:
-                order["destination"] = copy.deepcopy(old["destination"])
-        elif destination is not None:
-            order["destination"] = destination.copy()
-        result.append(order)
-        seen.add(subject)
-
-    plans, _ = queued_puppet_release_plans(map_data, nation_data, master, result)
-    for order in result:
-        subject = order["core_nation"]
-        if subject not in previous:
-            plan = plans[subject]
-            if not plan.action:
-                raise ValueError(plan.reason)
-            order["destination"] = plan.destination()
-    return result
-
-
-def _prepare_released_country(nation_data, master, core_nation, release_type, *, separate):
-    source = nation_data.get(core_nation)
-    template = country_io.get_country_stats(core_nation)
-    appearance = source if source is not None else template
-    master_data = nation_data[master]
-    integrated = release_type == c.PUPPET_TYPE_INTEGRATED
-    name = appearance.get("name", core_nation)
-
-    if separate:
-        if integrated:
-            adjective = master_data.get("adjective")
-            master_name = queries.get_country_display_name(master, nation_data)
-            name = f"{adjective} {name}" if adjective else f"{master_name}'s Protectorate of {name}"
-        base_name, suffix = name, 1
-        names = {data.get("name", country) for country, data in nation_data.items()}
-        while name in names:
-            suffix += 1
-            name = f"{base_name} {suffix}"
-        country = "country-" + uuid.uuid4().hex
-    else:
-        country = core_nation
-
-    if not separate and source is not None:
-        break_puppet_link(nation_data, source.get("master", ""), country)
-        data = source
-    else:
-        data = {key: copy.deepcopy(appearance[key]) for key in c.COUNTRY_APPEARANCE_FIELDS if key in appearance}
-        data.update({key: template.get(key, 0) for key in c.ECON_RESOURCE_KEYS})
-        data.update(puppets=[], faction="", is_faction_leader=False, inbox=[])
-        if separate:
-            data["release_source"] = core_nation
-            if integrated:
-                data["is_created_integrated_puppet"] = True
-
-    # A split country needs its own copy of images resolved by the source ID.
-    if separate and data.get("flag_data") in (None, "", "DEFAULT"):
-        flag = queries.decode_b64_to_surf("DEFAULT", c.FLAG_SIZE, country_name=core_nation)
-        data["flag_data"] = queries.encode_surf_to_b64(flag)
-    if separate and data.get("portrait_data") in (None, "", "DEFAULT"):
-        portrait = queries.decode_b64_to_surf("DEFAULT", c.PORTRAIT_SIZE, is_portrait=True, country_name=core_nation)
-        data["portrait_data"] = queries.encode_surf_to_b64(portrait)
-    data.setdefault("flag_data", "DEFAULT")
-    color = (master_data.get("color", country_io.DEFAULT_NATION_COLOR) if integrated
-             else appearance.get("color", country_io.DEFAULT_NATION_COLOR))
-    data.update(name=name, color=list(color), research=copy.deepcopy(master_data.get("research", {})),
-                is_playable=True, at_war_with=[], release_puppet_queue=[],
-                master="", puppet_type="", spawned_territories=[])
-    nation_data[country] = data
-    return country
-
-
-def apply_puppet_release(map_data, nation_data, master, core_nation, context, release_type, plan):
-    """Apply a plan calculated against the current turn's world state."""
-    country = plan.country
-    if plan.action in (RELEASE_RESTORE, RELEASE_CREATE):
-        country = _prepare_released_country(nation_data, master, core_nation, release_type,
-                                            separate=plan.action == RELEASE_CREATE)
-        if release_type != c.PUPPET_RELEASE_INDEPENDENT:
-            assign_puppet(map_data, nation_data, master, country, release_type)
-        if hasattr(context, "nation_colors"):
-            context.nation_colors[country] = tuple(nation_data[country]["color"])
-
-    recipient = nation_data[country]
-    if plan.action == RELEASE_CREATE:
-        for province in map_data.values():
-            cores = province.get("cores", [])
-            if core_nation in cores and country not in cores:
-                cores.append(country)
-    if recipient.get("puppet_type") == c.PUPPET_TYPE_INTEGRATED:
-        spawned = recipient.setdefault("spawned_territories", [])
-        spawned.extend(province["id"] for province in plan.provinces if province["id"] not in spawned)
-    for province in plan.provinces:
-        if country not in province.get("cores", []) and plan.action == RELEASE_ADD_LAND:
-            province.setdefault("cores", []).append(country)
-        ownership.conquer_province(context, province, country)
-
-    return country
-
-
-
-
-def process_release_queue(context):
-    """A turn off every queued release of a nation; the ones due are released."""
-    world_state = world_for(context)
-    session_state = session_for(context)
-    for country_name, data in list(world_state.nation_data.items()):
-        if not isinstance(data, dict) or not data.get("release_puppet_queue"):
-            continue
-        release_queue = data["release_puppet_queue"]
-        ready = []
-        for entry in list(release_queue):
-            entry["turns_left"] -= 1
-            if entry["turns_left"] <= 0:
-                release_queue.remove(entry)
-                ready.append(entry)
-        for entry in ready:
-            core_nation = entry["core_nation"]
-            release_type = entry["release_type"]
-            plan = plan_puppet_release(world_state.map_data, world_state.nation_data, country_name, core_nation,
-                                       release_type, entry.get("keep_cores", False), destination=entry.get("destination"))
-            if plan.action:
-                country = apply_puppet_release(world_state.map_data, world_state.nation_data,
-                                               country_name, core_nation, context, release_type, plan)
-                if country_name == session_state.player_country:
-                    name = queries.get_country_display_name(country, world_state.nation_data)
-                    count = len(plan.provinces)
-                    context.show_feedback(f"Transferred {count} {'province' if count == 1 else 'provinces'} to {name}.")
-            else:
-                core_name = queries.get_country_display_name(core_nation, world_state.nation_data, use_library=True)
-                notify(context, country_name, country_name, f"{core_name} could not be released: {plan.reason}")
