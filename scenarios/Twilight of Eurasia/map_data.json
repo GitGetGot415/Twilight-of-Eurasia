@@ -98760,8 +98760,7 @@
     "orders": [],
     "buildings": ["Military Factory"],
     "cores": ["Costa Rica"],
-    "state": "Lim\u00f3n",
-    "victory_points": 1
+    "state": "San Jos\u00e9"
   },
   "(248, 18, 0)": {
     "id": 4856,
@@ -99916,7 +99915,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Costa Rica"],
-    "state": "Lim\u00f3n"
+    "state": "San Jos\u00e9"
   },
   "(50, 19, 0)": {
     "id": 4914,
