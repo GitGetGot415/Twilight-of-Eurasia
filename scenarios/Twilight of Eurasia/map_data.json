@@ -2626,7 +2626,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Norway"],
-    "state": "Hamar"
+    "state": "Trondheim"
   },
   "(158, 0, 0)": {
     "id": 158,
@@ -3283,7 +3283,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Norway"],
-    "state": "Lillehammer"
+    "state": "Lillehammer",
+    "victory_points": 1
   },
   "(200, 0, 0)": {
     "id": 200,
@@ -3565,7 +3566,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Norway"],
-    "state": "Oslo"
+    "state": "Hermansverk"
   },
   "(219, 0, 0)": {
     "id": 219,
@@ -3659,8 +3660,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Norway"],
-    "state": "Lillehammer",
-    "victory_points": 1
+    "state": "Oslo"
   },
   "(226, 0, 0)": {
     "id": 226,
@@ -4158,8 +4158,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Norway"],
-    "state": "Oslo",
-    "victory_points": 1
+    "state": "Oslo"
   },
   "(248, 0, 0)": {
     "id": 248,
@@ -4339,8 +4338,7 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Norway"],
-    "state": "B\u00e6rum",
-    "victory_points": 1
+    "state": "Oslo"
   },
   "(3, 1, 0)": {
     "id": 259,
@@ -4506,7 +4504,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Norway"],
-    "state": "Skien"
+    "state": "Bergen"
   },
   "(9, 1, 0)": {
     "id": 265,
@@ -5066,7 +5064,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Norway"],
-    "state": "B\u00e6rum"
+    "state": "Oslo",
+    "victory_points": 1
   },
   "(38, 1, 0)": {
     "id": 294,
@@ -5105,7 +5104,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Norway"],
-    "state": "Arendal"
+    "state": "Kristiansand"
   },
   "(41, 1, 0)": {
     "id": 297,
@@ -5664,8 +5663,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Norway"],
-    "state": "Arendal",
-    "victory_points": 1
+    "state": "Skien"
   },
   "(77, 1, 0)": {
     "id": 333,
@@ -5820,7 +5818,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Sweden"],
-    "state": "Gothenburg"
+    "state": "Sk\u00f6vde",
+    "victory_points": 1
   },
   "(86, 1, 0)": {
     "id": 342,
@@ -5994,7 +5993,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Sweden"],
-    "state": "Gothenburg"
+    "state": "Sk\u00f6vde"
   },
   "(98, 1, 0)": {
     "id": 354,
