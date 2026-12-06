@@ -86,7 +86,6 @@ EDITOR_PANEL_STYLES = {
     "personality": {"color": c.PANEL_THEME_SPECIAL[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
     "personality_list": {"color": c.PANEL_THEME_SPECIAL[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
     "diplomacy": {"color": c.PANEL_THEME_INFO[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "convoy_converter": {"color": c.PANEL_THEME_CONFIRM[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
     "resource_brush": {"color": c.PANEL_THEME_SPECIAL[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
     "clear_map": {"color": c.PANEL_THEME_DANGER[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
     "scripted_events": {"color": c.MODAL_BG, "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},

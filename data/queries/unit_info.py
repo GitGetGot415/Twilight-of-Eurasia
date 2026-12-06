@@ -442,8 +442,8 @@ def get_ordinal(n):
 
 
 def unit_display_domain(unit, *, context=None):
-    """Return the map category for the unit's current form."""
-    return "NAVAL" if is_naval_unit(unit.get("type", ""), context=context) else "LAND"
+    """Show convoys with land units and warships with naval units."""
+    return "NAVAL" if is_warship(unit.get("type", ""), context=context) else "LAND"
 
 
 def is_unit_obsolete(group_name, player_research):

@@ -6,10 +6,6 @@ from dataclasses import dataclass
 from data import queries
 from data.state_access import world_for, session_for
 
-# Only local commands can ask the server-side rule to choose the conversion target.
-AUTO_CONVERSION_TARGET = object()
-
-
 @dataclass(frozen=True)
 class UnitActionResult:
     order: object
@@ -46,9 +42,8 @@ def prepare_action(context, country_id, province, unit, order):
         kind = order.get("type")
         if not isinstance(kind, str):
             raise ValueError("Invalid unit order type.")
-        identity_keys = {"UPGRADE": ("target_type",), "CONVERT": ("to",)}.get(kind, ())
-        if (kind in ("UPGRADE", "CONVERT", "DISBAND") and existing.get("type") == kind
-                and all(existing.get(key) == order.get(key) for key in identity_keys)):
+        if (existing.get("type") == kind and (kind == "DISBAND" or (
+                kind == "UPGRADE" and existing.get("target_type") == order.get("target_type")))):
             # Progress belongs to the existing order.
             return UnitActionResult(copy.deepcopy(existing), False)
     canonical = canonical_order(context, country_id, province, unit, order)
@@ -103,38 +98,26 @@ def _in_combat(context, country_id, province, cache):
 
 
 def maintenance_order(context, country_id, province, unit, kind, *, combat_cache=None):
-    """Return the new upgrade or conversion order offered at this location."""
+    """Return the new upgrade order offered at this location."""
+    if kind != "UPGRADE":
+        raise ValueError("Unknown maintenance order.")
     world = world_for(context)
     source = unit.get("type", "")
     research = world.nation_data.get(country_id, {}).get("research", {})
     in_combat = _in_combat(context, country_id, province, combat_cache)
-    if kind == "UPGRADE":
-        if unit.get("equipment_requirements"):
-            raise ValueError("Land equipment upgrades automatically.")
-        library = queries.get_unit_library(context)
-        target = queries.get_upgrade_target(source, research, library, queries.get_tech_tree(context), context=context)
-        if not target or not queries.is_unit_unlocked(target, research, library, context=context):
-            raise ValueError("Upgrade: maximum level reached")
-        if in_combat:
-            raise ValueError("Upgrade: unavailable in combat")
-        if province.get("owner") != country_id:
-            raise ValueError("Upgrade: requires your own province")
-        if world.nation_data.get(country_id, {}).get("stockpile", {}).get(target, 0) < 1:
-            raise ValueError("Upgrade: no equipment in the stockpile")
-        return {"type": kind, "turns_left": 1, "target_type": target}
-
-    if kind != "CONVERT":
-        raise ValueError("Unknown maintenance order.")
+    if unit.get("equipment_requirements"):
+        raise ValueError("Land equipment upgrades automatically.")
+    library = queries.get_unit_library(context)
+    target = queries.get_upgrade_target(source, research, library, queries.get_tech_tree(context), context=context)
+    if not target or not queries.is_unit_unlocked(target, research, library, context=context):
+        raise ValueError("Upgrade: maximum level reached")
     if in_combat:
-        raise ValueError("Convert: unavailable in combat")
-    water = queries.is_water_province(province)
-    coastal = province.get("is_coastal", False)
-    if conversion := queries.truck_ship_conversion_order(unit, world.scenario_settings, context=context):
-        packing_ship = conversion["to"] == "Truck"
-        if not coastal and (water if packing_ship else not water):
-            raise ValueError("Convert: requires a coast")
-        return conversion
-    raise ValueError("Convert: only available for trucks and ships")
+        raise ValueError("Upgrade: unavailable in combat")
+    if province.get("owner") != country_id:
+        raise ValueError("Upgrade: requires your own province")
+    if world.nation_data.get(country_id, {}).get("stockpile", {}).get(target, 0) < 1:
+        raise ValueError("Upgrade: no equipment in the stockpile")
+    return {"type": kind, "turns_left": 1, "target_type": target}
 
 
 def canonical_order(context, country_id, province, unit, order):
@@ -163,18 +146,9 @@ def canonical_order(context, country_id, province, unit, order):
         return {"type": "MOVE", "path": list(path)}
     if kind == "DISBAND":
         return {"type": "DISBAND", "turns_left": 1}
-    if kind in ("UPGRADE", "CONVERT"):
+    if kind == "UPGRADE":
         proposed = maintenance_order(context, country_id, province, unit, kind)
-        if kind == "UPGRADE" and order.get("target_type") != proposed["target_type"]:
+        if order.get("target_type") != proposed["target_type"]:
             raise ValueError("Invalid unit upgrade.")
-        if kind == "CONVERT":
-            target = order.get("to")
-            if target is not AUTO_CONVERSION_TARGET and target != proposed["to"]:
-                raise ValueError("Invalid unit conversion.")
-            existing = unit.get("order")
-            if (proposed["to"] in ("Truck", "Ship") and isinstance(existing, dict)
-                    and existing.get("type") == kind and existing.get("to") == proposed["to"]
-                    and type(existing.get("turns_left")) is int and existing["turns_left"] > 0):
-                return copy.deepcopy(existing)
         return proposed
     raise ValueError("Unknown unit order.")

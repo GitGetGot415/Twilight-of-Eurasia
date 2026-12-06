@@ -47,7 +47,7 @@ def can_unit_move_step(unit, current_province, destination, nation_data, *, cont
         return can_ships_enter(combat_owner, destination, nation_data)
     if not is_water_province(destination):
         return can_land_units_enter(combat_owner, destination, nation_data)
-    # A packed warship uses its own Truck/Ship conversion at a coast.
+    # A packed warship cannot embark as a convoy.
     if unit_type.startswith("Truck"):
         return False
     return (is_water_province(current_province)

@@ -1,10 +1,8 @@
-"""Manpower, conscription, cores and conversion timers."""
+"""Manpower, conscription, and cores."""
 
 import data.constants as c
 from data.state_access import session_for, world_for
-from data.queries.content import get_category_setting
 from data.queries.geometry import is_water_province
-from data.queries.unit_info import is_naval_unit
 from data import queries
 
 
@@ -28,35 +26,6 @@ def has_core(nation, province):
     if getattr(c, "DISABLE_CORES", False):
         return True
     return nation in province.get("cores", [])
-
-
-CONVERSION_ACTIONS = {
-    "TRUCK_SHIP": ("Truck / Ship Conversion", "TRUCK_CONVERT_TURNS"),
-}
-
-
-def get_conversion_turns(action, scenario_settings=None):
-    """Read a scenario timer within the editor's limits. Older saves use defaults."""
-    name, constant = CONVERSION_ACTIONS[action]
-    overrides = get_category_setting(scenario_settings, "conversion_turn_overrides", {})
-    raw = overrides.get(name) if isinstance(overrides, dict) else None
-    # Settings can come from older saves or manually edited scenario files.
-    if type(raw) is not int:
-        raw = getattr(c, constant)
-    return max(c.MIN_CONVERSION_TURNS, min(c.MAX_CONVERSION_TURNS, raw))
-
-
-def truck_ship_conversion_order(unit, scenario_settings=None, *, context=None):
-    """Use one timer for both directions. Convoys have separate rules."""
-    source = unit.get("type", "")
-    if source.startswith("Truck"):
-        target = "Ship"
-    elif not source.startswith("Convoy") and is_naval_unit(source, context=context):
-        target = "Truck"
-    else:
-        return None
-    return {"type": "CONVERT", "to": target,
-            "turns_left": get_conversion_turns("TRUCK_SHIP", scenario_settings)}
 
 
 def get_conscription_damage_bonus(country_data):

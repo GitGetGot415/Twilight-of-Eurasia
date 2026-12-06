@@ -13,17 +13,6 @@ APPLY_TILT_TO_STATUS_ICONS = True # Whether the tilt compresses training and dis
 ICON_TRAINING = "Training"
 ICON_DISBANDING = "Disbanding"
 ICON_UPGRADING = "Upgrading"
-ICON_CONVERTING_TO_CONVOY = "Convoying"
-ICON_CONVERTING_TO_LAND = "Unconvoying"
-ICON_CONVERTING_TO_TRUCK = "Trucking"
-ICON_CONVERTING_TO_SHIP = "Untrucking"
-# Maps a unit's CONVERT order "to" field to the icon shown over the unit while converting
-CONVERSION_ICONS = {
-    "Convoy": ICON_CONVERTING_TO_CONVOY,
-    "Land Unit": ICON_CONVERTING_TO_LAND,
-    "Truck": ICON_CONVERTING_TO_TRUCK,
-    "Ship": ICON_CONVERTING_TO_SHIP,
-}
 OVERLAY_STATUS_ICON_SCALE = 0.6
 OVERLAY_STATUS_ICON_ALPHA = 180  # 0 to 255 transparency scale
 UNIT_BOX_WIDTH = 80
@@ -579,7 +568,7 @@ def combat_bubble_at_screen_pos(map_screen, screen_pos):
 
 
 def status_icon(map_screen, name):
-    """A faded, tilted overlay badge -- training, disbanding, converting, building.
+    """A faded, tilted overlay badge for map activity.
 
     Four call sites wrote this out identically, each ending in set_alpha on what
     get_symbol handed back. That surface is now shared between every caller
@@ -877,24 +866,6 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
                     if upgrade_sym:
                         rect = upgrade_sym.get_rect(center=(sx, sy))
                         surface.blit(upgrade_sym, rect)
-
-                # --- Conversion Indicator (Convoy/Truck transformations) ---
-                if not is_partial:
-                    convert_order = next((u.get("order", {}) for u in status_units
-                                           if u.get("order", {}).get("type") == "CONVERT"), None)
-                    convert_icon = None
-                    if convert_order:
-                        base_icon = CONVERSION_ICONS.get(convert_order.get("to"))
-                        if base_icon in (ICON_CONVERTING_TO_TRUCK, ICON_CONVERTING_TO_SHIP):
-                            turns_left = max(1, min(c.MAX_CONVERSION_TURNS, convert_order.get("turns_left", 1)))
-                            convert_icon = f"{base_icon} {turns_left}"
-                        else:
-                            convert_icon = base_icon
-                    if convert_icon:
-                        convert_sym = status_icon(map_screen, convert_icon)
-                        if convert_sym:
-                            rect = convert_sym.get_rect(center=(sx, sy))
-                            surface.blit(convert_sym, rect)
 
     draw_army_group_transition_units(map_screen, surface, transition_units)
     draw_compact_army_groups(map_screen, surface, compact_groups)

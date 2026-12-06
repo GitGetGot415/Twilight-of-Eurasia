@@ -39,8 +39,7 @@ UNIT_ROW_HEIGHT = 27
 ROW_ACTION_SIZE = 21
 ROW_ACTION_GAP = 3
 ACTION_ICON_INSET = 2
-ORDER_STATUS_ICONS = {"MOVE": "Triangle", "CONVERT": "Trucking",
-                      "UPGRADE": "Upgrading", "DISBAND": "Disbanding"}
+ORDER_STATUS_ICONS = {"MOVE": "Triangle", "UPGRADE": "Upgrading", "DISBAND": "Disbanding"}
 UNIT_HEALTH_COLOR = (174, 146, 90)
 UNIT_ORG_COLOR = (107, 157, 136)
 UNIT_METER_TRACK_COLOR = (22, 28, 28)
@@ -230,7 +229,6 @@ class UnitCommandControls:
         order = unit.get("order")
         order_type = order.get("type") if isinstance(order, dict) else None
         buttons = []
-        combat_cache = {}
 
         def add(label, help_text, callback, *, enabled=True, danger=False, sound_kind="click"):
             y = rect.y + 3 + len(buttons) * ROW_ACTION_SIZE
@@ -241,28 +239,20 @@ class UnitCommandControls:
             button.disabled = not enabled
             buttons.append(button)
 
-        def add_maintenance(kind, label, start):
-            if order_type == kind:
-                add(f"Cancel {label.lower()}", f"Cancel {label.lower()} order",
-                    lambda: self.cancel_unit_order(index, province), sound_kind=None)
-                return
+        add("Rename", "Rename unit", lambda: self.start_renaming(unit))
+        if order_type == "UPGRADE":
+            add("Cancel upgrade", "Cancel upgrade order",
+                lambda: self.cancel_unit_order(index, province), sound_kind=None)
+        else:
             try:
                 prepared = unit_actions.maintenance_order(
-                    self.map_screen, unit["owner"], province, unit, kind, combat_cache=combat_cache)
+                    self.map_screen, unit["owner"], province, unit, "UPGRADE")
             except ValueError as error:
-                add(label, str(error), lambda: None, enabled=False)
-                return
-            help_text, callback = start(prepared)
-            add(label, help_text, callback)
-
-        add("Rename", "Rename unit", lambda: self.start_renaming(unit))
-        if order_type == "CONVERT" or queries.truck_ship_conversion_order(
-                unit, self.map_screen.world.scenario_settings, context=self.map_screen):
-            add_maintenance("CONVERT", "Convert", lambda prepared: (
-                f"Convert to {prepared['to']}", lambda: self.convert_unit(index, province)))
-        add_maintenance("UPGRADE", "Upgrade", lambda prepared: (
-            f"Upgrade to {prepared['target_type']}",
-            lambda: self.upgrade_unit(index, prepared["target_type"], province)))
+                add("Upgrade", str(error), lambda: None, enabled=False)
+            else:
+                target_type = prepared["target_type"]
+                add("Upgrade", f"Upgrade to {target_type}",
+                    lambda: self.upgrade_unit(index, target_type, province))
         if order_type == "DISBAND":
             add("Cancel disband", "Cancel disband order",
                 lambda: self.cancel_unit_order(index, province), sound_kind=None)
@@ -329,10 +319,6 @@ class UnitCommandControls:
             self.map_screen.show_feedback(
                 f"Disbanding {queries.get_unit_display_name(unit.get('type'), self.unit_library)} ({self._completion_label(1)})")
             self.refresh_ui()
-
-    def convert_unit(self, index, province=None):
-        self._apply_maintenance(index, province, {"type": "CONVERT", "to": unit_actions.AUTO_CONVERSION_TARGET},
-                                lambda order: f"Converting to {order['to']} ({self._completion_label(order['turns_left'])})")
 
     def cancel_unit_order(self, index, province=None):
         province = province or self.target_province
@@ -523,8 +509,6 @@ class UnitCommandControls:
         order_type = order.get("type", "")
         days = order.get("turns_left")
         day_suffix = f" | {days}d" if days is not None else ""
-        if order_type == "CONVERT":
-            return f"Convert to {order.get('to', '?')}{day_suffix}"
         if order_type == "UPGRADE":
             return f"Upgrade to {queries.get_unit_display_name(order.get('target_type', '?'))}{day_suffix}"
         if order_type == "DISBAND":

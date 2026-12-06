@@ -86,29 +86,24 @@ def build_active_unit_counters(map_data, *, context=None):
 
 
 # i don't know if this would really count as a query...
-def load_transport(unit, target, *, context=None):
-    """Puts a unit aboard a Convoy or into a Truck, remembering what it was.
-
-    The mirror of revert_transport, and the other half of what used to live
-    inline in the movement processor's CONVERT order handling. Crossings and the
-    stranded-at-sea sweep share the stat bookkeeping for the round trip.
-    """
-    if target not in ("Convoy", "Truck"):
+def embark_unit(unit, *, context=None):
+    """Put a land unit aboard a convoy, remembering its original stats."""
+    base_type = get_base_unit_type(unit)
+    if unit.get("naval_unit") or is_in_transport(unit) or is_naval_unit(base_type, context=context):
         return
 
-    base_type = get_base_unit_type(unit)
     unit["original_type"] = base_type
     unit["original_speed"] = unit.get("speed", 1)
     unit["original_max_health"] = unit.get("max_health", c.DEFAULT_UNIT_HP)
     unit["original_attack"] = unit.get("attack", c.DEFAULT_UNIT_ATK)
     unit["original_defense"] = unit.get("defense", c.DEFAULT_UNIT_DEF)
-    unit["transport_mode"] = target.lower()
+    unit["transport_mode"] = "convoy"
 
     pct = unit.get("health", 1) / max(1, unit.get("max_health", 1))
 
-    unit["type"] = f"{target} ({base_type})"
+    unit["type"] = f"Convoy ({base_type})"
     nation_data = queries.context_nation_data(context)
-    unit.update(_transport_stats(target, nation_data, unit.get("owner")))
+    unit.update(_transport_stats("Convoy", nation_data, unit.get("owner")))
     unit["health"] = unit["max_health"] * pct
 
 
@@ -132,7 +127,7 @@ DEFAULT_UNIT_VIEW_FILTER = "LAND"
 
 
 def unit_map_stack_key(unit, *, context=None):
-    """Keep map boxes separate by current domain."""
+    """Keep map boxes separate by display domain."""
     return unit_display_domain(unit, context=context)
 
 
@@ -143,7 +138,7 @@ def can_view_unit_orders(unit, player_country, viewing_ai_moves=False):
 
 
 def unit_matches_view_filter(unit, view_filter, *, context=None):
-    """Classify the current form, including carried units, for map display."""
+    """Whether the unit belongs in the selected map view."""
     if view_filter not in UNIT_VIEW_FILTERS:
         raise ValueError(f"Unknown unit view filter: {view_filter}")
     return view_filter == unit_display_domain(unit, context=context)

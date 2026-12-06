@@ -462,18 +462,13 @@ TRUCK_ATK = 100
 CONVOY_DEF = 0
 CONVOY_SPEED = 1
 TRUCK_DEF = 0
-TRUCK_CONVERT_TURNS = 2
-
-# The editor and shared rules use the same inclusive timing limits.
-MIN_CONVERSION_TURNS = 1
-MAX_CONVERSION_TURNS = 9
 
 # Orders that span more than one turn and are therefore a standing commitment,
 # not a plan to be re-derived. The AI wipes its units' orders every turn so it
 # can rethink its movement; these are the ones it must NOT wipe, or the order
 # is destroyed before the turn processor ever sees it. A unit doing any of
 # these cannot also move.
-MULTI_TURN_ORDER_TYPES = ("CONVERT", "DISBAND", "UPGRADE")
+MULTI_TURN_ORDER_TYPES = ("DISBAND", "UPGRADE")
 
 # ==========================================
 # STAT ICONS

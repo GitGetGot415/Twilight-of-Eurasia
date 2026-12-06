@@ -50,13 +50,15 @@ def process_dead_nations(context):
             break_puppet_link(world_state.nation_data, master, nation)
 
 def process_unit_maintenance_orders(context, order_types=None):
-    """Processes 1-turn timers for maintenance orders (conversions, disbands, upgrades).
+    """Process disband and upgrade timers.
 
     Consolidates the individual maintenance passes into a single sweep over provinces and units.
     """
     world_state = world_for(context)
     unit_library = queries.get_unit_library(context)
-    allowed_types = {"DISBAND", "UPGRADE", "CONVERT"} if order_types is None else set(order_types)
+    allowed_types = {"DISBAND", "UPGRADE"}
+    if order_types is not None:
+        allowed_types.intersection_update(order_types)
 
     for province in world_state.map_data.values():
         units_to_keep = []
@@ -96,13 +98,6 @@ def process_unit_maintenance_orders(context, order_types=None):
                         _return_to_stockpile(country, unit, unit_library, manpower=False)
                         unit["type"] = target_type
                         queries.apply_library_stats(unit, unit_library, world_state.nation_data)
-                    unit["order"] = {"type": "MOVE", "path": []}
-                elif order_type == "CONVERT":
-                    target = order.get("to")
-                    if target in ["Convoy", "Truck"]:
-                        queries.load_transport(unit, target, context=context)
-                    else:
-                        queries.revert_transport(unit, context=context)
                     unit["order"] = {"type": "MOVE", "path": []}
 
             units_to_keep.append(unit)
@@ -187,7 +182,7 @@ def _enter(context, unit, curr_prov):
     is_convoy = unit_type.startswith("Convoy")
     is_warship = queries.is_warship(unit_type, context=context)
     if dest_is_water and not (is_convoy or is_warship):
-        queries.load_transport(unit, "Convoy", context=context)
+        queries.embark_unit(unit, context=context)
     elif is_convoy and not dest_is_water:
         queries.revert_transport(unit, context=context)
 
@@ -312,7 +307,7 @@ def is_land_unit(unit, unit_library=None):
 
 
 def process_beached_units(context):
-    """Puts anything that walks back aboard ship when it is found out at sea.
+    """Re-embark untransported divisions found at sea.
 
     A division enters water as a convoy, so an unembarked division standing in
     the ocean is the wreckage of a bug. The honest repair is
@@ -338,12 +333,7 @@ def process_beached_units(context):
             if not is_land_unit(unit, unit_library):
                 continue
 
-            # A Truck is a land transport, so it is caught by the same net.
-            # Unload it first rather than wrapping one carrier inside another.
-            if unit.get("type", "").startswith("Truck ("):
-                queries.revert_transport(unit, context=context)
-
-            queries.load_transport(unit, "Convoy", context=context)
+            queries.embark_unit(unit, context=context)
 
 
 def process_stranded_units(context):
