@@ -416,6 +416,36 @@ def _refresh_mode(map_screen, label, attr, mode, get_data):
     return surface
 
 
+def refresh_terrain_map(map_screen):
+    """Rebuild the terrain map surface from each province's terrain type."""
+    timer = pygame.time.get_ticks()
+    inputs = tuple((color_key, data.get("terrain", "plains"))
+                   for color_key, data in map_screen.world.map_data.items())
+    cache = map_screen._map_surface_cache
+    if cache is None:
+        cache = map_screen._map_surface_cache = {}
+    cached = cache.get("terrain_map")
+    if (cached is not None and cached[0] is map_screen.id_map
+            and cached[1] == inputs and getattr(map_screen, "terrain_map", None) is cached[2]):
+        surface = cached[2]
+    else:
+        pixels = province_pixels.for_id_map(map_screen.id_map)
+        slot_color = np.zeros((pixels.slot_count, 3), dtype=np.uint8)
+        for color_key, terrain in inputs:
+            slot = pixels.slot_for(color_key)
+            if slot is not None:
+                slot_color[slot] = c.TERRAIN_COLORS.get(terrain, UNOWNED_COLOR)
+        surface = pygame.Surface(map_screen.id_map.get_size())
+        mapped = pygame.surfarray.map_array(surface, slot_color.reshape(-1, 1, 3)).ravel()
+        pygame.surfarray.blit_array(surface, mapped[pixels.slots])
+        cache["terrain_map"] = (map_screen.id_map, inputs, surface)
+    map_screen.terrain_map = surface
+    if map_screen.map_mode == "TERRAIN":
+        map_screen.active_map = surface
+    print(f"Terrain map refreshed in {pygame.time.get_ticks() - timer} ms")
+    return surface
+
+
 def refresh_political_map(map_screen):
     """Rebuilds the entire political map surface instantly using a NumPy LUT."""
     def get_data(data):

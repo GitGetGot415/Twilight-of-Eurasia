@@ -129,14 +129,14 @@ def _load_map_images(context, load_path, load_presentation):
     if load_presentation:
         # --- 1. Image Assets ---
         # We no longer need the 'if load_path:' check because we guaranteed a path above
-        context.terrain_map = pygame.image.load(os.path.join(load_path, "terrain.png")).convert()
         context.id_map = pygame.image.load(os.path.join(load_path, "id_map.png")).convert()
 
         # --- ADD THIS: Update map dimensions and camera constraints ---
         world_state.map_w, world_state.map_h = context.id_map.get_size()
         context.min_zoom = (c.SCREEN_HEIGHT - 120) / world_state.map_h
 
-        # The political and cores layers are drawn from map data after loading.
+        # The terrain, political, and cores layers are drawn from map data after loading.
+        context.terrain_map = context.id_map.copy()
         context.political_map = context.id_map.copy()
         context.cores_map = context.id_map.copy()
 

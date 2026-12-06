@@ -12,6 +12,21 @@ WATER_MAPPING = {
 # Used to check if terrain is water in several movement/combat files
 WATER_TERRAINS = ["ocean", "coastal_sea", "inland_sea", "lakes"]
 
+# Display colors for each terrain type on the Terrain map mode and in the map editor.
+TERRAIN_COLORS = {
+    "plains": (144, 238, 144),
+    "forest": (0, 191, 0),
+    "hills": (255, 255, 0),
+    "mountain": (139, 69, 19),
+    "desert": (255, 165, 0),
+    "jungle": (0, 128, 0),
+    "swamp": (255, 20, 147),
+    "ocean": (0, 0, 255),
+    "coastal_sea": (0, 133, 255),
+    "inland_sea": (0, 194, 255),
+    "lakes": (128, 255, 255),
+}
+
 # Owner groupings for logic and UI checks
 UNPLAYABLE_NATIONS = ["None", "Unclaimed", "The Rot", "Ocean", "Lakes", "Spectator", "GLOBAL_EVENTS", "FACTION_WAR_MAPS"]
 

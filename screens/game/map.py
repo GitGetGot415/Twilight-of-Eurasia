@@ -578,6 +578,7 @@ class Map(StateAccess, Screen):
         run_background(save_map.save_map_data, self, save_name, overwrite=overwrite, save_path=save_path)
 
     MAP_LAYER_REFRESHERS = {
+        "terrain": refresh_map.refresh_terrain_map,
         "political": refresh_map.refresh_political_map,
         "relations": refresh_map.refresh_relations_map,
         "factions": refresh_map.refresh_factions_map,

@@ -25,20 +25,7 @@ from data.queries.geometry import province_color_from_key
 from data.queries.saves import serialize_map_provinces
 from data.queries.states import get_victory_points
 
-# terrain.png paints each province in its terrain's color.
-TERRAIN_COLORS = {
-    "plains": (144, 238, 144),
-    "forest": (0, 191, 0),
-    "hills": (255, 255, 0),
-    "mountain": (139, 69, 19),
-    "desert": (255, 165, 0),
-    "jungle": (0, 128, 0),
-    "swamp": (255, 20, 147),
-    "ocean": (0, 0, 255),
-    "coastal_sea": (0, 133, 255),
-    "inland_sea": (0, 194, 255),
-    "lakes": (128, 255, 255),
-}
+TERRAIN_COLORS = c.TERRAIN_COLORS
 LAND_OWNER = "Unclaimed"
 
 # Generated states hold about STATE_SIZE provinces, and never fewer than
@@ -149,7 +136,7 @@ class MapFolder:
         self._step, self._step_depth = None, 0
         self._touched = set()
         self.dirty = False
-        self.geometry_dirty = self.terrain_dirty = False
+        self.geometry_dirty = False
 
     def reindex(self):
         self.by_id = {p["id"]: p for p in self.provinces.values()}
@@ -216,7 +203,7 @@ class MapFolder:
             else:
                 _assign(change[0], change[1], change[3] if new else change[2])
         target.append(step)
-        self.dirty = self.terrain_dirty = True
+        self.dirty = True
         self.reindex()
         return True
 
@@ -341,8 +328,7 @@ class MapFolder:
                                 (province, "state", DELETE)] + self.no_city_changes(province)
                 elif was_water:
                     changes.append((province, "owner", LAND_OWNER))
-            if self.apply(changes):
-                self.terrain_dirty = True
+            self.apply(changes)
             self._update_coastal({p["id"] for p in provinces})
 
     def _update_coastal(self, ids):
@@ -699,20 +685,11 @@ class MapFolder:
             for i, province in self.provinces.items():
                 colors[i] = province["map_color"]
             Image.fromarray(colors[self.areas]).save(os.path.join(path, "id_map.png"))
-        if self.geometry_dirty or self.terrain_dirty:
-            self._repaint_terrain()
         # Text mode matches the files the game writes.
         for name, value in (("meta.json", self.meta), ("map_data.json", serialize_map_provinces(self.map_data))):
             with open(os.path.join(path, name), "w", encoding="utf-8") as f:
                 f.write(dump_save_text(value))
-        self.dirty = self.geometry_dirty = self.terrain_dirty = False
-
-    def _repaint_terrain(self):
-        """Province pixels take their terrain's color. Erased pixels are black."""
-        colors = np.zeros((self.next_index, 3), dtype=np.uint8)
-        for i, province in self.provinces.items():
-            colors[i] = TERRAIN_COLORS[province["terrain"]]
-        Image.fromarray(colors[self.areas]).save(os.path.join(self.path, "terrain.png"))
+        self.dirty = self.geometry_dirty = False
 
 
 def _assign(container, key, value):

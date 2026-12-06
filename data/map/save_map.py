@@ -51,9 +51,8 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
         self.session.progress["save"].completed = 3
         await asyncio.sleep(0)
 
-        # Political and cores surfaces are derived from map/province data and
-        # regenerated during Map initialization, so only these images are saved.
-        pygame.image.save(self.terrain_map, os.path.join(save_path, "terrain.png"))
+        # Terrain, political, and cores surfaces are derived from map/province data
+        # and regenerated during Map initialization, so only id_map.png is saved.
         pygame.image.save(id_map, os.path.join(save_path, "id_map.png"))
         self.session.progress["save"].completed = 4
 
