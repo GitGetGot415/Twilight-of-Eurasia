@@ -17,7 +17,6 @@ class WorldState:
     nation_data: dict = field(default_factory=dict)
     # The same live provinces as map_data, indexed by their original JSON keys.
     raw_json_data: dict = field(default_factory=dict)
-    history: dict = field(default_factory=dict)
     scenario_settings: dict = field(default_factory=dict)
     scenario_metadata: dict = field(default_factory=dict)
     runtime_rules: RuntimeRules = field(default_factory=RuntimeRules)
@@ -32,7 +31,7 @@ class WorldState:
     time_manager: TimeHandler = field(default_factory=TimeHandler)
     loop_map: bool = False
     # Provinces whose owner changed since the last hour began
-    # (turn_processor.run_hour).
+    # (day_processor.run_hour).
     owner_changes: list = field(default_factory=list)
     # Original owners while hour resolution can still reverse a capture.
     front_owner_changes: dict | None = None

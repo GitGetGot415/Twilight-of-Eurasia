@@ -191,7 +191,7 @@ def normalize_armies(nation_data, map_data):
     An army is deliberately only an organizational collection.  It may not
     retain dead, transferred, duplicate, or foreign units, and an empty army
     has no useful UI representation.  This is the canonical cleanup path for
-    load, turn resolution, and multiplayer imports.
+    load, day resolution, and multiplayer imports.
     """
     ensure_unit_ids(map_data)
     live_by_owner = _army_unit_ids_by_owner(map_data)
@@ -606,7 +606,7 @@ def _queue_army_balanced_area_orders(context, country_id, army, destination_ids,
                     or (only_idle and unit_has_active_order(unit))):
                 continue
             if (not only_idle and isinstance(order, dict)
-                    and order.get("type") in c.MULTI_TURN_ORDER_TYPES):
+                    and order.get("type") in c.MULTI_DAY_ORDER_TYPES):
                 continue
             paths = movement.find_unit_move_paths_to_destinations(
                 unit, province, destinations, world_state.id_to_province,
@@ -690,9 +690,9 @@ def queue_army_defense_orders(context, country_id, army_id, only_idle=False,
 
 
 def queue_idle_army_defense_orders(context):
-    """Prepare target-area returns for idle units after this turn resolves."""
+    """Prepare target-area returns for idle units after this day resolves."""
     world_state = world_for(context)
-    moved_or_ordered = context.session._units_with_move_order_this_turn
+    moved_or_ordered = context.session._units_with_move_order_today
     queued = 0
     for country_id, country in world_state.nation_data.items():
         if not isinstance(country, dict):
@@ -702,10 +702,10 @@ def queue_idle_army_defense_orders(context):
                 queued += queue_army_defense_orders(
                     context, country_id, army.get("id"), only_idle=True,
                     excluded_unit_object_ids=moved_or_ordered)
-    # This is turn-local evidence, not saved game state.  Clearing it here
-    # makes the next resolution evaluate only the moves actually submitted for
-    # that next turn.
-    context.session._units_with_move_order_this_turn = set()
+    # This is day-local evidence, not saved game state.  Clearing it here
+    # makes the next resolution evaluate only the units that moved on that
+    # next day.
+    context.session._units_with_move_order_today = set()
     return queued
 
 

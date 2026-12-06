@@ -31,7 +31,7 @@ def _load_and_scale_local_image(file_path, size):
     if os.path.exists(file_path):
         try:
             img = pygame.image.load(file_path)
-            # Turn processing can copy flag data without a display, including on multiplayer servers.
+            # Day processing can copy flag data without a display, including on multiplayer servers.
             if pygame.display.get_surface() is not None:
                 img = img.convert_alpha()
             return pygame.transform.scale(img, size)
@@ -60,9 +60,8 @@ def get_default_b64(is_portrait=False):
 #: country -> (flag_b64, portrait_b64) for the on-disk assets, or None where
 #: there is no file. Answering this needs a disk load, an alpha conversion, a
 #: rescale and a full-buffer base64 per country, and the answer cannot change
-#: while the game runs -- but scrub_default_images is called once per nation per
-#: history snapshot, so on a 130-turn 752-nation save it was being computed
-#: ~98,000 times and cost 8.9 seconds of every save.
+#: while the game runs, and scrub_default_images asks it for every nation on
+#: every save.
 _local_image_b64_cache = {}
 
 

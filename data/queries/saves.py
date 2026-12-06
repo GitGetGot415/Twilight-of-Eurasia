@@ -58,7 +58,7 @@ def merge_country_templates(nation_data):
 
 
 def overlay_saved_province_data(map_data, saved_provinces):
-    """Apply a history snapshot's province state to its map-data records."""
+    """Apply saved province state to its map-data records."""
     for json_key, saved_province in saved_provinces.items():
         map_data[json_key].update(copy.deepcopy(saved_province))
 
@@ -189,7 +189,7 @@ def build_save_dict(context, *, include_provinces=True, compact_nations=False):
             "day": world_state.time_manager.day,
             "month": world_state.time_manager.month_index,
             "year": world_state.time_manager.year,
-            "total_turns": world_state.time_manager.total_turns
+            "elapsed_days": world_state.time_manager.elapsed_days
         },
         "loop_map": world_state.loop_map,
         "player_country": session_state.player_country,

@@ -2,10 +2,10 @@
 
 The map screen calls update_clock every frame. While the clock runs and the
 current speed's interval has passed, the next in-game hour of battle and
-movement runs (turn_processor.run_hour), on the main thread between frames;
+movement runs (day_processor.run_hour), on the main thread between frames;
 at the fastest speed, as many hours as fit in FAST_HOURS_MS.
 The last hour of a day runs on a background thread together with the next
-day's start (turn_processor.run_day), and the map keeps drawing; the clock
+day's start (day_processor.run_day), and the map keeps drawing; the clock
 waits for it before the next hour.
 
 The map shows what the hours changed at most every MAP_REFRESH_MS, since at the
@@ -15,14 +15,13 @@ faster speeds several hours pass between two refreshes worth seeing.
 from data.state_access import world_for, session_for
 import pygame
 from data.platform import run_background
-from map_logic.system32 import turn_processor
+from map_logic.system32 import day_processor
 from map_logic.system32.time_handler import HOURS_PER_DAY
 
 import traceback
 
 # Real seconds per in-game hour at each speed; the fastest runs as many hours
-# as fit in FAST_HOURS_MS every frame. A day's start adds about a second, and
-# a turn's first day several.
+# as fit in FAST_HOURS_MS every frame. A day's start adds a fraction of a second.
 SECONDS_PER_HOUR = {1: 0.25, 2: 0.12, 3: 0.06, 4: 0.03, 5: 0.0}
 SPEEDS = tuple(SECONDS_PER_HOUR)
 MAP_REFRESH_MS = 250
@@ -76,7 +75,7 @@ def update_clock(context):
             # time; _show_hours redraws the changed layers.
             session_state.world_busy = True
             try:
-                changed, units_changed = turn_processor.run_hour(context)
+                changed, units_changed = day_processor.run_hour(context)
             finally:
                 session_state.world_busy = False
             if changed or units_changed:
@@ -105,7 +104,7 @@ async def _run_day(context):
     """Background body of a day: the simulation, then the map layers it changed."""
     session_state = session_for(context)
     try:
-        await turn_processor.run_day(context)
+        await day_processor.run_day(context)
         session_state.world_busy = False
         context.rebuild_map_layers_after_day()
     except Exception:

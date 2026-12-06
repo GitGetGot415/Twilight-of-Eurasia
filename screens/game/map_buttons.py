@@ -17,7 +17,7 @@ import data.constants as c
 from data import queries
 from map_logic import focus_trees
 from map_logic.diplomacy import actions as diplomacy_actions
-from map_logic.system32 import turn_manager
+from map_logic.system32 import clock
 from screens.game import country_summary, spectator_controls
 from screens.setup import player_setup
 from ui.bars import flag_renderer, top_bar_text, ui_bars
@@ -457,7 +457,7 @@ def layout_country_action_buttons(map_screen):
         button.click_guard = lambda r=rect: r.collidepoint(pygame.mouse.get_pos())
 
 
-def _action_label(nation_data, player, owner, action, allowed, *, time_manager=None, days_per_turn=c.DEFAULT_DAYS_PER_TURN):
+def _action_label(nation_data, player, owner, action, allowed, *, time_manager=None):
     """The text of a foreign-country button showing this action."""
     record = nation_data[player]
     if action == "CANCEL_JUSTIFICATION":
@@ -466,8 +466,8 @@ def _action_label(nation_data, player, owner, action, allowed, *, time_manager=N
         truce = record.get("truces", {}).get(owner, 0)
         if not allowed and truce > 0:
             if time_manager is not None:
-                return f"Truce until {time_manager.date_string_in_turns(truce, days_per_turn)}"
-            return f"Truce Active ({truce * days_per_turn} days)"
+                return f"Truce until {time_manager.date_string_in_days(truce)}"
+            return f"Truce Active ({truce} days)"
         if record.get("master") == owner:
             return "Independence War"
     return diplomacy_actions.ACTIONS[action].label
@@ -488,7 +488,6 @@ def _foreign_rows(map_screen, owner):
     world = map_screen.world
     player = map_screen.session.player_country
     time_manager = getattr(world, "time_manager", None)
-    days_per_turn = queries.get_days_per_turn(getattr(world, "scenario_settings", {}))
     at_war = queries.are_at_war(player, owner, world.nation_data)
     rows = {}
     for attr, _color, candidates, fallback in FOREIGN_ROWS:
@@ -499,12 +498,12 @@ def _foreign_rows(map_screen, owner):
         if action is not None:
             response, reason = _forecast(map_screen, owner, action)
             rows[attr] = (action, True, _action_label(world.nation_data, player, owner, action, True,
-                                                      time_manager=time_manager, days_per_turn=days_per_turn),
+                                                      time_manager=time_manager),
                           response, reason)
         elif fallback is not None:
             reason = diplomacy_actions.check(map_screen, player, owner, fallback)
             rows[attr] = (fallback, False, _action_label(world.nation_data, player, owner, fallback, False,
-                                                        time_manager=time_manager, days_per_turn=days_per_turn),
+                                                        time_manager=time_manager),
                           "NO", reason)
     return rows
 
@@ -654,8 +653,8 @@ def _update_clock_buttons(map_screen, is_thinking):
     session = map_screen.session
     for button in (map_screen.btn_speed_down, map_screen.btn_clock, map_screen.btn_speed_up):
         button.visible = not is_thinking
-    map_screen.btn_speed_down.disabled = session.clock_speed <= turn_manager.SPEEDS[0]
-    map_screen.btn_speed_up.disabled = session.clock_speed >= turn_manager.SPEEDS[-1]
+    map_screen.btn_speed_down.disabled = session.clock_speed <= clock.SPEEDS[0]
+    map_screen.btn_speed_up.disabled = session.clock_speed >= clock.SPEEDS[-1]
     map_screen.btn_clock.is_selected = session.clock_paused
     map_screen.btn_clock.text = "▶" if session.clock_paused else "Ⅱ"
 

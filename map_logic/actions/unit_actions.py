@@ -117,7 +117,7 @@ def maintenance_order(context, country_id, province, unit, kind, *, combat_cache
         raise ValueError("Upgrade: requires your own province")
     if world.nation_data.get(country_id, {}).get("stockpile", {}).get(target, 0) < 1:
         raise ValueError("Upgrade: no equipment in the stockpile")
-    return {"type": kind, "turns_left": 1, "target_type": target}
+    return {"type": kind, "days_left": 1, "target_type": target}
 
 
 def canonical_order(context, country_id, province, unit, order):
@@ -145,7 +145,7 @@ def canonical_order(context, country_id, province, unit, order):
             previous = destination
         return {"type": "MOVE", "path": list(path)}
     if kind == "DISBAND":
-        return {"type": "DISBAND", "turns_left": 1}
+        return {"type": "DISBAND", "days_left": 1}
     if kind == "UPGRADE":
         proposed = maintenance_order(context, country_id, province, unit, kind)
         if order.get("target_type") != proposed["target_type"]:

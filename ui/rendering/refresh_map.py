@@ -165,16 +165,16 @@ class _Layout:
 # The edge sweep above is the most expensive part of a rebuild, and several map
 # modes group tiles identically -- political, relations and factions all key off
 # the raw province owner. Caching by that grouping runs the sweep once per
-# distinct layout per turn instead of once per map mode. The key names every
+# distinct layout per day instead of once per map mode. The key names every
 # province's owner, so a cache hit cannot describe a different world.
 #
-# A miss is usually last turn's layout with a few provinces changed hands, so
+# A miss is usually yesterday's layout with a few provinces changed hands, so
 # the cache keeps its oldest entries until it is full rather than clearing, and
 # a miss patches the closest entry instead of sweeping the whole map again.
 _LEVEL_CACHE = {}
 _LEVEL_CACHE_PIXELS = None
-# Political, cores and faction territories are each rebuilt every turn, and
-# each must still find its previous turn's entry, with room for a preview.
+# Political, cores and faction territories are each rebuilt every day, and
+# each must still find its previous day's entry, with room for a preview.
 _LEVEL_CACHE_LIMIT = 6
 # Patching beyond this share of the map costs about as much as a full sweep.
 _PATCH_AREA_LIMIT = 0.25

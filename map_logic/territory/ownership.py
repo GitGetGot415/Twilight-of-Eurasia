@@ -34,8 +34,8 @@ def conquer_province(context, province, new_owner, *, refresh_visuals=True, chec
         # 1. Logic Update
         if new_owner != old_owner:
             # Capture rules read the owner the hour began with
-            # (turn_processor._resolve_hour), noted here on the first change.
-            province.setdefault("_turn_start_owner", old_owner)
+            # (day_processor._resolve_hour), noted here on the first change.
+            province.setdefault("_hour_start_owner", old_owner)
             world_state.owner_changes.append(province)
         province["owner"] = new_owner
         if old_owner != new_owner:
@@ -48,7 +48,7 @@ def conquer_province(context, province, new_owner, *, refresh_visuals=True, chec
         
         # 2. Visual Update
         # A day's background thread repaints the layers once it is done instead
-        # (turn_manager); painting a surface the screen is drawing breaks the blit.
+        # (clock); painting a surface the screen is drawing breaks the blit.
         if (refresh_visuals and context.presentation_enabled and not session_state.world_busy
                 and not session_state.viewing_ai_moves and not session_state.ai_is_thinking):
             nations_dict = country_io.get_nation_colors()
@@ -97,7 +97,7 @@ def transfer_scenario_province(context, province, recipient, *, settlement=False
             return "Province has changed owners."
     conquer_province(context, province, recipient, apply_capture_rules=not settlement)
     if settlement:
-        province["_turn_start_owner"] = recipient
+        province["_hour_start_owner"] = recipient
     return ""
 
 
@@ -214,7 +214,7 @@ def refresh_core_tint(context, province, cores=None):
 
     Four callers -- add, remove, clear, and wiping a dead nation's cores -- each
     carried this same three-line ritual, including the "don't repaint while the
-    AI is moving" guard that keeps the overlay from flickering mid-turn.
+    AI is moving" guard that keeps the overlay from flickering mid-day.
     Pass cores=None to paint the blank tile the eraser leaves behind.
     """
     session_state = session_for(context)

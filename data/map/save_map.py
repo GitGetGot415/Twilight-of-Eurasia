@@ -5,13 +5,13 @@ import traceback
 from datetime import datetime
 import data.constants as c
 from data import queries
-from data.map import history_io
+from data.map.save_text import dump_save_text
 
 
 async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None, geometry=None):
     """Saves logical data and visual state. Runs as a background coroutine (see
     data.platform.run_background) so a 'Saving...' screen can be shown instead
-    of freezing the window while a large history.json/images are written."""
+    of freezing the window while the files and images are written."""
     try:
         # --- CONDITIONAL PATH LOGIC ---
         if save_path is not None:
@@ -38,7 +38,7 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
         # Indented JSON makes saves and scenario exports easy to inspect and
         # diff. Short lists and objects stay on one line to keep files smaller.
         with open(os.path.join(save_path, "meta.json"), "w") as f:
-            f.write(history_io.dump_save_text(save_dict))
+            f.write(dump_save_text(save_dict))
         self.session.progress["save"].completed = 2
         await asyncio.sleep(0)
 
@@ -47,29 +47,15 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
             geometry = (queries.build_map_data_save(self), self.id_map)
         provinces, id_map = geometry
         with open(os.path.join(save_path, "map_data.json"), "w") as f:
-            f.write(history_io.dump_save_text(provinces))
+            f.write(dump_save_text(provinces))
         self.session.progress["save"].completed = 3
-        await asyncio.sleep(0)
-
-        # History
-        # Scrub images from history snapshots before writing (they were
-        # skipped at snapshot time for speed). Each snapshot is scrubbed
-        # once and flagged: the work is identical every time, and redoing
-        # it for all 130 turns on every save was most of the save's cost.
-        for turn_snap in self.world.history.values():
-            nd = turn_snap.get("nation_data")
-            if nd and not turn_snap.get(c.HISTORY_SCRUBBED_KEY):
-                queries.scrub_default_images(nd)
-                turn_snap[c.HISTORY_SCRUBBED_KEY] = True
-        history_io.write(save_path, self.world.history)
-        self.session.progress["save"].completed = 4
         await asyncio.sleep(0)
 
         # Political and cores surfaces are derived from map/province data and
         # regenerated during Map initialization, so only these images are saved.
         pygame.image.save(self.terrain_map, os.path.join(save_path, "terrain.png"))
         pygame.image.save(id_map, os.path.join(save_path, "id_map.png"))
-        self.session.progress["save"].completed = 5
+        self.session.progress["save"].completed = 4
 
         self.show_feedback(f"Saved: {save_name} to {save_path}")
         return save_path

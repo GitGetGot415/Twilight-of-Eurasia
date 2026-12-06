@@ -80,11 +80,10 @@ class CountrySummary:
         wargoals = nation_data.get(self.country_id, {}).get("wargoals", {})
         truces = queries.get_active_truces(self.country_id, nation_data)
         tm = getattr(world, "time_manager", None)
-        days_per_turn = queries.get_days_per_turn(getattr(world, "scenario_settings", {}))
         truce_notes = {
-            other: (f"until {tm.date_string_in_turns(turns, days_per_turn)}"
-                    if tm is not None else f"{turns * days_per_turn} days")
-            for other, turns in truces.items()
+            other: (f"until {tm.date_string_in_days(days)}"
+                    if tm is not None else f"{days} days")
+            for other, days in truces.items()
         }
         for label, countries, notes in (
                 ("War goals against: ", list(wargoals),

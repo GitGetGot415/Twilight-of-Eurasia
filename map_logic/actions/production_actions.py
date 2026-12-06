@@ -254,8 +254,8 @@ def grant_building(context, country_id, province, building):
     queue_construction(context, country_id, province, building, authority="setup")
 
 
-def advance_building(context, country_id, province, building, turns):
-    """Advance queued work by what one project can get in that many turns.
+def advance_building(context, country_id, province, building, days):
+    """Advance queued work by what one project can get in that many days.
     The day's construction finishes it. A factory's work is in its state's city."""
     if building in c.FACTORY_BUILDINGS:
         province = queries.get_factory_site(context, province) or province
@@ -266,7 +266,6 @@ def advance_building(context, country_id, province, building, turns):
                     if project["province"] == province["id"] and project["building"] == building), None)
     if project is None:
         return "This building has no queued construction."
-    days = turns * queries.get_days_per_turn(world.scenario_settings)
     project["progress"] = min(queries.get_building_cost(building, context),
                               project["progress"] + days * c.MAX_FACTORIES_PER_PROJECT * c.CONSTRUCTION_PER_FACTORY)
     return ""

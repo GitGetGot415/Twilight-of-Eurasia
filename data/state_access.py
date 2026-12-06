@@ -84,7 +84,6 @@ class BackendState(StateAccess):
         self.session = session if session is not None else SessionState()
         self.feedback = feedback
         self.presentation_enabled = False
-        self.history_turn = None
         self.nation_colors = {}
         self.ai_world = None
         self.load_path = None

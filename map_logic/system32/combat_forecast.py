@@ -38,7 +38,7 @@ def simulate_battle(battle, nation_data, max_days=100):
                 remaining_org = sum(queries.unit_org(unit) for unit in sides[winner])
                 org_fraction = remaining_org / starting_org if starting_org > 0 else 0.0
             return {"winner_side": winner, "winner_nation": ranked[0] if ranked else None,
-                    "turns": day, "winner_org_fraction": org_fraction}
+                    "days": day, "winner_org_fraction": org_fraction}
 
         current = combat_rules.Battle(province, battle.width, battle.directions,
                                       tuple(combat_rules.make_side(side, battle.width) for side in sides))
@@ -52,4 +52,4 @@ def simulate_battle(battle, nation_data, max_days=100):
         if sum(unit.get("health", 0) + queries.unit_org(unit)
                for side in sides for unit in side) >= strength_before:
             break
-    return {"winner_side": None, "winner_nation": None, "turns": None, "winner_org_fraction": None}
+    return {"winner_side": None, "winner_nation": None, "days": None, "winner_org_fraction": None}

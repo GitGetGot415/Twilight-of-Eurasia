@@ -1,12 +1,12 @@
 """The AI's diplomacy: plain rules on strength and opinion.
 
-Every turn (process_turn, from turn_processor._prepare_day) each AI country:
+On its planning day (process_planners, from day_processor._prepare_day) each AI country:
   * declares war on a country it has a justified war goal against, while its
     side is at least WAR_RATIO times as strong as the target's (factions and
     guarantors counted);
   * at peace, starts justifying a war goal against the weakest neighbour that
     holds its cores, when its side is that much stronger, once the scenario's
-    turns_to_wait_before_war have passed and with its
+    days_to_wait_before_war have passed and with its
     ai_war_declaration_chance;
   * as a faction leader, invites a neighbour it likes (opinion FRIENDLY or
     more) that is in no faction; outside a faction, asks to join the faction of
@@ -14,7 +14,7 @@ Every turn (process_turn, from turn_processor._prepare_day) each AI country:
     against it;
   * guarantees a neighbour it likes when a country it likes less, and is
     stronger than, is justifying a war goal against it;
-  * offers white peace to an enemy when, after STALEMATE_TURNS turns of war,
+  * offers white peace to an enemy when, after STALEMATE_DAYS days of war,
     neither side holds STALEMATE of the other's victory points.
 
 answer() is how an AI replies to a request; actions.perform asks it.
@@ -34,8 +34,8 @@ WAR_RATIO = 1.5
 FRIENDLY = 20
 #: How many countries an AI guarantees at most.
 MAX_GUARANTEES = 3
-#: Turns of war, and the share of victory points taken, below which a war is a stalemate.
-STALEMATE_TURNS = 12
+#: Days of war, and the share of victory points taken, below which a war is a stalemate.
+STALEMATE_DAYS = 180
 STALEMATE = 0.1
 #: How far ahead in a war an AI must be to refuse white peace.
 WINNING = 0.15
@@ -65,8 +65,8 @@ def _wars(context, world, country, settings):
             return
     if wargoals or queries.get_enemies(country, nation_data):
         return
-    if queries.get_total_turns(world_for(context).time_manager) < int(
-            settings.get("turns_to_wait_before_war", c.TURNS_TO_WAIT_BEFORE_WAR)):
+    if world_for(context).time_manager.elapsed_days < int(
+            settings.get("days_to_wait_before_war", c.DAYS_TO_WAIT_BEFORE_WAR)):
         return
     if random.random() >= float(settings.get("ai_war_declaration_chance", c.AI_WAR_DECLARATION_CHANCE)):
         return
@@ -119,18 +119,18 @@ def _peace(context, world, country):
     nation_data = world.nation_data
     durations = nation_data[country].get("war_durations", {})
     for enemy in sorted(queries.get_enemies(country, nation_data)):
-        if (durations.get(enemy, 0) >= STALEMATE_TURNS
+        if (durations.get(enemy, 0) >= STALEMATE_DAYS
                 and peace.surrender_progress(world, country) < STALEMATE
                 and peace.surrender_progress(world, enemy) < STALEMATE
                 and not actions.check(context, country, enemy, "WHITE_PEACE")):
             actions.perform(context, country, enemy, "WHITE_PEACE")
 
 
-def process_turn(context):
-    """Every AI country's diplomacy for this turn."""
+def process_planners(context, countries):
+    """The diplomacy of the AI countries planning today."""
     world = ai_world.for_screen(context)
     settings = world_for(context).scenario_settings
-    for country in queries.get_active_ai_nations(context):
+    for country in countries:
         if country not in world.nation_data:
             continue
         _wars(context, world, country, settings)
@@ -167,7 +167,7 @@ def answer(context, country, asker, action):
         lost = peace.surrender_progress(world, country)
         if peace.surrender_progress(world, asker) - lost >= WINNING:
             return False, "we are winning this war"
-        if nation_data[country].get("war_durations", {}).get(asker, 0) < STALEMATE_TURNS and lost < STALEMATE:
+        if nation_data[country].get("war_durations", {}).get(asker, 0) < STALEMATE_DAYS and lost < STALEMATE:
             return False, "the war has only just begun"
         return True, ""
     return False, "we have no interest"

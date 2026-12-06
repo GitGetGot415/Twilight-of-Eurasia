@@ -17,7 +17,7 @@ def plan_unit_move_orders(context, records, destination, append=False):
     choices = []
     for unit, origin in records:
         order = unit.get("order", {})
-        if isinstance(order, dict) and order.get("type") in c.MULTI_TURN_ORDER_TYPES:
+        if isinstance(order, dict) and order.get("type") in c.MULTI_DAY_ORDER_TYPES:
             raise ValueError("Cannot move units with a blocking order.")
         old_path = (list(order.get("path", [])) if append and isinstance(order, dict)
                     and order.get("type") == "MOVE" else [])
@@ -123,10 +123,10 @@ def move_progress(unit):
 
 
 def move_route_enters_combat(context, unit, *, path=None, step=0, viewer=None):
-    """Whether this turn's remaining route attacks outside friendly territory.
+    """Whether this day's remaining route attacks outside friendly territory.
 
-    A friendly first step cannot disguise an attack later in the same turn.
-    Steps queued for a later turn do not prevent a withdrawal this turn.
+    A friendly first step cannot disguise an attack later in the same day.
+    Steps queued for a later day do not prevent a withdrawal today.
     Fighting on friendly land does not turn a withdrawal into an offensive route.
     A preview viewer considers only hostile units the viewer can see.
     """

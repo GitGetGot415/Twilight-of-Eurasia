@@ -88,68 +88,69 @@ def _relation_factors(nation_a, nation_b, nation_data, disputes):
         yield "temporary", modifier_value(entry), (name, entry)
 
 
-# A relation modifier is stored either as a bare int -- every modifier written
-# before this existed, and every one in an old save -- or as a dict carrying how
-# fast it fades and how long it lasts:
+# A relation modifier is stored either as a bare number -- the common case --
+# or as a dict carrying how fast it fades and how long it lasts:
 #
-#     -40                                              decays 1/turn, as always
-#     {"value": -40, "decay": 0, "turns": 60, ...}     durable: 60 turns, no fade
+#     -40                                              fades MODIFIER_DECAY a month
+#     {"value": -40, "decay": 0, "days": 900, ...}     durable: 900 days, no fade
+#
+# It fades a little every day (actions.tick_day), so its value is a float.
 #
 # Nothing migrates in place. An int keeps behaving exactly as it always has, for
 # as long as it exists, and a mixed dict is fine. Grudges that actually last are
 # what make a betrayal cost something later.
+#: How much a modifier fades toward zero in a month (30 days) unless it says otherwise.
+MODIFIER_DECAY = 2
+
+
+def modifier_exact_value(entry):
+    """The modifier's value with the fraction it has faded so far."""
+    raw = entry.get("value", 0) if isinstance(entry, dict) else entry
+    try:
+        return float(raw)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def modifier_value(entry):
     """The score contribution of a modifier, in either storage form."""
-    if isinstance(entry, dict):
-        try:
-            return int(entry.get("value", 0))
-        except (TypeError, ValueError):
-            return 0
-    try:
-        return int(entry)
-    except (TypeError, ValueError):
-        return 0
+    return round(modifier_exact_value(entry))
 
 
 def modifier_decay(entry):
-    """How much this modifier fades toward zero per turn. 0 means never."""
+    """How much this modifier fades toward zero in a month. 0 means never."""
     if isinstance(entry, dict):
         try:
-            return max(0, int(entry.get("decay", 1)))
+            return max(0, int(entry.get("decay", MODIFIER_DECAY)))
         except (TypeError, ValueError):
-            return 1
-    return 1
+            return MODIFIER_DECAY
+    return MODIFIER_DECAY
 
 
-def modifier_turns(entry):
-    """Turns left before it expires outright, or None for no expiry."""
-    if isinstance(entry, dict) and entry.get("turns") is not None:
+def modifier_days(entry):
+    """Days left before it expires outright, or None for no expiry."""
+    if isinstance(entry, dict) and entry.get("days") is not None:
         try:
-            return int(entry["turns"])
+            return int(entry["days"])
         except (TypeError, ValueError):
             return None
     return None
 
 
 def add_temporary_modifier(nation_a, nation_b, mod_name, value, nation_data,
-                           decay=1, turns=None, reason=""):
-    """Adds or updates a temporary relation modifier. General opinions stack.
-
-    decay/turns/reason are keyword arguments with the old behaviour as their
-    defaults, so every existing call site is unchanged.
-    """
+                           decay=MODIFIER_DECAY, days=None, reason=""):
+    """Adds or updates a temporary relation modifier. General opinions stack."""
     if nation_a not in nation_data: return
     mods = nation_data.setdefault(nation_a, {}).setdefault("temp_modifiers", {}).setdefault(nation_b, {})
 
     if mod_name == "general":
-        value = modifier_value(mods.get("general", 0)) + value
+        value = modifier_exact_value(mods.get("general", 0)) + value
 
-    if decay == 1 and turns is None and not reason:
-        # Plain form for a plain modifier, so saves stay readable and old builds
-        # can still make sense of the common case.
+    if decay == MODIFIER_DECAY and days is None and not reason:
+        # Plain form for a plain modifier, so saves stay readable.
         mods[mod_name] = value
     else:
-        mods[mod_name] = {"value": value, "decay": decay, "turns": turns, "reason": reason}
+        mods[mod_name] = {"value": value, "decay": decay, "days": days, "reason": reason}
 
 
 def lerp_color(c1, c2, t):

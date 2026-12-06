@@ -304,9 +304,9 @@ def combat_bubble_records(map_screen):
         return []
 
     # A combat forecast can simulate up to 100 volleys for every visible
-    # clash.  It is presentation data during a planning turn, not animation
+    # clash.  It is presentation data between state changes, not animation
     # work: Map.invalidate_map_presentation_cache() advances this revision at
-    # every local-order, fog, map-layer, snapshot and turn boundary.  Small
+    # every local-order, fog, map-layer, snapshot and hour boundary.  Small
     # isolated render doubles intentionally have no revision and keep the
     # straightforward uncached behaviour those callers expect.
     revision = map_screen._presentation_cache_revision
@@ -362,7 +362,7 @@ def combat_bubble_records(map_screen):
             "color": combat_outlook_color(
                 winner_nation, nation_data, information_available=information_available),
             "potential": not actual_battle,
-            "estimated_turns": combat_estimate["turns"],
+            "estimated_days": combat_estimate["days"],
             "information_available": information_available,
             "unit_ids": battle_unit_ids,
             # In compact mode the ships of a sea battle are hidden under its
@@ -428,11 +428,11 @@ def _draw_combat_bubble_pointer(surface, rect, bubble, record, camera):
                         max(1, round(radius / 8)))
 
 
-def _draw_combat_bubble_turns(surface, rect, bubble, record, zoom):
+def _draw_combat_bubble_days(surface, rect, bubble, record, zoom):
     """Draw the estimated days left at the bubble's visual center."""
-    turns = record.get("estimated_turns")
+    days = record.get("estimated_days")
     label = ("?" if not record.get("information_available", True)
-             else "?" if turns is None else str(max(0, int(turns))))
+             else "?" if days is None else str(max(0, int(days))))
     text = fonts.get("tiny").render(label, True, (255, 255, 255))
 
     # Render the label at the camera scale first. The subsequent fit is only a
@@ -528,7 +528,7 @@ def _draw_combat_bubble(surface, map_screen, record):
                 bubble = _highlight_combat_bubble(bubble)
             _draw_combat_bubble_pointer(surface, rect, bubble, record, map_screen.camera)
             surface.blit(bubble, rect)
-            _draw_combat_bubble_turns(
+            _draw_combat_bubble_days(
                 surface, rect, bubble, record, map_screen.camera.zoom)
 
 
@@ -973,12 +973,12 @@ def _cache_box(key, build):
 
 
 #: The border + colorized symbol art for one (unit type, nation color)
-#: combination, before the per-turn unit count is drawn on top.
+#: combination, before the unit count is drawn on top.
 #: Unlike UNIT_BOXES this key excludes `count` and `size` -- a stack's count
-#: changes almost every turn on an active front, which used to invalidate the
+#: changes almost every hour on an active front, which used to invalidate the
 #: whole box (colorize the symbol, draw the border, fit it to width) even
 #: though none of that actually depends on how many units are in the stack.
-#: This stays a near-permanent cache instead of being rebuilt every turn.
+#: This stays a near-permanent cache instead of being rebuilt every hour.
 _BOX_TEMPLATES = {}
 _BOX_TEMPLATE_CACHE_LIMIT = 500
 

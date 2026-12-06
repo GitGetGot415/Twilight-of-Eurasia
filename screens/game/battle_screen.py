@@ -385,7 +385,7 @@ class Battle_Screen(ModalScreen):
             winning_side = self.battle.sides[winner]
             nation = self.outcome["winner_nation"] or winning_side.nations[0]
             name = queries.get_country_display_name(nation, nation_data)
-            days = self.outcome["turns"]
+            days = self.outcome["days"]
             self.forecast_label = f"{name} favored"
             if days:
                 self.forecast_label += " · ~1 day" if days == 1 else f" · ~{days} days"

@@ -8,14 +8,13 @@ def process_national_research(context):
     world_state = world_for(context)
     session_state = session_for(context)
     template = queries.get_tech_tree(context)
-    days_per_turn = queries.get_days_per_turn(world_state.scenario_settings)
     current_exact_year = queries.get_exact_year(world_state.time_manager)
 
     for country_name, country_data in world_state.nation_data.items():
         queue = country_data.get("research_queue", [])
         if not queue: continue
 
-        normal = queries.get_normal_research_progress(world_state.nation_data, country_name, template, days_per_turn, current_exact_year)
+        normal = queries.get_normal_research_progress(world_state.nation_data, country_name, template, current_exact_year)
 
         # We iterate backwards through the queue so we can safely remove items
         for i in range(len(queue) - 1, -1, -1):

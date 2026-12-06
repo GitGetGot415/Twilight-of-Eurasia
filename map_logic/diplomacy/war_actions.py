@@ -236,11 +236,11 @@ def finalize_neutral(nation_data, a, b):
         # Apply Temporary Post-War Modifier
         queries.add_temporary_modifier(country, other, "recent_war", c.REL_MOD_RECENT_WAR, nation_data)
 
-        # Apply Non-Aggression Pact. A zero-turn setting means there is no
+        # Apply Non-Aggression Pact. A zero-day setting means there is no
         # truce to record at all, rather than a stale zero-valued entry.
         truces = nation_data[country].setdefault("truces", {})
-        if queries.world_truce_turns(nation_data) > 0:
-            truces[other] = queries.world_truce_turns(nation_data)
+        if queries.world_truce_days(nation_data) > 0:
+            truces[other] = queries.world_truce_days(nation_data)
         else:
             truces.pop(other, None)
 

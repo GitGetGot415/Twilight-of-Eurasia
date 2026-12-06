@@ -26,15 +26,15 @@ class Rule:
 # The editor uses the same field names, choices, and bounds as the validator.
 FIELD_LABELS = {
     "technology": "Technology", "level": "Research Level", "points": "Research Points",
-    "provinces": "Provinces", "country": "Country", "building": "Building", "turns": "Construction Turns",
+    "provinces": "Provinces", "country": "Country", "building": "Building", "days": "Construction Days",
     "resource": "Resource", "amount": "Amount",
-    "variable": "Scenario Variable", "value": "Value", "date": "Date", "turn": "Turn", "operator": "Operator",
+    "variable": "Scenario Variable", "value": "Value", "date": "Date", "operator": "Operator",
     "quantity": "Amount", "must_control": "Must Control",
     "operation": "Operation", "request": "Diplomatic Action", "message": "Message",
     "require_leader": "Require Faction Leader", "unit_type": "Unit Type", "source_country": "Current Unit Owner",
 }
-NUMBER_MINIMUMS = {"level": 1, "points": 1, "turns": 1, "amount": 0,
-                   "turn": 0, "quantity": 1}
+NUMBER_MINIMUMS = {"level": 1, "points": 1, "days": 1, "amount": 0,
+                   "quantity": 1}
 DIPLOMATIC_ACTIONS = {
     "JUSTIFY_WARGOAL": "Justify War Goal", "WAR_DECLARATION": "Declare War",
     "WHITE_PEACE": "Offer White Peace", "CREATE_FACTION": "Create Faction",
@@ -201,13 +201,13 @@ def _grant_building(context, country, province, building):
     return ""
 
 
-def _advance_building(context, country, province, building, turns):
+def _advance_building(context, country, province, building, days):
     if building not in queries.get_building_library(context):
         return "Building is unavailable."
     tile = context.world.id_to_province.get(province)
     if tile is None:
         return "Province is unavailable."
-    return production_actions.advance_building(context, country, tile, building, turns)
+    return production_actions.advance_building(context, country, tile, building, days)
 
 
 CONDITIONS = {
@@ -219,8 +219,6 @@ CONDITIONS = {
     "at_peace": Rule("At Peace", ("country",), "Be at peace with {country}", lambda ctx, actor, **args: _war_state(ctx, actor, at_war=False, **args)),
     "scenario_variable": Rule("Scenario Variable", ("variable", "operator", "value"), "{variable} {operator} {value}", _variable_matches),
     "date": Rule("Date", ("operator", "date"), "Date {operator} {date}", _date),
-    "turn": Rule("Turn", ("operator", "turn"), "Turn {operator} {turn}",
-                 lambda world, _, turn, operator: scenario_rules.compare_values(world.time_manager.total_turns, operator, turn)),
     "in_faction": Rule("Is In Faction", (), "Belong to a faction",
                        lambda world, actor: bool(queries.get_country_faction(actor, world.nation_data))),
     "faction_leader": Rule("Is Faction Leader", (), "Lead a faction",
@@ -254,7 +252,7 @@ REWARDS = {
                               allow_any_owner=True),
     "give_province": Rule("Give Territory", ("provinces", "country", "must_control"), "Give {provinces} to {country} ({must_control})", _give_province),
     "queue_building": Rule("Queue Construction", ("provinces", "building"), "Queue {building} in {provinces}", _grant_building),
-    "advance_building": Rule("Advance Construction", ("provinces", "building", "turns"), "Advance {building} in {provinces} by {turns} turns", _advance_building),
+    "advance_building": Rule("Advance Construction", ("provinces", "building", "days"), "Advance {building} in {provinces} by {days} days", _advance_building),
     "add_units": Rule("Add Units", ("provinces", "country", "unit_type", "quantity"),
                       "Add {quantity} × {unit_type} for {country} in {provinces}", _add_units),
     "remove_units": Rule("Remove Units", ("provinces", "source_country", "unit_type", "quantity"),

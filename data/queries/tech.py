@@ -27,11 +27,6 @@ def apply_time_appropriate_research_to_map(context, year):
     return time_app_res
 
 
-def get_total_turns(time_manager):
-    """Calculates the total number of turns elapsed since the start of the scenario."""
-    return time_manager.total_turns
-
-
 def get_tech_display_name(tech_key, *, context=None):
     """Keep research labels independent of stable save/protocol IDs."""
     return queries.get_tech_tree(context).get(tech_key, {}).get("display_name", tech_key.replace("_", " ").title())
@@ -361,14 +356,14 @@ def get_research_multiplier(current_exact_year, target_year):
     return 1.0
 
 
-def get_unmodified_research_points(days_per_turn):
-    """Standard research points per slot."""
-    return c.BASE_RESEARCH_POINTS_PER_DAY * days_per_turn
+def get_unmodified_research_points():
+    """Standard research points per slot per day."""
+    return c.BASE_RESEARCH_POINTS_PER_DAY
 
 
-def get_base_research_points(nation_data, country_id, days_per_turn):
-    """Normal points per slot before project-specific modifiers."""
-    return get_unmodified_research_points(days_per_turn)
+def get_base_research_points(nation_data, country_id):
+    """Normal points per slot per day before project-specific modifiers."""
+    return get_unmodified_research_points()
 
 
 def get_project_research_rate(base_points, nation_data, country_id, tech_name, level):
@@ -376,11 +371,11 @@ def get_project_research_rate(base_points, nation_data, country_id, tech_name, l
     return base_points * (1.0 + queries.get_faction_research_bonus(country_id, tech_name, level, nation_data))
 
 
-def get_normal_research_progress(nation_data, country_id, tech_tree, days_per_turn, current_year):
-    """Calculate each queued project's regular progress for the turn."""
+def get_normal_research_progress(nation_data, country_id, tech_tree, current_year):
+    """Calculate each queued project's regular progress for the day."""
     country = nation_data[country_id]
     levels = country.get("research", {})
-    base_points = get_base_research_points(nation_data, country_id, days_per_turn)
+    base_points = get_base_research_points(nation_data, country_id)
     research_year = get_research_year(nation_data, country_id, current_year)
     progress = {}
     for project in country.get("research_queue", []):

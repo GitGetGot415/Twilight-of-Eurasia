@@ -17,7 +17,7 @@ def process_dead_nations(context):
     # A government in exile survives only while another member still has land
     # from which it could restore the defeated country. Do this before deriving
     # political activity so an exhausted faction's units and wars are cleaned
-    # in this same turn.
+    # on this same day.
     from map_logic.diplomacy.faction_actions import disband_exhausted_factions
     disband_exhausted_factions(world_state.map_data, world_state.nation_data)
 
@@ -69,7 +69,7 @@ def process_unit_maintenance_orders(context, order_types=None):
                 continue
 
             order_type = order.get("type")
-            if order_type not in allowed_types or "turns_left" not in order:
+            if order_type not in allowed_types or "days_left" not in order:
                 units_to_keep.append(unit)
                 continue
 
@@ -80,9 +80,9 @@ def process_unit_maintenance_orders(context, order_types=None):
                 continue
 
             # 2. Timer decrement
-            order["turns_left"] -= 1
+            order["days_left"] -= 1
 
-            if order["turns_left"] <= 0:
+            if order["days_left"] <= 0:
                 # 3. Completion execution
                 country = world_state.nation_data.get(unit.get("owner"), {})
                 if order_type == "DISBAND":

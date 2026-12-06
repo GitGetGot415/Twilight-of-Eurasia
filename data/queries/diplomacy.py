@@ -91,6 +91,6 @@ def has_active_truce(nation_a, nation_b, nation_data):
 
 
 def get_active_truces(nation, nation_data):
-    """Nations this one currently holds a truce with, mapped to turns remaining."""
+    """Nations this one currently holds a truce with, mapped to days remaining."""
     truces = nation_data.get(nation, {}).get("truces", {})
-    return {other: turns for other, turns in truces.items() if turns > 0}
+    return {other: days for other, days in truces.items() if days > 0}

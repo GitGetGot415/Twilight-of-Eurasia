@@ -21,7 +21,7 @@ from data.platform import LoadingSteps, run_background
 
 # Core Game State & Global UI Elements
 from ui.navigation.screen import Screen, dispatch_global_keys
-from map_logic.system32 import turn_manager
+from map_logic.system32 import clock
 from screens.game import map_buttons, map_input
 # Game Logic & Rendering Submodules
 from ui.bars import resource_hud
@@ -123,8 +123,8 @@ class Map(StateAccess, Screen):
             self.econ_cache = queries.get_economy_projections(self.session.player_country, self.world.map_data, self.world.nation_data, context=self)
             self._resource_hud_economy_key = key
 
-    def __init__(self, load_path, is_scenario=False, history_turn=None):
-        for _ in self._initialize_steps(load_path, is_scenario, history_turn):
+    def __init__(self, load_path, is_scenario=False):
+        for _ in self._initialize_steps(load_path, is_scenario):
             pass
 
     @classmethod
@@ -145,12 +145,11 @@ class Map(StateAccess, Screen):
         yield from self._initialize_steps(**settings)
         return self
 
-    def _initialize_steps(self, load_path, is_scenario=False, history_turn=None):
+    def _initialize_steps(self, load_path, is_scenario=False):
         yield "Preparing Map..."
         super().__init__()
         self.presentation_enabled = True
 
-        self.history_turn = history_turn
         self._init_session_state()
         self._init_view_mode(load_path, is_scenario)
 
@@ -217,7 +216,7 @@ class Map(StateAccess, Screen):
         self.session.is_refreshing = False
         self.session.is_saving = False
         self.session.progress["save"].completed = 0
-        self.session.progress["save"].total = 5
+        self.session.progress["save"].total = 4
         self.session.thread_error = None
 
         # --- REAL-TIME CLOCK ---
@@ -243,9 +242,9 @@ class Map(StateAccess, Screen):
         self.session.progress["responsive_tasks"].completed = 0
         self.diplomatic_popups = []
 
-        # Per-turn AI map snapshot (map_logic/ai/ai_world.py). Only ever set
+        # The day's AI map snapshot (map_logic/ai/ai_world.py). Only ever set
         # while the AI passes of a day are running; None the rest of the
-        # time, which is what stops anything reading last turn's answers.
+        # time, which is what stops anything reading yesterday's answers.
         self.ai_world = None
 
         # Initialize variables previously hidden by getattr
@@ -570,7 +569,7 @@ class Map(StateAccess, Screen):
         self.session.is_saving = True
         self.session.loading_status_text = "Saving Game..."
         self.session.progress["save"].completed = 0
-        self.session.progress["save"].total = 5
+        self.session.progress["save"].total = 4
 
         # Force the loading screen to appear before run_background starts its thread.
         self.draw(pygame.display.get_surface())
@@ -594,7 +593,7 @@ class Map(StateAccess, Screen):
 
         Rendering remains free to position cached pixels as the camera moves,
         but it must not derive combat forecasts or rescale an unchanged map
-        layer during a planning turn.  State-changing UI actions and visual
+        layer while nothing changed.  State-changing UI actions and visual
         layer refreshes converge here so their caches cannot drift apart.
         """
         self._economy_revision += 1
@@ -619,7 +618,7 @@ class Map(StateAccess, Screen):
         self._province_sidebar = None
         self._front_lines_cache = None
         army_panel.prepare(self)
-        # Refresh the inspector with the new turn and fog state.
+        # Refresh the inspector with the new unit and fog state.
         if dock.selection_province(self):
             self.refresh_ui()
         # Classification belongs to this state boundary, not the frame loop.
@@ -639,7 +638,7 @@ class Map(StateAccess, Screen):
         """Rebuilds layer images after the caller invalidated presentation once.
 
         For a sequence of one-layer steps that yield frames between them, such
-        as the turn-end refresh: invalidate_map_presentation_cache re-derives
+        as the day-end refresh: invalidate_map_presentation_cache re-derives
         armies and the selected roster from game state, so running it
         once before the first step gives what running it before every step
         gave. Each step still drops the scaled pixels a frame may have cached
@@ -1024,11 +1023,11 @@ class Map(StateAccess, Screen):
         map_input.open_orders_keybind(self)
 
     def handle_pause_key(self):
-        turn_manager.toggle_pause(self)
+        clock.toggle_pause(self)
         map_buttons.update_button_states(self)
 
     def handle_speed_key(self, step):
-        turn_manager.change_speed(self, step)
+        clock.change_speed(self, step)
         map_buttons.update_button_states(self)
 
     def handle_economy_key(self):
@@ -1136,7 +1135,7 @@ class Map(StateAccess, Screen):
         if self._unit_selection_player != self.session.player_country:
             self.clear_map_unit_selection()
             self._unit_selection_player = self.session.player_country
-        turn_manager.update_clock(self)
+        clock.update_clock(self)
         super().update()
         self.camera.update(self, c.SCREEN_HEIGHT)
 

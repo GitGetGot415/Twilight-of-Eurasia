@@ -59,7 +59,7 @@ _VALIDATED_METADATA_LIMIT = 20_000
 def get_unit_metadata(unit_name, unit_library=None, *, context=None):
     """Read active identity metadata. Infer names only for older content.
 
-    Each metadata object is validated once. This function has very many callers per turn.
+    Each metadata object is validated once. This function has very many callers per day.
     """
     library = queries.get_unit_library(context) if unit_library is None else unit_library
     stats = library.get(unit_name, {})

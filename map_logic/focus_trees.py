@@ -91,9 +91,9 @@ def undo_selection(world, country_id):
             world.nation_data[country_id].pop("focus_progress")
 
 
-def queue_ai_focuses(context):
+def queue_ai_focuses(context, countries):
     world = context.world
-    for country_id in queries.get_active_ai_nations(context, randomize=False):
+    for country_id in sorted(countries):
         tree = tree_for(world, country_id)
         progress = progress_for(world, country_id)
         available = [node_id for node_id in tree
@@ -104,7 +104,7 @@ def queue_ai_focuses(context):
 
 
 def start_queued(context):
-    """Start legal choices using the date and turn on which they were queued."""
+    """Start the focuses chosen since yesterday that are still legal."""
     world = context.world
     for country_id in sorted(queries.get_living_nations(world.map_data)):
         progress = progress_for(world, country_id)
@@ -122,12 +122,12 @@ def start_queued(context):
                 context.show_feedback(f"{node['name']}: {error}")
             continue
         progress["active"] = queued
-        progress["turns_remaining"] = node["turns"]
+        progress["days_remaining"] = node["days"]
         _award_rewards(context, country_id, node, queued, progress, starting=True)
 
 
 def tick(context):
-    """Advance one resolved turn and award each completed focus once."""
+    """Advance one day and award each completed focus once."""
     world = context.world
     for country_id in sorted(queries.get_living_nations(world.map_data)):
         progress = progress_for(world, country_id)
@@ -137,16 +137,16 @@ def tick(context):
         tree = tree_for(world, country_id)
         if active not in tree:
             progress.pop("active")
-            progress.pop("turns_remaining", None)
+            progress.pop("days_remaining", None)
             if "skipped_rewards" in progress:
                 progress["skipped_rewards"].pop(active, None)
             continue
-        progress["turns_remaining"] -= 1
-        if progress["turns_remaining"] > 0:
+        progress["days_remaining"] -= 1
+        if progress["days_remaining"] > 0:
             continue
         progress["completed"] = [*progress.get("completed", []), active]
         progress.pop("active")
-        progress.pop("turns_remaining")
+        progress.pop("days_remaining")
         _award_rewards(context, country_id, tree[active], active, progress)
 
 
@@ -169,7 +169,7 @@ def validate_tree(tree):
         if (not isinstance(node_id, str) or not node_id.strip() or not isinstance(node, dict)
                 or not isinstance(node.get("name"), str) or not node["name"].strip()
                 or not isinstance(node.get("description", ""), str)
-                or type(node.get("turns")) is not int or node["turns"] < 1
+                or type(node.get("days")) is not int or node["days"] < 1
                 or type(node.get("priority", 0)) is not int):
             raise ValueError("Each focus needs an ID, name, and positive duration.")
         position = node.get("position", [0, 0])
@@ -263,8 +263,8 @@ def restore_trees(world, save_data):
         if (not isinstance(completed, list) or any(not isinstance(node_id, str) for node_id in completed)
                 or len(set(completed)) != len(completed)
                 or any(field in progress and not isinstance(progress[field], str) for field in ("active", "queued"))
-                or ("active" in progress and (type(progress.get("turns_remaining")) is not int
-                                              or progress["turns_remaining"] < 1 or active in completed))):
+                or ("active" in progress and (type(progress.get("days_remaining")) is not int
+                                              or progress["days_remaining"] < 1 or active in completed))):
             raise ValueError(f"{country_id}: Invalid focus progress.")
         skipped = progress.get("skipped_rewards", {})
         if (not isinstance(skipped, dict) or any((node_id not in completed and node_id != active) or not isinstance(notes, list)

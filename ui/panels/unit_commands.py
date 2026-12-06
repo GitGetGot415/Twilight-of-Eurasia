@@ -288,7 +288,7 @@ class UnitCommandControls:
     def upgrade_unit(self, index, target_type, province=None):
         name = queries.get_unit_display_name(target_type, self.unit_library)
         self._apply_maintenance(index, province, {"type": "UPGRADE", "target_type": target_type},
-                                lambda order: f"Upgrade to {name} ordered ({self._completion_label(order['turns_left'])}).")
+                                lambda order: f"Upgrade to {name} ordered ({self._completion_label(order['days_left'])}).")
 
     def _apply_maintenance(self, index, province, order, feedback):
         province = province or self.target_province
@@ -314,7 +314,7 @@ class UnitCommandControls:
             unit = units[index]
             if self._command_blocked(unit):
                 return
-            unit_actions.apply_action(self.map_screen, unit["owner"], province, unit, {"type": "DISBAND", "turns_left": 1})
+            unit_actions.apply_action(self.map_screen, unit["owner"], province, unit, {"type": "DISBAND", "days_left": 1})
             self._mark_draft_changed()
             self.map_screen.show_feedback(
                 f"Disbanding {queries.get_unit_display_name(unit.get('type'), self.unit_library)} ({self._completion_label(1)})")
@@ -507,7 +507,7 @@ class UnitCommandControls:
             return f"Move: {len(path)} {step_word} to P{path[-1]}"
 
         order_type = order.get("type", "")
-        days = order.get("turns_left")
+        days = order.get("days_left")
         day_suffix = f" | {days}d" if days is not None else ""
         if order_type == "UPGRADE":
             return f"Upgrade to {queries.get_unit_display_name(order.get('target_type', '?'))}{day_suffix}"
@@ -610,7 +610,7 @@ class UnitCommandControls:
         map_ref = self.map_screen
         # Lightweight UI test maps can omit the map's cache revision and selection IDs.
         return (map_ref._presentation_cache_revision,
-                map_ref.session.player_country, map_ref.world.time_manager.total_turns,
+                map_ref.session.player_country,
                 map_ref.unit_view_filter, frozenset(map_ref.selected_unit_ids))
 
     def update(self):

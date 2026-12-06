@@ -2,7 +2,6 @@
     "scenario_settings.json": {
         "fog_of_war": true,
         "casus_belli_required": true,
-        "days_per_turn": "Default",
         "ai_disabled": false,
         "force_time_appropriate_research": false,
         "unit_disabled": [],
@@ -15,8 +14,8 @@
         "battle_royale": false,
         "bounce_tiebreaker": false,
         "disable_cores": false,
-        "truce_turns": 12,
-        "turns_to_wait_before_war": 12,
+        "truce_days": 180,
+        "days_to_wait_before_war": 180,
         "ai_war_declaration_chance": 0.5,
         "defense_at_zero_health": 0.0
     },
@@ -94,7 +93,6 @@
         "track": ""
     },
     "game_setup": {
-        "use_scripted_events": true,
-        "base_days_per_turn": 15
+        "use_scripted_events": true
     }
 }

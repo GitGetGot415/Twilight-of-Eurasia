@@ -98,7 +98,7 @@ class PoliticsScreen(DockedPanelScreen):
         progress = focus_trees.progress_for(world, self.country_id)
         active, queued = tree.get(progress.get("active")), tree.get(progress.get("queued"))
         if active:
-            remaining = progress.get("turns_remaining", 0)
+            remaining = progress.get("days_remaining", 0)
             text = f"{active['name']}\n{remaining} day{'s' if remaining != 1 else ''} left"
         elif queued:
             text = f"{queued['name']}\nSelected"

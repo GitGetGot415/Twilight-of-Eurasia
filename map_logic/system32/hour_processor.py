@@ -176,7 +176,7 @@ def process_movement(context):
     """Walk every unit an hour along its route, and move in those that arrive.
     True when any unit arrived."""
     world_state = world_for(context)
-    moved = context.session._units_with_move_order_this_turn
+    moved = context.session._units_with_move_order_today
     arriving = []
     for unit, province in _orders(context, _occupied(world_state)):
         moved.add(id(unit))

@@ -604,7 +604,7 @@ def _visible(map_screen, orders_screen=None):
     """Return whether the army bar may occupy the current map workspace."""
     if orders_screen is not None and getattr(orders_screen, "battle_screen", None) is not None:
         return False
-    # The turn loading screen covers the map, so the bar has nothing to act on.
+    # The loading screen covers the map, so the bar has nothing to act on.
     if map_screen.session.ai_is_thinking or map_screen.session.is_refreshing:
         return False
     return (not map_screen.session.selection_mode

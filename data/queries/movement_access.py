@@ -57,13 +57,13 @@ def can_land_units_enter(moving_nation, target_province, nation_data):
     if is_water_province(target_province): return False
 
     target_owner = target_province.get("owner", "Unclaimed")
-    turn_start_owner = target_province.get("_turn_start_owner", target_owner)
+    hour_start_owner = target_province.get("_hour_start_owner", target_owner)
 
-    # If the tile was captured THIS TURN, we evaluate entry based on the original owner
-    # to prevent movement execution order from blocking units moving on the exact same turn.
+    # If the tile was captured THIS HOUR, we evaluate entry based on the original owner
+    # to prevent movement execution order from blocking units moving in the exact same hour.
     if current_owner := target_owner:
-        if turn_start_owner != current_owner:
-            target_owner = turn_start_owner
+        if hour_start_owner != current_owner:
+            target_owner = hour_start_owner
 
     if target_owner in c.OWNERLESS_OWNERS: return True
     if are_at_war(moving_nation, target_owner, nation_data): return True

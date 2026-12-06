@@ -28,6 +28,7 @@ from data.state_access import session_for, world_for
 from map_logic.ai import ai_diplomacy, scripted_events
 from map_logic.diplomacy import faction_actions, global_rules, guarantees, peace, puppet_actions, war_actions
 from map_logic.diplomacy.diplomacy_events import notify
+from map_logic.system32.time_handler import DAYS_PER_MONTH
 
 #: Days it takes to justify a war goal.
 JUSTIFY_DAYS = 30
@@ -505,13 +506,15 @@ def respond(context, country, request, accept):
 
 
 def tick_day(context):
-    """A day of justification for every war goal still being justified. A war
-    goal against a country no longer there, already an enemy, or now an ally
-    is dropped."""
+    """A day of justification for every war goal still being justified, a day
+    off every truce and opinion modifier, and a day onto every war's length. A
+    war goal against a country no longer there, already an enemy, or now an
+    ally is dropped."""
     world = world_for(context)
     for country, record in world.nation_data.items():
         if not isinstance(record, dict):
             continue
+        _tick_relations(record)
         wargoals = record.get("wargoals")
         if wargoals:
             for target in list(wargoals):
@@ -525,42 +528,37 @@ def tick_day(context):
                                f"Our war goal against {_name(world, target)} is justified.")
 
 
-def tick_turn(context):
-    """A turn off every truce and opinion modifier, and a turn onto every war's length."""
-    world = world_for(context)
-    for record in world.nation_data.values():
-        if not isinstance(record, dict):
-            continue
-        for mods in record.get("temp_modifiers", {}).values():
-            for name in list(mods):
-                entry = mods[name]
-                value = queries.modifier_value(entry)
-                decay = queries.modifier_decay(entry)
-                turns = queries.modifier_turns(entry)
-                # Fade toward zero by `decay` a turn. A decay of 0 is a grudge
-                # that does not soften on its own: it ends when its `turns` run
-                # out, or never.
-                value = max(0, value - decay) if value > 0 else min(0, value + decay)
-                if turns is not None:
-                    turns -= 1
-                if value == 0 or (turns is not None and turns <= 0):
-                    del mods[name]
-                elif isinstance(entry, dict):
-                    entry["value"] = value
-                    entry["turns"] = turns
-                else:
-                    mods[name] = value
+def _tick_relations(record):
+    for mods in record.get("temp_modifiers", {}).values():
+        for name in list(mods):
+            entry = mods[name]
+            value = queries.modifier_exact_value(entry)
+            decay = queries.modifier_decay(entry) / DAYS_PER_MONTH
+            days = queries.modifier_days(entry)
+            # Fade toward zero by `decay` a month. A decay of 0 is a grudge
+            # that does not soften on its own: it ends when its `days` run
+            # out, or never.
+            value = max(0, value - decay) if value > 0 else min(0, value + decay)
+            if days is not None:
+                days -= 1
+            if value == 0 or (days is not None and days <= 0):
+                del mods[name]
+            elif isinstance(entry, dict):
+                entry["value"] = value
+                entry["days"] = days
+            else:
+                mods[name] = value
 
-        truces = record.get("truces", {})
-        for other in list(truces):
-            truces[other] -= 1
-            if truces[other] <= 0:
-                del truces[other]
+    truces = record.get("truces", {})
+    for other in list(truces):
+        truces[other] -= 1
+        if truces[other] <= 0:
+            del truces[other]
 
-        enemies = record.get("at_war_with", [])
-        durations = record.setdefault("war_durations", {})
-        for enemy in enemies:
-            durations[enemy] = durations.get(enemy, 0) + 1
-        for enemy in list(durations):
-            if enemy not in enemies:
-                del durations[enemy]
+    enemies = record.get("at_war_with", [])
+    durations = record.setdefault("war_durations", {})
+    for enemy in enemies:
+        durations[enemy] = durations.get(enemy, 0) + 1
+    for enemy in list(durations):
+        if enemy not in enemies:
+            del durations[enemy]

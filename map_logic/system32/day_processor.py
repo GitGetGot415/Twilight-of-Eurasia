@@ -1,8 +1,9 @@
 from data.state_access import world_for, session_for
 import asyncio
-from map_logic.diplomacy import actions, guarantees, peace, puppet_actions, war_actions
+from map_logic.diplomacy import actions, guarantees, peace, war_actions
 from map_logic.ai import (ai_armies, ai_research, ai_construction, ai_diplomacy,
                           scripted_events, ai_world)
+from map_logic.ai.ai_tuning import AI_PLAN_INTERVAL_DAYS
 from map_logic.system32 import (
     combat_processor,
     movement_processor,
@@ -14,8 +15,6 @@ from map_logic.system32 import (
 from map_logic import focus_trees
 import data.constants as c
 from data import queries
-
-from map_logic.diplomacy import faction_records
 
 
 def _reset_ai_progress(session_state, ai_total):
@@ -37,8 +36,8 @@ def run_hour(context):
     for province in world_state.owner_changes:
         owner = province.get("owner", "Unclaimed")
         # A province taken twice is listed twice; the first one syncs it.
-        if owner != province["_turn_start_owner"]:
-            province["_turn_start_owner"] = owner
+        if owner != province["_hour_start_owner"]:
+            province["_hour_start_owner"] = owner
             changed.append(province)
     world_state.owner_changes.clear()
     world_state.time_manager.hour += 1
@@ -58,7 +57,7 @@ def _resolve_hour(context):
     # Capture rules judge a province by its owner when the hour began. Only
     # the provinces that changed hands since the last hour can be out of date.
     for prov in world_state.owner_changes:
-        prov["_turn_start_owner"] = prov.get("owner", "Unclaimed")
+        prov["_hour_start_owner"] = prov.get("owner", "Unclaimed")
     world_state.owner_changes.clear()
     changes = world_state.front_owner_changes = {}
     try:
@@ -71,74 +70,73 @@ def _resolve_hour(context):
 async def run_day(context):
     """Run the last hour of a day and the next day's start.
 
-    The hour's battles and movement run first. Then the AI gives unit orders:
-    every AI nation on a day that starts a turn (every days_per_turn days),
-    only those at war otherwise. On a turn's first day the rest of the old turn
-    runs as well: the AI's diplomacy, research, focus and construction choices,
-    scripted events, diplomacy, production queues, the economy,
-    research and focuses. Their rates and timers all count turns. War goals
-    are justified, beaten countries capitulate, and manpower, construction,
-    production, deployments and reinforcement run, day by day.
+    The hour's battles and movement run first. Then the AI decides: each AI
+    nation plans every AI_PLAN_INTERVAL_DAYS days, on its own day of that
+    cycle (its diplomacy, research, focus, economy and unit orders), and the
+    nations at war give their units orders every day. Scripted events,
+    diplomacy, war goals, research, focuses, capitulation, manpower,
+    construction, production, deployments and reinforcement run every day.
 
     Runs on its own thread through run_background (data/platform.py). The
     `await asyncio.sleep(0)` calls between phases are harmless there.
     """
-    world_state = world_for(context)
     _resolve_hour(context)
-    new_turn = world_state.time_manager.next_day_starts_turn(
-        queries.get_days_per_turn(world_state.scenario_settings))
-    await _prepare_day(context, new_turn)
-    await _resolve_day(context, new_turn)
+    await _prepare_day(context)
+    await _resolve_day(context)
 
 
-def _day_ai_nations(context, new_turn):
-    """Every AI nation plans its units when a turn starts. Between turns only
-    the nations at war replan; the rest keep following their orders."""
-    nations = queries.get_active_ai_nations(context)
-    if new_turn:
-        return nations
-    nation_data = world_for(context).nation_data
-    return [name for name in nations if queries.get_enemies(name, nation_data)]
+def _planners(world_state, nations):
+    """The AI nations that plan today. A nation's place in nation_data gives
+    its day of the AI_PLAN_INTERVAL_DAYS cycle, so the planning is spread
+    evenly over the days instead of falling on one."""
+    today = world_state.time_manager.day_number() % AI_PLAN_INTERVAL_DAYS
+    places = {name: index for index, name in enumerate(world_state.nation_data)}
+    return [name for name in nations if places[name] % AI_PLAN_INTERVAL_DAYS == today]
 
 
-async def _prepare_day(context, new_turn):
-    """Phase 1: the AI's decisions, then scripted events and the turn's diplomacy on a new turn."""
+async def _prepare_day(context):
+    """Phase 1: the AI's decisions, then scripted events and diplomacy upkeep."""
     world_state = world_for(context)
     session_state = session_for(context)
     print("\n" + "="*40)
     print("--- [PHASE 1] AI PREPARATION START ---")
 
-    # --- NEW: Check if AI is turned off ---
     ai_disabled = queries.get_scenario_flag("ai_disabled", c.DEFAULT_AI_DISABLED, world_state.scenario_settings)
-    ai_nations = [] if ai_disabled else _day_ai_nations(context, new_turn)
+    nations = [] if ai_disabled else queries.get_active_ai_nations(context)
+    planners = _planners(world_state, nations)
+    # Planners give all their units orders; the other nations at war replan
+    # theirs every day, and the rest keep following their orders.
+    planning = set(planners)
+    unit_nations = [name for name in nations
+                    if name in planning or queries.get_enemies(name, world_state.nation_data)]
 
-    if ai_nations:
+    if unit_nations:
         # One sweep of the map answers the border/strength/relation questions
         # every AI pass below would otherwise re-derive per nation, per target.
-        # It is torn down in the finally so nothing can read a stale one next turn.
+        # It is torn down in the finally so nothing can read a stale one tomorrow.
         context.ai_world = ai_world.build(context)
 
         try:
-            if new_turn:
+            if planners:
                 print("[SYSTEM] Running AI Diplomacy...")
-                ai_diplomacy.process_turn(context)
+                ai_diplomacy.process_planners(context, planners)
                 await asyncio.sleep(0)
 
                 session_state.loading_status_text = "Running AI Research..."
                 print("[SYSTEM] Running AI Research...")
-                ai_research.process_ai_research(context)
-                focus_trees.queue_ai_focuses(context)
+                ai_research.process_ai_research(context, countries=planners)
+                focus_trees.queue_ai_focuses(context, planners)
                 await asyncio.sleep(0)
 
                 session_state.loading_status_text = "Running AI Economy & Construction..."
                 print("[SYSTEM] Running AI Economy & Construction...")
-                ai_construction.process_ai_economy_decisions(context)
+                ai_construction.process_ai_economy_decisions(context, countries=planners)
                 await asyncio.sleep(0)
 
             session_state.loading_status_text = "Generating AI Movement Orders..."
             print("[SYSTEM] Generating AI Movement Orders...")
 
-            ai_armies.process_ai_unit_orders(context, countries=ai_nations)
+            ai_armies.process_ai_unit_orders(context, countries=unit_nations)
             await asyncio.sleep(0)
         finally:
 
@@ -151,20 +149,13 @@ async def _prepare_day(context, new_turn):
 
         _reset_ai_progress(session_state, 0)
 
-    if not new_turn:
-        print("--- [PHASE 1] COMPLETE ---")
-        return
-
     # --- Process Scripted Events ---
-    # Moved here so AI can't immediately issue orders to units spawned by events this turn
+    # After the AI, so it can't immediately issue orders to units spawned by events today
     session_state.loading_status_text = "Running Scripted Events..."
     print("[SYSTEM] Running Scripted Events...")
     scripted_events.process_scripted_events(context)
     await asyncio.sleep(0)
 
-    session_state.loading_status_text = "Processing Diplomacy..."
-    print("[SYSTEM] Processing Diplomacy...")
-    actions.tick_turn(context)
     # Editor changes and scripted events can write wars and guarantees directly.
     guarantees.reconcile(world_state.nation_data)
     war_actions.reconcile_military_access(world_state.nation_data)
@@ -172,70 +163,28 @@ async def _prepare_day(context, new_turn):
 
     print("--- [PHASE 1] COMPLETE ---")
 
-def snapshot_history(context):
-    world_state = world_for(context)
-    turn_idx = str(world_state.time_manager.total_turns)
 
-    # History is JSON data, so recursively copy its lists and dictionaries.
-    # A shallow copy is not sufficient: province units are dictionaries,
-    # and nation data can contain lists of dictionaries (for example queued
-    # deals).  Sharing either with live state lets later turn processing rewrite
-    # an older history entry.
-    def copy_history_value(value):
-        if isinstance(value, dict):
-            return {key: copy_history_value(item) for key, item in value.items()}
-        if isinstance(value, list):
-            return [copy_history_value(item) for item in value]
-        if isinstance(value, tuple):
-            return tuple(copy_history_value(item) for item in value)
-        return value
-
-    nation_snap = copy_history_value(faction_records.saved_country_projection(world_state.nation_data))
-
-    snapshot = {
-        "date_str": world_state.time_manager.get_date_string(),
-        "day": world_state.time_manager.day,
-        "month": world_state.time_manager.month_index,
-        "year": world_state.time_manager.year,
-        "nation_data": nation_snap,
-        "script_variables": copy_history_value(world_state.script_variables),
-        "factions": copy_history_value(world_state.factions) if hasattr(world_state, "factions")
-                    else faction_records.canonical_records(world_state.nation_data),
-        "provinces": {}
-    }
-    
-    # Use the shared save serializer so history and normal saves agree on the
-    # province schema.
-    for key, data in world_state.raw_json_data.items():
-        saved_province = queries.build_saved_province_data(data)
-        snapshot["provinces"][key] = copy_history_value(saved_province)
-    world_state.history[turn_idx] = snapshot
-
-async def _resolve_day(context, new_turn):
-    """Phase 2: the date, maintenance, the day's economy, and
-    on a new turn research (no map refreshes). Movement and
-    battles run hourly (run_hour).
+async def _resolve_day(context):
+    """Phase 2: the date, maintenance, the day's economy, research and
+    focuses (no map refreshes). Movement and battles run hourly (run_hour).
 
     Yields with `await asyncio.sleep(0)` between the major sub-phases -- see
     run_day's docstring for why.
     """
     world_state = world_for(context)
-    print("\n--- [PHASE 2] TURN RESOLUTION START ---")
-    
+    print("\n--- [PHASE 2] DAY RESOLUTION START ---")
+
     # Snapshot original owners for capture logic
     for prov in world_state.map_data.values():
-        prov["_turn_start_owner"] = prov.get("owner", "Unclaimed")
-        
+        prov["_hour_start_owner"] = prov.get("owner", "Unclaimed")
+
     # Ghost War Cleanup
     active_nations = queries.get_politically_active_nations(
         world_state.map_data, world_state.nation_data)
     queries.cleanup_ghost_wars(world_state.nation_data, active_nations)
 
-    if new_turn:
-        focus_trees.start_queued(context)
+    focus_trees.start_queued(context)
     world_state.time_manager.next_day()
-    if new_turn:
-        world_state.time_manager.total_turns += 1
 
     print("[SYSTEM] Executing Unit Orders & Combat...")
     movement_processor.process_unit_maintenance_orders(context)
@@ -252,17 +201,17 @@ async def _resolve_day(context, new_turn):
     movement_processor.process_stranded_units(context)
 
     # ...and re-embark anything left standing in the sea, which is the other way
-    # a unit ends the turn somewhere it could never legally have moved to.
+    # a unit ends the day somewhere it could never legally have moved to.
     movement_processor.process_beached_units(context)
 
-    # Re-sync the turn-start snapshot to the now-settled owner. It must stay stale
+    # Re-sync the owner snapshot to the now-settled owner. It must stay stale
     # (pre-capture) through combat/stranding above so order-of-execution doesn't
     # give an advantage, but leaving it stale afterward makes can_land_units_enter
-    # evaluate entry against a province's owner from before it was captured for the
-    # entire following order phase -- e.g. blocking a legal war-time move into a
+    # evaluate entry against a province's owner from before it was captured for
+    # the following hours -- e.g. blocking a legal war-time move into a
     # newly-conquered province because the pre-conquest owner isn't an enemy.
     for prov in world_state.map_data.values():
-        prov["_turn_start_owner"] = prov.get("owner", "Unclaimed")
+        prov["_hour_start_owner"] = prov.get("owner", "Unclaimed")
     world_state.owner_changes.clear()
 
     # Kill orphaned units and ghost wars
@@ -271,7 +220,7 @@ async def _resolve_day(context, new_turn):
     peace.check_capitulations(context)
     # Disbands, combat losses, captures, and nation death can all change the
     # set of live units.  Armies are organizational metadata, so prune their
-    # membership only after authoritative turn resolution has settled.
+    # membership only after the day's resolution has settled.
     queries.normalize_armies(world_state.nation_data, world_state.map_data)
     # Each day idle army members walk back to their target area, and armies
     # with a front take their places along it and go on with their offensives.
@@ -281,19 +230,8 @@ async def _resolve_day(context, new_turn):
     fronts.order_all_armies(context)
     await asyncio.sleep(0)
 
-    if not new_turn:
-        print("--- [PHASE 2] COMPLETE ---")
-        return
-
     research_processor.process_national_research(context)
     focus_trees.tick(context)
-    await asyncio.sleep(0)
 
-    if c.RECORD_HISTORY:
-        print("[SYSTEM] Saving Turn History Snapshot...")
-        snapshot_history(context)
-    else:
-        print("[SYSTEM] History Recording Disabled. Skipping Snapshot...")
-    
     print("--- [PHASE 2] COMPLETE ---")
     print("="*40 + "\n")

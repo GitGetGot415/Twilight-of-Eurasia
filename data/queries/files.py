@@ -14,7 +14,7 @@ from data import queries
 
 
 def read_saved_content_summary(directory):
-    """Read browser details without loading map geometry, images, or history."""
+    """Read browser details without loading map geometry or images."""
     result = {"details": [], "error": "", "date_label": "", "author": "", "description": ""}
     if not os.path.isfile(os.path.join(directory, "map_data.json")):
         result["error"] = "map_data.json is missing. Import a complete map or save."

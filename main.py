@@ -595,7 +595,7 @@ class Controller:
 
 async def _run_game():
     # The real-time clock runs each day on a background thread
-    # (map_logic/system32/turn_manager.py). Handing the interpreter lock over
+    # (map_logic/system32/clock.py). Handing the interpreter lock over
     # more often than the default 5 ms keeps the map drawing smoothly meanwhile,
     # at some cost to how fast the day finishes.
     sys.setswitchinterval(0.0005)

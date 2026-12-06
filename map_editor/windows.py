@@ -33,12 +33,11 @@ CONDITION_FIELDS = {
     "countries": (["=="], "Countries, comma separated"),
     "country_or_self": (["=="], "Country, or blank for this country"),
     "count": (scripted_events.NUMERIC_OPS, "Number"),
-    "random": (scripted_events.TURN_OPS, "0.00 - 1.00"),
+    "random": (scripted_events.RANDOM_OPS, "0.00 - 1.00"),
     "received_action": (list(RECEIVED_ACTIONS), "Sending country"),
     "none": (["=="], ""),
     "compare_countries": (["==", "!="], "Countries, comma separated"),
     "compare_tiles": (["==", "!="], "Province IDs, comma separated"),
-    "turn": (scripted_events.TURN_OPS, "Turn number"),
 }
 VARIABLE_TYPES = ("int", "double", "string")
 NUMBER_FIELDS = scenario_options.NUMBER_MINIMUMS
@@ -430,10 +429,10 @@ class FocusTreeWindow(Window):
         form.columnconfigure(1, weight=1)
         panes.add(form, weight=0)
         self.name = ttk.Entry(form)
-        self.turns = ttk.Spinbox(form, from_=1, to=1000, width=8)
+        self.days = ttk.Spinbox(form, from_=1, to=3650, width=8)
         self.priority = ttk.Spinbox(form, from_=-1000, to=1000, width=8)
         self.mode = ChoiceBox(form, values=list(focus_trees.PREREQUISITE_MODES), width=8)
-        for row, (label, widget) in enumerate((("Name", self.name), ("Turns", self.turns),
+        for row, (label, widget) in enumerate((("Name", self.name), ("Days", self.days),
                                                ("AI priority", self.priority), ("Prerequisites", self.mode))):
             ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", pady=2)
             widget.grid(row=row, column=1, sticky="ew" if widget is self.name else "w", pady=2)
@@ -515,7 +514,7 @@ class FocusTreeWindow(Window):
         while (x, y) in taken:
             x += 1
         node_id = uuid.uuid4().hex
-        node = {"name": "New focus", "turns": 1, "position": [x, y]}
+        node = {"name": "New focus", "days": 30, "position": [x, y]}
         if self.selected in self.tree:
             node["prerequisites"] = [self.selected]
         self.tree[node_id] = node
@@ -554,7 +553,7 @@ class FocusTreeWindow(Window):
             return
         self.name.insert(0, node.get("name", ""))
         self.description.insert("1.0", node.get("description", ""))
-        self.turns.set(node.get("turns", 1))
+        self.days.set(node.get("days", 30))
         self.priority.set(node.get("priority", 0))
         self.mode.set(node.get("prerequisite_mode", "all"))
         for field, box in (("prerequisites", self.prerequisites), ("exclusive", self.exclusive)):
@@ -575,7 +574,7 @@ class FocusTreeWindow(Window):
             node["description"] = description
         else:
             node.pop("description", None)
-        for field, widget, default in (("turns", self.turns, 1), ("priority", self.priority, 0)):
+        for field, widget, default in (("days", self.days, 30), ("priority", self.priority, 0)):
             try:
                 value = int(widget.get())
             except ValueError:
@@ -657,7 +656,7 @@ class FocusTreeWindow(Window):
             scale = self.app.scale
             canvas.create_text((left + right) / 2, (top + bottom) / 2 - 7 * scale, text=node.get("name", ""),
                                fill="white", width=(FOCUS_NODE[0] - 8) * scale, tags=("node", node_id))
-            canvas.create_text((left + right) / 2, bottom - 9 * scale, text=f"{node.get('turns', 1)} turns",
+            canvas.create_text((left + right) / 2, bottom - 9 * scale, text=f"{node.get('days', 30)}d",
                                fill="#b0b0b0", font=("Segoe UI", 8), tags=("node", node_id))
         region = canvas.bbox("all") or (0, 0, 0, 0)
         canvas.configure(scrollregion=(0, 0, region[2] + 60, region[3] + 60))
@@ -818,7 +817,7 @@ class EventsWindow(Window):
             event["trigger_type"] = self.trigger.get() or "AI Only"
 
     def _add_event(self):
-        self.events.append({"conditions": [{"chain": "AND", "type": "Turn Number", "operator": "==", "value": "1"}],
+        self.events.append({"conditions": [{"chain": "AND", "type": "True", "operator": "==", "value": ""}],
                             "actions": [], "fire_once": True, "trigger_type": "AI Only"})
         self._refresh(keep=len(self.events) - 1)
 
@@ -924,11 +923,11 @@ class ConditionDialog(Dialog):
     def __init__(self, parent, app, condition, variables, *, first):
         super().__init__(parent, app, "Event condition")
         self.variables = variables
-        self.condition = condition or {"chain": "AND", "type": "Turn Number", "operator": "==", "value": ""}
+        self.condition = condition or {"chain": "AND", "type": "True", "operator": "==", "value": ""}
         self.chain = ChoiceBox(self.body, values=scripted_events.CHAIN_OPS, width=8)
         self.chain.set(self.condition.get("chain", "AND"))
         self.kind = ChoiceBox(self.body, values=list(scripted_events.CONDITIONS), width=34)
-        self.kind.set(self.condition.get("type", "Turn Number"))
+        self.kind.set(self.condition.get("type", "True"))
         self.kind.bind("<<ComboboxSelected>>", lambda e: self._build(reset=True))
         ttk.Label(self.body, text="Chain").grid(row=0, column=0, sticky="w", pady=2)
         self.chain.grid(row=0, column=1, sticky="w", pady=2)
@@ -1140,18 +1139,16 @@ RULE_SETTINGS = (
     ("battle_royale", "Battle royale (everyone at war)", bool),
     ("bounce_tiebreaker", "Tied captures bounce back", bool),
     ("disable_cores", "Every owned province counts as a core", bool),
-    ("base_days_per_turn", "Days per turn", int),
-    ("truce_turns", f"Truce turns after peace ({c.MIN_TRUCE_TURNS}-{c.MAX_TRUCE_TURNS})", int),
-    ("turns_to_wait_before_war", "Turns before the AI may declare war", int),
+    ("truce_days", f"Truce days after peace ({c.MIN_TRUCE_DAYS}-{c.MAX_TRUCE_DAYS})", int),
+    ("days_to_wait_before_war", "Days before the AI may declare war", int),
     ("ai_war_declaration_chance", "AI war declaration chance (0-1)", float),
     ("damage_at_zero_health", "Damage at 0 health (0-1)", float),
     ("defense_at_zero_health", "Defense at 0 health (0-1)", float),
 )
 # Each must lie in its range.
 RULE_RANGES = {
-    "base_days_per_turn": (1, 365),
-    "truce_turns": (c.MIN_TRUCE_TURNS, c.MAX_TRUCE_TURNS),
-    "turns_to_wait_before_war": (0, 10 ** 6),
+    "truce_days": (c.MIN_TRUCE_DAYS, c.MAX_TRUCE_DAYS),
+    "days_to_wait_before_war": (0, 10 ** 6),
     "ai_war_declaration_chance": (0, 1),
     "damage_at_zero_health": (0, 1),
     "defense_at_zero_health": (0, 1),

@@ -91,7 +91,7 @@ def _enemies(context, country):
 
 def _busy(unit):
     order = unit.get("order")
-    return isinstance(order, dict) and order.get("type") in c.MULTI_TURN_ORDER_TYPES
+    return isinstance(order, dict) and order.get("type") in c.MULTI_DAY_ORDER_TYPES
 
 
 def _apply(context, country, province, unit, order):

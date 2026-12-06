@@ -1,6 +1,6 @@
 import pygame
 import data.constants as c
-from map_logic.system32 import turn_manager
+from map_logic.system32 import clock
 from ui.rendering.font_manager import fonts
 from ui.bars import ui_bars
 from ui.widgets.ui_elements import draw_hud_frame
@@ -24,7 +24,7 @@ DATE_PAD_X = 8
 
 PIP_WIDTH = 5
 PIP_GAP = 3
-PIPS_WIDTH = len(turn_manager.SPEEDS) * (PIP_WIDTH + PIP_GAP) - PIP_GAP
+PIPS_WIDTH = len(clock.SPEEDS) * (PIP_WIDTH + PIP_GAP) - PIP_GAP
 PIPS_X = SPEED_UP_X - 2 * CLOCK_GAP - PIPS_WIDTH
 SPEED_DOWN_X = PIPS_X - 2 * CLOCK_GAP - CLOCK_BUTTON_SIZE[0]
 
@@ -73,7 +73,7 @@ def draw_top_text(map_screen, surface):
     label = fonts.get("date_bar").render(text, True, c.HUD_TEXT_COLOR)
     surface.blit(label, label.get_rect(midleft=(rect.left + DATE_PAD_X, rect.centery)))
 
-    for index, speed in enumerate(turn_manager.SPEEDS):
+    for index, speed in enumerate(clock.SPEEDS):
         x = PIPS_X + index * (PIP_WIDTH + PIP_GAP)
         height = 5 + 2 * index
         color = c.HUD_ACCENT_COLOR if speed <= map_screen.session.clock_speed else c.HUD_PANEL_BORDER

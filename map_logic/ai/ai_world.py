@@ -1,4 +1,4 @@
-"""Everything the AI passes need to know about this turn, computed once.
+"""Everything the AI passes need to know about today, computed once.
 
 The AI asks the same few questions over and over: how strong are two nations
 along the border they share, who borders whom, who holds whose cores. Each of
@@ -6,7 +6,7 @@ those is a full sweep of map_data, so AIWorld does the sweep once and answers
 from the result. Its cached answers are identical to the `queries` functions
 they stand in for. The UI keeps calling queries.* directly.
 
-Validity: one AI phase (turn_processor._prepare_day builds and clears it), or
+Validity: one AI phase (day_processor._prepare_day builds and clears it), or
 one call from elsewhere (for_screen). Relation modifiers are the one thing an
 AI pass changes underneath it, so call invalidate_relations() after writing
 any.
@@ -53,8 +53,7 @@ class AIWorld:
         self.coast_tiles = collections.defaultdict(set)
         self.land_border_tiles = collections.defaultdict(set)
 
-        # Memo tables. _military is filled by the sweep itself, so it has to
-        # exist before _sweep runs; the rest fill in lazily.
+        # Memo tables, filled in lazily.
         self._military = {}
         self._alliance = {}
         self._econ_power = {}
@@ -80,8 +79,6 @@ class AIWorld:
                 u_owner = u.get("owner")
                 if u_owner:
                     self.units_by_owner[u_owner].append((u, prov))
-                    self._military[u_owner] = (self._military.get(u_owner, 0)
-                                               + queries.calculate_unit_strength(u, self.nation_data))
 
             for cored_by in prov.get("cores", []):
                 if owner and cored_by != owner:
@@ -119,8 +116,14 @@ class AIWorld:
     # ------------------------------------------------------------------
 
     def military(self, nation):
-        """A nation's summed unit strength, totalled for every nation in one sweep."""
-        return self._military.get(nation, 0)
+        """A nation's summed unit strength. Most days only the nations planning
+        that day are asked about, so it is totalled per nation when first asked."""
+        cached = self._military.get(nation)
+        if cached is None:
+            cached = sum(queries.calculate_unit_strength(unit, self.nation_data)
+                         for unit, _province in self.units_by_owner.get(nation, ()))
+            self._military[nation] = cached
+        return cached
 
     def alliance_strength(self, nation):
         """Combined military strength of a nation, its faction, and its imperial family."""
@@ -253,14 +256,14 @@ class AIWorld:
 
 
 def build(context):
-    """Snapshots the map for this turn's AI passes."""
+    """Snapshots the map for today's AI passes."""
     world_state = world_for(context)
     return AIWorld(world_state.map_data, world_state.nation_data, world_state.id_to_province,
                    scenario_settings=world_state.scenario_settings)
 
 
 def for_screen(context):
-    """This turn's snapshot, or a throwaway one if the caller is outside a turn.
+    """Today's snapshot, or a throwaway one if the caller is outside the AI phase.
 
     _prepare_day builds the shared snapshot and clears it again afterwards, so
     an AI pass invoked from anywhere else -- a player's request answered by an

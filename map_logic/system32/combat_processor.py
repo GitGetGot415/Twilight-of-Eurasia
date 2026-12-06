@@ -88,9 +88,9 @@ def check_for_post_combat_captures(context):
         if not province.get("units") or queries.is_water_province(province):
             continue
         current_owner = province.get("owner", "Unclaimed")
-        turn_start_owner = province.get("_turn_start_owner", current_owner)
+        hour_start_owner = province.get("_hour_start_owner", current_owner)
         # Nothing can change hands where only the unchanged owner stands.
-        if current_owner == turn_start_owner and all(
+        if current_owner == hour_start_owner and all(
                 queries.get_unit_combat_owner(unit) == current_owner for unit in province["units"]):
             continue
         units = [u for u in province["units"] if queries.is_land_combatant(u)]
@@ -100,24 +100,24 @@ def check_for_post_combat_captures(context):
         # Get a list of unique owners of units currently in the tile
         unit_owners = list(set(queries.get_unit_combat_owner(u) for u in units))
 
-        # If the original owner of the tile (from the start of the turn) is STILL HERE,
+        # If the original owner of the tile (from the start of the hour) is STILL HERE,
         # they automatically retain (or regain) ownership, regardless of HP.
-        if turn_start_owner in unit_owners:
-            if current_owner != turn_start_owner:
-                ownership.conquer_province(context, province, turn_start_owner)
+        if hour_start_owner in unit_owners:
+            if current_owner != hour_start_owner:
+                ownership.conquer_province(context, province, hour_start_owner)
             continue
 
         # Ensure capturer is legally allowed to take the tile
         # You can't steal land from someone you are at peace with! A tile that
-        # changed hands THIS TURN is judged against both the owner it started
-        # the turn with and the owner it has now, so neither claim is lost to
-        # order-of-execution in movement processing. Reading only the turn-start
+        # changed hands THIS HOUR is judged against both the owner it started
+        # the hour with and the owner it has now, so neither claim is lost to
+        # order-of-execution in movement processing. Reading only the hour-start
         # owner -- which is what this used to do -- threw away the second half:
         # in saves/GERMAN TANK IN YUGOSLAVIA BUT NOT TAKEN, Yugoslavia retook
         # province 818 from Italy during movement, so the German tank that then
         # killed the garrison was judged against Italy, an ally, and could not
         # take a tile it had just cleared of every defender.
-        claim_owners = {current_owner, turn_start_owner}
+        claim_owners = {current_owner, hour_start_owner}
         valid_capturer_units = [
             u for u in units
             if any(o in c.OWNERLESS_OWNERS
@@ -167,5 +167,5 @@ def check_for_post_combat_captures(context):
                 ownership.conquer_province(context, province, true_owner)
         else:
             # If no capturer (e.g., bounce tiebreaker triggered), revert any order-of-execution captures
-            if current_owner != turn_start_owner:
-                ownership.conquer_province(context, province, turn_start_owner)
+            if current_owner != hour_start_owner:
+                ownership.conquer_province(context, province, hour_start_owner)

@@ -3,6 +3,12 @@
 AI values that other systems also read stay in data/constants.py.
 """
 
+# Days between one AI nation's planning passes: its diplomacy, research,
+# focus, economy and the orders of all its units (day_processor._planners).
+# Each nation plans on its own day of the cycle. Nations at war give their
+# units orders every day as well.
+AI_PLAN_INTERVAL_DAYS = 15
+
 # ==========================================
 # AI UNIT VALUATION (map_logic/ai/ai_unit_eval.py)
 # ==========================================
@@ -100,8 +106,8 @@ AI_CIVILIAN_FACTORY_SHARE = 0.6
 # factories between production lines.
 AI_PRODUCTION_PICKS = 20
 # The share of its military factories the AI may move between production lines
-# in one turn; free factories are handed out at once. The shopping list can
-# change a lot from one turn to the next, and moving every factory each time
+# in one planning pass; free factories are handed out at once. The shopping list can
+# change a lot from one pass to the next, and moving every factory each time
 # kept the lines at low efficiency, so nothing got made.
 AI_FACTORY_MOVE_SHARE = 0.2
 

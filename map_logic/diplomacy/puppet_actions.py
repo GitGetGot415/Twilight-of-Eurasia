@@ -145,8 +145,8 @@ def pull_puppets_into_peace(master, target, nation_data):
         remove_enemy(nation_data, target, p)
         for country, other in ((p, target), (target, p)):
             truces = nation_data.setdefault(country, {}).setdefault("truces", {})
-            if queries.world_truce_turns(nation_data) > 0:
-                truces[other] = queries.world_truce_turns(nation_data)
+            if queries.world_truce_days(nation_data) > 0:
+                truces[other] = queries.world_truce_days(nation_data)
             else:
                 truces.pop(other, None)
     apply_to_puppets_recursively(master, nation_data, _remove_war)

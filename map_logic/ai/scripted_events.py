@@ -24,16 +24,10 @@ class EventRun:
     world: object
     active_nations: set
     human_players: list
-    current_turn: int
     preview_request: tuple | None
 
 
 # --- Conditions ------------------------------------------------------------------------------
-
-def _turn_number(run, _nation, condition):
-    op = condition.get("operator", "==")
-    return op != "!=" and scenario_rules.compare_number(run.current_turn, op, condition.get("value", ""), int)
-
 
 def _random_value(run, _nation, condition):
     # A preview must not consume random numbers, so its result is unknown.
@@ -130,7 +124,6 @@ SHARED_CONDITION_IDS = ("research_level", "resource_reserve", "date",
 
 
 CONDITIONS = {
-    'Turn Number': Condition(_turn_number, 'turn', 'Turn Number: Checks if the current game turn matches the specified value'),
     'Variable': Condition(_variable, 'variable', 'Variable: Compares a selected global variable against a static value (supports math operators for numerical variables)'),
     'At War With': Condition(_all_targets(_living(_nation_rule(queries.are_at_war))), 'countries', 'At War With: Checks if the nation is at war with the specified target(s) (comma-separated)'),
     'Is At War': Condition(_target_or_self(lambda run, target: len(queries.get_enemies(target, run.world.nation_data)) > 0), 'country_or_self', 'Is At War: Checks if the target nation (or self if blank) is currently in any war'),
@@ -352,7 +345,7 @@ ACTIONS = {
 
 CHAIN_OPS = ["AND", "OR", "XOR", "NOR", "NAND"]
 NUMERIC_OPS = [*scenario_rules.COMPARISON_OPERATORS, *scenario_rules.RANGE_OPERATORS]
-TURN_OPS = [op for op in NUMERIC_OPS if op != "!="]
+RANDOM_OPS = [op for op in NUMERIC_OPS if op != "!="]
 
 
 # --- Event processing ------------------------------------------------------------------------
@@ -409,8 +402,7 @@ def process_scripted_events(context, preview_request=None):
 
     human_player = session_state.human_country
     run = EventRun(context, world_state, set(queries.get_living_nations(world_state.map_data)),
-                   [human_player] if human_player else [],
-                   queries.get_total_turns(world_state.time_manager), preview_request)
+                   [human_player] if human_player else [], preview_request)
     preview_response = None
     preview_unknown = False
 

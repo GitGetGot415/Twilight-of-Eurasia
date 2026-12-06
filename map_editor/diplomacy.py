@@ -49,11 +49,11 @@ def _buttons(master, *specs):
 def _format_modifier_entry(entry):
     value = queries.modifier_value(entry)
     decay = queries.modifier_decay(entry)
-    turns = queries.modifier_turns(entry)
+    days = queries.modifier_days(entry)
     reason = entry.get("reason", "") if isinstance(entry, dict) else ""
-    parts = [f"{value:+d}", f"decay {decay}/turn"]
-    if turns is not None:
-        parts.append(f"{turns}t left")
+    parts = [f"{value:+d}", f"decay {decay}/30d"]
+    if days is not None:
+        parts.append(f"{days}d left")
     if reason:
         parts.append(reason)
     return ", ".join(parts)
@@ -394,18 +394,18 @@ class DiplomacyDraft:
         if target in items:
             items.remove(target)
 
-    def set_truce(self, country, other, turns):
+    def set_truce(self, country, other, days):
         self._require_playable(country, other)
         if country == other:
             raise ValueError("A country cannot have a truce with itself.")
-        if turns < 1:
-            raise ValueError("Truce turns must be at least 1.")
+        if days < 1:
+            raise ValueError("Truce days must be at least 1.")
         if other in self.nations[country]["at_war_with"]:
             raise ValueError("Countries at war cannot have a truce.")
         if self._are_in_same_faction(country, other):
             raise ValueError("Countries in the same faction cannot have a truce.")
-        self.nations[country]["truces"][other] = turns
-        self.nations[other]["truces"][country] = turns
+        self.nations[country]["truces"][other] = days
+        self.nations[other]["truces"][country] = days
 
     def remove_truce(self, country, other):
         self._require_playable(country, other)
@@ -430,7 +430,7 @@ class DiplomacyDraft:
 
     # --- Opinion Modifiers ---------------------------------------------------
 
-    def set_opinion_modifier(self, country, target, key, value, *, decay=1, turns=None, reason=""):
+    def set_opinion_modifier(self, country, target, key, value, *, decay=queries.MODIFIER_DECAY, days=None, reason=""):
         self._require_playable(country, target)
         if country == target:
             raise ValueError("A country cannot hold an opinion modifier toward itself.")
@@ -440,15 +440,15 @@ class DiplomacyDraft:
         if value == 0:
             raise ValueError("Modifier value cannot be 0.")
         if decay < 0:
-            raise ValueError("Decay per turn cannot be negative.")
-        if turns is not None and turns < 1:
-            raise ValueError("Expiry turns must be at least 1 (or 0 for permanent).")
+            raise ValueError("Decay per month cannot be negative.")
+        if days is not None and days < 1:
+            raise ValueError("Expiry days must be at least 1 (or 0 for permanent).")
         mods = self.nations[country]["temp_modifiers"].setdefault(target, {})
         reason = reason.strip()
-        if decay == 1 and turns is None and not reason:
+        if decay == queries.MODIFIER_DECAY and days is None and not reason:
             mods[key] = int(value)
         else:
-            mods[key] = {"value": int(value), "decay": int(decay), "turns": turns, "reason": reason}
+            mods[key] = {"value": int(value), "decay": int(decay), "days": days, "reason": reason}
 
     def remove_opinion_modifier(self, country, target, key):
         self._require_playable(country)
@@ -653,10 +653,10 @@ class DiplomacyWindow(tk.Toplevel):
         row.pack(fill="x")
         self.truce_box = ChoiceBox(row, width=16)
         self.truce_box.pack(side="left", fill="x", expand=True)
-        ttk.Label(row, text="Turns").pack(side="left", padx=(4, 2))
-        self.truce_turns = ttk.Spinbox(row, from_=1, to=999, width=4)
-        self.truce_turns.set(max(1, c.TRUCE_TURNS))
-        self.truce_turns.pack(side="left", padx=(0, 4))
+        ttk.Label(row, text="Days").pack(side="left", padx=(4, 2))
+        self.truce_days = ttk.Spinbox(row, from_=1, to=999, width=4)
+        self.truce_days.set(max(1, c.TRUCE_DAYS))
+        self.truce_days.pack(side="left", padx=(0, 4))
         ttk.Button(row, text="Set", width=5, command=self._set_truce).pack(side="left", padx=(0, 2))
         ttk.Button(row, text="Remove", width=7, command=self._remove_truce).pack(side="left")
 
@@ -726,15 +726,15 @@ class DiplomacyWindow(tk.Toplevel):
         self.mod_value = ttk.Spinbox(form, from_=-200, to=200, width=8)
         self.mod_value.set(25)
         self.mod_value.grid(row=1, column=1, sticky="w", padx=(4, 10), pady=2)
-        ttk.Label(form, text="Decay/turn").grid(row=1, column=2, sticky="w", pady=2)
+        ttk.Label(form, text="Decay/30d").grid(row=1, column=2, sticky="w", pady=2)
         self.mod_decay = ttk.Spinbox(form, from_=0, to=100, width=8)
-        self.mod_decay.set(1)
+        self.mod_decay.set(queries.MODIFIER_DECAY)
         self.mod_decay.grid(row=1, column=3, sticky="w", padx=(4, 0), pady=2)
 
-        ttk.Label(form, text="Expires (turns, 0=never)").grid(row=2, column=0, sticky="w", pady=2)
-        self.mod_turns = ttk.Spinbox(form, from_=0, to=999, width=8)
-        self.mod_turns.set(0)
-        self.mod_turns.grid(row=2, column=1, sticky="w", padx=(4, 10), pady=2)
+        ttk.Label(form, text="Expires (days, 0=never)").grid(row=2, column=0, sticky="w", pady=2)
+        self.mod_days = ttk.Spinbox(form, from_=0, to=9999, width=8)
+        self.mod_days.set(0)
+        self.mod_days.grid(row=2, column=1, sticky="w", padx=(4, 10), pady=2)
         ttk.Label(form, text="Reason").grid(row=2, column=2, sticky="w", pady=2)
         self.mod_reason = ttk.Entry(form, width=18)
         self.mod_reason.grid(row=2, column=3, sticky="ew", padx=(4, 0), pady=2)
@@ -826,8 +826,8 @@ class DiplomacyWindow(tk.Toplevel):
         self.guar_in_box.configure(values=others)
 
         truces = record["truces"]
-        self._truce_items = sorted((other for other, turns in truces.items() if turns > 0), key=str.lower)
-        _fill(self.truce_list, [f"{other}  ({truces[other]} turns)" for other in self._truce_items])
+        self._truce_items = sorted((other for other, days in truces.items() if days > 0), key=str.lower)
+        _fill(self.truce_list, [f"{other}  ({truces[other]} days)" for other in self._truce_items])
         self.truce_box.configure(values=others)
 
         wargoals = record["wargoals"]
@@ -995,18 +995,18 @@ class DiplomacyWindow(tk.Toplevel):
             return
         other = self._truce_items[index]
         self.truce_box.set(other)
-        self.truce_turns.set(self.draft.nations[self.country]["truces"].get(other, 1))
+        self.truce_days.set(self.draft.nations[self.country]["truces"].get(other, 1))
 
     def _set_truce(self):
         other = self.truce_box.get()
         if not other:
             return
         try:
-            turns = int(self.truce_turns.get())
+            days = int(self.truce_days.get())
         except ValueError:
-            messagebox.showerror(self.title(), "Truce turns must be a whole number.", parent=self)
+            messagebox.showerror(self.title(), "Truce days must be a whole number.", parent=self)
             return
-        self._run(self.draft.set_truce, self.country, other, turns)
+        self._run(self.draft.set_truce, self.country, other, days)
 
     def _remove_truce(self):
         index = _selected(self.truce_list)
@@ -1047,8 +1047,8 @@ class DiplomacyWindow(tk.Toplevel):
         self.mod_key.insert(0, key)
         self.mod_value.set(queries.modifier_value(entry))
         self.mod_decay.set(queries.modifier_decay(entry))
-        turns = queries.modifier_turns(entry)
-        self.mod_turns.set(0 if turns is None else turns)
+        days = queries.modifier_days(entry)
+        self.mod_days.set(0 if days is None else days)
         self.mod_reason.delete(0, "end")
         if isinstance(entry, dict) and entry.get("reason"):
             self.mod_reason.insert(0, entry["reason"])
@@ -1060,13 +1060,13 @@ class DiplomacyWindow(tk.Toplevel):
         try:
             value = int(self.mod_value.get())
             decay = int(self.mod_decay.get())
-            raw_turns = int(self.mod_turns.get())
+            raw_days = int(self.mod_days.get())
         except ValueError:
-            messagebox.showerror(self.title(), "Value, decay, and turns must be whole numbers.", parent=self)
+            messagebox.showerror(self.title(), "Value, decay, and days must be whole numbers.", parent=self)
             return
-        turns = None if raw_turns == 0 else raw_turns
+        days = None if raw_days == 0 else raw_days
         self._run(self.draft.set_opinion_modifier, self.country, target, self.mod_key.get(), value,
-                  decay=decay, turns=turns, reason=self.mod_reason.get())
+                  decay=decay, days=days, reason=self.mod_reason.get())
 
     def _remove_opinion_modifier(self):
         index = _selected(self.opinion_list)

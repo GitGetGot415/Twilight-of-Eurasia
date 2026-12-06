@@ -13,7 +13,7 @@ class Progress:
 # The loading bars, in drawing order after save progress.
 PROGRESS_PHASES = ("save", "proactive_tasks", "movement_tasks",
                    "responsive_tasks", "refresh_tasks")
-SAVE_STAGES = 5
+SAVE_STAGES = 4
 
 
 def new_progress():
@@ -34,12 +34,12 @@ class SessionState:
     progress: dict = field(default_factory=new_progress)
     thread_error: object = None
     loading_status_text: str = "Waiting..."
-    # The real-time clock (map_logic/system32/turn_manager.py). A new game starts paused.
+    # The real-time clock (map_logic/system32/clock.py). A new game starts paused.
     clock_paused: bool = True
     clock_speed: int = 3
     hour_started_at: int = 0
     # Provinces that changed hands in hours the map does not show yet, or None
-    # when it shows them all (turn_manager).
+    # when it shows them all (clock).
     hours_unshown: list | None = None
     map_refreshed_at: int = 0
     # A day is processing on the background thread.
@@ -48,8 +48,8 @@ class SessionState:
     day_done: bool = False
     # The day is changing the world, so the map holds back clicks and key presses.
     world_busy: bool = False
-    # Object IDs of units that moved during the current turn.
-    _units_with_move_order_this_turn: set = field(default_factory=set)
+    # Object IDs of units that moved during the current day.
+    _units_with_move_order_today: set = field(default_factory=set)
 
     def __copy__(self):
         result = object.__new__(type(self))

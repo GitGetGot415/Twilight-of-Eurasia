@@ -52,7 +52,7 @@ def get_scenario_flag(flag_name, default=False, scenario_settings=None):
     return bool(value)
 
 
-def get_truce_turns(scenario_settings=None):
+def get_truce_days(scenario_settings=None):
     """Returns the configured post-peace truce length within its legal range.
 
     Calls that do not have a map's scenario settings yet retain the live
@@ -60,18 +60,18 @@ def get_truce_turns(scenario_settings=None):
     scenario settings dictionary is available, a missing field uses the
     configured starting default.
     """
-    default = c.TRUCE_TURNS if scenario_settings is None else c.DEFAULT_TRUCE_TURNS
-    raw = (scenario_settings or {}).get("truce_turns", default)
+    default = c.TRUCE_DAYS if scenario_settings is None else c.DEFAULT_TRUCE_DAYS
+    raw = (scenario_settings or {}).get("truce_days", default)
     try:
         value = int(raw)
     except (TypeError, ValueError):
         value = default
-    return max(c.MIN_TRUCE_TURNS, min(c.MAX_TRUCE_TURNS, value))
+    return max(c.MIN_TRUCE_DAYS, min(c.MAX_TRUCE_DAYS, value))
 
 
-def world_truce_turns(nation_data):
+def world_truce_days(nation_data):
     # Plain country dictionaries retain the supported no-world behavior.
-    return get_truce_turns(nation_data.world.scenario_settings if isinstance(nation_data, WorldNations) else None)
+    return get_truce_days(nation_data.world.scenario_settings if isinstance(nation_data, WorldNations) else None)
 
 
 def context_nation_data(context):
@@ -136,20 +136,6 @@ def effective_scenario_settings(settings):
         if value is not None:
             effective[key] = value
     return effective
-
-
-def get_days_per_turn(scenario_settings):
-    """Resolves the number of days that pass per turn."""
-    if not scenario_settings:
-        return c.DEFAULT_DAYS_PER_TURN
-        
-    val = scenario_settings.get("days_per_turn", starting_defaults.get_starting_value("scenario_settings.json", "days_per_turn"))
-    if val == "Default":
-        return scenario_settings.get("base_days_per_turn", c.DEFAULT_DAYS_PER_TURN)
-    try:
-        return int(val)
-    except ValueError:
-        return c.DEFAULT_DAYS_PER_TURN
 
 
 def _load_cached_json(cache_key, *, reload=False):

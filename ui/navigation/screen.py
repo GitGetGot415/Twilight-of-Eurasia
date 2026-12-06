@@ -7,7 +7,7 @@ from data import queries
 from ui.bars import flag_renderer, resource_hud, top_bar_text, ui_bars
 
 from ui.information import feedback_text
-from ui.panels import dock, turn_progress
+from ui.panels import dock, loading_bar
 from map_logic.diplomacy import actions
 from map_logic.system32.time_handler import HOURS_PER_DAY
 from ui.widgets.scroll_state import ScrollPaneOwner
@@ -744,7 +744,7 @@ class RefreshingMenuListScreen(MenuListScreen):
     def draw(self, surface):
         super().draw(surface)
         if self.is_refreshing:
-            turn_progress.draw_simple_refresh_bar(surface, self.refresh_status,
+            loading_bar.draw_simple_refresh_bar(surface, self.refresh_status,
                                                   self.refresh_completed, self.refresh_total)
 
 

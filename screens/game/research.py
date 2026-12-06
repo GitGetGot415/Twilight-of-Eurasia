@@ -20,7 +20,7 @@ from ui import dialogs
 from map_logic.system32.research_processor import select_research
 
 ICON_WARNING = "Warning"
-MAX_RESEARCH_TURN_SIMULATION = 5000
+MAX_RESEARCH_SIMULATION_DAYS = 36500
 
 
 # ==========================================
@@ -179,17 +179,14 @@ class ResearchDetailsScreen(ModalScreen):
         cost = self.node["cost"]
         subject = self.research.subject
         tech_key, level = self.node["tech_key"], self.node["level"]
-        days_per_turn = queries.get_days_per_turn(map_screen.world.scenario_settings)
-        base_points = queries.get_base_research_points(map_screen.world.nation_data, subject, days_per_turn)
+        base_points = queries.get_base_research_points(map_screen.world.nation_data, subject)
         faction_bonus = queries.get_faction_research_bonus(subject, tech_key, level, map_screen.world.nation_data)
-        pts_per_turn = queries.get_project_research_rate(base_points, map_screen.world.nation_data, subject, tech_key, level)
+        pts_per_day = queries.get_project_research_rate(base_points, map_screen.world.nation_data, subject, tech_key, level)
 
-        base_time = (cost / pts_per_turn) if pts_per_turn > 0 else 0
+        base_time = (cost / pts_per_day) if pts_per_day > 0 else 0
         time_manager = getattr(map_screen.world, "time_manager", None)
-        if pts_per_turn > 0:
-            base_turns = max(1, math.ceil(base_time))
-            base_days = (time_manager.days_until_turn(base_turns, days_per_turn)
-                         if time_manager is not None else base_turns * days_per_turn)
+        if pts_per_day > 0:
+            base_days = max(1, math.ceil(base_time))
             if time_manager is not None:
                 time_txt = f"{base_days} days, {time_manager.date_string_in_days(base_days)}"
             else:
@@ -204,29 +201,25 @@ class ResearchDetailsScreen(ModalScreen):
 
         # --- AHEAD OF TIME SIMULATION ---
         target_year = self.node.get("target_year", 1900)
-        actual_turns = 0
+        actual_days = 0
         sim_year = queries.get_research_year(map_screen.world.nation_data, subject,
                                              queries.get_exact_year(time_manager))
         pts_accumulated = 0
-        year_inc = days_per_turn / 360.0
+        year_inc = 1 / 360.0
 
         # Simulate the research progress using the central math query
-        while pts_per_turn > 0 and pts_accumulated < cost and actual_turns < MAX_RESEARCH_TURN_SIMULATION:
+        while pts_per_day > 0 and pts_accumulated < cost and actual_days < MAX_RESEARCH_SIMULATION_DAYS:
             mult = queries.get_research_multiplier(sim_year, target_year)
-            pts_accumulated += (pts_per_turn * mult)
+            pts_accumulated += (pts_per_day * mult)
             sim_year += year_inc
-            actual_turns += 1
+            actual_days += 1
 
         warning = None
-        if pts_per_turn <= 0:
+        if pts_per_day <= 0:
             warning = "Normal research is halted at full Authoritarian."
         elif pts_accumulated < cost:
-            max_days = (time_manager.days_until_turn(MAX_RESEARCH_TURN_SIMULATION, days_per_turn)
-                        if time_manager is not None else MAX_RESEARCH_TURN_SIMULATION * days_per_turn)
-            warning = f"Estimated Actual Time: >{max_days} days"
-        elif actual_turns > base_time:
-            actual_days = (time_manager.days_until_turn(actual_turns, days_per_turn)
-                           if time_manager is not None else actual_turns * days_per_turn)
+            warning = f"Estimated Actual Time: >{MAX_RESEARCH_SIMULATION_DAYS} days"
+        elif actual_days > base_days:
             if time_manager is not None:
                 warning = f"Ahead of Time Penalty! Est. {actual_days} days ({time_manager.date_string_in_days(actual_days)})"
             else:
@@ -665,9 +658,7 @@ class Research_Screen(DockedPanelScreen):
                     rendered = pygame.transform.smoothscale(rendered, (width, height))
                 self.editor_help_surfaces.append(rendered)
         else:
-            days = queries.get_days_per_turn(self.map_screen.world.scenario_settings)
-            points = queries.get_unmodified_research_points(days)
-            daily_points = points / max(1, days)
+            daily_points = queries.get_unmodified_research_points()
             self.header_output_surface = fonts.get("normal").render(
                 f"{daily_points:,.2f} pts/day", True, (0, 255, 255))
             close_left = self.panel_rect.right - PANEL_PAD - dock.CLOSE_SIZE[0]

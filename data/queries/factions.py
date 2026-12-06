@@ -11,7 +11,7 @@ from data.queries.diplomacy import get_enemies
 
 # Faction and alliance membership are pure derived data, but resolving either
 # means scanning every nation -- and AI pathfinding asks for them hundreds of
-# thousands of times per turn. diplomacy_snapshot() memoises those lookups for
+# thousands of times per day. diplomacy_snapshot() memoises those lookups for
 # the length of a pass that only reads them. It is deliberately opt-in and
 # thread-local: outside the block, and on every other thread, these queries
 # recompute exactly as before, so no mutation can ever observe a stale answer.

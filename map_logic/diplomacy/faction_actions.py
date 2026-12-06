@@ -57,7 +57,7 @@ def settle_with_faction(nation_data, joiner, fac):
     once for its puppets being pulled in behind it.
 
     The truce finalize_neutral writes is then taken back off, which it is not
-    anywhere else. A truce is a promise not to fight for twelve turns, and
+    anywhere else. A truce is a promise not to fight for truce_days days, and
     between two nations who are now in the same faction that promise is both
     redundant -- they cannot declare war on each other at all -- and misleading:
     it left allies listed as holding non-aggression pacts against each other,

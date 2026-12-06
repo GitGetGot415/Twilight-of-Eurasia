@@ -16,7 +16,7 @@ after a win, are hour_processor's border battles. Once the front's country
 holds none of the targets, the offensive is over and the army holds its new
 front.
 
-Runs every day for every army (turn_processor._resolve_day), the AI's
+Runs every day for every army (day_processor._resolve_day), the AI's
 included (map_logic/ai/ai_armies.py), and for one army when the player gives
 it a front or an offensive.
 """
@@ -146,7 +146,7 @@ def is_division(context, unit):
     return not (unit.get("health", 0) <= 0
                 or queries.is_naval_unit(unit.get("type", ""), context=context)
                 or queries.unit_movement_speed(unit) <= 0
-                or (isinstance(order, dict) and order.get("type") in c.MULTI_TURN_ORDER_TYPES))
+                or (isinstance(order, dict) and order.get("type") in c.MULTI_DAY_ORDER_TYPES))
 
 
 def _divisions(context, index, country, army):

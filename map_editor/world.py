@@ -19,7 +19,7 @@ import numpy as np
 from PIL import Image
 
 import data.constants as c
-from data.map.history_io import dump_save_text
+from data.map.save_text import dump_save_text
 from data.queries import equipment
 from data.queries.geometry import province_color_from_key
 from data.queries.saves import serialize_map_provinces

@@ -1,14 +1,9 @@
 import os
-from ui import dialogs
-from ui.dialogs import pickers
 from ui.dialogs import file_exchange
-from data.map import history_io
 from ui.widgets.content_browser import ContentBrowserScreen
 from screens.game import map_launch
 from ui.widgets.ui_elements import Button, make_back_button
 from ui.sound_effects import play_ui_sound
-from ui.navigation import screen_runner
-from data.platform import LoadingSteps
 import data.constants as c
 
 
@@ -30,13 +25,11 @@ class Load_Game(ContentBrowserScreen):
         self.reload_entries()
 
     def prepare_map(self, app):
-        map_launch.open_saved_map(app, self.selected_save_path,
-                                  history_turn=self.selected_history_turn)
+        map_launch.open_saved_map(app, self.selected_save_path)
         return True
 
     def prepare_map_steps(self, app):
-        return map_launch.open_saved_map_steps(
-            app, self.selected_save_path, history_turn=self.selected_history_turn)
+        return map_launch.open_saved_map_steps(app, self.selected_save_path)
 
     @property
     def managed_dir(self):
@@ -57,11 +50,9 @@ class Load_Game(ContentBrowserScreen):
                    font_preset="button_small"),
         ])
         if self.selected_entry:
-            self.add_browser_action("History", lambda: self.call_selected(self.open_history_menu), 0, "purple",
-                                    enabled=self.selection_can_open, sound_kind=None)
-            self.add_browser_action("Rename", lambda: self.call_selected(self.start_rename), 1, "blue")
-            self.add_browser_action("Export", lambda: self.call_selected(self.export_save_zip), 2, "green")
-            self.add_browser_action("Delete…", lambda: self.call_selected(self.start_delete), 3, "red")
+            self.add_browser_action("Rename", lambda: self.call_selected(self.start_rename), 0, "blue")
+            self.add_browser_action("Export", lambda: self.call_selected(self.export_save_zip), 1, "green")
+            self.add_browser_action("Delete…", lambda: self.call_selected(self.start_delete), 2, "red")
         if self.selection_can_open:
             self.add_primary_action("Load Game")
 
@@ -78,42 +69,8 @@ class Load_Game(ContentBrowserScreen):
             self, "Select Saved Game Folder", self.managed_dir,
             lambda path: self.load_specific_save(path, play_sound=False))
 
-    def open_history_menu(self, folder_name):
-        save_dir = os.path.join(self.managed_dir, folder_name)
-
-        def read_dates():
-            yield "Loading History..."
-            return history_io.read_turn_dates(save_dir)
-
-        def show_turns(turn_dates):
-            if not turn_dates:
-                has_file = os.path.exists(os.path.join(save_dir, history_io.GZ_NAME))
-                dialogs.show_info("No History", "History file is empty." if has_file
-                                         else "No history available for this save.")
-                return
-
-            play_ui_sound("time_select")
-            turns = sorted([int(k) for k in turn_dates])
-            turn_by_label = {}
-            items = []
-            for t in turns:
-                date_str = turn_dates[str(t)]
-                label = date_str if date_str not in turn_by_label else f"{date_str} ({t})"
-                items.append(label)
-                turn_by_label[label] = t
-
-            def on_select(label):
-                self.load_specific_save(folder_name, history_turn=turn_by_label[label])
-
-            pickers.open_listbox_selector(self, f"History: {folder_name}", "Select a past date to load:",
-                                          items, on_select)
-
-        screen_runner.run_loading(LoadingSteps(read_dates(), 1), "Loading History...", on_done=show_turns)
-
-    def load_specific_save(self, folder_name, history_turn=None, *, play_sound=True):
-        # A history row already played its selection sound.
-        if history_turn is None and play_sound:
+    def load_specific_save(self, folder_name, *, play_sound=True):
+        if play_sound:
             play_ui_sound("click")
         self.selected_save_path = os.path.join(self.managed_dir, folder_name)
-        self.selected_history_turn = history_turn
         self.go_to("MAP")

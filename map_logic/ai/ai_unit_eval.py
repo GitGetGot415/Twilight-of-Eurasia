@@ -45,7 +45,7 @@ ROLE_ASSAULT = "ASSAULT"    # holds a front slot and does the killing
 ROLE_LINE = "LINE"          # the relief rank: holds the tile, rotates into the front as it dies
 ROLE_NAVAL = "NAVAL"
 
-#: One unit's worth to one nation this turn.
+#: One unit's worth to one nation in this planning pass.
 #: `score` is value per point of pain; `pain` is what it costs (unit_pain).
 #: `quality` is the front-slot factor already folded into `score`, and `weight`
 #: is how much of its role one unit fills; both are 1.0 outside the assault

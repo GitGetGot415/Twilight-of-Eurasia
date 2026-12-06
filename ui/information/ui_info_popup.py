@@ -45,16 +45,15 @@ def _relation_factor_text(kind, detail, map_screen=None):
     if kind == "temporary":
         name, entry = detail
         label = TEMPORARY_RELATION_FACTORS.get(name, "Other opinion modifier")
-        decay, turns = queries.modifier_decay(entry), queries.modifier_turns(entry)
+        decay, days = queries.modifier_decay(entry), queries.modifier_days(entry)
         world = getattr(map_screen, "world", None)
         tm = getattr(world, "time_manager", None)
-        days_per_turn = queries.get_days_per_turn(getattr(world, "scenario_settings", {}))
         timing = []
         if decay:
-            timing.append(f"fades {decay}/{days_per_turn}d")
-        if turns is not None:
-            timing.append(f"until {tm.date_string_in_turns(turns, days_per_turn)}"
-                          if tm is not None else f"{turns * days_per_turn} days left")
+            timing.append(f"fades {decay}/30d")
+        if days is not None:
+            timing.append(f"until {tm.date_string_in_days(days)}"
+                          if tm is not None else f"{days} days left")
         return f"{label} ({', '.join(timing)})" if timing else label
     return RELATION_FACTORS[kind]
 
@@ -288,11 +287,10 @@ def draw_diplomatic_info(map_screen, surface, owner, dip_rect, *, summary=None):
                 surface.blit(map_screen.small_font.render("Truce With:", True, (200, 200, 100)), (dip_rect.x + 10, y_offset))
                 y_offset += 20
                 tm = getattr(map_screen.world, "time_manager", None)
-                days_per_turn = queries.get_days_per_turn(getattr(map_screen.world, "scenario_settings", {}))
-                for t, turns_left in truces.items():
+                for t, days_left in truces.items():
                     t_disp = map_screen.world.nation_data.get(t, {}).get("name", t)
-                    truce_time = (f"until {tm.date_string_in_turns(turns_left, days_per_turn)}"
-                                  if tm is not None else f"{turns_left * days_per_turn} days")
+                    truce_time = (f"until {tm.date_string_in_days(days_left)}"
+                                  if tm is not None else f"{days_left} days")
                     surface.blit(map_screen.small_font.render(f" - {t_disp} ({truce_time})", True, c.UI_TEXT_LIGHT),
                                  (dip_rect.x + 10, y_offset))
                     y_offset += 20

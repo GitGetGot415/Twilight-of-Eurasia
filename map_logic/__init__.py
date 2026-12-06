@@ -1,1 +1,1 @@
-"""Apply game rules, resolve turns, and choose computer-controlled actions."""
+"""Apply game rules, resolve days, and choose computer-controlled actions."""

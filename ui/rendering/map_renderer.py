@@ -3,7 +3,7 @@ from math import ceil, floor
 
 import pygame
 from ui.rendering import cities, country_names, factory_map, front_lines, overlay_renderer, province_borders, province_select
-from ui.panels import dock, sidebar_info, turn_progress
+from ui.panels import dock, sidebar_info, loading_bar
 from data import queries
 import data.constants as c
 from ui.widgets import flag_icons
@@ -221,7 +221,7 @@ def draw_map_screen(map_screen, surface):
     # While a save runs on its thread, only its progress bar is drawn over the map,
     # so rendering does not compete with the save for the GIL.
     if map_screen.session.is_saving:
-        turn_progress.draw_simple_refresh_bar(surface, map_screen.session.loading_status_text, map_screen.session.progress["save"].completed, map_screen.session.progress["save"].total)
+        loading_bar.draw_simple_refresh_bar(surface, map_screen.session.loading_status_text, map_screen.session.progress["save"].completed, map_screen.session.progress["save"].total)
         ui_bars.draw_ui_bars(map_screen, surface)
         if not map_screen.session.selection_mode:
             top_bar_text.draw_top_text(map_screen, surface)
@@ -270,7 +270,7 @@ def draw_map_screen(map_screen, surface):
 
             owner = unit.get("owner")
 
-            # Only show the arrows for the CURRENT player taking their turn!
+            # Only show the arrows for the player's own units!
             is_current_player_unit = (owner == map_screen.session.player_country)
 
             # Bypass Fog of War for the player's own units.
@@ -281,8 +281,8 @@ def draw_map_screen(map_screen, surface):
                 if path:
                     steps = queries.move_route_day_steps(map_screen, unit, path)
 
-                    # If we are resolving global turns (viewing_ai_moves), hide future queued moves
-                    # by truncating the path to only what happens this turn to prevent hotseat leaks
+                    # While watching AI moves (viewing_ai_moves), hide future queued moves
+                    # by truncating the path to only what happens today
                     if map_screen.session.viewing_ai_moves:
                         path = path[:steps]
                         if not path:

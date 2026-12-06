@@ -5,17 +5,15 @@
     "day": 1,
     "month": 0,
     "year": 1990,
-    "total_turns": 0
+    "elapsed_days": 0
   },
   "loop_map": true,
   "player_country": "Editor",
   "scenario_settings": {
     "fog_of_war": true,
     "casus_belli_required": true,
-    "days_per_turn": "Default",
     "use_scripted_events": true,
     "ai_disabled": false,
-    "base_days_per_turn": 15,
     "force_time_appropriate_research": true
   },
   "scenario_metadata": {
@@ -238,7 +236,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -688,7 +686,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -772,7 +770,7 @@
           "Liberation ties": {
             "value": 22,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -952,7 +950,7 @@
           "Korean partnership": {
             "value": 32,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -960,7 +958,7 @@
           "Liberation ties": {
             "value": 24,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -968,7 +966,7 @@
           "Liberation ties": {
             "value": 22,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -976,7 +974,7 @@
           "Liberation ties": {
             "value": 24,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -984,7 +982,7 @@
           "Liberation ties": {
             "value": 18,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -992,7 +990,7 @@
           "Liberation ties": {
             "value": 15,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -1441,7 +1439,7 @@
           "Constrained neutrality": {
             "value": -12,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -1478,7 +1476,7 @@
           "Soviet ties": {
             "value": 15,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -1564,7 +1562,7 @@
           "Soviet ties": {
             "value": 15,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -1626,7 +1624,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -1830,7 +1828,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -1987,7 +1985,7 @@
           "Unresolved settlement": {
             "value": -22,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -2024,7 +2022,7 @@
           "Soviet ties": {
             "value": 15,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -2230,7 +2228,7 @@
           "Liberation ties": {
             "value": 24,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -2482,7 +2480,7 @@
           "Liberation ties": {
             "value": 15,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -2708,7 +2706,7 @@
           "Liberation ties": {
             "value": 18,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -2940,7 +2938,7 @@
           "Nordic cooperation": {
             "value": 26,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -2999,7 +2997,7 @@
           "Security ties": {
             "value": 22,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -3057,7 +3055,7 @@
           "Unresolved settlement": {
             "value": -22,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -3190,7 +3188,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -3227,7 +3225,7 @@
           "Soviet ties": {
             "value": 15,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -3382,7 +3380,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -3661,7 +3659,7 @@
           "Soviet ties": {
             "value": 15,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -3790,7 +3788,7 @@
           "Nordic cooperation": {
             "value": 26,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -4195,7 +4193,7 @@
           "Security ties": {
             "value": 22,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -4325,7 +4323,7 @@
           "Liberation ties": {
             "value": 24,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -4408,7 +4406,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -4492,7 +4490,7 @@
           "Constrained neutrality": {
             "value": -12,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4500,7 +4498,7 @@
           "Soviet ties": {
             "value": 15,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4508,7 +4506,7 @@
           "Soviet ties": {
             "value": 15,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4516,7 +4514,7 @@
           "Soviet ties": {
             "value": 15,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4524,7 +4522,7 @@
           "Soviet ties": {
             "value": 15,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4532,7 +4530,7 @@
           "Soviet ties": {
             "value": 15,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4540,7 +4538,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4548,7 +4546,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4556,7 +4554,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4564,7 +4562,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4572,7 +4570,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4580,7 +4578,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4588,7 +4586,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4596,7 +4594,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4604,7 +4602,7 @@
           "Soviet patronage": {
             "value": 30,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -4640,7 +4638,7 @@
           "Soviet security ties": {
             "value": 28,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -4821,7 +4819,7 @@
           "Korean partnership": {
             "value": 32,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         },
@@ -4829,7 +4827,7 @@
           "Soviet patronage": {
             "value": 30,
             "decay": 0,
-            "turns": null,
+            "days": null,
             "reason": ""
           }
         }
@@ -5856,10 +5854,5 @@
     }
   },
   "factions": {},
-  "unit_event_log": {
-    "turn": 0,
-    "events": []
-  },
-  "unit_event_read_turns": {},
   "default_focus_tree": {}
 }

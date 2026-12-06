@@ -1,4 +1,4 @@
-"""The AI's economy, once a turn for each AI nation: construction, production
+"""The AI's economy, once a planning pass for each AI nation: construction, production
 lines, and deployments.
 
 Construction keeps every available civilian factory busy. At war it builds
@@ -177,7 +177,7 @@ def _assign_factories(context, ai_name, data, spend, military, buildable):
     """Moves the military factories toward the shopping list's units, in proportion
     to what it spends on each, keeping existing lines (and their efficiency).
 
-    At most AI_FACTORY_MOVE_SHARE of the factories leave a line in one turn.
+    At most AI_FACTORY_MOVE_SHARE of the factories leave a line in one pass.
     A line the list does not want this time keeps its efficiency with no
     factories; it goes only when its unit can no longer be built. A unit
     wanting more than LINE_MAX_FACTORIES gets another line."""
@@ -193,7 +193,7 @@ def _assign_factories(context, ai_name, data, spend, military, buildable):
         if lines[index]["product"] not in buildable:
             production_actions.remove_production_line(context, ai_name, index, authority="ai")
 
-    # Take factories off the lines over their share, a few a turn.
+    # Take factories off the lines over their share, a few a pass.
     moves = max(1, round(military * ai_tuning.AI_FACTORY_MOVE_SHARE))
     left = dict(wanted)
     for index, line in enumerate(lines):

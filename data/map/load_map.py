@@ -9,7 +9,6 @@ from map_logic.system32.time_handler import TimeHandler
 from data.io import country_io, starting_defaults
 import data.constants as c
 from data import queries
-from data.map import history_io
 from data.platform import LoadingSteps
 
 from data.runtime_rules import rebuild
@@ -38,11 +37,11 @@ def _read_saved_provinces(load_path):
 
 
 def read_save_files(load_path):
-    """Read meta.json, map_data.json, and the history of one save folder.
+    """Read meta.json and map_data.json of one save folder.
 
-    Return (save_meta, map_data, history).
+    Return (save_meta, map_data).
     """
-    return _read_save_metadata(load_path), _read_saved_provinces(load_path), history_io.read(load_path)
+    return _read_save_metadata(load_path), _read_saved_provinces(load_path)
 
 
 def read_scenario_country_selection(load_path):
@@ -90,30 +89,6 @@ def _load_default_images(context, *, scrub_images=True):
             n_data["portrait_data"] = "DEFAULT"
 
 
-def _apply_history_snapshot(save_meta, history, history_turn):
-    """Apply a selected turn to metadata before province state is loaded."""
-    turn_key = str(history_turn)
-    if turn_key not in history:
-        return False
-
-    snap = history[turn_key]
-
-    # Keep the selected turn immutable.  Loading a snapshot adds defaults and
-    # may later resolve a turn, so sharing these objects with history would
-    # silently rewrite the timeline that the player selected.
-    for key in ("nation_data", "provinces", "script_variables", "factions"):
-        save_meta[key] = copy.deepcopy(snap[key])
-    # Snapshots are taken at midnight, when a turn starts.
-    save_meta["date"] = {"hour": 0, "day": snap["day"], "month": snap["month"], "year": snap["year"],
-                         "total_turns": int(history_turn)}
-
-    # Branch the timeline by discarding future turns, as before.
-    keys_to_delete = [key for key in history if int(key) > int(history_turn)]
-    for key in keys_to_delete:
-        del history[key]
-    return True
-
-
 def _clear_loaded_world(context):
     world_state = world_for(context)
     # Ensure no residual data from a previous map persists during the load
@@ -122,7 +97,6 @@ def _clear_loaded_world(context):
     replace_mapping(world_state, "nation_data", {})
     world_state.factions = {}
     world_state.factions_initialized = False
-    replace_mapping(world_state, "history", {})
     replace_mapping(world_state, "raw_json_data", {})
     replace_mapping(world_state, "scenario_metadata", {})
     world_state.default_focus_tree = {}
@@ -209,7 +183,7 @@ def _load_nation_records(context, save_meta, disabled_tech_keys):
 
     if disabled_tech_keys:
         # Every country template starts with a handful of techs pre-researched
-        # (e.g. "infantry_type": 1, so basic Infantry is buildable turn one) --
+        # (e.g. "infantry_type": 1, so basic Infantry is buildable from the start) --
         # if one of those is now disabled, that stale level has to go too, or
         # code that resolves the current equipment year still sees the removed
         # technology as researched.
@@ -235,7 +209,7 @@ def _restore_session_properties(context, save_meta):
     world_state.time_manager.hour = save_meta["date"]["hour"]
     world_state.time_manager.day = save_meta["date"]["day"]
     world_state.time_manager.month_index = save_meta["date"]["month"]
-    world_state.time_manager.total_turns = save_meta["date"]["total_turns"]
+    world_state.time_manager.elapsed_days = save_meta["date"]["elapsed_days"]
 
 
 
@@ -248,8 +222,8 @@ def _load_provinces(context, raw_map_data, save_meta, disabled_units):
     # --- 5. Province Processing ---
     replace_mapping(world_state, "raw_json_data", raw_map_data)
 
-    # Saves store province state in map_data.json. A history snapshot carries
-    # its turn's province state, which goes over it.
+    # Saves store province state in map_data.json. Province state in
+    # meta.json, where a scenario keeps it, goes over it.
     if "provinces" in save_meta:
         queries.overlay_saved_province_data(
             world_state.raw_json_data, save_meta["provinces"])
@@ -258,8 +232,8 @@ def _load_provinces(context, raw_map_data, save_meta, disabled_units):
         color_tuple = queries.province_color_from_key(k)
 
         v["owner"] = _province_owner(v)
-        # Hours keep this in step with the owner (turn_processor.run_hour).
-        v["_turn_start_owner"] = v["owner"]
+        # Hours keep this in step with the owner (day_processor.run_hour).
+        v["_hour_start_owner"] = v["owner"]
 
         v["cores"] = v.get("cores", [])
         # Remove disabled units from provinces and transport cargo.
@@ -321,7 +295,7 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
 
     # 2. Read the save before any of it is used.
     yield "Reading Game Data..."
-    save_meta, raw_map_data, history = read_save_files(load_path)
+    save_meta, raw_map_data = read_save_files(load_path)
     yield "Preparing Game Data..."
     restore_scenario_metadata(context, save_meta)
 
@@ -333,11 +307,6 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
     unit_lib = runtime.libraries["unit_library"]
     disabled_tech_keys = runtime.disabled_tech_keys
     disabled_units = set(queries.get_category_setting(world_state.scenario_settings, "unit_disabled", []))
-
-    replace_mapping(world_state, "history", history)
-
-    if context.history_turn is not None:
-        _apply_history_snapshot(save_meta, world_state.history, context.history_turn)
 
     yield "Loading Countries..."
     _load_nation_records(context, save_meta, disabled_tech_keys)

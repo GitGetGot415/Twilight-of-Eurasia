@@ -54,11 +54,6 @@ LINE_MAX_FACTORIES = 15
 # the stockpile and manpower in proportion.
 REINFORCE_PER_DAY = 0.1
 
-# reminder that base days per turn is the scenario default
-# days per turn is what the game actually does
-# if the days per turn is set to default then it uses the scenario default
-DEFAULT_DAYS_PER_TURN = get_starting_value("game_setup", "base_days_per_turn")
-
 # Show the sky checkerboard's reflection on the ocean. The pattern follows
 # the map camera's position, zoom, and tilt. Disabled by default.
 CHECKERBOARD_WATER = get_starting_value("settings_config.json", "checkerboard_water")
@@ -168,10 +163,10 @@ DATED_UNIT_RESEARCH_TRACKS = (
 # TRUCES
 # ==========================================
 
-DEFAULT_TRUCE_TURNS = get_starting_value("scenario_settings.json", "truce_turns")
-MIN_TRUCE_TURNS = 0
-MAX_TRUCE_TURNS = 12
-TRUCE_TURNS = DEFAULT_TRUCE_TURNS
+DEFAULT_TRUCE_DAYS = get_starting_value("scenario_settings.json", "truce_days")
+MIN_TRUCE_DAYS = 0
+MAX_TRUCE_DAYS = 360
+TRUCE_DAYS = DEFAULT_TRUCE_DAYS
 
 # ==========================================
 # PUPPET SETTINGS
@@ -248,12 +243,12 @@ SIZES = {
     "list_row": (520, 34),
     # File browser sidebar shortcut.
     "browser_place": (210, 30),
-    # Tab button in the turn and unit stats editors.
+    # Tab button in the unit stats editors.
     "browser_tool": (170, 40),
     # Checkbox list: one toggleable row, and the small buttons above it.
     "checkbox_row": (700, 30),
     "checkbox_tool": (150, 32),
-    # Editor forms (unit/country editors, turn overrides).
+    # Editor forms (unit/country editors).
     "form_row": (420, 30),
     "form_tool": (130, 32),
 }
@@ -450,12 +445,12 @@ CONVOY_DEF = 0
 CONVOY_SPEED = 1
 TRUCK_DEF = 0
 
-# Orders that span more than one turn and are therefore a standing commitment,
-# not a plan to be re-derived. The AI wipes its units' orders every turn so it
-# can rethink its movement; these are the ones it must NOT wipe, or the order
-# is destroyed before the turn processor ever sees it. A unit doing any of
+# Orders that take days and are therefore a standing commitment, not a plan
+# to be re-derived. The AI wipes its units' orders when it replans so it can
+# rethink its movement; these are the ones it must NOT wipe, or the order is
+# destroyed before the day processor ever sees it. A unit doing any of
 # these cannot also move.
-MULTI_TURN_ORDER_TYPES = ("DISBAND", "UPGRADE")
+MULTI_DAY_ORDER_TYPES = ("DISBAND", "UPGRADE")
 
 # ==========================================
 # STAT ICONS
@@ -480,7 +475,7 @@ SPECTATOR_CAN_EDIT_RESEARCH = True
 CORE_TERRITORY_DAMAGE = 1.1
 NON_CORE_TERRITORY_DAMAGE = 0.9
 
-TURNS_TO_WAIT_BEFORE_WAR = get_starting_value("scenario_settings.json", "turns_to_wait_before_war") # Turns the AI waits before declaring wars
+DAYS_TO_WAIT_BEFORE_WAR = get_starting_value("scenario_settings.json", "days_to_wait_before_war") # Days the AI waits before declaring wars
 AI_WAR_DECLARATION_CHANCE = get_starting_value("scenario_settings.json", "ai_war_declaration_chance") # Chance to declare war when conditions are met
 
 AI_BORDER_DISTRACTION_MULTIPLIER = 0.5 # Multiplier for border units actively engaged in combat with a third party
@@ -602,22 +597,15 @@ SHUFFLE_DISABLED_TRACKS_PATH = "data/json/shuffle_disabled_tracks.json"
 STARTING_SONG_PATH = "data/json/starting_song.json"
 
 # ==========================================
-# HISTORY & SAVING SETTINGS
+# SAVING SETTINGS
 # ==========================================
 
-RECORD_HISTORY = True
 # Library files in data/json/ keep four-space indentation.
 LIBRARY_JSON_INDENT = 4
 # Save and map JSON (meta.json, map_data.json) indents nested dicts and
 # non-flat lists by SAVE_INDENT spaces and keeps flat primitive lists on one
-# line. See history_io.dump_save_text.
+# line. See save_text.dump_save_text.
 SAVE_INDENT = 2
-# Level 6 makes history files about a quarter smaller than level 1. The extra
-# compression time is small next to serializing the snapshots.
-HISTORY_GZIP_LEVEL = 6
-# Marks a history snapshot whose images have already been scrubbed, so a save
-# does not redo identical work for every turn it has ever recorded.
-HISTORY_SCRUBBED_KEY = "_scrubbed"
 
 # Mouse controls are a per-button action map. The defaults come from
 # starting_defaults.json; names and labels here describe the available actions.

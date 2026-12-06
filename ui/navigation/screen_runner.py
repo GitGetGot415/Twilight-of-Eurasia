@@ -13,7 +13,7 @@ from threading import Event
 import pygame
 from ui.navigation.screen import dispatch_global_keys
 from ui.navigation import modal_stack
-from ui.panels import turn_progress
+from ui.panels import loading_bar
 from data.platform import run_background
 
 
@@ -82,7 +82,7 @@ class _LoadingModal:
 
     def draw(self, surface):
         surface.blit(self.background, (0, 0))
-        turn_progress.draw_simple_refresh_bar(surface, self.status, self.completed, self.total)
+        loading_bar.draw_simple_refresh_bar(surface, self.status, self.completed, self.total)
         self.drawn = True
 
 

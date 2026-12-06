@@ -72,7 +72,7 @@ class UnitGains:
     whole set -- what the nation can build now, plus everything any candidate
     tech would newly unlock -- is valued once and each tech then reads its
     answer off it. Scoring per tech instead meant one full valuation per tech
-    per nation, which on a 33-nation map came to three seconds a turn.
+    per nation, which on a 33-nation map came to three seconds a pass.
     """
 
     def __init__(self, tech_keys, research, unit_library, ctx, current_names, *, research_index=None):
