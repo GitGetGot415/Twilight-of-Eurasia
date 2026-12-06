@@ -20,6 +20,7 @@ from PIL import Image
 
 import data.constants as c
 from data.map.history_io import dump_save_text
+from data.queries import equipment
 from data.queries.geometry import province_color_from_key
 from data.queries.saves import serialize_map_provinces
 from data.queries.states import get_victory_points
@@ -124,7 +125,7 @@ class MapFolder:
         for key, province in self.map_data.items():
             province["map_color"] = province_color_from_key(key)
         self.nations = self.meta["nation_data"]
-        self.unit_library = _read_json(c.UNIT_DATA_PATH)
+        self.unit_library = equipment.build_unit_library()
         self.building_library = _read_json(c.BUILDING_DATA_PATH)
         self.building_names = list(self.building_library)
         self.tech_tree = _read_json(c.RESEARCH_TEMPLATE_PATH)

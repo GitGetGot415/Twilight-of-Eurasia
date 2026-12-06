@@ -15,12 +15,106 @@ TRUCKS = "Trucks"
 ARMORED_VEHICLES = "Armored vehicles"
 TANKS = "Tanks"
 
-# Unit families from unit_data.json that supply rifle tiers, require rifles/trucks,
+# Unit families that supply rifle tiers, require rifles/trucks,
 # or are excluded from division equipment templates.
 RIFLE_SOURCE_FAMILY = "Infantry Type"
 MOTORIZED_INFANTRY_FAMILY = "Motorized Infantry Type"
 IFV_FAMILY = "Infantry Fighting Vehicle Type"
 CARRIER_FAMILIES = ("Convoy", "Truck")
+
+# Unit definitions: tier years, manpower cost, and per-family base stats + per-tier step.
+UNIT_TIERS = (1990, 1992, 1994, 1996, 1998, 2000)
+UNIT_MANPOWER_COST = 1000
+UNIT_FAMILIES = {
+    "Infantry Type": {
+        "health": (2000, 200),
+        "attack": (750, 50),
+        "defense": (0, 0),
+        "speed": 1,
+        "training_days": 10,
+        "naval_unit": False,
+        "tech": "infantry_type",
+        "settings_family": "Infantry",
+        "production_group": "Infantry",
+    },
+    "Motorized Infantry Type": {
+        "health": (2000, 200),
+        "attack": (750, 50),
+        "defense": (0, 0),
+        "speed": 2,
+        "training_days": 10,
+        "naval_unit": False,
+        "tech": "infantry_type",
+        "settings_family": "Motorized Infantry",
+        "production_group": "Infantry",
+    },
+    "Infantry Fighting Vehicle Type": {
+        "health": (2000, 200),
+        "attack": (1500, 100),
+        "defense": (300, 20),
+        "speed": 2,
+        "training_days": 10,
+        "naval_unit": False,
+        "tech": "infantry_type",
+        "settings_family": "Infantry Fighting Vehicle",
+        "production_group": "Infantry",
+    },
+    "Armored Car": {
+        "health": (3000, 200),
+        "attack": (2000, 100),
+        "defense": (250, 10),
+        "speed": 4,
+        "training_days": 20,
+        "naval_unit": False,
+        "tech": "armored_car",
+        "settings_family": "Armored Car",
+        "production_group": "Tanks",
+    },
+    "Light Tank": {
+        "health": (5000, 200),
+        "attack": (4000, 200),
+        "defense": (250, 10),
+        "speed": 3,
+        "training_days": 25,
+        "naval_unit": False,
+        "tech": "light_tank",
+        "settings_family": "Light Tank",
+        "production_group": "Tanks",
+    },
+    "Main Battle Tank": {
+        "health": (10000, 1000),
+        "attack": (10000, 1000),
+        "defense": (500, 20),
+        "speed": 2,
+        "training_days": 30,
+        "naval_unit": False,
+        "tech": "main_battle_tank",
+        "settings_family": "Main Battle Tank",
+        "production_group": "Tanks",
+    },
+    "Destroyer": {
+        "health": (11400, 200),
+        "attack": (9000, 200),
+        "defense": (650, 10),
+        "speed": 1,
+        "training_days": 40,
+        "naval_unit": True,
+        "tech": "destroyer",
+        "settings_family": "Destroyer",
+        "production_group": "Navy",
+    },
+    "Submarine": {
+        "health": (5700, 100),
+        "attack": (3000, 200),
+        "defense": (0, 0),
+        "speed": 1,
+        "training_days": 30,
+        "naval_unit": True,
+        "tech": "submarine",
+        "settings_family": "Submarine",
+        "production_group": "Navy",
+    },
+}
 
 VEHICLE_SLOTS = {
     IFV_FAMILY: ARMORED_VEHICLES,
@@ -51,6 +145,43 @@ MIXED_RIFLE_WEIGHT = 0.25
 MIXED_ARMOR_WEIGHT = 0.75
 
 _default_catalog = None
+
+
+def build_unit_library():
+    """Expand UNIT_FAMILIES across UNIT_TIERS into the full unit library dict."""
+    library = {}
+    for family, cfg in UNIT_FAMILIES.items():
+        prefix = family if family.endswith(" Type") else f"{family} Type"
+        h_base, h_step = cfg["health"]
+        a_base, a_step = cfg["attack"]
+        d_base, d_step = cfg["defense"]
+        for i, year in enumerate(UNIT_TIERS):
+            name = f"{prefix} {year}"
+            req = {"tech": cfg["tech"], "year": year}
+            library[name] = {
+                "health": h_base + h_step * i,
+                "attack": a_base + a_step * i,
+                "defense": d_base + d_step * i,
+                "speed": cfg["speed"],
+                "cost_manpower": UNIT_MANPOWER_COST,
+                "training_days": cfg["training_days"],
+                "naval_unit": cfg["naval_unit"],
+                "order": {},
+                "metadata": {
+                    "family": family,
+                    "tier_order": year,
+                    "display_name": name,
+                    "research": dict(req),
+                    "requirements": [dict(req)],
+                    "tier_kind": "stage",
+                    "tier_label": str(year),
+                    "division_suffix": str(year),
+                    "recruitment": {"coastal": cfg["naval_unit"]},
+                    "settings_family": cfg["settings_family"],
+                    "production_group": cfg["production_group"],
+                },
+            }
+    return library
 
 
 @dataclass(frozen=True)

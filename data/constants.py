@@ -599,7 +599,6 @@ SOUND_CLICK_PATH = "assets/sounds/Slider.wav"
 SOUND_SLIDER_PATH = "assets/sounds/Info.mp3"
 
 # JSON Data
-UNIT_DATA_PATH = "data/json/unit_data.json"
 COUNTRIES_DATA_PATH = "data/json/countries_data.json"
 RESEARCH_TEMPLATE_PATH = "data/json/research_template.json"
 BUILDING_DATA_PATH = "data/json/building_data.json"

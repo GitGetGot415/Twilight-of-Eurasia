@@ -14,7 +14,7 @@ from data import queries
 # By mapping the path directly to the cache, we can automate loading and saving!
 _JSON_CACHE = {
     "settings": {"path": c.SETTINGS_CONFIG_PATH, "data": None, "default": "settings_config.json"},
-    "unit_library": {"path": c.UNIT_DATA_PATH, "data": None},
+    "unit_library": {"path": None, "data": None},
     "building_library": {"path": c.BUILDING_DATA_PATH, "data": None},
     "tech_tree": {"path": c.RESEARCH_TEMPLATE_PATH, "data": None},
     "country_data": {"path": c.COUNTRIES_DATA_PATH, "data": None},
@@ -157,6 +157,10 @@ def _load_cached_json(cache_key, *, reload=False):
     cache_obj = queries._JSON_CACHE[cache_key]
     
     if cache_obj["data"] is None or reload:
+        if cache_key == "unit_library":
+            from data.queries import equipment
+            cache_obj["data"] = equipment.build_unit_library()
+            return cache_obj["data"]
         file_path = cache_obj["path"]
         if reload:
             with open(file_path, "r", encoding="utf-8") as f:
@@ -180,7 +184,8 @@ def save_cached_json(cache_key, new_data):
     if cache_key in ("unit_library", "tech_tree"):
         queries.invalidate_unit_metadata()
     cache_obj["data"] = new_data
-    
+    if cache_obj["path"] is None:
+        return
     try:
         with open(cache_obj["path"], "w", encoding="utf-8") as f:
             json.dump(new_data, f, indent=c.LIBRARY_JSON_INDENT)
