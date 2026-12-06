@@ -161,7 +161,7 @@ class Battle_Screen(ModalScreen):
             row = sidebar_info.unit_roster_row(unit, self.province, nation_data, True)
             combat_owner = queries.get_unit_combat_owner(unit)
             row["unit_icon"] = symbol_loader.get_symbol(
-                unit["type"], zoom=1, country=combat_owner,
+                unit["type"], zoom=1,
                 color=self.map_screen.nation_colors.get(combat_owner, c.UI_TEXT_LIGHT),
                 fit_size=UNIT_ICON_SIZE)
             row["name"] = unit.get("custom_name") or queries.get_unit_display_name(

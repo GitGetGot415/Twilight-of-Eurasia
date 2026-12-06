@@ -819,7 +819,7 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
             for index, (kind, count) in enumerate(self._type_counts[:TYPE_COUNT_LIMIT]):
                 x = counts.x + index * TYPE_COUNT_WIDTH
                 icon = symbol_loader.get_symbol(kind, zoom=1, color=country_color,
-                                                country=country, fit_size=(23, 16))
+                                                fit_size=(23, 16))
                 if icon is not None:
                     surface.blit(icon, icon.get_rect(center=(x + 12, counts.centery)))
                 label = tiny_font.render(fit_text(str(count), tiny_font, TYPE_COUNT_WIDTH - 24),

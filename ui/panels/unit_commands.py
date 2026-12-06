@@ -629,7 +629,7 @@ class UnitCommandControls:
         combat_owner = queries.get_unit_combat_owner(unit)
         row_owner_color = self.map_screen.nation_colors.get(combat_owner, (200, 200, 200))
         self.unit_row_icons[row_key] = symbol_loader.get_symbol(
-            unit.get("type", ""), zoom=1, color=row_owner_color, country=combat_owner,
+            unit.get("type", ""), zoom=1, color=row_owner_color,
             fit_size=(36, 18))
 
     def _active_command_help(self):
