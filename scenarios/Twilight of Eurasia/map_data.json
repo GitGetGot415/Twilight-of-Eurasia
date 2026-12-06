@@ -14175,7 +14175,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jiagedaqi"
+    "state": "Hulunbuir"
   },
   "(1, 3, 0)": {
     "id": 769,
@@ -18658,8 +18658,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jiagedaqi",
-    "victory_points": 1
+    "state": "Daxing\u2019anling"
   },
   "(218, 3, 0)": {
     "id": 986,
@@ -19652,7 +19651,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jiagedaqi"
+    "state": "Hulunbuir"
   },
   "(0, 4, 0)": {
     "id": 1024,
@@ -21609,7 +21608,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Uliastay"
+    "state": "Ulaangom"
   },
   "(104, 4, 0)": {
     "id": 1128,
@@ -22000,7 +21999,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jiagedaqi"
+    "state": "Hulunbuir"
   },
   "(128, 4, 0)": {
     "id": 1152,
@@ -23008,7 +23007,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jiagedaqi"
+    "state": "Hulunbuir"
   },
   "(175, 4, 0)": {
     "id": 1199,
@@ -23395,7 +23394,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Undurkhaan"
+    "state": "Saynshand"
   },
   "(195, 4, 0)": {
     "id": 1219,
@@ -23889,8 +23888,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Uliastay",
-    "victory_points": 1
+    "state": "M\u00f6r\u00f6n"
   },
   "(223, 4, 0)": {
     "id": 1247,
@@ -24083,7 +24081,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Undurkhaan"
+    "state": "Saynshand"
   },
   "(235, 4, 0)": {
     "id": 1259,
@@ -24610,7 +24608,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Tsetserleg"
+    "state": "M\u00f6r\u00f6n"
   },
   "(7, 5, 0)": {
     "id": 1287,
@@ -25530,8 +25528,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Tsetserleg",
-    "victory_points": 1
+    "state": "Erdenet"
   },
   "(50, 5, 0)": {
     "id": 1330,
@@ -27006,8 +27003,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Undurkhaan",
-    "victory_points": 1
+    "state": "Saynshand"
   },
   "(123, 5, 0)": {
     "id": 1403,
@@ -27270,8 +27266,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Altai",
-    "victory_points": 1
+    "state": "Ulaangom"
   },
   "(139, 5, 0)": {
     "id": 1419,
@@ -27302,7 +27297,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Undurkhaan"
+    "state": "Saynshand"
   },
   "(140, 5, 0)": {
     "id": 1420,
@@ -27716,7 +27711,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Baruun-Urt"
+    "state": "Choibalsan"
   },
   "(162, 5, 0)": {
     "id": 1442,
@@ -28845,8 +28840,7 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Mongolia"],
-    "state": "Baruun-Urt",
-    "victory_points": 1
+    "state": "Choibalsan"
   },
   "(214, 5, 0)": {
     "id": 1494,
@@ -30431,12 +30425,12 @@
     "is_coastal": true,
     "center": [5842, 482],
     "neighbors": [880],
-    "owner": "Soviet Union",
+    "owner": "Japanese Empire",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Far Eastern Command", "Soviet Union"],
-    "state": "Central Kurils"
+    "cores": ["Japanese Empire"],
+    "state": "Yuzhno-Kurilsk"
   },
   "(27, 6, 0)": {
     "id": 1563,
@@ -30926,7 +30920,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Mandalgovi"
+    "state": "Arvayheer"
   },
   "(51, 6, 0)": {
     "id": 1587,
@@ -31460,7 +31454,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Altai"
+    "state": "Bayanhongor"
   },
   "(82, 6, 0)": {
     "id": 1618,
@@ -31473,7 +31467,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Mandalgovi"
+    "state": "Arvayheer"
   },
   "(83, 6, 0)": {
     "id": 1619,
@@ -31766,7 +31760,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Baruun-Urt"
+    "state": "Choibalsan"
   },
   "(99, 6, 0)": {
     "id": 1635,
@@ -31984,7 +31978,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Baruun-Urt"
+    "state": "Choibalsan"
   },
   "(110, 6, 0)": {
     "id": 1646,
@@ -31997,7 +31991,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Harbin"
+    "state": "Jiamusi"
   },
   "(111, 6, 0)": {
     "id": 1647,
@@ -32707,7 +32701,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Altai"
+    "state": "Ulaangom"
   },
   "(149, 6, 0)": {
     "id": 1685,
@@ -32746,11 +32740,11 @@
     "is_coastal": true,
     "center": [5812, 498],
     "neighbors": [880],
-    "owner": "Soviet Union",
+    "owner": "Japanese Empire",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Far Eastern Command", "Soviet Union"],
+    "cores": ["Japanese Empire"],
     "state": "Yuzhno-Kurilsk"
   },
   "(151, 6, 0)": {
@@ -33052,7 +33046,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Baruun-Urt"
+    "state": "Choibalsan"
   },
   "(167, 6, 0)": {
     "id": 1703,
@@ -33473,7 +33467,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Mandalgovi"
+    "state": "Arvayheer"
   },
   "(188, 6, 0)": {
     "id": 1724,
@@ -33848,8 +33842,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Mandalgovi",
-    "victory_points": 1
+    "state": "Arvayheer"
   },
   "(207, 6, 0)": {
     "id": 1743,
@@ -34799,7 +34792,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Songyuan"
+    "state": "Harbin"
   },
   "(255, 6, 0)": {
     "id": 1791,
@@ -34931,11 +34924,11 @@
     "is_coastal": true,
     "center": [5775, 513],
     "neighbors": [880],
-    "owner": "Soviet Union",
+    "owner": "Japanese Empire",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Far Eastern Command", "Soviet Union"],
+    "cores": ["Japanese Empire"],
     "state": "Yuzhno-Kurilsk"
   },
   "(8, 7, 0)": {
@@ -35835,7 +35828,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Changchun"
+    "state": "Harbin"
   },
   "(47, 7, 0)": {
     "id": 1839,
@@ -35920,7 +35913,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Altai"
+    "state": "Bayanhongor"
   },
   "(52, 7, 0)": {
     "id": 1844,
@@ -36841,7 +36834,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Harbin"
+    "state": "Changchun"
   },
   "(103, 7, 0)": {
     "id": 1895,
@@ -37012,7 +37005,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Altai"
+    "state": "Bayanhongor"
   },
   "(108, 7, 0)": {
     "id": 1900,
@@ -37878,11 +37871,11 @@
     "is_coastal": true,
     "center": [5737, 531],
     "neighbors": [880],
-    "owner": "Soviet Union",
+    "owner": "Japanese Empire",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Far Eastern Command", "Soviet Union"],
+    "cores": ["Japanese Empire"],
     "state": "Yuzhno-Kurilsk",
     "victory_points": 1
   },
@@ -38389,7 +38382,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Dalandzadgad"
+    "state": "Bayanhongor"
   },
   "(179, 7, 0)": {
     "id": 1971,
@@ -41425,7 +41418,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Songyuan"
+    "state": "Changchun"
   },
   "(65, 8, 0)": {
     "id": 2113,
@@ -44181,7 +44174,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shijiazhuang"
+    "state": "Hohhot"
   },
   "(194, 8, 0)": {
     "id": 2242,
@@ -47376,7 +47369,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shijiazhuang"
+    "state": "Taiyuan"
   },
   "(99, 9, 0)": {
     "id": 2403,
@@ -51532,7 +51525,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shijiazhuang"
+    "state": "Baoding"
   },
   "(47, 10, 0)": {
     "id": 2607,
@@ -54521,7 +54514,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Taiyuan"
+    "state": "Shijiazhuang"
   },
   "(196, 10, 0)": {
     "id": 2756,
@@ -54897,7 +54890,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Baoding"
+    "state": "Tianjin"
   },
   "(215, 10, 0)": {
     "id": 2775,
@@ -56049,7 +56042,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shijiazhuang"
+    "state": "Baoding"
   },
   "(0, 11, 0)": {
     "id": 2816,
@@ -58177,7 +58170,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Taiyuan"
+    "state": "Shijiazhuang"
   },
   "(92, 11, 0)": {
     "id": 2908,
@@ -59806,7 +59799,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Wuzhong"
+    "state": "Qingyang"
   },
   "(175, 11, 0)": {
     "id": 2991,
@@ -60650,7 +60643,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Taiyuan"
+    "state": "Nanyang"
   },
   "(219, 11, 0)": {
     "id": 3035,
@@ -62059,7 +62052,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Taiyuan"
+    "state": "Nanyang"
   },
   "(31, 12, 0)": {
     "id": 3103,
@@ -64670,7 +64663,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Nanjing"
+    "state": "Yancheng"
   },
   "(162, 12, 0)": {
     "id": 3234,
@@ -64813,7 +64806,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Nanjing"
+    "state": "Hefei"
   },
   "(170, 12, 0)": {
     "id": 3242,
@@ -65441,7 +65434,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Nanjing"
+    "state": "Yancheng",
+    "victory_points": 1
   },
   "(200, 12, 0)": {
     "id": 3272,
@@ -67461,7 +67455,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Nanjing"
+    "state": "Yancheng"
   },
   "(34, 13, 0)": {
     "id": 3362,
@@ -67904,7 +67898,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Wuhu"
+    "state": "Nanjing"
   },
   "(61, 13, 0)": {
     "id": 3389,
@@ -68795,7 +68789,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Nanjing"
+    "state": "Shanghai"
   },
   "(107, 13, 0)": {
     "id": 3435,
@@ -69576,7 +69570,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Nanjing"
+    "state": "Shanghai"
   },
   "(145, 13, 0)": {
     "id": 3473,
@@ -69716,7 +69710,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Wuhu"
+    "state": "Nanjing"
   },
   "(149, 13, 0)": {
     "id": 3477,
@@ -69999,7 +69993,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Nanjing"
+    "state": "Shanghai"
   },
   "(160, 13, 0)": {
     "id": 3488,
@@ -73319,7 +73313,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Hangzhou"
+    "state": "Shanghai"
   },
   "(42, 14, 0)": {
     "id": 3626,
@@ -74523,7 +74517,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Hangzhou"
+    "state": "Ningbo"
   },
   "(103, 14, 0)": {
     "id": 3687,
@@ -74929,7 +74923,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Hangzhou"
+    "state": "Ningbo",
+    "victory_points": 1
   },
   "(126, 14, 0)": {
     "id": 3710,
@@ -76020,7 +76015,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ganzhou"
+    "state": "Changsha"
   },
   "(180, 14, 0)": {
     "id": 3764,
@@ -76033,7 +76028,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Hangzhou"
+    "state": "Ningbo"
   },
   "(181, 14, 0)": {
     "id": 3765,
@@ -76624,7 +76619,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Nanchang"
+    "state": "Nanping"
   },
   "(202, 14, 0)": {
     "id": 3786,
@@ -76637,7 +76632,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Hangzhou"
+    "state": "Wenzhou"
   },
   "(203, 14, 0)": {
     "id": 3787,
@@ -77233,7 +77228,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Nanchang"
+    "state": "Ji'An"
   },
   "(230, 14, 0)": {
     "id": 3814,
@@ -77372,7 +77367,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Nanchang"
+    "state": "Ji'An"
   },
   "(238, 14, 0)": {
     "id": 3822,
@@ -77736,7 +77731,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Nanchang"
+    "state": "Nanping"
   },
   "(252, 14, 0)": {
     "id": 3836,
@@ -77767,7 +77762,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Fuzhou"
+    "state": "Nanping"
   },
   "(253, 14, 0)": {
     "id": 3837,
@@ -77780,7 +77775,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Hangzhou"
+    "state": "Wenzhou",
+    "victory_points": 1
   },
   "(254, 14, 0)": {
     "id": 3838,
@@ -77983,7 +77979,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ganzhou"
+    "state": "Ji'An"
   },
   "(8, 15, 0)": {
     "id": 3848,
@@ -78052,7 +78048,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Nanchang"
+    "state": "Ji'An",
+    "victory_points": 1
   },
   "(12, 15, 0)": {
     "id": 3852,
@@ -78242,7 +78239,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Fuzhou"
+    "state": "Nanping",
+    "victory_points": 1
   },
   "(21, 15, 0)": {
     "id": 3861,
@@ -78691,7 +78689,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Nanchang"
+    "state": "Ji'An"
   },
   "(46, 15, 0)": {
     "id": 3886,
@@ -78836,7 +78834,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Fuzhou"
+    "state": "Wenzhou"
   },
   "(57, 15, 0)": {
     "id": 3897,
@@ -78894,7 +78892,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Fuzhou"
+    "state": "Wenzhou"
   },
   "(60, 15, 0)": {
     "id": 3900,
@@ -79039,7 +79037,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ganzhou"
+    "state": "Ji'An"
   },
   "(67, 15, 0)": {
     "id": 3907,
@@ -79052,7 +79050,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Fuzhou"
+    "state": "Nanping"
   },
   "(68, 15, 0)": {
     "id": 3908,
@@ -79441,7 +79439,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Fuzhou"
+    "state": "Nanping"
   },
   "(87, 15, 0)": {
     "id": 3927,
@@ -80271,7 +80269,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Fuzhou"
+    "state": "Quanzhou"
   },
   "(121, 15, 0)": {
     "id": 3961,
@@ -80324,7 +80322,7 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Communist China"],
-    "state": "Fuzhou",
+    "state": "Quanzhou",
     "victory_points": 4
   },
   "(125, 15, 0)": {
@@ -80581,7 +80579,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Fuzhou"
+    "state": "Quanzhou"
   },
   "(139, 15, 0)": {
     "id": 3979,
@@ -80835,7 +80833,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Fuzhou"
+    "state": "Ganzhou"
   },
   "(150, 15, 0)": {
     "id": 3990,
@@ -81073,7 +81071,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Fuzhou"
+    "state": "Quanzhou"
   },
   "(164, 15, 0)": {
     "id": 4004,
@@ -81100,7 +81098,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Yunfu"
+    "state": "Ganzhou"
   },
   "(166, 15, 0)": {
     "id": 4006,
@@ -81660,7 +81658,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Yunfu"
+    "state": "Hengyang"
   },
   "(194, 15, 0)": {
     "id": 4034,
@@ -81673,7 +81671,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Fuzhou"
+    "state": "Xiamen",
+    "victory_points": 1
   },
   "(195, 15, 0)": {
     "id": 4035,
@@ -81941,7 +81940,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shantou"
+    "state": "Xiamen"
   },
   "(206, 15, 0)": {
     "id": 4046,
@@ -82037,7 +82036,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Fuzhou"
+    "state": "Xiamen"
   },
   "(212, 15, 0)": {
     "id": 4052,
@@ -82122,7 +82121,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Yunfu"
+    "state": "Hengyang"
   },
   "(217, 15, 0)": {
     "id": 4057,
@@ -82211,7 +82210,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Yunfu"
+    "state": "Hengyang"
   },
   "(221, 15, 0)": {
     "id": 4061,
@@ -82611,7 +82610,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shantou"
+    "state": "Xiamen"
   },
   "(241, 15, 0)": {
     "id": 4081,
@@ -82650,7 +82649,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Yunfu"
+    "state": "Hengyang"
   },
   "(244, 15, 0)": {
     "id": 4084,
@@ -82676,7 +82675,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Fuzhou"
+    "state": "Xiamen"
   },
   "(246, 15, 0)": {
     "id": 4086,
@@ -83244,7 +83243,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Guangzhou"
+    "state": "Guangzhou",
+    "victory_points": 5
   },
   "(17, 16, 0)": {
     "id": 4113,
@@ -83631,8 +83631,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shantou",
-    "victory_points": 2
+    "state": "Xiamen"
   },
   "(41, 16, 0)": {
     "id": 4137,
@@ -83689,7 +83688,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Yunfu"
+    "state": "Guangzhou"
   },
   "(44, 16, 0)": {
     "id": 4140,
@@ -83843,7 +83842,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Guangzhou"
+    "state": "Shantou"
   },
   "(53, 16, 0)": {
     "id": 4149,
@@ -83856,7 +83855,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shantou"
+    "state": "Shantou",
+    "victory_points": 2
   },
   "(54, 16, 0)": {
     "id": 4150,
@@ -84301,7 +84301,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Zhanjiang"
+    "state": "Yunfu"
   },
   "(72, 16, 0)": {
     "id": 4168,
@@ -84353,8 +84353,7 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Communist China"],
-    "state": "Guangzhou",
-    "victory_points": 5
+    "state": "Guangzhou"
   },
   "(76, 16, 0)": {
     "id": 4172,
@@ -84988,12 +84987,12 @@
     "is_coastal": false,
     "center": [5032, 926],
     "neighbors": [4164, 4170, 4204, 4245, 4215],
-    "owner": "Communist China",
+    "owner": "Vietnam",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Communist China"],
-    "state": "Nanning"
+    "cores": ["Vietnam"],
+    "state": "Cao B\u1eb1ng"
   },
   "(102, 16, 0)": {
     "id": 4198,
@@ -85006,7 +85005,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Zhanjiang"
+    "state": "Yunfu"
   },
   "(103, 16, 0)": {
     "id": 4199,
@@ -85019,7 +85018,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Guangzhou"
+    "state": "Hong Kong",
+    "victory_points": 1
   },
   "(104, 16, 0)": {
     "id": 4200,
@@ -85201,7 +85201,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Guangzhou"
+    "state": "Macao",
+    "victory_points": 1
   },
   "(115, 16, 0)": {
     "id": 4211,
@@ -85278,12 +85279,12 @@
     "is_coastal": true,
     "center": [5041, 937],
     "neighbors": [4192, 4197, 4170, 4205, 4245],
-    "owner": "Communist China",
+    "owner": "Vietnam",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Communist China"],
-    "state": "Nanning"
+    "cores": ["Vietnam"],
+    "state": "Th\u00e1i Nguy\u00ean"
   },
   "(120, 16, 0)": {
     "id": 4216,
@@ -85486,7 +85487,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Zhanjiang"
+    "state": "Yunfu"
   },
   "(130, 16, 0)": {
     "id": 4226,
