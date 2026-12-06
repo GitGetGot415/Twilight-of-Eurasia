@@ -9314,7 +9314,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Paisley"
+    "state": "Ayr"
   },
   "(16, 2, 0)": {
     "id": 528,
@@ -9628,7 +9628,7 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["United Kingdom"],
-    "state": "Paisley",
+    "state": "Ayr",
     "victory_points": 2
   },
   "(33, 2, 0)": {
@@ -9968,7 +9968,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Paisley"
+    "state": "Ayr"
   },
   "(56, 2, 0)": {
     "id": 568,
@@ -10059,7 +10059,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Paisley"
+    "state": "Ayr"
   },
   "(59, 2, 0)": {
     "id": 571,
@@ -15364,7 +15364,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Norwich"
+    "state": "London"
   },
   "(65, 3, 0)": {
     "id": 833,
@@ -15649,7 +15649,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Nottingham"
+    "state": "London"
   },
   "(76, 3, 0)": {
     "id": 844,
@@ -16130,7 +16130,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Norwich"
+    "state": "Southend-on-Sea"
   },
   "(95, 3, 0)": {
     "id": 863,
@@ -16750,7 +16750,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Portsmouth"
+    "state": "London"
   },
   "(130, 3, 0)": {
     "id": 898,
@@ -103941,7 +103941,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["France", "Guyane"],
+    "cores": ["Guyane"],
     "state": "Cayenne",
     "victory_points": 2
   },
@@ -104233,7 +104233,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["France", "Guyane"],
+    "cores": ["Guyane"],
     "state": "Cayenne"
   },
   "(251, 19, 0)": {
@@ -120802,7 +120802,7 @@
     "is_coastal": true,
     "center": [6094, 1721],
     "neighbors": [5763],
-    "owner": "France",
+    "owner": "New Caledonia",
     "units": [
       {
         "unit_id": "b666abddb34b4192b6707ecd28215455",
@@ -120875,7 +120875,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory"],
-    "cores": ["France"],
+    "cores": ["New Caledonia"],
     "state": "Noum\u00e9a",
     "victory_points": 3
   },
@@ -121136,11 +121136,11 @@
     "is_coastal": true,
     "center": [6125, 1713],
     "neighbors": [5763],
-    "owner": "France",
+    "owner": "New Caledonia",
     "units": [],
     "orders": [],
     "buildings": ["Military Factory"],
-    "cores": ["France"],
+    "cores": ["New Caledonia"],
     "state": "W\u00e9",
     "victory_points": 1
   },

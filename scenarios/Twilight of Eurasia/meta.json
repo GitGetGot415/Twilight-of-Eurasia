@@ -5830,6 +5830,30 @@
       "diplo_responses": {},
       "color": [228, 199, 182],
       "military_attaches": []
+    },
+    "New Caledonia": {
+      "name": "New Caledonia",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 0,
+        "light_tank": 0,
+        "main_battle_tank": 0,
+        "destroyer": 0,
+        "submarine": 0
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "at_war_with": [],
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "pending_diplomacy": {},
+      "relations": {},
+      "adjective": "New Caledonia",
+      "diplo_responses": {},
+      "color": [214, 92, 74],
+      "military_attaches": []
     }
   },
   "factions": {},
