@@ -2796,7 +2796,9 @@
       "diplo_responses": {},
       "armies": [],
       "color": [189, 15, 146],
-      "military_attaches": []
+      "military_attaches": [],
+      "master": "United Kingdom",
+      "puppet_type": "Autonomous"
     },
     "Nicaragua": {
       "name": "Nicaragua",
@@ -4189,7 +4191,7 @@
         }
       },
       "military_attaches": [],
-      "puppets": ["Australia"]
+      "puppets": ["Australia", "New Zealand"]
     },
     "Uruguay": {
       "name": "Uruguay",

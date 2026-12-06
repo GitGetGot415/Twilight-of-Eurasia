@@ -61746,26 +61746,8 @@
     "is_coastal": true,
     "center": [3348, 683],
     "neighbors": [2781],
-    "owner": "Malta",
-    "units": [
-      {
-        "unit_id": "87124768ada56533c7c4efd457f58a9b",
-        "type": "Infantry Type 1990",
-        "owner": "Malta",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Infantry Division (1990)"
-      }
-    ],
+    "owner": "United Kingdom",
+    "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Malta"],
@@ -62228,7 +62210,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Sovereign League of Cahokia"],
-    "state": "Nashville"
+    "state": "Memphis"
   },
   "(43, 12, 0)": {
     "id": 3115,
@@ -62241,7 +62223,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Sovereign League of Cahokia"],
-    "state": "Nashville"
+    "state": "Memphis"
   },
   "(44, 12, 0)": {
     "id": 3116,
@@ -63262,29 +63244,11 @@
     "is_coastal": true,
     "center": [3691, 694],
     "neighbors": [2981, 3190],
-    "owner": "Northern Cyprus",
-    "units": [
-      {
-        "unit_id": "688b6b8ffe0a018b410cbdb7f4778157",
-        "type": "Infantry Type 1990",
-        "owner": "Northern Cyprus",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Infantry Division (1990)"
-      }
-    ],
+    "owner": "United Kingdom",
+    "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Northern Cyprus"],
+    "cores": ["Cyprus"],
     "state": "Kyrenia",
     "victory_points": 4
   },
@@ -63754,26 +63718,8 @@
     "is_coastal": true,
     "center": [3680, 699],
     "neighbors": [3161, 2981],
-    "owner": "Cyprus",
-    "units": [
-      {
-        "unit_id": "d8d79bab1e3448edb97172b486fcc58f",
-        "type": "Infantry Type 1990",
-        "owner": "Cyprus",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Infantry Division (1990)"
-      }
-    ],
+    "owner": "United Kingdom",
+    "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Cyprus"],
@@ -64223,12 +64169,12 @@
     "is_coastal": false,
     "center": [1440, 713],
     "neighbors": [3363, 3143, 3336, 3309, 3227, 3037, 3135],
-    "owner": "Sovereign League of Cahokia",
+    "owner": "Gulf Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sovereign League of Cahokia"],
-    "state": "Memphis"
+    "cores": ["Gulf Republic"],
+    "state": "Jackson"
   },
   "(145, 12, 0)": {
     "id": 3217,
@@ -67477,12 +67423,12 @@
     "is_coastal": false,
     "center": [1436, 734],
     "neighbors": [3392, 3461, 3336, 3309, 3216, 3416],
-    "owner": "Sovereign League of Cahokia",
+    "owner": "Gulf Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Sovereign League of Cahokia"],
-    "state": "Memphis"
+    "cores": ["Gulf Republic"],
+    "state": "Jackson"
   },
   "(36, 13, 0)": {
     "id": 3364,
