@@ -61860,7 +61860,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Afghanistan"],
-    "state": "Bamian"
+    "state": "Her\u0101t"
   },
   "(17, 12, 0)": {
     "id": 3089,
@@ -76791,7 +76791,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pakistan"],
-    "state": "Quetta"
+    "state": "Karachi"
   },
   "(212, 14, 0)": {
     "id": 3796,
@@ -77712,7 +77712,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pakistan"],
-    "state": "Quetta"
+    "state": "Gwadar"
   },
   "(250, 14, 0)": {
     "id": 3834,
@@ -78519,7 +78519,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pakistan"],
-    "state": "Quetta"
+    "state": "Gwadar"
   },
   "(31, 15, 0)": {
     "id": 3871,
@@ -78597,7 +78597,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pakistan"],
-    "state": "Quetta"
+    "state": "Gwadar",
+    "victory_points": 1
   },
   "(37, 15, 0)": {
     "id": 3877,
@@ -80042,7 +80043,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pakistan"],
-    "state": "Quetta"
+    "state": "Gwadar"
   },
   "(112, 15, 0)": {
     "id": 3952,
@@ -80137,7 +80138,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pakistan"],
-    "state": "Quetta"
+    "state": "Gwadar"
   },
   "(114, 15, 0)": {
     "id": 3954,
