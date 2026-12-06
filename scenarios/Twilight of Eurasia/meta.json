@@ -322,7 +322,7 @@
       "military_attaches": []
     },
     "Austria": {
-      "name": "Austria",
+      "name": "People's Republic of Austria",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -420,7 +420,7 @@
       "military_attaches": []
     },
     "Belgium": {
-      "name": "Belgium",
+      "name": "People's Republic of Belgium",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -614,7 +614,7 @@
       "military_attaches": []
     },
     "Bulgaria": {
-      "name": "Bulgaria",
+      "name": "People's Republic of Bulgaria",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -1051,7 +1051,7 @@
       "military_attaches": []
     },
     "Denmark": {
-      "name": "Denmark",
+      "name": "People's Republic of Denmark",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -1402,7 +1402,7 @@
       "military_attaches": []
     },
     "France": {
-      "name": "France",
+      "name": "French People's Republic",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -1488,7 +1488,7 @@
       "military_attaches": []
     },
     "Germany": {
-      "name": "Germany",
+      "name": "German Democratic Republic",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -1550,7 +1550,7 @@
       "military_attaches": []
     },
     "Greece": {
-      "name": "Greece",
+      "name": "People's Republic of Greece",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -1754,7 +1754,7 @@
       "military_attaches": []
     },
     "Hungary": {
-      "name": "Hungary",
+      "name": "Hungarian People's Republic",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -1948,7 +1948,7 @@
       "military_attaches": []
     },
     "Italy": {
-      "name": "Italy",
+      "name": "Italian People's Republic",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -2335,7 +2335,7 @@
       "military_attaches": []
     },
     "Luxembourg": {
-      "name": "Luxembourg",
+      "name": "People's Republic of Luxembourg",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -2719,7 +2719,7 @@
       "military_attaches": []
     },
     "Netherlands": {
-      "name": "Netherlands",
+      "name": "Dutch People's Republic",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -3114,7 +3114,7 @@
       "military_attaches": []
     },
     "Poland": {
-      "name": "Poland",
+      "name": "Polish People's Republic",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -3308,7 +3308,7 @@
       "military_attaches": []
     },
     "Romania": {
-      "name": "Romania",
+      "name": "Socialist Republic of Romania",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -4566,7 +4566,7 @@
       "guarantees": ["Korea"]
     },
     "Czechoslovakia": {
-      "name": "Czechoslovakia",
+      "name": "Czechoslovak Socialist Republic",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5660,7 +5660,7 @@
       "military_attaches": []
     },
     "Persian SSR": {
-      "name": "Persian Republic",
+      "name": "Persian People's Republic",
       "adjective": "Persian",
       "color": [43, 157, 97],
       "is_playable": true,
