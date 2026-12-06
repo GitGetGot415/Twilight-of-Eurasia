@@ -400,11 +400,14 @@ def _draw_selection_hud(map_screen, surface):
 
     text_x = portrait_rect.right + SELECTION_PAD
     text_width = panel.right - SELECTION_PAD - text_x
-    provinces = sum(1 for province in map_screen.world.map_data.values() if province.get("owner") == country)
+    owned = [province for province in map_screen.world.map_data.values() if province.get("owner") == country]
+    provinces = len(owned)
+    states = len({province["state"] for province in owned if province.get("state")})
     faction = queries.get_country_faction(country, nation_data)
     lines = (("Leader", nation.get("leader_name", "")),
              ("Title", nation.get("leader_title", "").strip()),
              ("Provinces", str(provinces)),
+             ("States", str(states)),
              ("Faction", faction or "None"))
     label_font, value_font = fonts.get("small"), fonts.get("normal")
     for label, value in lines:

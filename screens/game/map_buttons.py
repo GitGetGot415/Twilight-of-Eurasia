@@ -89,7 +89,7 @@ SELECTION_START_BOX = pygame.Rect(
     SELECTION_RULE_SIZE[1] + SELECTION_START_SIZE[1] + 3 * SELECTION_PANEL_PAD)
 SELECTION_START_BOX.bottom = c.SCREEN_HEIGHT - 8
 # The chosen country's details sit in the top-right corner.
-SELECTION_COUNTRY_RECT = pygame.Rect(SELECTION_PANEL_X, c.TOP_UI_HEIGHT + 8, SELECTION_PANEL_WIDTH, 236)
+SELECTION_COUNTRY_RECT = pygame.Rect(SELECTION_PANEL_X, c.TOP_UI_HEIGHT + 8, SELECTION_PANEL_WIDTH, 274)
 
 #: The foreign-country rows of the docked panel's Country tab, one button per row:
 #: (button attr, color, actions, fallback). A row shows the first of its actions
