@@ -115,7 +115,7 @@ def set_unit_owner(unit, country_id, *, context=None):
 
 def unit_max_org(unit):
     """Maximum organization for a unit instance."""
-    return unit.get("max_org") or c.MAX_ORG
+    return unit.get("max_org") or c.DEFAULT_UNIT_ORG
 
 
 def unit_org(unit):
@@ -171,7 +171,7 @@ def revert_transport(unit, *, context=None):
     unit["type"] = base_type
     unit["speed"] = unit.get("original_speed", 1)
     unit["max_health"] = unit.get("original_max_health", c.DEFAULT_UNIT_HP)
-    unit["max_org"] = unit.get("original_max_org", c.MAX_ORG)
+    unit["max_org"] = unit.get("original_max_org", c.DEFAULT_UNIT_ORG)
     unit["attack"] = unit.get("original_attack", c.DEFAULT_UNIT_ATK)
     unit["defense"] = unit.get("original_defense", c.DEFAULT_UNIT_DEF)
 
@@ -198,7 +198,7 @@ def library_unit_stats(stats, health_multiplier=1.0):
     """Return the combat fields a unit record copies from its library entry."""
     health = stats.get("health", c.DEFAULT_UNIT_HP)
     return {"max_health": health if health_multiplier == 1.0 or health <= 0 else max(1, round(health * health_multiplier)),
-            "max_org": stats.get("max_org", c.MAX_ORG),
+            "max_org": stats.get("max_org", c.DEFAULT_UNIT_ORG),
             "attack": stats.get("attack", c.DEFAULT_UNIT_ATK),
             "defense": stats.get("defense", c.DEFAULT_UNIT_DEF),
             "speed": stats.get("speed", c.DEFAULT_UNIT_SPD)}
@@ -250,7 +250,7 @@ def apply_library_stats(unit, unit_library, nation_data=None):
         unit["health"] = values["max_health"] * unit["health"] / max(1, old_max or 1)
     if "org" in unit:
         if values["max_org"] != old_max_org:
-            unit["org"] = min(values["max_org"], values["max_org"] * unit["org"] / max(1.0, old_max_org or c.MAX_ORG))
+            unit["org"] = min(values["max_org"], values["max_org"] * unit["org"] / max(1.0, old_max_org or c.DEFAULT_UNIT_ORG))
         if unit["org"] >= values["max_org"]:
             del unit["org"]
     unit.update(values)

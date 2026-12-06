@@ -17,7 +17,8 @@ def lose_org(unit, pressure):
     if pressure <= 0:
         return
     max_health = unit.get("max_health") or c.DEFAULT_UNIT_HP
-    org = queries.unit_org(unit) - pressure / max_health * ORG_LOSS_PER_HEALTH * c.MAX_ORG
+    max_org = queries.unit_max_org(unit)
+    org = queries.unit_org(unit) - pressure / max_health * ORG_LOSS_PER_HEALTH * max_org
     unit["org"] = max(0.0, org)
 
 
