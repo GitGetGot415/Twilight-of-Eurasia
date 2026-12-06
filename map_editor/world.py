@@ -582,19 +582,46 @@ class MapFolder:
                 counts[value] = counts.get(value, 0) + 1
         return counts
 
-    def country_stats(self, country):
-        """Summarize the country from the current map edits."""
-        owned = {i: p for i, p in self.provinces.items() if p["owner"] == country}
-        land = [p for p in owned.values() if not is_water(p)]
-        factories = count_factories(owned).get(country, {})
-        return {
-            "provinces": len(owned),
-            "states": len({p["state"] for p in land if p.get("state")}),
-            "victory_points": sum(get_victory_points(p) for p in land),
-            "civilian": factories.get(c.CIVILIAN_FACTORY, 0),
-            "military": factories.get(c.MILITARY_FACTORY, 0),
-            "units": sum(unit.get("owner") == country for p in self.provinces.values() for unit in p["units"]),
-        }
+    def country_statistics(self):
+        """Map totals by country, with units counted by their own owner."""
+        stats = {country: dict(provinces=0, states=0, victory_points=0, units=0) for country in self.nations}
+        states = {country: set() for country in stats}
+        for p in self.provinces.values():
+            owner = p["owner"]
+            if owner in stats:
+                stats[owner]["provinces"] += 1
+                if not is_water(p):
+                    if state := p.get("state"):
+                        states[owner].add(state)
+                    stats[owner]["victory_points"] += get_victory_points(p)
+            for unit in p["units"]:
+                if unit.get("owner") in stats:
+                    stats[unit["owner"]]["units"] += 1
+        factories = count_factories(self.provinces)
+        for country, totals in stats.items():
+            totals["states"] = len(states[country])
+            totals["civilian"] = factories.get(country, {}).get(c.CIVILIAN_FACTORY, 0)
+            totals["military"] = factories.get(country, {}).get(c.MILITARY_FACTORY, 0)
+            totals["factories"] = totals["civilian"] + totals["military"]
+        return stats
+
+    def state_statistics(self):
+        """Map totals by land state, with units counted by location."""
+        stats = {}
+        for p in self.provinces.values():
+            if is_water(p) or not (state := p.get("state")):
+                continue
+            totals = stats.setdefault(state, dict(provinces=0, victory_points=0, civilian=0, military=0,
+                                                 factories=0, units=0))
+            civilian = p["buildings"].count(c.CIVILIAN_FACTORY)
+            military = p["buildings"].count(c.MILITARY_FACTORY)
+            totals["provinces"] += 1
+            totals["victory_points"] += get_victory_points(p)
+            totals["civilian"] += civilian
+            totals["military"] += military
+            totals["factories"] += civilian + military
+            totals["units"] += len(p["units"])
+        return stats
 
     # --- Province shapes ----------------------------------------------------
 

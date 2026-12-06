@@ -60,6 +60,74 @@ def _fill(box, lines):
         box.insert("end", line)
 
 
+class StatsTable(ttk.Frame):
+    def __init__(self, master, scale, name, height, *, countries=False):
+        super().__init__(master)
+        columns = [("name", name, 113), ("provinces", "Prov.", 45)]
+        if countries:
+            columns.append(("states", "States", 49))
+        columns += [("factories", "Fac.", 42), ("victory_points", "VP", 40),
+                    ("civilian", "Civ.", 40), ("military", "Mil.", 40), ("units", "Units", 48)]
+        self.columns = {key: label for key, label, _ in columns}
+        self.sort_key, self.descending = "name", False
+        self.rows = {}
+        self.tree = ttk.Treeview(self, columns=tuple(self.columns), show="headings", selectmode="browse", height=height)
+        vertical = ttk.Scrollbar(self, orient="vertical", command=self.tree.yview)
+        horizontal = ttk.Scrollbar(self, orient="horizontal", command=self.tree.xview)
+        self.tree.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
+        self.tree.grid(row=0, column=0, sticky="nsew")
+        vertical.grid(row=0, column=1, sticky="ns")
+        horizontal.grid(row=1, column=0, sticky="ew")
+        self.rowconfigure(0, weight=1)
+        self.columnconfigure(0, weight=1)
+        for key, _, width in columns:
+            self.tree.column(key, width=round(width * scale), stretch=False, anchor="w" if key == "name" else "e")
+        self.configure(width=round(300 * scale), height=self.tree.winfo_reqheight() + horizontal.winfo_reqheight())
+        self.grid_propagate(False)
+        self._update_headings()
+
+    def _update_headings(self):
+        for key, label in self.columns.items():
+            arrow = (" ↓" if self.descending else " ↑") if key == self.sort_key else ""
+            self.tree.heading(key, text=label + arrow, command=lambda key=key: self._sort_by(key))
+
+    def _sort_by(self, key):
+        self.descending = not self.descending if key == self.sort_key else key != "name"
+        self.sort_key = key
+        self._update_headings()
+        self._reorder()
+        if name := self.selected():
+            self.tree.see(name)
+
+    def _reorder(self):
+        names = sorted(self.rows, key=str.casefold)
+        if self.sort_key != "name":
+            names.sort(key=lambda name: self.rows[name][self.sort_key], reverse=self.descending)
+        elif self.descending:
+            names.reverse()
+        for index, name in enumerate(names):
+            self.tree.move(name, "", index)
+
+    def selected(self):
+        return next(iter(self.tree.selection()), None)
+
+    def set_rows(self, rows, selected):
+        self.rows = rows
+        for name in self.tree.get_children():
+            if name not in rows:
+                self.tree.delete(name)
+        for name, stats in rows.items():
+            values = (name, *(f"{stats[key]:,}" for key in self.columns if key != "name"))
+            if self.tree.exists(name):
+                self.tree.item(name, values=values)
+            else:
+                self.tree.insert("", "end", iid=name, values=values)
+        self._reorder()
+        if selected in rows and self.selected() != selected:
+            self.tree.selection_set(selected)
+            self.tree.see(selected)
+
+
 class ProvincePanel(ttk.Frame):
     def __init__(self, master, app):
         super().__init__(master, padding=6)
@@ -284,10 +352,9 @@ class CountryPanel(ttk.Frame):
         self.search.trace_add("write", lambda *_: self.refresh())
         ttk.Label(self, text="Search").grid(row=0, column=0, sticky="w")
         ttk.Entry(self, textvariable=self.search).grid(row=0, column=1, columnspan=2, sticky="ew", pady=2)
-        list_frame, self.list = _list_box(self, 10)
-        list_frame.grid(row=1, column=0, columnspan=3, sticky="nsew", pady=(2, 4))
-        self.list.bind("<<ListboxSelect>>", self._on_list_select)
-        self._listed = []
+        self.table = StatsTable(self, app.scale, "Country", 10, countries=True)
+        self.table.grid(row=1, column=0, columnspan=3, sticky="nsew", pady=(2, 4))
+        self.table.tree.bind("<<TreeviewSelect>>", self._on_list_select)
         _buttons = ttk.Frame(self)
         _buttons.grid(row=2, column=0, columnspan=3, sticky="ew")
         for text, command in (("New...", self._new_country), ("Rename...", self._rename_country),
@@ -326,13 +393,11 @@ class CountryPanel(ttk.Frame):
             ttk.Button(row, text="Import...", command=lambda f=field: self._import_image(f)).pack(side="left")
             ttk.Button(row, text="Default", command=lambda f=field: self._default_image(f)).pack(side="left", padx=2)
 
-        self.stats_label = ttk.Label(self, wraplength=round(280 * app.scale))
-        self.stats_label.grid(row=12, column=0, columnspan=3, sticky="w", pady=(6, 0))
         apply_row = ttk.Frame(self)
-        apply_row.grid(row=13, column=0, columnspan=3, sticky="ew", pady=(6, 0))
+        apply_row.grid(row=12, column=0, columnspan=3, sticky="ew", pady=(6, 0))
         ttk.Button(apply_row, text="Apply", command=self._apply).pack(side="left")
         editors = ttk.Frame(self)
-        editors.grid(row=14, column=0, columnspan=3, sticky="ew", pady=(10, 0))
+        editors.grid(row=13, column=0, columnspan=3, sticky="ew", pady=(10, 0))
         for index, (text, window) in enumerate((
                 ("Research...", windows.ResearchWindow), ("Focus tree...", windows.FocusTreeWindow),
                 ("Events...", windows.EventsWindow), ("Diplomacy...", windows.DiplomacyWindow))):
@@ -341,24 +406,13 @@ class CountryPanel(ttk.Frame):
         editors.columnconfigure((0, 1), weight=1)
 
     def refresh(self):
-        """Refill the list. The form is left alone (see load_form)."""
+        """Refresh the table without reloading the editable form."""
         needle = self.search.get().strip().lower()
         nations = self.app.world.nations
-        self._listed = [name for name in self.app.country_names()
-                        if needle in name.lower() or needle in str(nations[name].get("name", "")).lower()]
-        _fill(self.list, self._listed)
-        if self.country in self._listed:
-            index = self._listed.index(self.country)
-            self.list.selection_set(index)
-            self.list.see(index)
-        text = ""
-        if self.country:
-            stats = self.app.world.country_stats(self.country)
-            civilian, military = stats["civilian"], stats["military"]
-            text = (f"States {stats['states']:,}   Provinces {stats['provinces']:,}   VP {stats['victory_points']:,}\n"
-                    f"Factories {civilian + military:,} (Civ {civilian:,} · Mil {military:,})   "
-                    f"Units {stats['units']:,}")
-        self.stats_label.configure(text=text)
+        stats = self.app.world.country_statistics()
+        self.table.set_rows({name: totals for name, totals in stats.items()
+                             if needle in name.lower() or needle in str(nations[name].get("name", "")).lower()},
+                            self.country)
 
     def load_form(self):
         name = self.app.brush_country.get()
@@ -413,9 +467,9 @@ class CountryPanel(ttk.Frame):
             self._show_images()
 
     def _on_list_select(self, _event):
-        index = _selected_index(self.list)
-        if index is not None:
-            self.app.brush_country.set(self._listed[index])
+        name = self.table.selected()
+        if name and name != self.country:
+            self.app.brush_country.set(name)
 
     def _choose_color(self):
         if self.country is None:
@@ -530,10 +584,9 @@ class StatesPanel(ttk.Frame):
         self.columnconfigure(0, weight=1)
         ttk.Label(self, text="A state and its city share a name. Place the city with the City tool.",
                   wraplength=round(260 * app.scale)).grid(row=0, column=0, columnspan=2, sticky="w")
-        list_frame, self.list = _list_box(self, 16)
-        list_frame.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=6)
-        self.list.bind("<<ListboxSelect>>", self._on_list_select)
-        self._listed = []
+        self.table = StatsTable(self, app.scale, "State", 16)
+        self.table.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=6)
+        self.table.tree.bind("<<TreeviewSelect>>", self._on_list_select)
         self.new_name = ttk.Entry(self)
         self.new_name.grid(row=2, column=0, sticky="ew")
         ttk.Button(self, text="Rename", command=self._rename).grid(row=2, column=1, padx=(4, 0))
@@ -543,20 +596,10 @@ class StatesPanel(ttk.Frame):
             row=4, column=1, padx=(4, 0), sticky="ew")
 
     def refresh(self):
-        counts = self.app.world.province_counts("state", land_only=True)
-        city_points = {p["state"]: p["victory_points"] for p in self.app.world.provinces.values()
-                       if get_victory_points(p)}
-        self._listed = sorted(counts, key=str.lower)
-        _fill(self.list, [f"{name}  ({counts[name]})"
-                          + (f"  - {city_points[name]} VP" if name in city_points else "  - no city")
-                          for name in self._listed])
-        current = self.app.brush_state.get()
-        if current in self._listed:
-            self.list.selection_set(self._listed.index(current))
+        self.table.set_rows(self.app.world.state_statistics(), self.app.brush_state.get())
 
     def _selected(self):
-        index = _selected_index(self.list)
-        return self._listed[index] if index is not None else None
+        return self.table.selected()
 
     def _on_list_select(self, _event):
         name = self._selected()
@@ -571,6 +614,7 @@ class StatesPanel(ttk.Frame):
             world = self.app.world
             self.app.edit(world.state_changes(world.state_provinces(old), new))
             self.app.brush_state.set(new)
+            self.refresh()
 
     def _delete(self):
         name = self._selected()
