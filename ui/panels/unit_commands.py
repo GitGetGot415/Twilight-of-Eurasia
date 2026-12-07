@@ -14,7 +14,6 @@ from data import queries
 from map_logic.actions import unit_actions
 from ui.widgets.text_utils import fit_text
 from ui.rendering import symbol_loader
-from ui.rendering import overlay_renderer
 from ui.panels import army_panel, dock
 from screens.game import map_input
 from screens.game import battle_screen
@@ -637,25 +636,6 @@ class UnitCommandControls:
         if self.renaming_unit is not None:
             return "Type a name | Enter saves | Esc cancels"
         return None
-
-    def _draw_selected_order_paths(self, surface, records, owner_color):
-        """Draw each selected unit's current order on the map, through fog.
-
-        Each path begins at its own province and keeps its own speed, even
-        when the group spans the map.
-        """
-        for unit, origin in records:
-            if not self.map_screen.is_unit_selected(unit):
-                continue
-            order = unit.get("order", {})
-            if not isinstance(order, dict):
-                continue
-            path = order.get("path", [])
-            if path:
-                overlay_renderer.draw_split_movement_path(
-                    surface, self.map_screen, origin, path,
-                    queries.move_route_day_progress(self.map_screen, unit, origin, path), owner_color, force_visible=True,
-                    progress=queries.move_progress(unit))
 
     def _cancel_command_input(self):
         """Cancel an inline rename if one is in progress."""

@@ -2,7 +2,9 @@ import os
 from math import ceil, floor
 
 import pygame
-from ui.rendering import cities, country_names, factory_map, front_lines, overlay_renderer, province_borders, province_select
+from ui.rendering import (
+    cities, country_names, factory_map, front_lines, movement_arrows, overlay_renderer, province_borders, province_select,
+)
 from ui.panels import dock, sidebar_info, loading_bar
 from data import queries
 from data.session_state import SAVE_STAGES
@@ -122,7 +124,7 @@ def _draw_map_region(map_screen, surface, source, origin, layers, highlights, sh
                 surface.blit(pygame.transform.scale(cropped, highlight.size), highlight)
 
 
-def draw_map_screen(map_screen, surface):
+def draw_map_screen(map_screen, surface, *, selected_routes=()):
     # --- LAYER 1: THE BASE MAP ---
     current_base = map_screen.active_map
     factory = hovered_factory_province = highlight = outlines = None
@@ -246,31 +248,14 @@ def draw_map_screen(map_screen, surface):
         # The overlay rebuilds this transient set every frame.
         compacted_units = map_screen.compact_army_unit_object_ids
         unit_index = overlay_renderer._unit_render_index(map_screen)
+        selected_ids = {id(unit) for unit, _ in selected_routes}
         for unit, province in unit_index.order_records:
-            if id(unit) in compacted_units:
+            if id(unit) in compacted_units or id(unit) in selected_ids:
                 continue
-            order = unit.get("order")
-            if not order:
-                continue
-
-            owner = unit.get("owner")
-
-            # Only show the arrows for the player's own units!
-            is_current_player_unit = (owner == map_screen.session.player_country)
-
-            # Bypass Fog of War for the player's own units.
-            force_vis = is_current_player_unit
-
-            if order.get("type") == "MOVE":
-                path = order.get("path", [])
-                if path:
-                    day_progress = queries.move_route_day_progress(map_screen, unit, province, path)
-                    # Dynamically pull the color of the unit's owner (fallback to yellow)
-                    owner_color = map_screen.nation_colors.get(
-                        unit.get("owner", "Unclaimed"), (255, 255, 0))
-
-                    overlay_renderer.draw_split_movement_path(surface, map_screen, province, path, day_progress, owner_color, force_visible=force_vis,
-                                                              progress=queries.move_progress(unit))
+            movement_arrows.draw(surface, map_screen, unit, province,
+                                 force_visible=unit.get("owner") == map_screen.session.player_country)
+        for unit, province in selected_routes:
+            movement_arrows.draw(surface, map_screen, unit, province, force_visible=True)
 
     if show_units:
         overlay_renderer.draw_combat_bubbles(map_screen, surface, combat_records)

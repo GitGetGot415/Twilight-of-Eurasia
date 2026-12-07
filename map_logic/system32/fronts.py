@@ -321,7 +321,7 @@ def _hold(context, world_state, index, country, divisions, front, shares):
             break
         _length, province_id, index = min(choices)
         unit, paths, _ = routes.pop(index)
-        unit["order"] = {"type": "MOVE", "path": paths[province_id]}
+        unit["order"] = {"type": "MOVE", "path": paths[province_id], "source": "army"}
         room[province_id] -= 1
     return standing
 
@@ -370,7 +370,7 @@ def _attack(context, world_state, country, enemy, army, front, standing):
             best = min(across, key=lambda enemy_id: (
                 queries.move_step_distance(world_state, province, world_state.id_to_province[enemy_id])
                 + distances.get(enemy_id, math.inf), enemy_id))
-            unit["order"] = {"type": "MOVE", "path": [best]}
+            unit["order"] = {"type": "MOVE", "path": [best], "source": "army"}
     return True
 
 

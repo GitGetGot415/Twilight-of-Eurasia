@@ -839,8 +839,10 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         if not self.map_screen or not self.target_province:
             return
 
-        # The map keeps its top bar, menu row and map modes, as in HoI4.
-        self.map_screen.draw_clean_map_background(surface, top_hud=True)
+        rows = self._roster_rows
+        selected_routes = [(unit, origin) for _key, unit, origin, _index in rows
+                           if self.map_screen.is_unit_selected(unit)]
+        self.map_screen.draw_clean_map_background(surface, top_hud=True, selected_routes=selected_routes)
 
         map_buttons.draw_hud_over_map(self.map_screen, surface)
 
@@ -852,12 +854,6 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         tiny_font = fonts.get("tiny")
 
         owner_color = self.map_screen.nation_colors.get(self.map_screen.session.player_country, (255, 255, 0))
-        rows = self._roster_rows
-
-        # Force every selected unit's own path through fog-of-war before the
-        # opaque roster is painted.
-        self._draw_selected_order_paths(
-            surface, [(unit, origin) for _key, unit, origin, _index in rows], owner_color)
 
         ui_elements.draw_hud_frame(surface, self.panel_rect)
         self._draw_panel_header(surface)

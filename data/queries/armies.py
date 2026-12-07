@@ -659,7 +659,7 @@ def _queue_army_balanced_area_orders(context, country_id, army, destination_ids,
                      if index != candidate_index]
 
     for unit, path in assignments:
-        unit["order"] = {"type": "MOVE", "path": path}
+        unit["order"] = {"type": "MOVE", "path": path, "source": "army"}
     return len(assignments)
 
 
