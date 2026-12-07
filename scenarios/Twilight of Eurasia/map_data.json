@@ -1296,7 +1296,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [5689, 170],
-    "neighbors": [106, 171, 85],
+    "neighbors": [106, 85, 171],
     "owner": "Soviet Union",
     "units": [
       {
@@ -1320,7 +1320,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Yakutsk"
+    "state": "Magadan"
   },
   "(76, 0, 0)": {
     "id": 76,
@@ -1481,8 +1481,8 @@
     "id": 85,
     "terrain": "mountain",
     "is_coastal": false,
-    "center": [5576, 191],
-    "neighbors": [129, 274, 75, 171],
+    "center": [5577, 193],
+    "neighbors": [75, 129, 171, 274],
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
@@ -1795,7 +1795,7 @@
     "terrain": "mountain",
     "is_coastal": true,
     "center": [5794, 208],
-    "neighbors": [75, 171, 113, 6656, 6658, 6730],
+    "neighbors": [75, 113, 6656, 6658, 6730, 171],
     "owner": "Soviet Union",
     "units": [
       {
@@ -2206,7 +2206,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [5510, 219],
-    "neighbors": [274, 147, 85, 358],
+    "neighbors": [147, 358, 85, 274],
     "owner": "Soviet Union",
     "units": [
       {
@@ -2845,8 +2845,8 @@
     "id": 171,
     "terrain": "mountain",
     "is_coastal": true,
-    "center": [5679, 231],
-    "neighbors": [106, 75, 274, 85, 311, 6728, 6730],
+    "center": [5684, 231],
+    "neighbors": [75, 85, 106, 274, 311, 6728, 6730],
     "owner": "Soviet Union",
     "units": [
       {
@@ -2870,7 +2870,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Khabarovsk"
+    "state": "Magadan"
   },
   "(172, 0, 0)": {
     "id": 172,
@@ -4656,14 +4656,14 @@
     "id": 274,
     "terrain": "forest",
     "is_coastal": true,
-    "center": [5572, 277],
-    "neighbors": [129, 358, 171, 557, 85, 6728, 6731],
+    "center": [5572, 278],
+    "neighbors": [85, 129, 171, 358, 557, 6728, 6731],
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Khabarovsk"
+    "state": "Yakutsk"
   },
   "(19, 1, 0)": {
     "id": 275,
@@ -5397,7 +5397,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [5684, 291],
-    "neighbors": [171, 6727, 6728, 6729, 6730],
+    "neighbors": [6727, 6729, 6730, 171, 6728],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -6121,13 +6121,13 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [5505, 304],
-    "neighbors": [129, 581, 557, 274, 147, 538, 286],
+    "neighbors": [129, 581, 557, 147, 538, 286, 274],
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Khabarovsk"
+    "state": "Yakutsk"
   },
   "(103, 1, 0)": {
     "id": 359,
@@ -9846,7 +9846,7 @@
     "terrain": "hills",
     "is_coastal": true,
     "center": [5538, 346],
-    "neighbors": [770, 739, 581, 358, 274, 670, 6731],
+    "neighbors": [770, 739, 581, 358, 670, 6731, 274],
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
@@ -10234,7 +10234,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Khabarovsk"
+    "state": "Blagoveshchensk"
   },
   "(70, 2, 0)": {
     "id": 582,
@@ -11808,7 +11808,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [5678, 365],
-    "neighbors": [818, 6727, 6728, 6732],
+    "neighbors": [818, 6727, 6732, 6728],
     "owner": "Soviet Union",
     "units": [
       {
@@ -12022,7 +12022,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [5621, 360],
-    "neighbors": [798, 740, 670, 6728, 6731, 6732],
+    "neighbors": [798, 740, 670, 6731, 6732, 6728],
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
@@ -13441,7 +13441,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Blagoveshchensk"
+    "state": "Khabarovsk"
   },
   "(228, 2, 0)": {
     "id": 740,
@@ -134197,7 +134197,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [5716, 366],
-    "neighbors": [311, 656, 818, 973, 6653, 6728, 6729, 6797],
+    "neighbors": [311, 656, 818, 973, 6653, 6729, 6797, 6728],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -134236,7 +134236,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [5749, 275],
-    "neighbors": [106, 171, 311, 6658, 6729],
+    "neighbors": [106, 311, 6658, 6729, 171],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -134249,7 +134249,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [5589, 333],
-    "neighbors": [274, 557, 667, 670, 6728],
+    "neighbors": [557, 667, 670, 274, 6728],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -134262,7 +134262,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [5658, 397],
-    "neighbors": [656, 667, 740, 818, 966, 973, 6728, 6826],
+    "neighbors": [656, 667, 740, 818, 966, 973, 6826, 6728],
     "owner": "Ocean",
     "units": [],
     "orders": [],
