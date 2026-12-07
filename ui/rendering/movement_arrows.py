@@ -16,6 +16,13 @@ WITHDRAW_COLOR = (146, 164, 100)
 OUTLINE_COLOR = (31, 28, 24)
 PROGRESS_BORDER_COLOR = (248, 244, 225)
 
+# Arrowhead dimensions at 1× zoom, in screen pixels.
+ARROW_HEAD_LENGTH = 5
+ARROW_HEAD_WIDTH = 6
+ARROW_BORDER_WIDTH = 1
+ARROW_SHAFT_WIDTH = 2
+PROGRESS_BORDER_WIDTH = 1
+
 _MAX_TURN_RADIUS = 24
 _ROUTE_CACHE_LIMIT = 512
 
@@ -142,29 +149,35 @@ def _normal(a, b):
     return pygame.Vector2(-tangent.y, tangent.x)
 
 
-def _trim_for_head(points, width):
-    """End the shaft at the head's base, measured along the curve."""
-    lengths = [a.distance_to(b) for a, b in zip(points, points[1:])]
-    remaining = min(width * 2.3, sum(lengths) * 0.7)
+def _trim_for_head(points, zoom):
+    """Find the shaft endpoint for the arrowhead at this zoom."""
     tip = points[-1]
-    for i in range(len(lengths) - 1, -1, -1):
-        if remaining <= lengths[i]:
-            base = points[i + 1].lerp(points[i], remaining / lengths[i])
-            shaft = points[:i + 1]
-            if shaft[-1].distance_squared_to(base) <= 1e-8:
-                shaft.pop()
-            if shaft and (base - shaft[-1]).dot(tip - base) > 0:
-                break
-            # On a tight reversal, keep the head on its final approach.
-            shaft = points[:-1]
-            base = tip.lerp(shaft[-1], 0.7)
-            break
-        remaining -= lengths[i]
-    wing = _normal(shaft[-1], base) * (width * 1.15)
-    return shaft + [base], (tip, base + wing, base - wing)
+    head_length = ARROW_HEAD_LENGTH * zoom
+    radius_squared = head_length ** 2
+    for i in range(len(points) - 2, -1, -1):
+        if points[i].distance_squared_to(tip) < radius_squared:
+            continue
+        # Intersect the shaft with the circle that fixes the head length.
+        start = points[i + 1]
+        step = points[i] - start
+        offset = start - tip
+        length_squared = step.length_squared()
+        projection = offset.dot(step)
+        root = math.sqrt(max(0.0, projection ** 2 + length_squared * (radius_squared - offset.length_squared())))
+        base = start + step * ((root - projection) / length_squared)
+        shaft = points[:i + 1]
+        if shaft[-1].distance_squared_to(base) > 1e-8:
+            shaft.append(base)
+        break
+    else:
+        # The head covers the entire short route.
+        base = tip - (tip - points[-2]).normalize() * head_length
+        shaft = []
+    wing = _normal(base, tip) * (ARROW_HEAD_WIDTH * zoom / 2)
+    return shaft, (tip, base + wing, base - wing)
 
 
-def _draw_shape(surface, points, color, width, has_head):
+def _draw_shape(surface, points, color, width, has_head, *, zoom):
     """Paint the shaft and head into one silhouette before outlining it."""
     route = [points[0]]
     for point in points[1:]:
@@ -173,13 +186,14 @@ def _draw_shape(surface, points, color, width, has_head):
     if len(route) < 2:
         return
 
-    shaft, head = _trim_for_head(route, width) if has_head else (route, ())
-    border = max(1, round(width / 8))
-    padding = math.ceil(width * 1.15) + border + 2
-    left = math.floor(min(p.x for p in route)) - padding
-    top = math.floor(min(p.y for p in route)) - padding
-    right = math.ceil(max(p.x for p in route)) + padding
-    bottom = math.ceil(max(p.y for p in route)) + padding
+    shaft, head = _trim_for_head(route, zoom) if has_head else (route, ())
+    border = max(1, round(ARROW_BORDER_WIDTH * zoom))
+    padding = math.ceil(width / 2) + border + 2
+    bounds_points = [*shaft, *head]
+    left = math.floor(min(p.x for p in bounds_points)) - padding
+    top = math.floor(min(p.y for p in bounds_points)) - padding
+    right = math.ceil(max(p.x for p in bounds_points)) + padding
+    bottom = math.ceil(max(p.y for p in bounds_points)) + padding
     bounds = pygame.Rect(left, top, right - left, bottom - top)
     bounds = bounds.clip(surface.get_clip().inflate(border * 2, border * 2))
     if not bounds:
@@ -189,9 +203,11 @@ def _draw_shape(surface, points, color, width, has_head):
     offset = pygame.Vector2(bounds.topleft)
     shaft = [p - offset for p in shaft]
     half_width = width / 2
-    for a, b in zip(shaft, shaft[1:]):
+    for i, (a, b) in enumerate(zip(shaft, shaft[1:])):
         side = _normal(a, b) * half_width
-        pygame.draw.polygon(fill, color, (a + side, b + side, b - side, a - side))
+        end_side = ((head[1] - head[2]).normalize() * half_width
+                    if head and i == len(shaft) - 2 else side)
+        pygame.draw.polygon(fill, color, (a + side, b + end_side, b - end_side, a - side))
     for point in shaft[1:-1]:
         pygame.draw.circle(fill, color, point, half_width)
     if head:
@@ -199,10 +215,18 @@ def _draw_shape(surface, points, color, width, has_head):
 
     silhouette = pygame.mask.from_surface(fill)
     outline = silhouette.copy()
-    for y in range(-border, border + 1):
-        for x in range(-border, border + 1):
-            if 0 < x * x + y * y <= border * border:
-                outline.draw(silhouette, (x, y))
+    # Grow the horizontal band as the rows of the circular outline get wider.
+    band = silhouette.copy()
+    span = 0
+    for y in range(border, -1, -1):
+        extent = math.isqrt(border * border - y * y)
+        for x in range(span + 1, extent + 1):
+            band.draw(silhouette, (x, 0))
+            band.draw(silhouette, (-x, 0))
+        span = extent
+        outline.draw(band, (0, y))
+        if y:
+            outline.draw(band, (0, -y))
     surface.blit(outline.to_surface(setcolor=OUTLINE_COLOR, unsetcolor=(0, 0, 0, 0)), bounds)
     surface.blit(fill, bounds)
 
@@ -238,8 +262,11 @@ def draw(surface, map_screen, unit, origin, *, force_visible=False):
     if not runs:
         return
     color = _order_color(map_screen, unit, origin, nodes[1], order)
-    width = max(3, min(18, round(4 * map_screen.camera.zoom)))
-    clip = surface.get_clip().inflate(width * 6, width * 6)
+    zoom = map_screen.camera.zoom
+    width = ARROW_SHAFT_WIDTH * zoom
+    head_extent = (ARROW_HEAD_LENGTH + ARROW_HEAD_WIDTH / 2) * zoom
+    margin = math.ceil(max(width / 2, head_extent)) + max(1, round(ARROW_BORDER_WIDTH * zoom))
+    clip = surface.get_clip().inflate(margin * 2, margin * 2)
     progress = queries.move_progress(unit)
     point = _point_along(legs[0], progress) if progress > 0 and visible(0) else None
 
@@ -247,7 +274,7 @@ def draw(surface, map_screen, unit, origin, *, force_visible=False):
         screen_points = [pygame.Vector2(queries.world_to_screen(p, map_screen)) for p in run]
         bounds_x = [p.x for p in screen_points]
         if world.loop_map:
-            span = world.map_w * map_screen.camera.zoom
+            span = world.map_w * zoom
             copies = range(math.ceil((clip.left - max(bounds_x)) / span),
                            math.floor((clip.right - min(bounds_x)) / span) + 1)
         else:
@@ -259,9 +286,9 @@ def draw(surface, map_screen, unit, origin, *, force_visible=False):
             shift = pygame.Vector2(copy * span, 0)
             points = [p + shift for p in screen_points]
             has_head = run_index == len(runs) - 1 and visible(len(legs) - 1)
-            _draw_shape(surface, points, color, width, has_head)
+            _draw_shape(surface, points, color, width, has_head, zoom=zoom)
             if run_index == 0 and point is not None:
                 pos = pygame.Vector2(queries.world_to_screen(point, map_screen)) + shift
-                radius = max(2, width // 2)
-                pygame.draw.circle(surface, PROGRESS_BORDER_COLOR, pos, radius + 1)
+                radius = width / 2
+                pygame.draw.circle(surface, PROGRESS_BORDER_COLOR, pos, radius + PROGRESS_BORDER_WIDTH * zoom)
                 pygame.draw.circle(surface, color, pos, radius)
