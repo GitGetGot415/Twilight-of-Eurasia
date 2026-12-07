@@ -39,7 +39,12 @@ SECTION_SPACING = 60
 COMPACT_HEIGHT = 30
 EQUIPMENT_HEIGHT = 60
 EQUIPMENT_ART_BOX = (96, 44)
-EQUIPMENT_SLOTS = (equipment.RIFLES, equipment.TRUCKS, equipment.ARMORED_VEHICLES, equipment.TANKS, "")
+EQUIPMENT_FILTERS = (
+    ((equipment.RIFLES,), "Rifles", ("Assault Rifle.png", "assets/images")),
+    ((equipment.TRUCKS,), "Trucks", ("Truck.png", "assets/classic")),
+    ((equipment.ARMORED_VEHICLES, equipment.TANKS), "Tanks", ("Land.png", "assets/images")),
+    (("",), "Ships", ("Naval.png", "assets/images")),
+)
 
 # Production line cards: a header strip (priority, name, efficiency, factories)
 # over a body of unit art and the factory grid. Clicking a slot of the grid
@@ -373,27 +378,21 @@ class Production_Screen(CountryIndustryPanel):
             self._add_catalog_bar("NOTE", {"text": "No matching equipment" if options else "No equipment researched"})
 
     def _add_catalog_filters(self):
-        samples = {product.slot: product for product in self.products.values()}
-        labels = ("Rifles", "Trucks", "Armor", "Tanks", "Ships")
         base_x = DOCK_WIDTH + LIST_X
-        for index, (slot, label) in enumerate(zip(EQUIPMENT_SLOTS, labels)):
-            if slot == "":
-                icon = _equipment_art("Naval.png", "assets/images", (27, 21))
-            else:
-                sample = samples.get(slot)
-                icon = _product_art(sample, self.country_id, self.map_screen, (27, 21)) if sample else None
+        for index, (slots, label, (filename, directory)) in enumerate(EQUIPMENT_FILTERS):
+            icon = _equipment_art(filename, directory, (27, 21))
             button = ui_elements.HudButton(base_x + index * 49, HEADER_Y, (46, 28), label,
-                                           lambda slot=slot: self._toggle_equipment_filter(slot),
+                                           lambda slots=slots: self._toggle_equipment_filter(slots),
                                            image=icon, tab=True, font_preset="tiny")
-            button.is_selected = slot not in self.hidden_equipment_slots
+            button.is_selected = slots[0] not in self.hidden_equipment_slots
             self.catalog_elements.append(button)
         older = ui_elements.HudButton(base_x + 253, HEADER_Y, (167, 28), "Show older models",
                                       self._toggle_older_models, tab=True, font_preset="tiny")
         older.is_selected = self.show_older_models
         self.catalog_elements.append(older)
 
-    def _toggle_equipment_filter(self, slot):
-        self.hidden_equipment_slots ^= {slot}
+    def _toggle_equipment_filter(self, slots):
+        self.hidden_equipment_slots ^= set(slots)
         self._refresh_catalog_filters()
 
     def _toggle_older_models(self):
