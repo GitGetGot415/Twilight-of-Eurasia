@@ -84405,7 +84405,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Cao B\u1eb1ng"
+    "state": "L\u00e0o Cai"
   },
   "(90, 16, 0)": {
     "id": 4186,
@@ -84756,7 +84756,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Cao B\u1eb1ng"
+    "state": "L\u00e0o Cai"
   },
   "(102, 16, 0)": {
     "id": 4198,
@@ -84848,8 +84848,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Cao B\u1eb1ng",
-    "victory_points": 1
+    "state": "L\u00e0o Cai",
+    "victory_points": 0
   },
   "(109, 16, 0)": {
     "id": 4205,
@@ -84939,7 +84939,7 @@
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Vietnam"],
     "state": "L\u00e0o Cai",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(113, 16, 0)": {
     "id": 4209,
@@ -85049,7 +85049,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Th\u00e1i Nguy\u00ean"
+    "state": "Hanoi"
   },
   "(120, 16, 0)": {
     "id": 4216,
@@ -85318,7 +85318,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Th\u00e1i Nguy\u00ean"
+    "state": "Hanoi"
   },
   "(135, 16, 0)": {
     "id": 4231,
@@ -85389,8 +85389,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Tuy\u00ean Quang",
-    "victory_points": 1
+    "state": "Hanoi",
+    "victory_points": 0
   },
   "(139, 16, 0)": {
     "id": 4235,
@@ -85492,10 +85492,10 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Laos"],
-    "state": "Ph\u00f4ngsali",
-    "victory_points": 2
+    "state": "Louangphrabang",
+    "victory_points": 0
   },
   "(143, 16, 0)": {
     "id": 4239,
@@ -85692,7 +85692,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Th\u00e1i Nguy\u00ean"
+    "state": "Hanoi"
   },
   "(150, 16, 0)": {
     "id": 4246,
@@ -85705,7 +85705,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Tuy\u00ean Quang"
+    "state": "Hanoi"
   },
   "(151, 16, 0)": {
     "id": 4247,
@@ -86217,8 +86217,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Th\u00e1i Nguy\u00ean",
-    "victory_points": 1
+    "state": "Hanoi",
+    "victory_points": 0
   },
   "(166, 16, 0)": {
     "id": 4262,
@@ -86455,7 +86455,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Tuy\u00ean Quang"
+    "state": "Hanoi"
   },
   "(176, 16, 0)": {
     "id": 4272,
@@ -86534,7 +86534,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Laos"],
-    "state": "Ph\u00f4ngsali"
+    "state": "Louangphrabang"
   },
   "(182, 16, 0)": {
     "id": 4278,
@@ -86837,7 +86837,7 @@
     "buildings": [],
     "cores": ["Vietnam"],
     "state": "Hanoi",
-    "victory_points": 2
+    "victory_points": 4
   },
   "(198, 16, 0)": {
     "id": 4294,
@@ -86863,8 +86863,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Laos"],
-    "state": "Muang Xay",
-    "victory_points": 1
+    "state": "Louangphrabang",
+    "victory_points": 0
   },
   "(200, 16, 0)": {
     "id": 4296,
@@ -86888,10 +86888,10 @@
     "owner": "Laos",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Laos"],
     "state": "Louangphrabang",
-    "victory_points": 2
+    "victory_points": 5
   },
   "(202, 16, 0)": {
     "id": 4298,
@@ -87086,7 +87086,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Laos"],
-    "state": "Muang Xay"
+    "state": "Louangphrabang"
   },
   "(210, 16, 0)": {
     "id": 4306,
@@ -87561,7 +87561,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Lampang"
+    "state": "Chiang Mai"
   },
   "(231, 16, 0)": {
     "id": 4327,
@@ -88183,7 +88183,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Laos"],
-    "state": "Muang Xay"
+    "state": "Louangphrabang"
   },
   "(2, 17, 0)": {
     "id": 4354,
@@ -88362,8 +88362,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Nan",
-    "victory_points": 1
+    "state": "Chiang Mai",
+    "victory_points": 0
   },
   "(9, 17, 0)": {
     "id": 4361,
@@ -88599,8 +88599,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Lampang",
-    "victory_points": 1
+    "state": "Chiang Mai",
+    "victory_points": 0
   },
   "(19, 17, 0)": {
     "id": 4371,
@@ -88803,7 +88803,7 @@
     "buildings": [],
     "cores": ["Laos"],
     "state": "Vientiane",
-    "victory_points": 2
+    "victory_points": 4
   },
   "(29, 17, 0)": {
     "id": 4381,
@@ -89004,7 +89004,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Lampang"
+    "state": "Chiang Mai"
   },
   "(43, 17, 0)": {
     "id": 4395,
@@ -89035,8 +89035,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Laos"],
-    "state": "Pakxan",
-    "victory_points": 1
+    "state": "Vientiane",
+    "victory_points": 0
   },
   "(44, 17, 0)": {
     "id": 4396,
@@ -89108,7 +89108,7 @@
     "buildings": [],
     "cores": ["Thailand"],
     "state": "Chiang Mai",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(48, 17, 0)": {
     "id": 4400,
@@ -89178,7 +89178,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Laos"],
-    "state": "Pakxan"
+    "state": "Vientiane"
   },
   "(52, 17, 0)": {
     "id": 4404,
@@ -89407,10 +89407,10 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Philippines"],
-    "state": "Laoag",
-    "victory_points": 1
+    "state": "Baguio",
+    "victory_points": 0
   },
   "(60, 17, 0)": {
     "id": 4412,
@@ -89454,7 +89454,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Tuguegarao"
+    "state": "Baguio"
   },
   "(62, 17, 0)": {
     "id": 4414,
@@ -89617,8 +89617,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Tuguegarao",
-    "victory_points": 1
+    "state": "Baguio",
+    "victory_points": 0
   },
   "(69, 17, 0)": {
     "id": 4421,
@@ -89702,8 +89702,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Udon Thani",
-    "victory_points": 1
+    "state": "Khon Kaen",
+    "victory_points": 0
   },
   "(74, 17, 0)": {
     "id": 4426,
@@ -89804,7 +89804,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Nan"
+    "state": "Chiang Mai"
   },
   "(79, 17, 0)": {
     "id": 4431,
@@ -89817,8 +89817,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Nong Khai",
-    "victory_points": 1
+    "state": "Khon Kaen",
+    "victory_points": 0
   },
   "(80, 17, 0)": {
     "id": 4432,
@@ -89955,8 +89955,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Laos"],
-    "state": "Thakh\u00e8k",
-    "victory_points": 1
+    "state": "Vientiane",
+    "victory_points": 0
   },
   "(89, 17, 0)": {
     "id": 4441,
@@ -90048,7 +90048,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Hu\u1ebf"
+    "state": "Da Nang"
   },
   "(92, 17, 0)": {
     "id": 4444,
@@ -90105,8 +90105,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Sukhothai",
-    "victory_points": 1
+    "state": "Nakhon Sawan",
+    "victory_points": 0
   },
   "(95, 17, 0)": {
     "id": 4447,
@@ -90195,7 +90195,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Nong Khai"
+    "state": "Khon Kaen"
   },
   "(99, 17, 0)": {
     "id": 4451,
@@ -90221,7 +90221,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Laos"],
-    "state": "Thakh\u00e8k"
+    "state": "Vientiane"
   },
   "(101, 17, 0)": {
     "id": 4453,
@@ -90286,7 +90286,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Sukhothai"
+    "state": "Nakhon Sawan"
   },
   "(106, 17, 0)": {
     "id": 4458,
@@ -90425,7 +90425,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Ilagan"
+    "state": "Baguio"
   },
   "(115, 17, 0)": {
     "id": 4467,
@@ -90532,7 +90532,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Udon Thani"
+    "state": "Khon Kaen"
   },
   "(119, 17, 0)": {
     "id": 4471,
@@ -90558,7 +90558,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Laoag"
+    "state": "Baguio"
   },
   "(121, 17, 0)": {
     "id": 4473,
@@ -90585,8 +90585,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Ilagan",
-    "victory_points": 1
+    "state": "Baguio",
+    "victory_points": 0
   },
   "(123, 17, 0)": {
     "id": 4475,
@@ -90734,10 +90734,10 @@
     "owner": "Laos",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Laos"],
     "state": "Savannakhet",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(133, 17, 0)": {
     "id": 4485,
@@ -90834,7 +90834,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Sukhothai"
+    "state": "Nakhon Sawan"
   },
   "(139, 17, 0)": {
     "id": 4491,
@@ -91022,7 +91022,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Hu\u1ebf"
+    "state": "Da Nang"
   },
   "(148, 17, 0)": {
     "id": 4500,
@@ -91118,7 +91118,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Ilagan"
+    "state": "Baguio"
   },
   "(154, 17, 0)": {
     "id": 4506,
@@ -91218,10 +91218,10 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Philippines"],
     "state": "Baguio",
-    "victory_points": 1
+    "victory_points": 4
   },
   "(159, 17, 0)": {
     "id": 4511,
@@ -91325,8 +91325,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Hu\u1ebf",
-    "victory_points": 1
+    "state": "Da Nang",
+    "victory_points": 0
   },
   "(167, 17, 0)": {
     "id": 4519,
@@ -91520,7 +91520,7 @@
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Thailand"],
     "state": "Khon Kaen",
-    "victory_points": 2
+    "victory_points": 4
   },
   "(175, 17, 0)": {
     "id": 4527,
@@ -91695,7 +91695,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Sukhothai"
+    "state": "Nakhon Sawan"
   },
   "(183, 17, 0)": {
     "id": 4535,
@@ -91740,7 +91740,7 @@
     "buildings": [],
     "cores": ["Thailand"],
     "state": "Ubon Ratchathani",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(185, 17, 0)": {
     "id": 4537,
@@ -91904,7 +91904,7 @@
     "buildings": [],
     "cores": ["Vietnam"],
     "state": "Da Nang",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(193, 17, 0)": {
     "id": 4545,
@@ -91917,8 +91917,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Honduras"],
-    "state": "Juticalpa",
-    "victory_points": 1
+    "state": "Tegucigalpa",
+    "victory_points": 0
   },
   "(194, 17, 0)": {
     "id": 4546,
@@ -91931,7 +91931,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Honduras"],
-    "state": "Juticalpa"
+    "state": "Tegucigalpa"
   },
   "(195, 17, 0)": {
     "id": 4547,
@@ -92041,7 +92041,7 @@
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Thailand"],
     "state": "Nakhon Sawan",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(198, 17, 0)": {
     "id": 4550,
@@ -92191,7 +92191,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Laos"],
-    "state": "Pakxe"
+    "state": "Savannakhet"
   },
   "(204, 17, 0)": {
     "id": 4556,
@@ -92217,7 +92217,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Honduras"],
-    "state": "Juticalpa"
+    "state": "Tegucigalpa"
   },
   "(206, 17, 0)": {
     "id": 4558,
@@ -92431,7 +92431,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Ayutthaya"
+    "state": "Bangkok"
   },
   "(217, 17, 0)": {
     "id": 4569,
@@ -92551,10 +92551,10 @@
     "owner": "Laos",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Laos"],
-    "state": "Pakxe",
-    "victory_points": 2
+    "state": "Savannakhet",
+    "victory_points": 0
   },
   "(225, 17, 0)": {
     "id": 4577,
@@ -92565,10 +92565,10 @@
     "owner": "Philippines",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
     "cores": ["Philippines"],
     "state": "Manila",
-    "victory_points": 1
+    "victory_points": 4
   },
   "(226, 17, 0)": {
     "id": 4578,
@@ -92775,7 +92775,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Ayutthaya"
+    "state": "Bangkok"
   },
   "(235, 17, 0)": {
     "id": 4587,
@@ -92788,8 +92788,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Surin",
-    "victory_points": 1
+    "state": "Ubon Ratchathani",
+    "victory_points": 0
   },
   "(236, 17, 0)": {
     "id": 4588,
@@ -92829,7 +92829,7 @@
     "buildings": [],
     "cores": ["Honduras"],
     "state": "Tegucigalpa",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(239, 17, 0)": {
     "id": 4591,
@@ -92905,8 +92905,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Ayutthaya",
-    "victory_points": 1
+    "state": "Bangkok",
+    "victory_points": 0
   },
   "(242, 17, 0)": {
     "id": 4594,
@@ -92971,7 +92971,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Laos"],
-    "state": "Pakxe"
+    "state": "Savannakhet"
   },
   "(243, 17, 0)": {
     "id": 4595,
@@ -93616,7 +93616,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Ayutthaya"
+    "state": "Bangkok"
   },
   "(12, 18, 0)": {
     "id": 4620,
@@ -93640,10 +93640,10 @@
     "owner": "Thailand",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Thailand"],
     "state": "Bangkok",
-    "victory_points": 2
+    "victory_points": 5
   },
   "(14, 18, 0)": {
     "id": 4622,
@@ -93672,10 +93672,10 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
+    "buildings": [],
     "cores": ["Philippines"],
-    "state": "Calamba",
-    "victory_points": 1
+    "state": "Manila",
+    "victory_points": 0
   },
   "(15, 18, 0)": {
     "id": 4623,
@@ -93688,7 +93688,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Honduras"],
-    "state": "Juticalpa"
+    "state": "Tegucigalpa"
   },
   "(16, 18, 0)": {
     "id": 4624,
@@ -93701,7 +93701,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Nicaragua"],
-    "state": "Matagalpa"
+    "state": "Managua"
   },
   "(17, 18, 0)": {
     "id": 4625,
@@ -93744,10 +93744,10 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Cambodia"],
-    "state": "Stoeng Treng",
-    "victory_points": 2
+    "state": "Siem Reap",
+    "victory_points": 0
   },
   "(19, 18, 0)": {
     "id": 4627,
@@ -93789,10 +93789,10 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Cambodia"],
     "state": "Siem Reap",
-    "victory_points": 1
+    "victory_points": 5
   },
   "(21, 18, 0)": {
     "id": 4629,
@@ -93877,7 +93877,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Calamba"
+    "state": "Manila"
   },
   "(26, 18, 0)": {
     "id": 4634,
@@ -93903,7 +93903,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Cambodia"],
-    "state": "Stoeng Treng"
+    "state": "Siem Reap"
   },
   "(28, 18, 0)": {
     "id": 4636,
@@ -94071,7 +94071,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Surin"
+    "state": "Ubon Ratchathani"
   },
   "(34, 18, 0)": {
     "id": 4642,
@@ -94084,8 +94084,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Cambodia"],
-    "state": "Battambang",
-    "victory_points": 2
+    "state": "Siem Reap",
+    "victory_points": 0
   },
   "(35, 18, 0)": {
     "id": 4643,
@@ -94323,10 +94323,10 @@
     "owner": "Thailand",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Thailand"],
-    "state": "Ratchaburi",
-    "victory_points": 2
+    "state": "Bangkok",
+    "victory_points": 0
   },
   "(49, 18, 0)": {
     "id": 4657,
@@ -94444,7 +94444,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Cambodia"],
-    "state": "Battambang"
+    "state": "Siem Reap"
   },
   "(54, 18, 0)": {
     "id": 4662,
@@ -94516,7 +94516,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Cambodia"],
-    "state": "Kampong Chhnang"
+    "state": "Phnom Penh"
   },
   "(58, 18, 0)": {
     "id": 4666,
@@ -94615,10 +94615,10 @@
     "owner": "Philippines",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory", "Civilian Factory"],
+    "buildings": [],
     "cores": ["Philippines"],
-    "state": "Calapan",
-    "victory_points": 1
+    "state": "Manila",
+    "victory_points": 0
   },
   "(63, 18, 0)": {
     "id": 4671,
@@ -94629,10 +94629,10 @@
     "owner": "Nicaragua",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["Nicaragua"],
-    "state": "Matagalpa",
-    "victory_points": 1
+    "state": "Managua",
+    "victory_points": 0
   },
   "(64, 18, 0)": {
     "id": 4672,
@@ -94728,7 +94728,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Bu\u00f4n Ma Thu\u1ed9t"
+    "state": "Nha Trang"
   },
   "(66, 18, 0)": {
     "id": 4674,
@@ -94812,7 +94812,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Cambodia"],
-    "state": "Stoeng Treng"
+    "state": "Siem Reap"
   },
   "(71, 18, 0)": {
     "id": 4679,
@@ -94877,7 +94877,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Cambodia"],
-    "state": "Stoeng Treng"
+    "state": "Siem Reap"
   },
   "(72, 18, 0)": {
     "id": 4680,
@@ -94960,7 +94960,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Nicaragua"],
-    "state": "Juigalpa"
+    "state": "Bilwi"
   },
   "(77, 18, 0)": {
     "id": 4685,
@@ -95109,8 +95109,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Cambodia"],
-    "state": "Kampong Chhnang",
-    "victory_points": 1
+    "state": "Phnom Penh",
+    "victory_points": 0
   },
   "(83, 18, 0)": {
     "id": 4691,
@@ -95219,8 +95219,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Nicaragua"],
-    "state": "Juigalpa",
-    "victory_points": 1
+    "state": "Managua",
+    "victory_points": 0
   },
   "(86, 18, 0)": {
     "id": 4694,
@@ -95298,10 +95298,10 @@
     "owner": "Vietnam",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Bu\u00f4n Ma Thu\u1ed9t",
-    "victory_points": 1
+    "state": "Nha Trang",
+    "victory_points": 0
   },
   "(92, 18, 0)": {
     "id": 4700,
@@ -95371,7 +95371,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Calapan"
+    "state": "Manila"
   },
   "(96, 18, 0)": {
     "id": 4704,
@@ -95400,10 +95400,10 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Nicaragua"],
     "state": "Managua",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(97, 18, 0)": {
     "id": 4705,
@@ -95441,10 +95441,10 @@
     "owner": "Vietnam",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Vietnam"],
     "state": "Nha Trang",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(100, 18, 0)": {
     "id": 4708,
@@ -95718,7 +95718,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Cambodia"],
-    "state": "Kampong Chhnang"
+    "state": "Phnom Penh"
   },
   "(114, 18, 0)": {
     "id": 4722,
@@ -95940,8 +95940,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Gia Ngh\u0129a",
-    "victory_points": 1
+    "state": "Nha Trang",
+    "victory_points": 0
   },
   "(119, 18, 0)": {
     "id": 4727,
@@ -95954,8 +95954,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Cataingan",
-    "victory_points": 1
+    "state": "Cebu City",
+    "victory_points": 0
   },
   "(120, 18, 0)": {
     "id": 4728,
@@ -95968,8 +95968,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Catarman",
-    "victory_points": 1
+    "state": "Cebu City",
+    "victory_points": 0
   },
   "(121, 18, 0)": {
     "id": 4729,
@@ -96013,7 +96013,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Riohacha"
+    "state": "Barranquilla"
   },
   "(123, 18, 0)": {
     "id": 4731,
@@ -96096,7 +96096,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Ratchaburi"
+    "state": "Bangkok"
   },
   "(128, 18, 0)": {
     "id": 4736,
@@ -96174,7 +96174,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Catarman"
+    "state": "Cebu City"
   },
   "(134, 18, 0)": {
     "id": 4742,
@@ -96258,7 +96258,7 @@
     "buildings": [],
     "cores": ["Cambodia"],
     "state": "Phnom Penh",
-    "victory_points": 3
+    "victory_points": 4
   },
   "(139, 18, 0)": {
     "id": 4747,
@@ -96271,7 +96271,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Gia Ngh\u0129a"
+    "state": "Nha Trang"
   },
   "(140, 18, 0)": {
     "id": 4748,
@@ -96353,7 +96353,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Venezuela"],
-    "state": "Barquisimeto"
+    "state": "Valencia (Venezuela)"
   },
   "(141, 18, 0)": {
     "id": 4749,
@@ -96760,10 +96760,10 @@
     "owner": "Colombia",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["Colombia"],
-    "state": "Riohacha",
-    "victory_points": 1
+    "state": "Barranquilla",
+    "victory_points": 0
   },
   "(160, 18, 0)": {
     "id": 4768,
@@ -96934,7 +96934,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Bi\u00ean H\u00f2a"
+    "state": "Ho Chi Minh City"
   },
   "(165, 18, 0)": {
     "id": 4773,
@@ -96948,7 +96948,7 @@
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Philippines"],
     "state": "Iloilo",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(166, 18, 0)": {
     "id": 4774,
@@ -97083,7 +97083,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Ratchaburi"
+    "state": "Bangkok"
   },
   "(175, 18, 0)": {
     "id": 4783,
@@ -97258,8 +97258,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Bi\u00ean H\u00f2a",
-    "victory_points": 1
+    "state": "Ho Chi Minh City",
+    "victory_points": 0
   },
   "(183, 18, 0)": {
     "id": 4791,
@@ -97371,10 +97371,10 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory", "Civilian Factory", "Civilian Factory"],
     "cores": ["Venezuela"],
     "state": "Maracaibo",
-    "victory_points": 3
+    "victory_points": 6
   },
   "(189, 18, 0)": {
     "id": 4797,
@@ -97418,8 +97418,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Tacloban",
-    "victory_points": 1
+    "state": "Cebu City",
+    "victory_points": 0
   },
   "(191, 18, 0)": {
     "id": 4799,
@@ -97514,10 +97514,10 @@
       }
     ],
     "orders": [],
-    "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory"],
+    "buildings": [],
     "cores": ["Venezuela"],
-    "state": "Cabimas",
-    "victory_points": 2
+    "state": "Maracaibo",
+    "victory_points": 0
   },
   "(197, 18, 0)": {
     "id": 4805,
@@ -97581,10 +97581,10 @@
     "owner": "Colombia",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Colombia"],
     "state": "Barranquilla",
-    "victory_points": 3
+    "victory_points": 6
   },
   "(202, 18, 0)": {
     "id": 4810,
@@ -97689,7 +97689,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Puerto Princesa"
+    "state": "Manila"
   },
   "(206, 18, 0)": {
     "id": 4814,
@@ -97866,10 +97866,10 @@
     "owner": "Vietnam",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Vietnam"],
     "state": "Ho Chi Minh City",
-    "victory_points": 2
+    "victory_points": 4
   },
   "(213, 18, 0)": {
     "id": 4821,
@@ -98000,8 +98000,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Bacolod",
-    "victory_points": 1
+    "state": "Iloilo",
+    "victory_points": 0
   },
   "(219, 18, 0)": {
     "id": 4827,
@@ -98015,7 +98015,7 @@
     "buildings": [],
     "cores": ["Venezuela"],
     "state": "Valencia (Venezuela)",
-    "victory_points": 2
+    "victory_points": 4
   },
   "(220, 18, 0)": {
     "id": 4828,
@@ -98178,8 +98178,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Venezuela"],
-    "state": "Barquisimeto",
-    "victory_points": 2
+    "state": "Valencia (Venezuela)",
+    "victory_points": 0
   },
   "(227, 18, 0)": {
     "id": 4835,
@@ -98251,7 +98251,7 @@
     "buildings": [],
     "cores": ["Philippines"],
     "state": "Cebu City",
-    "victory_points": 1
+    "victory_points": 5
   },
   "(231, 18, 0)": {
     "id": 4839,
@@ -98418,7 +98418,7 @@
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Venezuela"],
     "state": "Caracas",
-    "victory_points": 4
+    "victory_points": 5
   },
   "(237, 18, 0)": {
     "id": 4845,
@@ -98460,10 +98460,10 @@
     "owner": "Vietnam",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Vietnam"],
-    "state": "R\u1ea1ch Gi\u00e1",
-    "victory_points": 1
+    "state": "Ho Chi Minh City",
+    "victory_points": 0
   },
   "(239, 18, 0)": {
     "id": 4847,
@@ -98802,7 +98802,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Venezuela"],
-    "state": "Cabimas"
+    "state": "Maracaibo"
   },
   "(2, 19, 0)": {
     "id": 4866,
@@ -98943,8 +98943,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Puerto Princesa",
-    "victory_points": 1
+    "state": "Manila",
+    "victory_points": 0
   },
   "(10, 19, 0)": {
     "id": 4874,
@@ -98975,7 +98975,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Bacolod"
+    "state": "Iloilo"
   },
   "(11, 19, 0)": {
     "id": 4875,
@@ -99028,8 +99028,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Tagbilaran City",
-    "victory_points": 1
+    "state": "Cebu City",
+    "victory_points": 0
   },
   "(15, 19, 0)": {
     "id": 4879,
@@ -99334,7 +99334,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Monter\u00eda"
+    "state": "Barranquilla"
   },
   "(30, 19, 0)": {
     "id": 4894,
@@ -99530,7 +99530,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Butuan"
+    "state": "Davao"
   },
   "(41, 19, 0)": {
     "id": 4905,
@@ -99543,7 +99543,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "David"
+    "state": "Panama City"
   },
   "(42, 19, 0)": {
     "id": 4906,
@@ -99554,10 +99554,10 @@
     "owner": "Colombia",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Colombia"],
     "state": "Panama City",
-    "victory_points": 2
+    "victory_points": 4
   },
   "(43, 19, 0)": {
     "id": 4907,
@@ -99759,7 +99759,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "R\u1ea1ch Gi\u00e1"
+    "state": "Ho Chi Minh City"
   },
   "(49, 19, 0)": {
     "id": 4913,
@@ -99992,8 +99992,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Venezuela"],
-    "state": "San Crist\u00f3bal",
-    "victory_points": 1
+    "state": "Maracaibo",
+    "victory_points": 0
   },
   "(64, 19, 0)": {
     "id": 4928,
@@ -100024,7 +100024,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Puerto Princesa"
+    "state": "Manila"
   },
   "(65, 19, 0)": {
     "id": 4929,
@@ -100139,8 +100139,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Butuan",
-    "victory_points": 1
+    "state": "Davao",
+    "victory_points": 0
   },
   "(71, 19, 0)": {
     "id": 4935,
@@ -100290,7 +100290,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Venezuela"],
-    "state": "San Crist\u00f3bal"
+    "state": "Maracaibo"
   },
   "(77, 19, 0)": {
     "id": 4941,
@@ -100364,10 +100364,10 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Colombia"],
-    "state": "David",
-    "victory_points": 2
+    "state": "Panama City",
+    "victory_points": 0
   },
   "(80, 19, 0)": {
     "id": 4944,
@@ -100380,7 +100380,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Monter\u00eda"
+    "state": "Barranquilla"
   },
   "(81, 19, 0)": {
     "id": 4945,
@@ -100393,8 +100393,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Monter\u00eda",
-    "victory_points": 2
+    "state": "Barranquilla",
+    "victory_points": 0
   },
   "(82, 19, 0)": {
     "id": 4946,
@@ -100546,10 +100546,10 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Thailand"],
     "state": "Nakhon Si Thammarat",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(87, 19, 0)": {
     "id": 4951,
@@ -100580,8 +100580,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Cagayan de Oro",
-    "victory_points": 1
+    "state": "Zamboanga",
+    "victory_points": 0
   },
   "(88, 19, 0)": {
     "id": 4952,
@@ -100893,7 +100893,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Cagayan de Oro"
+    "state": "Zamboanga"
   },
   "(101, 19, 0)": {
     "id": 4965,
@@ -101054,7 +101054,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Venezuela"],
-    "state": "Puerto Carre\u00f1o"
+    "state": "Caracas"
   },
   "(109, 19, 0)": {
     "id": 4973,
@@ -101310,7 +101310,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Philippines"],
-    "state": "Butuan"
+    "state": "Davao"
   },
   "(123, 19, 0)": {
     "id": 4987,
@@ -101323,7 +101323,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Venezuela"],
-    "state": "Puerto Carre\u00f1o"
+    "state": "Caracas"
   },
   "(124, 19, 0)": {
     "id": 4988,
@@ -101407,7 +101407,7 @@
     "buildings": [],
     "cores": ["Philippines"],
     "state": "Zamboanga",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(129, 19, 0)": {
     "id": 4993,
@@ -101608,7 +101608,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Monter\u00eda"
+    "state": "Barranquilla"
   },
   "(139, 19, 0)": {
     "id": 5003,
@@ -101772,7 +101772,7 @@
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Philippines"],
     "state": "Davao",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(146, 19, 0)": {
     "id": 5010,
@@ -101801,10 +101801,10 @@
       }
     ],
     "orders": [],
-    "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory"],
+    "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Colombia"],
     "state": "Medell\u00edn",
-    "victory_points": 3
+    "victory_points": 5
   },
   "(147, 19, 0)": {
     "id": 5011,
@@ -101917,7 +101917,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Yopal"
+    "state": "Bogota"
   },
   "(153, 19, 0)": {
     "id": 5017,
@@ -102150,7 +102150,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Thailand"],
-    "state": "Pattani"
+    "state": "Nakhon Si Thammarat"
   },
   "(165, 19, 0)": {
     "id": 5029,
@@ -102694,10 +102694,10 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Thailand"],
-    "state": "Pattani",
-    "victory_points": 2
+    "state": "Nakhon Si Thammarat",
+    "victory_points": 0
   },
   "(189, 19, 0)": {
     "id": 5053,
@@ -102983,8 +102983,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Yopal",
-    "victory_points": 1
+    "state": "Bogota",
+    "victory_points": 0
   },
   "(204, 19, 0)": {
     "id": 5068,
@@ -103135,10 +103135,10 @@
     "owner": "Colombia",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Colombia"],
-    "state": "Quibd\u00f3",
-    "victory_points": 2
+    "state": "Medell\u00edn",
+    "victory_points": 0
   },
   "(209, 19, 0)": {
     "id": 5073,
@@ -103231,7 +103231,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Yopal"
+    "state": "Bogota"
   },
   "(212, 19, 0)": {
     "id": 5076,
@@ -103244,8 +103244,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Venezuela"],
-    "state": "Puerto Carre\u00f1o",
-    "victory_points": 1
+    "state": "Caracas",
+    "victory_points": 0
   },
   "(213, 19, 0)": {
     "id": 5077,
@@ -103258,8 +103258,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Malaysia"],
-    "state": "Kota Bharu",
-    "victory_points": 2
+    "state": "George Town",
+    "victory_points": 0
   },
   "(214, 19, 0)": {
     "id": 5078,
@@ -103370,7 +103370,7 @@
     "buildings": [],
     "cores": ["Malaysia"],
     "state": "George Town",
-    "victory_points": 2
+    "victory_points": 4
   },
   "(221, 19, 0)": {
     "id": 5085,
@@ -103478,7 +103478,7 @@
     "buildings": [],
     "cores": ["Colombia"],
     "state": "Bogota",
-    "victory_points": 3
+    "victory_points": 5
   },
   "(225, 19, 0)": {
     "id": 5089,
@@ -103799,7 +103799,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Quibd\u00f3"
+    "state": "Medell\u00edn"
   },
   "(236, 19, 0)": {
     "id": 5100,
@@ -103810,10 +103810,10 @@
     "owner": "Indonesia",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Banda Aceh",
-    "victory_points": 2
+    "state": "Medan",
+    "victory_points": 0
   },
   "(237, 19, 0)": {
     "id": 5101,
@@ -103839,7 +103839,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Malaysia"],
-    "state": "Kota Bharu"
+    "state": "George Town"
   },
   "(239, 19, 0)": {
     "id": 5103,
@@ -103904,7 +103904,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Malaysia"],
-    "state": "Kota Bharu"
+    "state": "George Town"
   },
   "(244, 19, 0)": {
     "id": 5108,
@@ -103993,7 +103993,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Banda Aceh"
+    "state": "Medan"
   },
   "(248, 19, 0)": {
     "id": 5112,
@@ -104079,7 +104079,7 @@
     "buildings": [],
     "cores": ["Colombia"],
     "state": "Cali",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(253, 19, 0)": {
     "id": 5117,
@@ -104341,7 +104341,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Malaysia"],
-    "state": "Kuantan"
+    "state": "Kuala Lumpur"
   },
   "(9, 20, 0)": {
     "id": 5129,
@@ -104385,8 +104385,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Villavicencio",
-    "victory_points": 1
+    "state": "Bogota",
+    "victory_points": 0
   },
   "(11, 20, 0)": {
     "id": 5131,
@@ -104412,8 +104412,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Malaysia"],
-    "state": "Kuantan",
-    "victory_points": 1
+    "state": "Kuala Lumpur",
+    "victory_points": 0
   },
   "(13, 20, 0)": {
     "id": 5133,
@@ -104522,7 +104522,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Malaysia"],
-    "state": "Kuantan"
+    "state": "Kuala Lumpur"
   },
   "(20, 20, 0)": {
     "id": 5140,
@@ -104661,10 +104661,10 @@
     "owner": "Indonesia",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Indonesia"],
     "state": "Medan",
-    "victory_points": 2
+    "victory_points": 4
   },
   "(28, 20, 0)": {
     "id": 5148,
@@ -104677,8 +104677,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Kelarik",
-    "victory_points": 1
+    "state": "Pekanbaru",
+    "victory_points": 0
   },
   "(29, 20, 0)": {
     "id": 5149,
@@ -104836,7 +104836,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Villavicencio"
+    "state": "Bogota"
   },
   "(37, 20, 0)": {
     "id": 5157,
@@ -104850,7 +104850,7 @@
     "buildings": [],
     "cores": ["Malaysia"],
     "state": "Kuala Lumpur",
-    "victory_points": 2
+    "victory_points": 5
   },
   "(38, 20, 0)": {
     "id": 5158,
@@ -104922,7 +104922,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Malaysia"],
-    "state": "Kuantan"
+    "state": "Kuala Lumpur"
   },
   "(42, 20, 0)": {
     "id": 5162,
@@ -104961,7 +104961,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Malaysia"],
-    "state": "Kuantan"
+    "state": "Kuala Lumpur"
   },
   "(45, 20, 0)": {
     "id": 5165,
@@ -105070,7 +105070,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Villavicencio"
+    "state": "Bogota"
   },
   "(52, 20, 0)": {
     "id": 5172,
@@ -105192,7 +105192,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Malaysia"],
-    "state": "Kuantan"
+    "state": "Kuala Lumpur"
   },
   "(60, 20, 0)": {
     "id": 5180,
@@ -105307,7 +105307,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Pasto"
+    "state": "Cali"
   },
   "(66, 20, 0)": {
     "id": 5186,
@@ -105411,7 +105411,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Villavicencio"
+    "state": "Bogota"
   },
   "(71, 20, 0)": {
     "id": 5191,
@@ -105495,8 +105495,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Malaysia"],
-    "state": "Malacca",
-    "victory_points": 2
+    "state": "Kuala Lumpur",
+    "victory_points": 0
   },
   "(76, 20, 0)": {
     "id": 5196,
@@ -105621,7 +105621,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Malaysia"],
-    "state": "Malacca"
+    "state": "Kuala Lumpur"
   },
   "(79, 20, 0)": {
     "id": 5199,
@@ -105679,7 +105679,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Sofifi"
+    "state": "Ambon"
   },
   "(82, 20, 0)": {
     "id": 5202,
@@ -105692,7 +105692,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Pasto"
+    "state": "Cali"
   },
   "(83, 20, 0)": {
     "id": 5203,
@@ -105978,8 +105978,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Pasto",
-    "victory_points": 1
+    "state": "Cali",
+    "victory_points": 0
   },
   "(94, 20, 0)": {
     "id": 5214,
@@ -106052,7 +106052,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Villavicencio"
+    "state": "Bogota"
   },
   "(97, 20, 0)": {
     "id": 5217,
@@ -106345,8 +106345,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Manado",
-    "victory_points": 1
+    "state": "Palu",
+    "victory_points": 0
   },
   "(114, 20, 0)": {
     "id": 5234,
@@ -106543,8 +106543,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Sofifi",
-    "victory_points": 1
+    "state": "Ambon",
+    "victory_points": 0
   },
   "(121, 20, 0)": {
     "id": 5241,
@@ -106601,7 +106601,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Pasto"
+    "state": "Cali"
   },
   "(124, 20, 0)": {
     "id": 5244,
@@ -106987,7 +106987,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Manado"
+    "state": "Palu"
   },
   "(136, 20, 0)": {
     "id": 5256,
@@ -107011,10 +107011,10 @@
     "owner": "Ecuador",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Ecuador"],
     "state": "Quito",
-    "victory_points": 3
+    "victory_points": 5
   },
   "(138, 20, 0)": {
     "id": 5258,
@@ -107184,7 +107184,7 @@
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Indonesia"],
     "state": "Pekanbaru",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(143, 20, 0)": {
     "id": 5263,
@@ -107263,7 +107263,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ecuador"],
-    "state": "Ambato"
+    "state": "Quito"
   },
   "(145, 20, 0)": {
     "id": 5265,
@@ -107290,7 +107290,7 @@
     "buildings": [],
     "cores": ["Indonesia"],
     "state": "Padang",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(147, 20, 0)": {
     "id": 5267,
@@ -107334,7 +107334,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Sofifi"
+    "state": "Ambon"
   },
   "(149, 20, 0)": {
     "id": 5269,
@@ -107740,7 +107740,7 @@
     "buildings": [],
     "cores": ["Peru"],
     "state": "Iquitos",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(173, 20, 0)": {
     "id": 5293,
@@ -107849,8 +107849,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ecuador"],
-    "state": "Puerto Villamil",
-    "victory_points": 1
+    "state": "Guayaquil",
+    "victory_points": 0
   },
   "(180, 20, 0)": {
     "id": 5300,
@@ -107986,10 +107986,10 @@
     "owner": "Ecuador",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Ecuador"],
-    "state": "Ambato",
-    "victory_points": 2
+    "state": "Quito",
+    "victory_points": 0
   },
   "(184, 20, 0)": {
     "id": 5304,
@@ -108101,7 +108101,7 @@
     "buildings": [],
     "cores": ["Indonesia"],
     "state": "Palu",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(191, 20, 0)": {
     "id": 5311,
@@ -108114,7 +108114,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Jambi City"
+    "state": "Padang"
   },
   "(192, 20, 0)": {
     "id": 5312,
@@ -108171,7 +108171,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Jambi City"
+    "state": "Padang"
   },
   "(195, 20, 0)": {
     "id": 5315,
@@ -108488,8 +108488,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Jambi City",
-    "victory_points": 1
+    "state": "Padang",
+    "victory_points": 0
   },
   "(202, 20, 0)": {
     "id": 5322,
@@ -108551,7 +108551,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ecuador"],
-    "state": "Ambato"
+    "state": "Quito"
   },
   "(204, 20, 0)": {
     "id": 5324,
@@ -108758,7 +108758,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Sofifi"
+    "state": "Ambon"
   },
   "(213, 20, 0)": {
     "id": 5333,
@@ -108807,7 +108807,7 @@
     "buildings": [],
     "cores": ["Ecuador"],
     "state": "Guayaquil",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(214, 20, 0)": {
     "id": 5334,
@@ -108886,7 +108886,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Jambi City"
+    "state": "Padang"
   },
   "(216, 20, 0)": {
     "id": 5336,
@@ -108899,8 +108899,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Pangkalpinang",
-    "victory_points": 1
+    "state": "Palembang",
+    "victory_points": 0
   },
   "(217, 20, 0)": {
     "id": 5337,
@@ -109000,7 +109000,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Sofifi"
+    "state": "Ambon"
   },
   "(222, 20, 0)": {
     "id": 5342,
@@ -109142,7 +109142,7 @@
     "buildings": [],
     "cores": ["Indonesia"],
     "state": "Palembang",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(230, 20, 0)": {
     "id": 5350,
@@ -109620,7 +109620,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Pangkalpinang"
+    "state": "Palembang"
   },
   "(253, 20, 0)": {
     "id": 5373,
@@ -109829,7 +109829,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Pangkalpinang"
+    "state": "Palembang"
   },
   "(6, 21, 0)": {
     "id": 5382,
@@ -109960,7 +109960,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Moyobamba"
+    "state": "Iquitos"
   },
   "(12, 21, 0)": {
     "id": 5388,
@@ -110182,7 +110182,7 @@
     "buildings": [],
     "cores": ["Indonesia"],
     "state": "Ambon",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(22, 21, 0)": {
     "id": 5398,
@@ -110323,7 +110323,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Sofifi"
+    "state": "Ambon"
   },
   "(30, 21, 0)": {
     "id": 5406,
@@ -110362,7 +110362,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Piura"
+    "state": "Trujillo"
   },
   "(33, 21, 0)": {
     "id": 5409,
@@ -110609,7 +110609,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Moyobamba"
+    "state": "Iquitos"
   },
   "(41, 21, 0)": {
     "id": 5417,
@@ -110705,8 +110705,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Piura",
-    "victory_points": 1
+    "state": "Trujillo",
+    "victory_points": 0
   },
   "(47, 21, 0)": {
     "id": 5423,
@@ -111236,8 +111236,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Baubau",
-    "victory_points": 1
+    "state": "Makassar",
+    "victory_points": 0
   },
   "(74, 21, 0)": {
     "id": 5450,
@@ -111355,7 +111355,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Baubau"
+    "state": "Makassar"
   },
   "(79, 21, 0)": {
     "id": 5455,
@@ -111386,7 +111386,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Piura"
+    "state": "Trujillo"
   },
   "(80, 21, 0)": {
     "id": 5456,
@@ -111706,7 +111706,7 @@
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Indonesia"],
     "state": "Makassar",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(95, 21, 0)": {
     "id": 5471,
@@ -111821,7 +111821,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Moyobamba"
+    "state": "Iquitos"
   },
   "(101, 21, 0)": {
     "id": 5477,
@@ -111874,7 +111874,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Saumlaki"
+    "state": "Ambon"
   },
   "(105, 21, 0)": {
     "id": 5481,
@@ -111963,8 +111963,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Moyobamba",
-    "victory_points": 1
+    "state": "Iquitos",
+    "victory_points": 0
   },
   "(109, 21, 0)": {
     "id": 5485,
@@ -112890,7 +112890,7 @@
     "buildings": [],
     "cores": ["Indonesia"],
     "state": "Surabaya",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(147, 21, 0)": {
     "id": 5523,
@@ -112973,7 +112973,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Moyobamba"
+    "state": "Iquitos"
   },
   "(152, 21, 0)": {
     "id": 5528,
@@ -113004,8 +113004,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Pucallpa",
-    "victory_points": 1
+    "state": "Huancayo",
+    "victory_points": 0
   },
   "(153, 21, 0)": {
     "id": 5529,
@@ -113160,7 +113160,7 @@
     "buildings": [],
     "cores": ["Peru"],
     "state": "Trujillo",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(158, 21, 0)": {
     "id": 5534,
@@ -113265,8 +113265,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Saumlaki",
-    "victory_points": 1
+    "state": "Ambon",
+    "victory_points": 0
   },
   "(162, 21, 0)": {
     "id": 5538,
@@ -113681,8 +113681,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Denpasar",
-    "victory_points": 1
+    "state": "Surabaya",
+    "victory_points": 0
   },
   "(188, 21, 0)": {
     "id": 5564,
@@ -113772,10 +113772,10 @@
     "owner": "Indonesia",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Military Factory"],
     "cores": ["Indonesia"],
     "state": "Mataram",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(195, 21, 0)": {
     "id": 5571,
@@ -113917,10 +113917,10 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Labuan Bajo",
-    "victory_points": 1
+    "state": "Mataram",
+    "victory_points": 0
   },
   "(198, 21, 0)": {
     "id": 5574,
@@ -114179,7 +114179,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Pucallpa"
+    "state": "Huancayo"
   },
   "(211, 21, 0)": {
     "id": 5587,
@@ -114514,7 +114514,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Kupang"
+    "state": "Mataram"
   },
   "(222, 21, 0)": {
     "id": 5598,
@@ -114691,7 +114691,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Labuan Bajo"
+    "state": "Mataram"
   },
   "(230, 21, 0)": {
     "id": 5606,
@@ -114704,8 +114704,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Kupang",
-    "victory_points": 1
+    "state": "Mataram",
+    "victory_points": 0
   },
   "(231, 21, 0)": {
     "id": 5607,
@@ -114979,7 +114979,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Pucallpa"
+    "state": "Huancayo"
   },
   "(240, 21, 0)": {
     "id": 5616,
@@ -115030,7 +115030,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Puerto Maldonado"
+    "state": "Cusco"
   },
   "(244, 21, 0)": {
     "id": 5620,
@@ -115204,7 +115204,7 @@
     "buildings": [],
     "cores": ["Peru"],
     "state": "Lima",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(249, 21, 0)": {
     "id": 5625,
@@ -115301,7 +115301,7 @@
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Peru"],
     "state": "Huancayo",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(255, 21, 0)": {
     "id": 5631,
@@ -115561,8 +115561,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Puerto Maldonado",
-    "victory_points": 1
+    "state": "Cusco",
+    "victory_points": 0
   },
   "(11, 22, 0)": {
     "id": 5643,
@@ -115823,7 +115823,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Puerto Maldonado"
+    "state": "Cusco"
   },
   "(24, 22, 0)": {
     "id": 5656,
@@ -116016,7 +116016,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Ica"
+    "state": "Lima"
   },
   "(36, 22, 0)": {
     "id": 5668,
@@ -116191,7 +116191,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Ica"
+    "state": "Lima"
   },
   "(45, 22, 0)": {
     "id": 5677,
@@ -116415,7 +116415,7 @@
     "buildings": [],
     "cores": ["Peru"],
     "state": "Cusco",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(58, 22, 0)": {
     "id": 5690,
@@ -116482,7 +116482,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Puno"
+    "state": "Arequipa"
   },
   "(63, 22, 0)": {
     "id": 5695,
@@ -116557,8 +116557,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Ica",
-    "victory_points": 1
+    "state": "Lima",
+    "victory_points": 0
   },
   "(66, 22, 0)": {
     "id": 5698,
@@ -117288,7 +117288,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Ica"
+    "state": "Lima"
   },
   "(104, 22, 0)": {
     "id": 5736,
@@ -117332,8 +117332,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Puno",
-    "victory_points": 1
+    "state": "Arequipa",
+    "victory_points": 0
   },
   "(106, 22, 0)": {
     "id": 5738,
@@ -118186,7 +118186,7 @@
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Peru"],
     "state": "Arequipa",
-    "victory_points": 2
+    "victory_points": 3
   },
   "(151, 22, 0)": {
     "id": 5783,
@@ -118404,7 +118404,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Puno"
+    "state": "Arequipa"
   },
   "(162, 22, 0)": {
     "id": 5794,
@@ -119640,7 +119640,7 @@
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Bolivia"],
     "state": "Potos\u00ed",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(225, 22, 0)": {
     "id": 5857,
@@ -119752,8 +119752,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bolivia"],
-    "state": "Sucre",
-    "victory_points": 1
+    "state": "Potos\u00ed",
+    "victory_points": 0
   },
   "(232, 22, 0)": {
     "id": 5864,
@@ -119956,7 +119956,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Paraguay"],
-    "state": "Fuerte Olimpo"
+    "state": "Asunci\u00f3n"
   },
   "(242, 22, 0)": {
     "id": 5874,
@@ -120366,8 +120366,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Paraguay"],
-    "state": "Fuerte Olimpo",
-    "victory_points": 1
+    "state": "Asunci\u00f3n",
+    "victory_points": 0
   },
   "(4, 23, 0)": {
     "id": 5892,
@@ -120537,7 +120537,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Paraguay"],
-    "state": "Filadelfia"
+    "state": "Asunci\u00f3n"
   },
   "(13, 23, 0)": {
     "id": 5901,
@@ -121014,7 +121014,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bolivia"],
-    "state": "Sucre"
+    "state": "Potos\u00ed"
   },
   "(36, 23, 0)": {
     "id": 5924,
@@ -121406,8 +121406,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Paraguay"],
-    "state": "Filadelfia",
-    "victory_points": 1
+    "state": "Asunci\u00f3n",
+    "victory_points": 0
   },
   "(55, 23, 0)": {
     "id": 5943,
@@ -121609,8 +121609,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Paraguay"],
-    "state": "Pedro Juan Caballero",
-    "victory_points": 1
+    "state": "Encarnaci\u00f3n",
+    "victory_points": 0
   },
   "(69, 23, 0)": {
     "id": 5957,
@@ -122149,7 +122149,7 @@
     "buildings": [],
     "cores": ["Paraguay"],
     "state": "Asunci\u00f3n",
-    "victory_points": 1
+    "victory_points": 3
   },
   "(98, 23, 0)": {
     "id": 5986,
@@ -122237,7 +122237,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Paraguay"],
-    "state": "Pedro Juan Caballero"
+    "state": "Encarnaci\u00f3n"
   },
   "(102, 23, 0)": {
     "id": 5990,
@@ -122276,7 +122276,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Paraguay"],
-    "state": "Pedro Juan Caballero"
+    "state": "Encarnaci\u00f3n"
   },
   "(105, 23, 0)": {
     "id": 5993,
@@ -123501,7 +123501,7 @@
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Paraguay"],
     "state": "Encarnaci\u00f3n",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(174, 23, 0)": {
     "id": 6062,
@@ -123668,8 +123668,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Chile"],
-    "state": "Hanga Roa",
-    "victory_points": 1
+    "state": "Santiago (Chile)",
+    "victory_points": 0
   },
   "(184, 23, 0)": {
     "id": 6072,
@@ -124826,8 +124826,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Chile"],
-    "state": "La Serena",
-    "victory_points": 1
+    "state": "Santiago (Chile)",
+    "victory_points": 0
   },
   "(244, 23, 0)": {
     "id": 6132,
@@ -125188,7 +125188,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Chile"],
-    "state": "La Serena"
+    "state": "Santiago (Chile)"
   },
   "(6, 24, 0)": {
     "id": 6150,
@@ -125365,7 +125365,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Uruguay"],
-    "state": "Rivera"
+    "state": "Paysand\u00fa"
   },
   "(14, 24, 0)": {
     "id": 6158,
@@ -125771,8 +125771,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Uruguay"],
-    "state": "Rivera",
-    "victory_points": 1
+    "state": "Paysand\u00fa",
+    "victory_points": 0
   },
   "(37, 24, 0)": {
     "id": 6181,
@@ -126031,7 +126031,7 @@
     "buildings": [],
     "cores": ["Uruguay"],
     "state": "Paysand\u00fa",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(50, 24, 0)": {
     "id": 6194,
@@ -126195,7 +126195,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Uruguay"],
-    "state": "Rivera"
+    "state": "Paysand\u00fa"
   },
   "(57, 24, 0)": {
     "id": 6201,
@@ -126590,7 +126590,7 @@
     "buildings": [],
     "cores": ["Chile"],
     "state": "Santiago (Chile)",
-    "victory_points": 3
+    "victory_points": 5
   },
   "(75, 24, 0)": {
     "id": 6219,
@@ -126603,7 +126603,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Uruguay"],
-    "state": "Punta del Este"
+    "state": "Montevideo"
   },
   "(76, 24, 0)": {
     "id": 6220,
@@ -126805,10 +126805,10 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Uruguay"],
-    "state": "Punta del Este",
-    "victory_points": 1
+    "state": "Montevideo",
+    "victory_points": 0
   },
   "(85, 24, 0)": {
     "id": 6229,
@@ -126821,7 +126821,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Uruguay"],
-    "state": "Punta del Este"
+    "state": "Montevideo"
   },
   "(86, 24, 0)": {
     "id": 6230,
@@ -126889,10 +126889,10 @@
     "owner": "Uruguay",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Uruguay"],
     "state": "Montevideo",
-    "victory_points": 1
+    "victory_points": 2
   },
   "(90, 24, 0)": {
     "id": 6234,
