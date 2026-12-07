@@ -15,7 +15,7 @@ from data import queries
 from ui.bars import ui_bars
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
-from ui.widgets.text_utils import fit_text
+from ui.widgets.text_utils import fit_text, wrap_text
 
 # ==========================================
 # LAYOUT
@@ -336,10 +336,13 @@ def draw_country_header(map_screen, surface, country_id):
 
     name_x = x + HEADER_FLAG_SIZE[0] + 8
     name_font = fonts.get("heading2")
-    name = fit_text(queries.get_country_display_name(country_id, map_screen.world.nation_data),
-                    name_font, RECT.right - PAD - name_x)
-    surface.blit(name_font.render(name, True, c.UI_TEXT_BRIGHT),
-                 (name_x, CONTENT_TOP + (HEADER_FLAG_SIZE[1] - name_font.get_height()) // 2))
+    raw_name = queries.get_country_display_name(country_id, map_screen.world.nation_data)
+    name_lines = wrap_text(raw_name, name_font, RECT.right - PAD - name_x)
+    line_height = name_font.get_height()
+    name_y = CONTENT_TOP + max(0, (HEADER_FLAG_SIZE[1] - len(name_lines) * line_height) // 2)
+    for index, line in enumerate(name_lines):
+        surface.blit(name_font.render(line, True, c.UI_TEXT_BRIGHT),
+                     (name_x, name_y + index * line_height))
 
     y = CONTENT_TOP + HEADER_FLAG_SIZE[1] + 4
     for text, preset, color in ((nation.get("leader_name", ""), "normal", c.UI_TEXT_LIGHT),
