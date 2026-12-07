@@ -33107,7 +33107,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Songyuan"
+    "state": "Harbin"
   },
   "(168, 6, 0)": {
     "id": 1704,
@@ -34330,7 +34330,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Songyuan"
+    "state": "Harbin"
   },
   "(231, 6, 0)": {
     "id": 1767,
@@ -34482,7 +34482,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Songyuan"
+    "state": "Harbin"
   },
   "(237, 6, 0)": {
     "id": 1773,
@@ -35737,8 +35737,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Songyuan",
-    "victory_points": 2
+    "state": "Harbin"
   },
   "(39, 7, 0)": {
     "id": 1831,
@@ -37066,7 +37065,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Songyuan"
+    "state": "Harbin"
   },
   "(110, 7, 0)": {
     "id": 1902,
@@ -38104,7 +38103,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Songyuan"
+    "state": "Harbin"
   },
   "(166, 7, 0)": {
     "id": 1958,
@@ -38253,7 +38252,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bulgaria"],
-    "state": "Sofia"
+    "state": "Pleven"
   },
   "(172, 7, 0)": {
     "id": 1964,
@@ -38595,7 +38594,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Songyuan"
+    "state": "Harbin"
   },
   "(186, 7, 0)": {
     "id": 1978,
@@ -42563,7 +42562,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Dalian"
+    "state": "Shenyang"
   },
   "(117, 8, 0)": {
     "id": 2165,
@@ -42804,8 +42803,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bulgaria"],
-    "state": "Pernik",
-    "victory_points": 1
+    "state": "Sofia"
   },
   "(126, 8, 0)": {
     "id": 2174,
@@ -44112,7 +44110,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ordos"
+    "state": "Hohhot"
   },
   "(193, 8, 0)": {
     "id": 2241,
@@ -44620,7 +44618,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ordos"
+    "state": "Hohhot"
   },
   "(213, 8, 0)": {
     "id": 2261,
@@ -44633,7 +44631,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Dalian"
+    "state": "Chifeng"
   },
   "(214, 8, 0)": {
     "id": 2262,
@@ -44782,7 +44780,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ordos"
+    "state": "Yinchuan"
   },
   "(221, 8, 0)": {
     "id": 2269,
@@ -44878,7 +44876,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bulgaria"],
-    "state": "Pernik"
+    "state": "Sofia"
   },
   "(227, 8, 0)": {
     "id": 2275,
@@ -44929,7 +44927,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Dalian"
+    "state": "Shenyang"
   },
   "(231, 8, 0)": {
     "id": 2279,
@@ -45607,7 +45605,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Wuzhong"
+    "state": "Yinchuan"
   },
   "(14, 9, 0)": {
     "id": 2318,
@@ -46064,7 +46062,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Wuzhong"
+    "state": "Yinchuan"
   },
   "(34, 9, 0)": {
     "id": 2338,
@@ -47006,7 +47004,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Dalian"
+    "state": "Shenyang"
   },
   "(76, 9, 0)": {
     "id": 2380,
@@ -47604,7 +47602,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ordos"
+    "state": "Hohhot"
   },
   "(112, 9, 0)": {
     "id": 2416,
@@ -47829,7 +47827,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Dalian"
+    "state": "Tangshan"
   },
   "(125, 9, 0)": {
     "id": 2429,
@@ -48491,7 +48489,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Dalain Hob"
+    "state": "Yumen"
   },
   "(159, 9, 0)": {
     "id": 2463,
@@ -48517,7 +48515,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ordos"
+    "state": "Yinchuan"
   },
   "(161, 9, 0)": {
     "id": 2465,
@@ -48762,7 +48760,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Wuzhong"
+    "state": "Yinchuan"
   },
   "(174, 9, 0)": {
     "id": 2478,
@@ -48999,8 +48997,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Bursa",
-    "victory_points": 1
+    "state": "\u0130zmit"
   },
   "(188, 9, 0)": {
     "id": 2492,
@@ -49222,7 +49219,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Wuzhong"
+    "state": "Yinchuan"
   },
   "(197, 9, 0)": {
     "id": 2501,
@@ -49447,8 +49444,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ordos",
-    "victory_points": 2
+    "state": "Yinchuan"
   },
   "(210, 9, 0)": {
     "id": 2514,
@@ -49617,8 +49613,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "\u00c7anakkale",
-    "victory_points": 1
+    "state": "Bursa"
   },
   "(215, 9, 0)": {
     "id": 2519,
@@ -49755,7 +49750,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Bursa"
+    "state": "Bursa",
+    "victory_points": 1
   },
   "(220, 9, 0)": {
     "id": 2524,
@@ -49895,7 +49891,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Wuzhong"
+    "state": "Yinchuan"
   },
   "(228, 9, 0)": {
     "id": 2532,
@@ -50481,7 +50477,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "\u00c7anakkale"
+    "state": "Bursa"
   },
   "(3, 10, 0)": {
     "id": 2563,
@@ -50760,7 +50756,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ordos"
+    "state": "Yinchuan"
   },
   "(15, 10, 0)": {
     "id": 2575,
@@ -51683,7 +51679,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Wuzhong"
+    "state": "Yinchuan"
   },
   "(62, 10, 0)": {
     "id": 2622,
@@ -53126,7 +53122,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Dalain Hob"
+    "state": "Yumen"
   },
   "(135, 10, 0)": {
     "id": 2695,
@@ -53139,7 +53135,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Wuzhong",
+    "state": "Yinchuan",
     "victory_points": 3
   },
   "(136, 10, 0)": {
@@ -53153,7 +53149,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Wuzhong"
+    "state": "Yinchuan"
   },
   "(137, 10, 0)": {
     "id": 2697,
@@ -54292,7 +54288,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5143, 644],
-    "neighbors": [2689, 2822, 2703, 2903, 2907, 2623],
+    "neighbors": [2689, 2822, 2703, 2903, 2623, 2907],
     "owner": "Communist China",
     "units": [
       {
@@ -55830,7 +55826,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Dalain Hob"
+    "state": "Yumen"
   },
   "(255, 10, 0)": {
     "id": 2815,
@@ -56033,7 +56029,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5119, 650],
-    "neighbors": [2755, 2951, 2703, 2773, 2907, 2844],
+    "neighbors": [2755, 2951, 2703, 2773, 2844, 2907],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -56426,7 +56422,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "\u015eanl\u0131urfa"
+    "state": "Diyarbak\u0131r"
   },
   "(19, 11, 0)": {
     "id": 2835,
@@ -56587,7 +56583,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5100, 655],
-    "neighbors": [3012, 2822, 2951, 2760, 2773, 2938],
+    "neighbors": [2822, 2951, 2760, 2773, 2938, 8837],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -57275,7 +57271,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Wuzhong"
+    "state": "Yinchuan"
   },
   "(62, 11, 0)": {
     "id": 2878,
@@ -57431,8 +57427,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "\u015eanl\u0131urfa",
-    "victory_points": 1
+    "state": "Diyarbak\u0131r"
   },
   "(71, 11, 0)": {
     "id": 2887,
@@ -57529,10 +57524,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Persia"],
-    "state": "Rasht",
-    "victory_points": 2
+    "state": "Tehran"
   },
   "(72, 11, 0)": {
     "id": 2888,
@@ -57909,7 +57903,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5159, 662],
-    "neighbors": [2913, 2689, 2755, 2991, 3061, 3034, 2907, 2815],
+    "neighbors": [2913, 2689, 2755, 2991, 3061, 2815, 2907, 3034],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -57960,8 +57954,8 @@
     "id": 2907,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [5138, 661],
-    "neighbors": [2755, 2822, 2951, 2903, 3034],
+    "center": [5138, 662],
+    "neighbors": [2755, 2822, 2903, 2951, 3034],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -58415,7 +58409,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Zanjan"
+    "state": "Ardabil"
   },
   "(114, 11, 0)": {
     "id": 2930,
@@ -58428,8 +58422,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Zanjan",
-    "victory_points": 1
+    "state": "Ardabil"
   },
   "(115, 11, 0)": {
     "id": 2931,
@@ -58531,7 +58524,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5077, 673],
-    "neighbors": [3012, 3111, 2760, 3089, 2937, 2843, 2844],
+    "neighbors": [3111, 2760, 3089, 2937, 2843, 2844, 8837],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -58879,7 +58872,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5117, 667],
-    "neighbors": [3012, 2822, 3055, 3034, 2907, 2844],
+    "neighbors": [2822, 3055, 2844, 8837, 2907, 3034],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -59312,7 +59305,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Sari"
+    "state": "Tehran"
   },
   "(159, 11, 0)": {
     "id": 2975,
@@ -59416,8 +59409,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Sari",
-    "victory_points": 1
+    "state": "Tehran"
   },
   "(167, 11, 0)": {
     "id": 2983,
@@ -59695,7 +59687,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Zanjan"
+    "state": "Ardabil"
   },
   "(180, 11, 0)": {
     "id": 2996,
@@ -59708,7 +59700,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Rasht"
+    "state": "Ardabil"
   },
   "(181, 11, 0)": {
     "id": 2997,
@@ -60027,20 +60019,20 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Sanandaj"
+    "state": "Kermanshah"
   },
   "(196, 11, 0)": {
     "id": 3012,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [5103, 685],
-    "neighbors": [3200, 2951, 3055, 3089, 2938, 2844, 3165, 3102],
+    "center": [5106, 692],
+    "neighbors": [3055, 3089, 3165, 3200, 8837, 3102],
     "owner": "Communist China",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Taiyuan"
+    "state": "Nanyang"
   },
   "(197, 11, 0)": {
     "id": 3013,
@@ -60118,7 +60110,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Rasht"
+    "state": "Tehran"
   },
   "(203, 11, 0)": {
     "id": 3019,
@@ -60430,7 +60422,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5139, 675],
-    "neighbors": [2951, 3055, 3061, 2903, 2907, 3102],
+    "neighbors": [2903, 2907, 2951, 3055, 3061, 3102],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -60812,13 +60804,13 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5117, 679],
-    "neighbors": [3034, 3012, 3102, 2951],
+    "neighbors": [2951, 3012, 8837, 3102, 3034],
     "owner": "Communist China",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Taiyuan"
+    "state": "Nanyang"
   },
   "(240, 11, 0)": {
     "id": 3056,
@@ -60927,7 +60919,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5153, 683],
-    "neighbors": [3082, 2991, 2903, 3034, 3131, 3165, 3102],
+    "neighbors": [3082, 2991, 2903, 3131, 3165, 3102, 3034],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -61150,7 +61142,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Sanandaj"
+    "state": "Kermanshah"
   },
   "(252, 11, 0)": {
     "id": 3068,
@@ -61189,8 +61181,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Sanandaj",
-    "victory_points": 1
+    "state": "Kermanshah"
   },
   "(255, 11, 0)": {
     "id": 3071,
@@ -61201,7 +61192,7 @@
     "owner": "Persia",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Persia"],
     "state": "Tehran",
     "victory_points": 3
@@ -61552,7 +61543,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3808, 697],
-    "neighbors": [3010, 3286, 3031, 3129, 3162, 3229],
+    "neighbors": [3010, 3031, 3129, 3162, 3286, 3229],
     "owner": "Syria",
     "units": [
       {
@@ -61596,7 +61587,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5080, 693],
-    "neighbors": [3200, 3012, 3238, 3111, 3282, 2938],
+    "neighbors": [3200, 3238, 3111, 3282, 2938, 3012, 8837],
     "owner": "Communist China",
     "units": [
       {
@@ -61820,8 +61811,8 @@
     "id": 3102,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [5135, 686],
-    "neighbors": [3012, 3055, 3061, 3034, 3165],
+    "center": [5135, 687],
+    "neighbors": [3012, 3055, 3061, 3165, 3034],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -62301,7 +62292,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3827, 697],
-    "neighbors": [3040, 3010, 3087, 3219, 3286, 3066],
+    "neighbors": [3040, 3010, 3087, 3219, 3066, 3286],
     "owner": "Syria",
     "units": [],
     "orders": [],
@@ -63091,7 +63082,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5136, 698],
-    "neighbors": [3200, 3012, 3239, 3131, 3061, 3253, 3259, 3102],
+    "neighbors": [3200, 3239, 3131, 3061, 3253, 3259, 3012, 3102],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -63655,14 +63646,14 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Mashhad"
+    "state": "Yazd"
   },
   "(128, 12, 0)": {
     "id": 3200,
     "terrain": "hills",
     "is_coastal": false,
     "center": [5103, 706],
-    "neighbors": [3012, 3089, 3282, 3253, 3165],
+    "neighbors": [3089, 3282, 3253, 3165, 3012],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -64000,7 +63991,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3843, 709],
-    "neighbors": [3136, 3251, 3286, 3129, 3066, 3359],
+    "neighbors": [3136, 3251, 3129, 3066, 3359, 3286],
     "owner": "Iraq",
     "units": [],
     "orders": [],
@@ -64270,8 +64261,8 @@
     "id": 3229,
     "terrain": "desert",
     "is_coastal": false,
-    "center": [3796, 714],
-    "neighbors": [3331, 3087, 3376, 3250, 3286, 3162],
+    "center": [3797, 715],
+    "neighbors": [3087, 3162, 3250, 3286, 3331, 3376],
     "owner": "Syria",
     "units": [
       {
@@ -64731,7 +64722,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3773, 720],
-    "neighbors": [3365, 3211, 3406, 3376, 3162, 3229, 3295],
+    "neighbors": [3365, 3211, 3406, 3376, 3162, 3295, 3229],
     "owner": "Syria",
     "units": [
       {
@@ -65468,8 +65459,8 @@
     "id": 3286,
     "terrain": "desert",
     "is_coastal": false,
-    "center": [3827, 732],
-    "neighbors": [3331, 3527, 3087, 3219, 3129, 3229, 3359],
+    "center": [3828, 732],
+    "neighbors": [3087, 3129, 3219, 3359, 3527, 3229, 3331],
     "owner": "Iraq",
     "units": [
       {
@@ -66394,8 +66385,8 @@
     "id": 3331,
     "terrain": "desert",
     "is_coastal": false,
-    "center": [3806, 738],
-    "neighbors": [3376, 3229, 3286, 3527],
+    "center": [3807, 739],
+    "neighbors": [3229, 3286, 3376, 3527],
     "owner": "Iraq",
     "units": [],
     "orders": [],
@@ -67125,7 +67116,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3846, 746],
-    "neighbors": [3586, 3332, 3527, 3474, 3219, 3251, 3286],
+    "neighbors": [3586, 3332, 3474, 3219, 3251, 3286, 3527],
     "owner": "Iraq",
     "units": [],
     "orders": [],
@@ -67400,7 +67391,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3786, 742],
-    "neighbors": [3331, 3527, 3533, 3406, 3250, 3229],
+    "neighbors": [3533, 3406, 3250, 3527, 3229, 3331],
     "owner": "Jordan",
     "units": [],
     "orders": [],
@@ -70584,8 +70575,8 @@
     "id": 3527,
     "terrain": "desert",
     "is_coastal": false,
-    "center": [3810, 764],
-    "neighbors": [3586, 3331, 3658, 3533, 3376, 3286, 3646, 3359],
+    "center": [3810, 765],
+    "neighbors": [3286, 3359, 3376, 3533, 3586, 3646, 3658, 3331],
     "owner": "Saudi Arabia",
     "units": [
       {
@@ -70719,7 +70710,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3776, 764],
-    "neighbors": [3527, 3406, 3376, 3572, 3646],
+    "neighbors": [3406, 3376, 3572, 3646, 3527],
     "owner": "Saudi Arabia",
     "units": [],
     "orders": [],
@@ -70867,7 +70858,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Kerman"
+    "state": "Zahedan"
   },
   "(214, 13, 0)": {
     "id": 3542,
@@ -72118,7 +72109,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3847, 791],
-    "neighbors": [3810, 3714, 3527, 3658, 3503, 3474, 3794, 3359],
+    "neighbors": [3810, 3714, 3658, 3503, 3474, 3794, 3359, 3527],
     "owner": "Saudi Arabia",
     "units": [
       {
@@ -73551,7 +73542,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3790, 787],
-    "neighbors": [3713, 3527, 3658, 3533, 3572],
+    "neighbors": [3713, 3658, 3533, 3572, 3527],
     "owner": "Saudi Arabia",
     "units": [
       {
@@ -73797,7 +73788,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3816, 792],
-    "neighbors": [3713, 3586, 3527, 3794, 3646],
+    "neighbors": [3713, 3586, 3794, 3646, 3527],
     "owner": "Saudi Arabia",
     "units": [
       {
@@ -74399,7 +74390,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Kanpur"
+    "state": "New Delhi"
   },
   "(112, 14, 0)": {
     "id": 3696,
@@ -74631,7 +74622,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "New Delhi"
+    "state": "Ludhiana"
   },
   "(123, 14, 0)": {
     "id": 3707,
@@ -74871,7 +74862,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Kerman"
+    "state": "Zahedan"
   },
   "(132, 14, 0)": {
     "id": 3716,
@@ -74884,7 +74875,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Jodhpur"
+    "state": "Ludhiana"
   },
   "(133, 14, 0)": {
     "id": 3717,
@@ -75172,7 +75163,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5044, 800],
-    "neighbors": [3744, 3618, 3811, 3780, 3685, 3664, 3732],
+    "neighbors": [3744, 3618, 3811, 3685, 3664, 3732, 3780],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -75384,7 +75375,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5064, 803],
-    "neighbors": [3780, 3812, 3752, 3664, 3637, 3737],
+    "neighbors": [3752, 3664, 3637, 3737, 3780, 3812],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -75577,7 +75568,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5079, 804],
-    "neighbors": [3744, 3812, 3816, 3758, 3637, 3738],
+    "neighbors": [3744, 3758, 3637, 3738, 3816, 3812],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -75674,7 +75665,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [5093, 806],
-    "neighbors": [3752, 3738, 3816, 3791],
+    "neighbors": [3752, 3738, 3791, 3816],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -75847,7 +75838,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Jaipur"
+    "state": "Ludhiana"
   },
   "(185, 14, 0)": {
     "id": 3769,
@@ -76190,8 +76181,8 @@
     "id": 3780,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [5047, 813],
-    "neighbors": [3744, 3811, 3812, 3850, 3737],
+    "center": [5048, 813],
+    "neighbors": [3737, 3744, 3811, 3812, 3850],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -76341,7 +76332,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Kanpur"
+    "state": "New Delhi"
   },
   "(200, 14, 0)": {
     "id": 3784,
@@ -76439,7 +76430,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5105, 817],
-    "neighbors": [3840, 3816, 3881, 3755, 3758, 3890, 3738, 3806],
+    "neighbors": [3840, 3881, 3755, 3758, 3890, 3738, 3806, 3816],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -76829,7 +76820,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Kanpur"
+    "state": "New Delhi"
   },
   "(220, 14, 0)": {
     "id": 3804,
@@ -76945,7 +76936,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5033, 819],
-    "neighbors": [3780, 3815, 3850, 3732, 3737],
+    "neighbors": [3815, 3850, 3732, 3737, 3780],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -76958,7 +76949,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5063, 821],
-    "neighbors": [3744, 3780, 3816, 3752, 3850, 3869],
+    "neighbors": [3744, 3752, 3780, 3816, 3850, 3869],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -77010,7 +77001,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [5084, 822],
-    "neighbors": [3812, 3752, 3881, 3758, 3791, 3869],
+    "neighbors": [3752, 3758, 3791, 3869, 3881, 3812],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -77761,7 +77752,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5048, 833],
-    "neighbors": [3905, 3811, 3812, 3780, 3815, 3889, 3921, 3869],
+    "neighbors": [3905, 3811, 3815, 3889, 3921, 3869, 3780, 3812],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -78095,7 +78086,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Kerman"
+    "state": "Zahedan"
   },
   "(25, 15, 0)": {
     "id": 3865,
@@ -78224,7 +78215,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5062, 832],
-    "neighbors": [3905, 3812, 3816, 3881, 3850],
+    "neighbors": [3905, 3881, 3850, 3816, 3812],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -78382,7 +78373,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [5082, 836],
-    "neighbors": [3905, 3816, 3791, 3890, 3929, 3869],
+    "neighbors": [3905, 3791, 3890, 3929, 3869, 3816],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -79137,7 +79128,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Kanpur"
+    "state": "Patna"
   },
   "(84, 15, 0)": {
     "id": 3924,
@@ -79470,7 +79461,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Jabalpur"
+    "state": "Kanpur"
   },
   "(100, 15, 0)": {
     "id": 3940,
@@ -79875,7 +79866,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Jabalpur"
+    "state": "Jaipur"
   },
   "(115, 15, 0)": {
     "id": 3955,
@@ -81037,7 +81028,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Kanpur"
+    "state": "Patna"
   },
   "(176, 15, 0)": {
     "id": 4016,
@@ -81361,7 +81352,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Bhopal"
+    "state": "Jaipur"
   },
   "(190, 15, 0)": {
     "id": 4030,
@@ -81455,7 +81446,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Jaipur"
+    "state": "Bhopal"
   },
   "(197, 15, 0)": {
     "id": 4037,
@@ -81626,7 +81617,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Ranchi"
+    "state": "Calcutta"
   },
   "(202, 15, 0)": {
     "id": 4042,
@@ -81805,7 +81796,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Jaipur"
+    "state": "Bhopal"
   },
   "(213, 15, 0)": {
     "id": 4053,
@@ -82106,7 +82097,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Jaipur"
+    "state": "Ahmedabad"
   },
   "(229, 15, 0)": {
     "id": 4069,
@@ -82341,7 +82332,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Ranchi"
+    "state": "Calcutta"
   },
   "(239, 15, 0)": {
     "id": 4079,
@@ -82541,7 +82532,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [4772, 904],
-    "neighbors": [4161, 4195, 4011, 4016, 4119, 4094],
+    "neighbors": [4011, 4016, 4119, 4094, 4161, 4195],
     "owner": "India",
     "units": [],
     "orders": [],
@@ -82581,7 +82572,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [4759, 899],
-    "neighbors": [4161, 4043, 4011, 4109, 4091],
+    "neighbors": [4043, 4011, 4109, 4091, 4161],
     "owner": "India",
     "units": [],
     "orders": [],
@@ -82902,7 +82893,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [4749, 905],
-    "neighbors": [4128, 4161, 4042, 4043, 4094],
+    "neighbors": [4128, 4042, 4043, 4094, 4161],
     "owner": "India",
     "units": [],
     "orders": [],
@@ -83107,7 +83098,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [4784, 912],
-    "neighbors": [4195, 4228, 4075, 4203, 4143, 4016, 4091],
+    "neighbors": [4075, 4203, 4143, 4016, 4091, 4228, 4195],
     "owner": "Myanmar",
     "units": [],
     "orders": [],
@@ -83261,7 +83252,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [4741, 911],
-    "neighbors": [4161, 4042, 4109, 4118, 7246],
+    "neighbors": [4042, 4109, 4118, 7246, 4161],
     "owner": "Bangladesh",
     "units": [],
     "orders": [],
@@ -83486,7 +83477,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Calcutta"
+    "state": "Ranchi"
   },
   "(47, 16, 0)": {
     "id": 4143,
@@ -83939,7 +83930,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [4758, 919],
-    "neighbors": [4128, 4195, 4109, 4242, 4091, 4094, 7246],
+    "neighbors": [4091, 4094, 4109, 4128, 7246, 4195, 4242],
     "owner": "Bangladesh",
     "units": [
       {
@@ -84684,7 +84675,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [4770, 925],
-    "neighbors": [4161, 4228, 4242, 4119, 4091],
+    "neighbors": [4091, 4119, 4161, 4228, 4242],
     "owner": "India",
     "units": [
       {
@@ -84793,7 +84784,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Ahmedabad"
+    "state": "R\u0101jkot"
   },
   "(105, 16, 0)": {
     "id": 4201,
@@ -84826,7 +84817,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [4797, 925],
-    "neighbors": [4228, 4143, 4146, 4119, 4248, 4220],
+    "neighbors": [4143, 4146, 4119, 4248, 4220, 4228],
     "owner": "Myanmar",
     "units": [],
     "orders": [],
@@ -85033,7 +85024,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Bhopal"
+    "state": "Nagpur"
   },
   "(119, 16, 0)": {
     "id": 4215,
@@ -85283,7 +85274,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [4781, 933],
-    "neighbors": [4195, 4263, 4203, 4242, 4119, 4248],
+    "neighbors": [4119, 4203, 4248, 4263, 4195, 4242],
     "owner": "Myanmar",
     "units": [],
     "orders": [],
@@ -85360,7 +85351,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Ahmedabad"
+    "state": "R\u0101jkot"
   },
   "(137, 16, 0)": {
     "id": 4233,
@@ -85606,7 +85597,7 @@
     "id": 4242,
     "terrain": "plains",
     "is_coastal": true,
-    "center": [4764, 942],
+    "center": [4765, 942],
     "neighbors": [4161, 4195, 4228, 4263, 4302, 7246],
     "owner": "Bangladesh",
     "units": [
@@ -85740,7 +85731,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [4798, 944],
-    "neighbors": [4228, 4263, 4203, 4267, 4304, 4220],
+    "neighbors": [4203, 4267, 4220, 4304, 4263, 4228],
     "owner": "Myanmar",
     "units": [
       {
@@ -86136,7 +86127,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Nagpur"
+    "state": "Ahmedabad"
   },
   "(164, 16, 0)": {
     "id": 4260,
@@ -86252,8 +86243,8 @@
     "id": 4263,
     "terrain": "jungle",
     "is_coastal": false,
-    "center": [4781, 949],
-    "neighbors": [4248, 4242, 4228, 4302, 4304],
+    "center": [4782, 950],
+    "neighbors": [4248, 4302, 4304, 4228, 4242],
     "owner": "Myanmar",
     "units": [],
     "orders": [],
@@ -86376,7 +86367,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [4816, 948],
-    "neighbors": [4292, 4304, 4248, 4249, 4220],
+    "neighbors": [4292, 4248, 4249, 4220, 4304],
     "owner": "Myanmar",
     "units": [],
     "orders": [],
@@ -86491,7 +86482,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Nagpur"
+    "state": "Ahmedabad"
   },
   "(179, 16, 0)": {
     "id": 4275,
@@ -86796,7 +86787,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [4820, 956],
-    "neighbors": [4323, 4267, 4304, 4275, 4309, 4249],
+    "neighbors": [4323, 4267, 4275, 4309, 4249, 4304],
     "owner": "Myanmar",
     "units": [
       {
@@ -87036,7 +87027,7 @@
     "terrain": "jungle",
     "is_coastal": true,
     "center": [4777, 961],
-    "neighbors": [4263, 4334, 4304, 4242, 7243, 7246],
+    "neighbors": [4334, 7243, 7246, 4304, 4263, 4242],
     "owner": "Myanmar",
     "units": [],
     "orders": [],
@@ -87062,8 +87053,8 @@
     "id": 4304,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [4801, 965],
-    "neighbors": [4323, 4292, 4355, 4267, 4302, 4334, 4248, 4263],
+    "center": [4802, 966],
+    "neighbors": [4248, 4267, 4292, 4302, 4323, 4334, 4355, 4263],
     "owner": "Myanmar",
     "units": [],
     "orders": [],
@@ -87399,7 +87390,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Nagpur"
+    "state": "Bombay"
   },
   "(223, 16, 0)": {
     "id": 4319,
@@ -87476,7 +87467,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [4819, 972],
-    "neighbors": [4355, 4292, 4364, 4304, 4309, 4381],
+    "neighbors": [4355, 4292, 4364, 4309, 4381, 4304],
     "owner": "Myanmar",
     "units": [],
     "orders": [],
@@ -87619,7 +87610,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Nagpur"
+    "state": "Bombay"
   },
   "(233, 16, 0)": {
     "id": 4329,
@@ -87712,7 +87703,7 @@
     "terrain": "jungle",
     "is_coastal": true,
     "center": [4795, 981],
-    "neighbors": [4355, 4302, 4304, 4372, 7243, 7333],
+    "neighbors": [4355, 4372, 7243, 7333, 4302, 4304],
     "owner": "Myanmar",
     "units": [
       {
@@ -88218,7 +88209,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [4808, 980],
-    "neighbors": [4323, 4334, 4304, 4372, 4381],
+    "neighbors": [4323, 4334, 4372, 4381, 4304],
     "owner": "Myanmar",
     "units": [],
     "orders": [],
@@ -88469,7 +88460,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Raipur"
+    "state": "Hyderabad"
   },
   "(16, 17, 0)": {
     "id": 4368,
@@ -88534,7 +88525,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Nowrangapur"
+    "state": "Amaravati"
   },
   "(17, 17, 0)": {
     "id": 4369,
@@ -88786,7 +88777,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Raipur"
+    "state": "Hyderabad"
   },
   "(28, 17, 0)": {
     "id": 4380,
@@ -88870,7 +88861,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Nowrangapur"
+    "state": "Amaravati"
   },
   "(33, 17, 0)": {
     "id": 4385,
@@ -89939,7 +89930,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Bangalore"
+    "state": "Hyderabad"
   },
   "(88, 17, 0)": {
     "id": 4440,
@@ -90622,7 +90613,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Bombay"
+    "state": "Mangaluru"
   },
   "(126, 17, 0)": {
     "id": 4478,
@@ -90706,7 +90697,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Bangalore"
+    "state": "Mangaluru"
   },
   "(131, 17, 0)": {
     "id": 4483,
@@ -90778,7 +90769,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Bangalore"
+    "state": "Hyderabad"
   },
   "(135, 17, 0)": {
     "id": 4487,
@@ -91639,7 +91630,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Bombay"
+    "state": "Mangaluru"
   },
   "(179, 17, 0)": {
     "id": 4531,
@@ -92741,7 +92732,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Bangalore"
+    "state": "Mangaluru"
   },
   "(234, 17, 0)": {
     "id": 4586,
@@ -93887,7 +93878,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Bangalore"
+    "state": "Mangaluru",
+    "victory_points": 1
   },
   "(27, 18, 0)": {
     "id": 4635,
@@ -100065,7 +100057,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["India"],
-    "state": "Coimbatore"
+    "state": "Kochi"
   },
   "(67, 19, 0)": {
     "id": 4931,
@@ -101109,7 +101101,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Sri Lanka"],
-    "state": "Jaffna"
+    "state": "Colombo"
   },
   "(112, 19, 0)": {
     "id": 4976,
@@ -140917,7 +140909,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [4752, 993],
-    "neighbors": [4184, 4302, 4334, 7244, 7246, 7333, 7334],
+    "neighbors": [4184, 4334, 7244, 7246, 7333, 7334, 4302],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -140956,7 +140948,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [4731, 950],
-    "neighbors": [4118, 4128, 4161, 4184, 4190, 4191, 4196, 4224, 4242, 4302, 7243],
+    "neighbors": [4118, 4128, 4184, 4190, 4191, 4196, 4224, 7243, 4302, 4161, 4242],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -161594,5 +161586,18 @@
     "buildings": [],
     "cores": ["Argentina"],
     "state": "Rawson"
+  },
+  "(133, 34, 0)": {
+    "id": 8837,
+    "terrain": "hills",
+    "is_coastal": false,
+    "center": [5099, 677],
+    "neighbors": [2844, 2938, 2951, 3012, 3055, 3089],
+    "owner": "Communist China",
+    "units": [],
+    "orders": [],
+    "buildings": [],
+    "cores": ["Communist China"],
+    "state": "Nanyang"
   }
 }
