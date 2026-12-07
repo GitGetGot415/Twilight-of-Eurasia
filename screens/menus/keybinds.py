@@ -2,9 +2,7 @@ import pygame
 from ui.navigation.screen import Screen
 from ui.widgets.ui_elements import Button, make_back_button
 import data.constants as c
-from data import queries
-# Preserve the screen import used by startup and older callers.
-from data.io.keybind_io import default_keybinds
+from data.io.settings_io import default_keybinds, save_settings
 from ui.widgets import text_utils
 from ui.rendering.font_manager import fonts
 
@@ -136,20 +134,20 @@ class Keybinds(Screen):
         self.controller.keybinds[action] = None
         self.listening_for = None
         if not self.preview:
-            queries.save_global_settings(self.controller)
+            save_settings(self.controller)
         self.refresh_ui()
 
     def reset_defaults(self):
         self.controller.keybinds = default_keybinds()
         if not self.preview:
-            queries.save_global_settings(self.controller)
+            save_settings(self.controller)
         self.refresh_ui()
 
     def additional_events(self, event):
         if self.listening_for and event.type == pygame.KEYDOWN:
             self.controller.keybinds[self.listening_for] = event.key
             if not self.preview:
-                queries.save_global_settings(self.controller)
+                save_settings(self.controller)
             self.listening_for = None
             self.refresh_ui()
 

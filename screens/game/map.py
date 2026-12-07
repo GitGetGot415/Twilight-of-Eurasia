@@ -18,6 +18,7 @@ from ui.dialogs import pickers
 from ui.dialogs import file_exchange
 from data.state_access import StateAccess
 from data.io import country_io
+from data.io.settings_io import get_keybind
 from data.map import load_map, save_map
 from data.platform import LoadingSteps, run_background
 
@@ -26,8 +27,7 @@ from ui.navigation.screen import Screen, dispatch_global_keys
 from map_logic.system32 import clock
 from screens.game import map_buttons, map_input
 # Game Logic & Rendering Submodules
-from ui.bars import resource_hud
-from ui.widgets import ui_elements
+from ui.bars import resource_hud, ui_bars
 from ui import sound_effects
 from ui.widgets.ui_elements import Button
 from ui.panels import diplomatic_popups, army_panel, dock
@@ -81,7 +81,6 @@ class Map(StateAccess, Screen):
     _front_lines_cache = None
     _army_bar_right_click_active = False
     _army_card_drag = None
-    diplomatic_scroll_max = 0
     viewing_research_country = ""
     viewing_focus_country = ""
     viewing_research_mode = "VIEW"
@@ -129,16 +128,12 @@ class Map(StateAccess, Screen):
     @classmethod
     def loading_steps(cls, **settings):
         """Return the completed map after yielding its loading stages."""
+        # Initialization, map controls, game controls, country labels, and daily layers.
+        total = 4 + len(cls.DAILY_MAP_LAYERS)
+        if settings.get("prepared") is None:
+            total += load_map.MAP_ASSET_LOADING_STAGES
         game_map = cls.__new__(cls)
-        return LoadingSteps(game_map._load_steps(**settings), cls.loading_step_count(**settings))
-
-    @classmethod
-    def loading_step_count(cls, *, load_path, **settings):
-        # Initialization, map controls, game controls, country labels, and economy.
-        setup_stages = 5
-        # A map opens in the political mode, so only the daily layers are drawn.
-        return (setup_stages + len(cls.DAILY_MAP_LAYERS)
-                + load_map.map_asset_loading_step_count(load_path))
+        return LoadingSteps(game_map._load_steps(**settings), total)
 
     def _load_steps(self, **settings):
         yield from self._initialize_steps(**settings)
@@ -211,10 +206,6 @@ class Map(StateAccess, Screen):
         overlay_renderer._unit_render_index(self)
 
     def _init_session_state(self):
-        self.scroll_state("country_actions").content_rect = None
-        self.scroll_state("country_actions").value = 0
-        self.country_actions_scroll_max = 0
-
        # --- UI DISPLAY OVERRIDES ---
         # The map modes, unit filters and system menu, hidden behind screens drawn over the map.
         self.hide_hud = False
@@ -767,7 +758,7 @@ class Map(StateAccess, Screen):
         """While a day changes the world, hold back the events that could change
         it too, and pass the rest: camera moves, hovering and the clock keys.
         The held events replay in order once the day is done."""
-        clock_keys = {queries.get_keybind(action) for action in ("PAUSE", "SPEED_UP", "SPEED_DOWN")}
+        clock_keys = {get_keybind(action) for action in ("PAUSE", "SPEED_UP", "SPEED_DOWN")}
         if self.session.world_busy:
             passed = []
             for event in events:
@@ -1069,21 +1060,12 @@ class Map(StateAccess, Screen):
             return
 
         map_buttons.layout_country_action_buttons(self)
-        old_clip = surface.get_clip()
-        surface.set_clip(self.scroll_state("country_actions").content_rect)
-        for button in country_actions:
-            button.draw(surface)
-        surface.set_clip(old_clip)
-
-        if self.country_actions_scroll_max > 0:
-            rect = self.scroll_state("country_actions").content_rect
-            track = pygame.Rect(rect.right - 10, rect.y, 8, rect.height)
-            handle_h = max(30, int(rect.height * rect.height /
-                                   (rect.height + self.country_actions_scroll_max)))
-            travel = rect.height - handle_h
-            ratio = self.scroll_state("country_actions").value / self.country_actions_scroll_max
-            handle = pygame.Rect(rect.right - 10, rect.y + int(travel * ratio), 8, handle_h)
-            ui_elements.draw_slider(surface, track, handle)
+        scroll = self.scroll_state("country_actions")
+        rect = scroll.content_rect
+        with ui_bars.clip_scroll_region(surface, rect):
+            for button in country_actions:
+                button.draw(surface)
+        scroll.draw_scrollbar(surface, rect.right - 10, rect.y, rect.height, 8)
 
     def draw(self, surface):
         super().draw(surface)

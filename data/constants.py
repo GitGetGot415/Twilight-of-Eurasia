@@ -622,21 +622,14 @@ MOUSE_BUTTON_ACTIONS = default_mouse_button_actions()
 # Two settings are mirrored onto this module because the code that reads them
 # -- the save paths and map input -- is too low-level to reach the Controller.
 
-#: setting name (as used by data/io/settings_schema.py) -> constant name here.
-RUNTIME_SETTINGS = {
-    "saves_dir": "SAVES_DIR",
-    "mouse_button_actions": "MOUSE_BUTTON_ACTIONS",
-}
-
-
 def apply_runtime_settings(values):
     """Mirrors the settings above onto this module.
 
     `values` is any mapping keyed by setting name; keys it does not carry are
     left alone, so a screen that changed one setting can pass just that one.
     """
-    for name, constant in RUNTIME_SETTINGS.items():
-        if name in values:
-            globals()[constant] = (
-                normalize_mouse_button_actions(values[name])
-                if name == "mouse_button_actions" else values[name])
+    global SAVES_DIR, MOUSE_BUTTON_ACTIONS
+    if "saves_dir" in values:
+        SAVES_DIR = values["saves_dir"]
+    if "mouse_button_actions" in values:
+        MOUSE_BUTTON_ACTIONS = normalize_mouse_button_actions(values["mouse_button_actions"])

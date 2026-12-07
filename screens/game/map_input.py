@@ -13,14 +13,8 @@ from ui.information import ui_info_popup
 
 
 
-# The scrolling parts of the docked panel. Each publishes a rect and a scroll
-# ceiling under these attribute prefixes, and wants identical treatment -- take
-# the wheel and be draggable.
-MAP_PANELS = ("diplomatic",)
-
-
-def _panel_rect(map_screen, name):
-    return map_screen.scroll_state(name).content_rect
+# The dock panes take the wheel and support dragging their content.
+MAP_PANELS = ("country_actions", "diplomatic")
 
 
 def _panels_are_live(map_screen):
@@ -252,49 +246,21 @@ def _map_position_is_on_ui(map_screen, event_pos):
 
 def _handle_panel_scrolling(map_screen, event, mx, my):
     """Wheel and drag scrolling for the panels that sit over the map."""
-    # Country-action buttons have their own short scroll pane. It is separate
-    # from the information panels because its buttons are normal map elements,
-    # not text rendered by the panel itself.
-    action_rect = map_screen.scroll_state("country_actions").content_rect
-    if (event.type == pygame.MOUSEWHEEL and _panels_are_live(map_screen)
-            and action_rect and action_rect.collidepoint(mx, my)):
-        maximum = map_screen.country_actions_scroll_max
-        map_screen.scroll_state("country_actions").value = max(
-            0, min(map_screen.scroll_state("country_actions").value - event.y * c.SCROLL_STEP,
-                   maximum))
-        return True
-
-    if (_panels_are_live(map_screen)
-            and event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEMOTION)
-            and action_rect):
-        if map_screen.handle_content_drag(
-                event, map_screen.scroll_state("country_actions"), lo=0,
-                hi=map_screen.country_actions_scroll_max, invert=True, refresh=False):
-            return True
-
-    # --- SCROLLABLE INFO PANEL WHEEL INTERCEPT ---
-    # Lets the mouse wheel scroll the long Diplomatic Info list instead of
-    # always zooming the map camera. Only relevant while it is on screen.
-    if event.type == pygame.MOUSEWHEEL and _panels_are_live(map_screen):
+    if not _panels_are_live(map_screen):
+        return False
+    if event.type == pygame.MOUSEWHEEL:
         for name in MAP_PANELS:
-            rect = _panel_rect(map_screen, name)
-            if rect and rect.collidepoint(mx, my):
-                max_scroll = getattr(map_screen, f"{name}_scroll_max", 0)
-                scroll = map_screen.scroll_state(name)
-                scroll.value = max(0, min(scroll.value - event.y * c.SCROLL_STEP, max_scroll))
+            scroll = map_screen.scroll_state(name)
+            if scroll.content_rect and scroll.content_rect.collidepoint(mx, my):
+                scroll.scroll_by(event.y * c.SCROLL_STEP)
                 return True
         # The rest of the docked panel does not zoom the map underneath it.
-        if dock.rect(map_screen).collidepoint(mx, my):
-            return True
+        return dock.rect(map_screen).collidepoint(mx, my)
 
-    # --- SCROLLABLE INFO PANEL DRAG INTERCEPT ---
-    # Lets the same panels be grabbed and dragged directly, alongside the
-    # wheel scrolling above -- see Screen.handle_content_drag.
-    if (event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEMOTION)
-            and _panels_are_live(map_screen)):
+    if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEMOTION):
         for name in MAP_PANELS:
-            if map_screen.handle_content_drag(event, map_screen.scroll_state(name), lo=0,
-                                              hi=getattr(map_screen, f"{name}_scroll_max", 0), invert=True):
+            if map_screen.handle_content_drag(event, map_screen.scroll_state(name),
+                                              refresh=name != "country_actions"):
                 return True
     return False
 

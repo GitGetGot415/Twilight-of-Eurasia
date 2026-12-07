@@ -13,6 +13,9 @@ from data.queries.movement_access import can_land_units_enter, can_ships_enter
 from data import queries
 
 
+MAX_UNIT_ORDER_PATH = 200
+
+
 def plan_unit_move_orders(context, records, destination, append=False):
     """Prepare the same selected-unit routes for execution and input availability."""
     choices = []
@@ -255,34 +258,43 @@ def find_unit_move_paths_to_destinations(unit, start_province, destination_ids,
         context = nation_data
     if not start_province:
         return {}
-    destinations = dict.fromkeys(destination_id for destination_id in destination_ids or ()
-                                if destination_id in id_to_province)
+    destinations = list(dict.fromkeys(destination_id for destination_id in destination_ids or ()
+                                      if destination_id in id_to_province))
+    world = getattr(context, "world", context)
+    speeds = _travel_speeds(unit, context)
     progress = move_progress(unit) if use_progress else 0.0
-    paths = _find_paths(unit, start_province, destinations, id_to_province, nation_data,
-                        context, max_days, progress, allow_embark=False)
+    start_id, move_target = start_province.get("id"), unit.get("move_target")
+
+    def step_days(origin, neighbor, *, embark=False):
+        if not can_unit_move_step(unit, origin, neighbor, nation_data, context=context, allow_embark=embark):
+            return math.inf
+        duration = _step_days(world, origin, neighbor, speeds)
+        if origin["id"] == start_id and neighbor["id"] == move_target and math.isfinite(duration):
+            duration *= 1.0 - progress
+        return duration
+
+    paths = find_paths(world, start_province, destinations, id_to_province, step_days, max_days)
     unit_type = unit.get("type", "")
     if (allow_embark and len(paths) < len(destinations) and not unit_type.startswith("Truck")
             and not is_warship(unit_type, context=context)):
         missing = [destination_id for destination_id in destinations if destination_id not in paths]
-        paths.update(_find_paths(unit, start_province, missing, id_to_province, nation_data,
-                                 context, max_days, progress, allow_embark=True))
+        paths.update(find_paths(world, start_province, missing, id_to_province,
+                                lambda origin, neighbor: step_days(origin, neighbor, embark=True), max_days))
     return paths
 
 
-def _find_paths(unit, start_province, destinations, id_to_province, nation_data,
-                context, max_days, progress, *, allow_embark):
+def find_paths(world, start_province, destinations, id_to_province, step_cost, max_cost=math.inf):
+    """Find least-cost routes with deterministic ties. Illegal steps cost infinity."""
     remaining = set(destinations)
     start_id = start_province.get("id")
     remaining.discard(start_id)
 
     frontier = [(0.0, start_id)]
     previous = {start_id: None}
-    days_by_id = {start_id: 0.0}
-    world = getattr(context, "world", context)
-    speeds = _travel_speeds(unit, context)
+    costs = {start_id: 0.0}
     while frontier and remaining:
-        days, current_id = heapq.heappop(frontier)
-        if days != days_by_id[current_id]:
+        cost, current_id = heapq.heappop(frontier)
+        if cost != costs[current_id]:
             continue
         remaining.discard(current_id)
         if not remaining:
@@ -291,21 +303,17 @@ def _find_paths(unit, start_province, destinations, id_to_province, nation_data,
         if not current:
             continue
         for neighbor_id in move_neighbors(world, current):
-            best = days_by_id.get(neighbor_id, math.inf)
-            if best <= days:
+            best = costs.get(neighbor_id, math.inf)
+            if best <= cost:
                 continue
             neighbor = id_to_province.get(neighbor_id)
-            if not can_unit_move_step(unit, current, neighbor, nation_data, context=context,
-                                      allow_embark=allow_embark):
+            if neighbor is None:
                 continue
-            duration = _step_days(world, current, neighbor, speeds)
-            if current_id == start_id and neighbor_id == unit.get("move_target") and math.isfinite(duration):
-                duration *= 1.0 - progress
-            total = days + duration
-            if total >= best or total > max_days:
+            total = cost + step_cost(current, neighbor)
+            if total >= best or total > max_cost:
                 continue
             previous[neighbor_id] = current_id
-            days_by_id[neighbor_id] = total
+            costs[neighbor_id] = total
             heapq.heappush(frontier, (total, neighbor_id))
 
     paths = {}

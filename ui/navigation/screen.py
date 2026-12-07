@@ -2,6 +2,7 @@ import math
 import pygame
 import data.constants as c
 from data import queries
+from data.io.settings_io import get_keybind
 from ui.bars import flag_renderer, resource_hud, top_bar_text, ui_bars
 
 from ui.information import feedback_text
@@ -24,16 +25,6 @@ KEYBIND_MOUSE_BUTTONS = {
 }
 
 DEFAULT_BG_COLOR = c.DEFAULT_BG_COLOR
-
-
-def resolve_keybind(state, action):
-    """Resolves a rebindable action's pygame key code.
-
-    Delegates to the persisted settings rather than state.controller -- most
-    screens never get a controller reference wired up, so that chain was
-    silently falling back to a default almost everywhere.
-    """
-    return queries.get_keybind(action)
 
 
 def host_map_screen(screen):
@@ -59,7 +50,7 @@ def synthesize_keybind_mouse_events(events, keybinds=None, allow_keydown=True, r
     """
     if keybinds is None:
         keybinds = {
-            action: queries.get_keybind(action)
+            action: get_keybind(action)
             for action in KEYBIND_MOUSE_BUTTONS
         }
 
@@ -119,7 +110,7 @@ def dispatch_global_keys(state, event):
     # rebound to that key. Lightweight non-Screen callers need no reservation.
     if event.key in getattr(state, "reserved_keys", ()):
         return
-    back_key = resolve_keybind(state, "BACK")
+    back_key = get_keybind("BACK")
     # Back remains available while editing so a field or screen can offer its
     # normal cancel behavior; the remaining rebindable actions stay reserved
     # for the text bar.
@@ -127,22 +118,22 @@ def dispatch_global_keys(state, event):
         return
     if event.key == back_key:
         state.handle_back_key()
-    elif event.key == resolve_keybind(state, "ORDERS"):
+    elif event.key == get_keybind("ORDERS"):
         if hasattr(state, "handle_orders_key"):
             state.handle_orders_key()
-    elif event.key == resolve_keybind(state, "ECONOMY"):
+    elif event.key == get_keybind("ECONOMY"):
         if hasattr(state, "handle_economy_key"):
             state.handle_economy_key()
-    elif event.key == resolve_keybind(state, "CLEAR_ORDERS"):
+    elif event.key == get_keybind("CLEAR_ORDERS"):
         if hasattr(state, "handle_clear_orders_key"):
             state.handle_clear_orders_key()
-    elif event.key == resolve_keybind(state, "PAUSE"):
+    elif event.key == get_keybind("PAUSE"):
         if hasattr(state, "handle_pause_key"):
             state.handle_pause_key()
-    elif event.key == resolve_keybind(state, "SPEED_UP"):
+    elif event.key == get_keybind("SPEED_UP"):
         if hasattr(state, "handle_speed_key"):
             state.handle_speed_key(1)
-    elif event.key == resolve_keybind(state, "SPEED_DOWN"):
+    elif event.key == get_keybind("SPEED_DOWN"):
         if hasattr(state, "handle_speed_key"):
             state.handle_speed_key(-1)
 
@@ -358,21 +349,11 @@ class Screen(ScrollPaneOwner):
         elif content and self.handle_content_drag(event, scroll):
             return True
 
-        if not track:
-            return False
-
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            before = scroll.value
-            if scroll.press_scrollbar(event.pos):
-                if scroll.value != before:
-                    self.refresh_ui()
-                return True
-        elif event.type == pygame.MOUSEMOTION and scroll.bar_drag:
-            scroll.snap(event.pos)
+        before = scroll.value
+        handled = scroll.handle_scrollbar(event)
+        if handled and (scroll.value != before or event.type == pygame.MOUSEMOTION):
             self.refresh_ui()
-            return True
-
-        return False
+        return handled
 
     def _cancel_pressed_elements(self):
         """Un-arms any button caught mid-press once a drag is confirmed, so the
@@ -772,7 +753,7 @@ class LiveMapScreen(Screen):
             button.is_pressed = False
 
     def handle_events(self, events):
-        clock_keys = {resolve_keybind(self, action) for action in ("PAUSE", "SPEED_UP", "SPEED_DOWN")}
+        clock_keys = {get_keybind(action) for action in ("PAUSE", "SPEED_UP", "SPEED_DOWN")}
         for event in events:
             if self.done:
                 break

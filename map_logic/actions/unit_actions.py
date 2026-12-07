@@ -26,7 +26,7 @@ def place_units(context, province, country, unit_type, quantity=1, *, before_cha
 def unit_permission(context, country_id, unit, *, authority="player"):
     if unit.get("owner") != country_id:
         return False
-    if authority in ("ai", "server", "setup"):
+    if authority == "simulation":
         return True
     session = session_for(context)
     return session.player_country == country_id
@@ -57,15 +57,35 @@ def _set_order(unit, result):
             unit["order"] = copy.deepcopy(result.order)
 
 
-def apply_action(context, country_id, province, unit, order, *, authority="player"):
-    """Recheck authority and state before replacing an order."""
+def _prepare_order_at_province(context, country_id, province, unit, order, authority):
     if not unit_permission(context, country_id, unit, authority=authority):
         raise ValueError("You cannot command that unit.")
     if not any(current is unit for current in province.get("units", [])):
         raise ValueError("The unit is no longer in that province.")
-    result = prepare_action(context, country_id, province, unit, order)
+    return prepare_action(context, country_id, province, unit, order)
+
+
+def apply_action(context, country_id, province, unit, order, *, authority="player"):
+    """Recheck authority and state before replacing an order."""
+    result = _prepare_order_at_province(context, country_id, province, unit, order, authority)
     _set_order(unit, result)
     return result
+
+
+def apply_army_move(context, country_id, province, unit, path, *, offensive_army=None):
+    """Validate an automatic route and record its army source."""
+    try:
+        result = _prepare_order_at_province(
+            context, country_id, province, unit, {"type": "MOVE", "path": path}, "simulation")
+    except ValueError:
+        return False
+    order = result.order
+    if path:
+        order["source"] = "army"
+        if offensive_army is not None:
+            order["offensive_army"] = offensive_army
+    _set_order(unit, UnitActionResult(order, order != unit.get("order")))
+    return True
 
 
 def cancel_action(context, country_id, province, unit, *, authority="player"):
@@ -76,11 +96,8 @@ def apply_batch(context, country_id, choices, *, authority="player"):
     """Check every order before giving any of them."""
     prepared = []
     for unit, province, order in choices:
-        if not unit_permission(context, country_id, unit, authority=authority):
-            raise ValueError("You cannot command that unit.")
-        if not any(current is unit for current in province.get("units", [])):
-            raise ValueError("The selected unit moved.")
-        prepared.append((unit, prepare_action(context, country_id, province, unit, order)))
+        result = _prepare_order_at_province(context, country_id, province, unit, order, authority)
+        prepared.append((unit, result))
     for unit, result in prepared:
         _set_order(unit, result)
     return [result for _, result in prepared]

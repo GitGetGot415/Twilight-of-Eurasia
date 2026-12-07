@@ -64,12 +64,6 @@ class ListSelectScreen(ModalScreen):
             # Refresh only after a selection; frames keep using the cached background.
             self.background_draw(self.background)
 
-    def set_items(self, items):
-        """Replace picker rows after a successful action without closing the picker."""
-        self.items = list(items)
-        self.scroll.value = 0
-        self.refresh_ui()
-
     def _item_enabled(self, item):
         return text_utils.picker_item_label(item) != self.SEPARATOR and (self.is_enabled is None or self.is_enabled(item))
 

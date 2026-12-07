@@ -439,19 +439,18 @@ def layout_country_action_buttons(map_screen):
     shown = [button for button in map_screen.country_action_buttons if button.visible]
     if not shown:
         scroll.content_rect = None
-        map_screen.country_actions_scroll_max = 0
-        scroll.value = 0
+        scroll.limit = scroll.value = 0
         return
 
     content_bottom = max(button.country_action_base_y + button.rect.height for button in shown)
     height = min(dock.ACTIONS_MAX_HEIGHT, content_bottom - dock.ACTIONS_TOP)
     rect = pygame.Rect(dock.PAD, dock.ACTIONS_TOP, dock.INNER_WIDTH, height)
     scroll.content_rect = rect
-    map_screen.country_actions_scroll_max = max(0, content_bottom - rect.bottom)
-    scroll.value = max(0, min(scroll.value, map_screen.country_actions_scroll_max))
+    scroll.limit = min(0, rect.bottom - content_bottom)
+    scroll.scroll_by(0)
 
     for button in map_screen.country_action_buttons:
-        button.rect.y = button.country_action_base_y - scroll.value
+        button.rect.y = button.country_action_base_y + scroll.value
         # Screen dispatches button events before the map event handler can
         # consume a pane drag. Do not let clipped-away rows receive that click.
         button.click_guard = lambda r=rect: r.collidepoint(pygame.mouse.get_pos())

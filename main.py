@@ -55,8 +55,8 @@ def _import_project_modules():
     global dispatch_global_keys, synthesize_keybind_mouse_events, keyboard_input_is_captured, fonts, ui_elements, ui_bars, c, queries
     global LiveMapScreen
     global music_playback, sound_effects
-    global Load_Game, Map, Menu, Settings, Credits, Music_Player, Keybinds, Mouse_Settings, default_keybinds
-    global Orders_Screen, keybind_io, settings_schema, symbol_loader, modal_stack, screen_runner
+    global Load_Game, Map, Menu, Settings, Credits, Music_Player, Keybinds, Mouse_Settings
+    global Orders_Screen, settings_io, symbol_loader, modal_stack, screen_runner
     global Research_Screen, FocusTreeScreen, PoliticsScreen, Economy_Screen, Production_Screen, DeploymentScreen
     global Country_Select_Screen
     global Faction_Screen, Faction_Territories_Screen, Puppets_Screen
@@ -87,10 +87,10 @@ def _import_project_modules():
     from screens.menus.settings import Settings
     from screens.menus.credits import Credits
     from screens.menus.music_player import Music_Player
-    from screens.menus.keybinds import Keybinds, default_keybinds
+    from screens.menus.keybinds import Keybinds
     from screens.menus.mouse_settings import Mouse_Settings
     from screens.game.orders import Orders_Screen
-    from data.io import keybind_io, settings_schema
+    from data.io import settings_io
     from ui.rendering import symbol_loader
     from ui.navigation import modal_stack, screen_runner
     from screens.game.research import Research_Screen
@@ -203,17 +203,12 @@ class Controller:
             "names": symbol_loader.get_symbol("Text", 0.5),
         }
 
-        # 1. Define Hardcoded Defaults
-        default_keys = default_keybinds()
-
-        # 2. Load settings
-        loaded_data = keybind_io.load_settings_result(default_keys)
-        self.keybinds = loaded_data.keybinds
-        settings = loaded_data.values
-        settings_schema.apply_to_controller(self, settings)
+        self.keybinds, settings = settings_io.load_settings()
+        for name, value in settings.items():
+            setattr(self, name, value)
         c.apply_runtime_settings(settings)
 
-        # 3. Apply volume to global sounds on boot
+        # Apply volume to global sounds on boot.
         sound_effects.global_sfx_volume = self.sfx_volume
         sound_effects.global_sfx_pitch = self.sfx_pitch
 

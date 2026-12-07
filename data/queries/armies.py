@@ -592,6 +592,8 @@ def _queue_army_balanced_area_orders(context, country_id, army, destination_ids,
     Existing members count as defenders, reachable gaps are filled first, then
     reinforcements go to the least-covered destination.
     """
+    from map_logic.actions import unit_actions
+
     world_state = world_for(context)
     destinations = list(dict.fromkeys(destination_ids or ()))
     destinations = [province_id for province_id in destinations
@@ -615,7 +617,7 @@ def _queue_army_balanced_area_orders(context, country_id, army, destination_ids,
                         and order.get("type") == "MOVE"):
                     # A member already within the new area should remain a
                     # defender rather than continue along an old route.
-                    unit.pop("order", None)
+                    unit_actions.cancel_action(context, country_id, province, unit, authority="simulation")
                 continue
             if (id(unit) in excluded
                     or (only_idle and unit_has_active_order(unit))):
@@ -626,60 +628,27 @@ def _queue_army_balanced_area_orders(context, country_id, army, destination_ids,
             paths = movement.find_unit_move_paths_to_destinations(
                 unit, province, destinations, world_state.id_to_province,
                 world_state.nation_data, context=context)
+            paths = {pid: path for pid, path in paths.items() if len(path) <= queries.MAX_UNIT_ORDER_PATH}
             if not paths:
                 continue
             times = {pid: movement.move_route_days(context, unit, province, path) for pid, path in paths.items()}
-            candidates.append((unit, paths, times))
+            candidates.append((unit, province, paths, times))
 
-    assignments = []
-    remaining = list(enumerate(candidates))
-    target_rank = {province_id: index for index, province_id
-                   in enumerate(destinations)}
-
-    # Prefer a globally closest unit for every reachable gap.  Choosing from
-    # all candidates, rather than one unit at a time, prevents an early unit
-    # from taking a nearby occupied tile while another tile remains empty.
+    remaining = dict(enumerate(candidates))
+    target_rank = {province_id: index for index, province_id in enumerate(destinations)}
+    assigned = 0
+    # Prefer the least-defended reachable tile. Break ties by travel time across all candidates.
     while remaining:
-        empty_targets = [province_id for province_id in destinations
-                         if coverage[province_id] == 0]
-        if not empty_targets:
-            break
-        choices = []
-        for candidate_index, (unit, paths, times) in remaining:
-            for province_id in empty_targets:
-                path = paths.get(province_id)
-                if path is not None:
-                    choices.append((times[province_id], target_rank[province_id],
-                                    candidate_index, province_id, unit, path))
-        if not choices:
-            break
-        _length, _rank, candidate_index, province_id, unit, path = min(choices)
-        assignments.append((unit, path))
-        coverage[province_id] += 1
-        remaining = [(index, candidate) for index, candidate in remaining
-                     if index != candidate_index]
-
-    # Spread remaining eligible units across the currently least-defended
-    # targets. Travel time only breaks ties after defender counts, so the
-    # target area stays balanced whenever movement legality permits it.
-    while remaining:
-        choices = []
-        for candidate_index, (unit, paths, times) in remaining:
-            for province_id, path in paths.items():
-                choices.append((coverage[province_id], times[province_id],
-                                target_rank[province_id], candidate_index,
-                                province_id, unit, path))
-        if not choices:
-            break
-        _count, _length, _rank, candidate_index, province_id, unit, path = min(choices)
-        assignments.append((unit, path))
-        coverage[province_id] += 1
-        remaining = [(index, candidate) for index, candidate in remaining
-                     if index != candidate_index]
-
-    for unit, path in assignments:
-        unit["order"] = {"type": "MOVE", "path": path, "source": "army"}
-    return len(assignments)
+        _count, _days, _rank, candidate_index, province_id = min(
+            (coverage[province_id], days, target_rank[province_id], index, province_id)
+            for index, (_, _, _, times) in remaining.items()
+            for province_id, days in times.items()
+        )
+        unit, province, paths, _ = remaining.pop(candidate_index)
+        if unit_actions.apply_army_move(context, country_id, province, unit, paths[province_id]):
+            coverage[province_id] += 1
+            assigned += 1
+    return assigned
 
 
 def _army_record(context, country_id, army_id):

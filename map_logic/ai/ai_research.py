@@ -4,13 +4,12 @@ from map_logic.ai import ai_tuning
 from data import queries
 from map_logic.ai import ai_tech_eval, ai_unit_eval, ai_world
 
-from map_logic.system32.research_processor import enqueue_research
+from map_logic.system32.research_processor import select_research
 
 
 def process_ai_research(context, *, countries=None):
     """Automates research queueing for AI nations."""
     world_state = world_for(context)
-    # REPLACED DISK I/O WITH CACHED QUERIES
     tech_tree = queries.get_tech_tree(context)
     if not tech_tree:
         return
@@ -27,42 +26,21 @@ def process_ai_research(context, *, countries=None):
         data = world_state.nation_data[ai_name]
         military_factories = factories.get(ai_name, {}).get(c.MILITARY_FACTORY, 0)
 
-        queue = data.setdefault("research_queue", [])
-        
-        # AI can only research c.RESEARCH_SLOTS things at a time
-        if len(queue) >= c.RESEARCH_SLOTS:
+        queued = [project["tech_name"] for project in data.get("research_queue", [])]
+        if len(queued) >= c.RESEARCH_SLOTS:
             continue
 
         res_levels = data.setdefault("research", {})
 
         available_techs = []
         for tech_key, t_data in tech_tree.items():
-            cur_lvl = res_levels.get(tech_key, 0)
-            max_lvl = t_data["max_lvl"]
-            
-            # Skip if fully researched
-            if cur_lvl >= max_lvl:
+            if tech_key in queued or queries.research_start_error(tech_key, t_data, res_levels):
                 continue
-            
-            # Skip if already in queue
-            is_researching = any(q["tech_name"] == tech_key for q in queue)
-            if is_researching:
-                continue
-
-            lvl_to_research = cur_lvl + 1
-            
-            # --- THE FIX: Use the centralized query that knows how to do math ---
-            reqs = queries.get_tech_requirements(t_data, lvl_to_research)
-            if not queries.check_tech_requirements(res_levels, reqs, lvl_to_research):
-                continue
-
             # Fetch the historical year to avoid massive ahead-of-time penalties
-            years = t_data.get("years", [1900] * max_lvl)
-            target_year = years[min(lvl_to_research - 1, len(years)-1)]
-            
-            is_new_tech = cur_lvl == 0
-
-            available_techs.append((tech_key, target_year, t_data.get("cost", 300), is_new_tech))
+            current_level = res_levels.get(tech_key, 0)
+            years = t_data.get("years") or [1900]
+            target_year = years[min(current_level, len(years) - 1)]
+            available_techs.append((tech_key, target_year, t_data["cost"], current_level == 0))
 
         # Order by what each tech is actually worth to THIS nation right now --
         # how much better the unit it unlocks is than what we already field.
@@ -78,38 +56,40 @@ def process_ai_research(context, *, countries=None):
             available_techs, ai_name, data, military_factories, world,
             unit_library, current_year, research_index=research_index)
 
-        _fill_queue(queue, available_techs, data.get("research", {}),
-                    unit_library, tech_tree, research_index=research_index)
+        requested = _choose_research(queued, available_techs, res_levels, unit_library, research_index)
+        if requested != queued:
+            select_research(data, requested, tech_tree)
 
 
-def _fill_queue(queue, ranked, research, unit_library, tech_tree, *, research_index=None):
+def _choose_research(queued, ranked, research, unit_library, research_index):
     """Takes the best techs, keeping at least one slot for the best tech that
     actually unlocks a unit. Which tech that is still comes from the valuation,
     so the units a nation faces can change what it researches.
     """
     reserved = ai_tuning.AI_RESEARCH_MILITARY_SLOTS
-    index = (queries.get_unit_research_index(unit_library)
-             if research_index is None else research_index)
+    requested = list(queued)
     military_taken = any(
-        ai_tech_eval.units_unlocked_by(q["tech_name"], research, unit_library, research_index=index)
-        for q in queue)
+        ai_tech_eval.units_unlocked_by(tech, research, unit_library, research_index=research_index)
+        for tech in queued)
 
-    while len(queue) < c.RESEARCH_SLOTS and ranked:
-        slots_left = c.RESEARCH_SLOTS - len(queue)
+    while len(requested) < c.RESEARCH_SLOTS and ranked:
+        slots_left = c.RESEARCH_SLOTS - len(requested)
         need_military = (not military_taken) and slots_left <= reserved
 
         pick = None
         if need_military:
             pick = next((t for t in ranked
-                         if ai_tech_eval.units_unlocked_by(t[0], research, unit_library, research_index=index)), None)
+                         if ai_tech_eval.units_unlocked_by(
+                             t[0], research, unit_library, research_index=research_index)), None)
         if pick is None:
             pick = ranked[0]
 
         ranked.remove(pick)
-        if ai_tech_eval.units_unlocked_by(pick[0], research, unit_library, research_index=index):
+        if ai_tech_eval.units_unlocked_by(pick[0], research, unit_library, research_index=research_index):
             military_taken = True
 
-        enqueue_research(queue, pick[0], pick[2])
+        requested.append(pick[0])
+    return requested
 
 
 def _rank_for_nation(available_techs, ai_name, data, military_factories, world,

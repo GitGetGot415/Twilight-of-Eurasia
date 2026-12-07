@@ -3,11 +3,9 @@
 import data.constants as c
 import json
 import os
-import pygame
-from data.state_access import world_for
 from data.world_nations import WorldNations
 from data.runtime_rules import ActiveLibrary, for_world
-from data.io import settings_schema, starting_defaults
+from data.io import starting_defaults
 from data import queries
 
 
@@ -72,13 +70,6 @@ def get_truce_days(scenario_settings=None):
 def world_truce_days(nation_data):
     # Plain country dictionaries retain the supported no-world behavior.
     return get_truce_days(nation_data.world.scenario_settings if isinstance(nation_data, WorldNations) else None)
-
-
-def context_nation_data(context):
-    """The country records of a game context, or None for type-level callers that pass a library or nothing."""
-    if context is None or (isinstance(context, dict) and not isinstance(context, WorldNations)):
-        return None
-    return world_for(context).nation_data
 
 
 def toggle_scenario_flag(scenario_settings, flag_name, default=False):
@@ -177,26 +168,6 @@ def save_cached_json(cache_key, new_data):
             json.dump(new_data, f, indent=c.LIBRARY_JSON_INDENT)
     except Exception as e:
         print(f"Error saving {cache_obj['path']}: {e}")
-
-
-def save_global_settings(controller):
-    """Write the controller's settings through the current named schema."""
-    from data.io import keybind_io
-
-    keybind_io.save_settings_values(controller.keybinds, settings_schema.from_controller(controller))
-
-
-def get_settings(): return _load_cached_json("settings")
-
-
-def get_keybind(action):
-    """Resolves a rebindable action (e.g. "BACK") straight from saved settings.
-
-    Reads the persisted keybind rather than any particular screen's in-memory
-    controller, since most screens never get a controller reference wired up.
-    """
-    name = queries.get_settings()["keybinds"][action]
-    return pygame.key.key_code(name) if name is not None else None
 
 
 def _game_library(name, context):

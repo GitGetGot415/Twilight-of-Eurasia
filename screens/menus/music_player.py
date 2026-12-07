@@ -1,7 +1,7 @@
 import pygame
 import os
 from data import queries
-from data.io import settings_schema
+from data.io.settings_io import save_settings, settings_defaults
 from ui.widgets import ui_elements
 from ui import sound_effects
 from ui.navigation.screen import LiveMapScreen, Screen, ScreenLayer
@@ -579,7 +579,7 @@ class Music_Player(ScrollPanes, Screen):
         """Restore the configured starting volume, pitch, and timeline settings."""
         if self.preview:
             return
-        defaults = settings_schema.defaults()
+        defaults = settings_defaults()
         self.set_sfx_volume(defaults["sfx_volume"])
         self.set_music_volume(defaults["music_volume"])
         self.set_sfx_pitch(defaults["sfx_pitch"])
@@ -661,7 +661,7 @@ class Music_Player(ScrollPanes, Screen):
     def save_audio_settings(self):
         if self.preview:
             return
-        queries.save_global_settings(self.controller)
+        save_settings(self.controller)
 
     # --- STARTING SONG ACTIONS ---
     def set_starting_song(self):

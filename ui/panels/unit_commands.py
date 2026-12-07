@@ -8,7 +8,7 @@ Each screen keeps its own layout, header, roster, and navigation.
 
 import pygame
 import data.constants as c
-from ui.navigation.screen import resolve_keybind
+from data.io.settings_io import get_keybind
 from ui.widgets.ui_elements import Button, HudButton, process_text_input, draw_text_box
 from data import queries
 from map_logic.actions import unit_actions
@@ -405,7 +405,7 @@ class UnitCommandControls:
             if event.type == pygame.KEYDOWN and self.renaming_unit is not None:
                 if event.key == pygame.K_RETURN:
                     self.save_unit_name()
-                elif event.key == resolve_keybind(self, "BACK"):
+                elif event.key == get_keybind("BACK"):
                     self._cancel_command_input()
                 else:
                     self.rename_text, _ = process_text_input(event, self.rename_text, max_length=UNIT_NAME_MAX_LENGTH)

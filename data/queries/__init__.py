@@ -26,7 +26,7 @@ The submodules are layered. A module imports only from modules earlier in this l
     nation_summary  Per-country summaries and shared-economy views.
     saves           Save-dictionary builders and country-record compaction.
     images          Flag and portrait image encoding, decoding, and caching.
-    files           ZIP extraction, import folder names, music album folders, research-project construction, and country appearance helpers.
+    files           ZIP extraction, import folder names, music album folders, and country appearance helpers.
 
 A submodule reads `queries.NAME` to call a module later in the list, which it cannot import.
 Import every other name from its submodule.

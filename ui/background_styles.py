@@ -46,7 +46,6 @@ COMBAT_PANEL_STYLES = {
     "main": {"color": c.PANEL_THEME_DANGER[0], "gradient_strength": 0.5},
 }
 
-BATTLE_CARD_MUTED_WEIGHT = 0.8
 ECONOMY_PANEL_STYLES = {
     "resource": {"color": (40, 40, 50), "gradient_strength": 1.0},
 }

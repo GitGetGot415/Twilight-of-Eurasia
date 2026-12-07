@@ -10,7 +10,6 @@ import base64
 from collections import deque
 from contextlib import contextmanager
 import io
-import json
 import math
 import os
 import shutil
@@ -20,7 +19,7 @@ import numpy as np
 from PIL import Image
 
 import data.constants as c
-from data.map.save_text import dump_save_text
+from data.map import map_files
 from data.queries import equipment
 from data.queries.geometry import province_color_from_key
 from data.queries.industry import count_factories
@@ -86,11 +85,6 @@ def _unique(name, taken):
     return f"{name} {number}"
 
 
-def _read_json(path):
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
-
-
 # --- Flags and portraits ------------------------------------------------------
 
 IMAGE_KINDS = {
@@ -135,16 +129,15 @@ class PixelPatch:
 class MapFolder:
     def __init__(self, path):
         self.path = os.path.abspath(path)
-        self.meta = _read_json(os.path.join(self.path, "meta.json"))
-        self.map_data = _read_json(os.path.join(self.path, "map_data.json"))
+        self.meta, self.map_data = map_files.read_map_files(self.path)
         for key, province in self.map_data.items():
             province["map_color"] = province_color_from_key(key)
         self.nations = self.meta["nation_data"]
         self.unit_library = equipment.build_unit_library()
-        self.building_library = _read_json(c.BUILDING_DATA_PATH)
+        self.building_library = map_files.read_json(c.BUILDING_DATA_PATH)
         self.building_names = list(self.building_library)
-        self.tech_tree = _read_json(c.RESEARCH_TEMPLATE_PATH)
-        self.catalog_countries = set(_read_json(c.COUNTRIES_DATA_PATH))
+        self.tech_tree = map_files.read_json(c.RESEARCH_TEMPLATE_PATH)
+        self.catalog_countries = set(map_files.read_json(c.COUNTRIES_DATA_PATH))
 
         # Pixel value i is province self.provinces[i]; 0 is no province.
         self.provinces = dict(enumerate(self.map_data.values(), start=1))
@@ -1084,10 +1077,8 @@ class MapFolder:
             for i, province in self.provinces.items():
                 colors[i] = province["map_color"]
             Image.fromarray(colors[self.areas]).save(os.path.join(path, "id_map.png"))
-        # Text mode matches the files the game writes.
-        for name, value in (("meta.json", self.meta), ("map_data.json", serialize_map_provinces(self.map_data))):
-            with open(os.path.join(path, name), "w", encoding="utf-8") as f:
-                f.write(dump_save_text(value))
+        map_files.write_json(path, "meta.json", self.meta)
+        map_files.write_json(path, "map_data.json", serialize_map_provinces(self.map_data))
         self.dirty = self.geometry_dirty = False
 
 

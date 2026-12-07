@@ -28,6 +28,7 @@ import math
 import data.constants as c
 from data import queries
 from data.state_access import world_for
+from map_logic.actions import unit_actions
 
 #: A division with less organization than this holds instead of attacking.
 ATTACK_MIN_ORG = 30.0
@@ -204,59 +205,16 @@ def _route(unit):
 
 
 def _land_paths(index, world_state, owner, start, destination_ids):
-    """Find the same routes as the shared land-only search, with each step's entry rule
-    read once a day from index rather than worked out for every division."""
-    id_to_province = world_state.id_to_province
-    nation_data = world_state.nation_data
-    destinations = dict.fromkeys(destination_id for destination_id in destination_ids
-                                 if destination_id in id_to_province)
-    remaining = set(destinations)
-    start_id = start.get("id")
-    remaining.discard(start_id)
+    """Use distance and cached land entry rules to route divisions to the front."""
+    def step_distance(origin, neighbor):
+        key = (owner, neighbor["id"])
+        if key not in index.enter:
+            index.enter[key] = queries.can_land_units_enter(owner, neighbor, world_state.nation_data)
+        if not index.enter[key]:
+            return math.inf
+        return queries.move_step_distance(world_state, origin, neighbor)
 
-    frontier = [(0.0, start_id)]
-    previous = {start_id: None}
-    distances = {start_id: 0.0}
-    while frontier and remaining:
-        distance, current_id = heapq.heappop(frontier)
-        if distance != distances[current_id]:
-            continue
-        remaining.discard(current_id)
-        if not remaining:
-            break
-        current = id_to_province.get(current_id)
-        if not current:
-            continue
-        for neighbor_id in queries.move_neighbors(world_state, current):
-            best = distances.get(neighbor_id, math.inf)
-            if best <= distance:
-                continue
-            allowed = index.enter.get((owner, neighbor_id))
-            if allowed is None:
-                neighbor = id_to_province.get(neighbor_id)
-                allowed = index.enter[owner, neighbor_id] = bool(
-                    neighbor and queries.can_land_units_enter(owner, neighbor, nation_data))
-            if not allowed:
-                continue
-            length = queries.move_step_distance(world_state, current, id_to_province[neighbor_id])
-            total = distance + length
-            if total >= best:
-                continue
-            previous[neighbor_id] = current_id
-            distances[neighbor_id] = total
-            heapq.heappush(frontier, (total, neighbor_id))
-
-    paths = {}
-    for destination_id in destinations:
-        if destination_id not in previous:
-            continue
-        path = []
-        cursor = destination_id
-        while cursor != start_id:
-            path.append(cursor)
-            cursor = previous[cursor]
-        paths[destination_id] = path[::-1]
-    return paths
+    return queries.find_paths(world_state, start, destination_ids, world_state.id_to_province, step_distance)
 
 
 def _hold(context, world_state, index, country, divisions, front, shares):
@@ -299,20 +257,20 @@ def _hold(context, world_state, index, country, divisions, front, shares):
         paths = {province_id: path for province_id, path in paths.items() if safe(path)}
         if paths:
             days = {pid: queries.move_route_days(context, unit, province, path) for pid, path in paths.items()}
-            routes.append((unit, paths, days))
+            routes.append((unit, province, paths, days))
 
     # The closest division to any province still wanting one goes first, so
     # nearby divisions are not used up on far provinces.
     while routes:
         choices = [(days, province_id, index)
-                   for index, (_, _, times) in enumerate(routes)
+                   for index, (_, _, _, times) in enumerate(routes)
                    for province_id, days in times.items() if room[province_id] > 0]
         if not choices:
             break
         _length, province_id, index = min(choices)
-        unit, paths, _ = routes.pop(index)
-        unit["order"] = {"type": "MOVE", "path": paths[province_id], "source": "army"}
-        room[province_id] -= 1
+        unit, province, paths, _ = routes.pop(index)
+        if unit_actions.apply_army_move(context, country, province, unit, paths[province_id]):
+            room[province_id] -= 1
     return standing
 
 
@@ -361,7 +319,7 @@ def start_offensive(context, country, army):
     return True
 
 
-def _attack(context, world_state, army, front, standing, targets):
+def _attack(context, world_state, country, army, front, standing, targets):
     """Send the divisions standing on the front toward the offensive targets."""
     nation_data = world_state.nation_data
     distances = _distances_from(world_state, targets)
@@ -375,7 +333,7 @@ def _attack(context, world_state, army, front, standing, targets):
             best = min(across, key=lambda enemy_id: (
                 queries.move_step_distance(world_state, province, world_state.id_to_province[enemy_id])
                 + distances.get(enemy_id, math.inf), enemy_id))
-            unit["order"] = {"type": "MOVE", "path": [best], "source": "army", "offensive_army": army["id"]}
+            unit_actions.apply_army_move(context, country, province, unit, [best], offensive_army=army["id"])
 
 
 def order_army(context, country, army, index=None):
@@ -404,11 +362,11 @@ def order_army(context, country, army, index=None):
     standing = _hold(context, world_state, index, country, divisions, front, shares)
     # Standing divisions stop whatever else they were doing; attackers are
     # given their target again below, so an attack under way keeps its progress.
-    for unit, _province in standing:
+    for unit, province in standing:
         if _route(unit):
-            unit["order"] = {"type": "MOVE", "path": []}
+            unit_actions.apply_army_move(context, country, province, unit, [])
     if targets:
-        _attack(context, world_state, army, front, standing, targets)
+        _attack(context, world_state, country, army, front, standing, targets)
 
 
 def order_all_armies(context):

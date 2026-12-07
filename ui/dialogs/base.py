@@ -6,10 +6,10 @@ opens over. open_dialog runs one on the modal stack through screen_runner.run_sc
 """
 import pygame
 import data.constants as c
+from data.io.settings_io import get_keybind
 from ui.background_styles import DIALOG_STYLES
 from ui.navigation import screen_runner
 from ui.navigation.modal_screen import ModalScreen
-from ui.navigation.screen import resolve_keybind
 from ui.rendering.font_manager import fonts
 from ui import sound_effects
 from ui.widgets import text_utils
@@ -83,7 +83,7 @@ class DialogScreen(ModalScreen):
 
     def is_cancel_key(self, key):
         """Escape, and the rebindable BACK key, cancel every dialog."""
-        return key in (pygame.K_ESCAPE, resolve_keybind(self, "BACK"))
+        return key in (pygame.K_ESCAPE, get_keybind("BACK"))
 
     def cancel(self):
         """What Escape and BACK do."""

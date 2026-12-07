@@ -94,7 +94,7 @@ def _busy(unit):
 def _apply(context, country, province, unit, order):
     """Give an order through the shared order owner; False when the rules refuse it."""
     try:
-        unit_actions.apply_action(context, country, province, unit, order, authority="ai")
+        unit_actions.apply_action(context, country, province, unit, order, authority="simulation")
     except ValueError:
         return False
     return True
@@ -455,7 +455,7 @@ def _sail(context, index, country, enemies, trip, units):
         else:
             for unit, province in at_port:
                 if fronts._route(unit):
-                    unit["order"] = {"type": "MOVE", "path": []}
+                    _apply(context, country, province, unit, {"type": "MOVE", "path": []})
                 keep.append(unit["unit_id"])
             for unit, province in away:
                 if fronts._route(unit)[-1:] == [port["id"]] or _move_to(context, country, unit, province, port):

@@ -59,17 +59,7 @@ def load_symbols():
     for path in (c.ASSETS_DIR, CLASSIC_UNIT_ART_DIR, COMBAT_BUBBLES_DIR):
         _load_flat_symbols(path)
     _load_army_symbols(c.ARMY_SYMBOLS_DIR)
-
-    # Factory building art lives in its own folder (see
-    # BUILDINGS_DIR) but still resolves through the same flat name->Surface
-    # map as everything above, since _resolve_against only ever looks names
-    # up in SYMBOLS -- it has no idea which folder a symbol came from.
-    if os.path.exists(BUILDINGS_DIR):
-        for file in os.listdir(BUILDINGS_DIR):
-            if file.endswith(".png"):
-                name = os.path.splitext(file)[0]
-                img = pygame.image.load(os.path.join(BUILDINGS_DIR, file)).convert_alpha()
-                SYMBOLS[name] = img
+    _load_flat_symbols(BUILDINGS_DIR)
 
     # Both caches below are keyed on names resolved against the loaded set.
     clear_caches()
@@ -178,7 +168,7 @@ def _resolve_against(name, table):
     if carrier_match:
         base_name = carrier_match.group(1)
 
-    # --- NEW: RANGE-BASED IMAGE LOOKUP (Lvl X-Y) ---
+    # Building art may name a range of levels ("Factory Lvl 1-3").
     if base_name not in table:
         lvl_match = re.search(r'^(.*?)\s+Lvl\s+(\d+)$', name, re.IGNORECASE)
         if lvl_match:
@@ -311,7 +301,7 @@ def _classic_resolve(name, table):
     if resolved is None:
         resolved = _resolve_against(classic_name, table)
     if resolved is None and name in unit_library:
-        family = get_base_item_name(name, unit_library)
+        family = get_base_item_name(name, context=unit_library)
         resolved = family if family in table else None
     return resolved
 

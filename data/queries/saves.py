@@ -56,18 +56,6 @@ def overlay_saved_province_data(map_data, saved_provinces):
         map_data[json_key].update(copy.deepcopy(saved_province))
 
 
-def build_saved_province_data(data):
-    """Build the mutable province fields shared by map and save serializers."""
-    return {
-        "owner": data["owner"],
-        "cores": data.get("cores", []),
-        "is_coastal": data.get("is_coastal", False),
-        "units": data.get("units", []),
-        "orders": data.get("orders", []),
-        "buildings": data.get("buildings", []),
-    }
-
-
 def serialize_map_provinces(provinces):
     """Copy province records for disk. The object key carries the map color."""
     return {
@@ -153,16 +141,8 @@ def compact_nation_data(nation_data, *reference_blocks):
             for name, country in nation_data.items()}
 
 
-def compact_save_nation_data(save_dict, map_data):
-    """Compact a disk metadata payload, protecting all other saved fields."""
-    references = {key: value for key, value in save_dict.items() if key != "nation_data"}
-    save_dict["nation_data"] = compact_nation_data(
-        save_dict["nation_data"], map_data, references)
-    return save_dict
-
-
-def build_save_dict(context, *, include_provinces=True, compact_nations=False):
-    """Standardize save state; only disk saves opt into country compaction."""
+def build_save_dict(context):
+    """Build disk metadata. The province records go in map_data.json."""
     world_state = world_for(context)
     session_state = session_for(context)
     scenario_settings = world_state.scenario_settings or {}
@@ -184,14 +164,9 @@ def build_save_dict(context, *, include_provinces=True, compact_nations=False):
         "global_rules": world_state.global_rules,
         "default_research": world_state.default_research,
         "research_years": get_research_years(context=context),
-        "nation_data": dict(world_state.nation_data),
         "factions": copy.deepcopy(world_state.factions),
     }
     if world_state.default_focus_tree:
         save_dict["default_focus_tree"] = copy.deepcopy(world_state.default_focus_tree)
-    if include_provinces:
-        save_dict["provinces"] = {key: build_saved_province_data(data)
-                                  for key, data in world_state.raw_json_data.items()}
-    if compact_nations:
-        compact_save_nation_data(save_dict, world_state.map_data)
+    save_dict["nation_data"] = compact_nation_data(world_state.nation_data, world_state.map_data, save_dict)
     return save_dict

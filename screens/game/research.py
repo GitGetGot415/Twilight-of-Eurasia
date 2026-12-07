@@ -10,7 +10,6 @@ from ui.rendering.font_manager import fonts
 from ui.rendering import symbol_loader
 from data import queries, research_display
 from data.queries import equipment
-from ui.bars import ui_bars
 from ui.background_styles import RESEARCH_PANEL_STYLES
 from ui.widgets.text_utils import fit_text, wrap_text
 from ui.dialogs.list_select_screen import ListSelectScreen
@@ -389,8 +388,7 @@ class Research_Screen(DockedPanelScreen):
         # The timeline pane holds the target offset; scroll_x eases toward it.
         self.scroll_x = 0
         self.pixels_per_year = RESEARCH_LAYOUT["pixels_per_year"]
-        self.min_scroll_x = (TIMELINE_YEARS[0] - TIMELINE_YEARS[-1]) * self.pixels_per_year
-        self.max_scroll_x = 0
+        self.timeline_scroll.limit = (TIMELINE_YEARS[0] - TIMELINE_YEARS[-1]) * self.pixels_per_year
         self.timeline_scroll.content_rect = pygame.Rect(self.panel_rect.x, TIMELINE_TOP, self.panel_rect.width,
                                                         self.panel_rect.bottom - TIMELINE_TOP)
 
@@ -482,13 +480,15 @@ class Research_Screen(DockedPanelScreen):
         self._sync_tech_node_positions()
 
     def additional_events(self, event):
+        scroll = self.timeline_scroll
         if event.type == pygame.MOUSEWHEEL:
-            self.timeline_scroll.value += event.y * self.pixels_per_year
-
-        # A grab on the scrollbar takes priority over dragging the timeline.
-        if not self.handle_timeline_scrollbar(event):
-            self.handle_content_drag(event, self.timeline_scroll, lo=self.min_scroll_x,
-                                     hi=self.max_scroll_x, refresh=False)
+            scroll.scroll_by(event.y * self.pixels_per_year)
+        elif scroll.handle_scrollbar(event):
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                scroll.content_drag = None
+                self._cancel_pressed_elements()
+        else:
+            self.handle_content_drag(event, scroll, refresh=False)
 
         self.enforce_scroll_bounds()
         self._sync_tech_node_positions()
@@ -497,58 +497,6 @@ class Research_Screen(DockedPanelScreen):
     def timeline_scroll(self):
         """The timeline pane. Its value is the target offset on scroll_x's signed range."""
         return self.scroll_state("timeline", "x")
-
-    def handle_timeline_scrollbar(self, event):
-        """Drag-to-scroll on the horizontal scrollbar track/handle at the
-        bottom of the screen. Mirrors Screen.handle_list_scroll's
-        grab/drag/snap pattern, but against scroll_x's own signed min/max-year
-        range instead of the standard 0..negative-limit convention -- so it
-        snaps the timeline pane itself rather than going through that helper.
-        Returns True when the event was consumed.
-        """
-        scroll = self.timeline_scroll
-        if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-            was_dragging = scroll.bar_drag
-            scroll.bar_drag = False
-            if was_dragging:
-                return True
-
-        track, handle = scroll.track, scroll.handle
-
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and track:
-            if handle and handle.collidepoint(event.pos):
-                # Keep the grab point so the first motion does not jump.
-                scroll.bar_drag = True
-                scroll.grab_offset = event.pos[0] - handle.centerx
-                self._cancel_pressed_elements()
-                return True
-            if track.collidepoint(event.pos):
-                scroll.bar_drag = True  # Clicking the bare track jumps to that spot
-                scroll.grab_offset = 0
-                self._cancel_pressed_elements()
-                self.snap_timeline_scroll(event.pos[0])
-                return True
-        elif event.type == pygame.MOUSEMOTION and scroll.bar_drag:
-            self.snap_timeline_scroll(event.pos[0] - scroll.grab_offset)
-            return True
-
-        return False
-
-    def snap_timeline_scroll(self, mouse_x):
-        """Jumps the timeline target to wherever the scrollbar handle was dragged.
-
-        year_to_x's scroll_x convention runs backwards from a left-to-right
-        scrollbar (scroll_x is most positive at the first year
-        and most negative at the last year -- see year_to_x), so the
-        min/max passed to the generic horizontal-scrollbar math are negated
-        and swapped to land the handle at the correct end.
-        """
-        track = self.timeline_scroll.track
-        if not track:
-            return
-        value = ui_bars.calculate_scroll_snap_horizontal(
-            mouse_x, -self.max_scroll_x, -self.min_scroll_x, track.x, track.width)
-        self.timeline_scroll.value = -value
 
     def tech_year(self, tech_key, lvl):
         """The year a year-tiered tech reaches this level."""
@@ -1004,15 +952,13 @@ class Research_Screen(DockedPanelScreen):
         track_y = c.SCREEN_HEIGHT - HSCROLLBAR_MARGIN_BOTTOM - HSCROLLBAR_HEIGHT
         track_w = self.panel_rect.width - (2 * HSCROLLBAR_MARGIN_X)
 
-        # See snap_timeline_scroll for why this is negated/swapped.
-        self.timeline_scroll.track, self.timeline_scroll.handle = ui_bars.draw_standard_scrollbar_horizontal(
-            surface, -self.scroll_x, -self.max_scroll_x, -self.min_scroll_x,
-            track_x, track_y, track_w, HSCROLLBAR_HEIGHT)
+        self.timeline_scroll.draw_scrollbar(surface, track_x, track_y, track_w,
+                                            HSCROLLBAR_HEIGHT, value=self.scroll_x)
 
     def enforce_scroll_bounds(self):
         """Prevents the timeline from scrolling past the research timeline bounds."""
-        self.timeline_scroll.value = max(self.min_scroll_x, min(self.timeline_scroll.value, self.max_scroll_x))
-        self.scroll_x = max(self.min_scroll_x, min(self.scroll_x, self.max_scroll_x))
+        self.timeline_scroll.scroll_by(0)
+        self.scroll_x = max(self.timeline_scroll.limit, min(self.scroll_x, 0))
 
     def additional_draw(self, surface):
         if not self.map_screen or self.subject not in self.map_screen.world.nation_data:

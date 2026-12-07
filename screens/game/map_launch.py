@@ -31,10 +31,10 @@ class PreparedScenario:
 
 
 def prepare_scenario_steps(path):
-    settings = {"load_path": path, "is_scenario": True}
+    map_steps = _new_map_steps(load_path=path, is_scenario=True)
 
     def prepare():
-        game_map = yield from _new_map_steps(**settings)
+        game_map = yield from map_steps
         yield "Preparing Country Selection..."
         province_pixels.for_id_map(game_map.id_map).bounds_of(0)
         for entry in game_map.playable_interesting_countries:
@@ -45,18 +45,12 @@ def prepare_scenario_steps(path):
             queries.decode_b64_to_surf(record.get("flag_data", "DEFAULT"), c.FLAG_SIZE, country_name=country)
         return PreparedScenario(game_map)
 
-    return LoadingSteps(prepare(), _map_loading_total(**settings) + 1)
+    return LoadingSteps(prepare(), map_steps.total + 1)
 
 
 def prepared_scenario_for(app, path):
     prepared = app.states["MENU"].prepared_scenario
     return prepared if prepared is not None and prepared.matches(path) else None
-
-
-def _map_loading_total(**settings):
-    # Map imports the screens that import this module.
-    from screens.game.map import Map
-    return Map.loading_step_count(**settings)
 
 
 def _new_map(**settings):
@@ -65,12 +59,10 @@ def _new_map(**settings):
     return Map(**settings)
 
 
-def _new_map_steps(*, incremental=True, **settings):
-    if incremental:
-        # Map imports the screens that import this module.
-        from screens.game.map import Map
-        return (yield from Map.loading_steps(**settings))
-    return _new_map(**settings)
+def _new_map_steps(**settings):
+    # Map imports the screens that import this module.
+    from screens.game.map import Map
+    return Map.loading_steps(**settings)
 
 
 def open_new_map(app, **settings):
@@ -80,13 +72,13 @@ def open_new_map(app, **settings):
 
 
 def open_new_map_steps(app, **settings):
-    return LoadingSteps(_open_new_map_steps(app, **settings), _map_loading_total(**settings))
+    map_steps = _new_map_steps(**settings)
 
+    def open_map():
+        app.states["MAP"] = yield from map_steps
+        return True
 
-def _open_new_map_steps(app, **settings):
-    game_map = yield from _new_map_steps(**settings)
-    app.states["MAP"] = game_map
-    return True
+    return LoadingSteps(open_map(), map_steps.total)
 
 
 def open_saved_map_steps(app, path):

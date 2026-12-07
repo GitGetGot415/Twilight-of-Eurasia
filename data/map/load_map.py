@@ -2,11 +2,11 @@ import struct
 
 from data.state_access import world_for, session_for, replace_mapping
 import pygame
-import json
 import os
 import copy
 from map_logic.system32.time_handler import TimeHandler
 from data.io import country_io, starting_defaults
+from data.map import map_files
 import data.constants as c
 from data import queries
 from data.platform import LoadingSteps
@@ -19,34 +19,9 @@ from map_logic import focus_trees
 MAP_ASSET_LOADING_STAGES = 9
 
 
-def map_asset_loading_step_count(load_path):
-    return MAP_ASSET_LOADING_STAGES
-
-
-def _read_save_metadata(load_path):
-    with open(os.path.join(load_path, "meta.json"), "r") as f:
-        return json.load(f)
-
-
-def _read_saved_provinces(load_path):
-    json_path = os.path.join(load_path, "map_data.json")
-    if not os.path.exists(json_path):
-        raise FileNotFoundError(f"CRITICAL: map_data.json is missing from {load_path}")
-    with open(json_path, "r") as f:
-        return json.load(f)
-
-
-def read_save_files(load_path):
-    """Read meta.json and map_data.json of one save folder.
-
-    Return (save_meta, map_data).
-    """
-    return _read_save_metadata(load_path), _read_saved_provinces(load_path)
-
-
 def read_scenario_country_selection(load_path):
     """Read the nations and playable recommendations needed by the setup screen."""
-    save_meta = _read_save_metadata(load_path)
+    save_meta = map_files.read_metadata(load_path)
     if not isinstance(save_meta, dict):
         raise ValueError("meta.json must contain an object.")
     metadata = queries.normalized_scenario_metadata(save_meta.get("scenario_metadata", {}))
@@ -54,7 +29,7 @@ def read_scenario_country_selection(load_path):
     if not entries:
         return {}, []
 
-    map_data = _read_saved_provinces(load_path)
+    map_data = map_files.read_provinces(load_path)
     queries.overlay_saved_province_data(map_data, save_meta.get("provinces", {}))
     for province in map_data.values():
         province["owner"] = _province_owner(province)
@@ -268,7 +243,7 @@ def _load_factions(context, save_meta):
 def load_map_asset_steps(context, load_path, *, load_presentation=True):
     return LoadingSteps(
         _load_map_asset_steps(context, load_path, load_presentation=load_presentation),
-        map_asset_loading_step_count(load_path))
+        MAP_ASSET_LOADING_STAGES)
 
 
 def _load_map_asset_steps(context, load_path, *, load_presentation=True):
@@ -287,7 +262,7 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
 
     # 2. Read the save before any of it is used.
     yield "Reading Game Data..."
-    save_meta, raw_map_data = read_save_files(load_path)
+    save_meta, raw_map_data = map_files.read_map_files(load_path)
     yield "Preparing Game Data..."
     restore_scenario_metadata(context, save_meta)
 

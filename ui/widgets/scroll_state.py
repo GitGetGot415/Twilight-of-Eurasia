@@ -1,5 +1,7 @@
 """Scroll position, limits, scrollbar geometry, and drag state for one pane."""
 
+import pygame
+
 from ui.bars import ui_bars
 
 
@@ -82,14 +84,28 @@ class ScrollState:
             return True
         return False
 
-    def draw_scrollbar(self, surface, x, y, length, width=15):
+    def handle_scrollbar(self, event):
+        """Handle a left-button scrollbar press, drag, or release."""
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            return self.press_scrollbar(event.pos)
+        if event.type == pygame.MOUSEMOTION and self.bar_drag and self.track:
+            self.snap(event.pos)
+            return True
+        if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and self.bar_drag:
+            self.bar_drag = False
+            return True
+        return False
+
+    def draw_scrollbar(self, surface, x, y, length, width=15, *, value=None):
         """Draw the scrollbar and keep its rects for input. Returns (track, handle)."""
+        if value is None:
+            value = self.value
         if self.axis == "x":
             self.track, self.handle = ui_bars.draw_standard_scrollbar_horizontal(
-                surface, -self.value, 0, -self.limit, x, y, length, width)
+                surface, -value, 0, -self.limit, x, y, length, width)
         else:
             self.track, self.handle = ui_bars.draw_standard_scrollbar(
-                surface, self.value, self.limit, x, y, length, width)
+                surface, value, self.limit, x, y, length, width)
         return self.track, self.handle
 
 

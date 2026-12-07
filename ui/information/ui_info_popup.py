@@ -170,7 +170,8 @@ def _surrender_progress(map_screen, country):
 
 def draw_diplomatic_info(map_screen, surface, owner, dip_rect, *, summary=None):
     """Draw diplomacy and available country details in the same scrolling pane."""
-    map_screen.scroll_state("diplomatic").content_rect = None
+    scroll = map_screen.scroll_state("diplomatic")
+    scroll.content_rect = None
     if owner not in c.UNPLAYABLE_NATIONS:
         # Diplomatic Box (Replaced Faction Box)
         pygame.draw.rect(surface, (40, 30, 40), dip_rect)
@@ -185,13 +186,10 @@ def draw_diplomatic_info(map_screen, surface, owner, dip_rect, *, summary=None):
         # body below the title is clipped and scrolled with the mouse wheel
         # instead of being truncated with an "(...and more)" line.
         body_rect = pygame.Rect(dip_rect.x, dip_rect.y + 40, dip_rect.width, dip_rect.bottom - (dip_rect.y + 40))
-        map_screen.scroll_state("diplomatic").content_rect = body_rect
+        scroll.content_rect = body_rect
 
-        scroll_max = map_screen.diplomatic_scroll_max
-        scroll_offset = max(0, min(map_screen.scroll_state("diplomatic").value, scroll_max))
-
-        body_top = body_rect.y
-        y_offset = body_top - scroll_offset
+        scroll.scroll_by(0)
+        y_offset = body_rect.y + scroll.value
 
         with ui_bars.clip_scroll_region(surface, body_rect):
             # Guarantees are the first diplomatic fact: they decide who joins
@@ -319,6 +317,6 @@ def draw_diplomatic_info(map_screen, surface, owner, dip_rect, *, summary=None):
                 y_offset += summary.height + 16
 
         # Re-derive the scroll limit from what was actually drawn this frame.
-        content_height = (y_offset + scroll_offset) - body_top
-        map_screen.diplomatic_scroll_max = max(0, content_height - body_rect.height)
-        map_screen.scroll_state("diplomatic").value = min(scroll_offset, map_screen.diplomatic_scroll_max)
+        content_height = y_offset - body_rect.y - scroll.value
+        scroll.limit = min(0, body_rect.height - content_height)
+        scroll.scroll_by(0)

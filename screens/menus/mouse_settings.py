@@ -5,7 +5,7 @@ import os
 import pygame
 
 import data.constants as c
-from data import queries
+from data.io.settings_io import save_settings
 from ui.navigation.screen import Screen
 from ui.rendering.font_manager import fonts
 from ui.bars import ui_bars
@@ -81,7 +81,7 @@ class Mouse_Settings(Screen):
         self.controller.mouse_button_actions = actions
         if not self.preview:
             c.apply_runtime_settings({"mouse_button_actions": actions})
-            queries.save_global_settings(self.controller)
+            save_settings(self.controller)
         self.refresh_ui()
 
     def reset_defaults(self):
@@ -89,7 +89,7 @@ class Mouse_Settings(Screen):
         self.controller.mouse_button_actions = c.default_mouse_button_actions()
         if not self.preview:
             c.apply_runtime_settings({"mouse_button_actions": self.controller.mouse_button_actions})
-            queries.save_global_settings(self.controller)
+            save_settings(self.controller)
         self.refresh_ui()
 
     def refresh_ui(self):

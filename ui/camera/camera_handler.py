@@ -1,6 +1,6 @@
 import pygame
 import data.constants as c
-from data import queries
+from data.io.settings_io import get_keybind
 
 # Screen pixels traversed by the initial arrow-key press.  Held keys use the
 # rate below instead of pygame's delayed key-repeat events, so camera movement
@@ -87,7 +87,7 @@ class MapCamera:
     @staticmethod
     def _configured_pan_keys():
         """Resolve all four persisted map-pan bindings at one input boundary."""
-        return {direction: queries.get_keybind(action)
+        return {direction: get_keybind(action)
                 for direction, action in PAN_KEYBIND_ACTIONS.items()}
 
     def _pan_held_navigation_keys(self):
