@@ -12,7 +12,8 @@ from data import queries
 
 RIFLES = "Rifles"
 TRUCKS = "Trucks"
-ARMORED_VEHICLES = "Armored vehicles"
+IFVS = "IFVs"
+ARMORED_CARS = "Armored cars"
 TANKS = "Tanks"
 
 # Unit families that supply rifle tiers, require rifles/trucks,
@@ -125,8 +126,8 @@ UNIT_FAMILIES = {
 }
 
 VEHICLE_SLOTS = {
-    IFV_FAMILY: ARMORED_VEHICLES,
-    "Armored Car": ARMORED_VEHICLES,
+    IFV_FAMILY: IFVS,
+    "Armored Car": ARMORED_CARS,
     "Light Tank": TANKS,
     "Main Battle Tank": TANKS,
 }
@@ -308,7 +309,7 @@ def readiness(unit, library):
     products = catalog(library)[0]
     counts = quantities(unit["equipment"])
     coverage = power = total_weight = 0.0
-    mixed = RIFLES in requirements and ARMORED_VEHICLES in requirements
+    mixed = RIFLES in requirements and IFVS in requirements
     for slot, (preferred, needed) in requirements.items():
         if slot == TRUCKS:
             continue
