@@ -311,6 +311,7 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
 
     yield "Loading Provinces..."
     _load_provinces(context, raw_map_data, save_meta, disabled_units)
+    world_state.movement_geometry = queries.MovementGeometry(world_state)
 
     # Units always take their stats from the active library.
     yield "Preparing Units..."

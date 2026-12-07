@@ -38,14 +38,6 @@ def run_hour(context):
     return changed, active
 
 
-def _hour_step(context):
-    """An hour of battles and movement; True when any unit fought or arrived."""
-    fought = hour_processor.process_battles(context)
-    moved = hour_processor.process_movement(context)
-    combat_processor.check_for_post_combat_captures(context)
-    return fought or moved
-
-
 def _resolve_hour(context):
     world_state = world_for(context)
     # Capture rules judge a province by its owner when the hour began. Only
@@ -55,7 +47,7 @@ def _resolve_hour(context):
     world_state.owner_changes.clear()
     changes = world_state.front_owner_changes = {}
     try:
-        return _hour_step(context)
+        return hour_processor.process_hour(context)
     finally:
         world_state.front_owner_changes = None
         fronts.update_ownership(world_state, changes)

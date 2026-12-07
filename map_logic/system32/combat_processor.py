@@ -81,10 +81,12 @@ def process_combat(context, provinces, scale=1.0):
                         u["order"]["path"] = []
     return fought
 
-def check_for_post_combat_captures(context):
+def check_for_post_combat_captures(context, provinces=None):
     """Assigns province ownership to units standing in an undefended enemy province."""
     world_state = world_for(context)
-    for province in world_state.map_data.values():
+    if provinces is None:
+        provinces = world_state.map_data.values()
+    for province in provinces:
         if not province.get("units") or queries.is_water_province(province):
             continue
         current_owner = province.get("owner", "Unclaimed")

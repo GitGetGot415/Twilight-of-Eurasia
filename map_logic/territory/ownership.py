@@ -55,7 +55,7 @@ def conquer_province(context, province, new_owner, *, refresh_visuals=True, chec
             
             new_color = map_utils.avoid_chroma(new_color)
             
-            refresh_map.invalidate_map_surface_cache(context, "political_map")
+            refresh_map.mark_map_surface_dirty(context, "political_map", province["map_color"])
             map_utils.update_single_province_surface(
                 context.political_map, 
                 context.id_map, 
@@ -219,8 +219,11 @@ def refresh_core_tint(context, province, cores=None):
     session_state = session_for(context)
     if not context.presentation_enabled or session_state.world_busy:
         return
+    if context.cores_map is context.id_map:
+        # The overlay has yet to be rendered. Its first build will read all cores.
+        return
     color = get_mixed_core_color(cores, world_for(context).nation_data) if cores is not None else (255, 255, 255)
-    refresh_map.invalidate_map_surface_cache(context, "cores_map")
+    refresh_map.mark_map_surface_dirty(context, "cores_map", province["map_color"])
     map_utils.update_single_province_surface(
         context.cores_map, context.id_map, province["map_color"], color)
     if context.map_mode == "CORES":

@@ -34,7 +34,32 @@ HOUR = 1 / HOURS_PER_DAY
 def _occupied(world_state):
     """The provinces with units in them, the only ones an hour's battles and
     movement look at."""
-    return [province for province in world_state.map_data.values() if province.get("units")]
+    return {province["id"]: province for province in world_state.map_data.values() if province.get("units")}
+
+
+def _restore_province_order(world, occupied):
+    """Restore map order after a unit enters a province outside the list."""
+    geometry = world.movement_geometry
+    if geometry is None:
+        ordered = _occupied(world)
+    else:
+        ordered = {province_id: occupied[province_id]
+                   for province_id in sorted(occupied, key=geometry.province_order.__getitem__)}
+    occupied.clear()
+    occupied.update(ordered)
+
+
+def process_hour(context):
+    """Share one list of occupied provinces across battle, movement, and capture."""
+    world = world_for(context)
+    occupied = _occupied(world)
+    fought = process_battles(context, occupied)
+    before_movement = len(occupied)
+    moved = process_movement(context, occupied)
+    if len(occupied) != before_movement:
+        _restore_province_order(world, occupied)
+    combat_processor.check_for_post_combat_captures(context, occupied.values())
+    return fought or moved
 
 
 def _orders(context, provinces):
@@ -95,8 +120,10 @@ def _retreat(context, unit, province):
         unit["health"] = 0
         return
     unit["_previous_province_id"] = province["id"]
-    unit["_current_province_id"] = best[1]["id"]
-    best[1].setdefault("units", []).append(unit)
+    destination = best[1]
+    unit["_current_province_id"] = destination["id"]
+    destination.setdefault("units", []).append(unit)
+    return destination
 
 
 def _fight_land_battle(context, battle):
@@ -108,20 +135,23 @@ def _fight_land_battle(context, battle):
                                             nation_data=nation_data, scale=HOUR, land=True)
 
 
-def process_battles(context):
+def process_battles(context, occupied=None):
     """An hour of every battle: across borders on land, then at sea, then
     retreats. True when there was any battle."""
     world_state = world_for(context)
     nation_data = world_state.nation_data
-    occupied = _occupied(world_state)
-    if movement_processor.separate_enemies(context, occupied):
+    if occupied is None:
         occupied = _occupied(world_state)
+    if movement_processor.separate_enemies(context, occupied.values()):
+        # Expelled units can be sent to any province.
+        occupied.clear()
+        occupied.update(_occupied(world_state))
     # Battles move no unit until the retreats at the end.
     org_before = {id(unit): queries.unit_org(unit)
-                  for province in occupied for unit in province["units"]}
+                  for province in occupied.values() for unit in province["units"]}
 
     attacks = {}
-    for unit, province in _orders(context, occupied):
+    for unit, province in _orders(context, occupied.values()):
         target = world_state.id_to_province.get(unit["order"]["path"][0])
         if (target is None or not queries.unit_attacks_across(context, unit, target)
                 or not queries.can_unit_move_step(unit, province, target, nation_data, context=context)):
@@ -145,27 +175,29 @@ def process_battles(context):
         defending.update(id(unit) for unit in battle.sides[1].front + battle.sides[1].reserve)
         frontline.update(id(unit) for side in battle.sides for unit in side.front)
         _fight_land_battle(context, battle)
-    fought = combat_processor.process_combat(context, occupied, scale=HOUR)
+    fought = combat_processor.process_combat(context, occupied.values(), scale=HOUR)
 
     # Read every broken unit before moving any, so a retreat is not judged twice.
     broken = []
-    for province in occupied:
+    for province in occupied.values():
         units = province["units"]
         units[:] = [unit for unit in units if unit.get("health", 0) > 0]
         if not queries.is_water_province(province):
             broken.extend((unit, province) for unit in units
                           if queries.unit_org(unit) <= 0)
+    before_retreats = len(occupied)
     for unit, province in broken:
         if id(unit) in defending:
-            _retreat(context, unit, province)
+            destination = _retreat(context, unit, province)
+            if destination is not None:
+                occupied[destination["id"]] = destination
         elif id(unit) in attacking:
             _call_off(unit)
-    if broken:
-        # Retreats moved units into provinces that may have been empty.
-        occupied = _occupied(world_state)
+    if len(occupied) != before_retreats:
+        _restore_province_order(world_state, occupied)
 
     # Land reserves and resting units can reorganize between engagements.
-    for province in occupied:
+    for province in occupied.values():
         for unit in province.get("units", []):
             max_org = queries.unit_max_org(unit)
             if (id(unit) not in frontline and "org" in unit
@@ -176,10 +208,12 @@ def process_battles(context):
     return bool(attacks) or fought
 
 
-def process_movement(context):
+def process_movement(context, occupied=None):
     """Walk every unit an hour along its route, and move in those that arrive.
     True when any unit arrived."""
     world_state = world_for(context)
+    if occupied is None:
+        occupied = _occupied(world_state)
     moved = context.session._units_with_move_order_today
     events = []
     sequence = count()
@@ -210,7 +244,7 @@ def process_movement(context):
         else:
             unit["move_progress"] = min(1.0, progress + (HOUR - elapsed) / days)
 
-    for unit, province in _orders(context, _occupied(world_state)):
+    for unit, province in _orders(context, occupied.values()):
         moved.add(id(unit))
         advance(unit, province, 0.0)
 
@@ -235,5 +269,7 @@ def process_movement(context):
                 unit.pop("move_target", None)
                 unit.pop("move_progress", None)
             if destination_id != origin["id"]:
-                advance(unit, world_state.id_to_province[destination_id], arrival, continued=True)
+                destination = world_state.id_to_province[destination_id]
+                occupied[destination_id] = destination
+                advance(unit, destination, arrival, continued=True)
     return active

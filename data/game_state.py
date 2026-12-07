@@ -36,6 +36,7 @@ class WorldState:
     front_owner_changes: dict | None = None
     map_w: int = 0
     map_h: int = 0
+    movement_geometry: object = None
 
     def __setattr__(self, name, value):
         if name == "nation_data":

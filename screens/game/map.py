@@ -257,6 +257,7 @@ class Map(StateAccess, Screen):
         # Transient surfaces keyed by their resolved pixel inputs. Refreshes
         # reuse unchanged layers; saves omit these.
         self._map_surface_cache = {}
+        self._map_surface_dirty = {}
         self._fog_surface_cache = None
         self._relations_viewpoint = None
         self._relations_hovered_province = None

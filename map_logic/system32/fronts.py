@@ -44,12 +44,9 @@ class Index:
         self.provinces = collections.defaultdict(list)
         self.units = collections.defaultdict(list)
         # For the divisions' route search (_land_paths), which only gives
-        # orders and so changes none of these: whether an owner's land units
-        # may enter a province, each province's neighbours in search order,
-        # and whether an owner's land is hostile to a country.
+        # orders and so changes neither of these: whether an owner's land units
+        # may enter a province and whether an owner's land is hostile to a country.
         self.enter = {}
-        self.neighbors = {}
-        self.distances = {}
         self.hostile = {}
         for province in world_state.map_data.values():
             if queries.is_water_province(province):
@@ -230,10 +227,7 @@ def _land_paths(index, world_state, owner, start, destination_ids):
         current = id_to_province.get(current_id)
         if not current:
             continue
-        neighbors = index.neighbors.get(current_id)
-        if neighbors is None:
-            neighbors = index.neighbors[current_id] = tuple(sorted(current.get("neighbors", []), key=str))
-        for neighbor_id in neighbors:
+        for neighbor_id in queries.move_neighbors(world_state, current):
             best = distances.get(neighbor_id, math.inf)
             if best <= distance:
                 continue
@@ -244,11 +238,7 @@ def _land_paths(index, world_state, owner, start, destination_ids):
                     neighbor and queries.can_land_units_enter(owner, neighbor, nation_data))
             if not allowed:
                 continue
-            edge = (min(current_id, neighbor_id), max(current_id, neighbor_id))
-            length = index.distances.get(edge)
-            if length is None:
-                length = index.distances[edge] = queries.move_step_distance(
-                    world_state, current, id_to_province[neighbor_id])
+            length = queries.move_step_distance(world_state, current, id_to_province[neighbor_id])
             total = distance + length
             if total >= best:
                 continue

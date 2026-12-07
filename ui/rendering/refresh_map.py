@@ -156,7 +156,7 @@ class _Layout:
             # mode="wrap" matches the wrap-around of the full pass at map edges.
             xs = np.arange(x0 - margin, x1 + margin)
             ys = np.arange(y0 - margin, y1 + margin)
-            window = slots.take(xs, axis=0, mode="wrap").take(ys, axis=1, mode="wrap")
+            window = slots[np.ix_(xs % width, ys % height)]
             patch = _shading_levels(self.slot_owner[window], self.slot_land[window])
             levels[np.ix_(xs[trim] % width, ys[trim] % height)] = patch[trim, trim]
         return levels
@@ -208,13 +208,10 @@ def _cached_shading_levels(layout, layout_key):
     return entry[1]
 
 
-def invalidate_map_surface_cache(map_screen, attr):
-    """Invalidate an incrementally painted layer.
-
-    Capture painting mutates a cached surface's pixels, so input comparison
-    alone cannot certify that surface on its next refresh.
-    """
-    map_screen._map_surface_cache.pop(attr, None)
+def mark_map_surface_dirty(map_screen, attr, province_color):
+    """Redraw a quick-painted province at the next layer refresh."""
+    if attr in map_screen._map_surface_cache:
+        map_screen._map_surface_dirty.setdefault(attr, set()).add(province_color)
 
 
 def _map_surface_inputs(map_screen, get_owner_and_color, *, show_water_states=False):
@@ -244,7 +241,7 @@ def _map_surface_inputs(map_screen, get_owner_and_color, *, show_water_states=Fa
     return tuple(inputs)
 
 
-def _changed_windows(pixels, old_inputs, inputs, reach):
+def _changed_windows(pixels, old_inputs, inputs, reach, dirty=()):
     """Bounding boxes, widened by reach pixels, of the provinces whose inputs
     changed: [(x0, x1, y0, y1)], ends exclusive. None when the inputs name
     different provinces, or the boxes cover too much of the map for redrawing
@@ -255,7 +252,7 @@ def _changed_windows(pixels, old_inputs, inputs, reach):
     windows = []
     area = 0
     for old, new in zip(old_inputs, inputs):
-        if old == new:
+        if old == new and new[0] not in dirty:
             continue
         if old[0] != new[0]:
             return None
@@ -271,9 +268,11 @@ def _changed_windows(pixels, old_inputs, inputs, reach):
 
 
 def _window_index(pixels, window):
-    """A box from _changed_windows as a NumPy index, wrapping at the map edges."""
+    """A window as slices unless it crosses a map edge."""
     width, height = pixels.slots.shape
     x0, x1, y0, y1 = window
+    if 0 <= x0 <= x1 <= width and 0 <= y0 <= y1 <= height:
+        return slice(x0, x1), slice(y0, y1)
     return np.ix_(np.arange(x0, x1) % width, np.arange(y0, y1) % height)
 
 
@@ -283,7 +282,7 @@ def _editable(surface):
     return surface if threading.current_thread() is threading.main_thread() else surface.copy()
 
 
-def _patched_map_surface(map_screen, cached, inputs):
+def _patched_map_surface(map_screen, cached, inputs, dirty=()):
     """The cached layer with only the provinces whose inputs changed redrawn
     from the color table, or None when a full build is needed instead.
 
@@ -291,7 +290,7 @@ def _patched_map_surface(map_screen, cached, inputs):
     so each changed province's box is widened by that.
     """
     pixels = province_pixels.for_id_map(map_screen.id_map)
-    windows = _changed_windows(pixels, cached[1], inputs, _EDGE_BAND_REACH)
+    windows = _changed_windows(pixels, cached[1], inputs, _EDGE_BAND_REACH, dirty)
     if windows is None:
         return None
     surface = _editable(cached[2])
@@ -382,13 +381,17 @@ def _refresh_mode(map_screen, label, attr, mode, get_data):
     # Screen-local, bounded to one surface per mode.
     cache = map_screen._map_surface_cache
     cached = cache.get(attr)
+    dirty_layers = getattr(map_screen, "_map_surface_dirty", {})
+    dirty = dirty_layers.get(attr, ())
     surface = None
     if (cached is not None and cached[0] is map_screen.id_map
             and getattr(map_screen, attr, None) is cached[2]):
-        surface = cached[2] if cached[1] == inputs else _patched_map_surface(map_screen, cached, inputs)
+        surface = (cached[2] if not dirty and cached[1] == inputs
+                   else _patched_map_surface(map_screen, cached, inputs, dirty))
     if surface is None:
         surface = _build_map_surface(map_screen, get_data, inputs=inputs)
     cache[attr] = (map_screen.id_map, inputs, surface)
+    dirty_layers.pop(attr, None)
     setattr(map_screen, attr, surface)
     if map_screen.map_mode == mode:
         map_screen.active_map = surface
@@ -645,18 +648,14 @@ def refresh_fog_map(map_screen):
     alpha_2d = slot_alpha[pixels.slots]
 
     fog_surf = pygame.Surface(map_screen.id_map.get_size(), pygame.SRCALPHA)
-    fog_surf.fill((0, 0, 0, 0)) # Base transparent layer
+    # RGB stays black. Only the opacity varies from province to province.
+    fog_surf.fill((0, 0, 0, 0))
     
     # Lock alpha array to write NumPy output to it directly
     alpha_array = pygame.surfarray.pixels_alpha(fog_surf)
     np.copyto(alpha_array, alpha_2d)
     del alpha_array
     
-    # Force RGB to black (so it applies a dark shadow instead of a white one)
-    rgb_array = pygame.surfarray.pixels3d(fog_surf)
-    rgb_array[...] = 0
-    del rgb_array
-
     map_screen.fog_map = fog_surf
     map_screen._fog_surface_cache = (map_screen.id_map, inputs, fog_surf)
     print(f"Fog map refreshed in {pygame.time.get_ticks() - timer} ms")

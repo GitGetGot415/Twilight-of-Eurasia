@@ -56,14 +56,54 @@ def can_unit_move_step(unit, current_province, destination, nation_data, *, cont
             or (allow_embark and current_province.get("is_coastal", False)))
 
 
-def move_step_distance(world, origin, destination):
-    """Map pixels between neighboring province centers."""
+def _center_distance(world, origin, destination):
     a, b = origin.get("center"), destination.get("center")
     if not a or not b:
         return c.MOVEMENT_PIXELS_PER_SPEED
     width = getattr(world, "map_w", 0)
     bx = get_wrapped_x(a[0], b[0], width, bool(width and getattr(world, "loop_map", False)))
     return max(1.0, math.hypot(bx - a[0], b[1] - a[1]))
+
+
+class MovementGeometry:
+    """Read-only province order, neighbors and edge lengths for one map."""
+
+    def __init__(self, world):
+        self.province_order = {province["id"]: index for index, province in enumerate(world.map_data.values())}
+        self.neighbors = {}
+        self.distances = {}
+        provinces = world.id_to_province
+        for province_id, province in provinces.items():
+            neighbors = tuple(sorted(province.get("neighbors", ()), key=str))
+            self.neighbors[province_id] = neighbors
+            self.distances[province_id] = {
+                neighbor_id: _center_distance(world, province, provinces[neighbor_id])
+                for neighbor_id in neighbors if neighbor_id in provinces
+            }
+
+    def __deepcopy__(self, memo):
+        # Campaign replays and world snapshots share geometry without sharing live province records.
+        return self
+
+
+def move_neighbors(world, province):
+    """Neighbors in the deterministic order used by movement searches."""
+    geometry = getattr(world, "movement_geometry", None)
+    if geometry is not None:
+        neighbors = geometry.neighbors.get(province.get("id"))
+        if neighbors is not None:
+            return neighbors
+    return sorted(province.get("neighbors", ()), key=str)
+
+
+def move_step_distance(world, origin, destination):
+    """Map pixels between neighboring province centers."""
+    geometry = getattr(world, "movement_geometry", None)
+    if geometry is not None:
+        distances = geometry.distances.get(origin.get("id"))
+        if distances is not None and (distance := distances.get(destination.get("id"))) is not None:
+            return distance
+    return _center_distance(world, origin, destination)
 
 
 def _travel_speeds(unit, context):
@@ -250,7 +290,7 @@ def _find_paths(unit, start_province, destinations, id_to_province, nation_data,
         current = id_to_province.get(current_id)
         if not current:
             continue
-        for neighbor_id in sorted(current.get("neighbors", []), key=str):
+        for neighbor_id in move_neighbors(world, current):
             best = days_by_id.get(neighbor_id, math.inf)
             if best <= days:
                 continue
