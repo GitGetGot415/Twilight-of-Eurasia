@@ -932,7 +932,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Finland"],
-    "state": "Oulu"
+    "state": "Kajaani"
   },
   "(56, 0, 0)": {
     "id": 56,
@@ -2398,7 +2398,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Finland"],
-    "state": "Tampere"
+    "state": "Sein\u00e4joki"
   },
   "(143, 0, 0)": {
     "id": 143,
@@ -3442,8 +3442,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Finland"],
-    "state": "H\u00e4meenlinna",
-    "victory_points": 1
+    "state": "Helsinki"
   },
   "(209, 0, 0)": {
     "id": 209,
@@ -3522,7 +3521,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Finland"],
-    "state": "H\u00e4meenlinna"
+    "state": "Turku"
   },
   "(215, 0, 0)": {
     "id": 215,
@@ -6269,7 +6268,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Velikiy Novgorod"
+    "state": "Kalinin"
   },
   "(111, 1, 0)": {
     "id": 367,
@@ -6439,7 +6438,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Kalinin"
+    "state": "Ostashkov"
   },
   "(124, 1, 0)": {
     "id": 380,
@@ -7372,7 +7371,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Kalinin"
+    "state": "Ostashkov"
   },
   "(173, 1, 0)": {
     "id": 429,
@@ -7463,7 +7462,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Kalinin"
+    "state": "Ostashkov",
+    "victory_points": 1
   },
   "(180, 1, 0)": {
     "id": 436,
@@ -7476,7 +7476,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Kalinin"
+    "state": "Ostashkov"
   },
   "(181, 1, 0)": {
     "id": 437,
@@ -7927,7 +7927,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Kalinin"
+    "state": "Ostashkov"
   },
   "(198, 1, 0)": {
     "id": 454,
@@ -8531,7 +8531,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Kalinin"
+    "state": "Ostashkov"
   },
   "(229, 1, 0)": {
     "id": 485,
@@ -8677,7 +8677,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Kalinin"
+    "state": "Ostashkov"
   },
   "(231, 1, 0)": {
     "id": 487,
@@ -8928,7 +8928,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Kalinin"
+    "state": "Ostashkov"
   },
   "(247, 1, 0)": {
     "id": 503,
@@ -19552,7 +19552,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Volgograd"
+    "state": "Voronezh"
   },
   "(250, 3, 0)": {
     "id": 1018,
@@ -21825,7 +21825,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Rostov-on-Don"
+    "state": "Voronezh"
   },
   "(115, 4, 0)": {
     "id": 1139,
@@ -23027,7 +23027,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Rostov-on-Don"
+    "state": "Volgograd"
   },
   "(174, 4, 0)": {
     "id": 1198,
@@ -23637,8 +23637,8 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
-    "state": "Rostov-on-Don"
+    "cores": ["Ukraine", "Soviet Union"],
+    "state": "Luhansk"
   },
   "(203, 4, 0)": {
     "id": 1227,
@@ -24478,7 +24478,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Rostov-on-Don"
+    "state": "Volgograd"
   },
   "(252, 4, 0)": {
     "id": 1276,
@@ -26793,7 +26793,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jixi"
+    "state": "Jiamusi"
   },
   "(110, 5, 0)": {
     "id": 1390,
@@ -26881,7 +26881,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Rostov-on-Don"
+    "state": "Volgograd"
   },
   "(114, 5, 0)": {
     "id": 1394,
@@ -27648,7 +27648,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jixi"
+    "state": "Jiamusi"
   },
   "(156, 5, 0)": {
     "id": 1436,
@@ -28062,7 +28062,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jixi"
+    "state": "Jiamusi"
   },
   "(178, 5, 0)": {
     "id": 1458,
@@ -28522,7 +28522,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jixi"
+    "state": "Jiamusi"
   },
   "(198, 5, 0)": {
     "id": 1478,
@@ -29235,7 +29235,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Rostov-on-Don"
+    "state": "Stavropol"
   },
   "(227, 5, 0)": {
     "id": 1507,
@@ -29248,7 +29248,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Rostov-on-Don"
+    "state": "Stavropol"
   },
   "(228, 5, 0)": {
     "id": 1508,
@@ -29716,7 +29716,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Rostov-on-Don"
+    "state": "Stavropol"
   },
   "(253, 5, 0)": {
     "id": 1533,
@@ -30421,7 +30421,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jixi"
+    "state": "Jiamusi"
   },
   "(25, 6, 0)": {
     "id": 1561,
@@ -30544,7 +30544,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jixi"
+    "state": "Jiamusi"
   },
   "(33, 6, 0)": {
     "id": 1569,
@@ -30730,7 +30730,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Rostov-on-Don"
+    "state": "Krasnodar"
   },
   "(38, 6, 0)": {
     "id": 1574,
@@ -31105,7 +31105,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Krasnodar"
+    "state": "Rostov-on-Don"
   },
   "(61, 6, 0)": {
     "id": 1597,
@@ -31259,7 +31259,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Krasnodar"
+    "state": "Rostov-on-Don"
   },
   "(70, 6, 0)": {
     "id": 1606,
@@ -31759,7 +31759,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Rostov-on-Don"
+    "state": "Stavropol"
   },
   "(96, 6, 0)": {
     "id": 1632,
@@ -32042,7 +32042,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jixi"
+    "state": "Jiamusi"
   },
   "(112, 6, 0)": {
     "id": 1648,
@@ -32888,8 +32888,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jixi",
-    "victory_points": 2
+    "state": "Jiamusi"
   },
   "(159, 6, 0)": {
     "id": 1695,
@@ -33071,7 +33070,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Stavropol"
+    "state": "Vladikavkaz"
   },
   "(166, 6, 0)": {
     "id": 1702,
@@ -33518,7 +33517,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jixi"
+    "state": "Jiamusi"
   },
   "(189, 6, 0)": {
     "id": 1725,
@@ -33834,9 +33833,10 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Soviet Union"],
-    "state": "Krasnodar"
+    "state": "Krasnodar",
+    "victory_points": 3
   },
   "(205, 6, 0)": {
     "id": 1741,
@@ -34192,7 +34192,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Krasnodar"
+    "state": "Novorossiysk",
+    "victory_points": 1
   },
   "(224, 6, 0)": {
     "id": 1760,
@@ -34687,10 +34688,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Krasnodar",
-    "victory_points": 3
+    "state": "Novorossiysk"
   },
   "(247, 6, 0)": {
     "id": 1783,
@@ -34917,7 +34917,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Krasnodar"
+    "state": "Novorossiysk"
   },
   "(4, 7, 0)": {
     "id": 1796,
@@ -34930,7 +34930,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Stavropol"
+    "state": "Vladikavkaz"
   },
   "(5, 7, 0)": {
     "id": 1797,
@@ -35253,7 +35253,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Stavropol"
+    "state": "Vladikavkaz"
   },
   "(20, 7, 0)": {
     "id": 1812,
@@ -36395,7 +36395,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Krasnodar"
+    "state": "Cherkessk"
   },
   "(72, 7, 0)": {
     "id": 1864,
@@ -36836,7 +36836,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Krasnodar"
+    "state": "Novorossiysk"
   },
   "(100, 7, 0)": {
     "id": 1892,
@@ -36849,7 +36849,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Stavropol"
+    "state": "Vladikavkaz"
   },
   "(101, 7, 0)": {
     "id": 1893,
@@ -37545,7 +37545,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Stavropol"
+    "state": "Vladikavkaz"
   },
   "(135, 7, 0)": {
     "id": 1927,
@@ -37778,7 +37778,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Krasnodar"
+    "state": "Cherkessk"
   },
   "(146, 7, 0)": {
     "id": 1938,
@@ -37791,7 +37791,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Stavropol"
+    "state": "Vladikavkaz"
   },
   "(147, 7, 0)": {
     "id": 1939,
@@ -39141,8 +39141,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Nalchik",
-    "victory_points": 1
+    "state": "Vladikavkaz"
   },
   "(216, 7, 0)": {
     "id": 2008,
@@ -39155,7 +39154,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Makhachkala"
+    "state": "Vladikavkaz"
   },
   "(217, 7, 0)": {
     "id": 2009,
@@ -39345,7 +39344,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Nalchik"
+    "state": "Vladikavkaz"
   },
   "(226, 7, 0)": {
     "id": 2018,
@@ -41751,7 +41750,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia", "Soviet Union"],
-    "state": "Kutaisi"
+    "state": "Batumi"
   },
   "(80, 8, 0)": {
     "id": 2128,
@@ -42381,7 +42380,7 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Soviet Union"],
     "state": "Makhachkala",
     "victory_points": 2
@@ -42826,7 +42825,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia", "Soviet Union"],
-    "state": "Rustavi"
+    "state": "Tbilisi"
   },
   "(127, 8, 0)": {
     "id": 2175,
@@ -43221,7 +43220,7 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
     "cores": ["Georgia", "Soviet Union"],
     "state": "Batumi",
     "victory_points": 1
@@ -43336,7 +43335,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia", "Soviet Union"],
-    "state": "Rustavi"
+    "state": "Tbilisi"
   },
   "(156, 8, 0)": {
     "id": 2204,
@@ -43367,8 +43366,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Georgia", "Soviet Union"],
-    "state": "Rustavi",
-    "victory_points": 1
+    "state": "Tbilisi"
   },
   "(157, 8, 0)": {
     "id": 2205,
@@ -43516,10 +43514,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Chechnya", "Soviet Union"],
-    "state": "Shamil\u2019kala",
-    "victory_points": 2
+    "buildings": [],
+    "cores": ["Soviet Union"],
+    "state": "Makhachkala"
   },
   "(158, 8, 0)": {
     "id": 2206,
@@ -43702,10 +43699,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
+    "buildings": [],
     "cores": ["Georgia", "Soviet Union"],
-    "state": "Kutaisi",
-    "victory_points": 2
+    "state": "Batumi"
   },
   "(168, 8, 0)": {
     "id": 2216,
@@ -45605,7 +45601,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Azerbaijan", "Soviet Union"],
-    "state": "Shamkhir"
+    "state": "Ganja"
   },
   "(13, 9, 0)": {
     "id": 2317,
@@ -46258,7 +46254,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Azerbaijan", "Soviet Union"],
-    "state": "\u015eirvan"
+    "state": "Baku"
   },
   "(40, 9, 0)": {
     "id": 2344,
@@ -46648,8 +46644,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Azerbaijan", "Soviet Union"],
-    "state": "Shamkhir",
-    "victory_points": 1
+    "state": "Ganja"
   },
   "(55, 9, 0)": {
     "id": 2359,
@@ -46807,7 +46802,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Azerbaijan", "Soviet Union"],
-    "state": "\u015eirvan"
+    "state": "Baku"
   },
   "(63, 9, 0)": {
     "id": 2367,
@@ -47216,10 +47211,9 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Armenia", "Soviet Union"],
-    "state": "Hrazdan",
-    "victory_points": 2
+    "state": "Yerevan"
   },
   "(87, 9, 0)": {
     "id": 2391,
@@ -47364,8 +47358,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Azerbaijan", "Soviet Union"],
-    "state": "Yevlakh",
-    "victory_points": 1
+    "state": "Ganja"
   },
   "(98, 9, 0)": {
     "id": 2402,
@@ -48938,7 +48931,7 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Armenia", "Soviet Union"],
     "state": "Yerevan",
     "victory_points": 2
@@ -49042,8 +49035,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Azerbaijan", "Soviet Union"],
-    "state": "\u015eirvan",
-    "victory_points": 1
+    "state": "Baku"
   },
   "(190, 9, 0)": {
     "id": 2494,
@@ -49140,7 +49132,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Azerbaijan", "Soviet Union"],
-    "state": "Yevlakh"
+    "state": "Baku"
   },
   "(196, 9, 0)": {
     "id": 2500,
@@ -49886,7 +49878,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Elaz\u0131\u011f"
+    "state": "Malatya"
   },
   "(226, 9, 0)": {
     "id": 2530,
@@ -50123,7 +50115,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Elaz\u0131\u011f"
+    "state": "Malatya"
   },
   "(236, 9, 0)": {
     "id": 2540,
@@ -50167,7 +50159,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Armenia", "Soviet Union"],
-    "state": "Hrazdan"
+    "state": "Yerevan"
   },
   "(238, 9, 0)": {
     "id": 2542,
@@ -50180,8 +50172,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Azerbaijan", "Soviet Union"],
-    "state": "Kapan",
-    "victory_points": 1
+    "state": "Ganja"
   },
   "(239, 9, 0)": {
     "id": 2543,
@@ -50525,7 +50516,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Armenia", "Soviet Union"],
-    "state": "Hrazdan"
+    "state": "Yerevan"
   },
   "(5, 10, 0)": {
     "id": 2565,
@@ -51306,7 +51297,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Elaz\u0131\u011f"
+    "state": "Malatya"
   },
   "(44, 10, 0)": {
     "id": 2604,
@@ -51795,7 +51786,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Azerbaijan", "Soviet Union"],
-    "state": "Kapan"
+    "state": "Ganja"
   },
   "(69, 10, 0)": {
     "id": 2629,
@@ -52120,7 +52111,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Or\u016bm\u012byeh"
+    "state": "Tabriz"
   },
   "(87, 10, 0)": {
     "id": 2647,
@@ -52133,7 +52124,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Azerbaijan", "Soviet Union"],
-    "state": "Yevlakh"
+    "state": "Baku"
   },
   "(88, 10, 0)": {
     "id": 2648,
@@ -52646,7 +52637,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Malatya"
+    "state": "Sivas"
   },
   "(112, 10, 0)": {
     "id": 2672,
@@ -52926,7 +52917,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Elaz\u0131\u011f",
+    "state": "Malatya",
     "victory_points": 1
   },
   "(124, 10, 0)": {
@@ -53378,7 +53369,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Yamagata"
+    "state": "Akita"
   },
   "(146, 10, 0)": {
     "id": 2706,
@@ -53602,7 +53593,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Or\u016bm\u012byeh"
+    "state": "Tabriz"
   },
   "(159, 10, 0)": {
     "id": 2719,
@@ -54453,7 +54444,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Tabriz"
+    "state": "Ardabil"
   },
   "(205, 10, 0)": {
     "id": 2765,
@@ -54656,8 +54647,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Malatya",
-    "victory_points": 1
+    "state": "Gaziantep"
   },
   "(211, 10, 0)": {
     "id": 2771,
@@ -55050,8 +55040,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Yamagata",
-    "victory_points": 1
+    "state": "Niigata"
   },
   "(220, 10, 0)": {
     "id": 2780,
@@ -55109,7 +55098,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Malatya"
+    "state": "Gaziantep"
   },
   "(223, 10, 0)": {
     "id": 2783,
@@ -55120,7 +55109,7 @@
     "owner": "Persia",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Persia"],
     "state": "Tabriz",
     "victory_points": 2
@@ -55837,7 +55826,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Malatya"
+    "state": "Gaziantep"
   },
   "(254, 10, 0)": {
     "id": 2814,
@@ -56586,10 +56575,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Persia"],
-    "state": "Or\u016bm\u012byeh",
-    "victory_points": 2
+    "state": "Tabriz"
   },
   "(27, 11, 0)": {
     "id": 2843,
@@ -57034,7 +57022,7 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Japanese Empire"],
     "state": "Fukushima",
     "victory_points": 1
@@ -58521,7 +58509,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Or\u016bm\u012byeh"
+    "state": "Tabriz"
   },
   "(120, 11, 0)": {
     "id": 2936,
@@ -58610,7 +58598,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Utsunomiya"
+    "state": "Fukushima"
   },
   "(124, 11, 0)": {
     "id": 2940,
@@ -58720,10 +58708,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Utsunomiya",
-    "victory_points": 1
+    "state": "Fukushima"
   },
   "(131, 11, 0)": {
     "id": 2947,
@@ -59918,7 +59905,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Toyama"
+    "state": "Yokohama"
   },
   "(187, 11, 0)": {
     "id": 3003,
@@ -60634,7 +60621,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Utsunomiya"
+    "state": "Tokyo"
   },
   "(228, 11, 0)": {
     "id": 3044,
@@ -60673,7 +60660,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kanazawa"
+    "state": "Toyama"
   },
   "(231, 11, 0)": {
     "id": 3047,
@@ -61288,8 +61275,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Yokohama",
-    "victory_points": 2
+    "state": "Yokohama"
   },
   "(3, 12, 0)": {
     "id": 3075,
@@ -61360,7 +61346,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Yokohama"
+    "state": "Yokohama",
+    "victory_points": 2
   },
   "(7, 12, 0)": {
     "id": 3079,
@@ -62418,7 +62405,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kanazawa"
+    "state": "\u014csaka"
   },
   "(63, 12, 0)": {
     "id": 3135,
@@ -62444,7 +62431,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iraq"],
-    "state": "Samarra"
+    "state": "Baghdad"
   },
   "(65, 12, 0)": {
     "id": 3137,
@@ -63722,8 +63709,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iraq"],
-    "state": "Samarra",
-    "victory_points": 1
+    "state": "Baghdad"
   },
   "(131, 12, 0)": {
     "id": 3203,
@@ -63925,8 +63911,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Qom",
-    "victory_points": 2
+    "state": "Qom"
   },
   "(141, 12, 0)": {
     "id": 3213,
@@ -64035,7 +64020,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iraq"],
-    "state": "Ab\u016b Ghurayb"
+    "state": "Rutba"
   },
   "(148, 12, 0)": {
     "id": 3220,
@@ -64353,7 +64338,7 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Iraq"],
     "state": "Baghdad",
     "victory_points": 3
@@ -64797,7 +64782,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iraq"],
-    "state": "Ab\u016b Ghurayb"
+    "state": "Rutba"
   },
   "(180, 12, 0)": {
     "id": 3252,
@@ -64880,7 +64865,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Qom"
+    "state": "Qom",
+    "victory_points": 2
   },
   "(185, 12, 0)": {
     "id": 3257,
@@ -65521,7 +65507,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iraq"],
-    "state": "Ab\u016b Ghurayb"
+    "state": "Rutba",
+    "victory_points": 1
   },
   "(215, 12, 0)": {
     "id": 3287,
@@ -65548,7 +65535,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Khorramabad"
+    "state": "Kermanshah"
   },
   "(217, 12, 0)": {
     "id": 3289,
@@ -66035,8 +66022,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Persia"],
-    "state": "Khorramabad",
-    "victory_points": 2
+    "state": "Qom"
   },
   "(242, 12, 0)": {
     "id": 3314,
@@ -66429,7 +66415,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iraq"],
-    "state": "Ab\u016b Ghurayb"
+    "state": "Rutba"
   },
   "(4, 13, 0)": {
     "id": 3332,
@@ -66475,10 +66461,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Iraq"],
-    "state": "Ab\u016b Ghurayb",
-    "victory_points": 2
+    "state": "Rutba"
   },
   "(5, 13, 0)": {
     "id": 3333,
@@ -67160,7 +67145,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iraq"],
-    "state": "Ab\u016b Ghurayb"
+    "state": "Rutba"
   },
   "(32, 13, 0)": {
     "id": 3360,
@@ -67357,7 +67342,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iraq"],
-    "state": "Basrah"
+    "state": "Baghdad"
   },
   "(43, 13, 0)": {
     "id": 3371,
@@ -68803,7 +68788,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Fukuoka"
+    "state": "Kumamoto"
   },
   "(119, 13, 0)": {
     "id": 3447,
@@ -69400,7 +69385,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iraq"],
-    "state": "Ab\u016b Ghurayb"
+    "state": "Karbala"
   },
   "(147, 13, 0)": {
     "id": 3475,
