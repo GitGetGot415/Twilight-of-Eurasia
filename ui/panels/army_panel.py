@@ -19,7 +19,6 @@ from ui.dialogs.list_select_screen import ListSelectScreen
 from ui.information import tooltip
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
-from ui.panels import dock
 from ui.panels.army_order_editor import ArmyOrderEditor
 from ui.widgets.ui_elements import process_text_input
 from ui.widgets import ui_elements
@@ -602,16 +601,6 @@ class _ArmyEditorModal(ModalScreen):
         self.draw_feedback(surface)
 
 
-def _visible(map_screen, orders_screen=None):
-    """Return whether the army bar may occupy the current map workspace."""
-    if orders_screen is not None and getattr(orders_screen, "battle_screen", None) is not None:
-        return False
-    return (not map_screen.session.selection_mode
-            and (map_screen.army_panel_visible_in_orders
-                 or not dock.is_open(map_screen))
-            and map_screen.session.player_country not in ("None", "Spectator"))
-
-
 def prepare(map_screen):
     """Cache group membership and the current branch's Unassigned card."""
     country = map_screen.session.player_country
@@ -626,9 +615,7 @@ def _refresh_presentation(map_screen):
     map_screen.invalidate_map_presentation_cache()
 
 
-def _armies(map_screen, orders_screen=None):
-    if not _visible(map_screen, orders_screen):
-        return []
+def _armies(map_screen):
     armies = [army for army in queries.get_armies(map_screen.session.player_country,
                                                  map_screen.world.nation_data, map_screen.world.map_data)
               if map_screen.unit_view_filter in queries.army_roster_domains(army, map_screen.army_unit_domains)]
@@ -640,10 +627,10 @@ def _armies(map_screen, orders_screen=None):
             else armies)
 
 
-def _layout(map_screen, show_create=False, orders_screen=None):
+def _layout(map_screen, show_create=False):
     """The bar centred along the bottom of the screen, as wide as its cards up
     to the room left clear of the map-mode box; scrolls sideways."""
-    armies = _armies(map_screen, orders_screen)
+    armies = _armies(map_screen)
     card_count = len(armies) + int(show_create)
     max_half = map_screen.map_mode_rect.left - BAR_GAP - c.SCREEN_WIDTH // 2
     room = max(CARD_WIDTH + 2 * BAR_PAD, 2 * max_half)
@@ -1024,22 +1011,22 @@ def _assignment_target_at(map_screen, position, bar, armies, orders_screen):
                  and _card_rect(bar, index, scroll_x).collidepoint(position)), None)
 
 
-def _hit_areas(map_screen, orders_screen=None):
+def _hit_areas(map_screen, orders_screen=None, *, docked=False):
     """The bar and, with an army selected, its order strip; [] while hidden."""
-    if not _visible(map_screen, orders_screen):
+    if not map_screen.can_select_map_units():
         return []
     show_create = orders_screen is not None
-    bar, armies = _layout(map_screen, show_create=show_create, orders_screen=orders_screen)
+    bar, armies = _layout(map_screen, show_create=show_create)
     if not armies and not show_create:
         return []
-    if focused_army(armies, _selected_ids(map_screen)) is None:
+    if docked or focused_army(armies, _selected_ids(map_screen)) is None:
         return [bar]
     return [bar, _strip_rect(bar)]
 
 
-def blocks_map_touch(map_screen, position, orders_screen=None):
+def blocks_map_touch(map_screen, position, orders_screen=None, *, docked=False):
     """Keep map pointer actions, such as hover, out of the army bar."""
-    return any(rect.collidepoint(position) for rect in _hit_areas(map_screen, orders_screen))
+    return any(rect.collidepoint(position) for rect in _hit_areas(map_screen, orders_screen, docked=docked))
 
 
 def active_order_editor(map_screen, orders_screen, army):
@@ -1104,7 +1091,7 @@ def _reorder_dragged_army(map_screen, bar, armies, drag):
             _refresh_presentation(map_screen)
 
 
-def handle_event(map_screen, event, orders_screen=None):
+def handle_event(map_screen, event, orders_screen=None, *, docked=False):
     """Consume army-card input before it can select a province underneath."""
     # Orders uses right-button release to issue movement.  A press on an army
     # card or the strip belongs to the panel through its matching release,
@@ -1119,27 +1106,27 @@ def handle_event(map_screen, event, orders_screen=None):
             drag["mouse_pos"] = event.pos
             if not drag["active"] and pygame.Vector2(event.pos).distance_squared_to(drag["start_pos"]) >= 5 ** 2:
                 drag["active"] = True
-            if drag["active"] and _visible(map_screen, orders_screen):
-                bar, armies = _layout(map_screen, show_create=orders_screen is not None, orders_screen=orders_screen)
+            if drag["active"] and map_screen.can_select_map_units():
+                bar, armies = _layout(map_screen, show_create=orders_screen is not None)
                 _reorder_dragged_army(map_screen, bar, armies, drag)
             return True
         if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
             map_screen._army_card_drag = None
             if drag["active"]:
                 _refresh_presentation(map_screen)
-            elif _visible(map_screen, orders_screen):
+            elif map_screen.can_select_map_units():
                 map_screen.select_army(drag["army_id"], open_orders=orders_screen is None)
             if orders_screen is not None:
                 orders_screen.refresh_ui()
             return True
-    if not _visible(map_screen, orders_screen):
+    if not map_screen.can_select_map_units():
         return False
     show_create = orders_screen is not None
-    bar, armies = _layout(map_screen, show_create=show_create, orders_screen=orders_screen)
+    bar, armies = _layout(map_screen, show_create=show_create)
     if not armies and not show_create:
         return False
-    army = focused_army(armies, _selected_ids(map_screen))
-    editor = active_order_editor(map_screen, orders_screen, army)
+    army = None if docked else focused_army(armies, _selected_ids(map_screen))
+    editor = None if docked else active_order_editor(map_screen, orders_screen, army)
     if editor and _handle_order_editor(map_screen, editor, event):
         return True
     scroll = map_screen.scroll_state("army_panel")
@@ -1314,11 +1301,11 @@ def _draw_card_status(map_screen, surface, army, rect, position, controls_enable
     return (_status(map_screen, army),) if rect.collidepoint(position) else ()
 
 
-def draw(map_screen, surface, orders_screen=None, selected_ids=None):
-    if not _visible(map_screen, orders_screen):
+def draw(map_screen, surface, orders_screen=None, selected_ids=None, *, docked=False):
+    if not map_screen.can_select_map_units():
         return
     show_create = orders_screen is not None
-    bar, armies = _layout(map_screen, show_create=show_create, orders_screen=orders_screen)
+    bar, armies = _layout(map_screen, show_create=show_create)
     if not armies and not show_create:
         return
     selected_ids = _selected_ids(map_screen, selected_ids)
@@ -1391,7 +1378,7 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
         handle_x = track.x + int((track.width - handle_w) * scroll.value / scroll.limit)
         ui_elements.draw_slider(surface, track, pygame.Rect(handle_x, track.y, handle_w, track.height))
     army = focused_army(armies, selected_ids)
-    if army is not None:
+    if army is not None and not docked:
         editor = active_order_editor(map_screen, orders_screen, army)
         buttons = _order_buttons(map_screen, bar, army)
         hover_lines = _draw_order_strip(surface, _strip_rect(bar), buttons, editor, position) or hover_lines

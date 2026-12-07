@@ -76,7 +76,6 @@ class Map(StateAccess, Screen):
     unit_view_buttons = MappingProxyType({})
     hovered_combat_bubble = None
     army_custom_symbol_state = None
-    army_panel_visible_in_orders = False
     army_order_editor = None
     _front_lines_cache = None
     _army_bar_right_click_active = False

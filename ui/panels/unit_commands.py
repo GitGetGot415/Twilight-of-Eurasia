@@ -389,6 +389,10 @@ class UnitCommandControls:
                 # including when the cursor leaves the child panel.
                 if (self.battle_screen.panel_rect.collidepoint(event_pos)
                         or dragging_battle_scrollbar):
+                    if not dragging_battle_scrollbar and (
+                            army_panel.handle_event(self.map_screen, event, orders_screen=self)
+                            or army_panel.blocks_map_touch(self.map_screen, event_pos, orders_screen=self)):
+                        continue
                     self.battle_screen.handle_events([event])
                     continue
 

@@ -1,6 +1,7 @@
 - **never generate images**
 - never add in migration for older settings / saves
 - keep everything as simple as possible
+- unless the user asks for you to do this, never edit existing UI to accommodate new UI. If they overlap, let them overlap.
 - use minimal UI text (prefferably none at all). Prefer compact labels and numbers such as `5 + 1 / 10` over spelling out counts or instructions.
 - don't use schema settings, don't use version handling, don't add in format numbers or migration codes, don't convert older saves
 - never commit anything to main without explicitly asking the user beforehand

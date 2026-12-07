@@ -99,7 +99,6 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         self._panel_right_pressed = False
         map_ref.system_menu_open = False
         map_ref.system_menu_rect = None
-        map_ref.army_panel_visible_in_orders = True
         open_battle_on_entry = self._begin_command_session(province, map_ref)
 
         # --- Auto-select logic ---
@@ -132,13 +131,11 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
     def exit_screen(self):
         if self.map_screen:
             army_panel.cancel_order_editor(self.map_screen)
-            self.map_screen.army_panel_visible_in_orders = False
         super().exit_screen()
 
     def go_to(self, state):
         if self.map_screen:
             army_panel.cancel_order_editor(self.map_screen)
-            self.map_screen.army_panel_visible_in_orders = False
         super().go_to(state)
 
     def _handle_map_hud_event(self, event):
@@ -885,13 +882,13 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
             rect.normalize()
             pygame.draw.rect(surface, (220, 210, 80), rect, 2)
 
-        army_panel.draw(self.map_screen, surface, orders_screen=self, selected_ids=self._selected_display_ids)
-
         if self.battle_screen is not None:
             self.battle_screen.draw_embedded(surface)
 
     def draw_live(self, surface):
         super().draw_live(surface)
+        if self.map_screen and self.target_province:
+            army_panel.draw(self.map_screen, surface, orders_screen=self, selected_ids=self._selected_display_ids)
         if self._row_menu_rect is not None:
             ui_elements.draw_hud_frame(surface, self._row_menu_rect)
             for button in self._row_menu_buttons:

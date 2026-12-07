@@ -767,6 +767,7 @@ class LiveMapScreen(Screen):
 
     def cancel_pointer_input(self):
         super().cancel_pointer_input()
+        self.map_screen._army_card_drag = None
         for button in top_bar_text.control_buttons(self.map_screen):
             button.is_pressed = False
 
@@ -791,12 +792,15 @@ class LiveMapScreen(Screen):
         pressed = event.type == pygame.MOUSEBUTTONUP and any(button.is_pressed for button in buttons)
         for button in buttons:
             button.handle_event(event)
+        over_controls = top_bar_text.controls_rect(self.map_screen).collidepoint(event.pos)
+        if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and over_controls:
+            self.map_screen._army_card_drag = None
         if self.map_screen.done and self.map_screen.next_state == "MUSIC_PLAYER":
             self.map_screen.done, self.map_screen.next_state = False, None
             self.go_to("MUSIC_PLAYER")
         elif self.map_screen.system_menu_open and not self.done:
             self.go_to("MAP")
-        return pressed or top_bar_text.controls_rect(self.map_screen).collidepoint(event.pos)
+        return pressed or over_controls
 
     def handle_live_events(self, events):
         super().handle_events(events)
@@ -901,15 +905,20 @@ class DockedPanelScreen(LiveMapScreen):
         self.go_to("MAP" if self.STATE == "POLITICS" else "POLITICS")
 
     def touch_map_at(self, position):
-        """The map outside the panel and HUD controls."""
+        """The map outside the panel, army bar and HUD controls."""
+        from ui.panels import army_panel
+
         if (self.panel_rect.collidepoint(position) or self.HUD_RECT.collidepoint(position)
-                or self.map_screen.map_mode_rect.collidepoint(position)):
+                or self.map_screen.map_mode_rect.collidepoint(position)
+                or army_panel.blocks_map_touch(self.map_screen, position, docked=True)):
             return None
         return self.map_screen
 
     def handle_live_events(self, events):
         # The map package imports the screens built on this one.
         from screens.game import map_input
+        from ui.panels import army_panel
+
         map_screen = self.map_screen
         for event in events:
             pos = getattr(event, "pos", None)
@@ -919,13 +928,12 @@ class DockedPanelScreen(LiveMapScreen):
                 if self.done:
                     return
                 continue
-            on_panel = pos is not None and self.panel_rect.collidepoint(pos)
-            on_ui = pos is None or self.touch_map_at(pos) is not map_screen
 
-            # A menu button that changes the map's state opens that panel or
-            # screen from here instead.
-            for button in self.hud_buttons():
-                button.handle_event(event)
+            handled_army_input = army_panel.handle_event(map_screen, event, docked=True)
+            if not handled_army_input:
+                for button in self.hud_buttons():
+                    button.handle_event(event)
+            # An army card or HUD button can request a different screen through the map.
             if map_screen.done:
                 target = map_screen.next_state
                 map_screen.done, map_screen.next_state = False, None
@@ -938,13 +946,17 @@ class DockedPanelScreen(LiveMapScreen):
                     self.go_to("MAP")
                     return
 
+            if handled_army_input:
+                continue
             if event.type == pygame.MOUSEMOTION:
                 map_input.update_hover(map_screen, event.pos, workspace=self)
 
             # Off the panel the map pans and zooms.
             if event.type in (pygame.MOUSEWHEEL, pygame.MOUSEMOTION, pygame.KEYDOWN):
+                on_ui = pos is None or self.touch_map_at(pos) is not map_screen
                 if event.type != pygame.MOUSEWHEEL or not on_ui:
                     map_screen.camera.handle_input(event, map_screen, on_ui)
+            on_panel = pos is not None and self.panel_rect.collidepoint(pos)
             if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEWHEEL) and not on_panel:
                 continue
             for el in self.elements:
@@ -976,6 +988,7 @@ class DockedPanelScreen(LiveMapScreen):
 
     def draw_live(self, surface):
         from screens.game import map_buttons
+        from ui.panels import army_panel
 
         self.draw_background(surface)
         old_clip = surface.get_clip()
@@ -983,6 +996,7 @@ class DockedPanelScreen(LiveMapScreen):
         self.additional_draw(surface)
         self.draw_elements(surface)
         surface.set_clip(old_clip)
+        army_panel.draw(self.map_screen, surface, docked=True)
         self.draw_feedback(surface)
         map_buttons.draw_hud_button_tooltip(self.map_screen, surface, self.hud_buttons())
         resource_hud.draw_tooltip(self.map_screen, surface)
