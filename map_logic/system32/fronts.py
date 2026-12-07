@@ -8,7 +8,7 @@ stands across the border, and each walks to the province it is given. A
 division already on the front, or on its way there, keeps its place while that
 province still wants it, so the line does not reshuffle every day.
 
-An army with an offensive ("offensive": target provinces) attacks too, while
+An army with an active offensive ("offensive": target provinces) attacks too, while
 its country is at war with the front's country: every division standing on the
 front with enough organization attacks the neighbouring enemy province closest
 to the targets by distance over land. The battles, and the march in
@@ -348,17 +348,32 @@ def _distances_from(world_state, targets):
     return distances
 
 
-def _attack(context, world_state, country, enemy, army, front, standing):
-    """Send the divisions standing on the front at the enemy province closest
-    to the offensive's targets; ends the offensive once they are all taken."""
-    targets = [province_id for province_id in army.get("offensive", [])
-               if world_state.id_to_province[province_id].get("owner") == enemy]
-    if not targets:
-        army["offensive"] = []
+def _offensive_targets(world_state, army):
+    enemy = army["front"]
+    return [pid for pid in army.get("offensive", ())
+            if world_state.id_to_province.get(pid, {}).get("owner") == enemy]
+
+
+def can_start_offensive(world_state, country, army):
+    """An offensive needs a live front, an enemy at war, and enemy-held targets."""
+    enemy = army.get("front")
+    return bool(enemy and army.get("front_edges")
+                and queries.are_at_war(country, enemy, world_state.nation_data)
+                and _offensive_targets(world_state, army)
+                and army_front(world_state, country, army))
+
+
+def start_offensive(context, country, army):
+    if not can_start_offensive(world_for(context), country, army):
         return False
+    army["offensive_active"] = True
+    order_army(context, country, army)
+    return True
+
+
+def _attack(context, world_state, army, front, standing, targets):
+    """Send the divisions standing on the front toward the offensive targets."""
     nation_data = world_state.nation_data
-    if not queries.are_at_war(country, enemy, nation_data):
-        return False
     distances = _distances_from(world_state, targets)
     for unit, province in standing:
         if queries.unit_org(unit) < ATTACK_MIN_ORG:
@@ -370,8 +385,7 @@ def _attack(context, world_state, country, enemy, army, front, standing):
             best = min(across, key=lambda enemy_id: (
                 queries.move_step_distance(world_state, province, world_state.id_to_province[enemy_id])
                 + distances.get(enemy_id, math.inf), enemy_id))
-            unit["order"] = {"type": "MOVE", "path": [best], "source": "army"}
-    return True
+            unit["order"] = {"type": "MOVE", "path": [best], "source": "army", "offensive_army": army["id"]}
 
 
 def order_army(context, country, army, index=None):
@@ -383,6 +397,14 @@ def order_army(context, country, army, index=None):
     if index is None:
         index = Index(world_state)
     front = army_front(world_state, country, army)
+    targets = []
+    if army.get("offensive_active"):
+        targets = _offensive_targets(world_state, army)
+        if not targets:
+            army["offensive"] = []
+        if not targets or not front or not queries.are_at_war(country, enemy, world_state.nation_data):
+            queries.pause_army_offensive(country, army, world_state.map_data)
+            targets = []
     if not front:
         return
     divisions = _divisions(context, index, country, army)
@@ -395,8 +417,8 @@ def order_army(context, country, army, index=None):
     for unit, _province in standing:
         if _route(unit):
             unit["order"] = {"type": "MOVE", "path": []}
-    if army.get("offensive"):
-        _attack(context, world_state, country, enemy, army, front, standing)
+    if targets:
+        _attack(context, world_state, army, front, standing, targets)
 
 
 def order_all_armies(context):

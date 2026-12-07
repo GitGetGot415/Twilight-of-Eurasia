@@ -12,6 +12,7 @@ import data.constants as c
 from data import queries
 from data.platform import downloads_dir
 from map_logic.actions import unit_actions
+from map_logic.system32 import fronts
 from ui.background_styles import ARMY_EDITOR_STYLES, ARMY_BUTTON_STYLES
 from ui.dialogs import pickers, show_error
 from ui.dialogs.list_select_screen import ListSelectScreen
@@ -33,6 +34,7 @@ BAR_GAP = 8
 BAR_PAD = 4
 CARD_WIDTH = 86
 CARD_HEIGHT = 104
+CARD_STATUS_HEIGHT = 22
 CARD_GAP = 5
 CARD_FOOTER_HEIGHT = 22
 CARD_BUTTON_SIZE = 22
@@ -646,7 +648,7 @@ def _layout(map_screen, show_create=False, orders_screen=None):
     max_half = map_screen.map_mode_rect.left - BAR_GAP - c.SCREEN_WIDTH // 2
     room = max(CARD_WIDTH + 2 * BAR_PAD, 2 * max_half)
     content_width = card_count * (CARD_WIDTH + CARD_GAP) - CARD_GAP
-    height = CARD_HEIGHT + 2 * BAR_PAD
+    height = CARD_HEIGHT + CARD_STATUS_HEIGHT + 2 * BAR_PAD
     bottom = c.SCREEN_HEIGHT - BAR_GAP
     width = min(room, max(CARD_WIDTH, content_width) + 2 * BAR_PAD)
     bar = pygame.Rect((c.SCREEN_WIDTH - width) // 2, bottom - height, width, height)
@@ -658,7 +660,17 @@ def _layout(map_screen, show_create=False, orders_screen=None):
 
 def _card_rect(bar, index, scroll_x=0):
     return pygame.Rect(bar.x + BAR_PAD + index * (CARD_WIDTH + CARD_GAP) + scroll_x,
-                       bar.y + BAR_PAD, CARD_WIDTH, CARD_HEIGHT)
+                       bar.y + BAR_PAD + CARD_STATUS_HEIGHT, CARD_WIDTH, CARD_HEIGHT)
+
+
+def _card_status_rect(card):
+    return pygame.Rect(card.x, card.top - CARD_STATUS_HEIGHT, card.width, CARD_STATUS_HEIGHT)
+
+
+def _offensive_buttons(status):
+    stop = pygame.Rect(status.right - 47, status.top + 1, 21, status.height - 3)
+    start = stop.move(23, 0)
+    return stop, start
 
 
 def _create_rect(bar, armies, scroll_x):
@@ -730,8 +742,10 @@ def _status(map_screen, army):
     front = army.get("front")
     if front:
         name = nation_data.get(front, {}).get("name", front)
-        if army.get("offensive"):
+        if army.get("offensive_active"):
             return f"Attacking {name}"
+        if army.get("offensive"):
+            return f"Offensive paused · {name}"
         return f"Front: {name}"
     if army.get("defense_area"):
         return f"Area: {len(army['defense_area'])} tiles"
@@ -974,6 +988,32 @@ def _orders_can_use_selection(map_screen, orders_screen):
             and bool(map_screen.selected_map_unit_ids()))
 
 
+def _can_use_offensive_controls(map_screen, orders_screen):
+    return (map_screen.can_select_map_units() and not map_screen.session.world_busy
+            and not map_screen.session.is_saving
+            and not getattr(orders_screen, "read_only", False))
+
+
+def _handle_card_status(map_screen, orders_screen, army, rect, position):
+    if not army.get("front") or not _can_use_offensive_controls(map_screen, orders_screen):
+        return
+    stop, start = _offensive_buttons(rect)
+    country = map_screen.session.player_country
+    active = army.get("offensive_active", False)
+    if stop.collidepoint(position) and active:
+        queries.pause_army_offensive(country, army, map_screen.world.map_data)
+    elif start.collidepoint(position) and not active:
+        if (queries.army_roster_domains(army, map_screen.army_unit_domains) != {"LAND"}
+                or not fronts.start_offensive(map_screen, country, army)):
+            return
+        cancel_order_editor(map_screen)
+    else:
+        return
+    _refresh_presentation(map_screen)
+    if orders_screen is not None:
+        orders_screen.refresh_ui()
+
+
 def _assignment_target_at(map_screen, position, bar, armies, orders_screen):
     if (orders_screen is None or not bar.collidepoint(position)
             or not _orders_can_use_selection(map_screen, orders_screen)):
@@ -1138,6 +1178,11 @@ def handle_event(map_screen, event, orders_screen=None):
             return True
     for index, army in enumerate(armies):
         rect = _card_rect(bar, index, scroll.value)
+        if army["id"] != c.UNASSIGNED_ARMY_ID:
+            status = _card_status_rect(rect)
+            if status.clip(bar.inflate(-2, -2)).collidepoint(event.pos):
+                _handle_card_status(map_screen, orders_screen, army, status, event.pos)
+                return True
         if rect.colliderect(bar) and rect.collidepoint(event.pos):
             cancel_order_editor(map_screen)
             if army["id"] != c.UNASSIGNED_ARMY_ID:
@@ -1232,6 +1277,43 @@ def _draw_order_strip(surface, rect, buttons, editor, position):
     return hovered
 
 
+def _draw_card_status(map_screen, surface, army, rect, position, controls_enabled):
+    ui_elements.draw_hud_frame(surface, rect)
+    x, y = rect.x + 13, rect.centery
+    if army.get("front"):
+        color = (150, 185, 217) if army.get("front_edges") else (207, 140, 76)
+        pygame.draw.lines(surface, color, False, ((x - 7, y + 3), (x - 3, y - 3), (x + 2, y + 3),
+                                                 (x + 7, y - 3)), 2)
+        stop, start = _offensive_buttons(rect)
+        active = army.get("offensive_active", False)
+        can_start = (controls_enabled and not active
+                     and queries.army_roster_domains(army, map_screen.army_unit_domains) == {"LAND"}
+                     and fronts.can_start_offensive(map_screen.world, map_screen.session.player_country, army))
+        can_stop = controls_enabled and active
+        ui_elements.draw_hud_button(surface, stop, danger=True, disabled=not can_stop,
+                                    hovered=bool(can_stop and stop.collidepoint(position)))
+        ui_elements.draw_hud_button(surface, start, selected=active, disabled=not (can_start or active),
+                                    hovered=bool(can_start and start.collidepoint(position)))
+        square = pygame.Rect(0, 0, 8, 8)
+        square.center = stop.center
+        pygame.draw.rect(surface, (220, 94, 88) if can_stop else (126, 73, 75), square)
+        sx, sy = start.center
+        color = (144, 247, 140) if active else (111, 192, 109) if can_start else (78, 112, 81)
+        pygame.draw.polygon(surface, color, ((sx - 5, sy - 4), (sx, sy - 4), (sx, sy - 7),
+                                             (sx + 7, sy), (sx, sy + 7), (sx, sy + 4), (sx - 5, sy + 4)))
+        if stop.collidepoint(position):
+            return ("Pause offensive",)
+        if start.collidepoint(position):
+            if active:
+                return ("Offensive active",)
+            return ("Paint an offensive first" if not army.get("offensive") else
+                    "Start offensive" if can_start else "Offensive unavailable",)
+    elif army.get("defense_area"):
+        pygame.draw.polygon(surface, (160, 186, 216), ((x - 5, y - 6), (x + 5, y - 6), (x + 5, y + 1),
+                                                     (x, y + 6), (x - 5, y + 1)), 2)
+    return (_status(map_screen, army),) if rect.collidepoint(position) else ()
+
+
 def draw(map_screen, surface, orders_screen=None, selected_ids=None):
     if not _visible(map_screen, orders_screen):
         return
@@ -1250,6 +1332,7 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
     drag = getattr(map_screen, "_army_card_drag", None)
     active_drag = drag if drag and drag["active"] else None
     dragged_card = None
+    controls_enabled = _can_use_offensive_controls(map_screen, orders_screen)
     generals = queries.get_generals(map_screen.session.player_country, map_screen.world.nation_data)
     general_portraits = queries.get_general_portraits(map_screen.session.player_country, map_screen.world.nation_data)
     for index, army in enumerate(armies):
@@ -1278,6 +1361,12 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
                         hover_lines = ("Change general" if general_name else "Assign general",)
                     else:
                         hover_lines += (general_name or "No general assigned", _status(map_screen, army))
+        if army["id"] != c.UNASSIGNED_ARMY_ID:
+            status = _card_status_rect(rect)
+            if status.colliderect(card_area):
+                status_hover = _draw_card_status(map_screen, surface, army, status, position, controls_enabled)
+                if not active_drag and card_area.collidepoint(position) and status_hover:
+                    hover_lines = status_hover
     if show_create:
         create_rect = _create_rect(bar, armies, scroll.value)
         if create_rect.colliderect(bar):
@@ -1313,6 +1402,7 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None):
             active_drag["mouse_pos"][1] - active_drag["offset_y"],
             CARD_WIDTH, CARD_HEIGHT)
         _draw_card(surface, army_item, drag_rect, selected, general_name, unit_count, general_portrait)
+        _draw_card_status(map_screen, surface, army_item, _card_status_rect(drag_rect), position, False)
     if hover_lines and not active_drag and not getattr(map_screen, "unit_selection_drag", None):
         font = fonts.get("tiny")
         tooltip.draw_text_tooltip(surface, [

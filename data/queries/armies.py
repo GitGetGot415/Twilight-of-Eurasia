@@ -248,6 +248,8 @@ def normalize_armies(nation_data, map_data):
             }
             if isinstance(raw.get("front_edges"), list):
                 army["front_edges"] = _normalize_front_edges(raw["front_edges"], valid_ids) if front else []
+            if raw.get("offensive_active") is True and army["offensive"]:
+                army["offensive_active"] = True
             general_id = raw.get("general_id")
             if (isinstance(general_id, str) and isinstance(generals.get(general_id), str)
                     and general_id not in assigned_generals):
@@ -514,6 +516,20 @@ def assign_army_general(country_id, army_id, general_id, nation_data, map_data):
     return army
 
 
+def pause_army_offensive(country_id, army, map_data):
+    """Keep the plan and cancel only movement issued to execute this offensive."""
+    if not army.pop("offensive_active", False):
+        return
+    for province in map_data.values():
+        for unit in province.get("units", ()):
+            order = unit.get("order")
+            if (unit.get("owner") == country_id and isinstance(order, dict)
+                    and order.get("offensive_army") == army["id"]):
+                unit.pop("order", None)
+                unit.pop("move_target", None)
+                unit.pop("move_progress", None)
+
+
 def set_army_defense_area(country_id, army_id, province_ids, nation_data, map_data):
     """Save one army's selected target tiles and return its canonical record.
 
@@ -525,6 +541,7 @@ def set_army_defense_area(country_id, army_id, province_ids, nation_data, map_da
         return None
     army["defense_area"] = normalize_army_defense_area(province_ids, map_province_ids(map_data))
     if army["defense_area"]:
+        pause_army_offensive(country_id, army, map_data)
         army["front"], army["offensive"] = None, []
         army.pop("front_edges", None)
     return army
@@ -539,6 +556,7 @@ def set_army_front(country_id, army_id, enemy, nation_data, map_data, *, edges):
         edges = _normalize_front_edges(edges or (), map_province_ids(map_data))
         if not edges:
             return None
+    pause_army_offensive(country_id, army, map_data)
     if enemy is None or enemy != army.get("front"):
         army["offensive"] = []
     army["front"] = enemy
@@ -551,10 +569,11 @@ def set_army_front(country_id, army_id, enemy, nation_data, map_data, *, edges):
 
 
 def set_army_offensive(country_id, army_id, province_ids, nation_data, map_data):
-    """Set the provinces an army with a front attacks toward; an empty list halts it."""
+    """Save an army's offensive targets as a paused plan."""
     army = _editable_army(country_id, army_id, nation_data, map_data)
     if army is None or not army.get("front"):
         return None
+    pause_army_offensive(country_id, army, map_data)
     army["offensive"] = normalize_army_defense_area(province_ids, map_province_ids(map_data))
     return army
 
