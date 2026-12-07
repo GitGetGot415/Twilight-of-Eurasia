@@ -2684,30 +2684,6 @@
       "color": [0, 128, 0],
       "military_attaches": []
     },
-    "Northern Cyprus": {
-      "name": "Northern Cyprus",
-      "is_playable": true,
-      "adjective": "Northern Cyprus",
-      "leader_name": "",
-      "leader_title": "",
-      "manpower": 0,
-      "at_war_with": [],
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "color": [247, 113, 127],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": []
-    },
     "Norway": {
       "name": "Norway",
       "research": {
@@ -2779,30 +2755,6 @@
       "armies": [],
       "color": [0, 128, 0],
       "quality_position": 0,
-      "military_attaches": []
-    },
-    "Palau": {
-      "name": "Palau",
-      "is_playable": true,
-      "adjective": "Palau",
-      "leader_name": "",
-      "leader_title": "",
-      "manpower": 0,
-      "at_war_with": [],
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "color": [54, 165, 209],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
       "military_attaches": []
     },
     "Palestine": {
@@ -2998,30 +2950,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [200, 0, 200],
-      "military_attaches": []
-    },
-    "Puntland": {
-      "name": "Puntland",
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "manpower": 0,
-      "is_playable": true,
-      "adjective": "Puntlanders",
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "color": [210, 162, 69],
       "military_attaches": []
     },
     "Qatar": {
@@ -5014,30 +4942,6 @@
       },
       "military_attaches": []
     },
-    "Arctic Federation": {
-      "name": "Arctic Federation",
-      "adjective": "Arctic",
-      "color": [113, 163, 193],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": []
-    },
     "California Republic": {
       "name": "California Republic",
       "adjective": "Californian",
@@ -5066,103 +4970,6 @@
       "name": "Pacific Islands Federation",
       "adjective": "Pacific Islander",
       "color": [161, 148, 80],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": []
-    },
-    "Far Eastern Command": {
-      "name": "Far Eastern Command",
-      "adjective": "Far Eastern",
-      "color": [153, 109, 52],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "",
-      "leader_title": "Military Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "quality_position": 2,
-      "military_attaches": []
-    },
-    "French Continuity Council": {
-      "name": "French Continuity Council",
-      "adjective": "French",
-      "color": [133, 79, 154],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": []
-    },
-    "Italian Security Directorate": {
-      "name": "Italian Security Directorate",
-      "adjective": "Italian",
-      "color": [147, 107, 75],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": []
-    },
-    "Polish Security Directorate": {
-      "name": "Polish Security Directorate",
-      "adjective": "Polish",
-      "color": [145, 62, 89],
       "is_playable": true,
       "manpower": 0,
       "leader_name": "",

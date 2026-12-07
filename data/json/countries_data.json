@@ -4006,78 +4006,6 @@
         "flag_data": "",
         "portrait_data": ""
     },
-    "Northern Cyprus": {
-        "name": "Northern Cyprus",
-        "color": [
-            247,
-            113,
-            127
-        ],
-        "research": {
-            "infantry_type": 1,
-            "armored_car": 0,
-            "light_tank": 0,
-            "main_battle_tank": 0,
-            "destroyer": 0,
-            "submarine": 0
-        },
-        "manpower": 0,
-        "is_playable": true,
-        "at_war_with": [],
-        "adjective": "Turkish Cypriot",
-        "leader_name": "",
-        "leader_title": "",
-        "flag_data": "",
-        "portrait_data": ""
-    },
-    "Palau": {
-        "name": "Palau",
-        "color": [
-            54,
-            165,
-            209
-        ],
-        "research": {
-            "infantry_type": 1,
-            "armored_car": 0,
-            "light_tank": 0,
-            "main_battle_tank": 0,
-            "destroyer": 0,
-            "submarine": 0
-        },
-        "manpower": 0,
-        "is_playable": true,
-        "at_war_with": [],
-        "adjective": "Palauan",
-        "leader_name": "",
-        "leader_title": "",
-        "flag_data": "",
-        "portrait_data": ""
-    },
-    "Puntland": {
-        "name": "Puntland",
-        "color": [
-            210,
-            162,
-            69
-        ],
-        "research": {
-            "infantry_type": 1,
-            "armored_car": 0,
-            "light_tank": 0,
-            "main_battle_tank": 0,
-            "destroyer": 0,
-            "submarine": 0
-        },
-        "manpower": 0,
-        "is_playable": true,
-        "at_war_with": [],
-        "adjective": "Puntlander",
-        "leader_name": "",
-        "leader_title": "",
-        "flag_data": "",
-        "portrait_data": ""
-    },
     "Samoa": {
         "name": "Samoa",
         "color": [
@@ -4390,30 +4318,6 @@
         "flag_data": "",
         "portrait_data": ""
     },
-    "Arctic Federation": {
-        "name": "Arctic Federation",
-        "color": [
-            113,
-            163,
-            193
-        ],
-        "research": {
-            "infantry_type": 1,
-            "armored_car": 1,
-            "light_tank": 1,
-            "main_battle_tank": 1,
-            "destroyer": 1,
-            "submarine": 1
-        },
-        "manpower": 0,
-        "is_playable": true,
-        "at_war_with": [],
-        "leader_name": "",
-        "leader_title": "",
-        "flag_data": "",
-        "portrait_data": "",
-        "adjective": "Arctic"
-    },
     "California Republic": {
         "name": "California Republic",
         "color": [
@@ -4510,30 +4414,6 @@
         "portrait_data": "",
         "adjective": "Virginian"
     },
-    "Far Eastern Command": {
-        "name": "Far Eastern Command",
-        "color": [
-            153,
-            109,
-            52
-        ],
-        "research": {
-            "infantry_type": 1,
-            "armored_car": 1,
-            "light_tank": 1,
-            "main_battle_tank": 1,
-            "destroyer": 1,
-            "submarine": 1
-        },
-        "manpower": 0,
-        "is_playable": true,
-        "at_war_with": [],
-        "leader_name": "",
-        "leader_title": "Military Governor",
-        "flag_data": "",
-        "portrait_data": "",
-        "adjective": "Far Eastern"
-    },
     "Florida Republic": {
         "name": "Florida Republic",
         "color": [
@@ -4557,30 +4437,6 @@
         "flag_data": "",
         "portrait_data": "",
         "adjective": "Floridian"
-    },
-    "French Continuity Council": {
-        "name": "French Continuity Council",
-        "color": [
-            133,
-            79,
-            154
-        ],
-        "research": {
-            "infantry_type": 1,
-            "armored_car": 1,
-            "light_tank": 1,
-            "main_battle_tank": 1,
-            "destroyer": 1,
-            "submarine": 1
-        },
-        "manpower": 0,
-        "is_playable": true,
-        "at_war_with": [],
-        "leader_name": "",
-        "leader_title": "",
-        "flag_data": "",
-        "portrait_data": "",
-        "adjective": "French"
     },
     "Georgia Republic": {
         "name": "Georgia Republic",
@@ -4701,30 +4557,6 @@
         "flag_data": "",
         "portrait_data": "",
         "adjective": "Iron Confederacy"
-    },
-    "Italian Security Directorate": {
-        "name": "Italian Security Directorate",
-        "color": [
-            147,
-            107,
-            75
-        ],
-        "research": {
-            "infantry_type": 1,
-            "armored_car": 1,
-            "light_tank": 1,
-            "main_battle_tank": 1,
-            "destroyer": 1,
-            "submarine": 1
-        },
-        "manpower": 0,
-        "is_playable": true,
-        "at_war_with": [],
-        "leader_name": "",
-        "leader_title": "",
-        "flag_data": "",
-        "portrait_data": "",
-        "adjective": "Italian"
     },
     "Laurentian Republic": {
         "name": "Laurentian Republic",
@@ -5013,30 +4845,6 @@
         "flag_data": "",
         "portrait_data": "",
         "adjective": "Persian"
-    },
-    "Polish Security Directorate": {
-        "name": "Polish Security Directorate",
-        "color": [
-            145,
-            62,
-            89
-        ],
-        "research": {
-            "infantry_type": 1,
-            "armored_car": 1,
-            "light_tank": 1,
-            "main_battle_tank": 1,
-            "destroyer": 1,
-            "submarine": 1
-        },
-        "manpower": 0,
-        "is_playable": true,
-        "at_war_with": [],
-        "leader_name": "",
-        "leader_title": "",
-        "flag_data": "",
-        "portrait_data": "",
-        "adjective": "Polish"
     },
     "Purepecha Republic": {
         "name": "Purépecha Republic",
