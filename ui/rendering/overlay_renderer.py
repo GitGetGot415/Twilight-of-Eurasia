@@ -3,7 +3,7 @@ import math
 import numpy as np
 import data.constants as c
 from data import queries
-from ui.rendering import map_utils, symbol_loader
+from ui.rendering import map_utils, movement_arrows, symbol_loader
 from ui.rendering.font_manager import fonts
 # The battle forecast is shared with the rule-based AI, so it lives in system32.
 from map_logic.system32 import combat_forecast
@@ -528,7 +528,7 @@ def status_icon(map_screen, name):
     return map_utils.apply_tilt(icon, map_screen.camera.tilt_factor, APPLY_TILT_TO_STATUS_ICONS)
 
 
-def draw_overlay_content(map_screen, surface, draw_combat=True):
+def draw_overlay_content(map_screen, surface, draw_combat=True, *, draw_routes=False, selected_routes=()):
     """Orchestrates what icons/symbols to draw over the map."""
     construction_overlay = getattr(map_screen, "construction_overlay", None)
     if map_screen.session.selection_mode or construction_overlay == "FACTORIES":
@@ -544,9 +544,15 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
     _space_compact_groups(desired_groups)
     compact_groups, transition_units, compact_unit_object_ids = army_group_presentation(
         map_screen, desired_groups)
-    # This is transient render state, consumed by map_renderer when it draws
-    # movement arrows later in the same frame; it is never part of a save.
-    map_screen.compact_army_unit_object_ids = compact_unit_object_ids
+    if draw_routes:
+        selected_ids = {id(unit) for unit, _ in selected_routes}
+        for unit, province in unit_index.order_records:
+            if id(unit) in compact_unit_object_ids or id(unit) in selected_ids:
+                continue
+            movement_arrows.draw(surface, map_screen, unit, province,
+                                 force_visible=unit.get("owner") == map_screen.session.player_country)
+        for unit, province in selected_routes:
+            movement_arrows.draw(surface, map_screen, unit, province, force_visible=True)
 
     # Include training queues without deployed units. Cull inactive and
     # off-screen provinces before checking fog and drawing their icons.
@@ -632,9 +638,7 @@ def draw_overlay_content(map_screen, surface, draw_combat=True):
     draw_army_group_transition_units(map_screen, surface, transition_units)
     draw_compact_army_groups(map_screen, surface, compact_groups)
 
-    # Map rendering passes draw_combat=False and paints these after movement
-    # arrows. Direct callers retain the old self-contained
-    # behavior by leaving draw_combat at its default.
+    # The map can paint bubbles separately above the unit markers.
     if draw_combat:
         draw_combat_bubbles(map_screen, surface, combat_records)
     return combat_records

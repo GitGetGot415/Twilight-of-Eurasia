@@ -3,7 +3,7 @@ from math import ceil, floor
 
 import pygame
 from ui.rendering import (
-    cities, country_names, factory_map, front_lines, movement_arrows, overlay_renderer, province_borders, province_select,
+    cities, country_names, factory_map, front_lines, overlay_renderer, province_borders, province_select,
 )
 from ui.panels import dock, sidebar_info, loading_bar
 from data import queries
@@ -226,8 +226,6 @@ def draw_map_screen(map_screen, surface, *, selected_routes=()):
         cities.draw_cities(map_screen, surface)
 
     # --- LAYER 3: OVERLAYS (Units & Movement Arrows) ---
-    # Keep the bubble records while the arrows are painted.  The bubbles are
-    # blitted after this loop so an arrow ending at a fight cannot cover it.
     # Unit-icon drawing publishes hitboxes for map-level selection.  Rebuild
     # them every frame so zoom, tilt, fog, and stacked owner order stay exact.
     map_screen.unit_stack_hitboxes = []
@@ -242,20 +240,7 @@ def draw_map_screen(map_screen, surface, *, selected_routes=()):
     if show_units:
         front_lines.draw(map_screen, surface, editor=order_editor)
     combat_records = overlay_renderer.draw_overlay_content(
-        map_screen, surface, draw_combat=False)
-    
-    if show_units:
-        # The overlay rebuilds this transient set every frame.
-        compacted_units = map_screen.compact_army_unit_object_ids
-        unit_index = overlay_renderer._unit_render_index(map_screen)
-        selected_ids = {id(unit) for unit, _ in selected_routes}
-        for unit, province in unit_index.order_records:
-            if id(unit) in compacted_units or id(unit) in selected_ids:
-                continue
-            movement_arrows.draw(surface, map_screen, unit, province,
-                                 force_visible=unit.get("owner") == map_screen.session.player_country)
-        for unit, province in selected_routes:
-            movement_arrows.draw(surface, map_screen, unit, province, force_visible=True)
+        map_screen, surface, draw_combat=False, draw_routes=show_units, selected_routes=selected_routes)
 
     if show_units:
         overlay_renderer.draw_combat_bubbles(map_screen, surface, combat_records)

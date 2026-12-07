@@ -137,22 +137,74 @@ def _visible_runs(legs, visible):
     return runs
 
 
-def _stroke(surface, points, color, width):
-    pygame.draw.lines(surface, color, False, points, width)
-    radius = width // 2
-    for point in points[1:-1]:
-        pygame.draw.circle(surface, color, point, radius)
+def _normal(a, b):
+    tangent = (b - a).normalize()
+    return pygame.Vector2(-tangent.y, tangent.x)
 
 
-def _arrowhead(surface, end, direction, width, color):
-    normal = pygame.Vector2(-direction.y, direction.x)
-    base = end - direction * (width * 2.3)
-    wing = normal * (width * 1.15)
-    pygame.draw.polygon(surface, OUTLINE_COLOR, (end, base + wing, base - wing))
-    inner_base = base + direction * max(1, width * 0.2)
-    inner_wing = wing * 0.60
-    pygame.draw.polygon(surface, color, (end - direction * max(2, width * 0.38),
-                                          inner_base + inner_wing, inner_base - inner_wing))
+def _trim_for_head(points, width):
+    """End the shaft at the head's base, measured along the curve."""
+    lengths = [a.distance_to(b) for a, b in zip(points, points[1:])]
+    remaining = min(width * 2.3, sum(lengths) * 0.7)
+    tip = points[-1]
+    for i in range(len(lengths) - 1, -1, -1):
+        if remaining <= lengths[i]:
+            base = points[i + 1].lerp(points[i], remaining / lengths[i])
+            shaft = points[:i + 1]
+            if shaft[-1].distance_squared_to(base) <= 1e-8:
+                shaft.pop()
+            if shaft and (base - shaft[-1]).dot(tip - base) > 0:
+                break
+            # On a tight reversal, keep the head on its final approach.
+            shaft = points[:-1]
+            base = tip.lerp(shaft[-1], 0.7)
+            break
+        remaining -= lengths[i]
+    wing = _normal(shaft[-1], base) * (width * 1.15)
+    return shaft + [base], (tip, base + wing, base - wing)
+
+
+def _draw_shape(surface, points, color, width, has_head):
+    """Paint the shaft and head into one silhouette before outlining it."""
+    route = [points[0]]
+    for point in points[1:]:
+        if point.distance_squared_to(route[-1]) > 1e-8:
+            route.append(point)
+    if len(route) < 2:
+        return
+
+    shaft, head = _trim_for_head(route, width) if has_head else (route, ())
+    border = max(1, round(width / 8))
+    padding = math.ceil(width * 1.15) + border + 2
+    left = math.floor(min(p.x for p in route)) - padding
+    top = math.floor(min(p.y for p in route)) - padding
+    right = math.ceil(max(p.x for p in route)) + padding
+    bottom = math.ceil(max(p.y for p in route)) + padding
+    bounds = pygame.Rect(left, top, right - left, bottom - top)
+    bounds = bounds.clip(surface.get_clip().inflate(border * 2, border * 2))
+    if not bounds:
+        return
+
+    fill = pygame.Surface(bounds.size, pygame.SRCALPHA)
+    offset = pygame.Vector2(bounds.topleft)
+    shaft = [p - offset for p in shaft]
+    half_width = width / 2
+    for a, b in zip(shaft, shaft[1:]):
+        side = _normal(a, b) * half_width
+        pygame.draw.polygon(fill, color, (a + side, b + side, b - side, a - side))
+    for point in shaft[1:-1]:
+        pygame.draw.circle(fill, color, point, half_width)
+    if head:
+        pygame.draw.polygon(fill, color, [p - offset for p in head])
+
+    silhouette = pygame.mask.from_surface(fill)
+    outline = silhouette.copy()
+    for y in range(-border, border + 1):
+        for x in range(-border, border + 1):
+            if 0 < x * x + y * y <= border * border:
+                outline.draw(silhouette, (x, y))
+    surface.blit(outline.to_surface(setcolor=OUTLINE_COLOR, unsetcolor=(0, 0, 0, 0)), bounds)
+    surface.blit(fill, bounds)
 
 
 def draw(surface, map_screen, unit, origin, *, force_visible=False):
@@ -206,13 +258,8 @@ def draw(surface, map_screen, unit, origin, *, force_visible=False):
         for copy in copies:
             shift = pygame.Vector2(copy * span, 0)
             points = [p + shift for p in screen_points]
-            _stroke(surface, points, OUTLINE_COLOR, width + 2)
-            _stroke(surface, points, color, width)
-            if run_index == len(runs) - 1 and visible(len(legs) - 1):
-                end = points[-1]
-                direction = next((end - p for p in reversed(points[:-1]) if p.distance_squared_to(end) > 0), None)
-                if direction is not None:
-                    _arrowhead(surface, end, direction.normalize(), width, color)
+            has_head = run_index == len(runs) - 1 and visible(len(legs) - 1)
+            _draw_shape(surface, points, color, width, has_head)
             if run_index == 0 and point is not None:
                 pos = pygame.Vector2(queries.world_to_screen(point, map_screen)) + shift
                 radius = max(2, width // 2)

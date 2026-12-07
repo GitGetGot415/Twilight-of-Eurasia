@@ -71,7 +71,6 @@ class Map(StateAccess, Screen):
     _ignore_right_until_release = False
     partial_visible_provinces = None
     extreme_hidden_provinces = frozenset()
-    compact_army_unit_object_ids = frozenset()
     country_action_buttons = ()
     ai_response_images = MappingProxyType({})
     unit_view_buttons = MappingProxyType({})
