@@ -238,7 +238,7 @@ def catalog(library):
         slot = VEHICLE_SLOTS.get(family)
         if slot is None or family == IFV_FAMILY:
             requirements[RIFLES] = (rifle, RIFLES_PER_DIVISION)
-        if family == MOTORIZED_INFANTRY_FAMILY:
+        if family == MOTORIZED_INFANTRY_FAMILY or meta.get("production_group") == TANKS:
             requirements[TRUCKS] = (TRUCKS, TRUCKS_PER_DIVISION)
         if slot:
             model = f"{slot}|{name}"
