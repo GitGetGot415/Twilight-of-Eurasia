@@ -4,6 +4,7 @@ import pygame
 import data.constants as c
 from ui.navigation.screen import DockedPanelScreen
 from ui.bars import ui_bars
+from ui.panels import dock
 from screens.game.industry_panel import CountryIndustryPanel
 from ui.background_styles import PRODUCTION_PANEL_STYLES
 from ui.widgets import ui_elements
@@ -158,18 +159,28 @@ class Production_Screen(CountryIndustryPanel):
     def __init__(self):
         super().__init__()
         self.active_bars = []
+        self.catalog_bars = []
+        self.catalog_elements = []
+        self.catalog_rect = pygame.Rect(DOCK_WIDTH, dock.TOP, DOCK_WIDTH, c.SCREEN_HEIGHT - dock.TOP)
         self.scroll_y = 0
+        self.catalog_scroll_y = 0
         self.factory_slot_press = None
+
+    @property
+    def catalog_scroll(self):
+        return self.scroll_state("catalog")
 
     def reset_panel(self):
         super().reset_panel()
+        self.catalog_scroll.value = 0
+        self.catalog_scroll.cancel()
         self.unit_library = queries.get_unit_library(self.map_screen)
         self.refresh_factory_capacity()
         self.show_catalog = False
         self.hidden_equipment_slots = set()
         self.show_older_models = False
         self.scroll_y = 0
-
+        self.catalog_scroll_y = 0
 
     def refresh_factory_capacity(self):
         self.military_factories = (queries.get_country_industry(self.map_screen, self.country_id)["military"]
@@ -181,68 +192,108 @@ class Production_Screen(CountryIndustryPanel):
 
     def toggle_catalog(self):
         self.show_catalog = not self.show_catalog
-        self.scroll_y = self.scroll.value = 0
+        self.catalog_scroll_y = self.catalog_scroll.value = 0
         self.refresh_ui()
 
     def enforce_scroll_bounds(self):
-        self.scroll.value = max(self.scroll.limit, min(self.scroll.value, 0))
-        self.scroll_y = max(self.scroll.limit, min(self.scroll_y, 0))
+        for scroll_state, attr in ((self.scroll, "scroll_y"), (self.catalog_scroll, "catalog_scroll_y")):
+            scroll_state.value = max(scroll_state.limit, min(scroll_state.value, 0))
+            setattr(self, attr, max(scroll_state.limit, min(getattr(self, attr), 0)))
 
     def update(self):
         super().update()
         self.enforce_scroll_bounds()
-        if abs(self.scroll_y - self.scroll.value) > 0.5:
-            self.scroll_y += (self.scroll.value - self.scroll_y) * SCROLL_LERP
+        for scroll_state, attr in ((self.scroll, "scroll_y"), (self.catalog_scroll, "catalog_scroll_y")):
+            current = getattr(self, attr)
+            if abs(current - scroll_state.value) > 0.5:
+                current += (scroll_state.value - current) * SCROLL_LERP
+                setattr(self, attr, current)
 
-        # Keep scrollable buttons in sync with the clipped list.
-        for el in self.elements:
-            if getattr(el, 'is_scrollable', False):
-                el.rect.y = el.base_y + int(self.scroll_y)
+        # Keep scrollable buttons in sync with their clipped list.
+        for elements, offset in ((self.elements, int(self.scroll_y)),
+                                 (self.catalog_elements, int(self.catalog_scroll_y))):
+            for el in elements:
+                if getattr(el, 'is_scrollable', False):
+                    el.rect.y = el.base_y + offset
 
     def _add_scroll_button(self, x_pos, y_offset, color, text, callback, *, size, font_preset="button_small",
-                           image=None):
-        """Register a button that moves with the production list."""
-        btn = Button(x_pos, y_offset + int(self.scroll_y), size, color, text, callback, image=image,
+                           image=None, catalog=False):
+        """Register a button that moves with its scrolling list."""
+        offset = int(self.catalog_scroll_y if catalog else self.scroll_y)
+        pane = self.catalog_scroll if catalog else self.scroll
+        target = self.catalog_elements if catalog else self.elements
+        btn = Button(x_pos, y_offset + offset, size, color, text, callback, image=image,
                      font_preset=font_preset)
         btn.base_y = y_offset
         btn.is_scrollable = True
-        btn.click_guard = lambda: self.scroll.content_rect.collidepoint(pygame.mouse.get_pos())
-        self.elements.append(btn)
+        btn.click_guard = lambda pane=pane: pane.content_rect.collidepoint(pygame.mouse.get_pos())
+        target.append(btn)
         return btn
+
+    def panel_contains(self, position):
+        return super().panel_contains(position) or (
+            self.show_catalog and self.country_id is not None and self.catalog_rect.collidepoint(position))
+
+    def touch_map_at(self, position):
+        if self.show_catalog and self.country_id is not None and self.catalog_rect.collidepoint(position):
+            return None
+        return super().touch_map_at(position)
+
+    def _cancel_pressed_elements(self):
+        super()._cancel_pressed_elements()
+        for el in self.catalog_elements:
+            if getattr(el, "is_pressed", False):
+                el.is_pressed = False
 
     def refresh_ui(self):
         self.factory_slot_press = None
         self.elements = [self.make_close_button()]
+        self.catalog_elements = []
         if self.spectating:
             self.elements.append(self.country_button(COUNTRY_BUTTON_X, HEADER_Y))
         if self.country_id:
-            label = "Back to Lines" if self.show_catalog else "Add Line"
-            catalog = Button(CATALOG_BUTTON_X, HEADER_Y, (114, 30), "blue", label,
+            catalog = Button(CATALOG_BUTTON_X, HEADER_Y, (114, 30), "blue", "Add Line",
                              self.toggle_catalog, font_preset="small")
             catalog.disabled = not self.can_edit()
             self.elements.append(catalog)
 
         self.active_bars = []
-        list_top = CLICK_GUARD_TOP + (36 if self.show_catalog else 0)
-        self._list_y = LIST_START_Y + list_top - CLICK_GUARD_TOP
+        self.catalog_bars = []
+        self._list_y = LIST_START_Y
         for prefix, *_rest in SECTION_PANELS:
             setattr(self, f"{prefix}_start_y", 0)
             setattr(self, f"{prefix}_end_y", 0)
 
         if self.country_id:
             self.products, templates = equipment.catalog(self.unit_library)
-            if self.show_catalog:
-                self._section("equipment", self._add_equipment_rows)
-            else:
-                country = self.country_data()
-                units = (unit for province in self.map_screen.world.map_data.values()
-                         for unit in province.get("units", ()) if unit.get("owner") == self.country_id)
-                self.shortages = equipment.shortages(
-                    units, country.get("deployments", ()), templates, country.get("stockpile", {}))
-                self._section("lines", self._add_line_rows)
+            country = self.country_data()
+            units = (unit for province in self.map_screen.world.map_data.values()
+                     for unit in province.get("units", ()) if unit.get("owner") == self.country_id)
+            self.shortages = equipment.shortages(
+                units, country.get("deployments", ()), templates, country.get("stockpile", {}))
+            self._section("lines", self._add_line_rows)
 
         self.scroll.limit = min(0, CLICK_GUARD_BOTTOM - SCROLL_BOTTOM_PAD - self._list_y)
-        self.scroll.content_rect = pygame.Rect(0, list_top, DOCK_WIDTH, CLICK_GUARD_BOTTOM - list_top)
+        self.scroll.content_rect = pygame.Rect(0, CLICK_GUARD_TOP, DOCK_WIDTH, CLICK_GUARD_BOTTOM - CLICK_GUARD_TOP)
+
+        if self.country_id and self.show_catalog:
+            close_btn = Button(self.catalog_rect.right - self.PAD - dock.CLOSE_SIZE[0], dock.TAB_Y,
+                               dock.CLOSE_SIZE, "red", "X", self.toggle_catalog,
+                               font_preset="normal", sound_kind="back")
+            self.catalog_elements.append(close_btn)
+            catalog_top = HEADER_Y + 36
+            self._catalog_y = catalog_top - PANEL_LABEL_OFFSET_Y + PANEL_PAD_TOP
+            self.equipment_start_y = self._catalog_y
+            self._add_equipment_rows()
+            self.equipment_end_y = self._catalog_y
+            if self._catalog_y > self.equipment_start_y:
+                self._catalog_y += SECTION_SPACING
+            self.catalog_scroll.limit = min(0, CLICK_GUARD_BOTTOM - SCROLL_BOTTOM_PAD - self._catalog_y)
+            self.catalog_scroll.content_rect = pygame.Rect(
+                DOCK_WIDTH, catalog_top, DOCK_WIDTH, CLICK_GUARD_BOTTOM - catalog_top)
+        else:
+            self.catalog_scroll.limit = 0
+            self.catalog_scroll.content_rect = None
         self.enforce_scroll_bounds()
 
     def _section(self, prefix, add_rows):
@@ -259,12 +310,19 @@ class Production_Screen(CountryIndustryPanel):
     def _add_bar(self, kind, stats):
         if kind == "LINE":
             bar_rect = pygame.Rect(LIST_X, self._list_y, CARD_WIDTH, CARD_HEIGHT)
-        elif kind == "EQUIPMENT":
-            bar_rect = pygame.Rect(LIST_X, self._list_y, CARD_WIDTH, EQUIPMENT_HEIGHT)
         else:
             bar_rect = pygame.Rect(LIST_X, self._list_y, DOCK_WIDTH - LIST_X - LIST_RIGHT_PAD, COMPACT_HEIGHT)
         self.active_bars.append((bar_rect, stats, kind))
         self._list_y += bar_rect.height + ROW_GAP
+
+    def _add_catalog_bar(self, kind, stats):
+        x = DOCK_WIDTH + LIST_X
+        if kind == "EQUIPMENT":
+            bar_rect = pygame.Rect(x, self._catalog_y, CARD_WIDTH, EQUIPMENT_HEIGHT)
+        else:
+            bar_rect = pygame.Rect(x, self._catalog_y, DOCK_WIDTH - LIST_X - LIST_RIGHT_PAD, COMPACT_HEIGHT)
+        self.catalog_bars.append((bar_rect, stats, kind))
+        self._catalog_y += bar_rect.height + ROW_GAP
 
     def _add_line_rows(self):
         lines = self.country_data().get("production", [])
@@ -312,28 +370,29 @@ class Production_Screen(CountryIndustryPanel):
                        if options[name].slot not in self.hidden_equipment_slots),
                       key=lambda item: (item[1].cost, item[1].label, item[0]))
         for name, product in rows:
-            add = self._add_scroll_button(LIST_X + CARD_WIDTH - 39, self._list_y + 16, "green", "+",
-                                          lambda name=name: self.add_line(name), size=(28, 28))
+            add = self._add_scroll_button(DOCK_WIDTH + LIST_X + CARD_WIDTH - 39, self._catalog_y + 16, "green", "+",
+                                          lambda name=name: self.add_line(name), size=(28, 28), catalog=True)
             add.disabled = not self.can_edit() or self.assigned_factories() >= self.military_factories
-            self._add_bar("EQUIPMENT", product)
+            self._add_catalog_bar("EQUIPMENT", product)
         if not rows:
-            self._add_bar("NOTE", {"text": "No matching equipment" if options else "No equipment researched"})
+            self._add_catalog_bar("NOTE", {"text": "No matching equipment" if options else "No equipment researched"})
 
     def _add_catalog_filters(self):
         samples = {product.slot: product for product in self.products.values()}
         labels = ("Rifles", "Trucks", "Armor", "Tanks", "Ships")
+        base_x = DOCK_WIDTH + LIST_X
         for index, (slot, label) in enumerate(zip(EQUIPMENT_SLOTS, labels)):
             sample = samples.get(slot)
             icon = _product_art(sample, self.country_id, self.map_screen, (27, 21)) if sample else None
-            button = ui_elements.HudButton(LIST_X + index * 49, CLICK_GUARD_TOP, (46, 28), label,
+            button = ui_elements.HudButton(base_x + index * 49, HEADER_Y, (46, 28), label,
                                            lambda slot=slot: self._toggle_equipment_filter(slot),
                                            image=icon, tab=True, font_preset="tiny")
             button.is_selected = slot not in self.hidden_equipment_slots
-            self.elements.append(button)
-        older = ui_elements.HudButton(LIST_X + 253, CLICK_GUARD_TOP, (167, 28), "Show older models",
+            self.catalog_elements.append(button)
+        older = ui_elements.HudButton(base_x + 253, HEADER_Y, (167, 28), "Show older models",
                                       self._toggle_older_models, tab=True, font_preset="tiny")
         older.is_selected = self.show_older_models
-        self.elements.append(older)
+        self.catalog_elements.append(older)
 
     def _toggle_equipment_filter(self, slot):
         self.hidden_equipment_slots ^= {slot}
@@ -344,12 +403,11 @@ class Production_Screen(CountryIndustryPanel):
         self._refresh_catalog_filters()
 
     def _refresh_catalog_filters(self):
-        self.scroll_y = self.scroll.value = 0
+        self.catalog_scroll_y = self.catalog_scroll.value = 0
         self.refresh_ui()
 
     def add_line(self, product):
-        if self.apply_industry_action(production_actions.add_production_line, product):
-            self.toggle_catalog()
+        self.apply_industry_action(production_actions.add_production_line, product)
 
     def change_line(self, index, delta):
         lines = self.country_data().get("production", [])
@@ -387,7 +445,27 @@ class Production_Screen(CountryIndustryPanel):
                 sound_effects.play_ui_sound("click")
 
     def additional_events(self, event):
-        if event.type == pygame.MOUSEWHEEL and self.scroll.content_rect.collidepoint(pygame.mouse.get_pos()):
+        pos = getattr(event, "pos", None)
+        if event.type == pygame.MOUSEWHEEL:
+            pos = pygame.mouse.get_pos()
+
+        if self.show_catalog and self.country_id is not None:
+            on_catalog = pos is not None and self.catalog_rect.collidepoint(pos)
+            if event.type not in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEWHEEL) or on_catalog:
+                for el in list(self.catalog_elements):
+                    el.handle_event(event)
+                    if not self.show_catalog:
+                        break
+            if (self.show_catalog and event.type == pygame.MOUSEWHEEL
+                    and self.catalog_scroll.content_rect
+                    and self.catalog_scroll.content_rect.collidepoint(pos)):
+                self.catalog_scroll.value += event.y * SCROLL_WHEEL_STEP
+                self.enforce_scroll_bounds()
+            if self.show_catalog and self.handle_content_drag(event, scroll=self.catalog_scroll, refresh=False):
+                self.enforce_scroll_bounds()
+                return
+
+        if event.type == pygame.MOUSEWHEEL and self.scroll.content_rect.collidepoint(pos):
             self.factory_slot_press = None
             self.scroll.value += event.y * SCROLL_WHEEL_STEP
             self.enforce_scroll_bounds()
@@ -396,6 +474,8 @@ class Production_Screen(CountryIndustryPanel):
             self.enforce_scroll_bounds()
             return
         if event.type not in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP) or event.button != 1:
+            return
+        if pos is None or not self.panel_rect.collidepoint(pos):
             return
         pressed, self.factory_slot_press = self.factory_slot_press, None
         hit = self._slot_at(event.pos) if self.can_edit() else None
@@ -411,6 +491,58 @@ class Production_Screen(CountryIndustryPanel):
     def cancel_pointer_input(self):
         super().cancel_pointer_input()
         self.factory_slot_press = None
+        for el in self.catalog_elements:
+            if hasattr(el, "dragging"):
+                el.dragging = False
+
+    def draw_docked_panels(self, surface):
+        super().draw_docked_panels(surface)
+        if not (self.show_catalog and self.country_id is not None):
+            return
+        old_clip = surface.get_clip()
+        dock.draw_frame(surface, self.catalog_rect)
+        surface.set_clip(self.catalog_rect)
+        title_font = fonts.get("heading2")
+        surface.blit(title_font.render("Add Line", True, c.UI_TEXT_BRIGHT),
+                     (self.catalog_rect.x + self.PAD,
+                      dock.TAB_Y + (dock.CLOSE_SIZE[1] - title_font.get_height()) // 2))
+        self._draw_section_bars(surface, "equipment", self.catalog_bars,
+                                self.catalog_scroll.content_rect, int(self.catalog_scroll_y),
+                                x_offset=DOCK_WIDTH)
+        for el in self.catalog_elements:
+            el.draw(surface)
+        surface.set_clip(old_clip)
+
+    def _draw_section_bars(self, surface, section_prefix, bars, content_rect, scroll, x_offset=0):
+        heading_font = fonts.get("heading2")
+        with ui_bars.clip_scroll_region(surface, content_rect):
+            for prefix, label, border, text_color, style in SECTION_PANELS:
+                if prefix != section_prefix:
+                    continue
+                start_y = getattr(self, f"{prefix}_start_y", 0)
+                end_y = getattr(self, f"{prefix}_end_y", 0)
+                if end_y <= start_y:
+                    continue
+
+                panel = pygame.Rect(x_offset + PANEL_X, start_y + scroll - PANEL_PAD_TOP,
+                                    PANEL_WIDTH, end_y - start_y + PANEL_PAD_TOP)
+                ui_elements.draw_pixel_background(surface, panel, PRODUCTION_PANEL_STYLES[style])
+                pygame.draw.rect(surface, border, panel, 2)
+                surface.blit(heading_font.render(label, True, text_color),
+                             (x_offset + PANEL_LABEL_X, start_y + scroll + PANEL_LABEL_OFFSET_Y))
+
+            bar_font = fonts.get("small")
+            for base_rect, stats, bar_type in bars:
+                bar_rect = base_rect.move(0, scroll)
+                if bar_type == "LINE":
+                    self._draw_card(surface, stats, bar_rect)
+                    continue
+                if bar_type == "EQUIPMENT":
+                    self._draw_equipment_card(surface, stats, bar_rect)
+                    continue
+                ui_elements.draw_pixel_background(surface, bar_rect, PRODUCTION_PANEL_STYLES["stats"])
+                pygame.draw.rect(surface, BAR_BORDER_COLOR, bar_rect, 1)
+                self._draw_bar(surface, bar_font, stats, bar_rect)
 
     def additional_draw(self, surface):
         if self.country_id is None:
@@ -434,38 +566,8 @@ class Production_Screen(CountryIndustryPanel):
         surface.blit(small.render(fit_text(summary, small, DOCK_WIDTH - 2 * self.PAD), True, c.UI_TEXT_LIGHT),
                      (self.PAD, HEADER_Y + HEADER_HEIGHT + 1))
 
-        # --- DRAW SCROLLING CONTENT ---
-        # Every section is the same panel + label, so they are painted from the
-        # SECTION_PANELS table rather than near-identical blocks.
-        scroll = int(self.scroll_y)
-        heading_font = fonts.get("heading2")
-
-        with ui_bars.clip_scroll_region(surface, self.scroll.content_rect):
-            for prefix, label, border, text_color, style in SECTION_PANELS:
-                start_y = getattr(self, f"{prefix}_start_y", 0)
-                end_y = getattr(self, f"{prefix}_end_y", 0)
-                if end_y <= start_y:
-                    continue
-
-                panel = pygame.Rect(PANEL_X, start_y + scroll - PANEL_PAD_TOP,
-                                    PANEL_WIDTH, end_y - start_y + PANEL_PAD_TOP)
-                ui_elements.draw_pixel_background(surface, panel, PRODUCTION_PANEL_STYLES[style])
-                pygame.draw.rect(surface, border, panel, 2)
-                surface.blit(heading_font.render(label, True, text_color),
-                             (PANEL_LABEL_X, start_y + scroll + PANEL_LABEL_OFFSET_Y))
-
-            bar_font = fonts.get("small")
-            for base_rect, stats, bar_type in self.active_bars:
-                bar_rect = base_rect.move(0, scroll)
-                if bar_type == "LINE":
-                    self._draw_card(surface, stats, bar_rect)
-                    continue
-                if bar_type == "EQUIPMENT":
-                    self._draw_equipment_card(surface, stats, bar_rect)
-                    continue
-                ui_elements.draw_pixel_background(surface, bar_rect, PRODUCTION_PANEL_STYLES["stats"])
-                pygame.draw.rect(surface, BAR_BORDER_COLOR, bar_rect, 1)
-                self._draw_bar(surface, bar_font, stats, bar_rect)
+        self._draw_section_bars(surface, "lines", self.active_bars,
+                                self.scroll.content_rect, int(self.scroll_y))
 
     def _product_name(self, product):
         if product.slot in (equipment.RIFLES, equipment.TRUCKS):

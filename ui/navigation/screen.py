@@ -886,11 +886,14 @@ class DockedPanelScreen(LiveMapScreen):
     def toggle_politics(self):
         self.go_to("MAP" if self.STATE == "POLITICS" else "POLITICS")
 
+    def panel_contains(self, position):
+        return self.panel_rect.collidepoint(position)
+
     def touch_map_at(self, position):
         """The map outside the panel, army bar and HUD controls."""
         from ui.panels import army_panel
 
-        if (self.panel_rect.collidepoint(position) or self.HUD_RECT.collidepoint(position)
+        if (self.panel_contains(position) or self.HUD_RECT.collidepoint(position)
                 or self.map_screen.map_mode_rect.collidepoint(position)
                 or army_panel.blocks_map_touch(self.map_screen, position, docked=True)):
             return None
@@ -943,7 +946,7 @@ class DockedPanelScreen(LiveMapScreen):
                 on_ui = pos is None or self.touch_map_at(pos) is not map_screen
                 if event.type != pygame.MOUSEWHEEL or not on_ui:
                     map_screen.camera.handle_input(event, map_screen, on_ui)
-            on_panel = pos is not None and self.panel_rect.collidepoint(pos)
+            on_panel = pos is not None and self.panel_contains(pos)
             if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEWHEEL) and not on_panel:
                 continue
             for el in self.elements:
@@ -973,16 +976,19 @@ class DockedPanelScreen(LiveMapScreen):
                          (self.panel_rect.x + self.PAD,
                           dock.TAB_Y + (dock.CLOSE_SIZE[1] - font.get_height()) // 2))
 
-    def draw_live(self, surface):
-        from screens.game import map_buttons
-        from ui.panels import army_panel
-
-        self.draw_background(surface)
+    def draw_docked_panels(self, surface):
         old_clip = surface.get_clip()
         surface.set_clip(self.panel_rect)
         self.additional_draw(surface)
         self.draw_elements(surface)
         surface.set_clip(old_clip)
+
+    def draw_live(self, surface):
+        from screens.game import map_buttons
+        from ui.panels import army_panel
+
+        self.draw_background(surface)
+        self.draw_docked_panels(surface)
         army_panel.draw(self.map_screen, surface, docked=True)
         self.draw_feedback(surface)
         map_buttons.draw_hud_button_tooltip(self.map_screen, surface, self.hud_buttons())
