@@ -5725,8 +5725,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Estonia", "Soviet Union"],
-    "state": "K\u00e4rdla",
-    "victory_points": 1
+    "state": "Kuressaare"
   },
   "(78, 1, 0)": {
     "id": 334,
@@ -6594,8 +6593,8 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
-    "state": "Pskov"
+    "cores": ["Estonia", "Soviet Union"],
+    "state": "Tartu"
   },
   "(133, 1, 0)": {
     "id": 389,
@@ -7015,7 +7014,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Sweden"],
-    "state": "Karlskrona"
+    "state": "J\u00f6nk\u00f6ping"
   },
   "(153, 1, 0)": {
     "id": 409,
@@ -11639,7 +11638,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Rostock"
+    "state": "Stralsund",
+    "victory_points": 1
   },
   "(137, 2, 0)": {
     "id": 649,
@@ -11965,8 +11965,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Rostock",
-    "victory_points": 1
+    "state": "Stralsund"
   },
   "(151, 2, 0)": {
     "id": 663,
@@ -12096,7 +12095,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Rostock"
+    "state": "Stralsund"
   },
   "(161, 2, 0)": {
     "id": 673,
@@ -12504,7 +12503,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Schwerin"
+    "state": "Stralsund"
   },
   "(177, 2, 0)": {
     "id": 689,
@@ -12619,7 +12618,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Emden"
+    "state": "Hamburg"
   },
   "(183, 2, 0)": {
     "id": 695,
@@ -12664,7 +12663,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Rostock"
+    "state": "Stralsund"
   },
   "(185, 2, 0)": {
     "id": 697,
@@ -12839,10 +12838,9 @@
     "owner": "Germany",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Germany"],
-    "state": "Schwerin",
-    "victory_points": 2
+    "state": "Stralsund"
   },
   "(197, 2, 0)": {
     "id": 709,
@@ -12873,7 +12871,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Rostock"
+    "state": "Stralsund"
   },
   "(198, 2, 0)": {
     "id": 710,
@@ -13357,7 +13355,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Hanover"
+    "state": "Hamburg"
   },
   "(224, 2, 0)": {
     "id": 736,
@@ -13859,7 +13857,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Hanover"
+    "state": "Hamburg"
   },
   "(246, 2, 0)": {
     "id": 758,
@@ -15017,7 +15015,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "M\u00fcnster"
+    "state": "Emden"
   },
   "(47, 3, 0)": {
     "id": 815,
@@ -15172,8 +15170,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Braunschweig",
-    "victory_points": 1
+    "state": "Magdeburg"
   },
   "(56, 3, 0)": {
     "id": 824,
@@ -15202,7 +15199,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Germany"],
     "state": "Magdeburg",
     "victory_points": 3
@@ -16197,8 +16194,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Bielefeld",
-    "victory_points": 1
+    "state": "Bielefeld"
   },
   "(96, 3, 0)": {
     "id": 864,
@@ -16375,7 +16371,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Braunschweig"
+    "state": "Hanover"
   },
   "(108, 3, 0)": {
     "id": 876,
@@ -16502,7 +16498,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Bielefeld"
+    "state": "Bielefeld",
+    "victory_points": 1
   },
   "(115, 3, 0)": {
     "id": 883,
@@ -17651,8 +17648,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Essen",
-    "victory_points": 2
+    "state": "M\u00fcnster"
   },
   "(170, 3, 0)": {
     "id": 938,
@@ -17665,7 +17661,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Frankfurt"
+    "state": "Hanover"
   },
   "(171, 3, 0)": {
     "id": 939,
@@ -17705,7 +17701,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Essen"
+    "state": "M\u00fcnster"
   },
   "(174, 3, 0)": {
     "id": 942,
@@ -18161,7 +18157,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Frankfurt"
+    "state": "Hanover"
   },
   "(195, 3, 0)": {
     "id": 963,
@@ -18844,7 +18840,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Cologne"
+    "state": "Trier"
   },
   "(224, 3, 0)": {
     "id": 992,
@@ -19618,7 +19614,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "W\u00fcrzburg"
+    "state": "N\u00fcrnberg"
   },
   "(252, 3, 0)": {
     "id": 1020,
@@ -20264,7 +20260,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Saarbr\u00fccken"
+    "state": "Trier"
   },
   "(30, 4, 0)": {
     "id": 1054,
@@ -20563,7 +20559,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Mannheim"
+    "state": "Cologne"
   },
   "(47, 4, 0)": {
     "id": 1071,
@@ -20979,7 +20975,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Mannheim"
+    "state": "Cologne"
   },
   "(72, 4, 0)": {
     "id": 1096,
@@ -21134,7 +21130,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "W\u00fcrzburg"
+    "state": "Frankfurt"
   },
   "(81, 4, 0)": {
     "id": 1105,
@@ -21466,7 +21462,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Saarbr\u00fccken"
+    "state": "Trier"
   },
   "(93, 4, 0)": {
     "id": 1117,
@@ -21586,9 +21582,10 @@
     "owner": "Germany",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Military Factory"],
     "cores": ["Germany"],
-    "state": "Saarbr\u00fccken"
+    "state": "Trier",
+    "victory_points": 1
   },
   "(101, 4, 0)": {
     "id": 1125,
@@ -21725,7 +21722,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Mannheim"
+    "state": "Cologne"
   },
   "(110, 4, 0)": {
     "id": 1134,
@@ -21924,8 +21921,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "W\u00fcrzburg",
-    "victory_points": 1
+    "state": "N\u00fcrnberg"
   },
   "(121, 4, 0)": {
     "id": 1145,
@@ -23082,10 +23078,9 @@
     "owner": "Germany",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["Germany"],
-    "state": "Saarbr\u00fccken",
-    "victory_points": 3
+    "state": "Trier"
   },
   "(178, 4, 0)": {
     "id": 1202,
@@ -23361,7 +23356,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Stuttgart"
+    "state": "Mannheim"
   },
   "(191, 4, 0)": {
     "id": 1215,
@@ -24710,7 +24705,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Freiburg"
+    "state": "Mannheim"
   },
   "(12, 5, 0)": {
     "id": 1292,
@@ -25906,7 +25901,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Stuttgart"
+    "state": "Freiburg"
   },
   "(65, 5, 0)": {
     "id": 1345,
@@ -28793,8 +28788,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Austria"],
-    "state": "Szombathely",
-    "victory_points": 1
+    "state": "Graz"
   },
   "(209, 5, 0)": {
     "id": 1489,
@@ -30723,7 +30717,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Austria"],
-    "state": "Szombathely"
+    "state": "Graz"
   },
   "(37, 6, 0)": {
     "id": 1573,
@@ -34877,7 +34871,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Ploie\u0219ti"
+    "state": "Pite\u0219ti",
+    "victory_points": 1
   },
   "(2, 7, 0)": {
     "id": 1794,
@@ -35170,7 +35165,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Craiova"
+    "state": "Pite\u0219ti"
   },
   "(16, 7, 0)": {
     "id": 1808,
@@ -37263,7 +37258,7 @@
     "owner": "Romania",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Romania"],
     "state": "Craiova",
     "victory_points": 1
@@ -37295,10 +37290,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Romania"],
-    "state": "Slatina",
-    "victory_points": 1
+    "state": "Craiova"
   },
   "(120, 7, 0)": {
     "id": 1912,
@@ -38007,7 +38001,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Slatina"
+    "state": "Bucharest"
   },
   "(159, 7, 0)": {
     "id": 1951,
@@ -45177,7 +45171,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "\u00c7orum"
+    "state": "Samsun"
   },
   "(243, 8, 0)": {
     "id": 2291,
@@ -47002,8 +46996,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "\u00c7orum",
-    "victory_points": 1
+    "state": "Samsun"
   },
   "(73, 9, 0)": {
     "id": 2377,
@@ -47971,7 +47964,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "\u00c7orum"
+    "state": "Ankara"
   },
   "(130, 9, 0)": {
     "id": 2434,
@@ -50411,7 +50404,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Sivas"
+    "state": "Kayseri"
   },
   "(244, 9, 0)": {
     "id": 2548,
@@ -50818,7 +50811,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "\u00c7orum"
+    "state": "Kayseri"
   },
   "(12, 10, 0)": {
     "id": 2572,
@@ -53131,7 +53124,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Kayseri"
+    "state": "Sivas"
   },
   "(123, 10, 0)": {
     "id": 2683,
@@ -54500,7 +54493,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Kahramanmara\u015f"
+    "state": "Adana"
   },
   "(192, 10, 0)": {
     "id": 2752,
@@ -55344,8 +55337,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Turkey"],
-    "state": "Kahramanmara\u015f",
-    "victory_points": 1
+    "state": "Malatya"
   },
   "(223, 10, 0)": {
     "id": 2783,
@@ -112137,8 +112129,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Indonesia"],
-    "state": "Dobo",
-    "victory_points": 1
+    "state": "Saumlaki"
   },
   "(105, 21, 0)": {
     "id": 5481,
@@ -116184,7 +116175,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bolivia"],
-    "state": "La Paz (Bolivia)"
+    "state": "La Paz"
   },
   "(30, 22, 0)": {
     "id": 5662,
@@ -116398,7 +116389,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bolivia"],
-    "state": "Trinidad"
+    "state": "Cochabamba"
   },
   "(42, 22, 0)": {
     "id": 5674,
@@ -116653,7 +116644,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bolivia"],
-    "state": "Trinidad"
+    "state": "Cochabamba"
   },
   "(56, 22, 0)": {
     "id": 5688,
@@ -116849,7 +116840,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bolivia"],
-    "state": "Santa Cruz"
+    "state": "Cochabamba"
   },
   "(68, 22, 0)": {
     "id": 5700,
@@ -117334,7 +117325,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bolivia"],
-    "state": "La Paz (Bolivia)"
+    "state": "La Paz"
   },
   "(90, 22, 0)": {
     "id": 5722,
@@ -117400,7 +117391,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bolivia"],
-    "state": "Santa Cruz"
+    "state": "Cochabamba"
   },
   "(95, 22, 0)": {
     "id": 5727,
@@ -117455,10 +117446,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Bolivia"],
-    "state": "Trinidad",
-    "victory_points": 1
+    "state": "Cochabamba"
   },
   "(98, 22, 0)": {
     "id": 5730,
@@ -117708,7 +117698,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bolivia"],
-    "state": "Trinidad"
+    "state": "Cochabamba"
   },
   "(113, 22, 0)": {
     "id": 5745,
@@ -118141,7 +118131,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bolivia"],
-    "state": "La Paz (Bolivia)"
+    "state": "La Paz"
   },
   "(130, 22, 0)": {
     "id": 5762,
@@ -118510,7 +118500,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bolivia"],
-    "state": "La Paz (Bolivia)",
+    "state": "La Paz",
     "victory_points": 2
   },
   "(154, 22, 0)": {
@@ -119162,7 +119152,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bolivia"],
-    "state": "La Paz (Bolivia)"
+    "state": "La Paz"
   },
   "(186, 22, 0)": {
     "id": 5818,
@@ -119217,7 +119207,7 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Bolivia"],
     "state": "Santa Cruz",
     "victory_points": 2
@@ -119246,7 +119236,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bolivia"],
-    "state": "La Paz (Bolivia)"
+    "state": "La Paz"
   },
   "(191, 22, 0)": {
     "id": 5823,
@@ -119570,10 +119560,9 @@
     "owner": "Bolivia",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Bolivia"],
-    "state": "Oruro",
-    "victory_points": 1
+    "state": "Potos\u00ed"
   },
   "(209, 22, 0)": {
     "id": 5841,
@@ -119785,7 +119774,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Bolivia"],
-    "state": "Oruro"
+    "state": "Potos\u00ed"
   },
   "(217, 22, 0)": {
     "id": 5849,
@@ -119905,7 +119894,7 @@
     "owner": "Bolivia",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Bolivia"],
     "state": "Potos\u00ed",
     "victory_points": 1
@@ -126738,7 +126727,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Uruguay"],
-    "state": "Paysand\u00fa"
+    "state": "Montevideo"
   },
   "(71, 24, 0)": {
     "id": 6215,
@@ -126995,7 +126984,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Uruguay"],
-    "state": "Paysand\u00fa"
+    "state": "Montevideo"
   },
   "(84, 24, 0)": {
     "id": 6228,
@@ -128849,7 +128838,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Neuqu\u00e9n"
+    "state": "Zapala"
   },
   "(182, 24, 0)": {
     "id": 6326,
@@ -130063,7 +130052,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Perito Moreno"
+    "state": "Comodoro Rivadavia"
   },
   "(1, 25, 0)": {
     "id": 6401,
@@ -130294,7 +130283,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Comodoro Rivadavia"
+    "state": "R\u00edo Gallegos"
   },
   "(16, 25, 0)": {
     "id": 6416,
@@ -130383,7 +130372,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Comodoro Rivadavia"
+    "state": "R\u00edo Gallegos"
   },
   "(23, 25, 0)": {
     "id": 6423,
