@@ -13147,8 +13147,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Daxing\u2019anling",
-    "victory_points": 2
+    "state": "Jiamusi"
   },
   "(215, 2, 0)": {
     "id": 727,
@@ -18444,7 +18443,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Daxing\u2019anling"
+    "state": "Jiamusi"
   },
   "(209, 3, 0)": {
     "id": 977,
@@ -18688,7 +18687,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Daxing\u2019anling"
+    "state": "Jiamusi"
   },
   "(218, 3, 0)": {
     "id": 986,
@@ -21665,7 +21664,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Daxing\u2019anling"
+    "state": "Jiamusi"
   },
   "(106, 4, 0)": {
     "id": 1130,
@@ -24124,7 +24123,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Daxing\u2019anling"
+    "state": "Jiamusi"
   },
   "(236, 4, 0)": {
     "id": 1260,
@@ -24743,7 +24742,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Daxing\u2019anling"
+    "state": "Jiamusi"
   },
   "(15, 5, 0)": {
     "id": 1295,
@@ -27632,7 +27631,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Daxing\u2019anling"
+    "state": "Jiamusi"
   },
   "(155, 5, 0)": {
     "id": 1435,
@@ -42562,7 +42561,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shenyang"
+    "state": "Chifeng"
   },
   "(117, 8, 0)": {
     "id": 2165,
@@ -43240,7 +43239,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Dalian"
+    "state": "Chifeng"
   },
   "(151, 8, 0)": {
     "id": 2199,
@@ -44927,7 +44926,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shenyang"
+    "state": "Chifeng"
   },
   "(231, 8, 0)": {
     "id": 2279,
@@ -45731,7 +45730,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Dalian"
+    "state": "Chifeng"
   },
   "(22, 9, 0)": {
     "id": 2326,
@@ -46075,7 +46074,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Dalian"
+    "state": "Chifeng"
   },
   "(35, 9, 0)": {
     "id": 2339,
@@ -47004,7 +47003,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shenyang"
+    "state": "Dalian"
   },
   "(76, 9, 0)": {
     "id": 2380,
@@ -50769,8 +50768,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Tianjin",
-    "victory_points": 4
+    "state": "Tianjin"
   },
   "(16, 10, 0)": {
     "id": 2576,
@@ -53231,7 +53229,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Tianjin"
+    "state": "Tianjin",
+    "victory_points": 4
   },
   "(138, 10, 0)": {
     "id": 2698,
@@ -57169,7 +57168,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Weifang"
+    "state": "Jinan"
   },
   "(57, 11, 0)": {
     "id": 2873,
@@ -58068,9 +58067,10 @@
     "owner": "Communist China",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Communist China"],
-    "state": "Weifang"
+    "state": "Weifang",
+    "victory_points": 4
   },
   "(99, 11, 0)": {
     "id": 2915,
@@ -58643,10 +58643,9 @@
     "owner": "Communist China",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Communist China"],
-    "state": "Weifang",
-    "victory_points": 4
+    "state": "Yantai"
   },
   "(129, 11, 0)": {
     "id": 2945,
@@ -59972,7 +59971,7 @@
     "owner": "Syria",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Syria"],
     "state": "Aleppo",
     "victory_points": 3
@@ -61889,7 +61888,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jinan"
+    "state": "Zhengzhou"
   },
   "(35, 12, 0)": {
     "id": 3107,
@@ -62356,7 +62355,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Jinan"
+    "state": "Zhengzhou"
   },
   "(61, 12, 0)": {
     "id": 3133,
@@ -62721,10 +62720,9 @@
     "owner": "Syria",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Syria"],
-    "state": "Hamah",
-    "victory_points": 2
+    "state": "Aleppo"
   },
   "(77, 12, 0)": {
     "id": 3149,
@@ -62879,7 +62877,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Syria"],
-    "state": "Hamah"
+    "state": "Aleppo"
   },
   "(82, 12, 0)": {
     "id": 3154,
@@ -69221,7 +69219,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Zhengzhou"
+    "state": "Wuhan"
   },
   "(139, 13, 0)": {
     "id": 3467,
@@ -69506,7 +69504,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Zhengzhou"
+    "state": "Hefei"
   },
   "(154, 13, 0)": {
     "id": 3482,
@@ -70022,7 +70020,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Wuhan"
+    "state": "Shiyan"
   },
   "(172, 13, 0)": {
     "id": 3500,
@@ -72164,7 +72162,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Hefei"
+    "state": "Wuhu"
   },
   "(4, 14, 0)": {
     "id": 3588,
@@ -76188,7 +76186,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Kaili"
+    "state": "Chongqing"
   },
   "(197, 14, 0)": {
     "id": 3781,
@@ -76942,7 +76940,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Guiyang"
+    "state": "Chongqing"
   },
   "(228, 14, 0)": {
     "id": 3812,
@@ -76955,7 +76953,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Kaili"
+    "state": "Chongqing"
   },
   "(229, 14, 0)": {
     "id": 3813,
@@ -76994,7 +76992,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Guiyang"
+    "state": "Chongqing"
   },
   "(232, 14, 0)": {
     "id": 3816,
@@ -77758,7 +77756,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Kaili"
+    "state": "Guiyang"
   },
   "(11, 15, 0)": {
     "id": 3851,
@@ -78221,7 +78219,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Kaili"
+    "state": "Guiyang"
   },
   "(30, 15, 0)": {
     "id": 3870,
@@ -78366,7 +78364,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Guiyang"
+    "state": "Zigong"
   },
   "(41, 15, 0)": {
     "id": 3881,
@@ -78604,7 +78602,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Guiyang"
+    "state": "Zigong"
   },
   "(59, 15, 0)": {
     "id": 3899,
@@ -78767,7 +78765,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Kaili"
+    "state": "Guiyang"
   },
   "(66, 15, 0)": {
     "id": 3906,
@@ -78997,8 +78995,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Kaili",
-    "victory_points": 1
+    "state": "Guiyang"
   },
   "(82, 15, 0)": {
     "id": 3922,
@@ -79211,7 +79208,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Guiyang"
+    "state": "Zigong"
   },
   "(89, 15, 0)": {
     "id": 3929,
@@ -79513,7 +79510,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Kaili"
+    "state": "Guiyang"
   },
   "(104, 15, 0)": {
     "id": 3944,
@@ -79952,20 +79949,20 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [4987, 861],
-    "neighbors": [4000, 4008, 3880, 3958, 3928, 4025, 3898],
+    "neighbors": [4000, 3880, 3958, 3928, 3898, 4008, 4025],
     "owner": "Communist China",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Guiyang"
+    "state": "Kunming"
   },
   "(118, 15, 0)": {
     "id": 3958,
     "terrain": "hills",
     "is_coastal": false,
     "center": [5009, 865],
-    "neighbors": [3969, 3880, 4008, 3889, 3957, 4059],
+    "neighbors": [3969, 3880, 3889, 3957, 4059, 4008],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -80559,7 +80556,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [4943, 868],
-    "neighbors": [4000, 4037, 3914, 3888, 3928, 3996, 4031],
+    "neighbors": [4000, 3914, 3888, 3928, 3996, 4031, 4037],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -80701,7 +80698,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [4919, 870],
-    "neighbors": [4037, 3914, 3920, 4018, 3988, 4053, 3925],
+    "neighbors": [3914, 3920, 4018, 3988, 4053, 3925, 4037],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -80912,14 +80909,14 @@
     "id": 4008,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [4993, 877],
-    "neighbors": [3957, 3958, 4025, 4058, 4059, 4092],
+    "center": [4994, 878],
+    "neighbors": [3957, 3958, 4058, 4059, 4092, 4025],
     "owner": "Communist China",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Guiyang"
+    "state": "Kunming"
   },
   "(169, 15, 0)": {
     "id": 4009,
@@ -81275,8 +81272,8 @@
     "id": 4025,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [4972, 883],
-    "neighbors": [4000, 4008, 4106, 3957, 4092, 4031],
+    "center": [4973, 884],
+    "neighbors": [3957, 4000, 4008, 4092, 4031, 4106],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -81371,8 +81368,8 @@
     "id": 4031,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [4954, 884],
-    "neighbors": [4000, 4037, 4106, 3988, 4025],
+    "center": [4954, 885],
+    "neighbors": [3988, 4000, 4025, 4037, 4106],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -81452,8 +81449,8 @@
     "id": 4037,
     "terrain": "mountain",
     "is_coastal": false,
-    "center": [4938, 892],
-    "neighbors": [4106, 4147, 3988, 4053, 3996, 4031],
+    "center": [4939, 892],
+    "neighbors": [3988, 3996, 4031, 4053, 4106, 4147],
     "owner": "Communist China",
     "units": [
       {
@@ -81803,7 +81800,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [4917, 893],
-    "neighbors": [4037, 4173, 4124, 4018, 4147, 3996],
+    "neighbors": [4173, 4124, 4018, 4147, 3996, 4037],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -81906,8 +81903,8 @@
     "id": 4058,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [4997, 889],
-    "neighbors": [4008, 4059, 4092, 4111],
+    "center": [4997, 890],
+    "neighbors": [4059, 4111, 4008, 4092],
     "owner": "Communist China",
     "units": [
       {
@@ -81931,14 +81928,14 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Baise"
+    "state": "Kunming"
   },
   "(219, 15, 0)": {
     "id": 4059,
     "terrain": "mountain",
     "is_coastal": false,
-    "center": [5014, 890],
-    "neighbors": [4032, 3969, 4132, 4008, 4111, 4113, 3958, 4058],
+    "center": [5015, 891],
+    "neighbors": [3958, 3969, 4032, 4111, 4113, 4132, 4058, 4008],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -82546,7 +82543,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [4974, 900],
-    "neighbors": [4162, 4163, 4008, 4106, 4111, 4025, 4058],
+    "neighbors": [4008, 4058, 4111, 4162, 4163, 4025, 4106],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -82853,8 +82850,8 @@
     "id": 4106,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [4953, 902],
-    "neighbors": [4162, 4037, 4147, 4025, 4092, 4031],
+    "center": [4953, 903],
+    "neighbors": [4025, 4031, 4037, 4092, 4147, 4162],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -82938,7 +82935,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [4994, 905],
-    "neighbors": [4163, 4132, 4185, 4058, 4059, 4092],
+    "neighbors": [4163, 4132, 4185, 4059, 4058, 4092],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -83000,7 +82997,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [5026, 902],
-    "neighbors": [4032, 4132, 4164, 4072, 4157, 4059, 4125],
+    "neighbors": [4032, 4132, 4164, 4072, 4157, 4125, 4059],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -83323,7 +83320,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [5011, 905],
-    "neighbors": [4111, 4113, 4185, 4059, 4157],
+    "neighbors": [4111, 4113, 4185, 4157, 4059],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -83573,7 +83570,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [4935, 916],
-    "neighbors": [4162, 4037, 4106, 4173, 4238, 4212, 4053, 4221],
+    "neighbors": [4162, 4173, 4238, 4212, 4053, 4221, 4037, 4106],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -83962,7 +83959,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [4961, 915],
-    "neighbors": [4163, 4106, 4208, 4147, 4212, 4092],
+    "neighbors": [4163, 4208, 4147, 4212, 4092, 4106],
     "owner": "Communist China",
     "units": [],
     "orders": [],
@@ -84283,7 +84280,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Guilin"
+    "state": "Nanning"
   },
   "(83, 16, 0)": {
     "id": 4179,
@@ -85050,7 +85047,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Guilin"
+    "state": "Nanning"
   },
   "(121, 16, 0)": {
     "id": 4217,
