@@ -44976,25 +44976,7 @@
     "center": [1712, 578],
     "neighbors": [2210, 2311, 2381, 2223, 2420, 2200],
     "owner": "Hudson Republic",
-    "units": [
-      {
-        "unit_id": "f1a9961c0f2443108c760d6c90f60f67",
-        "type": "Infantry Type 1990",
-        "owner": "Pennsylvania Republic",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Hudson Republic"],
@@ -47046,25 +47028,7 @@
     "center": [1664, 592],
     "neighbors": [2280, 2537, 2440, 2475, 2333],
     "owner": "Haudenosaunee Republic",
-    "units": [
-      {
-        "unit_id": "f024870dc49547a9a7b872103784977a",
-        "type": "Infantry Type 1990",
-        "owner": "Pennsylvania Republic",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Haudenosaunee Republic"],
@@ -48071,76 +48035,7 @@
     "center": [1677, 598],
     "neighbors": [2503, 2280, 2537, 2380, 2320, 2449, 2608],
     "owner": "Hudson Republic",
-    "units": [
-      {
-        "unit_id": "e1253621614d47ffbc84d5572b461034",
-        "type": "Infantry Type 1990",
-        "owner": "Pennsylvania Republic",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "3rd Infantry Division (1990)"
-      },
-      {
-        "unit_id": "0ff47980bc044bdb9a85babdc466a908",
-        "type": "Main Battle Tank Type 1990",
-        "owner": "Pennsylvania Republic",
-        "health": 9500,
-        "max_health": 9500,
-        "speed": 2,
-        "attack": 9500,
-        "defense": 475,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Main Battle Tank Division (1990)"
-      },
-      {
-        "unit_id": "64eb7d0a89fe4a81b3a0715b8f013b7b",
-        "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Pennsylvania Republic",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 2,
-        "attack": 1470.0,
-        "defense": 294.0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
-      },
-      {
-        "unit_id": "69cf5335a5dd4d5e8d624040f92c1817",
-        "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Pennsylvania Republic",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 2,
-        "attack": 1470.0,
-        "defense": 294.0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Hudson Republic"],
@@ -48258,25 +48153,7 @@
     "center": [1697, 598],
     "neighbors": [2503, 2440, 2311, 2600, 2504, 2320, 2420],
     "owner": "Hudson Republic",
-    "units": [
-      {
-        "unit_id": "c7aec4ac779542369862f58697c3a92a",
-        "type": "Infantry Type 1990",
-        "owner": "Pennsylvania Republic",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "4th Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Hudson Republic"],
@@ -48870,25 +48747,7 @@
     "center": [1642, 598],
     "neighbors": [2371, 2341, 2502, 2537, 2380, 2552, 2333],
     "owner": "Haudenosaunee Republic",
-    "units": [
-      {
-        "unit_id": "198caa8915244ed6b2cb37fdda7f2ee6",
-        "type": "Infantry Type 1990",
-        "owner": "Pennsylvania Republic",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "5th Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Haudenosaunee Republic"],
@@ -49428,25 +49287,7 @@
     "center": [1712, 605],
     "neighbors": [2594, 2600, 2381, 2617, 2449, 2420, 2521],
     "owner": "Hudson Republic",
-    "units": [
-      {
-        "unit_id": "792542a27c9d417989242133972036f3",
-        "type": "Infantry Type 1990",
-        "owner": "Pennsylvania Republic",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "6th Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Hudson Republic"],
@@ -51288,59 +51129,7 @@
     "center": [1721, 615],
     "neighbors": [2504, 2521, 2617, 6871, 6872],
     "owner": "Hudson Republic",
-    "units": [
-      {
-        "unit_id": "ebe0e2db319b4cbd9322cc48f5a7b95f",
-        "type": "Infantry Type 1990",
-        "owner": "Pennsylvania Republic",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "8th Infantry Division (1990)"
-      },
-      {
-        "unit_id": "905dd398244141eea9ba60e4d30b8357",
-        "type": "Submarine Type 1990",
-        "owner": "Pennsylvania Republic",
-        "health": 5600,
-        "max_health": 5600,
-        "speed": 1,
-        "attack": 2800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "1st Submarine (1990)"
-      },
-      {
-        "unit_id": "5e276c57bc4845448aac0e19b6d3b183",
-        "type": "Destroyer Type 1990",
-        "owner": "Pennsylvania Republic",
-        "health": 11200,
-        "max_health": 11200,
-        "speed": 1,
-        "attack": 7800,
-        "defense": 640,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "1st Destroyer (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Hudson Republic"],
@@ -52591,7 +52380,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Commonwealth of Virginia"],
-    "state": "Washington,  D.C."
+    "state": "Richmond"
   },
   "(100, 10, 0)": {
     "id": 2660,
@@ -53056,10 +52845,9 @@
     "owner": "Commonwealth of Virginia",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Commonwealth of Virginia"],
-    "state": "Washington,  D.C.",
-    "victory_points": 8
+    "state": "Richmond"
   },
   "(118, 10, 0)": {
     "id": 2678,
@@ -53739,7 +53527,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Commonwealth of Virginia"],
-    "state": "Washington,  D.C."
+    "state": "Roanoke"
   },
   "(156, 10, 0)": {
     "id": 2716,
@@ -53951,7 +53739,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Commonwealth of Virginia"],
-    "state": "Washington,  D.C."
+    "state": "Richmond"
   },
   "(168, 10, 0)": {
     "id": 2728,
@@ -53960,25 +53748,7 @@
     "center": [1706, 635],
     "neighbors": [2688, 2617, 2840, 6871],
     "owner": "Hudson Republic",
-    "units": [
-      {
-        "unit_id": "5a08183c4dad4f26a53072d09356e71e",
-        "type": "Infantry Type 1990",
-        "owner": "Pennsylvania Republic",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "3rd Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Hudson Republic"],
@@ -55148,9 +54918,10 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Commonwealth of Virginia"],
-    "state": "Washington,  D.C."
+    "state": "Richmond",
+    "victory_points": 1
   },
   "(218, 10, 0)": {
     "id": 2778,
@@ -55266,7 +55037,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Commonwealth of Virginia"],
-    "state": "Washington,  D.C."
+    "state": "Richmond"
   },
   "(219, 10, 0)": {
     "id": 2779,
@@ -55466,7 +55237,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Commonwealth of Virginia"],
-    "state": "Washington,  D.C."
+    "state": "Roanoke"
   },
   "(230, 10, 0)": {
     "id": 2790,
@@ -56006,7 +55777,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Commonwealth of Virginia"],
-    "state": "Washington,  D.C."
+    "state": "Roanoke",
+    "victory_points": 1
   },
   "(251, 10, 0)": {
     "id": 2811,
@@ -58004,7 +57776,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Commonwealth of Virginia"],
-    "state": "Washington,  D.C."
+    "state": "Roanoke"
   },
   "(77, 11, 0)": {
     "id": 2893,
@@ -58017,7 +57789,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Commonwealth of Virginia"],
-    "state": "Washington,  D.C."
+    "state": "Roanoke"
   },
   "(78, 11, 0)": {
     "id": 2894,
@@ -58083,7 +57855,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Commonwealth of Virginia"],
-    "state": "Washington,  D.C."
+    "state": "Richmond"
   },
   "(83, 11, 0)": {
     "id": 2899,
@@ -58244,7 +58016,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Commonwealth of Virginia"],
-    "state": "Washington,  D.C."
+    "state": "Richmond"
   },
   "(94, 11, 0)": {
     "id": 2910,
@@ -59868,12 +59640,12 @@
     "is_coastal": false,
     "center": [1584, 672],
     "neighbors": [3016, 2892, 3084, 3095, 3006],
-    "owner": "Carolina Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Carolina Federation"],
-    "state": "Charlotte"
+    "cores": ["Sovereign League of Cahokia"],
+    "state": "Knoxville"
   },
   "(177, 11, 0)": {
     "id": 2993,
@@ -60342,12 +60114,12 @@
     "is_coastal": false,
     "center": [1568, 676],
     "neighbors": [2848, 2891, 2992, 3028, 3095, 2892],
-    "owner": "Carolina Federation",
+    "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Carolina Federation"],
-    "state": "Charlotte"
+    "cores": ["Sovereign League of Cahokia"],
+    "state": "Knoxville"
   },
   "(201, 11, 0)": {
     "id": 3017,
@@ -60355,12 +60127,12 @@
     "is_coastal": true,
     "center": [1695, 671],
     "neighbors": [3008, 3057, 2898, 3065, 6871],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Carolina Federation",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
-    "state": "Washington,  D.C."
+    "cores": ["Carolina Federation"],
+    "state": "Raleigh"
   },
   "(202, 11, 0)": {
     "id": 3018,

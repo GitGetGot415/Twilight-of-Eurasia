@@ -186,7 +186,7 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "military_attaches": [],
-      "deleted_countries": ["Persian SSR", "Columbia Federation", "Great Lakes Republic", "Ohio Valley Federation", "Gulf Republic", "Republic of Texas", "Rocky Mountain Federation", "Northern Mexican Federation"]
+      "deleted_countries": ["Persian SSR", "Columbia Federation", "Great Lakes Republic", "Ohio Valley Federation", "Gulf Republic", "Republic of Texas", "Rocky Mountain Federation", "Northern Mexican Federation", "Pennsylvania Republic"]
     },
     "Albania": {
       "name": "People's Socialist Republic of Albania",
@@ -4552,30 +4552,6 @@
       },
       "military_attaches": [],
       "military_access": ["United Kingdom"]
-    },
-    "Pennsylvania Republic": {
-      "name": "Pennsylvania Republic",
-      "adjective": "Pennsylvanian",
-      "color": [157, 108, 39],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": []
     },
     "Commonwealth of Virginia": {
       "name": "Commonwealth of Virginia",
