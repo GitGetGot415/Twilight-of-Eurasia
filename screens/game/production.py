@@ -165,6 +165,7 @@ class Production_Screen(CountryIndustryPanel):
         self.scroll_y = 0
         self.catalog_scroll_y = 0
         self.factory_slot_press = None
+        self.catalog_card_press = None
 
     @property
     def catalog_scroll(self):
@@ -181,6 +182,7 @@ class Production_Screen(CountryIndustryPanel):
         self.show_older_models = False
         self.scroll_y = 0
         self.catalog_scroll_y = 0
+        self.catalog_card_press = None
 
     def refresh_factory_capacity(self):
         self.military_factories = (queries.get_country_industry(self.map_screen, self.country_id)["military"]
@@ -209,25 +211,20 @@ class Production_Screen(CountryIndustryPanel):
                 current += (scroll_state.value - current) * SCROLL_LERP
                 setattr(self, attr, current)
 
-        # Keep scrollable buttons in sync with their clipped list.
-        for elements, offset in ((self.elements, int(self.scroll_y)),
-                                 (self.catalog_elements, int(self.catalog_scroll_y))):
-            for el in elements:
-                if getattr(el, 'is_scrollable', False):
-                    el.rect.y = el.base_y + offset
+        # Keep scrollable buttons in sync with the clipped list.
+        for el in self.elements:
+            if getattr(el, 'is_scrollable', False):
+                el.rect.y = el.base_y + int(self.scroll_y)
 
     def _add_scroll_button(self, x_pos, y_offset, color, text, callback, *, size, font_preset="button_small",
-                           image=None, catalog=False):
-        """Register a button that moves with its scrolling list."""
-        offset = int(self.catalog_scroll_y if catalog else self.scroll_y)
-        pane = self.catalog_scroll if catalog else self.scroll
-        target = self.catalog_elements if catalog else self.elements
-        btn = Button(x_pos, y_offset + offset, size, color, text, callback, image=image,
+                           image=None):
+        """Register a button that moves with the production list."""
+        btn = Button(x_pos, y_offset + int(self.scroll_y), size, color, text, callback, image=image,
                      font_preset=font_preset)
         btn.base_y = y_offset
         btn.is_scrollable = True
-        btn.click_guard = lambda pane=pane: pane.content_rect.collidepoint(pygame.mouse.get_pos())
-        target.append(btn)
+        btn.click_guard = lambda: self.scroll.content_rect.collidepoint(pygame.mouse.get_pos())
+        self.elements.append(btn)
         return btn
 
     def panel_contains(self, position):
@@ -247,6 +244,7 @@ class Production_Screen(CountryIndustryPanel):
 
     def refresh_ui(self):
         self.factory_slot_press = None
+        self.catalog_card_press = None
         self.elements = [self.make_close_button()]
         self.catalog_elements = []
         if self.spectating:
@@ -370,10 +368,7 @@ class Production_Screen(CountryIndustryPanel):
                        if options[name].slot not in self.hidden_equipment_slots),
                       key=lambda item: (item[1].cost, item[1].label, item[0]))
         for name, product in rows:
-            add = self._add_scroll_button(DOCK_WIDTH + LIST_X + CARD_WIDTH - 39, self._catalog_y + 16, "green", "+",
-                                          lambda name=name: self.add_line(name), size=(28, 28), catalog=True)
-            add.disabled = not self.can_edit() or self.assigned_factories() >= self.military_factories
-            self._add_catalog_bar("EQUIPMENT", product)
+            self._add_catalog_bar("EQUIPMENT", {"name": name, "product": product})
         if not rows:
             self._add_catalog_bar("NOTE", {"text": "No matching equipment" if options else "No equipment researched"})
 
@@ -406,8 +401,22 @@ class Production_Screen(CountryIndustryPanel):
         self.catalog_scroll_y = self.catalog_scroll.value = 0
         self.refresh_ui()
 
+    def _can_add_equipment(self):
+        return self.can_edit() and self.assigned_factories() < self.military_factories
+
+    def _equipment_at(self, pos):
+        """Product key of the catalog card at this screen point, or None."""
+        if not (self.show_catalog and self.catalog_scroll.content_rect
+                and self.catalog_scroll.content_rect.collidepoint(pos)):
+            return None
+        for base_rect, stats, bar_type in self.catalog_bars:
+            if bar_type == "EQUIPMENT" and base_rect.move(0, int(self.catalog_scroll_y)).collidepoint(pos):
+                return stats["name"]
+        return None
+
     def add_line(self, product):
-        self.apply_industry_action(production_actions.add_production_line, product)
+        if self.apply_industry_action(production_actions.add_production_line, product):
+            sound_effects.play_ui_sound("click")
 
     def change_line(self, index, delta):
         lines = self.country_data().get("production", [])
@@ -459,11 +468,21 @@ class Production_Screen(CountryIndustryPanel):
             if (self.show_catalog and event.type == pygame.MOUSEWHEEL
                     and self.catalog_scroll.content_rect
                     and self.catalog_scroll.content_rect.collidepoint(pos)):
+                self.catalog_card_press = None
                 self.catalog_scroll.value += event.y * SCROLL_WHEEL_STEP
                 self.enforce_scroll_bounds()
             if self.show_catalog and self.handle_content_drag(event, scroll=self.catalog_scroll, refresh=False):
+                self.catalog_card_press = None
                 self.enforce_scroll_bounds()
                 return
+            if self.show_catalog and event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP) and event.button == 1:
+                pressed_card, self.catalog_card_press = self.catalog_card_press, None
+                hit_card = self._equipment_at(event.pos) if on_catalog and self._can_add_equipment() else None
+                if event.type == pygame.MOUSEBUTTONDOWN and hit_card is not None:
+                    self.catalog_card_press = hit_card
+                elif event.type == pygame.MOUSEBUTTONUP and pressed_card is not None and pressed_card == hit_card:
+                    self.add_line(hit_card)
+                    return
 
         if event.type == pygame.MOUSEWHEEL and self.scroll.content_rect.collidepoint(pos):
             self.factory_slot_press = None
@@ -491,6 +510,7 @@ class Production_Screen(CountryIndustryPanel):
     def cancel_pointer_input(self):
         super().cancel_pointer_input()
         self.factory_slot_press = None
+        self.catalog_card_press = None
         for el in self.catalog_elements:
             if hasattr(el, "dragging"):
                 el.dragging = False
@@ -574,16 +594,24 @@ class Production_Screen(CountryIndustryPanel):
             return product.label
         return queries.get_condensed_unit_name(product.source, self.unit_library, context=self.map_screen)
 
-    def _draw_equipment_card(self, surface, product, rect):
-        ui_elements.draw_hud_frame(surface, rect, color=ART_COLOR)
+    def _draw_equipment_card(self, surface, stats, rect):
+        product = stats["product"]
+        mouse = pygame.mouse.get_pos()
+        can_add = self._can_add_equipment()
+        hovered = (can_add and self.catalog_scroll.content_rect is not None
+                   and self.catalog_scroll.content_rect.collidepoint(mouse) and rect.collidepoint(mouse))
+        ui_elements.draw_hud_frame(surface, rect,
+                                   color=(42, 54, 42) if hovered else ART_COLOR,
+                                   border_color=CELL_HOVER_COLOR if hovered else c.HUD_PANEL_BORDER)
         image = _product_art(product, self.country_id, self.map_screen, EQUIPMENT_ART_BOX)
         if image is not None:
             surface.blit(image, image.get_rect(center=(rect.x + 57, rect.centery)))
         font = fonts.get("small")
-        name = font.render(fit_text(self._product_name(product), font, rect.width - 220), True, c.UI_TEXT_BRIGHT)
+        name_color = c.UI_TEXT_BRIGHT if can_add else c.UI_TEXT_MUTED
+        name = font.render(fit_text(self._product_name(product), font, rect.width - 175), True, name_color)
         surface.blit(name, name.get_rect(midleft=(rect.x + 113, rect.centery)))
-        cost = font.render(f"{product.cost:g}", True, c.COLOR_GOLD_HIGHLIGHT)
-        surface.blit(cost, cost.get_rect(midright=(rect.right - 48, rect.centery)))
+        cost = font.render(f"{product.cost:g}", True, c.COLOR_GOLD_HIGHLIGHT if can_add else c.UI_TEXT_MUTED)
+        surface.blit(cost, cost.get_rect(midright=(rect.right - 14, rect.centery)))
 
     def _draw_card(self, surface, card, rect):
         font = fonts.get("small")
