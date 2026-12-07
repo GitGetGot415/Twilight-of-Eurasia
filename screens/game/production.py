@@ -377,8 +377,11 @@ class Production_Screen(CountryIndustryPanel):
         labels = ("Rifles", "Trucks", "Armor", "Tanks", "Ships")
         base_x = DOCK_WIDTH + LIST_X
         for index, (slot, label) in enumerate(zip(EQUIPMENT_SLOTS, labels)):
-            sample = samples.get(slot)
-            icon = _product_art(sample, self.country_id, self.map_screen, (27, 21)) if sample else None
+            if slot == "":
+                icon = _equipment_art("Naval.png", "assets/images", (27, 21))
+            else:
+                sample = samples.get(slot)
+                icon = _product_art(sample, self.country_id, self.map_screen, (27, 21)) if sample else None
             button = ui_elements.HudButton(base_x + index * 49, HEADER_Y, (46, 28), label,
                                            lambda slot=slot: self._toggle_equipment_filter(slot),
                                            image=icon, tab=True, font_preset="tiny")
