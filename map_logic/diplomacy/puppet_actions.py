@@ -268,10 +268,6 @@ def finalize_spectator_country_removal(context, country, annexer=None):
             province["cores"] = [core for core in province.get("cores", []) if core != country]
         faction = faction_actions.leave_faction(nation_data, country)
         del nation_data[country]
-        # The loader must not restore a deleted catalog country from its template.
-        deleted = nation_data.setdefault("GLOBAL_EVENTS", {"is_playable": False}).setdefault("deleted_countries", [])
-        if country not in deleted:
-            deleted.append(country)
         faction_actions.promote_new_leader(nation_data, faction)
         if hasattr(context, "nation_colors"):
             context.nation_colors.pop(country, None)

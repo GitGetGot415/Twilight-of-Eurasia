@@ -185,8 +185,7 @@
       "diplo_responses": {},
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
-      "military_attaches": [],
-      "deleted_countries": ["Persian SSR", "Columbia Federation", "Great Lakes Republic", "Ohio Valley Federation", "Gulf Republic", "Republic of Texas", "Rocky Mountain Federation", "Northern Mexican Federation", "Pennsylvania Republic"]
+      "military_attaches": []
     },
     "Albania": {
       "name": "People's Socialist Republic of Albania",

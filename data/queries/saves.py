@@ -36,24 +36,17 @@ def normalized_interesting_countries(value):
     return entries
 
 def merge_country_templates(nation_data):
-    """Restore catalog countries in place.
+    """Expand compacted catalog placeholders in place.
 
     Empty save records are references to the shared country catalog. Filling
     them in place preserves the saved iteration order, including custom IDs,
-    and keeps catalog countries available unless a spectator explicitly deleted them.
+    without restoring countries that were deleted or absent from the save.
     Copies keep live edits from changing the process-wide template cache.
     """
-    deleted = nation_data.get("GLOBAL_EVENTS", {}).get("deleted_countries", [])
-    for country in deleted:
-        nation_data.pop(country, None)
-    for country, template in queries.get_country_data().items():
-        if country in deleted:
-            continue
-        if country not in nation_data:
-            nation_data[country] = copy.deepcopy(template)
-            continue
-        if not nation_data[country]:
-            nation_data[country].update(copy.deepcopy(template))
+    templates = queries.get_country_data()
+    for country, record in nation_data.items():
+        if isinstance(record, dict) and not record and country in templates:
+            record.update(copy.deepcopy(templates[country]))
     return nation_data
 
 

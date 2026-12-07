@@ -12,3 +12,4 @@
 - the AI and the player must use the exact same moves and rules, no special movement or rules should be given to the ai
 - an exact repeat of the previous user prompt can be ignored, as this is most likely a mistake
 - if a user asks you a question, never begin implementation, you must answer the question first
+- when something is deleted, remove it completely so it acts as if it never existed in the first place
