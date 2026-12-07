@@ -36312,12 +36312,12 @@
     "is_coastal": false,
     "center": [1731, 526],
     "neighbors": [2025, 1738, 1873, 1778, 2039, 1882, 1948],
-    "owner": "Republic of New England",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Haudenosaunee Republic"],
-    "state": "Albany"
+    "state": "Syracuse"
   },
   "(70, 7, 0)": {
     "id": 1862,
@@ -37970,12 +37970,12 @@
     "is_coastal": false,
     "center": [1743, 537],
     "neighbors": [1861, 2087, 1873, 2002, 2039],
-    "owner": "Republic of New England",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Haudenosaunee Republic"],
-    "state": "Albany"
+    "state": "Syracuse"
   },
   "(157, 7, 0)": {
     "id": 1949,
@@ -39947,12 +39947,12 @@
     "is_coastal": false,
     "center": [1731, 546],
     "neighbors": [2179, 1861, 2087, 2025, 2123, 1948],
-    "owner": "Republic of New England",
+    "owner": "Haudenosaunee Republic",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Haudenosaunee Republic"],
-    "state": "Albany"
+    "state": "Syracuse"
   },
   "(248, 7, 0)": {
     "id": 2040,
@@ -40866,7 +40866,7 @@
     "is_coastal": false,
     "center": [1745, 553],
     "neighbors": [2179, 2211, 2002, 2039, 2233, 1948],
-    "owner": "Republic of New England",
+    "owner": "Hudson Republic",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
@@ -42886,7 +42886,7 @@
     "is_coastal": false,
     "center": [1736, 561],
     "neighbors": [2087, 2123, 2223, 2039, 2233],
-    "owner": "Republic of New England",
+    "owner": "Hudson Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -43804,12 +43804,12 @@
     "is_coastal": false,
     "center": [1723, 570],
     "neighbors": [2179, 2312, 2281, 2123, 2381, 2200, 2233],
-    "owner": "Republic of New England",
+    "owner": "Hudson Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
-    "state": "Hartford"
+    "cores": ["Haudenosaunee Republic"],
+    "state": "Albany"
   },
   "(176, 8, 0)": {
     "id": 2224,
@@ -43990,7 +43990,7 @@
     "is_coastal": false,
     "center": [1742, 570],
     "neighbors": [2179, 2211, 2087, 2312, 2223, 2299],
-    "owner": "Republic of New England",
+    "owner": "Hudson Republic",
     "units": [
       {
         "unit_id": "7aa61e89a9a1402bb10411e543f64766",
@@ -44012,8 +44012,8 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
-    "state": "Hartford"
+    "cores": ["Haudenosaunee Republic"],
+    "state": "Albany"
   },
   "(186, 8, 0)": {
     "id": 2234,
@@ -44975,7 +44975,7 @@
     "is_coastal": false,
     "center": [1712, 578],
     "neighbors": [2210, 2311, 2381, 2223, 2420, 2200],
-    "owner": "Pennsylvania Republic",
+    "owner": "Hudson Republic",
     "units": [
       {
         "unit_id": "f1a9961c0f2443108c760d6c90f60f67",
@@ -45393,7 +45393,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of New England"],
-    "state": "Boston"
+    "state": "Providence",
+    "victory_points": 1
   },
   "(253, 8, 0)": {
     "id": 2301,
@@ -45550,7 +45551,7 @@
     "is_coastal": false,
     "center": [1699, 581],
     "neighbors": [2210, 2281, 2320, 2449, 2420],
-    "owner": "Pennsylvania Republic",
+    "owner": "Hudson Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -45563,12 +45564,12 @@
     "is_coastal": true,
     "center": [1736, 580],
     "neighbors": [2381, 2223, 2233, 2299, 6872],
-    "owner": "Republic of New England",
+    "owner": "Hudson Republic",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
-    "state": "Hartford"
+    "cores": ["Haudenosaunee Republic"],
+    "state": "Albany"
   },
   "(9, 9, 0)": {
     "id": 2313,
@@ -45670,7 +45671,7 @@
     "is_coastal": false,
     "center": [1685, 582],
     "neighbors": [2210, 2116, 2311, 2280, 2440, 2449],
-    "owner": "Pennsylvania Republic",
+    "owner": "Hudson Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -47715,7 +47716,7 @@
     "is_coastal": false,
     "center": [1707, 593],
     "neighbors": [2311, 2504, 2281, 2381, 2449],
-    "owner": "Pennsylvania Republic",
+    "owner": "Hudson Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -48069,7 +48070,7 @@
     "is_coastal": false,
     "center": [1677, 598],
     "neighbors": [2503, 2280, 2537, 2380, 2320, 2449, 2608],
-    "owner": "Pennsylvania Republic",
+    "owner": "Hudson Republic",
     "units": [
       {
         "unit_id": "e1253621614d47ffbc84d5572b461034",
@@ -48256,7 +48257,7 @@
     "is_coastal": false,
     "center": [1697, 598],
     "neighbors": [2503, 2440, 2311, 2600, 2504, 2320, 2420],
-    "owner": "Pennsylvania Republic",
+    "owner": "Hudson Republic",
     "units": [
       {
         "unit_id": "c7aec4ac779542369862f58697c3a92a",
@@ -49413,7 +49414,7 @@
     "is_coastal": false,
     "center": [1689, 605],
     "neighbors": [2440, 2449, 2608, 2600],
-    "owner": "Pennsylvania Republic",
+    "owner": "Hudson Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -49426,7 +49427,7 @@
     "is_coastal": false,
     "center": [1712, 605],
     "neighbors": [2594, 2600, 2381, 2617, 2449, 2420, 2521],
-    "owner": "Pennsylvania Republic",
+    "owner": "Hudson Republic",
     "units": [
       {
         "unit_id": "792542a27c9d417989242133972036f3",
@@ -51835,7 +51836,7 @@
     "is_coastal": true,
     "center": [1709, 622],
     "neighbors": [2688, 2594, 2504, 2600, 2728, 6871],
-    "owner": "Pennsylvania Republic",
+    "owner": "Hudson Republic",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -53958,7 +53959,7 @@
     "is_coastal": true,
     "center": [1706, 635],
     "neighbors": [2688, 2617, 2840, 6871],
-    "owner": "Pennsylvania Republic",
+    "owner": "Hudson Republic",
     "units": [
       {
         "unit_id": "5a08183c4dad4f26a53072d09356e71e",
@@ -56747,7 +56748,7 @@
     "is_coastal": true,
     "center": [1705, 650],
     "neighbors": [2728, 6871],
-    "owner": "Pennsylvania Republic",
+    "owner": "Hudson Republic",
     "units": [],
     "orders": [],
     "buildings": [],
