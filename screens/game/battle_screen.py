@@ -22,7 +22,7 @@ from map_logic.system32 import combat_forecast, combat_processor, combat_rules
 from map_logic.system32.time_handler import HOURS_PER_DAY
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
-from ui.panels import sidebar_info
+from ui.panels import dock, sidebar_info
 from ui.bars import ui_bars
 from ui.navigation.screen import Screen
 from ui.background_styles import COMBAT_PANEL_STYLES
@@ -124,6 +124,8 @@ class BattlePanel(ScrollPanes, Screen):
         self.map_screen = orders.map_screen
         self.player = self.map_screen.session.player_country
         self.panel_rect = pygame.Rect(rect)
+        self.slide = dock.SlideMotion()
+        self.slide.trigger(-self.panel_rect.width)
         self.refresh_ui()
 
     # ------------------------------------------------------------------ #
@@ -480,12 +482,15 @@ class BattlePanel(ScrollPanes, Screen):
 
     def draw(self, surface):
         """Paint the inspector beside the live Orders panel."""
-        style = COMBAT_PANEL_STYLES["main"]
-        ui_bars.draw_panel_frame(surface, self.panel_rect, bg=style["color"], border=LINE_COLOR,
-                                 border_width=2, gradient_strength=style["gradient_strength"])
-        self.draw_body(surface)
-        self.draw_elements(surface)
-        self.draw_foreground(surface)
+        def paint(target):
+            style = COMBAT_PANEL_STYLES["main"]
+            ui_bars.draw_panel_frame(target, self.panel_rect, bg=style["color"], border=LINE_COLOR,
+                                     border_width=2, gradient_strength=style["gradient_strength"])
+            self.draw_body(target)
+            self.draw_elements(target)
+            self.draw_foreground(target)
+
+        dock.draw_slid(surface, self.panel_rect, self.slide.offset_x(), paint)
 
     def draw_foreground(self, surface):
         if self.battle is None:

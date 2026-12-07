@@ -168,6 +168,7 @@ class Production_Screen(CountryIndustryPanel):
         self.catalog_bars = []
         self.catalog_elements = []
         self.catalog_rect = pygame.Rect(DOCK_WIDTH, dock.TOP, DOCK_WIDTH, c.SCREEN_HEIGHT - dock.TOP)
+        self.catalog_slide = dock.SlideMotion()
         self.scroll_y = 0
         self.catalog_scroll_y = 0
         self.factory_slot_press = None
@@ -184,6 +185,7 @@ class Production_Screen(CountryIndustryPanel):
         self.unit_library = queries.get_unit_library(self.map_screen)
         self.refresh_factory_capacity()
         self.show_catalog = False
+        self.catalog_slide.clear()
         self.hidden_equipment_slots = set()
         self.show_older_models = False
         self.scroll_y = 0
@@ -200,8 +202,15 @@ class Production_Screen(CountryIndustryPanel):
 
     def toggle_catalog(self):
         self.show_catalog = not self.show_catalog
+        if self.show_catalog:
+            self.catalog_slide.trigger(-self.catalog_rect.width)
+        else:
+            self.catalog_slide.clear()
         self.catalog_scroll_y = self.catalog_scroll.value = 0
         self.refresh_ui()
+
+    def is_panel_sliding(self):
+        return super().is_panel_sliding() or (self.show_catalog and self.catalog_slide.active)
 
     def enforce_scroll_bounds(self):
         for scroll_state, attr in ((self.scroll, "scroll_y"), (self.catalog_scroll, "catalog_scroll_y")):
@@ -522,19 +531,25 @@ class Production_Screen(CountryIndustryPanel):
         super().draw_docked_panels(surface)
         if not (self.show_catalog and self.country_id is not None):
             return
-        old_clip = surface.get_clip()
-        dock.draw_frame(surface, self.catalog_rect)
-        surface.set_clip(self.catalog_rect)
-        title_font = fonts.get("heading2")
-        surface.blit(title_font.render("Add Line", True, c.UI_TEXT_BRIGHT),
-                     (self.catalog_rect.x + self.PAD,
-                      dock.TAB_Y + (dock.CLOSE_SIZE[1] - title_font.get_height()) // 2))
-        self._draw_section_bars(surface, "equipment", self.catalog_bars,
-                                self.catalog_scroll.content_rect, int(self.catalog_scroll_y),
-                                x_offset=DOCK_WIDTH)
-        for el in self.catalog_elements:
-            el.draw(surface)
-        surface.set_clip(old_clip)
+
+        def draw_catalog(target):
+            old_clip = target.get_clip()
+            dock.draw_frame(target, self.catalog_rect)
+            target.set_clip(old_clip.clip(self.catalog_rect))
+            try:
+                title_font = fonts.get("heading2")
+                target.blit(title_font.render("Add Line", True, c.UI_TEXT_BRIGHT),
+                            (self.catalog_rect.x + self.PAD,
+                             dock.TAB_Y + (dock.CLOSE_SIZE[1] - title_font.get_height()) // 2))
+                self._draw_section_bars(target, "equipment", self.catalog_bars,
+                                        self.catalog_scroll.content_rect, int(self.catalog_scroll_y),
+                                        x_offset=DOCK_WIDTH)
+                for el in self.catalog_elements:
+                    el.draw(target)
+            finally:
+                target.set_clip(old_clip)
+
+        dock.draw_slid(surface, self.catalog_rect, self.catalog_slide.offset_x(), draw_catalog)
 
     def _draw_section_bars(self, surface, section_prefix, bars, content_rect, scroll, x_offset=0):
         heading_font = fonts.get("heading2")

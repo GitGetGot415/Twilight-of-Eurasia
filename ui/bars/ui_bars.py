@@ -369,7 +369,11 @@ def draw_ui_bars(map_screen, surface):
     draw_map_mode_bars(map_screen, surface)
     if (not map_screen.session.selection_mode and not map_screen.hide_hud
             and map_screen.system_menu_rect is not None):
-        ui_elements.draw_hud_frame(surface, map_screen.system_menu_rect)
+        from ui.panels import dock
+        sys_rect = map_screen.system_menu_rect
+        sys_clip = pygame.Rect(sys_rect.x, sys_rect.y, c.SCREEN_WIDTH - sys_rect.x, sys_rect.height)
+        dock.draw_slid(surface, sys_rect, dock.frame_offset(map_screen, "system_menu"),
+                       lambda target: ui_elements.draw_hud_frame(target, sys_rect), clip_rect=sys_clip)
 
 
 def draw_map_mode_bars(map_screen, surface):

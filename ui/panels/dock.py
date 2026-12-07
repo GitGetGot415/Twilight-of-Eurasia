@@ -28,6 +28,106 @@ RECT = pygame.Rect(0, TOP, WIDTH, c.SCREEN_HEIGHT - TOP)
 INNER_WIDTH = WIDTH - 2 * PAD
 BOTTOM = RECT.bottom - PAD
 PANEL_RGBA = (*c.HUD_PANEL_BG, 245)
+SLIDE_DURATION_MS = 180
+_slide_buffer = None
+
+
+class SlideMotion:
+    """Ease-out horizontal slide offset for opening UI panels."""
+
+    def __init__(self, duration_ms=SLIDE_DURATION_MS):
+        self.duration_ms = duration_ms
+        self.start_offset = 0
+        self.start_ms = 0
+
+    def trigger(self, start_offset):
+        """Start sliding from start_offset pixels to 0."""
+        self.start_offset = int(start_offset)
+        self.start_ms = None
+
+    def clear(self):
+        self.start_offset = 0
+        self.start_ms = None
+
+    def offset_x(self):
+        """Current integer x offset, or 0 once settled."""
+        if not self.start_offset:
+            return 0
+        if self.start_ms is None:
+            self.start_ms = pygame.time.get_ticks()
+            return self.start_offset
+        elapsed = pygame.time.get_ticks() - self.start_ms
+        if elapsed >= self.duration_ms:
+            self.start_offset = 0
+            self.start_ms = None
+            return 0
+        remaining = 1.0 - max(0.0, elapsed / self.duration_ms)
+        return round(self.start_offset * (remaining ** 3))
+
+    @property
+    def active(self):
+        if not self.start_offset:
+            return False
+        if self.start_ms is None:
+            return True
+        return self.offset_x() != 0
+
+
+def slide_of(owner, name="panel"):
+    """Return the named SlideMotion attached to an owner screen or map."""
+    motions = getattr(owner, "_slide_motions", None)
+    if motions is None:
+        motions = {}
+        owner._slide_motions = motions
+    motion = motions.get(name)
+    if motion is None:
+        motion = SlideMotion()
+        motions[name] = motion
+    return motion
+
+
+def capture_frame_offsets(owner, *names):
+    """Snapshot integer slide offsets once per frame so split draw passes stay aligned."""
+    offsets = {name: slide_of(owner, name).offset_x() for name in names}
+    owner._frame_slide_offsets = offsets
+    return offsets
+
+
+def frame_offset(owner, name="panel"):
+    """Read the frame's snapshotted slide offset, or compute it if uncaptured."""
+    offsets = getattr(owner, "_frame_slide_offsets", None)
+    if offsets is not None and name in offsets:
+        return offsets[name]
+    return slide_of(owner, name).offset_x()
+
+
+def _get_slide_buffer(size):
+    global _slide_buffer
+    if _slide_buffer is None or _slide_buffer.get_size() != size:
+        _slide_buffer = pygame.Surface(size, pygame.SRCALPHA)
+    return _slide_buffer
+
+
+def draw_slid(surface, rect, offset_x, draw_fn, *, clip_rect=None):
+    """Draw rect's contents onto surface shifted horizontally by offset_x."""
+    if not offset_x:
+        draw_fn(surface)
+        return
+    buffer = _get_slide_buffer(surface.get_size())
+    buffer.fill((0, 0, 0, 0), rect)
+    old_buffer_clip = buffer.get_clip()
+    buffer.set_clip(rect)
+    try:
+        draw_fn(buffer)
+    finally:
+        buffer.set_clip(old_buffer_clip)
+
+    old_clip = surface.get_clip()
+    surface.set_clip(old_clip.clip(clip_rect or rect))
+    try:
+        surface.blit(buffer, (rect.x + offset_x, rect.y), area=rect)
+    finally:
+        surface.set_clip(old_clip)
 
 # --- The close button at the top right ---
 TAB_Y = TOP + 6
@@ -95,7 +195,10 @@ def rect(map_screen):
 
 def open_country(map_screen):
     """Open diplomacy at the top of its panels for the selected country."""
+    was_country = getattr(map_screen, "dock_tab", "PROVINCE") == "COUNTRY" and is_open(map_screen)
     map_screen.dock_tab = "COUNTRY"
+    if not was_country:
+        slide_of(map_screen, "dock").trigger(-WIDTH)
     for name in ("country_actions", "diplomatic"):
         scroll = map_screen.scroll_state(name)
         scroll.value = 0

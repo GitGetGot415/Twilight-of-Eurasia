@@ -531,6 +531,7 @@ class Map(StateAccess, Screen):
         self.next_state, self.done = next_state, True
 
     def deselect_province(self, feedback=True):
+        dock.slide_of(self, "dock").clear()
         self.selected_province = self.selected_state_anchor = None
         self.dock_tab = "PROVINCE"
         self.hovered_province = None
@@ -786,8 +787,7 @@ class Map(StateAccess, Screen):
             if (self.system_menu_open and event.type == pygame.MOUSEBUTTONDOWN
                     and not self.btn_system_menu.rect.collidepoint(event.pos)
                     and not (self.system_menu_rect and self.system_menu_rect.collidepoint(event.pos))):
-                self.system_menu_open = False
-                map_buttons.update_button_states(self)
+                map_buttons.set_system_menu_open(self, False)
                 if self.touch_map_at(event.pos) is self:
                     continue
             if army_panel.handle_event(self, event):
@@ -995,13 +995,11 @@ class Map(StateAccess, Screen):
             return
         sound_effects.play_ui_sound("back")
         if self.system_menu_open:
-            self.system_menu_open = False
-            map_buttons.update_button_states(self)
+            map_buttons.set_system_menu_open(self, False)
         elif dock.selection_province(self):
             self.deselect_province()
         else:
-            self.system_menu_open = True
-            map_buttons.update_button_states(self)
+            map_buttons.set_system_menu_open(self, True)
 
     def handle_orders_key(self):
         """Q. Open Orders for the selected tile -- see screens.game.map_input.open_orders_keybind.
@@ -1051,23 +1049,37 @@ class Map(StateAccess, Screen):
     def draw_elements(self, surface):
         """Draw country actions in their own clipped, scrollable HUD pane."""
         country_actions = set(self.country_action_buttons)
+        dock_elements = country_actions | {self.btn_close_info}
+        sys_controls = map_buttons.system_menu_controls(self)
+        sys_set = set(sys_controls)
         for element in self.elements:
-            if element not in country_actions:
+            if element not in dock_elements and element not in sys_set:
                 element.draw(surface)
 
-        visible_actions = [button for button in country_actions if button.visible]
-        if not visible_actions:
-            return
+        if self.system_menu_open and self.system_menu_rect is not None:
+            sys_rect = self.system_menu_rect
+            dock.draw_slid(surface, sys_rect, dock.frame_offset(self, "system_menu"),
+                           lambda target: [element.draw(target) for element in sys_controls],
+                           clip_rect=map_buttons.system_menu_clip_rect(sys_rect))
 
-        map_buttons.layout_country_action_buttons(self)
-        scroll = self.scroll_state("country_actions")
-        rect = scroll.content_rect
-        with ui_bars.clip_scroll_region(surface, rect):
-            for button in country_actions:
-                button.draw(surface)
-        scroll.draw_scrollbar(surface, rect.right - 10, rect.y, rect.height, 8)
+        visible_actions = [button for button in country_actions if button.visible]
+        if dock.is_open(self):
+            def draw_dock_controls(target):
+                self.btn_close_info.draw(target)
+                if not visible_actions:
+                    return
+                map_buttons.layout_country_action_buttons(self)
+                scroll = self.scroll_state("country_actions")
+                rect = scroll.content_rect
+                with ui_bars.clip_scroll_region(target, rect):
+                    for button in country_actions:
+                        button.draw(target)
+                scroll.draw_scrollbar(target, rect.right - 10, rect.y, rect.height, 8)
+
+            dock.draw_slid(surface, dock.rect(self), dock.frame_offset(self, "dock"), draw_dock_controls)
 
     def draw(self, surface):
+        dock.capture_frame_offsets(self, "dock", "system_menu")
         super().draw(surface)
         if not self.hide_tooltip:
             map_buttons.draw_hud_button_tooltip(self, surface)

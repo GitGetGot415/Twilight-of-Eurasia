@@ -130,9 +130,18 @@ class AlertButton(HudButton):
             surface.blit(self.warning, self.warning.get_rect(topright=(self.rect.right - 2, self.rect.top + 2)))
 
 
-def toggle_system_menu(map_screen):
-    map_screen.system_menu_open = not map_screen.system_menu_open
+def set_system_menu_open(map_screen, is_open):
+    was_open = map_screen.system_menu_open
+    map_screen.system_menu_open = is_open
+    if is_open and not was_open:
+        dock.slide_of(map_screen, "system_menu").trigger(c.SCREEN_WIDTH - SYSTEM_MENU_X)
+    elif not is_open:
+        dock.slide_of(map_screen, "system_menu").clear()
     update_button_states(map_screen)
+
+
+def toggle_system_menu(map_screen):
+    set_system_menu_open(map_screen, not map_screen.system_menu_open)
 
 
 def system_menu_rect(map_screen):
@@ -141,6 +150,19 @@ def system_menu_rect(map_screen):
         return None
     bottom = map_screen.slider_camera_tilt.rect.bottom + SYSTEM_MENU_PAD + 8
     return pygame.Rect(SYSTEM_MENU_X, SYSTEM_MENU_Y, SYSTEM_MENU_WIDTH, bottom - SYSTEM_MENU_Y)
+
+
+def system_menu_clip_rect(rect):
+    return pygame.Rect(rect.x, rect.y, c.SCREEN_WIDTH - rect.x, rect.height)
+
+
+def system_menu_controls(map_screen):
+    return (
+        map_screen.btn_gp_save,
+        map_screen.btn_gp_settings,
+        map_screen.btn_exit_to_menu,
+        map_screen.slider_camera_tilt,
+    )
 
 
 def _build_top_bar_buttons(map_screen):

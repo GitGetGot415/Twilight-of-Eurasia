@@ -734,6 +734,10 @@ class LiveMapScreen(Screen):
         self._live_frame = None
         self._live_revision = map_screen._economy_revision
         self._live_player = map_screen.session.player_country
+        self._was_sliding = False
+
+    def is_panel_sliding(self):
+        return False
 
     def handle_pause_key(self):
         self.map_screen.handle_pause_key()
@@ -814,12 +818,15 @@ class LiveMapScreen(Screen):
             if self._live_frame is not None:
                 surface.blit(self._live_frame, (0, 0))
         else:
+            sliding = self.is_panel_sliding()
             self.draw_live(surface)
             if self._live_frame is None:
                 self._live_frame = surface.copy()
-            elif self.map_screen.world.time_manager.hour == HOURS_PER_DAY - 1:
+            elif not sliding and (self._was_sliding
+                                  or self.map_screen.world.time_manager.hour == HOURS_PER_DAY - 1):
                 # The next clock step may hand the world to the day worker.
                 self._live_frame.blit(surface, (0, 0))
+            self._was_sliding = sliding
         top_bar_text.draw_controls(self.map_screen, surface)
         map_buttons.draw_hud_button_tooltip(self.map_screen, surface, (self.map_screen.btn_gp_music,))
 
@@ -852,6 +859,10 @@ class DockedPanelScreen(LiveMapScreen):
         super().__init__()
         self.map_screen = None
         self.panel_rect = pygame.Rect(0, dock.TOP, self.PANEL_WIDTH, c.SCREEN_HEIGHT - dock.TOP)
+        self.panel_slide = dock.SlideMotion()
+
+    def is_panel_sliding(self):
+        return self.panel_slide.active
 
     def open_panel(self, map_screen):
         """The panel replaces the map's own docked panel, as HoI4 shows one at a time."""
@@ -859,6 +870,7 @@ class DockedPanelScreen(LiveMapScreen):
         map_screen.deselect_province(feedback=False)
         map_screen.system_menu_open = False
         map_screen.hovered_province = None
+        self.panel_slide.trigger(-self.panel_rect.width)
         self.refresh_menu_row()
 
     def refresh_menu_row(self):
@@ -954,7 +966,7 @@ class DockedPanelScreen(LiveMapScreen):
             self.additional_events(event)
 
     def draw_background(self, surface):
-        """The map with its HUD, then the panel's frame and header."""
+        """The map with its HUD behind the docked panel."""
         map_screen = self.map_screen
         map_screen.draw_background(surface)
         map_screen.draw_clean_map_background(surface, top_hud=True)
@@ -966,6 +978,7 @@ class DockedPanelScreen(LiveMapScreen):
             button.draw(surface)
             button.is_selected = selected
 
+    def _draw_panel_chrome(self, surface):
         dock.draw_frame(surface, self.panel_rect)
         title = self.get_panel_title()
         if title:
@@ -977,11 +990,17 @@ class DockedPanelScreen(LiveMapScreen):
                           dock.TAB_Y + (dock.CLOSE_SIZE[1] - font.get_height()) // 2))
 
     def draw_docked_panels(self, surface):
-        old_clip = surface.get_clip()
-        surface.set_clip(self.panel_rect)
-        self.additional_draw(surface)
-        self.draw_elements(surface)
-        surface.set_clip(old_clip)
+        def draw_panel(target):
+            self._draw_panel_chrome(target)
+            old_clip = target.get_clip()
+            target.set_clip(old_clip.clip(self.panel_rect))
+            try:
+                self.additional_draw(target)
+                self.draw_elements(target)
+            finally:
+                target.set_clip(old_clip)
+
+        dock.draw_slid(surface, self.panel_rect, self.panel_slide.offset_x(), draw_panel)
 
     def draw_live(self, surface):
         from screens.game import map_buttons
