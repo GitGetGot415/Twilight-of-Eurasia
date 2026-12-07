@@ -13,7 +13,7 @@ ARMY_MOVE_COLOR = (101, 193, 117)
 ATTACK_COLOR = (213, 96, 83)
 NAVAL_MOVE_COLOR = (100, 180, 186)
 WITHDRAW_COLOR = (146, 164, 100)
-OUTLINE_COLOR = (31, 28, 24)
+OUTLINE_BRIGHTNESS = 0.30
 PROGRESS_BORDER_COLOR = (248, 244, 225)
 
 # Arrowhead dimensions at 1× zoom, in screen pixels.
@@ -227,7 +227,8 @@ def _draw_shape(surface, points, color, width, has_head, *, zoom):
         outline.draw(band, (0, y))
         if y:
             outline.draw(band, (0, -y))
-    surface.blit(outline.to_surface(setcolor=OUTLINE_COLOR, unsetcolor=(0, 0, 0, 0)), bounds)
+    border_color = tuple(round(channel * OUTLINE_BRIGHTNESS) for channel in color)
+    surface.blit(outline.to_surface(setcolor=border_color, unsetcolor=(0, 0, 0, 0)), bounds)
     surface.blit(fill, bounds)
 
 
