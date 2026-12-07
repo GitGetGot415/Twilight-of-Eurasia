@@ -30517,8 +30517,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Bolzano",
-    "victory_points": 1
+    "state": "Venice"
   },
   "(31, 6, 0)": {
     "id": 1567,
@@ -31746,7 +31745,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Trieste"
+    "state": "Venice"
   },
   "(95, 6, 0)": {
     "id": 1631,
@@ -32139,7 +32138,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Milan"
+    "state": "Brescia"
   },
   "(118, 6, 0)": {
     "id": 1654,
@@ -32150,10 +32149,9 @@
     "owner": "Italy",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory"],
+    "buildings": [],
     "cores": ["Italy"],
-    "state": "Trieste",
-    "victory_points": 2
+    "state": "Venice"
   },
   "(119, 6, 0)": {
     "id": 1655,
@@ -32324,7 +32322,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Turin"
+    "state": "Milan"
   },
   "(128, 6, 0)": {
     "id": 1664,
@@ -32484,9 +32482,10 @@
     "owner": "Italy",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory"],
     "cores": ["Italy"],
-    "state": "Venice"
+    "state": "Venice",
+    "victory_points": 3
   },
   "(135, 6, 0)": {
     "id": 1671,
@@ -35085,7 +35084,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Genoa"
+    "state": "Milan"
   },
   "(14, 7, 0)": {
     "id": 1806,
@@ -35131,10 +35130,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Italy"],
-    "state": "Venice",
-    "victory_points": 3
+    "state": "Bologna"
   },
   "(15, 7, 0)": {
     "id": 1807,
@@ -35913,7 +35911,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Bologna"
+    "state": "Milan"
   },
   "(49, 7, 0)": {
     "id": 1841,
@@ -37033,7 +37031,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Bologna"
+    "state": "Milan"
   },
   "(107, 7, 0)": {
     "id": 1899,
@@ -37727,7 +37725,7 @@
     "terrain": "hills",
     "is_coastal": true,
     "center": [3303, 533],
-    "neighbors": [2059, 1806, 2031, 1875, 2005, 6869],
+    "neighbors": [1806, 2031, 1875, 2005, 6869, 2059],
     "owner": "Italy",
     "units": [
       {
@@ -37751,7 +37749,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Venice"
+    "state": "Bologna"
   },
   "(144, 7, 0)": {
     "id": 1936,
@@ -39090,7 +39088,7 @@
     "terrain": "mountain",
     "is_coastal": true,
     "center": [3314, 543],
-    "neighbors": [2049, 2059, 2157, 1935, 6869],
+    "neighbors": [2049, 1935, 6869, 2059, 2157],
     "owner": "Italy",
     "units": [
       {
@@ -39613,7 +39611,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [3285, 544],
-    "neighbors": [1989, 2059, 1935, 1875, 2109, 6877],
+    "neighbors": [1989, 1935, 1875, 2109, 6877, 2059],
     "owner": "Italy",
     "units": [],
     "orders": [],
@@ -40131,13 +40129,13 @@
     "terrain": "mountain",
     "is_coastal": true,
     "center": [3325, 547],
-    "neighbors": [2157, 2005, 2134, 6869],
+    "neighbors": [2005, 2134, 6869, 2157],
     "owner": "Italy",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "L'Aquila"
+    "state": "Ancona"
   },
   "(2, 8, 0)": {
     "id": 2050,
@@ -40353,8 +40351,8 @@
     "id": 2059,
     "terrain": "mountain",
     "is_coastal": false,
-    "center": [3302, 549],
-    "neighbors": [2187, 2157, 2031, 1935, 2005, 2109],
+    "center": [3302, 548],
+    "neighbors": [1935, 2005, 2031, 2109, 2157, 2187],
     "owner": "Italy",
     "units": [
       {
@@ -40378,7 +40376,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Ancona"
+    "state": "Florence"
   },
   "(12, 8, 0)": {
     "id": 2060,
@@ -41333,7 +41331,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [3289, 554],
-    "neighbors": [2059, 2187, 2031, 6877],
+    "neighbors": [2031, 6877, 2187, 2059],
     "owner": "Italy",
     "units": [
       {
@@ -41852,7 +41850,7 @@
     "terrain": "hills",
     "is_coastal": true,
     "center": [3330, 560],
-    "neighbors": [2049, 2157, 2287, 2225, 2266, 6869],
+    "neighbors": [2049, 2287, 2225, 2266, 6869, 2157],
     "owner": "Italy",
     "units": [
       {
@@ -41876,8 +41874,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "L'Aquila",
-    "victory_points": 1
+    "state": "Ancona"
   },
   "(87, 8, 0)": {
     "id": 2135,
@@ -42332,7 +42329,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3315, 561],
-    "neighbors": [2049, 2059, 2187, 2005, 2134, 2266],
+    "neighbors": [2005, 2049, 2059, 2134, 2187, 2266],
     "owner": "Italy",
     "units": [],
     "orders": [],
@@ -43041,8 +43038,8 @@
     "id": 2187,
     "terrain": "plains",
     "is_coastal": true,
-    "center": [3301, 564],
-    "neighbors": [2059, 2157, 2266, 2109, 6877],
+    "center": [3301, 563],
+    "neighbors": [2109, 2266, 6877, 2059, 2157],
     "owner": "Italy",
     "units": [
       {
@@ -43831,7 +43828,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "L'Aquila"
+    "state": "Pescara",
+    "victory_points": 1
   },
   "(178, 8, 0)": {
     "id": 2226,
@@ -44719,7 +44717,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [3319, 574],
-    "neighbors": [2187, 2157, 2287, 2134, 1949, 6875, 6877],
+    "neighbors": [2287, 2134, 1949, 6875, 6877, 2187, 2157],
     "owner": "Italy",
     "units": [
       {
@@ -45123,7 +45121,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Potenza"
+    "state": "Pescara"
   },
   "(241, 8, 0)": {
     "id": 2289,
@@ -45416,7 +45414,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Potenza"
+    "state": "Pescara"
   },
   "(255, 8, 0)": {
     "id": 2303,
@@ -45696,7 +45694,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Military Factory", "Civilian Factory"],
+    "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
     "cores": ["Italy"],
     "state": "Naples",
     "victory_points": 3
@@ -46958,10 +46956,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
+    "buildings": [],
     "cores": ["Italy"],
-    "state": "Salerno",
-    "victory_points": 3
+    "state": "Naples"
   },
   "(72, 9, 0)": {
     "id": 2376,
@@ -47085,7 +47082,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Potenza"
+    "state": "Bari"
   },
   "(80, 9, 0)": {
     "id": 2384,
@@ -47516,8 +47513,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Potenza",
-    "victory_points": 1
+    "state": "Bari"
   },
   "(106, 9, 0)": {
     "id": 2410,
@@ -48797,7 +48793,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Salerno"
+    "state": "Naples"
   },
   "(176, 9, 0)": {
     "id": 2480,
@@ -55910,8 +55906,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Catania",
-    "victory_points": 2
+    "state": "Palermo"
   },
   "(3, 11, 0)": {
     "id": 2819,
@@ -57874,7 +57869,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Catania"
+    "state": "Palermo"
   },
   "(84, 11, 0)": {
     "id": 2900,
@@ -58234,8 +58229,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Tunisia"],
-    "state": "Bizerte",
-    "victory_points": 1
+    "state": "Tunis"
   },
   "(106, 11, 0)": {
     "id": 2922,
@@ -58758,7 +58752,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Algeria"],
-    "state": "Annaba"
+    "state": "Constantine"
   },
   "(132, 11, 0)": {
     "id": 2948,
@@ -59161,10 +59155,9 @@
     "owner": "Algeria",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
+    "buildings": [],
     "cores": ["Algeria"],
-    "state": "Annaba",
-    "victory_points": 3
+    "state": "Constantine"
   },
   "(152, 11, 0)": {
     "id": 2968,
@@ -59313,7 +59306,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Algeria"],
-    "state": "Annaba"
+    "state": "Constantine"
   },
   "(158, 11, 0)": {
     "id": 2974,
@@ -60394,7 +60387,7 @@
     "owner": "Algeria",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
     "cores": ["Algeria"],
     "state": "Constantine",
     "victory_points": 1
@@ -60502,7 +60495,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Tunisia"],
-    "state": "Bizerte"
+    "state": "Tunis"
   },
   "(223, 11, 0)": {
     "id": 3039,
@@ -60515,7 +60508,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Tunisia"],
-    "state": "Bizerte"
+    "state": "Tunis"
   },
   "(224, 11, 0)": {
     "id": 3040,
@@ -62250,7 +62243,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Tunisia"],
-    "state": "Bizerte"
+    "state": "Gafsa"
   },
   "(54, 12, 0)": {
     "id": 3126,
@@ -70623,7 +70616,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Saudi Arabia"],
-    "state": "Arar"
+    "state": "Sakakah"
   },
   "(200, 13, 0)": {
     "id": 3528,
@@ -70739,7 +70732,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Saudi Arabia"],
-    "state": "Arar"
+    "state": "Sakakah"
   },
   "(206, 13, 0)": {
     "id": 3534,
@@ -71400,7 +71393,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [3714, 770],
-    "neighbors": [3581, 3458, 3657, 3532, 3602, 3645],
+    "neighbors": [3581, 3458, 3532, 3602, 3645, 3657],
     "owner": "Israel",
     "units": [
       {
@@ -72156,8 +72149,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Saudi Arabia"],
-    "state": "Arar",
-    "victory_points": 2
+    "state": "Sakakah"
   },
   "(3, 14, 0)": {
     "id": 3587,
@@ -72415,7 +72407,7 @@
     "terrain": "desert",
     "is_coastal": true,
     "center": [3697, 772],
-    "neighbors": [3657, 3561, 3532, 3629, 7024],
+    "neighbors": [3561, 3532, 7024, 3629, 3657],
     "owner": "Egypt",
     "units": [
       {
@@ -73133,8 +73125,8 @@
     "id": 3629,
     "terrain": "desert",
     "is_coastal": true,
-    "center": [3685, 779],
-    "neighbors": [3704, 3657, 3602, 7024],
+    "center": [3686, 779],
+    "neighbors": [3602, 7024, 3657, 3704],
     "owner": "Egypt",
     "units": [
       {
@@ -73535,7 +73527,7 @@
     "terrain": "desert",
     "is_coastal": true,
     "center": [3718, 783],
-    "neighbors": [3657, 3561, 3565, 3727, 3676, 3581, 7152],
+    "neighbors": [3561, 3565, 3676, 3581, 7152, 3657, 3727],
     "owner": "Israel",
     "units": [
       {
@@ -73780,8 +73772,8 @@
     "id": 3657,
     "terrain": "desert",
     "is_coastal": false,
-    "center": [3705, 784],
-    "neighbors": [3561, 3629, 3727, 3602, 3704, 3645],
+    "center": [3705, 785],
+    "neighbors": [3561, 3602, 3629, 3645, 3704, 3727],
     "owner": "Egypt",
     "units": [
       {
@@ -74614,13 +74606,13 @@
     "terrain": "mountain",
     "is_coastal": true,
     "center": [3687, 794],
-    "neighbors": [3750, 3657, 3629, 3727, 7024, 7152],
+    "neighbors": [3629, 3657, 3727, 3750, 7024, 7152],
     "owner": "Egypt",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Egypt"],
-    "state": "El-Tor"
+    "state": "Ar\u012bsh"
   },
   "(121, 14, 0)": {
     "id": 3705,
@@ -74756,7 +74748,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Saudi Arabia"],
-    "state": "Sakakah"
+    "state": "Tabuk"
   },
   "(130, 14, 0)": {
     "id": 3714,
@@ -74787,7 +74779,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Saudi Arabia"],
-    "state": "Arar"
+    "state": "Sakakah"
   },
   "(131, 14, 0)": {
     "id": 3715,
@@ -75053,14 +75045,14 @@
     "id": 3727,
     "terrain": "desert",
     "is_coastal": true,
-    "center": [3707, 796],
-    "neighbors": [3750, 3657, 3704, 3770, 3645, 7152],
+    "center": [3708, 796],
+    "neighbors": [3645, 3657, 3704, 3750, 3770, 7152],
     "owner": "Egypt",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Egypt"],
-    "state": "El-Tor"
+    "state": "Ar\u012bsh"
   },
   "(144, 14, 0)": {
     "id": 3728,
@@ -75479,7 +75471,7 @@
     "terrain": "mountain",
     "is_coastal": true,
     "center": [3695, 806],
-    "neighbors": [3704, 3770, 3727, 7152],
+    "neighbors": [3770, 7152, 3704, 3727],
     "owner": "Egypt",
     "units": [
       {
@@ -75503,7 +75495,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Egypt"],
-    "state": "El-Tor"
+    "state": "Ar\u012bsh"
   },
   "(167, 14, 0)": {
     "id": 3751,
@@ -75611,7 +75603,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Saudi Arabia"],
-    "state": "Sakakah"
+    "state": "Tabuk"
   },
   "(170, 14, 0)": {
     "id": 3754,
@@ -75882,14 +75874,13 @@
     "terrain": "mountain",
     "is_coastal": true,
     "center": [3705, 814],
-    "neighbors": [3750, 3727, 7152],
+    "neighbors": [3750, 7152, 3727],
     "owner": "Egypt",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Egypt"],
-    "state": "El-Tor",
-    "victory_points": 1
+    "state": "Ar\u012bsh"
   },
   "(187, 14, 0)": {
     "id": 3771,
@@ -78916,7 +78907,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Saudi Arabia"],
-    "state": "Tabuk"
+    "state": "Madinah"
   },
   "(74, 15, 0)": {
     "id": 3914,
@@ -79391,7 +79382,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Saudi Arabia"],
-    "state": "Tabuk"
+    "state": "Madinah"
   },
   "(98, 15, 0)": {
     "id": 3938,
@@ -82784,7 +82775,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Saudi Arabia"],
-    "state": "Madinah"
+    "state": "Jeddah"
   },
   "(6, 16, 0)": {
     "id": 4102,
@@ -136176,7 +136167,7 @@
     "terrain": "inland_sea",
     "is_coastal": false,
     "center": [3268, 564],
-    "neighbors": [1898, 1949, 1989, 2031, 2109, 2186, 2187, 2265, 2266, 2408, 2486, 6878, 6879],
+    "neighbors": [1898, 1949, 1989, 2031, 2109, 2186, 2265, 2266, 2408, 2486, 6878, 6879, 2187],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -138087,7 +138078,7 @@
     "terrain": "inland_sea",
     "is_coastal": false,
     "center": [3678, 749],
-    "neighbors": [2981, 3413, 3532, 3556, 3571, 3602, 3614, 3629, 3689, 3704, 7022, 7025, 7152],
+    "neighbors": [2981, 3413, 3532, 3556, 3571, 3602, 3614, 3689, 7022, 7025, 7152, 3629, 3704],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -139751,7 +139742,7 @@
     "terrain": "inland_sea",
     "is_coastal": false,
     "center": [3716, 841],
-    "neighbors": [3645, 3676, 3689, 3704, 3727, 3750, 3765, 3770, 3789, 3826, 3829, 3937, 4006, 6445, 7024, 7150],
+    "neighbors": [3645, 3676, 3689, 3750, 3765, 3770, 3789, 3826, 3829, 3937, 4006, 6445, 7024, 7150, 3704, 3727],
     "owner": "Ocean",
     "units": [],
     "orders": [],
