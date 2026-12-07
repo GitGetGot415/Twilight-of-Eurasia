@@ -2823,7 +2823,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Puvirnituq",
     "victory_points": 1
   },
@@ -2921,7 +2921,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Puvirnituq"
   },
   "(176, 0, 0)": {
@@ -4457,7 +4457,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Puvirnituq"
   },
   "(6, 1, 0)": {
@@ -4925,7 +4925,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Puvirnituq"
   },
   "(32, 1, 0)": {
@@ -4984,7 +4984,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Puvirnituq"
   },
   "(35, 1, 0)": {
@@ -6320,7 +6320,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Alma"
   },
   "(115, 1, 0)": {
@@ -8446,7 +8446,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Puvirnituq"
   },
   "(224, 1, 0)": {
@@ -8832,7 +8832,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Alma"
   },
   "(240, 1, 0)": {
@@ -9961,7 +9961,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Puvirnituq"
   },
   "(53, 2, 0)": {
@@ -10781,7 +10781,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Alma"
   },
   "(94, 2, 0)": {
@@ -12701,7 +12701,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Alma"
   },
   "(188, 2, 0)": {
@@ -13995,7 +13995,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Alma"
   },
   "(250, 2, 0)": {
@@ -15272,7 +15272,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Val-d'Or"
   },
   "(61, 3, 0)": {
@@ -15632,7 +15632,7 @@
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory"],
-    "cores": ["Maritime Federation"],
+    "cores": ["Quebec"],
     "state": "Sept-\u00celes",
     "victory_points": 2
   },
@@ -15969,7 +15969,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Quebec"],
     "state": "Sept-\u00celes"
   },
   "(91, 3, 0)": {
@@ -17018,7 +17018,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Quebec"],
     "state": "Sept-\u00celes"
   },
   "(145, 3, 0)": {
@@ -17687,7 +17687,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Val-d'Or"
   },
   "(173, 3, 0)": {
@@ -18760,7 +18760,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Alma",
     "victory_points": 1
   },
@@ -20098,7 +20098,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Qu\u00e9bec"
   },
   "(22, 4, 0)": {
@@ -20751,7 +20751,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Val-d'Or"
   },
   "(59, 4, 0)": {
@@ -21680,7 +21680,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Alma"
   },
   "(107, 4, 0)": {
@@ -21907,7 +21907,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Quebec"],
     "state": "Sept-\u00celes"
   },
   "(120, 4, 0)": {
@@ -22089,7 +22089,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Qu\u00e9bec"
   },
   "(131, 4, 0)": {
@@ -23189,7 +23189,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Val-d'Or"
   },
   "(185, 4, 0)": {
@@ -23735,7 +23735,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Qu\u00e9bec"
   },
   "(209, 4, 0)": {
@@ -23841,7 +23841,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Qu\u00e9bec"
   },
   "(217, 4, 0)": {
@@ -24252,7 +24252,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Val-d'Or",
     "victory_points": 1
   },
@@ -24691,7 +24691,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Val-d'Or"
   },
   "(11, 5, 0)": {
@@ -25288,7 +25288,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Qu\u00e9bec"
   },
   "(39, 5, 0)": {
@@ -26122,7 +26122,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Montr\u00e9al"
   },
   "(74, 5, 0)": {
@@ -26387,7 +26387,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Montr\u00e9al"
   },
   "(86, 5, 0)": {
@@ -26400,7 +26400,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Qu\u00e9bec"
   },
   "(87, 5, 0)": {
@@ -26516,7 +26516,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Val-d'Or"
   },
   "(93, 5, 0)": {
@@ -26854,7 +26854,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Qu\u00e9bec"
   },
   "(112, 5, 0)": {
@@ -28184,7 +28184,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Val-d'Or"
   },
   "(186, 5, 0)": {
@@ -28428,7 +28428,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Val-d'Or"
   },
   "(195, 5, 0)": {
@@ -28552,7 +28552,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Qu\u00e9bec"
   },
   "(199, 5, 0)": {
@@ -28942,7 +28942,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Montr\u00e9al"
   },
   "(218, 5, 0)": {
@@ -29342,7 +29342,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Montr\u00e9al"
   },
   "(230, 5, 0)": {
@@ -29574,7 +29574,7 @@
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Qu\u00e9bec",
     "victory_points": 4
   },
@@ -29645,7 +29645,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Ottawa"
   },
   "(249, 5, 0)": {
@@ -30191,7 +30191,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Montr\u00e9al"
   },
   "(17, 6, 0)": {
@@ -30981,7 +30981,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Montr\u00e9al"
   },
   "(53, 6, 0)": {
@@ -31528,7 +31528,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Ottawa"
   },
   "(85, 6, 0)": {
@@ -31650,7 +31650,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Qu\u00e9bec"
   },
   "(93, 6, 0)": {
@@ -31823,7 +31823,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Ottawa"
   },
   "(101, 6, 0)": {
@@ -31868,7 +31868,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Montr\u00e9al"
   },
   "(103, 6, 0)": {
@@ -31881,7 +31881,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Montr\u00e9al"
   },
   "(104, 6, 0)": {
@@ -33235,7 +33235,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Ottawa"
   },
   "(173, 6, 0)": {
@@ -33403,7 +33403,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Montr\u00e9al"
   },
   "(183, 6, 0)": {
@@ -33772,7 +33772,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Montr\u00e9al",
     "victory_points": 7
   },
@@ -33905,7 +33905,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Quebec"],
     "state": "Montr\u00e9al"
   },
   "(209, 6, 0)": {
@@ -34365,7 +34365,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Ottawa"
   },
   "(232, 6, 0)": {
@@ -34555,7 +34555,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Ottawa"
   },
   "(241, 6, 0)": {
@@ -34568,7 +34568,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Ottawa"
   },
   "(242, 6, 0)": {
@@ -34599,7 +34599,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Ottawa",
     "victory_points": 6
   },
@@ -36566,7 +36566,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Laurentian Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Ottawa"
   },
   "(81, 7, 0)": {
@@ -40870,7 +40870,7 @@
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Haudenosaunee Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Albany",
     "victory_points": 3
   },
@@ -42890,7 +42890,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Albany"
   },
   "(132, 8, 0)": {
@@ -43808,7 +43808,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Albany"
   },
   "(176, 8, 0)": {
@@ -44012,7 +44012,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Albany"
   },
   "(186, 8, 0)": {
@@ -44670,7 +44670,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Pittsburgh"
   },
   "(216, 8, 0)": {
@@ -44857,7 +44857,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Pittsburgh"
   },
   "(226, 8, 0)": {
@@ -44966,7 +44966,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Pittsburgh"
   },
   "(233, 8, 0)": {
@@ -44997,7 +44997,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Philadelphia"
   },
   "(234, 8, 0)": {
@@ -45329,7 +45329,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Pittsburgh"
   },
   "(251, 8, 0)": {
@@ -45555,7 +45555,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Philadelphia"
   },
   "(8, 9, 0)": {
@@ -45568,7 +45568,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Haudenosaunee Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Albany"
   },
   "(9, 9, 0)": {
@@ -45675,7 +45675,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Philadelphia"
   },
   "(17, 9, 0)": {
@@ -45987,7 +45987,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Pittsburgh"
   },
   "(30, 9, 0)": {
@@ -46231,7 +46231,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Pittsburgh"
   },
   "(38, 9, 0)": {
@@ -46909,7 +46909,7 @@
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Pittsburgh",
     "victory_points": 5
   },
@@ -47067,7 +47067,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Pittsburgh"
   },
   "(77, 9, 0)": {
@@ -47720,7 +47720,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Philadelphia"
   },
   "(117, 9, 0)": {
@@ -48143,7 +48143,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Philadelphia"
   },
   "(137, 9, 0)": {
@@ -48248,7 +48248,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Georgia Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Columbus"
   },
   "(145, 9, 0)": {
@@ -48279,7 +48279,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Philadelphia"
   },
   "(146, 9, 0)": {
@@ -48891,7 +48891,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Pittsburgh"
   },
   "(172, 9, 0)": {
@@ -49268,7 +49268,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Sovereign League of Cahokia"],
-    "state": "Indianapolis"
+    "state": "Evansville"
   },
   "(195, 9, 0)": {
     "id": 2499,
@@ -49418,7 +49418,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Philadelphia"
   },
   "(200, 9, 0)": {
@@ -49449,7 +49449,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Philadelphia",
     "victory_points": 8
   },
@@ -49779,7 +49779,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Georgia Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Columbus"
   },
   "(214, 9, 0)": {
@@ -49956,7 +49956,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Georgia Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Columbus"
   },
   "(222, 9, 0)": {
@@ -50228,7 +50228,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Georgia Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Columbus"
   },
   "(232, 9, 0)": {
@@ -50241,7 +50241,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Georgia Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Columbus",
     "victory_points": 1
   },
@@ -50391,7 +50391,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Georgia Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Columbus"
   },
   "(243, 9, 0)": {
@@ -51840,7 +51840,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Dover",
     "victory_points": 2
   },
@@ -52212,7 +52212,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Georgia Republic"],
+    "cores": ["Haudenosaunee Republic"],
     "state": "Columbus"
   },
   "(82, 10, 0)": {
@@ -53981,7 +53981,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Dover"
   },
   "(169, 10, 0)": {
@@ -56752,7 +56752,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Pennsylvania Republic"],
+    "cores": ["Hudson Republic"],
     "state": "Dover"
   },
   "(25, 11, 0)": {
@@ -106556,7 +106556,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [5378, 1409],
-    "neighbors": [5390, 5405, 5206, 5341, 7721, 7722, 7724, 7943],
+    "neighbors": [5390, 5405, 5206, 5341, 7721, 7722, 7943, 7724],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -108296,7 +108296,7 @@
     "terrain": "jungle",
     "is_coastal": true,
     "center": [5482, 1355],
-    "neighbors": [5302, 7723, 7724, 7725, 7726],
+    "neighbors": [5302, 7723, 7725, 7726, 7724],
     "owner": "Indonesia",
     "units": [],
     "orders": [],
@@ -110325,8 +110325,8 @@
     "id": 5393,
     "terrain": "jungle",
     "is_coastal": true,
-    "center": [5451, 1392],
-    "neighbors": [5397, 7724, 7726],
+    "center": [5450, 1392],
+    "neighbors": [5397, 7724],
     "owner": "Indonesia",
     "units": [],
     "orders": [],
@@ -147352,7 +147352,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [5436, 1428],
-    "neighbors": [5230, 7724, 7726, 7845, 7938, 7943],
+    "neighbors": [5230, 7726, 7845, 7938, 7943, 7724],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -147365,7 +147365,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [5389, 1343],
-    "neighbors": [5230, 5240, 5268, 5332, 5341, 7560, 7720, 7724, 7725],
+    "neighbors": [5230, 5240, 5268, 5332, 5341, 7560, 7720, 7725, 7724],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -147390,7 +147390,7 @@
     "id": 7724,
     "terrain": "coastal_sea",
     "is_coastal": false,
-    "center": [5438, 1374],
+    "center": [5439, 1374],
     "neighbors": [5230, 5306, 5332, 5344, 5393, 5397, 7721, 7722, 7725, 7726],
     "owner": "Ocean",
     "units": [],
@@ -147417,7 +147417,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [5481, 1392],
-    "neighbors": [5302, 5306, 5369, 5393, 7721, 7724, 7845, 7847],
+    "neighbors": [5302, 5306, 5369, 7721, 7845, 7847, 7724],
     "owner": "Ocean",
     "units": [],
     "orders": [],
