@@ -293,6 +293,7 @@ def draw_dock_contents(map_screen, target):
     dock.draw_frame(target)
     country = dock.country(map_screen)
     dock.draw_country_header(map_screen, target, country)
+    ui_info_popup.draw_relation_rows(map_screen, target)
     actions_rect = map_screen.scroll_state("country_actions").content_rect
     info_rect = dock.diplomatic_info_rect(ui_info_popup.relations_shown(map_screen), actions_rect)
     ui_info_popup.draw_diplomatic_info(map_screen, target, country, info_rect,

@@ -1102,7 +1102,7 @@ class Map(StateAccess, Screen):
             map_buttons.draw_hud_button_tooltip(self, surface)
             resource_hud.draw_tooltip(self, surface)
         if not self.session.is_saving:
-            ui_info_popup.draw_relation_indicators(self, surface)
+            ui_info_popup.draw_relation_breakdown(self, surface)
             if dock.is_open(self) and not self.hide_tooltip:
                 map_buttons.draw_bilateral_response_tooltip(self, surface)
 

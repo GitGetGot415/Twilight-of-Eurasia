@@ -137,11 +137,12 @@ def _draw_relation_breakdown(surface, font, opinion):
         y += line_height
 
 
-def draw_relation_indicators(map_screen, surface):
+def draw_relation_rows(map_screen, surface):
     opinions = _relation_indicators(map_screen)
     if not opinions:
         return
-    hovered = relation_indicator_at_position(map_screen, pygame.mouse.get_pos())
+    settled = dock.frame_offset(map_screen, "dock") == 0
+    hovered = relation_indicator_at_position(map_screen, pygame.mouse.get_pos()) if settled else None
     font = map_screen.small_font
     for index, (rect, label, (_, score, _)) in enumerate(zip(RELATION_ROW_RECTS, RELATION_LABELS, opinions)):
         color = RELATION_HOVER_BG if index == hovered else RELATION_BG
@@ -151,8 +152,17 @@ def draw_relation_indicators(map_screen, surface):
         caption = font.render(fit_text(label, font, width), True, c.UI_TEXT_BRIGHT)
         surface.blit(caption, caption.get_rect(midleft=(rect.left + RELATION_PADDING, rect.centery)))
         surface.blit(number, number.get_rect(midright=(rect.right - RELATION_PADDING, rect.centery)))
+
+
+def draw_relation_breakdown(map_screen, surface):
+    if dock.frame_offset(map_screen, "dock") != 0:
+        return
+    opinions = _relation_indicators(map_screen)
+    if not opinions:
+        return
+    hovered = relation_indicator_at_position(map_screen, pygame.mouse.get_pos())
     if hovered is not None:
-        _draw_relation_breakdown(surface, font, opinions[hovered])
+        _draw_relation_breakdown(surface, map_screen.small_font, opinions[hovered])
 
 
 #: (country, presentation revision, diplomacy revision) -> surrender progress.
