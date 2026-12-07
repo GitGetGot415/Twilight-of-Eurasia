@@ -287,11 +287,11 @@ def rect(map_screen):
     return sidebar_info.selected_sidebar(map_screen).rect
 
 
-def open_country(map_screen):
+def open_country(map_screen, *, push_previous=True):
     """Open diplomacy at the top of its panels for the selected country."""
     was_open = is_open(map_screen)
     was_country = getattr(map_screen, "dock_tab", "PROVINCE") == "COUNTRY" and was_open
-    if was_open and not was_country and hasattr(map_screen, "draw_dock_panel"):
+    if push_previous and was_open and not was_country and hasattr(map_screen, "draw_dock_panel"):
         push_outgoing(map_screen, rect(map_screen), slide_of(map_screen, "dock").offset_x(),
                       -WIDTH, map_screen.draw_dock_panel)
     map_screen.dock_tab = "COUNTRY"

@@ -47,14 +47,14 @@ def _unit_stack_at(map_screen, position):
     return None
 
 
-def _select_map_province(map_screen, position):
+def _select_map_province(map_screen, position, *, dock_visible=True):
     """Run the normal map selection after a box-select check."""
     if map_screen.system_menu_open or map_ui_bar_at_position(map_screen, position):
         return False
-    return select_province_at(map_screen, position)
+    return select_province_at(map_screen, position, dock_visible=dock_visible)
 
 
-def select_province_at(map_screen, position):
+def select_province_at(map_screen, position, *, dock_visible=True):
     """Open the state at this position, or the tile details if it has no state."""
     province = queries.get_clicked_province(position, map_screen)
     if province is None or not _can_inspect_province(map_screen, province):
@@ -63,7 +63,7 @@ def select_province_at(map_screen, position):
     previous_tab = dock.tab(map_screen) if was_open else None
     diplomacy_open = was_open and previous_tab == "COUNTRY"
     previous_country = dock.country(map_screen) if diplomacy_open else None
-    switching_country_to_province = (was_open and previous_tab == "COUNTRY"
+    switching_country_to_province = (dock_visible and was_open and previous_tab == "COUNTRY"
                                      and dock.owner(map_screen, province) in c.UNPLAYABLE_NATIONS)
     if switching_country_to_province and hasattr(map_screen, "draw_dock_panel"):
         dock.push_outgoing(map_screen, dock.rect(map_screen),
@@ -79,10 +79,10 @@ def select_province_at(map_screen, position):
     country = dock.country(map_screen) if previous_country else None
     if country:
         if country != previous_country:
-            dock.open_country(map_screen)
+            dock.open_country(map_screen, push_previous=dock_visible)
     else:
         map_screen.dock_tab = "PROVINCE"
-    if not was_open or dock.tab(map_screen) != previous_tab:
+    if not dock_visible or not was_open or dock.tab(map_screen) != previous_tab:
         dock.slide_of(map_screen, "dock").trigger(-dock.WIDTH)
     sidebar_info.selected_sidebar(map_screen)
     ui_info_popup.prepare_relation_indicators(map_screen)

@@ -114,6 +114,8 @@ class UnitCommandControls:
         if self.entered_from_combat_bubble or not self.return_to_province_menu:
             if self.map_screen:
                 self.map_screen.deselect_province()
+        elif self.map_screen and dock.is_open(self.map_screen):
+            dock.slide_of(self.map_screen, "dock").trigger(-dock.WIDTH)
         super().exit_screen()
 
     def on_enter(self, app, previous):
@@ -659,7 +661,7 @@ class UnitCommandControls:
         Outside an armed modal command, a short map click returns to the
         state or unnamed tile under the pointer.
         """
-        if map_input._select_map_province(self.map_screen, position):
+        if map_input._select_map_province(self.map_screen, position, dock_visible=False):
             self.return_to_province_menu = True
             self.entered_from_combat_bubble = False
         self.exit_screen()
