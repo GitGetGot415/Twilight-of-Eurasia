@@ -605,7 +605,7 @@ class Battle_Screen(ModalScreen):
             lines.extend(f"{slot} {counts[slot]:.0f}/{needed}"
                          for slot, (_, needed) in requirements.items())
             if equipment.TRUCKS in requirements:
-                lines.append(f"{row['speed']:g} provinces/day")
+                lines.append(f"{row['speed'] * c.MOVEMENT_PIXELS_PER_SPEED:g} px/day")
         loss = self.losses.get(id(unit))
         if loss is None:
             lines.append("Reserve")

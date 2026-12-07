@@ -1,8 +1,8 @@
 """One in-game hour of battle and movement.
 
-A unit with a MOVE order walks toward the first province of its path, and
-reaches it after 24 / speed hours ("move_target" and "move_progress" on the
-unit). A land unit whose next province holds enemy land units does not walk in:
+A unit with a MOVE order walks along its route at its movement speed.
+"move_target" and "move_progress" track its current leg.
+A land unit whose next province holds enemy land units does not walk in:
 it attacks across the border from where it stands. Every unit attacking one
 province fights every land unit in it at war with them, in one battle
 (combat_rules.land_battle), and the battle goes on hour by hour, each hour doing
@@ -16,6 +16,10 @@ Land units never share a province with an enemy (movement_processor.arrive and
 movement_processor.separate_enemies). Ships fight only at sea, where enemies in
 the same province fight there (combat_processor.process_combat).
 """
+
+import heapq
+import math
+from itertools import count
 
 from data.state_access import world_for
 from data import queries
@@ -177,30 +181,59 @@ def process_movement(context):
     True when any unit arrived."""
     world_state = world_for(context)
     moved = context.session._units_with_move_order_today
-    arriving = []
-    for unit, province in _orders(context, _occupied(world_state)):
-        moved.add(id(unit))
-        target = world_state.id_to_province.get(unit["order"]["path"][0])
+    events = []
+    sequence = count()
+    tolerance = 1e-9
+
+    def advance(unit, province, elapsed, *, continued=False):
+        path = unit.get("order", {}).get("path", [])
+        if not path or unit.get("health", 0) <= 0 or elapsed >= HOUR:
+            return
+        target_id = path[0]
+        target = world_state.id_to_province.get(target_id)
         if not queries.can_unit_move_step(unit, province, target, world_state.nation_data, context=context):
             _call_off(unit)
-            continue
+            return
+        if unit.get("move_target") != target_id:
+            unit["move_target"] = target_id
+            unit["move_progress"] = 0.0
         if (queries.unit_attacks_across(context, unit, target)
-                or not queries.can_unit_leave_current_combat(context, unit, province)):
-            continue
-        speed = queries.move_step_speed(unit, target, context=context)
-        # Rounded, so 24 hours of a twenty-fourth add up to a whole province.
-        unit["move_progress"] = min(1.0, round(unit.get("move_progress", 0.0) + speed * HOUR, 9))
-        if unit["move_progress"] >= 1.0:
-            unit["_current_province_id"] = province["id"]
-            arriving.append(unit)
-    if not arriving:
-        return False
+                or not queries.can_unit_leave_current_combat(context, unit, province, step=int(continued))):
+            return
+        days = queries.move_step_days(context, unit, province, target)
+        if not math.isfinite(days):
+            return
+        progress = unit.get("move_progress", 0.0)
+        arrival = elapsed + days * (1.0 - progress)
+        if arrival <= HOUR + tolerance:
+            heapq.heappush(events, (min(HOUR, arrival), next(sequence), unit, province, target_id))
+        else:
+            unit["move_progress"] = min(1.0, progress + (HOUR - elapsed) / days)
 
-    movement_processor.arrive(context, arriving)
-    for unit in arriving:
-        path = unit.get("order", {}).get("path") or []
-        if unit.get("move_target") not in path[:1]:
-            # Arrived, or the route was refused: start afresh toward the next province.
-            unit.pop("move_target", None)
-            unit.pop("move_progress", None)
-    return True
+    for unit, province in _orders(context, _occupied(world_state)):
+        moved.add(id(unit))
+        advance(unit, province, 0.0)
+
+    active = False
+    while events:
+        elapsed = events[0][0]
+        arriving = []
+        # Preserve simultaneous arrivals while letting earlier arrivals affect later ones.
+        while events and events[0][0] <= elapsed + tolerance:
+            arrival, _, unit, province, target_id = heapq.heappop(events)
+            if unit.get("health", 0) > 0 and unit.get("order", {}).get("path", [])[:1] == [target_id]:
+                unit["move_progress"] = 1.0
+                unit["_current_province_id"] = province["id"]
+                arriving.append((arrival, unit, province))
+        if not arriving:
+            continue
+        movement_processor.arrive(context, [unit for _, unit, _ in arriving])
+        active = True
+        for arrival, unit, origin in arriving:
+            destination_id = unit["_current_province_id"]
+            if unit.get("move_target") not in unit.get("order", {}).get("path", [])[:1]:
+                unit.pop("move_target", None)
+                unit.pop("move_progress", None)
+            if destination_id != origin["id"]:
+                advance(unit, world_state.id_to_province[destination_id], arrival, continued=True)
+    return active

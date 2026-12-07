@@ -1,9 +1,10 @@
 """Unit move steps and path-finding."""
 
-import collections
+import heapq
+import math
 import data.constants as c
 from data.state_access import world_for
-from data.queries.geometry import is_water_province
+from data.queries.geometry import get_wrapped_x, is_water_province
 from data.queries.unit_info import is_warship
 from data.queries.combat_state import get_unit_combat_owner, is_hostile_territory, is_land_combatant
 from data.queries.diplomacy import are_at_war
@@ -25,7 +26,8 @@ def plan_unit_move_orders(context, records, destination, append=False):
         if start is None:
             raise ValueError("A selected unit has an invalid queued route.")
         segment = queries.find_unit_move_path(
-            unit, start, destination["id"], context.world.id_to_province, context.world.nation_data, context=context)
+            unit, start, destination["id"], context.world.id_to_province, context.world.nation_data,
+            context=context, use_progress=not old_path)
         if segment is None:
             raise ValueError("No legal route exists for every selected unit.")
         path = old_path + segment
@@ -54,30 +56,65 @@ def can_unit_move_step(unit, current_province, destination, nation_data, *, cont
             or (allow_embark and current_province.get("is_coastal", False)))
 
 
-def move_step_speed(unit, destination, *, context=None):
-    """Use convoy speed from the first step into water."""
-    if is_water_province(destination) and not is_warship(unit.get("type", ""), context=context):
-        return c.CONVOY_SPEED
-    return queries.unit_movement_speed(unit)
+def move_step_distance(world, origin, destination):
+    """Map pixels between neighboring province centers."""
+    a, b = origin.get("center"), destination.get("center")
+    if not a or not b:
+        return c.MOVEMENT_PIXELS_PER_SPEED
+    width = getattr(world, "map_w", 0)
+    bx = get_wrapped_x(a[0], b[0], width, bool(width and getattr(world, "loop_map", False)))
+    return max(1.0, math.hypot(bx - a[0], b[1] - a[1]))
 
 
-def move_route_day_steps(context, unit, path):
-    """Count the route's steps that fit into a day at their movement speeds."""
-    provinces = world_for(context).id_to_province
-    time_left = 1.0
-    steps = 0
+def _travel_speeds(unit, context):
+    unit_type = unit.get("type", "")
+    speed = queries.unit_movement_speed(
+        unit, disembarked=unit_type.startswith("Convoy") and "original_speed" in unit)
+    return speed, speed if is_warship(unit_type, context=context) else c.CONVOY_SPEED
+
+
+def _step_days(world, origin, destination, speeds):
+    speed = speeds[is_water_province(destination)] * c.MOVEMENT_PIXELS_PER_SPEED
+    return move_step_distance(world, origin, destination) / speed if speed > 0 else math.inf
+
+
+def move_step_days(context, unit, origin, destination):
+    return _step_days(world_for(context), origin, destination, _travel_speeds(unit, context))
+
+
+def _route_legs(context, unit, origin, path):
+    world = world_for(context)
+    provinces = world.id_to_province
+    speeds = _travel_speeds(unit, context)
+    progress = move_progress(unit) if path[:1] == [unit.get("move_target")] else 0.0
     for province_id in path:
         destination = provinces.get(province_id)
         if destination is None:
-            break
-        speed = move_step_speed(unit, destination, context=context)
-        if speed <= 0:
-            break
-        time_left -= 1 / speed
-        if time_left < -1e-9:
-            break
+            yield math.inf, 0.0
+            return
+        yield _step_days(world, origin, destination, speeds), progress
+        origin, progress = destination, 0.0
+
+
+def move_route_days(context, unit, origin, path):
+    """Travel time remaining on the route, including partially traversed legs."""
+    return sum(days * (1.0 - progress) if math.isfinite(days) else math.inf
+               for days, progress in _route_legs(context, unit, origin, path))
+
+
+def move_route_day_progress(context, unit, origin, path):
+    """Complete legs and the fraction of the next leg reached in one day."""
+    time_left = 1.0
+    steps = 0
+    for days, progress in _route_legs(context, unit, origin, path):
+        if not math.isfinite(days):
+            return steps, progress
+        remaining = days * (1.0 - progress)
+        if remaining > time_left + 1e-9:
+            return steps, min(1.0, progress + max(0.0, time_left) / days)
+        time_left -= remaining
         steps += 1
-    return steps
+    return steps, 0.0
 
 
 def unit_attacks_across(context, unit, target):
@@ -122,7 +159,7 @@ def move_progress(unit):
     return unit.get("move_progress", 0.0) if path and path[:1] == [unit.get("move_target")] else 0.0
 
 
-def move_route_enters_combat(context, unit, *, path=None, step=0, viewer=None):
+def move_route_enters_combat(context, unit, origin, *, path=None, viewer=None):
     """Whether this day's remaining route attacks outside friendly territory.
 
     A friendly first step cannot disguise an attack later in the same day.
@@ -135,7 +172,8 @@ def move_route_enters_combat(context, unit, *, path=None, step=0, viewer=None):
     friendly = friendly_nations_view(side, world.nation_data)
     if path is None:
         path = unit.get("order", {}).get("path", [])
-    for province_id in path[:max(0, move_route_day_steps(context, unit, path) - step)]:
+    steps, _ = move_route_day_progress(context, unit, origin, path)
+    for province_id in path[:steps]:
         province = world.id_to_province.get(province_id)
         if province is None:
             continue
@@ -153,10 +191,11 @@ def move_route_enters_combat(context, unit, *, path=None, step=0, viewer=None):
 def can_unit_leave_current_combat(context, unit, province, *, step=0):
     """Allow a first-step friendly withdrawal, but never an advance out of combat."""
     return (not queries.is_nation_in_combat_here(get_unit_combat_owner(unit), province, world_for(context).nation_data)
-            or (step == 0 and not move_route_enters_combat(context, unit, step=step)))
+            or (step == 0 and not move_route_enters_combat(context, unit, province)))
 
 
-def find_unit_move_path(unit, start_province, destination_id, id_to_province, nation_data, *, context=None):
+def find_unit_move_path(unit, start_province, destination_id, id_to_province, nation_data, *,
+                        context=None, use_progress=True):
     """Return a deterministic legal route, preferring land, or ``None`` if blocked.
 
     Paths contain destination province IDs only, matching the persisted MOVE
@@ -165,12 +204,12 @@ def find_unit_move_path(unit, start_province, destination_id, id_to_province, na
     """
     return find_unit_move_paths_to_destinations(
         unit, start_province, (destination_id,), id_to_province, nation_data,
-        context=context).get(destination_id)
+        context=context, use_progress=use_progress).get(destination_id)
 
 
 def find_unit_move_paths_to_destinations(unit, start_province, destination_ids,
-                                         id_to_province, nation_data, *, context=None, max_steps=None,
-                                         allow_embark=True):
+                                         id_to_province, nation_data, *, context=None, max_days=math.inf,
+                                         allow_embark=True, use_progress=True):
     """Find legal routes, searching without new embarkations first."""
     if context is None:
         context = nation_data
@@ -178,46 +217,56 @@ def find_unit_move_paths_to_destinations(unit, start_province, destination_ids,
         return {}
     destinations = dict.fromkeys(destination_id for destination_id in destination_ids or ()
                                 if destination_id in id_to_province)
+    progress = move_progress(unit) if use_progress else 0.0
     paths = _find_paths(unit, start_province, destinations, id_to_province, nation_data,
-                        context, max_steps, allow_embark=False)
+                        context, max_days, progress, allow_embark=False)
     unit_type = unit.get("type", "")
     if (allow_embark and len(paths) < len(destinations) and not unit_type.startswith("Truck")
             and not is_warship(unit_type, context=context)):
         missing = [destination_id for destination_id in destinations if destination_id not in paths]
         paths.update(_find_paths(unit, start_province, missing, id_to_province, nation_data,
-                                 context, max_steps, allow_embark=True))
+                                 context, max_days, progress, allow_embark=True))
     return paths
 
 
-def _find_paths(unit, start_province, destinations, id_to_province, nation_data, context, max_steps, *, allow_embark):
+def _find_paths(unit, start_province, destinations, id_to_province, nation_data,
+                context, max_days, progress, *, allow_embark):
     remaining = set(destinations)
     start_id = start_province.get("id")
     remaining.discard(start_id)
 
-    frontier = collections.deque([start_id])
+    frontier = [(0.0, start_id)]
     previous = {start_id: None}
-    steps = {start_id: 0} if max_steps is not None else None
+    days_by_id = {start_id: 0.0}
+    world = getattr(context, "world", context)
+    speeds = _travel_speeds(unit, context)
     while frontier and remaining:
-        current_id = frontier.popleft()
-        if steps is not None and steps[current_id] >= max_steps:
+        days, current_id = heapq.heappop(frontier)
+        if days != days_by_id[current_id]:
             continue
+        remaining.discard(current_id)
+        if not remaining:
+            break
         current = id_to_province.get(current_id)
         if not current:
             continue
         for neighbor_id in sorted(current.get("neighbors", []), key=str):
-            if neighbor_id in previous:
+            best = days_by_id.get(neighbor_id, math.inf)
+            if best <= days:
                 continue
             neighbor = id_to_province.get(neighbor_id)
             if not can_unit_move_step(unit, current, neighbor, nation_data, context=context,
                                       allow_embark=allow_embark):
                 continue
+            duration = _step_days(world, current, neighbor, speeds)
+            if current_id == start_id and neighbor_id == unit.get("move_target") and math.isfinite(duration):
+                duration *= 1.0 - progress
+            total = days + duration
+            if total >= best or total > max_days:
+                continue
             previous[neighbor_id] = current_id
-            if steps is not None:
-                steps[neighbor_id] = steps[current_id] + 1
-            remaining.discard(neighbor_id)
-            if not remaining:
-                break
-            frontier.append(neighbor_id)
+            days_by_id[neighbor_id] = total
+            heapq.heappush(frontier, (total, neighbor_id))
 
     paths = {}
     for destination_id in destinations:

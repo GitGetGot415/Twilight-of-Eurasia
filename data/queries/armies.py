@@ -609,7 +609,8 @@ def _queue_army_balanced_area_orders(context, country_id, army, destination_ids,
                 world_state.nation_data, context=context)
             if not paths:
                 continue
-            candidates.append((unit, paths))
+            times = {pid: movement.move_route_days(context, unit, province, path) for pid, path in paths.items()}
+            candidates.append((unit, paths, times))
 
     assignments = []
     remaining = list(enumerate(candidates))
@@ -625,11 +626,11 @@ def _queue_army_balanced_area_orders(context, country_id, army, destination_ids,
         if not empty_targets:
             break
         choices = []
-        for candidate_index, (unit, paths) in remaining:
+        for candidate_index, (unit, paths, times) in remaining:
             for province_id in empty_targets:
                 path = paths.get(province_id)
                 if path is not None:
-                    choices.append((len(path), target_rank[province_id],
+                    choices.append((times[province_id], target_rank[province_id],
                                     candidate_index, province_id, unit, path))
         if not choices:
             break
@@ -640,13 +641,13 @@ def _queue_army_balanced_area_orders(context, country_id, army, destination_ids,
                      if index != candidate_index]
 
     # Spread remaining eligible units across the currently least-defended
-    # targets.  Route length only breaks ties after defender counts, so the
+    # targets. Travel time only breaks ties after defender counts, so the
     # target area stays balanced whenever movement legality permits it.
     while remaining:
         choices = []
-        for candidate_index, (unit, paths) in remaining:
+        for candidate_index, (unit, paths, times) in remaining:
             for province_id, path in paths.items():
-                choices.append((coverage[province_id], len(path),
+                choices.append((coverage[province_id], times[province_id],
                                 target_rank[province_id], candidate_index,
                                 province_id, unit, path))
         if not choices:

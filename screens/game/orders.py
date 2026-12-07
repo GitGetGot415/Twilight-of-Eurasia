@@ -757,7 +757,8 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         lines = [f"HP {hp:,.0f} / {max_hp:,.0f} | Org {self._unit_org_ratio(unit):.0%}"]
         number = queries.format_number
         defense = number(stats["defense"])
-        lines.append(f"Attack {number(stats['attack'])} | Defense {defense} | Speed {number(stats['speed'])}")
+        speed = number(stats["speed"] * c.MOVEMENT_PIXELS_PER_SPEED)
+        lines.append(f"Attack {number(stats['attack'])} | Defense {defense} | {speed} px/day")
         return lines
 
     def _hovered_row_tooltip(self, position):

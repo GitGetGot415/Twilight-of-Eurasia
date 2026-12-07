@@ -11,7 +11,7 @@ province still wants it, so the line does not reshuffle every day.
 An army with an offensive ("offensive": target provinces) attacks too, while
 its country is at war with the front's country: every division standing on the
 front with enough organization attacks the neighbouring enemy province closest
-to the targets, counted in steps over land. The battles, and the march in
+to the targets by distance over land. The battles, and the march in
 after a win, are hour_processor's border battles. Once the front's country
 holds none of the targets, the offensive is over and the army holds its new
 front.
@@ -22,6 +22,8 @@ it a front or an offensive.
 """
 
 import collections
+import heapq
+import math
 
 import data.constants as c
 from data import queries
@@ -47,6 +49,7 @@ class Index:
         # and whether an owner's land is hostile to a country.
         self.enter = {}
         self.neighbors = {}
+        self.distances = {}
         self.hostile = {}
         for province in world_state.map_data.values():
             if queries.is_water_province(province):
@@ -214,18 +217,25 @@ def _land_paths(index, world_state, owner, start, destination_ids):
     start_id = start.get("id")
     remaining.discard(start_id)
 
-    frontier = collections.deque([start_id])
+    frontier = [(0.0, start_id)]
     previous = {start_id: None}
+    distances = {start_id: 0.0}
     while frontier and remaining:
-        current_id = frontier.popleft()
+        distance, current_id = heapq.heappop(frontier)
+        if distance != distances[current_id]:
+            continue
+        remaining.discard(current_id)
+        if not remaining:
+            break
+        current = id_to_province.get(current_id)
+        if not current:
+            continue
         neighbors = index.neighbors.get(current_id)
         if neighbors is None:
-            current = id_to_province.get(current_id)
-            if not current:
-                continue
             neighbors = index.neighbors[current_id] = tuple(sorted(current.get("neighbors", []), key=str))
         for neighbor_id in neighbors:
-            if neighbor_id in previous:
+            best = distances.get(neighbor_id, math.inf)
+            if best <= distance:
                 continue
             allowed = index.enter.get((owner, neighbor_id))
             if allowed is None:
@@ -234,11 +244,17 @@ def _land_paths(index, world_state, owner, start, destination_ids):
                     neighbor and queries.can_land_units_enter(owner, neighbor, nation_data))
             if not allowed:
                 continue
+            edge = (min(current_id, neighbor_id), max(current_id, neighbor_id))
+            length = index.distances.get(edge)
+            if length is None:
+                length = index.distances[edge] = queries.move_step_distance(
+                    world_state, current, id_to_province[neighbor_id])
+            total = distance + length
+            if total >= best:
+                continue
             previous[neighbor_id] = current_id
-            remaining.discard(neighbor_id)
-            if not remaining:
-                break
-            frontier.append(neighbor_id)
+            distances[neighbor_id] = total
+            heapq.heappush(frontier, (total, neighbor_id))
 
     paths = {}
     for destination_id in destinations:
@@ -292,37 +308,44 @@ def _hold(context, world_state, index, country, divisions, front, shares):
             paths = _land_paths(index, world_state, queries.get_unit_combat_owner(unit), province, wanted)
         paths = {province_id: path for province_id, path in paths.items() if safe(path)}
         if paths:
-            routes.append((unit, paths))
+            days = {pid: queries.move_route_days(context, unit, province, path) for pid, path in paths.items()}
+            routes.append((unit, paths, days))
 
     # The closest division to any province still wanting one goes first, so
     # nearby divisions are not used up on far provinces.
     while routes:
-        choices = [(len(path), province_id, index)
-                   for index, (unit, paths) in enumerate(routes)
-                   for province_id, path in paths.items() if room[province_id] > 0]
+        choices = [(days, province_id, index)
+                   for index, (_, _, times) in enumerate(routes)
+                   for province_id, days in times.items() if room[province_id] > 0]
         if not choices:
             break
         _length, province_id, index = min(choices)
-        unit, paths = routes.pop(index)
+        unit, paths, _ = routes.pop(index)
         unit["order"] = {"type": "MOVE", "path": paths[province_id]}
         room[province_id] -= 1
     return standing
 
 
-def _steps_from(world_state, targets):
-    """Steps over land from the nearest target to every province reached."""
-    steps = {province_id: 0 for province_id in targets}
-    queue = collections.deque(targets)
-    while queue:
-        province_id = queue.popleft()
-        for neighbor_id in world_state.id_to_province[province_id].get("neighbors", []):
-            neighbor = world_state.id_to_province.get(neighbor_id)
-            if (neighbor_id in steps or neighbor is None
-                    or queries.is_water_province(neighbor)):
+def _distances_from(world_state, targets):
+    """Distance over land to the nearest target."""
+    distances = {province_id: 0.0 for province_id in targets}
+    frontier = [(0.0, province_id) for province_id in distances]
+    heapq.heapify(frontier)
+    provinces = world_state.id_to_province
+    while frontier:
+        distance, province_id = heapq.heappop(frontier)
+        if distance != distances[province_id]:
+            continue
+        province = provinces[province_id]
+        for neighbor_id in province.get("neighbors", []):
+            neighbor = provinces.get(neighbor_id)
+            if neighbor is None or queries.is_water_province(neighbor):
                 continue
-            steps[neighbor_id] = steps[province_id] + 1
-            queue.append(neighbor_id)
-    return steps
+            total = distance + queries.move_step_distance(world_state, province, neighbor)
+            if total < distances.get(neighbor_id, math.inf):
+                distances[neighbor_id] = total
+                heapq.heappush(frontier, (total, neighbor_id))
+    return distances
 
 
 def _attack(context, world_state, country, enemy, army, front, standing):
@@ -336,8 +359,7 @@ def _attack(context, world_state, country, enemy, army, front, standing):
     nation_data = world_state.nation_data
     if not queries.are_at_war(country, enemy, nation_data):
         return False
-    steps = _steps_from(world_state, targets)
-    far = len(world_state.id_to_province)
+    distances = _distances_from(world_state, targets)
     for unit, province in standing:
         if queries.unit_org(unit) < ATTACK_MIN_ORG:
             continue
@@ -345,7 +367,9 @@ def _attack(context, world_state, country, enemy, army, front, standing):
                   if queries.can_unit_move_step(unit, province, world_state.id_to_province[enemy_id],
                                                 nation_data, context=context)]
         if across:
-            best = min(across, key=lambda enemy_id: (steps.get(enemy_id, far), enemy_id))
+            best = min(across, key=lambda enemy_id: (
+                queries.move_step_distance(world_state, province, world_state.id_to_province[enemy_id])
+                + distances.get(enemy_id, math.inf), enemy_id))
             unit["order"] = {"type": "MOVE", "path": [best]}
     return True
 

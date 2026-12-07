@@ -264,12 +264,12 @@ def draw_map_screen(map_screen, surface):
             if order.get("type") == "MOVE":
                 path = order.get("path", [])
                 if path:
-                    steps = queries.move_route_day_steps(map_screen, unit, path)
+                    day_progress = queries.move_route_day_progress(map_screen, unit, province, path)
                     # Dynamically pull the color of the unit's owner (fallback to yellow)
                     owner_color = map_screen.nation_colors.get(
                         unit.get("owner", "Unclaimed"), (255, 255, 0))
 
-                    overlay_renderer.draw_split_movement_path(surface, map_screen, province, path, steps, owner_color, force_visible=force_vis,
+                    overlay_renderer.draw_split_movement_path(surface, map_screen, province, path, day_progress, owner_color, force_visible=force_vis,
                                                               progress=queries.move_progress(unit))
 
     if show_units:

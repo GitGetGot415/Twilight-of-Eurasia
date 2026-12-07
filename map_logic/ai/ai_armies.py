@@ -29,6 +29,7 @@ The AI sees what fog of war lets it see.
 """
 
 import collections
+import heapq
 import math
 
 import data.constants as c
@@ -42,16 +43,16 @@ from map_logic.system32 import fronts
 AI_ATTACK_RATIO = 1.3
 #: ...and keeps attacking until it falls below this many times.
 AI_HALT_RATIO = 0.9
-#: How many steps a warship looks for enemy ships to attack.
-NAVAL_REACH = 3
-#: How many steps a land unit at sea looks for a coast of its own.
-LANDING_REACH = 12
+#: Travel days a warship looks for enemy ships to attack.
+NAVAL_REACH_DAYS = 4
+#: Travel days a land unit at sea looks for a coast of its own.
+LANDING_REACH_DAYS = 36
 #: Share of a country's divisions that go on a naval invasion...
 INVASION_SHARE = 0.5
 #: ...when at least this many can reach the port.
 INVASION_MIN = 2
-#: The most water provinces a convoy route from port to coast may cross.
-SEA_REACH = 30
+#: Travel days a convoy route from port to coast may cover.
+SEA_REACH_DAYS = 45
 #: Days the divisions of a sea trip have to reach the port; those still on the
 #: way are left behind when the rest embark.
 GATHER_DAYS = 20
@@ -290,31 +291,34 @@ class _Land:
 
 
 def _sea_routes(world_state, ports, targets):
-    """{target id: (water provinces crossed + 1, port id)} for the targets a
-    convoy leaving one of ports reaches within SEA_REACH, from the nearest port."""
+    """{target id: (travel days, port id)} for beaches in convoy reach."""
     id_to_province = world_state.id_to_province
     wanted = set(targets)
-    steps, found = {}, {}
-    frontier = collections.deque()
+    best, found = {}, {}
+    frontier = []
+    convoy = {"type": "Convoy", "speed": c.CONVOY_SPEED}
     for port_id in sorted(ports):
-        for neighbor_id in sorted(id_to_province[port_id].get("neighbors", ()), key=str):
-            neighbor = id_to_province.get(neighbor_id)
-            if neighbor is not None and queries.is_water_province(neighbor) and neighbor_id not in steps:
-                steps[neighbor_id] = (1, port_id)
-                frontier.append(neighbor_id)
+        best[port_id] = (0.0, port_id)
+        heapq.heappush(frontier, (0.0, port_id, port_id))
     while frontier:
-        water_id = frontier.popleft()
-        count, port_id = steps[water_id]
-        for neighbor_id in sorted(id_to_province[water_id].get("neighbors", ()), key=str):
+        days, port_id, province_id = heapq.heappop(frontier)
+        if (days, port_id) != best[province_id]:
+            continue
+        province = id_to_province[province_id]
+        if province_id != port_id and not queries.is_water_province(province):
+            found[province_id] = (days, port_id)
+            continue
+        for neighbor_id in province.get("neighbors", ()):
             neighbor = id_to_province.get(neighbor_id)
             if neighbor is None:
                 continue
-            if queries.is_water_province(neighbor):
-                if neighbor_id not in steps and count < SEA_REACH:
-                    steps[neighbor_id] = (count + 1, port_id)
-                    frontier.append(neighbor_id)
-            elif neighbor_id in wanted and neighbor_id not in found:
-                found[neighbor_id] = (count + 1, port_id)
+            if not queries.is_water_province(neighbor) and (province_id == port_id or neighbor_id not in wanted):
+                continue
+            total = days + queries.move_step_days(world_state, convoy, province, neighbor)
+            candidate = (total, port_id)
+            if total <= SEA_REACH_DAYS and candidate < best.get(neighbor_id, (math.inf, port_id)):
+                best[neighbor_id] = candidate
+                heapq.heappush(frontier, (total, port_id, neighbor_id))
     return found
 
 
@@ -477,7 +481,7 @@ def _navy(context, world, country, units):
             continue
         paths = queries.find_unit_move_paths_to_destinations(
             unit, province, sorted(hostile), world_state.id_to_province, nation_data,
-            context=context, max_steps=NAVAL_REACH)
+            context=context, max_days=NAVAL_REACH_DAYS)
         for target_id, path in paths.items():
             reach.setdefault(target_id, []).append((unit, province, path))
     sent = set()
@@ -504,7 +508,8 @@ def _landings(context, index, country, units):
             continue
         paths = queries.find_unit_move_paths_to_destinations(
             unit, province, coasts, world_state.id_to_province, world_state.nation_data,
-            context=context, max_steps=LANDING_REACH)
+            context=context, max_days=LANDING_REACH_DAYS)
         if paths:
             _apply(context, country, province, unit,
-                   {"type": "MOVE", "path": min(paths.values(), key=len)})
+                   {"type": "MOVE", "path": min(paths.values(),
+                                               key=lambda path: queries.move_route_days(context, unit, province, path))})

@@ -348,6 +348,8 @@ DEFAULT_UNIT_HP = 100
 DEFAULT_UNIT_ATK = 5
 DEFAULT_UNIT_DEF = 0
 DEFAULT_UNIT_SPD = 1
+# Map pixels traveled per game day at speed 1.
+MOVEMENT_PIXELS_PER_SPEED = 30
 
 #: The roman numeral alphabet, largest first. Both directions of the conversion
 #: read it, so they cannot disagree about which symbols exist: data/queries/unit_info.py's

@@ -259,11 +259,11 @@ def get_best_unit(units, sort_keys):
 def get_best_unit_by_defense_then_attack_then_speed(units): return get_best_unit(units, ["defense", "attack", "speed"])
 
 
-def unit_movement_speed(unit):
-    """Provinces a unit walks in a day."""
-    speed = unit.get("speed", c.DEFAULT_UNIT_SPD)
+def unit_movement_speed(unit, *, disembarked=False):
+    """Effective speed rating, including truck coverage when on land."""
+    speed = unit.get("original_speed" if disembarked else "speed", c.DEFAULT_UNIT_SPD)
     trucks = unit.get("equipment_requirements", {}).get(equipment.TRUCKS)
-    if trucks and not is_in_transport(unit):
+    if trucks and (disembarked or not is_in_transport(unit)):
         coverage = min(1, unit["equipment"].get(equipment.TRUCKS, 0) / trucks[1])
         foot_speed = min(speed, 1)
         return foot_speed + (speed - foot_speed) * coverage

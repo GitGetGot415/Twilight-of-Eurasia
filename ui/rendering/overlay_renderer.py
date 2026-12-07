@@ -530,7 +530,7 @@ def status_icon(map_screen, name):
 
 
 def draw_movement_path(surface, map_screen, start_province, path_ids, color=(255, 255, 0), alpha=255, force_visible=False,
-                       progress=0.0):
+                       progress=0.0, start_fraction=0.0, end_fraction=1.0):
     """Draw a path with dashed sea legs, circles, and a triangle at the end.
 
     `progress` (0 to 1) marks how far along the first segment the unit has walked.
@@ -579,6 +579,10 @@ def draw_movement_path(surface, map_screen, start_province, path_ids, color=(255
 
         # Account for map wrap to get the shortest continuous distance
         p2[0] = queries.get_wrapped_x(p1[0], p2[0], map_screen.world.map_w, map_screen.world.loop_map)
+        if i == 0 and start_fraction:
+            p1 = pygame.Vector2(p1).lerp(p2, start_fraction)
+        if i == len(nodes) - 2 and end_fraction < 1:
+            p2 = pygame.Vector2(p1).lerp(p2, end_fraction)
 
         for offset in offsets:
             # 1. Get the actual tilted screen coordinates for final placement
@@ -645,6 +649,8 @@ def draw_movement_path(surface, map_screen, start_province, path_ids, color=(255
 
         # Apply the exact same map wrap logic to the endpoints
         p2[0] = queries.get_wrapped_x(p1[0], p2[0], map_screen.world.map_w, map_screen.world.loop_map)
+        if is_last and end_fraction < 1:
+            p2 = pygame.Vector2(p1).lerp(p2, end_fraction)
 
         for offset in offsets:
             start_pos = queries.world_to_screen(p1, map_screen, offset)
@@ -1703,22 +1709,26 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
         current_sy += row_height + gap
 
 
-def draw_split_movement_path(surface, map_screen, start_prov, path, steps, base_color, force_visible=False,
+def draw_split_movement_path(surface, map_screen, start_prov, path, day_progress, base_color, force_visible=False,
                              progress=0.0):
     """Standardized helper to draw multi-segment movement paths with queued opacity.
 
-    `steps` is the number of provinces in a day's travel, and `progress` marks
-    the travel toward the first one."""
+    `day_progress` gives the completed legs and fraction of the next leg.
+    `progress` marks the unit's current position on the first leg."""
     if not path: return
     
-    immediate_path = path[:steps]
+    steps, fraction = day_progress
+    immediate_path = path[:steps + bool(fraction)]
     queued_path = path[steps:]
     
     if immediate_path:
         draw_movement_path(surface, map_screen, start_prov, immediate_path, color=base_color, force_visible=force_visible,
-                           progress=progress)
+                           progress=progress, end_fraction=fraction or 1.0)
         
     if queued_path:
         bright_color = (min(255, base_color[0] + 150), min(255, base_color[1] + 150), min(255, base_color[2] + 150))
-        q_start = map_screen.world.id_to_province.get(immediate_path[-1]) if immediate_path else start_prov
-        draw_movement_path(surface, map_screen, q_start, queued_path, color=bright_color, alpha=120, force_visible=force_visible)
+        q_start = map_screen.world.id_to_province.get(path[steps - 1]) if steps else start_prov
+        if q_start is not None:
+            draw_movement_path(surface, map_screen, q_start, queued_path, color=bright_color, alpha=120,
+                               force_visible=force_visible, start_fraction=fraction,
+                               progress=progress if not immediate_path else 0.0)

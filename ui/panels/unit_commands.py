@@ -654,7 +654,7 @@ class UnitCommandControls:
             if path:
                 overlay_renderer.draw_split_movement_path(
                     surface, self.map_screen, origin, path,
-                    queries.move_route_day_steps(self.map_screen, unit, path), owner_color, force_visible=True,
+                    queries.move_route_day_progress(self.map_screen, unit, origin, path), owner_color, force_visible=True,
                     progress=queries.move_progress(unit))
 
     def _cancel_command_input(self):
