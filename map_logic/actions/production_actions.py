@@ -111,15 +111,7 @@ def queue_deployment(context, country_id, province, unit_type, *, authority="pla
 def _recruit(context, country_id, country, unit_type, province_id):
     if error := queries.recruitment_error(context, country_id, unit_type):
         raise ValueError(error)
-    stats = queries.get_unit_library(context)[unit_type]
-    item = {"unit": unit_type, "province": province_id, "training": 0, "manpower": 0, "equipment": {}}
-    if stats.get("naval_unit"):
-        country["stockpile"][unit_type] -= 1
-        item["equipment"][unit_type] = 1
-        item["manpower"] = stats.get("cost_manpower", 0)
-        if item["manpower"]:
-            country["manpower"] -= item["manpower"]
-    return item
+    return {"unit": unit_type, "province": province_id, "training": 0, "manpower": 0, "equipment": {}}
 
 
 def _deployment_group(country, key):

@@ -181,14 +181,11 @@ def recruitment_error(context, country_id, unit_type):
     country = world.nation_data.get(country_id, {})
     library = get_unit_library(context)
     stats = library.get(unit_type)
-    if stats is None or (not stats.get("naval_unit") and not queries.is_unit_unlocked(
-            unit_type, country.get("research", {}), library, context=context)):
+    unlocked = stats is not None and queries.is_unit_unlocked(
+        unit_type, country.get("research", {}), library, context=context)
+    has_hull = stats is not None and stats.get("naval_unit") and country.get("stockpile", {}).get(unit_type, 0) >= 1
+    if not unlocked and not has_hull:
         return "That unit is unavailable."
-    if stats.get("naval_unit"):
-        if country.get("stockpile", {}).get(unit_type, 0) < 1:
-            return "No hull available."
-        if country.get("manpower", 0) < stats.get("cost_manpower", 0):
-            return "Not enough manpower."
     return ""
 
 

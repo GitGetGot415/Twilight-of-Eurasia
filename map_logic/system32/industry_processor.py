@@ -106,19 +106,27 @@ def _deploy(context, country_id, country, counters, library, templates, models):
     queue = country.get("deployments", ())
     stockpile = country.setdefault("stockpile", {})
     for item in queue:
-        stats = library[item["unit"]]
+        unit_type = item["unit"]
+        stats = library[unit_type]
         days = max(1, stats.get("training_days", 1))
-        requirements = templates.get(item["unit"])
+        requirements = templates.get(unit_type)
+        naval = stats.get("naval_unit")
         readiness = 1.0
-        if requirements:
+        if requirements or naval:
             required_manpower = stats.get("cost_manpower", 0)
             manpower = min(country.get("manpower", 0), required_manpower - item["manpower"])
             if manpower > 0:
                 country["manpower"] -= manpower
                 item["manpower"] += manpower
-            equipment.supply(item["equipment"], requirements, stockpile, models)
-            counts = equipment.quantities(item["equipment"])
-            readiness = min(counts[slot] / needed for slot, (_, needed) in requirements.items())
+            if naval:
+                if item["equipment"].get(unit_type, 0) < 1 and stockpile.get(unit_type, 0) >= 1:
+                    stockpile[unit_type] -= 1
+                    item["equipment"][unit_type] = 1
+                readiness = min(1.0, item["equipment"].get(unit_type, 0))
+            else:
+                equipment.supply(item["equipment"], requirements, stockpile, models)
+                counts = equipment.quantities(item["equipment"])
+                readiness = min(counts[slot] / needed for slot, (_, needed) in requirements.items())
             if required_manpower:
                 readiness = min(readiness, item["manpower"] / required_manpower)
         item["training"] = min(days * readiness, item["training"] + 1)

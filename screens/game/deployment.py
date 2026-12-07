@@ -59,18 +59,22 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         country = self.country_data()
         _, self.requirements = equipment.catalog(self.unit_library)
         research = country.get("research", {})
+        stockpile = country.get("stockpile", {})
         presets = {}
-        for unit in self.requirements:
+        for unit, stats in self.unit_library.items():
+            if unit not in self.requirements and not stats.get("naval_unit"):
+                continue
             if not queries.is_unit_unlocked(unit, research, self.unit_library, context=self.map_screen):
                 continue
             meta = queries.get_unit_metadata(unit, self.unit_library)
             family, tier = meta["family"], meta["tier_order"]
             if family not in presets or tier > presets[family][0]:
                 presets[family] = tier, unit
-        land = {unit for _, unit in presets.values()}
-        stockpile = country.get("stockpile", {})
-        ships = {unit: amount for unit, amount in stockpile.items()
-                 if amount >= 1 and self.unit_library.get(unit, {}).get("naval_unit")}
+        land = {unit for _, unit in presets.values() if unit in self.requirements}
+        ships = {unit: stockpile.get(unit, 0) for _, unit in presets.values()
+                 if self.unit_library[unit].get("naval_unit")}
+        ships.update({unit: amount for unit, amount in stockpile.items()
+                      if amount >= 1 and self.unit_library.get(unit, {}).get("naval_unit")})
         self.groups = queries.deployment_groups(country.get("deployments", []))
         if self.placement_item and (not self.can_edit() or self.placement_item not in self.groups):
             self.placement_item = None
@@ -148,8 +152,9 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             stats = self.unit_library[unit]
             lines = [name]
             if hulls is not None:
-                self._label("templates", f"×{int(hulls)}", 64, font="tiny", color=c.HUD_ACCENT_COLOR,
-                            midright=(rect.right - 6, rect.y + 33))
+                if hulls >= 1:
+                    self._label("templates", f"×{int(hulls)}", 64, font="tiny", color=c.HUD_ACCENT_COLOR,
+                                midright=(rect.right - 6, rect.y + 33))
                 lines.append(f"Hulls {int(hulls)}")
             lines.extend(f"{slot} {counts[slot]:.0f}/{needed}"
                          for slot, (_, needed) in self.requirements.get(unit, {}).items())
