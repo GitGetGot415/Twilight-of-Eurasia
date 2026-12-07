@@ -1904,7 +1904,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Petrozavodsk"
+    "state": "Archangel"
   },
   "(112, 0, 0)": {
     "id": 112,
@@ -2411,7 +2411,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Petrozavodsk"
+    "state": "Archangel"
   },
   "(144, 0, 0)": {
     "id": 144,
@@ -3086,8 +3086,8 @@
     "id": 184,
     "terrain": "swamp",
     "is_coastal": false,
-    "center": [4422, 233],
-    "neighbors": [364, 253, 196, 285],
+    "center": [4423, 233],
+    "neighbors": [196, 253, 285, 364],
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
@@ -3377,7 +3377,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Leningrad"
+    "state": "Vologda"
   },
   "(204, 0, 0)": {
     "id": 204,
@@ -3455,7 +3455,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Vologda"
+    "state": "Gorky"
   },
   "(210, 0, 0)": {
     "id": 210,
@@ -3756,7 +3756,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Vologda"
+    "state": "Kostroma"
   },
   "(230, 0, 0)": {
     "id": 230,
@@ -3930,7 +3930,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Perm"
+    "state": "Syktyvkar"
   },
   "(239, 0, 0)": {
     "id": 239,
@@ -4102,7 +4102,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Vologda"
+    "state": "Kostroma"
   },
   "(243, 0, 0)": {
     "id": 243,
@@ -4225,7 +4225,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Leningrad"
+    "state": "Velikiy Novgorod"
   },
   "(251, 0, 0)": {
     "id": 251,
@@ -4238,7 +4238,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Leningrad"
+    "state": "Velikiy Novgorod"
   },
   "(252, 0, 0)": {
     "id": 252,
@@ -4259,7 +4259,7 @@
     "terrain": "swamp",
     "is_coastal": false,
     "center": [4492, 269],
-    "neighbors": [184, 364, 464, 279],
+    "neighbors": [464, 279, 184, 364],
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
@@ -4558,7 +4558,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Leningrad"
+    "state": "Velikiy Novgorod"
   },
   "(11, 1, 0)": {
     "id": 267,
@@ -4571,7 +4571,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Leningrad"
+    "state": "Vologda"
   },
   "(12, 1, 0)": {
     "id": 268,
@@ -4610,7 +4610,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Kirov"
+    "state": "Syktyvkar"
   },
   "(15, 1, 0)": {
     "id": 271,
@@ -4708,7 +4708,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Kirov"
+    "state": "Syktyvkar"
   },
   "(21, 1, 0)": {
     "id": 277,
@@ -4752,7 +4752,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Perm"
+    "state": "Syktyvkar"
   },
   "(23, 1, 0)": {
     "id": 279,
@@ -4892,8 +4892,8 @@
     "id": 285,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [4358, 281],
-    "neighbors": [196, 389, 364, 338, 531, 184],
+    "center": [4355, 282],
+    "neighbors": [184, 196, 338, 531, 364, 389],
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
@@ -5119,7 +5119,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Kirov"
+    "state": "Syktyvkar"
   },
   "(40, 1, 0)": {
     "id": 296,
@@ -5274,7 +5274,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Kostroma"
+    "state": "Gorky"
   },
   "(49, 1, 0)": {
     "id": 305,
@@ -5628,7 +5628,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Kostroma"
+    "state": "Gorky"
   },
   "(72, 1, 0)": {
     "id": 328,
@@ -6235,8 +6235,8 @@
     "id": 364,
     "terrain": "swamp",
     "is_coastal": false,
-    "center": [4426, 295],
-    "neighbors": [389, 464, 184, 285, 253],
+    "center": [4425, 292],
+    "neighbors": [184, 253, 285, 389, 464],
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
@@ -6599,8 +6599,8 @@
     "id": 389,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [4405, 327],
-    "neighbors": [364, 464, 531, 666, 285],
+    "center": [4407, 329],
+    "neighbors": [285, 364, 464, 531, 666],
     "owner": "Soviet Union",
     "units": [
       {
@@ -7102,7 +7102,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Sverdlovsk"
+    "state": "Perm"
   },
   "(157, 1, 0)": {
     "id": 413,
@@ -7170,8 +7170,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Yoshkar Ola",
-    "victory_points": 1
+    "state": "Cheboksary",
+    "victory_points": 2
   },
   "(162, 1, 0)": {
     "id": 418,
@@ -8094,14 +8094,14 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Yoshkar Ola"
+    "state": "Cheboksary"
   },
   "(208, 1, 0)": {
     "id": 464,
     "terrain": "swamp",
     "is_coastal": false,
     "center": [4490, 326],
-    "neighbors": [482, 389, 681, 364, 279, 666, 253],
+    "neighbors": [482, 681, 279, 666, 253, 364, 389],
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
@@ -8491,7 +8491,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Sverdlovsk"
+    "state": "Chelyabinsk"
   },
   "(226, 1, 0)": {
     "id": 482,
@@ -8820,7 +8820,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Gorky"
+    "state": "Cheboksary"
   },
   "(239, 1, 0)": {
     "id": 495,
@@ -8914,8 +8914,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Cheboksary",
-    "victory_points": 2
+    "state": "Cheboksary"
   },
   "(246, 1, 0)": {
     "id": 502,
@@ -9097,7 +9096,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Chelyabinsk"
+    "state": "Ufa"
   },
   "(1, 2, 0)": {
     "id": 513,
@@ -9406,14 +9405,14 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Gorky"
+    "state": "Saransk"
   },
   "(19, 2, 0)": {
     "id": 531,
     "terrain": "forest",
     "is_coastal": false,
     "center": [4327, 346],
-    "neighbors": [481, 389, 712, 746, 338, 722, 666, 285, 639],
+    "neighbors": [481, 712, 746, 338, 722, 666, 639, 285, 389],
     "owner": "Kazakhstan",
     "units": [],
     "orders": [],
@@ -9503,7 +9502,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Gorky"
+    "state": "Saransk"
   },
   "(25, 2, 0)": {
     "id": 537,
@@ -10393,7 +10392,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Ulyanovsk"
+    "state": "Kuybyshev"
   },
   "(74, 2, 0)": {
     "id": 586,
@@ -12011,7 +12010,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [4469, 385],
-    "neighbors": [389, 998, 681, 464, 722, 531, 946],
+    "neighbors": [998, 681, 464, 722, 531, 946, 389],
     "owner": "Kazakhstan",
     "units": [],
     "orders": [],
@@ -12689,7 +12688,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Penza"
+    "state": "Ulyanovsk"
   },
   "(187, 2, 0)": {
     "id": 699,
@@ -16234,7 +16233,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Saratov"
+    "state": "Penza"
   },
   "(99, 3, 0)": {
     "id": 867,
@@ -16247,7 +16246,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Saratov"
+    "state": "Penza"
   },
   "(100, 3, 0)": {
     "id": 868,
@@ -16441,7 +16440,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Saratov"
+    "state": "Penza"
   },
   "(112, 3, 0)": {
     "id": 880,
@@ -17167,10 +17166,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Mongolia"],
-    "state": "M\u00f6r\u00f6n",
-    "victory_points": 2
+    "state": "Erdenet"
   },
   "(151, 3, 0)": {
     "id": 919,
@@ -17183,7 +17181,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "M\u00f6r\u00f6n"
+    "state": "Erdenet"
   },
   "(152, 3, 0)": {
     "id": 920,
@@ -20476,7 +20474,7 @@
     "owner": "Mongolia",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Mongolia"],
     "state": "Erdenet",
     "victory_points": 1
@@ -23027,7 +23025,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Volgograd"
+    "state": "Shakhty"
   },
   "(174, 4, 0)": {
     "id": 1198,
@@ -23921,7 +23919,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "M\u00f6r\u00f6n"
+    "state": "Erdenet"
   },
   "(223, 4, 0)": {
     "id": 1247,
@@ -24088,7 +24086,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Kazakhstan", "Soviet Union"],
-    "state": "Karagandy"
+    "state": "Oostanay"
   },
   "(233, 4, 0)": {
     "id": 1257,
@@ -24478,7 +24476,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Volgograd"
+    "state": "Shakhty",
+    "victory_points": 1
   },
   "(252, 4, 0)": {
     "id": 1276,
@@ -24615,7 +24614,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Kazakhstan", "Soviet Union"],
-    "state": "Aktobe"
+    "state": "Oostanay"
   },
   "(5, 5, 0)": {
     "id": 1285,
@@ -24641,7 +24640,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "M\u00f6r\u00f6n"
+    "state": "Erdenet"
   },
   "(7, 5, 0)": {
     "id": 1287,
@@ -26881,7 +26880,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Volgograd"
+    "state": "Shakhty"
   },
   "(114, 5, 0)": {
     "id": 1394,
@@ -26991,7 +26990,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Elista"
+    "state": "Astrakhan"
   },
   "(121, 5, 0)": {
     "id": 1401,
@@ -28010,7 +28009,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Elista"
+    "state": "Astrakhan"
   },
   "(174, 5, 0)": {
     "id": 1454,
@@ -28023,7 +28022,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Bayanhongor"
+    "state": "Erdenet"
   },
   "(175, 5, 0)": {
     "id": 1455,
@@ -28508,8 +28507,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Bayanhongor",
-    "victory_points": 1
+    "state": "Erdenet"
   },
   "(197, 5, 0)": {
     "id": 1477,
@@ -28859,8 +28857,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Arvayheer",
-    "victory_points": 1
+    "state": "Dalandzadgad"
   },
   "(213, 5, 0)": {
     "id": 1493,
@@ -30955,7 +30952,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Arvayheer"
+    "state": "Ulaanbaatar"
   },
   "(51, 6, 0)": {
     "id": 1587,
@@ -31502,7 +31499,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Arvayheer"
+    "state": "Ulaanbaatar"
   },
   "(83, 6, 0)": {
     "id": 1619,
@@ -31593,7 +31590,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Arvayheer"
+    "state": "Dalandzadgad"
   },
   "(90, 6, 0)": {
     "id": 1626,
@@ -32848,7 +32845,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Kazakhstan", "Soviet Union"],
-    "state": "Shymkent"
+    "state": "Taraz"
   },
   "(156, 6, 0)": {
     "id": 1692,
@@ -33318,7 +33315,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Bayanhongor"
+    "state": "Bayanhongor",
+    "victory_points": 1
   },
   "(178, 6, 0)": {
     "id": 1714,
@@ -33503,7 +33501,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Arvayheer"
+    "state": "Dalandzadgad"
   },
   "(188, 6, 0)": {
     "id": 1724,
@@ -33879,7 +33877,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Mongolia"],
-    "state": "Arvayheer"
+    "state": "Dalandzadgad"
   },
   "(207, 6, 0)": {
     "id": 1743,
@@ -44625,7 +44623,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Hohhot"
+    "state": "Ordos"
   },
   "(213, 8, 0)": {
     "id": 2261,
@@ -47011,7 +47009,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shenyang"
+    "state": "Dalian"
   },
   "(76, 9, 0)": {
     "id": 2380,
@@ -47355,7 +47353,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Azerbaijan", "Soviet Union"],
-    "state": "Ganja"
+    "state": "Baku"
   },
   "(98, 9, 0)": {
     "id": 2402,
@@ -47609,7 +47607,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Hohhot"
+    "state": "Ordos"
   },
   "(112, 9, 0)": {
     "id": 2416,
@@ -48780,7 +48778,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shenyang"
+    "state": "Dalian"
   },
   "(175, 9, 0)": {
     "id": 2479,
@@ -49044,7 +49042,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Lanzhou"
+    "state": "Dalain Hob"
   },
   "(191, 9, 0)": {
     "id": 2495,
@@ -51949,7 +51947,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Lanzhou"
+    "state": "Dalain Hob"
   },
   "(79, 10, 0)": {
     "id": 2639,
@@ -51962,7 +51960,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Xi\u2019an"
+    "state": "Taiyuan"
   },
   "(80, 10, 0)": {
     "id": 2640,
@@ -52147,7 +52145,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Baoding"
+    "state": "Tianjin"
   },
   "(90, 10, 0)": {
     "id": 2650,
@@ -53131,7 +53129,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Golmud"
+    "state": "Dalain Hob"
   },
   "(135, 10, 0)": {
     "id": 2695,
@@ -53615,7 +53613,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Yushu"
+    "state": "Golmud"
   },
   "(161, 10, 0)": {
     "id": 2721,
@@ -53641,7 +53639,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Lanzhou"
+    "state": "Dalain Hob"
   },
   "(163, 10, 0)": {
     "id": 2723,
@@ -53849,7 +53847,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Lanzhou"
+    "state": "Dalain Hob"
   },
   "(176, 10, 0)": {
     "id": 2736,
@@ -54290,7 +54288,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Lanzhou"
+    "state": "Dalain Hob"
   },
   "(195, 10, 0)": {
     "id": 2755,
@@ -54388,7 +54386,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Xi\u2019an"
+    "state": "Taiyuan"
   },
   "(201, 10, 0)": {
     "id": 2761,
@@ -55622,7 +55620,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Baoding"
+    "state": "Tianjin"
   },
   "(247, 10, 0)": {
     "id": 2807,
@@ -55835,7 +55833,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Xining"
+    "state": "Dalain Hob"
   },
   "(255, 10, 0)": {
     "id": 2815,
@@ -56483,7 +56481,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Lanzhou"
+    "state": "Dalain Hob"
   },
   "(23, 11, 0)": {
     "id": 2839,
@@ -56585,7 +56583,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Wuzhong"
+    "state": "Xi\u2019an"
   },
   "(28, 11, 0)": {
     "id": 2844,
@@ -57397,8 +57395,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Xining",
-    "victory_points": 2
+    "state": "Lanzhou"
   },
   "(68, 11, 0)": {
     "id": 2884,
@@ -57908,7 +57905,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Yushu"
+    "state": "Golmud"
   },
   "(87, 11, 0)": {
     "id": 2903,
@@ -58530,8 +58527,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Qingyang",
-    "victory_points": 2
+    "state": "Xi\u2019an"
   },
   "(122, 11, 0)": {
     "id": 2938,
@@ -59015,7 +59011,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Xining"
+    "state": "Lanzhou"
   },
   "(144, 11, 0)": {
     "id": 2960,
@@ -59599,7 +59595,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Qingyang"
+    "state": "Xi\u2019an"
   },
   "(175, 11, 0)": {
     "id": 2991,
@@ -59837,7 +59833,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Xining"
+    "state": "Lanzhou"
   },
   "(185, 11, 0)": {
     "id": 3001,
@@ -60235,7 +60231,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Qingyang"
+    "state": "Lanzhou"
   },
   "(210, 11, 0)": {
     "id": 3026,
@@ -60927,7 +60923,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Xining"
+    "state": "Lanzhou"
   },
   "(245, 11, 0)": {
     "id": 3061,
@@ -61308,7 +61304,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Xining"
+    "state": "Lanzhou"
   },
   "(6, 12, 0)": {
     "id": 3078,
@@ -61821,7 +61817,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Qingyang"
+    "state": "Xi\u2019an"
   },
   "(30, 12, 0)": {
     "id": 3102,
@@ -61944,7 +61940,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Xining"
+    "state": "Lanzhou"
   },
   "(38, 12, 0)": {
     "id": 3110,
@@ -61957,7 +61953,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Qingyang"
+    "state": "Lanzhou"
   },
   "(39, 12, 0)": {
     "id": 3111,
@@ -62934,7 +62930,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Qingyang"
+    "state": "Xi\u2019an"
   },
   "(85, 12, 0)": {
     "id": 3157,
@@ -63233,7 +63229,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Xining"
+    "state": "Lanzhou"
   },
   "(101, 12, 0)": {
     "id": 3173,
@@ -63839,7 +63835,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Qingyang"
+    "state": "Lanzhou"
   },
   "(136, 12, 0)": {
     "id": 3208,
@@ -64593,7 +64589,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Xining"
+    "state": "Lanzhou"
   },
   "(173, 12, 0)": {
     "id": 3245,
@@ -66028,7 +66024,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Xining"
+    "state": "Lanzhou"
   },
   "(243, 12, 0)": {
     "id": 3315,
@@ -66041,7 +66037,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Qingyang"
+    "state": "Chengdu"
   },
   "(244, 12, 0)": {
     "id": 3316,
@@ -73273,7 +73269,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shiyan"
+    "state": "Chongqing"
   },
   "(54, 14, 0)": {
     "id": 3638,
@@ -73906,7 +73902,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Shiyan"
+    "state": "Chongqing"
   },
   "(81, 14, 0)": {
     "id": 3665,
