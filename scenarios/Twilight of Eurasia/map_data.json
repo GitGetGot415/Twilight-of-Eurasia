@@ -26260,8 +26260,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Moldova", "Soviet Union"],
-    "state": "B\u0103l\u021bi",
-    "victory_points": 1
+    "state": "Chi\u0219in\u0103u"
   },
   "(78, 5, 0)": {
     "id": 1358,
@@ -27959,7 +27958,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Moldova", "Soviet Union"],
     "state": "Chi\u0219in\u0103u",
     "victory_points": 2
@@ -29684,7 +29683,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Bra\u0219ov"
+    "state": "T\u00e2rgu Mure\u0219",
+    "victory_points": 1
   },
   "(251, 5, 0)": {
     "id": 1531,
@@ -30008,7 +30008,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Bra\u0219ov",
+    "state": "T\u00e2rgu Mure\u0219",
     "victory_points": 0
   },
   "(5, 6, 0)": {
@@ -30289,10 +30289,9 @@
     "owner": "Moldova",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["Moldova", "Soviet Union"],
-    "state": "Tiraspol",
-    "victory_points": 1
+    "state": "Chi\u0219in\u0103u"
   },
   "(21, 6, 0)": {
     "id": 1557,
@@ -30922,8 +30921,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Timi\u0219oara",
-    "victory_points": 0
+    "state": "Arad",
+    "victory_points": 1
   },
   "(49, 6, 0)": {
     "id": 1585,
@@ -31054,7 +31053,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Timi\u0219oara"
+    "state": "Arad"
   },
   "(59, 6, 0)": {
     "id": 1595,
@@ -31208,7 +31207,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Moldova", "Soviet Union"],
-    "state": "Tiraspol"
+    "state": "Chi\u0219in\u0103u"
   },
   "(68, 6, 0)": {
     "id": 1604,
@@ -31221,7 +31220,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Moldova", "Soviet Union"],
-    "state": "Tiraspol"
+    "state": "Chi\u0219in\u0103u"
   },
   "(69, 6, 0)": {
     "id": 1605,
@@ -32158,7 +32157,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Timi\u0219oara"
+    "state": "Arad"
   },
   "(120, 6, 0)": {
     "id": 1656,
@@ -34865,8 +34864,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Craiova",
-    "victory_points": 0
+    "state": "Pite\u0219ti",
+    "victory_points": 1
   },
   "(2, 7, 0)": {
     "id": 1794,
@@ -34879,7 +34878,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Bucharest",
+    "state": "Ploie\u0219ti",
     "victory_points": 0
   },
   "(3, 7, 0)": {
@@ -35158,7 +35157,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Craiova"
+    "state": "Pite\u0219ti"
   },
   "(16, 7, 0)": {
     "id": 1808,
@@ -35171,7 +35170,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Bucharest"
+    "state": "Ploie\u0219ti"
   },
   "(17, 7, 0)": {
     "id": 1809,
@@ -35723,7 +35722,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Bucharest"
+    "state": "Ploie\u0219ti"
   },
   "(38, 7, 0)": {
     "id": 1830,
@@ -35821,8 +35820,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Bucharest",
-    "victory_points": 0
+    "state": "Ploie\u0219ti",
+    "victory_points": 1
   },
   "(44, 7, 0)": {
     "id": 1836,
@@ -36322,7 +36321,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Bucharest"
+    "state": "Ploie\u0219ti"
   },
   "(71, 7, 0)": {
     "id": 1863,
