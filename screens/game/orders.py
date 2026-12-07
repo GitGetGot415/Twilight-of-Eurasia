@@ -14,7 +14,7 @@ from ui.bars import flag_renderer, ui_bars
 from ui.panels import army_panel, dock
 from ui.panels.unit_commands import (
     UnitCommandControls,
-    PANEL_Y, PANEL_HEIGHT, PANEL_INSET, SCROLLBAR_WIDTH,
+    PANEL_Y, PANEL_HEIGHT, PANEL_INSET, BATTLE_PANEL_GAP, SCROLLBAR_WIDTH,
     ROW_ACTION_SIZE, MAP_CLICK_DRAG_THRESHOLD,
 )
 from screens.game import map_buttons, map_input
@@ -182,6 +182,10 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
 
     def handle_live_events(self, events):
         for event in events:
+            if self._closing_target is not None:
+                if self._handle_map_hud_event(event):
+                    return
+                continue
             if (event.type == pygame.MOUSEBUTTONUP and event.button == 3
                     and self._panel_right_pressed):
                 self._panel_right_pressed = False
@@ -837,6 +841,20 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
     def is_panel_sliding(self):
         return self.panel_slide.active or (self.battle_screen is not None and self.battle_screen.slide.active)
 
+    def _start_close_animation(self):
+        self.panel_slide.close(-self.panel_rect.right)
+        if self.battle_screen is not None:
+            self.battle_screen.cancel_pointer_input()
+            self.battle_screen.slide.close(-self.battle_screen.panel_rect.right)
+        return True
+
+    def update(self):
+        super().update()
+        if (self.battle_screen is not None and self._closing_target is None
+                and self.battle_screen.slide.to_offset != 0 and not self.battle_screen.slide.active):
+            self.battle_screen = None
+            self.refresh_ui()
+
     def _panel_clip(self):
         return pygame.Rect(0, self.panel_rect.y, self.panel_rect.right, self.panel_rect.height)
 
@@ -884,7 +902,8 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
                 target, self.panel_rect.right - SCROLLBAR_WIDTH, self.panel_top,
                 self.panel_max_h, width=SCROLLBAR_WIDTH)
 
-        dock.draw_slid(surface, self.panel_rect, dock.frame_offset(self, "panel"),
+        panel_offset = dock.frame_offset(self, "panel")
+        dock.draw_slid(surface, self.panel_rect, panel_offset,
                        draw_panel_body, clip_rect=self._panel_clip())
 
         # Show the same live left-drag rectangle as the map screen.  The
@@ -900,7 +919,13 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
             pygame.draw.rect(surface, (220, 210, 80), rect, 2)
 
         if self.battle_screen is not None:
-            self.battle_screen.draw(surface)
+            clip_rect = None
+            if self._closing_target is not None:
+                battle_left = max(0, self.panel_rect.right + BATTLE_PANEL_GAP + panel_offset)
+                battle_rect = self.battle_screen.panel_rect
+                clip_rect = pygame.Rect(battle_left, battle_rect.y,
+                                        max(0, battle_rect.right - battle_left), battle_rect.height)
+            self.battle_screen.draw(surface, clip_rect=clip_rect)
 
     def draw_live(self, surface):
         dock.capture_frame_offsets(self, "panel")

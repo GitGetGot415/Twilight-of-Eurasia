@@ -201,16 +201,26 @@ class Production_Screen(CountryIndustryPanel):
         self.refresh_ui()
 
     def toggle_catalog(self):
-        self.show_catalog = not self.show_catalog
         if self.show_catalog:
-            self.catalog_slide.trigger(-self.catalog_rect.width)
-        else:
-            self.catalog_slide.clear()
+            if self.catalog_slide.is_closing:
+                self.catalog_slide.trigger(self.catalog_slide.offset_x())
+            else:
+                self.cancel_pointer_input()
+                self.catalog_slide.close(-self.catalog_rect.width)
+            return
+        self.show_catalog = True
+        self.catalog_slide.trigger(-self.catalog_rect.width)
         self.catalog_scroll_y = self.catalog_scroll.value = 0
         self.refresh_ui()
 
     def is_panel_sliding(self):
         return super().is_panel_sliding() or (self.show_catalog and self.catalog_slide.active)
+
+    def _start_close_animation(self):
+        super()._start_close_animation()
+        if self.show_catalog:
+            self.catalog_slide.close(-self.catalog_rect.right)
+        return True
 
     def enforce_scroll_bounds(self):
         for scroll_state, attr in ((self.scroll, "scroll_y"), (self.catalog_scroll, "catalog_scroll_y")):
@@ -219,6 +229,11 @@ class Production_Screen(CountryIndustryPanel):
 
     def update(self):
         super().update()
+        if (self.show_catalog and self._closing_target is None
+                and self.catalog_slide.to_offset != 0 and not self.catalog_slide.active):
+            self.show_catalog = False
+            self.catalog_slide.clear()
+            self.refresh_ui()
         self.enforce_scroll_bounds()
         for scroll_state, attr in ((self.scroll, "scroll_y"), (self.catalog_scroll, "catalog_scroll_y")):
             current = getattr(self, attr)
@@ -470,7 +485,7 @@ class Production_Screen(CountryIndustryPanel):
         if event.type == pygame.MOUSEWHEEL:
             pos = pygame.mouse.get_pos()
 
-        if self.show_catalog and self.country_id is not None:
+        if self.show_catalog and self.country_id is not None and not self.catalog_slide.is_closing:
             on_catalog = pos is not None and self.catalog_rect.collidepoint(pos)
             if event.type not in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEWHEEL) or on_catalog:
                 for el in list(self.catalog_elements):
@@ -528,7 +543,8 @@ class Production_Screen(CountryIndustryPanel):
                 el.dragging = False
 
     def draw_docked_panels(self, surface):
-        super().draw_docked_panels(surface)
+        panel_offset = self.panel_slide.offset_x()
+        dock.draw_slid(surface, self.panel_rect, panel_offset, self._paint_panel)
         if not (self.show_catalog and self.country_id is not None):
             return
 
@@ -549,7 +565,13 @@ class Production_Screen(CountryIndustryPanel):
             finally:
                 target.set_clip(old_clip)
 
-        dock.draw_slid(surface, self.catalog_rect, self.catalog_slide.offset_x(), draw_catalog)
+        clip_rect = self.catalog_rect
+        if self._closing_target is not None:
+            cat_left = max(0, self.panel_rect.right + panel_offset)
+            clip_rect = pygame.Rect(cat_left, self.catalog_rect.y,
+                                    max(0, self.catalog_rect.right - cat_left), self.catalog_rect.height)
+        dock.draw_slid(surface, self.catalog_rect, self.catalog_slide.offset_x(), draw_catalog,
+                       clip_rect=clip_rect)
 
     def _draw_section_bars(self, surface, section_prefix, bars, content_rect, scroll, x_offset=0):
         heading_font = fonts.get("heading2")

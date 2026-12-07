@@ -130,18 +130,31 @@ class AlertButton(HudButton):
             surface.blit(self.warning, self.warning.get_rect(topright=(self.rect.right - 2, self.rect.top + 2)))
 
 
-def set_system_menu_open(map_screen, is_open):
-    was_open = map_screen.system_menu_open
-    map_screen.system_menu_open = is_open
-    if is_open and not was_open:
-        dock.slide_of(map_screen, "system_menu").trigger(c.SCREEN_WIDTH - SYSTEM_MENU_X)
-    elif not is_open:
-        dock.slide_of(map_screen, "system_menu").clear()
+def set_system_menu_open(map_screen, is_open, animate=True):
+    slide = dock.slide_of(map_screen, "system_menu")
+    if is_open:
+        was_open = map_screen.system_menu_open and not getattr(map_screen, "_system_menu_closing", False)
+        map_screen._system_menu_closing = False
+        map_screen.system_menu_open = True
+        if not was_open:
+            start = slide.offset_x() if slide.is_closing else (c.SCREEN_WIDTH - SYSTEM_MENU_X)
+            slide.trigger(start)
+        update_button_states(map_screen)
+        return
+    if animate and map_screen.system_menu_open:
+        if not getattr(map_screen, "_system_menu_closing", False):
+            map_screen._system_menu_closing = True
+            slide.close(c.SCREEN_WIDTH - SYSTEM_MENU_X)
+        return
+    map_screen._system_menu_closing = False
+    map_screen.system_menu_open = False
+    slide.clear()
     update_button_states(map_screen)
 
 
 def toggle_system_menu(map_screen):
-    set_system_menu_open(map_screen, not map_screen.system_menu_open)
+    is_open = map_screen.system_menu_open and not getattr(map_screen, "_system_menu_closing", False)
+    set_system_menu_open(map_screen, not is_open)
 
 
 def system_menu_rect(map_screen):
@@ -180,7 +193,7 @@ def _build_top_bar_buttons(map_screen):
 
     def closing(action):
         def run():
-            map_screen.system_menu_open = False
+            set_system_menu_open(map_screen, False, animate=False)
             action()
         return run
 
@@ -321,7 +334,7 @@ def _add_country_action_button(map_screen, attr, row, color, label, action, **ap
 def _build_dock_buttons(map_screen):
     """The docked panel's close button, and the Country tab's buttons."""
     map_screen.btn_close_info = Button(dock.CLOSE_X, dock.TAB_Y, dock.CLOSE_SIZE, "red", "X",
-                                       map_screen.deselect_province, font_preset="normal", sound_kind="back")
+                                       map_screen.close_dock, font_preset="normal", sound_kind="back")
 
     # Country tab: the foreign set, one button per row of FOREIGN_ROWS.
     map_screen.ai_response_images = _load_ai_response_images()

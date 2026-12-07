@@ -33,44 +33,64 @@ _slide_buffer = None
 
 
 class SlideMotion:
-    """Ease-out horizontal slide offset for opening UI panels."""
+    """Ease-out horizontal slide offset for opening and closing UI panels."""
 
     def __init__(self, duration_ms=SLIDE_DURATION_MS):
         self.duration_ms = duration_ms
-        self.start_offset = 0
-        self.start_ms = 0
+        self.from_offset = 0
+        self.to_offset = 0
+        self.start_ms = None
+        self.moving = False
 
     def trigger(self, start_offset):
         """Start sliding from start_offset pixels to 0."""
-        self.start_offset = int(start_offset)
+        self.from_offset = int(start_offset)
+        self.to_offset = 0
         self.start_ms = None
+        self.moving = self.from_offset != 0
+
+    def close(self, end_offset):
+        """Start sliding from the current offset out to end_offset pixels."""
+        current = self.offset_x()
+        self.from_offset = current
+        self.to_offset = int(end_offset)
+        self.start_ms = None
+        self.moving = self.from_offset != self.to_offset
 
     def clear(self):
-        self.start_offset = 0
+        self.from_offset = 0
+        self.to_offset = 0
         self.start_ms = None
+        self.moving = False
 
     def offset_x(self):
-        """Current integer x offset, or 0 once settled."""
-        if not self.start_offset:
-            return 0
+        """Current integer x offset."""
+        if not self.moving:
+            return self.to_offset
         if self.start_ms is None:
             self.start_ms = pygame.time.get_ticks()
-            return self.start_offset
+            return self.from_offset
         elapsed = pygame.time.get_ticks() - self.start_ms
         if elapsed >= self.duration_ms:
-            self.start_offset = 0
+            self.from_offset = self.to_offset
             self.start_ms = None
-            return 0
-        remaining = 1.0 - max(0.0, elapsed / self.duration_ms)
-        return round(self.start_offset * (remaining ** 3))
+            self.moving = False
+            return self.to_offset
+        progress = 1.0 - (1.0 - max(0.0, elapsed / self.duration_ms)) ** 3
+        return round(self.from_offset + (self.to_offset - self.from_offset) * progress)
 
     @property
     def active(self):
-        if not self.start_offset:
+        if not self.moving:
             return False
         if self.start_ms is None:
             return True
-        return self.offset_x() != 0
+        self.offset_x()
+        return self.moving
+
+    @property
+    def is_closing(self):
+        return self.active and self.to_offset != 0
 
 
 def slide_of(owner, name="panel"):

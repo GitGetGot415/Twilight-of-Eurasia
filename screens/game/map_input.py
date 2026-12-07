@@ -59,10 +59,12 @@ def select_province_at(map_screen, position):
     province = queries.get_clicked_province(position, map_screen)
     if province is None or not _can_inspect_province(map_screen, province):
         return False
-    was_open = dock.is_open(map_screen)
+    was_closing = getattr(map_screen, "_dock_closing", False)
+    was_open = dock.is_open(map_screen) and not was_closing
     previous_tab = dock.tab(map_screen) if was_open else None
     diplomacy_open = was_open and previous_tab == "COUNTRY"
     previous_country = dock.country(map_screen) if diplomacy_open else None
+    map_screen._dock_closing = False
     state = province.get("state")
     if state:
         map_screen.selected_state_anchor = province
@@ -76,8 +78,12 @@ def select_province_at(map_screen, position):
             dock.open_country(map_screen)
     else:
         map_screen.dock_tab = "PROVINCE"
+    slide = dock.slide_of(map_screen, "dock")
     if not was_open or dock.tab(map_screen) != previous_tab:
-        dock.slide_of(map_screen, "dock").trigger(-dock.WIDTH)
+        start = slide.offset_x() if slide.is_closing or slide.active else -dock.WIDTH
+        slide.trigger(start)
+    elif slide.is_closing:
+        slide.trigger(slide.offset_x())
     sidebar_info.selected_sidebar(map_screen)
     ui_info_popup.prepare_relation_indicators(map_screen)
     sound_effects.play_ui_sound("click_province")

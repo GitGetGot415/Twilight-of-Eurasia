@@ -67,6 +67,7 @@ class UnitCommandControls:
         self.battle_screen = None
         self.entered_from_combat_bubble = False
         self.return_to_province_menu = True
+        self._pending_exit_cleanup = False
         self.renaming_unit = None
         self.rename_text = ""
 
@@ -97,28 +98,24 @@ class UnitCommandControls:
         if hasattr(map_ref, "_orders_entered_from_combat_bubble"):
             delattr(map_ref, "_orders_entered_from_combat_bubble")
         self.battle_screen = None
+        self._pending_exit_cleanup = False
         self.scroll.value = 0
         self.renaming_unit = None
         self.rename_text = ""
         return open_battle_on_entry
 
-    def exit_screen(self):
-        # The battle inspector is an optional child panel now, so leaving
-        # Orders removes both windows in one transition back to the map.
+    def _finalize_close(self, state):
         self.battle_screen = None
-        # Selection belongs to this Orders session.  Returning to the map or
-        # province menu must not leave a group armed for an accidental move.
         if self.map_screen:
             self.map_screen.clear_map_unit_selection()
-        if self.entered_from_combat_bubble or not self.return_to_province_menu:
-            # A combat bubble is a direct map entry point, so Back should
-            # return to the map rather than reopen the selected province menu.
-            if self.map_screen:
+            if (self._pending_exit_cleanup
+                    and (self.entered_from_combat_bubble or not self.return_to_province_menu)):
                 self.map_screen.deselect_province()
-            super().exit_screen()
-            return
+        self._pending_exit_cleanup = False
+        super()._finalize_close(state)
 
-        # Orders entered from the province menu deliberately keeps that menu alive.
+    def exit_screen(self):
+        self._pending_exit_cleanup = True
         super().exit_screen()
 
     def on_enter(self, app, previous):
@@ -147,14 +144,18 @@ class UnitCommandControls:
             return
         if self.battle_screen is None:
             self.battle_screen = battle_screen.BattlePanel(self, self.battle_panel_rect())
+        elif self.battle_screen.slide.is_closing:
+            self.battle_screen.slide.trigger(self.battle_screen.slide.offset_x())
         self.refresh_ui()
 
     def close_battle_panel(self, panel=None):
-        """Removes the battle pane while keeping Orders open."""
+        """Starts sliding the battle pane away while keeping Orders open."""
         if panel is not None and panel is not self.battle_screen:
             return
-        self.battle_screen = None
-        self.refresh_ui()
+        if self.battle_screen is None or self.battle_screen.slide.is_closing:
+            return
+        self.battle_screen.cancel_pointer_input()
+        self.battle_screen.slide.close(-self.battle_screen.panel_rect.width)
 
     def handle_orders_key(self):
         """Q. Open Orders -- see screens.game.map_input.open_orders_keybind."""
@@ -368,9 +369,9 @@ class UnitCommandControls:
             # Battle is a child pane, not a modal stacked over Orders. Route
             # events in its rectangle first so its scrollbars
             # remain interactive while the left Orders panel stays live.
-            if self.battle_screen is not None and event.type in (
-                    pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP,
-                    pygame.MOUSEMOTION, pygame.MOUSEWHEEL):
+            if (self.battle_screen is not None and not self.battle_screen.slide.is_closing
+                    and event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP,
+                                       pygame.MOUSEMOTION, pygame.MOUSEWHEEL)):
                 event_pos = getattr(event, "pos", pygame.mouse.get_pos())
                 dragging_battle_scrollbar = any(
                     self.battle_screen.pane(pane).bar_drag for pane in self.battle_screen.pane_rects())

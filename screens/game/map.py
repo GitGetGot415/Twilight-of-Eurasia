@@ -92,7 +92,9 @@ class Map(StateAccess, Screen):
     # The docked panel's tab (ui/panels/dock.py).
     dock_tab = "PROVINCE"
     selected_state_anchor = None
+    _dock_closing = False
     system_menu_open = False
+    _system_menu_closing = False
     system_menu_rect = None
     menu_row_rect = None
     _badge_state_cache = None
@@ -530,7 +532,17 @@ class Map(StateAccess, Screen):
         army_panel.cancel_order_editor(self)
         self.next_state, self.done = next_state, True
 
+    def close_dock(self):
+        """Slide the left dock panel out before clearing the map selection."""
+        if not dock.is_open(self) or self._dock_closing:
+            return
+        self._dock_closing = True
+        dock.slide_of(self, "dock").close(-dock.WIDTH)
+        for element in (self.btn_close_info, *self.country_action_buttons):
+            element.is_pressed = False
+
     def deselect_province(self, feedback=True):
+        self._dock_closing = False
         dock.slide_of(self, "dock").clear()
         self.selected_province = self.selected_state_anchor = None
         self.dock_tab = "PROVINCE"
@@ -784,7 +796,8 @@ class Map(StateAccess, Screen):
             if self.army_order_editor is None:
                 map_input.resolve_map_mouse_gesture_conflict(self, event)
             # A click outside the open system menu, or its Menu button, closes it.
-            if (self.system_menu_open and event.type == pygame.MOUSEBUTTONDOWN
+            if (self.system_menu_open and not self._system_menu_closing
+                    and event.type == pygame.MOUSEBUTTONDOWN
                     and not self.btn_system_menu.rect.collidepoint(event.pos)
                     and not (self.system_menu_rect and self.system_menu_rect.collidepoint(event.pos))):
                 map_buttons.set_system_menu_open(self, False)
@@ -994,10 +1007,10 @@ class Map(StateAccess, Screen):
         if self.session.selection_mode:
             return
         sound_effects.play_ui_sound("back")
-        if self.system_menu_open:
+        if self.system_menu_open and not self._system_menu_closing:
             map_buttons.set_system_menu_open(self, False)
-        elif dock.selection_province(self):
-            self.deselect_province()
+        elif dock.selection_province(self) and not self._dock_closing:
+            self.close_dock()
         else:
             map_buttons.set_system_menu_open(self, True)
 
@@ -1153,5 +1166,10 @@ class Map(StateAccess, Screen):
             diplomatic_popups.ask_decisions(self)
 
         self.bg_color = camera_handler.get_dynamic_ocean_color(self.camera, self.min_zoom)
+        if self._dock_closing and not dock.slide_of(self, "dock").active:
+            self._dock_closing = False
+            self.deselect_province(feedback=True)
+        if self._system_menu_closing and not dock.slide_of(self, "system_menu").active:
+            map_buttons.set_system_menu_open(self, False, animate=False)
         map_buttons.update_button_states(self)
         map_input.update_relations_hover(self)

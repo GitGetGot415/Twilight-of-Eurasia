@@ -357,7 +357,8 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         for event in events:
             if self.done:
                 return
-            if self.country_id is not None and self.route_pane_scroll(event):
+            if (self._closing_target is None and self.country_id is not None
+                    and self.route_pane_scroll(event)):
                 continue
             super().handle_events([event])
 
