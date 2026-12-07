@@ -51,8 +51,11 @@ class SlideMotion:
 
     def close(self, end_offset):
         """Start sliding from the current offset out to end_offset pixels."""
-        current = self.offset_x()
-        self.from_offset = current
+        self.close_from(self.offset_x(), end_offset)
+
+    def close_from(self, start_offset, end_offset):
+        """Start sliding from start_offset pixels out to end_offset pixels."""
+        self.from_offset = int(start_offset)
         self.to_offset = int(end_offset)
         self.start_ms = None
         self.moving = self.from_offset != self.to_offset
@@ -149,6 +152,77 @@ def draw_slid(surface, rect, offset_x, draw_fn, *, clip_rect=None):
     finally:
         surface.set_clip(old_clip)
 
+
+class _OutgoingPanel:
+    def __init__(self, image, rect, slide, clip_rect=None):
+        self.image = image
+        self.rect = rect
+        self.slide = slide
+        self.clip_rect = clip_rect or rect
+
+
+def push_outgoing(map_screen, rect, start_offset, end_offset, draw_fn, *, clip_rect=None):
+    """Snapshot a panel at its current slide position and let it slide out underneath incoming UI."""
+    if map_screen is None or rect.width <= 0 or rect.height <= 0:
+        return
+    buffer = _get_slide_buffer((max(rect.right, c.SCREEN_WIDTH), max(rect.bottom, c.SCREEN_HEIGHT)))
+    buffer.fill((0, 0, 0, 0), rect)
+    old_buffer_clip = buffer.get_clip()
+    buffer.set_clip(rect)
+    try:
+        draw_fn(buffer)
+    finally:
+        buffer.set_clip(old_buffer_clip)
+
+    image = pygame.Surface(rect.size, pygame.SRCALPHA)
+    image.blit(buffer, (0, 0), area=rect)
+    slide = SlideMotion()
+    slide.close_from(start_offset, end_offset)
+    if not slide.active:
+        return
+    panels = getattr(map_screen, "_outgoing_panels", None)
+    if panels is None:
+        panels = []
+        map_screen._outgoing_panels = panels
+    clip = pygame.Rect(clip_rect) if clip_rect is not None else pygame.Rect(rect)
+    panels.append(_OutgoingPanel(image, pygame.Rect(rect), slide, clip_rect=clip))
+
+
+def _active_outgoing(map_screen):
+    panels = getattr(map_screen, "_outgoing_panels", None)
+    if not panels:
+        return []
+    remaining = []
+    for item in panels:
+        offset_x = item.slide.offset_x()
+        if item.slide.active or offset_x != item.slide.to_offset:
+            remaining.append((item, offset_x))
+    map_screen._outgoing_panels = [item for item, _offset in remaining]
+    return remaining
+
+
+def has_outgoing(map_screen):
+    return bool(_active_outgoing(map_screen))
+
+
+def clear_outgoing(map_screen):
+    if map_screen is not None:
+        map_screen._outgoing_panels = []
+
+
+def draw_outgoing_panels(map_screen, surface):
+    """Draw any still-leaving panels at their current outgoing slide offsets."""
+    active = _active_outgoing(map_screen)
+    if not active:
+        return
+    old_clip = surface.get_clip()
+    try:
+        for item, offset_x in active:
+            surface.set_clip(old_clip.clip(item.clip_rect))
+            surface.blit(item.image, (item.rect.x + offset_x, item.rect.y))
+    finally:
+        surface.set_clip(old_clip)
+
 # --- The close button at the top right ---
 TAB_Y = TOP + 6
 CLOSE_SIZE = (28, 28)
@@ -215,7 +289,11 @@ def rect(map_screen):
 
 def open_country(map_screen):
     """Open diplomacy at the top of its panels for the selected country."""
-    was_country = getattr(map_screen, "dock_tab", "PROVINCE") == "COUNTRY" and is_open(map_screen)
+    was_open = is_open(map_screen)
+    was_country = getattr(map_screen, "dock_tab", "PROVINCE") == "COUNTRY" and was_open
+    if was_open and not was_country and hasattr(map_screen, "draw_dock_panel"):
+        push_outgoing(map_screen, rect(map_screen), slide_of(map_screen, "dock").offset_x(),
+                      -WIDTH, map_screen.draw_dock_panel)
     map_screen.dock_tab = "COUNTRY"
     if not was_country:
         slide_of(map_screen, "dock").trigger(-WIDTH)

@@ -262,6 +262,8 @@ def draw_map_screen(map_screen, surface, *, selected_routes=()):
         top_bar_text.draw_top_text(map_screen, surface)
         resource_hud.draw_top_resources(map_screen, surface)
         if dock.is_open(map_screen):
+            if dock.frame_offset(map_screen, "dock"):
+                dock.draw_outgoing_panels(map_screen, surface)
             _draw_dock(map_screen, surface)
 
     # --- LAYER 5: SELECTION MODE ---
@@ -280,24 +282,27 @@ def draw_map_screen(map_screen, surface, *, selected_routes=()):
             tooltip.draw_tooltip(map_screen, surface)
 
 
-def _draw_dock(map_screen, surface):
-    """The state panel, or the Country tab. Their buttons are map elements drawn after it."""
+def draw_dock_contents(map_screen, target):
+    """Draw the inner state panel or Country tab without slide offsets."""
     from screens.game.country_summary import foreign_summary
 
-    def paint(target):
-        if dock.tab(map_screen) == "PROVINCE":
-            map_screen.scroll_state("diplomatic").content_rect = None
-            sidebar_info.draw_sidebar_info(map_screen, target, sidebar_info.selected_sidebar(map_screen))
-            return
-        dock.draw_frame(target)
-        country = dock.country(map_screen)
-        dock.draw_country_header(map_screen, target, country)
-        actions_rect = map_screen.scroll_state("country_actions").content_rect
-        info_rect = dock.diplomatic_info_rect(ui_info_popup.relations_shown(map_screen), actions_rect)
-        ui_info_popup.draw_diplomatic_info(map_screen, target, country, info_rect,
-                                          summary=foreign_summary(map_screen, country))
+    if dock.tab(map_screen) == "PROVINCE":
+        map_screen.scroll_state("diplomatic").content_rect = None
+        sidebar_info.draw_sidebar_info(map_screen, target, sidebar_info.selected_sidebar(map_screen))
+        return
+    dock.draw_frame(target)
+    country = dock.country(map_screen)
+    dock.draw_country_header(map_screen, target, country)
+    actions_rect = map_screen.scroll_state("country_actions").content_rect
+    info_rect = dock.diplomatic_info_rect(ui_info_popup.relations_shown(map_screen), actions_rect)
+    ui_info_popup.draw_diplomatic_info(map_screen, target, country, info_rect,
+                                      summary=foreign_summary(map_screen, country))
 
-    dock.draw_slid(surface, dock.rect(map_screen), dock.frame_offset(map_screen, "dock"), paint)
+
+def _draw_dock(map_screen, surface):
+    """The state panel, or the Country tab. Their buttons are map elements drawn after it."""
+    dock.draw_slid(surface, dock.rect(map_screen), dock.frame_offset(map_screen, "dock"),
+                   lambda target: draw_dock_contents(map_screen, target))
 
 
 def _draw_selection_hud(map_screen, surface):

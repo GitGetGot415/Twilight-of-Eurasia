@@ -14,7 +14,7 @@ from ui.bars import flag_renderer, ui_bars
 from ui.panels import army_panel, dock
 from ui.panels.unit_commands import (
     UnitCommandControls,
-    PANEL_Y, PANEL_HEIGHT, PANEL_INSET, BATTLE_PANEL_GAP, SCROLLBAR_WIDTH,
+    PANEL_Y, PANEL_HEIGHT, PANEL_INSET, SCROLLBAR_WIDTH,
     ROW_ACTION_SIZE, MAP_CLICK_DRAG_THRESHOLD,
 )
 from screens.game import map_buttons, map_input
@@ -182,10 +182,6 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
 
     def handle_live_events(self, events):
         for event in events:
-            if self._closing_target is not None:
-                if self._handle_map_hud_event(event):
-                    return
-                continue
             if (event.type == pygame.MOUSEBUTTONUP and event.button == 3
                     and self._panel_right_pressed):
                 self._panel_right_pressed = False
@@ -839,21 +835,31 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
                          (self.panel_rect.right - 2, self.panel_top - 1))
 
     def is_panel_sliding(self):
-        return self.panel_slide.active or (self.battle_screen is not None and self.battle_screen.slide.active)
+        return (self.panel_slide.active
+                or (self.battle_screen is not None and self.battle_screen.slide.active)
+                or super().is_panel_sliding())
 
-    def _start_close_animation(self):
-        self.panel_slide.close(-self.panel_rect.right)
+    def push_outgoing_panels(self):
+        if self._outgoing_pushed:
+            self._outgoing_pushed = False
+            return
         if self.battle_screen is not None:
-            self.battle_screen.cancel_pointer_input()
-            self.battle_screen.slide.close(-self.battle_screen.panel_rect.right)
-        return True
+            battle_rect = self.battle_screen.panel_rect
+            battle_clip = pygame.Rect(0, battle_rect.y, battle_rect.right, battle_rect.height)
+            dock.push_outgoing(self.map_screen, battle_rect, self.battle_screen.slide.offset_x(),
+                               -battle_rect.right, self.battle_screen.paint_panel, clip_rect=battle_clip)
+        if self.target_province is not None:
+            dock.push_outgoing(self.map_screen, self.panel_rect, self.panel_slide.offset_x(),
+                               -self.panel_rect.right, self._paint_orders_panel, clip_rect=self._panel_clip())
 
     def update(self):
         super().update()
-        if (self.battle_screen is not None and self._closing_target is None
-                and self.battle_screen.slide.to_offset != 0 and not self.battle_screen.slide.active):
+        if self.battle_screen is not None and self.battle_slide_finished():
             self.battle_screen = None
             self.refresh_ui()
+
+    def battle_slide_finished(self):
+        return self.battle_screen.slide.to_offset != 0 and not self.battle_screen.slide.active
 
     def _panel_clip(self):
         return pygame.Rect(0, self.panel_rect.y, self.panel_rect.right, self.panel_rect.height)
@@ -878,33 +884,10 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         # free-roaming map workspace; the left panel is driven by the current
         # unit selection rather than whichever province happened to be opened.
 
-        small_font = fonts.get("small")
-        tiny_font = fonts.get("tiny")
+        dock.draw_outgoing_panels(self.map_screen, surface)
 
-        owner_color = self.map_screen.nation_colors.get(self.map_screen.session.player_country, (255, 255, 0))
-
-        def draw_panel_body(target):
-            ui_elements.draw_hud_frame(target, self.panel_rect)
-            self._draw_panel_header(target)
-
-            content_rect = self.scroll.content_rect
-            with ui_bars.clip_scroll_region(target, content_rect):
-                if not rows:
-                    target.blit(tiny_font.render("No units", True, c.UI_TEXT_MUTED),
-                                (self.PANEL_X + PANEL_INSET, self.panel_top))
-                for display_index, (row_key, unit, _province, _index) in enumerate(rows):
-                    row_rect = self._unit_row_rect(display_index)
-                    if row_rect.colliderect(content_rect):
-                        self._draw_unit_row(target, row_rect, row_key, unit, display_index,
-                                            owner_color, small_font, tiny_font)
-
-            self.draw_list_scrollbar(
-                target, self.panel_rect.right - SCROLLBAR_WIDTH, self.panel_top,
-                self.panel_max_h, width=SCROLLBAR_WIDTH)
-
-        panel_offset = dock.frame_offset(self, "panel")
-        dock.draw_slid(surface, self.panel_rect, panel_offset,
-                       draw_panel_body, clip_rect=self._panel_clip())
+        dock.draw_slid(surface, self.panel_rect, dock.frame_offset(self, "panel"),
+                       self._draw_panel_body, clip_rect=self._panel_clip())
 
         # Show the same live left-drag rectangle as the map screen.  The
         # rectangle must be normalized in-place; pygame returns None from
@@ -919,13 +902,34 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
             pygame.draw.rect(surface, (220, 210, 80), rect, 2)
 
         if self.battle_screen is not None:
-            clip_rect = None
-            if self._closing_target is not None:
-                battle_left = max(0, self.panel_rect.right + BATTLE_PANEL_GAP + panel_offset)
-                battle_rect = self.battle_screen.panel_rect
-                clip_rect = pygame.Rect(battle_left, battle_rect.y,
-                                        max(0, battle_rect.right - battle_left), battle_rect.height)
-            self.battle_screen.draw(surface, clip_rect=clip_rect)
+            self.battle_screen.draw(surface)
+
+    def _draw_panel_body(self, target):
+        small_font = fonts.get("small")
+        tiny_font = fonts.get("tiny")
+        owner_color = self.map_screen.nation_colors.get(self.map_screen.session.player_country, (255, 255, 0))
+        ui_elements.draw_hud_frame(target, self.panel_rect)
+        self._draw_panel_header(target)
+
+        content_rect = self.scroll.content_rect
+        with ui_bars.clip_scroll_region(target, content_rect):
+            rows = self._roster_rows
+            if not rows:
+                target.blit(tiny_font.render("No units", True, c.UI_TEXT_MUTED),
+                            (self.PANEL_X + PANEL_INSET, self.panel_top))
+            for display_index, (row_key, unit, _province, _index) in enumerate(rows):
+                row_rect = self._unit_row_rect(display_index)
+                if row_rect.colliderect(content_rect):
+                    self._draw_unit_row(target, row_rect, row_key, unit, display_index,
+                                        owner_color, small_font, tiny_font)
+
+        self.draw_list_scrollbar(
+            target, self.panel_rect.right - SCROLLBAR_WIDTH, self.panel_top,
+            self.panel_max_h, width=SCROLLBAR_WIDTH)
+
+    def _paint_orders_panel(self, target):
+        self._draw_panel_body(target)
+        super().draw_elements(target)
 
     def draw_live(self, surface):
         dock.capture_frame_offsets(self, "panel")

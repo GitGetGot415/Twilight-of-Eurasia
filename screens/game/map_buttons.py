@@ -130,31 +130,34 @@ class AlertButton(HudButton):
             surface.blit(self.warning, self.warning.get_rect(topright=(self.rect.right - 2, self.rect.top + 2)))
 
 
+def draw_system_menu_panel(map_screen, target):
+    if map_screen.system_menu_rect is not None:
+        ui_elements.draw_hud_frame(target, map_screen.system_menu_rect)
+    for element in system_menu_controls(map_screen):
+        element.draw(target)
+
+
 def set_system_menu_open(map_screen, is_open, animate=True):
     slide = dock.slide_of(map_screen, "system_menu")
     if is_open:
-        was_open = map_screen.system_menu_open and not getattr(map_screen, "_system_menu_closing", False)
-        map_screen._system_menu_closing = False
+        was_open = map_screen.system_menu_open
         map_screen.system_menu_open = True
         if not was_open:
-            start = slide.offset_x() if slide.is_closing else (c.SCREEN_WIDTH - SYSTEM_MENU_X)
-            slide.trigger(start)
+            slide.trigger(c.SCREEN_WIDTH - SYSTEM_MENU_X)
         update_button_states(map_screen)
         return
-    if animate and map_screen.system_menu_open:
-        if not getattr(map_screen, "_system_menu_closing", False):
-            map_screen._system_menu_closing = True
-            slide.close(c.SCREEN_WIDTH - SYSTEM_MENU_X)
-        return
-    map_screen._system_menu_closing = False
+    if animate and map_screen.system_menu_open and map_screen.system_menu_rect is not None:
+        sys_rect = map_screen.system_menu_rect
+        dock.push_outgoing(map_screen, sys_rect, slide.offset_x(), c.SCREEN_WIDTH - SYSTEM_MENU_X,
+                           lambda target: draw_system_menu_panel(map_screen, target),
+                           clip_rect=system_menu_clip_rect(sys_rect))
     map_screen.system_menu_open = False
     slide.clear()
     update_button_states(map_screen)
 
 
 def toggle_system_menu(map_screen):
-    is_open = map_screen.system_menu_open and not getattr(map_screen, "_system_menu_closing", False)
-    set_system_menu_open(map_screen, not is_open)
+    set_system_menu_open(map_screen, not map_screen.system_menu_open)
 
 
 def system_menu_rect(map_screen):

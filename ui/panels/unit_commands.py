@@ -67,7 +67,7 @@ class UnitCommandControls:
         self.battle_screen = None
         self.entered_from_combat_bubble = False
         self.return_to_province_menu = True
-        self._pending_exit_cleanup = False
+        self._outgoing_pushed = False
         self.renaming_unit = None
         self.rename_text = ""
 
@@ -98,24 +98,22 @@ class UnitCommandControls:
         if hasattr(map_ref, "_orders_entered_from_combat_bubble"):
             delattr(map_ref, "_orders_entered_from_combat_bubble")
         self.battle_screen = None
-        self._pending_exit_cleanup = False
+        self._outgoing_pushed = False
         self.scroll.value = 0
         self.renaming_unit = None
         self.rename_text = ""
         return open_battle_on_entry
 
-    def _finalize_close(self, state):
+    def exit_screen(self):
+        if self.map_screen is not None:
+            self.push_outgoing_panels()
+            self._outgoing_pushed = True
         self.battle_screen = None
         if self.map_screen:
             self.map_screen.clear_map_unit_selection()
-            if (self._pending_exit_cleanup
-                    and (self.entered_from_combat_bubble or not self.return_to_province_menu)):
+        if self.entered_from_combat_bubble or not self.return_to_province_menu:
+            if self.map_screen:
                 self.map_screen.deselect_province()
-        self._pending_exit_cleanup = False
-        super()._finalize_close(state)
-
-    def exit_screen(self):
-        self._pending_exit_cleanup = True
         super().exit_screen()
 
     def on_enter(self, app, previous):

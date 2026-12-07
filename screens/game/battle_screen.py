@@ -480,17 +480,17 @@ class BattlePanel(ScrollPanes, Screen):
             self.label(surface, label, (x + 17, y), c.UI_TEXT_LIGHT, "tiny")
             x += 48
 
-    def draw(self, surface, *, clip_rect=None):
-        """Paint the inspector beside the live Orders panel."""
-        def paint(target):
-            style = COMBAT_PANEL_STYLES["main"]
-            ui_bars.draw_panel_frame(target, self.panel_rect, bg=style["color"], border=LINE_COLOR,
-                                     border_width=2, gradient_strength=style["gradient_strength"])
-            self.draw_body(target)
-            self.draw_elements(target)
-            self.draw_foreground(target)
+    def paint_panel(self, target):
+        style = COMBAT_PANEL_STYLES["main"]
+        ui_bars.draw_panel_frame(target, self.panel_rect, bg=style["color"], border=LINE_COLOR,
+                                 border_width=2, gradient_strength=style["gradient_strength"])
+        self.draw_body(target)
+        self.draw_elements(target)
+        self.draw_foreground(target)
 
-        dock.draw_slid(surface, self.panel_rect, self.slide.offset_x(), paint, clip_rect=clip_rect)
+    def draw(self, surface):
+        """Paint the inspector beside the live Orders panel."""
+        dock.draw_slid(surface, self.panel_rect, self.slide.offset_x(), self.paint_panel)
 
     def draw_foreground(self, surface):
         if self.battle is None:

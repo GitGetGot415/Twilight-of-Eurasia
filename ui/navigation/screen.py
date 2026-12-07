@@ -739,31 +739,25 @@ class LiveMapScreen(Screen):
         self._live_revision = map_screen._economy_revision
         self._live_player = map_screen.session.player_country
         self._was_sliding = False
-        self._closing_target = None
 
     def is_panel_sliding(self):
-        return False
+        return bool(self.map_screen and dock.has_outgoing(self.map_screen))
 
-    def _start_close_animation(self):
-        return False
-
-    def _finalize_close(self, state):
-        super().go_to(state)
+    def push_outgoing_panels(self):
+        pass
 
     def go_to(self, state):
-        if (state in self.SLIDE_TRANSITION_STATES and not self.done
-                and (self._closing_target is not None or self._start_close_animation())):
-            self.cancel_pointer_input()
-            self._closing_target = state
-            return
-        self._closing_target = None
-        self._finalize_close(state)
+        if not self.done and self.map_screen is not None:
+            if state in self.SLIDE_TRANSITION_STATES:
+                self.push_outgoing_panels()
+            else:
+                dock.clear_outgoing(self.map_screen)
+        super().go_to(state)
 
     def finish_exit(self):
         if self.back_state:
             self.go_to(self.back_state)
         else:
-            self._closing_target = None
             super().finish_exit()
 
     def handle_pause_key(self):
@@ -834,9 +828,6 @@ class LiveMapScreen(Screen):
         elif self._live_revision != game_map._economy_revision:
             self._live_revision = game_map._economy_revision
             self.refresh_live_contents()
-        if self._closing_target is not None and not self.is_panel_sliding():
-            target, self._closing_target = self._closing_target, None
-            self._finalize_close(target)
 
     def draw_live(self, surface):
         super().draw(surface)
@@ -892,15 +883,19 @@ class DockedPanelScreen(LiveMapScreen):
         self.panel_slide = dock.SlideMotion()
 
     def is_panel_sliding(self):
-        return self.panel_slide.active
+        return self.panel_slide.active or super().is_panel_sliding()
 
-    def _start_close_animation(self):
-        self.panel_slide.close(-self.panel_rect.width)
-        return True
+    def push_outgoing_panels(self):
+        dock.push_outgoing(self.map_screen, self.panel_rect, self.panel_slide.offset_x(),
+                           -self.panel_rect.width, self._paint_panel)
 
     def open_panel(self, map_screen):
         """The panel replaces the map's own docked panel, as HoI4 shows one at a time."""
         self.attach_live_map(map_screen)
+        if dock.is_open(map_screen) and hasattr(map_screen, "draw_dock_panel"):
+            dock.push_outgoing(map_screen, dock.rect(map_screen),
+                               dock.slide_of(map_screen, "dock").offset_x(),
+                               -dock.WIDTH, map_screen.draw_dock_panel)
         map_screen.deselect_province(feedback=False)
         map_screen.system_menu_open = False
         map_screen.hovered_province = None
@@ -977,7 +972,7 @@ class DockedPanelScreen(LiveMapScreen):
                     self.go_to("MAP")
                     return
 
-            if self._closing_target is not None or handled_army_input:
+            if handled_army_input:
                 continue
             if (self.exit_on_province_selection and event.type == pygame.MOUSEBUTTONDOWN
                     and event.button == 1 and self.touch_map_at(event.pos) is map_screen
@@ -1034,6 +1029,7 @@ class DockedPanelScreen(LiveMapScreen):
             target.set_clip(old_clip)
 
     def draw_docked_panels(self, surface):
+        dock.draw_outgoing_panels(self.map_screen, surface)
         dock.draw_slid(surface, self.panel_rect, self.panel_slide.offset_x(), self._paint_panel)
 
     def draw_live(self, surface):
