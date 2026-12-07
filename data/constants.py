@@ -58,9 +58,9 @@ CONSUMER_GOODS_SHARE = 0.3
 CONSTRUCTION_PER_FACTORY = 5
 MAX_FACTORIES_PER_PROJECT = 15
 # Production points one military factory adds per day at full efficiency.
-MILITARY_FACTORY_OUTPUT = 150
+MILITARY_FACTORY_OUTPUT = 20
 # A production line's efficiency starts low and grows each day to its cap.
-LINE_START_EFFICIENCY = 0.1
+LINE_START_EFFICIENCY = 0.5
 LINE_EFFICIENCY_GAIN = 0.01
 LINE_MAX_EFFICIENCY = 1.0
 # Military factories one production line can take.
