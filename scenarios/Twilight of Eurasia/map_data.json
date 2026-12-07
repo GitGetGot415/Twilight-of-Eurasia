@@ -2437,7 +2437,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Norway"],
-    "state": "Trondheim"
+    "state": "Hamar"
   },
   "(146, 0, 0)": {
     "id": 146,
@@ -2649,7 +2649,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Norway"],
-    "state": "Trondheim"
+    "state": "Hamar"
   },
   "(158, 0, 0)": {
     "id": 158,
@@ -6509,7 +6509,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iron Confederacy"],
-    "state": "Calgary"
+    "state": "Edmonton"
   },
   "(128, 1, 0)": {
     "id": 384,
@@ -6689,7 +6689,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iron Confederacy"],
-    "state": "Northern Saskatchewan"
+    "state": "Regina"
   },
   "(135, 1, 0)": {
     "id": 391,
@@ -6702,7 +6702,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iron Confederacy"],
-    "state": "Northern Manitoba"
+    "state": "Winnipeg"
   },
   "(136, 1, 0)": {
     "id": 392,
@@ -6754,7 +6754,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iron Confederacy"],
-    "state": "Northern Saskatchewan"
+    "state": "Regina"
   },
   "(140, 1, 0)": {
     "id": 396,
@@ -6806,7 +6806,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iron Confederacy"],
-    "state": "Northern Saskatchewan"
+    "state": "Regina"
   },
   "(144, 1, 0)": {
     "id": 400,
@@ -6969,7 +6969,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iron Confederacy"],
-    "state": "Northern Manitoba"
+    "state": "Winnipeg"
   },
   "(151, 1, 0)": {
     "id": 407,
@@ -7115,8 +7115,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iron Confederacy"],
-    "state": "Fort McMurray",
-    "victory_points": 2
+    "state": "Edmonton"
   },
   "(158, 1, 0)": {
     "id": 414,
@@ -8703,7 +8702,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iron Confederacy"],
-    "state": "Northern Saskatchewan"
+    "state": "Regina"
   },
   "(233, 1, 0)": {
     "id": 489,
@@ -9109,7 +9108,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iron Confederacy"],
-    "state": "Northern Manitoba"
+    "state": "Winnipeg"
   },
   "(2, 2, 0)": {
     "id": 514,
@@ -10130,7 +10129,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iron Confederacy"],
-    "state": "Northern Manitoba"
+    "state": "Winnipeg"
   },
   "(62, 2, 0)": {
     "id": 574,
@@ -15942,8 +15941,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iron Confederacy"],
-    "state": "Calgary",
-    "victory_points": 3
+    "state": "Edmonton"
   },
   "(89, 3, 0)": {
     "id": 857,
@@ -16629,7 +16627,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Iron Confederacy"],
-    "state": "Calgary"
+    "state": "Calgary",
+    "victory_points": 3
   },
   "(121, 3, 0)": {
     "id": 889,
@@ -20405,7 +20404,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ukraine", "Soviet Union"],
-    "state": "Kyiv"
+    "state": "Cherkasy"
   },
   "(37, 4, 0)": {
     "id": 1061,
@@ -21504,7 +21503,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ukraine", "Soviet Union"],
-    "state": "Chernivtsi"
+    "state": "Ivano-Frankivsk"
   },
   "(95, 4, 0)": {
     "id": 1119,
@@ -22482,7 +22481,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ukraine", "Soviet Union"],
-    "state": "Chernivtsi"
+    "state": "Ivano-Frankivsk"
   },
   "(150, 4, 0)": {
     "id": 1174,
@@ -23613,7 +23612,7 @@
     "is_coastal": false,
     "center": [3813, 451],
     "neighbors": [1471, 1275, 1328, 1138, 1179, 1119],
-    "owner": "Ukraine",
+    "owner": "Soviet Union",
     "units": [
       {
         "unit_id": "fab312535e244c638fb7c8bf1b4508dc",
@@ -23635,8 +23634,8 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Ukraine", "Soviet Union"],
-    "state": "Luhansk"
+    "cores": ["Soviet Union"],
+    "state": "Shakhty"
   },
   "(203, 4, 0)": {
     "id": 1227,
@@ -25500,8 +25499,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ukraine", "Soviet Union"],
-    "state": "Chernivtsi",
-    "victory_points": 1
+    "state": "Ivano-Frankivsk"
   },
   "(47, 5, 0)": {
     "id": 1327,
@@ -53432,7 +53430,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Toledo"
+    "state": "C\u00f3rdoba"
   },
   "(150, 10, 0)": {
     "id": 2710,
@@ -54372,7 +54370,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
-    "state": "Murcia"
+    "state": "C\u00f3rdoba"
   },
   "(200, 10, 0)": {
     "id": 2760,
@@ -84755,7 +84753,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "L\u00e0o Cai"
+    "state": "Hanoi"
   },
   "(102, 16, 0)": {
     "id": 4198,
@@ -84847,7 +84845,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "L\u00e0o Cai",
+    "state": "Hanoi",
     "victory_points": 0
   },
   "(109, 16, 0)": {
@@ -85388,7 +85386,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Hanoi",
+    "state": "L\u00e0o Cai",
     "victory_points": 0
   },
   "(139, 16, 0)": {
@@ -85704,7 +85702,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Hanoi"
+    "state": "L\u00e0o Cai"
   },
   "(151, 16, 0)": {
     "id": 4247,
@@ -86454,7 +86452,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Vietnam"],
-    "state": "Hanoi"
+    "state": "L\u00e0o Cai"
   },
   "(176, 16, 0)": {
     "id": 4272,
@@ -93745,7 +93743,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Cambodia"],
-    "state": "Siem Reap",
+    "state": "Phnom Penh",
     "victory_points": 0
   },
   "(19, 18, 0)": {
@@ -93902,7 +93900,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Cambodia"],
-    "state": "Siem Reap"
+    "state": "Phnom Penh"
   },
   "(28, 18, 0)": {
     "id": 4636,
@@ -94811,7 +94809,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Cambodia"],
-    "state": "Siem Reap"
+    "state": "Phnom Penh"
   },
   "(71, 18, 0)": {
     "id": 4679,
@@ -94876,7 +94874,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Cambodia"],
-    "state": "Siem Reap"
+    "state": "Phnom Penh"
   },
   "(72, 18, 0)": {
     "id": 4680,
@@ -97515,7 +97513,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Venezuela"],
-    "state": "Maracaibo",
+    "state": "Valencia (Venezuela)",
     "victory_points": 0
   },
   "(197, 18, 0)": {
@@ -98801,7 +98799,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Venezuela"],
-    "state": "Maracaibo"
+    "state": "Valencia (Venezuela)"
   },
   "(2, 19, 0)": {
     "id": 4866,
@@ -99991,7 +99989,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Venezuela"],
-    "state": "Maracaibo",
+    "state": "Valencia (Venezuela)",
     "victory_points": 0
   },
   "(64, 19, 0)": {
@@ -100289,7 +100287,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Venezuela"],
-    "state": "Maracaibo"
+    "state": "Valencia (Venezuela)"
   },
   "(77, 19, 0)": {
     "id": 4941,
@@ -102281,7 +102279,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Bucaramanga"
+    "state": "Bogota"
   },
   "(171, 19, 0)": {
     "id": 5035,
@@ -103877,7 +103875,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Bogota"
+    "state": "Cali"
   },
   "(242, 19, 0)": {
     "id": 5106,
@@ -105069,7 +105067,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Bogota"
+    "state": "Cali"
   },
   "(52, 20, 0)": {
     "id": 5172,
@@ -105410,7 +105408,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Colombia"],
-    "state": "Bogota"
+    "state": "Cali"
   },
   "(71, 20, 0)": {
     "id": 5191,
@@ -106064,7 +106062,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Kenya"],
-    "state": "Nairobi"
+    "state": "Ruiru"
   },
   "(98, 20, 0)": {
     "id": 5218,
@@ -107006,7 +107004,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [1655, 1331],
-    "neighbors": [5264, 5271, 5303, 5244, 5213],
+    "neighbors": [5264, 5271, 5244, 5213, 5303],
     "owner": "Ecuador",
     "units": [],
     "orders": [],
@@ -107221,7 +107219,7 @@
     "terrain": "jungle",
     "is_coastal": false,
     "center": [1685, 1343],
-    "neighbors": [5257, 5323, 5292, 5303, 5243, 5213],
+    "neighbors": [5257, 5292, 5243, 5213, 5303, 5323],
     "owner": "Ecuador",
     "units": [
       {
@@ -107367,7 +107365,7 @@
     "terrain": "forest",
     "is_coastal": true,
     "center": [1627, 1343],
-    "neighbors": [5257, 5333, 5303, 5244, 7507, 7518],
+    "neighbors": [5257, 5333, 5244, 7507, 7518, 5303],
     "owner": "Ecuador",
     "units": [
       {
@@ -107732,7 +107730,7 @@
     "terrain": "jungle",
     "is_coastal": false,
     "center": [1728, 1355],
-    "neighbors": [5216, 5346, 5323, 5264, 5243],
+    "neighbors": [5216, 5346, 5264, 5243, 5323],
     "owner": "Peru",
     "units": [],
     "orders": [],
@@ -107981,7 +107979,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [1647, 1358],
-    "neighbors": [5257, 5323, 5264, 5333, 5271, 5338],
+    "neighbors": [5257, 5264, 5271, 5323, 5333, 5338],
     "owner": "Ecuador",
     "units": [],
     "orders": [],
@@ -108508,8 +108506,8 @@
     "id": 5323,
     "terrain": "jungle",
     "is_coastal": false,
-    "center": [1686, 1364],
-    "neighbors": [5346, 5387, 5292, 5264, 5303, 5338],
+    "center": [1686, 1365],
+    "neighbors": [5264, 5292, 5303, 5338, 5346, 5387],
     "owner": "Ecuador",
     "units": [
       {
@@ -108764,7 +108762,7 @@
     "terrain": "forest",
     "is_coastal": true,
     "center": [1625, 1370],
-    "neighbors": [5303, 5338, 5271, 7518],
+    "neighbors": [5271, 7518, 5338, 5303],
     "owner": "Ecuador",
     "units": [
       {
@@ -108919,7 +108917,7 @@
     "terrain": "mountain",
     "is_coastal": true,
     "center": [1656, 1382],
-    "neighbors": [5408, 5323, 5387, 5333, 5303, 5400, 7518],
+    "neighbors": [5333, 5387, 5400, 5408, 7518, 5303, 5323],
     "owner": "Ecuador",
     "units": [
       {
@@ -109095,7 +109093,7 @@
     "terrain": "jungle",
     "is_coastal": false,
     "center": [1712, 1383],
-    "neighbors": [5416, 5323, 5292, 5387],
+    "neighbors": [5416, 5292, 5387, 5323],
     "owner": "Peru",
     "units": [],
     "orders": [],
@@ -109953,7 +109951,7 @@
     "terrain": "jungle",
     "is_coastal": false,
     "center": [1684, 1413],
-    "neighbors": [5408, 5346, 5476, 5416, 5323, 5484, 5338],
+    "neighbors": [5408, 5346, 5476, 5416, 5484, 5338, 5323],
     "owner": "Peru",
     "units": [],
     "orders": [],
@@ -110214,7 +110212,7 @@
     "terrain": "mountain",
     "is_coastal": true,
     "center": [1636, 1405],
-    "neighbors": [5408, 5422, 5455, 5338, 7518],
+    "neighbors": [5408, 5422, 5455, 7518, 5338],
     "owner": "Ecuador",
     "units": [],
     "orders": [],
@@ -113805,7 +113803,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Trujillo"
+    "state": "Huancayo"
   },
   "(196, 21, 0)": {
     "id": 5572,
@@ -114352,7 +114350,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Trujillo"
+    "state": "Lima"
   },
   "(215, 21, 0)": {
     "id": 5591,
@@ -122881,7 +122879,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Tucum\u00e1n"
+    "state": "Salta"
   },
   "(138, 23, 0)": {
     "id": 6026,
@@ -122921,7 +122919,7 @@
     "buildings": [],
     "cores": ["Argentina"],
     "state": "Resistencia",
-    "victory_points": 0
+    "victory_points": 2
   },
   "(141, 23, 0)": {
     "id": 6029,
@@ -123088,7 +123086,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Resistencia"
+    "state": "Corrientes"
   },
   "(151, 23, 0)": {
     "id": 6039,
@@ -123799,8 +123797,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Resistencia",
-    "victory_points": 2
+    "state": "Corrientes",
+    "victory_points": 1
   },
   "(194, 23, 0)": {
     "id": 6082,
@@ -123992,7 +123990,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Resistencia"
+    "state": "Corrientes"
   },
   "(206, 23, 0)": {
     "id": 6094,
@@ -124475,7 +124473,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Resistencia"
+    "state": "Rosario"
   },
   "(224, 23, 0)": {
     "id": 6112,
@@ -126157,7 +126155,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [1914, 1941],
-    "neighbors": [6144, 6258, 6195, 6201, 6138, 6235, 6237],
+    "neighbors": [6144, 6195, 6201, 6138, 6235, 6237, 6258],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -126194,14 +126192,14 @@
     "orders": [],
     "buildings": [],
     "cores": ["Uruguay"],
-    "state": "Paysand\u00fa"
+    "state": "Montevideo"
   },
   "(57, 24, 0)": {
     "id": 6201,
     "terrain": "hills",
     "is_coastal": false,
     "center": [1881, 1933],
-    "neighbors": [6156, 6127, 6199, 6138, 6237, 6207],
+    "neighbors": [6156, 6127, 6199, 6138, 6207, 6237],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -126911,7 +126909,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [1930, 1957],
-    "neighbors": [6211, 6252, 6258, 6195, 6199, 6239],
+    "neighbors": [6211, 6252, 6195, 6199, 6239, 6258],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -126936,8 +126934,8 @@
     "id": 6237,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [1885, 1972],
-    "neighbors": [6243, 6278, 6258, 6199, 6201, 6263, 6207],
+    "center": [1886, 1973],
+    "neighbors": [6199, 6201, 6207, 6243, 6278, 6258, 6263],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -127017,7 +127015,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [1850, 1972],
-    "neighbors": [6246, 6278, 6260, 6198, 6237, 6207],
+    "neighbors": [6246, 6278, 6260, 6198, 6207, 6237],
     "owner": "Argentina",
     "units": [
       {
@@ -127206,7 +127204,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [1944, 1985],
-    "neighbors": [6283, 6256, 6258, 6235, 6239],
+    "neighbors": [6283, 6256, 6235, 6239, 6258],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -127265,7 +127263,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Buenos Aires"
+    "state": "Bah\u00eda Blanca"
   },
   "(113, 24, 0)": {
     "id": 6257,
@@ -127284,8 +127282,8 @@
     "id": 6258,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [1918, 1985],
-    "neighbors": [6283, 6252, 6286, 6199, 6263, 6235, 6237],
+    "center": [1919, 1985],
+    "neighbors": [6199, 6235, 6237, 6252, 6263, 6283, 6286],
     "owner": "Argentina",
     "units": [
       {
@@ -127326,7 +127324,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Neuqu\u00e9n",
+    "state": "Bah\u00eda Blanca",
     "victory_points": 0
   },
   "(115, 24, 0)": {
@@ -127388,7 +127386,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Zapala"
+    "state": "Mendoza"
   },
   "(117, 24, 0)": {
     "id": 6261,
@@ -127421,8 +127419,8 @@
     "id": 6263,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [1893, 2012],
-    "neighbors": [6278, 6286, 6258, 6322, 6295, 6237],
+    "center": [1893, 2014],
+    "neighbors": [6237, 6258, 6278, 6286, 6295, 6322],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -127690,7 +127688,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [1799, 2008],
-    "neighbors": [6311, 6314, 6285, 6255, 6260, 6294, 6267],
+    "neighbors": [6311, 6285, 6255, 6260, 6294, 6267, 6314],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -127703,13 +127701,13 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [1855, 2001],
-    "neighbors": [6243, 6260, 6294, 6295, 6263, 6237, 6303],
+    "neighbors": [6243, 6260, 6294, 6295, 6303, 6237, 6263],
     "owner": "Argentina",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Neuqu\u00e9n"
+    "state": "Mendoza"
   },
   "(135, 24, 0)": {
     "id": 6279,
@@ -127769,7 +127767,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [1945, 2006],
-    "neighbors": [6280, 6252, 6286, 6258, 6297],
+    "neighbors": [6280, 6252, 6286, 6297, 6258],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -127808,13 +127806,13 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [1919, 2022],
-    "neighbors": [6283, 6320, 6258, 6323, 6322, 6263, 6297],
+    "neighbors": [6283, 6320, 6323, 6322, 6297, 6258, 6263],
     "owner": "Argentina",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Neuqu\u00e9n"
+    "state": "Bah\u00eda Blanca"
   },
   "(143, 24, 0)": {
     "id": 6287,
@@ -127859,7 +127857,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Bah\u00eda Blanca"
+    "state": "Buenos Aires"
   },
   "(145, 24, 0)": {
     "id": 6289,
@@ -127966,7 +127964,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [1824, 2025],
-    "neighbors": [6277, 6278, 6314, 6260, 6325, 6303],
+    "neighbors": [6277, 6278, 6260, 6303, 6325, 6314],
     "owner": "Argentina",
     "units": [
       {
@@ -128155,7 +128153,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [1851, 2037],
-    "neighbors": [6278, 6322, 6325, 6294, 6295, 6326, 6332],
+    "neighbors": [6278, 6322, 6294, 6295, 6326, 6325, 6332],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -128259,7 +128257,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Bah\u00eda Blanca"
+    "state": "Buenos Aires"
   },
   "(166, 24, 0)": {
     "id": 6310,
@@ -128297,7 +128295,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [1779, 2036],
-    "neighbors": [6305, 6277, 6313, 6314, 6285, 6317, 6331],
+    "neighbors": [6305, 6277, 6313, 6285, 6317, 6331, 6314],
     "owner": "Chile",
     "units": [],
     "orders": [],
@@ -128355,7 +128353,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [1809, 2048],
-    "neighbors": [6337, 6277, 6311, 6317, 6325, 6294],
+    "neighbors": [6277, 6294, 6311, 6317, 6325, 6337, 8834],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -128430,7 +128428,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [1791, 2049],
-    "neighbors": [6337, 6314, 6331, 6311],
+    "neighbors": [6337, 6331, 6311, 6314],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -128469,7 +128467,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [1940, 2058],
-    "neighbors": [6297, 6323, 6286, 6319, 8678, 8682],
+    "neighbors": [6297, 6323, 6286, 6319, 8682, 8678],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -128496,7 +128494,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [1893, 2052],
-    "neighbors": [6342, 6286, 6323, 6326, 6295, 6263, 6303, 8678],
+    "neighbors": [6286, 6323, 6326, 6295, 6303, 6263, 6342, 8678],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -128533,7 +128531,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Neuqu\u00e9n"
+    "state": "Bah\u00eda Blanca"
   },
   "(180, 24, 0)": {
     "id": 6324,
@@ -128552,8 +128550,8 @@
     "id": 6325,
     "terrain": "mountain",
     "is_coastal": false,
-    "center": [1816, 2074],
-    "neighbors": [6337, 6314, 6353, 6294, 6359, 6360, 6332, 6303],
+    "center": [1826, 2065],
+    "neighbors": [6294, 6303, 6314, 8834, 6332],
     "owner": "Argentina",
     "units": [
       {
@@ -128584,7 +128582,7 @@
     "terrain": "desert",
     "is_coastal": false,
     "center": [1868, 2060],
-    "neighbors": [6322, 6332, 6342, 6303],
+    "neighbors": [6322, 6303, 6342, 6332],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -128662,7 +128660,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [1851, 2081],
-    "neighbors": [6342, 6325, 6326, 6360, 6361, 6362, 6303],
+    "neighbors": [6303, 6325, 6326, 6342, 6360, 8834, 6361, 6362],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -128727,7 +128725,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [1785, 2072],
-    "neighbors": [6314, 6346, 6317, 6353, 6325, 6331],
+    "neighbors": [6346, 6317, 6331, 6314, 8834, 8835],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -128791,8 +128789,8 @@
     "id": 6342,
     "terrain": "plains",
     "is_coastal": true,
-    "center": [1890, 2090],
-    "neighbors": [6322, 6326, 6362, 6332, 8678],
+    "center": [1887, 2085],
+    "neighbors": [6322, 6326, 8678, 6332, 6362],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -128845,7 +128843,7 @@
     "terrain": "hills",
     "is_coastal": true,
     "center": [1764, 2080],
-    "neighbors": [6337, 6341, 6349, 6353, 6356, 6331, 6334, 8717],
+    "neighbors": [6337, 6341, 6349, 6356, 6331, 6334, 8717, 8835],
     "owner": "Chile",
     "units": [],
     "orders": [],
@@ -128972,8 +128970,8 @@
     "id": 6353,
     "terrain": "mountain",
     "is_coastal": false,
-    "center": [1780, 2098],
-    "neighbors": [6337, 6369, 6371, 6346, 6356, 6325, 6359],
+    "center": [1780, 2106],
+    "neighbors": [6356, 6359, 6369, 6371, 8834, 8835],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -129012,7 +129010,7 @@
     "terrain": "mountain",
     "is_coastal": true,
     "center": [1766, 2097],
-    "neighbors": [6353, 6346, 6369, 8717, 8725],
+    "neighbors": [6346, 6369, 8717, 8725, 6353, 8835],
     "owner": "Chile",
     "units": [
       {
@@ -129069,7 +129067,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [1801, 2107],
-    "neighbors": [6360, 6353, 6371, 6325],
+    "neighbors": [6360, 6371, 8834, 6353],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -129082,7 +129080,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [1823, 2114],
-    "neighbors": [6371, 6372, 6375, 6325, 6359, 6361, 6332],
+    "neighbors": [6371, 6372, 6375, 6359, 8834, 6332, 6361],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -129094,8 +129092,8 @@
     "id": 6361,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [1850, 2108],
-    "neighbors": [6360, 6362, 6372, 6332],
+    "center": [1850, 2109],
+    "neighbors": [6332, 6360, 6362, 6372],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -129107,8 +129105,8 @@
     "id": 6362,
     "terrain": "desert",
     "is_coastal": true,
-    "center": [1879, 2125],
-    "neighbors": [6372, 6342, 6361, 6332, 8678, 8692],
+    "center": [1880, 2114],
+    "neighbors": [6332, 6342, 6361, 6372, 8678, 8836],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -129221,7 +129219,7 @@
     "terrain": "hills",
     "is_coastal": true,
     "center": [1766, 2119],
-    "neighbors": [6371, 6374, 6353, 6356, 8725],
+    "neighbors": [6371, 6374, 6356, 8725, 6353],
     "owner": "Chile",
     "units": [],
     "orders": [],
@@ -129247,7 +129245,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [1791, 2128],
-    "neighbors": [6369, 6374, 6375, 6379, 6380, 6353, 6359, 6360],
+    "neighbors": [6369, 6374, 6375, 6379, 6380, 6359, 6360, 6353],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -129260,7 +129258,7 @@
     "terrain": "desert",
     "is_coastal": true,
     "center": [1847, 2145],
-    "neighbors": [6375, 6391, 6360, 6361, 6362, 8692],
+    "neighbors": [6375, 6391, 6360, 8692, 8836, 6361, 6362],
     "owner": "Argentina",
     "units": [],
     "orders": [],
@@ -129550,8 +129548,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Perito Moreno",
-    "victory_points": 1
+    "state": "Comodoro Rivadavia"
   },
   "(244, 24, 0)": {
     "id": 6388,
@@ -129564,7 +129561,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Perito Moreno"
+    "state": "Comodoro Rivadavia"
   },
   "(245, 24, 0)": {
     "id": 6389,
@@ -129590,7 +129587,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Perito Moreno"
+    "state": "Comodoro Rivadavia"
   },
   "(247, 24, 0)": {
     "id": 6391,
@@ -129738,7 +129735,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Perito Moreno"
+    "state": "Comodoro Rivadavia"
   },
   "(253, 24, 0)": {
     "id": 6397,
@@ -129777,7 +129774,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Perito Moreno"
+    "state": "Comodoro Rivadavia"
   },
   "(0, 25, 0)": {
     "id": 6400,
@@ -129803,7 +129800,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Perito Moreno"
+    "state": "Comodoro Rivadavia"
   },
   "(2, 25, 0)": {
     "id": 6402,
@@ -144495,7 +144492,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [1601, 1379],
-    "neighbors": [5271, 5333, 5338, 5400, 5422, 7507, 7515, 7870],
+    "neighbors": [5271, 5333, 5400, 5422, 7507, 7515, 7870, 5338],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -159536,7 +159533,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [1925, 2112],
-    "neighbors": [6320, 6322, 6323, 6342, 6362, 8681, 8682, 8687, 8692],
+    "neighbors": [6320, 6322, 6323, 6342, 8681, 8682, 8687, 8692, 8836, 6362],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -159575,7 +159572,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [1972, 2167],
-    "neighbors": [8675, 8676, 8677, 8678, 8682, 8687],
+    "neighbors": [8675, 8676, 8677, 8682, 8687, 8678],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -159588,7 +159585,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [1973, 2103],
-    "neighbors": [6319, 6320, 8677, 8678, 8681],
+    "neighbors": [6319, 6320, 8677, 8681, 8678],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -159653,7 +159650,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [1927, 2174],
-    "neighbors": [8675, 8678, 8679, 8681, 8692],
+    "neighbors": [8675, 8679, 8681, 8692, 8678],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -159718,7 +159715,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [1885, 2170],
-    "neighbors": [6362, 6372, 6391, 6394, 6397, 8678, 8679, 8687],
+    "neighbors": [6372, 6391, 6394, 6397, 8679, 8687, 8836, 8678],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -161558,5 +161555,44 @@
     "buildings": [],
     "cores": [],
     "state": "Sea 5069"
+  },
+  "(130, 34, 0)": {
+    "id": 8834,
+    "terrain": "mountain",
+    "is_coastal": false,
+    "center": [1805, 2085],
+    "neighbors": [6314, 6325, 6337, 6359, 6360, 6353, 8835, 6332],
+    "owner": "Argentina",
+    "units": [],
+    "orders": [],
+    "buildings": [],
+    "cores": ["Argentina"],
+    "state": "Zapala"
+  },
+  "(131, 34, 0)": {
+    "id": 8835,
+    "terrain": "mountain",
+    "is_coastal": false,
+    "center": [1780, 2088],
+    "neighbors": [6337, 6346, 6353, 6356, 8834],
+    "owner": "Argentina",
+    "units": [],
+    "orders": [],
+    "buildings": [],
+    "cores": ["Argentina"],
+    "state": "Zapala"
+  },
+  "(132, 34, 0)": {
+    "id": 8836,
+    "terrain": "desert",
+    "is_coastal": true,
+    "center": [1883, 2138],
+    "neighbors": [6372, 8692, 8678, 6362],
+    "owner": "Argentina",
+    "units": [],
+    "orders": [],
+    "buildings": [],
+    "cores": ["Argentina"],
+    "state": "Rawson"
   }
 }
