@@ -99,10 +99,6 @@ DEFAULT_BOUNCE_TIEBREAKER = get_starting_value("scenario_settings.json", "bounce
 # --- FACTIONS ---
 DEFAULT_DISABLE_FACTIONS = get_starting_value("scenario_settings.json", "disable_factions")
 
-# --- CORES ---
-DISABLE_CORES = get_starting_value("scenario_settings.json", "disable_cores")
-DEFAULT_DISABLE_CORES = get_starting_value("scenario_settings.json", "disable_cores")
-
 # ==========================================
 # AUDIO DEFAULTS
 # ==========================================
@@ -530,14 +526,8 @@ BACKGROUNDS_DIR = "assets/backgrounds"
 FLAGS_DIR = "assets/flags"
 PORTRAITS_DIR = "assets/portraits"
 MUSIC_DIR = "assets/music"
-# Audio files the game plays from an album folder. BeepBox and UltraBox .json songs are also played.
+# Audio files the game plays from an album folder.
 MUSIC_AUDIO_EXTENSIONS = (".mp3", ".wav", ".ogg")
-# Album folder names the music screen never deletes. Every other album folder
-# gets a delete button. Add the name of each album that ships with the game.
-UNDELETABLE_ALBUMS = (
-    "Experimental", "Greater Diplomacy 1", "Greater Diplomacy 2", "Greater Diplomacy 3",
-    "Greater Diplomacy 4", "Greater Diplomacy 5",
-)
 # main.py overwrites this at startup with the saves_dir in the settings file.
 SAVES_DIR = get_starting_value("settings_config.json", "saves_dir")
 

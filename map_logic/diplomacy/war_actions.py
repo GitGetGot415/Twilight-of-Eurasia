@@ -72,11 +72,7 @@ def add_enemy(nation_data, country, other):
 
 
 def remove_enemy(nation_data, country, other):
-    """Takes `other` off `country`'s war list. True when it was on it.
-
-    The mirror of add_enemy, and written out in two different styles by the
-    peace paths -- one indexing nation_data directly, one going through .get().
-    """
+    """Take `other` off `country`'s war list. Return True if it was removed."""
     enemies = nation_data.get(country, {}).get("at_war_with")
     if not enemies or other not in enemies:
         return False
@@ -98,6 +94,18 @@ def link_war(nation_data, a, b):
     for country, other in ((a, b), (b, a)):
         if add_enemy(nation_data, country, other):
             nation_data[country].setdefault("war_durations", {})[other] = 0
+
+
+def settle_war_pair(nation_data, a, b):
+    """Remove the war and record its truce in both directions."""
+    days = queries.world_truce_days(nation_data)
+    for country, other in ((a, b), (b, a)):
+        remove_enemy(nation_data, country, other)
+        truces = nation_data.setdefault(country, {}).setdefault("truces", {})
+        if days:
+            truces[other] = days
+        else:
+            truces.pop(other, None)
 
 
 def reconcile_military_access(nation_data):
@@ -230,21 +238,10 @@ def finalize_war(map_data, nation_data, a, b, activate_guarantees=True):
 def finalize_neutral(nation_data, a, b):
     from map_logic.diplomacy.puppet_actions import pull_puppets_into_peace
 
-    for country, other in [(a, b), (b, a)]:
-        remove_enemy(nation_data, country, other)
-
-        # Apply Temporary Post-War Modifier
+    settle_war_pair(nation_data, a, b)
+    for country, other in ((a, b), (b, a)):
         queries.add_temporary_modifier(country, other, "recent_war", c.REL_MOD_RECENT_WAR, nation_data)
 
-        # Apply Non-Aggression Pact. A zero-day setting means there is no
-        # truce to record at all, rather than a stale zero-valued entry.
-        truces = nation_data[country].setdefault("truces", {})
-        if queries.world_truce_days(nation_data) > 0:
-            truces[other] = queries.world_truce_days(nation_data)
-        else:
-            truces.pop(other, None)
-
-    # Subdue puppets
     pull_puppets_into_peace(a, b, nation_data)
     pull_puppets_into_peace(b, a, nation_data)
 

@@ -1138,7 +1138,6 @@ RULE_SETTINGS = (
     ("disable_factions", "No factions", bool),
     ("battle_royale", "Battle royale (everyone at war)", bool),
     ("bounce_tiebreaker", "Tied captures bounce back", bool),
-    ("disable_cores", "Every owned province counts as a core", bool),
     ("truce_days", f"Truce days after peace ({c.MIN_TRUCE_DAYS}-{c.MAX_TRUCE_DAYS})", int),
     ("days_to_wait_before_war", "Days before the AI may declare war", int),
     ("ai_war_declaration_chance", "AI war declaration chance (0-1)", float),

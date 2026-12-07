@@ -187,6 +187,8 @@ class PygamePlayback:
 
     def stop(self):
         pygame.mixer.music.stop()
+        # Windows keeps the track file open until the mixer unloads it.
+        pygame.mixer.music.unload()
         self.paused = False
 
     def set_volume(self, volume):

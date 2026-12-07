@@ -5,7 +5,6 @@ import data.constants as c
 from screens.setup import player_setup
 from data import queries
 from ui import sound_effects
-from screens.game import battle_screen
 from ui.bars import flag_renderer
 
 from ui.panels import dock, sidebar_info, diplomatic_popups
@@ -497,7 +496,7 @@ def open_orders_keybind(map_screen, origin=None):
         # import this module. Every command screen
         # already exists by the time a user can click this control.
         from ui.panels.unit_commands import UnitCommandControls
-        if not isinstance(origin, (UnitCommandControls, battle_screen.Battle_Screen)):
+        if not isinstance(origin, UnitCommandControls):
             to(orders_state(map_screen))
     else:
         # Orders_Screen already renders fine with nothing to show -- an

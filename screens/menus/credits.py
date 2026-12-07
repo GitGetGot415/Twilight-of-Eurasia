@@ -167,24 +167,6 @@ CREDITS_DATA = [
                 "info": "Update dependencies for conversion between OpenDoctrines and GD5",
                 "align": "left",
                 "links": [{"text": "GitHub", "url": "https://github.com/dependabot"}]
-            },
-            {
-                "link_text": "BeepBox",
-                "info": "Music editor and synthesizer used for BeepBox JSON playback",
-                "align": "left",
-                "links": [{"text": "GitHub", "url": "https://github.com/johnnesky/beepbox"}]
-            },
-            {
-                "link_text": "UltraBox",
-                "info": "Music editor and synthesizer used for UltraBox JSON playback",
-                "align": "left",
-                "links": [{"text": "GitHub", "url": "https://github.com/ultraabox/ultrabox_typescript"}]
-            },
-            {
-                "link_text": "PyMiniRacer",
-                "info": "Embedded V8 JavaScript runtime used for native BeepBox and UltraBox playback",
-                "align": "left",
-                "links": [{"text": "GitHub", "url": "https://github.com/bpcreech/PyMiniRacer"}]
             }
         ]
     }

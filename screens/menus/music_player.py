@@ -23,9 +23,6 @@ from data.platform import downloads_dir
 MUSIC_SCROLLBAR_WIDTH = 20
 # Albums sit in a grid of ALBUM_COLUMNS tiles; the left pane is sized to hold it.
 ALBUM_COLUMNS = 2
-# Album folder names shown first, in this order. Names with no matching folder
-# are skipped. Every other album follows, sorted A to Z.
-ALBUM_ORDER = ["Greater Diplomacy 5", "Greater Diplomacy 4", "Greater Diplomacy 3", "Greater Diplomacy 2", "Greater Diplomacy 1", "Experimental"]
 # The tile that makes a new album is always the last tile, after every album.
 NEW_ALBUM_LABEL = "+ New Album"
 ALBUM_DELETE_BUTTON_SIZE = (22, 22)
@@ -36,7 +33,6 @@ ADD_SONG_LABEL = "+ Add Song"
 # Sits inside the top-right corner of a song button. Songs are only 2px apart,
 # so unlike the album button it cannot stick out.
 SONG_DELETE_BUTTON_SIZE = (18, 18)
-SONG_FILE_EXTENSIONS = list(c.MUSIC_AUDIO_EXTENSIONS) + [".json"]
 ALBUM_GAP = 10
 ALBUM_TILE_SIZE = (140, 170)
 ALBUM_TEXT_TILE_SIZE = (140, 50)
@@ -156,61 +152,43 @@ class MusicScrubber:
 
 
 class Music_Player(ScrollPanes, Screen):
-    preview = False
     progress_slider = None
 
-    def __init__(self, controller, *, preview=False, preview_albums=None, album_directories=None, preview_starting_song=None):
+    def __init__(self, controller):
         super().__init__()
         self.controller = controller
-        self.preview = preview
-        self.preview_albums = controller.all_albums if preview_albums is None else preview_albums
-        self.preview_album_directories = album_directories or {}
-        self.preview_starting_song = preview_starting_song
-        self.preview_active_albums = list(self.preview_albums) if preview else []
         self.bg_color = (25, 25, 30)
         self.back_state = "MENU"
-        
-        # Track auto-plays so UI syncs when a song naturally ends.
-        # FIX: Explicitly set to None on boot so the UI forcefully syncs 
-        # to the audio engine the very first time the menu is opened.
+
+        # Force the first update to sync with any track already playing.
         self._last_playing_track = None
-        
-        # Ensure directories and files exist
-        if not self.preview and not os.path.exists(c.MUSIC_DIR):
-            os.makedirs(c.MUSIC_DIR)
-        
-        self.pane("album").value = 0
-        self.pane("track").value = 0
-        self.pane("album").limit = 0
-        self.pane("track").limit = 0
-        
-        # Drag state trackers for scrollbars
-        self.pane("album").bar_drag = False
-        self.pane("track").bar_drag = False
-        self.pane("album").track = None
-        self.pane("album").handle = None
-        self.pane("track").track = None
-        self.pane("track").handle = None
-        
-        
+        self._cover_paths = None
+        self._album_covers = {}
         self.refresh_ui()
-
-    @property
-    def active_albums(self):
-        return self.preview_active_albums if self.preview else self.controller.active_albums
-
-    @property
-    def playlist(self):
-        if self.preview:
-            return [track for album in self.preview_active_albums for track in self.preview_albums[album]]
-        return self.controller.playlist
 
     def on_enter(self, app, previous):
         self.return_to_previous_context(app, previous)
         if isinstance(previous, LiveMapScreen):
             self.back_state = next((name for name, screen in app.states.items() if screen is previous), "MAP")
 
+    def _refresh_album_covers(self):
+        """Decode covers once per album scan, including albums without a cover."""
+        paths_by_album = self.controller.album_cover_paths
+        if paths_by_album is self._cover_paths:
+            return
+        self._cover_paths = paths_by_album
+        self._album_covers.clear()
+        for album, paths in paths_by_album.items():
+            for path in paths:
+                try:
+                    image = pygame.image.load(path).convert_alpha()
+                    self._album_covers[album] = pygame.transform.smoothscale(image, ALBUM_COVER_SIZE)
+                    break
+                except (pygame.error, OSError) as error:
+                    print(f"Error loading cover for {album} from {path}: {error}")
+
     def refresh_ui(self):
+        self._refresh_album_covers()
         self.elements = []
 
         self.pane("album").content_rect = pygame.Rect(0, 120, MUSIC_LEFT_PANE_W, c.SCREEN_HEIGHT - 120)
@@ -221,7 +199,7 @@ class Music_Player(ScrollPanes, Screen):
         y_offset = 120 + ALBUM_DELETE_OVERHANG + self.pane("album").value
         album_content_h = ALBUM_DELETE_OVERHANG
         
-        albums = self.album_display_order()
+        albums = sorted(self.controller.all_albums)
         # A row has ALBUM_COLUMNS slots. Each slot holds one cover tile, or a
         # stack of up to ALBUM_MAX_TEXT_STACK tiles without a cover.
         slot_heights = [0] * ALBUM_COLUMNS
@@ -231,25 +209,10 @@ class Music_Player(ScrollPanes, Screen):
         # None stands for the new-album tile, which always comes last.
         tiles = albums + [None]
         for album in tiles:
-            is_active = album is not None and album in self.active_albums
+            is_active = album in self.controller.active_albums
             color = "green" if is_active else "grey"
-            
-            # --- IMPROVED COVER ART SEARCH ---
-            icon_img = None
-            album_dir = None if album is None else self.album_directory(album)
-            
-            if album_dir is not None and os.path.exists(album_dir):
-                # Search the album folder for ANY valid image file to use as the cover art
-                for file in os.listdir(album_dir):
-                    if file.lower().endswith(('.png', '.jpg', '.jpeg')):
-                        try:
-                            icon_path = os.path.join(album_dir, file)
-                            raw_img = pygame.image.load(icon_path).convert_alpha()
-                            icon_img = pygame.transform.smoothscale(raw_img, ALBUM_COVER_SIZE)
-                            break # Found an image, stop searching
-                        except Exception as e:
-                            print(f"Error loading icon {file} for {album}: {e}")
-            
+            icon_img = self._album_covers.get(album)
+
             # Only registers a click (sound included) when below the clipping header!
             album_cb = self.start_new_album if album is None else (lambda a=album: self.toggle_album(a))
             album_guard = lambda: pygame.mouse.get_pos()[1] >= 120
@@ -284,7 +247,7 @@ class Music_Player(ScrollPanes, Screen):
             self.elements.append(btn)
             slot_buttons[column].append(btn)
 
-            if album is not None and queries.is_deletable_album(album):
+            if album is not None:
                 # Sticks out of the tile's top-right corner, on top of it in z-order
                 # (appended after) and in click priority (the tile's guard
                 # refuses clicks that land inside the X).
@@ -292,7 +255,6 @@ class Music_Player(ScrollPanes, Screen):
                                     btn.rect.y - ALBUM_DELETE_OVERHANG,
                                     ALBUM_DELETE_BUTTON_SIZE, "red", "X",
                                     lambda a=album: self.start_delete_album(a), font_preset="tiny")
-                delete_btn.apply_state(enabled=not self.preview, color="red")
                 delete_btn.click_guard = album_guard
                 delete_btn.pane = "album"
                 self.elements.append(delete_btn)
@@ -332,7 +294,8 @@ class Music_Player(ScrollPanes, Screen):
         header_width = c.SIZES["song"][0] + TRACK_SHUFFLE_TOGGLE_GAP + TRACK_SHUFFLE_TOGGLE_SIZE[0]
         header_font = fonts.get("small")
         
-        for track_path in self.playlist:
+        playlist = self.controller.playlist
+        for track_path in playlist:
             album = os.path.basename(os.path.dirname(track_path.replace("\\", "/")))
             if album != previous_album:
                 header = pygame.Surface((header_width, TRACK_ALBUM_HEADER_HEIGHT), pygame.SRCALPHA)
@@ -379,27 +342,24 @@ class Music_Player(ScrollPanes, Screen):
                 lambda p=track_path: self.toggle_shuffle_exclusion(p),
                 font_preset="tiny",
             )
-            shuffle_toggle.apply_state(enabled=not self.preview, color="grey" if excluded_from_shuffle else "green")
             shuffle_toggle.click_guard = lambda: pygame.mouse.get_pos()[1] >= 200
             shuffle_toggle.pane = "track"
             self.elements.append(shuffle_toggle)
 
-            if queries.is_deletable_song(track_path):
-                song_guard = track_btn.click_guard
-                delete_btn = Button(track_btn.rect.right - SONG_DELETE_BUTTON_SIZE[0], track_btn.rect.y,
-                                    SONG_DELETE_BUTTON_SIZE, "red", "X",
-                                    lambda p=track_path: self.start_delete_song(p), font_preset="tiny")
-                delete_btn.apply_state(enabled=not self.preview, color="red")
-                delete_btn.click_guard = song_guard
-                delete_btn.pane = "track"
-                self.elements.append(delete_btn)
-                track_btn.hover_blocker = delete_btn
-                track_btn.click_guard = lambda dbtn=delete_btn, guard=song_guard: (
-                    not dbtn.rect.collidepoint(pygame.mouse.get_pos()) and guard())
+            song_guard = track_btn.click_guard
+            delete_btn = Button(track_btn.rect.right - SONG_DELETE_BUTTON_SIZE[0], track_btn.rect.y,
+                                SONG_DELETE_BUTTON_SIZE, "red", "X",
+                                lambda p=track_path: self.start_delete_song(p), font_preset="tiny")
+            delete_btn.click_guard = song_guard
+            delete_btn.pane = "track"
+            self.elements.append(delete_btn)
+            track_btn.hover_blocker = delete_btn
+            track_btn.click_guard = lambda dbtn=delete_btn, guard=song_guard: (
+                not dbtn.rect.collidepoint(pygame.mouse.get_pos()) and guard())
             track_y += song_y
             track_content_h += song_y
 
-        if self.playlist:
+        if playlist:
             track_y += TRACK_ADD_SONG_DIVIDER_TOP_GAP
             track_content_h += TRACK_ADD_SONG_DIVIDER_TOP_GAP
             divider = pygame.Surface((header_width, TRACK_ADD_SONG_DIVIDER_HEIGHT), pygame.SRCALPHA)
@@ -466,8 +426,6 @@ class Music_Player(ScrollPanes, Screen):
         self.elements.append(Slider(slider_x, 100, 200, "SFX Pitch", self.controller.sfx_pitch, self.set_sfx_pitch))
 
         self.elements.append(Slider(slider_x, 180, 200, "Music Vol", self.controller.music_volume, self.set_music_volume))
-        # BeepBox supports pitch independent of whether native SoLoud
-        # happens to power other audio formats.
         self.elements.append(Slider(slider_x, 240, 200, "Music Pitch", self.controller.music_pitch, self.set_music_pitch))
 
         # --- 5. Reset Audio Button ---
@@ -487,14 +445,6 @@ class Music_Player(ScrollPanes, Screen):
         clear_button.apply_state(enabled=bool(self.controller.starting_song), color="red")
         self.elements.extend((set_button, clear_button))
 
-        if self.preview:
-            locked_callbacks = {self.start_new_album, self.start_add_song, self.reset_audio_defaults, self.set_starting_song, self.reset_starting_song, self.set_static_pitch_timeline, self.set_dynamic_pitch_timeline}
-            for element in self.elements:
-                if isinstance(element, Slider):
-                    element.disabled = True
-                elif isinstance(element, Button) and element.callback in locked_callbacks:
-                    element.apply_state(enabled=False)
-
     def is_paused(self):
         music = self.controller.music
         return music is not None and music.paused
@@ -504,8 +454,6 @@ class Music_Player(ScrollPanes, Screen):
         self.controller._frozen_time = 0.0
         if track_path:
             self.controller.play_specific_song(track_path)
-        elif self.preview:
-            self.controller.play_random_song(playlist=self.playlist)
         else:
             self.controller.play_random_song()
         self._last_playing_track = self.controller.now_playing
@@ -577,8 +525,6 @@ class Music_Player(ScrollPanes, Screen):
     # --- AUDIO MODIFICATION HANDLERS ---
     def reset_audio_defaults(self):
         """Restore the configured starting volume, pitch, and timeline settings."""
-        if self.preview:
-            return
         defaults = settings_defaults()
         self.set_sfx_volume(defaults["sfx_volume"])
         self.set_music_volume(defaults["music_volume"])
@@ -588,23 +534,17 @@ class Music_Player(ScrollPanes, Screen):
         self.refresh_ui()
 
     def set_sfx_volume(self, val):
-        if self.preview:
-            return
         self.controller.sfx_volume = val
         sound_effects.set_sfx_volume(val)
-        self.save_audio_settings()
+        save_settings(self.controller)
 
     def set_music_volume(self, val):
-        if self.preview:
-            return
         self.controller.music_volume = val
         if self.controller.music is not None:
             self.controller.music.set_volume(self.controller.track_volume(self.controller.now_playing))
-        self.save_audio_settings()
+        save_settings(self.controller)
 
     def set_music_pitch(self, val):
-        if self.preview:
-            return
         music = self.controller.music
         if music is not None:
             # Keep the musical position while the speed changes.
@@ -615,7 +555,7 @@ class Music_Player(ScrollPanes, Screen):
                     source_position, music.speed, self.controller.music_pitch_timeline,
                 )
         self.controller.music_pitch = val
-        self.save_audio_settings()
+        save_settings(self.controller)
 
     def set_static_pitch_timeline(self):
         self.set_music_pitch_timeline(c.MUSIC_PITCH_TIMELINE_STATIC)
@@ -640,65 +580,35 @@ class Music_Player(ScrollPanes, Screen):
 
     def set_music_pitch_timeline(self, timeline_mode):
         """Choose whether the scrubber shows source or elapsed playback time."""
-        if self.preview:
-            return
         if timeline_mode not in (
                 c.MUSIC_PITCH_TIMELINE_STATIC, c.MUSIC_PITCH_TIMELINE_DYNAMIC):
             return
         self.controller.music_pitch_timeline = timeline_mode
         if self.controller.now_playing != "None":
             self.controller._frozen_time = self.get_current_track_pos()
-        self.save_audio_settings()
+        save_settings(self.controller)
         self.refresh_ui()
         
     def set_sfx_pitch(self, val):
-        if self.preview:
-            return
         self.controller.sfx_pitch = val
         sound_effects.set_sfx_pitch(val)
-        self.save_audio_settings()
-        
-    def save_audio_settings(self):
-        if self.preview:
-            return
         save_settings(self.controller)
 
     # --- STARTING SONG ACTIONS ---
     def set_starting_song(self):
-        if self.preview:
-            return
         if self.controller.now_playing and self.controller.now_playing != "None":
             self.controller.starting_song = self.controller.now_playing
             self.controller.save_starting_song()
             self.refresh_ui()
 
     def reset_starting_song(self):
-        if self.preview:
-            return
         self.controller.starting_song = None
         self.controller.save_starting_song()
         self.refresh_ui()
 
     # --- PLAYLIST ACTIONS ---
-    def album_display_order(self):
-        """Album names in screen order: ALBUM_ORDER first, then the rest A to Z."""
-        albums = self.preview_albums if self.preview else self.controller.all_albums
-        pinned = [album for album in ALBUM_ORDER if album in albums]
-        return pinned + sorted(album for album in albums if album not in pinned)
-
-    def album_directory(self, album):
-        if self.preview and album in self.preview_album_directories:
-            return self.preview_album_directories[album]
-        return os.path.join(c.MUSIC_DIR, album)
-
-    def deletable_albums(self):
-        """The albums that accept new songs: every album not in UNDELETABLE_ALBUMS."""
-        return [album for album in self.album_display_order() if queries.is_deletable_album(album)]
-
     def start_add_song(self):
-        if self.preview:
-            return
-        albums = self.deletable_albums()
+        albums = sorted(self.controller.all_albums)
         if not albums:
             dialogs.show_info("Add Song", "Create an album before adding a song.")
             return
@@ -707,15 +617,11 @@ class Music_Player(ScrollPanes, Screen):
                                       albums, self.pick_song_file)
 
     def pick_song_file(self, album):
-        if self.preview:
-            return
         pickers.open_file_browser(self, f"Select a Song for {album}", downloads_dir(),
-                                  extensions=SONG_FILE_EXTENSIONS,
+                                  extensions=c.MUSIC_AUDIO_EXTENSIONS,
                                   on_result=lambda path: self.add_song(album, path))
 
     def add_song(self, album, path):
-        if self.preview:
-            return
         if not path:
             return
         try:
@@ -727,15 +633,11 @@ class Music_Player(ScrollPanes, Screen):
         self.refresh_ui()
 
     def start_delete_song(self, track_path):
-        if self.preview:
-            return
         dialogs.ask_yes_no(
             "Delete Song", f"Delete {os.path.basename(track_path)}? This cannot be undone.",
             lambda confirmed, p=track_path: self.delete_song(p) if confirmed else None)
 
     def delete_song(self, track_path):
-        if self.preview:
-            return
         if self.controller.now_playing.replace("\\", "/") == track_path.replace("\\", "/"):
             # The playing file stays open, which blocks deleting it.
             dialogs.show_error("Delete Song", "This song is playing. Play another song first.")
@@ -753,13 +655,9 @@ class Music_Player(ScrollPanes, Screen):
             self.refresh_ui()
 
     def start_new_album(self):
-        if self.preview:
-            return
         dialogs.ask_string("New Album", "Album name:", self.create_album, allow_empty=False)
 
     def create_album(self, name):
-        if self.preview:
-            return
         if name is None:
             return
         try:
@@ -771,16 +669,12 @@ class Music_Player(ScrollPanes, Screen):
         self.refresh_ui()
 
     def start_delete_album(self, album):
-        if self.preview:
-            return
         dialogs.ask_yes_no(
             "Delete Album", f"Delete {album} and every file in it? This cannot be undone.",
             lambda confirmed, a=album: self.delete_album(a) if confirmed else None)
 
     def delete_album(self, album):
-        if self.preview:
-            return
-        album_prefix = f"{c.MUSIC_DIR}/{album}/"
+        album_prefix = os.path.join(c.MUSIC_DIR, album).replace("\\", "/") + "/"
         if self.controller.now_playing.replace("\\", "/").startswith(album_prefix):
             # The playing file stays open, which blocks deleting its folder.
             dialogs.show_error("Delete Album", f"A song from {album} is playing. Play a song from another album first.")
@@ -798,13 +692,6 @@ class Music_Player(ScrollPanes, Screen):
             self.refresh_ui()
 
     def toggle_album(self, album):
-        if self.preview:
-            if album in self.preview_active_albums:
-                self.preview_active_albums.remove(album)
-            else:
-                self.preview_active_albums.append(album)
-            self.refresh_ui()
-            return
         if album in self.controller.active_albums:
             self.controller.active_albums.remove(album)
         else:
@@ -815,8 +702,6 @@ class Music_Player(ScrollPanes, Screen):
         self.refresh_ui()
 
     def toggle_shuffle_exclusion(self, track_path):
-        if self.preview:
-            return
         self.controller.toggle_shuffle_disabled_track(track_path)
         self.refresh_ui()
 
@@ -856,7 +741,7 @@ class Music_Player(ScrollPanes, Screen):
     def draw_starting_song_label(self, surface):
         """Fixed HUD label showing which track, if any, starts on boot."""
         font = fonts.get("normal")
-        track = self.preview_starting_song if self.preview else self.controller.starting_song
+        track = self.controller.starting_song
         name = os.path.basename(track) if track else "None (Random)"
         label = fit_text(f"Starting Song: {name}", font, MUSIC_RIGHT_CONTROL_W)
         surface.blit(font.render(label, True, c.COLOR_GOLD_HIGHLIGHT),

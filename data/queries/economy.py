@@ -7,16 +7,8 @@ from data import queries
 
 
 def has_core(nation, province):
-    """True if `nation` should be treated as cored on `province`.
-
-    Under the "Disable Cores" scenario rule, every nation counts as cored on
-    every tile it owns -- no non-core penalties. This only affects that own-territory reading; it doesn't
-    touch the underlying `cores` list on the province, which other systems
-    (claims, puppet release, etc.) still rely on.
-    """
-    if getattr(c, "DISABLE_CORES", False):
-        return True
-    return nation in province.get("cores", [])
+    """Whether this province is a core of the nation."""
+    return nation in province.get("cores", ())
 
 
 def get_siphon_rates(nation_data_block):

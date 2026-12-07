@@ -130,15 +130,6 @@ class UnitCommandControls:
         """Publish one order-edit boundary to the hosting map cache/sync path."""
         self.map_screen.invalidate_map_presentation_cache()
 
-    def go_to_battle(self):
-        """Opens the battle inspector beside Orders without leaving it."""
-        if not self.map_screen or not self.target_province:
-            return
-        if not queries.is_province_in_active_combat(self.map_screen, self.target_province):
-            self.refresh_ui()
-            return
-        self.open_battle_panel()
-
     def battle_panel_rect(self):
         """The clear right-hand space beside Orders while a battle is open."""
         x = self.panel_rect.right + BATTLE_PANEL_GAP
@@ -155,9 +146,7 @@ class UnitCommandControls:
             self.refresh_ui()
             return
         if self.battle_screen is None:
-            self.battle_screen = battle_screen.Battle_Screen(
-                self.map_screen, self.target_province, origin_screen=self,
-                embedded_rect=self.battle_panel_rect())
+            self.battle_screen = battle_screen.BattlePanel(self, self.battle_panel_rect())
         self.refresh_ui()
 
     def close_battle_panel(self, panel=None):

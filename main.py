@@ -301,38 +301,44 @@ class Controller:
             self.release_map()
 
     def load_music_data(self):
-        # Scan the hard drive to find whatever is actually there!
+        """Read albums, cover paths, track metadata, and playlist preferences."""
         synced_albums = {}
+        album_cover_paths = {}
         self.track_start_times = {}
         self.track_volumes = {}
 
-        if os.path.exists(c.MUSIC_DIR):
-            for item in os.listdir(c.MUSIC_DIR):
-                album_dir = os.path.join(c.MUSIC_DIR, item)
-                if os.path.isdir(album_dir):
-                    synced_albums[item] = []
+        os.makedirs(c.MUSIC_DIR, exist_ok=True)
+        for album in os.listdir(c.MUSIC_DIR):
+            album_dir = os.path.join(c.MUSIC_DIR, album)
+            if not os.path.isdir(album_dir):
+                continue
+            tracks = synced_albums[album] = []
+            covers = album_cover_paths[album] = []
+            try:
+                volumes, offsets = sound_effects.read_volumes_file(os.path.join(album_dir, "volumes.json"))
+            except ValueError as error:
+                # One album's invalid file must not stop the other albums from loading.
+                print(error)
+                volumes, offsets = {}, {}
+            volume_keys_by_stem = {os.path.splitext(name)[0]: name for name in volumes}
 
-                    album_volumes, album_offsets = {}, {}
-                    try:
-                        album_volumes, album_offsets = sound_effects.read_volumes_file(
-                            os.path.join(album_dir, "volumes.json"))
-                    except ValueError as error:
-                        # One album's invalid file must not stop the other albums from loading.
-                        print(error)
-                    volume_keys_by_stem = {os.path.splitext(name)[0]: name for name in album_volumes}
-
-                    for file in os.listdir(album_dir):
-                        if file.lower().endswith(c.MUSIC_AUDIO_EXTENSIONS):
-                            track_path = os.path.join(album_dir, file).replace("\\", "/")
-                            synced_albums[item].append(track_path)
-
-                            key = (file if file in album_volumes
-                                   else volume_keys_by_stem.get(os.path.splitext(file)[0]))
-                            if key is not None:
-                                self.track_volumes[track_path] = album_volumes[key]
-                                self.track_start_times[track_path] = album_offsets[key]
+            with os.scandir(album_dir) as entries:
+                for entry in entries:
+                    if not entry.is_file():
+                        continue
+                    stem, extension = os.path.splitext(entry.name)
+                    if extension.lower() in queries.IMAGE_EXTENSIONS:
+                        covers.append(entry.path)
+                    elif extension.lower() in c.MUSIC_AUDIO_EXTENSIONS:
+                        track_path = entry.path.replace("\\", "/")
+                        tracks.append(track_path)
+                        key = entry.name if entry.name in volumes else volume_keys_by_stem.get(stem)
+                        if key is not None:
+                            self.track_volumes[track_path] = volumes[key]
+                            self.track_start_times[track_path] = offsets[key]
 
         self.all_albums = synced_albums
+        self.album_cover_paths = album_cover_paths
 
         # Load the user's active playlist toggles.
         # Returns {} by default if empty, so ensure it's a list
@@ -356,16 +362,9 @@ class Controller:
         # Load the pinned boot-up track, if any, and drop it if its file has
         # since been deleted or renamed. Independent of active_albums, since
         # it's meant to play at boot regardless of which albums are toggled on.
-        self.starting_song = queries.get_starting_song()
-        all_tracks = {track for tracks in self.all_albums.values() for track in tracks}
-        if self.starting_song not in all_tracks:
-            previous_track = (self.starting_song or "").replace("\\", "/")
-            replacement = os.path.splitext(previous_track)[0] + ".json"
-            if replacement in all_tracks:
-                self.starting_song = replacement
-                self.save_starting_song()
-            else:
-                self.starting_song = None
+        starting_song = queries.get_starting_song()
+        self.starting_song = (starting_song if any(starting_song in tracks for tracks in self.all_albums.values())
+                              else None)
 
     def save_active_albums(self):
         queries.save_cached_json("active_albums", self.active_albums)
@@ -403,10 +402,9 @@ class Controller:
             if album in self.all_albums:
                 self.playlist.extend(self.all_albums[album])
 
-    def play_random_song(self, playlist=None):
-        # Preview can browse its own albums while sharing normal shuffle and failure rules.
+    def play_random_song(self):
         available_tracks = [
-            track for track in (self.playlist if playlist is None else playlist)
+            track for track in self.playlist
             if (track not in self._failed_music_tracks
                 and not self.is_shuffle_disabled(track))
         ]

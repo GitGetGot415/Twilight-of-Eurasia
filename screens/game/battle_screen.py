@@ -7,10 +7,8 @@ and its reserve waits behind it, both picked by the combat rules. The panel
 shows both rosters, the forecast, and an hour of damage previewed on copies
 of the current front line.
 
-The Orders screen owns a compact unit-command panel on the left and this panel
-fills the clear space beside it when opened. A ModalScreen rather than a
-registered state, because it is an inspector rather than a mode -- see the class
-docstring. Orders stays one step away, so retreat stays reachable mid-battle.
+This inspector opens beside the Orders roster, keeping unit commands reachable
+mid-battle.
 """
 
 from functools import lru_cache
@@ -26,10 +24,12 @@ from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
 from ui.panels import sidebar_info
 from ui.bars import ui_bars
-from ui.navigation.modal_screen import ModalScreen
+from ui.navigation.screen import Screen
 from ui.background_styles import COMBAT_PANEL_STYLES
 from ui.information import tooltip
+from ui.widgets.scroll_panes import ScrollPanes
 from ui.widgets.text_utils import fit_text, wrap_text
+from ui.widgets.ui_elements import Button
 
 from ui.rendering import symbol_loader
 
@@ -111,36 +111,19 @@ def _hourly_losses(battle, nation_data):
     return losses
 
 
-class Battle_Screen(ModalScreen):
-    """One province's battle, and the player's units in it.
+class BattlePanel(ScrollPanes, Screen):
+    """Inspect one province's battle inside Orders."""
 
-    Not a registered state like Orders_Screen: that would need an entry in
-    main.py's state table, an on_enter hook and a row in the test harness's
-    MAP_LAYERED_STATES, which is three files of state-machine wiring for a
-    screen that inspects one province and closes. It normally runs as a panel
-    owned by Orders_Screen; ModalScreen remains available for legacy direct
-    callers and gives that fallback the dimmed freeze-frame and chrome.
-    """
-
-    PANEL_SIZE = (1240, 680)
     ROW_HEIGHT = ROW_H
     PAD = 16
-    PANEL_BORDER = LINE_COLOR
-    PANEL_BORDER_WIDTH = 2
-    PANEL_STYLE = COMBAT_PANEL_STYLES["main"]
 
-    def __init__(self, map_screen, province, origin_screen=None, embedded_rect=None):
-        self.province = province
-        self.map_screen = map_screen
-        self.player = map_screen.session.player_country
-        # The screen this battle was pushed over, normally Orders -- see
-        # close_and_navigate.
-        self.origin_screen = origin_screen or map_screen
-        self.embedded = embedded_rect is not None
-        panel_size = embedded_rect.size if embedded_rect is not None else None
-        super().__init__(map_screen, None, panel_size=panel_size)
-        if embedded_rect is not None:
-            self.panel_rect = pygame.Rect(embedded_rect)
+    def __init__(self, orders, rect):
+        super().__init__()
+        self.orders = orders
+        self.province = orders.target_province
+        self.map_screen = orders.map_screen
+        self.player = self.map_screen.session.player_country
+        self.panel_rect = pygame.Rect(rect)
         self.refresh_ui()
 
     # ------------------------------------------------------------------ #
@@ -189,64 +172,8 @@ class Battle_Screen(ModalScreen):
             return ""
         return "Attacking" if side is self.battle.sides[0] else "Defending"
 
-    # ------------------------------------------------------------------ #
-    #                              COMMANDS                              #
-    # ------------------------------------------------------------------ #
-
-    def _orders_state(self):
-        # Deferred import: screens.game.map_input imports this module at load
-        # time to open battles.
-        from screens.game import map_input
-        return map_input.orders_state(self.map_screen)
-
-    def go_to_orders(self):
-        """Retreat lives in Orders, and it matters mid-battle."""
-        if self.embedded:
-            self.exit_screen()
-            return
-        # When the inspector is embedded in Orders, closing it simply removes
-        # the child pane. Keep the handoff for legacy/direct modal opens too,
-        # so every route still reaches Orders before anything else.
-        if self.origin_screen is not self.map_screen:
-            self.done = True
-        else:
-            self.close_and_navigate(self._orders_state())
-
     def exit_screen(self):
-        """Closing the battle inspector -- the Close button, or Back/Esc.
-
-        The battle inspector is normally embedded in Orders, where this removes
-        only the right-hand pane and preserves the left panel. A legacy direct
-        map opener is still forwarded into Orders.
-        """
-        if self.embedded:
-            self.done = True
-            close_panel = getattr(self.origin_screen, "close_battle_panel", None)
-            if close_panel:
-                close_panel(self)
-            return
-        if self.origin_screen is not self.map_screen:
-            self.done = True
-            return
-        self.close_and_navigate(self._orders_state())
-
-    def go_to(self, state_name):
-        """Overridden so a generic `origin.go_to(state_name)` (as in
-        screens.game.map_input shortcut handlers) closes this modal and
-        forwards on correctly instead of just setting next_state, which nothing
-        would ever read -- see close_and_navigate.
-        """
-        self.close_and_navigate(state_name)
-
-    def close_and_navigate(self, state_name):
-        """Closes this modal and hands off to `state_name` on whichever screen
-        it was opened over. The ordinary battle-close path only marks this
-        modal done, so Orders can resume unchanged; explicit view-mode changes
-        use this forwarding path to switch the underlying screen as requested.
-        """
-        self.done = True
-        if not (self.origin_screen is self.map_screen and state_name == "MAP"):
-            self.origin_screen.go_to(state_name)
+        self.orders.close_battle_panel(self)
 
     # ------------------------------------------------------------------ #
     #                              LAYOUT                                #
@@ -267,23 +194,16 @@ class Battle_Screen(ModalScreen):
             for index, pane in enumerate(UNIT_PANES)
         }
 
-    def _build_footer(self):
-        panel = self.panel_rect
-        y = self.footer_top + 6
-        if not self.embedded:
-            self.elements.append(
-                self.button(panel.x + self.PAD, y, 150, "blue", "Unit Orders", self.go_to_orders))
-        self.elements.append(
-            self.button(panel.right - self.PAD - 96, y, 96, "grey", "Close", self.exit_screen,
-                        sound_kind="back"))
-
     def refresh_ui(self):
         self.rebuild()
         self._layout()
-        self.elements = []
+        close = Button(self.panel_rect.right - self.PAD - 96, self.footer_top + 6,
+                       "list_row", "grey", "Close", self.exit_screen,
+                       font_preset="button_small", sound_kind="back")
+        close.rect.width = 96
+        self.elements = [close]
         self.row_paint = {}
         self.header_tooltips = []
-        self._build_footer()
         if self.battle is None:
             return
 
@@ -499,6 +419,10 @@ class Battle_Screen(ModalScreen):
         label = font.render(fit_text(text, font, width), True, c.UI_TEXT_BRIGHT)
         surface.blit(label, label.get_rect(midtop=(x, y)))
 
+    @staticmethod
+    def label(surface, text, pos, color=c.UI_TEXT_DIM, preset="small"):
+        surface.blit(fonts.get(preset).render(text, True, color), pos)
+
     def _paint_side_heading(self, surface, rect, side):
         font = fonts.get("tiny")
         x = rect.x + ROW_INSET
@@ -547,20 +471,18 @@ class Battle_Screen(ModalScreen):
         for side, pane in zip(self.near_far(), UNIT_PANES):
             self._paint_side_heading(surface, self.regions[pane], side)
 
-        x = self.header_rect.x + (166 if not self.embedded else 0)
+        x = self.header_rect.x
         y = self.footer_top + 14
         for label, color in (("ORG", ORG_COLOR), ("HP", HEALTH_COLOR)):
             pygame.draw.rect(surface, color, (x, y + 5, 12, 4))
             self.label(surface, label, (x + 17, y), c.UI_TEXT_LIGHT, "tiny")
             x += 48
 
-    def draw_embedded(self, surface):
+    def draw(self, surface):
         """Paint the inspector beside the live Orders panel."""
-        if not self.embedded:
-            self.draw(surface)
-            return
-
-        ui_bars.draw_screen_panel(surface, self, self.title)
+        style = COMBAT_PANEL_STYLES["main"]
+        ui_bars.draw_panel_frame(surface, self.panel_rect, bg=style["color"], border=LINE_COLOR,
+                                 border_width=2, gradient_strength=style["gradient_strength"])
         self.draw_body(surface)
         self.draw_elements(surface)
         self.draw_foreground(surface)

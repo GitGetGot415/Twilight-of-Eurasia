@@ -27,9 +27,7 @@ from collections import namedtuple
 
 import data.constants as c
 from data.queries import equipment
-from data import runtime_rules
 from data.state_access import world_for
-from data.world_nations import WorldNations
 
 from data import queries
 from data.runtime_rules import value
@@ -218,12 +216,7 @@ def effective_damage_multiplier(unit, nation_data=None, *, province=None):
     national = 1.0
     if nation_data and province is not None:
         owner = unit.get("owner")
-        cores_disabled = c.DISABLE_CORES
-        if isinstance(nation_data, WorldNations):
-            cores_disabled = runtime_rules.flag(nation_data, "disable_cores", c.DEFAULT_DISABLE_CORES)
-        own_territory = (province.get("owner") == owner if cores_disabled
-                         else owner in province.get("cores", ()))
-        national *= c.CORE_TERRITORY_DAMAGE if own_territory else c.NON_CORE_TERRITORY_DAMAGE
+        national = c.CORE_TERRITORY_DAMAGE if queries.has_core(owner, province) else c.NON_CORE_TERRITORY_DAMAGE
     personnel = health_damage_multiplier(unit, nation_data)
     return combat_readiness(unit, personnel, nation_data) * national
 

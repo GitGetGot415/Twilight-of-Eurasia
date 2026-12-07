@@ -2,6 +2,7 @@
 
 import data.constants as c
 import os
+from pathlib import Path
 import re
 import shutil
 import zipfile
@@ -72,9 +73,13 @@ def validated_scenario_name(name, label="Scenario Name"):
     return name
 
 
-def is_deletable_album(album):
-    """True unless the album is listed in c.UNDELETABLE_ALBUMS."""
-    return album not in c.UNDELETABLE_ALBUMS
+def _album_directory(album):
+    """Resolve a direct album folder inside the music library."""
+    root = Path(c.MUSIC_DIR).resolve()
+    folder = root / album
+    if folder.parent != root or folder.resolve() != folder or not folder.is_dir():
+        raise ValueError(f"{album} is not an album folder.")
+    return folder
 
 
 def create_album(name):
@@ -105,59 +110,39 @@ def validated_music_file(source_path):
 
 
 def add_song_to_album(source_path, album):
-    """Copies a song file into an album folder and returns the new file name.
-
-    Raises ValueError for an album in c.UNDELETABLE_ALBUMS, a missing album, a file
-    the game cannot play, or a copy that fails.
-    """
-    album_dir = os.path.join(c.MUSIC_DIR, album)
-    if not is_deletable_album(album) or not os.path.isdir(album_dir):
-        raise ValueError(f"Songs cannot be added to {album}.")
+    """Copies a playable song into an album and returns the new file name."""
+    album_dir = _album_directory(album)
     extension = validated_music_file(source_path)
     stem = os.path.splitext(os.path.basename(source_path))[0]
     file_name = stem + extension
     copy_number = 1
-    while os.path.exists(os.path.join(album_dir, file_name)):
+    while os.path.lexists(album_dir / file_name):
         copy_number += 1
         file_name = f"{stem} ({copy_number}){extension}"
     try:
-        shutil.copy2(source_path, os.path.join(album_dir, file_name))
+        shutil.copy2(source_path, album_dir / file_name)
     except OSError as error:
         raise ValueError(f"Could not add the song: {error}") from error
     return file_name
 
 
-def is_deletable_song(track_path):
-    """True when the song's album folder is not in c.UNDELETABLE_ALBUMS."""
-    return is_deletable_album(os.path.basename(os.path.dirname(track_path)))
-
-
 def delete_song(track_path):
-    """Deletes one song file from its album folder.
-
-    Raises ValueError for a song in an undeletable album, a path outside an album
-    folder, a missing file, or a delete that fails.
-    """
-    album = os.path.basename(os.path.dirname(track_path))
-    album_dir = os.path.join(c.MUSIC_DIR, album)
-    if (not is_deletable_album(album) or os.path.normpath(os.path.dirname(track_path)) != os.path.normpath(album_dir)
-            or not os.path.isfile(track_path)):
-        raise ValueError(f"{os.path.basename(track_path)} cannot be deleted here.")
+    """Deletes one song file from its album folder."""
+    track = Path(track_path)
+    album_dir = _album_directory(track.parent.name)
+    if track.parent.resolve() != album_dir or not track.is_file():
+        raise ValueError(f"{track.name} cannot be deleted here.")
     try:
-        os.remove(track_path)
+        track.unlink()
     except OSError as error:
         raise ValueError(f"Could not delete the song: {error}") from error
 
 
 def delete_album(album):
-    """Deletes an album folder.
-
-    Raises ValueError for an album in c.UNDELETABLE_ALBUMS, or when the folder cannot be removed.
-    """
-    if not is_deletable_album(album):
-        raise ValueError(f"{album} ships with the game, so it cannot be deleted here.")
+    """Deletes an album folder from the music library."""
+    album_dir = _album_directory(album)
     try:
-        shutil.rmtree(os.path.join(c.MUSIC_DIR, album))
+        shutil.rmtree(album_dir)
     except OSError as error:
         raise ValueError(f"Could not delete the album: {error}") from error
 

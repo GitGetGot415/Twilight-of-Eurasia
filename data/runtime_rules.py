@@ -95,12 +95,6 @@ def rebuild(context, *, reload_defaults=False):
     return runtime
 
 
-def flag(context, name, default=False):
-    from data import queries
-    from data.state_access import world_for
-    return queries.get_scenario_flag(name, default, world_for(context).scenario_settings)
-
-
 def value(context, name, default, cast=float):
     from data.state_access import world_for
     raw = world_for(context).scenario_settings.get(name, default)

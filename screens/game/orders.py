@@ -531,7 +531,7 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
             battle_open = self.battle_screen is not None
             battle_label = "Close battle" if battle_open else "Manage battle" if battle_owned else "View battle"
             title_button("", battle_label,
-                         self.close_battle_panel if battle_open else self.go_to_battle,
+                         self.close_battle_panel if battle_open else self.open_battle_panel,
                          icon="Attack", selected=battle_open)
         if focused and not self.read_only:
             title_button("", "Disband army. Its units remain available.",
@@ -883,7 +883,7 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
             pygame.draw.rect(surface, (220, 210, 80), rect, 2)
 
         if self.battle_screen is not None:
-            self.battle_screen.draw_embedded(surface)
+            self.battle_screen.draw(surface)
 
     def draw_live(self, surface):
         super().draw_live(surface)

@@ -13,7 +13,6 @@
         "disable_factions": false,
         "battle_royale": false,
         "bounce_tiebreaker": false,
-        "disable_cores": false,
         "truce_days": 180,
         "days_to_wait_before_war": 180,
         "ai_war_declaration_chance": 0.5,
