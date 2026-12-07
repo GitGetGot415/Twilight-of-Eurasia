@@ -16,10 +16,8 @@ IFVS = "IFVs"
 ARMORED_CARS = "Armored cars"
 TANKS = "Tanks"
 
-# Unit families that supply rifle tiers, require rifles/trucks,
-# or are excluded from division equipment templates.
+# Unit families that supply rifle tiers or are excluded from division templates.
 RIFLE_SOURCE_FAMILY = "Infantry Type"
-MOTORIZED_INFANTRY_FAMILY = "Motorized Infantry Type"
 IFV_FAMILY = "Infantry Fighting Vehicle Type"
 CARRIER_FAMILIES = ("Convoy", "Truck")
 
@@ -235,11 +233,9 @@ def catalog(library):
             continue
         tier = meta.get("tier_order", 0)
         rifle = rifles[max((year for year in rifles if year <= tier), default=min(rifles))]
-        requirements = {}
+        requirements = {RIFLES: (rifle, RIFLES_PER_DIVISION)}
         slot = VEHICLE_SLOTS.get(family)
-        if slot is None or family == IFV_FAMILY:
-            requirements[RIFLES] = (rifle, RIFLES_PER_DIVISION)
-        if family in (MOTORIZED_INFANTRY_FAMILY, "Armored Car") or meta.get("production_group") == TANKS:
+        if family != RIFLE_SOURCE_FAMILY:
             requirements[TRUCKS] = (TRUCKS, TRUCKS_PER_DIVISION)
         if slot:
             model = f"{slot}|{name}"
@@ -309,7 +305,7 @@ def readiness(unit, library):
     products = catalog(library)[0]
     counts = quantities(unit["equipment"])
     coverage = power = total_weight = 0.0
-    mixed = RIFLES in requirements and IFVS in requirements
+    mixed = RIFLES in requirements and any(slot in requirements for slot in VEHICLE_SLOTS.values())
     for slot, (preferred, needed) in requirements.items():
         if slot == TRUCKS:
             continue
