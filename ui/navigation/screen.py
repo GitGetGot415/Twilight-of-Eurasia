@@ -842,6 +842,7 @@ class DockedPanelScreen(LiveMapScreen):
     STATE = None
     MENU_BUTTON = None
     PANEL_TITLE = ""
+    exit_on_province_selection = False
     PAD = dock.PAD
     CONTENT_TOP = dock.CONTENT_TOP
     # The band above the panel: the map's top bar and menu row.
@@ -929,6 +930,11 @@ class DockedPanelScreen(LiveMapScreen):
 
             if handled_army_input:
                 continue
+            if (self.exit_on_province_selection and event.type == pygame.MOUSEBUTTONDOWN
+                    and event.button == 1 and self.touch_map_at(event.pos) is map_screen
+                    and map_input.select_province_at(map_screen, event.pos)):
+                self.go_to("MAP")
+                return
             if event.type == pygame.MOUSEMOTION:
                 map_input.update_hover(map_screen, event.pos, workspace=self)
 

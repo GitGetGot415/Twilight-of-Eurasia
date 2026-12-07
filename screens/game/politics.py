@@ -14,6 +14,7 @@ from ui.widgets.ui_elements import Button
 
 class PoliticsScreen(DockedPanelScreen):
     STATE = "POLITICS"
+    exit_on_province_selection = True
     PANEL_TITLE = "Politics"
     PANEL_WIDTH = 440
     PORTRAIT_SIZE = 106
