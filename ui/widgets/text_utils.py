@@ -171,6 +171,19 @@ def wrap_text(text, font, max_width, *, keep_blank_lines=True,
     return lines
 
 
+def render_wrapped_lines(text, font, max_width, color, *, center_x=False):
+    """Wrap text to max_width and return a transparent Surface holding all lines."""
+    lines = wrap_text(text, font, max_width)
+    line_height = font.get_height()
+    rendered = [font.render(line, True, color) for line in lines]
+    width = max((surf.get_width() for surf in rendered), default=1)
+    block = pygame.Surface((max(1, width), max(1, len(rendered) * line_height)), pygame.SRCALPHA)
+    for index, line_surf in enumerate(rendered):
+        x = (width - line_surf.get_width()) // 2 if center_x else 0
+        block.blit(line_surf, (x, index * line_height))
+    return block
+
+
 def wrap_paragraph_spans(text, font, max_width):
     """Return wrapped lines as character ranges, keeping every editable space."""
     spans = []

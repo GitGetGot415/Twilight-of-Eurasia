@@ -15,7 +15,7 @@ from ui.panels import dock
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
-from ui.widgets.text_utils import fit_text
+from ui.widgets.text_utils import fit_text, render_wrapped_lines
 from map_logic.system32 import combat_rules
 from screens.game import recruit_ui
 
@@ -152,8 +152,8 @@ def prepare_province_sidebar(map_screen, province):
         name_right = owner_rect.left - 8
     font = fonts.get("heading2")
     title = state or queries.get_country_display_name(province.get("owner", "Unclaimed"), nation_data)
-    name = font.render(fit_text(title, font, name_right - x), True, c.UI_TEXT_BRIGHT)
-    blits.blit(name, (x, rect.y + (HEADER_H - name.get_height()) // 2))
+    name_block = render_wrapped_lines(title, font, name_right - x, c.UI_TEXT_BRIGHT)
+    blits.blit(name_block, name_block.get_rect(midleft=(x, rect.y + HEADER_H // 2)))
     y = rect.y + HEADER_H
 
     # --- Victory points and cores ---

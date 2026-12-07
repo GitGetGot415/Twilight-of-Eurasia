@@ -89,8 +89,8 @@ class Country_Select_Screen(Screen):
         """Portrait, flag, and name stacked into one major country card."""
         images = self.images[country]
         width = MAJOR_CARD_SIZE[0] - 10
-        name = fonts.get("small").render(text_utils.fit_text(self.name(country), fonts.get("small"), width),
-                                         True, TEXT_COLOR)
+        name = text_utils.render_wrapped_lines(self.name(country), fonts.get("small"), width, TEXT_COLOR,
+                                               center_x=True)
         parts = (images["portrait"], images["card_flag"], name)
         card = pygame.Surface((width, sum(part.get_height() for part in parts) + 2 * CARD_GAP), pygame.SRCALPHA)
         y = 0
@@ -213,11 +213,14 @@ class Country_Select_Screen(Screen):
         record = self.nation_data.get(country, {})
         leader = " ".join(part for part in (record.get("leader_title", ""), record.get("leader_name", "")) if part)
         y = info.y + INFO_PADDING
-        for text, preset, color in ((self.name(country), "heading2", TEXT_COLOR), (leader, "normal", MUTED_TEXT_COLOR)):
-            if text:
-                font = fonts.get(preset)
-                surface.blit(font.render(text_utils.fit_text(text, font, text_width), True, color), (text_x, y))
-                y += font.get_height() + 6
+        name_font = fonts.get("heading2")
+        name_block = text_utils.render_wrapped_lines(self.name(country), name_font, text_width, TEXT_COLOR)
+        surface.blit(name_block, (text_x, y))
+        y += name_block.get_height() + 6
+        if leader:
+            font = fonts.get("normal")
+            surface.blit(font.render(text_utils.fit_text(leader, font, text_width), True, MUTED_TEXT_COLOR),
+                         (text_x, y))
 
         font = fonts.get("normal")
         lines = text_utils.wrap_text(entry["description"], font, history.width - 2 * INFO_PADDING,

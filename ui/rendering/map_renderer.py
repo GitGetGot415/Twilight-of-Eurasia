@@ -10,7 +10,7 @@ from data import queries
 from data.session_state import SAVE_STAGES
 import data.constants as c
 from ui.widgets import flag_icons
-from ui.widgets.text_utils import fit_text
+from ui.widgets.text_utils import fit_text, render_wrapped_lines
 from ui.rendering.font_manager import fonts
 from ui.information import tooltip, ui_info_popup
 from ui.bars import flag_renderer, resource_hud, top_bar_text, ui_bars
@@ -343,9 +343,9 @@ def _draw_selection_hud(map_screen, surface):
     pygame.draw.rect(surface, c.UI_TEXT_LIGHT, (x, y, *SELECTION_FLAG_SIZE), 1)
     name_font = fonts.get("heading2")
     name_x = x + SELECTION_FLAG_SIZE[0] + SELECTION_PAD
-    name = fit_text(queries.get_country_display_name(country, nation_data), name_font, panel.right - SELECTION_PAD - name_x)
-    surface.blit(name_font.render(name, True, c.UI_TEXT_BRIGHT),
-                 (name_x, y + (SELECTION_FLAG_SIZE[1] - name_font.get_height()) // 2))
+    name_block = render_wrapped_lines(queries.get_country_display_name(country, nation_data), name_font,
+                                      panel.right - SELECTION_PAD - name_x, c.UI_TEXT_BRIGHT)
+    surface.blit(name_block, name_block.get_rect(midleft=(name_x, y + SELECTION_FLAG_SIZE[1] // 2)))
     y += SELECTION_FLAG_SIZE[1] + SELECTION_PAD
 
     portrait = queries.decode_b64_to_surf(nation.get("portrait_data", "DEFAULT"), c.PORTRAIT_SIZE,
