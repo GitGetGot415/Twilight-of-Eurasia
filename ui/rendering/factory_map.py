@@ -18,6 +18,7 @@ EMPTY_STATE_COLOR = (0, 0, 0)
 MIN_FACTORY_COLOR = (22, 80, 18)
 MAX_FACTORY_COLOR = (82, 226, 62)
 FACTORY_COLOR_CAP = 12
+FACTORY_LABEL_MIN_ZOOM = 2.5
 BUILDING_STRIPE_COLOR = (235, 200, 40)
 FULL_STRIPE_COLOR = (45, 115, 245)
 STRIPE_PERIOD = 16
@@ -219,8 +220,11 @@ class FactoryMap:
         return self.hover_texture
 
     def draw_labels(self, map_screen, surface, viewport, hovered):
-        self.label_view = self.view_key(map_screen, viewport.left)
         self.label_hitboxes.clear()
+        if map_screen.camera.zoom < FACTORY_LABEL_MIN_ZOOM:
+            self.label_view = None
+            return
+        self.label_view = self.view_key(map_screen, viewport.left)
         clip = viewport.clip(surface.get_clip())
         if not clip:
             return
