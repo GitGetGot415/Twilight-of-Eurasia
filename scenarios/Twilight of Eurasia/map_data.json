@@ -26951,7 +26951,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Ia\u015fi"
+    "state": "Bac\u0103u"
   },
   "(118, 5, 0)": {
     "id": 1398,
@@ -26964,7 +26964,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Ia\u015fi"
+    "state": "Bac\u0103u"
   },
   "(119, 5, 0)": {
     "id": 1399,
@@ -32330,10 +32330,9 @@
     "owner": "Yugoslavia",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory"],
+    "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Zagreb",
-    "victory_points": 8
+    "state": "Ljubljana"
   },
   "(129, 6, 0)": {
     "id": 1665,
@@ -32495,8 +32494,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Ljubljana",
-    "victory_points": 3
+    "state": "Pula"
   },
   "(136, 6, 0)": {
     "id": 1672,
@@ -32509,7 +32507,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Zagreb"
+    "state": "Ljubljana",
+    "victory_points": 3
   },
   "(137, 6, 0)": {
     "id": 1673,
@@ -32639,7 +32638,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Zagreb"
+    "state": "Ljubljana"
   },
   "(143, 6, 0)": {
     "id": 1679,
@@ -33816,10 +33815,10 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory"],
     "cores": ["Yugoslavia"],
     "state": "Zagreb",
-    "victory_points": 0
+    "victory_points": 8
   },
   "(204, 6, 0)": {
     "id": 1740,
@@ -34409,7 +34408,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Ljubljana"
+    "state": "Pula",
+    "victory_points": 1
   },
   "(234, 6, 0)": {
     "id": 1770,
@@ -34882,7 +34882,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Constan\u0163a",
+    "state": "Bucharest",
     "victory_points": 0
   },
   "(3, 7, 0)": {
@@ -35726,7 +35726,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Constan\u0163a"
+    "state": "Bucharest"
   },
   "(38, 7, 0)": {
     "id": 1830,
@@ -37107,7 +37107,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Constan\u0163a"
+    "state": "Bucharest"
   },
   "(113, 7, 0)": {
     "id": 1905,
@@ -38358,7 +38358,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Belgrade"
+    "state": "Novi Sad"
   },
   "(177, 7, 0)": {
     "id": 1969,
@@ -39642,7 +39642,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Pristina"
+    "state": "Prizen"
   },
   "(242, 7, 0)": {
     "id": 2034,
@@ -40317,7 +40317,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Pristina"
+    "state": "Prizen"
   },
   "(9, 8, 0)": {
     "id": 2057,
@@ -41434,8 +41434,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Pristina",
-    "victory_points": 0
+    "state": "Prizen",
+    "victory_points": 5
   },
   "(63, 8, 0)": {
     "id": 2111,
@@ -41545,7 +41545,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Pristina"
+    "state": "Ni\u0161"
   },
   "(70, 8, 0)": {
     "id": 2118,
@@ -42139,7 +42139,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Pristina"
+    "state": "Prizen"
   },
   "(98, 8, 0)": {
     "id": 2146,
@@ -42775,7 +42775,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Pristina"
+    "state": "Ni\u0161"
   },
   "(125, 8, 0)": {
     "id": 2173,
@@ -43105,8 +43105,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Yugoslavia"],
-    "state": "Pristina",
-    "victory_points": 5
+    "state": "Ni\u0161"
   },
   "(142, 8, 0)": {
     "id": 2190,
