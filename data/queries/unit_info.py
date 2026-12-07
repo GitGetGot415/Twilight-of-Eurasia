@@ -258,13 +258,16 @@ def base_item_name_from_text(name):
 UNIT_GROUP_INFANTRY = "Infantry"
 
 
+UNIT_GROUP_ARMORED = "Armored"
+
+
 UNIT_GROUP_TANKS = "Tanks"
 
 
 UNIT_GROUP_NAVY = "Navy"
 
 
-UNIT_GROUPS = (UNIT_GROUP_INFANTRY, UNIT_GROUP_TANKS, UNIT_GROUP_NAVY)
+UNIT_GROUPS = (UNIT_GROUP_INFANTRY, UNIT_GROUP_ARMORED, UNIT_GROUP_TANKS, UNIT_GROUP_NAVY)
 
 
 def classify_unit_group(base_name, stats):

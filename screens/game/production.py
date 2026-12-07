@@ -42,7 +42,8 @@ EQUIPMENT_ART_BOX = (96, 44)
 EQUIPMENT_FILTERS = (
     ((equipment.RIFLES,), "Rifles", ("Assault Rifle.png", "assets/images")),
     ((equipment.TRUCKS,), "Trucks", ("Truck.png", "assets/classic")),
-    ((equipment.ARMORED_VEHICLES, equipment.TANKS), "Tanks", ("Land.png", "assets/images")),
+    ((equipment.ARMORED_VEHICLES,), "Armor", ("Armored.png", "assets/images")),
+    ((equipment.TANKS,), "Tanks", ("Land.png", "assets/images")),
     (("",), "Ships", ("Naval.png", "assets/images")),
 )
 

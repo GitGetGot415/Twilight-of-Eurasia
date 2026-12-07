@@ -60,7 +60,7 @@ UNIT_FAMILIES = {
         "naval_unit": False,
         "tech": "infantry_type",
         "settings_family": "Infantry Fighting Vehicle",
-        "production_group": "Infantry",
+        "production_group": "Armored",
     },
     "Armored Car": {
         "health": (3000, 200),
@@ -72,7 +72,7 @@ UNIT_FAMILIES = {
         "naval_unit": False,
         "tech": "armored_car",
         "settings_family": "Armored Car",
-        "production_group": "Tanks",
+        "production_group": "Armored",
     },
     "Light Tank": {
         "health": (5000, 200),
@@ -238,7 +238,7 @@ def catalog(library):
         slot = VEHICLE_SLOTS.get(family)
         if slot is None or family == IFV_FAMILY:
             requirements[RIFLES] = (rifle, RIFLES_PER_DIVISION)
-        if family == MOTORIZED_INFANTRY_FAMILY or meta.get("production_group") == TANKS:
+        if family in (MOTORIZED_INFANTRY_FAMILY, "Armored Car") or meta.get("production_group") == TANKS:
             requirements[TRUCKS] = (TRUCKS, TRUCKS_PER_DIVISION)
         if slot:
             model = f"{slot}|{name}"

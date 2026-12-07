@@ -122,6 +122,7 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         groups = queries.get_grouped_units(self.unit_library, by_family=False,
                                            unit_filter=lambda unit, _: unit in land, context=self.map_screen)
         sections = (("Infantry", groups[queries.UNIT_GROUP_INFANTRY]),
+                    ("Armored", groups[queries.UNIT_GROUP_ARMORED]),
                     ("Tanks", groups[queries.UNIT_GROUP_TANKS]), ("Ships", ships))
         rows = []
         for title, units in sections:
