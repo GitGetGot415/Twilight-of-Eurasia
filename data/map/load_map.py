@@ -216,8 +216,7 @@ def _load_factions(context, save_meta):
     world_state = world_for(context)
     # Runs before the pre-war maps below, which are built off the rosters.
     faction_records.restore(context, save_meta["factions"])
-    if (queries.get_scenario_flag("disable_factions", c.DEFAULT_DISABLE_FACTIONS, world_state.scenario_settings)
-            or queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world_state.scenario_settings)):
+    if queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world_state.scenario_settings):
         world_state.factions.clear()
         faction_records.reindex(context)
 

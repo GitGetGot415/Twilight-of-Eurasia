@@ -50,10 +50,6 @@ def _name(world, country):
     return queries.get_country_display_name(country, world.nation_data)
 
 
-def _factions_disabled(world):
-    return queries.get_scenario_flag("disable_factions", c.DEFAULT_DISABLE_FACTIONS, world.scenario_settings)
-
-
 def _family(nation_data, country, other):
     """Whether one of the two is the other's master."""
     return (nation_data.get(country, {}).get("master") == other
@@ -155,28 +151,8 @@ def declare_war(context, country, target):
 
 # --- Factions ---
 
-def _check_create_faction(world, country, _target):
-    nation_data = world.nation_data
-    if _factions_disabled(world):
-        return "factions are disabled"
-    if not queries.can_choose_own_faction(country, nation_data):
-        return "a puppet follows its master's faction"
-    if queries.get_country_faction(country, nation_data):
-        return "the country is already in a faction"
-    return ""
-
-
-def _create_faction(context, country, _target):
-    world = world_for(context)
-    faction_actions.finalize_create_faction(world.map_data, world.nation_data, country)
-    faction = queries.get_country_faction(country, world.nation_data)
-    return f"Founded {faction}."
-
-
 def _check_invite(world, country, target):
     nation_data = world.nation_data
-    if _factions_disabled(world):
-        return "factions are disabled"
     if not queries.is_faction_leader(country, nation_data):
         return "only a faction leader may invite"
     if queries.get_country_faction(target, nation_data):
@@ -202,8 +178,6 @@ def _join(context, leader, joiner):
 
 def _check_join_request(world, country, target):
     nation_data = world.nation_data
-    if _factions_disabled(world):
-        return "factions are disabled"
     faction = queries.get_country_faction(target, nation_data)
     if not faction:
         return "the country is not in a faction"
@@ -398,7 +372,6 @@ ACTIONS = {
     "JUSTIFY_WARGOAL": Action("Justify War Goal", _check_justify, _justify),
     "CANCEL_JUSTIFICATION": Action("Cancel War Goal", _check_cancel_justification, _cancel_justification),
     "WAR_DECLARATION": Action("Declare War", _check_war, declare_war),
-    "CREATE_FACTION": Action("Create Faction", _check_create_faction, _create_faction),
     "FACTION_INVITE": Action("Invite to Faction", _check_invite, lambda context, country, target: _join(context, country, target), asks="target"),
     "JOIN_FACTION_REQ": Action("Ask to Join Faction", _check_join_request, lambda context, country, target: _join(context, target, country), asks="leader"),
     "LEAVE_FACTION": Action("Leave Faction", _check_leave, _leave),

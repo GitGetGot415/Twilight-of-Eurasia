@@ -3,7 +3,6 @@ import pygame
 import data.constants as c
 from data import queries
 from map_logic import focus_trees
-from map_logic.diplomacy import actions
 from screens.game.country_summary import CountrySummary
 from ui.bars import ui_bars
 from ui.navigation.screen import DockedPanelScreen
@@ -72,21 +71,13 @@ class PoliticsScreen(DockedPanelScreen):
 
     def add_diplomacy_buttons(self, y):
         world = self.map_screen.world
-        country = self.country_id
-        faction = queries.get_country_faction(country, world.nation_data)
+        faction = queries.get_country_faction(self.country_id, world.nation_data)
         width = (self.panel_rect.width - 3 * self.PAD) // 2
         size = (width, self.ACTION_HEIGHT)
-        enabled = not queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world.scenario_settings)
-        if faction:
-            label = "Manage Faction"
-            action = lambda: self.go_to("FACTION")
-        else:
-            label = "Create Faction"
-            action = lambda: self.diplomacy_action(country, "CREATE_FACTION")
-            enabled = enabled and not actions.check(self.map_screen, country, country, "CREATE_FACTION")
-        faction_button = Button(self.PAD, y, size, "blue", label, action,
+        battle_royale = queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world.scenario_settings)
+        faction_button = Button(self.PAD, y, size, "blue", "Manage Faction", lambda: self.go_to("FACTION"),
                                 image=ui_elements.UI_ICONS.get("faction"), font_preset="small")
-        faction_button.disabled = not enabled
+        faction_button.disabled = not faction or battle_royale
         subjects_button = Button(self.PAD * 2 + width, y, size, "blue", "Manage Subjects",
                                   lambda: self.go_to("PUPPETS"), image=ui_elements.UI_ICONS.get("puppet"),
                                   font_preset="small", sound_kind="puppets")

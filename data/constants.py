@@ -96,9 +96,6 @@ DEFAULT_FORCE_TIME_APPROPRIATE_RESEARCH = get_starting_value("scenario_settings.
 DEFAULT_BATTLE_ROYALE = get_starting_value("scenario_settings.json", "battle_royale")
 DEFAULT_BOUNCE_TIEBREAKER = get_starting_value("scenario_settings.json", "bounce_tiebreaker")
 
-# --- FACTIONS ---
-DEFAULT_DISABLE_FACTIONS = get_starting_value("scenario_settings.json", "disable_factions")
-
 # ==========================================
 # AUDIO DEFAULTS
 # ==========================================

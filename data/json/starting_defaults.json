@@ -10,7 +10,6 @@
         "fog_of_war_strength": "normal",
         "use_default_units": true,
         "use_default_buildings": true,
-        "disable_factions": false,
         "battle_royale": false,
         "bounce_tiebreaker": false,
         "truce_days": 180,

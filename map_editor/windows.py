@@ -1135,7 +1135,6 @@ RULE_SETTINGS = (
     ("use_scripted_events", "Scripted events and global rules", bool),
     ("ai_disabled", "AI disabled", bool),
     ("force_time_appropriate_research", "Research set by the start year", bool),
-    ("disable_factions", "No factions", bool),
     ("battle_royale", "Battle royale (everyone at war)", bool),
     ("bounce_tiebreaker", "Tied captures bounce back", bool),
     ("truce_days", f"Truce days after peace ({c.MIN_TRUCE_DAYS}-{c.MAX_TRUCE_DAYS})", int),

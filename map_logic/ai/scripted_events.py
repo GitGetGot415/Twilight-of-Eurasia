@@ -297,8 +297,14 @@ def _request(action, *, help_text=""):
 
 
 def _own_action(action):
-    """An action with no target country, such as founding a faction."""
+    """A diplomatic action that applies to its own country."""
     return Action(lambda run, nation, _data, _act: _send_request(run, nation, nation, action), "none")
+
+
+def _create_faction(run, nation, _data, _act):
+    reason = scenario_options.create_faction(run.context, nation)
+    if reason:
+        print(f"[SCRIPTED EVENT] Skipping faction creation for {nation}: {reason}")
 
 
 def _response(action, verdict, *, help_text=""):
@@ -319,8 +325,8 @@ ACTIONS = {
     'Justify War Goal': _request("JUSTIFY_WARGOAL", help_text='Justify War Goal / Declare War: Starts justifying a war goal against the target, or declares war on it (an event needs no war goal)'),
     'Declare War': _request("WAR_DECLARATION"),
     'Offer White Peace': _request("WHITE_PEACE", help_text='Offer White Peace: Offers the target peace with the pre-war borders'),
-    'Join Faction': _request("JOIN_FACTION_REQ", help_text='Join Faction / Create Faction / Invite to Faction / Leave Faction: Modifies faction alignments'),
-    'Create Faction': _own_action("CREATE_FACTION"),
+    'Join Faction': _request("JOIN_FACTION_REQ", help_text='Join Faction / Invite to Faction / Leave Faction: Modifies faction alignments'),
+    'Create Faction': Action(_create_faction, "none", help_text="Create Faction: Founds a faction for the event's country."),
     'Invite to Faction': _request("FACTION_INVITE"),
     'Leave Faction': _own_action("LEAVE_FACTION"),
     'Accept Proposal': _response(None, ACCEPT, help_text='Accept / Reject Proposal: While the conditions hold, answers every request from the target(s); Accept / Reject Military Access answers only that request'),

@@ -230,7 +230,27 @@ def _send_diplomacy(context, actor, request, country, message):
     world = context.world
     if country == actor or country not in queries.get_politically_active_nations(world.map_data, world.nation_data):
         return "Choose another active country."
+    if request == "CREATE_FACTION":
+        return create_faction(context, actor)
     return _perform(context, actor, country, request)
+
+
+def create_faction(context, country):
+    """Found a faction as an authored scenario effect."""
+    from map_logic.diplomacy import faction_actions
+
+    world = context.world
+    nations = world.nation_data
+    if country not in nations:
+        return "That country no longer exists."
+    if not queries.can_choose_own_faction(country, nations):
+        return "A puppet follows its master's faction."
+    if queries.get_country_faction(country, nations):
+        return "The country is already in a faction."
+
+    faction_actions.finalize_create_faction(world.map_data, nations, country)
+    world.diplomacy_revision += 1
+    return ""
 
 
 def _disband_faction(context, actor, require_leader=True):

@@ -103,7 +103,6 @@ FOREIGN_ROWS = (
     ("btn_revoke_access", "red", ("REVOKE_MILITARY_ACCESS",), None),
     ("btn_guarantee", "blue", ("REVOKE_GUARANTEE", "GUARANTEE"), "GUARANTEE"),
     ("btn_faction", "green", ("KICK_FACTION_MEMBER", "FACTION_INVITE", "JOIN_FACTION_REQ"), None),
-    ("btn_fac_create", "blue", ("CREATE_FACTION",), None),
 )
 # The diplomacy buttons are only 30px high, so their response prediction uses
 # a compact image at the right edge and the smaller shared button font.
