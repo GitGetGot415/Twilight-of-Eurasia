@@ -5307,5 +5307,11 @@
       "pre_war_borders": {}
     }
   },
-  "default_focus_tree": {}
+  "default_focus_tree": {
+    "50309f685ca34c1d9380a351548802d8": {
+      "name": "New focus",
+      "days": 30,
+      "position": [0, 0]
+    }
+  }
 }
