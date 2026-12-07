@@ -125,6 +125,7 @@ def _menu_checkerboard_overlay(tile, opacity):
 class Menu(Screen):
     def __init__(self):
         super().__init__()
+        self.prepared_scenario = None
         width, height = MENU_BUTTON_SIZE
         top = (c.SCREEN_HEIGHT - len(MENU_STATES) * height - (len(MENU_STATES) - 1) * MENU_BUTTON_GAP) // 2
         self.elements = []
@@ -144,7 +145,11 @@ class Menu(Screen):
     def start_scenario(self, path):
         """Open the scenario, with country recommendations when it has any."""
         try:
-            nation_data, entries = load_map.read_scenario_country_selection(path)
+            prepared = self.prepared_scenario
+            if prepared is not None and prepared.matches(path):
+                nation_data, entries = prepared.world.nation_data, prepared.country_entries
+            else:
+                nation_data, entries = load_map.read_scenario_country_selection(path)
         except (OSError, ValueError) as error:
             dialogs.show_error("New Game", str(error))
             return
@@ -160,6 +165,8 @@ class Menu(Screen):
         return True
 
     def prepare_map_steps(self, app):
+        if map_launch.prepared_scenario_for(app, self.scenario_to_open) is not None:
+            return None
         return map_launch.open_new_map_steps(app, load_path=self.scenario_to_open, is_scenario=True)
 
     def confirm_exit(self):

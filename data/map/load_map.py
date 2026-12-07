@@ -134,10 +134,8 @@ def _load_map_images(context, load_path, load_presentation):
         world_state.map_w, world_state.map_h = context.id_map.get_size()
         context.min_zoom = (c.SCREEN_HEIGHT - 120) / world_state.map_h
 
-        # The terrain, political, and cores layers are drawn from map data after loading.
-        context.terrain_map = context.id_map.copy()
-        context.political_map = context.id_map.copy()
-        context.cores_map = context.id_map.copy()
+        # These layers are replaced by rendered surfaces before they are shown.
+        context.terrain_map = context.political_map = context.cores_map = context.id_map
 
     else:
         with open(os.path.join(load_path, "id_map.png"), "rb") as stream:

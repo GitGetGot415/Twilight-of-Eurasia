@@ -257,7 +257,7 @@ class Controller:
         self.active_state = self.states["MENU"]
 
     def release_map(self):
-        """Free the previous map before another map loads.
+        """Free the active campaign when leaving it or replacing it.
 
         A map's surfaces take hundreds of megabytes. The map's reference cycles
         keep that memory until the cyclic garbage collector runs, and screens
@@ -301,6 +301,9 @@ class Controller:
             next_state.on_enter(self, previous_state)
         previous_state.done = False
         self.active_state = next_state
+        if next_state_name == "MENU":
+            del previous_state
+            self.release_map()
 
     def load_music_data(self):
         # Scan the hard drive to find whatever is actually there!
@@ -601,11 +604,23 @@ async def _run_game():
     # at some cost to how fast the day finishes.
     sys.setswitchinterval(0.0005)
     _import_project_modules()
+    from screens.game import map_launch
+
     game = Controller()
+    requested_scenario = None
     if sys.argv[1:2] == ["--play"]:
         if len(sys.argv) != 3:
             raise SystemExit("Usage: python main.py --play SCENARIO_FOLDER")
-        game.states["MENU"].start_scenario(sys.argv[2])
+        requested_scenario = sys.argv[2]
+
+    def open_menu(prepared):
+        menu = game.states["MENU"]
+        menu.prepared_scenario = prepared
+        gc.collect()
+        if requested_scenario is not None:
+            menu.start_scenario(requested_scenario)
+
+    screen_runner.run_loading(map_launch.prepare_scenario_steps(c.SCENARIO_PATH), on_done=open_menu)
     await game.run()
 
 

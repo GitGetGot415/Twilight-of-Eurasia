@@ -1,5 +1,6 @@
 # Standard Library & Third Party
 
+from copy import deepcopy
 from datetime import datetime
 from types import MappingProxyType
 
@@ -121,8 +122,8 @@ class Map(StateAccess, Screen):
             self.econ_cache = queries.get_economy_projections(self.session.player_country, self.world.map_data, self.world.nation_data, context=self)
             self._resource_hud_economy_key = key
 
-    def __init__(self, load_path, is_scenario=False):
-        for _ in self._initialize_steps(load_path, is_scenario):
+    def __init__(self, load_path, is_scenario=False, *, prepared=None):
+        for _ in self._initialize_steps(load_path, is_scenario, prepared=prepared):
             pass
 
     @classmethod
@@ -143,7 +144,7 @@ class Map(StateAccess, Screen):
         yield from self._initialize_steps(**settings)
         return self
 
-    def _initialize_steps(self, load_path, is_scenario=False):
+    def _initialize_steps(self, load_path, is_scenario=False, *, prepared=None):
         yield "Preparing Map..."
         super().__init__()
         self.presentation_enabled = True
@@ -152,16 +153,24 @@ class Map(StateAccess, Screen):
         self._init_view_mode(load_path, is_scenario)
 
         # --- 2. Data Loading ---
-        yield from load_map.load_map_asset_steps(self, load_path)
+        if prepared is None:
+            yield from load_map.load_map_asset_steps(self, load_path)
+        else:
+            self.world = deepcopy(prepared.world)
+            self.session.player_country = prepared.player_country
+            self.id_map = prepared.id_map
+            self.nation_colors = prepared.nation_colors.copy()
+            _, inputs, surface = prepared.political_layer
+            self.political_map = surface.copy()
+            self._map_surface_cache["political_map"] = (self.id_map, inputs, self.political_map)
+            # These layers are rebuilt before use.
+            self.terrain_map = self.cores_map = self.id_map
 
         yield "Preparing Map Controls..."
         self._init_ui_layout()
         self._init_selection_state()
 
-        self.relations_map = self.id_map.copy()
-        self.factions_map = self.id_map.copy()
-        self.states_map = self.id_map.copy()
-        self.faction_territories_map = self.id_map.copy()
+        self.relations_map = self.factions_map = self.states_map = self.faction_territories_map = self.id_map
 
         # --- 4. REFRESH MAPS ---
         # Only the layers on screen; the others are drawn the first time they
@@ -170,22 +179,33 @@ class Map(StateAccess, Screen):
         self.stale_map_layers.update(set(self.ALL_MAP_LAYERS) - set(layers))
         for layer in layers:
             yield f"Rendering {layer.replace('_', ' ').title()} Map..."
-            self.refresh_map_layers(layer)
+            if prepared is None or layer != "political":
+                self.refresh_map_layers(layer)
 
         yield "Preparing Game Controls..."
-        self.playable_interesting_countries = queries.playable_interesting_countries(
-            self.world.scenario_metadata.get("interesting_countries", []),
-            self.world.map_data, self.world.nation_data) if self.session.selection_mode else []
+        if prepared is not None:
+            self.playable_interesting_countries = deepcopy(prepared.country_entries)
+        elif self.session.selection_mode:
+            self.playable_interesting_countries = queries.playable_interesting_countries(
+                self.world.scenario_metadata.get("interesting_countries", []),
+                self.world.map_data, self.world.nation_data)
+        else:
+            self.playable_interesting_countries = []
         map_buttons.render_buttons(self)
 
         # A loaded save may have been written immediately before a faction join
         # or war was resolved. Reconcile once on load so its UI never advertises
         # a guarantee or military-access grant that is no longer valid.
-        guarantees.reconcile(self.world.nation_data)
-        war_actions.reconcile_military_access(self.world.nation_data)
+        if prepared is None:
+            guarantees.reconcile(self.world.nation_data)
+            war_actions.reconcile_military_access(self.world.nation_data)
 
         yield "Preparing Country Labels..."
-        self.update_country_centers()
+        if prepared is None:
+            self.update_country_centers()
+        else:
+            self.country_text_blobs = deepcopy(prepared.country_text_blobs)
+            self.core_text_blobs = deepcopy(prepared.core_text_blobs)
 
         # Build unit membership after loading, before any planning-frame draw.
         overlay_renderer._unit_render_index(self)

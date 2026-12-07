@@ -176,7 +176,7 @@ class Country_Select_Screen(Screen):
             player_setup.cancel_selection(map_screen, sound_kind=None)
 
     def prepare_map_steps(self, app):
-        if self.back_state == "MAP":
+        if self.back_state == "MAP" or map_launch.prepared_scenario_for(app, self.scenario_path) is not None:
             return None
         steps = map_launch.open_new_map_steps(app, load_path=self.scenario_path, is_scenario=True)
 
