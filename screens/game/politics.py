@@ -8,7 +8,7 @@ from ui.bars import ui_bars
 from ui.navigation.screen import DockedPanelScreen
 from ui.rendering.font_manager import fonts
 from ui.widgets import ui_elements
-from ui.widgets.text_utils import fit_text
+from ui.widgets.text_utils import fit_text, render_wrapped_lines
 from ui.widgets.ui_elements import Button
 
 
@@ -45,14 +45,17 @@ class PoliticsScreen(DockedPanelScreen):
         self.portrait = pygame.transform.scale(portrait, self.portrait_rect.size)
         x = self.portrait_rect.right + self.PAD
         width = self.panel_rect.right - self.PAD - x
-        identity = (
-            (queries.get_country_display_name(self.country_id, self.map_screen.world.nation_data), "heading2", c.UI_TEXT_BRIGHT),
-            (nation.get("leader_name", ""), "normal", c.UI_TEXT_LIGHT),
-            (nation.get("leader_title", "").strip(), "small", c.UI_TEXT_MUTED),
-        )
-        self.identity = [(fonts.get(preset).render(fit_text(label, fonts.get(preset), width), True, color),
-                          (x, self.CONTENT_TOP + offset))
-                         for (label, preset, color), offset in zip(identity, (0, 28, 47)) if label]
+        country_name = queries.get_country_display_name(self.country_id, self.map_screen.world.nation_data)
+        name_block = render_wrapped_lines(country_name, fonts.get("heading2"), width, c.UI_TEXT_BRIGHT)
+        self.identity = [(name_block, (x, self.CONTENT_TOP))]
+        leader_y = self.CONTENT_TOP + max(28, name_block.get_height() + 4)
+        for text, preset, color, dy in (
+                (nation.get("leader_name", ""), "normal", c.UI_TEXT_LIGHT, 0),
+                (nation.get("leader_title", "").strip(), "small", c.UI_TEXT_MUTED, 19)):
+            if text:
+                font = fonts.get(preset)
+                self.identity.append((font.render(fit_text(text, font, width), True, color),
+                                      (x, leader_y + dy)))
 
         focus = self.focus_button(x, width)
         self.elements.append(focus)
