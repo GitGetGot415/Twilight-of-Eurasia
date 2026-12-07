@@ -26614,8 +26614,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ukraine", "Soviet Union"],
-    "state": "Zaporizhzhya",
-    "victory_points": 2
+    "state": "Dnipro"
   },
   "(99, 5, 0)": {
     "id": 1379,
@@ -27609,7 +27608,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ukraine", "Soviet Union"],
-    "state": "Zaporizhzhya"
+    "state": "Zaporizhzhya",
+    "victory_points": 2
   },
   "(153, 5, 0)": {
     "id": 1433,
@@ -28358,7 +28358,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Rostov-on-Don"
+    "state": "Rostov-on-Don",
+    "victory_points": 2
   },
   "(191, 5, 0)": {
     "id": 1471,
@@ -28371,8 +28372,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
-    "state": "Rostov-on-Don",
-    "victory_points": 2
+    "state": "Rostov-on-Don"
   },
   "(192, 5, 0)": {
     "id": 1472,
@@ -115362,8 +115362,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Malawi"],
-    "state": "Mzuzu",
-    "victory_points": 1
+    "state": "Lilongwe"
   },
   "(247, 21, 0)": {
     "id": 5623,
@@ -116272,7 +116271,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Peru"],
-    "state": "Huancayo"
+    "state": "Ica"
   },
   "(36, 22, 0)": {
     "id": 5668,
@@ -116473,7 +116472,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Malawi"],
-    "state": "Mzuzu"
+    "state": "Lilongwe"
   },
   "(47, 22, 0)": {
     "id": 5679,
@@ -118209,7 +118208,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Zambia"],
-    "state": "Livingstone"
+    "state": "Lusaka"
   },
   "(136, 22, 0)": {
     "id": 5768,
@@ -118532,8 +118531,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Zambia"],
-    "state": "Livingstone",
-    "victory_points": 1
+    "state": "Lusaka"
   },
   "(155, 22, 0)": {
     "id": 5787,
@@ -118603,7 +118601,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Zambia"],
-    "state": "Livingstone"
+    "state": "Lusaka"
   },
   "(159, 22, 0)": {
     "id": 5791,
@@ -120151,7 +120149,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Botswana"],
-    "state": "Gaborone"
+    "state": "Maun"
   },
   "(240, 22, 0)": {
     "id": 5872,
@@ -121213,7 +121211,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Botswana"],
-    "state": "Gaborone"
+    "state": "Maun"
   },
   "(33, 23, 0)": {
     "id": 5921,
@@ -121548,7 +121546,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Botswana"],
-    "state": "Gaborone"
+    "state": "Maun"
   },
   "(49, 23, 0)": {
     "id": 5937,
@@ -124071,7 +124069,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "La Rioja"
+    "state": "San Juan"
   },
   "(195, 23, 0)": {
     "id": 6083,
@@ -124613,7 +124611,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "La Rioja"
+    "state": "San Juan"
   },
   "(219, 23, 0)": {
     "id": 6107,
@@ -124702,7 +124700,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "San Juan (Argentina)"
+    "state": "San Juan"
   },
   "(223, 23, 0)": {
     "id": 6111,
@@ -125031,8 +125029,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "La Rioja",
-    "victory_points": 1
+    "state": "San Juan"
   },
   "(240, 23, 0)": {
     "id": 6128,
@@ -125591,7 +125588,7 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Argentina"],
-    "state": "San Juan (Argentina)",
+    "state": "San Juan",
     "victory_points": 2
   },
   "(13, 24, 0)": {
@@ -125828,7 +125825,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "San Juan (Argentina)"
+    "state": "San Juan"
   },
   "(23, 24, 0)": {
     "id": 6167,
@@ -126466,8 +126463,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "San Luis",
-    "victory_points": 1
+    "state": "Mendoza"
   },
   "(58, 24, 0)": {
     "id": 6202,
@@ -127203,7 +127199,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "San Luis"
+    "state": "Mendoza"
   },
   "(94, 24, 0)": {
     "id": 6238,
@@ -127216,8 +127212,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Chile"],
-    "state": "Rancagua",
-    "victory_points": 1
+    "state": "Santiago (Chile)"
   },
   "(95, 24, 0)": {
     "id": 6239,
@@ -127460,7 +127455,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Chile"],
-    "state": "Rancagua"
+    "state": "Concepci\u00f3n"
   },
   "(108, 24, 0)": {
     "id": 6252,
@@ -127513,7 +127508,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Chile"],
-    "state": "Rancagua"
+    "state": "Concepci\u00f3n"
   },
   "(112, 24, 0)": {
     "id": 6256,
@@ -127649,7 +127644,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Argentina"],
-    "state": "Mendoza"
+    "state": "Zapala"
   },
   "(117, 24, 0)": {
     "id": 6261,
@@ -127741,7 +127736,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Chile"],
-    "state": "Rancagua"
+    "state": "Concepci\u00f3n"
   },
   "(124, 24, 0)": {
     "id": 6268,
@@ -128181,7 +128176,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Chile"],
-    "state": "Concepci\u00f3n"
+    "state": "Temuco"
   },
   "(147, 24, 0)": {
     "id": 6291,
@@ -128877,8 +128872,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Chile"],
-    "state": "Valdivia",
-    "victory_points": 1
+    "state": "Temuco"
   },
   "(185, 24, 0)": {
     "id": 6329,
@@ -128917,7 +128911,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Chile"],
-    "state": "Valdivia"
+    "state": "Temuco"
   },
   "(188, 24, 0)": {
     "id": 6332,
@@ -128956,7 +128950,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Chile"],
-    "state": "Valdivia"
+    "state": "Temuco"
   },
   "(191, 24, 0)": {
     "id": 6335,
