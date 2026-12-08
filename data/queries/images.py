@@ -31,7 +31,7 @@ def _load_and_scale_local_image(file_path, size):
     if os.path.exists(file_path):
         try:
             img = pygame.image.load(file_path)
-            # Day processing can copy flag data without a display, including on multiplayer servers.
+            # Day processing can copy flag data without a display.
             if pygame.display.get_surface() is not None:
                 img = img.convert_alpha()
             return pygame.transform.scale(img, size)

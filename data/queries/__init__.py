@@ -6,24 +6,19 @@ A new public name needs no entry here. Do not use a public name in two submodule
 Add a private name below only when a caller outside its submodule reads it through this package.
 The submodules are layered. A module imports only from modules earlier in this list:
 
-    content         Cached game content and settings: JSON cache, libraries, scenario flags, settings, keybinds, music choices, and historical leader timelines.
-    geometry        Province geometry and map/screen coordinate helpers.
-    states          Which provinces make up a state, and each state's city.
+    content         Cached game content and settings: JSON cache, libraries, scenario rules, and time-appropriate research.
+    geometry        Province geometry, map/screen coordinate helpers, and which provinces make up a state, and each state's city.
     diplomacy       Diplomatic status: wars, military access and truces.
     factions        Faction and alliance membership, leadership, friendly-nation lookups, and pre-war snapshots.
-    countries       Which countries exist, who plays them, and what a viewer can see of them.
+    countries       Which countries exist, who plays them, what a viewer can see of them, their display colors, and per-country summaries.
     unit_info       What a unit type is: names, groups, research requirements, and tiers.
     combat_state    Where combat is taking place and which units a nation can see.
-    movement_access Whether a unit class may enter a tile, before path-finding.
     units           Unit instances: stats refresh, owner changes, health loss, movement speed, and view filters.
     tech            Technology and research queries, unit unlock lookups, and research-edit previews.
-    economy         Manpower and cores.
-    industry        Factories, construction, production lines, the equipment stockpile, and deployments.
-    movement        Unit move steps and path-finding.
-    strength        Military and economic strength, attacker ranking, and combat predictions.
-    armies          Army groups, army symbols, defense-area orders, and unit creation.
+    industry        Manpower, cores, factories, construction, production lines, the equipment stockpile, and deployments.
+    movement        Whether a unit class may enter a tile, unit move steps, and path-finding.
+    armies          Army groups, army symbols, defense-area orders, unit creation, strength, and combat predictions.
     relations       Relation scores, temporary modifiers, reachability, and the AI checks for war and peace.
-    nation_summary  Per-country summaries and shared-economy views.
     saves           Save-dictionary builders and country-record compaction.
     images          Flag and portrait image encoding, decoding, and caching.
     files           ZIP extraction, import folder names, music album folders, and country appearance helpers.
@@ -37,22 +32,17 @@ initialization. NumPy stays local to pixel-geometry helpers, which backend state
 
 from data.queries.content import *
 from data.queries.geometry import *
-from data.queries.states import *
 from data.queries.diplomacy import *
 from data.queries.factions import *
 from data.queries.countries import *
 from data.queries.unit_info import *
 from data.queries.combat_state import *
-from data.queries.movement_access import *
 from data.queries.units import *
 from data.queries.tech import *
-from data.queries.economy import *
 from data.queries.industry import *
 from data.queries.movement import *
-from data.queries.strength import *
 from data.queries.armies import *
 from data.queries.relations import *
-from data.queries.nation_summary import *
 from data.queries.saves import *
 from data.queries.images import *
 from data.queries.files import *

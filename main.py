@@ -55,11 +55,11 @@ def _import_project_modules():
     global dispatch_global_keys, synthesize_keybind_mouse_events, keyboard_input_is_captured, fonts, ui_elements, ui_bars, c, queries
     global LiveMapScreen
     global music_playback, sound_effects
-    global Load_Game, Map, Menu, Settings, Credits, Music_Player, Keybinds, Mouse_Settings
-    global Orders_Screen, settings_io, symbol_loader, modal_stack, screen_runner
-    global Research_Screen, FocusTreeScreen, PoliticsScreen, Economy_Screen, Production_Screen, DeploymentScreen, DecisionsScreen
-    global Country_Select_Screen
-    global Faction_Screen, Faction_Territories_Screen, Puppets_Screen
+    global LoadGame, Map, Menu, Settings, Credits, MusicPlayer, Keybinds, MouseSettings
+    global OrdersScreen, settings_io, symbol_loader, modal_stack, screen_runner
+    global ResearchScreen, FocusTreeScreen, PoliticsScreen, EconomyScreen, ProductionScreen, DeploymentScreen, DecisionsScreen
+    global CountrySelectScreen
+    global FactionScreen, FactionTerritoriesScreen, PuppetsScreen
 
     # A frozen build keeps its assets next to the executable.
     if getattr(sys, 'frozen', False):
@@ -81,28 +81,28 @@ def _import_project_modules():
     from ui.bars import ui_bars
     import data.constants as c
     from data import queries
-    from screens.menus.load_game import Load_Game
+    from screens.menus.load_game import LoadGame
     from screens.game.map import Map
     from screens.menus.menu import Menu
     from screens.menus.settings import Settings
     from screens.menus.credits import Credits
-    from screens.menus.music_player import Music_Player
+    from screens.menus.music_player import MusicPlayer
     from screens.menus.keybinds import Keybinds
-    from screens.menus.mouse_settings import Mouse_Settings
-    from screens.game.orders import Orders_Screen
-    from data.io import settings_io
+    from screens.menus.mouse_settings import MouseSettings
+    from screens.game.orders import OrdersScreen
+    from data import settings_io
     from ui.rendering import symbol_loader
     from ui.navigation import modal_stack, screen_runner
-    from screens.game.research import Research_Screen
+    from screens.game.research import ResearchScreen
     from screens.game.focus_tree import FocusTreeScreen
     from screens.game.politics import PoliticsScreen
-    from screens.game.economy import Economy_Screen
+    from screens.game.economy import EconomyScreen
     from screens.game.decisions import DecisionsScreen
-    from screens.setup.country_select import Country_Select_Screen
-    from screens.game.production import Production_Screen
+    from screens.setup.country_select import CountrySelectScreen
+    from screens.game.production import ProductionScreen
     from screens.game.deployment import DeploymentScreen
-    from screens.game.faction import Faction_Screen, Faction_Territories_Screen
-    from screens.game.puppets_screen import Puppets_Screen
+    from screens.game.faction import FactionScreen, FactionTerritoriesScreen
+    from screens.game.puppets import PuppetsScreen
 
     pygame.display.set_caption(c.GAME_TITLE)
 
@@ -215,12 +215,9 @@ class Controller:
         sound_effects.global_sfx_pitch = self.sfx_pitch
 
         self.all_albums = {}
-        self.active_albums = []
         self.playlist = []
-        self.shuffle_disabled_tracks = set()
         self.now_playing = "None"
         self._failed_music_tracks = set()
-        self.starting_song = None
         # Each album's volumes.json sets these per track, in the same format as assets/sounds/volumes.json.
         self.track_start_times = {}
         self.track_volumes = {}
@@ -232,25 +229,25 @@ class Controller:
 
         self.states = {
             "MENU": Menu(),
-            "LOAD_GAME": Load_Game(),
+            "LOAD_GAME": LoadGame(),
             "SETTINGS": Settings(self),
             "KEYBINDS": Keybinds(self),
-            "MOUSE_SETTINGS": Mouse_Settings(self),
+            "MOUSE_SETTINGS": MouseSettings(self),
             "CREDITS": Credits(),
-            "MUSIC_PLAYER": Music_Player(self),
+            "MUSIC_PLAYER": MusicPlayer(self),
             "MAP": None,
-            "PRODUCTION": Production_Screen(),
+            "PRODUCTION": ProductionScreen(),
             "DEPLOYMENT": DeploymentScreen(),
-            "ORDERS": Orders_Screen(),
-            "RESEARCH": Research_Screen(),
+            "ORDERS": OrdersScreen(),
+            "RESEARCH": ResearchScreen(),
             "FOCUS_TREE": FocusTreeScreen(),
             "POLITICS": PoliticsScreen(),
             "DECISIONS": DecisionsScreen(),
-            "ECONOMY": Economy_Screen(),
-            "COUNTRY_SELECT": Country_Select_Screen(),
-            "FACTION": Faction_Screen(),
-            "PUPPETS": Puppets_Screen(),
-            "FACTION_TERRITORIES": Faction_Territories_Screen(),
+            "ECONOMY": EconomyScreen(),
+            "COUNTRY_SELECT": CountrySelectScreen(),
+            "FACTION": FactionScreen(),
+            "PUPPETS": PuppetsScreen(),
+            "FACTION_TERRITORIES": FactionTerritoriesScreen(),
         }
         self.active_state = self.states["MENU"]
 
@@ -343,39 +340,21 @@ class Controller:
         self.all_albums = synced_albums
         self.album_cover_paths = album_cover_paths
 
-        # Load the user's active playlist toggles.
-        # Returns {} by default if empty, so ensure it's a list
-        loaded_albums = queries.get_active_albums()
-        self.active_albums = loaded_albums if isinstance(loaded_albums, list) else []
-
         # Clean up any active albums that were deleted from the disk
         self.active_albums = [a for a in self.active_albums if a in self.all_albums]
         self.build_playlist()
 
-        # Exclusions are independent of album membership. Keep entries for a
-        # temporarily absent custom track so it stays excluded if the player
-        # puts that album back later. They only affect automatic random play;
-        # manual selection remains available for every playlist track.
-        self.shuffle_disabled_tracks = {
-            track.replace("\\", "/")
-            for track in queries.get_shuffle_disabled_tracks()
-            if isinstance(track, str) and track
-        }
+        # Shuffle exclusions (settings: shuffle_disabled_tracks) are independent
+        # of album membership. Keep entries for a temporarily absent custom track
+        # so it stays excluded if the player puts that album back later. They
+        # only affect automatic random play; manual selection remains available
+        # for every playlist track.
 
-        # Load the pinned boot-up track, if any, and drop it if its file has
-        # since been deleted or renamed. Independent of active_albums, since
-        # it's meant to play at boot regardless of which albums are toggled on.
-        starting_song = queries.get_starting_song()
-        self.starting_song = (starting_song if any(starting_song in tracks for tracks in self.all_albums.values())
-                              else None)
-
-    def save_active_albums(self):
-        queries.save_cached_json("active_albums", self.active_albums)
-
-    def save_shuffle_disabled_tracks(self):
-        queries.save_cached_json(
-            "shuffle_disabled_tracks", sorted(self.shuffle_disabled_tracks)
-        )
+        # Drop the pinned boot-up track if its file has since been deleted or
+        # renamed. Independent of active_albums, since it's meant to play at
+        # boot regardless of which albums are toggled on.
+        if not any(self.starting_song in tracks for tracks in self.all_albums.values()):
+            self.starting_song = ""
 
     def is_shuffle_disabled(self, track_path):
         return track_path.replace("\\", "/") in self.shuffle_disabled_tracks
@@ -386,11 +365,9 @@ class Controller:
         if track_path in self.shuffle_disabled_tracks:
             self.shuffle_disabled_tracks.remove(track_path)
         else:
-            self.shuffle_disabled_tracks.add(track_path)
-        self.save_shuffle_disabled_tracks()
-
-    def save_starting_song(self):
-        queries.save_cached_json("starting_song", {"track": self.starting_song})
+            self.shuffle_disabled_tracks.append(track_path)
+        self.shuffle_disabled_tracks.sort()
+        settings_io.save_settings(self)
 
     def play_startup_song(self):
         """Plays the pinned starting song if one is set, else falls back to random."""

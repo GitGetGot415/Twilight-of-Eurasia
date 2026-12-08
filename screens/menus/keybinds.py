@@ -2,7 +2,7 @@ import pygame
 from ui.navigation.screen import Screen
 from ui.widgets.ui_elements import Button, make_back_button
 import data.constants as c
-from data.io.settings_io import default_keybinds, save_settings
+from data.settings_io import default_keybinds, save_settings
 from ui.widgets import text_utils
 from ui.rendering.font_manager import fonts
 

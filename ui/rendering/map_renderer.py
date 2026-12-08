@@ -7,7 +7,7 @@ from ui.rendering import (
 )
 from ui.panels import dock, sidebar_info, loading_bar
 from data import queries
-from data.session_state import SAVE_STAGES
+from data.game_state import SAVE_STAGES
 import data.constants as c
 from ui.widgets import flag_icons
 from ui.widgets.text_utils import fit_text, render_wrapped_lines

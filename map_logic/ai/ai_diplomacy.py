@@ -22,7 +22,6 @@ answer() is how an AI replies to a request; actions.perform asks it.
 
 import random
 
-import data.constants as c
 from data import queries
 from data.state_access import world_for
 from map_logic.ai import ai_world
@@ -65,10 +64,9 @@ def _wars(context, world, country, settings):
             return
     if wargoals or queries.get_enemies(country, nation_data):
         return
-    if world_for(context).time_manager.elapsed_days < int(
-            settings.get("days_to_wait_before_war", c.DAYS_TO_WAIT_BEFORE_WAR)):
+    if world_for(context).time_manager.elapsed_days < queries.scenario_rule(settings, "days_to_wait_before_war"):
         return
-    if random.random() >= float(settings.get("ai_war_declaration_chance", c.AI_WAR_DECLARATION_CHANCE)):
+    if random.random() >= queries.scenario_rule(settings, "ai_war_declaration_chance"):
         return
     targets = [target for target in world.core_claim_targets(country) & world.neighbors[country]
                if _ratio(world, country, target) >= WAR_RATIO

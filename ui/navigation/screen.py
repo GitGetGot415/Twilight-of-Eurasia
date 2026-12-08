@@ -2,14 +2,15 @@ import math
 import pygame
 import data.constants as c
 from data import queries
-from data.io.settings_io import get_keybind
+from data.settings_io import get_keybind
 from ui.bars import flag_renderer, resource_hud, top_bar_text, ui_bars
+from ui.widgets import scrolling
 
 from ui.information import feedback_text
 from ui.panels import dock
 from map_logic.diplomacy import actions
-from map_logic.system32.time_handler import HOURS_PER_DAY
-from ui.widgets.scroll_state import ScrollPaneOwner
+from data.game_state import HOURS_PER_DAY
+from ui.widgets.scrolling import ScrollPaneOwner
 from ui.widgets import text_utils
 from ui.widgets.ui_elements import Button
 from ui.sound_effects import play_ui_sound
@@ -429,7 +430,7 @@ class Screen(ScrollPaneOwner):
         scroll floor from the total content height, then walk the rows applying
         the offset. A row is included as soon as any part of it overlaps
         [cull_top, cull_bottom), not just its top corner, so pair this with
-        `ui_bars.clip_scroll_region` (or a manual set_clip at the same bounds)
+        `scrolling.clip_scroll_region` (or a manual set_clip at the same bounds)
         around wherever the row actually gets drawn -- otherwise a row that's
         only partially in view will render uncropped past the boundary.
 
@@ -584,7 +585,7 @@ class Screen(ScrollPaneOwner):
 
         scroll = self.scroll
         if scroll.content_rect:
-            with ui_bars.clip_scroll_region(surface, scroll.content_rect):
+            with scrolling.clip_scroll_region(surface, scroll.content_rect):
                 if self.draw_scroll_backdrop is not None:
                     self.draw_scroll_backdrop(surface)
                 for el in scrollable:
@@ -706,9 +707,9 @@ class MapOverlayScreen(Screen):
         self.map_screen.draw_clean_map_background(surface)
 
     def draw(self, surface):
-        # Map_Screen.draw_background recomputes its own bg_color from the live
+        # Map.draw_background recomputes its own bg_color from the live
         # camera zoom (see map.py), so this stays color-responsive while
-        # zooming even though Map_Screen.update() doesn't run behind a modal.
+        # zooming even though Map.update() doesn't run behind a modal.
         self.map_screen.draw_background(surface)
         self.draw_overlay_map(surface)
         if self.overlay_alpha:
@@ -939,6 +940,20 @@ class DockedPanelScreen(LiveMapScreen):
                 or army_panel.blocks_map_touch(self.map_screen, position, docked=True)):
             return None
         return self.map_screen
+
+    def handle_list_events(self, events, rect, speed, handle_rest):
+        """Scroll the panel's list with the wheel over `rect` and its scrollbar;
+        handle_rest (the caller's super().handle_events) takes every other event."""
+        if self.live_content_busy:
+            handle_rest(events)
+            return
+        for event in events:
+            if self.done:
+                return
+            if ((event.type != pygame.MOUSEWHEEL or rect.collidepoint(pygame.mouse.get_pos()))
+                    and self.handle_list_scroll(event, speed=speed)):
+                continue
+            handle_rest([event])
 
     def handle_live_events(self, events):
         # The map package imports the screens built on this one.

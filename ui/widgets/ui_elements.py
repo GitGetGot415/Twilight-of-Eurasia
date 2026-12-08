@@ -284,7 +284,7 @@ def draw_notification_badge(surface, rect, text, color=None):
     its default", ...). Single shared implementation so every badge in the
     game looks and behaves the same.
     """
-    color = color or c.MSG_NOTIFICATION_COLOR
+    color = color or c.BADGE_COLOR
     bx, by = rect.right - 10, rect.top + 10
     radius = max(12, 9 + 3 * (len(text) - 1))
     pygame.draw.circle(surface, color, (bx, by), radius)
@@ -880,7 +880,7 @@ class TextField:
         self.click_guard = None
         if wrap:
             # ScrollState's scrollbar renderer imports this widget module.
-            from ui.widgets.scroll_state import ScrollState
+            from ui.widgets.scrolling import ScrollState
 
             self._text_scroll = ScrollState()
             self._line_cache = None

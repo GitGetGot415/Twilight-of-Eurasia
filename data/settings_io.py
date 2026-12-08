@@ -5,7 +5,7 @@ import os
 import pygame
 
 import data.constants as c
-from data.io import starting_defaults
+from data import starting_defaults
 from data.queries import content
 
 
@@ -13,21 +13,14 @@ def _key_code(name):
     return pygame.key.key_code(name) if name is not None else None
 
 
-def _normalize(values):
-    values["mouse_button_actions"] = c.normalize_mouse_button_actions(values["mouse_button_actions"])
-    if values["music_pitch_timeline"] not in (c.MUSIC_PITCH_TIMELINE_STATIC, c.MUSIC_PITCH_TIMELINE_DYNAMIC):
-        values["music_pitch_timeline"] = c.DEFAULT_MUSIC_PITCH_TIMELINE
+def settings_defaults():
+    values = starting_defaults.get_starting_default("settings")
+    del values["keybinds"]
     return values
 
 
-def settings_defaults():
-    values = starting_defaults.get_starting_default("settings_config.json")
-    del values["keybinds"]
-    return _normalize(values)
-
-
 def default_keybinds():
-    names = starting_defaults.get_starting_value("settings_config.json", "keybinds")
+    names = starting_defaults.get_starting_value("settings", "keybinds")
     return {action: _key_code(name) for action, name in names.items()}
 
 
@@ -55,7 +48,7 @@ def load_settings():
         keybinds = {action: _key_code(names[action]) for action in default_keys}
         values = {name: saved[name] if saved.get(name) is not None else default
                   for name, default in defaults.items()}
-        return keybinds, _normalize(values)
+        return keybinds, values
     except (KeyError, TypeError, ValueError, pygame.error) as error:
         print(f"Error loading settings, resetting them: {error}")
         _write(default_keys, defaults)

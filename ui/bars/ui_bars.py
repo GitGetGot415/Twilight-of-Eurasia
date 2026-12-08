@@ -2,7 +2,6 @@ import pygame
 import os
 import sys
 import math
-from contextlib import contextmanager
 from functools import lru_cache
 import data.constants as c
 
@@ -87,87 +86,6 @@ def draw_checkerboard_region(surface, pattern, rect, source_position, opacity):
 # ==========================================
 # UNIFIED UI HELPERS
 # ==========================================
-
-def calculate_scroll_snap(mouse_y, max_scroll, track_y, view_h):
-    """Standardized math for dragging scrollbars."""
-    if max_scroll >= 0: return 0
-    handle_h = max(30, int(view_h * (view_h / max(1, view_h - max_scroll))))
-    rel_y = mouse_y - track_y - (handle_h / 2)
-    max_y = view_h - handle_h
-    ratio = max(0.0, min(1.0, rel_y / max(1, max_y)))
-    return ratio * max_scroll
-
-def get_standard_scrollbar_rects(scroll_y, max_scroll, track_x, track_y, view_h, width=15):
-    """Shared scrollbar geometry for drawing and input, including before first draw."""
-    if max_scroll >= 0:
-        return None, None
-    track_rect = pygame.Rect(track_x, track_y, width, view_h)
-    
-    ratio = scroll_y / max_scroll
-    handle_h = max(30, int(view_h * (view_h / (view_h - max_scroll))))
-    handle_y = track_y + ratio * (view_h - handle_h)
-    
-    handle_rect = pygame.Rect(track_x, handle_y, width, handle_h)
-    return track_rect, handle_rect
-
-
-def draw_standard_scrollbar(surface, scroll_y, max_scroll, track_x, track_y, view_h, width=15):
-    """Standardized scrollbar rendering to eliminate visual duplication across screens."""
-    track_rect, handle_rect = get_standard_scrollbar_rects(
-        scroll_y, max_scroll, track_x, track_y, view_h, width)
-    if track_rect is not None:
-        ui_elements.draw_slider(surface, track_rect, handle_rect)
-    return track_rect, handle_rect
-
-def calculate_scroll_snap_horizontal(mouse_x, min_value, max_value, track_x, track_w):
-    """Horizontal counterpart to calculate_scroll_snap. Unlike the vertical
-    version's fixed 0..max_scroll convention, min_value/max_value are passed
-    explicitly so callers with their own signed scroll ranges (e.g. a
-    timeline that can scroll both earlier and later than its start) can
-    reuse the same drag-to-position math."""
-    if max_value <= min_value: return min_value
-    span = max_value - min_value
-    handle_w = max(30, int(track_w * (track_w / (track_w + span))))
-    rel_x = mouse_x - track_x - (handle_w / 2)
-    max_x = track_w - handle_w
-    ratio = max(0.0, min(1.0, rel_x / max(1, max_x)))
-    return min_value + ratio * span
-
-def draw_standard_scrollbar_horizontal(surface, value, min_value, max_value, track_x, track_y, track_w, height=15):
-    """Horizontal counterpart to draw_standard_scrollbar -- see
-    calculate_scroll_snap_horizontal for why the range is passed explicitly
-    instead of assuming 0..max_scroll."""
-    if max_value <= min_value:
-        return None, None
-    track_rect = pygame.Rect(track_x, track_y, track_w, height)
-
-    span = max_value - min_value
-    handle_w = max(30, int(track_w * (track_w / (track_w + span))))
-    ratio = (value - min_value) / span
-    handle_x = track_x + ratio * (track_w - handle_w)
-
-    handle_rect = pygame.Rect(handle_x, track_y, handle_w, height)
-    ui_elements.draw_slider(surface, track_rect, handle_rect)
-
-    return track_rect, handle_rect
-
-@contextmanager
-def clip_scroll_region(surface, rect):
-    """Standard boundary for every scrollable region: real set_clip cropping.
-
-    Replaces the old mix of "just don't draw rows past a pixel threshold"
-    (which pops a whole row in/out at once) and each screen hand-rolling its
-    own set_clip + border. The boundary is communicated by the scrollbar
-    handle alone.
-
-    Usage: `with ui_bars.clip_scroll_region(surface, rect): ...draw rows...`
-    """
-    old_clip = surface.get_clip()
-    surface.set_clip(rect)
-    try:
-        yield
-    finally:
-        surface.set_clip(old_clip)
 
 def draw_fullscreen_overlay(surface, alpha=180):
     """Draws a semi-transparent black overlay across the entire screen."""

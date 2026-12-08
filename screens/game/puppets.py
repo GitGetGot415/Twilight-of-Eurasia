@@ -5,11 +5,11 @@ from ui.widgets import flag_icons
 from ui.navigation.screen import DockedPanelScreen
 from ui.widgets.ui_elements import Button, Slider
 from ui.rendering.font_manager import fonts
-from ui.bars import ui_bars
+from ui.widgets import scrolling
 from ui.widgets.text_utils import fit_text, wrap_text
 
 
-class Puppets_Screen(DockedPanelScreen):
+class PuppetsScreen(DockedPanelScreen):
     """The subjects list on top, then the selected subject's details below it."""
     STATE = "PUPPETS"
     back_state = "POLITICS"
@@ -144,7 +144,7 @@ class Puppets_Screen(DockedPanelScreen):
             button.apply_state(enabled=editable and self.owns_subject(self.selected_subject)
                                and 0 <= index + direction < len(subjects), color="blue")
             self.elements.append(button)
-        self.scroll.track, self.scroll.handle = ui_bars.get_standard_scrollbar_rects(
+        self.scroll.track, self.scroll.handle = scrolling.get_standard_scrollbar_rects(
             self.scroll.value, self.scroll.limit, self.list_rect.right - self.SCROLLBAR_WIDTH,
             self.list_rect.top, self.list_rect.height, self.SCROLLBAR_WIDTH)
         self._prepare_details(editable)

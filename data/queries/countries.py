@@ -1,11 +1,14 @@
-"""Which countries exist, who plays them, and what a viewer can see of them."""
+"""Which countries exist, who plays them, what a viewer can see of them, their display colors, and per-country summaries."""
 
+import copy
 import data.constants as c
 import random
 from collections import Counter
 import unicodedata
 
 from data.state_access import session_for, viewer_context, world_for
+from data.queries.diplomacy import get_enemies
+from data.queries.factions import are_in_same_faction, get_faction_members
 from data import queries
 
 
@@ -13,8 +16,8 @@ def get_country_display_name(country_id, nation_data, *, use_library=False):
     """Return the player-facing name for a country ID.
 
     Nation IDs are storage and protocol keys.  UI callers should use this
-    helper rather than exposing one directly; the ID remains the safe fallback
-    for legacy or incomplete nation data.
+    helper rather than exposing one directly; the ID is the fallback for a
+    country without a name.
     Use the country library for contacts that can refer to an absent country.
     """
     if use_library and (not isinstance(nation_data, dict) or country_id not in nation_data):
@@ -93,7 +96,7 @@ def get_visible_provinces(context):
 
 def fog_of_war_enabled(scenario_settings):
     """Whether this scenario hides what each country cannot see."""
-    return queries.get_scenario_flag("fog_of_war", c.DEFAULT_FOG_OF_WAR, scenario_settings)
+    return queries.scenario_rule(scenario_settings, "fog_of_war")
 
 
 def viewer_visible_provinces(world, viewer):
@@ -303,3 +306,146 @@ def get_active_ai_nations(context, *, randomize=True):
         random.shuffle(ai_nations)
     
     return ai_nations
+
+
+#: What a nation with no color of its own is drawn in.
+DEFAULT_NATION_COLOR = (150, 150, 150)
+
+
+def effective_nation_color(country, nation_data, default=DEFAULT_NATION_COLOR):
+    """Return the display color for `country`, following integrated puppets to their overlord."""
+    visited = set()
+    current = country
+    while current and current not in visited:
+        visited.add(current)
+        record = nation_data.get(current) if isinstance(nation_data, dict) else None
+        if not isinstance(record, dict):
+            break
+        master = record.get("master", "")
+        if (master and master in nation_data
+                and record.get("puppet_type") == c.PUPPET_TYPE_INTEGRATED):
+            current = master
+            continue
+        return tuple(record.get("color", default))
+    record = nation_data.get(country) if isinstance(nation_data, dict) else None
+    if isinstance(record, dict):
+        return tuple(record.get("color", default))
+    return default
+
+
+def nation_colors_from(nation_data):
+    """{Name: (R, G, B)} for Pygame rendering, from an in-memory nation table.
+
+    The fallback matters: utility entities (Ocean, Lakes, GLOBAL_EVENTS) carry
+    no color, and indexing straight into them used to raise.
+    """
+    return {name: effective_nation_color(name, nation_data)
+            for name in nation_data}
+
+
+def sync_nation_colors(context):
+    """Recompute live display colors from world nation_data when present."""
+    nation_data = getattr(getattr(context, "world", None), "nation_data", None)
+    if isinstance(nation_data, dict):
+        context.nation_colors = nation_colors_from(nation_data)
+
+
+def get_nation_colors():
+    """The same mapping, for the countries as they ship on disk."""
+    return nation_colors_from(queries.get_country_data())
+
+
+# --- Per-country summaries and shared-economy views ---
+
+def shares_country_economy(viewer, country_id, nation_data):
+    """Share economics with the same country, faction members, and direct subjects or masters."""
+    if (viewer not in nation_data or country_id not in nation_data
+            or viewer in c.UNPLAYABLE_NATIONS or country_id in c.UNPLAYABLE_NATIONS):
+        return False
+    return (viewer == country_id or are_in_same_faction(viewer, country_id, nation_data)
+            or nation_data[country_id].get("master") == viewer
+            or nation_data[viewer].get("master") == country_id)
+
+
+def _country_economy_summary(country, projections):
+    return {
+        "available": True,
+        "industry": projections["industry"],
+        "resources": [{"resource": "manpower", "stockpile": country.get("manpower", 0),
+                       "income": projections["manpower"]["total"]}],
+    }
+
+
+def can_view_country_economy(context, country_id):
+    """Permit shared economics and unrestricted local inspection."""
+    world_state = world_for(context)
+    session_state = session_for(context)
+    viewer = session_state.player_country
+    if shares_country_economy(viewer, country_id, world_state.nation_data):
+        return True
+    if viewer in ("Spectator", "Editor"):
+        return True
+    return not queries.fog_of_war_enabled(world_state.scenario_settings)
+
+
+def can_view_complete_army(context, country_id):
+    """Allow private military information to the owner and unrestricted local viewers."""
+    session = session_for(context)
+    viewer = session.player_country
+    if viewer in ("Spectator", "Editor"):
+        return True
+    return country_id == viewer
+
+
+def get_country_summary(context, country_id):
+    """Build a read-only country summary from information available to its viewer.
+
+    Foreign military totals count visible units.
+    Economy figures use the existing projections only when private information is available.
+    Call this when opening the summary, never during frame rendering.
+    """
+    world_state = world_for(context)
+    session_state = session_for(context)
+    from map_logic.system32 import combat_rules
+
+    nation_data = world_state.nation_data
+    if country_id not in nation_data or country_id in c.UNPLAYABLE_NATIONS:
+        raise ValueError("Choose a country to view its summary.")
+    country = nation_data[country_id]
+    viewer = session_state.player_country
+    complete_army = can_view_complete_army(context, country_id)
+    fog = queries.fog_of_war_enabled(world_state.scenario_settings)
+    units = []
+    for province in world_state.map_data.values():
+        if (not complete_army and fog
+                and not queries.is_province_visible(context, province["id"])):
+            continue
+        visible_units = province.get("units", [])
+        if not complete_army:
+            visible_units = queries.filter_visible_units(visible_units, viewer, province, nation_data)
+        units.extend(unit for unit in visible_units if unit.get("owner") == country_id)
+
+    economy_available = can_view_country_economy(context, country_id)
+    economy = {"available": False, "resources": []}
+    if economy_available:
+        # Economy queries can initialize missing siphon rates. Inspection must
+        # not initialize or change any saved country state.
+        projections = queries.get_economy_projections(
+            country_id, world_state.map_data, copy.deepcopy(nation_data), context=context)
+        economy = _country_economy_summary(country, projections)
+
+    faction = queries.get_country_faction(country_id, nation_data)
+    return {
+        "country_id": country_id, "name": get_country_display_name(country_id, nation_data),
+        "military": {
+            "complete": complete_army, "unit_count": len(units),
+            "damage_output": combat_rules.volley(units, nation_data=nation_data),
+        },
+        "diplomacy": {"faction": faction,
+                      "faction_leader": queries.get_faction_leader(faction, nation_data) if faction else None,
+                      "faction_members": get_faction_members(faction, nation_data) if faction else [],
+                      "master": country.get("master", ""),
+                      "puppets": list(country.get("puppets", [])),
+                      "enemies": get_enemies(country_id, nation_data)},
+        "economy": economy,
+    }

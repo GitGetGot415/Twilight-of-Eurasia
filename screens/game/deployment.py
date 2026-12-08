@@ -5,14 +5,13 @@ from data import queries
 from data.queries import equipment
 from map_logic.actions import production_actions
 from screens.game.industry_panel import CountryIndustryPanel
-from ui.camera import camera_handler
 from ui.dialogs import pickers
 from ui.information import tooltip
 from ui.navigation.map_placement import MapPlacement
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.widgets import ui_elements
-from ui.widgets.scroll_panes import ScrollPanes
+from ui.widgets.scrolling import ScrollPanes
 from ui.widgets.text_utils import fit_text
 
 
@@ -275,11 +274,6 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         self.collapsed_groups ^= {key}
         self.refresh_ui()
 
-    def focus_province(self, province):
-        map_screen = self.map_screen
-        camera_handler.center_camera_on_province(
-            map_screen.camera, province["center"], c.SCREEN_WIDTH, c.SCREEN_HEIGHT,
-            map_screen.total_ui_h, x_offset=self.PANEL_WIDTH // 2)
 
     def pick_army(self, key):
         group = self.groups[key]

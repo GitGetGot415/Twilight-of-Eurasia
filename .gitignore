@@ -1,7 +1,4 @@
 __pycache__/
 *.pyc
 /data/json/settings.local.json
-/data/json/active_albums.json
-/data/json/shuffle_disabled_tracks.json
-/data/json/starting_song.json
 /assets/music

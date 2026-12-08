@@ -17,7 +17,7 @@ import collections
 import data.constants as c
 from data import queries
 from data.state_access import world_for
-from data.world_nations import WorldNations
+from data.game_state import WorldNations
 
 
 class AIWorld:

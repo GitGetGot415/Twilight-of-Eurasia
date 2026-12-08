@@ -12,7 +12,7 @@ import numpy as np
 import pygame
 
 import data.constants as c
-from data.io import starting_defaults
+from data import starting_defaults
 from ui import music_playback
 
 soloud_engine = None
@@ -67,8 +67,8 @@ MUSIC_UI_SOUND_PATHS = {
 SOUND_VOLUMES_PATH = "assets/sounds/volumes.json"
 sound_volume_multipliers = {}
 sound_start_offsets = {}
-global_sfx_volume = starting_defaults.get_starting_value("settings_config.json", "sfx_volume")
-global_sfx_pitch = starting_defaults.get_starting_value("settings_config.json", "sfx_pitch")
+global_sfx_volume = starting_defaults.get_starting_value("settings", "sfx_volume")
+global_sfx_pitch = starting_defaults.get_starting_value("settings", "sfx_pitch")
 
 # Bound guaranteed battle voices so gunfire cannot exhaust the native mixer.
 # Rifles share one pool across variants; tanks and torpedo launches and hits retain their own quieter voices.

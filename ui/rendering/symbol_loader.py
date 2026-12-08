@@ -5,7 +5,7 @@ from fnmatch import fnmatchcase
 import numpy as np
 import data.constants as c
 
-from data import queries, research_display
+from data import queries
 from data.queries import get_base_item_name
 
 CLASSIC_UNIT_ART_DIR = "assets/classic"
@@ -14,6 +14,10 @@ COMBAT_BUBBLES_DIR = "assets/combat_bubbles"
 # assets/images set since building names/levels multiply fast. Loaded into
 # the same SYMBOLS name->Surface map as ASSETS_DIR -- see symbol_loader.load_symbols.
 BUILDINGS_DIR = "assets/buildings"
+# Zoom multipliers for map symbols. Unlisted symbols use 1.0.
+SYMBOL_SCALES = {"Motorized Infantry": 0.4}
+# Research-screen icon multipliers, by image filename or wildcard pattern.
+RESEARCH_ICON_SCALES = {"Infantry*.png": 1.6, "Infantry Fighting Vehicle.png": 1}
 
 
 SYMBOLS = {}
@@ -98,7 +102,7 @@ def _normalize_family(name):
 
 
 def get_research_scale(name):
-    """Return the resolved image's research multiplier from research_display's icon_scales.
+    """Return the resolved image's research multiplier from RESEARCH_ICON_SCALES.
 
     Apply this multiplier after node settings. Keys are image filenames or
     wildcard patterns. Unlisted images use 1.0.
@@ -107,10 +111,9 @@ def get_research_scale(name):
     if resolved is None:
         return 1.0
     filename = resolved + ".png"
-    icon_scales = research_display.get_config().get("icon_scales", {})
-    if filename in icon_scales:
-        return icon_scales[filename]
-    for pattern, scale in icon_scales.items():
+    if filename in RESEARCH_ICON_SCALES:
+        return RESEARCH_ICON_SCALES[filename]
+    for pattern, scale in RESEARCH_ICON_SCALES.items():
         if fnmatchcase(filename, pattern):
             return scale
     return 1.0
@@ -161,12 +164,11 @@ def _resolve_against(name, table):
     # 1. Resolve base name
     base_name = name
 
-    # Convoys/Trucks wrap the carried unit's name in parens (e.g.
-    # "Convoy (Infantry Type 1940)"); the wrapper itself is what should be
+    # Convoys wrap the carried unit's name in parens (e.g.
+    # "Convoy (Infantry Type 1940)"); the convoy itself is what should be
     # drawn on the map/orders panel, so strip the carried unit off first.
-    carrier_match = re.match(r'^(Convoy|Truck) \(.+\)$', name)
-    if carrier_match:
-        base_name = carrier_match.group(1)
+    if re.match(r'^Convoy \(.+\)$', name):
+        base_name = "Convoy"
 
     # Building art may name a range of levels ("Factory Lvl 1-3").
     if base_name not in table:
@@ -359,7 +361,7 @@ def get_symbol(name, zoom, color=None, alpha=255, *, fit_size=None, grayscale=Fa
 
     if fit_size is None:
         # Custom per-symbol scale overrides, on top of the global 0.5.
-        size = _scaled_size(base_img, zoom, research_display.symbol_scale(base_name))
+        size = _scaled_size(base_img, zoom, SYMBOL_SCALES.get(base_name, 1.0))
     else:
         width, height = base_img.get_size()
         ratio = min(fit_size[0] / width, fit_size[1] / height)

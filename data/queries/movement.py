@@ -1,4 +1,4 @@
-"""Unit move steps and path-finding."""
+"""Whether a unit class may enter a tile, unit move steps, and path-finding."""
 
 import heapq
 import math
@@ -7,9 +7,8 @@ from data.state_access import world_for
 from data.queries.geometry import get_wrapped_x, is_water_province
 from data.queries.unit_info import is_warship
 from data.queries.combat_state import get_unit_combat_owner, is_hostile_territory, is_land_combatant
-from data.queries.diplomacy import are_at_war
-from data.queries.factions import friendly_nations_view
-from data.queries.movement_access import can_land_units_enter, can_ships_enter
+from data.queries.diplomacy import are_at_war, has_military_access
+from data.queries.factions import _DIPLO_LOCAL, friendly_nations_view
 from data import queries
 
 
@@ -52,9 +51,6 @@ def can_unit_move_step(unit, current_province, destination, nation_data, *, cont
         return can_ships_enter(combat_owner, destination, nation_data)
     if not is_water_province(destination):
         return can_land_units_enter(combat_owner, destination, nation_data)
-    # A packed warship cannot embark as a convoy.
-    if unit_type.startswith("Truck"):
-        return False
     return (is_water_province(current_province)
             or (allow_embark and current_province.get("is_coastal", False)))
 
@@ -275,7 +271,7 @@ def find_unit_move_paths_to_destinations(unit, start_province, destination_ids,
 
     paths = find_paths(world, start_province, destinations, id_to_province, step_days, max_days)
     unit_type = unit.get("type", "")
-    if (allow_embark and len(paths) < len(destinations) and not unit_type.startswith("Truck")
+    if (allow_embark and len(paths) < len(destinations)
             and not is_warship(unit_type, context=context)):
         missing = [destination_id for destination_id in destinations if destination_id not in paths]
         paths.update(find_paths(world, start_province, missing, id_to_province,
@@ -327,3 +323,70 @@ def find_paths(world, start_province, destinations, id_to_province, step_cost, m
             cursor = previous[cursor]
         paths[destination_id] = path[::-1]
     return paths
+
+
+# --- Whether a unit class may enter a tile, before path-finding ---
+
+def needs_military_access_request(moving_nation, target_owner, nation_data):
+    """False if moving_nation can already enter target_owner's territory.
+
+    Covers explicit grants as well as implicit access via puppet/master,
+    faction, or alliance ties, so the AI doesn't ask for something it
+    (or its allies) already has.
+    """
+    if has_military_access(moving_nation, target_owner, nation_data):
+        return False
+    if target_owner in friendly_nations_view(moving_nation, nation_data):
+        return False
+    return True
+
+
+def _resolve_owned_tile_entry(moving_nation, target_owner, nation_data):
+    if has_military_access(moving_nation, target_owner, nation_data):
+        return True
+    return target_owner in friendly_nations_view(moving_nation, nation_data)
+
+
+def _can_enter_owned_tile(moving_nation, target_owner, nation_data):
+    """The shared tail of the naval and land movement rules."""
+    store = getattr(_DIPLO_LOCAL, "store", None)
+    entry = store["entry"] if store is not None else None
+    if entry is None:
+        return _resolve_owned_tile_entry(moving_nation, target_owner, nation_data)
+
+    # The answer turns on who owns the tile, not which tile it is, so a snapshot
+    # only has to settle it once per nation pairing instead of once per tile.
+    key = (id(nation_data), moving_nation, target_owner)
+    if key not in entry:
+        entry[key] = _resolve_owned_tile_entry(moving_nation, target_owner, nation_data)
+    return entry[key]
+
+
+def can_ships_enter(moving_nation, target_province, nation_data):
+    """Centralized rules for naval movement."""
+    if is_water_province(target_province): return True
+    if not target_province.get("is_coastal", False): return False
+
+    # Ships can dock in a friendly port, but cannot land on unclaimed shores
+    # to claim them -- taking territory is a job for land units.
+    target_owner = target_province.get("owner", "Unclaimed")
+    return _can_enter_owned_tile(moving_nation, target_owner, nation_data)
+
+
+def can_land_units_enter(moving_nation, target_province, nation_data):
+    """Centralized rules for land movement."""
+    if is_water_province(target_province): return False
+
+    target_owner = target_province.get("owner", "Unclaimed")
+    hour_start_owner = target_province.get("_hour_start_owner", target_owner)
+
+    # If the tile was captured THIS HOUR, we evaluate entry based on the original owner
+    # to prevent movement execution order from blocking units moving in the exact same hour.
+    if current_owner := target_owner:
+        if hour_start_owner != current_owner:
+            target_owner = hour_start_owner
+
+    if target_owner in c.OWNERLESS_OWNERS: return True
+    if are_at_war(moving_nation, target_owner, nation_data): return True
+
+    return _can_enter_owned_tile(moving_nation, target_owner, nation_data)

@@ -5,7 +5,7 @@ import os
 import pygame
 
 import data.constants as c
-from data.io.settings_io import save_settings
+from data.settings_io import save_settings
 from ui.navigation.screen import Screen
 from ui.rendering.font_manager import fonts
 from ui.bars import ui_bars
@@ -52,7 +52,7 @@ def mouse_control_warnings(actions):
     return warnings
 
 
-class Mouse_Settings(Screen):
+class MouseSettings(Screen):
     """Settings sub-screen for actions assigned to left, middle and right mouse."""
 
     preview = False
@@ -74,11 +74,10 @@ class Mouse_Settings(Screen):
                            card_width, CARD_HEIGHT)
 
     def toggle_action(self, button, action):
-        actions = c.normalize_mouse_button_actions(self.controller.mouse_button_actions)
+        actions = self.controller.mouse_button_actions
         actions[button][action] = not actions[button][action]
         if action == PAN_ACTION and not actions[button][action]:
             actions[button][EXCLUDE_ORDERS_ACTION] = False
-        self.controller.mouse_button_actions = actions
         if not self.preview:
             c.apply_runtime_settings({"mouse_button_actions": actions})
             save_settings(self.controller)
@@ -93,10 +92,7 @@ class Mouse_Settings(Screen):
         self.refresh_ui()
 
     def refresh_ui(self):
-        actions = c.normalize_mouse_button_actions(self.controller.mouse_button_actions)
-        # A save loaded from an older build receives its new defaults before
-        # the player can toggle anything, so the screen and live controls agree.
-        self.controller.mouse_button_actions = actions
+        actions = self.controller.mouse_button_actions
         self.elements = [make_back_button(self.exit_screen)]
         for index, (_number, button, _label) in enumerate(c.MOUSE_BUTTONS):
             card = self._card_rect(index)
@@ -136,7 +132,7 @@ class Mouse_Settings(Screen):
         title_font = fonts.get("heading2")
         label_font = fonts.get("small")
         body_font = fonts.get("tiny")
-        actions = c.normalize_mouse_button_actions(self.controller.mouse_button_actions)
+        actions = self.controller.mouse_button_actions
 
         for index, (_number, button, label) in enumerate(c.MOUSE_BUTTONS):
             card = self._card_rect(index)

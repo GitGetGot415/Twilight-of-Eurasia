@@ -13,7 +13,7 @@ def production_permission(context, country_id, *, authority="player"):
         return True
     session = session_for(context)
     return (session.player_country == country_id or
-            (session.player_country == "Spectator" and c.SPECTATOR_CAN_EDIT_PRODUCTION))
+            session.player_country == "Spectator")
 
 
 def _country(context, country_id, authority):

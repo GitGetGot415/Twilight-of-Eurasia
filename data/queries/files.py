@@ -8,7 +8,7 @@ import shutil
 import zipfile
 from data.queries.countries import get_country_display_name
 from data.queries.saves import normalized_scenario_metadata
-from data.map import map_files
+from data import map_files
 from data import queries
 
 

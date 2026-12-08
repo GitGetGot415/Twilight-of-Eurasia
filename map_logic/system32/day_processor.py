@@ -13,7 +13,6 @@ from map_logic.system32 import (
     fronts,
 )
 from map_logic import decisions, focus_trees, modifiers
-import data.constants as c
 from data import queries
 
 
@@ -86,7 +85,7 @@ async def _prepare_day(context):
     print("\n" + "="*40)
     print("--- [PHASE 1] AI PREPARATION START ---")
 
-    ai_disabled = queries.get_scenario_flag("ai_disabled", c.DEFAULT_AI_DISABLED, world_state.scenario_settings)
+    ai_disabled = queries.scenario_rule(world_state.scenario_settings, "ai_disabled")
     nations = [] if ai_disabled else queries.get_active_ai_nations(context)
     planners = _planners(world_state, nations)
     # Planners give all their units orders; the other nations at war replan

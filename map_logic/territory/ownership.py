@@ -2,7 +2,6 @@
 # Faction actions use territory retirement. Import faction mutations locally to avoid that reciprocal dependency.
 
 from data.state_access import world_for, session_for
-from data.io import country_io
 from ui.rendering import map_utils, refresh_map
 
 from data import queries
@@ -50,7 +49,7 @@ def conquer_province(context, province, new_owner, *, refresh_visuals=True, chec
         # A day's background thread repaints the layers once it is done instead
         # (clock); painting a surface the screen is drawing breaks the blit.
         if refresh_visuals and context.presentation_enabled and not session_state.world_busy:
-            new_color = list(country_io.effective_nation_color(
+            new_color = list(queries.effective_nation_color(
                 new_owner, world_state.nation_data, (255, 255, 255))) # Fallback to white if unclaimed
             
             new_color = map_utils.avoid_chroma(new_color)
@@ -192,7 +191,7 @@ def retire_landless_nation(context, nation, *, force=False):
 
 def get_mixed_core_color(cores, nation_data=None):
     """Helper function to average the colors of all cores on a tile."""
-    nations_dict = country_io.nation_colors_from(nation_data) if nation_data is not None else country_io.get_nation_colors() 
+    nations_dict = queries.nation_colors_from(nation_data) if nation_data is not None else queries.get_nation_colors() 
     if not cores:
         return (255, 255, 255)
     if len(cores) == 1:

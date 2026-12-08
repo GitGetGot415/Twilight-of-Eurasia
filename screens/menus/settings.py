@@ -1,7 +1,7 @@
 """Player preferences for display, sound and controls."""
 
 import data.constants as c
-from data.io.settings_io import save_settings
+from data.settings_io import save_settings
 from ui import sound_effects
 from ui.navigation.screen import Screen
 from ui.widgets.ui_elements import Button, Slider, make_back_button, make_toggle_button

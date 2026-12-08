@@ -16,7 +16,7 @@ from data.state_access import world_for, session_for
 import pygame
 from data.platform import run_background
 from map_logic.system32 import day_processor
-from map_logic.system32.time_handler import HOURS_PER_DAY
+from data.game_state import HOURS_PER_DAY
 
 import traceback
 

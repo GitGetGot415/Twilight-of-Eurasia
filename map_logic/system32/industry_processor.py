@@ -14,7 +14,7 @@ from map_logic.system32 import combat_rules
 def process_day(context):
     world = world_for(context)
     session = session_for(context)
-    ai_disabled = queries.get_scenario_flag("ai_disabled", c.DEFAULT_AI_DISABLED, world.scenario_settings)
+    ai_disabled = queries.scenario_rule(world.scenario_settings, "ai_disabled")
     manpower = queries.calculate_manpower(world.map_data, world.nation_data)
     factories = queries.count_factories(world.map_data)
     library = queries.get_unit_library(context)

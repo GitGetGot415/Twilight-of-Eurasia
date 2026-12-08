@@ -12,8 +12,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageTk
 
 import data.constants as c
-from data.io import country_io
-from data.queries.states import get_victory_points
+from data import queries
+from data.queries.geometry import get_victory_points
 from map_editor.world import TERRAIN_COLORS, country_image, is_water
 from ui.rendering import symbol_loader
 from ui.rendering.factory_map import FACTORY_COLOR_CAP, factory_fill_color
@@ -209,7 +209,7 @@ class MapView(tk.Canvas):
         world = self.world
         mode = self.display_mode
         if mode == "Cores":
-            self._core_nation_colors = country_io.nation_colors_from(world.nations)
+            self._core_nation_colors = queries.nation_colors_from(world.nations)
         colors = np.zeros((world.next_index, 3), dtype=np.uint8)
         groups = np.zeros(world.next_index, dtype=np.int32)
         states = np.zeros_like(groups)
@@ -236,7 +236,7 @@ class MapView(tk.Canvas):
         self.request_render()
 
     def _nation_color(self, country):
-        return country_io.effective_nation_color(country, self.world.nations, UNSET_LAND_COLOR)
+        return queries.effective_nation_color(country, self.world.nations, UNSET_LAND_COLOR)
 
     def _province_color(self, province):
         owner = province["owner"]

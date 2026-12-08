@@ -48,7 +48,7 @@ _VALIDATED_METADATA_LIMIT = 20_000
 
 
 def get_unit_metadata(unit_name, unit_library=None, *, context=None):
-    """Read active identity metadata. Infer names only for older content.
+    """Read a unit's validated identity metadata. A convoy has fixed metadata.
 
     Each metadata object is validated once. This function has very many callers per day.
     """
@@ -58,13 +58,13 @@ def get_unit_metadata(unit_name, unit_library=None, *, context=None):
     if metadata is not None and _VALIDATED_METADATA.get(id(metadata)) is metadata:
         return metadata
     if "metadata" not in stats:
-        if unit_name in ("Convoy", "Truck") or unit_name.startswith(("Convoy (", "Truck (")):
+        if unit_name.startswith("Convoy"):
             return {
                 "family": unit_name,
                 "tier_order": 0,
                 "research": {"tech": "infantry_type", "level": 0},
                 "requirements": [],
-                "recruitment": {"coastal": unit_name.startswith("Convoy")},
+                "recruitment": {"coastal": True},
             }
         raise ValueError(f"Unit {unit_name}: missing metadata.")
     if not isinstance(metadata, dict):
@@ -97,7 +97,7 @@ def get_unit_metadata(unit_name, unit_library=None, *, context=None):
 
 
 def get_base_unit_name(unit_name, unit_library=None, *, context=None):
-    """Return the explicit family, with a boundary adapter for older content."""
+    """Return the unit's family."""
     return queries.get_unit_metadata(unit_name, unit_library, context=context)["family"]
 
 
@@ -179,10 +179,9 @@ def get_unit_display_name(unit_name, unit_library=None, *, context=None):
     library = queries.get_unit_library(context) if unit_library is None else unit_library
     if unit_name in library:
         return queries.get_unit_metadata(unit_name, library, context=context).get("display_name", unit_name)
-    for carrier in ("Convoy", "Truck"):
-        prefix = carrier + " ("
-        if unit_name.startswith(prefix) and unit_name.endswith(")"):
-            return prefix + get_unit_display_name(unit_name[len(prefix):-1], library, context=context) + ")"
+    prefix = "Convoy ("
+    if unit_name.startswith(prefix) and unit_name.endswith(")"):
+        return prefix + get_unit_display_name(unit_name[len(prefix):-1], library, context=context) + ")"
     return unit_name
 
 
@@ -191,15 +190,14 @@ def get_condensed_unit_name(unit_name, unit_library=None, *, context=None):
     displays (deployment queue, production unit list, garrison rosters). e.g. 'Motorized
     Infantry Type 1990' -> 'Mot Inf 1990', 'Medium Tank III' -> 'Med Tank III'.
     Everywhere else should keep showing the full name."""
-    # Convoys/Trucks wrap the carried unit's name in parens (e.g.
+    # Convoys wrap the carried unit's name in parens (e.g.
     # "Convoy (Infantry Type 1940)"); condense the inner name and keep the
     # wrapper, rather than leaving it untouched because the parens break the
     # plain word-for-word lookup below.
     unit_name = get_unit_display_name(unit_name, unit_library, context=context)
-    carrier_match = re.match(r'^(Convoy|Truck) \((.+)\)$', unit_name)
-    if carrier_match:
-        carrier, inner = carrier_match.groups()
-        return f"{carrier} ({get_condensed_unit_name(inner, unit_library, context=context)})"
+    convoy_match = re.match(r'^Convoy \((.+)\)$', unit_name)
+    if convoy_match:
+        return f"Convoy ({get_condensed_unit_name(convoy_match.group(1), unit_library, context=context)})"
 
     for phrase, short in CONDENSED_UNIT_NAME_PHRASES.items():
         if unit_name == phrase or unit_name.startswith(phrase + " "):
@@ -289,7 +287,7 @@ def get_formatted_division_name(unit_type, *, context=None):
     
     # Use a lowercase check for the logic, but append to the preserved case string
     check_name = base_name.lower()
-    if "division" not in check_name and not is_naval_unit(unit_type, context=context) and "convoy" not in check_name and "truck" not in check_name:
+    if "division" not in check_name and not is_naval_unit(unit_type, context=context) and "convoy" not in check_name:
         base_name += " Division"
         
     return base_name
@@ -326,7 +324,7 @@ def _unit_research_pair(requirement, *, context=None):
 
 
 def get_unit_research_requirement(unit_name, unit_library=None, *, context=None):
-    """Return the primary research pair for compatibility and research displays."""
+    """Return the unit's primary research pair."""
     return _unit_research_pair(queries.get_unit_metadata(unit_name, unit_library, context=context)["research"], context=context)
 
 
@@ -422,8 +420,6 @@ def is_naval_unit(unit_type, *, context=None):
     """Checks if a unit is a naval unit based on its type name or unit library stats."""
     if unit_type.startswith("Convoy"):
         return True
-    if unit_type.startswith("Truck"):
-        return False
     stats = queries.get_unit_library(context).get(unit_type, {})
     return stats.get("naval_unit", False)
 

@@ -2,6 +2,7 @@ import pygame
 from ui.navigation.screen import DockedPanelScreen, Screen
 import data.constants as c
 from ui.bars import ui_bars
+from ui.widgets import scrolling
 from ui.widgets.flag_icons import draw_flag_centered
 from ui.widgets.ui_elements import Button, make_back_button
 from ui.rendering.font_manager import fonts
@@ -26,7 +27,7 @@ ROSTER_TOP_Y = LEADER_Y + 40
 ROSTER_BOTTOM = c.SCREEN_HEIGHT - PAD - BUTTON_ROWS * (BUTTON_HEIGHT + BUTTON_GAP)
 ROSTER_ROW_HEIGHT = 30
 
-class Faction_Screen(DockedPanelScreen):
+class FactionScreen(DockedPanelScreen):
     STATE = "FACTION"
     back_state = "POLITICS"
     PANEL_WIDTH = PANEL_WIDTH
@@ -184,7 +185,7 @@ class Faction_Screen(DockedPanelScreen):
         self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
 
         y = self.scroll.content_rect.top + self.scroll.value
-        with ui_bars.clip_scroll_region(surface, self.scroll.content_rect):
+        with scrolling.clip_scroll_region(surface, self.scroll.content_rect):
             surface.blit(font_heading.render("Members:", True, c.UI_TEXT_LIGHT), (left, y))
             y += ROSTER_ROW_HEIGHT
             for member in members:
@@ -208,7 +209,7 @@ class Faction_Screen(DockedPanelScreen):
             return f"{name} (Government in Exile)"
         return name
 
-class Faction_Territories_Screen(Screen):
+class FactionTerritoriesScreen(Screen):
     back_state = "FACTION"
 
     def __init__(self):
@@ -228,7 +229,7 @@ class Faction_Territories_Screen(Screen):
 
     def draw_background(self, surface):
         # Same live flat/checkerboard ocean background as the main map
-        # (see Map_Screen.draw_background) instead of the generic always-on
+        # (see Map.draw_background) instead of the generic always-on
         # checkerboard every other bg_image_path-less screen gets.
         if self.map_screen:
             self.map_screen.draw_background(surface)

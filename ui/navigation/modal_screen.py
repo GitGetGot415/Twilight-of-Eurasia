@@ -23,7 +23,7 @@ from ui.navigation.screen import Screen, host_map_screen
 from ui.rendering.font_manager import fonts
 from ui.widgets import text_utils
 from ui.bars import ui_bars
-from ui.widgets.scroll_panes import ScrollPanes
+from ui.widgets.scrolling import ScrollPanes
 from ui.widgets.ui_elements import Button, checkbox_label, toggle_color
 class ModalScreen(ScrollPanes, Screen):
     """A dimmed freeze-frame behind a bordered panel -- the shape every converted

@@ -23,29 +23,22 @@ class RuntimeRules:
     revision: int = 0
 
     def rebuild(self, settings, defaults):
-        """Replace derived content in place. Saved settings remain authoritative.
-
-        Each Unit / Building Stats category uses the map's defaults or the player's values.
-        """
+        """Replace derived content in place. Saved settings remain authoritative."""
         from data import queries
-
-        settings = queries.effective_scenario_settings(settings)
 
         # Each world owns its copy. Pickle copies this JSON data faster than deepcopy.
         active = {name: pickle.loads(pickle.dumps(dict(library), pickle.HIGHEST_PROTOCOL))
                   for name, library in defaults.items()}
         units = active['unit_library']
-        buildings = active['building_library']
         tree = active['tech_tree']
         disabled = set()
-        for library, key in ((units, 'unit_disabled'), (buildings, 'building_disabled')):
-            for name in list(library):
-                if queries.get_base_item_name(name) not in settings.get(key, []):
-                    continue
-                tech = queries.get_unit_research_requirement(name, library)[0] if library is units else None
+        disabled_units = settings.get('unit_disabled', [])
+        for name in list(units):
+            if queries.get_base_item_name(name) in disabled_units:
+                tech = queries.get_unit_research_requirement(name, units)[0]
                 if tech:
                     disabled.add(tech)
-                del library[name]
+                del units[name]
         if disabled:
             # Several unit families can share the same research track.
             disabled.difference_update(queries.get_unit_metadata(name, units)["research"]["tech"] for name in units)
@@ -94,11 +87,3 @@ def rebuild(context, *, reload_defaults=False):
     runtime.rebuild(world_for(context).scenario_settings, defaults)
     return runtime
 
-
-def value(context, name, default, cast=float):
-    from data.state_access import world_for
-    raw = world_for(context).scenario_settings.get(name, default)
-    try:
-        return cast(raw)
-    except (ValueError, TypeError):
-        return default

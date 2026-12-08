@@ -11,7 +11,7 @@ from map_logic import modifiers
 from map_logic.actions import production_actions, unit_actions
 from map_logic.diplomacy import guarantees
 from map_logic.system32 import research_processor
-from map_logic.system32.time_handler import DAYS_PER_MONTH, MONTHS_PER_YEAR
+from data.game_state import DAYS_PER_MONTH, MONTHS_PER_YEAR
 from map_logic.territory import ownership
 
 

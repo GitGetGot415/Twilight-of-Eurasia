@@ -7,8 +7,9 @@ import uuid
 
 import data.constants as c
 from data import queries
-from data.world_nations import WorldNations
-from map_editor.choice_box import ChoiceBox
+from data.game_state import WorldNations
+from map_editor import widgets
+from map_editor.widgets import ChoiceBox
 from map_editor.world import DELETE
 from map_logic.diplomacy import faction_records, guarantees, puppet_actions
 
@@ -17,34 +18,6 @@ DIPLO_DICT_FIELDS = ("war_durations", "truces", "wargoals", "temp_modifiers")
 DIPLO_STR_FIELDS = ("master", "puppet_type")
 DIPLO_FIELDS = DIPLO_LIST_FIELDS + DIPLO_DICT_FIELDS + DIPLO_STR_FIELDS
 PUPPET_TYPES = (c.PUPPET_TYPE_AUTONOMOUS, c.PUPPET_TYPE_INTEGRATED)
-
-
-def _list_box(master, height):
-    frame = ttk.Frame(master)
-    box = tk.Listbox(frame, height=height, exportselection=False, activestyle="none", selectmode="browse")
-    bar = ttk.Scrollbar(frame, orient="vertical", command=box.yview)
-    box.configure(yscrollcommand=bar.set)
-    box.pack(side="left", fill="both", expand=True)
-    bar.pack(side="right", fill="y")
-    return frame, box
-
-
-def _fill(box, lines):
-    box.delete(0, "end")
-    for line in lines:
-        box.insert("end", line)
-
-
-def _selected(box):
-    selection = box.curselection()
-    return selection[0] if selection else None
-
-
-def _buttons(master, *specs):
-    frame = ttk.Frame(master)
-    for text, command in specs:
-        ttk.Button(frame, text=text, command=command).pack(side="left", padx=(0, 4))
-    return frame
 
 
 def _format_modifier_entry(entry):
@@ -497,7 +470,7 @@ class DiplomacyWindow(tk.Toplevel):
         self.bind("<Destroy>", lambda e: e.widget is self and self in app.windows and app.windows.remove(self))
         self.geometry(f"{round(740 * app.scale)}x{round(640 * app.scale)}")
 
-        bottom = _buttons(self, ("Apply", self._apply), ("Close", self.destroy))
+        bottom = widgets.buttons(self, ("Apply", self._apply), ("Close", self.destroy))
         bottom.pack(side="bottom", fill="x", padx=8, pady=8)
 
         header = ttk.Frame(self, padding=(8, 8, 8, 4))
@@ -526,7 +499,7 @@ class DiplomacyWindow(tk.Toplevel):
         tab = ttk.Frame(notebook, padding=8)
         notebook.add(tab, text="Wars")
         ttk.Label(tab, text="Active wars (mutual with the other country):", font=("Segoe UI", 9, "bold")).pack(anchor="w")
-        frame, self.war_list = _list_box(tab, 12)
+        frame, self.war_list = widgets.list_box(tab, 12)
         frame.pack(fill="both", expand=True, pady=6)
         controls = ttk.Frame(tab)
         controls.pack(fill="x")
@@ -566,7 +539,7 @@ class DiplomacyWindow(tk.Toplevel):
 
         ttk.Label(tab, text="Current faction members", font=("Segoe UI", 9, "bold")).grid(
             row=4, column=0, columnspan=3, sticky="w")
-        frame, self.faction_members = _list_box(tab, 9)
+        frame, self.faction_members = widgets.list_box(tab, 9)
         frame.grid(row=5, column=0, columnspan=3, sticky="nsew", pady=4)
         tab.rowconfigure(5, weight=1)
 
@@ -578,7 +551,7 @@ class DiplomacyWindow(tk.Toplevel):
         ttk.Button(add_row, text="Add member", command=self._add_faction_member).pack(side="left", padx=(0, 4))
         ttk.Button(add_row, text="Remove member", command=self._remove_faction_member).pack(side="left")
 
-        leader_row = _buttons(
+        leader_row = widgets.buttons(
             tab,
             ("Make leader", self._make_faction_leader),
             ("Clear leader", self._clear_faction_leader),
@@ -605,7 +578,7 @@ class DiplomacyWindow(tk.Toplevel):
 
         puppets_box = ttk.LabelFrame(tab, text="Puppets (subjects of this country)", padding=8)
         puppets_box.pack(fill="both", expand=True)
-        frame, self.puppet_list = _list_box(puppets_box, 10)
+        frame, self.puppet_list = widgets.list_box(puppets_box, 10)
         frame.pack(fill="both", expand=True, pady=(0, 6))
         controls = ttk.Frame(puppets_box)
         controls.pack(fill="x")
@@ -642,7 +615,7 @@ class DiplomacyWindow(tk.Toplevel):
         # Truces
         truce_frame = ttk.LabelFrame(tab, text="Truces (Non-Aggression Pacts)", padding=6)
         truce_frame.grid(row=2, column=0, sticky="nsew", padx=(0, 4), pady=(4, 0))
-        frame, self.truce_list = _list_box(truce_frame, 4)
+        frame, self.truce_list = widgets.list_box(truce_frame, 4)
         frame.pack(fill="both", expand=True, pady=(0, 4))
         self.truce_list.bind("<<ListboxSelect>>", lambda _e: self._load_truce())
         row = ttk.Frame(truce_frame)
@@ -651,7 +624,7 @@ class DiplomacyWindow(tk.Toplevel):
         self.truce_box.pack(side="left", fill="x", expand=True)
         ttk.Label(row, text="Days").pack(side="left", padx=(4, 2))
         self.truce_days = ttk.Spinbox(row, from_=1, to=999, width=4)
-        self.truce_days.set(max(1, c.TRUCE_DAYS))
+        self.truce_days.set(max(1, queries.scenario_rule({}, "truce_days")))
         self.truce_days.pack(side="left", padx=(0, 4))
         ttk.Button(row, text="Set", width=5, command=self._set_truce).pack(side="left", padx=(0, 2))
         ttk.Button(row, text="Remove", width=7, command=self._remove_truce).pack(side="left")
@@ -659,7 +632,7 @@ class DiplomacyWindow(tk.Toplevel):
         # War goals
         wg_frame = ttk.LabelFrame(tab, text="War goals against", padding=6)
         wg_frame.grid(row=2, column=1, sticky="nsew", padx=(4, 0), pady=(4, 0))
-        frame, self.wargoal_list = _list_box(wg_frame, 4)
+        frame, self.wargoal_list = widgets.list_box(wg_frame, 4)
         frame.pack(fill="both", expand=True, pady=(0, 4))
         self.wargoal_list.bind("<<ListboxSelect>>", lambda _e: self._load_wargoal())
         row = ttk.Frame(wg_frame)
@@ -678,7 +651,7 @@ class DiplomacyWindow(tk.Toplevel):
         box_frame = ttk.LabelFrame(parent, text=title, padding=6)
         box_frame.grid(row=r, column=col, sticky="nsew", padx=(0 if col == 0 else 4, 4 if col == 0 else 0),
                        pady=(0, 4))
-        list_frame, listbox = _list_box(box_frame, 4)
+        list_frame, listbox = widgets.list_box(box_frame, 4)
         list_frame.pack(fill="both", expand=True, pady=(0, 4))
         controls = ttk.Frame(box_frame)
         controls.pack(fill="x")
@@ -702,7 +675,7 @@ class DiplomacyWindow(tk.Toplevel):
         self.opinion_score_label.pack(side="left", fill="x", expand=True)
 
         ttk.Label(tab, text="Opinion modifiers from this country", font=("Segoe UI", 9, "bold")).pack(anchor="w")
-        frame, self.opinion_list = _list_box(tab, 8)
+        frame, self.opinion_list = widgets.list_box(tab, 8)
         frame.pack(fill="both", expand=True, pady=4)
         self.opinion_list.bind("<<ListboxSelect>>", lambda _e: self._load_opinion_modifier())
 
@@ -735,7 +708,7 @@ class DiplomacyWindow(tk.Toplevel):
         self.mod_reason = ttk.Entry(form, width=18)
         self.mod_reason.grid(row=2, column=3, sticky="ew", padx=(4, 0), pady=2)
 
-        _buttons(tab, ("Add / Update", self._set_opinion_modifier), ("Remove", self._remove_opinion_modifier)).pack(
+        widgets.buttons(tab, ("Add / Update", self._set_opinion_modifier), ("Remove", self._remove_opinion_modifier)).pack(
             anchor="w", pady=(6, 0))
 
     # --- Refresh -------------------------------------------------------------
@@ -770,7 +743,7 @@ class DiplomacyWindow(tk.Toplevel):
 
         # Wars
         self._war_items = sorted(wars, key=str.lower)
-        _fill(self.war_list, self._war_items)
+        widgets.fill(self.war_list, self._war_items)
         self.war_target.configure(values=others)
 
         # Faction
@@ -785,12 +758,12 @@ class DiplomacyWindow(tk.Toplevel):
         self.join_faction_box.configure(values=self.draft.faction_names())
         if fac_record:
             self._faction_member_items = list(fac_record["members"])
-            _fill(self.faction_members, [
+            widgets.fill(self.faction_members, [
                 f"{m}  (Leader)" if m == leader else m for m in self._faction_member_items
             ])
         else:
             self._faction_member_items = []
-            _fill(self.faction_members, [])
+            widgets.fill(self.faction_members, [])
         self.faction_add_box.configure(values=others)
 
         # Subjects
@@ -798,7 +771,7 @@ class DiplomacyWindow(tk.Toplevel):
         self.overlord_box.set(master)
         self.overlord_type.set(record["puppet_type"] or c.PUPPET_TYPE_AUTONOMOUS)
         self._puppet_items = sorted(record["puppets"], key=str.lower)
-        _fill(self.puppet_list, [
+        widgets.fill(self.puppet_list, [
             f"{p}  ({self.draft.nations.get(p, {}).get('puppet_type') or c.PUPPET_TYPE_AUTONOMOUS})"
             for p in self._puppet_items
         ])
@@ -806,29 +779,29 @@ class DiplomacyWindow(tk.Toplevel):
 
         # Agreements
         self._access_out_items = sorted(record["military_access"], key=str.lower)
-        _fill(self.access_out_list, self._access_out_items)
+        widgets.fill(self.access_out_list, self._access_out_items)
         self.access_out_box.configure(values=others)
 
         self._access_in_items = queries.get_military_access_granted_to(self.country, self.draft.nations)
-        _fill(self.access_in_list, self._access_in_items)
+        widgets.fill(self.access_in_list, self._access_in_items)
         self.access_in_box.configure(values=others)
 
         self._guar_out_items = sorted(record.get("guarantees", []), key=str.lower)
-        _fill(self.guar_out_list, self._guar_out_items)
+        widgets.fill(self.guar_out_list, self._guar_out_items)
         self.guar_out_box.configure(values=others)
 
         self._guar_in_items = sorted(guarantees.guarantors_of(self.country, self.draft.nations), key=str.lower)
-        _fill(self.guar_in_list, self._guar_in_items)
+        widgets.fill(self.guar_in_list, self._guar_in_items)
         self.guar_in_box.configure(values=others)
 
         truces = record["truces"]
         self._truce_items = sorted((other for other, days in truces.items() if days > 0), key=str.lower)
-        _fill(self.truce_list, [f"{other}  ({truces[other]} days)" for other in self._truce_items])
+        widgets.fill(self.truce_list, [f"{other}  ({truces[other]} days)" for other in self._truce_items])
         self.truce_box.configure(values=others)
 
         wargoals = record["wargoals"]
         self._wargoal_items = sorted(wargoals, key=str.lower)
-        _fill(self.wargoal_list, [
+        widgets.fill(self.wargoal_list, [
             f"{target}  ({'justified' if wargoals[target] <= 0 else f'{wargoals[target]}d left'})"
             for target in self._wargoal_items
         ])
@@ -845,7 +818,7 @@ class DiplomacyWindow(tk.Toplevel):
             for target in sorted(record["temp_modifiers"], key=str.lower)
             for key, entry in sorted(record["temp_modifiers"][target].items())
         ]
-        _fill(self.opinion_list, [
+        widgets.fill(self.opinion_list, [
             f"{target} | {key}: {_format_modifier_entry(entry)}"
             for target, key, entry in self._mod_items
         ])
@@ -870,7 +843,7 @@ class DiplomacyWindow(tk.Toplevel):
             self._run(self.draft.add_war, self.country, target)
 
     def _remove_war(self):
-        index = _selected(self.war_list)
+        index = widgets.selected(self.war_list)
         if index is not None:
             self._run(self.draft.remove_war, self.country, self._war_items[index])
 
@@ -896,13 +869,13 @@ class DiplomacyWindow(tk.Toplevel):
             self._run(self.draft.join_faction, target, fac)
 
     def _remove_faction_member(self):
-        index = _selected(self.faction_members)
+        index = widgets.selected(self.faction_members)
         if index is not None:
             self._run(self.draft.leave_faction, self._faction_member_items[index])
 
     def _make_faction_leader(self):
         fac = self.draft.faction_of(self.country)
-        index = _selected(self.faction_members)
+        index = widgets.selected(self.faction_members)
         if fac and index is not None:
             self._run(self.draft.set_faction_leader, fac, self._faction_member_items[index])
 
@@ -936,12 +909,12 @@ class DiplomacyWindow(tk.Toplevel):
             self._run(self.draft.set_overlord, target, self.country, self.puppet_type.get())
 
     def _set_puppet_type(self):
-        index = _selected(self.puppet_list)
+        index = widgets.selected(self.puppet_list)
         if index is not None:
             self._run(self.draft.set_puppet_type, self._puppet_items[index], self.puppet_type.get())
 
     def _release_puppet(self):
-        index = _selected(self.puppet_list)
+        index = widgets.selected(self.puppet_list)
         if index is not None:
             self._run(self.draft.clear_overlord, self._puppet_items[index])
 
@@ -951,7 +924,7 @@ class DiplomacyWindow(tk.Toplevel):
             self._run(self.draft.grant_military_access, self.country, target)
 
     def _revoke_access(self):
-        index = _selected(self.access_out_list)
+        index = widgets.selected(self.access_out_list)
         if index is not None:
             self._run(self.draft.revoke_military_access, self.country, self._access_out_items[index])
 
@@ -961,7 +934,7 @@ class DiplomacyWindow(tk.Toplevel):
             self._run(self.draft.grant_military_access, target, self.country)
 
     def _remove_access_through(self):
-        index = _selected(self.access_in_list)
+        index = widgets.selected(self.access_in_list)
         if index is not None:
             self._run(self.draft.revoke_military_access, self._access_in_items[index], self.country)
 
@@ -971,7 +944,7 @@ class DiplomacyWindow(tk.Toplevel):
             self._run(self.draft.add_guarantee, self.country, target)
 
     def _remove_guarantee(self):
-        index = _selected(self.guar_out_list)
+        index = widgets.selected(self.guar_out_list)
         if index is not None:
             self._run(self.draft.remove_guarantee, self.country, self._guar_out_items[index])
 
@@ -981,12 +954,12 @@ class DiplomacyWindow(tk.Toplevel):
             self._run(self.draft.add_guarantee, target, self.country)
 
     def _remove_guarantor(self):
-        index = _selected(self.guar_in_list)
+        index = widgets.selected(self.guar_in_list)
         if index is not None:
             self._run(self.draft.remove_guarantee, self._guar_in_items[index], self.country)
 
     def _load_truce(self):
-        index = _selected(self.truce_list)
+        index = widgets.selected(self.truce_list)
         if index is None:
             return
         other = self._truce_items[index]
@@ -1005,12 +978,12 @@ class DiplomacyWindow(tk.Toplevel):
         self._run(self.draft.set_truce, self.country, other, days)
 
     def _remove_truce(self):
-        index = _selected(self.truce_list)
+        index = widgets.selected(self.truce_list)
         if index is not None:
             self._run(self.draft.remove_truce, self.country, self._truce_items[index])
 
     def _load_wargoal(self):
-        index = _selected(self.wargoal_list)
+        index = widgets.selected(self.wargoal_list)
         if index is None:
             return
         target = self._wargoal_items[index]
@@ -1029,12 +1002,12 @@ class DiplomacyWindow(tk.Toplevel):
         self._run(self.draft.set_wargoal, self.country, target, days)
 
     def _remove_wargoal(self):
-        index = _selected(self.wargoal_list)
+        index = widgets.selected(self.wargoal_list)
         if index is not None:
             self._run(self.draft.remove_wargoal, self.country, self._wargoal_items[index])
 
     def _load_opinion_modifier(self):
-        index = _selected(self.opinion_list)
+        index = widgets.selected(self.opinion_list)
         if index is None:
             return
         target, key, entry = self._mod_items[index]
@@ -1065,7 +1038,7 @@ class DiplomacyWindow(tk.Toplevel):
                   decay=decay, days=days, reason=self.mod_reason.get())
 
     def _remove_opinion_modifier(self):
-        index = _selected(self.opinion_list)
+        index = widgets.selected(self.opinion_list)
         if index is not None:
             target, key, _entry = self._mod_items[index]
             self._run(self.draft.remove_opinion_modifier, self.country, target, key)

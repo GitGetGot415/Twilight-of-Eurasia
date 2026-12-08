@@ -8,7 +8,7 @@ each other where the concerns interact.
 # Faction and subject mutations call war actions. Keep their imports local to avoid cycles.
 
 from data import queries
-from data.world_nations import WorldNations
+from data.game_state import WorldNations
 import data.constants as c
 
 from map_logic.diplomacy import guarantees
@@ -98,7 +98,7 @@ def link_war(nation_data, a, b):
 
 def settle_war_pair(nation_data, a, b):
     """Remove the war and record its truce in both directions."""
-    days = queries.world_truce_days(nation_data)
+    days = queries.nation_rule(nation_data, "truce_days")
     for country, other in ((a, b), (b, a)):
         remove_enemy(nation_data, country, other)
         truces = nation_data.setdefault(country, {}).setdefault("truces", {})
@@ -111,21 +111,13 @@ def settle_war_pair(nation_data, a, b):
 def reconcile_military_access(nation_data):
     """Remove access grants that contradict a currently recorded war.
 
-    Older saves and editor/script mutations can write ``at_war_with`` directly
-    instead of using :func:`link_war` or :func:`finalize_war`.  Reconcile the
-    whole state on load so neither a stale
-    one-sided war list nor a legacy save can show an impossible access grant.
+    The editor and scripted events can write ``at_war_with`` directly
+    instead of using :func:`link_war` or :func:`finalize_war`.
     """
     enemy_pairs = set()
     for country, data in nation_data.items():
-        if not isinstance(country, str) or not isinstance(data, dict):
-            continue
-        enemies = data.get("at_war_with", [])
-        if not isinstance(enemies, list):
-            continue
-        for enemy in enemies:
-            if (isinstance(enemy, str) and enemy != country
-                    and enemy in nation_data):
+        for enemy in data.get("at_war_with", []):
+            if enemy != country and enemy in nation_data:
                 enemy_pairs.add(tuple(sorted((country, enemy))))
 
     for a, b in enemy_pairs:

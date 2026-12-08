@@ -8,7 +8,7 @@ from tkinter import filedialog, messagebox, ttk
 
 import data.constants as c
 from map_editor import panels
-from map_editor.choice_box import ChoiceBox
+from map_editor.widgets import ChoiceBox
 from map_editor.map_view import MapView
 from map_editor.world import TERRAIN_COLORS, MapFolder, is_water
 

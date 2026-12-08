@@ -1,5 +1,4 @@
-from data import research_display
-from data.io.starting_defaults import get_starting_value
+from data.starting_defaults import get_starting_value
 
 # Used for logical ownership assignment
 WATER_MAPPING = {
@@ -88,28 +87,6 @@ GAME_TITLE = "Twilight of Eurasia"
 SCENARIO_PATH = "scenarios/Twilight of Eurasia"
 
 # ==========================================
-# SCENARIO SETTINGS
-# ==========================================
-
-# --- FOG OF WAR ---
-DEFAULT_FOG_OF_WAR = get_starting_value("scenario_settings.json", "fog_of_war")
-DEFAULT_FOG_OF_WAR_STRENGTH = get_starting_value("scenario_settings.json", "fog_of_war_strength")
-
-# --- CASUS BELLI ---
-DEFAULT_CASUS_BELLI = get_starting_value("scenario_settings.json", "casus_belli_required")
-
-# --- SCRIPTED EVENTS & AI ---
-DEFAULT_USE_SCRIPTED_EVENTS = get_starting_value("game_setup", "use_scripted_events")
-DEFAULT_AI_DISABLED = get_starting_value("scenario_settings.json", "ai_disabled")
-
-# --- RESEARCH ---
-DEFAULT_FORCE_TIME_APPROPRIATE_RESEARCH = get_starting_value("scenario_settings.json", "force_time_appropriate_research")
-
-# --- BATTLE ROYALE ---
-DEFAULT_BATTLE_ROYALE = get_starting_value("scenario_settings.json", "battle_royale")
-DEFAULT_BOUNCE_TIEBREAKER = get_starting_value("scenario_settings.json", "bounce_tiebreaker")
-
-# ==========================================
 # AUDIO DEFAULTS
 # ==========================================
 
@@ -118,7 +95,6 @@ USE_SOLOUD = True
 
 MUSIC_PITCH_TIMELINE_STATIC = "STATIC"
 MUSIC_PITCH_TIMELINE_DYNAMIC = "DYNAMIC"
-DEFAULT_MUSIC_PITCH_TIMELINE = get_starting_value("settings_config.json", "music_pitch_timeline")
 
 # ==========================================
 # UI BARS
@@ -156,10 +132,9 @@ DATED_UNIT_RESEARCH_TRACKS = (
 # TRUCES
 # ==========================================
 
-DEFAULT_TRUCE_DAYS = get_starting_value("scenario_settings.json", "truce_days")
+# The range the map editor allows for the truce_days scenario rule.
 MIN_TRUCE_DAYS = 0
 MAX_TRUCE_DAYS = 360
-TRUCE_DAYS = DEFAULT_TRUCE_DAYS
 
 # ==========================================
 # PUPPET SETTINGS
@@ -201,8 +176,12 @@ SIZES = {
     "tiny_square": (30, 30),
     "small_square": (40, 40),
     "medium_square": (50, 50),
-    # Preserve named presets for callers outside the research screen.
-    **{name: tuple(size) for name, size in research_display.get_config()["button_sizes"].items()},
+    # Research node buttons.
+    "tech_square": (60, 60),
+    "tech_square_medium": (100, 60),
+    "tech_square_wide": (150, 60),
+    "tech_square_very_wide": (200, 60),
+    "tech_square_ultra_wide": (270, 60),
     "left_ui_button": (120, 30),
     "new_game": (300, 50),
     "production": (130, 30),
@@ -291,8 +270,8 @@ HUD_DANGER_COLOR = (96, 48, 45)
 # Tool-window panel themes: (background, border, border width). Unpack one
 # straight into a MapOverlayScreen subclass and it gets the whole look:
 #
-#     class Declare_War_Screen(MapOverlayScreen):
-#         PANEL_BG, PANEL_BORDER, PANEL_BORDER_WIDTH = c.PANEL_THEME_DANGER
+#     class StartingEconomyListScreen(MapOverlayScreen):
+#         PANEL_BG, PANEL_BORDER, PANEL_BORDER_WIDTH = c.PANEL_THEME_CONFIRM
 #
 # Seventeen panels used to pass their own hand-picked RGB straight to
 # ui_bars.draw_modal_box -- no two calls alike, several a couple of RGB points
@@ -327,26 +306,18 @@ BACK_BTN_TOPLEFT = (20, 20)
 OWNERLESS_OWNERS = ("Unclaimed", "None", "Ocean", "Lakes")
 UNOWNED_LAND_OWNERS = ("Unclaimed", "None", "")
 
-# ==========================================
-# MESSAGING APP UI
-# ==========================================
-
-# Unread-mail badge on the map screen; the rest of the messaging layout lives
-# in screens/game/messages.py.
-MSG_NOTIFICATION_COLOR = (255, 50, 50)
+# Notification badge on buttons (ui_elements.draw_notification_badge).
+BADGE_COLOR = (255, 50, 50)
 
 # ==========================================
 # CAMERA & MAP RENDERING
 # ==========================================
 
 MAX_CAMERA_ZOOM = 10.0
-APPLY_TILT_TO_OVERLAYS = False # Whether the tilt compresses icons and text overlays
 
 # Water brightness stuff
 OCEAN_DARK_BLUE = (10, 20, 40)
-# OCEAN_DARK_BLUE = (5, 10, 20)
 OCEAN_LIGHT_BLUE = (40, 100, 180)
-# OCEAN_LIGHT_BLUE = (20, 40, 80)
 
 # ==========================================
 # DEFAULT UNIT STATS (Fallbacks)
@@ -402,38 +373,14 @@ COMBAT_WIDTH_BY_TERRAIN = {
 COMBAT_WIDTH_PER_DIRECTION = 0.5
 MAX_COMBAT_WIDTH_MULTIPLIER = 2.0
 
-# What a unit at 0% health still deals, as a fraction of its full attack. Damage
-# scales linearly between this floor (at 0% health) and 1.0 (at 100% health) --
-# see combat_rules.health_damage_multiplier. 0 means a dying unit deals no
-# damage at all; 1 means health has no effect on damage, as if this mechanic
-# did not exist.
-#
-# Player-editable in scenario settings (see screens/setup/
-# scenario_settings.py) as "damage_at_zero_health"; this is only the value a
-# reset scenario uses. Active overrides belong to each world's runtime rules.
-DAMAGE_AT_ZERO_HEALTH = get_starting_value("scenario_settings.json", "damage_at_zero_health")
-DEFAULT_DAMAGE_AT_ZERO_HEALTH = DAMAGE_AT_ZERO_HEALTH
-
-# Same idea as DAMAGE_AT_ZERO_HEALTH, but for the defense a wounded unit still
-# offers -- see combat_rules.health_defense_multiplier. 0 means a unit at 0%
-# health blocks nothing; 1 means health has no effect on defense.
-#
-# Player-editable in scenario settings as "defense_at_zero_health"; this is
-# the default for a reset scenario. Active overrides belong to each world.
-DEFENSE_AT_ZERO_HEALTH = get_starting_value("scenario_settings.json", "defense_at_zero_health")
-DEFAULT_DEFENSE_AT_ZERO_HEALTH = DEFENSE_AT_ZERO_HEALTH
-
 # ==========================================
-# CONVOY & TRUCK LOGIC
+# CONVOY LOGIC
 # ==========================================
 
 CONVOY_MAX_HP = 1000
-TRUCK_MAX_HP = 1000
 CONVOY_ATK = 100
-TRUCK_ATK = 100
 CONVOY_DEF = 0
 CONVOY_SPEED = 1
-TRUCK_DEF = 0
 
 # Orders that take days and are therefore a standing commitment, not a plan
 # to be re-derived. The AI wipes its units' orders when it replans so it can
@@ -451,22 +398,11 @@ ICON_DEFENSE = "Shield"
 ICON_HEALTH = "Heart"
 
 # ==========================================
-# AI & SPECTATOR CONFIGURATION
+# CORE TERRITORY
 # ==========================================
-
-# What a spectator is allowed to change, as opposed to merely watch. Both
-# default to True, which is what a spectator could already do before the
-# switches existed; turn one off to make that screen read-only for them.
-SPECTATOR_CAN_EDIT_PRODUCTION = True
-SPECTATOR_CAN_EDIT_RESEARCH = True
-
-
-# ==========================================
+# Damage a unit deals in a province its owner has a core on, or not.
 CORE_TERRITORY_DAMAGE = 1.1
 NON_CORE_TERRITORY_DAMAGE = 0.9
-
-DAYS_TO_WAIT_BEFORE_WAR = get_starting_value("scenario_settings.json", "days_to_wait_before_war") # Days the AI waits before declaring wars
-AI_WAR_DECLARATION_CHANCE = get_starting_value("scenario_settings.json", "ai_war_declaration_chance") # Chance to declare war when conditions are met
 
 
 # ==========================================
@@ -474,7 +410,7 @@ AI_WAR_DECLARATION_CHANCE = get_starting_value("scenario_settings.json", "ai_war
 # ==========================================
 # Weights for the stat-derived replacement for the lists above. They are applied
 # to values normalised against the mean of whatever the nation can currently
-# build, so they stay meaningful after any rebalance of unit_data.json.
+# build, so they stay meaningful after any rebalance of the unit library.
 
 # Waves deep a tile is worth reinforcing to: one front line, and one relief line
 # to replace it as it breaks. Bodies past this cannot reach the front line before
@@ -541,7 +477,7 @@ MUSIC_DIR = "assets/music"
 # Audio files the game plays from an album folder.
 MUSIC_AUDIO_EXTENSIONS = (".mp3", ".wav", ".ogg")
 # main.py overwrites this at startup with the saves_dir in the settings file.
-SAVES_DIR = get_starting_value("settings_config.json", "saves_dir")
+SAVES_DIR = get_starting_value("settings", "saves_dir")
 
 # Default Map Assets
 DEFAULT_FLAG_PATH = "assets/flags/default_flag.png"
@@ -564,9 +500,6 @@ RESEARCH_TEMPLATE_PATH = "data/json/research_template.json"
 BUILDING_DATA_PATH = "data/json/building_data.json"
 DEFAULT_DECISIONS_PATH = "data/json/default_decisions.json"
 SETTINGS_CONFIG_PATH = "data/json/settings.local.json"
-ACTIVE_ALBUMS_PATH = "data/json/active_albums.json"
-SHUFFLE_DISABLED_TRACKS_PATH = "data/json/shuffle_disabled_tracks.json"
-STARTING_SONG_PATH = "data/json/starting_song.json"
 
 # ==========================================
 # SAVING SETTINGS
@@ -576,7 +509,7 @@ STARTING_SONG_PATH = "data/json/starting_song.json"
 LIBRARY_JSON_INDENT = 4
 # Save and map JSON (meta.json, map_data.json) indents nested dicts and
 # non-flat lists by SAVE_INDENT spaces and keeps flat primitive lists on one
-# line. See save_text.dump_save_text.
+# line. See map_files.dump_save_text.
 SAVE_INDENT = 2
 
 # Mouse controls are a per-button action map. The defaults come from
@@ -593,26 +526,7 @@ MOUSE_CONTROL_ACTIONS = (
 
 def default_mouse_button_actions():
     """Return an independent copy suitable for a controller or save default."""
-    return get_starting_value("settings_config.json", "mouse_button_actions")
-
-
-def normalize_mouse_button_actions(value):
-    """Validate mouse controls and fill missing actions from the defaults."""
-    normalized = default_mouse_button_actions()
-    if not isinstance(value, dict):
-        return normalized
-    valid_actions = ({action for action, _label, _help in MOUSE_CONTROL_ACTIONS}
-                     | {"exclude_orders"})
-    for _number, button, _label in MOUSE_BUTTONS:
-        saved_actions = value.get(button)
-        if not isinstance(saved_actions, dict):
-            continue
-        for action in valid_actions:
-            if action in saved_actions and isinstance(saved_actions[action], bool):
-                normalized[button][action] = saved_actions[action]
-        if not normalized[button]["pan_map"]:
-            normalized[button]["exclude_orders"] = False
-    return normalized
+    return get_starting_value("settings", "mouse_button_actions")
 
 
 # Mirrored at startup and whenever Mouse Settings changes; direct map-input
@@ -635,4 +549,4 @@ def apply_runtime_settings(values):
     if "saves_dir" in values:
         SAVES_DIR = values["saves_dir"]
     if "mouse_button_actions" in values:
-        MOUSE_BUTTON_ACTIONS = normalize_mouse_button_actions(values["mouse_button_actions"])
+        MOUSE_BUTTON_ACTIONS = values["mouse_button_actions"]

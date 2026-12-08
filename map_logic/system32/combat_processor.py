@@ -138,28 +138,9 @@ def check_for_post_combat_captures(context, provinces=None):
         # If one clear winner, they take it
         if len(top_nations) == 1:
             capturer = top_nations[0]
-        # If there's a tie, run through the tiebreaker cascade
+        # A tie is decided at random
         elif len(top_nations) > 1:
-            # Tiebreaker 3: Let fate decide, or bounce.
-            if queries.get_scenario_flag("bounce_tiebreaker", c.DEFAULT_BOUNCE_TIEBREAKER, world_state.scenario_settings):
-                capturer = None
-
-                # Bounce all valid capturer units back to where they came from
-                for u in valid_capturer_units:
-                    if "_previous_province_id" in u:
-                        prev_prov_id = u.pop("_previous_province_id")
-                        prev_prov = world_state.id_to_province.get(prev_prov_id)
-                        if prev_prov:
-                            if u in units:
-                                units.remove(u)
-                                province["units"].remove(u)
-                            u["_current_province_id"] = prev_prov_id
-                            if u not in prev_prov.get("units", []):
-                                prev_prov.setdefault("units", []).append(u)
-                            if "order" in u and "path" in u["order"]:
-                                u["order"]["path"] = []
-            else:
-                capturer = random.choice(top_nations)
+            capturer = random.choice(top_nations)
 
         # Finalize Capture Logic
         if capturer:
@@ -168,6 +149,6 @@ def check_for_post_combat_captures(context, provinces=None):
                 true_owner = queries.get_faction_core_transfer_target(capturer, province, world_state.nation_data)
                 ownership.conquer_province(context, province, true_owner)
         else:
-            # If no capturer (e.g., bounce tiebreaker triggered), revert any order-of-execution captures
+            # If no capturer, revert any order-of-execution captures
             if current_owner != hour_start_owner:
                 ownership.conquer_province(context, province, hour_start_owner)

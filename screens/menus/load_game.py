@@ -15,7 +15,7 @@ from ui.dialogs import file_exchange
 from ui.navigation.screen import Screen
 from ui.rendering.font_manager import fonts
 from ui.sound_effects import play_ui_sound
-from ui.widgets.scroll_panes import ScrollPanes
+from ui.widgets.scrolling import ScrollPanes
 from ui.widgets.text_utils import fit_text, wrap_text
 from ui.widgets.ui_elements import Button, TextField, draw_pixel_button, draw_pixel_panel, make_back_button
 
@@ -51,7 +51,7 @@ class ContentRow(Button):
             y += line.get_height() + 3
 
 
-class Load_Game(ScrollPanes, Screen):
+class LoadGame(ScrollPanes, Screen):
     back_state = "MENU"
     title = "LOAD GAME"
 

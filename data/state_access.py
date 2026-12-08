@@ -1,7 +1,6 @@
 """Provide explicit world and session access without shadow copies."""
 
-from data.game_state import WorldState
-from data.session_state import SessionState
+from data.game_state import SessionState, WorldState
 import copy
 from dataclasses import fields
 
@@ -61,19 +60,6 @@ class StateAccess:
         if owner is not None:
             raise AttributeError(f"{name} belongs to {owner}. Set {owner}.{name} instead.")
         super().__setattr__(name, value)
-
-    def __getattr__(self, name):
-        # Only reached while world or session is still unset: Map.__new__ is
-        # used by older callers and tests before construction. Once set, both
-        # are plain attributes, which rules read millions of times a day.
-        if name == "world":
-            value = WorldState()
-        elif name == "session":
-            value = SessionState()
-        else:
-            raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
-        object.__setattr__(self, name, value)
-        return value
 
 
 class BackendState(StateAccess):

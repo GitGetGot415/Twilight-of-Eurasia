@@ -8,25 +8,17 @@ import sys
 
 
 STARTING_DEFAULTS_PATH = "data/json/starting_defaults.json"
-_DEFAULT_PATH = Path(__file__).resolve().parents[2] / STARTING_DEFAULTS_PATH
-_FILE_TYPES = {
-    "scenario_settings.json": dict,
-    "active_albums.json": list,
-    "shuffle_disabled_tracks.json": list,
-    "starting_song.json": dict,
-}
-_SECTION_TYPES = dict(_FILE_TYPES, **{"settings_config.json": dict}, game_setup=dict)
+_DEFAULT_PATH = Path(__file__).resolve().parents[1] / STARTING_DEFAULTS_PATH
+# A new game's scenario rules, and the player's preferences.
+_SECTIONS = ("scenario_settings", "settings")
 
 
 def read_starting_defaults(path=_DEFAULT_PATH):
     """Read release preferences. Reject invalid sections before packaging."""
     with open(path, encoding="utf-8") as stream:
         defaults = json.load(stream)
-    if not isinstance(defaults, dict) or set(defaults) != set(_SECTION_TYPES):
-        raise ValueError(f"{path}: use these sections: {', '.join(_SECTION_TYPES)}")
-    for name, expected_type in _SECTION_TYPES.items():
-        if not isinstance(defaults[name], expected_type):
-            raise ValueError(f"{path}: {name} must contain a JSON {expected_type.__name__}")
+    if not isinstance(defaults, dict) or set(defaults) != set(_SECTIONS):
+        raise ValueError(f"{path}: use these sections: {', '.join(_SECTIONS)}")
     return defaults
 
 
@@ -39,9 +31,9 @@ def _cached_defaults():
     return read_starting_defaults(path)
 
 
-def get_starting_default(filename):
+def get_starting_default(section):
     """Return an independent preference value. Restart after external edits."""
-    return copy.deepcopy(_cached_defaults()[filename])
+    return copy.deepcopy(_cached_defaults()[section])
 
 
 def get_starting_value(section, key):

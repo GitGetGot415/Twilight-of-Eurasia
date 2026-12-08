@@ -396,8 +396,8 @@ def _build_selection_buttons(map_screen):
     def toggle_scripted_events_action():
         if not queries.scenario_has_scripted_events(map_screen.world.nation_data):
             return
-        enabled = queries.toggle_scenario_flag(
-            map_screen.world.scenario_settings, "use_scripted_events", c.DEFAULT_USE_SCRIPTED_EVENTS)
+        settings = map_screen.world.scenario_settings
+        enabled = settings["use_scripted_events"] = not queries.scenario_rule(settings, "use_scripted_events")
         map_screen.show_feedback(f"Scripted Events: {'ON' if enabled else 'OFF'}")
 
     x = 8
@@ -646,8 +646,7 @@ def _update_selection_mode_buttons(map_screen):
     map_screen.btn_spectator.visible = True
 
     has_events = queries.scenario_has_scripted_events(map_screen.world.nation_data)
-    events_enabled = queries.get_scenario_flag("use_scripted_events", c.DEFAULT_USE_SCRIPTED_EVENTS,
-                                               map_screen.world.scenario_settings)
+    events_enabled = queries.scenario_rule(map_screen.world.scenario_settings, "use_scripted_events")
     map_screen.btn_setup_scripted_events.apply_state(
         visible=True, enabled=has_events,
         text=f"Scripted Events: {'ON' if events_enabled else 'OFF'}" if has_events else "No Scripted Events",
@@ -816,14 +815,11 @@ def _update_spectator_country_buttons(map_screen, owner):
 
 def _update_foreign_country_buttons(map_screen, owner):
     rows = cached_foreign_rows(map_screen, owner)
-    battle_royale = queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE,
-                                              map_screen.world.scenario_settings)
     shown = 0
     for attr, color, _actions, _fallback in FOREIGN_ROWS:
         button = getattr(map_screen, attr)
         row = rows.get(attr)
-        # Battle royale has no diplomacy but war.
-        if row is None or (battle_royale and attr != "btn_war"):
+        if row is None:
             button.visible = False
             continue
         _action, allowed, label, response, reason = row

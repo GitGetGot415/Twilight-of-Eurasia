@@ -12,13 +12,12 @@ from tkinter import colorchooser, filedialog, messagebox, simpledialog, ttk
 from PIL import Image, ImageTk
 
 import data.constants as c
-from data.queries.states import get_victory_points
-from map_editor import windows
-from map_editor.choice_box import ChoiceBox
+from data.game_state import DAYS_PER_MONTH
+from data.queries.geometry import get_victory_points
+from map_editor import diplomacy, widgets, windows
+from map_editor.widgets import ChoiceBox
 from map_editor.world import TERRAIN_COLORS, country_image, encode_image, is_water
 
-# The game's calendar has 30-day months.
-DAYS_PER_MONTH = 30
 # Reset on a new country copied from another, so it starts with no relations
 # and no industry orders.
 NEW_COUNTRY_FIELDS = {
@@ -36,28 +35,6 @@ RESERVED_COUNTRY_IDS = {"GLOBAL_EVENTS", "WAR_PRE_MAPS", *c.UNPLAYABLE_NATIONS}
 
 def _hex(color):
     return "#%02x%02x%02x" % tuple(color)
-
-
-def _list_box(master, height, *, multiple=False):
-    frame = ttk.Frame(master)
-    box = tk.Listbox(frame, height=height, exportselection=False, activestyle="none",
-                     selectmode="extended" if multiple else "browse")
-    bar = ttk.Scrollbar(frame, orient="vertical", command=box.yview)
-    box.configure(yscrollcommand=bar.set)
-    box.pack(side="left", fill="both", expand=True)
-    bar.pack(side="right", fill="y")
-    return frame, box
-
-
-def _selected_index(box):
-    selection = box.curselection()
-    return selection[0] if selection else None
-
-
-def _fill(box, lines):
-    box.delete(0, "end")
-    for line in lines:
-        box.insert("end", line)
 
 
 class StatsTable(ttk.Frame):
@@ -177,7 +154,7 @@ class ProvincePanel(ttk.Frame):
             row=row, column=0, columnspan=3, sticky="w", pady=(8, 2))
         frame = ttk.Frame(self)
         frame.grid(row=row + 1, column=0, columnspan=3, sticky="nsew")
-        list_frame, box = _list_box(frame, 4, multiple=multiple)
+        list_frame, box = widgets.list_box(frame, 4, multiple=multiple)
         list_frame.pack(fill="both", expand=True)
         controls = ttk.Frame(frame)
         controls.pack(fill="x", pady=(2, 0))
@@ -222,7 +199,7 @@ class ProvincePanel(ttk.Frame):
             for entry in (self.state_name, self.victory_points):
                 entry.delete(0, "end")
             for box in (self.cores, self.buildings, self.units):
-                _fill(box, [])
+                widgets.fill(box, [])
             return
         self.header.configure(text=f"Province {province['id']}  {tuple(province['map_color'])}")
         owners = {p["owner"] for p in members} if members else {province["owner"]}
@@ -232,9 +209,9 @@ class ProvincePanel(ttk.Frame):
                              (self.victory_points, get_victory_points(province))):
             entry.delete(0, "end")
             entry.insert(0, value)
-        _fill(self.cores, self._core_names)
-        _fill(self.buildings, city["buildings"] if city is not None else ())
-        _fill(self.units, [f"{unit.get('custom_name') or unit['type']}  ({unit['owner']})"
+        widgets.fill(self.cores, self._core_names)
+        widgets.fill(self.buildings, city["buildings"] if city is not None else ())
+        widgets.fill(self.units, [f"{unit.get('custom_name') or unit['type']}  ({unit['owner']})"
                            for unit in province["units"]])
         for index in kept:
             if index < len(province["units"]):
@@ -290,7 +267,7 @@ class ProvincePanel(ttk.Frame):
             self._edit(self.app.world.core_changes(self.province, self.cores.choice.get(), True))
 
     def _remove_core(self):
-        index = _selected_index(self.cores)
+        index = widgets.selected(self.cores)
         if self.province is not None and index is not None:
             self._edit(self.app.world.core_changes(self.province, self._core_names[index], False))
 
@@ -302,7 +279,7 @@ class ProvincePanel(ttk.Frame):
 
     def _remove_building(self):
         city = self._building_city()
-        index = _selected_index(self.buildings)
+        index = widgets.selected(self.buildings)
         if city is not None and index is not None:
             buildings = city["buildings"]
             self._edit([(city, "buildings", buildings[:index] + buildings[index + 1:])])
@@ -416,7 +393,7 @@ class CountryPanel(ttk.Frame):
         editors.grid(row=13, column=0, columnspan=3, sticky="ew", pady=(10, 0))
         for index, (text, window) in enumerate((
                 ("Research...", windows.ResearchWindow), ("Focus tree...", windows.FocusTreeWindow),
-                ("Events...", windows.EventsWindow), ("Diplomacy...", windows.DiplomacyWindow))):
+                ("Events...", windows.EventsWindow), ("Diplomacy...", diplomacy.DiplomacyWindow))):
             ttk.Button(editors, text=text, command=lambda w=window: self._open(w)).grid(
                 row=index // 2, column=index % 2, sticky="ew", padx=(0, 4), pady=(0, 4))
         editors.columnconfigure((0, 1), weight=1)
@@ -534,7 +511,7 @@ class CountryPanel(ttk.Frame):
     def _open(self, window):
         if self.country is None:
             return
-        if window is windows.DiplomacyWindow and self.country in c.UNPLAYABLE_NATIONS:
+        if window is diplomacy.DiplomacyWindow and self.country in c.UNPLAYABLE_NATIONS:
             messagebox.showinfo("Diplomacy", f"{self.country} cannot have diplomatic relations.", parent=self)
             return
         window(self.app, self.country)
@@ -670,7 +647,7 @@ class ScenarioPanel(ttk.Frame):
 
         ttk.Label(self, text="Recommended countries", font=("Segoe UI", 9, "bold")).grid(
             row=5, column=0, columnspan=2, sticky="w", pady=(14, 2))
-        list_frame, self.recommended = _list_box(self, 7)
+        list_frame, self.recommended = widgets.list_box(self, 7)
         list_frame.grid(row=6, column=0, columnspan=2, sticky="nsew")
         self.recommended.bind("<<ListboxSelect>>", lambda e: self._load_recommendation())
         self.pick_country = ChoiceBox(self)
@@ -707,10 +684,10 @@ class ScenarioPanel(ttk.Frame):
 
     def refresh(self):
         self.pick_country.configure(values=self.app.country_names())
-        _fill(self.recommended, [f"{entry['country']} ({entry['rank']})" for entry in self._entries()])
+        widgets.fill(self.recommended, [f"{entry['country']} ({entry['rank']})" for entry in self._entries()])
 
     def _load_recommendation(self):
-        index = _selected_index(self.recommended)
+        index = widgets.selected(self.recommended)
         if index is None:
             return
         entry = self._entries()[index]
@@ -739,12 +716,12 @@ class ScenarioPanel(ttk.Frame):
         self._set_entries(entries, listed.index(country) if country in listed else len(entries) - 1)
 
     def _remove_recommendation(self):
-        index = _selected_index(self.recommended)
+        index = widgets.selected(self.recommended)
         if index is not None:
             self._set_entries([item for i, item in enumerate(self._entries()) if i != index])
 
     def _move_recommendation(self, offset):
-        entries, index = windows.move_item(self._entries(), _selected_index(self.recommended), offset)
+        entries, index = windows.move_item(self._entries(), widgets.selected(self.recommended), offset)
         if index is not None and entries is not self._entries():
             self._set_entries(entries, index)
 
@@ -773,7 +750,7 @@ class EventsPanel(ttk.Frame):
         wrap = round(300 * app.scale)
         ttk.Label(self, text="Countries with scripted events or a focus tree of their own", font=bold,
                   wraplength=wrap).grid(row=0, column=0, columnspan=2, sticky="w")
-        list_frame, self.list = _list_box(self, 10)
+        list_frame, self.list = widgets.list_box(self, 10)
         list_frame.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=(2, 6))
         self.list.bind("<<ListboxSelect>>", self._on_list_select)
         self._listed = []
@@ -811,10 +788,10 @@ class EventsPanel(ttk.Frame):
             if nations[name].get("focus_tree"):
                 parts.append("own focus tree")
             lines.append(f"{name}  ({', '.join(parts)})")
-        _fill(self.list, lines)
+        widgets.fill(self.list, lines)
 
     def _on_list_select(self, _event):
-        index = _selected_index(self.list)
+        index = widgets.selected(self.list)
         if index is not None:
             self.country.set(self._listed[index])
 

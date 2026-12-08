@@ -8,7 +8,6 @@ from ui.rendering.font_manager import fonts
 # The battle forecast is shared with the rule-based AI, so it lives in system32.
 from map_logic.system32 import combat_forecast
 
-APPLY_TILT_TO_STATUS_ICONS = True # Whether the tilt compresses training and disbanding icons
 ICON_TRAINING = "Training"
 ICON_DISBANDING = "Disbanding"
 ICON_UPGRADING = "Upgrading"
@@ -456,8 +455,6 @@ def _combat_bubble_instances(map_screen, record):
     bubble = _combat_bubble_symbol(record, map_screen.camera.zoom)
     if bubble is None:
         return
-    bubble = map_utils.apply_tilt(bubble, map_screen.camera.tilt_factor,
-                                  c.APPLY_TILT_TO_OVERLAYS)
     offsets = [0, -map_screen.world.map_w, map_screen.world.map_w] if map_screen.world.loop_map else [0]
     for offset in offsets:
         sx, sy = queries.world_to_screen(record["center"], map_screen, offset)
@@ -525,7 +522,7 @@ def status_icon(map_screen, name):
                                     alpha=OVERLAY_STATUS_ICON_ALPHA)
     if not icon:
         return None
-    return map_utils.apply_tilt(icon, map_screen.camera.tilt_factor, APPLY_TILT_TO_STATUS_ICONS)
+    return map_utils.apply_tilt(icon, map_screen.camera.tilt_factor)
 
 
 def draw_overlay_content(map_screen, surface, draw_combat=True, *, draw_routes=False, selected_routes=()):
@@ -566,7 +563,7 @@ def draw_overlay_content(map_screen, surface, draw_combat=True, *, draw_routes=F
             if map_screen.partial_visible_provinces is not None and province["id"] in map_screen.partial_visible_provinces:
                 is_partial = True
             else:
-                fog_strength = map_screen.world.scenario_settings.get("fog_of_war_strength", c.DEFAULT_FOG_OF_WAR_STRENGTH)
+                fog_strength = queries.scenario_rule(map_screen.world.scenario_settings, "fog_of_war_strength")
                 if fog_strength == "lite":
                     is_partial = True
                 else:
@@ -682,8 +679,6 @@ def unit_box_size(map_screen):
     display_scale = 0.25 + (map_screen.camera.zoom * 0.12)
     scaled_w = max(20, int(UNIT_BOX_WIDTH * display_scale))
     scaled_h = max(8, int(UNIT_BOX_HEIGHT * display_scale))
-    if map_screen.camera.tilt_factor < 0.99 and getattr(c, 'APPLY_TILT_TO_OVERLAYS', True):
-        scaled_h = max(8, int(scaled_h * map_screen.camera.tilt_factor))
     return scaled_w, scaled_h, display_scale
 
 
@@ -905,8 +900,6 @@ def unit_symbol_name(unit):
     unit_type = unit.get("type", "")
     if unit_type.startswith("Convoy"):
         return "Convoy"
-    if unit_type.startswith("Truck"):
-        return "Truck"
     return unit_type
 
 

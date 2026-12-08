@@ -7,7 +7,6 @@ import random
 
 import data.constants as c
 from data import queries
-from data.io import country_io
 from data.state_access import world_for, session_for
 from map_logic import scenario_options
 from map_logic.diplomacy import actions as diplomacy_actions
@@ -215,7 +214,7 @@ def _edit_color(run, nation, data, act):
         return
     if len(color) == 3:
         data["color"] = list(color)
-        country_io.sync_nation_colors(run.context)
+        queries.sync_nation_colors(run.context)
         run.context.centers_need_update = True
 
 
@@ -402,7 +401,7 @@ def process_scripted_events(context, preview_request=None):
     """Processes scenario-specific scripted events for AI nations."""
     world_state = world_for(context)
     session_state = session_for(context)
-    if not queries.get_scenario_flag("use_scripted_events", c.DEFAULT_USE_SCRIPTED_EVENTS, world_state.scenario_settings):
+    if not queries.scenario_rule(world_state.scenario_settings, "use_scripted_events"):
         return None
 
     human_player = session_state.human_country

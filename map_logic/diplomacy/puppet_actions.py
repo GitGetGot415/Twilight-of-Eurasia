@@ -28,7 +28,7 @@ def break_puppet_link(nation_data, master, puppet):
 def apply_to_puppets_recursively(master, nation_data, action_func):
     """Apply a diplomatic state down a puppet tree, visiting each country once.
 
-    The editor and old saves can contain malformed cycles. An iterative walk
+    The editor can create puppet cycles. An iterative walk
     prevents both repeated visits and recursion-depth crashes on long trees.
     """
     visited = {master}

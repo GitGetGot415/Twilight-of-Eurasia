@@ -1,25 +1,22 @@
-"""Cached game content and settings: JSON cache, libraries, scenario flags, settings, keybinds, music choices, and historical leader timelines."""
+"""Cached game content and settings: JSON cache, libraries, scenario rules, and time-appropriate research."""
 
 import data.constants as c
 import json
 import os
-from data.world_nations import WorldNations
+from data.game_state import WorldNations
 from data.runtime_rules import ActiveLibrary, for_world
-from data.io import starting_defaults
+from data import starting_defaults
 from data import queries
 
 
 # By mapping the path directly to the cache, we can automate loading and saving!
 _JSON_CACHE = {
-    "settings": {"path": c.SETTINGS_CONFIG_PATH, "data": None, "default": "settings_config.json"},
+    "settings": {"path": c.SETTINGS_CONFIG_PATH, "data": None, "default": "settings"},
     "unit_library": {"path": None, "data": None},
     "building_library": {"path": c.BUILDING_DATA_PATH, "data": None},
     "default_decisions": {"path": c.DEFAULT_DECISIONS_PATH, "data": None},
     "tech_tree": {"path": c.RESEARCH_TEMPLATE_PATH, "data": None},
     "country_data": {"path": c.COUNTRIES_DATA_PATH, "data": None},
-    "active_albums": {"path": c.ACTIVE_ALBUMS_PATH, "data": None, "default": "active_albums.json"},
-    "shuffle_disabled_tracks": {"path": c.SHUFFLE_DISABLED_TRACKS_PATH, "data": None, "default": "shuffle_disabled_tracks.json"},
-    "starting_song": {"path": c.STARTING_SONG_PATH, "data": None, "default": "starting_song.json"},
 }
 
 
@@ -31,103 +28,17 @@ def scenario_has_scripted_events(nation_data):
     return False
 
 
-def get_scenario_flag(flag_name, default=False, scenario_settings=None):
-    """Safely resolves a boolean scenario setting from a settings dict.
-
-    The single reader for every on/off scenario rule. Saves written by older
-    builds store these as the strings "True"/"False" rather than JSON booleans,
-    so both spellings have to resolve the same way -- doing that in one place is
-    why no caller should hand-roll `str(x).lower() == "true"` again.
-
-    Pass the world's or the map's `scenario_settings`; without one the flag
-    takes its default.
-    """
-    if scenario_settings is None:
-        return default
-
-    value = scenario_settings.get(flag_name, default)
-    if isinstance(value, str):
-        return value.lower() == "true"
-    return bool(value)
+def scenario_rule(scenario_settings, name):
+    """The single reader for every scenario rule: the world's or the map's
+    `scenario_settings` value, or the rule's starting default."""
+    if name in scenario_settings:
+        return scenario_settings[name]
+    return starting_defaults.get_starting_value("scenario_settings", name)
 
 
-def get_truce_days(scenario_settings=None):
-    """Returns the configured post-peace truce length within its legal range.
-
-    Calls that do not have a map's scenario settings yet retain the live
-    constant for compatibility with older diplomacy helpers and tests. Once a
-    scenario settings dictionary is available, a missing field uses the
-    configured starting default.
-    """
-    default = c.TRUCE_DAYS if scenario_settings is None else c.DEFAULT_TRUCE_DAYS
-    raw = (scenario_settings or {}).get("truce_days", default)
-    try:
-        value = int(raw)
-    except (TypeError, ValueError):
-        value = default
-    return max(c.MIN_TRUCE_DAYS, min(c.MAX_TRUCE_DAYS, value))
-
-
-def world_truce_days(nation_data):
-    # Plain country dictionaries retain the supported no-world behavior.
-    return get_truce_days(nation_data.world.scenario_settings if isinstance(nation_data, WorldNations) else None)
-
-
-def toggle_scenario_flag(scenario_settings, flag_name, default=False):
-    """Flips a scenario flag in-place and returns the new value.
-
-    Counterpart to get_scenario_flag, so the settings screens never have to
-    re-derive the current value themselves before inverting it.
-    """
-    new_value = not queries.get_scenario_flag(flag_name, default, scenario_settings)
-    scenario_settings[flag_name] = new_value
-    return new_value
-
-
-#: The scenario settings that each Unit / Building Stats category owns.
-EDITOR_CATEGORY_SETTINGS = {
-    "units": ("unit_disabled",),
-    "buildings": ("building_disabled",),
-}
-
-#: The Use Defaults setting of each category. On, the category uses the map's defaults.
-USE_MAP_DEFAULTS_KEYS = {category: f"use_default_{category}" for category in EDITOR_CATEGORY_SETTINGS}
-
-#: The map-owned block of default values, with the same setting names as the player's settings.
-MAP_DEFAULTS_KEY = "map_defaults"
-
-_SETTING_CATEGORIES = {key: category for category, keys in EDITOR_CATEGORY_SETTINGS.items() for key in keys}
-
-
-def uses_map_defaults(settings, category):
-    """True when a category uses the map's defaults instead of the player's values."""
-    key = USE_MAP_DEFAULTS_KEYS[category]
-    return get_scenario_flag(key, starting_defaults.get_starting_value("scenario_settings.json", key),
-                             settings or {})
-
-
-def get_category_setting(settings, key, default):
-    """Return the value of one category setting that applies: the map's default or the player's value.
-
-    A value that the map does not set uses `default`, which means the library value.
-    """
-    settings = settings or {}
-    if uses_map_defaults(settings, _SETTING_CATEGORIES[key]):
-        settings = settings.get(MAP_DEFAULTS_KEY)
-        if not isinstance(settings, dict):
-            return default
-    return settings.get(key, default)
-
-
-def effective_scenario_settings(settings):
-    """Return a copy of settings whose category settings hold the values that apply."""
-    effective = dict(settings or {})
-    for key in _SETTING_CATEGORIES:
-        effective.pop(key, None)
-        value = get_category_setting(settings, key, None)
-        if value is not None:
-            effective[key] = value
-    return effective
+def nation_rule(nation_data, name):
+    """A scenario rule for country records. Records without a world use the starting default."""
+    return scenario_rule(nation_data.world.scenario_settings if isinstance(nation_data, WorldNations) else {}, name)
 
 
 def _load_cached_json(cache_key, *, reload=False):
@@ -193,21 +104,6 @@ def get_country_data(): return _load_cached_json("country_data")
 
 
 def get_default_decisions(): return _load_cached_json("default_decisions")
-
-
-def get_active_albums(): return _load_cached_json("active_albums")
-
-
-def get_shuffle_disabled_tracks():
-    """Returns tracks excluded from automatic shuffle, never manual playback."""
-    data = _load_cached_json("shuffle_disabled_tracks")
-    return data if isinstance(data, list) else []
-
-
-def get_starting_song():
-    """Returns the pinned boot-up track path, or None if it's set to random."""
-    data = _load_cached_json("starting_song")
-    return data.get("track") if isinstance(data, dict) else None
 
 
 #: Fallback portrait -- the game's original default look.

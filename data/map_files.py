@@ -1,19 +1,96 @@
-import struct
+"""Map folders: reading and writing their JSON files, loading a map into a world, and saving one."""
 
-from data.state_access import world_for, session_for, replace_mapping
-import pygame
-import os
+import asyncio
 import copy
-from map_logic.system32.time_handler import TimeHandler
-from data.io import country_io, starting_defaults
-from data.map import map_files
+from datetime import datetime
+import json
+import os
+from pathlib import Path
+import struct
+import traceback
+
+import pygame
+
 import data.constants as c
 from data import queries
+from data import starting_defaults
 from data.platform import LoadingSteps
-
 from data.runtime_rules import rebuild
-from map_logic.diplomacy import faction_records
+from data.state_access import world_for, session_for, replace_mapping
 from map_logic import decisions, focus_trees
+from map_logic.diplomacy import faction_records
+from data.game_state import TimeHandler
+
+
+# --- JSON files ---
+
+def read_json(path):
+    with open(path, encoding="utf-8") as stream:
+        return json.load(stream)
+
+
+def read_metadata(folder):
+    return read_json(Path(folder) / "meta.json")
+
+
+def read_provinces(folder):
+    path = Path(folder) / "map_data.json"
+    try:
+        return read_json(path)
+    except FileNotFoundError:
+        raise FileNotFoundError(f"CRITICAL: map_data.json is missing from {folder}") from None
+
+
+def read_map_files(folder):
+    return read_metadata(folder), read_provinces(folder)
+
+
+def write_json(folder, name, value):
+    with (Path(folder) / name).open("w", encoding="utf-8") as stream:
+        stream.write(dump_save_text(value))
+
+
+def dump_save_text(obj):
+    """Serialize save and map JSON readably without one line per value.
+
+    Nested dicts and non-flat lists are indented by SAVE_INDENT spaces. Flat
+    primitive lists stay on one line. json.loads reads the same value as from
+    json.dumps(obj).
+    """
+    return _save_text(obj, 0)
+
+
+# json.dumps builds a new encoder for each call with non-default separators.
+_LINE_ENCODER = json.JSONEncoder(separators=(", ", ": "))
+
+
+def _save_key(key):
+    """Write a dictionary key as json.dumps does."""
+    if isinstance(key, str):
+        return json.dumps(key)
+    if key is None or isinstance(key, (bool, int, float)):
+        return json.dumps(json.dumps(key))
+    raise TypeError(f"keys must be str, int, float, bool or None, not {type(key).__name__}")
+
+
+def _save_text(value, depth):
+    """Format one value, keeping flat primitive lists on one line."""
+    if not isinstance(value, (dict, list, tuple)) or not value:
+        return json.dumps(value)
+    if isinstance(value, (list, tuple)) and all(not isinstance(item, (dict, list, tuple)) for item in value):
+        return _LINE_ENCODER.encode(value)
+    if isinstance(value, dict):
+        opening, closing = "{", "}"
+        items = [_save_key(key) + ": " + _save_text(item, depth + 1) for key, item in value.items()]
+    else:
+        opening, closing = "[", "]"
+        items = [_save_text(item, depth + 1) for item in value]
+    indent = " " * (c.SAVE_INDENT * depth)
+    separator = ",\n" + indent + " " * c.SAVE_INDENT
+    return opening + separator[1:] + separator.join(items) + "\n" + indent + closing
+
+
+# --- Loading ---
 
 # Each yield in _load_map_asset_steps starts one stage. Keep these totals with that pipeline.
 MAP_ASSET_LOADING_STAGES = 9
@@ -21,7 +98,7 @@ MAP_ASSET_LOADING_STAGES = 9
 
 def read_scenario_country_selection(load_path):
     """Read the nations and playable recommendations needed by the setup screen."""
-    save_meta = map_files.read_metadata(load_path)
+    save_meta = read_metadata(load_path)
     if not isinstance(save_meta, dict):
         raise ValueError("meta.json must contain an object.")
     metadata = queries.normalized_scenario_metadata(save_meta.get("scenario_metadata", {}))
@@ -29,7 +106,7 @@ def read_scenario_country_selection(load_path):
     if not entries:
         return {}, []
 
-    map_data = map_files.read_provinces(load_path)
+    map_data = read_provinces(load_path)
     queries.overlay_saved_province_data(map_data, save_meta.get("provinces", {}))
     for province in map_data.values():
         province["owner"] = _province_owner(province)
@@ -80,11 +157,7 @@ def _clear_loaded_world(context):
 def _store_scenario_settings(context):
     world_state = world_for(context)
     # The starting rules, which a save's own settings replace later.
-    replace_mapping(world_state, "scenario_settings",
-                    copy.deepcopy(starting_defaults.get_starting_default("scenario_settings.json")))
-    if session_for(context).selection_mode:
-        for key, default in starting_defaults.get_starting_default("game_setup").items():
-            world_state.scenario_settings.setdefault(key, default)
+    replace_mapping(world_state, "scenario_settings", starting_defaults.get_starting_default("scenario_settings"))
 
 
 def _resolve_load_path(load_path):
@@ -138,16 +211,6 @@ def _load_nation_records(context, save_meta, disabled_tech_keys):
     replace_mapping(world_state, "nation_data", save_meta["nation_data"])
     # Empty saved records refer to the shared country catalog.
     queries.merge_country_templates(world_state.nation_data)
-
-    # including the countries' political and economic positions.
-    if queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world_state.scenario_settings):
-        playable_nations = [n for n in world_state.nation_data.keys() if queries.is_playable(n, world_state.nation_data)]
-        for c_name in playable_nations:
-            c_data = world_state.nation_data[c_name]
-            if "master" in c_data:
-                c_data["master"] = ""
-            c_data["puppets"] = []
-            c_data["at_war_with"] = [other for other in playable_nations if other != c_name]
 
     if disabled_tech_keys:
         # Every country template starts with a handful of techs pre-researched
@@ -218,9 +281,6 @@ def _load_factions(context, save_meta):
     world_state = world_for(context)
     # Runs before the pre-war maps below, which are built off the rosters.
     faction_records.restore(context, save_meta["factions"])
-    if queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world_state.scenario_settings):
-        world_state.factions.clear()
-        faction_records.reindex(context)
 
     # Init Pre-War Maps for Factions starting at war
     for record in world_state.factions.values():
@@ -263,7 +323,7 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
 
     # 2. Read the save before any of it is used.
     yield "Reading Game Data..."
-    save_meta, raw_map_data = map_files.read_map_files(load_path)
+    save_meta, raw_map_data = read_map_files(load_path)
     yield "Preparing Game Data..."
     restore_scenario_metadata(context, save_meta)
 
@@ -274,14 +334,14 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
     runtime = rebuild(context)
     unit_lib = runtime.libraries["unit_library"]
     disabled_tech_keys = runtime.disabled_tech_keys
-    disabled_units = set(queries.get_category_setting(world_state.scenario_settings, "unit_disabled", []))
+    disabled_units = set(world_state.scenario_settings.get("unit_disabled", []))
 
     yield "Loading Countries..."
     _load_nation_records(context, save_meta, disabled_tech_keys)
 
     _load_default_images(context, scrub_images=load_presentation)
     # --- THE FIX: Use .get() with a fallback color ---
-    context.nation_colors = country_io.nation_colors_from(world_state.nation_data)
+    context.nation_colors = queries.nation_colors_from(world_state.nation_data)
 
     _restore_session_properties(context, save_meta)
 
@@ -306,9 +366,8 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
     # Only when actually starting a fresh game from a scenario (selection_mode) --
     # never on a save already in progress, where research has since moved on
     # through normal play.
-    if session_state.selection_mode and queries.get_scenario_flag(
-            "force_time_appropriate_research", c.DEFAULT_FORCE_TIME_APPROPRIATE_RESEARCH,
-            world_state.scenario_settings):
+    if session_state.selection_mode and queries.scenario_rule(
+            world_state.scenario_settings, "force_time_appropriate_research"):
         queries.apply_time_appropriate_research_to_map(context, world_state.time_manager.year)
     if session_state.selection_mode:
         from data.queries import equipment
@@ -318,3 +377,55 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
             for unit in province.get("units", ()):
                 if "equipment" not in unit:
                     equipment.fit_unit(unit, queries.get_base_unit_type(unit), unit_lib)
+
+
+# --- Saving ---
+
+async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None, geometry=None):
+    """Saves logical data and visual state. Runs as a background coroutine (see
+    data.platform.run_background) so a 'Saving...' screen can be shown instead
+    of freezing the window while the files and images are written."""
+    try:
+        # --- CONDITIONAL PATH LOGIC ---
+        if save_path is not None:
+            # Only the UI's explicit destination choice bypasses the default roots.
+            save_path = os.path.abspath(save_path)
+            save_name = os.path.basename(save_path)
+            os.makedirs(save_path, exist_ok=overwrite)
+        else:
+            # Standard Game Save
+            if not save_name:
+                save_name = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            save_path = os.path.join(c.SAVES_DIR, save_name)
+            os.makedirs(save_path, exist_ok=True)
+
+        queries.scrub_default_images(self.world.nation_data)
+
+        save_dict = queries.build_save_dict(self)
+        self.session.save_stage = 1
+        await asyncio.sleep(0)
+
+        write_json(save_path, "meta.json", save_dict)
+        self.session.save_stage = 2
+        await asyncio.sleep(0)
+
+        # Structural map and current province state, so the save is self-contained.
+        if geometry is None:
+            geometry = (queries.build_map_data_save(self), self.id_map)
+        provinces, id_map = geometry
+        write_json(save_path, "map_data.json", provinces)
+        self.session.save_stage = 3
+        await asyncio.sleep(0)
+
+        # Terrain, political, and cores surfaces are derived from map/province data
+        # and regenerated during Map initialization, so only id_map.png is saved.
+        pygame.image.save(id_map, os.path.join(save_path, "id_map.png"))
+        self.session.save_stage = 4
+
+        self.show_feedback(f"Saved: {save_name} to {save_path}")
+        return save_path
+    except Exception as e:
+        print(f"SAVE FAILED:\n{traceback.format_exc()}")
+        self.show_feedback(f"Save failed: {e}")
+    finally:
+        self.session.is_saving = False

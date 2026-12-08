@@ -5,7 +5,8 @@ import pygame
 import data.constants as c
 from data import queries
 from map_logic import decisions, modifiers, scenario_options
-from ui.bars import resource_hud, ui_bars
+from ui.bars import resource_hud
+from ui.widgets import scrolling
 from ui.information import tooltip
 from ui.navigation.screen import DockedPanelScreen
 from ui.rendering import symbol_loader
@@ -47,7 +48,6 @@ class DecisionsScreen(DockedPanelScreen):
         self.collapsed = set()
         self.panel_elements = []
         self.drawn_rows = []
-        self.hovered_decision = None
 
     @property
     def country_id(self):
@@ -148,16 +148,7 @@ class DecisionsScreen(DockedPanelScreen):
         self.refresh_ui()
 
     def handle_events(self, events):
-        if self.live_content_busy:
-            super().handle_events(events)
-            return
-        for event in events:
-            if self.done:
-                return
-            if ((event.type != pygame.MOUSEWHEEL or LIST_SCROLL_RECT.collidepoint(pygame.mouse.get_pos()))
-                    and self.handle_list_scroll(event, speed=DECISION_HEIGHT + ROW_GAP)):
-                continue
-            super().handle_events([event])
+        self.handle_list_events(events, LIST_SCROLL_RECT, DECISION_HEIGHT + ROW_GAP, super().handle_events)
 
     def refresh_live_contents(self):
         self.refresh_ui()
@@ -202,7 +193,7 @@ class DecisionsScreen(DockedPanelScreen):
         clock_icon = symbol_loader.get_symbol("Clock", 1, fit_size=(14, 14))
         progress = decisions.progress_for(self.map_screen.world, self.country_id)
 
-        with ui_bars.clip_scroll_region(surface, LIST_RECT):
+        with scrolling.clip_scroll_region(surface, LIST_RECT):
             if not self.drawn_rows and not any(isinstance(el, Button) and el.rect.top >= LIST_RECT.top for el in self.elements):
                 empty = font.render("No decisions available", True, c.UI_TEXT_MUTED)
                 surface.blit(empty, (LIST_RECT.x + 8, LIST_RECT.y + 8))

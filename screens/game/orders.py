@@ -10,7 +10,8 @@ from data import queries
 from map_logic.actions import unit_actions
 from ui.widgets.text_utils import fit_text, wrap_text
 from ui.information import tooltip
-from ui.bars import flag_renderer, ui_bars
+from ui.bars import flag_renderer
+from ui.widgets import scrolling
 from ui.panels import army_panel, dock
 from ui.panels.unit_commands import (
     UnitCommandControls,
@@ -46,7 +47,7 @@ class _OrdersRowHitbox(Button):
     The action glyphs occupy the rest of the row and do not overlap this rect,
     so selecting a unit and issuing one of its commands remain separate clicks.
     It inherits Button's press and release handling. Shared map selection plays
-    the sound. Orders_Screen.additional_draw draws the row.
+    the sound. OrdersScreen.additional_draw draws the row.
     """
 
     def __init__(self, rect, callback, secondary_callback=None, secondary_guard=None):
@@ -60,7 +61,7 @@ class _OrdersRowHitbox(Button):
         pass
 
 
-class Orders_Screen(UnitCommandControls, LiveMapScreen):
+class OrdersScreen(UnitCommandControls, LiveMapScreen):
     back_state = "MAP"
     PANEL_X = 10
     PANEL_WIDTH = 440
@@ -912,7 +913,7 @@ class Orders_Screen(UnitCommandControls, LiveMapScreen):
         self._draw_panel_header(target)
 
         content_rect = self.scroll.content_rect
-        with ui_bars.clip_scroll_region(target, content_rect):
+        with scrolling.clip_scroll_region(target, content_rect):
             rows = self._roster_rows
             if not rows:
                 target.blit(tiny_font.render("No units", True, c.UI_TEXT_MUTED),

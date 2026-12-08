@@ -2,7 +2,7 @@ import pygame
 import data.constants as c
 from data import queries
 from map_logic.diplomacy import guarantees, peace
-from ui.bars import ui_bars
+from ui.widgets import scrolling
 from ui.panels import dock
 from ui.widgets.text_utils import fit_text
 from ui.widgets.ui_elements import draw_pixel_panel
@@ -201,7 +201,7 @@ def draw_diplomatic_info(map_screen, surface, owner, dip_rect, *, summary=None):
         scroll.scroll_by(0)
         y_offset = body_rect.y + scroll.value
 
-        with ui_bars.clip_scroll_region(surface, body_rect):
+        with scrolling.clip_scroll_region(surface, body_rect):
             # Guarantees are the first diplomatic fact: they decide who joins
             # a new war before factions or access do.
             protected = guarantees.guaranteed_targets(owner, map_screen.world.nation_data)

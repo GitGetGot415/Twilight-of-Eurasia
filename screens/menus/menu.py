@@ -9,7 +9,7 @@ from ui.navigation.screen import Screen
 from ui.widgets.ui_elements import Button
 import data.constants as c
 from data import queries
-from data.map import load_map
+from data import map_files
 from screens.game import map_launch
 
 from ui import dialogs
@@ -149,7 +149,7 @@ class Menu(Screen):
             if prepared is not None and prepared.matches(path):
                 nation_data, entries = prepared.world.nation_data, prepared.country_entries
             else:
-                nation_data, entries = load_map.read_scenario_country_selection(path)
+                nation_data, entries = map_files.read_scenario_country_selection(path)
         except (OSError, ValueError) as error:
             dialogs.show_error("New Game", str(error))
             return

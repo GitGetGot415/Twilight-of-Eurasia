@@ -1,6 +1,8 @@
 import pygame
 
+import data.constants as c
 from screens.game import map_input
+from ui.camera import camera_handler
 
 
 class MapPlacement:
@@ -8,6 +10,13 @@ class MapPlacement:
 
     placement_press = None
     placement_item = None
+
+    def focus_province(self, province):
+        """Center the map on a province, in the part beside the panel."""
+        map_screen = self.map_screen
+        camera_handler.center_camera_on_province(
+            map_screen.camera, province["center"], c.SCREEN_WIDTH, c.SCREEN_HEIGHT,
+            map_screen.total_ui_h, x_offset=self.PANEL_WIDTH // 2)
 
     def over_map(self, position):
         return self.touch_map_at(position) is self.map_screen

@@ -172,7 +172,6 @@ def _enter(context, unit, curr_prov):
         # Enemy land units got there first: attack across the border instead.
         return None
 
-    unit["_previous_province_id"] = unit["_current_province_id"]
     unit["_current_province_id"] = target_id
     order["path"].pop(0)
 
@@ -254,7 +253,6 @@ def _put_to_sea(context, province, unit):
     if sea is None:
         unit["health"] = 0
         return
-    unit["_previous_province_id"] = province["id"]
     unit["_current_province_id"] = sea["id"]
     sea.setdefault("units", []).append(unit)
 
@@ -290,7 +288,6 @@ def send_unit_home(context, province, unit):
 
     province["units"].remove(unit)
     unit["_current_province_id"] = home_prov["id"]
-    unit["_previous_province_id"] = home_prov["id"]
     order = unit.get("order")
     if isinstance(order, dict):
         order["path"] = []

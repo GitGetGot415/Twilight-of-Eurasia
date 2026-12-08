@@ -8,7 +8,7 @@ Each screen keeps its own layout, header, roster, and navigation.
 
 import pygame
 import data.constants as c
-from data.io.settings_io import get_keybind
+from data.settings_io import get_keybind
 from ui.widgets.ui_elements import Button, HudButton, process_text_input, draw_text_box
 from data import queries
 from map_logic.actions import unit_actions
@@ -16,7 +16,7 @@ from ui.widgets.text_utils import fit_text
 from ui.rendering import symbol_loader
 from ui.panels import army_panel, dock
 from screens.game import map_input
-from screens.game import battle_screen
+from screens.game import battle
 from ui import sound_effects
 
 UNIT_NAME_MAX_LENGTH = 50
@@ -143,7 +143,7 @@ class UnitCommandControls:
             self.refresh_ui()
             return
         if self.battle_screen is None:
-            self.battle_screen = battle_screen.BattlePanel(self, self.battle_panel_rect())
+            self.battle_screen = battle.BattlePanel(self, self.battle_panel_rect())
         elif self.battle_screen.slide.is_closing:
             self.battle_screen.slide.trigger(self.battle_screen.slide.offset_x())
         self.refresh_ui()
@@ -584,7 +584,7 @@ class UnitCommandControls:
             surface.blit(label, label.get_rect(midleft=(name_x, row.centery)))
 
     def draw_background(self, surface):
-        # Defer to Map_Screen's own background (flat fill or checkerboard,
+        # Defer to Map's own background (flat fill or checkerboard,
         # per the Settings toggle, tinted to the live zoom-based ocean color)
         # instead of the generic always-on checkerboard every other screen
         # without a bg_image_path gets -- Orders is just the map plus a panel.

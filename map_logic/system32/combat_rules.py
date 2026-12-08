@@ -30,7 +30,6 @@ from data.queries import equipment
 from data.state_access import world_for
 
 from data import queries
-from data.runtime_rules import value
 
 
 #: One side of a battle: the nations fighting on it, the units in its front
@@ -157,36 +156,24 @@ def engaged(battle):
     return {queries.get_unit_combat_owner(unit) for side in battle.sides for unit in side.front}
 
 
-def health_damage_multiplier(unit, nation_data=None):
-    """Scale attack linearly from the scenario health floor to full attack.
+def health_multiplier(unit, nation_data, rule):
+    """Scale attack or defense linearly from the scenario's floor at 0% health to full.
 
+    `rule` is "damage_at_zero_health" or "defense_at_zero_health": what a unit at
+    0% health still deals or blocks, as a fraction. 0 means a dying unit deals or
+    blocks nothing; 1 means health has no effect.
     World-owned country mappings supply their own scenario settings.
-    Without them the constant applies.
+    Without them the starting default applies.
     """
     max_hp = unit.get("max_health") or c.DEFAULT_UNIT_HP
     frac = max(0.0, min(1.0, unit.get("health", 0) / max_hp))
-    floor = c.DAMAGE_AT_ZERO_HEALTH
-    if nation_data is not None and hasattr(nation_data, "world"):
-        floor = value(nation_data.world, "damage_at_zero_health", c.DEFAULT_DAMAGE_AT_ZERO_HEALTH)
-    return floor + (1.0 - floor) * frac
-
-
-def health_defense_multiplier(unit, nation_data=None):
-    """Scale defense linearly from the scenario health floor to full defense.
-
-    World-owned country mappings supply their own scenario settings.
-    Without them the constant applies."""
-    max_hp = unit.get("max_health") or c.DEFAULT_UNIT_HP
-    frac = max(0.0, min(1.0, unit.get("health", 0) / max_hp))
-    floor = c.DEFENSE_AT_ZERO_HEALTH
-    if nation_data is not None and hasattr(nation_data, "world"):
-        floor = value(nation_data.world, "defense_at_zero_health", c.DEFAULT_DEFENSE_AT_ZERO_HEALTH)
+    floor = float(queries.nation_rule(nation_data, rule))
     return floor + (1.0 - floor) * frac
 
 
 def defense_multiplier(unit, nation_data=None):
     """Scale defense by personnel, weapons, and equipment quality."""
-    return combat_readiness(unit, health_defense_multiplier(unit, nation_data), nation_data)
+    return combat_readiness(unit, health_multiplier(unit, nation_data, "defense_at_zero_health"), nation_data)
 
 
 def combat_readiness(unit, personnel, nation_data=None):
@@ -219,7 +206,7 @@ def effective_damage_multiplier(unit, nation_data=None, *, province=None):
         national = max(0.1, 1.0 + queries.get_national_modifier(nation_data.get(owner, {}), "combat_attack"))
         if province is not None:
             national *= c.CORE_TERRITORY_DAMAGE if queries.has_core(owner, province) else c.NON_CORE_TERRITORY_DAMAGE
-    personnel = health_damage_multiplier(unit, nation_data)
+    personnel = health_multiplier(unit, nation_data, "damage_at_zero_health")
     return combat_readiness(unit, personnel, nation_data) * national
 
 

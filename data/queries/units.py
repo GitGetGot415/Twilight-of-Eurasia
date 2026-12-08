@@ -13,34 +13,23 @@ from data.queries import equipment
 
 
 def is_in_transport(unit):
-    """Return True if this unit is currently converted into a Convoy or Truck."""
-    if not isinstance(unit, dict):
-        return False
-    if unit.get("transport_mode"):
-        return True
-    return "original_type" in unit or unit.get("type", "").startswith(("Convoy (", "Truck ("))
+    """Return True if this unit is currently aboard a convoy."""
+    return isinstance(unit, dict) and "original_type" in unit
 
 
 def get_base_unit_type(unit):
-    """Return the underlying unit type, stripping any Convoy/Truck transport wrapper."""
-    if isinstance(unit, str):
-        if unit.startswith(("Convoy (", "Truck (")) and unit.endswith(")"):
-            inner = unit[unit.find("(") + 1:-1].strip()
-            return inner if inner else unit
-        return unit
-    if not isinstance(unit, dict):
+    """Return the underlying unit type, stripping any convoy wrapper."""
+    if isinstance(unit, dict):
+        return unit.get("original_type") or unit.get("type", "")
+    if not isinstance(unit, str):
         return ""
-    if "original_type" in unit and unit["original_type"]:
-        return unit["original_type"]
-    t = unit.get("type", "")
-    if t.startswith(("Convoy (", "Truck (")) and t.endswith(")"):
-        inner = t[t.find("(") + 1:-1].strip()
-        return inner if inner else t
-    return t
+    if unit.startswith("Convoy (") and unit.endswith(")"):
+        return unit[len("Convoy ("):-1].strip() or unit
+    return unit
 
 
 def get_stored_unit_family(unit):
-    """Return the settings family of a stored unit. A Convoy or Truck uses the unit it carries.
+    """Return the settings family of a stored unit. A convoy uses the unit it carries.
 
     This reads the complete default library. A world's active library omits disabled families,
     and a name alone gives the wrong family for stage names such as "Flintlock Infantry I".
@@ -98,12 +87,11 @@ def embark_unit(unit, *, context=None):
     unit["original_max_org"] = unit_max_org(unit)
     unit["original_attack"] = unit.get("attack", c.DEFAULT_UNIT_ATK)
     unit["original_defense"] = unit.get("defense", c.DEFAULT_UNIT_DEF)
-    unit["transport_mode"] = "convoy"
 
     pct = unit.get("health", 1) / max(1, unit.get("max_health", 1))
 
     unit["type"] = f"Convoy ({base_type})"
-    unit.update(_transport_stats("Convoy"))
+    unit.update(_convoy_stats())
     unit["health"] = unit["max_health"] * pct
 
 
@@ -156,7 +144,7 @@ def unit_matches_view_filter(unit, view_filter, *, context=None):
 
 
 def unit_group_domain(unit, *, context=None):
-    """A unit keeps its branch while riding a convoy or truck."""
+    """A unit keeps its branch while riding a convoy."""
     return "NAVAL" if is_naval_unit(get_base_unit_type(unit), context=context) else "LAND"
 
 
@@ -178,7 +166,6 @@ def revert_transport(unit, *, context=None):
 
     unit["health"] = unit["max_health"] * pct
     unit["naval_unit"] = is_naval_unit(unit["type"], context=context)
-    unit.pop("transport_mode", None)
 
     for key in ["original_type", "original_speed", "original_max_health", "original_max_org", "original_attack", "original_defense"]:
         if key in unit: del unit[key]
@@ -202,14 +189,9 @@ def library_unit_stats(stats):
     return result
 
 
-def _transport_stats(carrier):
-    naval = carrier == "Convoy"
-    if naval:
-        stats = {"health": c.CONVOY_MAX_HP, "attack": c.CONVOY_ATK, "defense": c.CONVOY_DEF,
-                 "speed": c.CONVOY_SPEED, "naval_unit": True}
-    else:
-        stats = {"health": c.TRUCK_MAX_HP, "attack": c.TRUCK_ATK, "defense": c.TRUCK_DEF, "speed": 1}
-    return {**library_unit_stats(stats), "naval_unit": naval}
+def _convoy_stats():
+    stats = {"health": c.CONVOY_MAX_HP, "attack": c.CONVOY_ATK, "defense": c.CONVOY_DEF, "speed": c.CONVOY_SPEED}
+    return {**library_unit_stats(stats), "naval_unit": True}
 
 
 def apply_library_stats(unit, unit_library):
@@ -217,21 +199,21 @@ def apply_library_stats(unit, unit_library):
 
     Library entries supply the base stats. Unit records hold the effective
     values and refresh on load and type changes.
-    A Convoy or Truck takes its own stats from the shared constants and keeps
+    A convoy takes its own stats from the shared constants and keeps
     the carried unit's library stats in its original_* fields.
     Return False for a type that is not in the library, and leave the unit unchanged.
     """
     unit_type = unit.get("type", "")
-    carrier = next((name for name in ("Convoy", "Truck") if unit_type.startswith(name + " (")), None)
-    stats = unit_library.get(unit.get("original_type") if carrier else unit_type)
+    convoy = unit_type.startswith("Convoy (")
+    stats = unit_library.get(unit.get("original_type") if convoy else unit_type)
     if stats is None:
         return False
     old_max = unit.get("max_health")
     old_max_org = unit.get("max_org")
     values = library_unit_stats(stats)
-    if carrier:
+    if convoy:
         unit.update({"original_" + field: value for field, value in values.items()})
-        values = {**_transport_stats(carrier), "max_org": values["max_org"]}
+        values = {**_convoy_stats(), "max_org": values["max_org"]}
     else:
         values["naval_unit"] = bool(stats.get("naval_unit", False))
     # Rescale only a changed maximum. Repeated loads keep exact health values.

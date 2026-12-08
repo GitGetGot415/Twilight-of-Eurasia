@@ -4,7 +4,6 @@ import pygame
 
 import data.constants as c
 from data import queries
-from data.io import country_io
 from ui.dialogs import pickers
 
 from map_logic.diplomacy.puppet_actions import finalize_spectator_country_removal
@@ -37,7 +36,7 @@ def _selected_country_for_removal(map_screen):
 
 def _refresh_country_removal(map_screen):
     map_screen.clear_map_unit_selection()
-    country_io.sync_nation_colors(map_screen)
+    queries.sync_nation_colors(map_screen)
     map_screen.refresh_map_layers(*map_screen.ALL_MAP_LAYERS)
     map_screen.update_country_centers()
     # map_buttons imports these spectator controls before its button helpers exist.
@@ -251,7 +250,7 @@ def open_global_economy(map_screen):
     screen_runner.run_screen(TableScreen(map_screen, "Global Economy Overview", columns, rows), map_screen=map_screen)
 
 
-class Starting_Economy_Edit_Screen(MapOverlayScreen):
+class StartingEconomyEditScreen(MapOverlayScreen):
     """One country's starting resources: a column of number fields and Save."""
     PANEL_BG, PANEL_BORDER, PANEL_BORDER_WIDTH = c.PANEL_THEME_INFO
     PANEL_STYLE = EDITOR_PANEL_STYLES["starting_economy"]
@@ -323,7 +322,7 @@ class Starting_Economy_Edit_Screen(MapOverlayScreen):
         return queries.get_country_display_name(self.country_id, self.map_screen.world.nation_data) + " Economy"
 
 
-class Starting_Economy_List_Screen(MapOverlayScreen):
+class StartingEconomyListScreen(MapOverlayScreen):
     """Searchable list of the living nations; a row opens that nation's economy."""
     PANEL_BG, PANEL_BORDER, PANEL_BORDER_WIDTH = c.PANEL_THEME_CONFIRM
     PANEL_STYLE = EDITOR_PANEL_STYLES["starting_economy_list"]
@@ -369,7 +368,7 @@ class Starting_Economy_List_Screen(MapOverlayScreen):
             super().handle_back_key()
 
     def edit(self, country_id):
-        screen_runner.run_screen(Starting_Economy_Edit_Screen(self.map_screen, country_id),
+        screen_runner.run_screen(StartingEconomyEditScreen(self.map_screen, country_id),
                                  self.refresh_ui, self.map_screen)
 
     def country_button(self, label, country_id, x, y):
@@ -426,4 +425,4 @@ def open_spectator_economy_editor(map_screen):
     """Open the country economy editor list for Spectator mode."""
     if not _has_active_countries(map_screen):
         return
-    screen_runner.run_screen(Starting_Economy_List_Screen(map_screen), map_screen=map_screen)
+    screen_runner.run_screen(StartingEconomyListScreen(map_screen), map_screen=map_screen)

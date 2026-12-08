@@ -80,10 +80,10 @@ def _shading_levels(owner_2d, is_land):
         band = remaining & touching
         remaining &= ~band
         bands.append(band)
-    edge_1, edge_2, edge_3, edge_4 = bands
+    edge_1, _edge_2, edge_3, edge_4 = bands
 
     # Each pixel records the row of the brightness table it belongs to.
-    # edge_2 keeps level 0 (100% brightness)
+    # The second band keeps level 0 (100% brightness)
     level = np.zeros(owner_2d.shape, dtype=np.uint8)
     np.copyto(level, 1, where=edge_1)
     np.copyto(level, 2, where=edge_3)
@@ -581,7 +581,7 @@ def refresh_fog_map(map_screen):
         map_screen.fog_map = None
         return
 
-    fog_strength = map_screen.world.scenario_settings.get("fog_of_war_strength", c.DEFAULT_FOG_OF_WAR_STRENGTH)
+    fog_strength = queries.scenario_rule(map_screen.world.scenario_settings, "fog_of_war_strength")
     extreme_hidden = set()
     
     if fog_strength == "extreme":

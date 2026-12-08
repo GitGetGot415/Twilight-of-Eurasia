@@ -25,7 +25,6 @@ pre-war borders and ends the war between them.
 from data import queries
 from data.state_access import session_for, world_for
 from map_logic.diplomacy import faction_actions, faction_records, war_actions
-from map_logic.diplomacy.diplomacy_events import notify
 from map_logic.diplomacy.puppet_actions import assign_puppet
 from map_logic.territory import ownership
 
@@ -146,6 +145,8 @@ def conclude(context, loser, lead, terms):
     elif terms == PUPPET and loser in nation_data:
         assign_puppet(world.map_data, nation_data, lead, loser)
 
+    # actions imports this module.
+    from map_logic.diplomacy.actions import notify
     outcome = {ANNEX: "annexed by", PUPPET: "made a puppet of", KEEP: "at peace with"}[terms]
     for country in {loser, *victors}:
         if country in nation_data:

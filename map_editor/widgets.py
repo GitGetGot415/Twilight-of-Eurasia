@@ -1,7 +1,7 @@
-"""A dropdown that can also be typed in.
+"""Widgets the editor's tabs and windows share: list boxes, button rows, and ChoiceBox.
 
-Typing fills in the first choice that starts with the text. Enter, Tab or
-leaving the box takes the best match: the same text, else the first choice
+ChoiceBox is a dropdown that can also be typed in. Typing fills in the first
+choice that starts with the text. Enter, Tab or leaving the box takes the best match: the same text, else the first choice
 that starts with it, else the first that contains it. Text that matches no
 choice goes back to the last one, as does Escape. Opening the list after
 typing shows only the choices that contain the text.
@@ -16,6 +16,39 @@ Delete drops a suggested ending.
 
 import tkinter as tk
 from tkinter import ttk
+
+
+def list_box(master, height, *, multiple=False):
+    """A list box with a vertical scrollbar. Returns (frame, box)."""
+    frame = ttk.Frame(master)
+    box = tk.Listbox(frame, height=height, exportselection=False, activestyle="none",
+                     selectmode="extended" if multiple else "browse")
+    bar = ttk.Scrollbar(frame, orient="vertical", command=box.yview)
+    box.configure(yscrollcommand=bar.set)
+    box.pack(side="left", fill="both", expand=True)
+    bar.pack(side="right", fill="y")
+    return frame, box
+
+
+def fill(box, lines):
+    box.delete(0, "end")
+    for line in lines:
+        box.insert("end", line)
+
+
+def selected(box):
+    """The index of a list box's first selected row, or None."""
+    selection = box.curselection()
+    return selection[0] if selection else None
+
+
+def buttons(master, *specs):
+    """A row of (text, command) buttons."""
+    frame = ttk.Frame(master)
+    for text, command in specs:
+        ttk.Button(frame, text=text, command=command).pack(side="left", padx=(0, 4))
+    return frame
+
 
 # ChoiceBox's own bindings run before the ones code adds to each box.
 BIND_TAG = "ChoiceBox"

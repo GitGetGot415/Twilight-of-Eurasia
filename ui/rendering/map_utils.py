@@ -58,9 +58,9 @@ def update_single_province_surface(political_surf, id_map, province_color_id, ne
     surface_pixels[xs, ys] = tuple(new_nation_color)[:3]
     del surface_pixels  # Unlocks the surface.
 
-def apply_tilt(surface, tilt_factor, condition_check=True):
+def apply_tilt(surface, tilt_factor):
     """Dynamically applies camera tilt compression to a surface."""
-    if tilt_factor < 0.99 and condition_check:
+    if tilt_factor < 0.99:
         new_w = surface.get_width()
         new_h = max(1, int(surface.get_height() * tilt_factor))
         return pygame.transform.scale(surface, (new_w, new_h))

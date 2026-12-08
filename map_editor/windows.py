@@ -16,9 +16,9 @@ import data.constants as c
 from PIL import Image
 
 from data import queries
-from data.io import starting_defaults
-from map_editor.choice_box import ChoiceBox
-from map_editor.diplomacy import DiplomacyWindow  # noqa: F401
+from data import starting_defaults
+from map_editor import widgets
+from map_editor.widgets import ChoiceBox
 from map_editor.world import DELETE, encode_image
 from map_logic import focus_trees, scenario_options
 from map_logic.ai import scripted_events
@@ -46,35 +46,6 @@ FOCUS_NODE = (150, 50)
 FOCUS_LISTS = (("conditions", "Conditions", scenario_options.CONDITIONS),
                ("start_effects", "Effects when started", scenario_options.REWARDS),
                ("effects", "Effects when completed", scenario_options.REWARDS))
-
-
-def _list_box(master, height, *, multiple=False):
-    frame = ttk.Frame(master)
-    box = tk.Listbox(frame, height=height, exportselection=False, activestyle="none",
-                     selectmode="extended" if multiple else "browse")
-    bar = ttk.Scrollbar(frame, orient="vertical", command=box.yview)
-    box.configure(yscrollcommand=bar.set)
-    box.pack(side="left", fill="both", expand=True)
-    bar.pack(side="right", fill="y")
-    return frame, box
-
-
-def _fill(box, lines):
-    box.delete(0, "end")
-    for line in lines:
-        box.insert("end", line)
-
-
-def _selected(box):
-    selection = box.curselection()
-    return selection[0] if selection else None
-
-
-def _buttons(master, *specs):
-    frame = ttk.Frame(master)
-    for text, command in specs:
-        ttk.Button(frame, text=text, command=command).pack(side="left", padx=(0, 4))
-    return frame
 
 
 def move_item(items, index, offset):
@@ -327,7 +298,7 @@ class ResearchWindow(Window):
         canvas.create_window(0, 0, window=inner, anchor="nw")
         canvas.bind_all("<MouseWheel>", lambda e: canvas.winfo_exists() and canvas.yview_scroll(
             -1 if e.delta > 0 else 1, "units"), add="+")
-        bottom = _buttons(self, ("Apply", self._apply), ("All to 0", lambda: self._set_all(0)),
+        bottom = widgets.buttons(self, ("Apply", self._apply), ("All to 0", lambda: self._set_all(0)),
                           ("All to max", lambda: self._set_all(None)), ("Close", self.destroy))
         bottom.pack(side="bottom", fill="x", padx=8, pady=8)
         bar.pack(side="right", fill="y")
@@ -407,7 +378,7 @@ class FocusTreeWindow(Window):
             ttk.Button(top, text="Copy default tree into this country", command=self._copy_default).pack(side="left")
             ttk.Button(top, text="Remove this country's tree", command=self._remove_own).pack(side="left", padx=4)
 
-        bottom = _buttons(self, ("Add focus", self._add_node), ("Delete focus", self._delete_node),
+        bottom = widgets.buttons(self, ("Add focus", self._add_node), ("Delete focus", self._delete_node),
                           ("Apply", self._apply), ("Close", self.destroy))
         bottom.pack(side="bottom", fill="x", padx=8, pady=8)
 
@@ -441,20 +412,20 @@ class FocusTreeWindow(Window):
         self.description = tk.Text(form, height=3, width=30, wrap="word")
         self.description.grid(row=4, column=1, sticky="ew", pady=2)
         ttk.Label(form, text="Requires").grid(row=5, column=0, sticky="nw")
-        frame, self.prerequisites = _list_box(form, 4, multiple=True)
+        frame, self.prerequisites = widgets.list_box(form, 4, multiple=True)
         frame.grid(row=5, column=1, sticky="ew", pady=2)
         ttk.Label(form, text="Excludes").grid(row=6, column=0, sticky="nw")
-        frame, self.exclusive = _list_box(form, 4, multiple=True)
+        frame, self.exclusive = widgets.list_box(form, 4, multiple=True)
         frame.grid(row=6, column=1, sticky="ew", pady=2)
         self.rule_lists = {}
         row = 7
         for field, title, rules in FOCUS_LISTS:
             ttk.Label(form, text=title, font=("Segoe UI", 9, "bold")).grid(row=row, column=0, columnspan=2,
                                                                          sticky="w", pady=(6, 0))
-            frame, box = _list_box(form, 3)
+            frame, box = widgets.list_box(form, 3)
             frame.grid(row=row + 1, column=0, columnspan=2, sticky="ew")
-            _buttons(form, ("Add", lambda f=field, r=rules: self._edit_rule(f, r, None)),
-                     ("Edit", lambda f=field, r=rules: self._edit_rule(f, r, _selected(self.rule_lists[f]))),
+            widgets.buttons(form, ("Add", lambda f=field, r=rules: self._edit_rule(f, r, None)),
+                     ("Edit", lambda f=field, r=rules: self._edit_rule(f, r, widgets.selected(self.rule_lists[f]))),
                      ("Remove", lambda f=field: self._remove_rule(f))).grid(row=row + 2, column=0, columnspan=2,
                                                                           sticky="w", pady=(2, 0))
             self.rule_lists[field] = box
@@ -546,11 +517,11 @@ class FocusTreeWindow(Window):
             entry.delete(0, "end")
         self.description.delete("1.0", "end")
         others = self._others()
-        _fill(self.prerequisites, [self.tree[i]["name"] for i in others])
-        _fill(self.exclusive, [self.tree[i]["name"] for i in others])
+        widgets.fill(self.prerequisites, [self.tree[i]["name"] for i in others])
+        widgets.fill(self.exclusive, [self.tree[i]["name"] for i in others])
         if node is None:
             for box in self.rule_lists.values():
-                _fill(box, [])
+                widgets.fill(box, [])
             return
         self.name.insert(0, node.get("name", ""))
         self.description.insert("1.0", node.get("description", ""))
@@ -562,7 +533,7 @@ class FocusTreeWindow(Window):
                 if other in node.get(field, []):
                     box.selection_set(position)
         for field, _title, rules in FOCUS_LISTS:
-            _fill(self.rule_lists[field], [describe_rule(rules[entry["kind"]], entry) if entry.get("kind") in rules
+            widgets.fill(self.rule_lists[field], [describe_rule(rules[entry["kind"]], entry) if entry.get("kind") in rules
                                            else str(entry) for entry in node.get(field, [])])
 
     def _store_form(self):
@@ -615,7 +586,7 @@ class FocusTreeWindow(Window):
 
     def _remove_rule(self, field):
         node = self.tree.get(self.selected)
-        index = _selected(self.rule_lists[field])
+        index = widgets.selected(self.rule_lists[field])
         if node is None or index is None:
             return
         self._store_form()
@@ -744,24 +715,24 @@ class EventsWindow(Window):
         self.variables = copy.deepcopy(world.meta.get("script_variables", []))
         self.current = None
 
-        bottom = _buttons(self, ("Apply", self._apply), ("Close", self.destroy))
+        bottom = widgets.buttons(self, ("Apply", self._apply), ("Close", self.destroy))
         bottom.pack(side="bottom", fill="x", padx=8, pady=8)
         panes = ttk.PanedWindow(self, orient="horizontal")
         panes.pack(fill="both", expand=True, padx=8, pady=8)
 
         left = ttk.Frame(panes)
         ttk.Label(left, text="Events", font=("Segoe UI", 10, "bold")).pack(anchor="w")
-        frame, self.event_list = _list_box(left, 14)
+        frame, self.event_list = widgets.list_box(left, 14)
         frame.pack(fill="both", expand=True)
         self.event_list.bind("<<ListboxSelect>>", lambda e: self._select_event())
-        _buttons(left, ("Add", self._add_event), ("Delete", self._delete_event),
+        widgets.buttons(left, ("Add", self._add_event), ("Delete", self._delete_event),
                  ("Up", lambda: self._move_event(-1)), ("Down", lambda: self._move_event(1))).pack(anchor="w", pady=4)
         ttk.Label(left, text="Scenario variables (all countries)", font=("Segoe UI", 10, "bold")).pack(
             anchor="w", pady=(10, 0))
-        frame, self.variable_list = _list_box(left, 6)
+        frame, self.variable_list = widgets.list_box(left, 6)
         frame.pack(fill="both", expand=True)
-        _buttons(left, ("Add", lambda: self._edit_variable(None)),
-                 ("Edit", lambda: self._edit_variable(_selected(self.variable_list))),
+        widgets.buttons(left, ("Add", lambda: self._edit_variable(None)),
+                 ("Edit", lambda: self._edit_variable(widgets.selected(self.variable_list))),
                  ("Delete", self._delete_variable)).pack(anchor="w", pady=4)
         panes.add(left, weight=1)
 
@@ -778,11 +749,11 @@ class EventsWindow(Window):
         self.lists = {}
         for field, title in (("conditions", "Conditions"), ("actions", "Actions")):
             ttk.Label(right, text=title, font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(10, 0))
-            frame, box = _list_box(right, 9)
+            frame, box = widgets.list_box(right, 9)
             frame.pack(fill="both", expand=True)
-            box.bind("<Double-Button-1>", lambda e, f=field: self._edit_row(f, _selected(self.lists[f])))
-            _buttons(right, ("Add", lambda f=field: self._edit_row(f, None)),
-                     ("Edit", lambda f=field: self._edit_row(f, _selected(self.lists[f]))),
+            box.bind("<Double-Button-1>", lambda e, f=field: self._edit_row(f, widgets.selected(self.lists[f])))
+            widgets.buttons(right, ("Add", lambda f=field: self._edit_row(f, None)),
+                     ("Edit", lambda f=field: self._edit_row(f, widgets.selected(self.lists[f]))),
                      ("Remove", lambda f=field: self._remove_row(f)),
                      ("Up", lambda f=field: self._move_row(f, -1)),
                      ("Down", lambda f=field: self._move_row(f, 1))).pack(anchor="w", pady=4)
@@ -791,8 +762,8 @@ class EventsWindow(Window):
         self._refresh()
 
     def _refresh(self, keep=None):
-        _fill(self.event_list, [self._event_summary(i, event) for i, event in enumerate(self.events)])
-        _fill(self.variable_list, [f"{v['name']} ({v['type']}) = {v['value']}" for v in self.variables])
+        widgets.fill(self.event_list, [self._event_summary(i, event) for i, event in enumerate(self.events)])
+        widgets.fill(self.variable_list, [f"{v['name']} ({v['type']}) = {v['value']}" for v in self.variables])
         if keep is not None and keep < len(self.events):
             self.event_list.selection_set(keep)
         self._select_event()
@@ -803,13 +774,13 @@ class EventsWindow(Window):
         return f"{index + 1}. {actions}  [{event.get('trigger_type', 'AI Only')}]"
 
     def _select_event(self):
-        self.current = _selected(self.event_list)
+        self.current = widgets.selected(self.event_list)
         event = self.events[self.current] if self.current is not None else None
         self.fire_once.set(event.get("fire_once", True) if event else True)
         self.trigger.set(event.get("trigger_type", "AI Only") if event else "")
-        _fill(self.lists["conditions"], [describe_condition(i, condition)
+        widgets.fill(self.lists["conditions"], [describe_condition(i, condition)
                                          for i, condition in enumerate(event.get("conditions", []))] if event else [])
-        _fill(self.lists["actions"], [describe_action(action) for action in event.get("actions", [])] if event else [])
+        widgets.fill(self.lists["actions"], [describe_action(action) for action in event.get("actions", [])] if event else [])
 
     def _store_header(self):
         if self.current is not None:
@@ -849,7 +820,7 @@ class EventsWindow(Window):
         self._refresh(keep=self.current)
 
     def _remove_row(self, field):
-        index = _selected(self.lists[field])
+        index = widgets.selected(self.lists[field])
         if self.current is not None and index is not None:
             del self.events[self.current][field][index]
             self._refresh(keep=self.current)
@@ -858,7 +829,7 @@ class EventsWindow(Window):
         if self.current is None:
             return
         event = self.events[self.current]
-        event[field], index = move_item(event.get(field, []), _selected(self.lists[field]), offset)
+        event[field], index = move_item(event.get(field, []), widgets.selected(self.lists[field]), offset)
         self._refresh(keep=self.current)
         if index is not None:
             self.lists[field].selection_set(index)
@@ -879,7 +850,7 @@ class EventsWindow(Window):
         self._refresh(keep=self.current)
 
     def _delete_variable(self):
-        index = _selected(self.variable_list)
+        index = widgets.selected(self.variable_list)
         if index is not None:
             del self.variables[index]
             self._refresh(keep=self.current)
@@ -1136,8 +1107,6 @@ RULE_SETTINGS = (
     ("use_scripted_events", "Scripted events and global rules", bool),
     ("ai_disabled", "AI disabled", bool),
     ("force_time_appropriate_research", "Research set by the start year", bool),
-    ("battle_royale", "Battle royale (everyone at war)", bool),
-    ("bounce_tiebreaker", "Tied captures bounce back", bool),
     ("truce_days", f"Truce days after peace ({c.MIN_TRUCE_DAYS}-{c.MAX_TRUCE_DAYS})", int),
     ("days_to_wait_before_war", "Days before the AI may declare war", int),
     ("ai_war_declaration_chance", "AI war declaration chance (0-1)", float),
@@ -1152,15 +1121,6 @@ RULE_RANGES = {
     "damage_at_zero_health": (0, 1),
     "defense_at_zero_health": (0, 1),
 }
-# Disabled content is a map default (queries.MAP_DEFAULTS_KEY): (key, title, library).
-DISABLED_LISTS = (("unit_disabled", "Disabled units", "unit_library"),
-                  ("building_disabled", "Disabled buildings", "building_library"))
-
-
-def starting_rules():
-    """What a new game starts with before the map's own settings."""
-    return {**starting_defaults.get_starting_default("scenario_settings.json"),
-            **starting_defaults.get_starting_default("game_setup")}
 
 
 class RulesWindow(Window):
@@ -1169,10 +1129,10 @@ class RulesWindow(Window):
     def __init__(self, app):
         super().__init__(app, "Game rules")
         world = app.world
-        settings = {**starting_rules(), **world.meta.get("scenario_settings", {})}
-        map_defaults = settings.get(queries.MAP_DEFAULTS_KEY) or {}
+        settings = {**starting_defaults.get_starting_default("scenario_settings"),
+                    **world.meta.get("scenario_settings", {})}
 
-        bottom = _buttons(self, ("Apply", self._apply), ("Close", self.destroy))
+        bottom = widgets.buttons(self, ("Apply", self._apply), ("Close", self.destroy))
         bottom.pack(side="bottom", fill="x", padx=8, pady=8)
         body = ttk.Frame(self, padding=8)
         body.pack(fill="both", expand=True)
@@ -1182,7 +1142,7 @@ class RulesWindow(Window):
         for row, (key, label, kind) in enumerate(RULE_SETTINGS):
             value = settings.get(key)
             if kind is bool:
-                var = tk.BooleanVar(value=queries.get_scenario_flag(key, False, settings))
+                var = tk.BooleanVar(value=settings[key])
                 widget = ttk.Checkbutton(form, text=label, variable=var)
                 widget.var = var
                 widget.grid(row=row, column=0, columnspan=2, sticky="w", pady=1)
@@ -1198,23 +1158,21 @@ class RulesWindow(Window):
                 widget.grid(row=row, column=1, sticky="w", padx=(8, 0), pady=1)
             self.widgets[key] = widget
 
-        # Units and buildings come in families ("Infantry", "Civilian Factory"); disabling
-        # a family removes every level of it and any research exclusive to it.
-        self.disabled = {}
-        for key, title, library in DISABLED_LISTS:
-            column = ttk.Frame(body, padding=(16, 0, 0, 0))
-            column.pack(side="left", fill="both", expand=True)
-            ttk.Label(column, text=title, font=("Segoe UI", 9, "bold")).pack(anchor="w")
-            frame, box = _list_box(column, 12, multiple=True)
-            frame.pack(fill="both", expand=True)
-            families = sorted({queries.get_base_item_name(name) for name in getattr(world, library)})
-            _fill(box, families)
-            for index, family in enumerate(families):
-                if family in map_defaults.get(key, []):
-                    box.selection_set(index)
-            box.families = families
-            self.disabled[key] = box
-            ttk.Label(column, text="The selected ones are disabled.", foreground="#666").pack(anchor="w")
+        # Units come in families ("Infantry"); disabling a family removes every
+        # level of it and any research exclusive to it.
+        column = ttk.Frame(body, padding=(16, 0, 0, 0))
+        column.pack(side="left", fill="both", expand=True)
+        ttk.Label(column, text="Disabled units", font=("Segoe UI", 9, "bold")).pack(anchor="w")
+        frame, box = widgets.list_box(column, 12, multiple=True)
+        frame.pack(fill="both", expand=True)
+        families = sorted({queries.get_base_item_name(name) for name in world.unit_library})
+        widgets.fill(box, families)
+        for index, family in enumerate(families):
+            if family in settings.get("unit_disabled", []):
+                box.selection_set(index)
+        box.families = families
+        self.disabled_units = box
+        ttk.Label(column, text="The selected ones are disabled.", foreground="#666").pack(anchor="w")
 
     def _read(self):
         values = {}
@@ -1245,17 +1203,12 @@ class RulesWindow(Window):
             return
         meta = self.app.world.meta
         settings = {**meta.get("scenario_settings", {}), **values}
-        map_defaults = dict(settings.get(queries.MAP_DEFAULTS_KEY) or {})
-        for key, box in self.disabled.items():
-            chosen = [box.families[i] for i in box.curselection()]
-            if chosen:
-                map_defaults[key] = chosen
-            else:
-                map_defaults.pop(key, None)
-        if map_defaults:
-            settings[queries.MAP_DEFAULTS_KEY] = map_defaults
+        box = self.disabled_units
+        chosen = [box.families[i] for i in box.curselection()]
+        if chosen:
+            settings["unit_disabled"] = chosen
         else:
-            settings.pop(queries.MAP_DEFAULTS_KEY, None)
+            settings.pop("unit_disabled", None)
         self.apply_changes([(meta, "scenario_settings", settings)])
 
 
@@ -1270,7 +1223,7 @@ class GlobalRulesWindow(Window):
         self.rules = copy.deepcopy(app.world.meta.get("global_rules", []))
         self.geometry(f"{round(640 * app.scale)}x{round(560 * app.scale)}")
 
-        bottom = _buttons(self, ("Apply", self._apply), ("Close", self.destroy))
+        bottom = widgets.buttons(self, ("Apply", self._apply), ("Close", self.destroy))
         bottom.pack(side="bottom", fill="x", padx=8, pady=8)
         body = ttk.Frame(self, padding=8)
         body.pack(fill="both", expand=True)
@@ -1278,7 +1231,7 @@ class GlobalRulesWindow(Window):
             "Each rule reads \"country may never do this to target\". Rules apply while scripted events are on. "
             "Strong binds everyone, players too. Decent binds AI countries. Weak stops AI countries "
             "proposing or declaring it, but they may still accept it.")).pack(anchor="w")
-        frame, self.list = _list_box(body, 10)
+        frame, self.list = widgets.list_box(body, 10)
         frame.pack(fill="both", expand=True, pady=6)
         self.list.bind("<<ListboxSelect>>", lambda e: self._load_rule())
 
@@ -1299,7 +1252,7 @@ class GlobalRulesWindow(Window):
         self.bypass = tk.BooleanVar(value=False)
         ttk.Checkbutton(form, text="Scripted events must obey it too", variable=self.bypass).grid(
             row=4, column=0, columnspan=2, sticky="w", pady=2)
-        _buttons(body, ("Add", self._add), ("Update", self._update), ("Remove", self._remove)).pack(
+        widgets.buttons(body, ("Add", self._add), ("Update", self._update), ("Remove", self._remove)).pack(
             anchor="w", pady=(4, 0))
         self._refresh()
 
@@ -1309,12 +1262,12 @@ class GlobalRulesWindow(Window):
         return f"{rule['country']} may never {rule['rule'].lower()} {rule['target']}  [{rule['strength']}{events}]"
 
     def _refresh(self, keep=None):
-        _fill(self.list, [self._describe(rule) for rule in self.rules])
+        widgets.fill(self.list, [self._describe(rule) for rule in self.rules])
         if keep is not None and keep < len(self.rules):
             self.list.selection_set(keep)
 
     def _load_rule(self):
-        index = _selected(self.list)
+        index = widgets.selected(self.list)
         if index is None:
             return
         rule = self.rules[index]
@@ -1341,13 +1294,13 @@ class GlobalRulesWindow(Window):
             self._refresh(keep=len(self.rules) - 1)
 
     def _update(self):
-        index, rule = _selected(self.list), self._read()
+        index, rule = widgets.selected(self.list), self._read()
         if index is not None and rule is not None:
             self.rules[index] = rule
             self._refresh(keep=index)
 
     def _remove(self):
-        index = _selected(self.list)
+        index = widgets.selected(self.list)
         if index is not None:
             del self.rules[index]
             self._refresh()

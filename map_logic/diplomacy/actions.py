@@ -27,8 +27,7 @@ from data import queries
 from data.state_access import session_for, world_for
 from map_logic.ai import ai_diplomacy, scripted_events
 from map_logic.diplomacy import faction_actions, global_rules, guarantees, peace, puppet_actions, war_actions
-from map_logic.diplomacy.diplomacy_events import notify
-from map_logic.system32.time_handler import DAYS_PER_MONTH
+from data.game_state import DAYS_PER_MONTH
 
 #: Days it takes to justify a war goal.
 JUSTIFY_DAYS = 30
@@ -58,6 +57,22 @@ def _family(nation_data, country, other):
 
 def is_human(context, country):
     return country == session_for(context).human_country
+
+
+#: How many messages a player's inbox keeps.
+INBOX_LIMIT = 50
+
+
+def notify(context, country, sender, text):
+    """A message in the player's inbox, shown as a popup (ui/panels/diplomatic_popups.py).
+    AI countries get none."""
+    if not is_human(context, country):
+        return
+    world = world_for(context)
+    inbox = world.nation_data[country].setdefault("inbox", [])
+    inbox.insert(0, {"type": "DIPLOMACY", "sender": sender, "content": text,
+                     "date": world.time_manager.get_date_string()})
+    del inbox[INBOX_LIMIT:]
 
 
 # --- War goals and war ---
@@ -318,8 +333,6 @@ def _check_white_peace(world, country, target):
     nation_data = world.nation_data
     if not queries.are_at_war(country, target, nation_data):
         return "the countries are not at war"
-    if queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world.scenario_settings):
-        return "there is no peace in a battle royale"
     if not queries.can_negotiate_peace(country, target, nation_data):
         return "a puppet's wars are its master's to end"
     if not queries.can_negotiate_peace(target, country, nation_data):
@@ -400,7 +413,7 @@ def check(context, country, target, action, *, scripted=False):
         return "that country no longer exists"
     reason = definition.check(world, country, target)
     if (not reason and action == "WAR_DECLARATION" and not scripted
-            and queries.get_scenario_flag("casus_belli_required", c.DEFAULT_CASUS_BELLI, world.scenario_settings)
+            and queries.scenario_rule(world.scenario_settings, "casus_belli_required")
             and not has_wargoal(nation_data, country, target) and not _family(nation_data, country, target)):
         reason = "a war goal must be justified first"
     if not reason:

@@ -8,7 +8,7 @@ from ui.widgets import ui_elements
 from ui.widgets.ui_elements import Button, draw_cost_string, draw_combat_stats
 from ui.rendering.font_manager import fonts
 from ui.rendering import symbol_loader
-from data import queries, research_display
+from data import queries
 from data.queries import equipment
 from ui.background_styles import RESEARCH_PANEL_STYLES
 from ui.widgets.text_utils import fit_text, wrap_text
@@ -40,7 +40,7 @@ SPECTATOR_HELP_LINES = ("EDIT COUNTRY RESEARCH:", "Click a tech to add it and it
                         "Click researched tech to remove it and dependents.",
                         "Exit opens Save, Don't save, or Go back.")
 
-# The timeline below the slots. research_display.json places the node rows for
+# The timeline below the slots. RESEARCH_ROW_Y places the node rows for
 # an axis at y 180, so they move down with the axis.
 TIMELINE_TOP = SLOTS_Y + SLOTS_HEIGHT
 TIMELINE_AXIS_Y = TIMELINE_TOP + 44
@@ -49,8 +49,20 @@ TIMELINE_TICK_HALF = 10
 TIMELINE_MONTH_TICK_HALF = 5
 TIMELINE_YEAR_LABEL_OFFSET_Y = -40
 TIMELINE_YEARS = range(1990, 2001)
-RESEARCH_LAYOUT = research_display.get_config()["layout"]
-NODE_ROW_HALF_HEIGHT = RESEARCH_LAYOUT["row_center_offset"]
+# Each technology's node row; the others use RESEARCH_DEFAULT_ROW_Y.
+RESEARCH_ROW_Y = {"infantry_type": 218, "armored_car": 308, "light_tank": 374,
+                  "main_battle_tank": 440, "destroyer": 530, "submarine": 596}
+RESEARCH_DEFAULT_ROW_Y = 350
+NODE_ROW_HALF_HEIGHT = 30
+PIXELS_PER_YEAR = 240
+# A node's button size (a c.SIZES name) and icon scale: the defaults, then its
+# category's, then its technology's.
+NODE_DEFAULTS = {"button_size": "tech_square", "icon_scale": 2}
+CATEGORY_NODE_SETTINGS = {"TANKS": {"button_size": "tech_square_wide"},
+                          "NAVY": {"button_size": "tech_square_very_wide"}}
+TECH_NODE_SETTINGS = {"armored_car": {"button_size": "tech_square_medium"},
+                      "light_tank": {"button_size": "tech_square_medium"},
+                      "submarine": {"button_size": "tech_square_ultra_wide"}}
 RESEARCH_GROUPS = (("Infantry", "infantry_type"), ("Tanks", "armored_car"), ("Navy", "destroyer"))
 GROUP_LABEL_OFFSET_Y = 22
 
@@ -66,7 +78,7 @@ MODAL_ALPHA = 180
 MODAL_TITLE_Y = 30
 MODAL_ICON_X = 30
 MODAL_ICON_Y = 100
-MODAL_ICON_BOX = RESEARCH_LAYOUT["modal_icon_box"]
+MODAL_ICON_BOX = 120
 MODAL_TEXT_X = 200          # Left edge of every text column in the modal
 MODAL_COST_Y = 100
 MODAL_WARNING_Y = 130
@@ -362,7 +374,7 @@ class ResearchDetailsScreen(ModalScreen):
             y_off += self.modal_entity_padding
 
 
-class Research_Screen(DockedPanelScreen):
+class ResearchScreen(DockedPanelScreen):
     STATE = "RESEARCH"
     MENU_BUTTON = "btn_gp_rd"
     PANEL_WIDTH = PANEL_WIDTH
@@ -387,7 +399,7 @@ class Research_Screen(DockedPanelScreen):
         # --- Timeline Variables ---
         # The timeline pane holds the target offset; scroll_x eases toward it.
         self.scroll_x = 0
-        self.pixels_per_year = RESEARCH_LAYOUT["pixels_per_year"]
+        self.pixels_per_year = PIXELS_PER_YEAR
         self.timeline_scroll.limit = (TIMELINE_YEARS[0] - TIMELINE_YEARS[-1]) * self.pixels_per_year
         self.timeline_scroll.content_rect = pygame.Rect(self.panel_rect.x, TIMELINE_TOP, self.panel_rect.width,
                                                         self.panel_rect.bottom - TIMELINE_TOP)
@@ -396,7 +408,7 @@ class Research_Screen(DockedPanelScreen):
         self.group_labels = [
             (label_font.render(label, True, c.UI_TEXT_LIGHT),
              (self.panel_rect.x + PANEL_PAD,
-              research_display.technology_row_y(tech) + NODE_ROW_OFFSET_Y - GROUP_LABEL_OFFSET_Y))
+              RESEARCH_ROW_Y.get(tech, RESEARCH_DEFAULT_ROW_Y) + NODE_ROW_OFFSET_Y - GROUP_LABEL_OFFSET_Y))
             for label, tech in RESEARCH_GROUPS
         ]
         self.setup_nodes()
@@ -445,7 +457,7 @@ class Research_Screen(DockedPanelScreen):
         """Position every technology on the shared timeline."""
         self.nodes = []
         for tech_key, data in self.tech_tree.items():
-            row_y = research_display.technology_row_y(tech_key)
+            row_y = RESEARCH_ROW_Y.get(tech_key, RESEARCH_DEFAULT_ROW_Y)
             for lvl in range(1, data["max_lvl"] + 1):
                 self.nodes.append({
                     "key": tech_key,
@@ -561,7 +573,7 @@ class Research_Screen(DockedPanelScreen):
         self.tech_tree = queries.get_tech_tree(map_ref)
         self.unit_library = queries.get_unit_library(map_ref)
         self.details_screen = None
-        # Research_Screen is a singleton built once at boot (see main.py), but the
+        # ResearchScreen is a singleton built once at boot (see main.py), but the
         # scenario's tech_tree can be pruned (disabled units/buildings) on every
         # map load -- rebuild self.nodes from whatever tech_tree looks like now,
         # instead of the stale set of keys computed at startup.
@@ -623,8 +635,9 @@ class Research_Screen(DockedPanelScreen):
             display_name = self.get_display_name(tech_key, lvl)
             entity_name = self.get_entity_name(tech_key, lvl)
             tech = self.tech_tree[tech_key]
-            presentation = research_display.node_settings(tech_key, tech["category"], lvl)
-            raw_btn_w, raw_btn_h = research_display.button_dimensions(presentation["button_size"])
+            presentation = {**NODE_DEFAULTS, **CATEGORY_NODE_SETTINGS.get(tech["category"], {}),
+                            **TECH_NODE_SETTINGS.get(tech_key, {})}
+            raw_btn_w, raw_btn_h = c.SIZES[presentation["button_size"]]
             icon_name = tech.get("level_icons", {}).get(str(lvl), entity_name)
 
             btn_w = max(1, int(raw_btn_w))

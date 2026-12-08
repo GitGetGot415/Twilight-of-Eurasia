@@ -24,7 +24,7 @@ from itertools import count
 from data.state_access import world_for
 from data import queries
 from map_logic.system32 import combat_processor, combat_rules, movement_processor
-from map_logic.system32.time_handler import HOURS_PER_DAY
+from data.game_state import HOURS_PER_DAY
 
 #: Organization a unit regains in an hour without losing any.
 ORG_REGEN_PER_HOUR = 2.0
@@ -119,7 +119,6 @@ def _retreat(context, unit, province):
     if best is None:
         unit["health"] = 0
         return
-    unit["_previous_province_id"] = province["id"]
     destination = best[1]
     unit["_current_province_id"] = destination["id"]
     destination.setdefault("units", []).append(unit)

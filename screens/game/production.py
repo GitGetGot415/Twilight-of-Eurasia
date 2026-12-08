@@ -4,6 +4,7 @@ import pygame
 import data.constants as c
 from ui.navigation.screen import DockedPanelScreen
 from ui.bars import ui_bars
+from ui.widgets import scrolling
 from ui.panels import dock
 from screens.game.industry_panel import CountryIndustryPanel
 from ui.background_styles import PRODUCTION_PANEL_STYLES
@@ -156,7 +157,7 @@ def _product_art(product, country, context, box=ART_BOX):
     return symbol_loader.get_symbol(queries.get_unit_icon_name(product.source, context=context), 1, fit_size=box)
 
 
-class Production_Screen(CountryIndustryPanel):
+class ProductionScreen(CountryIndustryPanel):
     STATE = "PRODUCTION"
     MENU_BUTTON = "btn_gp_production"
     PANEL_WIDTH = DOCK_WIDTH
@@ -313,7 +314,6 @@ class Production_Screen(CountryIndustryPanel):
             self._catalog_y = catalog_top - PANEL_LABEL_OFFSET_Y + PANEL_PAD_TOP
             self.equipment_start_y = self._catalog_y
             self._add_equipment_rows()
-            self.equipment_end_y = self._catalog_y
             if self._catalog_y > self.equipment_start_y:
                 self._catalog_y += SECTION_SPACING
             self.catalog_scroll.limit = min(0, CLICK_GUARD_BOTTOM - SCROLL_BOTTOM_PAD - self._catalog_y)
@@ -567,7 +567,7 @@ class Production_Screen(CountryIndustryPanel):
 
     def _draw_section_bars(self, surface, section_prefix, bars, content_rect, scroll, x_offset=0):
         heading_font = fonts.get("heading2")
-        with ui_bars.clip_scroll_region(surface, content_rect):
+        with scrolling.clip_scroll_region(surface, content_rect):
             for prefix, label, border, text_color, style in SECTION_PANELS:
                 if prefix != section_prefix:
                     continue

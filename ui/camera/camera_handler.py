@@ -1,6 +1,6 @@
 import pygame
 import data.constants as c
-from data.io.settings_io import get_keybind
+from data.settings_io import get_keybind
 
 # Screen pixels traversed by the initial arrow-key press.  Held keys use the
 # rate below instead of pygame's delayed key-repeat events, so camera movement
@@ -97,11 +97,6 @@ class MapCamera:
         makes camera panning pause after the first press.  Polling here keeps
         only map navigation continuous and avoids changing text input.
         """
-        if pygame.display.get_surface() is None:
-            # Lightweight tests and headless map tools can update a camera
-            # without a display or keyboard device.
-            self._last_keyboard_pan_tick = None
-            return
         pressed = pygame.key.get_pressed()
         keys = self._configured_pan_keys()
         # A cleared map-pan binding is intentionally ``None``; it must not be

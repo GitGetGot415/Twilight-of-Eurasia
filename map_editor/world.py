@@ -19,12 +19,12 @@ import numpy as np
 from PIL import Image
 
 import data.constants as c
-from data.map import map_files
+from data import map_files
 from data.queries import equipment
 from data.queries.geometry import province_color_from_key
 from data.queries.industry import count_factories
 from data.queries.saves import serialize_map_provinces
-from data.queries.states import get_victory_points
+from data.queries.geometry import get_victory_points
 
 TERRAIN_COLORS = c.TERRAIN_COLORS
 LAND_OWNER = "Unclaimed"

@@ -34,7 +34,7 @@ TEXT_COLOR = (230, 230, 230)
 MUTED_TEXT_COLOR = (170, 170, 170)
 
 
-class Country_Select_Screen(Screen):
+class CountrySelectScreen(Screen):
     """Choose an interesting country, or Other Countries to choose on the map."""
     back_state = "MENU"
     title = "SELECT COUNTRY"

@@ -6,8 +6,7 @@ from ui.widgets.text_utils import fit_text, wrap_text
 from data import queries
 from map_logic.actions import production_actions
 from ui.background_styles import ECONOMY_PANEL_STYLES
-from ui.bars import ui_bars
-from ui.camera import camera_handler
+from ui.widgets import scrolling
 from ui.navigation.map_placement import MapPlacement
 from ui.information import tooltip
 from ui.rendering import factory_map, symbol_loader
@@ -74,7 +73,7 @@ def building_icon(building, size):
     return symbol_loader.get_symbol(name, 1, color, fit_size=(size, size))
 
 
-class Economy_Screen(MapPlacement, DockedPanelScreen):
+class EconomyScreen(MapPlacement, DockedPanelScreen):
     STATE = "ECONOMY"
     MENU_BUTTON = "btn_gp_econ"
     PANEL_WIDTH = PANEL_WIDTH
@@ -165,11 +164,6 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
                 lambda project=project: self.change_project(production_actions.cancel_construction, project),
                 font_preset="normal"))
 
-    def focus_province(self, province):
-        map_screen = self.map_screen
-        camera_handler.center_camera_on_province(
-            map_screen.camera, province["center"], c.SCREEN_WIDTH, c.SCREEN_HEIGHT,
-            map_screen.total_ui_h, x_offset=self.PANEL_WIDTH // 2)
 
     def select_build_tool(self, tool):
         self.placement_item = None if self.placement_item == tool else tool
@@ -207,16 +201,7 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         return site, building, error
 
     def handle_events(self, events):
-        if self.live_content_busy:
-            super().handle_events(events)
-            return
-        for event in events:
-            if self.done:
-                return
-            if ((event.type != pygame.MOUSEWHEEL or QUEUE_SCROLL_RECT.collidepoint(pygame.mouse.get_pos()))
-                    and self.handle_list_scroll(event, speed=QUEUE_ROW_HEIGHT)):
-                continue
-            super().handle_events([event])
+        self.handle_list_events(events, QUEUE_SCROLL_RECT, QUEUE_ROW_HEIGHT, super().handle_events)
 
     def refresh_live_contents(self):
         if self.country_id in self.map_screen.world.nation_data:
@@ -300,7 +285,7 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         surface.blit(assigned, assigned.get_rect(midtop=(CIVS_ASSIGNED_X, QUEUE_HEADER_Y)))
 
         pygame.draw.rect(surface, c.HUD_PANEL_BG, QUEUE_RECT)
-        with ui_bars.clip_scroll_region(surface, QUEUE_RECT):
+        with scrolling.clip_scroll_region(surface, QUEUE_RECT):
             if not self.queue_rows:
                 label = font.render("No projects queued", True, c.UI_TEXT_MUTED)
                 surface.blit(label, (LOCATION_X, QUEUE_RECT.top + 9))

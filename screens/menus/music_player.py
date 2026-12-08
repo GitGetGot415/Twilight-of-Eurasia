@@ -1,12 +1,12 @@
 import pygame
 import os
 from data import queries
-from data.io.settings_io import save_settings, settings_defaults
+from data.settings_io import save_settings, settings_defaults
 from ui.widgets import ui_elements
 from ui import sound_effects
 from ui.navigation.screen import LiveMapScreen, Screen, ScreenLayer
 from ui.background_styles import MUSIC_PANEL_STYLES
-from ui.widgets.scroll_panes import ScrollPanes
+from ui.widgets.scrolling import ScrollPanes
 from ui.widgets.text_utils import fit_text
 from ui.widgets.ui_elements import Button, Slider, make_back_button, make_choice_button, make_info_button
 from ui.rendering.font_manager import fonts
@@ -151,7 +151,7 @@ class MusicScrubber:
                                 dragging=self.is_dragging, progress_ratio=self.value)
 
 
-class Music_Player(ScrollPanes, Screen):
+class MusicPlayer(ScrollPanes, Screen):
     progress_slider = None
 
     def __init__(self, controller):
@@ -580,9 +580,6 @@ class Music_Player(ScrollPanes, Screen):
 
     def set_music_pitch_timeline(self, timeline_mode):
         """Choose whether the scrubber shows source or elapsed playback time."""
-        if timeline_mode not in (
-                c.MUSIC_PITCH_TIMELINE_STATIC, c.MUSIC_PITCH_TIMELINE_DYNAMIC):
-            return
         self.controller.music_pitch_timeline = timeline_mode
         if self.controller.now_playing != "None":
             self.controller._frozen_time = self.get_current_track_pos()
@@ -598,12 +595,12 @@ class Music_Player(ScrollPanes, Screen):
     def set_starting_song(self):
         if self.controller.now_playing and self.controller.now_playing != "None":
             self.controller.starting_song = self.controller.now_playing
-            self.controller.save_starting_song()
+            save_settings(self.controller)
             self.refresh_ui()
 
     def reset_starting_song(self):
-        self.controller.starting_song = None
-        self.controller.save_starting_song()
+        self.controller.starting_song = ""
+        save_settings(self.controller)
         self.refresh_ui()
 
     # --- PLAYLIST ACTIONS ---
@@ -697,7 +694,7 @@ class Music_Player(ScrollPanes, Screen):
         else:
             self.controller.active_albums.append(album)
             
-        self.controller.save_active_albums()
+        save_settings(self.controller)
         self.controller.build_playlist()
         self.refresh_ui()
 

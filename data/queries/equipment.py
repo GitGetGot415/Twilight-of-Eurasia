@@ -19,7 +19,6 @@ TANKS = "Tanks"
 # Unit families that supply rifle tiers or are excluded from division templates.
 RIFLE_SOURCE_FAMILY = "Infantry Type"
 IFV_FAMILY = "Infantry Fighting Vehicle Type"
-CARRIER_FAMILIES = ("Convoy", "Truck")
 
 # Unit definitions: tier years, manpower cost, and per-family base stats + per-tier step.
 UNIT_TIERS = (1990, 1992, 1994, 1996, 1998, 2000)
@@ -229,7 +228,7 @@ def catalog(library):
         if stats.get("naval_unit"):
             products[name] = Product("", meta.get("display_name", name), NAVAL_COSTS.get(family, 0), 1, name)
             continue
-        if family in CARRIER_FAMILIES or name in CARRIER_FAMILIES:
+        if "Convoy" in (family, name):
             continue
         tier = meta.get("tier_order", 0)
         rifle = rifles[max((year for year in rifles if year <= tier), default=min(rifles))]

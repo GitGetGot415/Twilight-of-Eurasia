@@ -19,7 +19,7 @@ import data.constants as c
 from data import queries
 from data.queries import equipment
 from map_logic.system32 import combat_forecast, combat_processor, combat_rules
-from map_logic.system32.time_handler import HOURS_PER_DAY
+from data.game_state import HOURS_PER_DAY
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
 from ui.panels import dock, sidebar_info
@@ -27,7 +27,7 @@ from ui.bars import ui_bars
 from ui.navigation.screen import Screen
 from ui.background_styles import COMBAT_PANEL_STYLES
 from ui.information import tooltip
-from ui.widgets.scroll_panes import ScrollPanes
+from ui.widgets.scrolling import ScrollPanes
 from ui.widgets.text_utils import fit_text, wrap_text
 from ui.widgets.ui_elements import Button
 

@@ -509,7 +509,7 @@ def open_orders_keybind(map_screen, origin=None):
         if not isinstance(origin, UnitCommandControls):
             to(orders_state(map_screen))
     else:
-        # Orders_Screen already renders fine with nothing to show -- an
+        # OrdersScreen already renders fine with nothing to show -- an
         # empty unit list just skips the panel -- so an empty tile still
         # opens it rather than bouncing back to the map.
         to(orders_state(map_screen))

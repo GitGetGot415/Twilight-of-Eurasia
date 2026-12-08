@@ -30,9 +30,8 @@ join brings in the joiner's subjects and ends its wars with the faction's member
 from dataclasses import dataclass
 
 from data import queries
-import data.constants as c
 from data.state_access import session_for, world_for
-from data.world_nations import WorldNations
+from data.game_state import WorldNations
 from map_logic.diplomacy.puppet_actions import apply_to_puppets_recursively
 
 DECLARE_WAR = "Declare War On"
@@ -117,8 +116,7 @@ def active_rules(context):
         # Standalone country records carry no scenario, so no rules reach them.
         return []
     world = world_for(context)
-    if not queries.get_scenario_flag("use_scripted_events", c.DEFAULT_USE_SCRIPTED_EVENTS,
-                                     world.scenario_settings):
+    if not queries.scenario_rule(world.scenario_settings, "use_scripted_events"):
         return []
     return world.global_rules
 

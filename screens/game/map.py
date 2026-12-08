@@ -17,9 +17,9 @@ from data import queries
 from ui.dialogs import pickers
 from ui.dialogs import file_exchange
 from data.state_access import StateAccess
-from data.io import country_io
-from data.io.settings_io import get_keybind
-from data.map import load_map, save_map
+from data.game_state import SessionState, WorldState
+from data.settings_io import get_keybind
+from data import map_files
 from data.platform import LoadingSteps, run_background
 
 # Core Game State & Global UI Elements
@@ -27,7 +27,8 @@ from ui.navigation.screen import Screen, dispatch_global_keys
 from map_logic.system32 import clock
 from screens.game import map_buttons, map_input
 # Game Logic & Rendering Submodules
-from ui.bars import resource_hud, ui_bars
+from ui.bars import resource_hud
+from ui.widgets import scrolling
 from ui import sound_effects
 from ui.widgets.ui_elements import Button
 from ui.panels import diplomatic_popups, army_panel, dock
@@ -131,7 +132,7 @@ class Map(StateAccess, Screen):
         # Initialization, map controls, game controls, country labels, and daily layers.
         total = 4 + len(cls.DAILY_MAP_LAYERS)
         if settings.get("prepared") is None:
-            total += load_map.MAP_ASSET_LOADING_STAGES
+            total += map_files.MAP_ASSET_LOADING_STAGES
         game_map = cls.__new__(cls)
         return LoadingSteps(game_map._load_steps(**settings), total)
 
@@ -141,6 +142,8 @@ class Map(StateAccess, Screen):
 
     def _initialize_steps(self, load_path, is_scenario=False, *, prepared=None):
         yield "Preparing Map..."
+        self.world = WorldState()
+        self.session = SessionState()
         super().__init__()
         self.presentation_enabled = True
 
@@ -149,7 +152,7 @@ class Map(StateAccess, Screen):
 
         # --- 2. Data Loading ---
         if prepared is None:
-            yield from load_map.load_map_asset_steps(self, load_path)
+            yield from map_files.load_map_asset_steps(self, load_path)
         else:
             self.world = deepcopy(prepared.world)
             self.session.player_country = prepared.player_country
@@ -574,7 +577,7 @@ class Map(StateAccess, Screen):
         self.draw(pygame.display.get_surface())
         pygame.display.flip()
 
-        run_background(save_map.save_map_data, self, save_name, overwrite=overwrite, save_path=save_path)
+        run_background(map_files.save_map_data, self, save_name, overwrite=overwrite, save_path=save_path)
 
     MAP_LAYER_REFRESHERS = {
         "terrain": refresh_map.refresh_terrain_map,
@@ -675,7 +678,7 @@ class Map(StateAccess, Screen):
 
     def rebuild_map_layers_after_day(self):
         """Redraw the layers a day changed. Layers whose inputs did not change reuse their cached surface."""
-        country_io.sync_nation_colors(self)
+        queries.sync_nation_colors(self)
         layers = self._shown_map_layers()
         self.stale_map_layers.update(set(self.ALL_MAP_LAYERS) - set(layers))
         self.rebuild_map_layers(*layers)
@@ -689,7 +692,7 @@ class Map(StateAccess, Screen):
     def refresh_diplomacy_maps(self, land=False):
         """Redraw the overlays diplomacy changes; with land, the borders as well."""
         previous_colors = getattr(self, "nation_colors", None)
-        country_io.sync_nation_colors(self)
+        queries.sync_nation_colors(self)
         colors_changed = previous_colors != self.nation_colors
         layers = ("relations", "factions", "faction_territories", "fog")
         land_layers = ("political", "cores", "states") if (land or colors_changed) else ()
@@ -1035,7 +1038,7 @@ class Map(StateAccess, Screen):
 
     def draw_background(self, surface):
         # Recomputed here (not just in update()) so callers that draw this
-        # background without running Map_Screen.update() first -- Orders_Screen,
+        # background without running Map.update() first -- OrdersScreen,
         # MapOverlayScreen (claims/peace/trade/nation creation) -- still get a live,
         # zoom-responsive color instead of a stale one. The shared renderer
         # anchors the sky to the map camera.
@@ -1063,7 +1066,7 @@ class Map(StateAccess, Screen):
         map_buttons.layout_country_action_buttons(self)
         scroll = self.scroll_state("country_actions")
         rect = scroll.content_rect
-        with ui_bars.clip_scroll_region(target, rect):
+        with scrolling.clip_scroll_region(target, rect):
             for button in country_actions:
                 button.draw(target)
         scroll.draw_scrollbar(target, rect.right - 10, rect.y, rect.height, 8)

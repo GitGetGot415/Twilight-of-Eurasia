@@ -284,7 +284,6 @@ def can_edit_country_research(context, country_id):
     world_state = world_for(context)
     session_state = session_for(context)
     return bool(session_state.player_country == "Spectator"
-                and c.SPECTATOR_CAN_EDIT_RESEARCH
                 and isinstance(country_id, str)
                 and country_id in world_state.nation_data
                 and country_id in queries.get_living_nations(world_state.map_data))

@@ -4,7 +4,7 @@ import data.constants as c
 from data import queries
 from map_logic import focus_trees
 from screens.game.country_summary import CountrySummary
-from ui.bars import ui_bars
+from ui.widgets import scrolling
 from ui.navigation.screen import DockedPanelScreen
 from ui.rendering.font_manager import fonts
 from ui.widgets import ui_elements
@@ -78,10 +78,9 @@ class PoliticsScreen(DockedPanelScreen):
         faction = queries.get_country_faction(self.country_id, world.nation_data)
         width = (self.panel_rect.width - 3 * self.PAD) // 2
         size = (width, self.ACTION_HEIGHT)
-        battle_royale = queries.get_scenario_flag("battle_royale", c.DEFAULT_BATTLE_ROYALE, world.scenario_settings)
         faction_button = Button(self.PAD, y, size, "blue", "Manage Faction", lambda: self.go_to("FACTION"),
                                 image=ui_elements.UI_ICONS.get("faction"), font_preset="small")
-        faction_button.disabled = not faction or battle_royale
+        faction_button.disabled = not faction
         subjects_button = Button(self.PAD * 2 + width, y, size, "blue", "Manage Subjects",
                                   lambda: self.go_to("PUPPETS"), image=ui_elements.UI_ICONS.get("puppet"),
                                   font_preset="small", sound_kind="puppets")
@@ -127,6 +126,6 @@ class PoliticsScreen(DockedPanelScreen):
         surface.blits(self.identity, doreturn=False)
 
         rect = self.scroll.content_rect
-        with ui_bars.clip_scroll_region(surface, rect):
+        with scrolling.clip_scroll_region(surface, rect):
             self.summary.draw(surface, rect.x, rect.y + self.scroll.value)
         self.draw_list_scrollbar(surface, rect.right + self.PAD, rect.top, rect.height, width=self.SCROLLBAR_WIDTH)
