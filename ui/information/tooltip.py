@@ -103,6 +103,19 @@ def draw_tooltip(map_screen, surface):
     draw_text_tooltip(surface, rendered_lines, pygame.mouse.get_pos())
 
 
+def render_segments(font, segments):
+    """Render [(text, color), ...] horizontally onto one transparent Surface."""
+    parts = [font.render(text, True, color) for text, color in segments if text]
+    width = max(1, sum(part.get_width() for part in parts))
+    height = max((part.get_height() for part in parts), default=font.get_height())
+    line = pygame.Surface((width, height), pygame.SRCALPHA)
+    x = 0
+    for part in parts:
+        line.blit(part, (x, 0))
+        x += part.get_width()
+    return line
+
+
 def draw_text_tooltip(surface, rendered_lines, position):
     """Place an existing set of text surfaces beside the pointer."""
     if not rendered_lines:

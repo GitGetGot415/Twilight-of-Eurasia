@@ -16,21 +16,38 @@ ICON_GAP = 5
 TILE_COLOR = (0, 0, 0)
 
 
-def _tiles(map_screen, font):
+def pp_gain_color(value):
+    """Green for positive political power gain, red for negative, bright text for zero."""
+    if value > 0:
+        return c.COLOR_SUCCESS_GREEN
+    if value < 0:
+        return c.COLOR_DANGER_RED
+    return c.UI_TEXT_BRIGHT
+
+
+def political_power_tooltip_lines(map_screen, font):
+    """Rendered tooltip lines for political power and its daily gain breakdown."""
     pp, pp_income = queries.get_political_power_hud_values(map_screen)
+    rows = [
+        (("Political Power: ", c.UI_TEXT_BRIGHT), (str(int(pp)), c.COLOR_RESOURCE_POLITICAL_POWER)),
+        (("Daily gain: ", c.UI_TEXT_BRIGHT), (f"{pp_income['total']:+g}", pp_gain_color(pp_income["total"]))),
+        (("Base: ", c.UI_TEXT_LIGHT), (f"{pp_income['base']:+g}", pp_gain_color(pp_income["base"]))),
+    ]
+    if pp_income["focus"]:
+        rows.append((("National Focus: ", c.UI_TEXT_LIGHT),
+                     (f"{pp_income['focus']:+g}", pp_gain_color(pp_income["focus"]))))
+    if pp_income["modifiers"]:
+        rows.append((("Modifiers: ", c.UI_TEXT_LIGHT),
+                     (f"{pp_income['modifiers']:+g}", pp_gain_color(pp_income["modifiers"]))))
+    return [tooltip.render_segments(font, segments) for segments in rows]
+
+
+def _tiles(map_screen, font):
+    pp, _pp_income = queries.get_political_power_hud_values(map_screen)
     manpower, income, industry = queries.get_resource_hud_values(map_screen)
     available, civilian = industry["available_civilian"], industry["civilian"]
     assigned, military = industry["assigned_military"], industry["military"]
     pp_value = queries.format_number(pp)
-    pp_details = [
-        f"Political Power: {int(pp)}",
-        f"Daily gain: {pp_income['total']:+g}",
-        f"Base: {pp_income['base']:+g}",
-    ]
-    if pp_income["focus"]:
-        pp_details.append(f"National Focus: {pp_income['focus']:+g}")
-    if pp_income["modifiers"]:
-        pp_details.append(f"Modifiers: {pp_income['modifiers']:+g}")
 
     manpower_value = queries.format_number(manpower)
     manpower_details = (f"Manpower: {manpower_value}",)
@@ -38,7 +55,7 @@ def _tiles(map_screen, font):
         manpower_details += (f"Daily gain: {queries.format_number(income)}",)
 
     entries = (
-        ("Political Power", pp_value, c.COLOR_RESOURCE_POLITICAL_POWER, tuple(pp_details)),
+        ("Political Power", pp_value, c.COLOR_RESOURCE_POLITICAL_POWER, None),
         ("General Recruitment", manpower_value, c.COLOR_RESOURCE_MANPOWER, manpower_details),
         ("Civillian Factory", f"{available} / {civilian}", c.COLOR_RESOURCE_CIVILIAN,
          ("Civilian factories", f"{available} available / {civilian} total")),
@@ -72,8 +89,11 @@ def draw_tooltip(map_screen, surface):
     if (map_screen.hide_resource_hud or map_screen.session.selection_mode
             or x < RESOURCE_X or not 0 <= y < c.TOP_UI_HEIGHT):
         return
-    for rect, _, _, _, details in _tiles(map_screen, fonts.get("resource_hud")):
+    for rect, icon_name, _, _, details in _tiles(map_screen, fonts.get("resource_hud")):
         if rect.collidepoint(position):
-            lines = [map_screen.small_font.render(line, True, c.UI_TEXT_BRIGHT) for line in details]
+            if icon_name == "Political Power":
+                lines = political_power_tooltip_lines(map_screen, map_screen.small_font)
+            else:
+                lines = [map_screen.small_font.render(line, True, c.UI_TEXT_BRIGHT) for line in details]
             tooltip.draw_text_tooltip(surface, lines, position)
             return

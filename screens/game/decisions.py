@@ -5,7 +5,7 @@ import pygame
 import data.constants as c
 from data import queries
 from map_logic import decisions, modifiers, scenario_options
-from ui.bars import ui_bars
+from ui.bars import resource_hud, ui_bars
 from ui.information import tooltip
 from ui.navigation.screen import DockedPanelScreen
 from ui.rendering import symbol_loader
@@ -177,9 +177,15 @@ class DecisionsScreen(DockedPanelScreen):
         if icon is not None:
             surface.blit(icon, icon.get_rect(midleft=(x, PP_BAR_RECT.centery)))
             x += ICON_SIZE + 6
-        pp_text = fonts.get("normal").render(f"{int(pp)}  ({income['total']:+g}/d)", True,
-                                             c.COLOR_RESOURCE_POLITICAL_POWER)
-        surface.blit(pp_text, pp_text.get_rect(midleft=(x, PP_BAR_RECT.centery)))
+        pp_line = tooltip.render_segments(
+            fonts.get("normal"),
+            (
+                (f"{int(pp)}  (", c.COLOR_RESOURCE_POLITICAL_POWER),
+                (f"{income['total']:+g}/d", resource_hud.pp_gain_color(income["total"])),
+                (")", c.COLOR_RESOURCE_POLITICAL_POWER),
+            ),
+        )
+        surface.blit(pp_line, pp_line.get_rect(midleft=(x, PP_BAR_RECT.centery)))
         mod_count = len(country.get("modifiers", {}))
         if mod_count:
             mod_text = fonts.get("small").render(f"{mod_count} active", True, c.UI_TEXT_MUTED)
@@ -258,30 +264,27 @@ class DecisionsScreen(DockedPanelScreen):
         if dec.get("cooldown_days", 0) > 0:
             lines.append((f"Cooldown: {dec['cooldown_days']}d", c.UI_TEXT_MUTED))
         for stat, value in dec.get("modifier", {}).items():
-            lines.append((modifiers.format_stat_change(stat, value), c.COLOR_SUCCESS_GREEN))
+            color = resource_hud.pp_gain_color(value) if stat == "pp_gain" else c.COLOR_SUCCESS_GREEN
+            lines.append((modifiers.format_stat_change(stat, value), color))
         for field in ("start_effects", "effects"):
             for entry in dec.get(field, ()):
-                lines.append((scenario_options.describe(world, entry, scenario_options.REWARDS), c.COLOR_SUCCESS_GREEN))
+                color = (resource_hud.pp_gain_color(entry["pp_change"])
+                         if entry.get("kind") == "grant_political_power" else c.COLOR_SUCCESS_GREEN)
+                lines.append((scenario_options.describe(world, entry, scenario_options.REWARDS), color))
         if reason and status != "available":
             lines.append((reason, (255, 130, 130) if status == "locked" else c.UI_TEXT_MUTED))
         return lines
 
-    def _pp_tooltip_lines(self):
+    def _pp_tooltip_lines(self, font):
         country = self.map_screen.world.nation_data.get(self.country_id, {})
-        income = queries.get_political_power_income(country)
-        lines = [
-            (f"Political Power: {int(country.get('political_power', 0.0))}", c.COLOR_RESOURCE_POLITICAL_POWER),
-            (f"Daily gain: {income['total']:+g} (Base {income['base']:+g})", c.UI_TEXT_BRIGHT),
-        ]
-        if income["focus"]:
-            lines.append((f"National Focus: {income['focus']:+g}", c.UI_TEXT_LIGHT))
-        if income["modifiers"]:
-            lines.append((f"Modifiers: {income['modifiers']:+g}", c.UI_TEXT_LIGHT))
+        lines = resource_hud.political_power_tooltip_lines(self.map_screen, font)
         for mod_id, entry in country.get("modifiers", {}).items():
             days = entry.get("days_remaining")
             suffix = f" ({days}d)" if days is not None else ""
             stats_text = ", ".join(modifiers.format_stat_change(k, v) for k, v in entry.get("stats", {}).items())
-            lines.append((f"{mod_id}: {stats_text}{suffix}", c.COLOR_SUCCESS_GREEN))
+            pp_val = entry.get("stats", {}).get("pp_gain", 0)
+            color = resource_hud.pp_gain_color(pp_val) if pp_val else c.COLOR_SUCCESS_GREEN
+            lines.append(font.render(f"{mod_id}: {stats_text}{suffix}", True, color))
         return lines
 
     def draw(self, surface):
@@ -291,8 +294,7 @@ class DecisionsScreen(DockedPanelScreen):
         pos = pygame.mouse.get_pos()
         font = fonts.get("small")
         if PP_BAR_RECT.collidepoint(pos) and self.country_id in self.map_screen.world.nation_data:
-            raw = self._pp_tooltip_lines()
-            tooltip.draw_text_tooltip(surface, [font.render(text, True, color) for text, color in raw], pos)
+            tooltip.draw_text_tooltip(surface, self._pp_tooltip_lines(font), pos)
             return
         if not LIST_RECT.collidepoint(pos):
             return
