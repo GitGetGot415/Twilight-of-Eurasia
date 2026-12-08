@@ -13778,7 +13778,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Netherlands"],
-    "state": "Zwolle"
+    "state": "Groningen"
   },
   "(242, 2, 0)": {
     "id": 754,
@@ -14728,8 +14728,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Netherlands"],
-    "state": "Zwolle",
-    "victory_points": 1
+    "state": "Groningen"
   },
   "(34, 3, 0)": {
     "id": 802,
@@ -15770,8 +15769,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Netherlands"],
-    "state": "Arnhem",
-    "victory_points": 2
+    "state": "Eindhoven"
   },
   "(82, 3, 0)": {
     "id": 850,
@@ -16658,7 +16656,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Netherlands"],
-    "state": "Arnhem"
+    "state": "Eindhoven"
   },
   "(124, 3, 0)": {
     "id": 892,
@@ -16805,8 +16803,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Netherlands"],
-    "state": "Rotterdam",
-    "victory_points": 1
+    "state": "Amsterdam"
   },
   "(131, 3, 0)": {
     "id": 899,
@@ -16929,7 +16926,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Netherlands"],
-    "state": "Rotterdam"
+    "state": "Amsterdam"
   },
   "(139, 3, 0)": {
     "id": 907,
@@ -18481,14 +18478,13 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3180, 407],
-    "neighbors": [961, 1028, 1046, 1057, 907, 936, 6441],
+    "neighbors": [961, 1028, 907, 936, 6441, 1046, 1057],
     "owner": "Belgium",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Belgium"],
-    "state": "Hasselt",
-    "victory_points": 1
+    "state": "Brussels"
   },
   "(213, 3, 0)": {
     "id": 981,
@@ -18821,7 +18817,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3198, 407],
-    "neighbors": [941, 992, 1046, 1053, 936, 6441],
+    "neighbors": [941, 992, 936, 6441, 1046, 1053],
     "owner": "Germany",
     "units": [],
     "orders": [],
@@ -18834,7 +18830,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3213, 409],
-    "neighbors": [1095, 937, 941, 1008, 1053, 991],
+    "neighbors": [1095, 937, 941, 1008, 991, 1053],
     "owner": "Germany",
     "units": [],
     "orders": [],
@@ -19801,7 +19797,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3166, 411],
-    "neighbors": [1056, 961, 1088, 968, 1057, 980],
+    "neighbors": [1056, 961, 1088, 968, 980, 1057],
     "owner": "Belgium",
     "units": [],
     "orders": [],
@@ -20093,7 +20089,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3190, 418],
-    "neighbors": [1124, 1132, 1053, 1057, 991, 980, 6441],
+    "neighbors": [980, 991, 1057, 6441, 1053, 1124, 1132],
     "owner": "Belgium",
     "units": [],
     "orders": [],
@@ -20222,8 +20218,8 @@
     "id": 1053,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3202, 417],
-    "neighbors": [992, 1124, 1046, 1116, 1095, 991],
+    "center": [3203, 418],
+    "neighbors": [991, 992, 1046, 1095, 1116, 1124],
     "owner": "Germany",
     "units": [
       {
@@ -20280,7 +20276,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3154, 417],
-    "neighbors": [1088, 1123, 1028, 968, 1103, 986],
+    "neighbors": [1088, 1028, 968, 1103, 986, 1123],
     "owner": "Belgium",
     "units": [
       {
@@ -20304,14 +20300,14 @@
     "orders": [],
     "buildings": [],
     "cores": ["Belgium"],
-    "state": "Charleroi"
+    "state": "Gent"
   },
   "(33, 4, 0)": {
     "id": 1057,
     "terrain": "plains",
     "is_coastal": false,
     "center": [3179, 418],
-    "neighbors": [1028, 1046, 1088, 1120, 1132, 980],
+    "neighbors": [980, 1028, 1046, 1088, 1120, 1132],
     "owner": "Belgium",
     "units": [
       {
@@ -20333,7 +20329,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Belgium"],
     "state": "Li\u00e8ge",
     "victory_points": 2
@@ -20540,7 +20536,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3230, 419],
-    "neighbors": [1095, 1002, 1133, 1071, 1008],
+    "neighbors": [1095, 1002, 1071, 1008, 1133],
     "owner": "Germany",
     "units": [],
     "orders": [],
@@ -20553,7 +20549,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3240, 425],
-    "neighbors": [1002, 1133, 1070, 1039, 1104, 1202, 1214],
+    "neighbors": [1002, 1070, 1039, 1104, 1214, 1133, 1202],
     "owner": "Germany",
     "units": [
       {
@@ -20847,14 +20843,13 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3168, 420],
-    "neighbors": [1056, 1120, 1123, 1028, 1057],
+    "neighbors": [1056, 1028, 1120, 1057, 1123],
     "owner": "Belgium",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Belgium"],
-    "state": "Charleroi",
-    "victory_points": 2
+    "state": "Li\u00e8ge"
   },
   "(65, 4, 0)": {
     "id": 1089,
@@ -20956,7 +20951,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3220, 423],
-    "neighbors": [992, 1133, 1070, 1008, 1116, 1053],
+    "neighbors": [992, 1070, 1008, 1116, 1133, 1053],
     "owner": "Germany",
     "units": [],
     "orders": [],
@@ -21080,7 +21075,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3148, 424],
-    "neighbors": [1056, 1123, 1161, 1162, 1069, 986],
+    "neighbors": [1056, 1161, 1162, 1069, 986, 1123],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -21093,7 +21088,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3253, 427],
-    "neighbors": [1224, 1071, 1039, 1144, 1019, 1214],
+    "neighbors": [1071, 1039, 1144, 1019, 1224, 1214],
     "owner": "Germany",
     "units": [
       {
@@ -21425,7 +21420,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3214, 429],
-    "neighbors": [1124, 1095, 1133, 1201, 1202, 1053],
+    "neighbors": [1095, 1133, 8838, 1201, 1053, 1124],
     "owner": "Germany",
     "units": [
       {
@@ -21513,7 +21508,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3178, 426],
-    "neighbors": [1088, 1123, 1132, 1170, 1057],
+    "neighbors": [1088, 1057, 1132, 1123, 1170],
     "owner": "Belgium",
     "units": [],
     "orders": [],
@@ -21551,21 +21546,21 @@
     "id": 1123,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [3164, 427],
-    "neighbors": [1056, 1088, 1184, 1120, 1162, 1103, 1170],
+    "center": [3165, 427],
+    "neighbors": [1056, 1088, 1103, 1120, 1162, 1170, 1184],
     "owner": "France",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Reims"
+    "state": "Lille"
   },
   "(100, 4, 0)": {
     "id": 1124,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3200, 429],
-    "neighbors": [1132, 1201, 1053, 1046, 1116, 1213],
+    "center": [3200, 430],
+    "neighbors": [1046, 1053, 1116, 1201, 1213, 1132],
     "owner": "Germany",
     "units": [],
     "orders": [],
@@ -21688,8 +21683,8 @@
     "id": 1132,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [3187, 431],
-    "neighbors": [1120, 1124, 1227, 1170, 1046, 1213, 1057],
+    "center": [3188, 431],
+    "neighbors": [1046, 1057, 1120, 1124, 1213, 1227, 1170],
     "owner": "Luxembourg",
     "units": [],
     "orders": [],
@@ -21703,7 +21698,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3229, 430],
-    "neighbors": [1095, 1070, 1071, 1202, 1116],
+    "neighbors": [1070, 1071, 1095, 1116, 1202, 8838],
     "owner": "Germany",
     "units": [],
     "orders": [],
@@ -21902,7 +21897,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3264, 433],
-    "neighbors": [1019, 1224, 1194, 1104, 1242, 1083],
+    "neighbors": [1019, 1194, 1104, 1242, 1083, 1224],
     "owner": "Germany",
     "units": [],
     "orders": [],
@@ -22213,7 +22208,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3149, 435],
-    "neighbors": [1184, 1123, 1161, 1103, 1272, 1241],
+    "neighbors": [1161, 1103, 1272, 1241, 1123, 1184],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -22407,8 +22402,8 @@
     "id": 1170,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [3176, 434],
-    "neighbors": [1120, 1184, 1123, 1223, 1227, 1132],
+    "center": [3177, 435],
+    "neighbors": [1120, 1123, 1132, 1184, 1223, 1227],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -22799,7 +22794,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3163, 438],
-    "neighbors": [1123, 1223, 1162, 1170, 1241],
+    "neighbors": [1123, 1162, 1170, 1223, 1241],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -23060,8 +23055,8 @@
     "id": 1201,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [3214, 438],
-    "neighbors": [1124, 1202, 1116, 1213, 1263, 1279],
+    "center": [3213, 438],
+    "neighbors": [1116, 1213, 1263, 1279, 8838, 1124],
     "owner": "Germany",
     "units": [],
     "orders": [],
@@ -23073,8 +23068,8 @@
     "id": 1202,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [3231, 439],
-    "neighbors": [1291, 1133, 1071, 1201, 1116, 1214, 1279],
+    "center": [3236, 439],
+    "neighbors": [1071, 1133, 1214, 1291, 8838],
     "owner": "Germany",
     "units": [
       {
@@ -23322,22 +23317,21 @@
     "id": 1213,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [3200, 439],
-    "neighbors": [1124, 1227, 1132, 1201, 1298, 1263],
+    "center": [3200, 440],
+    "neighbors": [1298, 1201, 1263, 1124, 1132, 1227],
     "owner": "France",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Metz",
-    "victory_points": 2
+    "state": "Strasbourg"
   },
   "(190, 4, 0)": {
     "id": 1214,
     "terrain": "forest",
     "is_coastal": false,
     "center": [3243, 443],
-    "neighbors": [1344, 1224, 1291, 1071, 1104, 1202],
+    "neighbors": [1071, 1104, 1224, 1291, 1344, 1202],
     "owner": "Germany",
     "units": [],
     "orders": [],
@@ -23524,8 +23518,8 @@
     "id": 1223,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [3176, 445],
-    "neighbors": [1184, 1354, 1227, 1170, 1241, 1342],
+    "center": [3176, 446],
+    "neighbors": [1227, 1241, 1342, 1354, 1170, 1184],
     "owner": "France",
     "units": [
       {
@@ -23555,8 +23549,8 @@
     "id": 1224,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [3251, 444],
-    "neighbors": [1344, 1345, 1104, 1144, 1242, 1214],
+    "center": [3252, 444],
+    "neighbors": [1104, 1144, 1242, 1345, 1344, 1214],
     "owner": "Germany",
     "units": [
       {
@@ -23632,7 +23626,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3189, 444],
-    "neighbors": [1223, 1354, 1132, 1298, 1170, 1213],
+    "neighbors": [1132, 1213, 1298, 1354, 1223, 1170],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -23836,7 +23830,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3156, 447],
-    "neighbors": [1184, 1223, 1162, 1272, 1341, 1342],
+    "neighbors": [1162, 1272, 1341, 1342, 1223, 1184],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -23849,7 +23843,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3266, 447],
-    "neighbors": [1345, 1224, 1194, 1333, 1144],
+    "neighbors": [1345, 1194, 1333, 1144, 1224],
     "owner": "Germany",
     "units": [],
     "orders": [],
@@ -24248,13 +24242,13 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3210, 447],
-    "neighbors": [1201, 1213, 1298, 1343, 1279],
+    "neighbors": [1201, 1213, 1279, 1298, 1343],
     "owner": "France",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Metz"
+    "state": "Strasbourg"
   },
   "(240, 4, 0)": {
     "id": 1264,
@@ -24511,8 +24505,8 @@
     "id": 1279,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [3222, 450],
-    "neighbors": [1201, 1202, 1263, 1291, 1343, 1374, 1384],
+    "center": [3221, 450],
+    "neighbors": [1291, 1343, 1374, 1384, 8838, 1201, 1263],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -24687,7 +24681,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3231, 451],
-    "neighbors": [1344, 1384, 1385, 1202, 1214, 1279],
+    "neighbors": [1214, 1344, 1384, 1385, 1202, 1279, 8838],
     "owner": "Germany",
     "units": [],
     "orders": [],
@@ -24797,7 +24791,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3197, 450],
-    "neighbors": [1354, 1227, 1213, 1263, 1343],
+    "neighbors": [1213, 1343, 1354, 1263, 1227],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -25821,7 +25815,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3176, 459],
-    "neighbors": [1444, 1414, 1223, 1354, 1423, 1241, 1341],
+    "neighbors": [1444, 1414, 1423, 1241, 1341, 1354, 1223],
     "owner": "France",
     "units": [
       {
@@ -25868,8 +25862,8 @@
     "id": 1343,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [3209, 457],
-    "neighbors": [1263, 1298, 1354, 1406, 1279, 1374],
+    "center": [3208, 457],
+    "neighbors": [1298, 1354, 1374, 1406, 1279, 1263],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -25882,20 +25876,20 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3241, 458],
-    "neighbors": [1345, 1475, 1224, 1385, 1291, 1460, 1214],
+    "neighbors": [1224, 1345, 1385, 1460, 1475, 1214, 1291],
     "owner": "Germany",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Freiburg"
+    "state": "Mannheim"
   },
   "(65, 5, 0)": {
     "id": 1345,
     "terrain": "hills",
     "is_coastal": false,
     "center": [3256, 460],
-    "neighbors": [1344, 1224, 1460, 1333, 1242, 1467],
+    "neighbors": [1460, 1333, 1242, 1467, 1224, 1344],
     "owner": "Germany",
     "units": [
       {
@@ -26117,7 +26111,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3194, 457],
-    "neighbors": [1406, 1414, 1223, 1227, 1298, 1342, 1343],
+    "neighbors": [1342, 1406, 1414, 1298, 1343, 1227, 1223],
     "owner": "France",
     "units": [
       {
@@ -26522,8 +26516,8 @@
     "id": 1374,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [3216, 463],
-    "neighbors": [1279, 1343, 1384, 1406, 1466, 1480],
+    "center": [3216, 462],
+    "neighbors": [1384, 1406, 1466, 1480, 1343, 1279],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -26672,7 +26666,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3223, 463],
-    "neighbors": [1480, 1385, 1481, 1291, 1279, 1374],
+    "neighbors": [1480, 1385, 1481, 1291, 1374, 1279],
     "owner": "Germany",
     "units": [
       {
@@ -26696,21 +26690,20 @@
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Freiburg",
-    "victory_points": 2
+    "state": "Mannheim"
   },
   "(105, 5, 0)": {
     "id": 1385,
     "terrain": "forest",
     "is_coastal": false,
     "center": [3233, 464],
-    "neighbors": [1344, 1475, 1384, 1481, 1291],
+    "neighbors": [1475, 1384, 1481, 1344, 1291],
     "owner": "Germany",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
-    "state": "Freiburg"
+    "state": "Mannheim"
   },
   "(106, 5, 0)": {
     "id": 1386,
@@ -27068,7 +27061,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3201, 464],
-    "neighbors": [1414, 1354, 1466, 1343, 1374],
+    "neighbors": [1414, 1466, 1374, 1354, 1343],
     "owner": "France",
     "units": [
       {
@@ -27225,7 +27218,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3190, 468],
-    "neighbors": [1342, 1444, 1354, 1515, 1466, 1406],
+    "neighbors": [1342, 1444, 1515, 1466, 1406, 1354],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -28081,7 +28074,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [3250, 474],
-    "neighbors": [1344, 1345, 1570, 1539, 1475, 1467],
+    "neighbors": [1345, 1570, 1539, 1475, 1467, 1344],
     "owner": "Switzerland",
     "units": [],
     "orders": [],
@@ -28422,7 +28415,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [3238, 475],
-    "neighbors": [1344, 1570, 1385, 1481, 1460],
+    "neighbors": [1570, 1385, 1481, 1460, 1344],
     "owner": "Switzerland",
     "units": [
       {
@@ -31820,8 +31813,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Annecy",
-    "victory_points": 1
+    "state": "Grenoble"
   },
   "(102, 6, 0)": {
     "id": 1638,
@@ -32877,7 +32869,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3106, 506],
-    "neighbors": [1729, 1730, 1652, 1780, 1591, 1883, 1821],
+    "neighbors": [1729, 1730, 1652, 1780, 1591, 8839, 1883],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -32895,10 +32887,9 @@
     "owner": "Italy",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Italy"],
-    "state": "Turin",
-    "victory_points": 4
+    "state": "Genoa"
   },
   "(161, 6, 0)": {
     "id": 1697,
@@ -33399,7 +33390,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Annecy"
+    "state": "Grenoble"
   },
   "(184, 6, 0)": {
     "id": 1720,
@@ -33590,7 +33581,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3116, 504],
-    "neighbors": [1821, 1652, 1709, 1695],
+    "neighbors": [1652, 1709, 1695, 8839, 1821],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -34060,8 +34051,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pacific Republic"],
-    "state": "The Dalles",
-    "victory_points": 1
+    "state": "The Dalles"
   },
   "(218, 6, 0)": {
     "id": 1754,
@@ -34606,7 +34596,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3096, 514],
-    "neighbors": [1729, 1847, 1883, 1916, 1695],
+    "neighbors": [1729, 1847, 1916, 1695, 1883],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -34842,7 +34832,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Italy"],
-    "state": "Turin"
+    "state": "Genoa"
   },
   "(1, 7, 0)": {
     "id": 1793,
@@ -35035,9 +35025,10 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["France"],
-    "state": "Bordeaux"
+    "state": "Bordeaux",
+    "victory_points": 2
   },
   "(13, 7, 0)": {
     "id": 1805,
@@ -35307,7 +35298,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3149, 514],
-    "neighbors": [1709, 1903, 1848, 1688, 1821],
+    "neighbors": [1709, 1848, 1688, 1821, 1903],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -35377,8 +35368,8 @@
     "id": 1821,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3126, 517],
-    "neighbors": [1730, 1709, 1934, 1903, 1817, 1883, 1695],
+    "center": [3131, 516],
+    "neighbors": [1709, 1730, 1817, 8839, 1903, 1934],
     "owner": "France",
     "units": [
       {
@@ -35699,7 +35690,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Grenoble"
+    "state": "Marseille"
   },
   "(37, 7, 0)": {
     "id": 1829,
@@ -36004,15 +35995,14 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Bordeaux",
-    "victory_points": 2
+    "state": "Bordeaux"
   },
   "(56, 7, 0)": {
     "id": 1848,
     "terrain": "mountain",
     "is_coastal": false,
     "center": [3161, 523],
-    "neighbors": [1828, 1903, 1971, 1688, 1817, 1980],
+    "neighbors": [1828, 1971, 1688, 1817, 1980, 1903],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -36154,7 +36144,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Grenoble"
+    "state": "Marseille"
   },
   "(62, 7, 0)": {
     "id": 1854,
@@ -36226,7 +36216,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pacific Republic"],
-    "state": "The Dalles"
+    "state": "The Dalles",
+    "victory_points": 1
   },
   "(66, 7, 0)": {
     "id": 1858,
@@ -36571,7 +36562,7 @@
     "owner": "Italy",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Italy"],
     "state": "Genoa",
     "victory_points": 1
@@ -36705,13 +36696,13 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3108, 527],
-    "neighbors": [2026, 1996, 1934, 1780, 1979, 1916, 1821, 1695],
+    "neighbors": [1695, 1780, 1916, 1934, 1979, 1996, 2026, 8839],
     "owner": "France",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Agen"
+    "state": "Limoges"
   },
   "(92, 7, 0)": {
     "id": 1884,
@@ -37072,7 +37063,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3144, 527],
-    "neighbors": [1934, 2004, 1848, 1817, 1980, 1821],
+    "neighbors": [1817, 1821, 1848, 1980, 2004, 1934],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -37355,8 +37346,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Agen",
-    "victory_points": 1
+    "state": "Limoges"
   },
   "(125, 7, 0)": {
     "id": 1917,
@@ -37669,14 +37659,14 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Pau"
+    "state": "Bordeaux"
   },
   "(142, 7, 0)": {
     "id": 1934,
     "terrain": "hills",
     "is_coastal": false,
     "center": [3129, 532],
-    "neighbors": [1883, 2063, 1903, 2004, 1979, 1821],
+    "neighbors": [1821, 1883, 1903, 1979, 2004, 2063, 8839],
     "owner": "France",
     "units": [
       {
@@ -38175,10 +38165,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["France"],
-    "state": "Pau",
-    "victory_points": 2
+    "state": "Bordeaux"
   },
   "(170, 7, 0)": {
     "id": 1962,
@@ -38601,7 +38590,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3118, 538],
-    "neighbors": [2026, 1883, 1934, 2063],
+    "neighbors": [2026, 2063, 1883, 1934],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -38614,7 +38603,7 @@
     "terrain": "mountain",
     "is_coastal": true,
     "center": [3160, 536],
-    "neighbors": [1903, 1971, 2004, 1848, 6900],
+    "neighbors": [1971, 1848, 6900, 1903, 2004],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -38932,13 +38921,13 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3090, 538],
-    "neighbors": [1961, 2026, 2062, 1883, 1916],
+    "neighbors": [1961, 2062, 1916, 2026, 1883],
     "owner": "France",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Agen"
+    "state": "Toulouse"
   },
   "(205, 7, 0)": {
     "id": 1997,
@@ -39048,14 +39037,14 @@
     "orders": [],
     "buildings": [],
     "cores": ["France"],
-    "state": "Pau"
+    "state": "Bordeaux"
   },
   "(212, 7, 0)": {
     "id": 2004,
     "terrain": "hills",
     "is_coastal": true,
-    "center": [3144, 540],
-    "neighbors": [1934, 2063, 1903, 1980, 6900],
+    "center": [3144, 541],
+    "neighbors": [1903, 1980, 6900, 2063, 1934],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -39470,7 +39459,7 @@
     "id": 2026,
     "terrain": "mountain",
     "is_coastal": false,
-    "center": [3105, 544],
+    "center": [3105, 545],
     "neighbors": [1979, 1996, 2062, 2063, 2133, 1883],
     "owner": "France",
     "units": [
@@ -40408,7 +40397,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3088, 549],
-    "neighbors": [2181, 1961, 2026, 1996, 2133, 2108],
+    "neighbors": [2181, 1961, 1996, 2133, 2108, 2026],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -40420,8 +40409,8 @@
     "id": 2063,
     "terrain": "hills",
     "is_coastal": true,
-    "center": [3126, 549],
-    "neighbors": [2026, 2156, 1934, 2004, 2133, 1979, 6900],
+    "center": [3127, 549],
+    "neighbors": [1979, 2004, 2026, 2133, 2156, 6900, 1934],
     "owner": "France",
     "units": [
       {
@@ -41818,7 +41807,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [3105, 556],
-    "neighbors": [2181, 2026, 2156, 2221, 2062, 2063],
+    "neighbors": [2181, 2156, 2221, 2062, 2026, 2063],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -42297,7 +42286,7 @@
     "terrain": "mountain",
     "is_coastal": true,
     "center": [3126, 558],
-    "neighbors": [2221, 2063, 2224, 2133, 2236, 6900],
+    "neighbors": [2221, 2224, 2133, 2236, 6900, 2063],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -136425,7 +136414,7 @@
     "terrain": "inland_sea",
     "is_coastal": false,
     "center": [3163, 568],
-    "neighbors": [1971, 1980, 2004, 2048, 2063, 2064, 2156, 2224, 2236, 6878, 6901],
+    "neighbors": [1971, 1980, 2048, 2064, 2156, 2224, 2236, 6878, 6901, 2004, 2063],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -161574,5 +161563,31 @@
     "buildings": [],
     "cores": ["Communist China"],
     "state": "Nanyang"
+  },
+  "(134, 34, 0)": {
+    "id": 8838,
+    "terrain": "hills",
+    "is_coastal": false,
+    "center": [3226, 439],
+    "neighbors": [1116, 1133, 1202, 1279, 1291, 1201],
+    "owner": "Germany",
+    "units": [],
+    "orders": [],
+    "buildings": [],
+    "cores": ["Germany"],
+    "state": "Trier"
+  },
+  "(135, 34, 0)": {
+    "id": 8839,
+    "terrain": "plains",
+    "is_coastal": false,
+    "center": [3121, 519],
+    "neighbors": [1695, 1730, 1821, 1883, 1934],
+    "owner": "France",
+    "units": [],
+    "orders": [],
+    "buildings": [],
+    "cores": ["France"],
+    "state": "Limoges"
   }
 }
