@@ -11123,7 +11123,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [3059, 348],
-    "neighbors": [678, 555, 720, 625, 724, 347, 637],
+    "neighbors": [678, 555, 720, 625, 347, 637, 724],
     "owner": "United Kingdom",
     "units": [
       {
@@ -12370,7 +12370,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [3077, 360],
-    "neighbors": [781, 720, 752, 347, 637, 734, 6735],
+    "neighbors": [720, 347, 637, 734, 6735, 781, 752],
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
@@ -13022,7 +13022,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3063, 362],
-    "neighbors": [683, 752, 626, 724, 637],
+    "neighbors": [683, 626, 637, 724, 752],
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
@@ -13074,8 +13074,8 @@
     "id": 724,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3056, 368],
-    "neighbors": [800, 678, 748, 720, 752, 626, 822],
+    "center": [3055, 368],
+    "neighbors": [626, 678, 720, 748, 752, 800, 822],
     "owner": "United Kingdom",
     "units": [
       {
@@ -13329,7 +13329,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [3086, 369],
-    "neighbors": [832, 683, 781, 788, 6735],
+    "neighbors": [683, 788, 6735, 781, 832],
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
@@ -13740,14 +13740,14 @@
     "id": 752,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3070, 370],
-    "neighbors": [843, 683, 781, 720, 724, 822],
+    "center": [3070, 371],
+    "neighbors": [683, 720, 724, 781, 822, 843],
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Birmingham"
+    "state": "Cambridge"
   },
   "(241, 2, 0)": {
     "id": 753,
@@ -14435,14 +14435,15 @@
     "id": 781,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3078, 376],
-    "neighbors": [832, 843, 683, 752, 734],
+    "center": [3079, 376],
+    "neighbors": [683, 734, 832, 843, 752],
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Birmingham"
+    "state": "Cambridge",
+    "victory_points": 1
   },
   "(14, 3, 0)": {
     "id": 782,
@@ -14531,7 +14532,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [3096, 376],
-    "neighbors": [832, 734, 792, 862, 6735],
+    "neighbors": [734, 792, 862, 6735, 832],
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
@@ -14708,7 +14709,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3047, 376],
-    "neighbors": [772, 748, 850, 724, 822, 861],
+    "neighbors": [772, 748, 850, 861, 724, 822],
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
@@ -15140,13 +15141,13 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3059, 381],
-    "neighbors": [800, 897, 843, 752, 724, 861],
+    "neighbors": [724, 752, 800, 843, 861, 897],
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Birmingham"
+    "state": "Cambridge"
   },
   "(55, 3, 0)": {
     "id": 823,
@@ -15379,8 +15380,8 @@
     "id": 832,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3086, 384],
-    "neighbors": [928, 900, 843, 781, 862, 788, 734],
+    "center": [3087, 384],
+    "neighbors": [734, 781, 788, 843, 862, 900, 928],
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
@@ -15630,7 +15631,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3071, 383],
-    "neighbors": [832, 897, 900, 781, 752, 822],
+    "neighbors": [897, 900, 781, 832, 752, 822],
     "owner": "United Kingdom",
     "units": [
       {
@@ -15671,7 +15672,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Birmingham"
+    "state": "Cambridge"
   },
   "(76, 3, 0)": {
     "id": 844,
@@ -16044,7 +16045,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3048, 388],
-    "neighbors": [800, 897, 850, 948, 822, 921],
+    "neighbors": [800, 897, 850, 948, 921, 822],
     "owner": "United Kingdom",
     "units": [
       {
@@ -16143,7 +16144,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [3101, 386],
-    "neighbors": [832, 928, 741, 788, 792],
+    "neighbors": [928, 741, 788, 792, 832],
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
@@ -16766,13 +16767,13 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3061, 391],
-    "neighbors": [900, 843, 948, 949, 822, 955, 861],
+    "neighbors": [900, 843, 948, 949, 955, 861, 822],
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Birmingham"
+    "state": "Cambridge"
   },
   "(130, 3, 0)": {
     "id": 898,
@@ -16823,7 +16824,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3079, 392],
-    "neighbors": [832, 897, 928, 843, 978, 949],
+    "neighbors": [897, 928, 843, 978, 949, 832],
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
@@ -17437,7 +17438,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [3093, 395],
-    "neighbors": [832, 900, 741, 978, 979, 862],
+    "neighbors": [900, 741, 978, 979, 862, 832],
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
@@ -33118,8 +33119,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pacific Republic"],
-    "state": "Walla Walla",
-    "victory_points": 1
+    "state": "Bend"
   },
   "(169, 6, 0)": {
     "id": 1705,
@@ -33132,8 +33132,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pacific Republic"],
-    "state": "Enterprise",
-    "victory_points": 1
+    "state": "Bend"
   },
   "(170, 6, 0)": {
     "id": 1706,
@@ -33504,7 +33503,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pacific Republic"],
-    "state": "Walla Walla"
+    "state": "Bend"
   },
   "(190, 6, 0)": {
     "id": 1726,
@@ -34051,7 +34050,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pacific Republic"],
-    "state": "The Dalles"
+    "state": "Bend"
   },
   "(218, 6, 0)": {
     "id": 1754,
@@ -36216,7 +36215,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pacific Republic"],
-    "state": "The Dalles",
+    "state": "Bend",
     "victory_points": 1
   },
   "(66, 7, 0)": {
@@ -36463,7 +36462,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pacific Republic"],
-    "state": "Enterprise"
+    "state": "Bend"
   },
   "(78, 7, 0)": {
     "id": 1870,
@@ -37427,7 +37426,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pacific Republic"],
-    "state": "Walla Walla"
+    "state": "Bend"
   },
   "(131, 7, 0)": {
     "id": 1923,
@@ -38859,7 +38858,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pacific Republic"],
-    "state": "Enterprise"
+    "state": "Bend"
   },
   "(200, 7, 0)": {
     "id": 1992,
@@ -39241,7 +39240,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pacific Republic"],
-    "state": "The Dalles"
+    "state": "Bend"
   },
   "(222, 7, 0)": {
     "id": 2014,
@@ -39906,7 +39905,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pacific Republic"],
-    "state": "Walla Walla"
+    "state": "Bend"
   },
   "(247, 7, 0)": {
     "id": 2039,
@@ -41601,7 +41600,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Pacific Republic"],
-    "state": "The Dalles"
+    "state": "Portland"
   },
   "(75, 8, 0)": {
     "id": 2123,
@@ -60068,7 +60067,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Raleigh"
+    "state": "Wilmington"
   },
   "(202, 11, 0)": {
     "id": 3018,
@@ -60808,7 +60807,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Raleigh"
+    "state": "Wilmington"
   },
   "(242, 11, 0)": {
     "id": 3058,
@@ -61069,7 +61068,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Raleigh"
+    "state": "Wilmington"
   },
   "(250, 11, 0)": {
     "id": 3066,
@@ -61133,7 +61132,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [1515, 687],
-    "neighbors": [2978, 3176, 3115, 3056, 3217, 3195, 3005],
+    "neighbors": [2978, 3176, 3115, 3056, 3217, 3005, 8840],
     "owner": "Sovereign League of Cahokia",
     "units": [],
     "orders": [],
@@ -61595,7 +61594,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Raleigh"
+    "state": "Wilmington"
   },
   "(19, 12, 0)": {
     "id": 3091,
@@ -61873,7 +61872,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Raleigh"
+    "state": "Wilmington"
   },
   "(36, 12, 0)": {
     "id": 3108,
@@ -62622,7 +62621,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Raleigh"
+    "state": "Wilmington"
   },
   "(73, 12, 0)": {
     "id": 3145,
@@ -62767,7 +62766,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Raleigh"
+    "state": "Wilmington"
   },
   "(80, 12, 0)": {
     "id": 3152,
@@ -63266,7 +63265,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [1531, 699],
-    "neighbors": [3265, 3005, 3028, 3195, 3196, 3069],
+    "neighbors": [3265, 3005, 3028, 3196, 3069, 8840],
     "owner": "Georgia Republic",
     "units": [],
     "orders": [],
@@ -63534,14 +63533,14 @@
     "id": 3195,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [1517, 713],
-    "neighbors": [3265, 3176, 3310, 3374, 3217, 3378, 3352, 3069],
+    "center": [1515, 722],
+    "neighbors": [3217, 3265, 3310, 3352, 3374, 3378, 8840],
     "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Birmingham (Alabama)"
+    "state": "Montgomery"
   },
   "(124, 12, 0)": {
     "id": 3196,
@@ -63932,13 +63931,13 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [1497, 707],
-    "neighbors": [3235, 3273, 3115, 3310, 3195, 3069],
+    "neighbors": [3235, 3273, 3115, 3069, 3310, 3195, 8840],
     "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Birmingham (Alabama)"
+    "state": "Mobile"
   },
   "(146, 12, 0)": {
     "id": 3218,
@@ -64209,7 +64208,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Jackson"
+    "state": "Biloxi"
   },
   "(156, 12, 0)": {
     "id": 3228,
@@ -64222,7 +64221,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Raleigh"
+    "state": "Wilmington",
+    "victory_points": 1
   },
   "(157, 12, 0)": {
     "id": 3229,
@@ -64386,7 +64386,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Jackson"
+    "state": "Biloxi"
   },
   "(164, 12, 0)": {
     "id": 3236,
@@ -64399,7 +64399,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Columbia"
+    "state": "Myrtle Beach",
+    "victory_points": 1
   },
   "(165, 12, 0)": {
     "id": 3237,
@@ -64940,7 +64941,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [1533, 715],
-    "neighbors": [3299, 3176, 3352, 3195, 3196],
+    "neighbors": [3299, 3176, 3352, 3196, 3195, 8840],
     "owner": "Georgia Republic",
     "units": [
       {
@@ -65152,13 +65153,13 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [1481, 718],
-    "neighbors": [3393, 3235, 3310, 3217, 3357],
+    "neighbors": [3393, 3235, 3217, 3357, 3310],
     "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Birmingham (Alabama)"
+    "state": "Mobile"
   },
   "(202, 12, 0)": {
     "id": 3274,
@@ -65918,15 +65919,14 @@
     "id": 3310,
     "terrain": "forest",
     "is_coastal": false,
-    "center": [1496, 725],
-    "neighbors": [3393, 3273, 3403, 3217, 3378, 3195],
+    "center": [1494, 726],
+    "neighbors": [3217, 3273, 3378, 3393, 3403, 3195],
     "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Birmingham (Alabama)",
-    "victory_points": 4
+    "state": "Mobile"
   },
   "(239, 12, 0)": {
     "id": 3311,
@@ -66145,7 +66145,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Columbia"
+    "state": "Myrtle Beach"
   },
   "(253, 12, 0)": {
     "id": 3325,
@@ -66510,7 +66510,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Jackson"
+    "state": "Biloxi"
   },
   "(9, 13, 0)": {
     "id": 3337,
@@ -66872,7 +66872,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Columbia"
+    "state": "Myrtle Beach"
   },
   "(21, 13, 0)": {
     "id": 3349,
@@ -67027,7 +67027,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Jackson"
+    "state": "Biloxi"
   },
   "(30, 13, 0)": {
     "id": 3358,
@@ -67272,7 +67272,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "New Orleans"
+    "state": "Shreveport",
+    "victory_points": 1
   },
   "(42, 13, 0)": {
     "id": 3370,
@@ -67337,7 +67338,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Birmingham (Alabama)"
+    "state": "Montgomery"
   },
   "(47, 13, 0)": {
     "id": 3375,
@@ -67383,13 +67384,14 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [1509, 739],
-    "neighbors": [3403, 3310, 3502, 3374, 3506, 3195],
+    "neighbors": [3403, 3502, 3374, 3506, 3310, 3195],
     "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Republic of Louisiana"],
-    "state": "Birmingham (Alabama)"
+    "state": "Montgomery",
+    "victory_points": 1
   },
   "(51, 13, 0)": {
     "id": 3379,
@@ -67503,7 +67505,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Carolina Federation"],
-    "state": "Columbia"
+    "state": "Myrtle Beach"
   },
   "(57, 13, 0)": {
     "id": 3385,
@@ -67617,7 +67619,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "New Orleans"
+    "state": "Shreveport"
   },
   "(63, 13, 0)": {
     "id": 3391,
@@ -67630,7 +67632,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "New Orleans"
+    "state": "Shreveport"
   },
   "(64, 13, 0)": {
     "id": 3392,
@@ -67643,20 +67645,20 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "New Orleans"
+    "state": "Shreveport"
   },
   "(65, 13, 0)": {
     "id": 3393,
     "terrain": "forest",
     "is_coastal": false,
     "center": [1481, 744],
-    "neighbors": [3521, 3273, 3403, 3310, 3547, 3357],
+    "neighbors": [3521, 3273, 3403, 3547, 3357, 3310],
     "owner": "Republic of Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Birmingham (Alabama)"
+    "state": "Mobile"
   },
   "(66, 13, 0)": {
     "id": 3394,
@@ -67781,7 +67783,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [1492, 745],
-    "neighbors": [3393, 3310, 3506, 3378, 3547],
+    "neighbors": [3393, 3506, 3378, 3547, 3310],
     "owner": "Republic of Louisiana",
     "units": [
       {
@@ -67805,7 +67807,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Birmingham (Alabama)"
+    "state": "Mobile"
   },
   "(76, 13, 0)": {
     "id": 3404,
@@ -68172,7 +68174,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Jackson"
+    "state": "Biloxi"
   },
   "(89, 13, 0)": {
     "id": 3417,
@@ -69425,7 +69427,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [1579, 756],
-    "neighbors": [3522, 3491, 3554, 3339, 3597, 3375, 3411],
+    "neighbors": [3522, 3491, 3554, 3339, 3375, 3411, 3597],
     "owner": "Georgia Republic",
     "units": [],
     "orders": [],
@@ -69745,14 +69747,14 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "New Orleans"
+    "state": "Shreveport"
   },
   "(163, 13, 0)": {
     "id": 3491,
     "terrain": "forest",
     "is_coastal": false,
     "center": [1590, 758],
-    "neighbors": [3492, 3597, 3478, 3375],
+    "neighbors": [3492, 3478, 3375, 3597],
     "owner": "Georgia Republic",
     "units": [],
     "orders": [],
@@ -69765,7 +69767,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [1602, 758],
-    "neighbors": [3491, 3597, 3375, 3384, 7072],
+    "neighbors": [3491, 3375, 3384, 7072, 3597],
     "owner": "Georgia Republic",
     "units": [],
     "orders": [],
@@ -70027,7 +70029,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Birmingham (Alabama)"
+    "state": "Montgomery"
   },
   "(175, 13, 0)": {
     "id": 3503,
@@ -70149,7 +70151,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Birmingham (Alabama)"
+    "state": "Montgomery"
   },
   "(179, 13, 0)": {
     "id": 3507,
@@ -70450,7 +70452,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Jackson"
+    "state": "Biloxi"
   },
   "(194, 13, 0)": {
     "id": 3522,
@@ -70623,7 +70625,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "New Orleans"
+    "state": "Shreveport"
   },
   "(203, 13, 0)": {
     "id": 3531,
@@ -70810,7 +70812,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "New Orleans"
+    "state": "Shreveport"
   },
   "(213, 13, 0)": {
     "id": 3541,
@@ -70956,7 +70958,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Birmingham (Alabama)"
+    "state": "Mobile"
   },
   "(220, 13, 0)": {
     "id": 3548,
@@ -71128,7 +71130,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [1571, 768],
-    "neighbors": [3522, 3656, 3597, 3478, 3641],
+    "neighbors": [3522, 3478, 3641, 3597, 3656],
     "owner": "Georgia Republic",
     "units": [
       {
@@ -71897,7 +71899,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Jackson"
+    "state": "Biloxi",
+    "victory_points": 1
   },
   "(253, 13, 0)": {
     "id": 3581,
@@ -72289,8 +72292,8 @@
     "id": 3597,
     "terrain": "forest",
     "is_coastal": true,
-    "center": [1588, 772],
-    "neighbors": [3554, 3491, 3492, 3656, 3478, 3642, 7072],
+    "center": [1589, 772],
+    "neighbors": [3478, 3491, 3492, 3554, 7072, 3642, 3656],
     "owner": "Georgia Republic",
     "units": [],
     "orders": [],
@@ -72775,7 +72778,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Republic of Louisiana"],
-    "state": "Birmingham (Alabama)"
+    "state": "Mobile",
+    "victory_points": 1
   },
   "(37, 14, 0)": {
     "id": 3621,
@@ -73024,7 +73028,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Florida Republic"],
-    "state": "Miami"
+    "state": "Tallahassee"
   },
   "(43, 14, 0)": {
     "id": 3627,
@@ -73138,7 +73142,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Florida Republic"],
-    "state": "Miami"
+    "state": "Tallahassee"
   },
   "(49, 14, 0)": {
     "id": 3633,
@@ -73364,14 +73368,15 @@
     "orders": [],
     "buildings": [],
     "cores": ["Florida Republic"],
-    "state": "Miami"
+    "state": "Tallahassee",
+    "victory_points": 1
   },
   "(57, 14, 0)": {
     "id": 3641,
     "terrain": "forest",
     "is_coastal": true,
     "center": [1563, 783],
-    "neighbors": [3522, 3554, 3656, 3725, 3640, 7076],
+    "neighbors": [3522, 3554, 3725, 3640, 7076, 3656],
     "owner": "Florida Republic",
     "units": [
       {
@@ -73429,20 +73434,21 @@
     "orders": [],
     "buildings": [],
     "cores": ["Florida Republic"],
-    "state": "Miami"
+    "state": "Jacksonville"
   },
   "(58, 14, 0)": {
     "id": 3642,
     "terrain": "forest",
     "is_coastal": true,
     "center": [1596, 783],
-    "neighbors": [3656, 3725, 3597, 3726, 7072],
+    "neighbors": [3597, 3656, 3725, 3726, 7072],
     "owner": "Florida Republic",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Florida Republic"],
-    "state": "Miami"
+    "state": "Jacksonville",
+    "victory_points": 1
   },
   "(59, 14, 0)": {
     "id": 3643,
@@ -73691,7 +73697,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [1580, 785],
-    "neighbors": [3554, 3597, 3725, 3641, 3642],
+    "neighbors": [3554, 3597, 3641, 3642, 3725],
     "owner": "Florida Republic",
     "units": [
       {
@@ -73715,7 +73721,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Florida Republic"],
-    "state": "Miami"
+    "state": "Jacksonville"
   },
   "(73, 14, 0)": {
     "id": 3657,
@@ -74951,7 +74957,7 @@
     "terrain": "forest",
     "is_coastal": true,
     "center": [1586, 800],
-    "neighbors": [3656, 3726, 3800, 3641, 3642, 7076],
+    "neighbors": [3726, 3800, 3641, 7076, 3642, 3656],
     "owner": "Florida Republic",
     "units": [
       {
@@ -74975,20 +74981,20 @@
     "orders": [],
     "buildings": [],
     "cores": ["Florida Republic"],
-    "state": "Miami"
+    "state": "Jacksonville"
   },
   "(142, 14, 0)": {
     "id": 3726,
     "terrain": "forest",
     "is_coastal": true,
     "center": [1601, 803],
-    "neighbors": [3725, 3800, 3801, 3642, 7072],
+    "neighbors": [3725, 3800, 3801, 7072, 3642],
     "owner": "Florida Republic",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Florida Republic"],
-    "state": "Miami"
+    "state": "Jacksonville"
   },
   "(143, 14, 0)": {
     "id": 3727,
@@ -76700,7 +76706,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [1609, 823],
-    "neighbors": [3909, 3726, 3862, 3800, 3897, 7072, 7074],
+    "neighbors": [3909, 3726, 3862, 3800, 3897, 7074, 7072],
     "owner": "Florida Republic",
     "units": [],
     "orders": [],
@@ -137935,7 +137941,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [1667, 741],
-    "neighbors": [2966, 3151, 3228, 3236, 3348, 7013, 7072, 7077],
+    "neighbors": [2966, 3151, 3228, 3236, 3348, 7013, 7077, 7072],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -138650,7 +138656,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [1629, 778],
-    "neighbors": [3348, 3384, 3492, 3597, 3642, 3726, 3801, 7017, 7074, 7077],
+    "neighbors": [3348, 3384, 3492, 3726, 3801, 7017, 7074, 7077, 3597, 3642],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -138676,7 +138682,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [1648, 841],
-    "neighbors": [3801, 3897, 3944, 7072, 7073, 7075, 7077],
+    "neighbors": [3801, 3897, 3944, 7073, 7075, 7077, 7072],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -138715,7 +138721,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [1674, 802],
-    "neighbors": [2966, 7017, 7072, 7073, 7074],
+    "neighbors": [2966, 7017, 7073, 7074, 7072],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -161589,5 +161595,18 @@
     "buildings": [],
     "cores": ["France"],
     "state": "Limoges"
+  },
+  "(136, 34, 0)": {
+    "id": 8840,
+    "terrain": "plains",
+    "is_coastal": false,
+    "center": [1517, 705],
+    "neighbors": [3069, 3176, 3195, 3217, 3265],
+    "owner": "Republic of Louisiana",
+    "units": [],
+    "orders": [],
+    "buildings": [],
+    "cores": ["Republic of Louisiana"],
+    "state": "Montgomery"
   }
 }
