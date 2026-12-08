@@ -34,6 +34,11 @@
         "country": "Japanese Empire",
         "rank": "major",
         "description": "See, because the USA doesn't exist, the Japanese were able to retain naval superiority, and as such no one could get to them. This has lead to a rather unique situation where despite losing everything on the mainland, as well as some of their colonies due to uprisings, they remain alive and still the very same nationalistic government they were some 50 years ago. While they're currently prevented from expanding anywhere else due to the Soviet Union, things might change if they were to collapse..."
+      },
+      {
+        "country": "Spain",
+        "rank": "minor",
+        "description": ""
       }
     ]
   },

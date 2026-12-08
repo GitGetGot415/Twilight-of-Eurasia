@@ -171,9 +171,9 @@ def wrap_text(text, font, max_width, *, keep_blank_lines=True,
     return lines
 
 
-def render_wrapped_lines(text, font, max_width, color, *, center_x=False):
+def render_wrapped_lines(text, font, max_width, color, *, center_x=False, max_lines=None, ellipsis=None):
     """Wrap text to max_width and return a transparent Surface holding all lines."""
-    lines = wrap_text(text, font, max_width)
+    lines = wrap_text(text, font, max_width, max_lines=max_lines, ellipsis=ellipsis)
     line_height = font.get_height()
     rendered = [font.render(line, True, color) for line in lines]
     width = max((surf.get_width() for surf in rendered), default=1)

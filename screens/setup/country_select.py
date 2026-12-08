@@ -18,9 +18,10 @@ SIDE_MARGIN = 20
 CARD_GAP = 10
 MAJOR_TOP = 90
 MAJOR_CARD_SIZE = (140, 220)
+MAJOR_CARD_Y_MARGIN = 7
 MAJOR_PORTRAIT_SCALE = 2
 MAJOR_FLAG_SIZE = (75, 50)
-MINOR_TOP = MAJOR_TOP + MAJOR_CARD_SIZE[1] + 15
+MINOR_GAP = 15
 MINOR_BUTTON_SIZE = (70, 50)
 INFO_TOP = 460
 INFO_HEIGHT = 170
@@ -85,18 +86,28 @@ class Country_Select_Screen(Screen):
     def name(self, country):
         return queries.get_country_display_name(country, self.nation_data)
 
-    def _card_image(self, country):
-        """Portrait, flag, and name stacked into one major country card."""
+    def _card_name(self, country, width):
+        """Render the country name, stepping down to tiny and capping at two lines if needed."""
+        text = self.name(country)
+        font = fonts.get("small")
+        if len(text_utils.wrap_text(text, font, width)) > 2:
+            font = fonts.get("tiny")
+        return text_utils.render_wrapped_lines(text, font, width, TEXT_COLOR,
+                                               center_x=True, max_lines=2, ellipsis=c.ELLIPSIS)
+
+    def _card_image(self, country, width, card_height, name_surf):
+        """Portrait, flag, and name stacked with consistent spacing into a row-sized card."""
         images = self.images[country]
-        width = MAJOR_CARD_SIZE[0] - 10
-        name = text_utils.render_wrapped_lines(self.name(country), fonts.get("small"), width, TEXT_COLOR,
-                                               center_x=True)
-        parts = (images["portrait"], images["card_flag"], name)
-        card = pygame.Surface((width, sum(part.get_height() for part in parts) + 2 * CARD_GAP), pygame.SRCALPHA)
-        y = 0
-        for part in parts:
-            card.blit(part, part.get_rect(midtop=(width // 2, y)))
-            y += part.get_height() + CARD_GAP
+        portrait = images["portrait"]
+        flag = images["card_flag"]
+        inner_height = max(1, card_height - 2 * MAJOR_CARD_Y_MARGIN)
+        card = pygame.Surface((width, inner_height), pygame.SRCALPHA)
+        card.blit(portrait, portrait.get_rect(midtop=(width // 2, 0)))
+        flag_top = portrait.get_height() + CARD_GAP
+        card.blit(flag, flag.get_rect(midtop=(width // 2, flag_top)))
+        name_top = flag_top + flag.get_height() + CARD_GAP
+        name_band = max(1, inner_height - name_top)
+        card.blit(name_surf, name_surf.get_rect(center=(width // 2, name_top + name_band // 2)))
         return card
 
     def refresh_ui(self):
@@ -107,21 +118,30 @@ class Country_Select_Screen(Screen):
         # Other Countries sits after the major cards, so the row holds one more card than there are majors.
         available = c.SCREEN_WIDTH - 2 * SIDE_MARGIN
         card_width = min(MAJOR_CARD_SIZE[0], (available - len(majors) * CARD_GAP) // (len(majors) + 1))
+        inner_width = max(1, card_width - 10)
+        name_surfs = {entry["country"]: self._card_name(entry["country"], inner_width) for entry in majors}
+        tallest = max((self.images[c_id]["portrait"].get_height() + self.images[c_id]["card_flag"].get_height()
+                       + 2 * CARD_GAP + name_surfs[c_id].get_height() for c_id in name_surfs), default=0)
+        card_height = max(MAJOR_CARD_SIZE[1], tallest + 2 * MAJOR_CARD_Y_MARGIN)
+
         row_width = (len(majors) + 1) * card_width + len(majors) * CARD_GAP
         x = (c.SCREEN_WIDTH - row_width) // 2
         for entry in majors:
             country = entry["country"]
-            self.elements.append(Button(x, MAJOR_TOP, (card_width, MAJOR_CARD_SIZE[1]),
+            self.elements.append(Button(x, MAJOR_TOP, (card_width, card_height),
                                         toggle_color(country == self.selected), self.name(country),
                                         lambda country=country: self.select(country),
-                                        image=self._card_image(country), show_text=False))
+                                        image=self._card_image(country, inner_width, card_height,
+                                                               name_surfs[country]),
+                                        show_text=False))
             x += card_width + CARD_GAP
-        other = Button(x, MAJOR_TOP, (card_width, MAJOR_CARD_SIZE[1]), "blue", "Other Countries",
+        other = Button(x, MAJOR_TOP, (card_width, card_height), "blue", "Other Countries",
                        self.choose_on_map)
         other.fit_text = True
         other.apply_state(enabled=True, color="blue")
         self.elements.append(other)
 
+        minor_top = MAJOR_TOP + card_height + MINOR_GAP
         per_row = max(1, (available + CARD_GAP) // (MINOR_BUTTON_SIZE[0] + CARD_GAP))
         for index, entry in enumerate(minors):
             row, column = divmod(index, per_row)
@@ -129,7 +149,7 @@ class Country_Select_Screen(Screen):
             left = (c.SCREEN_WIDTH - (count * MINOR_BUTTON_SIZE[0] + (count - 1) * CARD_GAP)) // 2
             country = entry["country"]
             self.elements.append(Button(left + column * (MINOR_BUTTON_SIZE[0] + CARD_GAP),
-                                        MINOR_TOP + row * (MINOR_BUTTON_SIZE[1] + CARD_GAP),
+                                        minor_top + row * (MINOR_BUTTON_SIZE[1] + CARD_GAP),
                                         MINOR_BUTTON_SIZE, toggle_color(country == self.selected),
                                         self.name(country), lambda country=country: self.select(country),
                                         image=self.images[country]["flag"], show_text=False))
