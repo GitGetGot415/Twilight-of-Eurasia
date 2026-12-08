@@ -40,6 +40,19 @@ SCREEN_HEIGHT = 720
 MANPOWER_PER_PROVINCE = 20
 NON_CORE_MANPOWER_SHARE = 0.1
 
+BASE_POLITICAL_POWER_PER_DAY = 2.0
+FOCUS_POLITICAL_POWER_COST_PER_DAY = 1.0
+NATIONAL_MODIFIER_STATS = {
+    "pp_gain": "Daily Political Power",
+    "consumer_goods": "Consumer Goods",
+    "construction_speed": "Construction Speed",
+    "factory_output": "Factory Output",
+    "research_speed": "Research Speed",
+    "manpower_factor": "Manpower Gain",
+    "combat_attack": "Division Attack",
+    "training_speed": "Training Speed",
+}
+
 # The resources a country stores. Integrated puppets pay a share of each to
 # their master (the Puppets screen sliders).
 ECON_RESOURCE_KEYS = ("manpower",)
@@ -234,6 +247,7 @@ COLOR_GOLD_HIGHLIGHT = (255, 215, 0)
 COLOR_SUCCESS_GREEN = (100, 255, 100)
 COLOR_DIM_BORDER = (100, 100, 100)
 
+COLOR_RESOURCE_POLITICAL_POWER = (240, 200, 90)
 COLOR_RESOURCE_MANPOWER = (100, 200, 255)
 COLOR_RESOURCE_CIVILIAN = (230, 200, 120)
 COLOR_RESOURCE_MILITARY = (220, 130, 110)
@@ -547,6 +561,7 @@ SOUND_SLIDER_PATH = "assets/sounds/Info.mp3"
 COUNTRIES_DATA_PATH = "data/json/countries_data.json"
 RESEARCH_TEMPLATE_PATH = "data/json/research_template.json"
 BUILDING_DATA_PATH = "data/json/building_data.json"
+DEFAULT_DECISIONS_PATH = "data/json/default_decisions.json"
 SETTINGS_CONFIG_PATH = "data/json/settings.local.json"
 ACTIVE_ALBUMS_PATH = "data/json/active_albums.json"
 SHUFFLE_DISABLED_TRACKS_PATH = "data/json/shuffle_disabled_tracks.json"

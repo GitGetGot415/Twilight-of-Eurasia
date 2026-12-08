@@ -13,7 +13,7 @@ from data.platform import LoadingSteps
 
 from data.runtime_rules import rebuild
 from map_logic.diplomacy import faction_records
-from map_logic import focus_trees
+from map_logic import decisions, focus_trees
 
 # Each yield in _load_map_asset_steps starts one stage. Keep these totals with that pipeline.
 MAP_ASSET_LOADING_STAGES = 9
@@ -74,6 +74,7 @@ def _clear_loaded_world(context):
     replace_mapping(world_state, "raw_json_data", {})
     replace_mapping(world_state, "scenario_metadata", {})
     world_state.default_focus_tree = {}
+    world_state.default_decisions = {}
 
 
 def _store_scenario_settings(context):
@@ -165,6 +166,7 @@ def _restore_session_properties(context, save_meta):
     world_state = world_for(context)
     session_state = session_for(context)
     focus_trees.restore_trees(world_state, save_meta)
+    decisions.restore_decisions(world_state, save_meta)
     # --- 4. Set Player/Map Properties ---
     session_state.player_country = _saved_player_view(save_meta)
     world_state.loop_map = save_meta["loop_map"]

@@ -7,6 +7,7 @@ import operator
 
 import data.constants as c
 from data import queries
+from map_logic import modifiers
 from map_logic.actions import production_actions, unit_actions
 from map_logic.diplomacy import guarantees
 from map_logic.system32 import research_processor
@@ -117,13 +118,14 @@ class Rule:
 FIELD_LABELS = {
     "technology": "Technology", "level": "Research Level", "points": "Research Points",
     "provinces": "Provinces", "country": "Country", "building": "Building", "days": "Construction Days",
-    "resource": "Resource", "amount": "Amount",
+    "resource": "Resource", "amount": "Amount", "pp_change": "Political Power",
+    "modifier": "Modifier ID", "stat": "Modifier Stat", "duration": "Duration Days (0 = Permanent)",
     "variable": "Scenario Variable", "value": "Value", "date": "Date", "operator": "Operator",
     "quantity": "Amount", "must_control": "Must Control",
     "operation": "Operation", "request": "Diplomatic Action", "message": "Message",
     "require_leader": "Require Faction Leader", "unit_type": "Unit Type", "source_country": "Current Unit Owner",
 }
-NUMBER_MINIMUMS = {"level": 1, "points": 1, "days": 1, "amount": 0,
+NUMBER_MINIMUMS = {"level": 1, "points": 1, "days": 1, "amount": 0, "pp_change": -10000, "duration": 0,
                    "quantity": 1}
 DIPLOMATIC_ACTIONS = {
     "JUSTIFY_WARGOAL": "Justify War Goal", "WAR_DECLARATION": "Declare War",
@@ -148,6 +150,10 @@ def _owns_building(world, country, building):
 
 def _resources(world, country, resource, amount, operator):
     return compare_values(world.nation_data[country].get(resource, 0), operator, amount)
+
+
+def _political_power(world, country, operator, amount):
+    return compare_values(world.nation_data[country].get("political_power", 0.0), operator, amount)
 
 
 def _war_state(world, country_id, country, *, at_war):
@@ -320,11 +326,28 @@ def _advance_building(context, country, province, building, days):
     return production_actions.advance_building(context, country, tile, building, days)
 
 
+def _grant_political_power(context, actor, pp_change):
+    return modifiers.grant_political_power(context.world.nation_data[actor], pp_change)
+
+
+def _add_modifier(context, actor, modifier, stat, value, duration=0):
+    try:
+        amount = float(str(value).strip())
+    except ValueError:
+        return "Invalid modifier value."
+    return modifiers.add_modifier(context.world.nation_data[actor], modifier, {stat: amount}, duration)
+
+
+def _remove_modifier(context, actor, modifier):
+    return modifiers.remove_modifier(context.world.nation_data[actor], modifier)
+
+
 CONDITIONS = {
     "research_level": Rule("Research Level", ("technology", "level", "operator"), "{technology} level {operator} {level}", _research_level),
     "owns_province": Rule("Owns Province", ("provinces",), "Own {provinces}", _owns_province),
     "owns_building": Rule("Owns Building", ("building",), "Own a province with {building}", _owns_building),
     "resource_reserve": Rule("Resource Reserve", ("resource", "operator", "amount"), "{resource} {operator} {amount}", _resources),
+    "political_power": Rule("Political Power", ("operator", "amount"), "Political Power {operator} {amount}", _political_power),
     "at_war": Rule("At War", ("country",), "Be at war with {country}", lambda ctx, actor, **args: _war_state(ctx, actor, at_war=True, **args)),
     "at_peace": Rule("At Peace", ("country",), "Be at peace with {country}", lambda ctx, actor, **args: _war_state(ctx, actor, at_war=False, **args)),
     "scenario_variable": Rule("Scenario Variable", ("variable", "operator", "value"), "{variable} {operator} {value}", _variable_matches),
@@ -352,6 +375,10 @@ GRANT_RESOURCES = Rule("Grant Resources", ("resource", "quantity"), "Grant {quan
 
 REWARDS = {
     "grant_resources": GRANT_RESOURCES,
+    "grant_political_power": Rule("Grant Political Power", ("pp_change",), "Grant {pp_change} Political Power", _grant_political_power),
+    "add_modifier": Rule("Add National Modifier", ("modifier", "stat", "value", "duration"),
+                         "Modifier {modifier}: {stat} {value} ({duration})", _add_modifier, optional_fields=("duration",)),
+    "remove_modifier": Rule("Remove National Modifier", ("modifier",), "Remove modifier {modifier}", _remove_modifier),
     "research_progress": Rule("Research Progress", ("technology", "level", "points"), "Add {points} research points to {technology} level {level}",
                               lambda ctx, actor, technology, level, points: research_processor.grant_research(ctx, actor, technology, level, points)),
     "research_level": Rule("Grant Research Level", ("technology", "level"), "Complete {technology} level {level}",
@@ -404,6 +431,13 @@ def validate_parameters(rule, parameters):
             valid = isinstance(value, str) and (field in ("value", "message") or bool(value.strip()))
             if field == "resource":
                 valid = valid and value in c.ECON_RESOURCE_KEYS
+            if field == "stat":
+                valid = valid and value in c.NATIONAL_MODIFIER_STATS
+            if field == "value" and rule.apply is _add_modifier:
+                try:
+                    float(value.strip())
+                except ValueError:
+                    valid = False
             if field == "operator":
                 valid = valid and value in COMPARISON_OPERATORS
             if field == "date":
@@ -495,6 +529,11 @@ def describe_parameters(world, rule, parameters):
                                else queries.get_unit_display_name(fields["unit_type"], context=world))
     if "resource" in fields:
         fields["resource"] = fields["resource"].title()
+    if "stat" in fields:
+        fields["stat"] = c.NATIONAL_MODIFIER_STATS.get(fields["stat"], fields["stat"])
+    if "duration" in rule.fields:
+        days = fields.get("duration", 0)
+        fields["duration"] = f"{days}d" if days and int(days) > 0 else "Permanent"
     if "axis" in fields:
         fields["axis"] = fields["axis"].replace("_", " ").title()
     if "must_control" in rule.fields:

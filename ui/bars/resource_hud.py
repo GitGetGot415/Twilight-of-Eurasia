@@ -17,15 +17,28 @@ TILE_COLOR = (0, 0, 0)
 
 
 def _tiles(map_screen, font):
+    pp, pp_income = queries.get_political_power_hud_values(map_screen)
     manpower, income, industry = queries.get_resource_hud_values(map_screen)
     available, civilian = industry["available_civilian"], industry["civilian"]
     assigned, military = industry["assigned_military"], industry["military"]
+    pp_value = queries.format_number(pp)
+    pp_details = [
+        f"Political Power: {int(pp)}",
+        f"Daily gain: {pp_income['total']:+g}",
+        f"Base: {pp_income['base']:+g}",
+    ]
+    if pp_income["focus"]:
+        pp_details.append(f"National Focus: {pp_income['focus']:+g}")
+    if pp_income["modifiers"]:
+        pp_details.append(f"Modifiers: {pp_income['modifiers']:+g}")
+
     manpower_value = queries.format_number(manpower)
     manpower_details = (f"Manpower: {manpower_value}",)
     if income is not None:
         manpower_details += (f"Daily gain: {queries.format_number(income)}",)
 
     entries = (
+        ("Political Power", pp_value, c.COLOR_RESOURCE_POLITICAL_POWER, tuple(pp_details)),
         ("General Recruitment", manpower_value, c.COLOR_RESOURCE_MANPOWER, manpower_details),
         ("Civillian Factory", f"{available} / {civilian}", c.COLOR_RESOURCE_CIVILIAN,
          ("Civilian factories", f"{available} available / {civilian} total")),

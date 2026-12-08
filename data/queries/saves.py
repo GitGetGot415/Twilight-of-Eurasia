@@ -168,5 +168,7 @@ def build_save_dict(context):
     }
     if world_state.default_focus_tree:
         save_dict["default_focus_tree"] = copy.deepcopy(world_state.default_focus_tree)
+    if world_state.default_decisions:
+        save_dict["default_decisions"] = copy.deepcopy(world_state.default_decisions)
     save_dict["nation_data"] = compact_nation_data(world_state.nation_data, world_state.map_data, save_dict)
     return save_dict

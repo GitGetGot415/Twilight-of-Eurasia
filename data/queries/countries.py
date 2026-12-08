@@ -255,6 +255,32 @@ def is_playable(nation, nation_data):
     return nation_data.get(nation, {}).get("is_playable", False)
 
 
+def get_national_modifier(country, stat):
+    """Sum an active national modifier stat across all modifiers on a country."""
+    if not isinstance(country, dict):
+        return 0.0
+    total = 0.0
+    for entry in country.get("modifiers", {}).values():
+        if isinstance(entry, dict):
+            total += float(entry.get("stats", {}).get(stat, 0.0))
+    return total
+
+
+def get_political_power_income(country):
+    """Daily political power breakdown for one country."""
+    if not isinstance(country, dict):
+        return {"base": 0.0, "focus": 0.0, "modifiers": 0.0, "total": 0.0}
+    base = c.BASE_POLITICAL_POWER_PER_DAY
+    focus = -c.FOCUS_POLITICAL_POWER_COST_PER_DAY if country.get("focus_progress", {}).get("active") else 0.0
+    modifiers = get_national_modifier(country, "pp_gain")
+    return {
+        "base": base,
+        "focus": focus,
+        "modifiers": modifiers,
+        "total": base + focus + modifiers,
+    }
+
+
 def get_active_ai_nations(context, *, randomize=True):
     """Returns a list of all playable, active AI nations (excluding the human player)."""
     world_state = world_for(context)

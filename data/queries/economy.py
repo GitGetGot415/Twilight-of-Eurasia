@@ -101,7 +101,8 @@ def calculate_manpower(map_data, nation_data, *, only=None):
     for name in nation_data:
         if name in c.UNPLAYABLE_NATIONS or (only is not None and name not in only):
             continue
-        amount = gross.get(name, 0.0)
+        factor = max(0.0, 1.0 + queries.get_national_modifier(nation_data[name], "manpower_factor"))
+        amount = gross.get(name, 0.0) * factor
         result[name] = dict.fromkeys((key for key, _label in MANPOWER_BREAKDOWN_ENTRIES), 0.0)
         result[name]["provinces"] = amount
     for name, entry in result.items():
@@ -140,9 +141,22 @@ def get_resource_hud_values(context):
     return manpower, None, queries.get_country_industry(context, player)
 
 
+def get_political_power_hud_values(context):
+    """The player's political power and its projected daily gain."""
+    world_state = world_for(context)
+    player = session_for(context).player_country
+    country = world_state.nation_data.get(player, {})
+    cached = getattr(context, "econ_cache", None)
+    pp = country.get("political_power", 0.0)
+    if cached and "political_power" in cached:
+        return pp, cached["political_power"]
+    return pp, queries.get_political_power_income(country)
+
+
 def get_economy_projections(target_nation, map_data, nation_data, *, context=None):
-    """The planning map's cached figures: daily manpower and the country's industry."""
+    """The planning map's cached figures: daily manpower, political power, and industry."""
     return {
         "manpower": get_manpower_income(target_nation, map_data, nation_data),
+        "political_power": queries.get_political_power_income(nation_data.get(target_nation, {})),
         "industry": queries.get_country_industry(context, target_nation),
     }

@@ -201,6 +201,7 @@ class RuleFields:
                     "unit_type": sorted(world.unit_library),
                     "building": world.building_names,
                     "resource": list(c.ECON_RESOURCE_KEYS),
+                    "stat": list(c.NATIONAL_MODIFIER_STATS),
                     "variable": [v["name"] for v in world.meta.get("script_variables", [])],
                     "operation": list(scenario_options.VARIABLE_MATH_OPERATORS),
                     "request": list(scenario_options.DIPLOMATIC_ACTIONS),

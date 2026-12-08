@@ -430,7 +430,9 @@ def get_unmodified_research_points():
 
 def get_base_research_points(nation_data, country_id):
     """Normal points per slot per day before project-specific modifiers."""
-    return get_unmodified_research_points()
+    country = nation_data.get(country_id, {}) if isinstance(nation_data, dict) else {}
+    factor = max(0.0, 1.0 + queries.get_national_modifier(country, "research_speed"))
+    return get_unmodified_research_points() * factor
 
 
 def get_project_research_rate(base_points, nation_data, country_id, tech_name, level):

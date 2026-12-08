@@ -27,6 +27,7 @@ class WorldState:
     global_rules: list = field(default_factory=list)
     default_research: object = None
     default_focus_tree: dict = field(default_factory=dict)
+    default_decisions: dict = field(default_factory=dict)
     time_manager: TimeHandler = field(default_factory=TimeHandler)
     loop_map: bool = False
     # Provinces whose owner changed since the last hour began
@@ -47,7 +48,7 @@ class WorldState:
         result = object.__new__(type(self))
         for name, value in self.__dict__.items():
             if name in ("scenario_settings", "scenario_metadata", "runtime_rules", "default_focus_tree",
-                        "factions", "faction_membership"):
+                        "default_decisions", "factions", "faction_membership"):
                 value = copy.deepcopy(value)
             elif isinstance(value, (dict, list)):
                 value = value.copy()

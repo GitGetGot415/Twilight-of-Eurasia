@@ -1,7 +1,7 @@
 from data.state_access import world_for
 import asyncio
 from map_logic.diplomacy import actions, guarantees, peace, war_actions
-from map_logic.ai import (ai_armies, ai_research, ai_construction, ai_diplomacy,
+from map_logic.ai import (ai_armies, ai_research, ai_construction, ai_decisions, ai_diplomacy,
                           scripted_events, ai_world)
 from map_logic.ai.ai_tuning import AI_PLAN_INTERVAL_DAYS
 from map_logic.system32 import (
@@ -12,7 +12,7 @@ from map_logic.system32 import (
     hour_processor,
     fronts,
 )
-from map_logic import focus_trees
+from map_logic import decisions, focus_trees, modifiers
 import data.constants as c
 from data import queries
 
@@ -114,6 +114,7 @@ async def _prepare_day(context):
 
                 print("[SYSTEM] Running AI Economy & Construction...")
                 ai_construction.process_ai_economy_decisions(context, countries=planners)
+                ai_decisions.process_ai_decisions(context, countries=planners)
                 await asyncio.sleep(0)
 
             print("[SYSTEM] Generating AI Movement Orders...")
@@ -210,6 +211,8 @@ async def _resolve_day(context):
     await asyncio.sleep(0)
 
     research_processor.process_national_research(context)
+    modifiers.tick_day(context)
+    decisions.tick(context)
     focus_trees.tick(context)
 
     print("--- [PHASE 2] COMPLETE ---")

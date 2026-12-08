@@ -57,7 +57,7 @@ def _import_project_modules():
     global music_playback, sound_effects
     global Load_Game, Map, Menu, Settings, Credits, Music_Player, Keybinds, Mouse_Settings
     global Orders_Screen, settings_io, symbol_loader, modal_stack, screen_runner
-    global Research_Screen, FocusTreeScreen, PoliticsScreen, Economy_Screen, Production_Screen, DeploymentScreen
+    global Research_Screen, FocusTreeScreen, PoliticsScreen, Economy_Screen, Production_Screen, DeploymentScreen, DecisionsScreen
     global Country_Select_Screen
     global Faction_Screen, Faction_Territories_Screen, Puppets_Screen
 
@@ -97,6 +97,7 @@ def _import_project_modules():
     from screens.game.focus_tree import FocusTreeScreen
     from screens.game.politics import PoliticsScreen
     from screens.game.economy import Economy_Screen
+    from screens.game.decisions import DecisionsScreen
     from screens.setup.country_select import Country_Select_Screen
     from screens.game.production import Production_Screen
     from screens.game.deployment import DeploymentScreen
@@ -197,6 +198,7 @@ class Controller:
             "core": symbol_loader.get_symbol("Star", 2),
             "state": symbol_loader.get_symbol("Map Editor", 1),
             "focus": symbol_loader.get_symbol("Target", 1.5),
+            "decisions": symbol_loader.get_symbol("Mail", 2),
             "warning": symbol_loader.get_symbol("Warning", 1),
             "faction": symbol_loader.get_symbol("Faction", 2),
             "puppet": symbol_loader.get_symbol("Pawn", 2),
@@ -243,6 +245,7 @@ class Controller:
             "RESEARCH": Research_Screen(),
             "FOCUS_TREE": FocusTreeScreen(),
             "POLITICS": PoliticsScreen(),
+            "DECISIONS": DecisionsScreen(),
             "ECONOMY": Economy_Screen(),
             "COUNTRY_SELECT": Country_Select_Screen(),
             "FACTION": Faction_Screen(),

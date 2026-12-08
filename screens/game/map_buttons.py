@@ -15,7 +15,7 @@ import pygame
 
 import data.constants as c
 from data import queries
-from map_logic import focus_trees
+from map_logic import decisions, focus_trees
 from map_logic.diplomacy import actions as diplomacy_actions
 from map_logic.system32 import clock
 from screens.game import country_summary, spectator_controls
@@ -236,6 +236,7 @@ def _build_menu_row(map_screen):
 
     # Left to right. update_button_states closes the row up around hidden buttons.
     menu_row = (
+        ("btn_gp_decisions", "Decisions", "decisions", lambda: map_screen.change_state("DECISIONS"), "click"),
         ("btn_gp_rd", "Research", "research", research_callback, "research"),
         ("btn_gp_econ", "Construction", "industry",
          spectator_or(spectator_controls.open_spectator_economy_editor, "ECONOMY"), "click"),
@@ -256,6 +257,7 @@ def _build_menu_row(map_screen):
 
     # As in HoI4, an alert shows only while there is something to do.
     alerts = (
+        ("btn_decisions_alert", "Decisions available", "decisions", lambda: map_screen.change_state("DECISIONS")),
         ("btn_focus_alert", "No national focus selected", "focus", open_focus_tree),
         ("btn_research_alert", "Free research slot", "research", research_callback),
         ("btn_civilian_alert", "Idle civilian factories: start more construction", "industry",
@@ -704,8 +706,13 @@ def _alert_state(map_screen):
     world = map_screen.world
     player = map_screen.session.player_country
     progress = focus_trees.progress_for(world, player)
+    dec_progress = decisions.progress_for(world, player)
+    pp_int = int(world.nation_data.get(player, {}).get("political_power", 0.0))
     cache_key = (map_screen._presentation_cache_revision, player, progress.get("active"),
-                 progress.get("queued"), len(progress.get("completed", ())))
+                 progress.get("queued"), len(progress.get("completed", ())),
+                 pp_int, tuple(sorted(dec_progress.get("active", {}).items())),
+                 tuple(sorted(dec_progress.get("cooldowns", {}).items())),
+                 len(dec_progress.get("completed", ())))
     cached = map_screen._badge_state_cache
     if cached is not None and (cached[0] == cache_key or map_screen.session.world_busy):
         return cached[1]
@@ -718,6 +725,7 @@ def _alert_state(map_screen):
     branches = {map_screen.army_unit_domains.get(unit_id) for unit_id in unassigned["unit_ids"]} - {None}
     army = map_screen.unit_view_filter if map_screen.unit_view_filter in branches else next(iter(sorted(branches)), None)
     state = {
+        "decisions": decisions.has_available_decision(world, player),
         "focus": focus_missing,
         "research": bool(queries.has_free_research_slots(player, world.nation_data)),
         "army": army,
@@ -756,6 +764,7 @@ def _update_menu_row(map_screen):
     alerts = _alert_state(map_screen)
     industry = (getattr(map_screen, "econ_cache", None) or {}).get("industry")
     construction = map_screen.world.nation_data[country].get("construction", ())
+    map_screen.btn_decisions_alert.visible = alerts["decisions"]
     map_screen.btn_focus_alert.visible = alerts["focus"]
     map_screen.btn_research_alert.visible = alerts["research"]
     map_screen.btn_civilian_alert.visible = bool(

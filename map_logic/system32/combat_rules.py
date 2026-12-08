@@ -214,9 +214,11 @@ def effective_damage_multiplier(unit, nation_data=None, *, province=None):
     """
 
     national = 1.0
-    if nation_data and province is not None:
+    if nation_data:
         owner = unit.get("owner")
-        national = c.CORE_TERRITORY_DAMAGE if queries.has_core(owner, province) else c.NON_CORE_TERRITORY_DAMAGE
+        national = max(0.1, 1.0 + queries.get_national_modifier(nation_data.get(owner, {}), "combat_attack"))
+        if province is not None:
+            national *= c.CORE_TERRITORY_DAMAGE if queries.has_core(owner, province) else c.NON_CORE_TERRITORY_DAMAGE
     personnel = health_damage_multiplier(unit, nation_data)
     return combat_readiness(unit, personnel, nation_data) * national
 

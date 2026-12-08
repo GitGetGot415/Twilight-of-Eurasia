@@ -14,6 +14,7 @@ _JSON_CACHE = {
     "settings": {"path": c.SETTINGS_CONFIG_PATH, "data": None, "default": "settings_config.json"},
     "unit_library": {"path": None, "data": None},
     "building_library": {"path": c.BUILDING_DATA_PATH, "data": None},
+    "default_decisions": {"path": c.DEFAULT_DECISIONS_PATH, "data": None},
     "tech_tree": {"path": c.RESEARCH_TEMPLATE_PATH, "data": None},
     "country_data": {"path": c.COUNTRIES_DATA_PATH, "data": None},
     "active_albums": {"path": c.ACTIVE_ALBUMS_PATH, "data": None, "default": "active_albums.json"},
@@ -189,6 +190,9 @@ def get_tech_tree(context=None): return _game_library("tech_tree", context)
 
 
 def get_country_data(): return _load_cached_json("country_data")
+
+
+def get_default_decisions(): return _load_cached_json("default_decisions")
 
 
 def get_active_albums(): return _load_cached_json("active_albums")

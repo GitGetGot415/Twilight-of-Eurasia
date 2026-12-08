@@ -137,7 +137,8 @@ class Economy_Screen(MapPlacement, DockedPanelScreen):
         queue = self.projects
         self.scroll.limit = min(0, QUEUE_RECT.height - len(queue) * QUEUE_ROW_HEIGHT)
         self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
-        points = queries.construction_shares(self.econ_cache["industry"]["available_civilian"], queue)
+        country = self.map_screen.world.nation_data.get(self.country_id)
+        points = queries.construction_shares(self.econ_cache["industry"]["available_civilian"], queue, country=country)
         rows = self.layout_list_rows(len(queue), QUEUE_ROW_HEIGHT, QUEUE_RECT.top,
                                     cull_top=QUEUE_RECT.top, cull_bottom=QUEUE_RECT.bottom)
         for index, y in rows:

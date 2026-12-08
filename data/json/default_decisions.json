@@ -1,0 +1,128 @@
+{
+    "categories": {
+        "propaganda_efforts": {
+            "name": "Propaganda Efforts",
+            "priority": 30,
+            "conditions": []
+        },
+        "economic_policy": {
+            "name": "Economic Policy",
+            "priority": 20,
+            "conditions": []
+        },
+        "recruitment_campaigns": {
+            "name": "Recruitment Campaigns",
+            "priority": 10,
+            "conditions": []
+        }
+    },
+    "decisions": {
+        "war_propaganda": {
+            "name": "War Propaganda",
+            "category": "propaganda_efforts",
+            "description": "Rally the nation to boost combat readiness and unit training.",
+            "cost": 100,
+            "days": 90,
+            "cooldown_days": 180,
+            "fire_once": false,
+            "priority": 20,
+            "visible_conditions": [],
+            "conditions": [],
+            "modifier": {
+                "combat_attack": 0.1,
+                "training_speed": 0.15
+            },
+            "start_effects": [],
+            "effects": []
+        },
+        "industrial_expansion": {
+            "name": "Industrial Expansion",
+            "category": "economic_policy",
+            "description": "Temporarily shift consumer output toward state construction.",
+            "cost": 75,
+            "days": 90,
+            "cooldown_days": 180,
+            "fire_once": false,
+            "priority": 25,
+            "visible_conditions": [],
+            "conditions": [],
+            "modifier": {
+                "construction_speed": 0.15,
+                "consumer_goods": -0.05
+            },
+            "start_effects": [],
+            "effects": []
+        },
+        "military_production_drive": {
+            "name": "Military Production Drive",
+            "category": "economic_policy",
+            "description": "Extend factory shifts to increase military equipment output.",
+            "cost": 75,
+            "days": 90,
+            "cooldown_days": 180,
+            "fire_once": false,
+            "priority": 20,
+            "visible_conditions": [],
+            "conditions": [],
+            "modifier": {
+                "factory_output": 0.15
+            },
+            "start_effects": [],
+            "effects": []
+        },
+        "research_grants": {
+            "name": "Research Grants",
+            "category": "economic_policy",
+            "description": "Fund national institutes to accelerate ongoing research.",
+            "cost": 50,
+            "days": 90,
+            "cooldown_days": 180,
+            "fire_once": false,
+            "priority": 15,
+            "visible_conditions": [],
+            "conditions": [],
+            "modifier": {
+                "research_speed": 0.15
+            },
+            "start_effects": [],
+            "effects": []
+        },
+        "recruitment_drive": {
+            "name": "Recruitment Drive",
+            "category": "recruitment_campaigns",
+            "description": "Expand enlistment campaigns to increase daily manpower.",
+            "cost": 50,
+            "days": 60,
+            "cooldown_days": 120,
+            "fire_once": false,
+            "priority": 15,
+            "visible_conditions": [],
+            "conditions": [],
+            "modifier": {
+                "manpower_factor": 0.25
+            },
+            "start_effects": [],
+            "effects": []
+        },
+        "emergency_mobilization": {
+            "name": "Emergency Mobilization",
+            "category": "recruitment_campaigns",
+            "description": "Immediately call up reserve manpower into the national pool.",
+            "cost": 100,
+            "days": 0,
+            "cooldown_days": 180,
+            "fire_once": false,
+            "priority": 10,
+            "visible_conditions": [],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+                {
+                    "kind": "grant_resources",
+                    "resource": "manpower",
+                    "quantity": 5000
+                }
+            ]
+        }
+    }
+}

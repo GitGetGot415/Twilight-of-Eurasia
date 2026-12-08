@@ -63,7 +63,7 @@ def _construct(context, country_id, country, industry):
         return
     queue[:] = [project for project in queue
                 if world.id_to_province.get(project["province"], {}).get("owner") == country_id]
-    for project, points in zip(list(queue), queries.construction_shares(industry["available_civilian"], queue)):
+    for project, points in zip(list(queue), queries.construction_shares(industry["available_civilian"], queue, country=country)):
         project["progress"] += points
         if project["progress"] < queries.get_building_cost(project["building"], context):
             continue
@@ -93,7 +93,7 @@ def _produce(country, industry, products):
         cost = product.cost if product else 0
         if line["factories"] <= 0 or cost <= 0:
             continue
-        line["progress"] += queries.get_line_output(line)
+        line["progress"] += queries.get_line_output(line, country)
         made = int((line["progress"] + 1e-9) / cost)
         if made:
             stockpile[line["product"]] = stockpile.get(line["product"], 0) + made
@@ -105,6 +105,7 @@ def _deploy(context, country_id, country, counters, library, templates, models):
     """Train units in queue order and deploy ready units with an available area."""
     queue = country.get("deployments", ())
     stockpile = country.setdefault("stockpile", {})
+    training_step = max(0.0, 1.0 + queries.get_national_modifier(country, "training_speed"))
     for item in queue:
         unit_type = item["unit"]
         stats = library[unit_type]
@@ -129,7 +130,7 @@ def _deploy(context, country_id, country, counters, library, templates, models):
                 readiness = min(counts[slot] / needed for slot, (_, needed) in requirements.items())
             if required_manpower:
                 readiness = min(readiness, item["manpower"] / required_manpower)
-        item["training"] = min(days * readiness, item["training"] + 1)
+        item["training"] = min(days * readiness, item["training"] + training_step)
     if queue:
         production_actions.deploy_ready_units(context, country_id, queue, counters)
 
