@@ -42,7 +42,88 @@
       }
     ]
   },
-  "script_variables": [],
+  "script_variables": [
+    {
+      "name": "Soviet Phase",
+      "type": "int",
+      "value": "1"
+    },
+    {
+      "name": "Union Cohesion",
+      "type": "int",
+      "value": "55"
+    },
+    {
+      "name": "Cohesion Drift",
+      "type": "int",
+      "value": "-2"
+    },
+    {
+      "name": "Central Authority",
+      "type": "int",
+      "value": "0"
+    },
+    {
+      "name": "Authority Drift",
+      "type": "int",
+      "value": "1"
+    },
+    {
+      "name": "French Crisis",
+      "type": "int",
+      "value": "0"
+    },
+    {
+      "name": "Polish Crisis",
+      "type": "int",
+      "value": "0"
+    },
+    {
+      "name": "Italian Crisis",
+      "type": "int",
+      "value": "0"
+    },
+    {
+      "name": "Rail Crisis",
+      "type": "int",
+      "value": "0"
+    },
+    {
+      "name": "Persian Crisis",
+      "type": "int",
+      "value": "0"
+    },
+    {
+      "name": "Garrison Crisis",
+      "type": "int",
+      "value": "0"
+    },
+    {
+      "name": "Korea Window",
+      "type": "int",
+      "value": "0"
+    },
+    {
+      "name": "Korea Plan",
+      "type": "int",
+      "value": "0"
+    },
+    {
+      "name": "Manchuria Plan",
+      "type": "int",
+      "value": "0"
+    },
+    {
+      "name": "Korea Launched",
+      "type": "int",
+      "value": "0"
+    },
+    {
+      "name": "Manchuria Launched",
+      "type": "int",
+      "value": "0"
+    }
+  ],
   "global_rules": [],
   "default_research": {
     "infantry_type": 1,
@@ -4108,7 +4189,1583 @@
       "quality_position": -2,
       "military_attaches": [],
       "guarantees": ["Korea"],
-      "puppets": ["Albania", "Austria", "Belgium", "Czechoslovakia", "Denmark", "France", "Germany", "Greece", "Hungary", "Italy", "Luxembourg", "Netherlands", "Persia", "Poland", "Romania", "Yugoslavia", "Bulgaria"]
+      "puppets": ["Albania", "Austria", "Belgium", "Czechoslovakia", "Denmark", "France", "Germany", "Greece", "Hungary", "Italy", "Luxembourg", "Netherlands", "Persia", "Poland", "Romania", "Yugoslavia", "Bulgaria"],
+      "decisions": {
+        "categories": {
+          "union_cohesion": {
+            "name": "Union Cohesion",
+            "priority": 100,
+            "description": "Collapse at 0 or on 1 Dec 1991\n40+: Western clients leave\n20-39: Western and Eastern clients leave\n0-19: all clients and Persia leave",
+            "conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Soviet Phase",
+                "operator": "==",
+                "value": "1"
+              }
+            ],
+            "meter": {
+              "variable": "Union Cohesion",
+              "max": 100,
+              "monthly": "Cohesion Drift"
+            }
+          },
+          "central_authority": {
+            "name": "Central Authority",
+            "priority": 100,
+            "conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Soviet Phase",
+                "operator": "==",
+                "value": "2"
+              }
+            ],
+            "meter": {
+              "variable": "Central Authority",
+              "max": 100,
+              "monthly": "Authority Drift"
+            }
+          },
+          "union_crises": {
+            "name": "Union Crises",
+            "priority": 90,
+            "conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Soviet Phase",
+                "operator": "==",
+                "value": "1"
+              }
+            ]
+          },
+          "restoration": {
+            "name": "Restoration",
+            "priority": 80,
+            "conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Soviet Phase",
+                "operator": "==",
+                "value": "2"
+              }
+            ]
+          }
+        },
+        "decisions": {
+          "su_pay_the_garrisons": {
+            "name": "Pay the Garrisons",
+            "category": "union_cohesion",
+            "description": "Clear the army's back pay before the units choose new masters.",
+            "cost": 50,
+            "days": 0,
+            "cooldown_days": 120,
+            "fire_once": false,
+            "priority": 20,
+            "visible_conditions": [],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Union Cohesion",
+                "operation": "Add",
+                "value": "8"
+              }
+            ]
+          },
+          "su_emergency_plenum": {
+            "name": "Emergency Plenum",
+            "category": "union_cohesion",
+            "description": "Summon the Central Committee to rally the republic parties.",
+            "cost": 100,
+            "days": 90,
+            "cooldown_days": 90,
+            "fire_once": false,
+            "priority": 10,
+            "visible_conditions": [],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Union Cohesion",
+                "operation": "Add",
+                "value": "5"
+              }
+            ],
+            "modifier": {
+              "pp_gain": 0.5
+            }
+          },
+          "su_french_crisis": {
+            "name": "French Armed Crisis",
+            "category": "union_crises",
+            "description": "Units of the French army have turned on the party in Paris.",
+            "cost": 75,
+            "days": 0,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 50,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "French Crisis",
+                "operator": "==",
+                "value": "1"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Union Cohesion",
+                "operation": "Add",
+                "value": "3"
+              },
+              {
+                "kind": "set_variable",
+                "variable": "French Crisis",
+                "value": "2"
+              }
+            ],
+            "mission_days": 60,
+            "fail_effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Union Cohesion",
+                "operation": "Subtract",
+                "value": "10"
+              },
+              {
+                "kind": "set_variable",
+                "variable": "French Crisis",
+                "value": "2"
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "RELEASE_PUPPET",
+                "country": "France",
+                "message": ""
+              }
+            ]
+          },
+          "su_polish_crisis": {
+            "name": "Polish General Strike",
+            "category": "union_crises",
+            "description": "Strikes have shut down Polish ports, mines, and rail lines.",
+            "cost": 75,
+            "days": 0,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 50,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Polish Crisis",
+                "operator": "==",
+                "value": "1"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Union Cohesion",
+                "operation": "Add",
+                "value": "3"
+              },
+              {
+                "kind": "set_variable",
+                "variable": "Polish Crisis",
+                "value": "2"
+              }
+            ],
+            "mission_days": 60,
+            "fail_effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Union Cohesion",
+                "operation": "Subtract",
+                "value": "10"
+              },
+              {
+                "kind": "set_variable",
+                "variable": "Polish Crisis",
+                "value": "2"
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "RELEASE_PUPPET",
+                "country": "Poland",
+                "message": ""
+              }
+            ]
+          },
+          "su_italian_crisis": {
+            "name": "Italian Armed Crisis",
+            "category": "union_crises",
+            "description": "Rival party factions in Rome are arming their supporters.",
+            "cost": 75,
+            "days": 0,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 50,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Italian Crisis",
+                "operator": "==",
+                "value": "1"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Union Cohesion",
+                "operation": "Add",
+                "value": "3"
+              },
+              {
+                "kind": "set_variable",
+                "variable": "Italian Crisis",
+                "value": "2"
+              }
+            ],
+            "mission_days": 60,
+            "fail_effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Union Cohesion",
+                "operation": "Subtract",
+                "value": "10"
+              },
+              {
+                "kind": "set_variable",
+                "variable": "Italian Crisis",
+                "value": "2"
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "RELEASE_PUPPET",
+                "country": "Italy",
+                "message": ""
+              }
+            ]
+          },
+          "su_rail_crisis": {
+            "name": "Rail Strikes",
+            "category": "union_crises",
+            "description": "Railway workers have stopped the trains carrying food, fuel, and supplies.",
+            "cost": 50,
+            "days": 0,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 50,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Rail Crisis",
+                "operator": "==",
+                "value": "1"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Union Cohesion",
+                "operation": "Add",
+                "value": "3"
+              },
+              {
+                "kind": "set_variable",
+                "variable": "Rail Crisis",
+                "value": "2"
+              }
+            ],
+            "mission_days": 60,
+            "fail_effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Union Cohesion",
+                "operation": "Subtract",
+                "value": "10"
+              },
+              {
+                "kind": "set_variable",
+                "variable": "Rail Crisis",
+                "value": "2"
+              },
+              {
+                "kind": "add_modifier",
+                "modifier": "Rail Strikes",
+                "stat": "factory_output",
+                "value": "-0.1",
+                "duration": 180
+              }
+            ]
+          },
+          "su_persian_crisis": {
+            "name": "Persian Independence Council",
+            "category": "union_crises",
+            "description": "An independence council in Tehran claims the Persian SSR's government.",
+            "cost": 100,
+            "days": 0,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 50,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Persian Crisis",
+                "operator": "==",
+                "value": "1"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Union Cohesion",
+                "operation": "Add",
+                "value": "3"
+              },
+              {
+                "kind": "set_variable",
+                "variable": "Persian Crisis",
+                "value": "2"
+              }
+            ],
+            "mission_days": 60,
+            "fail_effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Union Cohesion",
+                "operation": "Subtract",
+                "value": "10"
+              },
+              {
+                "kind": "set_variable",
+                "variable": "Persian Crisis",
+                "value": "2"
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "RELEASE_PUPPET",
+                "country": "Persia",
+                "message": ""
+              }
+            ]
+          },
+          "su_garrison_crisis": {
+            "name": "Unpaid Garrisons",
+            "category": "union_crises",
+            "description": "Garrisons left without pay are selling their equipment and refusing orders.",
+            "cost": 50,
+            "days": 0,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 50,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Garrison Crisis",
+                "operator": "==",
+                "value": "1"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Union Cohesion",
+                "operation": "Add",
+                "value": "3"
+              },
+              {
+                "kind": "set_variable",
+                "variable": "Garrison Crisis",
+                "value": "2"
+              }
+            ],
+            "mission_days": 60,
+            "fail_effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Union Cohesion",
+                "operation": "Subtract",
+                "value": "10"
+              },
+              {
+                "kind": "set_variable",
+                "variable": "Garrison Crisis",
+                "value": "2"
+              },
+              {
+                "kind": "add_modifier",
+                "modifier": "Unpaid Garrisons",
+                "stat": "combat_attack",
+                "value": "-0.1",
+                "duration": 180
+              }
+            ]
+          },
+          "su_secure_the_depots": {
+            "name": "Secure the Depots",
+            "category": "central_authority",
+            "description": "Put the abandoned arms depots around Moscow under loyal guard.",
+            "cost": 50,
+            "days": 0,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 30,
+            "visible_conditions": [],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "add_units",
+                "provinces": [462],
+                "country": "Soviet Union",
+                "unit_type": "Infantry Type 1990",
+                "quantity": 3
+              },
+              {
+                "kind": "modify_variable",
+                "variable": "Central Authority",
+                "operation": "Add",
+                "value": "5"
+              }
+            ]
+          },
+          "su_seize_the_railways": {
+            "name": "Seize the Railways",
+            "category": "central_authority",
+            "description": "Place the railways under military administration.",
+            "cost": 75,
+            "days": 60,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 25,
+            "visible_conditions": [],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Central Authority",
+                "operation": "Add",
+                "value": "10"
+              }
+            ],
+            "modifier": {
+              "construction_speed": 0.15
+            }
+          },
+          "su_loyal_commands": {
+            "name": "Loyal Commands",
+            "category": "central_authority",
+            "description": "Put commanders who stayed loyal in charge of the military districts.",
+            "cost": 100,
+            "days": 0,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 20,
+            "visible_conditions": [],
+            "conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Central Authority",
+                "operator": ">=",
+                "value": "30"
+              }
+            ],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "add_modifier",
+                "modifier": "Loyal Commands",
+                "stat": "combat_attack",
+                "value": "0.1",
+                "duration": 0
+              },
+              {
+                "kind": "modify_variable",
+                "variable": "Central Authority",
+                "operation": "Add",
+                "value": "10"
+              }
+            ]
+          },
+          "su_recall_the_garrisons": {
+            "name": "Recall the Garrisons",
+            "category": "central_authority",
+            "description": "Bring home the garrisons stranded in the former client states.",
+            "cost": 50,
+            "days": 0,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 15,
+            "visible_conditions": [],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "grant_resources",
+                "resource": "manpower",
+                "quantity": 5000
+              },
+              {
+                "kind": "modify_variable",
+                "variable": "Central Authority",
+                "operation": "Add",
+                "value": "5"
+              }
+            ]
+          },
+          "su_martial_administration": {
+            "name": "Martial Administration",
+            "category": "central_authority",
+            "description": "Govern the restless regions through military councils.",
+            "cost": 75,
+            "days": 0,
+            "cooldown_days": 120,
+            "fire_once": false,
+            "priority": 5,
+            "visible_conditions": [],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Central Authority",
+                "operation": "Add",
+                "value": "8"
+              }
+            ]
+          },
+          "su_claim_west": {
+            "name": "Restoration Claim: West",
+            "category": "restoration",
+            "description": "Prepare the case for bringing the breakaway republics back into the Union.",
+            "cost": 50,
+            "days": 0,
+            "cooldown_days": 365,
+            "fire_once": false,
+            "priority": 20,
+            "visible_conditions": [],
+            "conditions": [
+              {
+                "kind": "focus_completed",
+                "focus": "su_reclaim_west"
+              },
+              {
+                "kind": "scenario_variable",
+                "variable": "Central Authority",
+                "operator": ">=",
+                "value": "40"
+              }
+            ],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "draft_diplomacy",
+                "request": "JUSTIFY_WARGOAL",
+                "country": "Ukraine",
+                "message": ""
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "JUSTIFY_WARGOAL",
+                "country": "Belarus",
+                "message": ""
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "JUSTIFY_WARGOAL",
+                "country": "Moldova",
+                "message": ""
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "JUSTIFY_WARGOAL",
+                "country": "Lithuania",
+                "message": ""
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "JUSTIFY_WARGOAL",
+                "country": "Latvia",
+                "message": ""
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "JUSTIFY_WARGOAL",
+                "country": "Estonia",
+                "message": ""
+              },
+              {
+                "kind": "add_modifier",
+                "modifier": "Restoration",
+                "stat": "combat_attack",
+                "value": "0.1",
+                "duration": 180
+              }
+            ]
+          },
+          "su_claim_caucasus": {
+            "name": "Restoration Claim: Caucasus",
+            "category": "restoration",
+            "description": "Prepare the case for bringing the breakaway republics back into the Union.",
+            "cost": 50,
+            "days": 0,
+            "cooldown_days": 365,
+            "fire_once": false,
+            "priority": 20,
+            "visible_conditions": [],
+            "conditions": [
+              {
+                "kind": "focus_completed",
+                "focus": "su_reclaim_caucasus"
+              },
+              {
+                "kind": "scenario_variable",
+                "variable": "Central Authority",
+                "operator": ">=",
+                "value": "40"
+              }
+            ],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "draft_diplomacy",
+                "request": "JUSTIFY_WARGOAL",
+                "country": "Georgia",
+                "message": ""
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "JUSTIFY_WARGOAL",
+                "country": "Armenia",
+                "message": ""
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "JUSTIFY_WARGOAL",
+                "country": "Azerbaijan",
+                "message": ""
+              },
+              {
+                "kind": "add_modifier",
+                "modifier": "Restoration",
+                "stat": "combat_attack",
+                "value": "0.1",
+                "duration": 180
+              }
+            ]
+          },
+          "su_claim_central_asia": {
+            "name": "Restoration Claim: Central Asia",
+            "category": "restoration",
+            "description": "Prepare the case for bringing the breakaway republics back into the Union.",
+            "cost": 50,
+            "days": 0,
+            "cooldown_days": 365,
+            "fire_once": false,
+            "priority": 20,
+            "visible_conditions": [],
+            "conditions": [
+              {
+                "kind": "focus_completed",
+                "focus": "su_reclaim_central_asia"
+              },
+              {
+                "kind": "scenario_variable",
+                "variable": "Central Authority",
+                "operator": ">=",
+                "value": "40"
+              }
+            ],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "draft_diplomacy",
+                "request": "JUSTIFY_WARGOAL",
+                "country": "Kazakhstan",
+                "message": ""
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "JUSTIFY_WARGOAL",
+                "country": "Uzbekistan",
+                "message": ""
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "JUSTIFY_WARGOAL",
+                "country": "Turkmenistan",
+                "message": ""
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "JUSTIFY_WARGOAL",
+                "country": "Kyrgyzstan",
+                "message": ""
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "JUSTIFY_WARGOAL",
+                "country": "Tajikistan",
+                "message": ""
+              },
+              {
+                "kind": "add_modifier",
+                "modifier": "Restoration",
+                "stat": "combat_attack",
+                "value": "0.1",
+                "duration": 180
+              }
+            ]
+          }
+        }
+      },
+      "focus_tree": {
+        "su_union_in_crisis": {
+          "name": "The Union in Crisis",
+          "description": "The Union is coming apart. Decide how to hold it together.",
+          "days": 30,
+          "position": [3, 0],
+          "priority": 100,
+          "prerequisites": [],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Union Cohesion",
+              "operation": "Add",
+              "value": "5"
+            }
+          ]
+        },
+        "su_republic_treaty": {
+          "name": "Republic Treaty",
+          "description": "Offer the republics a new treaty of union.",
+          "days": 45,
+          "position": [0, 1],
+          "priority": 40,
+          "prerequisites": ["su_union_in_crisis"],
+          "exclusive": ["su_state_of_emergency"],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Union Cohesion",
+              "operation": "Add",
+              "value": "5"
+            },
+            {
+              "kind": "modify_variable",
+              "variable": "Cohesion Drift",
+              "operation": "Add",
+              "value": "1"
+            }
+          ]
+        },
+        "su_market_councils": {
+          "name": "Market Councils",
+          "description": "Let regional councils run local industry.",
+          "days": 45,
+          "position": [0, 2],
+          "priority": 40,
+          "prerequisites": ["su_republic_treaty"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "add_modifier",
+              "modifier": "Market Councils",
+              "stat": "construction_speed",
+              "value": "0.1",
+              "duration": 0
+            }
+          ]
+        },
+        "su_open_press": {
+          "name": "Open Press",
+          "description": "Allow the press to report on the crisis openly.",
+          "days": 45,
+          "position": [0, 3],
+          "priority": 40,
+          "prerequisites": ["su_market_councils"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "add_modifier",
+              "modifier": "Open Press",
+              "stat": "pp_gain",
+              "value": "0.25",
+              "duration": 0
+            },
+            {
+              "kind": "modify_variable",
+              "variable": "Union Cohesion",
+              "operation": "Add",
+              "value": "5"
+            }
+          ]
+        },
+        "su_state_of_emergency": {
+          "name": "State of Emergency",
+          "description": "Declare a state of emergency across the Union.",
+          "days": 45,
+          "position": [2, 1],
+          "priority": 50,
+          "prerequisites": ["su_union_in_crisis"],
+          "exclusive": ["su_republic_treaty"],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "add_modifier",
+              "modifier": "State of Emergency",
+              "stat": "training_speed",
+              "value": "0.1",
+              "duration": 0
+            }
+          ]
+        },
+        "su_purge_republic_parties": {
+          "name": "Purge the Republic Parties",
+          "description": "Remove republic leaders who defy Moscow.",
+          "days": 45,
+          "position": [2, 2],
+          "priority": 50,
+          "prerequisites": ["su_state_of_emergency"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Union Cohesion",
+              "operation": "Add",
+              "value": "10"
+            }
+          ]
+        },
+        "su_garrison_the_capitals": {
+          "name": "Garrison the Capitals",
+          "description": "Station loyal troops in every republic capital.",
+          "days": 45,
+          "position": [2, 3],
+          "priority": 50,
+          "prerequisites": ["su_purge_republic_parties"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Cohesion Drift",
+              "operation": "Add",
+              "value": "1"
+            },
+            {
+              "kind": "add_modifier",
+              "modifier": "Garrisoned Capitals",
+              "stat": "combat_attack",
+              "value": "0.05",
+              "duration": 0
+            }
+          ]
+        },
+        "su_pay_the_arrears": {
+          "name": "Pay the Arrears",
+          "description": "Pay the army what it is owed.",
+          "days": 45,
+          "position": [4, 1],
+          "priority": 60,
+          "prerequisites": ["su_union_in_crisis"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Union Cohesion",
+              "operation": "Add",
+              "value": "5"
+            }
+          ]
+        },
+        "su_loyal_officer_corps": {
+          "name": "Loyal Officer Corps",
+          "description": "Promote officers who will stand by Moscow.",
+          "days": 45,
+          "position": [4, 2],
+          "priority": 60,
+          "prerequisites": ["su_pay_the_arrears"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Central Authority",
+              "operation": "Add",
+              "value": "10"
+            }
+          ]
+        },
+        "su_consolidate_districts": {
+          "name": "Consolidate the Military Districts",
+          "description": "Merge the military districts under commands Moscow can trust.",
+          "days": 45,
+          "position": [4, 3],
+          "priority": 60,
+          "prerequisites": ["su_loyal_officer_corps"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Central Authority",
+              "operation": "Add",
+              "value": "10"
+            },
+            {
+              "kind": "grant_resources",
+              "resource": "manpower",
+              "quantity": 10000
+            }
+          ]
+        },
+        "su_moscow_stands": {
+          "name": "Moscow Stands",
+          "description": "The Union has fallen, but Moscow still commands.",
+          "days": 30,
+          "position": [3, 5],
+          "priority": 90,
+          "prerequisites": ["su_union_in_crisis"],
+          "exclusive": [],
+          "conditions": [
+            {
+              "kind": "scenario_variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "2"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Central Authority",
+              "operation": "Add",
+              "value": "10"
+            }
+          ]
+        },
+        "su_sovereign_republics": {
+          "name": "Union of Sovereign Republics",
+          "description": "Rebuild the Union as a voluntary association.",
+          "days": 45,
+          "position": [2, 6],
+          "priority": 40,
+          "prerequisites": ["su_moscow_stands"],
+          "exclusive": ["su_restoration_by_force"],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Authority Drift",
+              "operation": "Add",
+              "value": "1"
+            },
+            {
+              "kind": "add_modifier",
+              "modifier": "Sovereign Republics",
+              "stat": "pp_gain",
+              "value": "0.25",
+              "duration": 0
+            }
+          ]
+        },
+        "su_restoration_by_force": {
+          "name": "Restoration by Force",
+          "description": "Take back what was lost with the army.",
+          "days": 45,
+          "position": [4, 6],
+          "priority": 50,
+          "prerequisites": ["su_moscow_stands"],
+          "exclusive": ["su_sovereign_republics"],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Central Authority",
+              "operation": "Add",
+              "value": "10"
+            },
+            {
+              "kind": "add_modifier",
+              "modifier": "Restoration by Force",
+              "stat": "combat_attack",
+              "value": "0.1",
+              "duration": 0
+            }
+          ]
+        },
+        "su_reclaim_west": {
+          "name": "Reclaim the West",
+          "description": "Prepare the claims on the region's breakaway republics.",
+          "days": 45,
+          "position": [1, 7],
+          "priority": 30,
+          "prerequisites": ["su_sovereign_republics", "su_restoration_by_force"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Central Authority",
+              "operation": "Add",
+              "value": "5"
+            }
+          ],
+          "prerequisite_mode": "any"
+        },
+        "su_reclaim_caucasus": {
+          "name": "Reclaim the Caucasus",
+          "description": "Prepare the claims on the region's breakaway republics.",
+          "days": 45,
+          "position": [3, 7],
+          "priority": 30,
+          "prerequisites": ["su_sovereign_republics", "su_restoration_by_force"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Central Authority",
+              "operation": "Add",
+              "value": "5"
+            }
+          ],
+          "prerequisite_mode": "any"
+        },
+        "su_reclaim_central_asia": {
+          "name": "Reclaim Central Asia",
+          "description": "Prepare the claims on the region's breakaway republics.",
+          "days": 45,
+          "position": [5, 7],
+          "priority": 30,
+          "prerequisites": ["su_sovereign_republics", "su_restoration_by_force"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Central Authority",
+              "operation": "Add",
+              "value": "5"
+            }
+          ],
+          "prerequisite_mode": "any"
+        }
+      },
+      "scripted_events": [
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Date",
+              "rule_parameters": {
+                "operator": ">=",
+                "date": "1990-03-01"
+              }
+            },
+            {
+              "chain": "OR",
+              "type": "Variable",
+              "variable": "Union Cohesion",
+              "operator": "<=",
+              "value": "30"
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "1"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Set Variable",
+              "target": "French Crisis",
+              "unit_type": "Set",
+              "message": "1"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        },
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Date",
+              "rule_parameters": {
+                "operator": ">=",
+                "date": "1990-06-01"
+              }
+            },
+            {
+              "chain": "OR",
+              "type": "Variable",
+              "variable": "Union Cohesion",
+              "operator": "<=",
+              "value": "30"
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "1"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Set Variable",
+              "target": "Polish Crisis",
+              "unit_type": "Set",
+              "message": "1"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        },
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Date",
+              "rule_parameters": {
+                "operator": ">=",
+                "date": "1990-09-01"
+              }
+            },
+            {
+              "chain": "OR",
+              "type": "Variable",
+              "variable": "Union Cohesion",
+              "operator": "<=",
+              "value": "30"
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "1"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Set Variable",
+              "target": "Italian Crisis",
+              "unit_type": "Set",
+              "message": "1"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        },
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Date",
+              "rule_parameters": {
+                "operator": ">=",
+                "date": "1991-01-01"
+              }
+            },
+            {
+              "chain": "OR",
+              "type": "Variable",
+              "variable": "Union Cohesion",
+              "operator": "<=",
+              "value": "30"
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "1"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Set Variable",
+              "target": "Rail Crisis",
+              "unit_type": "Set",
+              "message": "1"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        },
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Date",
+              "rule_parameters": {
+                "operator": ">=",
+                "date": "1991-04-01"
+              }
+            },
+            {
+              "chain": "OR",
+              "type": "Variable",
+              "variable": "Union Cohesion",
+              "operator": "<=",
+              "value": "30"
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "1"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Set Variable",
+              "target": "Persian Crisis",
+              "unit_type": "Set",
+              "message": "1"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        },
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Date",
+              "rule_parameters": {
+                "operator": ">=",
+                "date": "1991-07-01"
+              }
+            },
+            {
+              "chain": "OR",
+              "type": "Variable",
+              "variable": "Union Cohesion",
+              "operator": "<=",
+              "value": "30"
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "1"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Set Variable",
+              "target": "Garrison Crisis",
+              "unit_type": "Set",
+              "message": "1"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        },
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Date",
+              "rule_parameters": {
+                "operator": ">=",
+                "date": "1991-01-01"
+              }
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "1"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Set Variable",
+              "target": "Cohesion Drift",
+              "unit_type": "Subtract",
+              "message": "1"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        },
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Date",
+              "rule_parameters": {
+                "operator": ">=",
+                "date": "1991-07-01"
+              }
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "1"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Set Variable",
+              "target": "Cohesion Drift",
+              "unit_type": "Subtract",
+              "message": "1"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        },
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Union Cohesion",
+              "operator": "<=",
+              "value": "0"
+            },
+            {
+              "chain": "OR",
+              "type": "Date",
+              "rule_parameters": {
+                "operator": ">=",
+                "date": "1991-12-01"
+              }
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "1"
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Union Cohesion",
+              "operator": ">=",
+              "value": "40"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Release Puppet",
+              "target": "France,Germany,Italy,Belgium,Netherlands,Luxembourg,Denmark,Austria,Greece",
+              "ai_generate": false
+            },
+            {
+              "type": "Revoke Guarantee",
+              "target": "Korea",
+              "ai_generate": false
+            },
+            {
+              "type": "Set Variable",
+              "target": "Soviet Phase",
+              "unit_type": "Set",
+              "message": "2"
+            },
+            {
+              "type": "Set Variable",
+              "target": "Central Authority",
+              "unit_type": "Add",
+              "message": "40"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        },
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Union Cohesion",
+              "operator": "<=",
+              "value": "0"
+            },
+            {
+              "chain": "OR",
+              "type": "Date",
+              "rule_parameters": {
+                "operator": ">=",
+                "date": "1991-12-01"
+              }
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "1"
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Union Cohesion",
+              "operator": ">=",
+              "value": "20"
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Union Cohesion",
+              "operator": "<=",
+              "value": "39"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Release Puppet",
+              "target": "France,Germany,Italy,Belgium,Netherlands,Luxembourg,Denmark,Austria,Greece,Poland,Czechoslovakia,Hungary,Romania,Bulgaria,Albania,Yugoslavia",
+              "ai_generate": false
+            },
+            {
+              "type": "Revoke Guarantee",
+              "target": "Korea",
+              "ai_generate": false
+            },
+            {
+              "type": "Set Variable",
+              "target": "Soviet Phase",
+              "unit_type": "Set",
+              "message": "2"
+            },
+            {
+              "type": "Set Variable",
+              "target": "Central Authority",
+              "unit_type": "Add",
+              "message": "25"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        },
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Union Cohesion",
+              "operator": "<=",
+              "value": "0"
+            },
+            {
+              "chain": "OR",
+              "type": "Date",
+              "rule_parameters": {
+                "operator": ">=",
+                "date": "1991-12-01"
+              }
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "1"
+            },
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Union Cohesion",
+              "operator": "<=",
+              "value": "19"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Release Puppet",
+              "target": "France,Germany,Italy,Belgium,Netherlands,Luxembourg,Denmark,Austria,Greece,Poland,Czechoslovakia,Hungary,Romania,Bulgaria,Albania,Yugoslavia,Persia",
+              "ai_generate": false
+            },
+            {
+              "type": "Revoke Guarantee",
+              "target": "Korea",
+              "ai_generate": false
+            },
+            {
+              "type": "Set Variable",
+              "target": "Soviet Phase",
+              "unit_type": "Set",
+              "message": "2"
+            },
+            {
+              "type": "Set Variable",
+              "target": "Central Authority",
+              "unit_type": "Add",
+              "message": "10"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        },
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Union Cohesion",
+              "operator": "<=",
+              "value": "30"
+            },
+            {
+              "chain": "OR",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "2"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Set Variable",
+              "target": "Korea Window",
+              "unit_type": "Set",
+              "message": "1"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        }
+      ]
     },
     "Czechoslovakia": {
       "name": "Czechoslovak Socialist Republic",
@@ -4184,7 +5841,773 @@
       "diplo_responses": {},
       "armies": [],
       "quality_position": 5,
-      "military_attaches": []
+      "military_attaches": [],
+      "decisions": {
+        "categories": {
+          "op_korea": {
+            "name": "Operation Korea",
+            "priority": 90,
+            "description": "Hasty 30+\nPrepared 60+\nPerfect 90+",
+            "conditions": [
+              {
+                "kind": "focus_completed",
+                "focus": "jp_lessons"
+              }
+            ],
+            "meter": {
+              "variable": "Korea Plan",
+              "max": 100
+            }
+          },
+          "op_manchuria": {
+            "name": "Operation Manchuria",
+            "priority": 85,
+            "description": "Hasty 30+\nPrepared 60+\nPerfect 90+",
+            "conditions": [
+              {
+                "kind": "focus_completed",
+                "focus": "jp_manchurian_ambitions"
+              }
+            ],
+            "meter": {
+              "variable": "Manchuria Plan",
+              "max": 100
+            }
+          }
+        },
+        "decisions": {
+          "jp_survey_korean_coast": {
+            "name": "Survey the Korean Coast",
+            "category": "op_korea",
+            "description": "Chart the beaches and harbors of the Korean coast.",
+            "cost": 50,
+            "days": 30,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 20,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Launched",
+                "operator": "==",
+                "value": "0"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Korea Plan",
+                "operation": "Add",
+                "value": "15"
+              }
+            ]
+          },
+          "jp_landing_fleet": {
+            "name": "Landing Fleet",
+            "category": "op_korea",
+            "description": "Build and hide the landing craft the crossing needs.",
+            "cost": 75,
+            "days": 60,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 20,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Launched",
+                "operator": "==",
+                "value": "0"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Korea Plan",
+                "operation": "Add",
+                "value": "20"
+              }
+            ]
+          },
+          "jp_kyushu_staging": {
+            "name": "Kyushu Staging Grounds",
+            "category": "op_korea",
+            "description": "Prepare camps and depots in Kyushu for the invasion force.",
+            "cost": 75,
+            "days": 60,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 20,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Launched",
+                "operator": "==",
+                "value": "0"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Korea Plan",
+                "operation": "Add",
+                "value": "15"
+              }
+            ]
+          },
+          "jp_agents_in_seoul": {
+            "name": "Agents in Seoul",
+            "category": "op_korea",
+            "description": "Place agents in the Korean government and army.",
+            "cost": 50,
+            "days": 45,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 20,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Launched",
+                "operator": "==",
+                "value": "0"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Korea Plan",
+                "operation": "Add",
+                "value": "10"
+              }
+            ]
+          },
+          "jp_rehearse_landing": {
+            "name": "Rehearse the Landing",
+            "category": "op_korea",
+            "description": "Practice the crossing in home waters.",
+            "cost": 50,
+            "days": 30,
+            "cooldown_days": 60,
+            "fire_once": false,
+            "priority": 10,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Launched",
+                "operator": "==",
+                "value": "0"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Korea Plan",
+                "operation": "Add",
+                "value": "5"
+              }
+            ]
+          },
+          "jp_korea_hasty": {
+            "name": "Hasty Invasion of Korea",
+            "category": "op_korea",
+            "description": "Launch the invasion of Korea.",
+            "cost": 25,
+            "days": 60,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 40,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Plan",
+                "operator": ">=",
+                "value": "30"
+              },
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Plan",
+                "operator": "<",
+                "value": "60"
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Launched",
+                "operator": "==",
+                "value": "0"
+              },
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Window",
+                "operator": "==",
+                "value": "1"
+              }
+            ],
+            "start_effects": [
+              {
+                "kind": "set_variable",
+                "variable": "Korea Launched",
+                "value": "1"
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "WAR_DECLARATION",
+                "country": "Korea",
+                "message": ""
+              }
+            ],
+            "effects": [],
+            "modifier": {
+              "combat_attack": 0.1
+            }
+          },
+          "jp_korea_prepared": {
+            "name": "Prepared Invasion of Korea",
+            "category": "op_korea",
+            "description": "Launch the invasion of Korea.",
+            "cost": 25,
+            "days": 90,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 40,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Plan",
+                "operator": ">=",
+                "value": "60"
+              },
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Plan",
+                "operator": "<",
+                "value": "90"
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Launched",
+                "operator": "==",
+                "value": "0"
+              },
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Window",
+                "operator": "==",
+                "value": "1"
+              }
+            ],
+            "start_effects": [
+              {
+                "kind": "set_variable",
+                "variable": "Korea Launched",
+                "value": "1"
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "WAR_DECLARATION",
+                "country": "Korea",
+                "message": ""
+              }
+            ],
+            "effects": [],
+            "modifier": {
+              "combat_attack": 0.2
+            }
+          },
+          "jp_korea_perfect": {
+            "name": "Perfect Invasion of Korea",
+            "category": "op_korea",
+            "description": "Launch the invasion of Korea.",
+            "cost": 25,
+            "days": 120,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 40,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Plan",
+                "operator": ">=",
+                "value": "90"
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Launched",
+                "operator": "==",
+                "value": "0"
+              },
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Window",
+                "operator": "==",
+                "value": "1"
+              }
+            ],
+            "start_effects": [
+              {
+                "kind": "set_variable",
+                "variable": "Korea Launched",
+                "value": "1"
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "WAR_DECLARATION",
+                "country": "Korea",
+                "message": ""
+              }
+            ],
+            "effects": [],
+            "modifier": {
+              "combat_attack": 0.3
+            }
+          },
+          "jp_survey_manchurian_rail": {
+            "name": "Survey the Manchurian Railways",
+            "category": "op_manchuria",
+            "description": "Map the rail lines from Korea into Manchuria.",
+            "cost": 50,
+            "days": 30,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 20,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Manchuria Launched",
+                "operator": "==",
+                "value": "0"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Manchuria Plan",
+                "operation": "Add",
+                "value": "15"
+              }
+            ]
+          },
+          "jp_forward_depots": {
+            "name": "Forward Depots",
+            "category": "op_manchuria",
+            "description": "Plan depots along the Korean border for the advance north.",
+            "cost": 75,
+            "days": 60,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 20,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Manchuria Launched",
+                "operator": "==",
+                "value": "0"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Manchuria Plan",
+                "operation": "Add",
+                "value": "20"
+              }
+            ]
+          },
+          "jp_agents_in_mukden": {
+            "name": "Agents in Shenyang",
+            "category": "op_manchuria",
+            "description": "Rebuild the old intelligence networks in Manchuria.",
+            "cost": 50,
+            "days": 45,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 20,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Manchuria Launched",
+                "operator": "==",
+                "value": "0"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Manchuria Plan",
+                "operation": "Add",
+                "value": "10"
+              }
+            ]
+          },
+          "jp_rehearse_crossing": {
+            "name": "Rehearse the River Crossing",
+            "category": "op_manchuria",
+            "description": "Practice crossing the Yalu under fire.",
+            "cost": 50,
+            "days": 30,
+            "cooldown_days": 60,
+            "fire_once": false,
+            "priority": 10,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Manchuria Launched",
+                "operator": "==",
+                "value": "0"
+              }
+            ],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Manchuria Plan",
+                "operation": "Add",
+                "value": "5"
+              }
+            ]
+          },
+          "jp_manchuria_hasty": {
+            "name": "Hasty Invasion of Manchuria",
+            "category": "op_manchuria",
+            "description": "Launch the invasion of Manchuria.",
+            "cost": 25,
+            "days": 60,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 40,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Manchuria Plan",
+                "operator": ">=",
+                "value": "30"
+              },
+              {
+                "kind": "scenario_variable",
+                "variable": "Manchuria Plan",
+                "operator": "<",
+                "value": "60"
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Manchuria Launched",
+                "operator": "==",
+                "value": "0"
+              },
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Launched",
+                "operator": "==",
+                "value": "1"
+              }
+            ],
+            "start_effects": [
+              {
+                "kind": "set_variable",
+                "variable": "Manchuria Launched",
+                "value": "1"
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "WAR_DECLARATION",
+                "country": "Communist China",
+                "message": ""
+              }
+            ],
+            "effects": [],
+            "modifier": {
+              "combat_attack": 0.1
+            }
+          },
+          "jp_manchuria_prepared": {
+            "name": "Prepared Invasion of Manchuria",
+            "category": "op_manchuria",
+            "description": "Launch the invasion of Manchuria.",
+            "cost": 25,
+            "days": 90,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 40,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Manchuria Plan",
+                "operator": ">=",
+                "value": "60"
+              },
+              {
+                "kind": "scenario_variable",
+                "variable": "Manchuria Plan",
+                "operator": "<",
+                "value": "90"
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Manchuria Launched",
+                "operator": "==",
+                "value": "0"
+              },
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Launched",
+                "operator": "==",
+                "value": "1"
+              }
+            ],
+            "start_effects": [
+              {
+                "kind": "set_variable",
+                "variable": "Manchuria Launched",
+                "value": "1"
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "WAR_DECLARATION",
+                "country": "Communist China",
+                "message": ""
+              }
+            ],
+            "effects": [],
+            "modifier": {
+              "combat_attack": 0.2
+            }
+          },
+          "jp_manchuria_perfect": {
+            "name": "Perfect Invasion of Manchuria",
+            "category": "op_manchuria",
+            "description": "Launch the invasion of Manchuria.",
+            "cost": 25,
+            "days": 120,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 40,
+            "visible_conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Manchuria Plan",
+                "operator": ">=",
+                "value": "90"
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Manchuria Launched",
+                "operator": "==",
+                "value": "0"
+              },
+              {
+                "kind": "scenario_variable",
+                "variable": "Korea Launched",
+                "operator": "==",
+                "value": "1"
+              }
+            ],
+            "start_effects": [
+              {
+                "kind": "set_variable",
+                "variable": "Manchuria Launched",
+                "value": "1"
+              },
+              {
+                "kind": "draft_diplomacy",
+                "request": "WAR_DECLARATION",
+                "country": "Communist China",
+                "message": ""
+              }
+            ],
+            "effects": [],
+            "modifier": {
+              "combat_attack": 0.3
+            }
+          }
+        }
+      },
+      "focus_tree": {
+        "jp_lessons": {
+          "name": "Lessons of the Soviet Collapse",
+          "description": "Study the Soviet collapse and the opening it creates on the continent.",
+          "days": 30,
+          "position": [3, 0],
+          "priority": 100,
+          "prerequisites": [],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Korea Plan",
+              "operation": "Add",
+              "value": "5"
+            }
+          ]
+        },
+        "jp_expeditionary_army": {
+          "name": "Continental Expeditionary Army",
+          "description": "Raise an army for a war on the continent.",
+          "days": 45,
+          "position": [0, 1],
+          "priority": 50,
+          "prerequisites": ["jp_lessons"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "add_modifier",
+              "modifier": "Expeditionary Army",
+              "stat": "training_speed",
+              "value": "0.1",
+              "duration": 0
+            }
+          ]
+        },
+        "jp_night_landing": {
+          "name": "Night Landing Doctrine",
+          "description": "Train the army to land at night.",
+          "days": 45,
+          "position": [0, 2],
+          "priority": 50,
+          "prerequisites": ["jp_expeditionary_army"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Korea Plan",
+              "operation": "Add",
+              "value": "10"
+            },
+            {
+              "kind": "modify_variable",
+              "variable": "Manchuria Plan",
+              "operation": "Add",
+              "value": "10"
+            }
+          ]
+        },
+        "jp_strait_logistics": {
+          "name": "Strait Logistics",
+          "description": "Organize shipping across the Tsushima Strait.",
+          "days": 45,
+          "position": [0, 3],
+          "priority": 50,
+          "prerequisites": ["jp_night_landing"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "add_modifier",
+              "modifier": "Strait Logistics",
+              "stat": "combat_attack",
+              "value": "0.05",
+              "duration": 0
+            }
+          ]
+        },
+        "jp_strait_supremacy": {
+          "name": "Strait Supremacy",
+          "description": "Take control of the waters between Japan and Korea.",
+          "days": 45,
+          "position": [2, 1],
+          "priority": 60,
+          "prerequisites": ["jp_lessons"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Korea Plan",
+              "operation": "Add",
+              "value": "10"
+            }
+          ]
+        },
+        "jp_amphibious_fleet": {
+          "name": "Amphibious Fleet",
+          "description": "Build a fleet able to carry an army across the strait.",
+          "days": 45,
+          "position": [2, 2],
+          "priority": 60,
+          "prerequisites": ["jp_strait_supremacy"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Korea Plan",
+              "operation": "Add",
+              "value": "10"
+            },
+            {
+              "kind": "modify_variable",
+              "variable": "Manchuria Plan",
+              "operation": "Add",
+              "value": "10"
+            }
+          ]
+        },
+        "jp_return_to_korea": {
+          "name": "Return to Korea",
+          "description": "Make the return to Korea the nation's goal.",
+          "days": 45,
+          "position": [4, 1],
+          "priority": 70,
+          "prerequisites": ["jp_lessons"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Korea Plan",
+              "operation": "Add",
+              "value": "10"
+            }
+          ]
+        },
+        "jp_manchurian_ambitions": {
+          "name": "Manchurian Ambitions",
+          "description": "Look beyond Korea to Manchuria.",
+          "days": 45,
+          "position": [4, 2],
+          "priority": 70,
+          "prerequisites": ["jp_return_to_korea"],
+          "exclusive": [],
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "modify_variable",
+              "variable": "Manchuria Plan",
+              "operation": "Add",
+              "value": "5"
+            }
+          ]
+        }
+      }
     },
     "Hawaii": {
       "name": "Hawaii",
@@ -5317,6 +7740,169 @@
       "name": "New focus",
       "days": 30,
       "position": [0, 0]
+    }
+  },
+  "default_decisions": {
+    "categories": {
+      "propaganda_efforts": {
+        "name": "Propaganda Efforts",
+        "priority": 30,
+        "conditions": []
+      },
+      "economic_policy": {
+        "name": "Economic Policy",
+        "priority": 20,
+        "conditions": []
+      },
+      "recruitment_campaigns": {
+        "name": "Recruitment Campaigns",
+        "priority": 10,
+        "conditions": []
+      },
+      "union_cohesion": {
+        "name": "Union Cohesion",
+        "priority": 100,
+        "description": "Collapse at 0 or on 1 Dec 1991\n40+: Western clients leave\n20-39: Western and Eastern clients leave\n0-19: all clients and Persia leave",
+        "conditions": [
+          {
+            "kind": "scenario_variable",
+            "variable": "Soviet Phase",
+            "operator": "==",
+            "value": "1"
+          }
+        ],
+        "meter": {
+          "variable": "Union Cohesion",
+          "max": 100,
+          "monthly": "Cohesion Drift"
+        }
+      },
+      "central_authority": {
+        "name": "Central Authority",
+        "priority": 100,
+        "conditions": [
+          {
+            "kind": "scenario_variable",
+            "variable": "Soviet Phase",
+            "operator": "==",
+            "value": "2"
+          }
+        ],
+        "meter": {
+          "variable": "Central Authority",
+          "max": 100,
+          "monthly": "Authority Drift"
+        }
+      }
+    },
+    "decisions": {
+      "war_propaganda": {
+        "name": "War Propaganda",
+        "category": "propaganda_efforts",
+        "description": "Rally the nation to boost combat readiness and unit training.",
+        "cost": 100,
+        "days": 90,
+        "cooldown_days": 180,
+        "fire_once": false,
+        "priority": 20,
+        "visible_conditions": [],
+        "conditions": [],
+        "modifier": {
+          "combat_attack": 0.1,
+          "training_speed": 0.15
+        },
+        "start_effects": [],
+        "effects": []
+      },
+      "industrial_expansion": {
+        "name": "Industrial Expansion",
+        "category": "economic_policy",
+        "description": "Temporarily shift consumer output toward state construction.",
+        "cost": 75,
+        "days": 90,
+        "cooldown_days": 180,
+        "fire_once": false,
+        "priority": 25,
+        "visible_conditions": [],
+        "conditions": [],
+        "modifier": {
+          "construction_speed": 0.15,
+          "consumer_goods": -0.05
+        },
+        "start_effects": [],
+        "effects": []
+      },
+      "military_production_drive": {
+        "name": "Military Production Drive",
+        "category": "economic_policy",
+        "description": "Extend factory shifts to increase military equipment output.",
+        "cost": 75,
+        "days": 90,
+        "cooldown_days": 180,
+        "fire_once": false,
+        "priority": 20,
+        "visible_conditions": [],
+        "conditions": [],
+        "modifier": {
+          "factory_output": 0.15
+        },
+        "start_effects": [],
+        "effects": []
+      },
+      "research_grants": {
+        "name": "Research Grants",
+        "category": "economic_policy",
+        "description": "Fund national institutes to accelerate ongoing research.",
+        "cost": 50,
+        "days": 90,
+        "cooldown_days": 180,
+        "fire_once": false,
+        "priority": 15,
+        "visible_conditions": [],
+        "conditions": [],
+        "modifier": {
+          "research_speed": 0.15
+        },
+        "start_effects": [],
+        "effects": []
+      },
+      "recruitment_drive": {
+        "name": "Recruitment Drive",
+        "category": "recruitment_campaigns",
+        "description": "Expand enlistment campaigns to increase daily manpower.",
+        "cost": 50,
+        "days": 60,
+        "cooldown_days": 120,
+        "fire_once": false,
+        "priority": 15,
+        "visible_conditions": [],
+        "conditions": [],
+        "modifier": {
+          "manpower_factor": 0.25
+        },
+        "start_effects": [],
+        "effects": []
+      },
+      "emergency_mobilization": {
+        "name": "Emergency Mobilization",
+        "category": "recruitment_campaigns",
+        "description": "Immediately call up reserve manpower into the national pool.",
+        "cost": 100,
+        "days": 0,
+        "cooldown_days": 180,
+        "fire_once": false,
+        "priority": 10,
+        "visible_conditions": [],
+        "conditions": [],
+        "start_effects": [],
+        "effects": [
+          {
+            "kind": "grant_resources",
+            "resource": "manpower",
+            "quantity": 5000
+          }
+        ]
+      }
     }
   }
 }

@@ -337,6 +337,8 @@ ACTIONS = {
     'Set Variable': Action(_set_variable, 'variable', help_text='Set Variable: Modifies a selected global variable by setting, adding, subtracting, multiplying, or dividing it by a static value.'),
     'Guarantee Independence': _request("GUARANTEE", help_text="Guarantee Independence / Request Military Access: Guarantees the selected country's independence, or asks it for military access."),
     'Request Military Access': _request("REQ_MILITARY_ACCESS"),
+    'Revoke Guarantee': _request("REVOKE_GUARANTEE", help_text="Revoke Guarantee / Release Puppet: Ends this country's guarantee of the target(s), or releases its puppet(s)."),
+    'Release Puppet': _request("RELEASE_PUPPET"),
     'Edit Name': _edit("name", 'text', help_text='Edit Name / Leader / Title: Changes cosmetic names for the event owner'),
     'Edit Leader Name': _edit("leader_name", 'text'),
     'Edit Leader Title': _edit("leader_title", 'text'),

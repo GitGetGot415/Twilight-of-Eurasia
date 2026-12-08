@@ -124,6 +124,7 @@ FIELD_LABELS = {
     "quantity": "Amount", "must_control": "Must Control",
     "operation": "Operation", "request": "Diplomatic Action", "message": "Message",
     "require_leader": "Require Faction Leader", "unit_type": "Unit Type", "source_country": "Current Unit Owner",
+    "focus": "Focus ID",
 }
 NUMBER_MINIMUMS = {"level": 1, "points": 1, "days": 1, "amount": 0, "pp_change": -10000, "duration": 0,
                    "quantity": 1}
@@ -132,6 +133,7 @@ DIPLOMATIC_ACTIONS = {
     "WHITE_PEACE": "Offer White Peace", "CREATE_FACTION": "Create Faction",
     "JOIN_FACTION_REQ": "Request to Join Faction", "FACTION_INVITE": "Invite to Faction",
     "GUARANTEE": "Guarantee Independence", "REQ_MILITARY_ACCESS": "Request Military Access",
+    "REVOKE_GUARANTEE": "Revoke Guarantee", "RELEASE_PUPPET": "Release Puppet",
 }
 
 
@@ -175,6 +177,19 @@ def _country_relationship(label, description, check, *, require_living=True):
 def _variable_matches(world, _country, variable, value, operator):
     record = script_variable(world, variable)
     return record is not None and compare_script_variable(record, operator, value)
+
+
+def _focus_completed(world, country, focus):
+    return focus in world.nation_data[country].get("focus_progress", {}).get("completed", [])
+
+
+def _focus_name(world, focus):
+    """The name of a focus ID in any country's tree or the map default."""
+    trees = [country.get("focus_tree") or {} for country in world.nation_data.values() if isinstance(country, dict)]
+    for tree in (*trees, world.default_focus_tree or {}):
+        if focus in tree:
+            return tree[focus].get("name", focus)
+    return focus
 
 
 def parse_date(value):
@@ -369,6 +384,7 @@ CONDITIONS = {
                                                     lambda world, actor, country: queries.has_military_access(country, actor, world.nation_data)),
     "guaranteeing": _country_relationship("Guaranteeing", "Guarantee {country}",
                                           lambda world, actor, country: country in guarantees.guaranteed_targets(actor, world.nation_data)),
+    "focus_completed": Rule("Focus Completed", ("focus",), "Complete {focus}", _focus_completed),
 }
 GRANT_RESOURCES = Rule("Grant Resources", ("resource", "quantity"), "Grant {quantity} {resource}", grant_resources)
 
@@ -542,4 +558,6 @@ def describe_parameters(world, rule, parameters):
         fields["require_leader"] = "Leader Only" if fields.get("require_leader", True) else "Any Member"
     if "request" in fields:
         fields["request"] = DIPLOMATIC_ACTIONS[fields["request"]]
+    if "focus" in fields:
+        fields["focus"] = _focus_name(world, fields["focus"])
     return rule.description.format(**fields)
