@@ -7139,7 +7139,7 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["United Kingdom"],
     "state": "Inverness",
     "victory_points": 1
@@ -7183,7 +7183,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Aberdeen"
+    "state": "Inverness"
   },
   "(163, 1, 0)": {
     "id": 419,
@@ -7234,10 +7234,9 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Aberdeen",
-    "victory_points": 2
+    "state": "Inverness"
   },
   "(167, 1, 0)": {
     "id": 423,
@@ -7645,7 +7644,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Aberdeen"
+    "state": "Inverness"
   },
   "(191, 1, 0)": {
     "id": 447,
@@ -7727,7 +7726,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Aberdeen"
+    "state": "Inverness"
   },
   "(192, 1, 0)": {
     "id": 448,
@@ -7965,7 +7964,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Aberdeen"
+    "state": "Inverness"
   },
   "(201, 1, 0)": {
     "id": 457,
@@ -8843,7 +8842,7 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["United Kingdom"],
     "state": "Glasgow",
     "victory_points": 2
@@ -9346,7 +9345,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Ayr"
+    "state": "Glasgow"
   },
   "(16, 2, 0)": {
     "id": 528,
@@ -9657,10 +9656,9 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Ayr",
-    "victory_points": 2
+    "state": "Glasgow"
   },
   "(33, 2, 0)": {
     "id": 545,
@@ -9999,7 +9997,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Ayr"
+    "state": "Glasgow"
   },
   "(56, 2, 0)": {
     "id": 568,
@@ -10090,7 +10088,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Ayr"
+    "state": "Glasgow"
   },
   "(59, 2, 0)": {
     "id": 571,
@@ -11118,7 +11116,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Manchester"
+    "state": "Liverpool"
   },
   "(114, 2, 0)": {
     "id": 626,
@@ -12206,8 +12204,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Manchester",
-    "victory_points": 3
+    "state": "Liverpool"
   },
   "(167, 2, 0)": {
     "id": 679,
@@ -12379,8 +12376,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Kingston upon Hull",
-    "victory_points": 2
+    "state": "Leeds"
   },
   "(172, 2, 0)": {
     "id": 684,
@@ -13032,7 +13028,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Leeds"
+    "state": "Birmingham"
   },
   "(209, 2, 0)": {
     "id": 721,
@@ -13339,7 +13335,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Kingston upon Hull"
+    "state": "Leeds"
   },
   "(223, 2, 0)": {
     "id": 735,
@@ -13707,7 +13703,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Wrexham"
+    "state": "Cardiff"
   },
   "(239, 2, 0)": {
     "id": 751,
@@ -13738,8 +13734,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Wrexham",
-    "victory_points": 1
+    "state": "Cardiff"
   },
   "(240, 2, 0)": {
     "id": 752,
@@ -13752,8 +13747,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Nottingham",
-    "victory_points": 2
+    "state": "Birmingham"
   },
   "(241, 2, 0)": {
     "id": 753,
@@ -14448,7 +14442,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Nottingham"
+    "state": "Birmingham"
   },
   "(14, 3, 0)": {
     "id": 782,
@@ -14543,7 +14537,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Norwich"
+    "state": "London"
   },
   "(21, 3, 0)": {
     "id": 789,
@@ -14613,8 +14607,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Norwich",
-    "victory_points": 1
+    "state": "London"
   },
   "(25, 3, 0)": {
     "id": 793,
@@ -15154,7 +15147,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Nottingham"
+    "state": "Birmingham"
   },
   "(55, 3, 0)": {
     "id": 823,
@@ -15679,7 +15672,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Nottingham"
+    "state": "Birmingham"
   },
   "(76, 3, 0)": {
     "id": 844,
@@ -15809,7 +15802,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Oxford"
+    "state": "Plymouth"
   },
   "(83, 3, 0)": {
     "id": 851,
@@ -16145,8 +16138,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Oxford",
-    "victory_points": 1
+    "state": "Plymouth"
   },
   "(94, 3, 0)": {
     "id": 862,
@@ -16159,7 +16151,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Norwich"
+    "state": "London"
   },
   "(95, 3, 0)": {
     "id": 863,
@@ -16782,7 +16774,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Nottingham"
+    "state": "Birmingham"
   },
   "(130, 3, 0)": {
     "id": 898,
@@ -17325,7 +17317,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Oxford"
+    "state": "Plymouth"
   },
   "(154, 3, 0)": {
     "id": 922,
@@ -17838,7 +17830,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Canterbury"
+    "state": "Portsmouth"
   },
   "(182, 3, 0)": {
     "id": 950,
@@ -18469,7 +18461,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Canterbury"
+    "state": "Portsmouth"
   },
   "(211, 3, 0)": {
     "id": 979,
@@ -18482,8 +18474,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Canterbury",
-    "victory_points": 1
+    "state": "Portsmouth"
   },
   "(212, 3, 0)": {
     "id": 980,
@@ -38130,7 +38121,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kushiro"
+    "state": "Sapporo"
   },
   "(167, 7, 0)": {
     "id": 1959,
@@ -39000,8 +38991,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kushiro",
-    "victory_points": 1
+    "state": "Sapporo"
   },
   "(209, 7, 0)": {
     "id": 2001,
@@ -39249,7 +39239,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kushiro"
+    "state": "Sapporo"
   },
   "(221, 7, 0)": {
     "id": 2013,
@@ -41214,7 +41204,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Hakodate"
+    "state": "Sapporo"
   },
   "(56, 8, 0)": {
     "id": 2104,
@@ -41245,7 +41235,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kushiro"
+    "state": "Sapporo"
   },
   "(57, 8, 0)": {
     "id": 2105,
@@ -43862,8 +43852,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Hakodate",
-    "victory_points": 1
+    "state": "Sapporo"
   },
   "(180, 8, 0)": {
     "id": 2228,
@@ -46802,8 +46791,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Aomori",
-    "victory_points": 1
+    "state": "Morioka"
   },
   "(64, 9, 0)": {
     "id": 2368,
@@ -47611,7 +47599,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Aomori"
+    "state": "Akita"
   },
   "(113, 9, 0)": {
     "id": 2417,
@@ -48848,7 +48836,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Aomori"
+    "state": "Morioka"
   },
   "(181, 9, 0)": {
     "id": 2485,
@@ -53659,8 +53647,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Sendai",
-    "victory_points": 2
+    "state": "Fukushima"
   },
   "(164, 10, 0)": {
     "id": 2724,
@@ -55345,7 +55332,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Sendai"
+    "state": "Fukushima"
   },
   "(239, 10, 0)": {
     "id": 2799,
@@ -58109,10 +58096,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kanazawa",
-    "victory_points": 1
+    "state": "Toyama"
   },
   "(101, 11, 0)": {
     "id": 2917,
@@ -59071,7 +59057,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Japanese Empire"],
     "state": "Toyama",
     "victory_points": 1
@@ -59418,7 +59404,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Yokohama"
+    "state": "Niigata"
   },
   "(168, 11, 0)": {
     "id": 2984,
@@ -59879,7 +59865,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Yokohama"
+    "state": "Toyama"
   },
   "(187, 11, 0)": {
     "id": 3003,
@@ -60952,7 +60938,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kanazawa"
+    "state": "Toyama"
   },
   "(247, 11, 0)": {
     "id": 3063,
@@ -62165,8 +62151,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kyoto",
-    "victory_points": 1
+    "state": "\u014csaka"
   },
   "(51, 12, 0)": {
     "id": 3123,
@@ -62267,7 +62252,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kyoto"
+    "state": "\u014csaka"
   },
   "(56, 12, 0)": {
     "id": 3128,
@@ -62442,10 +62427,9 @@
     "owner": "Japanese Empire",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Matsue",
-    "victory_points": 1
+    "state": "Hiroshima"
   },
   "(68, 12, 0)": {
     "id": 3140,
@@ -62578,7 +62562,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Matsue"
+    "state": "Hiroshima"
   },
   "(69, 12, 0)": {
     "id": 3141,
@@ -63096,7 +63080,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Nagoya"
+    "state": "Yokohama"
   },
   "(95, 12, 0)": {
     "id": 3167,
@@ -63260,8 +63244,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Nagoya",
-    "victory_points": 2
+    "state": "Yokohama"
   },
   "(102, 12, 0)": {
     "id": 3174,
@@ -63530,7 +63513,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kyoto"
+    "state": "\u014csaka"
   },
   "(121, 12, 0)": {
     "id": 3193,
@@ -63543,7 +63526,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kyoto"
+    "state": "\u014csaka"
   },
   "(122, 12, 0)": {
     "id": 3194,
@@ -64123,7 +64106,7 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Japanese Empire"],
     "state": "Hiroshima",
     "victory_points": 1
@@ -65422,7 +65405,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Tokushima"
+    "state": "Matsuyama"
   },
   "(212, 12, 0)": {
     "id": 3284,
@@ -65520,8 +65503,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Tokushima",
-    "victory_points": 1
+    "state": "Matsuyama"
   },
   "(218, 12, 0)": {
     "id": 3290,
@@ -67475,8 +67457,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kumamoto",
-    "victory_points": 1
+    "state": "Fukuoka"
   },
   "(54, 13, 0)": {
     "id": 3382,
@@ -68760,7 +68741,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kumamoto"
+    "state": "Fukuoka"
   },
   "(119, 13, 0)": {
     "id": 3447,
@@ -69731,7 +69712,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Japanese Empire"],
-    "state": "Kumamoto"
+    "state": "Fukuoka"
   },
   "(161, 13, 0)": {
     "id": 3489,
