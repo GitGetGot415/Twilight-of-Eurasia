@@ -22474,7 +22474,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3557, 438],
-    "neighbors": [1216, 1090, 1326, 1274, 1118],
+    "neighbors": [1216, 1090, 1326, 1118, 1274],
     "owner": "Ukraine",
     "units": [],
     "orders": [],
@@ -23128,7 +23128,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3525, 445],
-    "neighbors": [1283, 1157, 1196, 1356, 1274, 1118],
+    "neighbors": [1283, 1157, 1196, 1118, 1356, 1274],
     "owner": "Ukraine",
     "units": [],
     "orders": [],
@@ -24436,8 +24436,8 @@
     "id": 1274,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3538, 452],
-    "neighbors": [1449, 1356, 1326, 1204, 1397, 1173, 1118],
+    "center": [3539, 452],
+    "neighbors": [1118, 1173, 1204, 1326, 1356, 1397],
     "owner": "Ukraine",
     "units": [
       {
@@ -24593,7 +24593,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3505, 452],
-    "neighbors": [1156, 1349, 1416, 1196, 1356, 1234, 1204, 1407],
+    "neighbors": [1156, 1349, 1196, 1234, 1204, 1407, 1356, 1416],
     "owner": "Ukraine",
     "units": [],
     "orders": [],
@@ -25474,7 +25474,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3556, 454],
-    "neighbors": [1216, 1376, 1397, 1173, 1398, 1274],
+    "neighbors": [1216, 1376, 1173, 1398, 1274, 1397],
     "owner": "Ukraine",
     "units": [
       {
@@ -26222,8 +26222,8 @@
     "id": 1356,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [3522, 458],
-    "neighbors": [1283, 1416, 1449, 1204, 1274],
+    "center": [3522, 459],
+    "neighbors": [1204, 1283, 1416, 1449, 1274, 1397],
     "owner": "Ukraine",
     "units": [
       {
@@ -26923,7 +26923,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3543, 468],
-    "neighbors": [1540, 1449, 1326, 1530, 1398, 1274, 1503],
+    "neighbors": [1274, 1326, 1356, 1398, 1449, 1503, 1530, 1540],
     "owner": "Romania",
     "units": [
       {
@@ -26947,20 +26947,20 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Bac\u0103u"
+    "state": "Ia\u015fi"
   },
   "(118, 5, 0)": {
     "id": 1398,
     "terrain": "hills",
     "is_coastal": false,
     "center": [3558, 465],
-    "neighbors": [1376, 1397, 1326, 1503],
+    "neighbors": [1376, 1326, 1503, 1397],
     "owner": "Romania",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Bac\u0103u"
+    "state": "Ia\u015fi"
   },
   "(119, 5, 0)": {
     "id": 1399,
@@ -27142,7 +27142,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3500, 465],
-    "neighbors": [1283, 1349, 1416, 1462, 1502],
+    "neighbors": [1283, 1349, 1462, 1502, 1416],
     "owner": "Romania",
     "units": [],
     "orders": [],
@@ -27260,8 +27260,8 @@
     "id": 1416,
     "terrain": "hills",
     "is_coastal": false,
-    "center": [3514, 467],
-    "neighbors": [1283, 1449, 1356, 1517, 1502, 1407],
+    "center": [3515, 467],
+    "neighbors": [1283, 1356, 1407, 1449, 1502, 1517],
     "owner": "Romania",
     "units": [],
     "orders": [],
@@ -27876,7 +27876,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3525, 477],
-    "neighbors": [1665, 1416, 1356, 1517, 1530, 1594, 1397, 1274],
+    "neighbors": [1517, 1530, 1594, 1665, 1356, 1416, 1397],
     "owner": "Romania",
     "units": [],
     "orders": [],
@@ -29150,7 +29150,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3499, 476],
-    "neighbors": [1416, 1517, 1584, 1462, 1594, 1407],
+    "neighbors": [1517, 1584, 1462, 1594, 1407, 1416],
     "owner": "Romania",
     "units": [
       {
@@ -29181,13 +29181,13 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3562, 478],
-    "neighbors": [1376, 1504, 1540, 1613, 1397, 1398, 1614],
+    "neighbors": [1376, 1398, 1504, 1613, 1614, 1540, 1397],
     "owner": "Romania",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Bac\u0103u"
+    "state": "Ia\u015fi"
   },
   "(224, 5, 0)": {
     "id": 1504,
@@ -29469,7 +29469,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [3512, 478],
-    "neighbors": [1416, 1449, 1594, 1502],
+    "neighbors": [1594, 1502, 1449, 1416],
     "owner": "Romania",
     "units": [],
     "orders": [],
@@ -29677,7 +29677,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [3535, 485],
-    "neighbors": [1665, 1540, 1449, 1711, 1397],
+    "neighbors": [1540, 1665, 1711, 1449, 1397],
     "owner": "Romania",
     "units": [],
     "orders": [],
@@ -29984,7 +29984,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [3550, 489],
-    "neighbors": [1613, 1711, 1397, 1721, 1530, 1503],
+    "neighbors": [1503, 1613, 1711, 1721, 1530, 1397],
     "owner": "Romania",
     "units": [
       {
@@ -31047,7 +31047,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [3509, 490],
-    "neighbors": [1665, 1449, 1517, 1584, 1655, 1502],
+    "neighbors": [1665, 1517, 1584, 1655, 1502, 1449],
     "owner": "Romania",
     "units": [],
     "orders": [],
@@ -31194,7 +31194,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Ia\u015fi"
+    "state": "Bac\u0103u"
   },
   "(67, 6, 0)": {
     "id": 1603,
@@ -31404,7 +31404,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3567, 490],
-    "neighbors": [1732, 1540, 1614, 1721, 1503],
+    "neighbors": [1732, 1614, 1721, 1503, 1540],
     "owner": "Romania",
     "units": [],
     "orders": [],
@@ -31417,7 +31417,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3577, 492],
-    "neighbors": [1504, 1602, 1732, 1613, 1503, 1733],
+    "neighbors": [1504, 1602, 1732, 1613, 1733, 1503],
     "owner": "Romania",
     "units": [],
     "orders": [],
@@ -32335,7 +32335,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3525, 500],
-    "neighbors": [1793, 1449, 1711, 1807, 1808, 1594, 1655, 1530],
+    "neighbors": [1793, 1711, 1807, 1808, 1594, 1655, 1530, 1449],
     "owner": "Romania",
     "units": [
       {
@@ -33259,7 +33259,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3547, 503],
-    "neighbors": [1665, 1540, 1835, 1808, 1721, 1530],
+    "neighbors": [1665, 1835, 1808, 1721, 1540, 1530],
     "owner": "Romania",
     "units": [
       {
@@ -33446,7 +33446,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3561, 503],
-    "neighbors": [1794, 1732, 1540, 1835, 1613, 1711],
+    "neighbors": [1794, 1732, 1835, 1613, 1711, 1540],
     "owner": "Romania",
     "units": [],
     "orders": [],
@@ -33681,7 +33681,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Ia\u015fi"
+    "state": "Bac\u0103u"
   },
   "(198, 6, 0)": {
     "id": 1734,
@@ -34864,8 +34864,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Pite\u0219ti",
-    "victory_points": 1
+    "state": "Craiova"
   },
   "(2, 7, 0)": {
     "id": 1794,
@@ -34878,8 +34877,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Ploie\u0219ti",
-    "victory_points": 0
+    "state": "Buz\u0103u",
+    "victory_points": 1
   },
   "(3, 7, 0)": {
     "id": 1795,
@@ -35157,7 +35156,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Pite\u0219ti"
+    "state": "Craiova"
   },
   "(16, 7, 0)": {
     "id": 1808,
@@ -35170,7 +35169,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Ploie\u0219ti"
+    "state": "Bucharest"
   },
   "(17, 7, 0)": {
     "id": 1809,
@@ -35722,7 +35721,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Ploie\u0219ti"
+    "state": "Buz\u0103u"
   },
   "(38, 7, 0)": {
     "id": 1830,
@@ -35820,8 +35819,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Ploie\u0219ti",
-    "victory_points": 1
+    "state": "Bucharest"
   },
   "(44, 7, 0)": {
     "id": 1836,
@@ -36321,7 +36319,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Ploie\u0219ti"
+    "state": "Bucharest"
   },
   "(71, 7, 0)": {
     "id": 1863,
@@ -37102,7 +37100,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Bucharest"
+    "state": "Buz\u0103u"
   },
   "(113, 7, 0)": {
     "id": 1905,
@@ -37523,7 +37521,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
-    "state": "Bucharest"
+    "state": "Buz\u0103u"
   },
   "(134, 7, 0)": {
     "id": 1926,
