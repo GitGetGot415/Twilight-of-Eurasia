@@ -37,7 +37,6 @@ class StateAccess:
     visible_provinces = None
     ai_world = None
     _presentation_cache_revision = None
-    _bilateral_response_indicator_cache = None
 
     def __copy__(self):
         result = object.__new__(type(self))

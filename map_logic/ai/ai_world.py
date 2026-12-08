@@ -7,9 +7,7 @@ from the result. Its cached answers are identical to the `queries` functions
 they stand in for. The UI keeps calling queries.* directly.
 
 Validity: one AI phase (day_processor._prepare_day builds and clears it), or
-one call from elsewhere (for_screen). Relation modifiers are the one thing an
-AI pass changes underneath it, so call invalidate_relations() after writing
-any.
+one call from elsewhere (for_screen).
 """
 
 import collections
@@ -45,9 +43,8 @@ class AIWorld:
         #: frozenset({a, b}) -> set of province ids forming their shared front.
         #: Both sides of the border.
         self.border_tiles = collections.defaultdict(set)
-        #: (holder, corer) -> how many of holder's provinces are corer's cores.
-        #: Unfiltered: get_relation_score's dispute penalty counts every owner,
-        #: while core_claim_targets drops the unplayable ones.
+        #: (holder, corer) -> how many of holder's provinces are corer's cores,
+        #: for get_relation_score's dispute penalty.
         self.disputes = collections.Counter()
         #: nation -> province ids that touch water / touch another living nation
         self.coast_tiles = collections.defaultdict(set)
@@ -58,7 +55,6 @@ class AIWorld:
         self._alliance = {}
         self._econ_power = {}
         self._relation = {}
-        self._core_claim_targets = {}
         self._visible = {}
         self._sight = None
         self._sweep()
@@ -190,20 +186,6 @@ class AIWorld:
             contested = self.disputes[(nation_b, nation_a)] + self.disputes[(nation_a, nation_b)]
             cached = queries.get_relation_score(nation_a, nation_b, self.nation_data, disputes=contested)
             self._relation[key] = cached
-        return cached
-
-    def invalidate_relations(self):
-        """Drops memoised relation scores after a pass writes temp_modifiers."""
-        self._relation.clear()
-
-    def core_claim_targets(self, nation):
-        """Playable countries holding some of nation's cores."""
-        cached = self._core_claim_targets.get(nation)
-        if cached is None:
-            cached = {holder for (holder, corer), count in self.disputes.items()
-                      if corer == nation and count > 0
-                      and holder != nation and holder not in c.UNPLAYABLE_NATIONS}
-            self._core_claim_targets[nation] = cached
         return cached
 
 

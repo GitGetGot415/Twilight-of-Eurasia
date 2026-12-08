@@ -13,18 +13,17 @@ from ui import dialogs
 from ui.rendering import country_names
 from screens.game import map_input
 # The panel docked on the left of the map (DockedPanelScreen): the leader, the
-# roster, then the faction's buttons in two columns along the bottom.
+# roster, then the faction's buttons in a row along the bottom.
 PANEL_WIDTH = 480
 PAD = DockedPanelScreen.PAD
 LEADER_Y = DockedPanelScreen.CONTENT_TOP
 BUTTON_HEIGHT = 36
 BUTTON_GAP = 8
-BUTTON_ROWS = 2
 # The roster deliberately ends above the action buttons.  Its content can grow
 # freely; this fixed viewport, rather than a growing sequence of row positions,
 # is what keeps a large faction usable at every screen height.
 ROSTER_TOP_Y = LEADER_Y + 40
-ROSTER_BOTTOM = c.SCREEN_HEIGHT - PAD - BUTTON_ROWS * (BUTTON_HEIGHT + BUTTON_GAP)
+ROSTER_BOTTOM = c.SCREEN_HEIGHT - PAD - BUTTON_HEIGHT - BUTTON_GAP
 ROSTER_ROW_HEIGHT = 30
 
 class FactionScreen(DockedPanelScreen):
@@ -69,8 +68,7 @@ class FactionScreen(DockedPanelScreen):
         size = (width, BUTTON_HEIGHT)
         left = self.panel_rect.x + PAD
         right = left + width + BUTTON_GAP
-        top = c.SCREEN_HEIGHT - PAD - BUTTON_ROWS * BUTTON_HEIGHT - (BUTTON_ROWS - 1) * BUTTON_GAP
-        bottom = top + BUTTON_HEIGHT + BUTTON_GAP
+        top = c.SCREEN_HEIGHT - PAD - BUTTON_HEIGHT
 
         # 1. Faction Territories Button
         btn_territories = Button(left, top, size, "blue", "Faction Territories", self.view_territories)
@@ -81,32 +79,8 @@ class FactionScreen(DockedPanelScreen):
             btn_rename = Button(right, top, size, "blue", "Rename Faction", self.start_rename)
             self.elements.append(btn_rename)
 
-        # 3. Leave Faction Button
-        btn_leave = Button(left, bottom, size, "orange", "Leave Faction", self.leave_faction)
-
-        is_puppet = bool(nation_data.get(player_country, {}).get("master", ""))
-
-        if is_leader:
-            btn_leave.disabled = True
-            btn_leave.text = "Leaders Cannot Leave"
-        elif is_puppet:
-            btn_leave.apply_state(enabled=False, text="Puppets Cannot Leave")
-
-        self.elements.append(btn_leave)
-
-        # 4. Disband Faction Button
-        btn_disband = Button(right, bottom, size, "red", "Disband Faction", self.disband_faction)
-        btn_disband.disabled = not is_leader
-        self.elements.append(btn_disband)
-
         for button in self.elements[1:]:
             button.fit_text = True
-
-    def leave_faction(self):
-        self.diplomacy_action(self.map_screen.session.player_country, "LEAVE_FACTION")
-
-    def disband_faction(self):
-        self.diplomacy_action(self.map_screen.session.player_country, "DISBAND_FACTION")
 
     def view_territories(self):
         self.next_state, self.done = "FACTION_TERRITORIES", True

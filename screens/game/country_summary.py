@@ -77,7 +77,6 @@ class CountrySummary:
             lost = peace.surrender_progress(world, self.country_id)
             lines.append([(f"Victory points lost: {lost:.0%} of {peace.CAPITULATE_AT:.0%} to capitulate", None)])
         # The rest only show when there is something to list.
-        wargoals = nation_data.get(self.country_id, {}).get("wargoals", {})
         truces = queries.get_active_truces(self.country_id, nation_data)
         tm = getattr(world, "time_manager", None)
         truce_notes = {
@@ -86,8 +85,6 @@ class CountrySummary:
             for other, days in truces.items()
         }
         for label, countries, notes in (
-                ("War goals against: ", list(wargoals),
-                 {target: "justified" if days <= 0 else f"{days} days left" for target, days in wargoals.items()}),
                 ("Truce with: ", list(truces), truce_notes),
                 ("Guaranteeing: ", guarantees.guaranteed_targets(self.country_id, nation_data), None),
                 ("Guaranteed by: ", guarantees.guarantors_of(self.country_id, nation_data), None),

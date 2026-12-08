@@ -1,16 +1,10 @@
 """What one country can do to another, done at once.
 
-Every diplomatic action is checked by check() and carried out by perform(), for
-the player's buttons, the AI (map_logic/ai/ai_diplomacy.py), scripted events and
-focus rewards alike. Some actions need the other side's consent: an AI answers
-on the spot (ai_diplomacy.answer); a player is asked in a popup
+Countries never take diplomatic actions on their own: only scripted events,
+focuses, and decisions do, through perform(), which check() validates. Some
+actions need the other side's consent: an AI answers on the spot
+(ai_diplomacy.answer); a player is asked in a popup
 (nation_data[player]["requests"], answered through respond()).
-
-War goals: JUSTIFY_WARGOAL starts a justification that takes JUSTIFY_DAYS days
-(nation_data[country]["wargoals"][target] counts the days left down to 0, see
-tick_day). While the scenario requires a casus belli, a declaration of war needs
-a finished war goal, unless the target is the country's master or its puppet or
-a scripted event declares the war. Declaring uses the war goal up.
 
 Wars: the declarer and its puppets go to war with the target and its puppets
 (war_actions.finalize_war), and the target's guarantors join it. A faction
@@ -29,13 +23,10 @@ from map_logic.ai import ai_diplomacy, scripted_events
 from map_logic.diplomacy import faction_actions, global_rules, guarantees, peace, puppet_actions, war_actions
 from data.game_state import DAYS_PER_MONTH
 
-#: Days it takes to justify a war goal.
-JUSTIFY_DAYS = 30
-
 
 @dataclass(frozen=True)
 class Action:
-    """label: the button text. check(world, country, target) is the reason the
+    """label: the action's name in messages. check(world, country, target) is the reason the
     action is not allowed, or "". run(context, country, target) carries it out
     and says what happened. asks: whose consent it needs, if anyone's:
     "target", or "leader" (the leader of the target's faction)."""
@@ -75,46 +66,7 @@ def notify(context, country, sender, text):
     del inbox[INBOX_LIMIT:]
 
 
-# --- War goals and war ---
-
-def _check_justify(world, country, target):
-    nation_data = world.nation_data
-    if target == country:
-        return "a country cannot justify a war goal against itself"
-    if queries.are_at_war(country, target, nation_data):
-        return "the countries are already at war"
-    if target in nation_data[country].get("wargoals", {}):
-        return "a war goal is already justified or being justified"
-    if queries.are_in_same_faction(country, target, nation_data):
-        return "the countries are in the same faction"
-    if _family(nation_data, country, target):
-        return "a war between master and puppet needs no war goal"
-    if nation_data[country].get("master"):
-        return "a puppet cannot justify war goals"
-    return ""
-
-
-def _justify(context, country, target):
-    world = world_for(context)
-    world.nation_data[country].setdefault("wargoals", {})[target] = JUSTIFY_DAYS
-    notify(context, target, country, f"{_name(world, country)} is justifying a war goal against us.")
-    return f"Justifying a war goal against {_name(world, target)} ({JUSTIFY_DAYS} days)."
-
-
-def _check_cancel_justification(world, country, target):
-    return "" if target in world.nation_data[country].get("wargoals", {}) else "there is no war goal to cancel"
-
-
-def _cancel_justification(context, country, target):
-    world = world_for(context)
-    world.nation_data[country]["wargoals"].pop(target, None)
-    return f"War goal against {_name(world, target)} dropped."
-
-
-def has_wargoal(nation_data, country, target):
-    """Whether country has finished justifying a war goal against target."""
-    return nation_data.get(country, {}).get("wargoals", {}).get(target, 1) <= 0
-
+# --- War ---
 
 def _check_war(world, country, target):
     nation_data = world.nation_data
@@ -139,7 +91,6 @@ def declare_war(context, country, target):
     """country goes to war with target, and the countries that fight with each join."""
     world = world_for(context)
     nation_data = world.nation_data
-    nation_data[country].get("wargoals", {}).pop(target, None)
     attackers = [country]
     defenders = [target]
     attacking_faction = queries.get_country_faction(country, nation_data)
@@ -382,8 +333,6 @@ def _take_puppets(context, country, target):
 
 
 ACTIONS = {
-    "JUSTIFY_WARGOAL": Action("Justify War Goal", _check_justify, _justify),
-    "CANCEL_JUSTIFICATION": Action("Cancel War Goal", _check_cancel_justification, _cancel_justification),
     "WAR_DECLARATION": Action("Declare War", _check_war, declare_war),
     "FACTION_INVITE": Action("Invite to Faction", _check_invite, lambda context, country, target: _join(context, country, target), asks="target"),
     "JOIN_FACTION_REQ": Action("Ask to Join Faction", _check_join_request, lambda context, country, target: _join(context, target, country), asks="leader"),
@@ -402,7 +351,7 @@ ACTIONS = {
 }
 
 
-def check(context, country, target, action, *, scripted=False):
+def check(context, country, target, action):
     """Why country may not take this action against target, or "" when it may."""
     world = world_for(context)
     nation_data = world.nation_data
@@ -412,12 +361,8 @@ def check(context, country, target, action, *, scripted=False):
     if country not in nation_data or target not in nation_data:
         return "that country no longer exists"
     reason = definition.check(world, country, target)
-    if (not reason and action == "WAR_DECLARATION" and not scripted
-            and queries.scenario_rule(world.scenario_settings, "casus_belli_required")
-            and not has_wargoal(nation_data, country, target) and not _family(nation_data, country, target)):
-        reason = "a war goal must be justified first"
     if not reason:
-        choice = global_rules.Choice(global_rules.is_ai_controlled(context, country), scripted=scripted)
+        choice = global_rules.Choice(global_rules.is_ai_controlled(context, country), scripted=True)
         reason = global_rules.forbidden_reason(context, country, target, action, choices=(choice,))
     return reason
 
@@ -449,10 +394,10 @@ def answer(context, asked, asker, action):
     return ai_diplomacy.answer(context, asked, asker, action)
 
 
-def perform(context, country, target, action, *, scripted=False):
-    """Take an action now. Returns (done, what happened); a request to a player
-    is sent and counts as done."""
-    reason = check(context, country, target, action, scripted=scripted)
+def perform(context, country, target, action):
+    """Take an action now for a scripted event, focus, or decision. Returns (done,
+    what happened); a request to a player is sent and counts as done."""
+    reason = check(context, country, target, action)
     definition = ACTIONS.get(action)
     if reason:
         label = definition.label if definition else action
@@ -492,26 +437,11 @@ def respond(context, country, request, accept):
 
 
 def tick_day(context):
-    """A day of justification for every war goal still being justified, a day
-    off every truce and opinion modifier, and a day onto every war's length. A
-    war goal against a country no longer there, already an enemy, or now an
-    ally is dropped."""
+    """A day off every opinion modifier."""
     world = world_for(context)
-    for country, record in world.nation_data.items():
-        if not isinstance(record, dict):
-            continue
-        _tick_relations(record)
-        wargoals = record.get("wargoals")
-        if wargoals:
-            for target in list(wargoals):
-                if (target not in world.nation_data or queries.are_at_war(country, target, world.nation_data)
-                        or queries.are_in_same_faction(country, target, world.nation_data)):
-                    del wargoals[target]
-                elif wargoals[target] > 0:
-                    wargoals[target] -= 1
-                    if wargoals[target] == 0:
-                        notify(context, country, target,
-                               f"Our war goal against {_name(world, target)} is justified.")
+    for record in world.nation_data.values():
+        if isinstance(record, dict):
+            _tick_relations(record)
 
 
 def _tick_relations(record):

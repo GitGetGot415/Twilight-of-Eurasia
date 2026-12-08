@@ -34,11 +34,6 @@ class PuppetsScreen(DockedPanelScreen):
     RESOURCE_ROW_HEIGHT = 48
     SLIDER_WIDTH = 280
     RESOURCE_TOTAL_GAP = 16
-    ACTIONS = (
-        ("Release", "RELEASE_PUPPET", "orange", "release"),
-        ("Annex", "ANNEX_PUPPET", "red", "annex"),
-        ("Take Puppets", "TAKE_PUPPETS", "purple", "take_puppets"),
-    )
 
     def __init__(self, map_screen=None):
         super().__init__()
@@ -191,21 +186,6 @@ class PuppetsScreen(DockedPanelScreen):
                 self.elements.append(slider)
             self._prepare_resource_totals()
 
-        action_width = (detail.width - self.CONTROL_GAP) // 2
-        actions_top = detail.bottom - 2 * self.CONTROL_HEIGHT - self.CONTROL_GAP
-        for index, (label, action, color, method) in enumerate(self.ACTIONS):
-            button = Button(detail.left + (index % 2) * (action_width + self.CONTROL_GAP),
-                            actions_top + (index // 2) * (self.CONTROL_HEIGHT + self.CONTROL_GAP),
-                            (action_width, self.CONTROL_HEIGHT), color, label,
-                            lambda callback=getattr(self, method), nation=subject: callback(nation))
-            allowed = self.owns_subject(subject, integrated=label != "Release")
-            if action == "TAKE_PUPPETS":
-                allowed = allowed and bool(subject_count)
-            button.apply_state(enabled=editable and allowed, color=color)
-            button.fit_text = True
-            button.fit_single_line = True
-            self.elements.append(button)
-
     def _prepare_resource_totals(self):
         # Selection, slider input, and live economy changes invalidate this cache.
         if self._projection is None:
@@ -243,24 +223,6 @@ class PuppetsScreen(DockedPanelScreen):
             self.scroll.value = min(-row_top, max(self.scroll.value,
                 self.list_rect.height - row_top - self.ROW_HEIGHT))
         self.refresh_ui()
-
-    def annex(self, puppet):
-        if not self.can_edit_subject(puppet, integrated=True):
-            return
-        self._projection = None
-        self.diplomacy_action(puppet, "ANNEX_PUPPET")
-
-    def take_puppets(self, puppet):
-        if (not self.can_edit_subject(puppet, integrated=True)
-                or not self.map_screen.world.nation_data[puppet].get("puppets")):
-            return
-        self.diplomacy_action(puppet, "TAKE_PUPPETS")
-
-    def release(self, puppet):
-        if not self.can_edit_subject(puppet):
-            return
-        self._projection = None
-        self.diplomacy_action(puppet, "RELEASE_PUPPET")
 
     def additional_events(self, event):
         if event.type == pygame.MOUSEWHEEL and not self.list_rect.collidepoint(pygame.mouse.get_pos()):

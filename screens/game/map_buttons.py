@@ -7,8 +7,6 @@ The flag sits in the top-left corner, with resources and the clock in the top
 bar. Menu buttons and alerts sit below the resources, map modes sit in the
 bottom-right corner, and the inspector docks on the left (ui/panels/dock.py).
 """
-from functools import lru_cache
-import os
 import random
 
 import pygame
@@ -16,7 +14,6 @@ import pygame
 import data.constants as c
 from data import queries
 from map_logic import decisions, focus_trees
-from map_logic.diplomacy import actions as diplomacy_actions
 from map_logic.system32 import clock
 from screens.game import country_summary, spectator_controls
 from screens.setup import player_setup
@@ -25,7 +22,6 @@ from ui.information import tooltip
 from ui.panels import dock
 from ui.rendering import symbol_loader
 from ui.widgets import ui_elements
-from ui.widgets.text_utils import wrap_text
 from ui.widgets.ui_elements import Button, HudButton, Slider
 
 # ============================================================================ #
@@ -92,22 +88,6 @@ SELECTION_START_BOX.bottom = c.SCREEN_HEIGHT - 8
 SELECTION_COUNTRY_RECT = pygame.Rect(SELECTION_PANEL_X, c.TOP_UI_HEIGHT + 8, SELECTION_PANEL_WIDTH, 274)
 
 #: The foreign-country rows of the docked panel's Country tab, one button per row:
-#: (button attr, color, actions, fallback). A row shows the first of its actions
-#: the player may take now. When none is allowed it shows the fallback greyed
-#: out, with the reason on its NO icon, or hides when the fallback is None. An
-#: AI's answer to a request shows as a YES or NO icon beside it.
-FOREIGN_ROWS = (
-    ("btn_war", "red", ("WHITE_PEACE", "WAR_DECLARATION", "CANCEL_JUSTIFICATION", "JUSTIFY_WARGOAL"),
-     "WAR_DECLARATION"),
-    ("btn_access", "blue", ("CANCEL_MILITARY_ACCESS", "REQ_MILITARY_ACCESS"), "REQ_MILITARY_ACCESS"),
-    ("btn_revoke_access", "red", ("REVOKE_MILITARY_ACCESS",), None),
-    ("btn_guarantee", "blue", ("REVOKE_GUARANTEE", "GUARANTEE"), "GUARANTEE"),
-    ("btn_faction", "green", ("KICK_FACTION_MEMBER", "FACTION_INVITE", "JOIN_FACTION_REQ"), None),
-)
-# The diplomacy buttons are only 30px high, so their response prediction uses
-# a compact image at the right edge and the smaller shared button font.
-AI_RESPONSE_INDICATOR_SIZE = 20
-AI_RESPONSE_TOOLTIP_WIDTH = 360
 
 
 def _fitted_icon(name, size):
@@ -314,41 +294,20 @@ def _build_map_mode_buttons(map_screen):
                                             map_screen.toggle_country_names, image=_fitted_icon("names", 16))
 
 
-def _load_ai_response_images():
-    response_images = {}
-    for response in ("YES", "NO", "MAYBE"):
-        image_path = os.path.join(c.ASSETS_DIR, f"{response}.png")
-        image = pygame.image.load(image_path).convert_alpha()
-        scale = min(AI_RESPONSE_INDICATOR_SIZE / image.get_width(),
-                    AI_RESPONSE_INDICATOR_SIZE / image.get_height())
-        response_images[response] = pygame.transform.smoothscale(
-            image, (round(image.get_width() * scale),
-                    round(image.get_height() * scale)))
-    return response_images
-
-
 def _add_country_action_button(map_screen, attr, row, color, label, action, **appearance):
     base_y = dock.ACTIONS_TOP + dock.ACTION_ROW_HEIGHT * row
     button = Button(dock.PAD, base_y, dock.ACTION_BUTTON_SIZE, color, label, action, **appearance)
     button.country_action_base_y = base_y
-    button.right_image_tooltip = ""
     setattr(map_screen, attr, button)
     map_screen.country_action_buttons.append(button)
 
 
 def _build_dock_buttons(map_screen):
-    """The docked panel's close button, and the Country tab's buttons."""
+    """The docked panel's close button, and the spectator's Country tab buttons."""
     map_screen.btn_close_info = Button(dock.CLOSE_X, dock.TAB_Y, dock.CLOSE_SIZE, "red", "X",
                                        map_screen.close_dock, font_preset="normal", sound_kind="back")
 
-    # Country tab: the foreign set, one button per row of FOREIGN_ROWS.
-    map_screen.ai_response_images = _load_ai_response_images()
     map_screen.country_action_buttons = []
-    for row, (attr, color, _actions, _fallback) in enumerate(FOREIGN_ROWS):
-        _add_country_action_button(map_screen, attr, row, color, "",
-                                   lambda a=attr: take_foreign_action(map_screen, a),
-                                   font_preset="button_small")
-
     _add_country_action_button(map_screen, "btn_spec_focus_tree", 0, "blue", "View Focus Tree",
                                lambda: open_spectator_focus_tree(map_screen))
 
@@ -493,114 +452,6 @@ def layout_country_action_buttons(map_screen):
         # Screen dispatches button events before the map event handler can
         # consume a pane drag. Do not let clipped-away rows receive that click.
         button.click_guard = lambda r=rect: r.collidepoint(pygame.mouse.get_pos())
-
-
-def _action_label(nation_data, player, owner, action, allowed, *, time_manager=None):
-    """The text of a foreign-country button showing this action."""
-    record = nation_data[player]
-    if action == "CANCEL_JUSTIFICATION":
-        return f"Cancel War Goal ({record['wargoals'][owner]} days)"
-    if action == "WAR_DECLARATION":
-        truce = record.get("truces", {}).get(owner, 0)
-        if not allowed and truce > 0:
-            if time_manager is not None:
-                return f"Truce until {time_manager.date_string_in_days(truce)}"
-            return f"Truce Active ({truce} days)"
-        if record.get("master") == owner:
-            return "Independence War"
-    return diplomacy_actions.ACTIONS[action].label
-
-
-def _forecast(map_screen, owner, action):
-    """("YES" or "NO", reason) for a request an AI answers; (None, "") otherwise."""
-    player = map_screen.session.player_country
-    asked = diplomacy_actions.who_answers(map_screen.world, player, owner, action)
-    if asked is None or asked == player or diplomacy_actions.is_human(map_screen, asked):
-        return None, ""
-    accepted, reason = diplomacy_actions.answer(map_screen, asked, player, action)
-    return ("YES" if accepted else "NO"), reason
-
-
-def _foreign_rows(map_screen, owner):
-    """{button attr: (action, allowed, label, response, reason)} for the selected country."""
-    world = map_screen.world
-    player = map_screen.session.player_country
-    time_manager = getattr(world, "time_manager", None)
-    at_war = queries.are_at_war(player, owner, world.nation_data)
-    rows = {}
-    for attr, _color, candidates, fallback in FOREIGN_ROWS:
-        if attr == "btn_war" and at_war:
-            fallback = "WHITE_PEACE"
-        action = next((action for action in candidates
-                       if not diplomacy_actions.check(map_screen, player, owner, action)), None)
-        if action is not None:
-            response, reason = _forecast(map_screen, owner, action)
-            rows[attr] = (action, True, _action_label(world.nation_data, player, owner, action, True,
-                                                      time_manager=time_manager),
-                          response, reason)
-        elif fallback is not None:
-            reason = diplomacy_actions.check(map_screen, player, owner, fallback)
-            rows[attr] = (fallback, False, _action_label(world.nation_data, player, owner, fallback, False,
-                                                        time_manager=time_manager),
-                          "NO", reason)
-    return rows
-
-
-def cached_foreign_rows(map_screen, owner):
-    """_foreign_rows, reused until the world or the date changes.
-
-    While a day is being processed the world is changing on another thread, so
-    the last answer is shown (or none, for a country not asked about yet).
-    """
-    world = map_screen.world
-    time = world.time_manager
-    stamp = (map_screen._presentation_cache_revision, world.diplomacy_revision, world.runtime_rules.revision,
-             time.year, time.month_index, time.day, map_screen.session.player_country)
-    cache = map_screen._bilateral_response_indicator_cache
-    if map_screen.session.world_busy:
-        return cache[1].get(owner, {}) if cache is not None else {}
-    if cache is None or cache[0] != stamp:
-        cache = (stamp, {})
-        map_screen._bilateral_response_indicator_cache = cache
-    if owner not in cache[1]:
-        cache[1][owner] = _foreign_rows(map_screen, owner)
-    return cache[1][owner]
-
-
-def take_foreign_action(map_screen, attr):
-    """The player clicked a foreign-country button."""
-    owner = dock.country(map_screen)
-    row = cached_foreign_rows(map_screen, owner).get(attr) if owner else None
-    if row is None or not row[1]:
-        return
-    action = row[0]
-    _done, message = diplomacy_actions.perform(map_screen, map_screen.session.player_country, owner, action)
-    map_screen.show_feedback(message)
-    map_screen.refresh_diplomacy_maps(land=action == "WHITE_PEACE")
-
-
-def _capitalized(text):
-    return text[:1].upper() + text[1:]
-
-
-@lru_cache(maxsize=32)
-def _render_response_tooltip(font, reason):
-    return tuple(font.render(line, True, (255, 255, 255))
-                 for line in wrap_text(reason, font, AI_RESPONSE_TOOLTIP_WIDTH))
-
-
-def draw_bilateral_response_tooltip(map_screen, surface):
-    position = pygame.mouse.get_pos()
-    pane = map_screen.scroll_state("country_actions").content_rect
-    if pane is None or not pane.collidepoint(position):
-        return
-    for button in map_screen.country_action_buttons:
-        if button.visible and button.right_image_tooltip:
-            image_rect = button.right_image_rect()
-            if image_rect is not None and image_rect.collidepoint(position):
-                lines = _render_response_tooltip(map_screen.small_font, button.right_image_tooltip)
-                tooltip.draw_text_tooltip(surface, lines, position)
-                return
 
 
 def hud_row_buttons(map_screen):
@@ -813,24 +664,6 @@ def _update_spectator_country_buttons(map_screen, owner):
         set_btn(btn, True, True, text, color)
 
 
-def _update_foreign_country_buttons(map_screen, owner):
-    rows = cached_foreign_rows(map_screen, owner)
-    shown = 0
-    for attr, color, _actions, _fallback in FOREIGN_ROWS:
-        button = getattr(map_screen, attr)
-        row = rows.get(attr)
-        if row is None:
-            button.visible = False
-            continue
-        _action, allowed, label, response, reason = row
-        set_btn(button, True, allowed, label, color)
-        button.right_image = map_screen.ai_response_images.get(response)
-        button.right_image_tooltip = _capitalized(reason)
-        # The shown rows close up, with no gaps for the hidden ones.
-        button.country_action_base_y = dock.ACTIONS_TOP + dock.ACTION_ROW_HEIGHT * shown
-        shown += 1
-
-
 def _update_dock_buttons(map_screen):
     """The docked panel's close button and the buttons of the tab showing."""
     if not dock.is_open(map_screen):
@@ -850,8 +683,6 @@ def _update_dock_buttons(map_screen):
         shown = (button for button in map_screen.country_action_buttons if button.visible)
         for index, button in enumerate(shown):
             button.country_action_base_y = dock.ACTIONS_TOP + index * dock.ACTION_ROW_HEIGHT
-    elif country != map_screen.session.player_country and queries.is_playable(country, map_screen.world.nation_data):
-        _update_foreign_country_buttons(map_screen, country)
 
 
 def update_button_states(map_screen):

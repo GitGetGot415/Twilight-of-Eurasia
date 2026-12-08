@@ -11,7 +11,6 @@
   "player_country": "Editor",
   "scenario_settings": {
     "fog_of_war": true,
-    "casus_belli_required": true,
     "use_scripted_events": true,
     "ai_disabled": false,
     "force_time_appropriate_research": true
@@ -4755,7 +4754,7 @@
           "su_claim_west": {
             "name": "Restoration Claim: West",
             "category": "restoration",
-            "description": "Prepare the case for bringing the breakaway republics back into the Union.",
+            "description": "Ready the army to bring the breakaway republics back into the Union.",
             "cost": 50,
             "days": 0,
             "cooldown_days": 365,
@@ -4777,42 +4776,6 @@
             "start_effects": [],
             "effects": [
               {
-                "kind": "draft_diplomacy",
-                "request": "JUSTIFY_WARGOAL",
-                "country": "Ukraine",
-                "message": ""
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "JUSTIFY_WARGOAL",
-                "country": "Belarus",
-                "message": ""
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "JUSTIFY_WARGOAL",
-                "country": "Moldova",
-                "message": ""
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "JUSTIFY_WARGOAL",
-                "country": "Lithuania",
-                "message": ""
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "JUSTIFY_WARGOAL",
-                "country": "Latvia",
-                "message": ""
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "JUSTIFY_WARGOAL",
-                "country": "Estonia",
-                "message": ""
-              },
-              {
                 "kind": "add_modifier",
                 "modifier": "Restoration",
                 "stat": "combat_attack",
@@ -4824,7 +4787,7 @@
           "su_claim_caucasus": {
             "name": "Restoration Claim: Caucasus",
             "category": "restoration",
-            "description": "Prepare the case for bringing the breakaway republics back into the Union.",
+            "description": "Ready the army to bring the breakaway republics back into the Union.",
             "cost": 50,
             "days": 0,
             "cooldown_days": 365,
@@ -4846,24 +4809,6 @@
             "start_effects": [],
             "effects": [
               {
-                "kind": "draft_diplomacy",
-                "request": "JUSTIFY_WARGOAL",
-                "country": "Georgia",
-                "message": ""
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "JUSTIFY_WARGOAL",
-                "country": "Armenia",
-                "message": ""
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "JUSTIFY_WARGOAL",
-                "country": "Azerbaijan",
-                "message": ""
-              },
-              {
                 "kind": "add_modifier",
                 "modifier": "Restoration",
                 "stat": "combat_attack",
@@ -4875,7 +4820,7 @@
           "su_claim_central_asia": {
             "name": "Restoration Claim: Central Asia",
             "category": "restoration",
-            "description": "Prepare the case for bringing the breakaway republics back into the Union.",
+            "description": "Ready the army to bring the breakaway republics back into the Union.",
             "cost": 50,
             "days": 0,
             "cooldown_days": 365,
@@ -4896,36 +4841,6 @@
             ],
             "start_effects": [],
             "effects": [
-              {
-                "kind": "draft_diplomacy",
-                "request": "JUSTIFY_WARGOAL",
-                "country": "Kazakhstan",
-                "message": ""
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "JUSTIFY_WARGOAL",
-                "country": "Uzbekistan",
-                "message": ""
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "JUSTIFY_WARGOAL",
-                "country": "Turkmenistan",
-                "message": ""
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "JUSTIFY_WARGOAL",
-                "country": "Kyrgyzstan",
-                "message": ""
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "JUSTIFY_WARGOAL",
-                "country": "Tajikistan",
-                "message": ""
-              },
               {
                 "kind": "add_modifier",
                 "modifier": "Restoration",

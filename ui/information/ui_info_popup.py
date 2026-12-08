@@ -221,19 +221,6 @@ def draw_diplomatic_info(map_screen, surface, owner, dip_rect, *, summary=None):
                                  (dip_rect.x + 10, y_offset))
                     y_offset += 20
 
-            wargoals = map_screen.world.nation_data.get(owner, {}).get("wargoals", {})
-            if wargoals:
-                surface.blit(map_screen.small_font.render("War Goals Against:", True, (255, 180, 100)),
-                             (dip_rect.x + 10, y_offset))
-                y_offset += 20
-                for target, days in wargoals.items():
-                    display = map_screen.world.nation_data.get(target, {}).get("name", target)
-                    state = "justified" if days <= 0 else f"{days} days left"
-                    surface.blit(map_screen.small_font.render(f" - {display} ({state})", True,
-                                                              c.UI_TEXT_LIGHT),
-                                 (dip_rect.x + 10, y_offset))
-                    y_offset += 20
-
             faction_name = queries.get_country_faction(owner, map_screen.world.nation_data)
 
             if not faction_name:

@@ -25,7 +25,7 @@ NEW_COUNTRY_FIELDS = {
     "leader_name": "", "leader_title": "",
     "flag_data": "DEFAULT", "portrait_data": "DEFAULT", "at_war_with": [],
     "puppets": [], "master": "", "armies": [], "temp_modifiers": {},
-    "requests": [], "peace_conferences": [], "wargoals": {}, "inbox": [], "relations": {},
+    "requests": [], "peace_conferences": [], "inbox": [], "relations": {},
     "war_durations": {}, "scripted_events": [], "focus_tree": {}, "military_access": [], "guarantees": [],
 }
 RECOMMENDATION_RANKS = ("major", "minor")

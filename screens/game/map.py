@@ -74,7 +74,6 @@ class Map(StateAccess, Screen):
     partial_visible_provinces = None
     extreme_hidden_provinces = frozenset()
     country_action_buttons = ()
-    ai_response_images = MappingProxyType({})
     unit_view_buttons = MappingProxyType({})
     hovered_combat_bubble = None
     army_custom_symbol_state = None
@@ -716,7 +715,6 @@ class Map(StateAccess, Screen):
         self.change_state("MENU")
 
     def show_feedback(self, text):
-        self._bilateral_response_indicator_cache = None
         self.feedback_text, self.feedback_timer = text, pygame.time.get_ticks()
         print(f"[UI EVENT] {text}")
 
@@ -1106,8 +1104,6 @@ class Map(StateAccess, Screen):
             resource_hud.draw_tooltip(self, surface)
         if not self.session.is_saving:
             ui_info_popup.draw_relation_breakdown(self, surface)
-            if dock.is_open(self) and not self.hide_tooltip:
-                map_buttons.draw_bilateral_response_tooltip(self, surface)
 
         army_panel.draw(self, surface)
 

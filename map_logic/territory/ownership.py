@@ -181,9 +181,8 @@ def retire_landless_nation(context, nation, *, force=False):
         war_actions.sever_military_access(world_state.nation_data, nation, n_id)
         if nation in n_data.get("at_war_with", []):
             n_data["at_war_with"].remove(nation)
-        for dict_key in ["truces", "wargoals"]:
-            if nation in n_data.get(dict_key, {}):
-                del n_data[dict_key][nation]
+        if nation in n_data.get("truces", {}):
+            del n_data["truces"][nation]
 
     borders = faction_records.pre_war_map(world_state.nation_data, fac)
     if borders is not None:

@@ -1,38 +1,12 @@
-"""The AI's diplomacy: plain rules on strength and opinion.
-
-On its planning day (process_planners, from day_processor._prepare_day) each AI country:
-  * declares war on a country it has a justified war goal against, while its
-    side is at least WAR_RATIO times as strong as the target's (factions and
-    guarantors counted);
-  * at peace, starts justifying a war goal against the weakest neighbour that
-    holds its cores, when its side is that much stronger, once the scenario's
-    days_to_wait_before_war have passed and with its
-    ai_war_declaration_chance;
-  * as a faction leader, invites a neighbour it likes (opinion FRIENDLY or
-    more) that is in no faction; outside a faction, asks to join the faction of
-    a neighbour it likes when a stronger country is justifying a war goal
-    against it;
-  * guarantees a neighbour it likes when a country it likes less, and is
-    stronger than, is justifying a war goal against it;
-  * offers white peace to an enemy when, after STALEMATE_DAYS days of war,
-    neither side holds STALEMATE of the other's victory points.
-
-answer() is how an AI replies to a request; actions.perform asks it.
+"""How an AI country answers a request that a scripted event, focus, or decision
+sends it: plain rules on strength, opinion, and the course of a war. The AI takes
+no diplomatic action of its own; actions.perform asks answer().
 """
 
-import random
-
 from data import queries
-from data.state_access import world_for
 from map_logic.ai import ai_world
-from map_logic.diplomacy import actions, guarantees, peace, war_actions
+from map_logic.diplomacy import peace, war_actions
 
-#: How much stronger a side must be to start a war.
-WAR_RATIO = 1.5
-#: Opinion at which a country counts as a friend.
-FRIENDLY = 20
-#: How many countries an AI guarantees at most.
-MAX_GUARANTEES = 3
 #: Days of war, and the share of victory points taken, below which a war is a stalemate.
 STALEMATE_DAYS = 180
 STALEMATE = 0.1
@@ -43,99 +17,6 @@ WINNING = 0.15
 def _power(world, country):
     """A country's armies and those of its faction and puppets, plus its economy."""
     return world.alliance_strength(country) + world.econ_power(country) / 100.0
-
-
-def _defenders_power(world, target):
-    """The target's side: its own power and that of its guarantors."""
-    return _power(world, target) + sum(_power(world, guarantor)
-                                       for guarantor in guarantees.guarantors_of(target, world.nation_data))
-
-
-def _ratio(world, country, target):
-    return _power(world, country) / max(1.0, _defenders_power(world, target))
-
-
-def _wars(context, world, country, settings):
-    nation_data = world.nation_data
-    wargoals = nation_data[country].get("wargoals", {})
-    for target in sorted(wargoals):
-        if wargoals[target] <= 0 and _ratio(world, country, target) >= WAR_RATIO:
-            actions.perform(context, country, target, "WAR_DECLARATION")
-            return
-    if wargoals or queries.get_enemies(country, nation_data):
-        return
-    if world_for(context).time_manager.elapsed_days < queries.scenario_rule(settings, "days_to_wait_before_war"):
-        return
-    if random.random() >= queries.scenario_rule(settings, "ai_war_declaration_chance"):
-        return
-    targets = [target for target in world.core_claim_targets(country) & world.neighbors[country]
-               if _ratio(world, country, target) >= WAR_RATIO
-               and not actions.check(context, country, target, "JUSTIFY_WARGOAL")]
-    if targets:
-        target = min(sorted(targets), key=lambda target: _defenders_power(world, target))
-        actions.perform(context, country, target, "JUSTIFY_WARGOAL")
-
-
-def _threatened_by(world, country):
-    """Countries stronger than this one justifying a war goal against it."""
-    return [other for other, record in world.nation_data.items()
-            if isinstance(record, dict) and country in record.get("wargoals", {})
-            and _power(world, other) > _power(world, country)]
-
-
-def _factions(context, world, country):
-    nation_data = world.nation_data
-    if queries.is_faction_leader(country, nation_data):
-        for neighbor in sorted(world.neighbors[country]):
-            if (world.relation(country, neighbor) >= FRIENDLY
-                    and not actions.check(context, country, neighbor, "FACTION_INVITE")):
-                if actions.perform(context, country, neighbor, "FACTION_INVITE")[0]:
-                    return
-    elif not queries.get_country_faction(country, nation_data) and _threatened_by(world, country):
-        for neighbor in sorted(world.neighbors[country], key=lambda other: -world.relation(country, other)):
-            if (world.relation(country, neighbor) >= FRIENDLY
-                    and not actions.check(context, country, neighbor, "JOIN_FACTION_REQ")):
-                if actions.perform(context, country, neighbor, "JOIN_FACTION_REQ")[0]:
-                    return
-
-
-def _guarantees(context, world, country):
-    if len(guarantees.guaranteed_targets(country, world.nation_data)) >= MAX_GUARANTEES:
-        return
-    for neighbor in sorted(world.neighbors[country]):
-        if world.relation(country, neighbor) < FRIENDLY:
-            continue
-        threats = [other for other in _threatened_by(world, neighbor)
-                   if world.relation(country, other) < world.relation(country, neighbor)
-                   and _power(world, country) >= _power(world, other)]
-        if threats and not actions.check(context, country, neighbor, "GUARANTEE"):
-            actions.perform(context, country, neighbor, "GUARANTEE")
-            return
-
-
-def _peace(context, world, country):
-    nation_data = world.nation_data
-    durations = nation_data[country].get("war_durations", {})
-    for enemy in sorted(queries.get_enemies(country, nation_data)):
-        if (durations.get(enemy, 0) >= STALEMATE_DAYS
-                and peace.surrender_progress(world, country) < STALEMATE
-                and peace.surrender_progress(world, enemy) < STALEMATE
-                and not actions.check(context, country, enemy, "WHITE_PEACE")):
-            actions.perform(context, country, enemy, "WHITE_PEACE")
-
-
-def process_planners(context, countries):
-    """The diplomacy of the AI countries planning today."""
-    world = ai_world.for_screen(context)
-    settings = world_for(context).scenario_settings
-    for country in countries:
-        if country not in world.nation_data:
-            continue
-        _wars(context, world, country, settings)
-        _factions(context, world, country)
-        _guarantees(context, world, country)
-        _peace(context, world, country)
-        world.invalidate_relations()
 
 
 def answer(context, country, asker, action):

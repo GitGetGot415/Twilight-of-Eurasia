@@ -8,7 +8,6 @@ from ui.widgets import scrolling
 
 from ui.information import feedback_text
 from ui.panels import dock
-from map_logic.diplomacy import actions
 from data.game_state import HOURS_PER_DAY
 from ui.widgets.scrolling import ScrollPaneOwner
 from ui.widgets import text_utils
@@ -597,13 +596,6 @@ class Screen(ScrollPaneOwner):
     def draw_feedback(self, surface):
         if self.map_screen:
             feedback_text.draw_feedback(self.map_screen, surface)
-
-    def diplomacy_action(self, target, action):
-        """Takes a diplomatic action now, reports what happened and rebuilds this screen."""
-        _done, message = actions.perform(self.map_screen, self.map_screen.session.player_country, target, action)
-        self.map_screen.show_feedback(message)
-        self.map_screen.refresh_diplomacy_maps(land=action in ("ANNEX_PUPPET", "RELEASE_PUPPET"))
-        self.refresh_ui()
 
     def additional_draw(self, surface):
         pass

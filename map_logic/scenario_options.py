@@ -129,7 +129,7 @@ FIELD_LABELS = {
 NUMBER_MINIMUMS = {"level": 1, "points": 1, "days": 1, "amount": 0, "pp_change": -10000, "duration": 0,
                    "quantity": 1}
 DIPLOMATIC_ACTIONS = {
-    "JUSTIFY_WARGOAL": "Justify War Goal", "WAR_DECLARATION": "Declare War",
+    "WAR_DECLARATION": "Declare War",
     "WHITE_PEACE": "Offer White Peace", "CREATE_FACTION": "Create Faction",
     "JOIN_FACTION_REQ": "Request to Join Faction", "FACTION_INVITE": "Invite to Faction",
     "GUARANTEE": "Guarantee Independence", "REQ_MILITARY_ACCESS": "Request Military Access",
@@ -243,7 +243,7 @@ def _perform(context, actor, country, action):
     """A diplomatic action, taken now: "" when done, else why not."""
     # Imported here: the diplomacy actions reach this module through scripted events.
     from map_logic.diplomacy import actions
-    done, message = actions.perform(context, actor, country, action, scripted=True)
+    done, message = actions.perform(context, actor, country, action)
     return "" if done else message
 
 

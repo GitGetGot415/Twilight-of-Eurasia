@@ -195,7 +195,7 @@ def _references_country(value, country):
 def _clear_country_relationships(nation_data, country):
     """Remove live relations and requests. Preserve historical world events."""
     list_fields = ("at_war_with", "puppets", "guarantees", "military_access", "peace_conferences")
-    table_fields = ("relations", "wargoals", "temp_modifiers", "truces", "war_durations")
+    table_fields = ("relations", "temp_modifiers", "truces", "war_durations")
     queue_fields = ("inbox", "requests")
     for country_id, record in nation_data.items():
         if country_id in ("GLOBAL_EVENTS", "WAR_PRE_MAPS"):
@@ -274,7 +274,7 @@ def finalize_spectator_country_removal(context, country, annexer=None):
         data = nation_data[country]
         faction_records.set_membership(nation_data, country, "")
         data.update(master="", puppet_type="", puppets=[], faction="", is_faction_leader=False,
-                    at_war_with=[], wargoals={}, scripted_events=[], armies=[])
+                    at_war_with=[], scripted_events=[], armies=[])
     queries.normalize_armies(nation_data, map_data)
     context.centers_need_update = True
     return True

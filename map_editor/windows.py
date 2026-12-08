@@ -1103,21 +1103,16 @@ def _safe_ids(action):
 RULE_SETTINGS = (
     ("fog_of_war", "Fog of war", bool),
     ("fog_of_war_strength", "Fog strength", ("lite", "normal", "extreme")),
-    ("casus_belli_required", "Wars need a justified war goal", bool),
     ("use_scripted_events", "Scripted events and global rules", bool),
     ("ai_disabled", "AI disabled", bool),
     ("force_time_appropriate_research", "Research set by the start year", bool),
     ("truce_days", f"Truce days after peace ({c.MIN_TRUCE_DAYS}-{c.MAX_TRUCE_DAYS})", int),
-    ("days_to_wait_before_war", "Days before the AI may declare war", int),
-    ("ai_war_declaration_chance", "AI war declaration chance (0-1)", float),
     ("damage_at_zero_health", "Damage at 0 health (0-1)", float),
     ("defense_at_zero_health", "Defense at 0 health (0-1)", float),
 )
 # Each must lie in its range.
 RULE_RANGES = {
     "truce_days": (c.MIN_TRUCE_DAYS, c.MAX_TRUCE_DAYS),
-    "days_to_wait_before_war": (0, 10 ** 6),
-    "ai_war_declaration_chance": (0, 1),
     "damage_at_zero_health": (0, 1),
     "defense_at_zero_health": (0, 1),
 }

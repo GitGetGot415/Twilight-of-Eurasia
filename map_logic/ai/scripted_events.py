@@ -254,9 +254,7 @@ def _set_variable(run, _nation, _data, act):
 
 
 def _send_request(run, nation, target, action):
-    # The same checks as the player's buttons; the scripted mark lets an event
-    # start a war without a war goal, and global rules may treat it differently.
-    done, message = diplomacy_actions.perform(run.context, nation, target, action, scripted=True)
+    done, message = diplomacy_actions.perform(run.context, nation, target, action)
     if not done:
         print(f"[SCRIPTED EVENT] Skipping {action} from {nation} to {target}: {message}")
 
@@ -321,8 +319,7 @@ SHARED_ACTION_IDS = ("research_progress", "research_level", "grant_core", "trans
 
 
 ACTIONS = {
-    'Justify War Goal': _request("JUSTIFY_WARGOAL", help_text='Justify War Goal / Declare War: Starts justifying a war goal against the target, or declares war on it (an event needs no war goal)'),
-    'Declare War': _request("WAR_DECLARATION"),
+    'Declare War': _request("WAR_DECLARATION", help_text='Declare War: Declares war on the target'),
     'Offer White Peace': _request("WHITE_PEACE", help_text='Offer White Peace: Offers the target peace with the pre-war borders'),
     'Join Faction': _request("JOIN_FACTION_REQ", help_text='Join Faction / Invite to Faction / Leave Faction: Modifies faction alignments'),
     'Create Faction': Action(_create_faction, "none", help_text="Create Faction: Founds a faction for the event's country."),

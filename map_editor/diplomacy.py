@@ -14,7 +14,7 @@ from map_editor.world import DELETE
 from map_logic.diplomacy import faction_records, guarantees, puppet_actions
 
 DIPLO_LIST_FIELDS = ("at_war_with", "puppets", "military_access", "guarantees")
-DIPLO_DICT_FIELDS = ("war_durations", "truces", "wargoals", "temp_modifiers")
+DIPLO_DICT_FIELDS = ("war_durations", "truces", "temp_modifiers")
 DIPLO_STR_FIELDS = ("master", "puppet_type")
 DIPLO_FIELDS = DIPLO_LIST_FIELDS + DIPLO_DICT_FIELDS + DIPLO_STR_FIELDS
 PUPPET_TYPES = (c.PUPPET_TYPE_AUTONOMOUS, c.PUPPET_TYPE_INTEGRATED)
@@ -61,7 +61,6 @@ class DiplomacyDraft:
                 "military_access": list(record.get("military_access") or []),
                 "guarantees": list(record.get("guarantees") or []),
                 "truces": dict(record.get("truces") or {}),
-                "wargoals": dict(record.get("wargoals") or {}),
                 "temp_modifiers": copy.deepcopy(record.get("temp_modifiers") or {}),
             }
         factions = faction_records.validated(world.nations, world.meta.get("factions", {}))
@@ -114,7 +113,6 @@ class DiplomacyDraft:
             if grantee in access:
                 access.remove(grantee)
             self.nations[grantor]["truces"].pop(grantee, None)
-            self.nations[grantor]["wargoals"].pop(grantee, None)
 
     def _clear_war_pair(self, a, b):
         for country, other in ((a, b), (b, a)):
@@ -384,22 +382,6 @@ class DiplomacyDraft:
         self.nations[country]["truces"].pop(other, None)
         self.nations[other]["truces"].pop(country, None)
 
-    def set_wargoal(self, country, target, days_left):
-        self._require_playable(country, target)
-        if country == target:
-            raise ValueError("A country cannot have a war goal against itself.")
-        if days_left < 0:
-            raise ValueError("War goal days remaining cannot be negative.")
-        if target in self.nations[country]["at_war_with"]:
-            raise ValueError("Countries already at war cannot hold a war goal.")
-        if self._are_in_same_faction(country, target):
-            raise ValueError("Countries in the same faction cannot hold a war goal.")
-        self.nations[country]["wargoals"][target] = days_left
-
-    def remove_wargoal(self, country, target):
-        self._require_playable(country, target)
-        self.nations[country]["wargoals"].pop(target, None)
-
     # --- Opinion Modifiers ---------------------------------------------------
 
     def set_opinion_modifier(self, country, target, key, value, *, decay=queries.MODIFIER_DECAY, days=None, reason=""):
@@ -629,23 +611,6 @@ class DiplomacyWindow(tk.Toplevel):
         ttk.Button(row, text="Set", width=5, command=self._set_truce).pack(side="left", padx=(0, 2))
         ttk.Button(row, text="Remove", width=7, command=self._remove_truce).pack(side="left")
 
-        # War goals
-        wg_frame = ttk.LabelFrame(tab, text="War goals against", padding=6)
-        wg_frame.grid(row=2, column=1, sticky="nsew", padx=(4, 0), pady=(4, 0))
-        frame, self.wargoal_list = widgets.list_box(wg_frame, 4)
-        frame.pack(fill="both", expand=True, pady=(0, 4))
-        self.wargoal_list.bind("<<ListboxSelect>>", lambda _e: self._load_wargoal())
-        row = ttk.Frame(wg_frame)
-        row.pack(fill="x")
-        self.wargoal_box = ChoiceBox(row, width=16)
-        self.wargoal_box.pack(side="left", fill="x", expand=True)
-        ttk.Label(row, text="Days").pack(side="left", padx=(4, 2))
-        self.wargoal_days = ttk.Spinbox(row, from_=0, to=365, width=4)
-        self.wargoal_days.set(0)
-        self.wargoal_days.pack(side="left", padx=(0, 4))
-        ttk.Button(row, text="Set", width=5, command=self._set_wargoal).pack(side="left", padx=(0, 2))
-        ttk.Button(row, text="Remove", width=7, command=self._remove_wargoal).pack(side="left")
-
     @staticmethod
     def _agreement_pair_frame(parent, r, col, title, add_label, add_cmd, rem_label, rem_cmd):
         box_frame = ttk.LabelFrame(parent, text=title, padding=6)
@@ -798,14 +763,6 @@ class DiplomacyWindow(tk.Toplevel):
         self._truce_items = sorted((other for other, days in truces.items() if days > 0), key=str.lower)
         widgets.fill(self.truce_list, [f"{other}  ({truces[other]} days)" for other in self._truce_items])
         self.truce_box.configure(values=others)
-
-        wargoals = record["wargoals"]
-        self._wargoal_items = sorted(wargoals, key=str.lower)
-        widgets.fill(self.wargoal_list, [
-            f"{target}  ({'justified' if wargoals[target] <= 0 else f'{wargoals[target]}d left'})"
-            for target in self._wargoal_items
-        ])
-        self.wargoal_box.configure(values=others)
 
         # Opinions
         self.opinion_target_preview.configure(values=others)
@@ -981,30 +938,6 @@ class DiplomacyWindow(tk.Toplevel):
         index = widgets.selected(self.truce_list)
         if index is not None:
             self._run(self.draft.remove_truce, self.country, self._truce_items[index])
-
-    def _load_wargoal(self):
-        index = widgets.selected(self.wargoal_list)
-        if index is None:
-            return
-        target = self._wargoal_items[index]
-        self.wargoal_box.set(target)
-        self.wargoal_days.set(self.draft.nations[self.country]["wargoals"].get(target, 0))
-
-    def _set_wargoal(self):
-        target = self.wargoal_box.get()
-        if not target:
-            return
-        try:
-            days = int(self.wargoal_days.get())
-        except ValueError:
-            messagebox.showerror(self.title(), "War goal days must be a whole number.", parent=self)
-            return
-        self._run(self.draft.set_wargoal, self.country, target, days)
-
-    def _remove_wargoal(self):
-        index = widgets.selected(self.wargoal_list)
-        if index is not None:
-            self._run(self.draft.remove_wargoal, self.country, self._wargoal_items[index])
 
     def _load_opinion_modifier(self):
         index = widgets.selected(self.opinion_list)
