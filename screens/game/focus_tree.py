@@ -329,11 +329,14 @@ class FocusTreeScreen(LiveMapScreen):
         world = self.map_screen.world
         if self.selected == focus_trees.progress_for(world, self.country_id).get("queued"):
             focus_trees.undo_selection(world, self.country_id)
+            self.map_screen.invalidate_map_presentation_cache()
         else:
             try:
                 focus_trees.queue_focus(world, self.country_id, self.selected)
             except ValueError as error:
                 self.map_screen.show_feedback(str(error))
+            else:
+                self.map_screen.invalidate_map_presentation_cache()
         self.refresh_ui()
 
     def additional_events(self, event):

@@ -146,11 +146,7 @@ def get_political_power_hud_values(context):
     world_state = world_for(context)
     player = session_for(context).player_country
     country = world_state.nation_data.get(player, {})
-    cached = getattr(context, "econ_cache", None)
-    pp = country.get("political_power", 0.0)
-    if cached and "political_power" in cached:
-        return pp, cached["political_power"]
-    return pp, queries.get_political_power_income(country)
+    return country.get("political_power", 0.0), queries.get_political_power_income(country)
 
 
 def get_economy_projections(target_nation, map_data, nation_data, *, context=None):

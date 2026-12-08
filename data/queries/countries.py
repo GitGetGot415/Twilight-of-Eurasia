@@ -271,7 +271,9 @@ def get_political_power_income(country):
     if not isinstance(country, dict):
         return {"base": 0.0, "focus": 0.0, "modifiers": 0.0, "total": 0.0}
     base = c.BASE_POLITICAL_POWER_PER_DAY
-    focus = -c.FOCUS_POLITICAL_POWER_COST_PER_DAY if country.get("focus_progress", {}).get("active") else 0.0
+    progress = country.get("focus_progress", {})
+    has_focus = bool(progress.get("active") or progress.get("queued"))
+    focus = -c.FOCUS_POLITICAL_POWER_COST_PER_DAY if has_focus else 0.0
     modifiers = get_national_modifier(country, "pp_gain")
     return {
         "base": base,
