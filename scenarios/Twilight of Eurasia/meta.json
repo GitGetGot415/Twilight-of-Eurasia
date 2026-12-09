@@ -5769,35 +5769,40 @@
           "active": true,
           "attack": 1,
           "defense": 4,
-          "speed": 1
+          "speed": 1,
+          "portrait": "Dimitri Yazov.png"
         },
         "Valentin Varennikov": {
           "name": "Valentin Varennikov",
           "active": true,
           "attack": 3,
           "defense": 3,
-          "speed": 1
+          "speed": 1,
+          "portrait": "Valentin Varennikov.png"
         },
         "Mikhail Moiseyev": {
           "name": "Mikhail Moiseyev",
           "active": true,
           "attack": 2,
           "defense": 2,
-          "speed": 2
+          "speed": 2,
+          "portrait": "Mikhail Moiseyev.png"
         },
         "Boris Gromov": {
           "name": "Boris Gromov",
           "active": true,
           "attack": 4,
           "defense": 2,
-          "speed": 3
+          "speed": 3,
+          "portrait": "Boris Gromov.png"
         },
         "Alexander Lebed": {
           "name": "Alexander Lebed",
           "active": true,
           "attack": 3,
           "defense": 1,
-          "speed": 5
+          "speed": 5,
+          "portrait": "Alexander Lebed.png"
         }
       }
     },
