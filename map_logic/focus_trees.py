@@ -152,6 +152,27 @@ def tick(context):
         _award_rewards(context, country_id, tree[active], active, progress)
 
 
+def complete_focus(context, country_id, node_id):
+    """Finish a focus at once with its rewards (the console's focus command).
+    Returns "" or why it cannot."""
+    tree = tree_for(context.world, country_id)
+    if node_id not in tree:
+        return "Unknown focus."
+    progress = context.world.nation_data[country_id].setdefault("focus_progress", {})
+    if node_id in progress.get("completed", []):
+        return "Focus already completed."
+    if progress.get("queued") == node_id:
+        progress.pop("queued")
+    if progress.get("active") == node_id:
+        progress.pop("active")
+        progress.pop("days_remaining", None)
+    else:
+        _award_rewards(context, country_id, tree[node_id], node_id, progress, starting=True)
+    progress["completed"] = [*progress.get("completed", []), node_id]
+    _award_rewards(context, country_id, tree[node_id], node_id, progress)
+    return ""
+
+
 def _award_rewards(context, country, node, node_id, progress, *, starting=False):
     field = "start_effects" if starting else "effects"
     skipped = list(apply_rewards(context, country, node.get(field, [])))

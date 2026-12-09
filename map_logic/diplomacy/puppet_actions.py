@@ -154,10 +154,8 @@ def pull_puppets_out_of_faction(master, nation_data):
     apply_to_puppets_recursively(master, nation_data, _clear_fac)
 
 def finalize_annexation(map_data, nation_data, master, puppet, context, *, force=False):
-    if force and (not queries.can_use_spectator_country_actions(context)
-                  or master == puppet or not queries.is_playable(master, nation_data)
-                  or not queries.is_playable(puppet, nation_data)):
-        return False
+    """master takes puppet's land, units and subjects. force (remove_country) skips
+    the visual refresh and capture rules of a conquest."""
     puppets_to_transfer = nation_data.get(puppet, {}).get("puppets", []).copy()
     for child in puppets_to_transfer:
         p_type = nation_data.get(child, {}).get("puppet_type", c.PUPPET_TYPE_AUTONOMOUS)
@@ -224,12 +222,12 @@ def _clear_country_relationships(nation_data, country):
                     del borders[province_id]
 
 
-def finalize_spectator_country_removal(context, country, annexer=None):
-    """Annex a country immediately, or delete its live state and preserve history."""
+def remove_country(context, country, annexer=None):
+    """Annex a country immediately, or delete its live state and preserve history
+    (the console's annex and delete commands)."""
     world_state = world_for(context)
     nation_data, map_data = world_state.nation_data, world_state.map_data
-    if (not queries.can_use_spectator_country_actions(context)
-            or not queries.is_playable(country, nation_data)):
+    if not queries.is_playable(country, nation_data):
         return False
     if annexer is not None and (annexer == country or not queries.is_playable(annexer, nation_data)
                                or annexer not in queries.get_living_nations(map_data)):

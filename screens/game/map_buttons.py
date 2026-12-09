@@ -311,21 +311,6 @@ def _build_dock_buttons(map_screen):
     _add_country_action_button(map_screen, "btn_spec_focus_tree", 0, "blue", "View Focus Tree",
                                lambda: open_spectator_focus_tree(map_screen))
 
-    # Spectator god powers. Only one of the buttons sharing a row is shown for a given country.
-    spectator_buttons = (
-        ("btn_force_war", 0, "red", "Force War", "force_war_menu"),
-        ("btn_force_peace", 1, "green", "Force Ceasefire", "force_peace_menu"),
-        ("btn_spec_create_fac", 2, "blue", "Create Faction", "spec_create_faction"),
-        ("btn_spec_invite_fac", 2, "blue", "Invite to Faction", "spec_invite_faction"),
-        ("btn_spec_join_fac", 3, "yellow", "Join Faction", "spec_join_faction"),
-        ("btn_spec_leave_fac", 3, "orange", "Leave Faction", "spec_leave_faction"),
-        ("btn_spec_disband_fac", 3, "red", "Disband Faction", "spec_disband_faction"),
-        ("btn_spec_annex", 4, "orange", "Annex", "spec_annex_country"),
-        ("btn_spec_delete", 5, "red", "Delete", "spec_delete_country"),
-    )
-    for attr, row, color, label, menu_fn in spectator_buttons:
-        _add_country_action_button(map_screen, attr, row, color, label,
-                                   lambda f=menu_fn: getattr(spectator_controls, f)(map_screen))
 
 
 def start_selected_country(map_screen):
@@ -483,12 +468,6 @@ def draw_hud_button_tooltip(map_screen, surface, buttons=None):
             return
 
 
-def set_btn(btn, visible, enabled, text, color="green"):
-    """Shorthand for the per-frame visible/enabled/text/color updates below."""
-    if btn:
-        btn.apply_state(visible=visible, enabled=enabled, text=text, color=color)
-
-
 def _update_selection_mode_buttons(map_screen):
     pending = bool(map_screen.pending_selection)
     map_screen.btn_interesting_countries.visible = player_setup.can_open_interesting_countries(map_screen)
@@ -638,30 +617,6 @@ def open_spectator_focus_tree(map_screen):
 def _update_spectator_country_buttons(map_screen, owner):
     if focus_trees.tree_for(map_screen.world, owner):
         map_screen.btn_spec_focus_tree.visible = True
-    if not queries.is_playable(owner, map_screen.world.nation_data):
-        return
-    can_remove_country = queries.can_use_spectator_country_actions(map_screen)
-    for btn, available, text, color in (
-        (map_screen.btn_force_war, True, "Force War", "red"),
-        (map_screen.btn_force_peace, True, "Force Ceasefire", "green"),
-        (map_screen.btn_spec_annex, can_remove_country, "Annex", "orange"),
-        (map_screen.btn_spec_delete, can_remove_country, "Delete", "red"),
-    ):
-        set_btn(btn, available, available, text, color)
-
-    in_faction = queries.get_country_faction(owner, map_screen.world.nation_data)
-    is_leader = queries.is_faction_leader(owner, map_screen.world.nation_data)
-    if not in_faction:
-        faction_specs = ((map_screen.btn_spec_create_fac, "Create Faction", "blue"),
-                         (map_screen.btn_spec_join_fac, "Join Faction", "green"))
-    elif is_leader:
-        faction_specs = ((map_screen.btn_spec_invite_fac, "Invite to Faction", "blue"),
-                         (map_screen.btn_spec_disband_fac, "Disband Faction", "red"))
-    else:
-        faction_specs = ((map_screen.btn_spec_invite_fac, "Invite to Faction", "blue"),
-                         (map_screen.btn_spec_leave_fac, "Leave Faction", "orange"))
-    for btn, text, color in faction_specs:
-        set_btn(btn, True, True, text, color)
 
 
 def _update_dock_buttons(map_screen):

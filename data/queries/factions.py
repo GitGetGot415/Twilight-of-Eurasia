@@ -152,20 +152,6 @@ def is_faction_leader(nation, nation_data):
     return record is not None and record["leader"] == nation
 
 
-def can_invite_to_faction(nation, nation_data):
-    """Only the leader of an existing faction can invite new members."""
-    return bool(get_country_faction(nation, nation_data) and is_faction_leader(nation, nation_data))
-
-
-def faction_request_leadership_error(sender, target, action, nation_data):
-    """Return feedback when a membership request lacks the leader's authority."""
-    if action == "FACTION_INVITE" and not can_invite_to_faction(sender, nation_data):
-        return "Only a faction leader may invite members."
-    if action == "JOIN_FACTION_REQ" and not can_invite_to_faction(target, nation_data):
-        return "You must ask the faction leader to let you join."
-    return None
-
-
 def resolve_integrated_puppet_owner(province, new_owner, nation_data):
     """Route an integrated subject's non-starting conquest to its overlord."""
     visited = set()

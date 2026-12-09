@@ -1,0 +1,305 @@
+"""The console's commands (ui/panels/console.py).
+
+run() splits a line into words, with quotes around a name that has spaces, and
+runs the command its first word names. A command gets the map screen, its other
+words, and the default country: the one played, or the one open in the
+spectator's side panel. It returns the lines to print, or raises CommandError
+with the reason it cannot run. Each command calls the game's own functions.
+"""
+
+from dataclasses import dataclass
+import difflib
+import shlex
+
+from data import queries
+from map_logic import focus_trees, modifiers
+from map_logic.diplomacy import faction_actions, puppet_actions, war_actions
+from map_logic.scenario_options import update_script_variable
+from screens.setup import player_setup
+from ui.panels import dock
+
+
+class CommandError(Exception):
+    """Why a command cannot run, shown in the console."""
+
+
+@dataclass(frozen=True)
+class Command:
+    usage: tuple
+    about: str
+    run: object
+    #: Redraw the map's borders and diplomacy after the command.
+    redraw: bool = False
+
+
+# --- Arguments -----------------------------------------------------------------
+
+def _name(map_screen, country):
+    return queries.get_country_display_name(country, map_screen.world.nation_data)
+
+
+def find_country(map_screen, text):
+    """The playable country whose ID or name is text, or the only one containing it."""
+    nation_data = map_screen.world.nation_data
+    key = text.casefold()
+    names = {country: (country.casefold(), _name(map_screen, country).casefold())
+             for country in nation_data if queries.is_playable(country, nation_data)}
+    exact = [country for country, labels in names.items() if key in labels]
+    if len(exact) == 1:
+        return exact[0]
+    partial = exact or [country for country, labels in names.items() if any(key in label for label in labels)]
+    if len(partial) == 1:
+        return partial[0]
+    if not partial:
+        raise CommandError(f"No country matches {text}.")
+    matches = sorted(_name(map_screen, country) for country in partial)
+    raise CommandError("Matches: " + ", ".join(matches[:6]) + (", ..." if len(matches) > 6 else ""))
+
+
+def _living(map_screen, country):
+    if country not in queries.get_living_nations(map_screen.world.map_data):
+        raise CommandError(f"{_name(map_screen, country)} holds no territory.")
+    return country
+
+
+def _country_arg(map_screen, words, index, default):
+    """The country named by words[index], or the default when there is no such word."""
+    if len(words) > index:
+        return find_country(map_screen, words[index])
+    if default is None:
+        raise CommandError("Name a country.")
+    return default
+
+
+def _amount(text):
+    try:
+        return int(text)
+    except ValueError:
+        raise CommandError(f"{text} is not a whole number.") from None
+
+
+def _not_played(map_screen, country):
+    if country == map_screen.session.human_country:
+        raise CommandError("That is the country you play. Use tag first.")
+
+
+# --- Commands ------------------------------------------------------------------
+
+def _help(map_screen, words, default):
+    if words:
+        command = COMMANDS.get(words[0].casefold())
+        if command is None:
+            raise CommandError(f"Unknown command {words[0]}.")
+        return [*command.usage, command.about]
+    width = max(len(line) for command in COMMANDS.values() for line in command.usage)
+    return [f"{line:<{width}}  {command.about if index == 0 else ''}".rstrip()
+            for command in COMMANDS.values() for index, line in enumerate(command.usage)]
+
+
+def _tag(map_screen, words, default):
+    if len(words) != 1:
+        raise CommandError("Usage: tag <country|spectator>")
+    if words[0].casefold() == "spectator":
+        player_setup.start_spectator(map_screen)
+        return ["Spectator"]
+    country = _living(map_screen, find_country(map_screen, words[0]))
+    map_screen.pending_selection = country
+    player_setup.confirm_player_country(map_screen)
+    return [f"Playing {_name(map_screen, country)}"]
+
+
+def _political_power(map_screen, words, default):
+    if not words:
+        raise CommandError("Usage: pp <amount> [country]")
+    country = _country_arg(map_screen, words, 1, default)
+    record = map_screen.world.nation_data[country]
+    modifiers.grant_political_power(record, _amount(words[0]))
+    return [f"{_name(map_screen, country)}: {record['political_power']:.0f} political power"]
+
+
+def _manpower(map_screen, words, default):
+    if not words:
+        raise CommandError("Usage: manpower <amount> [country]")
+    country = _country_arg(map_screen, words, 1, default)
+    record = map_screen.world.nation_data[country]
+    record["manpower"] = max(0, record.get("manpower", 0) + _amount(words[0]))
+    return [f"{_name(map_screen, country)}: {record['manpower']} manpower"]
+
+
+def _focus_id(tree, text):
+    key = text.casefold()
+    return next((node_id for node_id, node in tree.items()
+                 if key in (node_id.casefold(), node["name"].casefold())), None)
+
+
+def _focus(map_screen, words, default):
+    world = map_screen.world
+    node_id = None
+    if words and default is not None:
+        node_id = _focus_id(focus_trees.tree_for(world, default), words[0])
+    if node_id is not None or len(words) == 2:
+        country = _country_arg(map_screen, words, 1, default)
+        node_id = node_id if len(words) < 2 else _focus_id(focus_trees.tree_for(world, country), words[0])
+        if node_id is None:
+            raise CommandError(f"{_name(map_screen, country)} has no focus {words[0]}.")
+    else:
+        country = _country_arg(map_screen, words, 0, default)
+        node_id = focus_trees.progress_for(world, country).get("active")
+        if node_id is None:
+            raise CommandError(f"{_name(map_screen, country)} has no focus in progress.")
+    reason = focus_trees.complete_focus(map_screen, country, node_id)
+    if reason:
+        raise CommandError(reason)
+    return [f"{_name(map_screen, country)}: {focus_trees.tree_for(world, country)[node_id]['name']} completed"]
+
+
+def _two_countries(map_screen, words, usage):
+    if len(words) != 2:
+        raise CommandError(f"Usage: {usage}")
+    first, second = (_living(map_screen, find_country(map_screen, word)) for word in words)
+    if first == second:
+        raise CommandError("Name two different countries.")
+    return first, second
+
+
+def _war(map_screen, words, default):
+    first, second = _two_countries(map_screen, words, "war <country> <country>")
+    world = map_screen.world
+    if queries.are_at_war(first, second, world.nation_data):
+        raise CommandError("They are already at war.")
+    war_actions.finalize_war(world.map_data, world.nation_data, first, second)
+    return [f"War: {_name(map_screen, first)} vs {_name(map_screen, second)}"]
+
+
+def _peace(map_screen, words, default):
+    first, second = _two_countries(map_screen, words, "peace <country> <country>")
+    world = map_screen.world
+    if not queries.are_at_war(first, second, world.nation_data):
+        raise CommandError("They are not at war.")
+    war_actions.finalize_neutral(world.nation_data, first, second)
+    return [f"Peace: {_name(map_screen, first)} and {_name(map_screen, second)}"]
+
+
+def _faction(map_screen, words, default):
+    world = map_screen.world
+    nation_data = world.nation_data
+    action = words[0].casefold() if words else ""
+    if action == "join":
+        if len(words) < 2:
+            raise CommandError("Usage: faction join <leader> [country]")
+        leader = find_country(map_screen, words[1])
+        country = _country_arg(map_screen, words, 2, default)
+        if not queries.is_faction_leader(leader, nation_data):
+            raise CommandError(f"{_name(map_screen, leader)} leads no faction.")
+        if not faction_actions.finalize_faction_join(world.map_data, nation_data, leader, country):
+            raise CommandError(f"{_name(map_screen, country)} is in a faction or follows its master.")
+        return [f"{_name(map_screen, country)} joined {queries.get_country_faction(leader, nation_data)}"]
+    if action not in ("create", "leave", "disband"):
+        raise CommandError("Usage: faction <create|join|leave|disband> ...")
+    country = _country_arg(map_screen, words, 1, default)
+    faction = queries.get_country_faction(country, nation_data)
+    if action == "create":
+        if faction:
+            raise CommandError(f"{_name(map_screen, country)} is already in {faction}.")
+        faction_actions.finalize_create_faction(world.map_data, nation_data, country)
+        return [f"Created {queries.get_country_faction(country, nation_data)}"]
+    if not faction:
+        raise CommandError(f"{_name(map_screen, country)} is in no faction.")
+    if action == "disband":
+        if not queries.is_faction_leader(country, nation_data):
+            raise CommandError(f"Only the leader can disband {faction}.")
+        faction_actions.finalize_disband_faction(nation_data, country)
+        return [f"Disbanded {faction}"]
+    if queries.is_faction_leader(country, nation_data):
+        raise CommandError("A leader disbands its faction instead.")
+    if not queries.can_choose_own_faction(country, nation_data):
+        raise CommandError("A puppet leaves with its master.")
+    faction_actions.finalize_faction_leave(nation_data, country)
+    return [f"{_name(map_screen, country)} left {faction}"]
+
+
+def _annex(map_screen, words, default):
+    if not words:
+        raise CommandError("Usage: annex <target> [country]")
+    target = _living(map_screen, find_country(map_screen, words[0]))
+    country = _living(map_screen, _country_arg(map_screen, words, 1, default))
+    _not_played(map_screen, target)
+    if target == country or not puppet_actions.remove_country(map_screen, target, annexer=country):
+        raise CommandError("Name two different countries.")
+    return [f"{_name(map_screen, country)} annexed {_name(map_screen, target)}"]
+
+
+def _delete(map_screen, words, default):
+    if len(words) != 1:
+        raise CommandError("Usage: delete <country>")
+    country = find_country(map_screen, words[0])
+    _not_played(map_screen, country)
+    name = _name(map_screen, country)
+    puppet_actions.remove_country(map_screen, country)
+    return [f"Deleted {name}"]
+
+
+def _variable(map_screen, words, default):
+    records = map_screen.world.script_variables
+    if not words:
+        return [f"{record['name']} = {record['value']}" for record in records] or ["No scenario variables."]
+    record = next((record for record in records if record["name"].casefold() == words[0].casefold()), None)
+    if record is None:
+        raise CommandError(f"No scenario variable {words[0]}.")
+    if len(words) > 1:
+        reason = update_script_variable(map_screen.world, record["name"], "Set", words[1])
+        if reason and record["value"] != words[1]:
+            raise CommandError(reason)
+    return [f"{record['name']} = {record['value']}"]
+
+
+COMMANDS = {
+    "help": Command(("help [command]",), "this list, or one command", _help),
+    "tag": Command(("tag <country|spectator>",), "play as a country", _tag),
+    "pp": Command(("pp <amount> [country]",), "add political power", _political_power),
+    "manpower": Command(("manpower <amount> [country]",), "add manpower", _manpower),
+    "focus": Command(("focus [focus] [country]",), "finish a focus now",
+                     _focus, redraw=True),
+    "war": Command(("war <country> <country>",), "start a war", _war, redraw=True),
+    "peace": Command(("peace <country> <country>",), "end a war", _peace, redraw=True),
+    "faction": Command(("faction create [country]", "faction join <leader> [country]",
+                        "faction leave [country]", "faction disband [country]"),
+                       "found, join, leave, or disband a faction", _faction, redraw=True),
+    "annex": Command(("annex <target> [country]",), "country takes all of target's land", _annex, redraw=True),
+    "delete": Command(("delete <country>",), "remove a country from the map", _delete, redraw=True),
+    "var": Command(("var [name] [value]",), "list, show, or set scenario variables", _variable),
+}
+
+
+def run(map_screen, text, default):
+    """(lines, ok) for one console line."""
+    try:
+        words = shlex.split(text)
+    except ValueError:
+        return ["Close the quote."], False
+    if not words:
+        return [], True
+    command = COMMANDS.get(words[0].casefold())
+    if command is None:
+        close = difflib.get_close_matches(words[0].casefold(), COMMANDS, n=1)
+        return [f"Unknown command {words[0]}." + (f" Did you mean {close[0]}?" if close else " Try help.")], False
+    try:
+        lines = command.run(map_screen, words[1:], default)
+    except CommandError as error:
+        return [str(error)], False
+    map_screen.invalidate_map_presentation_cache()
+    if command.redraw:
+        map_screen.refresh_diplomacy_maps(land=True)
+    return lines, True
+
+
+def execute(state, map_screen, text):
+    """(lines, ok) for a line typed while state is the active screen."""
+    if map_screen is None or (state is not map_screen and getattr(state, "map_screen", None) is not map_screen):
+        return ["Start a game first."], False
+    session = map_screen.session
+    default = session.human_country or (dock.country(map_screen) if session.player_country == "Spectator" else None)
+    lines, ok = run(map_screen, text, default)
+    if ok and state is not map_screen and hasattr(state, "refresh_live_contents"):
+        state.refresh_live_contents()
+    return lines, ok

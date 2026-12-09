@@ -60,6 +60,7 @@ def _import_project_modules():
     global ResearchScreen, FocusTreeScreen, PoliticsScreen, EconomyScreen, ProductionScreen, DeploymentScreen, DecisionsScreen
     global CountrySelectScreen
     global FactionScreen, FactionTerritoriesScreen, PuppetsScreen
+    global ConsoleWindow, console_commands
 
     # A frozen build keeps its assets next to the executable.
     if getattr(sys, 'frozen', False):
@@ -103,6 +104,8 @@ def _import_project_modules():
     from screens.game.deployment import DeploymentScreen
     from screens.game.faction import FactionScreen, FactionTerritoriesScreen
     from screens.game.puppets import PuppetsScreen
+    from screens.game import console_commands
+    from ui.panels.console import ConsoleWindow
 
     pygame.display.set_caption(c.GAME_TITLE)
 
@@ -171,6 +174,7 @@ class Controller:
         # Initialize fonts
         font_path = c.FONT_PATH_DEFAULT
         fonts.init_fonts(font_path)
+        self.console = ConsoleWindow()
 
         self.screen = ui_bars.set_display_mode((c.SCREEN_WIDTH, c.SCREEN_HEIGHT))
 
@@ -511,6 +515,12 @@ class Controller:
             # top -- gated on *that* screen's listening_for, same as modal_stack.push
             # resolves the real screen out of a _ScreenModal wrapper.
             listening_screen = self.active_state if top_modal is None else getattr(top_modal, "screen", top_modal)
+            # The console sits over everything, so it takes its events first.
+            events = self.console.handle_events(events, typing_elsewhere=keyboard_input_is_captured(listening_screen))
+            if self.console.pending and (map_screen is None
+                                         or not (map_screen.session.world_busy or map_screen.session.is_saving)):
+                self.console.run_pending(
+                    lambda text: console_commands.execute(self.active_state, map_screen, text))
             events = synthesize_keybind_mouse_events(
                 events, self.keybinds,
                 allow_keydown=not keyboard_input_is_captured(listening_screen),
@@ -563,6 +573,7 @@ class Controller:
                 fps_surface = self.fps_font.render(f"FPS: {int(self.clock.get_fps())}", True, (255, 255, 255))
                 self.screen.blit(fps_surface, fps_surface.get_rect(topright=(c.SCREEN_WIDTH - 10, 10)))
 
+            self.console.draw(self.screen)
             pygame.display.flip()
             if startup_music_pending:
                 startup_music_pending = False

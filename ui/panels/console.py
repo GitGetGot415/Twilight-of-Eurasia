@@ -1,0 +1,165 @@
+"""The console window: opened and closed with `, dragged by its title bar, and
+drawn over every screen. It takes the keyboard while open; clicks outside it
+reach the screen underneath.
+
+Lines typed are run by the caller's execute(text) -> (lines, ok), through
+run_pending, which the main loop calls only while the world is not changing
+(screens/game/console_commands.py holds the commands).
+"""
+
+import pygame
+
+import data.constants as c
+from ui.rendering.font_manager import fonts
+from ui.widgets import text_utils, ui_elements
+from ui.widgets.ui_elements import TextField
+
+SIZE = (640, 320)
+START = (40, 120)
+PAD = 8
+TITLE_HEIGHT = 30
+FIELD_HEIGHT = 32
+CLOSE_SIZE = 22
+LINE_LIMIT = 300
+PANEL_COLOR = (30, 30, 38)
+BORDER_COLOR = (200, 150, 50)
+ECHO_COLOR = c.UI_TEXT_MUTED
+RESULT_COLOR = c.UI_TEXT_BRIGHT
+ERROR_COLOR = (255, 130, 130)
+
+
+class ConsoleWindow:
+    def __init__(self):
+        self.is_open = False
+        self.rect = pygame.Rect(START, SIZE)
+        self.lines = []
+        self.pending = []
+        #: Lines scrolled up from the newest.
+        self.scroll = 0
+        self.drag_offset = None
+        self.field = TextField(0, 0, SIZE[0] - 2 * PAD, FIELD_HEIGHT, max_length=200,
+                               on_submit=self._submit, font_preset="small")
+        self._place()
+
+    # --- Layout -------------------------------------------------------------
+
+    def _place(self):
+        self.rect.clamp_ip(pygame.Rect(0, 0, c.SCREEN_WIDTH, c.SCREEN_HEIGHT))
+        self.field.rect.topleft = (self.rect.x + PAD, self.rect.bottom - PAD - FIELD_HEIGHT)
+
+    def _title_rect(self):
+        return pygame.Rect(self.rect.x, self.rect.y, self.rect.width, TITLE_HEIGHT)
+
+    def _close_rect(self):
+        return pygame.Rect(self.rect.right - PAD - CLOSE_SIZE, self.rect.y + (TITLE_HEIGHT - CLOSE_SIZE) // 2,
+                           CLOSE_SIZE, CLOSE_SIZE)
+
+    def _output_rect(self):
+        top = self.rect.y + TITLE_HEIGHT
+        return pygame.Rect(self.rect.x + PAD, top, self.rect.width - 2 * PAD, self.field.rect.y - PAD - top)
+
+    def _visible_count(self):
+        return max(1, self._output_rect().height // fonts.get("small").get_linesize())
+
+    # --- Lines --------------------------------------------------------------
+
+    def print(self, lines, color=RESULT_COLOR):
+        width = self._output_rect().width
+        for line in lines:
+            for wrapped in text_utils.wrap_text(line, fonts.get("small"), width) or [""]:
+                self.lines.append((wrapped, color))
+        del self.lines[:-LINE_LIMIT]
+        self.scroll = 0
+
+    def _submit(self):
+        text = self.field.text.strip()
+        self.field.set_text("")
+        self.field.active = True
+        if text:
+            self.print([f"> {text}"], ECHO_COLOR)
+            self.pending.append(text)
+
+    def run_pending(self, execute):
+        """Run the lines typed since the last call."""
+        for text in self.pending:
+            lines, ok = execute(text)
+            self.print(lines, RESULT_COLOR if ok else ERROR_COLOR)
+        self.pending.clear()
+
+    # --- Input --------------------------------------------------------------
+
+    def toggle(self):
+        self.is_open = not self.is_open
+        self.field.active = self.is_open
+        self.drag_offset = None
+
+    def handle_events(self, events, *, typing_elsewhere=False):
+        """Take the events meant for the console and return the rest."""
+        remaining = []
+        for event in events:
+            if (event.type == pygame.KEYDOWN and event.key == pygame.K_BACKQUOTE
+                    and (self.is_open or not typing_elsewhere)):
+                self.toggle()
+            elif not self.is_open:
+                remaining.append(event)
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    self.toggle()
+                else:
+                    self.field.handle_event(event)
+                    self.field.active = True
+            elif event.type == pygame.TEXTINPUT:
+                continue
+            elif not self._handle_mouse(event):
+                remaining.append(event)
+        return remaining
+
+    def _handle_mouse(self, event):
+        """Whether the console used a mouse event."""
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            if not self.rect.collidepoint(event.pos):
+                return False
+            if event.button == 1:
+                if self._close_rect().collidepoint(event.pos):
+                    self.toggle()
+                elif self._title_rect().collidepoint(event.pos):
+                    self.drag_offset = (event.pos[0] - self.rect.x, event.pos[1] - self.rect.y)
+            return True
+        if event.type == pygame.MOUSEBUTTONUP:
+            dragged = self.drag_offset is not None
+            self.drag_offset = None
+            return dragged or self.rect.collidepoint(event.pos)
+        if event.type == pygame.MOUSEMOTION:
+            if self.drag_offset is not None:
+                self.rect.topleft = (event.pos[0] - self.drag_offset[0], event.pos[1] - self.drag_offset[1])
+                self._place()
+                return True
+            return self.rect.collidepoint(event.pos)
+        if event.type == pygame.MOUSEWHEEL and self.rect.collidepoint(pygame.mouse.get_pos()):
+            hidden = max(0, len(self.lines) - self._visible_count())
+            self.scroll = max(0, min(hidden, self.scroll + event.y))
+            return True
+        return False
+
+    # --- Drawing ------------------------------------------------------------
+
+    def draw(self, surface):
+        if not self.is_open:
+            return
+        font = fonts.get("small")
+        ui_elements.draw_pixel_panel(surface, self.rect, PANEL_COLOR, BORDER_COLOR)
+        title = font.render("Console", True, c.COLOR_GOLD_HIGHLIGHT)
+        surface.blit(title, title.get_rect(midleft=(self.rect.x + PAD, self.rect.y + TITLE_HEIGHT // 2)))
+        close = self._close_rect()
+        ui_elements.draw_pixel_button(surface, close, (150, 0, 0))
+        mark = font.render("X", True, (255, 255, 255))
+        surface.blit(mark, mark.get_rect(center=close.center))
+
+        output = self._output_rect()
+        count = self._visible_count()
+        end = len(self.lines) - self.scroll
+        y = output.bottom - min(count, end) * font.get_linesize()
+        for text, color in self.lines[max(0, end - count):end]:
+            surface.blit(font.render(text, True, color), (output.x, y))
+            y += font.get_linesize()
+        self.field.draw(surface)
