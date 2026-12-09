@@ -5602,30 +5602,25 @@
       "focus_tree": {
         "jp_lessons": {
           "name": "Prepare for the Soviet Collapse",
-          "description": "Study the Soviet collapse and the opening it creates on the continent.",
+          "description": "While on paper the Soviet Union is the strongest country, in reality they're nothing more than a rotting bloated corpse of an empire. It's painfully obvious to everyone else that their collapse is imminent. We should prepare ourselves for this inevitability.",
           "days": 30,
           "position": [3, 0],
           "priority": 100,
-          "prerequisites": [],
-          "exclusive": [],
           "conditions": [],
           "effects": [
             {
-              "kind": "modify_variable",
-              "variable": "Korea Plan",
-              "operation": "Add",
-              "value": "5"
+              "kind": "grant_political_power",
+              "pp_change": 100
             }
           ]
         },
         "jp_expeditionary_army": {
           "name": "Continental Expeditionary Army",
-          "description": "Raise an army for a war on the continent.",
+          "description": "Of course, we can't take advantage of an imminent collapse without an army to enforce our will.",
           "days": 45,
           "position": [0, 1],
           "priority": 50,
           "prerequisites": ["jp_lessons"],
-          "exclusive": [],
           "conditions": [],
           "effects": [
             {
@@ -5687,7 +5682,6 @@
           "position": [2, 1],
           "priority": 60,
           "prerequisites": ["jp_lessons"],
-          "exclusive": [],
           "conditions": [],
           "effects": [
             {
@@ -5705,7 +5699,6 @@
           "position": [2, 2],
           "priority": 60,
           "prerequisites": ["jp_strait_supremacy"],
-          "exclusive": [],
           "conditions": [],
           "effects": [
             {
@@ -5724,12 +5717,11 @@
         },
         "jp_return_to_korea": {
           "name": "Return to Korea",
-          "description": "Make the return to Korea the nation's goal.",
+          "description": "Ah, Korea! Our first conquest, and the first territory we should focus on reclaiming. Not only does it have valuable resources, but it serves as a nice staging ground into China.",
           "days": 45,
           "position": [4, 1],
           "priority": 70,
           "prerequisites": ["jp_lessons"],
-          "exclusive": [],
           "conditions": [],
           "effects": [
             {
@@ -5742,12 +5734,11 @@
         },
         "jp_manchurian_ambitions": {
           "name": "Manchurian Ambitions",
-          "description": "Look beyond Korea to Manchuria.",
+          "description": "After Korea, Manchuria is an obvious next step.",
           "days": 45,
           "position": [4, 2],
           "priority": 70,
           "prerequisites": ["jp_return_to_korea"],
-          "exclusive": [],
           "conditions": [],
           "effects": [
             {

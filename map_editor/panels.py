@@ -654,11 +654,11 @@ class ScenarioPanel(ttk.Frame):
         self.pick_country = ChoiceBox(self)
         self.pick_rank = ChoiceBox(self, values=RECOMMENDATION_RANKS, width=8)
         self.pick_rank.set("major")
-        self.pick_text = tk.Text(self, height=5, width=30, wrap="word")
+        text_frame, self.pick_text = widgets.text_box(self, 5)
         for row, (label, widget) in enumerate((("Country", self.pick_country), ("Rank", self.pick_rank),
-                                               ("Description", self.pick_text)), start=7):
+                                               ("Description", text_frame)), start=7):
             ttk.Label(self, text=label).grid(row=row, column=0,
-                                               sticky="nw" if widget is self.pick_text else "w", pady=2)
+                                               sticky="nw" if widget is text_frame else "w", pady=2)
             widget.grid(row=row, column=1, sticky="ew" if widget is not self.pick_rank else "w", pady=2)
         buttons = ttk.Frame(self)
         buttons.grid(row=10, column=0, columnspan=2, sticky="w", pady=(4, 0))
@@ -694,8 +694,7 @@ class ScenarioPanel(ttk.Frame):
         entry = self._entries()[index]
         self.pick_country.set(entry["country"])
         self.pick_rank.set(entry["rank"])
-        self.pick_text.delete("1.0", "end")
-        self.pick_text.insert("1.0", entry.get("description", ""))
+        widgets.set_text(self.pick_text, entry.get("description", ""))
 
     def _set_entries(self, entries, select=None):
         self.app.edit([(self._metadata(), "interesting_countries", entries)])

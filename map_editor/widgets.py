@@ -1,4 +1,4 @@
-"""Widgets the editor's tabs and windows share: list boxes, button rows, and ChoiceBox.
+"""Widgets the editor's tabs and windows share: list boxes, text boxes, button rows, and ChoiceBox.
 
 ChoiceBox is a dropdown that can also be typed in. Typing fills in the first
 choice that starts with the text. Enter, Tab or leaving the box takes the best match: the same text, else the first choice
@@ -15,6 +15,7 @@ Delete drops a suggested ending.
 """
 
 import tkinter as tk
+from tkinter import font as tkfont
 from tkinter import ttk
 
 
@@ -28,6 +29,58 @@ def list_box(master, height, *, multiple=False):
     box.pack(side="left", fill="both", expand=True)
     bar.pack(side="right", fill="y")
     return frame, box
+
+
+def text_box(master, height, width=30):
+    """A word-wrapped text box with a vertical scrollbar, its own Ctrl+Z / Ctrl+Y
+    undo and redo, and a bottom edge that drags to show more or fewer lines.
+    Returns (frame, box)."""
+    frame = ttk.Frame(master)
+    frame.columnconfigure(0, weight=1)
+    box = tk.Text(frame, height=height, width=width, wrap="word", undo=True, maxundo=-1)
+    bar = ttk.Scrollbar(frame, orient="vertical", command=box.yview)
+    box.configure(yscrollcommand=bar.set)
+    box.grid(row=0, column=0, sticky="nsew")
+    bar.grid(row=0, column=1, sticky="ns")
+    grip = ttk.Frame(frame, height=8, cursor="sb_v_double_arrow")
+    grip.grid(row=1, column=0, columnspan=2, sticky="ew")
+    line = ttk.Separator(grip, orient="horizontal", cursor="sb_v_double_arrow")
+    line.place(relx=0, rely=0.5, relwidth=1)
+
+    def step(method):
+        # "break" keeps the box's own bindings and the editor's map undo from also running.
+        try:
+            method()
+        except tk.TclError:
+            pass  # Nothing to undo or redo.
+        return "break"
+
+    for sequence, method in (("<Control-z>", box.edit_undo), ("<Control-y>", box.edit_redo),
+                             ("<Control-Z>", box.edit_redo)):
+        box.bind(sequence, lambda _e, method=method: step(method))
+
+    drag = {}
+
+    def press(event):
+        drag.update(y=event.y_root, lines=int(box.cget("height")),
+                    line_height=tkfont.Font(font=box.cget("font")).metrics("linespace"))
+
+    def motion(event):
+        if drag:
+            lines = drag["lines"] + round((event.y_root - drag["y"]) / drag["line_height"])
+            box.configure(height=max(2, lines))
+
+    for widget in (grip, line):
+        widget.bind("<ButtonPress-1>", press)
+        widget.bind("<B1-Motion>", motion)
+    return frame, box
+
+
+def set_text(box, text):
+    """Replace a text box's text; Ctrl+Z will not bring back the old text."""
+    box.delete("1.0", "end")
+    box.insert("1.0", text)
+    box.edit_reset()
 
 
 def fill(box, lines):

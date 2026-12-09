@@ -412,8 +412,8 @@ class FocusTreeWindow(Window):
             ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", pady=2)
             widget.grid(row=row, column=1, sticky="ew" if widget is self.name else "w", pady=2)
         ttk.Label(form, text="Description").grid(row=4, column=0, sticky="nw")
-        self.description = tk.Text(form, height=3, width=30, wrap="word")
-        self.description.grid(row=4, column=1, sticky="ew", pady=2)
+        frame, self.description = widgets.text_box(form, 3)
+        frame.grid(row=4, column=1, sticky="ew", pady=2)
         ttk.Label(form, text="Requires").grid(row=5, column=0, sticky="nw")
         frame, self.prerequisites = widgets.list_box(form, 4, multiple=True)
         frame.grid(row=5, column=1, sticky="ew", pady=2)
@@ -518,7 +518,7 @@ class FocusTreeWindow(Window):
         node = self.tree.get(self.selected)
         for entry in (self.name,):
             entry.delete(0, "end")
-        self.description.delete("1.0", "end")
+        widgets.set_text(self.description, (node or {}).get("description", ""))
         others = self._others()
         widgets.fill(self.prerequisites, [self.tree[i]["name"] for i in others])
         widgets.fill(self.exclusive, [self.tree[i]["name"] for i in others])
@@ -527,7 +527,6 @@ class FocusTreeWindow(Window):
                 widgets.fill(box, [])
             return
         self.name.insert(0, node.get("name", ""))
-        self.description.insert("1.0", node.get("description", ""))
         self.days.set(node.get("days", 30))
         self.priority.set(node.get("priority", 0))
         self.mode.set(node.get("prerequisite_mode", "all"))
