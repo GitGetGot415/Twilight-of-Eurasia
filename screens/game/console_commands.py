@@ -3,7 +3,8 @@
 run() splits a line into words, with quotes around a name that has spaces, and
 runs the command its first word names. A command gets the map screen, its other
 words, and the default country: the one played, or the one open in the
-spectator's side panel. "self" names the country played. It returns the lines to print, or raises CommandError
+spectator's side panel. "self" names the country played. Names with spaces
+need no quotes: a name takes as many words as it needs (take_country). It returns the lines to print, or raises CommandError
 with the reason it cannot run. Each command calls the game's own functions.
 """
 
@@ -38,21 +39,32 @@ def _name(map_screen, country):
     return queries.get_country_display_name(country, map_screen.world.nation_data)
 
 
-def find_country(map_screen, text):
-    """The playable country whose ID or name is text, or the only one containing it.
-    "self" is the country played."""
+def _country_names(map_screen):
+    """{country: (ID, name)} in lower case, for every playable country."""
     nation_data = map_screen.world.nation_data
+    return {country: (country.casefold(), _name(map_screen, country).casefold())
+            for country in nation_data if queries.is_playable(country, nation_data)}
+
+
+def _exact_country(map_screen, text):
+    """The country whose ID or name is exactly text ("self" is the country played), or None."""
     key = text.casefold()
     if key == "self":
         if map_screen.session.human_country is None:
             raise CommandError("You play no country.")
         return map_screen.session.human_country
-    names ={country: (country.casefold(), _name(map_screen, country).casefold())
-             for country in nation_data if queries.is_playable(country, nation_data)}
-    exact = [country for country, labels in names.items() if key in labels]
-    if len(exact) == 1:
-        return exact[0]
-    partial = exact or [country for country, labels in names.items() if any(key in label for label in labels)]
+    exact = [country for country, labels in _country_names(map_screen).items() if key in labels]
+    return exact[0] if len(exact) == 1 else None
+
+
+def find_country(map_screen, text):
+    """The country named exactly by text, or the only one whose ID or name contains it."""
+    country = _exact_country(map_screen, text)
+    if country is not None:
+        return country
+    key = text.casefold()
+    partial = [country for country, labels in _country_names(map_screen).items()
+               if any(key in label for label in labels)]
     if len(partial) == 1:
         return partial[0]
     if not partial:
@@ -61,19 +73,43 @@ def find_country(map_screen, text):
     raise CommandError("Matches: " + ", ".join(matches[:6]) + (", ..." if len(matches) > 6 else ""))
 
 
+def take_country(map_screen, words):
+    """The country named by the first words, as many as its name needs, and the words after it.
+
+    The longest run of words that names a country exactly wins, so a name with
+    spaces needs no quotes; failing that, the longest run that is part of only
+    one country's name.
+    """
+    if not words:
+        raise CommandError("Name a country.")
+    for count in range(len(words), 0, -1):
+        country = _exact_country(map_screen, " ".join(words[:count]))
+        if country is not None:
+            return country, words[count:]
+    for count in range(len(words), 1, -1):
+        try:
+            return find_country(map_screen, " ".join(words[:count])), words[count:]
+        except CommandError:
+            pass
+    return find_country(map_screen, words[0]), words[1:]
+
+
+def _last_country(map_screen, words, default):
+    """The country named by all of words, or the default when there are none."""
+    if not words:
+        if default is None:
+            raise CommandError("Name a country.")
+        return default
+    country, rest = take_country(map_screen, words)
+    if rest:
+        raise CommandError(f"Unexpected: {' '.join(rest)}")
+    return country
+
+
 def _living(map_screen, country):
     if country not in queries.get_living_nations(map_screen.world.map_data):
         raise CommandError(f"{_name(map_screen, country)} holds no territory.")
     return country
-
-
-def _country_arg(map_screen, words, index, default):
-    """The country named by words[index], or the default when there is no such word."""
-    if len(words) > index:
-        return find_country(map_screen, words[index])
-    if default is None:
-        raise CommandError("Name a country.")
-    return default
 
 
 def _amount(text):
@@ -102,12 +138,12 @@ def _help(map_screen, words, default):
 
 
 def _tag(map_screen, words, default):
-    if len(words) != 1:
+    if not words:
         raise CommandError("Usage: tag <country|spectator>")
-    if words[0].casefold() == "spectator":
+    if [word.casefold() for word in words] == ["spectator"]:
         player_setup.start_spectator(map_screen)
         return ["Spectator"]
-    country = _living(map_screen, find_country(map_screen, words[0]))
+    country = _living(map_screen, _last_country(map_screen, words, None))
     player_setup.play_as(map_screen, country)
     return [f"Playing {_name(map_screen, country)}"]
 
@@ -115,7 +151,7 @@ def _tag(map_screen, words, default):
 def _political_power(map_screen, words, default):
     if not words:
         raise CommandError("Usage: pp <amount> [country]")
-    country = _country_arg(map_screen, words, 1, default)
+    country = _last_country(map_screen, words[1:], default)
     record = map_screen.world.nation_data[country]
     modifiers.grant_political_power(record, _amount(words[0]))
     return [f"{_name(map_screen, country)}: {record['political_power']:.0f} political power"]
@@ -124,7 +160,7 @@ def _political_power(map_screen, words, default):
 def _manpower(map_screen, words, default):
     if not words:
         raise CommandError("Usage: manpower <amount> [country]")
-    country = _country_arg(map_screen, words, 1, default)
+    country = _last_country(map_screen, words[1:], default)
     record = map_screen.world.nation_data[country]
     record["manpower"] = max(0, record.get("manpower", 0) + _amount(words[0]))
     return [f"{_name(map_screen, country)}: {record['manpower']} manpower"]
@@ -138,17 +174,24 @@ def _focus_id(tree, text):
 
 def _focus(map_screen, words, default):
     world = map_screen.world
-    name = words[0] if words else "current"
-    country = _country_arg(map_screen, words, 1, default)
-    if name.casefold() == "current":
+    if not words or words[0].casefold() == "current":
+        country = _last_country(map_screen, words[1:], default)
         progress = focus_trees.progress_for(world, country)
         node_id = progress.get("active") or progress.get("queued")
         if node_id is None:
             raise CommandError(f"{_name(map_screen, country)} has no focus selected.")
     else:
-        node_id = _focus_id(focus_trees.tree_for(world, country), name)
-        if node_id is None:
-            raise CommandError(f"{_name(map_screen, country)} has no focus {name}.")
+        # The longest run of words that names a focus of the country named by the rest.
+        for count in range(len(words), 0, -1):
+            try:
+                country = _last_country(map_screen, words[count:], default)
+            except CommandError:
+                continue
+            node_id = _focus_id(focus_trees.tree_for(world, country), " ".join(words[:count]))
+            if node_id is not None:
+                break
+        else:
+            raise CommandError(f"No focus matches {' '.join(words)}.")
     reason = focus_trees.complete_focus(map_screen, country, node_id)
     if reason:
         raise CommandError(reason)
@@ -156,9 +199,13 @@ def _focus(map_screen, words, default):
 
 
 def _two_countries(map_screen, words, usage):
-    if len(words) != 2:
+    if not words:
         raise CommandError(f"Usage: {usage}")
-    first, second = (_living(map_screen, find_country(map_screen, word)) for word in words)
+    first, rest = take_country(map_screen, words)
+    if not rest:
+        raise CommandError(f"Usage: {usage}")
+    first = _living(map_screen, first)
+    second = _living(map_screen, _last_country(map_screen, rest, None))
     if first == second:
         raise CommandError("Name two different countries.")
     return first, second
@@ -189,8 +236,8 @@ def _faction(map_screen, words, default):
     if action == "join":
         if len(words) < 2:
             raise CommandError("Usage: faction join <leader> [country]")
-        leader = find_country(map_screen, words[1])
-        country = _country_arg(map_screen, words, 2, default)
+        leader, rest = take_country(map_screen, words[1:])
+        country = _last_country(map_screen, rest, default)
         if not queries.is_faction_leader(leader, nation_data):
             raise CommandError(f"{_name(map_screen, leader)} leads no faction.")
         if not faction_actions.finalize_faction_join(world.map_data, nation_data, leader, country):
@@ -198,7 +245,7 @@ def _faction(map_screen, words, default):
         return [f"{_name(map_screen, country)} joined {queries.get_country_faction(leader, nation_data)}"]
     if action not in ("create", "leave", "disband"):
         raise CommandError("Usage: faction <create|join|leave|disband> ...")
-    country = _country_arg(map_screen, words, 1, default)
+    country = _last_country(map_screen, words[1:], default)
     faction = queries.get_country_faction(country, nation_data)
     if action == "create":
         if faction:
@@ -223,8 +270,9 @@ def _faction(map_screen, words, default):
 def _annex(map_screen, words, default):
     if not words:
         raise CommandError("Usage: annex <target> [country]")
-    target = _living(map_screen, find_country(map_screen, words[0]))
-    country = _living(map_screen, _country_arg(map_screen, words, 1, default))
+    target, rest = take_country(map_screen, words)
+    target = _living(map_screen, target)
+    country = _living(map_screen, _last_country(map_screen, rest, default))
     _not_played(map_screen, target)
     if target == country or not puppet_actions.remove_country(map_screen, target, annexer=country):
         raise CommandError("Name two different countries.")
@@ -232,9 +280,9 @@ def _annex(map_screen, words, default):
 
 
 def _delete(map_screen, words, default):
-    if len(words) != 1:
+    if not words:
         raise CommandError("Usage: delete <country>")
-    country = find_country(map_screen, words[0])
+    country = _last_country(map_screen, words, None)
     _not_played(map_screen, country)
     name = _name(map_screen, country)
     puppet_actions.remove_country(map_screen, country)
@@ -245,12 +293,18 @@ def _variable(map_screen, words, default):
     records = map_screen.world.script_variables
     if not words:
         return [f"{record['name']} = {record['value']}" for record in records] or ["No scenario variables."]
-    record = next((record for record in records if record["name"].casefold() == words[0].casefold()), None)
-    if record is None:
-        raise CommandError(f"No scenario variable {words[0]}.")
-    if len(words) > 1:
-        reason = update_script_variable(map_screen.world, record["name"], "Set", words[1])
-        if reason and record["value"] != words[1]:
+    # The longest run of words that names a variable; the words after it are the value.
+    for count in range(len(words), 0, -1):
+        key = " ".join(words[:count]).casefold()
+        record = next((record for record in records if record["name"].casefold() == key), None)
+        if record is not None:
+            value = " ".join(words[count:])
+            break
+    else:
+        raise CommandError(f"No scenario variable {' '.join(words)}.")
+    if value:
+        reason = update_script_variable(map_screen.world, record["name"], "Set", value)
+        if reason and record["value"] != value:
             raise CommandError(reason)
     return [f"{record['name']} = {record['value']}"]
 
