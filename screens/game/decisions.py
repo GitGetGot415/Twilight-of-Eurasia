@@ -28,8 +28,9 @@ LIST_SCROLL_RECT = pygame.Rect(LIST_RECT.x, LIST_RECT.y, LIST_RECT.width + 4 + S
 CATEGORY_HEIGHT = 30
 DECISION_HEIGHT = 40
 ROW_GAP = 6
-# Extra space, with a line through it, between the groups of categories (decisions.category_group).
-GROUP_GAP = 12
+# Each group of categories (decisions.category_group) folds under its own header; what it holds is indented.
+GROUP_NAMES = {0: "Global", 2: "General"}  # Group 1 takes the country's name.
+GROUP_INDENT = 12
 ACTION_SIZE = (34, 28)
 ICON_SIZE = 18
 COST_GAP = 6
@@ -51,10 +52,10 @@ class DecisionsScreen(DockedPanelScreen):
     def __init__(self):
         super().__init__()
         self.collapsed = set()
+        self.collapsed_groups = set()
         self.panel_elements = []
         self.drawn_rows = []
         self.drawn_headers = []
-        self.drawn_dividers = []
 
     @property
     def country_id(self):
@@ -76,7 +77,6 @@ class DecisionsScreen(DockedPanelScreen):
         self.elements = self.panel_elements.copy()
         self.drawn_rows = []
         self.drawn_headers = []
-        self.drawn_dividers = []
         if not self.map_screen or self.country_id not in self.map_screen.world.nation_data:
             self.scroll.limit = 0
             return
@@ -84,22 +84,28 @@ class DecisionsScreen(DockedPanelScreen):
         world = self.map_screen.world
         sections = decisions.visible_sections(world, self.country_id)
         shared = decisions.default_catalog(world).get("categories", {})
+        groups = []  # [(group, [(cat_id, cat, rows), ...])], in the order visible_sections gives
+        for section in sections:
+            group = decisions.category_group(shared, section[0], section[1])
+            if not groups or groups[-1][0] != group:
+                groups.append((group, []))
+            groups[-1][1].append(section)
         entries = []
         y_offset = 0
-        last_group = None
-        for cat_id, cat, rows in sections:
-            group = decisions.category_group(shared, cat_id, cat)
-            if last_group is not None and group != last_group:
-                entries.append(("divider", y_offset + (GROUP_GAP - ROW_GAP) // 2, 0))
-                y_offset += GROUP_GAP
-            last_group = group
-            expanded = cat_id not in self.collapsed
-            entries.append(("category", y_offset, CATEGORY_HEIGHT, cat_id, cat, len(rows), expanded))
+        for group, group_sections in groups:
+            group_open = group not in self.collapsed_groups
+            entries.append(("group", y_offset, CATEGORY_HEIGHT, group, len(group_sections), group_open))
             y_offset += CATEGORY_HEIGHT + ROW_GAP
-            if expanded:
-                for dec_id, dec, status, reason in rows:
-                    entries.append(("decision", y_offset, DECISION_HEIGHT, dec_id, dec, status, reason))
-                    y_offset += DECISION_HEIGHT + ROW_GAP
+            if not group_open:
+                continue
+            for cat_id, cat, rows in group_sections:
+                expanded = cat_id not in self.collapsed
+                entries.append(("category", y_offset, CATEGORY_HEIGHT, cat_id, cat, len(rows), expanded))
+                y_offset += CATEGORY_HEIGHT + ROW_GAP
+                if expanded:
+                    for dec_id, dec, status, reason in rows:
+                        entries.append(("decision", y_offset, DECISION_HEIGHT, dec_id, dec, status, reason))
+                        y_offset += DECISION_HEIGHT + ROW_GAP
 
         total_height = max(0, y_offset - ROW_GAP)
         self.scroll.limit = min(0, LIST_RECT.height - total_height)
@@ -117,26 +123,34 @@ class DecisionsScreen(DockedPanelScreen):
             y = LIST_RECT.top + self.scroll.value + rel_y
             if y + height < LIST_RECT.top or y > LIST_RECT.bottom:
                 continue
-            if kind == "divider":
-                self.drawn_dividers.append(y)
+            if kind == "group":
+                _, _, _, group, count, group_open = entry
+                name = GROUP_NAMES.get(group) or world.nation_data[self.country_id].get("name") or self.country_id
+                label = fit_text(f"{'v' if group_open else '>'}  {name} ({count})", fonts.get("small"),
+                                 LIST_RECT.width - 16)
+                btn = Button(LIST_RECT.x, y, (LIST_RECT.width, height), "light_blue", label,
+                             lambda g=group: self.toggle_group(g), font_preset="small")
+                btn.text_align = "left"
+                self.add_list_row(btn)
                 continue
+            x, width = LIST_RECT.x + GROUP_INDENT, LIST_RECT.width - GROUP_INDENT
             if kind == "category":
                 _, _, _, cat_id, cat, count, expanded = entry
                 marker = "v" if expanded else ">"
                 text = f"{marker}  {cat['name']} ({count})" if count else f"   {cat['name']}"
-                label_width = LIST_RECT.width - 16
+                label_width = width - 16
                 if cat.get("meter"):
                     label_width -= self._meter_text(fonts.get("small"), cat["meter"]).get_width() + METER_BAR_SIZE[0] + 2 * METER_GAP
                 label = fit_text(text, fonts.get("small"), label_width)
-                self.drawn_headers.append((pygame.Rect(LIST_RECT.x, y, LIST_RECT.width, height), cat))
-                btn = Button(LIST_RECT.x, y, (LIST_RECT.width, height), "grey", label,
+                self.drawn_headers.append((pygame.Rect(x, y, width, height), cat))
+                btn = Button(x, y, (width, height), "grey", label,
                              lambda cid=cat_id: self.toggle_category(cid), font_preset="small")
                 btn.text_align = "left"
                 self.add_list_row(btn)
                 continue
 
             _, _, _, dec_id, dec, status, reason = entry
-            row_rect = pygame.Rect(LIST_RECT.x, y, LIST_RECT.width, height)
+            row_rect = pygame.Rect(x, y, width, height)
             self.drawn_rows.append((row_rect, dec_id, dec, status, reason))
             if status in ("available", "locked"):
                 btn = Button(
@@ -151,6 +165,13 @@ class DecisionsScreen(DockedPanelScreen):
                 )
                 btn.disabled = not (editable and status == "available")
                 self.add_list_row(btn)
+
+    def toggle_group(self, group):
+        if group in self.collapsed_groups:
+            self.collapsed_groups.remove(group)
+        else:
+            self.collapsed_groups.add(group)
+        self.refresh_ui()
 
     def toggle_category(self, cat_id):
         if cat_id in self.collapsed:
@@ -218,9 +239,6 @@ class DecisionsScreen(DockedPanelScreen):
             if not self.drawn_rows and not any(isinstance(el, Button) and el.rect.top >= LIST_RECT.top for el in self.elements):
                 empty = font.render("No decisions available", True, c.UI_TEXT_MUTED)
                 surface.blit(empty, (LIST_RECT.x + 8, LIST_RECT.y + 8))
-
-            for y in self.drawn_dividers:
-                pygame.draw.line(surface, c.HUD_PANEL_BORDER, (LIST_RECT.x, y), (LIST_RECT.right - 1, y))
 
             for row_rect, dec_id, dec, status, _reason in self.drawn_rows:
                 fill = {
