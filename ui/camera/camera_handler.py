@@ -208,6 +208,10 @@ class MapCamera:
                 self.zoom += (self.target_zoom - self.zoom) * self.lerp_speed
             else:
                 mx, my = self._touch_zoom_anchor or pygame.mouse.get_pos()
+                # The console reports the pointer off-screen while it is over it
+                # (ui/panels/console.py); zoom around the screen's centre then.
+                if not pygame.display.get_surface().get_rect().collidepoint(mx, my):
+                    mx, my = pygame.display.get_surface().get_rect().center
                 world_x = (mx / self.zoom) + self.pos.x
                 if self_map.world.loop_map:
                     world_x %= self_map.world.map_w

@@ -521,53 +521,56 @@ class Controller:
                                          or not (map_screen.session.world_busy or map_screen.session.is_saving)):
                 self.console.run_pending(
                     lambda text: console_commands.execute(self.active_state, map_screen, text))
-            events = synthesize_keybind_mouse_events(
-                events, self.keybinds,
-                allow_keydown=not keyboard_input_is_captured(listening_screen),
-                reserved_keys=getattr(listening_screen, "reserved_keys", ()))
-            for event in events:
-                if (event.type == pygame.KEYDOWN and not getattr(listening_screen, "listening_for", None)
-                        and event.key not in getattr(listening_screen, "reserved_keys", ())
-                        and event.key == self.keybinds.get("FULLSCREEN", pygame.K_F11)):
-                    sound_effects.play_ui_sound("click")
-                    self.toggle_fullscreen()
-
-            if top_modal is None:
-                # GLOBAL KEYBOARD HANDLING
+            # While the pointer is over the console, the screens beneath see it
+            # off-screen, so nothing behind the console shows hover.
+            with self.console.mouse_hidden():
+                events = synthesize_keybind_mouse_events(
+                    events, self.keybinds,
+                    allow_keydown=not keyboard_input_is_captured(listening_screen),
+                    reserved_keys=getattr(listening_screen, "reserved_keys", ()))
                 for event in events:
-                    if (event.type == pygame.KEYDOWN and not getattr(self.active_state, "listening_for", None)
-                            and not getattr(self.active_state, "dispatches_global_keys", False)):
-                        dispatch_global_keys(self.active_state, event)
+                    if (event.type == pygame.KEYDOWN and not getattr(listening_screen, "listening_for", None)
+                            and event.key not in getattr(listening_screen, "reserved_keys", ())
+                            and event.key == self.keybinds.get("FULLSCREEN", pygame.K_F11)):
+                        sound_effects.play_ui_sound("click")
+                        self.toggle_fullscreen()
 
-                self.active_state.handle_events(events)
-            else:
-                top_modal.handle_events(events)
+                if top_modal is None:
+                    # GLOBAL KEYBOARD HANDLING
+                    for event in events:
+                        if (event.type == pygame.KEYDOWN and not getattr(self.active_state, "listening_for", None)
+                                and not getattr(self.active_state, "dispatches_global_keys", False)):
+                            dispatch_global_keys(self.active_state, event)
 
-            # Re-check: handle_events above may have just pushed or popped a modal
-            # (e.g. a button click opened a confirm dialog). Whatever is on top now
-            # is what gets updated/drawn this frame, matching how the old blocking
-            # dialogs took over instantly, within the same call, with no extra frame
-            # of the screen underneath rendering first.
-            top_modal = modal_stack.active()
+                    self.active_state.handle_events(events)
+                else:
+                    top_modal.handle_events(events)
 
-            # Same idea for an ordinary state switch: a button clicked just above
-            # (change_state/exit_screen/go_to) may have already marked active_state
-            # done. Flip now, in the same frame, so the screen being left never
-            # draws once more with post-click state (a newly selected province, a
-            # changed view mode) before the screen it is switching to appears.
-            if top_modal is None and self.active_state.done:
-                self.flip_state()
+                # Re-check: handle_events above may have just pushed or popped a modal
+                # (e.g. a button click opened a confirm dialog). Whatever is on top now
+                # is what gets updated/drawn this frame, matching how the old blocking
+                # dialogs took over instantly, within the same call, with no extra frame
+                # of the screen underneath rendering first.
                 top_modal = modal_stack.active()
 
-            if top_modal is not None:
-                top_modal.update()
-                top_modal.draw(self.screen)
-            else:
-                self.active_state.update()
-                self.active_state.draw(self.screen)
-
-                if self.active_state.done:
+                # Same idea for an ordinary state switch: a button clicked just above
+                # (change_state/exit_screen/go_to) may have already marked active_state
+                # done. Flip now, in the same frame, so the screen being left never
+                # draws once more with post-click state (a newly selected province, a
+                # changed view mode) before the screen it is switching to appears.
+                if top_modal is None and self.active_state.done:
                     self.flip_state()
+                    top_modal = modal_stack.active()
+
+                if top_modal is not None:
+                    top_modal.update()
+                    top_modal.draw(self.screen)
+                else:
+                    self.active_state.update()
+                    self.active_state.draw(self.screen)
+
+                    if self.active_state.done:
+                        self.flip_state()
 
             if self.show_fps:
                 fps_surface = self.fps_font.render(f"FPS: {int(self.clock.get_fps())}", True, (255, 255, 255))

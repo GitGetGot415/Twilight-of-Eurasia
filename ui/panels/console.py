@@ -1,12 +1,16 @@
-"""The console window: opened and closed with `, dragged by its title bar, and
-drawn over every screen. It takes the keyboard while open; clicks outside it
-reach the screen underneath. Ctrl+Z and Ctrl+Y undo and redo edits to the typed
-line, including the clearing that sends it.
+"""The console window: opened and closed with `, dragged from anywhere on it,
+and drawn over every screen. It takes the keyboard while open; clicks outside it
+reach the screen underneath. While the pointer is over it, the screens beneath
+see the pointer off-screen (mouse_hidden), so nothing behind it shows hover or
+tooltips. Ctrl+Z and Ctrl+Y undo and redo edits to the typed line, including the
+clearing that sends it. "clear" empties the window.
 
 Lines typed are run by the caller's execute(text) -> (lines, ok), through
 run_pending, which the main loop calls only while the world is not changing
 (screens/game/console_commands.py holds the commands).
 """
+
+from contextlib import contextmanager
 
 import pygame
 
@@ -28,6 +32,8 @@ BORDER_COLOR = (200, 150, 50)
 ECHO_COLOR = c.UI_TEXT_MUTED
 RESULT_COLOR = c.UI_TEXT_BRIGHT
 ERROR_COLOR = (255, 130, 130)
+#: Where the screens beneath see the pointer while it is over the console.
+OFFSCREEN = (-10000, -10000)
 
 
 class ConsoleWindow:
@@ -51,9 +57,6 @@ class ConsoleWindow:
     def _place(self):
         self.rect.clamp_ip(pygame.Rect(0, 0, c.SCREEN_WIDTH, c.SCREEN_HEIGHT))
         self.field.rect.topleft = (self.rect.x + PAD, self.rect.bottom - PAD - FIELD_HEIGHT)
-
-    def _title_rect(self):
-        return pygame.Rect(self.rect.x, self.rect.y, self.rect.width, TITLE_HEIGHT)
 
     def _close_rect(self):
         return pygame.Rect(self.rect.right - PAD - CLOSE_SIZE, self.rect.y + (TITLE_HEIGHT - CLOSE_SIZE) // 2,
@@ -80,7 +83,10 @@ class ConsoleWindow:
         text = self.field.text.strip()
         self.field.set_text("")
         self.field.active = True
-        if text:
+        if text.casefold().split()[:1] == ["clear"]:
+            self.lines.clear()
+            self.scroll = 0
+        elif text:
             self.print([f"> {text}"], ECHO_COLOR)
             self.pending.append(text)
 
@@ -105,6 +111,8 @@ class ConsoleWindow:
             if (event.type == pygame.KEYDOWN and event.key == pygame.K_BACKQUOTE
                     and (self.is_open or not typing_elsewhere)):
                 self.toggle()
+                if self.covers_mouse():
+                    remaining.append(self._offscreen_motion())
             elif not self.is_open:
                 remaining.append(event)
             elif event.type == pygame.KEYDOWN:
@@ -125,8 +133,10 @@ class ConsoleWindow:
                         self.redo.clear()
             elif event.type == pygame.TEXTINPUT:
                 continue
-            elif not self._handle_mouse(event):
-                remaining.append(event)
+            else:
+                passed = self._handle_mouse(event)
+                if passed is not None:
+                    remaining.append(passed)
         return remaining
 
     def _restore(self, source, target):
@@ -135,32 +145,55 @@ class ConsoleWindow:
             target.append(self.field.text)
             self.field.set_text(source.pop())
 
+    def covers_mouse(self):
+        """Whether the pointer is over the open console or dragging it."""
+        return self.is_open and (self.drag_offset is not None or self.rect.collidepoint(pygame.mouse.get_pos()))
+
+    @staticmethod
+    def _offscreen_motion():
+        return pygame.event.Event(pygame.MOUSEMOTION, pos=OFFSCREEN, rel=(0, 0), buttons=(0, 0, 0))
+
+    @contextmanager
+    def mouse_hidden(self):
+        """While the pointer is over the console, report it off-screen to the screens beneath."""
+        if not self.covers_mouse():
+            yield
+            return
+        real = pygame.mouse.get_pos
+        pygame.mouse.get_pos = lambda: OFFSCREEN
+        try:
+            yield
+        finally:
+            pygame.mouse.get_pos = real
+
     def _handle_mouse(self, event):
-        """Whether the console used a mouse event."""
+        """The event to pass on: the event itself, a move off-screen while the pointer
+        is over the console, or None when the console used it."""
         if event.type == pygame.MOUSEBUTTONDOWN:
             if not self.rect.collidepoint(event.pos):
-                return False
+                return event
             if event.button == 1:
                 if self._close_rect().collidepoint(event.pos):
                     self.toggle()
-                elif self._title_rect().collidepoint(event.pos):
+                else:
                     self.drag_offset = (event.pos[0] - self.rect.x, event.pos[1] - self.rect.y)
-            return True
+            return None
         if event.type == pygame.MOUSEBUTTONUP:
             dragged = self.drag_offset is not None
             self.drag_offset = None
-            return dragged or self.rect.collidepoint(event.pos)
+            return None if dragged or self.rect.collidepoint(event.pos) else event
         if event.type == pygame.MOUSEMOTION:
             if self.drag_offset is not None:
                 self.rect.topleft = (event.pos[0] - self.drag_offset[0], event.pos[1] - self.drag_offset[1])
                 self._place()
-                return True
-            return self.rect.collidepoint(event.pos)
+            elif not self.rect.collidepoint(event.pos):
+                return event
+            return self._offscreen_motion()
         if event.type == pygame.MOUSEWHEEL and self.rect.collidepoint(pygame.mouse.get_pos()):
             hidden = max(0, len(self.lines) - self._visible_count())
             self.scroll = max(0, min(hidden, self.scroll + event.y))
-            return True
-        return False
+            return None
+        return event
 
     # --- Drawing ------------------------------------------------------------
 

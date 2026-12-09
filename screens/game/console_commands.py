@@ -270,6 +270,8 @@ COMMANDS = {
     "annex": Command(("annex <target> [country]",), "country takes all of target's land", _annex, redraw=True),
     "delete": Command(("delete <country>",), "remove a country from the map", _delete, redraw=True),
     "var": Command(("var [name] [value]",), "list, show, or set scenario variables", _variable),
+    # The console window empties itself (ui/panels/console.py).
+    "clear": Command(("clear",), "remove all lines", None),
 }
 
 
@@ -285,6 +287,8 @@ def run(map_screen, text, default):
     if command is None:
         close = difflib.get_close_matches(words[0].casefold(), COMMANDS, n=1)
         return [f"Unknown command {words[0]}." + (f" Did you mean {close[0]}?" if close else " Try help.")], False
+    if command.run is None:
+        return [], True
     try:
         lines = command.run(map_screen, words[1:], default)
     except CommandError as error:
