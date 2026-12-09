@@ -741,8 +741,8 @@ class GeneralsWindow(Window):
             ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", pady=2)
             widget.grid(row=row, column=1, sticky="ew" if widget in (self.id_entry, self.name) else "w", pady=2)
         self.active = tk.BooleanVar()
-        ttk.Checkbutton(form, text="Starts active", variable=self.active).grid(
-            row=len(rows), column=0, columnspan=2, sticky="w", pady=2)
+        self.active_box = ttk.Checkbutton(form, text="Starts active", variable=self.active)
+        self.active_box.grid(row=len(rows), column=0, columnspan=2, sticky="w", pady=2)
         # A portrait is one of the files in assets/portraits.
         default = os.path.basename(c.DEFAULT_PORTRAIT_PATH)
         self.portrait_files = sorted(name for name in os.listdir(c.PORTRAITS_DIR)
@@ -771,6 +771,10 @@ class GeneralsWindow(Window):
             return
         self.selected = self.ids[index] if index is not None and index < len(self.ids) else None
         general = self.generals.get(self.selected)
+        # The form edits the selected general; with none it is cleared and disabled.
+        fields = (self.id_entry, self.name, *self.stats.values(), self.active_box, self.portrait)
+        for field in fields:
+            field.state(["!disabled"])
         self.id_entry.delete(0, "end")
         self.name.delete(0, "end")
         if general is not None:
@@ -780,6 +784,9 @@ class GeneralsWindow(Window):
             box.set(general[stat] if general else c.GENERAL_LEVELS[0])
         self.active.set(bool(general and general["active"]))
         self.portrait.set((general or {}).get("portrait") or DEFAULT_PORTRAIT)
+        if general is None:
+            for field in fields:
+                field.state(["disabled"])
         self._fill_list()
         self._show_portrait()
 
