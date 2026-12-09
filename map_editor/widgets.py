@@ -32,12 +32,11 @@ def list_box(master, height, *, multiple=False):
 
 
 def text_box(master, height, width=30):
-    """A word-wrapped text box with a vertical scrollbar, its own Ctrl+Z / Ctrl+Y
-    undo and redo, and a bottom edge that drags to show more or fewer lines.
-    Returns (frame, box)."""
+    """A word-wrapped text box with a vertical scrollbar and a bottom edge that
+    drags to show more or fewer lines. Returns (frame, box)."""
     frame = ttk.Frame(master)
     frame.columnconfigure(0, weight=1)
-    box = tk.Text(frame, height=height, width=width, wrap="word", undo=True, maxundo=-1)
+    box = tk.Text(frame, height=height, width=width, wrap="word")
     bar = ttk.Scrollbar(frame, orient="vertical", command=box.yview)
     box.configure(yscrollcommand=bar.set)
     box.grid(row=0, column=0, sticky="nsew")
@@ -46,19 +45,6 @@ def text_box(master, height, width=30):
     grip.grid(row=1, column=0, columnspan=2, sticky="ew")
     line = ttk.Separator(grip, orient="horizontal", cursor="sb_v_double_arrow")
     line.place(relx=0, rely=0.5, relwidth=1)
-
-    def step(method):
-        # "break" keeps the box's own bindings and the editor's map undo from also running.
-        try:
-            method()
-        except tk.TclError:
-            pass  # Nothing to undo or redo.
-        return "break"
-
-    for sequence, method in (("<Control-z>", box.edit_undo), ("<Control-y>", box.edit_redo),
-                             ("<Control-Z>", box.edit_redo)):
-        box.bind(sequence, lambda _e, method=method: step(method))
-
     drag = {}
 
     def press(event):
@@ -77,10 +63,98 @@ def text_box(master, height, width=30):
 
 
 def set_text(box, text):
-    """Replace a text box's text; Ctrl+Z will not bring back the old text."""
+    """Replace a text box's text."""
     box.delete("1.0", "end")
     box.insert("1.0", text)
-    box.edit_reset()
+
+
+# --- Undo and redo in every text field ---------------------------------------
+
+# A field's own undo bindings run before its class bindings and the editor's map undo.
+UNDO_TAG = "TextUndo"
+# Per field: "states" (texts), "index" (the current one), "typing" (in a run of letters),
+# "push" (the next change starts a new step).
+_history = {}
+
+
+def _text(field):
+    return field.get("1.0", "end-1c") if isinstance(field, tk.Text) else field.get()
+
+
+def _show_text(field, text):
+    if isinstance(field, tk.Text):
+        field.delete("1.0", "end")
+        field.insert("1.0", text)
+    else:
+        field.delete(0, "end")
+        field.insert(0, text)
+        field.icursor("end")
+
+
+def _current(field):
+    """The field's history, started over when code changed its text since the last step."""
+    text = _text(field)
+    history = _history.get(str(field))
+    if history is None or history["states"][history["index"]] != text:
+        history = _history[str(field)] = {"states": [text], "index": 0, "typing": False, "push": True}
+    return history
+
+
+def _before_key(event):
+    history = _current(event.widget)
+    typed = bool(event.char) and event.char.isprintable() and not event.state & 0x4  # Control
+    letter = typed and not event.char.isspace()
+    # A word and the space before it are one step; anything else starts a new one.
+    history["push"] = not (letter and history["typing"])
+    history["typing"] = typed
+    event.widget.after_idle(_after_key, event.widget)
+
+
+def _after_key(field):
+    history = _history.get(str(field))
+    if history is None or not field.winfo_exists():
+        return
+    text = _text(field)
+    states, index = history["states"], history["index"]
+    if text == states[index]:
+        return
+    if history["push"] or index == 0:
+        del states[index + 1:]
+        states.append(text)
+        history["index"] = len(states) - 1
+        history["push"] = False
+    else:
+        del states[index + 1:]
+        states[index] = text
+
+
+def _step(event, offset):
+    history = _current(event.widget)
+    index = history["index"] + offset
+    if 0 <= index < len(history["states"]):
+        history["index"] = index
+        history["typing"] = False
+        _show_text(event.widget, history["states"][index])
+    return "break"
+
+
+def _focus_in(event):
+    field = event.widget
+    if isinstance(field, (ttk.Entry, tk.Text)) and UNDO_TAG not in field.bindtags():
+        tags = list(field.bindtags())
+        tags.insert(tags.index(field.winfo_class()), UNDO_TAG)
+        field.bindtags(tuple(tags))
+
+
+def install_undo(root):
+    """Ctrl+Z undoes and Ctrl+Y or Ctrl+Shift+Z redoes typing in every entry, spinbox,
+    choice box and text box, instead of the editor's map undo."""
+    root.bind_class(UNDO_TAG, "<KeyPress>", _before_key)
+    root.bind_class(UNDO_TAG, "<Control-z>", lambda e: _step(e, -1))
+    root.bind_class(UNDO_TAG, "<Control-y>", lambda e: _step(e, 1))
+    root.bind_class(UNDO_TAG, "<Control-Z>", lambda e: _step(e, 1))
+    root.bind_class(UNDO_TAG, "<Destroy>", lambda e: _history.pop(str(e.widget), None))
+    root.bind_all("<FocusIn>", _focus_in, add="+")
 
 
 def fill(box, lines):

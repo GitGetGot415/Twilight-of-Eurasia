@@ -8,7 +8,7 @@ from tkinter import filedialog, messagebox, ttk
 
 import data.constants as c
 from map_editor import panels
-from map_editor.widgets import ChoiceBox
+from map_editor.widgets import ChoiceBox, install_undo
 from map_editor.map_view import MapView
 from map_editor.world import TERRAIN_COLORS, MapFolder, is_water
 
@@ -90,6 +90,7 @@ class EditorApp:
                                   ("<Control-Z>", self.redo), ("<Control-s>", self.save),
                                   ("<Control-o>", self.ask_open)):
             root.bind(sequence, lambda e, command=command: command())
+        install_undo(root)
         self.brush_country.trace_add("write", lambda *_: self._brush_country_changed())
         self.brush_unit_action.trace_add("write", lambda *_: self._update_unit_brush_fields())
         self.tool.trace_add("write", lambda *_: self._tool_changed())
