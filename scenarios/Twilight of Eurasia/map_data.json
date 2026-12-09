@@ -32883,7 +32883,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [3222, 506],
-    "neighbors": [1792, 1637, 1611, 1805, 1874, 1719, 1663],
+    "neighbors": [1792, 1637, 1611, 1805, 1719, 1663, 1874],
     "owner": "Italy",
     "units": [],
     "orders": [],
@@ -34824,7 +34824,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [3213, 513],
-    "neighbors": [1696, 1897, 1874, 1719, 1853],
+    "neighbors": [1696, 1719, 1853, 1874, 1897],
     "owner": "Italy",
     "units": [],
     "orders": [],
@@ -35033,7 +35033,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [3240, 514],
-    "neighbors": [1696, 1768, 1898, 1874, 1663],
+    "neighbors": [1696, 1768, 1898, 1663, 1874],
     "owner": "Italy",
     "units": [
       {
@@ -36136,7 +36136,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [3199, 522],
-    "neighbors": [1792, 1828, 1897, 1962, 1719, 1756],
+    "neighbors": [1792, 1828, 1962, 1719, 1756, 1897],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -36555,8 +36555,8 @@
     "id": 1874,
     "terrain": "hills",
     "is_coastal": true,
-    "center": [3231, 523],
-    "neighbors": [1696, 1792, 1897, 1898, 1805, 6878],
+    "center": [3232, 523],
+    "neighbors": [1696, 1792, 1805, 1897, 1898, 6878],
     "owner": "Italy",
     "units": [],
     "orders": [],
@@ -36895,8 +36895,8 @@
     "id": 1897,
     "terrain": "mountain",
     "is_coastal": true,
-    "center": [3218, 526],
-    "neighbors": [1792, 1962, 1874, 1972, 1853, 6878],
+    "center": [3219, 527],
+    "neighbors": [1792, 1853, 1874, 1962, 1972, 6878],
     "owner": "Italy",
     "units": [
       {
@@ -36978,7 +36978,7 @@
     "terrain": "hills",
     "is_coastal": true,
     "center": [3259, 526],
-    "neighbors": [1989, 1768, 1805, 1840, 1874, 6877, 6878],
+    "neighbors": [1989, 1768, 1805, 1840, 6877, 6878, 1874],
     "owner": "Italy",
     "units": [
       {
@@ -38172,7 +38172,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [3197, 534],
-    "neighbors": [2048, 1828, 1897, 1971, 1972, 1853],
+    "neighbors": [2048, 1828, 1971, 1972, 1853, 1897],
     "owner": "France",
     "units": [
       {
@@ -38497,7 +38497,7 @@
     "terrain": "mountain",
     "is_coastal": true,
     "center": [3214, 534],
-    "neighbors": [2048, 1897, 1962, 6878],
+    "neighbors": [2048, 1962, 6878, 1897],
     "owner": "France",
     "units": [],
     "orders": [],
@@ -136130,7 +136130,7 @@
     "terrain": "inland_sea",
     "is_coastal": false,
     "center": [3222, 560],
-    "neighbors": [1874, 1897, 1898, 1972, 2048, 2186, 2265, 6877, 6879, 6900, 6901],
+    "neighbors": [1898, 1972, 2048, 2186, 2265, 6877, 6879, 6900, 6901, 1874, 1897],
     "owner": "Ocean",
     "units": [],
     "orders": [],
