@@ -58,36 +58,6 @@
       "value": "-2"
     },
     {
-      "name": "French Crisis",
-      "type": "int",
-      "value": "0"
-    },
-    {
-      "name": "Polish Crisis",
-      "type": "int",
-      "value": "0"
-    },
-    {
-      "name": "Italian Crisis",
-      "type": "int",
-      "value": "0"
-    },
-    {
-      "name": "Rail Crisis",
-      "type": "int",
-      "value": "0"
-    },
-    {
-      "name": "Persian Crisis",
-      "type": "int",
-      "value": "0"
-    },
-    {
-      "name": "Garrison Crisis",
-      "type": "int",
-      "value": "0"
-    },
-    {
       "name": "Korea Plan",
       "type": "int",
       "value": "0"
@@ -4252,7 +4222,7 @@
           "union_cohesion": {
             "name": "Union Cohesion",
             "priority": 100,
-            "description": "Collapse at 0 or on 1 Dec 1991\n40+: Western clients leave\n20-39: Western and Eastern clients leave\n0-19: all clients and Persia leave",
+            "description": "Collapse at 0 or on 1 Dec 1991",
             "conditions": [
               {
                 "kind": "scenario_variable",
@@ -4337,10 +4307,9 @@
             "priority": 50,
             "visible_conditions": [
               {
-                "kind": "scenario_variable",
-                "variable": "French Crisis",
-                "operator": "==",
-                "value": "1"
+                "kind": "date",
+                "operator": ">=",
+                "date": "1990-03-01"
               }
             ],
             "conditions": [],
@@ -4351,11 +4320,6 @@
                 "variable": "Union Cohesion",
                 "operation": "Add",
                 "value": "3"
-              },
-              {
-                "kind": "set_variable",
-                "variable": "French Crisis",
-                "value": "2"
               }
             ],
             "mission_days": 60,
@@ -4365,17 +4329,6 @@
                 "variable": "Union Cohesion",
                 "operation": "Subtract",
                 "value": "10"
-              },
-              {
-                "kind": "set_variable",
-                "variable": "French Crisis",
-                "value": "2"
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "RELEASE_PUPPET",
-                "country": "France",
-                "message": ""
               }
             ]
           },
@@ -4390,10 +4343,9 @@
             "priority": 50,
             "visible_conditions": [
               {
-                "kind": "scenario_variable",
-                "variable": "Polish Crisis",
-                "operator": "==",
-                "value": "1"
+                "kind": "date",
+                "operator": ">=",
+                "date": "1990-06-01"
               }
             ],
             "conditions": [],
@@ -4404,11 +4356,6 @@
                 "variable": "Union Cohesion",
                 "operation": "Add",
                 "value": "3"
-              },
-              {
-                "kind": "set_variable",
-                "variable": "Polish Crisis",
-                "value": "2"
               }
             ],
             "mission_days": 60,
@@ -4418,17 +4365,6 @@
                 "variable": "Union Cohesion",
                 "operation": "Subtract",
                 "value": "10"
-              },
-              {
-                "kind": "set_variable",
-                "variable": "Polish Crisis",
-                "value": "2"
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "RELEASE_PUPPET",
-                "country": "Poland",
-                "message": ""
               }
             ]
           },
@@ -4443,10 +4379,9 @@
             "priority": 50,
             "visible_conditions": [
               {
-                "kind": "scenario_variable",
-                "variable": "Italian Crisis",
-                "operator": "==",
-                "value": "1"
+                "kind": "date",
+                "operator": ">=",
+                "date": "1990-09-01"
               }
             ],
             "conditions": [],
@@ -4457,11 +4392,6 @@
                 "variable": "Union Cohesion",
                 "operation": "Add",
                 "value": "3"
-              },
-              {
-                "kind": "set_variable",
-                "variable": "Italian Crisis",
-                "value": "2"
               }
             ],
             "mission_days": 60,
@@ -4471,17 +4401,6 @@
                 "variable": "Union Cohesion",
                 "operation": "Subtract",
                 "value": "10"
-              },
-              {
-                "kind": "set_variable",
-                "variable": "Italian Crisis",
-                "value": "2"
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "RELEASE_PUPPET",
-                "country": "Italy",
-                "message": ""
               }
             ]
           },
@@ -4496,10 +4415,9 @@
             "priority": 50,
             "visible_conditions": [
               {
-                "kind": "scenario_variable",
-                "variable": "Rail Crisis",
-                "operator": "==",
-                "value": "1"
+                "kind": "date",
+                "operator": ">=",
+                "date": "1991-01-01"
               }
             ],
             "conditions": [],
@@ -4510,11 +4428,6 @@
                 "variable": "Union Cohesion",
                 "operation": "Add",
                 "value": "3"
-              },
-              {
-                "kind": "set_variable",
-                "variable": "Rail Crisis",
-                "value": "2"
               }
             ],
             "mission_days": 60,
@@ -4524,11 +4437,6 @@
                 "variable": "Union Cohesion",
                 "operation": "Subtract",
                 "value": "10"
-              },
-              {
-                "kind": "set_variable",
-                "variable": "Rail Crisis",
-                "value": "2"
               },
               {
                 "kind": "add_modifier",
@@ -4550,10 +4458,9 @@
             "priority": 50,
             "visible_conditions": [
               {
-                "kind": "scenario_variable",
-                "variable": "Persian Crisis",
-                "operator": "==",
-                "value": "1"
+                "kind": "date",
+                "operator": ">=",
+                "date": "1991-04-01"
               }
             ],
             "conditions": [],
@@ -4564,11 +4471,6 @@
                 "variable": "Union Cohesion",
                 "operation": "Add",
                 "value": "3"
-              },
-              {
-                "kind": "set_variable",
-                "variable": "Persian Crisis",
-                "value": "2"
               }
             ],
             "mission_days": 60,
@@ -4578,17 +4480,6 @@
                 "variable": "Union Cohesion",
                 "operation": "Subtract",
                 "value": "10"
-              },
-              {
-                "kind": "set_variable",
-                "variable": "Persian Crisis",
-                "value": "2"
-              },
-              {
-                "kind": "draft_diplomacy",
-                "request": "RELEASE_PUPPET",
-                "country": "Persia",
-                "message": ""
               }
             ]
           },
@@ -4603,10 +4494,9 @@
             "priority": 50,
             "visible_conditions": [
               {
-                "kind": "scenario_variable",
-                "variable": "Garrison Crisis",
-                "operator": "==",
-                "value": "1"
+                "kind": "date",
+                "operator": ">=",
+                "date": "1991-07-01"
               }
             ],
             "conditions": [],
@@ -4617,11 +4507,6 @@
                 "variable": "Union Cohesion",
                 "operation": "Add",
                 "value": "3"
-              },
-              {
-                "kind": "set_variable",
-                "variable": "Garrison Crisis",
-                "value": "2"
               }
             ],
             "mission_days": 60,
@@ -4631,11 +4516,6 @@
                 "variable": "Union Cohesion",
                 "operation": "Subtract",
                 "value": "10"
-              },
-              {
-                "kind": "set_variable",
-                "variable": "Garrison Crisis",
-                "value": "2"
               },
               {
                 "kind": "add_modifier",
@@ -4817,222 +4697,6 @@
               "type": "Date",
               "rule_parameters": {
                 "operator": ">=",
-                "date": "1990-03-01"
-              }
-            },
-            {
-              "chain": "OR",
-              "type": "Variable",
-              "variable": "Union Cohesion",
-              "operator": "<=",
-              "value": "30"
-            },
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Soviet Phase",
-              "operator": "==",
-              "value": "1"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Set Variable",
-              "target": "French Crisis",
-              "unit_type": "Set",
-              "message": "1"
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
-        },
-        {
-          "conditions": [
-            {
-              "chain": "AND",
-              "type": "Date",
-              "rule_parameters": {
-                "operator": ">=",
-                "date": "1990-06-01"
-              }
-            },
-            {
-              "chain": "OR",
-              "type": "Variable",
-              "variable": "Union Cohesion",
-              "operator": "<=",
-              "value": "30"
-            },
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Soviet Phase",
-              "operator": "==",
-              "value": "1"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Set Variable",
-              "target": "Polish Crisis",
-              "unit_type": "Set",
-              "message": "1"
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
-        },
-        {
-          "conditions": [
-            {
-              "chain": "AND",
-              "type": "Date",
-              "rule_parameters": {
-                "operator": ">=",
-                "date": "1990-09-01"
-              }
-            },
-            {
-              "chain": "OR",
-              "type": "Variable",
-              "variable": "Union Cohesion",
-              "operator": "<=",
-              "value": "30"
-            },
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Soviet Phase",
-              "operator": "==",
-              "value": "1"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Set Variable",
-              "target": "Italian Crisis",
-              "unit_type": "Set",
-              "message": "1"
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
-        },
-        {
-          "conditions": [
-            {
-              "chain": "AND",
-              "type": "Date",
-              "rule_parameters": {
-                "operator": ">=",
-                "date": "1991-01-01"
-              }
-            },
-            {
-              "chain": "OR",
-              "type": "Variable",
-              "variable": "Union Cohesion",
-              "operator": "<=",
-              "value": "30"
-            },
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Soviet Phase",
-              "operator": "==",
-              "value": "1"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Set Variable",
-              "target": "Rail Crisis",
-              "unit_type": "Set",
-              "message": "1"
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
-        },
-        {
-          "conditions": [
-            {
-              "chain": "AND",
-              "type": "Date",
-              "rule_parameters": {
-                "operator": ">=",
-                "date": "1991-04-01"
-              }
-            },
-            {
-              "chain": "OR",
-              "type": "Variable",
-              "variable": "Union Cohesion",
-              "operator": "<=",
-              "value": "30"
-            },
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Soviet Phase",
-              "operator": "==",
-              "value": "1"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Set Variable",
-              "target": "Persian Crisis",
-              "unit_type": "Set",
-              "message": "1"
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
-        },
-        {
-          "conditions": [
-            {
-              "chain": "AND",
-              "type": "Date",
-              "rule_parameters": {
-                "operator": ">=",
-                "date": "1991-07-01"
-              }
-            },
-            {
-              "chain": "OR",
-              "type": "Variable",
-              "variable": "Union Cohesion",
-              "operator": "<=",
-              "value": "30"
-            },
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Soviet Phase",
-              "operator": "==",
-              "value": "1"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Set Variable",
-              "target": "Garrison Crisis",
-              "unit_type": "Set",
-              "message": "1"
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
-        },
-        {
-          "conditions": [
-            {
-              "chain": "AND",
-              "type": "Date",
-              "rule_parameters": {
-                "operator": ">=",
                 "date": "1991-01-01"
               }
             },
@@ -5107,126 +4771,6 @@
               "variable": "Soviet Phase",
               "operator": "==",
               "value": "1"
-            },
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Union Cohesion",
-              "operator": ">=",
-              "value": "40"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Release Puppet",
-              "target": "France,Germany,Italy,Belgium,Netherlands,Luxembourg,Denmark,Austria,Greece",
-              "ai_generate": false
-            },
-            {
-              "type": "Revoke Guarantee",
-              "target": "Korea",
-              "ai_generate": false
-            },
-            {
-              "type": "Set Variable",
-              "target": "Soviet Phase",
-              "unit_type": "Set",
-              "message": "2"
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
-        },
-        {
-          "conditions": [
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Union Cohesion",
-              "operator": "<=",
-              "value": "0"
-            },
-            {
-              "chain": "OR",
-              "type": "Date",
-              "rule_parameters": {
-                "operator": ">=",
-                "date": "1991-12-01"
-              }
-            },
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Soviet Phase",
-              "operator": "==",
-              "value": "1"
-            },
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Union Cohesion",
-              "operator": ">=",
-              "value": "20"
-            },
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Union Cohesion",
-              "operator": "<=",
-              "value": "39"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Release Puppet",
-              "target": "France,Germany,Italy,Belgium,Netherlands,Luxembourg,Denmark,Austria,Greece,Poland,Czechoslovakia,Hungary,Romania,Bulgaria,Albania,Yugoslavia",
-              "ai_generate": false
-            },
-            {
-              "type": "Revoke Guarantee",
-              "target": "Korea",
-              "ai_generate": false
-            },
-            {
-              "type": "Set Variable",
-              "target": "Soviet Phase",
-              "unit_type": "Set",
-              "message": "2"
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
-        },
-        {
-          "conditions": [
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Union Cohesion",
-              "operator": "<=",
-              "value": "0"
-            },
-            {
-              "chain": "OR",
-              "type": "Date",
-              "rule_parameters": {
-                "operator": ">=",
-                "date": "1991-12-01"
-              }
-            },
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Soviet Phase",
-              "operator": "==",
-              "value": "1"
-            },
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Union Cohesion",
-              "operator": "<=",
-              "value": "19"
             }
           ],
           "actions": [
@@ -6922,7 +6466,7 @@
       "union_cohesion": {
         "name": "Union Cohesion",
         "priority": 100,
-        "description": "Collapse at 0 or on 1 Dec 1991\n40+: Western clients leave\n20-39: Western and Eastern clients leave\n0-19: all clients and Persia leave",
+        "description": "Collapse at 0 or on 1 Dec 1991",
         "conditions": [
           {
             "kind": "scenario_variable",
