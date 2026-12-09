@@ -921,7 +921,13 @@ class DecisionsWindow(Window):
     def _refresh_tree(self):
         tree = self.tree
         tree.delete(*tree.get_children())
-        for cat_id, cat in self.catalog["categories"].items():
+        # The game's order: shared bars, then a country's own categories, then the other defaults.
+        shared = (self.catalog["categories"] if self.country is None
+                  else (self.app.world.meta.get("default_decisions") or queries.get_default_decisions())
+                  .get("categories", {}))
+        ordered = sorted(self.catalog["categories"].items(), key=lambda item: (
+            decisions.category_group(shared, *item), -item[1].get("priority", 0), item[0]))
+        for cat_id, cat in ordered:
             tree.insert("", "end", iid=self._iid("category", cat_id), text=cat.get("name", cat_id), open=True)
         for dec_id, dec in self.catalog["decisions"].items():
             parent = self._iid("category", dec.get("category"))

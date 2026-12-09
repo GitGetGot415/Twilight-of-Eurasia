@@ -12,9 +12,23 @@ from map_logic.scenario_options import (
 )
 
 
+def default_catalog(world):
+    """The decisions every country has: the map's, else the game's defaults."""
+    return world.default_decisions if getattr(world, "default_decisions", None) else queries.get_default_decisions()
+
+
+def category_group(default_categories, cat_id, cat):
+    """Where a category is listed: 0 for a shared bar (a default category with a meter, such
+    as Union Cohesion, even where a country's own copy replaces it), 1 for a country's own
+    categories, 2 for the other default categories."""
+    if cat_id not in default_categories:
+        return 1
+    return 0 if cat.get("meter") else 2
+
+
 def catalog_for(world, country_id):
     """Merge map/default decisions with any country-specific categories and decisions."""
-    base = world.default_decisions if getattr(world, "default_decisions", None) else queries.get_default_decisions()
+    base = default_catalog(world)
     categories = deepcopy(base.get("categories", {})) if isinstance(base, dict) else {}
     decisions = deepcopy(base.get("decisions", {})) if isinstance(base, dict) else {}
 
@@ -113,7 +127,8 @@ def decision_status(world, country_id, decision_id, *, catalog=None):
 
 
 def visible_sections(world, country_id):
-    """Return [(category_id, category, [(decision_id, decision, status, reason), ...]), ...]."""
+    """Return [(category_id, category, [(decision_id, decision, status, reason), ...]), ...],
+    by category_group, then priority."""
     catalog = catalog_for(world, country_id)
     categories = catalog.get("categories", {})
     decisions = catalog.get("decisions", {})
@@ -127,8 +142,10 @@ def visible_sections(world, country_id):
             continue
         grouped[cat_id].append((dec_id, decision, status, reason))
 
+    shared = default_catalog(world).get("categories", {})
     sections = []
-    for cat_id, cat in sorted(categories.items(), key=lambda item: (-item[1].get("priority", 0), item[0])):
+    for cat_id, cat in sorted(categories.items(), key=lambda item: (
+            category_group(shared, *item), -item[1].get("priority", 0), item[0])):
         if _first_unmet(world, country_id, cat.get("conditions", ())):
             continue
         rows = sorted(grouped[cat_id], key=lambda item: (-item[1].get("priority", 0), item[1].get("name", item[0]), item[0]))
