@@ -1078,12 +1078,8 @@ def _draw_card(surface, army, rect, selected, general, unit_count):
     pygame.draw.rect(surface, portrait_color, portrait_area)
     portrait_side = min(portrait_area.width, portrait_area.height)
     portrait_size = (portrait_side, portrait_side)
-    portrait = queries.general_portrait(general, portrait_size) if general else None
-    if portrait is None and general:
-        initials = "".join(word[0] for word in general["name"].split()[:2]).upper()
-        portrait = fonts.get("heading2").render(initials, True, CARD_TEXT_COLOR)
-    elif portrait is None:
-        portrait = queries.decode_b64_to_surf("DEFAULT", portrait_size, is_portrait=True)
+    portrait = ((queries.general_portrait(general, portrait_size) if general else None)
+                or queries.decode_b64_to_surf("DEFAULT", portrait_size, is_portrait=True))
     surface.blit(portrait, portrait.get_rect(center=portrait_area.center))
     pygame.draw.line(surface, symbol_color, portrait_area.topleft, portrait_area.bottomleft, 2)
     if general:
