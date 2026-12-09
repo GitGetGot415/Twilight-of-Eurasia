@@ -4651,12 +4651,10 @@
       "focus_tree": {
         "su_union_in_crisis": {
           "name": "The Union in Crisis",
-          "description": "The Union is coming apart. Decide how to hold it together.",
+          "description": "Recent events have shown that our union is not as stable as we might have hoped it would be. This must be dealt with.",
           "days": 30,
           "position": [3, 0],
           "priority": 100,
-          "prerequisites": [],
-          "exclusive": [],
           "conditions": [],
           "effects": [
             {
@@ -4698,7 +4696,6 @@
           "position": [0, 2],
           "priority": 40,
           "prerequisites": ["su_republic_treaty"],
-          "exclusive": [],
           "conditions": [],
           "effects": [
             {
@@ -4717,7 +4714,6 @@
           "position": [0, 3],
           "priority": 40,
           "prerequisites": ["su_market_councils"],
-          "exclusive": [],
           "conditions": [],
           "effects": [
             {
@@ -4761,7 +4757,6 @@
           "position": [2, 2],
           "priority": 50,
           "prerequisites": ["su_state_of_emergency"],
-          "exclusive": [],
           "conditions": [],
           "effects": [
             {
@@ -4779,7 +4774,6 @@
           "position": [2, 3],
           "priority": 50,
           "prerequisites": ["su_purge_republic_parties"],
-          "exclusive": [],
           "conditions": [],
           "effects": [
             {
@@ -4799,12 +4793,11 @@
         },
         "su_pay_the_arrears": {
           "name": "Pay the Arrears",
-          "description": "Pay the army what it is owed.",
+          "description": "Paying our soldiers a bonus will keep them satisfied, at least for a little while.",
           "days": 45,
           "position": [4, 1],
           "priority": 60,
           "prerequisites": ["su_union_in_crisis"],
-          "exclusive": [],
           "conditions": [],
           "effects": [
             {
