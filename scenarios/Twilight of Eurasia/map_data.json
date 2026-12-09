@@ -85721,7 +85721,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Myanmar"],
-    "state": "Magway"
+    "state": "Naypyidaw"
   },
   "(153, 16, 0)": {
     "id": 4249,
@@ -87026,8 +87026,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Myanmar"],
-    "state": "Magway",
-    "victory_points": 1
+    "state": "Naypyidaw"
   },
   "(209, 16, 0)": {
     "id": 4305,
@@ -87439,7 +87438,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Myanmar"],
-    "state": "Magway"
+    "state": "Naypyidaw"
   },
   "(228, 16, 0)": {
     "id": 4324,
@@ -88181,7 +88180,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Myanmar"],
-    "state": "Magway"
+    "state": "Naypyidaw"
   },
   "(4, 17, 0)": {
     "id": 4356,
@@ -101020,10 +101019,9 @@
     "owner": "Guyana",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Guyana"],
-    "state": "Anna Regina",
-    "victory_points": 2
+    "state": "Georgetown"
   },
   "(110, 19, 0)": {
     "id": 4974,
@@ -102426,7 +102424,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Guyana"],
-    "state": "Anna Regina"
+    "state": "Georgetown"
   },
   "(180, 19, 0)": {
     "id": 5044,
@@ -102542,7 +102540,7 @@
     "owner": "Guyana",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Guyana"],
     "state": "Georgetown",
     "victory_points": 2
