@@ -96,8 +96,12 @@ def describe_rule(rule, parameters):
         return rule.label
 
 
+DISCARD_QUESTION = "Discard changes?"
+
+
 class Window(tk.Toplevel):
-    """A window tied to the editor; it closes when another map opens."""
+    """A window tied to the editor; it closes when another map opens. changes()
+    says what Apply writes. Closing with changes not applied asks first."""
 
     def __init__(self, app, title):
         super().__init__(app.root)
@@ -106,14 +110,69 @@ class Window(tk.Toplevel):
         self.transient(app.root)
         app.windows.append(self)
         self.bind("<Destroy>", lambda e: e.widget is self and self in app.windows and app.windows.remove(self))
+        self.protocol("WM_DELETE_WINDOW", self.close)
+        # What Apply would write when the window opened or last applied; the subclass
+        # builds its form before this is first read.
+        self._applied = None
+        self.after_idle(self._remember)
+
+    def changes(self):
+        """The (container, key, value) changes Apply writes; ValueError when the form is not valid."""
+        raise NotImplementedError
 
     def apply_changes(self, changes):
         self.app.edit(changes, reload_forms=True)
 
+    def _apply(self):
+        try:
+            changes = self.changes()
+        except ValueError as error:
+            messagebox.showerror(self.title(), str(error), parent=self)
+            return
+        self.apply_changes(changes)
+        self._remember()
+
+    def _pending(self):
+        """What Apply would write now, or why it cannot."""
+        try:
+            values = [value for _container, _key, value in self.changes()]
+        except ValueError as error:
+            return str(error)
+        return copy.deepcopy(values, {id(DELETE): DELETE})
+
+    def _remember(self):
+        if self.winfo_exists():
+            self._applied = self._pending()
+
+    def has_changes(self):
+        return self._pending() != self._applied
+
+    def close(self):
+        if not self.has_changes() or messagebox.askyesno(self.title(), DISCARD_QUESTION, parent=self):
+            self.destroy()
+
+
+def _field_values(widget):
+    """Every value a form's fields and labels show, for telling whether it changed."""
+    values = []
+    for child in widget.winfo_children():
+        if isinstance(child, tk.Text):
+            values.append(child.get("1.0", "end-1c"))
+        elif isinstance(child, ttk.Entry):
+            values.append(child.get())
+        elif isinstance(child, ttk.Checkbutton):
+            variable = str(child.cget("variable"))
+            values.append(child.getvar(variable) if variable else None)
+        elif isinstance(child, ttk.Label):
+            values.append(str(child.cget("text")))
+        values.extend(_field_values(child))
+    return values
+
 
 class Dialog(tk.Toplevel):
     """A form that returns its value from run(), or None when cancelled. It
-    does not block the map, so provinces can be picked while it is open."""
+    does not block the map, so provinces can be picked while it is open.
+    Cancelling after changing a field asks first."""
 
     def __init__(self, parent, app, title):
         super().__init__(parent)
@@ -121,17 +180,25 @@ class Dialog(tk.Toplevel):
         self.title(title)
         self.transient(parent)
         self.result = None
+        self._opened = None
         self.body = ttk.Frame(self, padding=8)
         self.body.pack(fill="both", expand=True)
         self.body.columnconfigure(1, weight=1)
         bottom = ttk.Frame(self, padding=(8, 0, 8, 8))
         bottom.pack(fill="x")
         ttk.Button(bottom, text="OK", command=self._ok).pack(side="right")
-        ttk.Button(bottom, text="Cancel", command=self.destroy).pack(side="right", padx=4)
+        ttk.Button(bottom, text="Cancel", command=self.close).pack(side="right", padx=4)
+        self.protocol("WM_DELETE_WINDOW", self.close)
 
     def run(self):
+        self._opened = _field_values(self)
         self.wait_window(self)
         return self.result
+
+    def close(self):
+        if (self._opened is None or _field_values(self) == self._opened
+                or messagebox.askyesno(self.title(), DISCARD_QUESTION, parent=self)):
+            self.destroy()
 
     def _ok(self):
         try:
@@ -303,7 +370,7 @@ class ResearchWindow(Window):
         canvas.bind_all("<MouseWheel>", lambda e: canvas.winfo_exists() and canvas.yview_scroll(
             -1 if e.delta > 0 else 1, "units"), add="+")
         bottom = widgets.buttons(self, ("Apply", self._apply), ("All to 0", lambda: self._set_all(0)),
-                          ("All to max", lambda: self._set_all(None)), ("Close", self.destroy))
+                          ("All to max", lambda: self._set_all(None)), ("Close", self.close))
         bottom.pack(side="bottom", fill="x", padx=8, pady=8)
         bar.pack(side="right", fill="y")
         canvas.pack(side="left", fill="both", expand=True)
@@ -341,18 +408,17 @@ class ResearchWindow(Window):
         for tech, spinbox in self.spinboxes.items():
             spinbox.set(self.app.world.tech_tree[tech].get("max_lvl", 1) if value is None else value)
 
-    def _apply(self):
+    def changes(self):
         record = self.app.world.nations.get(self.country)
         if record is None:
-            return
+            return []
         research = dict(record.get("research", {}))
         for tech, spinbox in self.spinboxes.items():
             try:
                 research[tech] = int(spinbox.get())
             except ValueError:
-                messagebox.showerror(self.title(), f"{tech}: the level must be a whole number.", parent=self)
-                return
-        self.apply_changes([(record, "research", research)])
+                raise ValueError(f"{tech}: the level must be a whole number.") from None
+        return [(record, "research", research)]
 
 
 # --- Focus trees -------------------------------------------------------------------
@@ -383,7 +449,7 @@ class FocusTreeWindow(Window):
             ttk.Button(top, text="Remove this country's tree", command=self._remove_own).pack(side="left", padx=4)
 
         bottom = widgets.buttons(self, ("Add focus", self._add_node), ("Delete focus", self._delete_node),
-                          ("Apply", self._apply), ("Close", self.destroy))
+                          ("Apply", self._apply), ("Close", self.close))
         bottom.pack(side="bottom", fill="x", padx=8, pady=8)
 
         panes = ttk.PanedWindow(self, orient="horizontal")
@@ -451,6 +517,7 @@ class FocusTreeWindow(Window):
         self.selected = next(iter(self.tree), None)
         self._load_form()
         self._draw()
+        self._remember()  # The stored tree has nothing to apply.
 
     def _copy_default(self):
         self.which.set("country")
@@ -467,18 +534,13 @@ class FocusTreeWindow(Window):
             self.which.set("default")
             self._load()
 
-    def _apply(self):
+    def changes(self):
         self._store_form()
-        try:
-            focus_trees.validate_tree(self.tree)
-        except ValueError as error:
-            messagebox.showerror(self.title(), str(error), parent=self)
-            return
+        focus_trees.validate_tree(self.tree)
         tree = copy.deepcopy(self.tree)
         if self.which.get() == "country":
-            self.apply_changes([(self._record(), "focus_tree", tree or DELETE)])
-        else:
-            self.apply_changes([(self.app.world.meta, "default_focus_tree", tree)])
+            return [(self._record(), "focus_tree", tree or DELETE)]
+        return [(self.app.world.meta, "default_focus_tree", tree)]
 
     # Nodes
 
@@ -778,7 +840,7 @@ class DecisionsWindow(Window):
         variables = [""] + [v["name"] for v in app.world.meta.get("script_variables", [])]
 
         bottom = widgets.buttons(self, ("Add category", self._add_category), ("Add decision", self._add_decision),
-                                 ("Delete", self._delete), ("Apply", self._apply), ("Close", self.destroy))
+                                 ("Delete", self._delete), ("Apply", self._apply), ("Close", self.close))
         bottom.pack(side="bottom", fill="x", padx=8, pady=8)
         panes = ttk.PanedWindow(self, orient="horizontal")
         panes.pack(fill="both", expand=True, padx=8, pady=8)
@@ -1044,19 +1106,14 @@ class DecisionsWindow(Window):
         self._refresh_tree()
         self._load_form()
 
-    def _apply(self):
+    def changes(self):
         self._store_form()
-        try:
-            decisions.validate_catalog(self.catalog)
-        except ValueError as error:
-            messagebox.showerror(self.title(), str(error), parent=self)
-            return
+        decisions.validate_catalog(self.catalog)
         catalog = copy.deepcopy(self.catalog)
         if self.country is None:
-            self.apply_changes([(self.app.world.meta, "default_decisions", catalog)])
-        else:
-            empty = not catalog["categories"] and not catalog["decisions"]
-            self.apply_changes([(self.app.world.nations[self.country], "decisions", DELETE if empty else catalog)])
+            return [(self.app.world.meta, "default_decisions", catalog)]
+        empty = not catalog["categories"] and not catalog["decisions"]
+        return [(self.app.world.nations[self.country], "decisions", DELETE if empty else catalog)]
 
 
 # --- Scripted events -------------------------------------------------------------------
@@ -1102,7 +1159,7 @@ class GeneralsWindow(Window):
         self.generals = copy.deepcopy(app.world.nations[country].get("generals") or {})
         self.selected = None
 
-        widgets.buttons(self, ("Apply", self._apply), ("Close", self.destroy)).pack(
+        widgets.buttons(self, ("Apply", self._apply), ("Close", self.close)).pack(
             side="bottom", fill="x", padx=8, pady=8)
         left = ttk.Frame(self, padding=8)
         left.pack(side="left", fill="y")
@@ -1150,7 +1207,7 @@ class GeneralsWindow(Window):
             self.listbox.selection_set(self.ids.index(self.selected))
 
     def _select(self, index):
-        if not self._store_form():
+        if not self._stored():
             return
         self.selected = self.ids[index] if index is not None and index < len(self.ids) else None
         general = self.generals.get(self.selected)
@@ -1174,22 +1231,19 @@ class GeneralsWindow(Window):
         self._show_portrait()
 
     def _store_form(self):
-        """Write the form into the selected general. False when it is not valid."""
+        """Write the form into the selected general; ValueError when it is not valid."""
         general = self.generals.get(self.selected)
         if general is None:
-            return True
+            return
         general_id = self.id_entry.get().strip()
         name = self.name.get().strip()
         if not general_id or not name or (general_id != self.selected and general_id in self.generals):
-            messagebox.showerror(self.title(), "Each general needs a name and an ID no other general uses.",
-                                 parent=self)
-            return False
+            raise ValueError("Each general needs a name and an ID no other general uses.")
         low, high = c.GENERAL_LEVELS
         try:
             levels = {stat: max(low, min(high, int(box.get()))) for stat, box in self.stats.items()}
         except ValueError:
-            messagebox.showerror(self.title(), f"Skills are whole numbers from {low} to {high}.", parent=self)
-            return False
+            raise ValueError(f"Skills are whole numbers from {low} to {high}.") from None
         general.update(name=name, active=self.active.get(), **levels)
         if self.portrait.get() in self.portrait_files:
             general["portrait"] = self.portrait.get()
@@ -1199,10 +1253,18 @@ class GeneralsWindow(Window):
             self.generals = {(general_id if key == self.selected else key): value
                              for key, value in self.generals.items()}
             self.selected = general_id
+
+    def _stored(self):
+        """Store the form, or say why it cannot be; False when it is not valid."""
+        try:
+            self._store_form()
+        except ValueError as error:
+            messagebox.showerror(self.title(), str(error), parent=self)
+            return False
         return True
 
     def _new(self):
-        if not self._store_form():
+        if not self._stored():
             return
         number = len(self.generals) + 1
         while f"general_{number}" in self.generals:
@@ -1231,16 +1293,14 @@ class GeneralsWindow(Window):
         self.preview.photo = ImageTk.PhotoImage(image)
         self.preview.configure(image=self.preview.photo)
 
-    def _apply(self):
-        if not self._store_form():
-            return
-        try:
-            queries.validate_generals({self.country: {"generals": self.generals}})
-        except ValueError as error:
-            messagebox.showerror(self.title(), str(error), parent=self)
-            return
+    def changes(self):
+        self._store_form()
+        queries.validate_generals({self.country: {"generals": self.generals}})
         record = self.app.world.nations[self.country]
-        self.apply_changes([(record, "generals", copy.deepcopy(self.generals) if self.generals else DELETE)])
+        return [(record, "generals", copy.deepcopy(self.generals) if self.generals else DELETE)]
+
+    def _apply(self):
+        super()._apply()
         self._fill_list()
 
 
@@ -1254,7 +1314,7 @@ class EventsWindow(Window):
         self.variables = copy.deepcopy(world.meta.get("script_variables", []))
         self.current = None
 
-        bottom = widgets.buttons(self, ("Apply", self._apply), ("Close", self.destroy))
+        bottom = widgets.buttons(self, ("Apply", self._apply), ("Close", self.close))
         bottom.pack(side="bottom", fill="x", padx=8, pady=8)
         panes = ttk.PanedWindow(self, orient="horizontal")
         panes.pack(fill="both", expand=True, padx=8, pady=8)
@@ -1394,14 +1454,14 @@ class EventsWindow(Window):
             del self.variables[index]
             self._refresh(keep=self.current)
 
-    def _apply(self):
+    def changes(self):
         self._store_header()
         record = self.app.world.nations.get(self.country)
         if record is None:
-            return
+            return []
         events = copy.deepcopy(self.events)
-        self.apply_changes([(record, "scripted_events", events or DELETE),
-                            (self.app.world.meta, "script_variables", copy.deepcopy(self.variables))])
+        return [(record, "scripted_events", events or DELETE),
+                (self.app.world.meta, "script_variables", copy.deepcopy(self.variables))]
 
 
 class VariableDialog(Dialog):
@@ -1666,7 +1726,7 @@ class RulesWindow(Window):
         settings = {**starting_defaults.get_starting_default("scenario_settings"),
                     **world.meta.get("scenario_settings", {})}
 
-        bottom = widgets.buttons(self, ("Apply", self._apply), ("Close", self.destroy))
+        bottom = widgets.buttons(self, ("Apply", self._apply), ("Close", self.close))
         bottom.pack(side="bottom", fill="x", padx=8, pady=8)
         body = ttk.Frame(self, padding=8)
         body.pack(fill="both", expand=True)
@@ -1729,12 +1789,8 @@ class RulesWindow(Window):
             values[key] = value
         return values
 
-    def _apply(self):
-        try:
-            values = self._read()
-        except ValueError as error:
-            messagebox.showerror(self.title(), str(error), parent=self)
-            return
+    def changes(self):
+        values = self._read()
         meta = self.app.world.meta
         settings = {**meta.get("scenario_settings", {}), **values}
         box = self.disabled_units
@@ -1743,7 +1799,7 @@ class RulesWindow(Window):
             settings["unit_disabled"] = chosen
         else:
             settings.pop("unit_disabled", None)
-        self.apply_changes([(meta, "scenario_settings", settings)])
+        return [(meta, "scenario_settings", settings)]
 
 
 # --- Global rules -------------------------------------------------------------------
@@ -1757,7 +1813,7 @@ class GlobalRulesWindow(Window):
         self.rules = copy.deepcopy(app.world.meta.get("global_rules", []))
         self.geometry(f"{round(640 * app.scale)}x{round(560 * app.scale)}")
 
-        bottom = widgets.buttons(self, ("Apply", self._apply), ("Close", self.destroy))
+        bottom = widgets.buttons(self, ("Apply", self._apply), ("Close", self.close))
         bottom.pack(side="bottom", fill="x", padx=8, pady=8)
         body = ttk.Frame(self, padding=8)
         body.pack(fill="both", expand=True)
@@ -1839,5 +1895,5 @@ class GlobalRulesWindow(Window):
             del self.rules[index]
             self._refresh()
 
-    def _apply(self):
-        self.apply_changes([(self.app.world.meta, "global_rules", copy.deepcopy(self.rules))])
+    def changes(self):
+        return [(self.app.world.meta, "global_rules", copy.deepcopy(self.rules))]

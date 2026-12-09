@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 import data.constants as c
-from map_editor import panels
+from map_editor import panels, windows
 from map_editor.widgets import ChoiceBox, install_undo
 from map_editor.map_view import MapView
 from map_editor.world import TERRAIN_COLORS, MapFolder, is_water
@@ -290,6 +290,11 @@ class EditorApp:
         self.status.set(f"Saved {self.world.path}")
 
     def _confirm_discard(self):
+        # Changes a window has not applied are not in the map either.
+        for window in list(self.windows):
+            if window.has_changes() and not messagebox.askyesno(window.title(), windows.DISCARD_QUESTION,
+                                                                parent=window):
+                return False
         if self.world is None or not self.world.dirty:
             return True
         answer = messagebox.askyesnocancel(TITLE, "Save changes to this map first?")

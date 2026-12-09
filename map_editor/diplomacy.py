@@ -1,7 +1,6 @@
 """Diplomacy editing model and window for the map editor."""
 
 import copy
-import tkinter as tk
 from tkinter import messagebox, simpledialog, ttk
 import uuid
 
@@ -10,6 +9,7 @@ from data import queries
 from data.game_state import WorldNations
 from map_editor import widgets
 from map_editor.widgets import ChoiceBox
+from map_editor.windows import Window
 from map_editor.world import DELETE
 from map_logic.diplomacy import faction_records, guarantees, puppet_actions
 
@@ -437,22 +437,18 @@ class DiplomacyDraft:
         return changes
 
 
-class DiplomacyWindow(tk.Toplevel):
+class DiplomacyWindow(Window):
     """Edit a country's wars, faction, subjects, agreements, and opinion modifiers."""
 
     def __init__(self, app, country):
-        super().__init__(app.root)
-        self.app = app
-        self.draft = DiplomacyDraft.from_world(app.world)
-        countries = self.draft.countries()
-        self.country = country if country in countries else (countries[0] if countries else None)
-        self.title(f"Diplomacy - {self.country}" if self.country else "Diplomacy")
-        self.transient(app.root)
-        app.windows.append(self)
-        self.bind("<Destroy>", lambda e: e.widget is self and self in app.windows and app.windows.remove(self))
+        draft = DiplomacyDraft.from_world(app.world)
+        countries = draft.countries()
+        country = country if country in countries else (countries[0] if countries else None)
+        super().__init__(app, f"Diplomacy - {country}" if country else "Diplomacy")
+        self.draft, self.country = draft, country
         self.geometry(f"{round(740 * app.scale)}x{round(640 * app.scale)}")
 
-        bottom = widgets.buttons(self, ("Apply", self._apply), ("Close", self.destroy))
+        bottom = widgets.buttons(self, ("Apply", self._apply), ("Close", self.close))
         bottom.pack(side="bottom", fill="x", padx=8, pady=8)
 
         header = ttk.Frame(self, padding=(8, 8, 8, 4))
@@ -976,5 +972,5 @@ class DiplomacyWindow(tk.Toplevel):
             target, key, _entry = self._mod_items[index]
             self._run(self.draft.remove_opinion_modifier, self.country, target, key)
 
-    def _apply(self):
-        self.app.edit(self.draft.changes_for(self.app.world), reload_forms=True)
+    def changes(self):
+        return self.draft.changes_for(self.app.world)
