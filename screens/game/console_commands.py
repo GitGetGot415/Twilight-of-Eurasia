@@ -3,7 +3,7 @@
 run() splits a line into words, with quotes around a name that has spaces, and
 runs the command its first word names. A command gets the map screen, its other
 words, and the default country: the one played, or the one open in the
-spectator's side panel. It returns the lines to print, or raises CommandError
+spectator's side panel. "self" names the country played. It returns the lines to print, or raises CommandError
 with the reason it cannot run. Each command calls the game's own functions.
 """
 
@@ -39,10 +39,15 @@ def _name(map_screen, country):
 
 
 def find_country(map_screen, text):
-    """The playable country whose ID or name is text, or the only one containing it."""
+    """The playable country whose ID or name is text, or the only one containing it.
+    "self" is the country played."""
     nation_data = map_screen.world.nation_data
     key = text.casefold()
-    names = {country: (country.casefold(), _name(map_screen, country).casefold())
+    if key == "self":
+        if map_screen.session.human_country is None:
+            raise CommandError("You play no country.")
+        return map_screen.session.human_country
+    names ={country: (country.casefold(), _name(map_screen, country).casefold())
              for country in nation_data if queries.is_playable(country, nation_data)}
     exact = [country for country, labels in names.items() if key in labels]
     if len(exact) == 1:
@@ -103,8 +108,7 @@ def _tag(map_screen, words, default):
         player_setup.start_spectator(map_screen)
         return ["Spectator"]
     country = _living(map_screen, find_country(map_screen, words[0]))
-    map_screen.pending_selection = country
-    player_setup.confirm_player_country(map_screen)
+    player_setup.play_as(map_screen, country)
     return [f"Playing {_name(map_screen, country)}"]
 
 
@@ -134,19 +138,17 @@ def _focus_id(tree, text):
 
 def _focus(map_screen, words, default):
     world = map_screen.world
-    node_id = None
-    if words and default is not None:
-        node_id = _focus_id(focus_trees.tree_for(world, default), words[0])
-    if node_id is not None or len(words) == 2:
-        country = _country_arg(map_screen, words, 1, default)
-        node_id = node_id if len(words) < 2 else _focus_id(focus_trees.tree_for(world, country), words[0])
+    name = words[0] if words else "current"
+    country = _country_arg(map_screen, words, 1, default)
+    if name.casefold() == "current":
+        progress = focus_trees.progress_for(world, country)
+        node_id = progress.get("active") or progress.get("queued")
         if node_id is None:
-            raise CommandError(f"{_name(map_screen, country)} has no focus {words[0]}.")
+            raise CommandError(f"{_name(map_screen, country)} has no focus selected.")
     else:
-        country = _country_arg(map_screen, words, 0, default)
-        node_id = focus_trees.progress_for(world, country).get("active")
+        node_id = _focus_id(focus_trees.tree_for(world, country), name)
         if node_id is None:
-            raise CommandError(f"{_name(map_screen, country)} has no focus in progress.")
+            raise CommandError(f"{_name(map_screen, country)} has no focus {name}.")
     reason = focus_trees.complete_focus(map_screen, country, node_id)
     if reason:
         raise CommandError(reason)
@@ -258,7 +260,7 @@ COMMANDS = {
     "tag": Command(("tag <country|spectator>",), "play as a country", _tag),
     "pp": Command(("pp <amount> [country]",), "add political power", _political_power),
     "manpower": Command(("manpower <amount> [country]",), "add manpower", _manpower),
-    "focus": Command(("focus [focus] [country]",), "finish a focus now",
+    "focus": Command(("focus [focus|current] [country]",), "finish a focus now",
                      _focus, redraw=True),
     "war": Command(("war <country> <country>",), "start a war", _war, redraw=True),
     "peace": Command(("peace <country> <country>",), "end a war", _peace, redraw=True),

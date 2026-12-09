@@ -1,6 +1,7 @@
 """The console window: opened and closed with `, dragged by its title bar, and
 drawn over every screen. It takes the keyboard while open; clicks outside it
-reach the screen underneath.
+reach the screen underneath. Ctrl+Z and Ctrl+Y undo and redo edits to the typed
+line, including the clearing that sends it.
 
 Lines typed are run by the caller's execute(text) -> (lines, ok), through
 run_pending, which the main loop calls only while the world is not changing
@@ -21,6 +22,7 @@ TITLE_HEIGHT = 30
 FIELD_HEIGHT = 32
 CLOSE_SIZE = 22
 LINE_LIMIT = 300
+UNDO_LIMIT = 100
 PANEL_COLOR = (30, 30, 38)
 BORDER_COLOR = (200, 150, 50)
 ECHO_COLOR = c.UI_TEXT_MUTED
@@ -37,6 +39,9 @@ class ConsoleWindow:
         #: Lines scrolled up from the newest.
         self.scroll = 0
         self.drag_offset = None
+        #: Earlier and undone texts of the typed line.
+        self.undo = []
+        self.redo = []
         self.field = TextField(0, 0, SIZE[0] - 2 * PAD, FIELD_HEIGHT, max_length=200,
                                on_submit=self._submit, font_preset="small")
         self._place()
@@ -103,16 +108,32 @@ class ConsoleWindow:
             elif not self.is_open:
                 remaining.append(event)
             elif event.type == pygame.KEYDOWN:
+                ctrl = (event.mod | pygame.key.get_mods()) & (pygame.KMOD_CTRL | pygame.KMOD_GUI)
                 if event.key == pygame.K_ESCAPE:
                     self.toggle()
+                elif ctrl and event.key == pygame.K_z:
+                    self._restore(self.undo, self.redo)
+                elif ctrl and event.key == pygame.K_y:
+                    self._restore(self.redo, self.undo)
                 else:
+                    before = self.field.text
                     self.field.handle_event(event)
                     self.field.active = True
+                    if self.field.text != before:
+                        self.undo.append(before)
+                        del self.undo[:-UNDO_LIMIT]
+                        self.redo.clear()
             elif event.type == pygame.TEXTINPUT:
                 continue
             elif not self._handle_mouse(event):
                 remaining.append(event)
         return remaining
+
+    def _restore(self, source, target):
+        """Bring back the last text of source, keeping the current one in target."""
+        if source:
+            target.append(self.field.text)
+            self.field.set_text(source.pop())
 
     def _handle_mouse(self, event):
         """Whether the console used a mouse event."""

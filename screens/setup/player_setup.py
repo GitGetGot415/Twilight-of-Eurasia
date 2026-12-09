@@ -46,20 +46,24 @@ def open_interesting_countries(map_screen):
 def confirm_player_country(map_screen):
     if map_screen.pending_selection:
         sound_effects.play_ui_sound("start")
-        map_screen.session.player_country = map_screen.pending_selection
+        play_as(map_screen, map_screen.pending_selection)
 
-        map_screen.selected_province = None
-        map_screen.hovered_province = None
-        
-        map_screen.session.selection_mode = False
-        map_screen.pending_selection = None
-        map_screen.set_play_view_defaults()
-        map_screen.focus_camera_on_country(map_screen.session.player_country, animate=True)
-        
-        map_screen.show_feedback(f"Now playing as {map_screen.session.player_country}")
-        from screens.game import map_buttons
-        map_buttons.render_buttons(map_screen)
-        map_screen.refresh_map_layers("relations")
+
+def play_as(map_screen, country):
+    """Play country from now on, with its own view of the map (the selection
+    screen's Start and the console's tag)."""
+    map_screen.session.player_country = country
+    map_screen.selected_province = None
+    map_screen.hovered_province = None
+    map_screen.session.selection_mode = False
+    map_screen.pending_selection = None
+    map_screen.set_play_view_defaults()
+    map_screen.focus_camera_on_country(country, animate=True)
+    map_screen.show_feedback(f"Now playing as {country}")
+    from screens.game import map_buttons
+    map_buttons.render_buttons(map_screen)
+    map_screen.refresh_map_layers("relations", "fog")
+    map_screen.update_country_centers()
 
 def cancel_selection(map_screen, *, sound_kind="back"):
     map_screen.pending_selection = None
@@ -82,4 +86,4 @@ def start_spectator(map_screen):
 
     from screens.game import map_buttons
     map_buttons.render_buttons(map_screen)
-    map_screen.refresh_map_layers("relations")
+    map_screen.refresh_map_layers("relations", "fog")

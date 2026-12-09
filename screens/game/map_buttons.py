@@ -318,9 +318,6 @@ def start_selected_country(map_screen):
     if not map_screen.pending_selection:
         return
     player_setup.confirm_player_country(map_screen)
-    # Refresh the fog map as soon as the player officially takes control of the country
-    map_screen.refresh_map_layers("fog")
-    map_screen.update_country_centers()
 
 
 def select_random_country(map_screen):
@@ -332,10 +329,6 @@ def select_random_country(map_screen):
 
 def _build_selection_buttons(map_screen):
     """The country selection screen: country pickers, rules, Start, Back and Spectator."""
-
-    def start_spectator_action():
-        player_setup.start_spectator(map_screen)
-        map_screen.refresh_map_layers("fog")
 
     def toggle_scripted_events_action():
         if not queries.scenario_has_scripted_events(map_screen.world.nation_data):
@@ -360,7 +353,7 @@ def _build_selection_buttons(map_screen):
                                          sound_kind="back")
     map_screen.btn_spectator = Button(16 + SELECTION_BOTTOM_BUTTON_SIZE[0], SELECTION_BOTTOM_BUTTON_Y,
                                       SELECTION_BOTTOM_BUTTON_SIZE, "grey", "Spectator Mode",
-                                      start_spectator_action, font_preset="normal")
+                                      lambda: player_setup.start_spectator(map_screen), font_preset="normal")
 
     inner_x = SELECTION_START_BOX.x + SELECTION_PANEL_PAD
     map_screen.btn_setup_scripted_events = Button(
