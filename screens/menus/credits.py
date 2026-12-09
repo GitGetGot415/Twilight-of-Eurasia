@@ -27,27 +27,6 @@ CREDITS_DATA = [
         ]
     },
     {
-        "main_text": "Music: ",
-        "people": [
-            {
-                "link_text": "GitGetGot415",
-                "info": (
-                    "Albums Created:"
-                ),
-                "images": [
-                        {"path": "assets/music/Greater Diplomacy 1/icon.png", "text": "Greater Diplomacy 1"},
-                        {"path": "assets/music/Greater Diplomacy 2/icon.png", "text": "Greater Diplomacy 2"},
-                        {"path": "assets/music/Greater Diplomacy 3/icon.png", "text": "Greater Diplomacy 3"},
-                        {"path": "assets/music/Greater Diplomacy 4/icon.png", "text": "Greater Diplomacy 4"},
-                        {"path": "assets/music/Greater Diplomacy 5/icon.png", "text": "Greater Diplomacy 5"},
-                        {"path": "assets/music/Experimental/icon.png", "text": "Experimental"},
-                ],
-                "align": "left",
-                "links": [{"text": "GitHub", "url": "https://github.com/GitGetGot415"}]
-            }
-        ]
-    },
-    {
         "main_text": "GitHub Contributors: ",
         "people": [
             {
@@ -69,52 +48,29 @@ CREDITS_DATA = [
                 "align": "left",
                 "links": [{"text": "GitHub", "url": "https://github.com/litbrb"}]
             },
-            {
-                "link_text": "Pr1nted",
-                "info": (
-                    "Added:\n"
-                    "- Conversion between OpenDoctrines and GD5\n"
-                    "- Conversion between Unciv and GD5\n"
-                    "- Linux Compilation\n"
-                    "- OJH Benchmark"
-                ),
-                "align": "left",
-                "links": [{"text": "GitHub", "url": "https://github.com/Pr1nted"}]
-            }
         ]
     },
     {
-        "main_text": "Map Makers: ",
+        "main_text": "Music: ",
         "people": [
-            {
-                "link_text": "neptune2019",
-                "info": ("Maps Added:\n"
-                "- Kaiserreich 1936\n"
-                "- 1939 fixed schizo scenario\n"
-                "- 2000\n"
-                "- 2000 world\n"
-                "- 1914 world (simplified)\n"
-                "- 1914 world (detailed)\n"),
-                "align": "left",
-            },
-        ]
-    },
-    {
-        "main_text": "Unit Art: ",
-        "people": [
-            {
-                "link_text": "hanskolmer",
-                "info": "Hanskolmer unit art:",
-                "images": [{"directory": "assets/hanskolmer", "recursive": True}],
-                "align": "left",
-            },
             {
                 "link_text": "GitGetGot415",
-                "info": "Classic unit art:",
-                "images": [{"directory": "assets/classic", "recursive": True, "exclude": ["Submarine.png"]}],
+                "info": (
+                    "Albums Created:"
+                ),
+                """
+                "images": [
+                        {"path": "assets/music/Greater Diplomacy 1/icon.png", "text": "Greater Diplomacy 1"},
+                        {"path": "assets/music/Greater Diplomacy 2/icon.png", "text": "Greater Diplomacy 2"},
+                        {"path": "assets/music/Greater Diplomacy 3/icon.png", "text": "Greater Diplomacy 3"},
+                        {"path": "assets/music/Greater Diplomacy 4/icon.png", "text": "Greater Diplomacy 4"},
+                        {"path": "assets/music/Greater Diplomacy 5/icon.png", "text": "Greater Diplomacy 5"},
+                        {"path": "assets/music/Experimental/icon.png", "text": "Experimental"},
+                ],
+                """
                 "align": "left",
                 "links": [{"text": "GitHub", "url": "https://github.com/GitGetGot415"}]
-            },
+            }
         ]
     },
     {
@@ -153,23 +109,6 @@ CREDITS_DATA = [
                 },
             ]
         },
-    {
-        "main_text": "Other: ",
-        "people": [
-            {
-                "link_text": "github-advanced-security[bot]",
-                "info": "Improved encryption for tournaments",
-                "align": "left",
-                "links": [{"text": "Docs", "url": "https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security"}]
-            },
-            {
-                "link_text": "dependabot",
-                "info": "Update dependencies for conversion between OpenDoctrines and GD5",
-                "align": "left",
-                "links": [{"text": "GitHub", "url": "https://github.com/dependabot"}]
-            }
-        ]
-    }
 ]
 
 
