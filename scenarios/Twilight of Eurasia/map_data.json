@@ -12885,7 +12885,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3412, 367],
-    "neighbors": [837, 714, 652, 783, 658, 758, 700],
+    "neighbors": [714, 652, 783, 658, 758, 700, 837],
     "owner": "Poland",
     "units": [],
     "orders": [],
@@ -12976,7 +12976,8 @@
     "orders": [],
     "buildings": [],
     "cores": ["Belarus", "Soviet Union"],
-    "state": "Brest (Belarus)"
+    "state": "Baranavichy",
+    "victory_points": 1
   },
   "(205, 2, 0)": {
     "id": 717,
@@ -13484,7 +13485,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3471, 370],
-    "neighbors": [674, 807, 715, 816, 659, 759],
+    "neighbors": [674, 807, 715, 659, 759, 816],
     "owner": "Poland",
     "units": [
       {
@@ -13855,7 +13856,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3431, 374],
-    "neighbors": [864, 837, 711, 689, 759, 700],
+    "neighbors": [711, 689, 759, 700, 837, 864],
     "owner": "Poland",
     "units": [
       {
@@ -13937,7 +13938,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3450, 374],
-    "neighbors": [864, 743, 816, 689, 659, 758, 893],
+    "neighbors": [743, 689, 659, 758, 816, 893, 864],
     "owner": "Poland",
     "units": [],
     "orders": [],
@@ -14385,7 +14386,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Belarus", "Soviet Union"],
-    "state": "Brest (Belarus)"
+    "state": "Baranavichy"
   },
   "(11, 3, 0)": {
     "id": 779,
@@ -14463,7 +14464,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3395, 375],
-    "neighbors": [837, 711, 714, 876, 764],
+    "neighbors": [711, 714, 876, 764, 837],
     "owner": "Poland",
     "units": [],
     "orders": [],
@@ -14582,7 +14583,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Belarus", "Soviet Union"],
-    "state": "Brest (Belarus)"
+    "state": "Baranavichy"
   },
   "(23, 3, 0)": {
     "id": 791,
@@ -14648,8 +14649,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Belarus", "Soviet Union"],
-    "state": "Brest (Belarus)",
-    "victory_points": 1
+    "state": "Baranavichy"
   },
   "(28, 3, 0)": {
     "id": 796,
@@ -14760,7 +14760,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Belarus", "Soviet Union"],
-    "state": "Brest (Belarus)"
+    "state": "Baranavichy"
   },
   "(35, 3, 0)": {
     "id": 803,
@@ -14854,7 +14854,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3486, 382],
-    "neighbors": [743, 715, 909, 816, 914, 725],
+    "neighbors": [743, 715, 914, 725, 816, 909],
     "owner": "Poland",
     "units": [],
     "orders": [],
@@ -14873,7 +14873,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Belarus", "Soviet Union"],
-    "state": "Brest (Belarus)"
+    "state": "Baranavichy"
   },
   "(41, 3, 0)": {
     "id": 809,
@@ -15042,8 +15042,8 @@
     "id": 816,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3463, 388],
-    "neighbors": [1030, 807, 743, 909, 1010, 759, 893],
+    "center": [3463, 385],
+    "neighbors": [743, 759, 807, 893, 909],
     "owner": "Poland",
     "units": [],
     "orders": [],
@@ -15464,14 +15464,14 @@
     "id": 837,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3411, 384],
-    "neighbors": [864, 930, 711, 876, 783, 758, 923],
+    "center": [3412, 384],
+    "neighbors": [711, 758, 783, 876, 923, 864, 930],
     "owner": "Poland",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
-    "state": "Pozna\u0144"
+    "state": "Cz\u0119stochowa"
   },
   "(70, 3, 0)": {
     "id": 838,
@@ -16187,8 +16187,8 @@
     "id": 864,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3431, 388],
-    "neighbors": [930, 837, 975, 758, 759, 893],
+    "center": [3431, 389],
+    "neighbors": [758, 759, 837, 893, 930, 975],
     "owner": "Poland",
     "units": [],
     "orders": [],
@@ -16365,7 +16365,7 @@
     "terrain": "forest",
     "is_coastal": false,
     "center": [3390, 388],
-    "neighbors": [929, 836, 837, 939, 783, 923, 764],
+    "neighbors": [929, 836, 939, 783, 923, 764, 837],
     "owner": "Poland",
     "units": [],
     "orders": [],
@@ -16677,8 +16677,8 @@
     "id": 893,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3446, 393],
-    "neighbors": [864, 975, 816, 1010, 759],
+    "center": [3447, 394],
+    "neighbors": [759, 816, 975, 909, 1010, 864],
     "owner": "Poland",
     "units": [],
     "orders": [],
@@ -16959,14 +16959,14 @@
     "id": 909,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3476, 398],
-    "neighbors": [1030, 807, 816, 914, 982],
+    "center": [3474, 399],
+    "neighbors": [807, 816, 893, 914, 982, 1010, 1030],
     "owner": "Poland",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
-    "state": "Warsaw"
+    "state": "Lublin"
   },
   "(142, 3, 0)": {
     "id": 910,
@@ -17044,7 +17044,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3494, 395],
-    "neighbors": [807, 909, 883, 725, 982],
+    "neighbors": [807, 883, 725, 982, 909],
     "owner": "Poland",
     "units": [
       {
@@ -17335,13 +17335,13 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3410, 396],
-    "neighbors": [930, 837, 939, 876, 1009],
+    "neighbors": [939, 876, 1009, 837, 930],
     "owner": "Poland",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
-    "state": "Pozna\u0144"
+    "state": "Cz\u0119stochowa"
   },
   "(156, 3, 0)": {
     "id": 924,
@@ -17482,13 +17482,14 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3423, 399],
-    "neighbors": [864, 1029, 837, 975, 1009, 923],
+    "neighbors": [837, 864, 923, 975, 1009, 1029],
     "owner": "Poland",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
-    "state": "\u0141\u00f3d\u017a"
+    "state": "Cz\u0119stochowa",
+    "victory_points": 1
   },
   "(163, 3, 0)": {
     "id": 931,
@@ -18413,8 +18414,8 @@
     "id": 975,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3439, 404],
-    "neighbors": [864, 930, 1029, 1010, 893],
+    "center": [3440, 405],
+    "neighbors": [1029, 893, 1010, 864, 930],
     "owner": "Poland",
     "units": [],
     "orders": [],
@@ -18524,7 +18525,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3497, 409],
-    "neighbors": [1030, 1098, 909, 914, 883, 983, 1084],
+    "neighbors": [1030, 1098, 914, 883, 983, 1084, 909],
     "owner": "Poland",
     "units": [
       {
@@ -19370,7 +19371,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3410, 410],
-    "neighbors": [930, 1058, 1029, 939, 1073, 923, 1068],
+    "neighbors": [1058, 939, 1073, 923, 1068, 1029, 930],
     "owner": "Poland",
     "units": [
       {
@@ -19394,21 +19395,20 @@
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
-    "state": "Katowice"
+    "state": "Wroc\u0142aw"
   },
   "(242, 3, 0)": {
     "id": 1010,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3453, 411],
-    "neighbors": [1029, 1030, 1096, 975, 816, 1107, 893],
+    "center": [3453, 412],
+    "neighbors": [893, 909, 975, 1029, 1030, 1096, 1107],
     "owner": "Poland",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
-    "state": "Kielce",
-    "victory_points": 1
+    "state": "\u0141\u00f3d\u017a"
   },
   "(243, 3, 0)": {
     "id": 1011,
@@ -19811,28 +19811,27 @@
     "id": 1029,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3432, 413],
-    "neighbors": [930, 1058, 1096, 975, 1009, 1010],
+    "center": [3433, 414],
+    "neighbors": [1009, 1058, 1096, 975, 1010, 930],
     "owner": "Poland",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
-    "state": "Katowice",
-    "victory_points": 2
+    "state": "Krak\u00f3w"
   },
   "(6, 4, 0)": {
     "id": 1030,
     "terrain": "plains",
     "is_coastal": false,
     "center": [3469, 413],
-    "neighbors": [1097, 909, 816, 1010, 1107, 982, 1113, 1084],
+    "neighbors": [1097, 1107, 982, 1113, 1084, 909, 1010],
     "owner": "Poland",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
-    "state": "Kielce"
+    "state": "Lublin"
   },
   "(7, 4, 0)": {
     "id": 1031,
@@ -20340,7 +20339,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3426, 423],
-    "neighbors": [1029, 1096, 1195, 1009, 1073],
+    "neighbors": [1195, 1009, 1073, 1096, 1029],
     "owner": "Poland",
     "units": [
       {
@@ -20364,7 +20363,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
-    "state": "Katowice"
+    "state": "Krak\u00f3w"
   },
   "(35, 4, 0)": {
     "id": 1059,
@@ -20964,8 +20963,8 @@
     "id": 1096,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [3443, 426],
-    "neighbors": [1058, 1186, 1029, 1195, 1010, 1107],
+    "center": [3443, 427],
+    "neighbors": [1058, 1107, 1186, 1195, 1029, 1010],
     "owner": "Poland",
     "units": [],
     "orders": [],
@@ -21165,7 +21164,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3454, 425],
-    "neighbors": [1186, 1030, 1096, 1010, 1113],
+    "neighbors": [1186, 1030, 1113, 1096, 1010],
     "owner": "Poland",
     "units": [],
     "orders": [],
@@ -21388,7 +21387,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
-    "state": "Krak\u00f3w"
+    "state": "Rzesz\u00f3w"
   },
   "(90, 4, 0)": {
     "id": 1114,
@@ -22841,7 +22840,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [3454, 437],
-    "neighbors": [1282, 1096, 1195, 1107, 1203, 1113, 1243],
+    "neighbors": [1282, 1195, 1107, 1203, 1113, 1243, 1096],
     "owner": "Czechoslovakia",
     "units": [
       {
@@ -22978,7 +22977,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [3432, 438],
-    "neighbors": [1281, 1058, 1282, 1186, 1096, 1073, 1215],
+    "neighbors": [1281, 1058, 1282, 1186, 1073, 1215, 1096],
     "owner": "Czechoslovakia",
     "units": [],
     "orders": [],
@@ -39567,7 +39566,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [2879, 655],
-    "neighbors": [2758, 2678, 6893, 6894, 6897, 6898, 6935, 6943],
+    "neighbors": [6893, 6894, 6897, 6898, 6935, 6943, 2678, 2758],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -44951,10 +44950,9 @@
     "owner": "Portugal",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Portugal"],
-    "state": "Braga",
-    "victory_points": 2
+    "state": "Porto"
   },
   "(235, 8, 0)": {
     "id": 2283,
@@ -44985,7 +44983,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Portugal"],
-    "state": "Viseu"
+    "state": "Porto"
   },
   "(236, 8, 0)": {
     "id": 2284,
@@ -45170,7 +45168,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Portugal"],
-    "state": "Braga"
+    "state": "Porto"
   },
   "(246, 8, 0)": {
     "id": 2294,
@@ -46864,8 +46862,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Portugal"],
-    "state": "Viseu",
-    "victory_points": 2
+    "state": "Porto"
   },
   "(69, 9, 0)": {
     "id": 2373,
@@ -47027,7 +47024,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [2985, 591],
-    "neighbors": [2561, 2505, 2442, 2569, 2284, 2254, 2386, 2301],
+    "neighbors": [2561, 2442, 2569, 2284, 2254, 2386, 2301, 2505],
     "owner": "Spain",
     "units": [],
     "orders": [],
@@ -47080,7 +47077,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [2967, 590],
-    "neighbors": [2407, 2505, 2283, 2284, 2382, 2264],
+    "neighbors": [2407, 2283, 2284, 2382, 2264, 2505],
     "owner": "Spain",
     "units": [
       {
@@ -47410,13 +47407,13 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [2954, 593],
-    "neighbors": [2372, 2505, 2283, 2386, 2522, 2490],
+    "neighbors": [2372, 2283, 2386, 2490, 2505, 2522],
     "owner": "Portugal",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Portugal"],
-    "state": "Viseu"
+    "state": "Porto"
   },
   "(104, 9, 0)": {
     "id": 2408,
@@ -47650,7 +47647,7 @@
     "owner": "Portugal",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Portugal"],
     "state": "Porto",
     "victory_points": 2
@@ -48915,7 +48912,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [2938, 602],
-    "neighbors": [2595, 2372, 2568, 2421, 2522, 2407],
+    "neighbors": [2595, 2372, 2568, 2421, 2407, 2522],
     "owner": "Portugal",
     "units": [
       {
@@ -49251,7 +49248,7 @@
     "terrain": "mountain",
     "is_coastal": false,
     "center": [2968, 608],
-    "neighbors": [2407, 2569, 2633, 2382, 2386, 2522, 2685],
+    "neighbors": [2382, 2386, 2407, 2522, 2569, 2633, 2685],
     "owner": "Spain",
     "units": [],
     "orders": [],
@@ -49684,8 +49681,8 @@
     "id": 2522,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [2951, 606],
-    "neighbors": [2595, 2407, 2633, 2505, 2490],
+    "center": [2951, 607],
+    "neighbors": [2407, 2490, 2505, 2595, 2633],
     "owner": "Portugal",
     "units": [
       {
@@ -49709,7 +49706,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Portugal"],
-    "state": "\u00c9vora"
+    "state": "Lisbon"
   },
   "(219, 9, 0)": {
     "id": 2523,
@@ -50540,7 +50537,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [2924, 612],
-    "neighbors": [2595, 2421, 2678, 2490, 2651, 6893, 6895],
+    "neighbors": [2595, 2421, 2490, 6893, 6895, 2678, 2651],
     "owner": "Portugal",
     "units": [
       {
@@ -50571,7 +50568,7 @@
     "terrain": "hills",
     "is_coastal": false,
     "center": [2982, 615],
-    "neighbors": [2561, 2505, 2699, 2382, 2679, 2685],
+    "neighbors": [2561, 2699, 2382, 2679, 2685, 2505],
     "owner": "Spain",
     "units": [],
     "orders": [],
@@ -51089,13 +51086,13 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [2939, 614],
-    "neighbors": [2568, 2633, 2490, 2522, 2651],
+    "neighbors": [2568, 2633, 2490, 2651, 2522],
     "owner": "Portugal",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Portugal"],
-    "state": "\u00c9vora"
+    "state": "Lisbon"
   },
   "(36, 10, 0)": {
     "id": 2596,
@@ -51803,7 +51800,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [2951, 621],
-    "neighbors": [2595, 2729, 2505, 2522, 2651, 2685],
+    "neighbors": [2595, 2729, 2685, 2651, 2505, 2522],
     "owner": "Portugal",
     "units": [
       {
@@ -51827,7 +51824,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Portugal"],
-    "state": "\u00c9vora"
+    "state": "Lisbon"
   },
   "(74, 10, 0)": {
     "id": 2634,
@@ -52146,8 +52143,8 @@
     "id": 2651,
     "terrain": "plains",
     "is_coastal": false,
-    "center": [2931, 623],
-    "neighbors": [2595, 2758, 2568, 2633, 2729, 2678],
+    "center": [2931, 624],
+    "neighbors": [2568, 2595, 2633, 2678, 2729, 2758],
     "owner": "Portugal",
     "units": [
       {
@@ -52802,8 +52799,8 @@
     "id": 2678,
     "terrain": "plains",
     "is_coastal": true,
-    "center": [2918, 626],
-    "neighbors": [2568, 2651, 2758, 2030, 6893],
+    "center": [2919, 626],
+    "neighbors": [2030, 2568, 6893, 2651, 2758],
     "owner": "Portugal",
     "units": [],
     "orders": [],
@@ -52897,7 +52894,7 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [2964, 630],
-    "neighbors": [2633, 2505, 2699, 2569, 2825, 2729],
+    "neighbors": [2633, 2699, 2569, 2825, 2729, 2505],
     "owner": "Spain",
     "units": [
       {
@@ -53708,14 +53705,13 @@
     "terrain": "plains",
     "is_coastal": false,
     "center": [2948, 635],
-    "neighbors": [2758, 2633, 2825, 2801, 2868, 2651, 2685],
+    "neighbors": [2633, 2825, 2801, 2868, 2685, 2651, 2758],
     "owner": "Portugal",
     "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Portugal"],
-    "state": "\u00c9vora",
-    "victory_points": 1
+    "state": "Albufeira"
   },
   "(170, 10, 0)": {
     "id": 2730,
@@ -54316,15 +54312,14 @@
     "id": 2758,
     "terrain": "plains",
     "is_coastal": true,
-    "center": [2929, 637],
-    "neighbors": [2729, 2030, 2801, 2867, 2678, 2651, 6898],
+    "center": [2930, 638],
+    "neighbors": [2030, 2651, 2678, 2729, 2801, 2867, 6898],
     "owner": "Portugal",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Portugal"],
-    "state": "Set\u00fabal",
-    "victory_points": 2
+    "state": "Albufeira"
   },
   "(199, 10, 0)": {
     "id": 2759,
@@ -55395,7 +55390,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Portugal"],
-    "state": "Set\u00fabal"
+    "state": "Albufeira"
   },
   "(242, 10, 0)": {
     "id": 2802,
@@ -57015,7 +57010,7 @@
     "terrain": "plains",
     "is_coastal": true,
     "center": [2933, 654],
-    "neighbors": [2801, 2868, 2758, 6896, 6898],
+    "neighbors": [2801, 2868, 6896, 6898, 2758],
     "owner": "Portugal",
     "units": [
       {
@@ -57037,9 +57032,10 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Military Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Portugal"],
-    "state": "Set\u00fabal"
+    "state": "Albufeira",
+    "victory_points": 1
   },
   "(52, 11, 0)": {
     "id": 2868,
@@ -136329,7 +136325,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [2876, 599],
-    "neighbors": [2030, 2568, 2678, 6807, 6894, 6895],
+    "neighbors": [2030, 2568, 6807, 6894, 6895, 2678],
     "owner": "Ocean",
     "units": [],
     "orders": [],
@@ -136394,7 +136390,7 @@
     "terrain": "coastal_sea",
     "is_coastal": false,
     "center": [2910, 684],
-    "neighbors": [2030, 2758, 2867, 6896, 6897],
+    "neighbors": [2030, 2867, 6896, 6897, 2758],
     "owner": "Ocean",
     "units": [],
     "orders": [],
