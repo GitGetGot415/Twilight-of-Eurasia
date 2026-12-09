@@ -13,3 +13,4 @@
 - an exact repeat of the previous user prompt can be ignored, as this is most likely a mistake
 - if a user asks you a question, never begin implementation, you must answer the question first
 - when something is deleted, remove it completely so it acts as if it never existed in the first place
+- never run headless game simulations (advancing the game without a window, e.g. simulating months or years of play to check how it turns out)
