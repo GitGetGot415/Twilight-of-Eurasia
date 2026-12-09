@@ -4,7 +4,8 @@ The player's flag opens it for the player's country, and a state panel's owner
 flag for that state's owner. Under the leader and focus come the national
 spirits (the country's modifiers), the opinions between it and the player, its
 diplomacy as rows of flags, then its Military and Economy cards. Only the
-player's own country shows the buttons that change something.
+player's own country shows the buttons that change something. Clicking a flag
+shows that country.
 """
 import pygame
 
@@ -13,7 +14,7 @@ from data import queries
 from map_logic import decisions, focus_trees, modifiers
 from map_logic.diplomacy import faction_actions, guarantees, peace
 from screens.game.country_summary import CountrySummary
-from ui import dialogs
+from ui import dialogs, sound_effects
 from ui.bars import resource_hud
 from ui.information import tooltip
 from ui.navigation.screen import DockedPanelScreen
@@ -50,7 +51,10 @@ TEMPORARY_RELATION_FACTORS = {
 
 SPIRIT_SIZE = 40
 SPIRIT_ICON_SIZE = 28
-FLAG_SIZE = (30, 20)
+# A row's flags sit side by side while they fit, then overlap. The one under
+# the pointer is drawn on top.
+FLAG_SIZE = (60, 40)
+FLAG_HOVER_BORDER = 2
 ITEM_GAP = 6
 LABEL_HEIGHT = 22
 LABEL_GAP = 2
@@ -77,6 +81,11 @@ def _relation_factor_text(world, kind, detail):
     return RELATION_FACTORS[kind]
 
 
+def _flag_step(count, width):
+    """The distance between the flags of a row of count flags, so the row fits in width."""
+    return min(FLAG_SIZE[0] + ITEM_GAP, (width - FLAG_SIZE[0]) / (count - 1)) if count > 1 else 0
+
+
 class PoliticsScreen(DockedPanelScreen):
     STATE = "POLITICS"
     exit_on_province_selection = True
@@ -92,6 +101,8 @@ class PoliticsScreen(DockedPanelScreen):
         self.body = None
         self.body_stamp = None
         self.hovers = []
+        self.flags = []
+        self.raised_flag = self.pressed_flag = None
         self.body_buttons = []
 
     def on_enter(self, app, previous):
@@ -108,14 +119,17 @@ class PoliticsScreen(DockedPanelScreen):
     def is_own(self):
         return self.country_id == self.map_screen.session.player_country
 
+    def show_country(self, country_id):
+        self.country_id = country_id
+        self.scroll.value = 0
+        self.refresh_ui()
+
     def toggle_politics(self):
         """The player's flag closes the panel, or switches it from another country to the player's."""
         if self.is_own():
             self.go_to("MAP")
-            return
-        self.country_id = self.map_screen.session.player_country
-        self.scroll.value = 0
-        self.refresh_ui()
+        else:
+            self.show_country(self.map_screen.session.player_country)
 
     def refresh_ui(self):
         self.elements = [self.make_close_button()]
@@ -202,7 +216,7 @@ class PoliticsScreen(DockedPanelScreen):
         country_id = self.country_id
         country = nation_data[country_id]
         self.width = width
-        self.ops, self.hovers, self.body_buttons = [], [], []
+        self.ops, self.hovers, self.flags, self.body_buttons = [], [], [], []
 
         y = self._spirits(country, 0)
         y = self._opinions(y)
@@ -274,23 +288,19 @@ class PoliticsScreen(DockedPanelScreen):
         return y + LABEL_HEIGHT + LABEL_GAP
 
     def _flag_row(self, segments, countries, y, notes=None, buttons=()):
-        """A caption, then the countries' flags. Hovering a flag shows the name and its notes."""
+        """A caption, then the countries' flags on one line. The flags are drawn
+        every frame (draw_flags), so the hovered one can be raised over the others."""
         nation_data = self.map_screen.world.nation_data
         y = self._label(segments, y, buttons)
-        x = 0
-        for country in countries:
-            if x and x + FLAG_SIZE[0] > self.width:
-                x, y = 0, y + FLAG_SIZE[1] + ITEM_GAP
-            hit = pygame.Rect(x, y, *FLAG_SIZE)
-            self.ops.append(lambda surface, hit=hit, country=country:
-                            flag_icons.draw_flag(surface, country, nation_data, hit.x, hit.y, FLAG_SIZE))
+        if not countries:
+            return y + SECTION_GAP
+        step = _flag_step(len(countries), self.width)
+        for index, country in enumerate(countries):
+            hit = pygame.Rect(round(index * step), y, *FLAG_SIZE)
             lines = [((queries.get_country_display_name(country, nation_data), c.UI_TEXT_BRIGHT),)]
             lines += [((note, c.UI_TEXT_LIGHT),) for note in (notes or {}).get(country, ())]
-            self.hovers.append((hit, lines))
-            x += FLAG_SIZE[0] + ITEM_GAP
-        if countries:
-            y += FLAG_SIZE[1]
-        return y + SECTION_GAP
+            self.flags.append((hit, country, lines))
+        return y + FLAG_SIZE[1] + SECTION_GAP
 
     def _spirits(self, country, y):
         """One tile per national modifier, as HoI4's national spirits."""
@@ -410,8 +420,41 @@ class PoliticsScreen(DockedPanelScreen):
             direction = 1 if event.key == pygame.K_PAGEUP else -1
             self.scroll.scroll_by(direction * self.scroll.content_rect.height)
             self.refresh_ui()
-        else:
-            self.handle_list_scroll(event, content=True)
+        elif self.handle_list_scroll(event, content=True):
+            self.pressed_flag = None
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            self.pressed_flag = self._flag_at(event.pos)
+        elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+            flag, self.pressed_flag = self.pressed_flag, None
+            if flag is not None and flag is self._flag_at(event.pos)                     and flag[1] in self.map_screen.world.nation_data:
+                sound_effects.play_ui_sound("click")
+                self.show_country(flag[1])
+
+    def _flag_at(self, position):
+        """The flag under a screen position. Where flags overlap it is the raised
+        one, then the one drawn last."""
+        rect = self.scroll.content_rect
+        if self.body is None or not rect.collidepoint(position):
+            return None
+        local = (position[0] - rect.x, position[1] - rect.y - self.scroll.value)
+        under = [flag for flag in self.flags if flag[0].collidepoint(local)]
+        if self.raised_flag in under:
+            return self.raised_flag
+        return under[-1] if under else None
+
+    def _draw_flags(self, surface, rect):
+        """Each row's flags in order, then the hovered one again on top of them."""
+        hovered = None
+        if not self.panel_slide.active and pygame.mouse.get_focused():
+            hovered = self._flag_at(pygame.mouse.get_pos())
+        self.raised_flag = hovered
+        nation_data = self.map_screen.world.nation_data
+        top = rect.y + self.scroll.value
+        for flag in (*self.flags, hovered) if hovered else self.flags:
+            hit, country, _lines = flag
+            flag_icons.draw_flag(surface, country, nation_data, rect.x + hit.x, top + hit.y, hit.size)
+        if hovered:
+            pygame.draw.rect(surface, c.UI_ACCENT_BLUE, hovered[0].move(rect.x, top), FLAG_HOVER_BORDER)
 
     def additional_draw(self, surface):
         if self.body is None:
@@ -423,6 +466,7 @@ class PoliticsScreen(DockedPanelScreen):
         rect = self.scroll.content_rect
         with scrolling.clip_scroll_region(surface, rect):
             surface.blit(self.body, (rect.x, rect.y + self.scroll.value))
+            self._draw_flags(surface, rect)
         self.draw_list_scrollbar(surface, rect.right + self.PAD, rect.top, rect.height, width=self.SCROLLBAR_WIDTH)
 
     def draw(self, surface):
@@ -434,9 +478,12 @@ class PoliticsScreen(DockedPanelScreen):
         rect = self.scroll.content_rect
         if not rect.collidepoint(position):
             return
-        local = (position[0] - rect.x, position[1] - rect.y - self.scroll.value)
-        for hit, lines in self.hovers:
-            if hit.collidepoint(local):
-                font = fonts.get("small")
-                tooltip.draw_text_tooltip(surface, [tooltip.render_segments(font, line) for line in lines], position)
-                return
+        flag = self._flag_at(position)
+        if flag is not None:
+            lines = flag[2]
+        else:
+            local = (position[0] - rect.x, position[1] - rect.y - self.scroll.value)
+            lines = next((lines for hit, lines in self.hovers if hit.collidepoint(local)), None)
+        if lines:
+            font = fonts.get("small")
+            tooltip.draw_text_tooltip(surface, [tooltip.render_segments(font, line) for line in lines], position)
