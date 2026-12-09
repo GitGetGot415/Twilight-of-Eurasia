@@ -741,12 +741,11 @@ class FocusTreeWindow(Window):
 # --- Decisions -------------------------------------------------------------------
 
 DECISION_NUMBERS = (("cost", "Cost", 0, 100000), ("days", "Days", 0, 3650), ("cooldown_days", "Cooldown", 0, 3650),
-                    ("mission_days", "Mission days", 0, 3650), ("priority", "AI priority", -1000, 1000))
+                    ("priority", "AI priority", -1000, 1000))
 DECISION_LISTS = (("visible_conditions", "Visible when", scenario_options.CONDITIONS),
                   ("conditions", "Available when", scenario_options.CONDITIONS),
                   ("start_effects", "Effects when taken", scenario_options.REWARDS),
-                  ("effects", "Effects when done", scenario_options.REWARDS),
-                  ("fail_effects", "Effects when the mission runs out", scenario_options.REWARDS))
+                  ("effects", "Effects when done", scenario_options.REWARDS))
 # Stored even when empty or 0, as the scenario's decisions are; the rest only when set.
 DECISION_ALWAYS = {"cost", "days", "cooldown_days", "priority", "visible_conditions", "conditions",
                    "start_effects", "effects"}

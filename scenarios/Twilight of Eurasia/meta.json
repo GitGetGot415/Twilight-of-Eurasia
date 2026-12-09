@@ -4222,7 +4222,7 @@
           "union_cohesion": {
             "name": "Union Cohesion",
             "priority": 100,
-            "description": "Collapse at 0 or on 1 Dec 1991",
+            "description": "Collapse at 0",
             "conditions": [
               {
                 "kind": "scenario_variable",
@@ -4514,14 +4514,6 @@
               "variable": "Union Cohesion",
               "operator": "<=",
               "value": "0"
-            },
-            {
-              "chain": "OR",
-              "type": "Date",
-              "rule_parameters": {
-                "operator": ">=",
-                "date": "1991-12-01"
-              }
             },
             {
               "chain": "AND",
@@ -6224,7 +6216,7 @@
       "union_cohesion": {
         "name": "Union Cohesion",
         "priority": 100,
-        "description": "Collapse at 0 or on 1 Dec 1991",
+        "description": "Collapse at 0",
         "conditions": [
           {
             "kind": "scenario_variable",

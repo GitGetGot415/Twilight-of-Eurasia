@@ -166,7 +166,6 @@ def take_decision(context, country_id, decision_id):
     country["political_power"] = country.get("political_power", 0.0) - cost
 
     progress = country.setdefault("decision_progress", {})
-    progress.get("missions", {}).pop(decision_id, None)
     _run_effects(context, country_id, decision, decision.get("start_effects", ()))
 
     days = decision.get("days", 0)
@@ -184,9 +183,8 @@ def _run_effects(context, country_id, decision, effects):
         context.show_feedback(f"{decision['name']}: {len(skipped)} effect(s) skipped.")
 
 
-def _finish_decision(context, country_id, decision_id, decision, progress, field="effects"):
-    """End a decision with its effects, or a failed mission with its fail_effects."""
-    _run_effects(context, country_id, decision, decision.get(field, ()))
+def _finish_decision(context, country_id, decision_id, decision, progress):
+    _run_effects(context, country_id, decision, decision.get("effects", ()))
     if decision.get("fire_once", False):
         completed = progress.setdefault("completed", [])
         if decision_id not in completed:
@@ -197,42 +195,15 @@ def _finish_decision(context, country_id, decision_id, decision, progress, field
 
 
 def _prune_progress(country, progress):
-    for key in ("completed", "active", "cooldowns", "missions"):
+    for key in ("completed", "active", "cooldowns"):
         if key in progress and not progress[key]:
             progress.pop(key)
     if not progress:
         country.pop("decision_progress", None)
 
 
-def _has_missions(world, country_id):
-    base = world.default_decisions or queries.get_default_decisions()
-    own = world.nation_data[country_id].get("decisions") or {}
-    return any(decision.get("mission_days", 0) > 0
-               for catalog in (base, own) for decision in catalog.get("decisions", {}).values())
-
-
-def _tick_missions(context, country_id, progress):
-    """Count down running missions, fail those that run out, and start newly visible ones."""
-    world = world_for(context)
-    catalog = catalog_for(world, country_id)
-    decisions = catalog["decisions"]
-    missions = progress.setdefault("missions", {})
-    for dec_id in list(missions):
-        if dec_id not in decisions or decision_status(world, country_id, dec_id, catalog=catalog)[0] == "hidden":
-            missions.pop(dec_id)
-            continue
-        missions[dec_id] -= 1
-        if missions[dec_id] <= 0:
-            missions.pop(dec_id)
-            _finish_decision(context, country_id, dec_id, decisions[dec_id], progress, "fail_effects")
-    for dec_id, decision in decisions.items():
-        if (decision.get("mission_days", 0) > 0 and dec_id not in missions
-                and decision_status(world, country_id, dec_id, catalog=catalog)[0] in ("available", "locked")):
-            missions[dec_id] = decision["mission_days"]
-
-
 def tick(context):
-    """Tick active timed decisions, cooldowns, and missions by one day, and monthly meters on the 1st."""
+    """Tick active timed decisions and cooldowns by one day, and monthly meters on the 1st."""
     world = world_for(context)
     living = queries.get_living_nations(world.map_data)
     if world.time_manager.day == 1:
@@ -241,8 +212,7 @@ def tick(context):
         country = world.nation_data.get(country_id)
         if not isinstance(country, dict):
             continue
-        has_missions = _has_missions(world, country_id)
-        progress = country.setdefault("decision_progress", {}) if has_missions else country.get("decision_progress")
+        progress = country.get("decision_progress")
         if not isinstance(progress, dict):
             continue
 
@@ -263,8 +233,6 @@ def tick(context):
                 active.pop(dec_id, None)
                 _finish_decision(context, country_id, dec_id, catalog[dec_id], progress)
 
-        if has_missions or progress.get("missions"):
-            _tick_missions(context, country_id, progress)
         _prune_progress(country, progress)
 
 
@@ -300,7 +268,6 @@ def validate_catalog(data):
                 or type(dec.get("cost", 0)) is not int or dec.get("cost", 0) < 0
                 or type(dec.get("days", 0)) is not int or dec.get("days", 0) < 0
                 or type(dec.get("cooldown_days", 0)) is not int or dec.get("cooldown_days", 0) < 0
-                or type(dec.get("mission_days", 0)) is not int or dec.get("mission_days", 0) < 0
                 or type(dec.get("fire_once", False)) is not bool
                 or type(dec.get("priority", 0)) is not int):
             raise ValueError(f"Invalid decision definition: {dec_id}.")
@@ -314,7 +281,6 @@ def validate_catalog(data):
         _validate_rules(dec.get("conditions", []), CONDITIONS, dec["name"])
         _validate_rules(dec.get("start_effects", []), REWARDS, dec["name"])
         _validate_rules(dec.get("effects", []), REWARDS, dec["name"])
-        _validate_rules(dec.get("fail_effects", []), REWARDS, dec["name"])
 
 
 def _validate_rules(entries, rules, owner_name):
@@ -346,7 +312,7 @@ def restore_decisions(world, save_meta):
         if not isinstance(progress, dict):
             raise ValueError(f"{country_id}: Invalid decision progress.")
         completed = progress.get("completed", [])
-        timers = [progress.get(key, {}) for key in ("active", "cooldowns", "missions")]
+        timers = [progress.get(key, {}) for key in ("active", "cooldowns")]
         if (not isinstance(completed, list) or any(not isinstance(item, str) for item in completed)
                 or any(not isinstance(timer, dict)
                        or any(not isinstance(k, str) or type(v) is not int or v < 1 for k, v in timer.items())

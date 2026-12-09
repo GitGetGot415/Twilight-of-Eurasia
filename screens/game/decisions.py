@@ -34,7 +34,6 @@ COST_GAP = 6
 METER_BAR_SIZE = (50, 10)
 METER_GAP = 8
 METER_FILL_COLOR = (200, 160, 70)
-MISSION_COLOR = (255, 130, 130)
 ACTIVE_ROW_COLOR = (30, 52, 72)
 COOLDOWN_ROW_COLOR = (38, 38, 42)
 AVAILABLE_ROW_COLOR = (32, 46, 36)
@@ -227,16 +226,6 @@ class DecisionsScreen(DockedPanelScreen):
                         icon_rect = pp_icon.get_rect(midright=(right_edge, row_rect.centery))
                         surface.blit(pp_icon, icon_rect)
                         right_edge = icon_rect.left - 6
-                    deadline = progress.get("missions", {}).get(dec_id)
-                    if deadline is not None:
-                        deadline_surf = font.render(f"{deadline}d", True, MISSION_COLOR)
-                        deadline_rect = deadline_surf.get_rect(midright=(right_edge, row_rect.centery))
-                        surface.blit(deadline_surf, deadline_rect)
-                        right_edge = deadline_rect.left - 4
-                        if clock_icon is not None:
-                            icon_rect = clock_icon.get_rect(midright=(right_edge, row_rect.centery))
-                            surface.blit(clock_icon, icon_rect)
-                            right_edge = icon_rect.left - 6
                 elif status in ("active", "cooldown"):
                     days = progress.get("active" if status == "active" else "cooldowns", {}).get(dec_id, 0)
                     timer_color = c.COLOR_GOLD_HIGHLIGHT if status == "active" else c.UI_TEXT_MUTED
@@ -294,7 +283,7 @@ class DecisionsScreen(DockedPanelScreen):
             pygame.draw.rect(surface, METER_FILL_COLOR, filled)
         pygame.draw.rect(surface, c.HUD_PANEL_BORDER, bar, 1)
 
-    def _decision_tooltip_lines(self, dec_id, dec, status, reason):
+    def _decision_tooltip_lines(self, dec, status, reason):
         world = self.map_screen.world
         lines = [(dec["name"], c.UI_TEXT_BRIGHT)]
         if dec.get("description"):
@@ -304,9 +293,6 @@ class DecisionsScreen(DockedPanelScreen):
             lines.append((f"Duration: {dec['days']}d", c.UI_TEXT_MUTED))
         if dec.get("cooldown_days", 0) > 0:
             lines.append((f"Cooldown: {dec['cooldown_days']}d", c.UI_TEXT_MUTED))
-        if dec.get("mission_days", 0) > 0:
-            deadline = decisions.progress_for(world, self.country_id).get("missions", {}).get(dec_id, dec["mission_days"])
-            lines.append((f"Deadline: {deadline}d", MISSION_COLOR))
         for stat, value in dec.get("modifier", {}).items():
             color = resource_hud.pp_gain_color(value) if stat == "pp_gain" else c.COLOR_SUCCESS_GREEN
             lines.append((modifiers.format_stat_change(stat, value), color))
@@ -315,8 +301,6 @@ class DecisionsScreen(DockedPanelScreen):
                 color = (resource_hud.pp_gain_color(entry["pp_change"])
                          if entry.get("kind") == "grant_political_power" else c.COLOR_SUCCESS_GREEN)
                 lines.append((scenario_options.describe(world, entry, scenario_options.REWARDS), color))
-        for entry in dec.get("fail_effects", ()):
-            lines.append((scenario_options.describe(world, entry, scenario_options.REWARDS), MISSION_COLOR))
         if reason and status != "available":
             lines.append((reason, (255, 130, 130) if status == "locked" else c.UI_TEXT_MUTED))
         return lines
@@ -332,9 +316,9 @@ class DecisionsScreen(DockedPanelScreen):
             return
         if not LIST_RECT.collidepoint(pos):
             return
-        for row_rect, dec_id, dec, status, reason in self.drawn_rows:
+        for row_rect, _dec_id, dec, status, reason in self.drawn_rows:
             if row_rect.collidepoint(pos):
-                raw = self._decision_tooltip_lines(dec_id, dec, status, reason)
+                raw = self._decision_tooltip_lines(dec, status, reason)
                 tooltip.draw_text_tooltip(surface, [font.render(text, True, color) for text, color in raw], pos)
                 return
         for header_rect, cat in self.drawn_headers:
