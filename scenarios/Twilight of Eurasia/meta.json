@@ -985,37 +985,37 @@
         "Chi Haotian": {
           "name": "Chi Haotian",
           "active": true,
-          "attack": 6,
-          "defense": 6,
-          "speed": 5
+          "attack": 3,
+          "defense": 3,
+          "speed": 2
         },
         "Liu Huaqing": {
           "name": "Liu Huaqing",
           "active": true,
-          "attack": 6,
-          "defense": 5,
-          "speed": 7
+          "attack": 3,
+          "defense": 2,
+          "speed": 4
         },
         "Zhang Wannian": {
           "name": "Zhang Wannian",
           "active": true,
-          "attack": 7,
-          "defense": 6,
-          "speed": 5
+          "attack": 4,
+          "defense": 3,
+          "speed": 2
         },
         "Fu Quanyou": {
           "name": "Fu Quanyou",
           "active": true,
-          "attack": 6,
-          "defense": 7,
-          "speed": 5
+          "attack": 3,
+          "defense": 4,
+          "speed": 2
         },
         "Yu Yongbo": {
           "name": "Yu Yongbo",
           "active": true,
-          "attack": 4,
-          "defense": 6,
-          "speed": 4
+          "attack": 1,
+          "defense": 3,
+          "speed": 1
         }
       }
     },
@@ -3966,37 +3966,37 @@
         "John Chapple": {
           "name": "John Chapple",
           "active": true,
-          "attack": 5,
-          "defense": 6,
-          "speed": 5
+          "attack": 2,
+          "defense": 3,
+          "speed": 2
         },
         "Nigel Bagnall": {
           "name": "Nigel Bagnall",
           "active": true,
-          "attack": 6,
-          "defense": 7,
-          "speed": 5
+          "attack": 3,
+          "defense": 4,
+          "speed": 2
         },
         "Peter de la Billiere": {
           "name": "Peter de la Billiere",
           "active": true,
-          "attack": 7,
-          "defense": 5,
-          "speed": 7
+          "attack": 4,
+          "defense": 2,
+          "speed": 4
         },
         "Rupert Smith": {
           "name": "Rupert Smith",
           "active": true,
-          "attack": 7,
-          "defense": 4,
-          "speed": 7
+          "attack": 4,
+          "defense": 1,
+          "speed": 4
         },
         "Jeremy Mackenzie": {
           "name": "Jeremy Mackenzie",
           "active": true,
-          "attack": 5,
-          "defense": 6,
-          "speed": 6
+          "attack": 2,
+          "defense": 3,
+          "speed": 3
         }
       }
     },
@@ -5767,37 +5767,37 @@
         "Dmitry Yazov": {
           "name": "Dmitry Yazov",
           "active": true,
-          "attack": 4,
-          "defense": 6,
-          "speed": 3
+          "attack": 1,
+          "defense": 4,
+          "speed": 1
         },
         "Valentin Varennikov": {
           "name": "Valentin Varennikov",
           "active": true,
-          "attack": 6,
-          "defense": 6,
-          "speed": 4
+          "attack": 3,
+          "defense": 3,
+          "speed": 1
         },
         "Mikhail Moiseyev": {
           "name": "Mikhail Moiseyev",
           "active": true,
-          "attack": 5,
-          "defense": 5,
-          "speed": 5
+          "attack": 2,
+          "defense": 2,
+          "speed": 2
         },
         "Boris Gromov": {
           "name": "Boris Gromov",
           "active": true,
-          "attack": 7,
-          "defense": 5,
-          "speed": 6
+          "attack": 4,
+          "defense": 2,
+          "speed": 3
         },
         "Alexander Lebed": {
           "name": "Alexander Lebed",
           "active": true,
-          "attack": 6,
-          "defense": 4,
-          "speed": 8
+          "attack": 3,
+          "defense": 1,
+          "speed": 5
         }
       }
     },
@@ -6646,37 +6646,37 @@
         "Ryuzo Sejima": {
           "name": "Ryuzo Sejima",
           "active": true,
-          "attack": 5,
-          "defense": 6,
-          "speed": 4
+          "attack": 2,
+          "defense": 3,
+          "speed": 1
         },
         "Taizo Terashima": {
           "name": "Taizo Terashima",
           "active": true,
-          "attack": 6,
-          "defense": 6,
-          "speed": 5
+          "attack": 3,
+          "defense": 3,
+          "speed": 2
         },
         "Atsushi Shima": {
           "name": "Atsushi Shima",
           "active": true,
-          "attack": 6,
-          "defense": 5,
-          "speed": 6
+          "attack": 3,
+          "defense": 2,
+          "speed": 3
         },
         "Toshiyuki Shikata": {
           "name": "Toshiyuki Shikata",
           "active": true,
-          "attack": 7,
-          "defense": 5,
-          "speed": 6
+          "attack": 4,
+          "defense": 2,
+          "speed": 3
         },
         "Makoto Sakuma": {
           "name": "Makoto Sakuma",
           "active": true,
-          "attack": 5,
-          "defense": 5,
-          "speed": 7
+          "attack": 2,
+          "defense": 2,
+          "speed": 4
         }
       }
     },
