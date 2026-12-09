@@ -394,7 +394,7 @@ class CountryPanel(ttk.Frame):
         for index, (text, window) in enumerate((
                 ("Research...", windows.ResearchWindow), ("Focus tree...", windows.FocusTreeWindow),
                 ("Events...", windows.EventsWindow), ("Diplomacy...", diplomacy.DiplomacyWindow),
-                ("Generals...", windows.GeneralsWindow))):
+                ("Generals...", windows.GeneralsWindow), ("Decisions...", windows.DecisionsWindow))):
             ttk.Button(editors, text=text, command=lambda w=window: self._open(w)).grid(
                 row=index // 2, column=index % 2, sticky="ew", padx=(0, 4), pady=(0, 4))
         editors.columnconfigure((0, 1), weight=1)
@@ -740,7 +740,7 @@ class ScenarioPanel(ttk.Frame):
 
 
 class EventsPanel(ttk.Frame):
-    """Scripted events, focus trees and global rules for the whole scenario."""
+    """Scripted events, focus trees, decisions and global rules for the whole scenario."""
 
     def __init__(self, master, app):
         super().__init__(master, padding=6)
@@ -759,12 +759,15 @@ class EventsPanel(ttk.Frame):
         self.country.grid(row=2, column=1, sticky="ew", pady=2)
         buttons = ttk.Frame(self)
         buttons.grid(row=3, column=0, columnspan=2, sticky="w", pady=(2, 0))
-        for text, window in (("Scripted events...", windows.EventsWindow), ("Focus tree...", windows.FocusTreeWindow)):
+        for text, window in (("Scripted events...", windows.EventsWindow), ("Focus tree...", windows.FocusTreeWindow),
+                             ("Decisions...", windows.DecisionsWindow)):
             ttk.Button(buttons, text=text, command=lambda w=window: self._open(w)).pack(side="left", padx=(0, 4))
 
         for row, (title, text, button, command) in enumerate((
                 ("Default focus tree", "Every country without a focus tree of its own uses this one.",
                  "Default focus tree...", lambda: windows.FocusTreeWindow(app)),
+                ("Default decisions", "Every country has these decisions as well as its own.",
+                 "Default decisions...", lambda: windows.DecisionsWindow(app)),
                 ("Global rules", "Forbid one diplomatic outcome between two countries for the whole game.",
                  "Global rules...", lambda: windows.GlobalRulesWindow(app)))):
             top = 4 + row * 3

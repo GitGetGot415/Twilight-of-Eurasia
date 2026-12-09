@@ -1,8 +1,8 @@
-"""Editor windows: a country's research, focus tree, generals and scripted events,
-and the scenario's game rules and global rules.
+"""Editor windows: a country's research, focus tree, decisions, generals and scripted
+events, and the scenario's game rules and global rules.
 
 Each window edits a copy and writes it back with Apply as one undo step. The
-rule tables (event conditions and actions, focus conditions and effects) come
+rule tables (event conditions and actions, focus and decision conditions and effects) come
 from the game itself, so the editor offers exactly what the game runs. The
 game modules are imported as a library; no pygame window opens.
 """
@@ -11,6 +11,7 @@ import copy
 import os
 import tkinter as tk
 from tkinter import colorchooser, filedialog, messagebox, ttk
+from tkinter import font as tkfont
 import uuid
 
 import data.constants as c
@@ -21,7 +22,7 @@ from data import starting_defaults
 from map_editor import widgets
 from map_editor.widgets import ChoiceBox
 from map_editor.world import DELETE, encode_image
-from map_logic import focus_trees, scenario_options
+from map_logic import decisions, focus_trees, scenario_options
 from map_logic.ai import scripted_events
 from map_logic.diplomacy import global_rules
 
@@ -673,6 +674,389 @@ class FocusTreeWindow(Window):
         if (x, y) not in taken:
             self.tree[node_id]["position"] = [x, y]
         self._draw()
+
+
+# --- Decisions -------------------------------------------------------------------
+
+DECISION_NUMBERS = (("cost", "Cost", 0, 100000), ("days", "Days", 0, 3650), ("cooldown_days", "Cooldown", 0, 3650),
+                    ("mission_days", "Mission days", 0, 3650), ("priority", "AI priority", -1000, 1000))
+DECISION_LISTS = (("visible_conditions", "Visible when", scenario_options.CONDITIONS),
+                  ("conditions", "Available when", scenario_options.CONDITIONS),
+                  ("start_effects", "Effects when taken", scenario_options.REWARDS),
+                  ("effects", "Effects when done", scenario_options.REWARDS),
+                  ("fail_effects", "Effects when the mission runs out", scenario_options.REWARDS))
+# Stored even when empty or 0, as the scenario's decisions are; the rest only when set.
+DECISION_ALWAYS = {"cost", "days", "cooldown_days", "priority", "visible_conditions", "conditions",
+                   "start_effects", "effects"}
+
+
+def _whole_number(widget, default):
+    try:
+        return int(widget.get())
+    except ValueError:
+        return default
+
+
+class RuleList:
+    """A titled list of game rules (conditions or effects) with Add, Edit and Remove."""
+
+    def __init__(self, master, app, row, title, rules):
+        self.app, self.rules, self.entries = app, rules, []
+        ttk.Label(master, text=title, font=("Segoe UI", 9, "bold")).grid(row=row, column=0, columnspan=2,
+                                                                       sticky="w", pady=(6, 0))
+        frame, self.box = widgets.list_box(master, 3)
+        frame.grid(row=row + 1, column=0, columnspan=2, sticky="ew")
+        self.box.bind("<Double-Button-1>", lambda e: self._edit_selected())
+        widgets.buttons(master, ("Add", lambda: self._edit(None)), ("Edit", self._edit_selected),
+                        ("Remove", self._remove)).grid(row=row + 2, column=0, columnspan=2, sticky="w", pady=(2, 0))
+
+    def load(self, entries):
+        self.entries = copy.deepcopy(list(entries))
+        widgets.fill(self.box, [describe_rule(self.rules[entry["kind"]], entry) if entry.get("kind") in self.rules
+                                else str(entry) for entry in self.entries])
+
+    def _edit_selected(self):
+        index = widgets.selected(self.box)
+        if index is not None:
+            self._edit(index)
+
+    def _edit(self, index):
+        current = self.entries[index] if index is not None else None
+        result = RuleDialog(self.box.winfo_toplevel(), self.app, "Rule", self.rules, current).run()
+        if result is None:
+            return
+        entries = list(self.entries)
+        if index is None:
+            entries.append(result)
+        else:
+            entries[index] = result
+        self.load(entries)
+
+    def _remove(self):
+        index = widgets.selected(self.box)
+        if index is not None:
+            self.load([entry for i, entry in enumerate(self.entries) if i != index])
+
+
+class ModifierDialog(Dialog):
+    """One stat of a decision's modifier; returns (stat, value)."""
+
+    def __init__(self, parent, app, stat, value):
+        super().__init__(parent, app, "Modifier")
+        ttk.Label(self.body, text="Stat").grid(row=0, column=0, sticky="w", pady=2)
+        self.stat = ChoiceBox(self.body, values=list(c.NATIONAL_MODIFIER_STATS), width=24)
+        self.stat.set(stat or next(iter(c.NATIONAL_MODIFIER_STATS)))
+        self.stat.grid(row=0, column=1, sticky="ew", pady=2)
+        ttk.Label(self.body, text="Value").grid(row=1, column=0, sticky="w", pady=2)
+        self.value = ttk.Entry(self.body)
+        self.value.insert(0, "" if value is None else f"{value:g}")
+        self.value.grid(row=1, column=1, sticky="ew", pady=2)
+
+    def read(self):
+        stat = self.stat.get()
+        if stat not in c.NATIONAL_MODIFIER_STATS:
+            raise ValueError("Choose a stat.")
+        try:
+            return stat, float(self.value.get())
+        except ValueError:
+            raise ValueError("The value must be a number, such as 0.1 for +10%.") from None
+
+
+class DecisionsWindow(Window):
+    """Edit a country's own decision categories and decisions, which it has on top of
+    the default ones. Without a country it edits the defaults every country has."""
+
+    def __init__(self, app, country=None):
+        super().__init__(app, f"Decisions - {country}" if country else "Default decisions")
+        self.country = country
+        self.geometry(f"{round(1300 * app.scale)}x{round(820 * app.scale)}")
+        stored = (app.world.nations[country].get("decisions") if country
+                  else app.world.meta.get("default_decisions")) or {}
+        self.catalog = {"categories": copy.deepcopy(stored.get("categories", {})),
+                        "decisions": copy.deepcopy(stored.get("decisions", {}))}
+        self.selected = None  # ("category" or "decision", id)
+        variables = [""] + [v["name"] for v in app.world.meta.get("script_variables", [])]
+
+        bottom = widgets.buttons(self, ("Add category", self._add_category), ("Add decision", self._add_decision),
+                                 ("Delete", self._delete), ("Apply", self._apply), ("Close", self.destroy))
+        bottom.pack(side="bottom", fill="x", padx=8, pady=8)
+        panes = ttk.PanedWindow(self, orient="horizontal")
+        panes.pack(fill="both", expand=True, padx=8, pady=8)
+        left = ttk.Frame(panes)
+        # Rows tall enough for the scaled font.
+        line = tkfont.nametofont("TkDefaultFont").metrics("linespace")
+        ttk.Style(self).configure("Decisions.Treeview", rowheight=line + round(4 * app.scale))
+        self.tree = ttk.Treeview(left, show="tree", selectmode="browse", style="Decisions.Treeview")
+        bar = ttk.Scrollbar(left, orient="vertical", command=self.tree.yview)
+        self.tree.configure(yscrollcommand=bar.set)
+        bar.pack(side="right", fill="y")
+        self.tree.pack(fill="both", expand=True)
+        self.tree.bind("<<TreeviewSelect>>", lambda e: self._on_select())
+        panes.add(left, weight=1)
+        right = ttk.Frame(panes, padding=(8, 0, 0, 0))
+        panes.add(right, weight=3)
+
+        # Category form
+        form = self.category_form = ttk.Frame(right)
+        form.columnconfigure(1, weight=1)
+        self.cat_name = ttk.Entry(form)
+        self.cat_priority = ttk.Spinbox(form, from_=-1000, to=1000, width=8)
+        self.meter_variable = ChoiceBox(form, values=variables)
+        self.meter_max = ttk.Spinbox(form, from_=1, to=10 ** 6, width=8)
+        self.meter_monthly = ChoiceBox(form, values=variables)
+        text_frame, self.cat_description = widgets.text_box(form, 3)
+        for row, (label, widget) in enumerate((("Name", self.cat_name), ("Priority", self.cat_priority),
+                                               ("Description", text_frame), ("Meter", self.meter_variable),
+                                               ("Meter max", self.meter_max), ("Monthly change", self.meter_monthly))):
+            ttk.Label(form, text=label).grid(row=row, column=0, sticky="nw", pady=2)
+            widget.grid(row=row, column=1, sticky="w" if isinstance(widget, ttk.Spinbox) else "ew", pady=2)
+        self.cat_conditions = RuleList(form, app, 6, "Visible when", scenario_options.CONDITIONS)
+
+        # Decision form: fields on the left, rule lists on the right
+        form = self.decision_form = ttk.Frame(right)
+        form.columnconfigure((0, 1), weight=1)
+        fields = ttk.Frame(form)
+        fields.grid(row=0, column=0, sticky="nsew")
+        fields.columnconfigure(1, weight=1)
+        rules = ttk.Frame(form)
+        rules.grid(row=0, column=1, sticky="nsew", padx=(12, 0))
+        rules.columnconfigure(1, weight=1)
+        self.dec_name = ttk.Entry(fields)
+        self.dec_category = ChoiceBox(fields)
+        text_frame, self.dec_description = widgets.text_box(fields, 3)
+        self.numbers = {key: ttk.Spinbox(fields, from_=low, to=high, width=8)
+                        for key, _label, low, high in DECISION_NUMBERS}
+        rows = [("Name", self.dec_name), ("Category", self.dec_category), ("Description", text_frame),
+                *((label, self.numbers[key]) for key, label, _low, _high in DECISION_NUMBERS)]
+        for row, (label, widget) in enumerate(rows):
+            ttk.Label(fields, text=label).grid(row=row, column=0, sticky="nw", pady=2)
+            widget.grid(row=row, column=1, sticky="w" if isinstance(widget, ttk.Spinbox) else "ew", pady=2)
+        self.fire_once = tk.BooleanVar()
+        ttk.Checkbutton(fields, text="Fire once", variable=self.fire_once).grid(
+            row=len(rows), column=0, columnspan=2, sticky="w", pady=2)
+        ttk.Label(fields, text="Modifier while active", font=("Segoe UI", 9, "bold")).grid(
+            row=len(rows) + 1, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        frame, self.modifier_list = widgets.list_box(fields, 3)
+        frame.grid(row=len(rows) + 2, column=0, columnspan=2, sticky="ew")
+        self.modifier_list.bind("<Double-Button-1>", lambda e: self._edit_modifier(True))
+        widgets.buttons(fields, ("Add", lambda: self._edit_modifier(False)), ("Edit", lambda: self._edit_modifier(True)),
+                        ("Remove", self._remove_modifier)).grid(row=len(rows) + 3, column=0, columnspan=2,
+                                                               sticky="w", pady=(2, 0))
+        self.modifier = {}
+        self.rule_lists = {field: RuleList(rules, app, index * 3, title, rule_set)
+                           for index, (field, title, rule_set) in enumerate(DECISION_LISTS)}
+
+        first = next(iter(self.catalog["categories"]), None)
+        self.selected = ("category", first) if first else None
+        self._refresh_tree()
+        self._load_form()
+
+    # Tree
+
+    @staticmethod
+    def _iid(kind, key):
+        return f"{kind[0]}:{key}"
+
+    def _refresh_tree(self):
+        tree = self.tree
+        tree.delete(*tree.get_children())
+        for cat_id, cat in self.catalog["categories"].items():
+            tree.insert("", "end", iid=self._iid("category", cat_id), text=cat.get("name", cat_id), open=True)
+        for dec_id, dec in self.catalog["decisions"].items():
+            parent = self._iid("category", dec.get("category"))
+            tree.insert(parent if tree.exists(parent) else "", "end", iid=self._iid("decision", dec_id),
+                        text=dec.get("name", dec_id))
+        if self.selected:
+            iid = self._iid(*self.selected)
+            tree.selection_set(iid)
+            tree.see(iid)
+
+    def _on_select(self):
+        chosen = self.tree.selection()
+        if not chosen:
+            return
+        iid = chosen[0]
+        picked = ("category" if iid.startswith("c:") else "decision", iid[2:])
+        if picked == self.selected:
+            return
+        self._store_form()
+        self.selected = picked
+        self._refresh_tree()
+        self._load_form()
+
+    def _category_names(self):
+        return {cat.get("name", cat_id): cat_id for cat_id, cat in reversed(self.catalog["categories"].items())}
+
+    # Forms
+
+    def _load_form(self):
+        self.category_form.pack_forget()
+        self.decision_form.pack_forget()
+        if self.selected is None:
+            return
+        kind, key = self.selected
+        if kind == "category":
+            cat = self.catalog["categories"][key]
+            self.cat_name.delete(0, "end")
+            self.cat_name.insert(0, cat.get("name", ""))
+            self.cat_priority.set(cat.get("priority", 0))
+            widgets.set_text(self.cat_description, cat.get("description", ""))
+            meter = cat.get("meter") or {}
+            self.meter_variable.set(meter.get("variable", ""))
+            self.meter_max.set(meter.get("max", 100))
+            self.meter_monthly.set(meter.get("monthly", ""))
+            self.cat_conditions.load(cat.get("conditions", []))
+            self.category_form.pack(fill="both", expand=True)
+            return
+        dec = self.catalog["decisions"][key]
+        self.dec_name.delete(0, "end")
+        self.dec_name.insert(0, dec.get("name", ""))
+        names = self._category_names()
+        self.dec_category.configure(values=list(reversed(names)))
+        self.dec_category.set(self.catalog["categories"].get(dec.get("category"), {}).get("name", ""))
+        widgets.set_text(self.dec_description, dec.get("description", ""))
+        for field, spinbox in self.numbers.items():
+            spinbox.set(dec.get(field, 0))
+        self.fire_once.set(dec.get("fire_once", False))
+        self.modifier = dict(dec.get("modifier") or {})
+        self._show_modifier()
+        for field, rule_list in self.rule_lists.items():
+            rule_list.load(dec.get(field, []))
+        self.decision_form.pack(fill="both", expand=True)
+
+    def _store_form(self):
+        if self.selected is None:
+            return
+        kind, key = self.selected
+        if kind == "category":
+            cat = self.catalog["categories"].get(key)
+            if cat is None:
+                return
+            cat["name"] = self.cat_name.get().strip() or cat.get("name", "Category")
+            cat["priority"] = _whole_number(self.cat_priority, cat.get("priority", 0))
+            self._store_description(cat, self.cat_description)
+            variable = self.meter_variable.get()
+            if variable:
+                meter = {"variable": variable, "max": max(1, _whole_number(self.meter_max, 100))}
+                if self.meter_monthly.get():
+                    meter["monthly"] = self.meter_monthly.get()
+                cat["meter"] = meter
+            else:
+                cat.pop("meter", None)
+            cat["conditions"] = self.cat_conditions.entries
+            return
+        dec = self.catalog["decisions"].get(key)
+        if dec is None:
+            return
+        dec["name"] = self.dec_name.get().strip() or dec.get("name", "Decision")
+        dec["category"] = self._category_names().get(self.dec_category.get(), dec.get("category"))
+        self._store_description(dec, self.dec_description)
+        values = {field: _whole_number(spinbox, dec.get(field, 0)) for field, spinbox in self.numbers.items()}
+        values["fire_once"] = self.fire_once.get()
+        values["modifier"] = dict(self.modifier)
+        values.update((field, rule_list.entries) for field, rule_list in self.rule_lists.items())
+        for field, value in values.items():
+            if field in DECISION_ALWAYS or field == "fire_once" or value:
+                dec[field] = value
+            else:
+                dec.pop(field, None)
+
+    @staticmethod
+    def _store_description(record, box):
+        description = box.get("1.0", "end").strip()
+        if description:
+            record["description"] = description
+        else:
+            record.pop("description", None)
+
+    # Modifier
+
+    def _show_modifier(self):
+        widgets.fill(self.modifier_list, [f"{stat}: {value:+g}" for stat, value in self.modifier.items()])
+
+    def _edit_modifier(self, existing):
+        index = widgets.selected(self.modifier_list) if existing else None
+        if existing and index is None:
+            return
+        stat = list(self.modifier)[index] if index is not None else None
+        result = ModifierDialog(self, self.app, stat, self.modifier.get(stat)).run()
+        if result is None:
+            return
+        if stat is not None and stat != result[0]:
+            del self.modifier[stat]
+        self.modifier[result[0]] = result[1]
+        self._show_modifier()
+
+    def _remove_modifier(self):
+        index = widgets.selected(self.modifier_list)
+        if index is not None:
+            del self.modifier[list(self.modifier)[index]]
+            self._show_modifier()
+
+    # Adding, deleting and applying
+
+    def _add_category(self):
+        self._store_form()
+        cat_id = uuid.uuid4().hex
+        self.catalog["categories"][cat_id] = {"name": "New category", "priority": 0, "conditions": []}
+        self.selected = ("category", cat_id)
+        self._refresh_tree()
+        self._load_form()
+
+    def _add_decision(self):
+        self._store_form()
+        cat_id = None
+        if self.selected is not None:
+            kind, key = self.selected
+            cat_id = key if kind == "category" else self.catalog["decisions"][key].get("category")
+        if cat_id not in self.catalog["categories"]:
+            cat_id = next(iter(self.catalog["categories"]), None)
+        if cat_id is None:
+            messagebox.showinfo(self.title(), "Add a category first.", parent=self)
+            return
+        dec_id = uuid.uuid4().hex
+        self.catalog["decisions"][dec_id] = {
+            "name": "New decision", "category": cat_id, "cost": 50, "days": 0, "cooldown_days": 0,
+            "fire_once": True, "priority": 0, "visible_conditions": [], "conditions": [],
+            "start_effects": [], "effects": []}
+        self.selected = ("decision", dec_id)
+        self._refresh_tree()
+        self._load_form()
+
+    def _delete(self):
+        if self.selected is None:
+            return
+        kind, key = self.selected
+        own = self.catalog["decisions"]
+        if kind == "category":
+            inside = [dec_id for dec_id, dec in own.items() if dec.get("category") == key]
+            name = self.catalog["categories"][key].get("name", key)
+            if inside and not messagebox.askyesno(
+                    self.title(), f"Delete {name} and its {len(inside)} decisions?", parent=self):
+                return
+            for dec_id in inside:
+                del own[dec_id]
+            del self.catalog["categories"][key]
+        else:
+            del own[key]
+        first = next(iter(self.catalog["categories"]), None)
+        self.selected = ("category", first) if first else None
+        self._refresh_tree()
+        self._load_form()
+
+    def _apply(self):
+        self._store_form()
+        try:
+            decisions.validate_catalog(self.catalog)
+        except ValueError as error:
+            messagebox.showerror(self.title(), str(error), parent=self)
+            return
+        catalog = copy.deepcopy(self.catalog)
+        if self.country is None:
+            self.apply_changes([(self.app.world.meta, "default_decisions", catalog)])
+        else:
+            empty = not catalog["categories"] and not catalog["decisions"]
+            self.apply_changes([(self.app.world.nations[self.country], "decisions", DELETE if empty else catalog)])
 
 
 # --- Scripted events -------------------------------------------------------------------
