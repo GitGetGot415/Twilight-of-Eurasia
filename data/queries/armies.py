@@ -253,12 +253,14 @@ def normalize_armies(nation_data, map_data):
             if raw.get("offensive_active") is True and army["offensive"]:
                 army["offensive_active"] = True
             general_id = raw.get("general_id")
-            if (isinstance(general_id, str) and isinstance(generals.get(general_id), str)
+            general = generals.get(general_id) if isinstance(general_id, str) else None
+            if (isinstance(general, dict) and general.get("active")
                     and general_id not in assigned_generals):
                 army["general_id"] = general_id
                 assigned_generals.add(general_id)
             valid.append(army)
         country["armies"] = valid
+    refresh_general_units(nation_data)
 
 
 def get_armies(country_id, nation_data, map_data):
@@ -268,39 +270,84 @@ def get_armies(country_id, nation_data, map_data):
 
 
 def get_generals(country_id, nation_data):
-    """Return a country's general IDs and names."""
+    """A country's generals by ID: {"name", "portrait" (a file in assets/portraits), "attack",
+    "defense", "speed", "active"}. The map editor sets them; scenario effects switch them on and off."""
     country = (nation_data or {}).get(country_id)
     generals = country.get("generals") if isinstance(country, dict) else None
     return generals if isinstance(generals, dict) else {}
 
 
-def get_general_portraits(country_id, nation_data):
-    """Return a country's general IDs mapped to Base64 PNG portrait strings."""
-    country = (nation_data or {}).get(country_id)
-    portraits = country.get("general_portraits") if isinstance(country, dict) else None
-    return portraits if isinstance(portraits, dict) else {}
+def active_general(country_id, general_id, nation_data):
+    """The general's record when it is active, or None."""
+    general = get_generals(country_id, nation_data).get(general_id) if isinstance(general_id, str) else None
+    return general if isinstance(general, dict) and general.get("active") else None
 
 
-def get_general_portrait(country_id, general_id, nation_data):
-    """Return one general's Base64 PNG portrait text, or None for default."""
-    if not isinstance(general_id, str):
-        return None
-    value = get_general_portraits(country_id, nation_data).get(general_id)
-    return value if isinstance(value, str) and value and value != "DEFAULT" else None
+def general_portrait(general, size):
+    """A general's portrait, scaled to size, from the file named by their "portrait" in
+    assets/portraits; None when they have no portrait or the file is missing."""
+    return queries.load_portrait_file(general.get("portrait"), size)
 
 
-def _set_general_portrait(country_id, general_id, portrait_data, nation_data):
-    country = (nation_data or {}).get(country_id)
-    if not isinstance(country, dict):
+def general_bonus(general, stat):
+    """What a general adds to a stat, as a fraction: GENERAL_BONUS_PER_LEVEL a level above the first."""
+    return (general.get(stat, c.GENERAL_LEVELS[0]) - c.GENERAL_LEVELS[0]) * c.GENERAL_BONUS_PER_LEVEL
+
+
+def unit_general_bonus(unit, nation_data, stat):
+    """What the general commanding the unit's army adds to a stat, or 0."""
+    world = getattr(nation_data, "world", None)
+    general = world.general_units.get(unit.get("unit_id")) if world is not None else None
+    return general_bonus(general, stat) if general else 0.0
+
+
+def refresh_general_units(nation_data):
+    """Rebuild WorldState.general_units, each unit's commanding general, for combat and movement."""
+    world = getattr(nation_data, "world", None)
+    if world is None:
         return
-    portraits = get_general_portraits(country_id, nation_data)
-    if isinstance(portrait_data, str) and portrait_data and portrait_data != "DEFAULT":
-        portraits[general_id] = portrait_data
-        country["general_portraits"] = portraits
-    elif general_id in portraits:
-        portraits.pop(general_id, None)
-        if not portraits:
-            country.pop("general_portraits", None)
+    units = {}
+    for country_id, country in nation_data.items():
+        if not isinstance(country, dict):
+            continue
+        for army in country.get("armies", ()):
+            general = active_general(country_id, army.get("general_id"), nation_data)
+            if general is not None:
+                units.update(dict.fromkeys(army.get("unit_ids", ()), general))
+    world.general_units = units
+
+
+def validate_generals(nation_data):
+    """Check every country's generals after loading."""
+    low, high = c.GENERAL_LEVELS
+    for country_id, country in nation_data.items():
+        generals = country.get("generals", {}) if isinstance(country, dict) else {}
+        if not isinstance(generals, dict) or any(
+                not isinstance(general_id, str) or not general_id.strip() or not isinstance(general, dict)
+                or not isinstance(general.get("name"), str) or not general["name"].strip()
+                or not isinstance(general.get("portrait", ""), str)
+                or type(general.get("active")) is not bool
+                or any(type(general.get(stat)) is not int or not low <= general[stat] <= high
+                       for stat in c.GENERAL_STATS)
+                for general_id, general in generals.items()):
+            raise ValueError(f"{country_id}: Invalid generals.")
+
+
+def set_general_active(country_id, general_id, active, nation_data):
+    """Add a general to the country's roster, or remove them and their command.
+    Returns "" or why not."""
+    general = get_generals(country_id, nation_data).get(general_id)
+    if not isinstance(general, dict):
+        return "Unknown general."
+    if general.get("active") == active:
+        return "The general is already active." if active else "The general is already inactive."
+    general["active"] = active
+    if not active:
+        for army in nation_data[country_id].get("armies", ()):
+            if army.get("general_id") == general_id:
+                army.pop("general_id")
+    refresh_general_units(nation_data)
+    return ""
 
 
 def get_unassigned_army(country_id, nation_data, map_data, *, domain=None, context=None):
@@ -472,48 +519,22 @@ def _editable_army(country_id, army_id, nation_data, map_data):
                  if item.get("id") == army_id), None)
 
 
-def recruit_army_general(country_id, army_id, name, nation_data, map_data, portrait_data=None):
-    """Add a named general to the country and put them in command of the army."""
-    if not isinstance(name, str) or not name.strip():
-        return None
-    army = _editable_army(country_id, army_id, nation_data, map_data)
-    if army is None:
-        return None
-    generals = get_generals(country_id, nation_data)
-    general_id = uuid.uuid4().hex
-    generals[general_id] = name.strip()
-    nation_data[country_id]["generals"] = generals
-    _set_general_portrait(country_id, general_id, portrait_data, nation_data)
-    army["general_id"] = general_id
-    return army
-
-
-def update_army_general(country_id, general_id, name, nation_data, portrait_data=None):
-    """Update an existing general's name and portrait."""
-    if not isinstance(name, str) or not name.strip() or not isinstance(general_id, str):
-        return None
-    generals = get_generals(country_id, nation_data)
-    if not isinstance(generals.get(general_id), str):
-        return None
-    generals[general_id] = name.strip()
-    _set_general_portrait(country_id, general_id, portrait_data, nation_data)
-    return general_id
-
-
 def assign_army_general(country_id, army_id, general_id, nation_data, map_data):
-    """Assign an available general, or release the army's general with None."""
+    """Put an active general in command of the army, taking them from any other
+    army, or release the army's general with None."""
     army = _editable_army(country_id, army_id, nation_data, map_data)
     if army is None:
         return None
     if general_id is None:
         army.pop("general_id", None)
     else:
-        generals = get_generals(country_id, nation_data)
-        if (not isinstance(general_id, str) or not isinstance(generals.get(general_id), str)
-                or any(other is not army and other.get("general_id") == general_id
-                       for other in get_armies(country_id, nation_data, map_data))):
+        if active_general(country_id, general_id, nation_data) is None:
             return None
+        for other in get_armies(country_id, nation_data, map_data):
+            if other.get("general_id") == general_id:
+                other.pop("general_id")
         army["general_id"] = general_id
+    refresh_general_units(nation_data)
     return army
 
 

@@ -23,6 +23,7 @@ from data.game_state import HOURS_PER_DAY
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
 from ui.panels import dock, sidebar_info
+from ui.panels.general_picker import draw_general_stats
 from ui.bars import ui_bars
 from ui.navigation.screen import Screen
 from ui.background_styles import COMBAT_PANEL_STYLES
@@ -77,13 +78,12 @@ def _side_commanders(side, nation_data):
     commanders = []
     for nation in side.nations:
         units = [unit for unit in side.front if queries.get_unit_combat_owner(unit) == nation]
-        generals = queries.get_generals(nation, nation_data)
         for army, members in queries.group_units_by_army(units, nation_data):
             general_id = army.get("general_id") if army else None
-            name = generals.get(general_id)
-            if name:
-                commanders.append((nation, general_id, name, army["name"], len(members)))
-    return sorted(commanders, key=lambda entry: (-entry[4], entry[0], entry[2].casefold()))
+            general = queries.active_general(nation, general_id, nation_data)
+            if general:
+                commanders.append((nation, general_id, general, army["name"], len(members)))
+    return sorted(commanders, key=lambda entry: (-entry[4], entry[0], entry[2]["name"].casefold()))
 
 
 def _hourly_losses(battle, nation_data):
@@ -285,8 +285,8 @@ class BattlePanel(ScrollPanes, Screen):
                       for ally in side.nations if ally != nation]
             lines = [country]
             if general:
-                lines.extend(f"{name} · {army} · {count} front"
-                             for _nation, _id, name, army, count in commanders[:4])
+                lines.extend(f"{general['name']} · {army} · {count} front"
+                             for _nation, _id, general, army, count in commanders[:4])
                 if len(commanders) > 4:
                     lines.append(f"+{len(commanders) - 4} commanders")
             if allies:
@@ -380,16 +380,16 @@ class BattlePanel(ScrollPanes, Screen):
 
         nation_data = self.map_screen.world.nation_data
         if general:
-            name = general[2]
-            portrait_data = queries.get_general_portrait(nation, general[1], nation_data)
+            name = general[2]["name"]
+            portrait = queries.general_portrait(general[2], portrait_rect.size)
             pygame.draw.rect(surface, SECTION_COLOR, portrait_rect)
-            if portrait_data:
-                portrait = queries.decode_b64_to_surf(portrait_data, portrait_rect.size, is_portrait=True)
+            if portrait:
                 surface.blit(portrait, portrait_rect)
             else:
                 initials = "".join(word[0] for word in name.split()[:2]).upper()
                 label = fonts.get("heading2").render(initials, True, c.UI_TEXT_BRIGHT)
                 surface.blit(label, label.get_rect(center=portrait_rect.center))
+            draw_general_stats(surface, portrait_rect, general[2])
             pygame.draw.rect(surface, color, portrait_rect, 1)
             flag_w, flag_h = COMMAND_FLAG_SIZE
             flag_x = portrait_rect.right + 7 if index == 0 else portrait_rect.left - flag_w - 7

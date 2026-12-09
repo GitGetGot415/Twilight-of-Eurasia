@@ -40,6 +40,15 @@ def _load_and_scale_local_image(file_path, size):
     return None
 
 
+def load_portrait_file(file_name, size):
+    """A portrait from its file in assets/portraits, or None when there is no such file."""
+    cache_key = ("portrait file", file_name, size)
+    if cache_key not in _dynamic_image_cache:
+        _dynamic_image_cache[cache_key] = (_load_and_scale_local_image(os.path.join(c.PORTRAITS_DIR, file_name), size)
+                                           if file_name else None)
+    return _dynamic_image_cache[cache_key]
+
+
 def get_default_b64(is_portrait=False):
     global _default_flag_b64, _default_port_b64
     cached = _default_port_b64 if is_portrait else _default_flag_b64

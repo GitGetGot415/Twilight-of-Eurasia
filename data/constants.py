@@ -454,6 +454,12 @@ ARMY_SYMBOLS_DIR = "assets/symbols"
 ARMY_SYMBOL_KEY_PREFIX = "Army Symbol "
 DEFAULT_ARMY_SYMBOL_COLOR = (210, 70, 70)
 UNASSIGNED_ARMY_ID = "__unassigned__"
+# A general's skills (nation_data[country]["generals"][id]): each a level from
+# GENERAL_LEVELS, giving GENERAL_BONUS_PER_LEVEL per level above the first to
+# the attack, defense, or movement speed of the units of the army they command.
+GENERAL_STATS = ("attack", "defense", "speed")
+GENERAL_LEVELS = (1, 9)
+GENERAL_BONUS_PER_LEVEL = 0.05
 UNASSIGNED_ARMY_COLOR = (55, 55, 55)
 # New armies choose one of these high-contrast colors.  Keeping the palette
 # bounded makes both their emblems and the matching Orders roster bands easy

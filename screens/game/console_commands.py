@@ -267,6 +267,32 @@ def _faction(map_screen, words, default):
     return [f"{_name(map_screen, country)} left {faction}"]
 
 
+def _general(map_screen, words, default):
+    action = words[0].casefold() if words else ""
+    if action not in ("add", "remove") or len(words) < 2:
+        raise CommandError("Usage: general <add|remove> <general> [country]")
+    rest = words[1:]
+    nation_data = map_screen.world.nation_data
+    # The longest run of words that names a general of the country named by the rest.
+    for count in range(len(rest), 0, -1):
+        try:
+            country = _last_country(map_screen, rest[count:], default)
+        except CommandError:
+            continue
+        key = " ".join(rest[:count]).casefold()
+        general_id = next((general_id for general_id, general in queries.get_generals(country, nation_data).items()
+                           if key in (general_id.casefold(), general["name"].casefold())), None)
+        if general_id is not None:
+            break
+    else:
+        raise CommandError(f"No general matches {' '.join(rest)}.")
+    reason = queries.set_general_active(country, general_id, action == "add", nation_data)
+    if reason:
+        raise CommandError(reason)
+    name = queries.get_generals(country, nation_data)[general_id]["name"]
+    return [f"{_name(map_screen, country)}: {name} {'added' if action == 'add' else 'removed'}"]
+
+
 def _annex(map_screen, words, default):
     if not words:
         raise CommandError("Usage: annex <target> [country]")
@@ -321,6 +347,8 @@ COMMANDS = {
     "faction": Command(("faction create [country]", "faction join <leader> [country]",
                         "faction leave [country]", "faction disband [country]"),
                        "found, join, leave, or disband a faction", _faction, redraw=True),
+    "general": Command(("general add <general> [country]", "general remove <general> [country]"),
+                       "add or remove a general", _general),
     "annex": Command(("annex <target> [country]",), "country takes all of target's land", _annex, redraw=True),
     "delete": Command(("delete <country>",), "remove a country from the map", _delete, redraw=True),
     "var": Command(("var [name] [value]",), "list, show, or set scenario variables", _variable),

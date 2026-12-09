@@ -109,6 +109,7 @@ def _travel_speeds(unit, context):
     unit_type = unit.get("type", "")
     speed = queries.unit_movement_speed(
         unit, disembarked=unit_type.startswith("Convoy") and "original_speed" in unit)
+    speed *= 1.0 + queries.unit_general_bonus(unit, world_for(context).nation_data, "speed")
     return speed, speed if is_warship(unit_type, context=context) else c.CONVOY_SPEED
 
 

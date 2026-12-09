@@ -1,5 +1,5 @@
-"""Editor windows: a country's research, focus tree and scripted events, and
-the scenario's game rules and global rules.
+"""Editor windows: a country's research, focus tree, generals and scripted events,
+and the scenario's game rules and global rules.
 
 Each window edits a copy and writes it back with Apply as one undo step. The
 rule tables (event conditions and actions, focus conditions and effects) come
@@ -8,12 +8,13 @@ game modules are imported as a library; no pygame window opens.
 """
 
 import copy
+import os
 import tkinter as tk
 from tkinter import colorchooser, filedialog, messagebox, ttk
 import uuid
 
 import data.constants as c
-from PIL import Image
+from PIL import Image, ImageTk
 
 from data import queries
 from data import starting_defaults
@@ -25,6 +26,8 @@ from map_logic.ai import scripted_events
 from map_logic.diplomacy import global_rules
 
 TRIGGER_TYPES = ("AI Only", "Player Only", "Both")
+# The Generals window's portrait choice for none of the files.
+DEFAULT_PORTRAIT = "(default)"
 # Requests an event can answer with "Received Action".
 RECEIVED_ACTIONS = ("FACTION_INVITE", "JOIN_FACTION_REQ", "REQ_MILITARY_ACCESS", "WHITE_PEACE")
 # Operators and the value hint for each kind of event condition.
@@ -703,6 +706,152 @@ def describe_action(action):
     elif action.get("message"):
         parts.append(f": {action['message'][:60]}")
     return " ".join(parts)
+
+
+class GeneralsWindow(Window):
+    """A country's generals: ID, name, portrait, attack, defense and speed, and
+    whether they start active. Scenario effects and the console add and remove
+    them in game by ID; only active ones can command an army."""
+
+    def __init__(self, app, country):
+        super().__init__(app, f"Generals - {country}")
+        self.country = country
+        self.generals = copy.deepcopy(app.world.nations[country].get("generals") or {})
+        self.selected = None
+
+        widgets.buttons(self, ("Apply", self._apply), ("Close", self.destroy)).pack(
+            side="bottom", fill="x", padx=8, pady=8)
+        left = ttk.Frame(self, padding=8)
+        left.pack(side="left", fill="y")
+        frame, self.listbox = widgets.list_box(left, 14)
+        self.listbox.configure(width=40)
+        frame.pack(fill="both", expand=True)
+        self.listbox.bind("<<ListboxSelect>>", lambda _e: self._select(widgets.selected(self.listbox)))
+        widgets.buttons(left, ("New", self._new), ("Delete", self._delete)).pack(fill="x", pady=(4, 0))
+
+        form = ttk.Frame(self, padding=8)
+        form.pack(side="left", fill="both", expand=True)
+        form.columnconfigure(1, weight=1)
+        self.id_entry = ttk.Entry(form)
+        self.name = ttk.Entry(form)
+        low, high = c.GENERAL_LEVELS
+        self.stats = {stat: ttk.Spinbox(form, from_=low, to=high, width=4) for stat in c.GENERAL_STATS}
+        rows = [("ID", self.id_entry), ("Name", self.name), *((stat.title(), box) for stat, box in self.stats.items())]
+        for row, (label, widget) in enumerate(rows):
+            ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", pady=2)
+            widget.grid(row=row, column=1, sticky="ew" if widget in (self.id_entry, self.name) else "w", pady=2)
+        self.active = tk.BooleanVar()
+        ttk.Checkbutton(form, text="Starts active", variable=self.active).grid(
+            row=len(rows), column=0, columnspan=2, sticky="w", pady=2)
+        # A portrait is one of the files in assets/portraits.
+        default = os.path.basename(c.DEFAULT_PORTRAIT_PATH)
+        self.portrait_files = sorted(name for name in os.listdir(c.PORTRAITS_DIR)
+                                     if name.lower().endswith(queries.IMAGE_EXTENSIONS) and name != default)
+        self.portrait_var = tk.StringVar()
+        ttk.Label(form, text="Portrait").grid(row=len(rows) + 1, column=0, sticky="w", pady=2)
+        self.portrait = ChoiceBox(form, values=[DEFAULT_PORTRAIT, *self.portrait_files],
+                                  textvariable=self.portrait_var, width=28)
+        self.portrait.grid(row=len(rows) + 1, column=1, sticky="ew", pady=2)
+        self.preview = ttk.Label(form)
+        self.preview.grid(row=len(rows) + 2, column=1, sticky="w", pady=(6, 0))
+        self.portrait_var.trace_add("write", lambda *_: self._show_portrait())
+        self._fill_list()
+        self._select(0 if self.generals else None)
+
+    def _fill_list(self):
+        self.ids = list(self.generals)
+        widgets.fill(self.listbox, [
+            f"{general['name']}  {' / '.join(str(general[stat]) for stat in c.GENERAL_STATS)}"
+            + ("" if general["active"] else "  (inactive)") for general in self.generals.values()])
+        if self.selected in self.ids:
+            self.listbox.selection_set(self.ids.index(self.selected))
+
+    def _select(self, index):
+        if not self._store_form():
+            return
+        self.selected = self.ids[index] if index is not None and index < len(self.ids) else None
+        general = self.generals.get(self.selected)
+        self.id_entry.delete(0, "end")
+        self.name.delete(0, "end")
+        if general is not None:
+            self.id_entry.insert(0, self.selected)
+            self.name.insert(0, general["name"])
+        for stat, box in self.stats.items():
+            box.set(general[stat] if general else c.GENERAL_LEVELS[0])
+        self.active.set(bool(general and general["active"]))
+        self.portrait.set((general or {}).get("portrait") or DEFAULT_PORTRAIT)
+        self._fill_list()
+        self._show_portrait()
+
+    def _store_form(self):
+        """Write the form into the selected general. False when it is not valid."""
+        general = self.generals.get(self.selected)
+        if general is None:
+            return True
+        general_id = self.id_entry.get().strip()
+        name = self.name.get().strip()
+        if not general_id or not name or (general_id != self.selected and general_id in self.generals):
+            messagebox.showerror(self.title(), "Each general needs a name and an ID no other general uses.",
+                                 parent=self)
+            return False
+        low, high = c.GENERAL_LEVELS
+        try:
+            levels = {stat: max(low, min(high, int(box.get()))) for stat, box in self.stats.items()}
+        except ValueError:
+            messagebox.showerror(self.title(), f"Skills are whole numbers from {low} to {high}.", parent=self)
+            return False
+        general.update(name=name, active=self.active.get(), **levels)
+        if self.portrait.get() in self.portrait_files:
+            general["portrait"] = self.portrait.get()
+        else:
+            general.pop("portrait", None)
+        if general_id != self.selected:
+            self.generals = {(general_id if key == self.selected else key): value
+                             for key, value in self.generals.items()}
+            self.selected = general_id
+        return True
+
+    def _new(self):
+        if not self._store_form():
+            return
+        number = len(self.generals) + 1
+        while f"general_{number}" in self.generals:
+            number += 1
+        self.generals[f"general_{number}"] = {"name": f"General {number}", "active": True,
+                                              **dict.fromkeys(c.GENERAL_STATS, c.GENERAL_LEVELS[0])}
+        self.selected = None
+        self._fill_list()
+        self._select(len(self.ids) - 1)
+
+    def _delete(self):
+        if self.selected is not None:
+            del self.generals[self.selected]
+            self.selected = None
+            self._fill_list()
+            self._select(0 if self.generals else None)
+
+    def _show_portrait(self):
+        if self.selected not in self.generals:
+            self.preview.configure(image="")
+            return
+        file = self.portrait.get()
+        path = os.path.join(c.PORTRAITS_DIR, file) if file in self.portrait_files else c.DEFAULT_PORTRAIT_PATH
+        size = round(64 * self.app.scale)
+        image = Image.open(path).convert("RGBA").resize((size, size), Image.NEAREST)
+        self.preview.photo = ImageTk.PhotoImage(image)
+        self.preview.configure(image=self.preview.photo)
+
+    def _apply(self):
+        if not self._store_form():
+            return
+        try:
+            queries.validate_generals({self.country: {"generals": self.generals}})
+        except ValueError as error:
+            messagebox.showerror(self.title(), str(error), parent=self)
+            return
+        record = self.app.world.nations[self.country]
+        self.apply_changes([(record, "generals", copy.deepcopy(self.generals) if self.generals else DELETE)])
+        self._fill_list()
 
 
 class EventsWindow(Window):

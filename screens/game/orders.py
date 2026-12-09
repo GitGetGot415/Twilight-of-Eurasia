@@ -544,8 +544,8 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
 
         y = PANEL_Y + TITLE_HEIGHT
         if army is not None:
-            general_id = army.get("general_id")
-            self._general_name = queries.get_generals(country, nation_data).get(general_id, "")
+            general = queries.active_general(country, army.get("general_id"), nation_data)
+            self._general_name = general["name"] if general else ""
             general = pygame.Rect(self.PANEL_X + PANEL_INSET, y + 4, 34, PROFILE_HEIGHT - 8)
             self._add_control(general, "+", "Assign general",
                               lambda: army_panel.open_general_picker(map_screen, army, self),

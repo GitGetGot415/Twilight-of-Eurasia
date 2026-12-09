@@ -230,6 +230,7 @@ def _restore_session_properties(context, save_meta):
     session_state = session_for(context)
     focus_trees.restore_trees(world_state, save_meta)
     decisions.restore_decisions(world_state, save_meta)
+    queries.validate_generals(world_state.nation_data)
     # --- 4. Set Player/Map Properties ---
     session_state.player_country = _saved_player_view(save_meta)
     world_state.loop_map = save_meta["loop_map"]

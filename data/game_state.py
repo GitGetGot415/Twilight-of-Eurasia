@@ -102,6 +102,9 @@ class WorldState:
     map_w: int = 0
     map_h: int = 0
     movement_geometry: object = None
+    # unit_id -> the active general commanding its army (queries.refresh_general_units).
+    # Rebuilt from the armies, never saved.
+    general_units: dict = field(default_factory=dict)
 
     def __setattr__(self, name, value):
         if name == "nation_data":

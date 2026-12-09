@@ -3916,7 +3916,17 @@
       "quality_position": 4,
       "guarantees": ["Pakistan", "Republic of South Africa", "Iceland", "Republic of New England", "Commonwealth of Virginia", "Pacific Republic", "Alaska", "Belize"],
       "military_attaches": [],
-      "puppets": ["Australia", "New Zealand", "Free France", "Free Italy", "Maritime Federation", "Greenland", "The Bahamas", "Jamaica", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Trinidad and Tobago"]
+      "puppets": ["Australia", "New Zealand", "Free France", "Free Italy", "Maritime Federation", "Greenland", "The Bahamas", "Jamaica", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Trinidad and Tobago"],
+      "generals": {
+        "Tatum Peyton": {
+          "name": "Tatum Peyton",
+          "active": true,
+          "attack": 1,
+          "defense": 1,
+          "speed": 1,
+          "portrait": "Tatum Peyton.png"
+        }
+      }
     },
     "Uruguay": {
       "name": "Uruguay",

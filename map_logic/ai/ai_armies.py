@@ -25,6 +25,9 @@ by when together they outweigh them by AI_ATTACK_RATIO; and land units at sea
 make for the nearest coast of their own. Damaged units reinforce by themselves
 (industry_processor).
 
+Armies without a general get the best free one, through the same assignment
+as the player's picker (_assign_generals).
+
 The AI sees what fog of war lets it see.
 """
 
@@ -74,9 +77,25 @@ def process_ai_unit_orders(context, *, countries=None):
                 continue
             enemies = _enemies(context, country)
             _organize_armies(context, world, index, country, enemies, units)
+            _assign_generals(world_state, country)
             if enemies:
                 _navy(context, world, country, units)
             _landings(context, index, country, units)
+
+
+def _assign_generals(world_state, country):
+    """Give the largest armies without a general the free active generals, best first."""
+    nation_data, map_data = world_state.nation_data, world_state.map_data
+    armies = queries.get_armies(country, nation_data, map_data)
+    taken = {army.get("general_id") for army in armies}
+    generals = queries.get_generals(country, nation_data)
+    free = sorted((general_id for general_id, general in generals.items()
+                   if general.get("active") and general_id not in taken),
+                  key=lambda general_id: (-sum(generals[general_id][stat] for stat in c.GENERAL_STATS), general_id))
+    waiting = sorted((army for army in armies if not army.get("general_id")),
+                     key=lambda army: (-len(army.get("unit_ids", ())), army["id"]))
+    for army, general_id in zip(waiting, free):
+        queries.assign_army_general(country, army["id"], general_id, nation_data, map_data)
 
 
 def _enemies(context, country):

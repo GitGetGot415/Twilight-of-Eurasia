@@ -124,7 +124,7 @@ FIELD_LABELS = {
     "quantity": "Amount", "must_control": "Must Control",
     "operation": "Operation", "request": "Diplomatic Action", "message": "Message",
     "require_leader": "Require Faction Leader", "unit_type": "Unit Type", "source_country": "Current Unit Owner",
-    "focus": "Focus ID",
+    "focus": "Focus ID", "general": "General ID",
 }
 NUMBER_MINIMUMS = {"level": 1, "points": 1, "days": 1, "amount": 0, "pp_change": -10000, "duration": 0,
                    "quantity": 1}
@@ -190,6 +190,15 @@ def _focus_name(world, focus):
         if focus in tree:
             return tree[focus].get("name", focus)
     return focus
+
+
+def _general_name(world, general):
+    """The name of a general ID in any country's roster."""
+    for country in world.nation_data.values():
+        record = (country.get("generals") or {}).get(general) if isinstance(country, dict) else None
+        if isinstance(record, dict):
+            return record.get("name", general)
+    return general
 
 
 def parse_date(value):
@@ -420,6 +429,10 @@ REWARDS = {
     "draft_diplomacy": Rule("Take Diplomatic Action", ("request", "country", "message"), "{request} ({country})", _send_diplomacy),
     "leave_faction": Rule("Leave Faction", (), "Leave the faction",
                           lambda ctx, actor: _perform(ctx, actor, actor, "LEAVE_FACTION")),
+    "add_general": Rule("Add General", ("general",), "Add general {general}",
+                        lambda ctx, actor, general: queries.set_general_active(actor, general, True, ctx.world.nation_data)),
+    "remove_general": Rule("Remove General", ("general",), "Remove general {general}",
+                           lambda ctx, actor, general: queries.set_general_active(actor, general, False, ctx.world.nation_data)),
     "disband_faction": Rule("Disband Faction", ("require_leader",), "Disband the faction ({require_leader})",
                             _disband_faction, optional_fields=("require_leader",)),
 }
@@ -560,4 +573,6 @@ def describe_parameters(world, rule, parameters):
         fields["request"] = DIPLOMATIC_ACTIONS[fields["request"]]
     if "focus" in fields:
         fields["focus"] = _focus_name(world, fields["focus"])
+    if "general" in fields:
+        fields["general"] = _general_name(world, fields["general"])
     return rule.description.format(**fields)

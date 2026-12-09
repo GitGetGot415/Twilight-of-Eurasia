@@ -393,7 +393,8 @@ class CountryPanel(ttk.Frame):
         editors.grid(row=13, column=0, columnspan=3, sticky="ew", pady=(10, 0))
         for index, (text, window) in enumerate((
                 ("Research...", windows.ResearchWindow), ("Focus tree...", windows.FocusTreeWindow),
-                ("Events...", windows.EventsWindow), ("Diplomacy...", diplomacy.DiplomacyWindow))):
+                ("Events...", windows.EventsWindow), ("Diplomacy...", diplomacy.DiplomacyWindow),
+                ("Generals...", windows.GeneralsWindow))):
             ttk.Button(editors, text=text, command=lambda w=window: self._open(w)).grid(
                 row=index // 2, column=index % 2, sticky="ew", padx=(0, 4), pady=(0, 4))
         editors.columnconfigure((0, 1), weight=1)

@@ -172,8 +172,9 @@ def health_multiplier(unit, nation_data, rule):
 
 
 def defense_multiplier(unit, nation_data=None):
-    """Scale defense by personnel, weapons, and equipment quality."""
-    return combat_readiness(unit, health_multiplier(unit, nation_data, "defense_at_zero_health"), nation_data)
+    """Scale defense by personnel, weapons, equipment quality, and the army's general."""
+    general = 1.0 + queries.unit_general_bonus(unit, nation_data, "defense") if nation_data else 1.0
+    return combat_readiness(unit, health_multiplier(unit, nation_data, "defense_at_zero_health"), nation_data) * general
 
 
 def combat_readiness(unit, personnel, nation_data=None):
@@ -190,7 +191,7 @@ def damage_after_defense(unit, attack_per_target, nation_data=None):
 
 
 def effective_damage_multiplier(unit, nation_data=None, *, province=None):
-    """Scale damage by personnel, equipment, and core territory.
+    """Scale damage by personnel, equipment, core territory, and the army's general.
 
     Combat resolution and unit panels must use the same product.
     Pass `nation_data` for scenario rules and equipment readiness.
@@ -203,7 +204,8 @@ def effective_damage_multiplier(unit, nation_data=None, *, province=None):
     national = 1.0
     if nation_data:
         owner = unit.get("owner")
-        national = max(0.1, 1.0 + queries.get_national_modifier(nation_data.get(owner, {}), "combat_attack"))
+        national = max(0.1, 1.0 + queries.get_national_modifier(nation_data.get(owner, {}), "combat_attack")
+                       + queries.unit_general_bonus(unit, nation_data, "attack"))
         if province is not None:
             national *= c.CORE_TERRITORY_DAMAGE if queries.has_core(owner, province) else c.NON_CORE_TERRITORY_DAMAGE
     personnel = health_multiplier(unit, nation_data, "damage_at_zero_health")
