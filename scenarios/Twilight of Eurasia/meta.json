@@ -3724,7 +3724,7 @@
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
-      "color": [255, 0, 128],
+      "color": [175, 8, 80],
       "military_attaches": [],
       "master": "United Kingdom",
       "puppet_type": "Autonomous"
@@ -3899,7 +3899,7 @@
       "quality_position": 4,
       "guarantees": ["Pakistan", "Republic of South Africa", "Iceland", "Republic of New England", "Commonwealth of Virginia", "Pacific Republic", "Alaska", "Belize"],
       "military_attaches": [],
-      "puppets": ["Australia", "New Zealand", "Free France", "Free Italy", "Maritime Federation", "Greenland", "The Bahamas", "Jamaica", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Trinidad and Tobago"],
+      "puppets": ["Australia", "New Zealand", "Maritime Federation", "Greenland", "The Bahamas", "Jamaica", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Trinidad and Tobago"],
       "generals": {
         "Tatum Peyton": {
           "name": "Tatum Peyton",
@@ -5949,62 +5949,6 @@
       "master": "Soviet Union",
       "puppet_type": "Autonomous"
     },
-    "Free France": {
-      "name": "Free France",
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "manpower": 0,
-      "is_playable": true,
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "adjective": "French",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "color": [0, 128, 255],
-      "military_attaches": [],
-      "military_access": [],
-      "war_durations": {},
-      "master": "United Kingdom",
-      "puppet_type": "Autonomous"
-    },
-    "Free Italy": {
-      "name": "Free Italy",
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "manpower": 0,
-      "is_playable": true,
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "adjective": "Italian",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "color": [0, 128, 128],
-      "military_attaches": [],
-      "military_access": [],
-      "war_durations": {},
-      "master": "United Kingdom",
-      "puppet_type": "Autonomous"
-    },
     "Three Fires Confederacy": {
       "name": "Three Fires Confederacy",
       "research": {
@@ -6173,6 +6117,78 @@
       },
       "military_attaches": [],
       "military_access": []
+    },
+    "Sint Maarten": {
+      "name": "Sint Maarten",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Sint Maarten",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [182, 184, 123],
+      "quality_position": 4,
+      "guarantees": [],
+      "military_attaches": [],
+      "puppets": [],
+      "generals": {
+        "Tatum Peyton": {
+          "name": "Tatum Peyton",
+          "active": true,
+          "attack": 1,
+          "defense": 1,
+          "speed": 1,
+          "portrait": "Tatum Peyton.png"
+        },
+        "John Chapple": {
+          "name": "John Chapple",
+          "active": true,
+          "attack": 2,
+          "defense": 3,
+          "speed": 2
+        },
+        "Nigel Bagnall": {
+          "name": "Nigel Bagnall",
+          "active": true,
+          "attack": 3,
+          "defense": 4,
+          "speed": 2
+        },
+        "Peter de la Billiere": {
+          "name": "Peter de la Billiere",
+          "active": true,
+          "attack": 4,
+          "defense": 2,
+          "speed": 4
+        },
+        "Rupert Smith": {
+          "name": "Rupert Smith",
+          "active": true,
+          "attack": 4,
+          "defense": 1,
+          "speed": 4
+        },
+        "Jeremy Mackenzie": {
+          "name": "Jeremy Mackenzie",
+          "active": true,
+          "attack": 2,
+          "defense": 3,
+          "speed": 3
+        }
+      }
     }
   },
   "factions": {
@@ -6185,7 +6201,7 @@
     "faction-722cedabf5924d5f98c55353158e63c6": {
       "name": "The Commonwealth",
       "leader": "United Kingdom",
-      "members": ["United Kingdom", "Australia", "New Zealand", "Free France", "Free Italy", "Maritime Federation", "Greenland", "The Bahamas", "Jamaica", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Trinidad and Tobago"],
+      "members": ["United Kingdom", "Australia", "New Zealand", "Maritime Federation", "Greenland", "The Bahamas", "Jamaica", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Trinidad and Tobago"],
       "pre_war_borders": {}
     }
   },

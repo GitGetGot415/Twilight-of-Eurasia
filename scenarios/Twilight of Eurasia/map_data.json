@@ -21690,7 +21690,7 @@
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Luxembourg"],
-    "state": "Arlon",
+    "state": "Luxembourg City",
     "victory_points": 4
   },
   "(109, 4, 0)": {
@@ -42959,7 +42959,7 @@
     "is_coastal": true,
     "center": [3249, 563],
     "neighbors": [2265, 6877, 6878],
-    "owner": "Free France",
+    "owner": "France",
     "units": [
       {
         "unit_id": "f3e49644e9cc4f2aa9bb6af5be05bc27",
@@ -44669,7 +44669,7 @@
     "is_coastal": true,
     "center": [3248, 572],
     "neighbors": [2186, 6877, 6878],
-    "owner": "Free France",
+    "owner": "France",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -47421,7 +47421,7 @@
     "is_coastal": true,
     "center": [3251, 590],
     "neighbors": [2457, 2486, 6877, 6879],
-    "owner": "Free Italy",
+    "owner": "Italy",
     "units": [
       {
         "unit_id": "df8755a812184481ac7bff7cf5c0de2e",
@@ -48313,7 +48313,7 @@
     "is_coastal": true,
     "center": [3242, 598],
     "neighbors": [2408, 2570, 2486, 2588, 6879],
-    "owner": "Free Italy",
+    "owner": "Italy",
     "units": [
       {
         "unit_id": "0a72d69ddb8b41f38f3e59a065b87262",
@@ -48842,7 +48842,7 @@
     "is_coastal": true,
     "center": [3256, 602],
     "neighbors": [2408, 2457, 2588, 1949, 6877],
-    "owner": "Free Italy",
+    "owner": "Italy",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -50582,7 +50582,7 @@
     "is_coastal": true,
     "center": [3242, 615],
     "neighbors": [2457, 2588, 6876, 6879],
-    "owner": "Free Italy",
+    "owner": "Italy",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -50904,7 +50904,7 @@
     "is_coastal": true,
     "center": [3251, 614],
     "neighbors": [2457, 2570, 1949, 2486, 6876],
-    "owner": "Free Italy",
+    "owner": "Italy",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
@@ -55826,7 +55826,7 @@
     "is_coastal": true,
     "center": [3319, 645],
     "neighbors": [2833, 1949, 6875, 7009],
-    "owner": "Free Italy",
+    "owner": "Italy",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
@@ -55840,7 +55840,7 @@
     "is_coastal": true,
     "center": [3353, 646],
     "neighbors": [2835, 2899, 6875, 7008],
-    "owner": "Free Italy",
+    "owner": "Italy",
     "units": [
       {
         "unit_id": "96f1339af22f4613876dd7c45e6ae708",
@@ -56335,7 +56335,7 @@
     "is_coastal": true,
     "center": [3329, 649],
     "neighbors": [2817, 2835, 6875, 7009],
-    "owner": "Free Italy",
+    "owner": "Italy",
     "units": [
       {
         "unit_id": "d166ca92918a4b72a7d2f95b419c9d14",
@@ -56396,7 +56396,7 @@
     "is_coastal": true,
     "center": [3339, 650],
     "neighbors": [2818, 2833, 2899, 6875, 7009],
-    "owner": "Free Italy",
+    "owner": "Italy",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -57801,7 +57801,7 @@
     "is_coastal": true,
     "center": [3352, 659],
     "neighbors": [2818, 2835, 7008, 7009],
-    "owner": "Free Italy",
+    "owner": "Italy",
     "units": [
       {
         "unit_id": "dafdaf89d2a647aa997be8f35d8cd8e4",
@@ -89850,12 +89850,12 @@
     "is_coastal": true,
     "center": [1936, 1005],
     "neighbors": [7341],
-    "owner": "Free France",
+    "owner": "Sint Maarten",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["France"],
-    "state": "Marigot",
+    "cores": ["Sint Maarten"],
+    "state": "Sint Maarten",
     "victory_points": 2
   },
   "(85, 17, 0)": {
@@ -93042,7 +93042,7 @@
     "is_coastal": true,
     "center": [1973, 1066],
     "neighbors": [7342],
-    "owner": "Free France",
+    "owner": "United Kingdom",
     "units": [
       {
         "unit_id": "6c3dcd74ea6c462cb1b0964c7dd561a6",
@@ -114861,7 +114861,7 @@
     "is_coastal": true,
     "center": [554, 1511],
     "neighbors": [7553],
-    "owner": "Free France",
+    "owner": "United Kingdom",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -118592,7 +118592,7 @@
     "is_coastal": true,
     "center": [322, 1632],
     "neighbors": [7992],
-    "owner": "Free France",
+    "owner": "United Kingdom",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -119097,7 +119097,7 @@
     "is_coastal": true,
     "center": [352, 1648],
     "neighbors": [7997],
-    "owner": "Free France",
+    "owner": "United Kingdom",
     "units": [],
     "orders": [],
     "buildings": [],
@@ -121036,7 +121036,7 @@
     "is_coastal": true,
     "center": [4093, 1717],
     "neighbors": [8116],
-    "owner": "Free France",
+    "owner": "United Kingdom",
     "units": [
       {
         "unit_id": "bf46447583e74baa809cbc285752871b",
@@ -129955,7 +129955,7 @@
     "is_coastal": true,
     "center": [4347, 2230],
     "neighbors": [8649],
-    "owner": "Free France",
+    "owner": "United Kingdom",
     "units": [],
     "orders": [],
     "buildings": [],
