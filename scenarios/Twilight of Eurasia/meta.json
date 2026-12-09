@@ -987,7 +987,8 @@
           "active": true,
           "attack": 3,
           "defense": 3,
-          "speed": 2
+          "speed": 2,
+          "portrait": "Chi Haotian.png"
         },
         "Liu Huaqing": {
           "name": "Liu Huaqing",
