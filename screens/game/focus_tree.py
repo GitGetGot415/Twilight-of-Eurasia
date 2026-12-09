@@ -81,10 +81,12 @@ class FocusTreeScreen(LiveMapScreen):
     title_y = c.TOP_UI_HEIGHT + 2
 
     def on_enter(self, app, previous):
+        # The Politics panel opens the tree of the country it shows, which may be another country's.
         map_screen = app.states["MAP"]
-        player = map_screen.session.player_country
-        self.back_state = "POLITICS" if previous is not None and previous is app.states.get("POLITICS") else "MAP"
-        self.open_board(map_screen, map_screen.viewing_focus_country if player == "Spectator" else player)
+        politics = app.states.get("POLITICS")
+        from_politics = previous is not None and previous is politics
+        self.back_state = "POLITICS" if from_politics else "MAP"
+        self.open_board(map_screen, politics.country_id if from_politics else map_screen.session.player_country)
 
     def open_board(self, map_screen, country_id):
         self.attach_live_map(map_screen)

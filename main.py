@@ -59,7 +59,7 @@ def _import_project_modules():
     global OrdersScreen, settings_io, symbol_loader, modal_stack, screen_runner
     global ResearchScreen, FocusTreeScreen, PoliticsScreen, EconomyScreen, ProductionScreen, DeploymentScreen, DecisionsScreen
     global CountrySelectScreen
-    global FactionScreen, FactionTerritoriesScreen, PuppetsScreen
+    global FactionTerritoriesScreen, PuppetsScreen
     global ConsoleWindow, console_commands
 
     # A frozen build keeps its assets next to the executable.
@@ -102,7 +102,7 @@ def _import_project_modules():
     from screens.setup.country_select import CountrySelectScreen
     from screens.game.production import ProductionScreen
     from screens.game.deployment import DeploymentScreen
-    from screens.game.faction import FactionScreen, FactionTerritoriesScreen
+    from screens.game.faction import FactionTerritoriesScreen
     from screens.game.puppets import PuppetsScreen
     from screens.game import console_commands
     from ui.panels.console import ConsoleWindow
@@ -205,7 +205,6 @@ class Controller:
             "decisions": symbol_loader.get_symbol("Mail", 2),
             "warning": symbol_loader.get_symbol("Warning", 1),
             "faction": symbol_loader.get_symbol("Faction", 2),
-            "puppet": symbol_loader.get_symbol("Pawn", 2),
             "names": symbol_loader.get_symbol("Text", 0.5),
         }
 
@@ -249,7 +248,6 @@ class Controller:
             "DECISIONS": DecisionsScreen(),
             "ECONOMY": EconomyScreen(),
             "COUNTRY_SELECT": CountrySelectScreen(),
-            "FACTION": FactionScreen(),
             "PUPPETS": PuppetsScreen(),
             "FACTION_TERRITORIES": FactionTerritoriesScreen(),
         }

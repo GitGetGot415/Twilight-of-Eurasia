@@ -12,7 +12,7 @@ import data.constants as c
 from ui.widgets import flag_icons
 from ui.widgets.text_utils import fit_text, render_wrapped_lines
 from ui.rendering.font_manager import fonts
-from ui.information import tooltip, ui_info_popup
+from ui.information import tooltip
 from ui.bars import flag_renderer, resource_hud, top_bar_text, ui_bars
 from screens.menus import menu
 
@@ -132,12 +132,10 @@ def draw_map_screen(map_screen, surface, *, selected_routes=()):
     deployment_picker = getattr(map_screen, "deployment_picker", None)
     if (construction_overlay == "FACTORIES" or deployment_picker) and not map_screen.session.is_saving:
         panel_left = deployment_picker.panel_rect.right if deployment_picker else map_screen.economy_map_left
-        left = panel_left or (dock.RECT.right if dock.is_open(map_screen) and dock.tab(map_screen) == "COUNTRY"
-                              else 0)
         panel_top = deployment_picker.HUD_RECT.bottom if deployment_picker else map_screen.economy_map_top
         top = max(map_screen.top_ui_height, panel_top)
         bottom = surface.get_height() - map_screen.total_ui_h + map_screen.top_ui_height
-        factory_viewport = pygame.Rect(left, top, surface.get_width() - left, bottom - top)
+        factory_viewport = pygame.Rect(panel_left, top, surface.get_width() - panel_left, bottom - top)
         factory = factory_map.for_map(map_screen)
         if deployment_picker:
             unit = deployment_picker.groups[deployment_picker.placement_item][0]["unit"]
@@ -154,7 +152,7 @@ def draw_map_screen(map_screen, surface, *, selected_routes=()):
                 if deployment_picker.over_map(pointer):
                     hovered_factory_province, _ = deployment_picker.target_at(pointer)
             else:
-                hovered_factory_province = factory.site_at(map_screen, pointer, left)
+                hovered_factory_province = factory.site_at(map_screen, pointer, panel_left)
             highlight = factory.highlight(hovered_factory_province)
     map_layers = current_base, outlines, map_screen.fog_map
     province_fill = None if map_screen.session.selection_mode else province_select.province_fill(
@@ -283,25 +281,12 @@ def draw_map_screen(map_screen, surface, *, selected_routes=()):
 
 
 def draw_dock_contents(map_screen, target):
-    """Draw the inner state panel or Country tab without slide offsets."""
-    from screens.game.country_summary import foreign_summary
-
-    if dock.tab(map_screen) == "PROVINCE":
-        map_screen.scroll_state("diplomatic").content_rect = None
-        sidebar_info.draw_sidebar_info(map_screen, target, sidebar_info.selected_sidebar(map_screen))
-        return
-    dock.draw_frame(target)
-    country = dock.country(map_screen)
-    dock.draw_country_header(map_screen, target, country)
-    ui_info_popup.draw_relation_rows(map_screen, target)
-    actions_rect = map_screen.scroll_state("country_actions").content_rect
-    info_rect = dock.diplomatic_info_rect(ui_info_popup.relations_shown(map_screen), actions_rect)
-    ui_info_popup.draw_diplomatic_info(map_screen, target, country, info_rect,
-                                      summary=foreign_summary(map_screen, country))
+    """Draw the state panel without slide offsets."""
+    sidebar_info.draw_sidebar_info(map_screen, target, sidebar_info.selected_sidebar(map_screen))
 
 
 def _draw_dock(map_screen, surface):
-    """The state panel, or the Country tab. Their buttons are map elements drawn after it."""
+    """The state panel. Its close button is a map element drawn after it."""
     dock.draw_slid(surface, dock.rect(map_screen), dock.frame_offset(map_screen, "dock"),
                    lambda target: draw_dock_contents(map_screen, target))
 

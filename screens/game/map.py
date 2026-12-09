@@ -28,7 +28,6 @@ from map_logic.system32 import clock
 from screens.game import map_buttons, map_input
 # Game Logic & Rendering Submodules
 from ui.bars import resource_hud
-from ui.widgets import scrolling
 from ui import sound_effects
 from ui.widgets.ui_elements import Button
 from ui.panels import diplomatic_popups, army_panel, dock
@@ -43,7 +42,7 @@ from screens.setup import player_setup
 from ui import dialogs
 from ui.panels import sidebar_info
 from map_logic.actions import unit_actions
-from ui.information import feedback_text, ui_info_popup
+from ui.information import feedback_text
 
 MAX_Y_TILT_FACTOR = 0.0 # The maximum compression of the Y axis (0.6 = 60% of original height)
 
@@ -73,7 +72,6 @@ class Map(StateAccess, Screen):
     _ignore_right_until_release = False
     partial_visible_provinces = None
     extreme_hidden_provinces = frozenset()
-    country_action_buttons = ()
     unit_view_buttons = MappingProxyType({})
     hovered_combat_bubble = None
     army_custom_symbol_state = None
@@ -82,15 +80,14 @@ class Map(StateAccess, Screen):
     _army_bar_right_click_active = False
     _army_card_drag = None
     viewing_research_country = ""
-    viewing_focus_country = ""
     viewing_research_mode = "VIEW"
     _viewport_scale_cache = None
     construction_overlay = None
     construction_factory_type = None
     economy_map_left = 0
     economy_map_top = 0
-    # The docked panel's tab (ui/panels/dock.py).
-    dock_tab = "PROVINCE"
+    # The country the Politics panel opens on, when it is not the player's.
+    politics_country = None
     selected_state_anchor = None
     system_menu_open = False
     system_menu_rect = None
@@ -102,7 +99,6 @@ class Map(StateAccess, Screen):
         # Screen can refresh during construction before Map has a selection.
         if dock.selection_province(self):
             sidebar_info.selected_sidebar(self)
-            ui_info_popup.prepare_relation_indicators(self)
 
     def on_enter(self, app, previous):
         self.refresh_ui()
@@ -300,8 +296,6 @@ class Map(StateAccess, Screen):
 
     def _init_selection_state(self):
         self.selected_province = self.hovered_province = None
-        self._foreign_summary = None
-        self._relation_indicator_cache = None
         self._factory_map = None
         self.hovered_unit_stack = None
         # Map-unit selection is presentation state only. Unit dictionaries
@@ -543,10 +537,8 @@ class Map(StateAccess, Screen):
     def deselect_province(self, feedback=True):
         dock.slide_of(self, "dock").clear()
         self.selected_province = self.selected_state_anchor = None
-        self.dock_tab = "PROVINCE"
         self.hovered_province = None
         self._province_sidebar = None
-        self._relation_indicator_cache = None
         self.hovered_unit_stack = None
         # Back keys run before queued mouse events. Cancel presses and hide
         # inspector controls before a later release can use the cleared selection.
@@ -557,7 +549,9 @@ class Map(StateAccess, Screen):
         if feedback:
             self.show_feedback("Map Unlocked")
 
-    def open_politics(self):
+    def open_politics(self, country=None):
+        """Open the Politics panel on a country, by default the player's."""
+        self.politics_country = country
         self.change_state("POLITICS")
 
     def save_map_data(self, save_name=None, *, overwrite=False, save_path=None):
@@ -1057,30 +1051,17 @@ class Map(StateAccess, Screen):
 
     def _draw_dock_controls(self, target):
         self.btn_close_info.draw(target)
-        country_actions = set(self.country_action_buttons)
-        visible_actions = [button for button in country_actions if button.visible]
-        if not visible_actions:
-            return
-        map_buttons.layout_country_action_buttons(self)
-        scroll = self.scroll_state("country_actions")
-        rect = scroll.content_rect
-        with scrolling.clip_scroll_region(target, rect):
-            for button in country_actions:
-                button.draw(target)
-        scroll.draw_scrollbar(target, rect.right - 10, rect.y, rect.height, 8)
 
     def draw_dock_panel(self, target):
         map_renderer.draw_dock_contents(self, target)
         self._draw_dock_controls(target)
 
     def draw_elements(self, surface):
-        """Draw country actions in their own clipped, scrollable HUD pane."""
-        country_actions = set(self.country_action_buttons)
-        dock_elements = country_actions | {self.btn_close_info}
+        """Draw the map's buttons, with the dock's close button and the system menu sliding with their panels."""
         sys_controls = map_buttons.system_menu_controls(self)
         sys_set = set(sys_controls)
         for element in self.elements:
-            if element not in dock_elements and element not in sys_set:
+            if element is not self.btn_close_info and element not in sys_set:
                 element.draw(surface)
 
         if self.system_menu_open and self.system_menu_rect is not None:
@@ -1102,8 +1083,6 @@ class Map(StateAccess, Screen):
         if not self.hide_tooltip:
             map_buttons.draw_hud_button_tooltip(self, surface)
             resource_hud.draw_tooltip(self, surface)
-        if not self.session.is_saving:
-            ui_info_popup.draw_relation_breakdown(self, surface)
 
         army_panel.draw(self, surface)
 

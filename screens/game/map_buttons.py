@@ -15,7 +15,7 @@ import data.constants as c
 from data import queries
 from map_logic import decisions, focus_trees
 from map_logic.system32 import clock
-from screens.game import country_summary, spectator_controls
+from screens.game import spectator_controls
 from screens.setup import player_setup
 from ui.bars import flag_renderer, top_bar_text, ui_bars
 from ui.information import tooltip
@@ -86,8 +86,6 @@ SELECTION_START_BOX = pygame.Rect(
 SELECTION_START_BOX.bottom = c.SCREEN_HEIGHT - 8
 # The chosen country's details sit in the top-right corner.
 SELECTION_COUNTRY_RECT = pygame.Rect(SELECTION_PANEL_X, c.TOP_UI_HEIGHT + 8, SELECTION_PANEL_WIDTH, 274)
-
-#: The foreign-country rows of the docked panel's Country tab, one button per row:
 
 
 def _fitted_icon(name, size):
@@ -294,23 +292,10 @@ def _build_map_mode_buttons(map_screen):
                                             map_screen.toggle_country_names, image=_fitted_icon("names", 16))
 
 
-def _add_country_action_button(map_screen, attr, row, color, label, action, **appearance):
-    base_y = dock.ACTIONS_TOP + dock.ACTION_ROW_HEIGHT * row
-    button = Button(dock.PAD, base_y, dock.ACTION_BUTTON_SIZE, color, label, action, **appearance)
-    button.country_action_base_y = base_y
-    setattr(map_screen, attr, button)
-    map_screen.country_action_buttons.append(button)
-
-
 def _build_dock_buttons(map_screen):
-    """The docked panel's close button, and the spectator's Country tab buttons."""
+    """The state panel's close button."""
     map_screen.btn_close_info = Button(dock.CLOSE_X, dock.TAB_Y, dock.CLOSE_SIZE, "red", "X",
                                        map_screen.close_dock, font_preset="normal", sound_kind="back")
-
-    map_screen.country_action_buttons = []
-    _add_country_action_button(map_screen, "btn_spec_focus_tree", 0, "blue", "View Focus Tree",
-                               lambda: open_spectator_focus_tree(map_screen))
-
 
 
 def start_selected_country(map_screen):
@@ -387,7 +372,6 @@ def render_buttons(map_screen):
         *hud_row_buttons(map_screen),
         *top_bar_text.control_buttons(map_screen),
         map_screen.btn_close_info,
-        *map_screen.country_action_buttons,
         map_screen.btn_interesting_countries, map_screen.btn_random_country,
         map_screen.btn_back_to_menu, map_screen.btn_spectator,
         map_screen.btn_setup_scripted_events, map_screen.btn_start,
@@ -404,33 +388,6 @@ def render_buttons(map_screen):
 # ============================================================================ #
 #                            DYNAMIC BUTTON UPDATES                            #
 # ============================================================================ #
-
-def layout_country_action_buttons(map_screen):
-    """Place the shown country-action buttons inside their scroll viewport.
-
-    The viewport is as tall as its buttons, up to dock.ACTIONS_MAX_HEIGHT, and
-    is None while none is shown.
-    """
-    scroll = map_screen.scroll_state("country_actions")
-    shown = [button for button in map_screen.country_action_buttons if button.visible]
-    if not shown:
-        scroll.content_rect = None
-        scroll.limit = scroll.value = 0
-        return
-
-    content_bottom = max(button.country_action_base_y + button.rect.height for button in shown)
-    height = min(dock.ACTIONS_MAX_HEIGHT, content_bottom - dock.ACTIONS_TOP)
-    rect = pygame.Rect(dock.PAD, dock.ACTIONS_TOP, dock.INNER_WIDTH, height)
-    scroll.content_rect = rect
-    scroll.limit = min(0, rect.bottom - content_bottom)
-    scroll.scroll_by(0)
-
-    for button in map_screen.country_action_buttons:
-        button.rect.y = button.country_action_base_y + scroll.value
-        # Screen dispatches button events before the map event handler can
-        # consume a pane drag. Do not let clipped-away rows receive that click.
-        button.click_guard = lambda r=rect: r.collidepoint(pygame.mouse.get_pos())
-
 
 def hud_row_buttons(map_screen):
     """The buttons under the top bar: the menu row and the alerts."""
@@ -600,37 +557,13 @@ def _update_menu_row(map_screen):
             x += button.rect.width + ALERT_GAP
 
 
-def open_spectator_focus_tree(map_screen):
-    owner = dock.country(map_screen)
-    if map_screen.session.player_country == "Spectator" and focus_trees.tree_for(map_screen.world, owner):
-        map_screen.viewing_focus_country = owner
-        map_screen.change_state("FOCUS_TREE")
-
-
-def _update_spectator_country_buttons(map_screen, owner):
-    if focus_trees.tree_for(map_screen.world, owner):
-        map_screen.btn_spec_focus_tree.visible = True
-
-
 def _update_dock_buttons(map_screen):
-    """The docked panel's close button and the buttons of the tab showing."""
+    """The state panel's close button."""
     if not dock.is_open(map_screen):
         return
-    tab = dock.tab(map_screen)
-    country = dock.country(map_screen)
     panel = dock.rect(map_screen)
     map_screen.btn_close_info.visible = True
     map_screen.btn_close_info.rect.topright = (panel.right - dock.PAD, panel.top + 6)
-
-    if tab == "PROVINCE":
-        return
-    if country is not None and country != map_screen.session.player_country:
-        country_summary.prepare_foreign_summary(map_screen, country)
-    if map_screen.session.player_country == "Spectator":
-        _update_spectator_country_buttons(map_screen, country)
-        shown = (button for button in map_screen.country_action_buttons if button.visible)
-        for index, button in enumerate(shown):
-            button.country_action_base_y = dock.ACTIONS_TOP + index * dock.ACTION_ROW_HEIGHT
 
 
 def update_button_states(map_screen):
@@ -643,15 +576,14 @@ def update_button_states(map_screen):
 
     if map_screen.session.selection_mode:
         _update_selection_mode_buttons(map_screen)
-        layout_country_action_buttons(map_screen)
         return
 
     # A map can briefly be displayed after country selection has ended but
     # before a playable country has been assigned (for example, while a saved
     # or networked session is being handed off).  "None" is a sentinel, not a
-    # nation_data key, so it must not enter the player diplomacy UI below.
+    # nation_data key, so it must not reach the menu row and alerts below.
     # Leave the map controls and the system menu available, but expose no
-    # country-owned actions until the state has a real owner.
+    # country-owned buttons until the state has a real owner.
     has_player_country = map_screen.session.player_country in map_screen.world.nation_data
     is_saving = map_screen.session.is_saving
 
@@ -662,11 +594,9 @@ def update_button_states(map_screen):
     music.visible = True
     music.disabled = is_saving or map_screen.session.world_busy
     if map_screen.session.player_country != "Spectator" and not has_player_country:
-        layout_country_action_buttons(map_screen)
         return
 
     _update_clock_buttons(map_screen, is_saving)
     if not is_saving:
         _update_menu_row(map_screen)
         _update_dock_buttons(map_screen)
-    layout_country_action_buttons(map_screen)

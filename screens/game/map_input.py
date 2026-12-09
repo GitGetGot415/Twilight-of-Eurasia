@@ -8,12 +8,6 @@ from ui import sound_effects
 from ui.bars import flag_renderer
 
 from ui.panels import dock, sidebar_info, diplomatic_popups
-from ui.information import ui_info_popup
-
-
-
-# The dock panes take the wheel and support dragging their content.
-MAP_PANELS = ("country_actions", "diplomatic")
 
 
 def _panels_are_live(map_screen):
@@ -60,15 +54,6 @@ def select_province_at(map_screen, position, *, dock_visible=True):
     if province is None or not _can_inspect_province(map_screen, province):
         return False
     was_open = dock.is_open(map_screen)
-    previous_tab = dock.tab(map_screen) if was_open else None
-    diplomacy_open = was_open and previous_tab == "COUNTRY"
-    previous_country = dock.country(map_screen) if diplomacy_open else None
-    switching_country_to_province = (dock_visible and was_open and previous_tab == "COUNTRY"
-                                     and dock.owner(map_screen, province) in c.UNPLAYABLE_NATIONS)
-    if switching_country_to_province and hasattr(map_screen, "draw_dock_panel"):
-        dock.push_outgoing(map_screen, dock.rect(map_screen),
-                           dock.slide_of(map_screen, "dock").offset_x(),
-                           -dock.WIDTH, map_screen.draw_dock_panel)
     state = province.get("state")
     if state:
         map_screen.selected_state_anchor = province
@@ -76,16 +61,9 @@ def select_province_at(map_screen, position, *, dock_visible=True):
     else:
         map_screen.selected_state_anchor = None
         map_screen.selected_province = province
-    country = dock.country(map_screen) if previous_country else None
-    if country:
-        if country != previous_country:
-            dock.open_country(map_screen, push_previous=dock_visible)
-    else:
-        map_screen.dock_tab = "PROVINCE"
-    if not dock_visible or not was_open or dock.tab(map_screen) != previous_tab:
+    if not dock_visible or not was_open:
         dock.slide_of(map_screen, "dock").trigger(-dock.WIDTH)
     sidebar_info.selected_sidebar(map_screen)
-    ui_info_popup.prepare_relation_indicators(map_screen)
     sound_effects.play_ui_sound("click_province")
     return True
 
@@ -243,35 +221,16 @@ def _map_position_is_on_ui(map_screen, event_pos):
     mx, my = event_pos
     on_ui = map_ui_bar_at_position(map_screen, event_pos)
 
-    # The docked panel covers the map: mousedown/hover/camera-pan shouldn't
-    # reach through it, nor through the opinion breakdown that drops out of it.
-    if _panels_are_live(map_screen):
-        if dock.rect(map_screen).collidepoint(mx, my):
-            on_ui = True
-        if ui_info_popup.relation_indicator_at_position(map_screen, event_pos) is not None:
-            on_ui = True
+    # The docked panel covers the map: mousedown/hover/camera-pan shouldn't reach through it.
+    if _panels_are_live(map_screen) and dock.rect(map_screen).collidepoint(mx, my):
+        on_ui = True
     return on_ui
 
 
-def _handle_panel_scrolling(map_screen, event, mx, my):
-    """Wheel and drag scrolling for the panels that sit over the map."""
-    if not _panels_are_live(map_screen):
-        return False
-    if event.type == pygame.MOUSEWHEEL:
-        for name in MAP_PANELS:
-            scroll = map_screen.scroll_state(name)
-            if scroll.content_rect and scroll.content_rect.collidepoint(mx, my):
-                scroll.scroll_by(event.y * c.SCROLL_STEP)
-                return True
-        # The rest of the docked panel does not zoom the map underneath it.
-        return dock.rect(map_screen).collidepoint(mx, my)
-
-    if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEMOTION):
-        for name in MAP_PANELS:
-            if map_screen.handle_content_drag(event, map_screen.scroll_state(name),
-                                              refresh=name != "country_actions"):
-                return True
-    return False
+def _handle_panel_wheel(map_screen, event, mx, my):
+    """The wheel over the docked panel does not zoom the map underneath it."""
+    return (event.type == pygame.MOUSEWHEEL and _panels_are_live(map_screen)
+            and dock.rect(map_screen).collidepoint(mx, my))
 
 
 def _handle_camera(map_screen, event, on_ui):
@@ -404,13 +363,13 @@ def open_battle(map_screen, province, origin=None):
 
 
 def _handle_state_panel_click(map_screen, event):
-    """The state panel's owner flag opens the Country tab; a battle row opens that battle."""
-    if (event.type != pygame.MOUSEBUTTONDOWN or event.button != 1
-            or not dock.is_open(map_screen) or dock.tab(map_screen) != "PROVINCE"):
+    """The state panel's owner flag opens that country's Politics panel; a battle row opens that battle."""
+    if event.type != pygame.MOUSEBUTTONDOWN or event.button != 1 or not dock.is_open(map_screen):
         return False
     panel = sidebar_info.selected_sidebar(map_screen)
-    if panel.owner_rect and panel.owner_rect.collidepoint(event.pos) and dock.country(map_screen):
-        dock.open_country(map_screen)
+    country = dock.country(map_screen)
+    if panel.owner_rect and panel.owner_rect.collidepoint(event.pos) and country:
+        map_screen.open_politics(country)
         sound_effects.play_ui_sound("click")
         return True
     if map_screen._ignore_left_until_release:
@@ -439,7 +398,7 @@ def handle_map_events(map_screen, event):
     if _handle_state_panel_click(map_screen, event):
         return
     on_ui = _map_position_is_on_ui(map_screen, event_pos)
-    if _handle_panel_scrolling(map_screen, event, mx, my):
+    if _handle_panel_wheel(map_screen, event, mx, my):
         return
     if _handle_camera(map_screen, event, on_ui):
         return

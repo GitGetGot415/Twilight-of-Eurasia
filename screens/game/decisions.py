@@ -188,10 +188,6 @@ class DecisionsScreen(DockedPanelScreen):
             ),
         )
         surface.blit(pp_line, pp_line.get_rect(midleft=(x, PP_BAR_RECT.centery)))
-        mod_count = len(country.get("modifiers", {}))
-        if mod_count:
-            mod_text = fonts.get("small").render(f"{mod_count} active", True, c.UI_TEXT_MUTED)
-            surface.blit(mod_text, mod_text.get_rect(midright=(PP_BAR_RECT.right - 8, PP_BAR_RECT.centery)))
 
     def additional_draw(self, surface):
         if not self.map_screen:
@@ -325,18 +321,6 @@ class DecisionsScreen(DockedPanelScreen):
             lines.append((reason, (255, 130, 130) if status == "locked" else c.UI_TEXT_MUTED))
         return lines
 
-    def _pp_tooltip_lines(self, font):
-        country = self.map_screen.world.nation_data.get(self.country_id, {})
-        lines = resource_hud.political_power_tooltip_lines(self.map_screen, font)
-        for mod_id, entry in country.get("modifiers", {}).items():
-            days = entry.get("days_remaining")
-            suffix = f" ({days}d)" if days is not None else ""
-            stats_text = ", ".join(modifiers.format_stat_change(k, v) for k, v in entry.get("stats", {}).items())
-            pp_val = entry.get("stats", {}).get("pp_gain", 0)
-            color = resource_hud.pp_gain_color(pp_val) if pp_val else c.COLOR_SUCCESS_GREEN
-            lines.append(font.render(f"{mod_id}: {stats_text}{suffix}", True, color))
-        return lines
-
     def draw(self, surface):
         super().draw(surface)
         if self.live_content_busy or self.map_screen.session.thread_error or not pygame.mouse.get_focused():
@@ -344,7 +328,7 @@ class DecisionsScreen(DockedPanelScreen):
         pos = pygame.mouse.get_pos()
         font = fonts.get("small")
         if PP_BAR_RECT.collidepoint(pos) and self.country_id in self.map_screen.world.nation_data:
-            tooltip.draw_text_tooltip(surface, self._pp_tooltip_lines(font), pos)
+            tooltip.draw_text_tooltip(surface, resource_hud.political_power_tooltip_lines(self.map_screen, font), pos)
             return
         if not LIST_RECT.collidepoint(pos):
             return

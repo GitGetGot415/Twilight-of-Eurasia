@@ -7,8 +7,7 @@ from collections import Counter
 import unicodedata
 
 from data.state_access import session_for, viewer_context, world_for
-from data.queries.diplomacy import get_enemies
-from data.queries.factions import are_in_same_faction, get_faction_members
+from data.queries.factions import are_in_same_faction
 from data import queries
 
 
@@ -427,18 +426,11 @@ def get_country_summary(context, country_id):
             country_id, world_state.map_data, copy.deepcopy(nation_data), context=context)
         economy = _country_economy_summary(country, projections)
 
-    faction = queries.get_country_faction(country_id, nation_data)
     return {
         "country_id": country_id, "name": get_country_display_name(country_id, nation_data),
         "military": {
             "complete": complete_army, "unit_count": len(units),
             "damage_output": combat_rules.volley(units, nation_data=nation_data),
         },
-        "diplomacy": {"faction": faction,
-                      "faction_leader": queries.get_faction_leader(faction, nation_data) if faction else None,
-                      "faction_members": get_faction_members(faction, nation_data) if faction else [],
-                      "master": country.get("master", ""),
-                      "puppets": list(country.get("puppets", [])),
-                      "enemies": get_enemies(country_id, nation_data)},
         "economy": economy,
     }

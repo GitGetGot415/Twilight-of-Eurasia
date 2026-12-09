@@ -199,7 +199,6 @@ SIZES = {
     "asset_file": (270, 22),
     "save_file": (745, 30),
     "small_save_button": (100, 30),
-    "diplomatic": (200, 30),
     "keys": (60, 30),
     "menu": (180, 50),
     "medium": (200, 50),
