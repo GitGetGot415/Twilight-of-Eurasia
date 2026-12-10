@@ -374,40 +374,48 @@ def process_scripted_events(context, preview_request=None):
     preview_response = None
     preview_unknown = False
 
-    for nation in run.active_nations:
-        if preview_request is not None and nation != preview_request[0]:
-            continue
-        data = world_state.nation_data.get(nation, {})
-        events = data.get("scripted_events", [])
-        if not events:
-            continue
-        fired_events = (data.get("fired_scripted_events", [])
-                        if preview_request is not None
-                        else data.setdefault("fired_scripted_events", []))
-
-        for index, event in enumerate(events):
-            if not _event_can_fire(event, index, fired_events, nation, run.human_players):
+    pending = list(run.active_nations)
+    while pending:
+        for nation in pending:
+            if preview_request is not None and nation != preview_request[0]:
                 continue
-            met = _conditions_met(run, nation, event["conditions"])
-
-            if preview_request is not None:
-                matched, response = _scripted_event_response(
-                    event.get("actions", []), preview_request[1], preview_request[2])
-                if matched and met is None:
-                    preview_response = None
-                    preview_unknown = True
-                elif matched and met:
-                    preview_response = response
-                    preview_unknown = False
+            data = world_state.nation_data.get(nation, {})
+            events = data.get("scripted_events", [])
+            if not events:
                 continue
+            fired_events = (data.get("fired_scripted_events", [])
+                            if preview_request is not None
+                            else data.setdefault("fired_scripted_events", []))
 
-            if met:
-                for act in event.get("actions", []):
-                    definition = ACTIONS.get(act.get("type"))
-                    if definition is not None:
-                        definition.run(run, nation, data, act)
-                if event.get("fire_once", True) and index not in fired_events:
-                    fired_events.append(index)
+            for index, event in enumerate(events):
+                if not _event_can_fire(event, index, fired_events, nation, run.human_players):
+                    continue
+                met = _conditions_met(run, nation, event["conditions"])
+
+                if preview_request is not None:
+                    matched, response = _scripted_event_response(
+                        event.get("actions", []), preview_request[1], preview_request[2])
+                    if matched and met is None:
+                        preview_response = None
+                        preview_unknown = True
+                    elif matched and met:
+                        preview_response = response
+                        preview_unknown = False
+                    continue
+
+                if met:
+                    for act in event.get("actions", []):
+                        definition = ACTIONS.get(act.get("type"))
+                        if definition is not None:
+                            definition.run(run, nation, data, act)
+                    if event.get("fire_once", True) and index not in fired_events:
+                        fired_events.append(index)
+        if preview_request is not None:
+            break
+        # A country an event brought onto the map (released, or given land) checks its
+        # own events the same day, not the next.
+        pending = list(set(queries.get_living_nations(world_state.map_data)) - run.active_nations)
+        run.active_nations.update(pending)
 
     if preview_request is not None:
         if preview_unknown:
