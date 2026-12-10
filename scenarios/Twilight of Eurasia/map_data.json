@@ -5821,7 +5821,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Buryatia"],
     "state": "Chita"
   },
   "(84, 1, 0)": {
@@ -7514,7 +7514,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Irkutsk"],
     "state": "Irkutsk"
   },
   "(184, 1, 0)": {
@@ -7527,7 +7527,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Irkutsk"],
     "state": "Irkutsk"
   },
   "(185, 1, 0)": {
@@ -7540,7 +7540,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Irkutsk"],
     "state": "Irkutsk"
   },
   "(186, 1, 0)": {
@@ -8002,7 +8002,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Buryatia"],
     "state": "Chita"
   },
   "(204, 1, 0)": {
@@ -8379,7 +8379,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Buryatia"],
     "state": "Ulan-Ude"
   },
   "(219, 1, 0)": {
@@ -9696,7 +9696,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Buryatia"],
     "state": "Chita"
   },
   "(36, 2, 0)": {
@@ -11528,7 +11528,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Irkutsk"],
     "state": "Irkutsk",
     "victory_points": 2
   },
@@ -11798,7 +11798,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Buryatia"],
     "state": "Chita"
   },
   "(144, 2, 0)": {
@@ -14082,7 +14082,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Irkutsk"],
     "state": "Irkutsk"
   },
   "(252, 2, 0)": {
@@ -14524,7 +14524,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Buryatia"],
     "state": "Chita",
     "victory_points": 1
   },
@@ -15236,7 +15236,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Buryatia"],
     "state": "Chita"
   },
   "(59, 3, 0)": {
@@ -15711,7 +15711,7 @@
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Buryatia"],
     "state": "Ulan-Ude",
     "victory_points": 2
   },
@@ -15905,7 +15905,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Buryatia"],
     "state": "Ulan-Ude"
   },
   "(87, 3, 0)": {
@@ -16759,7 +16759,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Buryatia"],
     "state": "Chita"
   },
   "(129, 3, 0)": {
@@ -17917,7 +17917,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Buryatia"],
     "state": "Chita"
   },
   "(186, 3, 0)": {
@@ -18644,7 +18644,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Buryatia"],
     "state": "Ulan-Ude"
   },
   "(217, 3, 0)": {
@@ -36376,7 +36376,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Dagestan"],
     "state": "Makhachkala"
   },
   "(73, 7, 0)": {
@@ -37144,7 +37144,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Dagestan"],
     "state": "Makhachkala"
   },
   "(114, 7, 0)": {
@@ -38825,7 +38825,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Dagestan"],
     "state": "Makhachkala"
   },
   "(199, 7, 0)": {
@@ -39119,8 +39119,9 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
-    "state": "Vladikavkaz"
+    "cores": ["Soviet Union", "Chechnya"],
+    "state": "Chechnya",
+    "victory_points": 1
   },
   "(217, 7, 0)": {
     "id": 2009,
@@ -41746,7 +41747,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Dagestan"],
     "state": "Makhachkala"
   },
   "(81, 8, 0)": {
@@ -42346,7 +42347,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Dagestan"],
     "state": "Makhachkala",
     "victory_points": 2
   },
@@ -43478,7 +43479,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Dagestan"],
     "state": "Makhachkala"
   },
   "(158, 8, 0)": {
@@ -44312,7 +44313,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Dagestan"],
     "state": "Makhachkala"
   },
   "(200, 8, 0)": {
