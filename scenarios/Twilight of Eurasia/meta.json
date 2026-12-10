@@ -4291,7 +4291,8 @@
               "kind": "add_modifier",
               "modifier": "Market Councils",
               "stats": {
-                "construction_speed": 0.1
+                "construction_speed": 0.1,
+                "pp_gain": -0.25
               },
               "duration": 0
             },
@@ -4317,9 +4318,9 @@
           "name": "Open Press",
           "description": "Allow the press to report on the crisis openly.",
           "days": 30,
-          "position": [1, 3],
+          "position": [0, 2],
           "priority": 40,
-          "prerequisites": ["su_market_councils"],
+          "prerequisites": ["su_republic_treaty"],
           "conditions": [],
           "effects": [
             {
@@ -4399,9 +4400,9 @@
           "name": "Garrison the Capitals",
           "description": "Station loyal troops in every republic capital. They'll be ready for whatever happens next.",
           "days": 30,
-          "position": [3, 3],
+          "position": [4, 2],
           "priority": 50,
-          "prerequisites": ["su_purge_republic_parties"],
+          "prerequisites": ["su_state_of_emergency"],
           "conditions": [],
           "effects": [
             {
@@ -4419,6 +4420,12 @@
               "value": "10"
             }
           ]
+        },
+        "c8604aa3d4d0434f940cbd82c948a5f9": {
+          "name": "New focus",
+          "days": 30,
+          "position": [2, 2],
+          "prerequisites": ["su_union_in_crisis"]
         }
       },
       "scripted_events": [
