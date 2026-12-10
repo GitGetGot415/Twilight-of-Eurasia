@@ -1071,7 +1071,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Kamchatka"],
     "state": "Petropavlovsk-Kamchatsky"
   },
   "(64, 0, 0)": {
@@ -1999,7 +1999,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Kamchatka"],
     "state": "Petropavlovsk-Kamchatsky"
   },
   "(118, 0, 0)": {
@@ -3150,7 +3150,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Kamchatka"],
     "state": "Petropavlovsk-Kamchatsky"
   },
   "(188, 0, 0)": {
@@ -5215,7 +5215,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Kamchatka"],
     "state": "Petropavlovsk-Kamchatsky"
   },
   "(46, 1, 0)": {
@@ -6495,7 +6495,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Kamchatka"],
     "state": "Petropavlovsk-Kamchatsky"
   },
   "(127, 1, 0)": {
@@ -7292,7 +7292,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Kamchatka"],
     "state": "Petropavlovsk-Kamchatsky"
   },
   "(170, 1, 0)": {
@@ -9066,7 +9066,7 @@
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory"],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Kamchatka"],
     "state": "Petropavlovsk-Kamchatsky",
     "victory_points": 2
   },
@@ -9189,7 +9189,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Kamchatka"],
     "state": "Petropavlovsk-Kamchatsky"
   },
   "(7, 2, 0)": {
@@ -12077,7 +12077,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Kamchatka"],
     "state": "Petropavlovsk-Kamchatsky"
   },
   "(160, 2, 0)": {
@@ -15089,7 +15089,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Kamchatka"],
     "state": "Petropavlovsk-Kamchatsky"
   },
   "(52, 3, 0)": {
