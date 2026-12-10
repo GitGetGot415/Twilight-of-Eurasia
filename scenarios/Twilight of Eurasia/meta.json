@@ -4507,13 +4507,11 @@
           "actions": [
             {
               "type": "Release Puppet",
-              "target": "France,Germany,Italy,Belgium,Netherlands,Luxembourg,Denmark,Austria,Greece,Poland,Czechoslovakia,Hungary,Romania,Bulgaria,Albania,Yugoslavia,Persia",
-              "ai_generate": false
+              "target": "France,Germany,Italy,Belgium,Netherlands,Luxembourg,Denmark,Austria,Greece,Poland,Czechoslovakia,Hungary,Romania,Bulgaria,Albania,Yugoslavia,Persia"
             },
             {
               "type": "Revoke Guarantee",
-              "target": "Korea",
-              "ai_generate": false
+              "target": "Korea"
             },
             {
               "type": "Set Variable",

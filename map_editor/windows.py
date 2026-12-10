@@ -41,7 +41,6 @@ CONDITION_FIELDS = {
     "received_action": (list(RECEIVED_ACTIONS), "Sending country"),
     "none": (["=="], ""),
     "compare_countries": (["==", "!="], "Countries, comma separated"),
-    "compare_tiles": (["==", "!="], "Province IDs, comma separated"),
 }
 VARIABLE_TYPES = ("int", "double", "string")
 NUMBER_FIELDS = scenario_options.NUMBER_MINIMUMS
@@ -62,26 +61,13 @@ def move_item(items, index, offset):
     return items, target
 
 
-def _province_text(ids):
-    return ", ".join(str(i) for i in ids)
-
-
-def _parse_ids(text):
-    ids = []
-    for part in text.split(","):
-        part = part.strip()
-        if part:
-            ids.append(int(part))
-    return ids
-
-
 def describe_rule(rule, parameters):
     """One line for a stored rule, in the game's own wording."""
     values = {}
     for field in rule.fields:
         value = (parameters or {}).get(field)
-        if field == "provinces":
-            value = _province_text(value or [])
+        if field == "states":
+            value = ", ".join(value or [])
         elif field in ("must_control", "require_leader"):
             value = {"must_control": ("Must Control", "Any Owner"),
                      "require_leader": ("Leader Only", "Any Member")}[field][value is False]
@@ -239,8 +225,8 @@ class RuleFields:
             elif field in NUMBER_FIELDS:
                 widget = ttk.Spinbox(master, from_=NUMBER_FIELDS[field], to=10 ** 9, width=12)
                 widget.set(value if value is not None else NUMBER_FIELDS[field])
-            elif field == "provinces":
-                widget = ProvinceIdsEntry(master, app, value or [])
+            elif field == "states":
+                widget = StateList(master, app, value or [])
             elif field == "stats":
                 widget = StatList(master, app)
                 widget.load(value or {})
@@ -280,8 +266,8 @@ class RuleFields:
                     parameters[field] = int(widget.get())
                 except ValueError:
                     raise ValueError(f"{scenario_options.FIELD_LABELS[field]} must be a whole number.") from None
-            elif field == "provinces":
-                parameters[field] = widget.ids()
+            elif field == "states":
+                parameters[field] = list(widget.states)
             elif field == "stats":
                 parameters[field] = dict(widget.stats)
             else:
@@ -291,42 +277,49 @@ class RuleFields:
         return parameters
 
 
-class ProvinceIdsEntry(ttk.Frame):
-    """Comma-separated province IDs, with a button that adds the province
-    selected on the map."""
+class StateList(ttk.Frame):
+    """A list of state names. While Pick is down, clicking a state on the map adds it, or
+    takes it off when it is already listed."""
 
-    def __init__(self, master, app, ids):
+    def __init__(self, master, app, states):
         super().__init__(master)
-        self.app = app
-        self.entry = ttk.Entry(self)
-        self.entry.insert(0, _province_text(ids))
-        self.entry.pack(side="left", fill="x", expand=True)
-        ttk.Button(self, text="Add selected", command=self._add_selected).pack(side="left", padx=(4, 0))
+        self.app, self.states = app, []
+        frame, self.box = widgets.list_box(self, 3)
+        frame.pack(fill="x")
+        self.picking = tk.BooleanVar(value=False)
+        row = ttk.Frame(self)
+        ttk.Checkbutton(row, text="Pick", style="Toolbutton", variable=self.picking,
+                        command=self._toggle_picking).pack(side="left", padx=(0, 4))
+        ttk.Button(row, text="Remove", command=self._remove).pack(side="left")
+        row.pack(anchor="w", pady=(2, 0))
+        self.bind("<Destroy>", lambda e: e.widget is self and self._stop_picking())
+        self._show(states)
 
-    def _add_selected(self):
-        province = self.app.selected_province()
-        if province is None:
-            messagebox.showinfo("Provinces", "Select a province on the map first.", parent=self)
+    def _show(self, states):
+        self.states = list(states)
+        widgets.fill(self.box, self.states)
+
+    def _toggle_picking(self):
+        if not self.picking.get():
+            self._stop_picking()
             return
-        ids = self.ids_or_empty()
-        if province["id"] not in ids:
-            self.entry.delete(0, "end")
-            self.entry.insert(0, _province_text(ids + [province["id"]]))
+        # One list picks at a time.
+        other = getattr(self.app.state_picker, "__self__", None)
+        if other is not None and other is not self:
+            other.picking.set(False)
+        self.app.state_picker = self._pick
 
-    def ids_or_empty(self):
-        try:
-            return _parse_ids(self.entry.get())
-        except ValueError:
-            return []
+    def _stop_picking(self):
+        if getattr(self.app.state_picker, "__self__", None) is self:
+            self.app.state_picker = None
 
-    def ids(self):
-        try:
-            return _parse_ids(self.entry.get())
-        except ValueError:
-            raise ValueError("Province IDs must be whole numbers separated by commas.") from None
+    def _pick(self, state):
+        self._show([name for name in self.states if name != state] if state in self.states else [*self.states, state])
 
-    def get(self):
-        return self.entry.get()
+    def _remove(self):
+        index = widgets.selected(self.box)
+        if index is not None:
+            self._show(self.states[:index] + self.states[index + 1:])
 
 
 class RuleDialog(Dialog):
@@ -1577,7 +1570,7 @@ class ConditionDialog(Dialog):
         condition = {} if reset else self.condition
         definition = scripted_events.CONDITIONS[self.kind.get()]
         self.help.configure(text=definition.help_text)
-        self.rule_fields = self.variable = self.province_ids = None
+        self.rule_fields = self.variable = None
         frame = self.fields_frame
         if definition.option:
             self.rule_fields = RuleFields(frame, self.app, definition.option, condition.get("rule_parameters"), 0)
@@ -1604,13 +1597,7 @@ class ConditionDialog(Dialog):
             self.value = None
             return
         ttk.Label(frame, text=hint).grid(row=row, column=0, sticky="w", pady=2)
-        if definition.field == "compare_tiles":
-            try:
-                ids = _parse_ids(condition.get("value", ""))
-            except ValueError:
-                ids = []
-            self.value = ProvinceIdsEntry(frame, self.app, ids)
-        elif definition.field in ("country", "country_or_self", "received_action"):
+        if definition.field in ("country", "country_or_self", "received_action"):
             self.value = ttk.Combobox(frame, values=[""] + self.app.country_names())
             self.value.set(condition.get("value", ""))
         else:
@@ -1637,7 +1624,7 @@ class ActionDialog(Dialog):
     def __init__(self, parent, app, action, variables):
         super().__init__(parent, app, "Event action")
         self.variables = variables
-        self.action = action or {"type": "Declare War", "target": "None", "message": "", "ai_generate": False}
+        self.action = action or {"type": "Declare War", "target": "None", "message": ""}
         ttk.Label(self.body, text="Action").grid(row=0, column=0, sticky="w", pady=2)
         kinds = list(scripted_events.ACTIONS)
         if self.action.get("type") not in kinds:
@@ -1668,7 +1655,6 @@ class ActionDialog(Dialog):
         self.help.configure(text=definition.help_text if definition else
                             "The game has no such action, so it does nothing. Choose another action.")
         self.rule_fields = self.target = self.unit_type = self.message = None
-        self.must_control = tk.BooleanVar(value=bool(action.get("ai_generate", False)))
         frame = self.fields_frame
         if definition is None:
             self.message = self._row("Message", ttk.Entry(frame))
@@ -1686,16 +1672,9 @@ class ActionDialog(Dialog):
                                                                  values=scenario_options.VARIABLE_MATH_OPERATORS))
             self.unit_type.set(action.get("unit_type", "Set"))
             self.message = self._row("Value", ttk.Entry(frame))
-        elif field in ("target", "territory", "unit"):
+        elif field == "target":
             self.target = self._row("Country", ttk.Combobox(frame, values=["None"] + self.app.country_names()))
             self.target.set(action.get("target", "None"))
-            if field == "unit":
-                self.unit_type = self._row("Unit type", ChoiceBox(frame,
-                                                                     values=sorted(self.app.world.unit_library)))
-                self.unit_type.set(action.get("unit_type", ""))
-            if field in ("territory", "unit"):
-                self.message = self._row("Provinces", ProvinceIdsEntry(frame, self.app, _safe_ids(action)))
-                self._row("", ttk.Checkbutton(frame, text="Must control the provinces", variable=self.must_control))
         elif field == "text":
             self.message = self._row("Text", ttk.Entry(frame))
         elif field == "color":
@@ -1733,22 +1712,12 @@ class ActionDialog(Dialog):
                 raise ValueError("Choose an image.")
             result["message"] = self.image_text
         elif self.message is not None:
-            result["message"] = self.message.get() if not isinstance(self.message, ProvinceIdsEntry) \
-                else _province_text(self.message.ids())
+            result["message"] = self.message.get()
         if self.unit_type is not None:
             result["unit_type"] = self.unit_type.get()
-        if self.field in ("territory", "unit", "target"):
-            result["ai_generate"] = self.must_control.get()
         if self.field == "variable" and not result["target"]:
             raise ValueError("Choose a variable.")
         return result
-
-
-def _safe_ids(action):
-    try:
-        return _parse_ids(str(action.get("message", "")))
-    except ValueError:
-        return []
 
 
 # --- Game rules -------------------------------------------------------------------

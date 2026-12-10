@@ -80,6 +80,8 @@ class EditorApp:
         self.status = tk.StringVar()
         self.tool_hint = tk.StringVar()
         self.windows = []
+        # While a rule's state list picks (windows.StateList), a map click gives it the clicked state.
+        self.state_picker = None
         self._stroke = None
         self._shape_stroke = None
         self._cut_start = None
@@ -449,6 +451,11 @@ class EditorApp:
             for box in self._active_brush_bar[1]:
                 box.commit()
         self.view.focus_set()
+        if self.state_picker is not None:
+            state = self.world.provinces.get(index, {}).get("state") if index else None
+            if state:
+                self.state_picker(state)
+            return
         tool = self.tool.get()
         if tool == "cut":
             self._cut_press(index, event)

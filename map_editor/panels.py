@@ -606,7 +606,7 @@ class StatesPanel(ttk.Frame):
         old, new = self._selected(), self.new_name.get().strip()
         if old and new and new != old:
             world = self.app.world
-            self.app.edit(world.state_changes(world.state_provinces(old), new))
+            self.app.edit(world.state_changes(world.state_provinces(old), new) + world.state_name_changes(old, new))
             self.app.brush_state.set(new)
             self.refresh()
 

@@ -241,23 +241,10 @@ def refund_deployment(country, item):
 
 # --- Scenario rewards ---
 
-def grant_building(context, country_id, province, building):
-    """Queue an awarded building with the normal checks."""
-    queue_construction(context, country_id, province, building, authority="setup")
-
-
-def advance_building(context, country_id, province, building, days):
-    """Advance queued work by what one project can get in that many days.
-    The day's construction finishes it. A factory's work is in its state's city."""
-    if building in c.FACTORY_BUILDINGS:
-        province = queries.get_factory_site(context, province) or province
-    if province.get("owner") != country_id:
-        return "Province is no longer owned by this country."
-    world = world_for(context)
-    project = next((project for project in world.nation_data[country_id].get("construction", [])
-                    if project["province"] == province["id"] and project["building"] == building), None)
-    if project is None:
-        return "This building has no queued construction."
-    project["progress"] = min(queries.get_building_cost(building, context),
-                              project["progress"] + days * c.MAX_FACTORIES_PER_PROJECT * c.CONSTRUCTION_PER_FACTORY)
+def add_building(context, country_id, province, building):
+    """A finished awarded building, with the checks for starting one: "" when built, else
+    why not. A factory goes in the city of the province's state."""
+    if error := queries.construction_error(context, country_id, province, building):
+        return error
+    queries.get_factory_site(context, province).setdefault("buildings", []).append(building)
     return ""

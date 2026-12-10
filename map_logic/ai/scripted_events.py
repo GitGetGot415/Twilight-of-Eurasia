@@ -5,13 +5,11 @@ from functools import partial
 from typing import Callable
 import random
 
-import data.constants as c
 from data import queries
 from data.state_access import world_for, session_for
 from map_logic import scenario_options
 from map_logic.diplomacy import actions as diplomacy_actions
 from map_logic.diplomacy import global_rules
-from map_logic.territory import ownership
 
 #: A scripted answer to a request.
 ACCEPT, REJECT = "ACCEPT", "REJECT"
@@ -120,7 +118,7 @@ def _shared_condition(rule):
 
 
 SHARED_CONDITION_IDS = ("research_level", "resource_reserve", "date",
-                        "owns_province", "owns_building")
+                        "owns_state", "owns_building")
 
 
 CONDITIONS = {
@@ -141,7 +139,6 @@ CONDITIONS = {
     "Country Doesn't Exist": Condition(_all_targets(lambda run, _nation, target: target not in run.active_nations), 'countries', "Country Doesn't Exist: Checks if the target(s) are completely wiped off the map"),
     'Occupying Core Of': Condition(_occupying_core_of, 'country', 'Occupying Core Of: Checks if the nation occupies any core of the target'),
     'Occupying All Cores Of': Condition(lambda run, nation, condition: queries.is_occupying_all_cores(nation, condition.get("value", ""), run.world.map_data), 'compare_countries', 'Occupying All Cores Of: Checks if the nation occupies EVERY core of the target'),
-    'Occupying Tile': Condition(lambda run, nation, condition: queries.is_occupying_tiles(nation, condition.get("value", ""), run.world.id_to_province), 'compare_tiles', 'Occupying Tile: Checks if the nation occupies all provinces selected on the map.'),
     'Is AI Controlled': Condition(_target_or_self(lambda run, target: target not in run.human_players and target in run.active_nations), 'country_or_self', 'Is AI Controlled: Checks if the target nation (or self if blank) is controlled by AI'),
     'Is Player Controlled': Condition(_target_or_self(lambda run, target: target in run.human_players and target in run.active_nations), 'country_or_self', 'Is Player Controlled: Checks if the target nation (or self if blank) is controlled by a human'),
     'Bordering': Condition(_borders, 'country', 'Bordering / Not Bordering: Checks physical adjacency to the target'),
@@ -218,37 +215,6 @@ def _edit_color(run, nation, data, act):
         run.context.centers_need_update = True
 
 
-def _target_provinces(run, act):
-    """Yield each living target with each listed province that exists."""
-    tiles = [tile.strip() for tile in str(act.get("message", "")).split(",") if tile.strip()]
-    for target in _action_targets(act):
-        if target not in run.active_nations:
-            continue
-        for tile in tiles:
-            if not tile.isdigit():
-                continue
-            province = run.world.id_to_province.get(int(tile))
-            if province:
-                yield target, province
-
-
-def _give_territory(run, nation, _data, act):
-    controller = nation if act.get("ai_generate", False) else None
-    for target, province in _target_provinces(run, act):
-        ownership.transfer_scenario_province(run.context, province, target, required_controller=controller)
-
-
-def _spawn_unit(run, nation, _data, act):
-    library = queries.get_unit_library(run.context)
-    unit_type = act.get("unit_type") or queries.get_unit_for_family_year(
-        library, "Infantry Type", c.START_YEAR, context=run.context)
-    for target, province in _target_provinces(run, act):
-        if act.get("ai_generate", False) and province.get("owner") != nation:
-            continue
-        province.setdefault("units", []).append(
-            queries.create_unit_dict(unit_type, target, library))
-
-
 def _set_variable(run, _nation, _data, act):
     scenario_options.update_script_variable(run.world, act.get("target"), act.get("unit_type", "Set"), act.get("message", "0"))
 
@@ -278,7 +244,7 @@ def _shared_action(rule):
         else:
             for target, reason in scenario_options.reward_failures(run.context, nation, rule, parameters):
                 label = rule.label
-                if len(parameters.get("provinces", ())) > 1:
+                if len(parameters.get("states", ())) > 1:
                     label = scenario_options.describe_parameters(run.world, rule, target)
                 print(f"[SCRIPTED EVENT] Skipping {label} for {nation}: {reason}")
 
@@ -314,8 +280,8 @@ def _edit(key, field, *, help_text=""):
     return Action(partial(_edit_field, field=key), field, help_text)
 
 
-SHARED_ACTION_IDS = ("research_progress", "research_level", "grant_core", "transfer_province",
-                     "queue_building", "advance_building", "add_units", "remove_units", "transfer_units",
+SHARED_ACTION_IDS = ("research_progress", "research_level", "grant_core", "transfer_state", "give_state",
+                     "add_building", "add_units", "remove_units", "transfer_units",
                      "add_general", "remove_general")
 
 
@@ -330,8 +296,6 @@ ACTIONS = {
     'Reject Proposal': _response(None, REJECT),
     'Accept Military Access': _response("REQ_MILITARY_ACCESS", ACCEPT),
     'Reject Military Access': _response("REQ_MILITARY_ACCESS", REJECT),
-    'Give Territory': Action(_give_territory, 'territory', help_text="Give Territory: Transfers the selected provinces to the target nation. Check 'Must Control' if they must currently control the tiles to transfer them."),
-    'Spawn Unit': Action(_spawn_unit, 'unit', help_text="Spawn Unit: Spawns the specified unit type for the target nation on the selected provinces. Check 'Must Control' if they must currently control the tiles to spawn the unit on them."),
     'Set Variable': Action(_set_variable, 'variable', help_text='Set Variable: Modifies a selected global variable by setting, adding, subtracting, multiplying, or dividing it by a static value.'),
     'Guarantee Independence': _request("GUARANTEE", help_text="Guarantee Independence / Request Military Access: Guarantees the selected country's independence, or asks it for military access."),
     'Request Military Access': _request("REQ_MILITARY_ACCESS"),

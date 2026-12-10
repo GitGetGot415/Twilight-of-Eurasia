@@ -274,6 +274,25 @@ class MapFolder:
             changes.extend(self._move_state_buildings(members + land, city))
         return changes
 
+    def state_name_changes(self, old, new):
+        """Rules that name state `old` (their "states" lists) name `new` instead."""
+        changes = []
+
+        def visit(value):
+            if isinstance(value, dict):
+                states = value.get("states")
+                if isinstance(states, list) and old in states:
+                    changes.append((value, "states", list(dict.fromkeys(new if name == old else name
+                                                                         for name in states))))
+                for item in value.values():
+                    visit(item)
+            elif isinstance(value, list):
+                for item in value:
+                    visit(item)
+
+        visit(self.meta)
+        return changes
+
     # --- Cities ---------------------------------------------------------------
 
     def state_city(self, state):

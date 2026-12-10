@@ -159,7 +159,7 @@ class Rule:
 # The editor uses the same field names, choices, and bounds as the validator.
 FIELD_LABELS = {
     "technology": "Technology", "level": "Research Level", "points": "Research Points",
-    "provinces": "Provinces", "country": "Country", "building": "Building", "days": "Construction Days",
+    "states": "States", "country": "Country", "building": "Building",
     "resource": "Resource", "amount": "Amount", "pp_change": "Political Power",
     "modifier": "Modifier ID", "stats": "Modifier Stats", "duration": "Duration Days (0 = Permanent)",
     "variable": "Scenario Variable", "value": "Value", "date": "Date", "operator": "Operator",
@@ -168,7 +168,7 @@ FIELD_LABELS = {
     "require_leader": "Require Faction Leader", "unit_type": "Unit Type", "source_country": "Current Unit Owner",
     "focus": "Focus ID", "general": "General ID",
 }
-NUMBER_MINIMUMS = {"level": 1, "points": 1, "days": 1, "amount": 0, "pp_change": -10000, "duration": 0,
+NUMBER_MINIMUMS = {"level": 1, "points": 1, "amount": 0, "pp_change": -10000, "duration": 0,
                    "quantity": 1}
 DIPLOMATIC_ACTIONS = {
     "WAR_DECLARATION": "Declare War",
@@ -184,8 +184,10 @@ def _research_level(world, country, technology, level, operator):
     return compare_values(current, operator, level)
 
 
-def _owns_province(world, country, province):
-    return world.id_to_province.get(province, {}).get("owner") == country
+def _owns_state(world, country, state):
+    """Whoever holds a state's city controls the state."""
+    city = queries.get_state_city(world, state)
+    return city is not None and city.get("owner") == country
 
 
 def _owns_building(world, country, building):
@@ -259,29 +261,60 @@ def _date(world, _country, date, operator):
     return compare_values((time.year, time.month_index + 1, time.day), operator, parse_date(date))
 
 
-def _grant_core(context, country, province, must_control=True):
-    tile = context.world.id_to_province.get(province)
-    if tile is None:
-        return "Province is unavailable."
-    if must_control and tile.get("owner") != country:
-        return "Province is no longer owned by this country."
-    if country in tile.get("cores", []):
-        return "Province is already a core."
-    ownership.add_core(context, tile, country, primary=False)
+def _state_land(context, state):
+    """A state's city and its land provinces; (None, []) for an unknown state."""
+    provinces = [province for province in queries.get_state_provinces(context, state)
+                 if not queries.is_water_province(province)]
+    return queries.get_state_city(context, state), provinces
+
+
+def _grant_core(context, country, state, must_control=True):
+    """Core every province of the state; with must_control, only while holding its city."""
+    city, provinces = _state_land(context, state)
+    if city is None:
+        return "State is unavailable."
+    if must_control and city.get("owner") != country:
+        return "This country does not hold the state's city."
+    missing = [province for province in provinces if country not in province.get("cores", [])]
+    if not missing:
+        return "The state is already a core."
+    for province in missing:
+        ownership.add_core(context, province, country, primary=False)
     return ""
 
 
-def _transfer_province(context, country_id, province, country):
-    tile = context.world.id_to_province.get(province)
-    return ownership.transfer_scenario_province(context, tile, country_id, settlement=True, expected_owner=country)
+def _transfer_state(context, country_id, state, country):
+    """Receive the state's provinces that `country` owns, or any owner's when it is None."""
+    city, provinces = _state_land(context, state)
+    if city is None:
+        return "State is unavailable."
+    moving = [province for province in provinces if province.get("owner") != country_id
+              and (country is None or province.get("owner") == country)]
+    if not moving:
+        return "The state has changed owners."
+    for province in moving:
+        ownership.transfer_scenario_province(context, province, country_id, settlement=True)
+    return ""
 
 
-def _give_province(context, country_id, province, country, must_control):
+def _give_state(context, country_id, state, country, must_control):
+    """Give the state to `country`: with must_control, the provinces of it this country owns,
+    and only while it holds the city; otherwise every province of it."""
     world = context.world
     if country not in queries.get_living_nations(world.map_data):
         return "The recipient no longer owns territory."
-    return ownership.transfer_scenario_province(context, world.id_to_province.get(province), country,
-                                                required_controller=country_id if must_control else None)
+    city, provinces = _state_land(context, state)
+    if city is None:
+        return "State is unavailable."
+    if must_control and city.get("owner") != country_id:
+        return "This country does not hold the state's city."
+    moving = [province for province in provinces if province.get("owner") != country
+              and (not must_control or province.get("owner") == country_id)]
+    if not moving:
+        return "The recipient already owns the state."
+    for province in moving:
+        ownership.transfer_scenario_province(context, province, country)
+    return ""
 
 
 def grant_resources(context, country_id, resource, quantity):
@@ -333,63 +366,52 @@ def _disband_faction(context, actor, require_leader=True):
     return _perform(context, leader, leader, "DISBAND_FACTION")
 
 
-def _add_units(context, _actor, province, country, unit_type, quantity):
+def _add_units(context, _actor, state, country, unit_type, quantity):
+    """New units appear in the state's city."""
     world = context.world
-    tile = world.id_to_province.get(province)
-    if tile is None:
-        return "Province is unavailable."
+    city = queries.get_state_city(context, state)
+    if city is None:
+        return "State is unavailable."
     if country not in queries.get_politically_active_nations(world.map_data, world.nation_data):
         return "The new unit owner is unavailable."
     try:
-        unit_actions.place_units(context, tile, country, unit_type, quantity)
+        unit_actions.place_units(context, city, country, unit_type, quantity)
     except ValueError as error:
         return str(error)
     return ""
 
 
-def _edit_tile_units(context, _actor, province, source_country, unit_type, quantity, country=None):
+def _edit_state_units(context, _actor, state, source_country, unit_type, quantity, country=None):
+    """Remove matching units anywhere in the state, or with `country`, hand them to it."""
     world = context.world
-    tile = world.id_to_province.get(province)
-    if tile is None:
-        return "Province is unavailable."
     if country is not None and country not in queries.get_politically_active_nations(world.map_data, world.nation_data):
         return "The new unit owner is unavailable."
-    units = tile.get("units", [])
-    selected = [unit for unit in units if (source_country is None or unit.get("owner") == source_country)
+    selected = [(province, unit) for province in queries.get_state_provinces(context, state)
+                for unit in province.get("units", [])
+                if (source_country is None or unit.get("owner") == source_country)
                 and (country is None or unit.get("owner") != country)
                 and (unit_type is None or queries.get_base_unit_type(unit) == unit_type)][:quantity]
     if not selected:
-        return "There are no matching units on this province."
+        return "There are no matching units in this state."
 
     if country is None:
-        removed = {id(unit) for unit in selected}
-        units[:] = [unit for unit in units if id(unit) not in removed]
+        removed = {id(unit) for _province, unit in selected}
+        for province in {id(province): province for province, _unit in selected}.values():
+            province["units"] = [unit for unit in province["units"] if id(unit) not in removed]
     else:
-        for unit in selected:
+        for _province, unit in selected:
             queries.set_unit_owner(unit, country, context=context)
             unit["order"] = {}
     queries.normalize_armies(world.nation_data, world.map_data)
     return ""
 
 
-def _grant_building(context, country, province, building):
-    tile = context.world.id_to_province.get(province)
-    if tile is None:
-        return "Province is unavailable."
-    try:
-        production_actions.grant_building(context, country, tile, building)
-    except ValueError as error:
-        return str(error)
-    return ""
-
-
-def _advance_building(context, country, province, building, days):
-    if building not in queries.get_building_library(context):
-        return "Building is unavailable."
-    tile = context.world.id_to_province.get(province)
-    if tile is None:
-        return "Province is unavailable."
-    return production_actions.advance_building(context, country, tile, building, days)
+def _add_building(context, country, state, building):
+    """A finished building in the state's city, with the normal construction checks."""
+    city = queries.get_state_city(context, state)
+    if city is None:
+        return "State is unavailable."
+    return production_actions.add_building(context, country, city, building)
 
 
 def _grant_political_power(context, actor, pp_change):
@@ -406,7 +428,7 @@ def _remove_modifier(context, actor, modifier):
 
 CONDITIONS = {
     "research_level": Rule("Research Level", ("technology", "level", "operator"), "{technology} level {operator} {level}", _research_level),
-    "owns_province": Rule("Owns Province", ("provinces",), "Own {provinces}", _owns_province),
+    "owns_state": Rule("Owns State", ("states",), "Own {states}", _owns_state),
     "owns_building": Rule("Owns Building", ("building",), "Own a province with {building}", _owns_building),
     "resource_reserve": Rule("Resource Reserve", ("resource", "operator", "amount"), "{resource} {operator} {amount}", _resources),
     "political_power": Rule("Political Power", ("operator", "amount"), "Political Power {operator} {amount}", _political_power),
@@ -446,19 +468,18 @@ REWARDS = {
                               lambda ctx, actor, technology, level, points: research_processor.grant_research(ctx, actor, technology, level, points)),
     "research_level": Rule("Grant Research Level", ("technology", "level"), "Complete {technology} level {level}",
                            lambda ctx, actor, technology, level: research_processor.grant_research(ctx, actor, technology, level)),
-    "grant_core": Rule("Grant Core", ("provinces", "must_control"), "Grant a core on {provinces} ({must_control})",
+    "grant_core": Rule("Grant Core", ("states", "must_control"), "Grant a core on {states} ({must_control})",
                        _grant_core, optional_fields=("must_control",)),
-    "transfer_province": Rule("Transfer Province", ("provinces", "country"), "Receive {provinces} from {country}", _transfer_province,
-                              allow_any_owner=True),
-    "give_province": Rule("Give Territory", ("provinces", "country", "must_control"), "Give {provinces} to {country} ({must_control})", _give_province),
-    "queue_building": Rule("Queue Construction", ("provinces", "building"), "Queue {building} in {provinces}", _grant_building),
-    "advance_building": Rule("Advance Construction", ("provinces", "building", "days"), "Advance {building} in {provinces} by {days} days", _advance_building),
-    "add_units": Rule("Add Units", ("provinces", "country", "unit_type", "quantity"),
-                      "Add {quantity} × {unit_type} for {country} in {provinces}", _add_units),
-    "remove_units": Rule("Remove Units", ("provinces", "source_country", "unit_type", "quantity"),
-                         "Remove up to {quantity} × {unit_type} ({source_country}) from {provinces}", _edit_tile_units),
-    "transfer_units": Rule("Transfer Units", ("provinces", "source_country", "unit_type", "country", "quantity"),
-                           "Transfer up to {quantity} × {unit_type} ({source_country}) in {provinces} to {country}", _edit_tile_units),
+    "transfer_state": Rule("Transfer State", ("states", "country"), "Receive {states} from {country}", _transfer_state,
+                           allow_any_owner=True),
+    "give_state": Rule("Give Territory", ("states", "country", "must_control"), "Give {states} to {country} ({must_control})", _give_state),
+    "add_building": Rule("Add Building", ("states", "building"), "Build {building} in {states}", _add_building),
+    "add_units": Rule("Add Units", ("states", "country", "unit_type", "quantity"),
+                      "Add {quantity} × {unit_type} for {country} in {states}", _add_units),
+    "remove_units": Rule("Remove Units", ("states", "source_country", "unit_type", "quantity"),
+                         "Remove up to {quantity} × {unit_type} ({source_country}) from {states}", _edit_state_units),
+    "transfer_units": Rule("Transfer Units", ("states", "source_country", "unit_type", "country", "quantity"),
+                           "Transfer up to {quantity} × {unit_type} ({source_country}) in {states} to {country}", _edit_state_units),
     "modify_variable": Rule("Scenario Variable", ("variable", "operation", "value"), "{change}",
                             lambda ctx, _, variable, operation, value: update_script_variable(ctx.world, variable, operation, value)),
     # Keep the stored reward identifier used by existing trees.
@@ -486,8 +507,8 @@ def validate_parameters(rule, parameters):
     for field, value in parameters.items():
         if field in NUMBER_MINIMUMS:
             valid = type(value) is int and value >= NUMBER_MINIMUMS[field]
-        elif field == "provinces":
-            valid = bool(province_ids(parameters))
+        elif field == "states":
+            valid = bool(state_names(parameters))
         elif field in ("must_control", "require_leader"):
             valid = type(value) is bool
         elif field == "stats":
@@ -512,30 +533,30 @@ def validate_parameters(rule, parameters):
             raise ValueError(f"{rule.label} has an invalid {FIELD_LABELS[field]}.")
 
 
-def province_ids(parameters):
-    """Read the non-empty list of unique province IDs for a rule."""
-    ids = parameters.get("provinces")
-    if not isinstance(ids, list) or not ids:
+def state_names(parameters):
+    """Read the non-empty list of unique state names for a rule."""
+    names = parameters.get("states")
+    if not isinstance(names, list) or not names:
         return ()
-    if any(type(province_id) is not int or province_id < 0 for province_id in ids) or len(set(ids)) != len(ids):
+    if any(not isinstance(name, str) or not name.strip() for name in names) or len(set(names)) != len(names):
         return ()
-    return tuple(ids)
+    return tuple(names)
 
 
 def _target_parameters(parameters):
-    if "provinces" not in parameters:
+    if "states" not in parameters:
         yield parameters
         return
     single = dict(parameters)
-    for province in single.pop("provinces"):
-        yield single | {"provinces": [province]}
+    for state in single.pop("states"):
+        yield single | {"states": [state]}
 
 
 def _apply_target(rule, context_or_world, country, target):
-    if "provinces" not in target:
+    if "states" not in target:
         return rule.apply(context_or_world, country, **target)
     args = dict(target)
-    args["province"] = args.pop("provinces")[0]
+    args["state"] = args.pop("states")[0]
     return rule.apply(context_or_world, country, **args)
 
 
@@ -549,25 +570,6 @@ def reward_failures(context, country, rule, parameters):
                   if country in context.world.nation_data else "This country is unavailable.")
         if reason:
             yield target, reason
-
-
-def province_label(world, province_id):
-    province = world.id_to_province.get(province_id, {})
-    return province.get("name") or f"Province {province_id}"
-
-
-def _province_list_label(world, province_ids):
-    labels = []
-    after_unnamed = False
-    for province_id in province_ids:
-        name = world.id_to_province.get(province_id, {}).get("name")
-        if name:
-            labels.append(name)
-            after_unnamed = False
-        else:
-            labels.append(str(province_id) if after_unnamed else province_label(world, province_id))
-            after_unnamed = True
-    return ", ".join(labels)
 
 
 def describe(world, entry, rules):
@@ -593,8 +595,8 @@ def describe_parameters(world, rule, parameters):
     fields = dict(parameters)
     if "technology" in fields:
         fields["technology"] = queries.get_tech_display_name(fields["technology"], context=world)
-    if "provinces" in fields:
-        fields["provinces"] = _province_list_label(world, fields["provinces"])
+    if "states" in fields:
+        fields["states"] = ", ".join(fields["states"])
     if "country" in fields:
         fields["country"] = ("Any Owner" if rule.allow_any_owner and fields["country"] is None
                              else queries.get_country_display_name(fields["country"], world.nation_data))
