@@ -12,7 +12,7 @@ from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.widgets import ui_elements
 from ui.widgets.scrolling import ScrollPanes
-from ui.widgets.text_utils import fit_text
+from ui.widgets.text_utils import render_wrapped_lines, wrap_text
 
 
 class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
@@ -100,17 +100,26 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             y += height
 
     def _button(self, pane, rect, label, callback, *, enabled=True, selected=False, danger=False):
+        """A HUD button whose label wraps onto more lines when it is too long for one."""
         font = fonts.get("tiny")
-        button = ui_elements.HudButton(rect.x, rect.y, rect.size, fit_text(label, font, rect.width - 8),
+        button = ui_elements.HudButton(rect.x, rect.y, rect.size, "\n".join(wrap_text(label, font, rect.width - 8)),
                                        callback, font_preset="tiny", danger=danger)
         button.disabled = not enabled
         button.is_selected = selected
         return self.add_pane_row(pane, button)
 
     def _label(self, pane, text, width, *, font="small", color=c.UI_TEXT_BRIGHT, **anchor):
-        font = fonts.get(font)
-        image = font.render(fit_text(text, font, width), True, color)
+        """text wrapped to width, placed by a pygame rect anchor."""
+        image = render_wrapped_lines(text, fonts.get(font), width, color)
         self.decorations[pane].append((image, image.get_rect(**anchor)))
+
+    def _name_lines(self, unit, width):
+        """A unit's condensed name wrapped to width."""
+        return wrap_text(queries.get_condensed_unit_name(unit, self.unit_library, context=self.map_screen),
+                         fonts.get("small"), width)
+
+    def _row_width(self, pane):
+        return self.regions[pane].width - 18
 
     def _unit_art(self, pane, unit, center, size):
         name = queries.get_unit_icon_name(unit, self.unit_library, context=self.map_screen)
@@ -133,7 +142,10 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
                 rows.append((title, None))
                 ordered = sorted(units, key=lambda unit: (equipment.unit_cost(unit, self.unit_library), unit))
                 rows.extend((None, unit) for unit in ordered)
-        heights = [self.TEMPLATE_HEIGHT if unit else self.SECTION_HEIGHT for _, unit in rows]
+        line_h = fonts.get("small").get_height()
+        names = {unit: self._name_lines(unit, self._row_width("templates") - 56) for _, unit in rows if unit}
+        heights = [self.TEMPLATE_HEIGHT + (len(names[unit]) - 1) * line_h if unit else self.SECTION_HEIGHT
+                   for _, unit in rows]
         counts = equipment.quantities(stockpile)
         for index, rect in self._rows("templates", heights):
             title, unit = rows[index]
@@ -141,19 +153,20 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
                 self._label("templates", title, rect.width, midleft=(rect.x + 4, rect.centery))
                 continue
             self.cards["templates"].append(rect)
-            name = queries.get_condensed_unit_name(unit, self.unit_library, context=self.map_screen)
+            name = " ".join(names[unit])
+            extra = (len(names[unit]) - 1) * line_h
             self._unit_art("templates", unit, (rect.x + 24, rect.centery), (40, 35))
-            self._label("templates", name, rect.width - 56, midleft=(rect.x + 50, rect.y + 12))
+            self._label("templates", name, rect.width - 56, topleft=(rect.x + 50, rect.y + 12 - line_h // 2))
             hulls = ships.get(unit)
             action = "Train" if hulls is None else "Crew"
-            self._button("templates", pygame.Rect(rect.x + 49, rect.y + 23, 67, 21), action,
+            self._button("templates", pygame.Rect(rect.x + 49, rect.y + 23 + extra, 67, 21), action,
                          lambda unit=unit: self.add_to_queue(unit), enabled=self.can_edit())
             stats = self.unit_library[unit]
             lines = [name]
             if hulls is not None:
                 if hulls >= 1:
                     self._label("templates", f"×{int(hulls)}", 64, font="tiny", color=c.HUD_ACCENT_COLOR,
-                                midright=(rect.right - 6, rect.y + 33))
+                                midright=(rect.right - 6, rect.y + 33 + extra))
                 lines.append(f"Hulls {int(hulls)}")
             lines.extend(f"{slot} {counts[slot]:.0f}/{needed}"
                          for slot, (_, needed) in self.requirements.get(unit, {}).items())
@@ -175,7 +188,8 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
                 rows.extend((key, item) for item in items)
         self.reveal_group = None
 
-        heights = [self.GROUP_HEIGHT if item is None else self.UNIT_HEIGHT for _, item in rows]
+        heights = [self.GROUP_HEIGHT + self._group_extra(key) if item is None else self.UNIT_HEIGHT
+                   for key, item in rows]
         for index, rect in self._rows("queue", heights, reveal):
             key, item = rows[index]
             province = self.map_screen.world.id_to_province.get(groups[key][0]["province"])
@@ -184,6 +198,16 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
                 self._add_group(rect, key, province, army_name, positions[key])
             else:
                 self._add_trainee(rect, item, province)
+
+    def _group_name_width(self, key):
+        """The room for a group's unit name, between its art and its count."""
+        count_width = fonts.get("small").size(f"×{len(self.groups[key])}")[0]
+        return self._row_width("queue") - 132 - count_width
+
+    def _group_extra(self, key):
+        """How much taller a group's row is for its name's extra lines."""
+        lines = self._name_lines(self.groups[key][0]["unit"], self._group_name_width(key))
+        return (len(lines) - 1) * fonts.get("small").get_height()
 
     def _add_group(self, rect, key, province, army_name, position):
         group = self.groups[key]
@@ -196,7 +220,9 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         name = queries.get_condensed_unit_name(unit, self.unit_library, context=self.map_screen)
         count_text = f"×{len(group)}"
         count_width = fonts.get("small").size(count_text)[0]
-        self._label("queue", name, rect.width - 132 - count_width, midleft=(rect.x + 70, rect.y + 15))
+        line_h = fonts.get("small").get_height()
+        extra = self._group_extra(key)
+        self._label("queue", name, self._group_name_width(key), topleft=(rect.x + 70, rect.y + 15 - line_h // 2))
         self._label("queue", count_text, count_width, color=c.HUD_ACCENT_COLOR,
                     midright=(rect.right - 57, rect.y + 15))
         for label, direction, right, available in (("↑", -1, 53, position > 0),
@@ -208,19 +234,19 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         location = (province or {}).get("state", "Set area")
         picking = self.placement_item == key
         area_width = rect.width - (176 if province_id is not None else 152)
-        location_button = self._button("queue", pygame.Rect(rect.x + 5, rect.y + 30, area_width, 22),
+        location_button = self._button("queue", pygame.Rect(rect.x + 5, rect.y + 30 + extra, area_width, 22),
                                        "Choose on map" if picking else location,
                                        lambda: self.pick_area(key, province),
                                        enabled=self.can_edit() or province is not None, selected=picking)
         if province_id is not None:
-            clear = self._button("queue", pygame.Rect(location_button.rect.right + 3, rect.y + 30, 21, 22),
+            clear = self._button("queue", pygame.Rect(location_button.rect.right + 3, rect.y + 30 + extra, 21, 22),
                                  "×", lambda: self.change_group_site(key, None),
                                  enabled=self.can_edit())
             self.tooltips["queue"].append((clear.rect, ("Clear deployment area",)))
-        army_button = self._button("queue", pygame.Rect(rect.right - 141, rect.y + 30, 103, 22),
+        army_button = self._button("queue", pygame.Rect(rect.right - 141, rect.y + 30 + extra, 103, 22),
                                    f"→ {army_name}" if army_name else "→",
                                    lambda: self.pick_army(key), enabled=self.can_edit())
-        add_button = self._button("queue", pygame.Rect(rect.right - 33, rect.y + 30, 28, 22), "+",
+        add_button = self._button("queue", pygame.Rect(rect.right - 33, rect.y + 30 + extra, 28, 22), "+",
                                   lambda: self.apply_industry_action(production_actions.extend_deployment_group, key),
                                   enabled=self.can_edit())
         self.tooltips["queue"].extend(((location_button.rect, ("Choose a state on the map" if picking else location,)),

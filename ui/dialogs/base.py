@@ -402,7 +402,7 @@ class _MessageModal(DialogScreen):
             sound_effects.play_ui_sound("info")
         self.inline_lines = (render_inline_text(inline_parts, fonts.get("normal"),
                              max(1, min(self.BOX_MAX_W, surface.get_width() - 40) - 2 * self.TEXT_MARGIN),
-                             (210, 210, 210), wrap=True) if inline_parts is not None else None)
+                             (210, 210, 210)) if inline_parts is not None else None)
         self.inline_height = sum(line.get_height() + 2 for line in self.inline_lines or [])
         super().__init__(surface, title, message, extra_h=extra_h)
         self.panel_rect.height = min(self.panel_rect.height, surface.get_height() - 2 * self.VIEWPORT_MARGIN)

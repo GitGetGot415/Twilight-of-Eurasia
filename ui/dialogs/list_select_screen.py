@@ -20,7 +20,6 @@ class ListSelectScreen(ModalScreen):
     PANEL_SIZE = (620, 560)
     ROW_HEIGHT = 40
     ROW_TOP = 154
-    ROW_LABEL_MAX_CHARS = 42
     # Rows whose label equals this are drawn greyed-out and unclickable (list separators).
     SEPARATOR = "----------"
 
@@ -97,10 +96,10 @@ class ListSelectScreen(ModalScreen):
         for i, y in self.layout_list_rows(len(self.visible_items), self.ROW_HEIGHT, row_top, view_h=view_h,
                                           cull_top=cull_top, cull_bottom=cull_bottom):
             item = self.visible_items[i]
-            item_label = text_utils.picker_item_label(item)
-            label = text_utils.truncate_chars(item_label, self.ROW_LABEL_MAX_CHARS)
-            btn = Button(row_x, y, "list_row", "blue", label, lambda it=item: self.select(it),
-                         sound_kind=None)
+            # A long label shrinks, then wraps, instead of being cut off.
+            btn = Button(row_x, y, "list_row", "blue", text_utils.picker_item_label(item),
+                         lambda it=item: self.select(it), sound_kind=None)
+            btn.fit_text = True
             btn.is_selected = self.selected_value is not None and self.selected_value == self._item_value(item)
             btn.apply_state(enabled=self._item_enabled(item), color="blue")
             self.add_list_row(btn)

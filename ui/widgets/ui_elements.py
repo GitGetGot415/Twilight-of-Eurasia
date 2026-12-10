@@ -540,10 +540,14 @@ class HudButton(Button):
         color = (c.UI_TEXT_MUTED if self.disabled else c.HUD_ACCENT_COLOR
                  if self.is_selected and not self.tab else c.HUD_TEXT_COLOR)
         if self.image is not None:
-            icon = self.image
-        else:
-            icon = _hud_label(self.font, self.text, color)
-        surface.blit(icon, icon.get_rect(center=self.rect.center))
+            surface.blit(self.image, self.image.get_rect(center=self.rect.center))
+            return
+        # A label with line breaks draws as centred lines.
+        lines = [_hud_label(self.font, line, color) for line in self.text.splitlines() or [""]]
+        y = self.rect.centery - sum(line.get_height() for line in lines) // 2
+        for line in lines:
+            surface.blit(line, line.get_rect(midtop=(self.rect.centerx, y)))
+            y += line.get_height()
 
 
 #: Where a back button sits, by the kind of screen it is on.

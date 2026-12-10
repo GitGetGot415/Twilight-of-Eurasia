@@ -32,8 +32,8 @@ def filter_picker_items(items, search_text):
     return [item for item in items if query in picker_item_label(item).casefold()] if query else items
 
 
-def render_inline_text(parts, font, max_width, color, *, wrap=False, icon_gap=INLINE_ICON_GAP):
-    """Cache text lines with optional icons. Each part contains text and a cached icon."""
+def render_inline_text(parts, font, max_width, color, *, icon_gap=INLINE_ICON_GAP):
+    """Cache text lines with optional icons, wrapped to max_width. Each part contains text and a cached icon."""
     if max_width <= 0:
         raise ValueError("Inline text needs a positive width.")
     line_height = font.get_height()
@@ -48,23 +48,6 @@ def render_inline_text(parts, font, max_width, color, *, wrap=False, icon_gap=IN
             line.blit(piece, (x, (height - piece.get_height()) // 2))
         lines.append(line)
         pieces, width = [], 0
-
-    if not wrap:
-        for text, icon in parts:
-            if icon is not None:
-                pieces.append((icon, width))
-                width += icon.get_width() + icon_gap
-            piece = font.render(text.replace("\n", " "), True, color)
-            pieces.append((piece, width))
-            width += piece.get_width()
-        full_width = width
-        finish_line()
-        if full_width > max_width:
-            ellipsis = font.render(c.ELLIPSIS, True, color)
-            rect = ellipsis.get_rect(midright=(max_width, lines[0].get_height() // 2))
-            lines[0].fill((0, 0, 0, 0), rect)
-            lines[0].blit(ellipsis, rect)
-        return lines
 
     pending_space = ""
     for text, icon in parts:
@@ -115,17 +98,12 @@ def render_inline_text(parts, font, max_width, color, *, wrap=False, icon_gap=IN
     return lines
 
 
-def wrap_text(text, font, max_width, *, keep_blank_lines=True,
-              break_long_words=True, max_lines=None, ellipsis=None):
-    """Word-wraps `text` to `max_width` pixels, returning a list of lines.
+def wrap_text(text, font, max_width, *, keep_blank_lines=True, break_long_words=True):
+    """Word-wraps `text` to `max_width` pixels, returning every line.
 
     Newlines in `text` are honoured as hard breaks. A word too wide to ever fit
     is split mid-word when `break_long_words` is set, rather than being allowed
     to overflow the panel it was measured against.
-
-    `max_lines` caps the result. `ellipsis` (when given alongside `max_lines`)
-    is appended to the last kept line to signal the truncation; leave it None to
-    cut silently, which is what the diplomatic popup has always done.
     """
     lines = []
     normalized = str(text).replace("\r\n", "\n").replace("\r", "\n")
@@ -163,17 +141,12 @@ def wrap_text(text, font, max_width, *, keep_blank_lines=True,
             current = chunk
 
         lines.append(current)
-
-    if max_lines is not None and len(lines) > max_lines:
-        lines = lines[:max_lines]
-        if ellipsis and lines:
-            lines[-1] = fit_text(lines[-1] + ellipsis, font, max_width, ellipsis=ellipsis)
     return lines
 
 
-def render_wrapped_lines(text, font, max_width, color, *, center_x=False, max_lines=None, ellipsis=None):
+def render_wrapped_lines(text, font, max_width, color, *, center_x=False):
     """Wrap text to max_width and return a transparent Surface holding all lines."""
-    lines = wrap_text(text, font, max_width, max_lines=max_lines, ellipsis=ellipsis)
+    lines = wrap_text(text, font, max_width)
     line_height = font.get_height()
     rendered = [font.render(line, True, color) for line in lines]
     width = max((surf.get_width() for surf in rendered), default=1)
@@ -201,19 +174,10 @@ def wrap_paragraph_spans(text, font, max_width):
     return spans or [(0, 0)]
 
 
-def truncate_chars(text, max_chars, ellipsis=c.ELLIPSIS):
-    """Shortens by character count -- for fixed-pitch columns whose width is
-    expressed in characters rather than pixels (see ui/widgets/table_screen.py)."""
-    text = str(text)
-    if len(text) <= max_chars:
-        return text
-    keep = max(0, max_chars - len(ellipsis))
-    return text[:keep] + ellipsis
-
-
 def fit_text(text, font, max_width, ellipsis=c.ELLIPSIS):
     """Shortens from the right until it fits `max_width`, keeping the start of
-    the string readable. Binary search rather than a character-at-a-time walk,
+    the string readable. Only the Orders screen and the file browser still cut
+    text short; everywhere else wraps it (AGENTS.md). Binary search rather than a character-at-a-time walk,
     since some asset filenames run 40+ characters."""
     text = str(text)
     if font.size(text)[0] <= max_width:

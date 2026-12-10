@@ -12,18 +12,16 @@ from map_logic.diplomacy import actions, peace
 # LAYOUT
 # ==========================================
 
-# Every popup sits in the same place, centered on the screen, so a new one
-# covers the last until it is answered.
+# Every popup is centered on the screen, so a new one covers the last until it
+# is answered. POPUP_HEIGHT is the least it takes: a long title or message
+# makes it taller.
 POPUP_WIDTH = 480
 POPUP_HEIGHT = 270
-POPUP_RECT = pygame.Rect((c.SCREEN_WIDTH - POPUP_WIDTH) // 2, (c.SCREEN_HEIGHT - POPUP_HEIGHT) // 2,
-                         POPUP_WIDTH, POPUP_HEIGHT)
-POPUP_MAX_LINES = 6
 
 # The two flags at the ends of the title bar, the sender's on the left.
 POPUP_FLAG_SIZE = c.FLAG_SIZE
 POPUP_FLAG_INSET = 10
-POPUP_BODY_TOP = 70
+POPUP_BODY_GAP = 20
 POPUP_LINE_GAP = 4
 POPUP_OK_SIZE = (120, 34)
 POPUP_OK_BOTTOM = 14
@@ -33,27 +31,32 @@ ENTER_KEYS = (pygame.K_RETURN, pygame.K_KP_ENTER)
 
 class DiplomaticPopup:
     def __init__(self, sender, about, text, nation_data):
-        self.rect = POPUP_RECT.copy()
+        font = fonts.get("normal")
+        render = lambda line: font.render(line, True, c.HUD_TEXT_COLOR)
+        title_inset = 2 * POPUP_FLAG_INSET + POPUP_FLAG_SIZE[0]
+        # The title bar is at least as tall as the flags; a long name wraps onto more lines.
+        title = f"Transmission from {queries.get_country_display_name(sender, nation_data)}"
+        self.title = [render(line) for line in text_utils.wrap_text(
+            title, font, POPUP_WIDTH - 2 * title_inset - 12)]
+        self.lines = [render(line) for line in text_utils.wrap_text(text, font, POPUP_WIDTH - 40)]
+        self.ok_label = render("OK")
+
+        title_height = max(POPUP_FLAG_SIZE[1], sum(line.get_height() for line in self.title) + 6)
+        body_height = sum(line.get_height() + POPUP_LINE_GAP for line in self.lines)
+        height = max(POPUP_HEIGHT, POPUP_FLAG_INSET + title_height + POPUP_BODY_GAP + body_height
+                     + POPUP_BODY_GAP + POPUP_OK_SIZE[1] + POPUP_OK_BOTTOM)
+        self.rect = pygame.Rect((c.SCREEN_WIDTH - POPUP_WIDTH) // 2, (c.SCREEN_HEIGHT - height) // 2,
+                                POPUP_WIDTH, height)
         rect = self.rect
-        flag_y = rect.y + POPUP_FLAG_INSET
+        self.title_rect = pygame.Rect(rect.x + title_inset, rect.y + POPUP_FLAG_INSET, rect.width - 2 * title_inset,
+                                      title_height)
+        flag_y = self.title_rect.centery - POPUP_FLAG_SIZE[1] // 2
         self.flags = [(flag_icons.flag_surface(nation, nation_data, POPUP_FLAG_SIZE), (x, flag_y)) for nation, x in (
             (sender, rect.x + POPUP_FLAG_INSET),
             (about, rect.right - POPUP_FLAG_INSET - POPUP_FLAG_SIZE[0]))]
-        title_inset = 2 * POPUP_FLAG_INSET + POPUP_FLAG_SIZE[0]
-        self.title_rect = pygame.Rect(rect.x + title_inset, flag_y, rect.width - 2 * title_inset,
-                                      POPUP_FLAG_SIZE[1])
+        self.body_top = self.title_rect.bottom + POPUP_BODY_GAP
         self.ok_rect = pygame.Rect(0, 0, *POPUP_OK_SIZE)
         self.ok_rect.midbottom = (rect.centerx, rect.bottom - POPUP_OK_BOTTOM)
-
-        font = fonts.get("normal")
-        render = lambda line: font.render(line, True, c.HUD_TEXT_COLOR)
-        # The title bar is as tall as the flags: a long name wraps onto a second line.
-        title = f"Transmission from {queries.get_country_display_name(sender, nation_data)}"
-        self.title = [render(line) for line in text_utils.wrap_text(
-            title, font, self.title_rect.width - 12, max_lines=2, ellipsis=c.ELLIPSIS)]
-        self.lines = [render(line) for line in text_utils.wrap_text(
-            text, font, rect.width - 40, max_lines=POPUP_MAX_LINES)]
-        self.ok_label = render("OK")
 
     def draw(self, surface):
         rect = self.rect
@@ -68,7 +71,7 @@ class DiplomaticPopup:
             surface.blit(flag, position)
             pygame.draw.rect(surface, c.HUD_PANEL_BORDER, (*position, *POPUP_FLAG_SIZE), 1)
 
-        y = rect.y + POPUP_BODY_TOP
+        y = self.body_top
         for line in self.lines:
             surface.blit(line, line.get_rect(midtop=(rect.centerx, y)))
             y += line.get_height() + POPUP_LINE_GAP

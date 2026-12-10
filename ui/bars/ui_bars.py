@@ -122,7 +122,7 @@ def _translucent_panel_surface(size, rgba, radius):
     return panel_surf
 
 
-# Space kept on each side of a panel title. A longer title ends in an ellipsis.
+# Space kept on each side of a panel title. A longer title wraps onto more lines.
 PANEL_TITLE_MARGIN = 16
 
 
@@ -141,8 +141,11 @@ def draw_panel_frame(surface, rect, title=None, bg=None, border=None, border_wid
                    border_width=border_width, gradient_strength=gradient_strength)
     if title:
         dy = c.MODAL_TITLE_Y_OFFSET if title_dy is None else title_dy
-        fitted = text_utils.fit_text(title, fonts.get(font_preset), rect.width - 2 * PANEL_TITLE_MARGIN)
-        return draw_centered_title(surface, fitted, rect.y + dy, font_preset, center_x=rect.centerx)
+        font = fonts.get(font_preset)
+        lines = text_utils.wrap_text(title, font, rect.width - 2 * PANEL_TITLE_MARGIN)
+        rects = [draw_centered_title(surface, line, rect.y + dy + index * font.get_height(), font_preset,
+                                     center_x=rect.centerx) for index, line in enumerate(lines)]
+        return rects[0].unionall(rects[1:]) if rects else None
     return None
 
 

@@ -16,7 +16,7 @@ from ui.navigation.screen import Screen
 from ui.rendering.font_manager import fonts
 from ui.sound_effects import play_ui_sound
 from ui.widgets.scrolling import ScrollPanes
-from ui.widgets.text_utils import fit_text, wrap_text
+from ui.widgets.text_utils import render_wrapped_lines, wrap_text
 from ui.widgets.ui_elements import Button, TextField, draw_pixel_button, draw_pixel_panel, make_back_button
 
 
@@ -34,11 +34,20 @@ class ContentRow(Button):
     def __init__(self, rect, entry, selected, callback):
         super().__init__(rect.x, rect.y, rect.size, "grey", entry.name, callback, sound_kind="select_sub_category")
         self.is_selected = selected
-        self.lines = [
-            fonts.get(preset).render(fit_text(text, fonts.get(preset), rect.width - 28), True, color)
-            for text, preset, color in ((entry.name, "normal", c.UI_TEXT_BRIGHT),
-                                        (entry.modified_label, "small", c.UI_TEXT_DIM))
-        ]
+        self.lines = [fonts.get(preset).render(line, True, color) for line, preset, color in self.text_lines(entry, rect.width)]
+
+    @staticmethod
+    def text_lines(entry, width):
+        """[(line, font preset, color)]: the name, then the date, each wrapped to the row."""
+        return [(line, preset, color)
+                for text, preset, color in ((entry.name, "normal", c.UI_TEXT_BRIGHT),
+                                            (entry.modified_label, "small", c.UI_TEXT_DIM))
+                for line in wrap_text(text, fonts.get(preset), width - 28)]
+
+    @classmethod
+    def height(cls, entry, width):
+        """The row's height for its wrapped lines, as draw lays them out."""
+        return 18 + sum(fonts.get(preset).get_height() + 3 for _line, preset, _color in cls.text_lines(entry, width))
 
     def draw(self, surface):
         if not self.visible:
@@ -67,6 +76,8 @@ class LoadGame(ScrollPanes, Screen):
     PANEL_Y = 212
     BOTTOM_MARGIN = 24
     ROW_HEIGHT = 66
+    #: Set by refresh_ui: at least ROW_HEIGHT, as tall as the longest wrapped save name needs.
+    row_height = ROW_HEIGHT
     ACTION_HEIGHT = 36
     ACTION_GAP = 8
     ACTION_COUNT = 4
@@ -138,12 +149,15 @@ class LoadGame(ScrollPanes, Screen):
         self.elements = [self.search_field]
         self.build_browser_controls()
         rect = self.regions["items"]
-        limit = min(0, rect.height - len(self.filtered_entries) * self.ROW_HEIGHT)
+        # Every row is as tall as the longest wrapped save name needs.
+        self.row_height = max([self.ROW_HEIGHT] + [ContentRow.height(entry, rect.width) + 6
+                                                   for entry in self.filtered_entries])
+        limit = min(0, rect.height - len(self.filtered_entries) * self.row_height)
         self.pane("items").value = max(limit, min(0, self.pane_scroll("items")))
-        for index, y in self.layout_list_rows(len(self.filtered_entries), self.ROW_HEIGHT, rect.y,
+        for index, y in self.layout_list_rows(len(self.filtered_entries), self.row_height, rect.y,
                                               cull_top=rect.top, cull_bottom=rect.bottom,
                                               scroll=self.pane("items")):
-            row_rect = pygame.Rect(rect.x, y, rect.width, self.ROW_HEIGHT - 6)
+            row_rect = pygame.Rect(rect.x, y, rect.width, self.row_height - 6)
             entry = self.filtered_entries[index]
             row = ContentRow(row_rect, entry, self.selected_entry == entry, lambda e=entry: self.toggle_entry(e))
             self.add_pane_row("items", row)
@@ -283,7 +297,16 @@ class LoadGame(ScrollPanes, Screen):
         return texts
 
     def _prepare_details(self):
+        # The heading wraps, and its extra lines push the details down.
+        heading = self.selected_entry.name if self.selected_entry else ""
+        heading_font = fonts.get("heading2")
+        self.detail_heading = render_wrapped_lines(
+            heading, heading_font, self.detail_panel.width - self.MARGIN * 2, c.UI_TEXT_BRIGHT)
+        extra = max(0, self.detail_heading.get_height() - heading_font.get_height())
         rect = self.regions["details"]
+        rect.y += extra
+        rect.height -= extra
+        self.pane("details").content_rect = rect
         texts = self.selected_detail_texts()
         self.detail_preview = self.selected_map_preview(rect)
         self.detail_text_offset = self.detail_preview.get_height() + self.GAP if self.detail_preview is not None else 0
@@ -294,9 +317,6 @@ class LoadGame(ScrollPanes, Screen):
         content_height = self.detail_text_offset + len(self.detail_lines) * self.detail_line_height
         self.pane("details").limit = min(0, rect.height - content_height)
         self.pane("details").value = max(self.pane("details").limit, min(0, self.pane_scroll("details")))
-        heading = self.selected_entry.name if self.selected_entry else ""
-        self.detail_heading = fonts.get("heading2").render(
-            fit_text(heading, fonts.get("heading2"), self.detail_panel.width - self.MARGIN * 2), True, c.UI_TEXT_BRIGHT)
 
     def selected_map_preview(self, rect):
         """Cache the selected terrain image. Missing or unreadable images do not block loading."""
@@ -430,7 +450,7 @@ class LoadGame(ScrollPanes, Screen):
                 index = self.filtered_entries.index(self.selected_entry)
                 index = max(0, min(len(self.filtered_entries) - 1, index + (1 if event.key == pygame.K_DOWN else -1)))
             rect = self.regions["items"]
-            self.pane("items").ensure_row_visible(index, self.ROW_HEIGHT, rect.height)
+            self.pane("items").ensure_row_visible(index, self.row_height, rect.height)
             self.select_entry(self.filtered_entries[index])
 
     def handle_events(self, events):

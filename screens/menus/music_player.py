@@ -7,7 +7,7 @@ from ui import sound_effects
 from ui.navigation.screen import LiveMapScreen, Screen, ScreenLayer
 from ui.background_styles import MUSIC_PANEL_STYLES
 from ui.widgets.scrolling import ScrollPanes
-from ui.widgets.text_utils import fit_text
+from ui.widgets.text_utils import render_wrapped_lines
 from ui.widgets.ui_elements import Button, Slider, make_back_button, make_choice_button, make_info_button
 from ui.rendering.font_manager import fonts
 import data.constants as c
@@ -298,10 +298,11 @@ class MusicPlayer(ScrollPanes, Screen):
         for track_path in playlist:
             album = os.path.basename(os.path.dirname(track_path.replace("\\", "/")))
             if album != previous_album:
-                header = pygame.Surface((header_width, TRACK_ALBUM_HEADER_HEIGHT), pygame.SRCALPHA)
-                label = header_font.render(
-                    fit_text(album, header_font, header_width - 4 * TRACK_ALBUM_LABEL_GAP),
-                    True, c.UI_TEXT_DIM)
+                # A long album name wraps, and its header grows to fit it.
+                label = render_wrapped_lines(album, header_font, header_width - 4 * TRACK_ALBUM_LABEL_GAP,
+                                             c.UI_TEXT_DIM, center_x=True)
+                header_height = max(TRACK_ALBUM_HEADER_HEIGHT, label.get_height() + 8)
+                header = pygame.Surface((header_width, header_height), pygame.SRCALPHA)
                 label_rect = label.get_rect(center=header.get_rect().center)
                 pygame.draw.line(header, c.UI_TEXT_DIM, (0, label_rect.centery),
                                  (label_rect.left - TRACK_ALBUM_LABEL_GAP, label_rect.centery))
@@ -311,8 +312,8 @@ class MusicPlayer(ScrollPanes, Screen):
                 header.blit(label, label_rect)
                 self._track_dividers.append((
                     header, header.get_rect(topleft=(MUSIC_LEFT_PANE_W + 20, track_y))))
-                track_y += TRACK_ALBUM_HEADER_HEIGHT
-                track_content_h += TRACK_ALBUM_HEADER_HEIGHT
+                track_y += header_height
+                track_content_h += header_height
                 previous_album = album
             track_name = os.path.basename(track_path)
             is_playing = (self.controller.now_playing == track_path)
@@ -740,8 +741,8 @@ class MusicPlayer(ScrollPanes, Screen):
         font = fonts.get("normal")
         track = self.controller.starting_song
         name = os.path.basename(track) if track else "None (Random)"
-        label = fit_text(f"Starting Song: {name}", font, MUSIC_RIGHT_CONTROL_W)
-        surface.blit(font.render(label, True, c.COLOR_GOLD_HIGHLIGHT),
+        surface.blit(render_wrapped_lines(f"Starting Song: {name}", font, MUSIC_RIGHT_CONTROL_W,
+                                          c.COLOR_GOLD_HIGHLIGHT),
                      (MUSIC_RIGHT_CONTROL_X, MUSIC_STARTING_SONG_Y))
 
     def draw_elements(self, surface):

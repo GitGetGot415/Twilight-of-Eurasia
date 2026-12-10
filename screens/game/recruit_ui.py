@@ -1,9 +1,6 @@
 from collections import defaultdict
 
 from data import queries
-from ui.widgets import text_utils
-
-ROW_NAME_MAX_CHARS = 13
 
 # Long-winded item names shortened so they fit a queue column.
 NAME_ABBREVIATIONS = {"Chadian ": "", "Synthetic ": "Syn. "}
@@ -13,7 +10,7 @@ def _short_name(name, is_unit):
     for old, new in NAME_ABBREVIATIONS.items():
         name = name.replace(old, new)
     name = queries.get_condensed_unit_name(name) if is_unit else queries.get_condensed_building_name(name)
-    return text_utils.truncate_chars(name, ROW_NAME_MAX_CHARS)
+    return name
 
 
 def project_text(project, context):

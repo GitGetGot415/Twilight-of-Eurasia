@@ -10,7 +10,7 @@ from screens.menus.menu import (MENU_BUTTON_PANEL_BORDER_COLOR, MENU_BUTTON_PANE
 from screens.setup import player_setup
 from ui.navigation.screen import Screen
 from ui.rendering.font_manager import fonts
-from ui.widgets import text_utils
+from ui.widgets import scrolling, text_utils
 from ui.widgets.ui_elements import Button, draw_pixel_panel, make_back_button, toggle_color
 
 # --- Layout. Each group moves with its own top value. ---
@@ -27,6 +27,7 @@ INFO_TOP = 460
 INFO_HEIGHT = 170
 INFO_PANEL_WIDTH = 420
 INFO_PADDING = 12
+SCROLLBAR_WIDTH = 8
 SELECT_BUTTON_BOTTOM_MARGIN = 20
 PANEL_COLOR = (45, 45, 50)
 PANEL_BORDER_COLOR = (15, 15, 15)
@@ -87,13 +88,12 @@ class CountrySelectScreen(Screen):
         return queries.get_country_display_name(country, self.nation_data)
 
     def _card_name(self, country, width):
-        """Render the country name, stepping down to tiny and capping at two lines if needed."""
+        """Render the country name, stepping down to tiny past two lines; the cards grow to fit it."""
         text = self.name(country)
         font = fonts.get("small")
         if len(text_utils.wrap_text(text, font, width)) > 2:
             font = fonts.get("tiny")
-        return text_utils.render_wrapped_lines(text, font, width, TEXT_COLOR,
-                                               center_x=True, max_lines=2, ellipsis=c.ELLIPSIS)
+        return text_utils.render_wrapped_lines(text, font, width, TEXT_COLOR, center_x=True)
 
     def _card_image(self, country, width, card_height, name_surf):
         """Portrait, flag, and name stacked with consistent spacing into a row-sized card."""
@@ -170,7 +170,14 @@ class CountrySelectScreen(Screen):
 
     def select(self, country):
         self.selected = country
+        self.scroll.value = 0
         self.refresh_ui()
+
+    def additional_events(self, event):
+        """The history text scrolls when it is longer than its box."""
+        if self.scroll.content_rect is not None and (
+                event.type != pygame.MOUSEWHEEL or self.scroll.content_rect.collidepoint(pygame.mouse.get_pos())):
+            self.handle_list_scroll(event)
 
     def start(self):
         """Open the map with the selected country ready to confirm."""
@@ -238,14 +245,19 @@ class CountrySelectScreen(Screen):
         surface.blit(name_block, (text_x, y))
         y += name_block.get_height() + 6
         if leader:
-            font = fonts.get("normal")
-            surface.blit(font.render(text_utils.fit_text(leader, font, text_width), True, MUTED_TEXT_COLOR),
+            surface.blit(text_utils.render_wrapped_lines(leader, fonts.get("normal"), text_width, MUTED_TEXT_COLOR),
                          (text_x, y))
 
+        # The whole history, scrolling when it is longer than its box.
         font = fonts.get("normal")
-        lines = text_utils.wrap_text(entry["description"], font, history.width - 2 * INFO_PADDING,
-                                     max_lines=(history.height - 2 * INFO_PADDING) // font.get_linesize(),
-                                     ellipsis=c.ELLIPSIS)
-        for index, line in enumerate(lines):
-            surface.blit(font.render(line, True, TEXT_COLOR),
-                         (history.x + INFO_PADDING, history.y + INFO_PADDING + index * font.get_linesize()))
+        view = history.inflate(-2 * INFO_PADDING, -2 * INFO_PADDING)
+        lines = text_utils.wrap_text(entry["description"], font, view.width - SCROLLBAR_WIDTH - 4)
+        self.scroll.content_rect = view
+        self.scroll.limit = min(0, view.height - len(lines) * font.get_linesize())
+        self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
+        with scrolling.clip_scroll_region(surface, view):
+            for index, line in enumerate(lines):
+                surface.blit(font.render(line, True, TEXT_COLOR),
+                             (view.x, view.y + self.scroll.value + index * font.get_linesize()))
+        if self.scroll.limit < 0:
+            self.draw_list_scrollbar(surface, view.right - SCROLLBAR_WIDTH, view.y, view.height, SCROLLBAR_WIDTH)

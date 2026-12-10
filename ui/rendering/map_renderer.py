@@ -10,7 +10,7 @@ from data import queries
 from data.game_state import SAVE_STAGES
 import data.constants as c
 from ui.widgets import flag_icons
-from ui.widgets.text_utils import fit_text, render_wrapped_lines
+from ui.widgets.text_utils import render_wrapped_lines
 from ui.rendering.font_manager import fonts
 from ui.information import tooltip
 from ui.bars import flag_renderer, resource_hud, top_bar_text, ui_bars
@@ -319,19 +319,40 @@ def _draw_selection_hud(map_screen, surface):
     nation_data = map_screen.world.nation_data
     nation = nation_data.get(country, {})
     panel = map_screen.selection_country_rect
+    name_font = fonts.get("heading2")
+    name_x = panel.x + SELECTION_PAD + SELECTION_FLAG_SIZE[0] + SELECTION_PAD
+    name_block = render_wrapped_lines(queries.get_country_display_name(country, nation_data), name_font,
+                                      panel.right - SELECTION_PAD - name_x, c.UI_TEXT_BRIGHT)
+    header_h = max(SELECTION_FLAG_SIZE[1], name_block.get_height())
+
+    text_x = panel.x + SELECTION_PAD + SELECTION_PORTRAIT_SIZE + SELECTION_PAD
+    text_width = panel.right - SELECTION_PAD - text_x
+    owned = [province for province in map_screen.world.map_data.values() if province.get("owner") == country]
+    provinces = len(owned)
+    states = len({province["state"] for province in owned if province.get("state")})
+    faction = queries.get_country_faction(country, nation_data)
+    label_font, value_font = fonts.get("small"), fonts.get("normal")
+    # Each value wraps onto as many lines as it needs, and the panel grows to fit them.
+    lines = [(label_font.render(label, True, c.UI_TEXT_MUTED),
+              render_wrapped_lines(value, value_font, text_width, c.UI_TEXT_LIGHT))
+             for label, value in (("Leader", nation.get("leader_name", "")),
+                                  ("Title", nation.get("leader_title", "").strip()),
+                                  ("Provinces", str(provinces)),
+                                  ("States", str(states)),
+                                  ("Faction", faction or "None"))
+             if value]
+    lines_h = sum(label.get_height() + value.get_height() + 2 for label, value in lines)
+    panel.height = 3 * SELECTION_PAD + header_h + max(SELECTION_PORTRAIT_SIZE, lines_h)
+
     ui_bars.draw_translucent_panel(surface, panel, SELECTION_PANEL_RGBA, border_color=c.UI_TEXT_LIGHT,
                                    border_width=1)
     x, y = panel.x + SELECTION_PAD, panel.y + SELECTION_PAD
-
     flag = flag_icons.flag_surface(country, nation_data, SELECTION_FLAG_SIZE)
-    surface.blit(flag, (x, y))
-    pygame.draw.rect(surface, c.UI_TEXT_LIGHT, (x, y, *SELECTION_FLAG_SIZE), 1)
-    name_font = fonts.get("heading2")
-    name_x = x + SELECTION_FLAG_SIZE[0] + SELECTION_PAD
-    name_block = render_wrapped_lines(queries.get_country_display_name(country, nation_data), name_font,
-                                      panel.right - SELECTION_PAD - name_x, c.UI_TEXT_BRIGHT)
-    surface.blit(name_block, name_block.get_rect(midleft=(name_x, y + SELECTION_FLAG_SIZE[1] // 2)))
-    y += SELECTION_FLAG_SIZE[1] + SELECTION_PAD
+    surface.blit(flag, (x, y + (header_h - SELECTION_FLAG_SIZE[1]) // 2))
+    pygame.draw.rect(surface, c.UI_TEXT_LIGHT, (x, y + (header_h - SELECTION_FLAG_SIZE[1]) // 2,
+                                                *SELECTION_FLAG_SIZE), 1)
+    surface.blit(name_block, name_block.get_rect(midleft=(name_x, y + header_h // 2)))
+    y += header_h + SELECTION_PAD
 
     portrait = queries.load_country_image(nation.get("portrait_data", "DEFAULT"), c.PORTRAIT_SIZE,
                                           is_portrait=True, country_name=country)
@@ -339,22 +360,8 @@ def _draw_selection_hud(map_screen, surface):
     surface.blit(pygame.transform.scale(portrait, portrait_rect.size), portrait_rect)
     pygame.draw.rect(surface, (200, 200, 200), portrait_rect, 1)
 
-    text_x = portrait_rect.right + SELECTION_PAD
-    text_width = panel.right - SELECTION_PAD - text_x
-    owned = [province for province in map_screen.world.map_data.values() if province.get("owner") == country]
-    provinces = len(owned)
-    states = len({province["state"] for province in owned if province.get("state")})
-    faction = queries.get_country_faction(country, nation_data)
-    lines = (("Leader", nation.get("leader_name", "")),
-             ("Title", nation.get("leader_title", "").strip()),
-             ("Provinces", str(provinces)),
-             ("States", str(states)),
-             ("Faction", faction or "None"))
-    label_font, value_font = fonts.get("small"), fonts.get("normal")
     for label, value in lines:
-        if not value:
-            continue
-        surface.blit(label_font.render(label, True, c.UI_TEXT_MUTED), (text_x, y))
-        y += label_font.get_height()
-        surface.blit(value_font.render(fit_text(value, value_font, text_width), True, c.UI_TEXT_LIGHT), (text_x, y))
-        y += value_font.get_height() + 2
+        surface.blit(label, (text_x, y))
+        y += label.get_height()
+        surface.blit(value, (text_x, y))
+        y += value.get_height() + 2

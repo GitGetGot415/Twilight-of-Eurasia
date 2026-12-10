@@ -9,7 +9,7 @@ from ui.panels import dock
 from screens.game.industry_panel import CountryIndustryPanel
 from ui.background_styles import PRODUCTION_PANEL_STYLES
 from ui.widgets import ui_elements
-from ui.widgets.text_utils import fit_text
+from ui.widgets.text_utils import render_wrapped_lines, wrap_text
 from ui.widgets.ui_elements import Button
 from ui import sound_effects
 from ui.rendering import symbol_loader
@@ -40,6 +40,9 @@ SECTION_SPACING = 60
 COMPACT_HEIGHT = 30
 EQUIPMENT_HEIGHT = 60
 EQUIPMENT_ART_BOX = (96, 44)
+# An equipment card's name sits between its art and its cost.
+EQUIPMENT_NAME_X = 113
+EQUIPMENT_NAME_PAD = 175
 EQUIPMENT_FILTERS = (
     ((equipment.RIFLES,), "Rifles", ("Assault Rifle.png", "assets/images")),
     ((equipment.TRUCKS,), "Trucks", ("Truck.png", "assets/classic")),
@@ -76,7 +79,8 @@ GRID_WIDTH = GRID_COLUMNS * GRID_CELL + (GRID_COLUMNS - 1) * GRID_GAP
 GRID_X = CARD_WIDTH - CARD_PAD - GRID_WIDTH
 GRID_ICON_SIZE = 22
 CARD_BODY_HEIGHT = 2 * CARD_PAD + GRID_ROWS * GRID_CELL + (GRID_ROWS - 1) * GRID_GAP
-CARD_HEIGHT = CARD_HEADER_HEIGHT + CARD_BODY_HEIGHT
+# A card's header is at least CARD_HEADER_HEIGHT tall and grows when the line's name wraps.
+NAME_WIDTH = EFFICIENCY_X - NAME_X - 8
 ART_WIDTH = GRID_X - CARD_PAD
 ART_BOX = (ART_WIDTH - 2 * CARD_PAD, CARD_BODY_HEIGHT - 24)
 NEXT_BAR_HEIGHT = 4
@@ -134,11 +138,20 @@ def _arrow(up):
     return _ARROWS[up]
 
 
+def _header_height(card_rect):
+    """A line card's header: what its fixed body leaves of the card."""
+    return card_rect.height - CARD_BODY_HEIGHT
+
+
+def _wrapped_height(lines, font, least, pad):
+    return max(least, len(lines) * font.get_height() + pad)
+
+
 def _cell_rect(card_rect, slot):
     """Screen rect of a factory slot (from 0) on a card at card_rect."""
     column, row = slot % GRID_COLUMNS, slot // GRID_COLUMNS
     return pygame.Rect(card_rect.x + GRID_X + column * (GRID_CELL + GRID_GAP),
-                       card_rect.y + CARD_HEADER_HEIGHT + CARD_PAD + row * (GRID_CELL + GRID_GAP),
+                       card_rect.y + _header_height(card_rect) + CARD_PAD + row * (GRID_CELL + GRID_GAP),
                        GRID_CELL, GRID_CELL)
 
 
@@ -337,7 +350,8 @@ class ProductionScreen(CountryIndustryPanel):
 
     def _add_bar(self, kind, stats):
         if kind == "LINE":
-            bar_rect = pygame.Rect(LIST_X, self._list_y, CARD_WIDTH, CARD_HEIGHT)
+            header = _wrapped_height(stats["name_lines"], fonts.get("small"), CARD_HEADER_HEIGHT, 8)
+            bar_rect = pygame.Rect(LIST_X, self._list_y, CARD_WIDTH, header + CARD_BODY_HEIGHT)
         else:
             bar_rect = pygame.Rect(LIST_X, self._list_y, DOCK_WIDTH - LIST_X - LIST_RIGHT_PAD, COMPACT_HEIGHT)
         self.active_bars.append((bar_rect, stats, kind))
@@ -346,7 +360,8 @@ class ProductionScreen(CountryIndustryPanel):
     def _add_catalog_bar(self, kind, stats):
         x = DOCK_WIDTH + LIST_X
         if kind == "EQUIPMENT":
-            bar_rect = pygame.Rect(x, self._catalog_y, CARD_WIDTH, EQUIPMENT_HEIGHT)
+            height = _wrapped_height(stats["name_lines"], fonts.get("small"), EQUIPMENT_HEIGHT, 12)
+            bar_rect = pygame.Rect(x, self._catalog_y, CARD_WIDTH, height)
         else:
             bar_rect = pygame.Rect(x, self._catalog_y, DOCK_WIDTH - LIST_X - LIST_RIGHT_PAD, COMPACT_HEIGHT)
         self.catalog_bars.append((bar_rect, stats, kind))
@@ -378,7 +393,10 @@ class ProductionScreen(CountryIndustryPanel):
                                              lambda i=index: self.remove_line(i), size=CARD_BUTTON_SIZE,
                                              font_preset="normal")
             remove.disabled = not editable
-            self._add_bar("LINE", {"line": line, "index": index})
+            product = self.products.get(line["product"])
+            name = self._product_name(product) if product else line["product"]
+            self._add_bar("LINE", {"line": line, "index": index,
+                                   "name_lines": wrap_text(name, fonts.get("small"), NAME_WIDTH)})
 
     def assigned_factories(self):
         return sum(line["factories"] for line in self.country_data().get("production", []))
@@ -398,7 +416,8 @@ class ProductionScreen(CountryIndustryPanel):
                        if options[name].slot not in self.hidden_equipment_slots),
                       key=lambda item: (item[1].cost, item[1].label, item[0]))
         for name, product in rows:
-            self._add_catalog_bar("EQUIPMENT", {"name": name, "product": product})
+            name_lines = wrap_text(self._product_name(product), fonts.get("small"), CARD_WIDTH - EQUIPMENT_NAME_PAD)
+            self._add_catalog_bar("EQUIPMENT", {"name": name, "product": product, "name_lines": name_lines})
         if not rows:
             self._add_catalog_bar("NOTE", {"text": "No matching equipment" if options else "No equipment researched"})
 
@@ -614,8 +633,7 @@ class ProductionScreen(CountryIndustryPanel):
         summary = "  ".join(f"{label} {queries.format_number(stocks[slot])}" for slot, label in (
             (equipment.RIFLES, "Rifles"), (equipment.TRUCKS, "Trucks"),
             (equipment.IFVS, "IFVs"), (equipment.ARMORED_CARS, "Cars"), (equipment.TANKS, "Tanks")))
-        small = fonts.get("tiny")
-        surface.blit(small.render(fit_text(summary, small, DOCK_WIDTH - 2 * self.PAD), True, c.UI_TEXT_LIGHT),
+        surface.blit(render_wrapped_lines(summary, fonts.get("tiny"), DOCK_WIDTH - 2 * self.PAD, c.UI_TEXT_LIGHT),
                      (self.PAD, HEADER_Y + HEADER_HEIGHT + 1))
 
         self._draw_section_bars(surface, "lines", self.active_bars,
@@ -640,8 +658,10 @@ class ProductionScreen(CountryIndustryPanel):
             surface.blit(image, image.get_rect(center=(rect.x + 57, rect.centery)))
         font = fonts.get("small")
         name_color = c.UI_TEXT_BRIGHT if can_add else c.UI_TEXT_MUTED
-        name = font.render(fit_text(self._product_name(product), font, rect.width - 175), True, name_color)
-        surface.blit(name, name.get_rect(midleft=(rect.x + 113, rect.centery)))
+        y = rect.centery - len(stats["name_lines"]) * font.get_height() // 2
+        for line in stats["name_lines"]:
+            surface.blit(font.render(line, True, name_color), (rect.x + EQUIPMENT_NAME_X, y))
+            y += font.get_height()
         cost = font.render(f"{product.cost:g}", True, c.COLOR_GOLD_HIGHLIGHT if can_add else c.UI_TEXT_MUTED)
         surface.blit(cost, cost.get_rect(midright=(rect.right - 14, rect.centery)))
 
@@ -653,14 +673,14 @@ class ProductionScreen(CountryIndustryPanel):
         cost = product.cost if product else 0
 
         # --- Header: priority, name, efficiency, factories ---
-        header = pygame.Rect(rect.x, rect.y, rect.width, CARD_HEADER_HEIGHT)
+        header = pygame.Rect(rect.x, rect.y, rect.width, _header_height(rect))
         surface.fill(CARD_HEADER_COLOR, header)
         number = font.render(str(card["index"] + 1), True, c.COLOR_GOLD_HIGHLIGHT)
         surface.blit(number, number.get_rect(midleft=(rect.x + CARD_PAD, header.centery)))
-        name = self._product_name(product) if product else model
-        name_width = EFFICIENCY_X - NAME_X - 8
-        name = font.render(fit_text(name, font, name_width), True, c.UI_TEXT_BRIGHT)
-        surface.blit(name, name.get_rect(midleft=(rect.x + NAME_X, header.centery)))
+        y = header.centery - len(card["name_lines"]) * font.get_height() // 2
+        for name_line in card["name_lines"]:
+            surface.blit(font.render(name_line, True, c.UI_TEXT_BRIGHT), (rect.x + NAME_X, y))
+            y += font.get_height()
 
         efficiency = pygame.Rect(rect.x + EFFICIENCY_X, header.centery - EFFICIENCY_HEIGHT // 2,
                                  EFFICIENCY_WIDTH, EFFICIENCY_HEIGHT)

@@ -11,7 +11,7 @@ from ui.rendering import symbol_loader
 from data import queries
 from data.queries import equipment
 from ui.background_styles import RESEARCH_PANEL_STYLES
-from ui.widgets.text_utils import fit_text, wrap_text
+from ui.widgets.text_utils import render_wrapped_lines, wrap_text
 from ui.dialogs.list_select_screen import ListSelectScreen
 from ui.navigation.modal_screen import ModalScreen
 from ui.navigation.screen_runner import run_screen
@@ -205,10 +205,12 @@ class ResearchDetailsScreen(ModalScreen):
         else:
             time_txt = "normal research halted"
         sharing_text = (f"; +{int(faction_bonus * 100)}% sharing" if faction_bonus else "")
-        cost_line = fit_text(
-            f"Cost: {queries.format_number(cost)} pts ({time_txt}{sharing_text})",
-            fonts.get("heading2"), MODAL_WIDTH - MODAL_TEXT_X - MODAL_TEXT_RIGHT_MARGIN)
-        self.cost_surface = fonts.get("heading2").render(cost_line, True, c.COLOR_GOLD_HIGHLIGHT)
+        # The cost line wraps; its extra lines push the warning and the body down.
+        heading = fonts.get("heading2")
+        self.cost_surface = render_wrapped_lines(f"Cost: {queries.format_number(cost)} pts ({time_txt}{sharing_text})",
+                                                 heading, MODAL_WIDTH - MODAL_TEXT_X - MODAL_TEXT_RIGHT_MARGIN,
+                                                 c.COLOR_GOLD_HIGHLIGHT)
+        self.cost_shift = self.cost_surface.get_height() - heading.get_height()
 
         # --- AHEAD OF TIME SIMULATION ---
         target_year = self.node.get("target_year", 1900)
@@ -235,9 +237,15 @@ class ResearchDetailsScreen(ModalScreen):
                 warning = f"Ahead of Time Penalty! Est. {actual_days} days ({time_manager.date_string_in_days(actual_days)})"
             else:
                 warning = f"Ahead of Time Penalty! Estimated Actual Time: ~{actual_days} days"
-        self.warning_surface = fonts.get("normal").render(warning, True, (255, 100, 100)) if warning else None
         self.warning_icon_size = max(16, fonts.get("normal").get_height())
         self.warning_icon = ui_elements.scale_icon(ICON_WARNING, self.warning_icon_size) if warning else None
+        # The warning wraps beside its icon; its extra lines push the body down.
+        self.warning_surface = render_wrapped_lines(
+            warning, fonts.get("normal"),
+            MODAL_WIDTH - MODAL_TEXT_X - MODAL_TEXT_RIGHT_MARGIN - (self.warning_icon_size + 5 if warning else 0),
+            (255, 100, 100)) if warning else None
+        self.body_shift = self.cost_shift + (self.warning_surface.get_height() - fonts.get("normal").get_height()
+                                             if warning else 0)
 
     def _cache_unlocks(self):
         """Wraps capability notes and prepares each listed entity's numbers."""
@@ -311,14 +319,15 @@ class ResearchDetailsScreen(ModalScreen):
         text_x = panel_rect.x + MODAL_TEXT_X
         surface.blit(self.cost_surface, (text_x, panel_rect.y + MODAL_COST_Y))
 
+        warning_y = panel_rect.y + MODAL_WARNING_Y + self.cost_shift
         if self.warning_surface:
             warn_x = text_x
             if self.warning_icon:
-                surface.blit(self.warning_icon, (warn_x, panel_rect.y + MODAL_WARNING_Y + 2))
+                surface.blit(self.warning_icon, (warn_x, warning_y + 2))
                 warn_x += self.warning_icon_size + 5
-            surface.blit(self.warning_surface, (warn_x, panel_rect.y + MODAL_WARNING_Y))
+            surface.blit(self.warning_surface, (warn_x, warning_y))
 
-        y_off = panel_rect.y + MODAL_BODY_START_Y # Shifted down to make room for the warning text
+        y_off = panel_rect.y + MODAL_BODY_START_Y + self.body_shift # Shifted down to make room for the warning text
 
         # Show what this tech unlocks - one per line so a long bonus string
         # doesn't get crammed alongside others and run off the edge of the modal.
@@ -953,11 +962,18 @@ class ResearchScreen(DockedPanelScreen):
             box = pygame.Rect(strip.x + i * (box_w + SLOT_GAP), strip.y, box_w, strip.height)
             ui_elements.draw_pixel_panel(surface, box, style["color"], (200, 200, 200),
                                          gradient_strength=style["gradient_strength"])
-            for row, line in enumerate(lines[i] if i < len(lines) else ()):
+            rendered = []
+            for line in lines[i] if i < len(lines) else ():
                 if isinstance(line, tuple):
                     text, color = line
-                    line = line_font.render(fit_text(text, line_font, box_w - 2 * SLOT_TEXT_PAD), True, color)
-                surface.blit(line, (box.x + SLOT_TEXT_PAD, text_top + row * line_h))
+                    rendered += [line_font.render(row, True, color)
+                                 for row in wrap_text(text, line_font, box_w - 2 * SLOT_TEXT_PAD)]
+                else:
+                    rendered.append(line)
+            # Two lines sit where they always have; more are centred in the box.
+            top = text_top if len(rendered) <= 2 else strip.top + (strip.height - len(rendered) * line_h) // 2
+            for row, line in enumerate(rendered):
+                surface.blit(line, (box.x + SLOT_TEXT_PAD, top + row * line_h))
 
     def draw_timeline_scrollbar(self, surface):
         """Draw the scrollbar for the full research timeline."""

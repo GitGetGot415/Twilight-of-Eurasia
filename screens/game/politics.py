@@ -24,7 +24,7 @@ from ui.navigation.screen import DockedPanelScreen
 from ui.rendering import country_names, symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons, scrolling
-from ui.widgets.text_utils import fit_text, wrap_text
+from ui.widgets.text_utils import render_wrapped_lines, wrap_text
 from ui.widgets.ui_elements import Button, HudButton, draw_hud_button, draw_pixel_panel, draw_progress_bar
 
 # A national spirit's icon comes from its first stat.
@@ -88,10 +88,18 @@ def draw_arrow(surface, color, left, centery, width, pointing_right):
 class FocusBox(Button):
     """The national focus, as HoI4 shows it: an icon slot ("?" while none is
     chosen), the focus's name and, once one is chosen, a bar of its progress
-    with the days left."""
+    with the days left. rect's height is the least it takes; a name of several
+    lines makes it taller."""
 
     def __init__(self, rect, name, chosen, progress, days_left, callback):
-        super().__init__(rect.x, rect.y, rect.size, "blue", name, callback, font_preset="normal")
+        self.slot_side = rect.height - 2 * FOCUS_INSET
+        font = fonts.get("normal")
+        text_width = rect.width - FOCUS_INSET - self.slot_side - 16
+        self.lines = wrap_text(name, font, text_width)
+        needed = (2 * FOCUS_INSET + len(self.lines) * font.get_height()
+                  + (FOCUS_BAR_HEIGHT + 4 if progress is not None else 0))
+        super().__init__(rect.x, rect.y, (rect.width, max(rect.height, needed)), "blue", name, callback,
+                         font_preset="normal")
         self.chosen, self.progress, self.days_left = chosen, progress, days_left
 
     def draw(self, surface):
@@ -100,7 +108,7 @@ class FocusBox(Button):
         rect = self.rect
         hovered = not self.disabled and rect.collidepoint(pygame.mouse.get_pos())
         draw_hud_button(surface, rect, hovered=hovered, pressed=hovered and self.is_pressed, disabled=self.disabled)
-        side = rect.height - 2 * FOCUS_INSET
+        side = self.slot_side
         slot = pygame.Rect(rect.x + FOCUS_INSET, rect.y + FOCUS_INSET, side, side)
         draw_pixel_panel(surface, slot, c.HUD_INSET_COLOR, c.HUD_PANEL_BORDER, border_width=1, recessed=True)
         icon = (symbol_loader.get_symbol(FOCUS_ICON, 1, fit_size=(side - 8, side - 8)) if self.chosen
@@ -111,16 +119,15 @@ class FocusBox(Button):
         font = fonts.get("normal")
         color = c.UI_TEXT_MUTED if self.disabled else c.HUD_TEXT_COLOR
         left = slot.right + 8
-        width = rect.right - 8 - left
+        lines = [font.render(line, True, color) for line in self.lines]
+        # Without a bar the name is centred; with one it sits above it.
+        y = (rect.centery - len(lines) * font.get_height() // 2 if self.progress is None
+             else rect.y + FOCUS_INSET)
+        for line in lines:
+            surface.blit(line, (left, y))
+            y += font.get_height()
         if self.progress is None:
-            lines = [font.render(line, True, color)
-                     for line in wrap_text(self.text, font, width, max_lines=2, ellipsis=c.ELLIPSIS)]
-            y = rect.centery - sum(line.get_height() for line in lines) // 2
-            for line in lines:
-                surface.blit(line, (left, y))
-                y += line.get_height()
             return
-        surface.blit(font.render(fit_text(self.text, font, width), True, color), (left, rect.y + FOCUS_INSET))
         days = (fonts.get("small").render(f"{self.days_left}d", True, c.UI_TEXT_LIGHT)
                 if self.days_left is not None else None)
         bar_right = rect.right - 8 - (days.get_width() + 6 if days else 0)
@@ -203,12 +210,7 @@ class PoliticsScreen(DockedPanelScreen):
             font = fonts.get(preset)
             lines += [font.render(line, True, color) for line in wrap_text(text, font, self.PORTRAIT_SIZE - 8)
                       if text]
-        height = max(BANNER_HEIGHT, sum(line.get_height() for line in lines) + 8)
-        self.banner_rect = pygame.Rect(pad, self.portrait_rect.bottom, self.PORTRAIT_SIZE, height)
-        y = self.banner_rect.centery - sum(line.get_height() for line in lines) // 2
-        for line in lines:
-            self.static.append((line, line.get_rect(midtop=(self.banner_rect.centerx, y))))
-            y += line.get_height()
+        banner_height = max(BANNER_HEIGHT, sum(line.get_height() for line in lines) + 8)
 
         # Beside them: the focus, the national spirits and the faction.
         x = self.portrait_rect.right + pad
@@ -221,16 +223,24 @@ class PoliticsScreen(DockedPanelScreen):
         self.spirit_tiles = self.spirit_row_tiles(nation, x + 8, self.spirit_rect.right - 8,
                                                   self.spirit_rect.y + SPIRIT_LABEL_HEIGHT)
         faction_y = self.spirit_rect.bottom + ITEM_GAP
-        self.faction_rect = pygame.Rect(x, faction_y, width, self.banner_rect.bottom - faction_y)
         faction = queries.get_country_faction(self.country_id, nation_data)
-        text_x = self.faction_rect.x + 8
         icon = symbol_loader.get_symbol("Faction", 1, fit_size=(BOX_ICON, BOX_ICON))
+        text_x = x + 8 + (BOX_ICON + 8 if icon is not None else 0)
+        text = render_wrapped_lines(faction or "No faction", fonts.get("normal"), x + width - 8 - text_x,
+                                    c.UI_TEXT_BRIGHT if faction else c.UI_TEXT_MUTED)
+
+        # The banner and the faction box both reach the bottom of the taller side.
+        bottom = max(self.portrait_rect.bottom + banner_height, faction_y + text.get_height() + 8,
+                     faction_y + BOX_ICON + 8)
+        self.banner_rect = pygame.Rect(pad, self.portrait_rect.bottom, self.PORTRAIT_SIZE,
+                                       bottom - self.portrait_rect.bottom)
+        y = self.banner_rect.centery - sum(line.get_height() for line in lines) // 2
+        for line in lines:
+            self.static.append((line, line.get_rect(midtop=(self.banner_rect.centerx, y))))
+            y += line.get_height()
+        self.faction_rect = pygame.Rect(x, faction_y, width, bottom - faction_y)
         if icon is not None:
-            self.static.append((icon, icon.get_rect(midleft=(text_x, self.faction_rect.centery))))
-            text_x += BOX_ICON + 8
-        font = fonts.get("normal")
-        text = font.render(fit_text(faction or "No faction", font, self.faction_rect.right - 8 - text_x), True,
-                           c.UI_TEXT_BRIGHT if faction else c.UI_TEXT_MUTED)
+            self.static.append((icon, icon.get_rect(midleft=(x + 8, self.faction_rect.centery))))
         self.static.append((text, text.get_rect(midleft=(text_x, self.faction_rect.centery))))
 
         # The faction's territories, the subjects and the faction's name; greyed when they do not apply.

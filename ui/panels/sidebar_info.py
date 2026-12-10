@@ -15,7 +15,7 @@ from ui.panels import dock
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
-from ui.widgets.text_utils import fit_text, render_wrapped_lines
+from ui.widgets.text_utils import render_wrapped_lines
 from map_logic.system32 import combat_rules
 from screens.game import recruit_ui
 
@@ -53,6 +53,7 @@ class _StatePanel:
     blits: list
     owner_rect: pygame.Rect | None
     battles: list
+    footer_h: int
     footers: dict = field(default_factory=dict)
 
 
@@ -110,11 +111,8 @@ def _row_icon(blits, name, x, y):
     return x + icon.get_width() + 6
 
 
-def _row_text(blits, text, x, y, color=c.UI_TEXT_LIGHT, width=None):
-    font = fonts.get("small")
-    if width is not None:
-        text = fit_text(text, font, width)
-    image = font.render(text, True, color)
+def _row_text(blits, text, x, y, color=c.UI_TEXT_LIGHT):
+    image = fonts.get("small").render(text, True, color)
     blits.blit(image, (x, y + (ROW_H - image.get_height()) // 2))
     return x + image.get_width()
 
@@ -134,27 +132,41 @@ def prepare_province_sidebar(map_screen, province):
 
     state = province.get("state")
     show_land_details = state and not queries.is_water_province(province)
-    height = (HEADER_H + (ROW_H if show_land_details else 0)
-              + ROW_H * (min(MAX_BATTLES, len(battles)) + queue_rows) + 6 + FOOTER_H + PAD)
+    x, right = PAD, dock.WIDTH - PAD
+    has_flag = _is_nation(owner, nation_data)
+    name_right = right - dock.CLOSE_SIZE[0] - 8 - (HEADER_FLAG_SIZE[0] + 8 if has_flag else 0)
+    title = state or queries.get_country_display_name(province.get("owner", "Unclaimed"), nation_data)
+    name_block = render_wrapped_lines(title, fonts.get("heading2"), name_right - x, c.UI_TEXT_BRIGHT)
+    header_h = max(HEADER_H, name_block.get_height() + 12)
+    # Each queue row is as tall as the taller of its two wrapped items.
+    column_w = (right - x) // 2
+    queue_blocks = []
+    for column, items in enumerate(queues):
+        shown = []
+        for index, item in enumerate(items[:queue_rows]):
+            if index == queue_rows - 1 and len(items) > queue_rows:
+                item = f"+{len(items) - queue_rows + 1}"
+            shown.append(render_wrapped_lines(item, fonts.get("small"), column_w - 4 - ICON_H - 6, QUEUE_TEXT_COLOR))
+        queue_blocks.append(shown)
+    queue_heights = [max([ROW_H] + [blocks[index].get_height() + 6 for blocks in queue_blocks
+                                    if index < len(blocks)]) for index in range(queue_rows)]
+    footer_h = max(_footer_height(map_screen, tile) for tile in provinces)
+
+    height = (header_h + (ROW_H if show_land_details else 0)
+              + ROW_H * min(MAX_BATTLES, len(battles)) + sum(queue_heights) + 6 + footer_h + PAD)
     rect = pygame.Rect(0, c.SCREEN_HEIGHT - height, dock.WIDTH, height)
     blits = _Blits()
-    x, right = rect.x + PAD, rect.right - PAD
 
     # --- Header: state name, then the owner flag left of the close button ---
     owner_rect = None
-    name_right = right - dock.CLOSE_SIZE[0] - 8
-    if _is_nation(owner, nation_data):
+    if has_flag:
         owner_rect = pygame.Rect(0, 0, *HEADER_FLAG_SIZE)
-        owner_rect.midright = (name_right, rect.y + HEADER_H // 2)
+        owner_rect.midright = (right - dock.CLOSE_SIZE[0] - 8, rect.y + header_h // 2)
         flag = flag_icons.flag_surface(owner, nation_data, HEADER_FLAG_SIZE).copy()
         pygame.draw.rect(flag, c.UI_TEXT_LIGHT, flag.get_rect(), 1)
         blits.blit(flag, owner_rect.topleft)
-        name_right = owner_rect.left - 8
-    font = fonts.get("heading2")
-    title = state or queries.get_country_display_name(province.get("owner", "Unclaimed"), nation_data)
-    name_block = render_wrapped_lines(title, font, name_right - x, c.UI_TEXT_BRIGHT)
-    blits.blit(name_block, name_block.get_rect(midleft=(x, rect.y + HEADER_H // 2)))
-    y = rect.y + HEADER_H
+    blits.blit(name_block, name_block.get_rect(midleft=(x, rect.y + header_h // 2)))
+    y = rect.y + header_h
 
     # --- Victory points and cores ---
     if show_land_details:
@@ -188,20 +200,16 @@ def prepare_province_sidebar(map_screen, province):
         y += ROW_H
 
     # --- Queues: projects on the left, training on the right ---
-    if queue_rows:
-        column_w = (right - x) // 2
-        for column, (items, icon) in enumerate(zip(queues, ("Hammer", "Training"))):
-            column_x = x + column * column_w
-            shown = items[:queue_rows]
-            for index, item in enumerate(shown):
-                if index == queue_rows - 1 and len(items) > queue_rows:
-                    item = f"+{len(items) - queue_rows + 1}"
-                row_y = y + index * ROW_H
-                text_x = _row_icon(blits, icon, column_x, row_y)
-                _row_text(blits, item, text_x, row_y, QUEUE_TEXT_COLOR, column_x + column_w - 4 - text_x)
-        y += queue_rows * ROW_H
+    for column, (blocks, icon) in enumerate(zip(queue_blocks, ("Hammer", "Training"))):
+        column_x = x + column * column_w
+        row_y = y
+        for index, block in enumerate(blocks):
+            text_x = _row_icon(blits, icon, column_x, row_y)
+            blits.blit(block, (text_x, row_y + 3))
+            row_y += queue_heights[index]
+    y += sum(queue_heights)
 
-    presentation = _StatePanel(province, provinces, rect, blits, owner_rect, battle_rows)
+    presentation = _StatePanel(province, provinces, rect, blits, owner_rect, battle_rows, footer_h)
     map_screen._province_sidebar = presentation
     return presentation
 
@@ -225,28 +233,41 @@ def footer_province(map_screen, presentation):
     return presentation.province
 
 
+def _footer_parts(map_screen, province):
+    """The footer's terrain name and owner name, wrapped to the room beside the picture and flag:
+    (terrain block, owner or None, name block, x of the text, x of the name)."""
+    nation_data = map_screen.world.nation_data
+    font = fonts.get("small")
+    width = dock.WIDTH - 2 * PAD
+    x = FOOTER_PICTURE_SIZE[0] + 8
+    terrain = render_wrapped_lines(province.get("terrain", "Unknown").replace("_", " ").title(), font, width - x,
+                                   c.UI_TEXT_BRIGHT)
+    owner = province.get("owner", "Unclaimed")
+    owner = owner if _is_nation(owner, nation_data) else None
+    name_x = x + (flag_icons.ROW_FLAG_SIZE[0] + 4 if owner else 0)
+    name = render_wrapped_lines(queries.get_country_display_name(province.get("owner", "Unclaimed"), nation_data),
+                                font, width - name_x, c.UI_TEXT_LIGHT)
+    return terrain, owner, name, x, name_x
+
+
+def _footer_height(map_screen, province):
+    terrain, _owner, name, _x, _name_x = _footer_parts(map_screen, province)
+    return max(FOOTER_H, terrain.get_height() + 4 + max(ROW_H, name.get_height() + 4))
+
+
 def _footer(map_screen, presentation, province):
     """Terrain picture, then the terrain name over the owner's flag and name."""
     key = province["id"]
     if key not in presentation.footers:
         nation_data = map_screen.world.nation_data
-        footer = pygame.Surface((presentation.rect.width - 2 * PAD, FOOTER_H), pygame.SRCALPHA)
-        terrain = province.get("terrain", "Unknown")
-        picture = _terrain_picture(terrain)
-        footer.blit(picture, (0, 0))
-        x = picture.get_width() + 8
-        width = footer.get_width() - x
-        font = fonts.get("small")
-        footer.blit(font.render(fit_text(terrain.replace("_", " ").title(), font, width), True, c.UI_TEXT_BRIGHT),
-                    (x, 2))
-        owner = province.get("owner", "Unclaimed")
-        y = FOOTER_H - ROW_H
-        name_x = x
-        if _is_nation(owner, nation_data):
-            name_x = flag_icons.draw_flag_centered(footer, owner, nation_data, x, y, ROW_H) - 2
-        name = fit_text(queries.get_country_display_name(owner, nation_data), font, footer.get_width() - name_x)
-        image = font.render(name, True, c.UI_TEXT_LIGHT)
-        footer.blit(image, (name_x, y + (ROW_H - image.get_height()) // 2))
+        footer = pygame.Surface((presentation.rect.width - 2 * PAD, presentation.footer_h), pygame.SRCALPHA)
+        footer.blit(_terrain_picture(province.get("terrain", "Unknown")), (0, 0))
+        terrain, owner, name, x, name_x = _footer_parts(map_screen, province)
+        footer.blit(terrain, (x, 2))
+        y = terrain.get_height() + 4
+        if owner:
+            flag_icons.draw_flag_centered(footer, owner, nation_data, x, y, ROW_H)
+        footer.blit(name, (name_x, y + (ROW_H - fonts.get("small").get_height()) // 2))
         presentation.footers[key] = footer
     return presentation.footers[key]
 
@@ -256,7 +277,7 @@ def draw_sidebar_info(map_screen, surface, presentation):
     rect = presentation.rect
     dock.draw_frame(surface, rect)
     surface.blits(presentation.blits, doreturn=False)
-    footer_top = rect.bottom - PAD - FOOTER_H
+    footer_top = rect.bottom - PAD - presentation.footer_h
     pygame.draw.line(surface, c.UI_TEXT_MUTED, (rect.x + PAD, footer_top - 4), (rect.right - PAD, footer_top - 4))
     surface.blit(_footer(map_screen, presentation, footer_province(map_screen, presentation)),
                  (rect.x + PAD, footer_top))

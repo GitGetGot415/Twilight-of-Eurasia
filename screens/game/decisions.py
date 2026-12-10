@@ -15,7 +15,7 @@ from ui.navigation.screen import DockedPanelScreen
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.widgets import ui_elements
-from ui.widgets.text_utils import fit_text, wrap_text
+from ui.widgets.text_utils import wrap_text
 from ui.widgets.ui_elements import Button
 
 PANEL_WIDTH = 440
@@ -34,6 +34,8 @@ ROW_GAP = 6
 # Each group of categories (decisions.category_group) folds under its own header; what it holds is indented.
 GROUP_NAMES = {0: "Soviet", 2: "General"}  # Group 1 takes the country's name.
 GROUP_INDENT = 12
+# The political power and clock icons beside a decision's cost or timer.
+SIDE_ICON = 14
 # Shared bars (group 0, such as Union Cohesion) stand out: red headers, and opening the category
 # shows the meter panel above its decisions.
 GROUP_COLORS = {0: "dark_red"}
@@ -71,6 +73,11 @@ ACTIVE_ROW_COLOR = (30, 52, 72)
 COOLDOWN_ROW_COLOR = (38, 38, 42)
 AVAILABLE_ROW_COLOR = (32, 46, 36)
 LOCKED_ROW_COLOR = (36, 36, 40)
+
+
+def _wrapped_height(lines, font, least):
+    """A row's height for its wrapped lines: at least `least`."""
+    return max(least, len(lines) * font.get_height() + 10)
 
 
 class DecisionsScreen(DockedPanelScreen):
@@ -122,27 +129,50 @@ class DecisionsScreen(DockedPanelScreen):
             if not groups or groups[-1][0] != group:
                 groups.append((group, []))
             groups[-1][1].append(section)
+        # Every header and decision name wraps, and its row grows to fit it.
+        font = fonts.get("small")
+        progress = decisions.progress_for(world, self.country_id)
+        width = LIST_RECT.width - GROUP_INDENT
         entries = []
         y_offset = 0
         for group, group_sections in groups:
             group_open = group not in self.collapsed_groups
-            entries.append(("group", y_offset, CATEGORY_HEIGHT, group, len(group_sections), group_open))
-            y_offset += CATEGORY_HEIGHT + ROW_GAP
+            name = GROUP_NAMES.get(group) or world.nation_data[self.country_id].get("name") or self.country_id
+            label = wrap_text(f"{OPEN_MARKER if group_open else CLOSED_MARKER}  {name} ({len(group_sections)})",
+                              font, LIST_RECT.width - 16)
+            height = _wrapped_height(label, font, CATEGORY_HEIGHT)
+            entries.append(("group", y_offset, height, group, "\n".join(label)))
+            y_offset += height + ROW_GAP
             if not group_open:
                 continue
             for cat_id, cat, rows in group_sections:
                 expanded = cat_id not in self.collapsed
                 panel = group == 0 and cat.get("meter")
-                entries.append(("category", y_offset, CATEGORY_HEIGHT, cat_id, cat, len(rows), expanded, group))
-                y_offset += CATEGORY_HEIGHT + ROW_GAP
+                marker = OPEN_MARKER if expanded else CLOSED_MARKER
+                # The marker shows wherever opening the header shows something.
+                text = f"{marker}  {cat['name']}" if rows or panel else f"   {cat['name']}"
+                if rows:
+                    text += f" ({len(rows)})"
+                # An open meter panel shows the header's small bar at full size.
+                small_bar = cat.get("meter") and not (panel and expanded)
+                label_width = width - 16
+                if small_bar:
+                    label_width -= self._meter_text(font, cat["meter"]).get_width() + METER_BAR_SIZE[0] + 2 * METER_GAP
+                label = wrap_text(text, font, label_width)
+                height = _wrapped_height(label, font, CATEGORY_HEIGHT)
+                entries.append(("category", y_offset, height, cat_id, cat, "\n".join(label), small_bar, group))
+                y_offset += height + ROW_GAP
                 if expanded and panel:
                     height = self._meter_panel_height(cat["meter"])
                     entries.append(("panel", y_offset, height, cat))
                     y_offset += height + ROW_GAP
                 if expanded:
                     for dec_id, dec, status, reason in rows:
-                        entries.append(("decision", y_offset, DECISION_HEIGHT, dec_id, dec, status, reason))
-                        y_offset += DECISION_HEIGHT + ROW_GAP
+                        lines = wrap_text(dec["name"], font, self._decision_name_width(width, dec_id, dec, status,
+                                                                                      progress, font))
+                        height = _wrapped_height(lines, font, DECISION_HEIGHT)
+                        entries.append(("decision", y_offset, height, dec_id, dec, status, reason, lines))
+                        y_offset += height + ROW_GAP
 
         total_height = max(0, y_offset - ROW_GAP)
         self.scroll.limit = min(0, LIST_RECT.height - total_height)
@@ -161,10 +191,7 @@ class DecisionsScreen(DockedPanelScreen):
             if y + height < LIST_RECT.top or y > LIST_RECT.bottom:
                 continue
             if kind == "group":
-                _, _, _, group, count, group_open = entry
-                name = GROUP_NAMES.get(group) or world.nation_data[self.country_id].get("name") or self.country_id
-                label = fit_text(f"{OPEN_MARKER if group_open else CLOSED_MARKER}  {name} ({count})",
-                                 fonts.get("small"), LIST_RECT.width - 16)
+                _, _, _, group, label = entry
                 btn = Button(LIST_RECT.x, y, (LIST_RECT.width, height), GROUP_COLORS.get(group, "light_blue"), label,
                              lambda g=group: self.toggle_group(g), font_preset="small")
                 btn.text_align = "left"
@@ -175,19 +202,7 @@ class DecisionsScreen(DockedPanelScreen):
                 self.drawn_panels.append((pygame.Rect(x, y, width, height), entry[3]))
                 continue
             if kind == "category":
-                _, _, _, cat_id, cat, count, expanded, group = entry
-                panel = group == 0 and cat.get("meter")
-                marker = OPEN_MARKER if expanded else CLOSED_MARKER
-                # The marker shows wherever opening the header shows something.
-                text = f"{marker}  {cat['name']}" if count or panel else f"   {cat['name']}"
-                if count:
-                    text += f" ({count})"
-                # An open meter panel shows the header's small bar at full size.
-                small_bar = cat.get("meter") and not (panel and expanded)
-                label_width = width - 16
-                if small_bar:
-                    label_width -= self._meter_text(fonts.get("small"), cat["meter"]).get_width() + METER_BAR_SIZE[0] + 2 * METER_GAP
-                label = fit_text(text, fonts.get("small"), label_width)
+                _, _, _, cat_id, cat, label, small_bar, group = entry
                 self.drawn_headers.append((pygame.Rect(x, y, width, height), cat, small_bar))
                 btn = Button(x, y, (width, height), CATEGORY_COLORS.get(group, "grey"), label,
                              lambda cid=cat_id: self.toggle_category(cid), font_preset="small")
@@ -195,9 +210,9 @@ class DecisionsScreen(DockedPanelScreen):
                 self.add_list_row(btn)
                 continue
 
-            _, _, _, dec_id, dec, status, reason = entry
+            _, _, _, dec_id, dec, status, reason, lines = entry
             row_rect = pygame.Rect(x, y, width, height)
-            self.drawn_rows.append((row_rect, dec_id, dec, status, reason))
+            self.drawn_rows.append((row_rect, dec_id, dec, status, reason, lines))
             if status in ("available", "locked"):
                 btn = Button(
                     row_rect.right - 6 - ACTION_SIZE[0],
@@ -277,8 +292,8 @@ class DecisionsScreen(DockedPanelScreen):
         pygame.draw.rect(surface, c.HUD_PANEL_BG, LIST_RECT)
 
         font = fonts.get("small")
-        pp_icon = symbol_loader.get_symbol("Political Power", 1, fit_size=(14, 14))
-        clock_icon = symbol_loader.get_symbol("Clock", 1, fit_size=(14, 14))
+        pp_icon = symbol_loader.get_symbol("Political Power", 1, fit_size=(SIDE_ICON, SIDE_ICON))
+        clock_icon = symbol_loader.get_symbol("Clock", 1, fit_size=(SIDE_ICON, SIDE_ICON))
         progress = decisions.progress_for(self.map_screen.world, self.country_id)
 
         with scrolling.clip_scroll_region(surface, LIST_RECT):
@@ -286,7 +301,7 @@ class DecisionsScreen(DockedPanelScreen):
                 empty = font.render("No decisions available", True, c.UI_TEXT_MUTED)
                 surface.blit(empty, (LIST_RECT.x + 8, LIST_RECT.y + 8))
 
-            for row_rect, dec_id, dec, status, _reason in self.drawn_rows:
+            for row_rect, dec_id, dec, status, _reason, lines in self.drawn_rows:
                 fill = {
                     "available": AVAILABLE_ROW_COLOR,
                     "active": ACTIVE_ROW_COLOR,
@@ -325,10 +340,11 @@ class DecisionsScreen(DockedPanelScreen):
                     surface.blit(done_surf, done_rect)
                     right_edge = done_rect.left - 6
 
-                name_width = max(40, right_edge - (row_rect.x + 8))
                 name_color = c.UI_TEXT_BRIGHT if status in ("available", "active") else c.UI_TEXT_MUTED
-                name_surf = font.render(fit_text(dec["name"], font, name_width), True, name_color)
-                surface.blit(name_surf, name_surf.get_rect(midleft=(row_rect.x + 8, row_rect.centery)))
+                name_y = row_rect.centery - len(lines) * font.get_height() // 2
+                for line in lines:
+                    surface.blit(font.render(line, True, name_color), (row_rect.x + 8, name_y))
+                    name_y += font.get_height()
 
             for panel_rect, cat in self.drawn_panels:
                 self._draw_meter_panel(surface, font, panel_rect, cat)
@@ -368,14 +384,39 @@ class DecisionsScreen(DockedPanelScreen):
             pygame.draw.rect(surface, METER_FILL_COLOR, filled)
         pygame.draw.rect(surface, c.HUD_PANEL_BORDER, bar, 1)
 
+    @staticmethod
+    def _decision_name_width(width, dec_id, dec, status, progress, font):
+        """The room for a decision's name in a row of width, left of its button and cost, timer or "Done"."""
+        right = width - 8
+        if status in ("available", "locked"):
+            right = width - 6 - ACTION_SIZE[0] - COST_GAP - font.size(str(dec.get("cost", 0)))[0] - 4 - SIDE_ICON - 6
+        elif status in ("active", "cooldown"):
+            days = progress.get("active" if status == "active" else "cooldowns", {}).get(dec_id, 0)
+            right -= font.size(f"{days}d")[0] + 4 + SIDE_ICON + 6
+        elif status == "completed":
+            right -= font.size("Done")[0] + 6
+        return max(40, right - 8)
+
+    def _meter_change_lines(self, meter, width, font):
+        """[(amount, label lines)]: the meter's starting daily change, then its newest changes,
+        each label wrapped to width; None without a breakdown."""
+        breakdown = decisions.meter_breakdown(self.map_screen.world, meter)
+        if breakdown is None:
+            return None
+        start, changes = breakdown
+        entries = [(start, "start")] + [(entry["change"], entry.get("source") or self._date_label(entry["date"]))
+                                        for entry in changes[-METER_PANEL_CHANGES:]]
+        return [(amount, wrap_text(label, font, width - 48)) for amount, label in entries]
+
     def _meter_panel_height(self, meter):
         height = (2 * METER_PANEL_PAD + METER_PANEL_TITLE + METER_PANEL_GAP + METER_PANEL_GRAPH
                   + METER_PANEL_X_AXIS)
         if meter.get("daily"):
             height += METER_PANEL_GAP + 2 * METER_PANEL_LINE
-        breakdown = decisions.meter_breakdown(self.map_screen.world, meter)
-        if breakdown is not None:
-            height += 2 * METER_PANEL_GAP + METER_PANEL_LINE * (1 + min(METER_PANEL_CHANGES, len(breakdown[1])))
+        width = LIST_RECT.width - GROUP_INDENT - 2 * METER_PANEL_PAD
+        changes = self._meter_change_lines(meter, width, fonts.get("small"))
+        if changes is not None:
+            height += 2 * METER_PANEL_GAP + METER_PANEL_LINE * sum(max(1, len(lines)) for _amount, lines in changes)
         return height
 
     def _date_label(self, date):
@@ -479,22 +520,21 @@ class DecisionsScreen(DockedPanelScreen):
                 c.UI_TEXT_BRIGHT)
             y += METER_PANEL_LINE
 
-        breakdown = decisions.meter_breakdown(world, meter)
-        if breakdown is None:
+        changes = self._meter_change_lines(meter, width, font)
+        if changes is None:
             return
-        start, changes = breakdown
         y += METER_PANEL_GAP
         pygame.draw.line(surface, METER_PANEL_BORDER, (x, y), (x + width, y))
         y += METER_PANEL_GAP
-        lines = [(start, "start")]
-        for entry in changes[-METER_PANEL_CHANGES:]:
-            lines.append((entry["change"], entry.get("source") or self._date_label(entry["date"])))
-        for amount, label in lines:
+        for amount, lines in changes:
             amount_surf = font.render(f"{amount:+g}", True, resource_hud.pp_gain_color(amount))
             surface.blit(amount_surf, amount_surf.get_rect(midleft=(x, y + METER_PANEL_LINE // 2)))
-            label_surf = font.render(fit_text(label, font, width - 48), True, c.UI_TEXT_MUTED)
-            surface.blit(label_surf, label_surf.get_rect(midleft=(x + 48, y + METER_PANEL_LINE // 2)))
-            y += METER_PANEL_LINE
+            for line in lines:
+                label_surf = font.render(line, True, c.UI_TEXT_MUTED)
+                surface.blit(label_surf, label_surf.get_rect(midleft=(x + 48, y + METER_PANEL_LINE // 2)))
+                y += METER_PANEL_LINE
+            if not lines:
+                y += METER_PANEL_LINE
 
     def _decision_tooltip_lines(self, dec, status, reason):
         world = self.map_screen.world

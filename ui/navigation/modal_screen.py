@@ -21,7 +21,6 @@ import pygame
 import data.constants as c
 from ui.navigation.screen import Screen, host_map_screen
 from ui.rendering.font_manager import fonts
-from ui.widgets import text_utils
 from ui.bars import ui_bars
 from ui.widgets.scrolling import ScrollPanes
 from ui.widgets.ui_elements import Button, checkbox_label, toggle_color
@@ -77,8 +76,9 @@ class ModalScreen(ScrollPanes, Screen):
                                   font_preset="button_small", sound_kind=sound_kind), width)
 
     def toggle(self, x, y, width, checked, text, callback):
-        label = text_utils.truncate_chars(checkbox_label(text, checked), max(4, (width - 14) // 9))
-        btn = self.button(x, y, width, toggle_color(checked), label, callback)
+        # A long label shrinks, then wraps, instead of being cut off.
+        btn = self.button(x, y, width, toggle_color(checked), checkbox_label(text, checked), callback)
+        btn.fit_text = True
         btn.is_selected = checked
         return btn
 

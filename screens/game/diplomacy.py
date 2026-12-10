@@ -22,7 +22,7 @@ from ui.bars import resource_hud
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons, scrolling
-from ui.widgets.text_utils import fit_text, render_wrapped_lines
+from ui.widgets.text_utils import render_wrapped_lines, wrap_text
 from ui.widgets.ui_elements import Button, HudButton, draw_pixel_panel
 
 RELATION_FACTORS = {
@@ -73,10 +73,15 @@ def _relation_factor_text(world, kind, detail):
 
 class ActionButton(Button):
     """A row of the actions column: the action's name, then a cross while it
-    is not allowed, else its political power cost (red when unaffordable)."""
+    is not allowed, else its political power cost (red when unaffordable). A
+    name too long for one line wraps, and the row grows to fit it."""
 
     def __init__(self, rect, label, cost, blocked, callback):
-        super().__init__(rect.x, rect.y, rect.size, "blue", "", callback, font_preset="small")
+        font = fonts.get("small")
+        side = CROSS_SIZE + 6 if blocked else font.size(str(cost))[0] + 4 + PP_ICON_SIZE + 6
+        self.lines = wrap_text(label, font, rect.width - 16 - side)
+        height = max(rect.height, len(self.lines) * font.get_height() + 8)
+        super().__init__(rect.x, rect.y, (rect.width, height), "blue", "", callback, font_preset="small")
         self.label, self.cost, self.blocked = label, cost, blocked
 
     def draw(self, surface):
@@ -102,10 +107,11 @@ class ActionButton(Button):
                 icon_rect = icon.get_rect(midright=(right, centery))
                 surface.blit(icon, icon_rect)
                 right = icon_rect.left - 6
-        left = self.rect.x + 8
-        label = font.render(fit_text(self.label, font, right - left), True,
-                            c.UI_TEXT_MUTED if self.disabled else c.UI_TEXT_BRIGHT)
-        surface.blit(label, label.get_rect(midleft=(left, centery)))
+        color = c.UI_TEXT_MUTED if self.disabled else c.UI_TEXT_BRIGHT
+        y = centery - len(self.lines) * font.get_height() // 2
+        for line in self.lines:
+            surface.blit(font.render(line, True, color), (self.rect.x + 8, y))
+            y += font.get_height()
 
 
 class DiplomacyScreen(politics.PoliticsScreen):
@@ -149,9 +155,9 @@ class DiplomacyScreen(politics.PoliticsScreen):
         pad = self.PAD
         width = self.panel_rect.width - 2 * pad
         bottom = self.panel_rect.bottom - pad
-        self._header(nation)
+        header_height = self._header(nation)
 
-        tab_y = self.CONTENT_TOP + HEADER_HEIGHT + pad
+        tab_y = self.CONTENT_TOP + header_height + pad
         tab_width = (width - ACTION_GAP) // 2
         for index, (tab, label) in enumerate((("diplomacy", "Diplomacy"), ("details", "Details"))):
             button = HudButton(pad + index * (tab_width + ACTION_GAP), tab_y, (tab_width, TAB_HEIGHT), label,
@@ -189,31 +195,35 @@ class DiplomacyScreen(politics.PoliticsScreen):
     # ------------------------------------------------------------------ #
 
     def _text(self, text, preset, color, position, width):
-        font = fonts.get(preset)
-        self.static.append((font.render(fit_text(text, font, width), True, color), position))
-        return position[1] + font.get_height()
+        """text wrapped to width at position; returns the y under it."""
+        block = render_wrapped_lines(text, fonts.get(preset), width, color)
+        self.static.append((block, position))
+        return position[1] + block.get_height()
 
     def _header(self, nation):
-        """Flag, name, faction and leader, then the opinion box and the victory point box."""
+        """Flag, name, faction and leader, then the opinion box and the victory point box.
+        Returns its height: more than HEADER_HEIGHT when the text wraps onto more lines."""
         world = self.map_screen.world
         nation_data = world.nation_data
         pad, top = self.PAD, self.CONTENT_TOP
-        self.header_flag = pygame.Rect(pad, top + (HEADER_HEIGHT - HEADER_FLAG[1]) // 2, *HEADER_FLAG)
         vp_rect = pygame.Rect(self.panel_rect.right - pad - VP_WIDTH, top, VP_WIDTH, HEADER_HEIGHT)
         opinion_rect = pygame.Rect(vp_rect.left - politics.ITEM_GAP - OPINION_WIDTH, top, OPINION_WIDTH, HEADER_HEIGHT)
-        x = self.header_flag.right + pad
+        x = pad + HEADER_FLAG[0] + pad
         width = opinion_rect.left - pad - x
         y = self._text(queries.get_country_display_name(self.country_id, nation_data), "normal",
                        c.UI_TEXT_BRIGHT, (x, top), width)
         faction = queries.get_country_faction(self.country_id, nation_data)
         y = self._text(faction or "No faction", "small", c.UI_TEXT_LIGHT, (x, y + 1), width)
-        self._text(nation.get("leader_name", ""), "small", c.UI_TEXT_MUTED, (x, y + 1), width)
+        y = self._text(nation.get("leader_name", ""), "small", c.UI_TEXT_MUTED, (x, y + 1), width)
+        height = max(HEADER_HEIGHT, y - top)
+        self.header_flag = pygame.Rect(pad, top + (height - HEADER_FLAG[1]) // 2, *HEADER_FLAG)
 
         self._opinion_box(opinion_rect)
         lost = peace.surrender_progress(world, self.country_id)
         self.boxes.append(lambda surface: self._draw_vp(surface, vp_rect, lost))
         self.fixed_hovers.append((vp_rect, [(("Victory points lost", c.UI_TEXT_BRIGHT),),
                                             ((f"{lost:.0%} / {peace.CAPITULATE_AT:.0%}", c.UI_TEXT_LIGHT),)]))
+        return height
 
     def _opinion_box(self, rect):
         """Their opinion of the player above the player's of them, as HoI4's flags and arrows."""
@@ -272,12 +282,16 @@ class DiplomacyScreen(politics.PoliticsScreen):
         self.portrait = pygame.transform.scale(portrait, self.portrait_rect.size)
         x = self.portrait_rect.right + pad
         text_width = self.panel_rect.right - pad - x
-        self.leader_rect = pygame.Rect(x, y, text_width, PORTRAIT_SIZE - self.FOCUS_HEIGHT - pad)
+        focus = self.focus_button(x, y, text_width)
         title = render_wrapped_lines(nation.get("leader_title", "").strip(), fonts.get("small"), text_width - 16,
-                                     c.UI_TEXT_LIGHT, max_lines=2, ellipsis="...")
+                                     c.UI_TEXT_LIGHT)
+        # The title fills the room above the focus, and a taller title or focus pushes what follows down.
+        self.leader_rect = pygame.Rect(x, y, text_width, max(PORTRAIT_SIZE - focus.rect.height - pad,
+                                                             title.get_height() + 8))
+        focus.rect.y = self.leader_rect.bottom + pad
         self.static.append((title, title.get_rect(midleft=(x + 8, self.leader_rect.centery))))
-        self.elements.append(self.focus_button(x, self.portrait_rect.bottom - self.FOCUS_HEIGHT, text_width))
-        return self.portrait_rect.bottom + pad
+        self.elements.append(focus)
+        return max(self.portrait_rect.bottom, focus.rect.bottom) + pad
 
     def _spirit_row(self, nation, y, width):
         """National Spirit on the left, then one tile per national modifier."""
@@ -313,7 +327,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
             self.elements.append(button)
             if reason:
                 self.fixed_hovers.append((button.rect, [((reason[0].upper() + reason[1:], c.UI_TEXT_LIGHT),)]))
-            y += ACTION_HEIGHT + ACTION_GAP
+            y += button.rect.height + ACTION_GAP
 
     def take(self, action):
         session = self.map_screen.session

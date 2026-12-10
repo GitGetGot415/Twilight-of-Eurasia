@@ -313,7 +313,7 @@ class FocusTreeScreen(LiveMapScreen):
                 icon = ui_elements.scale_icon(icon_name, max(12, body_font.get_height() - 2)) if icon_name else None
                 if icon is not None:
                     lines = render_inline_text([("• ", None), (description, icon)], body_font,
-                                               max(1, wrap_width - DETAIL_INDENT), c.COLOR_SUCCESS_GREEN, wrap=True)
+                                               max(1, wrap_width - DETAIL_INDENT), c.COLOR_SUCCESS_GREEN)
                     for line_surf in lines:
                         self.detail_items.append((DETAIL_INDENT, cursor_y, line_surf))
                         cursor_y += max(body_font.get_linesize(), line_surf.get_height()) + DETAIL_LINE_GAP
