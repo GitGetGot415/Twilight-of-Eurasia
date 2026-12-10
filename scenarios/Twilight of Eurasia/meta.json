@@ -4223,7 +4223,7 @@
           "su_pay_the_garrisons": {
             "name": "Pay the Garrisons",
             "category": "union_cohesion",
-            "description": "Clear the army's back pay before the units choose new masters.",
+            "description": "Paying our soldiers a bonus will keep them satisfied, at least for a little while.",
             "cost": 50,
             "days": 0,
             "cooldown_days": 120,
@@ -4237,33 +4237,9 @@
                 "kind": "modify_variable",
                 "variable": "Union Cohesion",
                 "operation": "Add",
-                "value": "8"
-              }
-            ]
-          },
-          "su_emergency_plenum": {
-            "name": "Emergency Plenum",
-            "category": "union_cohesion",
-            "description": "Summon the Central Committee to rally the republic parties.",
-            "cost": 100,
-            "days": 90,
-            "cooldown_days": 90,
-            "fire_once": false,
-            "priority": 10,
-            "visible_conditions": [],
-            "conditions": [],
-            "start_effects": [],
-            "effects": [
-              {
-                "kind": "modify_variable",
-                "variable": "Union Cohesion",
-                "operation": "Add",
                 "value": "5"
               }
-            ],
-            "modifier": {
-              "pp_gain": 0.5
-            }
+            ]
           }
         }
       },
@@ -4287,7 +4263,7 @@
         "su_republic_treaty": {
           "name": "Delay the Inevitable",
           "description": "We must buy as much time as possible before things get out of hand. Hopefully this will make the collapse less violent.",
-          "days": 45,
+          "days": 30,
           "position": [1, 1],
           "priority": 40,
           "prerequisites": ["su_union_in_crisis"],
@@ -4299,20 +4275,14 @@
               "variable": "Union Cohesion",
               "operation": "Add",
               "value": "5"
-            },
-            {
-              "kind": "modify_variable",
-              "variable": "Cohesion Drift",
-              "operation": "Add",
-              "value": "0.05"
             }
           ]
         },
         "su_market_councils": {
           "name": "Market Councils",
-          "description": "Let regional councils run local industry.",
-          "days": 45,
-          "position": [0, 2],
+          "description": "Let regional councils run local industry. While this does give us less control over them, they will appreciate this.",
+          "days": 30,
+          "position": [1, 2],
           "priority": 40,
           "prerequisites": ["su_republic_treaty"],
           "conditions": [],
@@ -4329,14 +4299,24 @@
               "variable": "Union Cohesion",
               "operation": "Add",
               "value": "5"
+            },
+            {
+              "kind": "modify_variable",
+              "variable": "Cohesion Drift",
+              "operation": "Add",
+              "value": "0.05"
+            },
+            {
+              "kind": "grant_political_power",
+              "pp_change": -100
             }
           ]
         },
         "su_open_press": {
           "name": "Open Press",
           "description": "Allow the press to report on the crisis openly.",
-          "days": 45,
-          "position": [0, 3],
+          "days": 30,
+          "position": [1, 3],
           "priority": 40,
           "prerequisites": ["su_market_councils"],
           "conditions": [],
@@ -4359,7 +4339,7 @@
         "su_state_of_emergency": {
           "name": "State of Emergency",
           "description": "Desperate measures must be taken if we are to survive. We cannot save the Union, there is no point in trying to delay the inevitable.",
-          "days": 45,
+          "days": 30,
           "position": [3, 1],
           "priority": 50,
           "prerequisites": ["su_union_in_crisis"],
@@ -4389,59 +4369,49 @@
         },
         "su_purge_republic_parties": {
           "name": "Purge the Republic Parties",
-          "description": "Remove republic leaders who defy Moscow.",
-          "days": 45,
-          "position": [2, 2],
+          "description": "Remove republic leaders who defy Moscow. Those who remain, we know we can trust.",
+          "days": 30,
+          "position": [3, 2],
           "priority": 50,
-          "prerequisites": ["su_republic_treaty"],
+          "prerequisites": ["su_state_of_emergency"],
           "conditions": [],
           "effects": [
             {
               "kind": "modify_variable",
               "variable": "Union Cohesion",
-              "operation": "Add",
+              "operation": "Subtract",
               "value": "10"
+            },
+            {
+              "kind": "add_modifier",
+              "modifier": "Loyal Leaders",
+              "stat": "pp_gain",
+              "value": "0.5",
+              "duration": 0
             }
           ]
         },
         "su_garrison_the_capitals": {
           "name": "Garrison the Capitals",
-          "description": "Station loyal troops in every republic capital.",
-          "days": 45,
-          "position": [2, 3],
+          "description": "Station loyal troops in every republic capital. They'll be ready for whatever happens next.",
+          "days": 30,
+          "position": [3, 3],
           "priority": 50,
           "prerequisites": ["su_purge_republic_parties"],
           "conditions": [],
           "effects": [
-            {
-              "kind": "modify_variable",
-              "variable": "Cohesion Drift",
-              "operation": "Add",
-              "value": "0.05"
-            },
             {
               "kind": "add_modifier",
               "modifier": "Garrisoned Capitals",
               "stat": "combat_attack",
               "value": "0.05",
               "duration": 0
-            }
-          ]
-        },
-        "su_pay_the_arrears": {
-          "name": "Pay the Arrears",
-          "description": "Paying our soldiers a bonus will keep them satisfied, at least for a little while.",
-          "days": 45,
-          "position": [4, 1],
-          "priority": 60,
-          "prerequisites": ["su_union_in_crisis"],
-          "conditions": [],
-          "effects": [
+            },
             {
               "kind": "modify_variable",
               "variable": "Union Cohesion",
-              "operation": "Add",
-              "value": "5"
+              "operation": "Subtract",
+              "value": "10"
             }
           ]
         }
