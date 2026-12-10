@@ -283,13 +283,13 @@ def _build_map_mode_buttons(map_screen):
     names_x = tray.right - MAP_MODE_PAD - MAP_FILTER_BUTTON_SIZE[0]
     first_filter_x = names_x - len(queries.UNIT_VIEW_FILTERS) * filter_step
     for column, view_filter in enumerate(queries.UNIT_VIEW_FILTERS):
-        # The Blank view's button is empty.
-        blank = view_filter == "BLANK"
+        # The Blank view's button is empty: a clear image keeps its name for the hover text only.
+        image = (pygame.Surface((1, 1), pygame.SRCALPHA) if view_filter == "BLANK"
+                 else _fitted_icon(view_filter.lower(), 16))
         map_screen.unit_view_buttons[view_filter] = HudButton(
             first_filter_x + column * filter_step, top, MAP_FILTER_BUTTON_SIZE,
-            "" if blank else view_filter.title(),
-            lambda view_filter=view_filter: map_screen.set_unit_view_filter(view_filter),
-            image=None if blank else _fitted_icon(view_filter.lower(), 16), sound_kind="select_unit_filter")
+            view_filter.title(), lambda view_filter=view_filter: map_screen.set_unit_view_filter(view_filter),
+            image=image, sound_kind="select_unit_filter")
 
     map_screen.btn_toggle_names = HudButton(names_x, top, MAP_FILTER_BUTTON_SIZE, "Names",
                                             map_screen.toggle_country_names, image=_fitted_icon("names", 16))
