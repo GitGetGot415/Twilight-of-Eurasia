@@ -6,6 +6,7 @@ import pygame
 
 import data.constants as c
 from data import queries
+from data.game_state import DAYS_PER_MONTH, DAYS_PER_YEAR
 from map_logic import decisions, modifiers, scenario_options
 from ui.bars import resource_hud
 from ui.widgets import scrolling
@@ -46,7 +47,8 @@ METER_PANEL_GRAPH = 200
 METER_PANEL_Y_AXIS = 44  # Room left of the graph for its value labels.
 METER_PANEL_X_AXIS = 36  # Room under the graph for its two-line date labels.
 METER_PANEL_Y_TICKS = 5
-METER_PANEL_X_TICKS = 5
+METER_PANEL_DAYS = 6 * DAYS_PER_MONTH  # The graph always spans 6 months, gridlines a month apart.
+METER_PANEL_LABEL_EVERY = 2  # Months between date labels; every month's would overlap.
 METER_PANEL_GRID = (95, 55, 55)
 METER_PANEL_CHANGES = 5  # The newest changes listed under the starting daily change.
 METER_PANEL_BG = (40, 24, 24)
@@ -417,8 +419,18 @@ class DecisionsScreen(DockedPanelScreen):
         if not points or points[-1][1] != value:
             time = world.time_manager
             points.append(((time.year, time.month_index + 1, time.day), value))
-        values = [v for _date, v in points]
-        ticks = self._axis_ticks(min(values), max(values))
+        # Each point at its day. The starting value shares the first day's date, so it sits a day
+        # earlier, just left of the graph, where the line is clipped.
+        days = [year * DAYS_PER_YEAR + (month - 1) * DAYS_PER_MONTH + day - 1 for (year, month, day), _v in points]
+        first_day = days[0]
+        if len(days) > 1 and days[0] == days[1]:
+            days[0] -= 1
+        # A fixed window of METER_PANEL_DAYS: from the first day until it fills, then the latest ones.
+        window_end = max(days[-1], first_day + METER_PANEL_DAYS)
+        window_start = window_end - METER_PANEL_DAYS
+        shown = [index for index, day in enumerate(days) if day >= window_start]
+        shown = [shown[0] - 1, *shown] if shown[0] > 0 else shown  # The point the line enters from.
+        ticks = self._axis_ticks(min(points[i][1] for i in shown), max(points[i][1] for i in shown))
         bottom, top = ticks[0], ticks[-1]
         graph = pygame.Rect(x + METER_PANEL_Y_AXIS, y, width - METER_PANEL_Y_AXIS, METER_PANEL_GRAPH)
         pygame.draw.rect(surface, c.HUD_PANEL_BG, graph)
@@ -426,32 +438,34 @@ class DecisionsScreen(DockedPanelScreen):
         def to_y(v):
             return graph.bottom - 1 - (graph.height - 2) * (v - bottom) / (top - bottom)
 
-        def to_x(index):
-            return graph.x + 1 + (graph.width - 2) * (index / (len(points) - 1) if len(points) > 1 else 0.5)
+        def to_x(day):
+            return graph.x + 1 + (graph.width - 2) * (day - window_start) / METER_PANEL_DAYS
 
         for tick in ticks:
             tick_y = round(to_y(tick))
             pygame.draw.line(surface, METER_PANEL_GRID, (graph.x, tick_y), (graph.right - 1, tick_y))
             label = axis_font.render(_meter_number(tick), True, c.UI_TEXT_LIGHT)
             surface.blit(label, label.get_rect(midright=(graph.x - 4, tick_y)))
-        count = min(METER_PANEL_X_TICKS, len(points))
-        x_ticks = sorted({round(i * (len(points) - 1) / max(1, count - 1)) for i in range(count)})
-        # The starting value shares its date with the first day, so a date is labelled once.
-        x_ticks = [index for n, index in enumerate(x_ticks) if n == 0 or points[index][0] != points[x_ticks[n - 1]][0]]
         label_area = rect.inflate(-2 * METER_PANEL_PAD, 0)
-        for index in x_ticks:
-            tick_x = round(to_x(index))
+        for month, tick_day in enumerate(range(window_start, window_end + 1, DAYS_PER_MONTH)):
+            tick_x = round(to_x(tick_day))
             pygame.draw.line(surface, METER_PANEL_GRID, (tick_x, graph.y), (tick_x, graph.bottom - 1))
-            (year, month, day), _v = points[index]
+            if month % METER_PANEL_LABEL_EVERY:
+                continue
+            year, day_of_year = divmod(tick_day, DAYS_PER_YEAR)
+            month_index, day = divmod(day_of_year, DAYS_PER_MONTH)
             label_y = graph.bottom + 3
-            for text in (f"{day} {world.time_manager.months[month - 1][:3]}", f"'{year % 100:02d}"):
+            for text in (f"{day + 1} {world.time_manager.months[month_index][:3]}", f"'{year % 100:02d}"):
                 label = axis_font.render(text, True, c.UI_TEXT_LIGHT)
                 label_rect = label.get_rect(midtop=(tick_x, label_y))
                 label_rect.clamp_ip(pygame.Rect(label_area.x, label_y, label_area.width, label.get_height()))
                 surface.blit(label, label_rect)
                 label_y += label.get_height()
-        if len(points) >= 2:
-            pygame.draw.lines(surface, level_color, False, [(to_x(i), to_y(v)) for i, v in enumerate(values)], 3)
+        if len(shown) >= 2:
+            previous_clip = surface.get_clip()
+            surface.set_clip(graph.clip(previous_clip) if previous_clip else graph)
+            pygame.draw.lines(surface, level_color, False, [(to_x(days[i]), to_y(points[i][1])) for i in shown], 3)
+            surface.set_clip(previous_clip)
         pygame.draw.rect(surface, METER_PANEL_GRID, graph, 1)
         y += METER_PANEL_GRAPH + METER_PANEL_X_AXIS
 
