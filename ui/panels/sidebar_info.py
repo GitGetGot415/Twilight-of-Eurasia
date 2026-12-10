@@ -141,7 +141,8 @@ def prepare_province_sidebar(map_screen, province):
     # Each queue row is as tall as the taller of its two wrapped items.
     column_w = (right - x) // 2
     queue_blocks = []
-    for column, items in enumerate(queues):
+    # No queues when fog hides the whole selection.
+    for items in queues or ():
         shown = []
         for index, item in enumerate(items[:queue_rows]):
             if index == queue_rows - 1 and len(items) > queue_rows:
