@@ -120,7 +120,8 @@ def apply_unit_health_loss(unit, damage):
     return loss
 
 
-UNIT_VIEW_FILTERS = ("LAND", "NAVAL")
+#: BLANK shows no units at all.
+UNIT_VIEW_FILTERS = ("LAND", "NAVAL", "BLANK")
 
 
 DEFAULT_UNIT_VIEW_FILTER = "LAND"

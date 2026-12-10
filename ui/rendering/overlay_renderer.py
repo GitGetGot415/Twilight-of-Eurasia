@@ -231,14 +231,14 @@ def combat_bubbles_are_visible(map_screen):
 
 def _combat_records_for_unit_view(map_screen, records):
     """Project cached full-battle forecasts onto identifiable filtered units.
-    A battle the viewer cannot see into always keeps its grey bubble."""
+    A battle the viewer cannot see into shows in the view of its kind: land or sea."""
     index = _unit_render_index(map_screen)
     cached = map_screen._combat_unit_view_cache
     if cached is not None and cached[0] is records and cached[1] is index:
         return cached[2]
     filtered = [record for record in records
-                if not record["information_available"]
-                or record["unit_ids"] & index.view_unit_object_ids]
+                if (record["unit_ids"] & index.view_unit_object_ids if record["information_available"]
+                    else record["domain"] == map_screen.unit_view_filter)]
     map_screen._combat_unit_view_cache = (records, index, filtered)
     return filtered
 
@@ -313,6 +313,7 @@ def combat_bubble_records(map_screen):
             "potential": not actual_battle,
             "estimated_days": combat_estimate["days"],
             "information_available": information_available,
+            "domain": "NAVAL" if queries.is_water_province(province) else "LAND",
             "unit_ids": battle_unit_ids,
             "orders_province_id": province["id"],
         })
