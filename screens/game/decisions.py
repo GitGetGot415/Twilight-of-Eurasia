@@ -1,5 +1,7 @@
 """Docked panel for viewing and activating national decisions."""
 
+import math
+
 import pygame
 
 import data.constants as c
@@ -38,13 +40,18 @@ CATEGORY_COLORS = {0: "header_red"}
 OPEN_MARKER, CLOSED_MARKER = "▾", "▸"
 METER_PANEL_PAD = 8
 METER_PANEL_GAP = 6
-METER_PANEL_BAR = 14
+METER_PANEL_TITLE = 34  # The value as a large number above the graph.
 METER_PANEL_LINE = 18
-METER_PANEL_GRAPH = 44
+METER_PANEL_GRAPH = 200
+METER_PANEL_Y_AXIS = 44  # Room left of the graph for its value labels.
+METER_PANEL_X_AXIS = 36  # Room under the graph for its two-line date labels.
+METER_PANEL_Y_TICKS = 5
+METER_PANEL_X_TICKS = 5
+METER_PANEL_GRID = (95, 55, 55)
 METER_PANEL_CHANGES = 5  # The newest changes listed under the starting daily change.
 METER_PANEL_BG = (40, 24, 24)
 METER_PANEL_BORDER = (150, 35, 35)
-METER_LOW_COLOR = (200, 50, 50)  # The bar fades to this from METER_FILL_COLOR as it empties.
+METER_LOW_COLOR = (200, 50, 50)  # The value and its line fade to this from METER_FILL_COLOR as it empties.
 
 
 def _meter_number(value):
@@ -127,7 +134,7 @@ class DecisionsScreen(DockedPanelScreen):
                 y_offset += CATEGORY_HEIGHT + ROW_GAP
                 if expanded and panel:
                     height = self._meter_panel_height(cat["meter"])
-                    entries.append(("panel", y_offset, height, cat["meter"]))
+                    entries.append(("panel", y_offset, height, cat))
                     y_offset += height + ROW_GAP
                 if expanded:
                     for dec_id, dec, status, reason in rows:
@@ -320,8 +327,8 @@ class DecisionsScreen(DockedPanelScreen):
                 name_surf = font.render(fit_text(dec["name"], font, name_width), True, name_color)
                 surface.blit(name_surf, name_surf.get_rect(midleft=(row_rect.x + 8, row_rect.centery)))
 
-            for panel_rect, meter in self.drawn_panels:
-                self._draw_meter_panel(surface, font, panel_rect, meter)
+            for panel_rect, cat in self.drawn_panels:
+                self._draw_meter_panel(surface, font, panel_rect, cat)
 
         self.draw_list_scrollbar(surface, LIST_RECT.right + 4, LIST_RECT.top, LIST_RECT.height, SCROLLBAR_WIDTH)
 
@@ -359,12 +366,13 @@ class DecisionsScreen(DockedPanelScreen):
         pygame.draw.rect(surface, c.HUD_PANEL_BORDER, bar, 1)
 
     def _meter_panel_height(self, meter):
-        height = 2 * METER_PANEL_PAD + METER_PANEL_BAR + METER_PANEL_GAP + METER_PANEL_GRAPH
+        height = (2 * METER_PANEL_PAD + METER_PANEL_TITLE + METER_PANEL_GAP + METER_PANEL_GRAPH
+                  + METER_PANEL_X_AXIS)
         if meter.get("daily"):
-            height += METER_PANEL_LINE + METER_PANEL_GAP
+            height += METER_PANEL_GAP + 2 * METER_PANEL_LINE
         breakdown = decisions.meter_breakdown(self.map_screen.world, meter)
         if breakdown is not None:
-            height += METER_PANEL_GAP + METER_PANEL_LINE * (1 + min(METER_PANEL_CHANGES, len(breakdown[1])))
+            height += 2 * METER_PANEL_GAP + METER_PANEL_LINE * (1 + min(METER_PANEL_CHANGES, len(breakdown[1])))
         return height
 
     def _date_label(self, date):
@@ -372,61 +380,102 @@ class DecisionsScreen(DockedPanelScreen):
         year, month, day = (int(part) for part in date.split("-"))
         return f"{day} {self.map_screen.world.time_manager.months[month - 1][:3]} {year}"
 
-    def _draw_meter_panel(self, surface, font, rect, meter):
-        """The open shared bar: a full bar, its daily change and when it reaches 0, a line of
-        its value on each past day, and what set its daily change."""
+    @staticmethod
+    def _axis_ticks(low, high):
+        """Rounded gridline values covering low..high, about METER_PANEL_Y_TICKS of them."""
+        if high - low < 1e-9:
+            low, high = low - 0.5, high + 0.5
+        raw = (high - low) / (METER_PANEL_Y_TICKS - 1)
+        magnitude = 10 ** math.floor(math.log10(raw))
+        step = next(m * magnitude for m in (1, 2, 2.5, 5, 10) if m * magnitude >= raw)
+        first, last = math.floor(low / step + 1e-9), math.ceil(high / step - 1e-9)
+        return [round(i * step, 6) for i in range(first, last + 1)]
+
+    def _draw_meter_panel(self, surface, font, rect, cat):
+        """The open shared bar: its value as a number, a graph of its value on each past day with
+        labelled axes, its daily change and when it reaches 0, and what set its daily change."""
         world = self.map_screen.world
+        meter = cat["meter"]
         value, maximum, daily = decisions.meter_reading(world, meter)
         pygame.draw.rect(surface, METER_PANEL_BG, rect)
         pygame.draw.rect(surface, METER_PANEL_BORDER, rect, 1)
         x, y = rect.x + METER_PANEL_PAD, rect.y + METER_PANEL_PAD
         width = rect.width - 2 * METER_PANEL_PAD
         share = value / maximum
-        fill_color = tuple(round(low + (high - low) * share) for low, high in zip(METER_LOW_COLOR, METER_FILL_COLOR))
+        level_color = tuple(round(low + (high - low) * share) for low, high in zip(METER_LOW_COLOR, METER_FILL_COLOR))
+        axis_font = fonts.get("tiny")
 
-        numbers = font.render(f"{_meter_number(value)} / {maximum}", True, c.UI_TEXT_BRIGHT)
-        surface.blit(numbers, numbers.get_rect(midright=(x + width, y + METER_PANEL_BAR // 2)))
-        bar = pygame.Rect(x, y, width - numbers.get_width() - METER_GAP, METER_PANEL_BAR)
-        pygame.draw.rect(surface, c.HUD_PANEL_BG, bar)
-        filled = bar.copy()
-        filled.width = round(bar.width * share)
-        if filled.width:
-            pygame.draw.rect(surface, fill_color, filled)
-        pygame.draw.rect(surface, c.HUD_PANEL_BORDER, bar, 1)
-        y += METER_PANEL_BAR + METER_PANEL_GAP
+        title = tooltip.render_segments(fonts.get("heading2"), (
+            (f"{cat['name']}: ", c.UI_TEXT_LIGHT), (_meter_number(value), level_color)))
+        surface.blit(title, title.get_rect(center=(rect.centerx, y + METER_PANEL_TITLE // 2)))
+        y += METER_PANEL_TITLE + METER_PANEL_GAP
 
-        if meter.get("daily"):
-            change = font.render(f"{daily:+g}/d", True, resource_hud.pp_gain_color(daily))
-            surface.blit(change, change.get_rect(midleft=(x, y + METER_PANEL_LINE // 2)))
-            projection = decisions.meter_projection(world, meter)
-            text = ("—" if projection is None
-                    else f"≈ {projection[0]} d  ({projection[1]})")
-            ending = font.render(text, True, c.UI_TEXT_LIGHT)
-            surface.blit(ending, ending.get_rect(midright=(x + width, y + METER_PANEL_LINE // 2)))
-            y += METER_PANEL_LINE + METER_PANEL_GAP
-
-        graph = pygame.Rect(x, y, width, METER_PANEL_GRAPH)
-        pygame.draw.rect(surface, c.HUD_PANEL_BG, graph)
-        pygame.draw.rect(surface, c.HUD_PANEL_BORDER, graph, 1)
-        values = decisions.meter_history(world, meter)
+        # The graph: the value on each past day, the lowest to the highest at rounded gridlines.
+        points = decisions.meter_history(world, meter)
         # The history already ends on today's value; the current value adds a point only when
         # something changed it since, such as a decision taken today.
-        if not values or values[-1] != value:
-            values.append(value)
-        if len(values) >= 2:
-            # The lowest value so far sits at the bottom and the highest at the top; a flat line runs through the middle.
-            low, high = min(values), max(values)
-            step = (graph.width - 4) / (len(values) - 1)
-            points = [(graph.x + 2 + i * step,
-                       graph.bottom - 2 - (graph.height - 4) * ((v - low) / (high - low) if high > low else 0.5))
-                      for i, v in enumerate(values)]
-            pygame.draw.lines(surface, fill_color, False, points, 2)
-        y += METER_PANEL_GRAPH
+        if not points or points[-1][1] != value:
+            time = world.time_manager
+            points.append(((time.year, time.month_index + 1, time.day), value))
+        values = [v for _date, v in points]
+        ticks = self._axis_ticks(min(values), max(values))
+        bottom, top = ticks[0], ticks[-1]
+        graph = pygame.Rect(x + METER_PANEL_Y_AXIS, y, width - METER_PANEL_Y_AXIS, METER_PANEL_GRAPH)
+        pygame.draw.rect(surface, c.HUD_PANEL_BG, graph)
+
+        def to_y(v):
+            return graph.bottom - 1 - (graph.height - 2) * (v - bottom) / (top - bottom)
+
+        def to_x(index):
+            return graph.x + 1 + (graph.width - 2) * (index / (len(points) - 1) if len(points) > 1 else 0.5)
+
+        for tick in ticks:
+            tick_y = round(to_y(tick))
+            pygame.draw.line(surface, METER_PANEL_GRID, (graph.x, tick_y), (graph.right - 1, tick_y))
+            label = axis_font.render(_meter_number(tick), True, c.UI_TEXT_LIGHT)
+            surface.blit(label, label.get_rect(midright=(graph.x - 4, tick_y)))
+        count = min(METER_PANEL_X_TICKS, len(points))
+        x_ticks = sorted({round(i * (len(points) - 1) / max(1, count - 1)) for i in range(count)})
+        # The starting value shares its date with the first day, so a date is labelled once.
+        x_ticks = [index for n, index in enumerate(x_ticks) if n == 0 or points[index][0] != points[x_ticks[n - 1]][0]]
+        label_area = rect.inflate(-2 * METER_PANEL_PAD, 0)
+        for index in x_ticks:
+            tick_x = round(to_x(index))
+            pygame.draw.line(surface, METER_PANEL_GRID, (tick_x, graph.y), (tick_x, graph.bottom - 1))
+            (year, month, day), _v = points[index]
+            label_y = graph.bottom + 3
+            for text in (f"{day} {world.time_manager.months[month - 1][:3]}", f"'{year % 100:02d}"):
+                label = axis_font.render(text, True, c.UI_TEXT_LIGHT)
+                label_rect = label.get_rect(midtop=(tick_x, label_y))
+                label_rect.clamp_ip(pygame.Rect(label_area.x, label_y, label_area.width, label.get_height()))
+                surface.blit(label, label_rect)
+                label_y += label.get_height()
+        if len(points) >= 2:
+            pygame.draw.lines(surface, level_color, False, [(to_x(i), to_y(v)) for i, v in enumerate(values)], 3)
+        pygame.draw.rect(surface, METER_PANEL_GRID, graph, 1)
+        y += METER_PANEL_GRAPH + METER_PANEL_X_AXIS
+
+        def row(label, text, color):
+            label_surf = font.render(label, True, c.UI_TEXT_LIGHT)
+            surface.blit(label_surf, label_surf.get_rect(midleft=(x, y + METER_PANEL_LINE // 2)))
+            value_surf = font.render(text, True, color)
+            surface.blit(value_surf, value_surf.get_rect(midright=(x + width, y + METER_PANEL_LINE // 2)))
+
+        if meter.get("daily"):
+            y += METER_PANEL_GAP
+            row("Change", f"{daily:+g}/d", resource_hud.pp_gain_color(daily))
+            y += METER_PANEL_LINE
+            projection = decisions.meter_projection(world, meter)
+            row("Collapse", "\u2014" if projection is None else f"\u2248 {projection[0]} d  ({projection[1]})",
+                c.UI_TEXT_BRIGHT)
+            y += METER_PANEL_LINE
 
         breakdown = decisions.meter_breakdown(world, meter)
         if breakdown is None:
             return
         start, changes = breakdown
+        y += METER_PANEL_GAP
+        pygame.draw.line(surface, METER_PANEL_BORDER, (x, y), (x + width, y))
         y += METER_PANEL_GAP
         lines = [(start, "start")]
         for entry in changes[-METER_PANEL_CHANGES:]:

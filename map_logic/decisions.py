@@ -76,9 +76,10 @@ def meter_projection(world, meter):
 
 
 def meter_history(world, meter):
-    """The meter's value at the end of each past day while it was shown."""
+    """[((year, month, day), value), ...]: the meter's value at the end of each past day while
+    it was shown, after its value before the first one."""
     record = script_variable(world, meter["variable"])
-    return [entry[-1] for entry in (record or {}).get("history", [])]
+    return [(tuple(entry[:3]), entry[3]) for entry in (record or {}).get("history", [])]
 
 
 def meter_breakdown(world, meter):
