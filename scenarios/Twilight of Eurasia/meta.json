@@ -6219,7 +6219,7 @@
           "variable": "Union Cohesion",
           "max": 100,
           "daily": "Cohesion Drift",
-          "variation": 0.05
+          "variation": 0.1
         }
       }
     },

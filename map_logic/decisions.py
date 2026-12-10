@@ -15,7 +15,7 @@ from map_logic.scenario_options import (
 )
 
 
-MADE_UP_HISTORY_DAYS = 6 * DAYS_PER_MONTH
+METER_HISTORY_DAYS = DAYS_PER_MONTH  # The days of a meter's history kept, and shown in its graph.
 
 
 def default_catalog(world):
@@ -117,20 +117,20 @@ def _shown_meters(world, living):
 
 
 def _day_change(world, meter):
-    """The meter's daily change, give or take its "variation" at random."""
+    """The meter's daily change, give or take up to its "variation" at random, in hundredths."""
     variation = meter.get("variation", 0)
-    return meter_reading(world, meter)[2] + random.choice((-variation, 0, variation))
+    return meter_reading(world, meter)[2] + round(random.uniform(-variation, variation), 2)
 
 
 def _start_history(world, record, meter):
-    """Give a meter variable without a "history" MADE_UP_HISTORY_DAYS of made-up one, ending
+    """Give a meter variable without a "history" METER_HISTORY_DAYS of made-up one, ending
     today on its value: each day before is the next one less a day's change."""
     if record.get("history"):
         return
     value, maximum, _daily = meter_reading(world, meter)
     today = world.time_manager.day_number()
     history = []
-    for day in range(today, today - MADE_UP_HISTORY_DAYS - 1, -1):
+    for day in range(today, today - METER_HISTORY_DAYS - 1, -1):
         year, day_of_year = divmod(day, DAYS_PER_YEAR)
         month_index, day_of_month = divmod(day_of_year, DAYS_PER_MONTH)
         history.append([year, month_index + 1, day_of_month + 1, value])
@@ -148,7 +148,8 @@ def start_meter_histories(world):
 
 def _apply_daily_meters(world, living):
     """Add each shown meter's daily change, kept between 0 and its maximum, and note the
-    result in the meter variable's "history" as [year, month, day, value]."""
+    result in the meter variable's "history" as [year, month, day, value], which keeps the
+    last METER_HISTORY_DAYS."""
     time = world.time_manager
     for variable, meter in _shown_meters(world, living):
         record = script_variable(world, variable)
@@ -157,7 +158,9 @@ def _apply_daily_meters(world, living):
         _start_history(world, record, meter)
         value, maximum, _daily = meter_reading(world, meter)
         update_script_variable(world, variable, "Set", round(max(0.0, min(maximum, value + _day_change(world, meter))), 6))
-        record["history"].append([time.year, time.month_index + 1, time.day, meter_reading(world, meter)[0]])
+        history = record["history"]
+        history.append([time.year, time.month_index + 1, time.day, meter_reading(world, meter)[0]])
+        del history[:-METER_HISTORY_DAYS - 1]
 
 
 def _first_unmet(world, country_id, conditions):

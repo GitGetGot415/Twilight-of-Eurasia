@@ -45,10 +45,11 @@ METER_PANEL_TITLE = 34  # The value as a large number above the graph.
 METER_PANEL_LINE = 18
 METER_PANEL_GRAPH = 200
 METER_PANEL_Y_AXIS = 44  # Room left of the graph for its value labels.
-METER_PANEL_X_AXIS = 36  # Room under the graph for its two-line date labels.
+METER_PANEL_X_AXIS = 20  # Room under the graph for its date labels.
 METER_PANEL_Y_TICKS = 5
-METER_PANEL_DAYS = 6 * DAYS_PER_MONTH  # The graph always spans 6 months, gridlines a month apart.
-METER_PANEL_LABEL_EVERY = 2  # Months between date labels; every month's would overlap.
+METER_PANEL_DAYS = decisions.METER_HISTORY_DAYS  # The days the graph spans.
+METER_PANEL_GRID_DAYS = 5  # Gridlines on the 5th, 10th, ... of each month,
+METER_PANEL_LABEL_DAYS = 10  # dated on the 10th, 20th and 30th.
 METER_PANEL_GRID = (95, 55, 55)
 METER_PANEL_CHANGES = 5  # The newest changes listed under the starting daily change.
 METER_PANEL_BG = (40, 24, 24)
@@ -442,20 +443,18 @@ class DecisionsScreen(DockedPanelScreen):
             label = axis_font.render(_meter_number(tick), True, c.UI_TEXT_LIGHT)
             surface.blit(label, label.get_rect(midright=(graph.x - 4, tick_y)))
         label_area = rect.inflate(-2 * METER_PANEL_PAD, 0)
-        for month, tick_day in enumerate(range(window_start, window_end + 1, DAYS_PER_MONTH)):
+        for tick_day in range(window_start, window_end + 1):
+            month_index, day = divmod(tick_day % DAYS_PER_YEAR, DAYS_PER_MONTH)
+            if (day + 1) % METER_PANEL_GRID_DAYS:
+                continue
             tick_x = round(to_x(tick_day))
             pygame.draw.line(surface, METER_PANEL_GRID, (tick_x, graph.y), (tick_x, graph.bottom - 1))
-            if month % METER_PANEL_LABEL_EVERY:
+            if (day + 1) % METER_PANEL_LABEL_DAYS:
                 continue
-            year, day_of_year = divmod(tick_day, DAYS_PER_YEAR)
-            month_index, day = divmod(day_of_year, DAYS_PER_MONTH)
-            label_y = graph.bottom + 3
-            for text in (f"{day + 1} {world.time_manager.months[month_index][:3]}", f"'{year % 100:02d}"):
-                label = axis_font.render(text, True, c.UI_TEXT_LIGHT)
-                label_rect = label.get_rect(midtop=(tick_x, label_y))
-                label_rect.clamp_ip(pygame.Rect(label_area.x, label_y, label_area.width, label.get_height()))
-                surface.blit(label, label_rect)
-                label_y += label.get_height()
+            label = axis_font.render(f"{day + 1} {world.time_manager.months[month_index][:3]}", True, c.UI_TEXT_LIGHT)
+            label_rect = label.get_rect(midtop=(tick_x, graph.bottom + 3))
+            label_rect.clamp_ip(pygame.Rect(label_area.x, label_rect.y, label_area.width, label.get_height()))
+            surface.blit(label, label_rect)
         if len(shown) >= 2:
             previous_clip = surface.get_clip()
             surface.set_clip(graph.clip(previous_clip) if previous_clip else graph)
@@ -472,7 +471,8 @@ class DecisionsScreen(DockedPanelScreen):
 
         if meter.get("daily"):
             y += METER_PANEL_GAP
-            row("Change", f"{daily:+g}/d", resource_hud.pp_gain_color(daily))
+            variation = f" ± {meter['variation']:g}" if meter.get("variation") else ""
+            row("Change", f"{daily:+g}{variation}/d", resource_hud.pp_gain_color(daily))
             y += METER_PANEL_LINE
             projection = decisions.meter_projection(world, meter)
             row("Collapse", "\u2014" if projection is None else f"\u2248 {projection[0]} d  ({projection[1]})",
