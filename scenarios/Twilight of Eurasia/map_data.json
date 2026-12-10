@@ -1319,7 +1319,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Magadan"],
     "state": "Magadan"
   },
   "(76, 0, 0)": {
@@ -1487,7 +1487,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Magadan"],
     "state": "Yakutsk"
   },
   "(86, 0, 0)": {
@@ -1818,7 +1818,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Magadan"],
     "state": "Magadan",
     "victory_points": 1
   },
@@ -1877,7 +1877,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Magadan"],
     "state": "Magadan"
   },
   "(110, 0, 0)": {
@@ -1929,7 +1929,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Magadan"],
     "state": "Magadan"
   },
   "(114, 0, 0)": {
@@ -2229,7 +2229,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Magadan"],
     "state": "Yakutsk"
   },
   "(130, 0, 0)": {
@@ -2499,7 +2499,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory"],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Magadan"],
     "state": "Yakutsk",
     "victory_points": 2
   },
@@ -2869,7 +2869,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Magadan"],
     "state": "Magadan"
   },
   "(172, 0, 0)": {
@@ -3202,7 +3202,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Magadan"],
     "state": "Yakutsk"
   },
   "(192, 0, 0)": {
@@ -3494,7 +3494,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Magadan"],
     "state": "Yakutsk"
   },
   "(213, 0, 0)": {
@@ -4662,7 +4662,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Magadan"],
     "state": "Yakutsk"
   },
   "(19, 1, 0)": {
@@ -4911,7 +4911,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Magadan"],
     "state": "Yakutsk"
   },
   "(31, 1, 0)": {
@@ -6113,7 +6113,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Magadan"],
     "state": "Yakutsk"
   },
   "(102, 1, 0)": {
@@ -6126,7 +6126,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Magadan"],
     "state": "Yakutsk"
   },
   "(103, 1, 0)": {
@@ -20474,7 +20474,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Kamchatka"],
     "state": "Severo Kurilsk",
     "victory_points": 1
   },
