@@ -50,6 +50,7 @@ NATIONAL_MODIFIER_STATS = {
     "manpower_factor": "Manpower Gain",
     "combat_attack": "Division Attack",
     "training_speed": "Training Speed",
+    "movement_speed": "Division Speed",
 }
 
 # The resources a country stores. Integrated puppets pay a share of each to

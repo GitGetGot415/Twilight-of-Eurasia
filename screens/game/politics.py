@@ -32,6 +32,7 @@ SPIRIT_ICONS = {
     "manpower_factor": "Infantry",
     "combat_attack": "Target",
     "training_speed": "Clock",
+    "movement_speed": "Truck",
 }
 SPIRIT_FALLBACK_ICON = "Star"
 

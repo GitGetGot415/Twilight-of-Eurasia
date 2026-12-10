@@ -4501,6 +4501,12 @@
               "rule_parameters": {}
             },
             {
+              "type": "Remove National Modifier",
+              "rule_parameters": {
+                "modifier": "Collapsing Bureaucracy"
+              }
+            },
+            {
               "type": "Disband Faction",
               "rule_parameters": {
                 "require_leader": true
@@ -4561,6 +4567,16 @@
           "defense": 1,
           "speed": 5,
           "portrait": "Alexander Lebed.png"
+        }
+      },
+      "modifiers": {
+        "Collapsing Bureaucracy": {
+          "stats": {
+            "movement_speed": -1.0,
+            "training_speed": -1.0,
+            "factory_output": -0.5
+          },
+          "days_remaining": null
         }
       }
     },

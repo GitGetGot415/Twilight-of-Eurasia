@@ -109,8 +109,11 @@ def _travel_speeds(unit, context):
     unit_type = unit.get("type", "")
     speed = queries.unit_movement_speed(
         unit, disembarked=unit_type.startswith("Convoy") and "original_speed" in unit)
-    speed *= 1.0 + queries.unit_general_bonus(unit, world_for(context).nation_data, "speed")
-    return speed, speed if is_warship(unit_type, context=context) else c.CONVOY_SPEED
+    nation_data = world_for(context).nation_data
+    speed *= 1.0 + queries.unit_general_bonus(unit, nation_data, "speed")
+    # The owner's Division Speed modifier; at -100% its units cannot move.
+    factor = max(0.0, 1.0 + queries.get_national_modifier(nation_data.get(unit.get("owner"), {}), "movement_speed"))
+    return speed * factor, (speed if is_warship(unit_type, context=context) else c.CONVOY_SPEED) * factor
 
 
 def _step_days(world, origin, destination, speeds):
