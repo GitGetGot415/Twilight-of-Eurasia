@@ -137,8 +137,10 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
         super().exit_screen()
 
     def go_to(self, state):
+        """Leaving Orders by any means deselects every unit."""
         if self.map_screen:
             army_panel.cancel_order_editor(self.map_screen)
+            self.map_screen.clear_map_unit_selection()
         super().go_to(state)
 
     def _handle_map_hud_event(self, event):
