@@ -166,8 +166,22 @@ FIELD_LABELS = {
     "quantity": "Amount", "must_control": "Must Control",
     "operation": "Operation", "request": "Diplomatic Action", "message": "Message",
     "require_leader": "Require Faction Leader", "unit_type": "Unit Type", "source_country": "Current Unit Owner",
-    "focus": "Focus ID", "general": "General ID",
+    "focus": "Focus ID", "general": "General ID", "give_units": "Give Units in Released Land",
 }
+#: The on/off fields: (default, (how a description says on, how it says off)).
+TOGGLE_FIELDS = {
+    "must_control": (True, ("Must Control", "Any Owner")),
+    "require_leader": (True, ("Leader Only", "Any Member")),
+    "give_units": (False, ("Units Too", "Land Only")),
+}
+
+
+def toggle_text(field, value):
+    """How a description says an on/off field's value; None is its default."""
+    default, (on, off) = TOGGLE_FIELDS[field]
+    return on if (default if value is None else value) else off
+
+
 NUMBER_MINIMUMS = {"level": 1, "points": 1, "amount": 0, "pp_change": -10000, "duration": 0,
                    "quantity": 1}
 DIPLOMATIC_ACTIONS = {
@@ -317,9 +331,10 @@ def _give_state(context, country_id, state, country, must_control):
     return ""
 
 
-def _release_nations(context, country_id):
+def _release_nations(context, country_id, give_units=False):
     """Release every country with no land whose cores this country holds: each gets
-    the provinces of this country that carry its core (the first such core)."""
+    the provinces of this country that carry its core (the first such core). With
+    give_units, this country's units standing there go to it as well."""
     world = context.world
     living = set(queries.get_living_nations(world.map_data))
     moves = []
@@ -335,6 +350,13 @@ def _release_nations(context, country_id):
         return "There is no country to release."
     for province, nation in moves:
         ownership.transfer_scenario_province(context, province, nation, settlement=True)
+        if give_units:
+            for unit in province.get("units", []):
+                if unit.get("owner") == country_id:
+                    queries.set_unit_owner(unit, nation, context=context)
+                    unit["order"] = {}
+    if give_units:
+        queries.normalize_armies(world.nation_data, world.map_data)
     return ""
 
 
@@ -494,7 +516,8 @@ REWARDS = {
     "transfer_state": Rule("Transfer State", ("states", "country"), "Receive {states} from {country}", _transfer_state,
                            allow_any_owner=True),
     "give_state": Rule("Give Territory", ("states", "country", "must_control"), "Give {states} to {country} ({must_control})", _give_state),
-    "release_nations": Rule("Release Nations", (), "Release the countries whose cores it holds", _release_nations),
+    "release_nations": Rule("Release Nations", ("give_units",), "Release the countries whose cores it holds ({give_units})",
+                            _release_nations, optional_fields=("give_units",)),
     "add_building": Rule("Add Building", ("states", "building"), "Build {building} in {states}", _add_building),
     "add_units": Rule("Add Units", ("states", "country", "unit_type", "quantity"),
                       "Add {quantity} × {unit_type} for {country} in {states}", _add_units),
@@ -531,7 +554,7 @@ def validate_parameters(rule, parameters):
             valid = type(value) is int and value >= NUMBER_MINIMUMS[field]
         elif field == "states":
             valid = bool(state_names(parameters))
-        elif field in ("must_control", "require_leader"):
+        elif field in TOGGLE_FIELDS:
             valid = type(value) is bool
         elif field == "stats":
             valid = (isinstance(value, dict) and bool(value)
@@ -637,10 +660,9 @@ def describe_parameters(world, rule, parameters):
         fields["duration"] = f"{days}d" if days and int(days) > 0 else "Permanent"
     if "axis" in fields:
         fields["axis"] = fields["axis"].replace("_", " ").title()
-    if "must_control" in rule.fields:
-        fields["must_control"] = "Must Control" if fields.get("must_control", True) else "Any Owner"
-    if "require_leader" in rule.fields:
-        fields["require_leader"] = "Leader Only" if fields.get("require_leader", True) else "Any Member"
+    for field in TOGGLE_FIELDS:
+        if field in rule.fields:
+            fields[field] = toggle_text(field, fields.get(field))
     if "request" in fields:
         fields["request"] = DIPLOMATIC_ACTIONS[fields["request"]]
     if "focus" in fields:

@@ -68,9 +68,8 @@ def describe_rule(rule, parameters):
         value = (parameters or {}).get(field)
         if field == "states":
             value = ", ".join(value or [])
-        elif field in ("must_control", "require_leader"):
-            value = {"must_control": ("Must Control", "Any Owner"),
-                     "require_leader": ("Leader Only", "Any Member")}[field][value is False]
+        elif field in scenario_options.TOGGLE_FIELDS:
+            value = scenario_options.toggle_text(field, value)
         elif value is None and field in ("country", "source_country", "unit_type"):
             value = "Any"
         elif field == "request":
@@ -218,8 +217,8 @@ class RuleFields:
             ttk.Label(master, text=label).grid(row=row, column=0, sticky="w", pady=2)
             value = parameters.get(field)
             any_allowed = scenario_options.allows_any(rule, field)
-            if field in ("must_control", "require_leader"):
-                var = tk.BooleanVar(value=value is not False)
+            if field in scenario_options.TOGGLE_FIELDS:
+                var = tk.BooleanVar(value=scenario_options.TOGGLE_FIELDS[field][0] if value is None else value)
                 widget = ttk.Checkbutton(master, variable=var)
                 widget.var = var
             elif field in NUMBER_FIELDS:
@@ -259,7 +258,7 @@ class RuleFields:
     def read(self):
         parameters = {}
         for field, widget in self.widgets.items():
-            if field in ("must_control", "require_leader"):
+            if field in scenario_options.TOGGLE_FIELDS:
                 parameters[field] = widget.var.get()
             elif field in NUMBER_FIELDS:
                 try:

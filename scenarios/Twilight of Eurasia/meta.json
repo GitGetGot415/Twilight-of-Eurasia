@@ -4498,7 +4498,9 @@
           "actions": [
             {
               "type": "Release Nations",
-              "rule_parameters": {}
+              "rule_parameters": {
+                "give_units": true
+              }
             },
             {
               "type": "Remove National Modifier",
