@@ -4234,7 +4234,8 @@
             "meter": {
               "variable": "Union Cohesion",
               "max": 100,
-              "daily": "Cohesion Drift"
+              "daily": "Cohesion Drift",
+              "variation": 0.05
             }
           }
         },
@@ -6237,7 +6238,8 @@
         "meter": {
           "variable": "Union Cohesion",
           "max": 100,
-          "daily": "Cohesion Drift"
+          "daily": "Cohesion Drift",
+          "variation": 0.05
         }
       }
     },

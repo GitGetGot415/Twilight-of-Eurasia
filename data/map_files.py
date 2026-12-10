@@ -378,6 +378,7 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
             for unit in province.get("units", ()):
                 if "equipment" not in unit:
                     equipment.fit_unit(unit, queries.get_base_unit_type(unit), unit_lib)
+    decisions.start_meter_histories(world_state)
 
 
 # --- Saving ---

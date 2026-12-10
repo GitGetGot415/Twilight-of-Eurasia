@@ -758,6 +758,13 @@ def _whole_number(widget, default):
         return default
 
 
+def _positive_number(widget, default):
+    try:
+        return max(0, round(float(widget.get()), 6))
+    except ValueError:
+        return default
+
+
 class RuleList:
     """A titled list of game rules (conditions or effects) with Add, Edit and Remove."""
 
@@ -865,13 +872,15 @@ class DecisionsWindow(Window):
         self.meter_variable = ChoiceBox(form, values=variables)
         self.meter_max = ttk.Spinbox(form, from_=1, to=10 ** 6, width=8)
         self.meter_daily = ChoiceBox(form, values=variables)
+        self.meter_variation = ttk.Spinbox(form, from_=0, to=10 ** 6, increment=0.01, width=8)
         text_frame, self.cat_description = widgets.text_box(form, 3)
         for row, (label, widget) in enumerate((("Name", self.cat_name), ("Priority", self.cat_priority),
                                                ("Description", text_frame), ("Meter", self.meter_variable),
-                                               ("Meter max", self.meter_max), ("Daily change", self.meter_daily))):
+                                               ("Meter max", self.meter_max), ("Daily change", self.meter_daily),
+                                               ("Daily variation", self.meter_variation))):
             ttk.Label(form, text=label).grid(row=row, column=0, sticky="nw", pady=2)
             widget.grid(row=row, column=1, sticky="w" if isinstance(widget, ttk.Spinbox) else "ew", pady=2)
-        self.cat_conditions = RuleList(form, app, 6, "Visible when", scenario_options.CONDITIONS)
+        self.cat_conditions = RuleList(form, app, 7, "Visible when", scenario_options.CONDITIONS)
 
         # Decision form: fields on the left, rule lists on the right
         form = self.decision_form = ttk.Frame(right)
@@ -972,6 +981,7 @@ class DecisionsWindow(Window):
             self.meter_variable.set(meter.get("variable", ""))
             self.meter_max.set(meter.get("max", 100))
             self.meter_daily.set(meter.get("daily", ""))
+            self.meter_variation.set(f"{meter.get('variation', 0):g}")
             self.cat_conditions.load(cat.get("conditions", []))
             self.category_form.pack(fill="both", expand=True)
             return
@@ -1007,6 +1017,9 @@ class DecisionsWindow(Window):
                 meter = {"variable": variable, "max": max(1, _whole_number(self.meter_max, 100))}
                 if self.meter_daily.get():
                     meter["daily"] = self.meter_daily.get()
+                    variation = _positive_number(self.meter_variation, (cat.get("meter") or {}).get("variation", 0))
+                    if variation:
+                        meter["variation"] = variation
                 cat["meter"] = meter
             else:
                 cat.pop("meter", None)

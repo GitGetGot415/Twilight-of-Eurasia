@@ -419,14 +419,9 @@ class DecisionsScreen(DockedPanelScreen):
         if not points or points[-1][1] != value:
             time = world.time_manager
             points.append(((time.year, time.month_index + 1, time.day), value))
-        # Each point at its day. The starting value shares the first day's date, so it sits a day
-        # earlier, just left of the graph, where the line is clipped.
         days = [year * DAYS_PER_YEAR + (month - 1) * DAYS_PER_MONTH + day - 1 for (year, month, day), _v in points]
-        first_day = days[0]
-        if len(days) > 1 and days[0] == days[1]:
-            days[0] -= 1
         # A fixed window of METER_PANEL_DAYS: from the first day until it fills, then the latest ones.
-        window_end = max(days[-1], first_day + METER_PANEL_DAYS)
+        window_end = max(days[-1], days[0] + METER_PANEL_DAYS)
         window_start = window_end - METER_PANEL_DAYS
         shown = [index for index, day in enumerate(days) if day >= window_start]
         shown = [shown[0] - 1, *shown] if shown[0] > 0 else shown  # The point the line enters from.

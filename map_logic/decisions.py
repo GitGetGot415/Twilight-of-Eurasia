@@ -2,15 +2,20 @@
 
 from copy import deepcopy
 import math
+import random
 
 import data.constants as c
 from data import queries
+from data.game_state import DAYS_PER_MONTH, DAYS_PER_YEAR
 from data.state_access import session_for, world_for
 from map_logic import modifiers
 from map_logic.scenario_options import (
     CONDITIONS, REWARDS, condition_met, describe_parameters, effect_source, reward_failures, script_variable,
     update_script_variable, validate_parameters,
 )
+
+
+MADE_UP_HISTORY_DAYS = 6 * DAYS_PER_MONTH
 
 
 def default_catalog(world):
@@ -76,8 +81,8 @@ def meter_projection(world, meter):
 
 
 def meter_history(world, meter):
-    """[((year, month, day), value), ...]: the meter's value at the end of each past day while
-    it was shown, after its value before the first one."""
+    """[((year, month, day), value), ...]: the meter's value on each past day while it was
+    shown, after made-up ones from before."""
     record = script_variable(world, meter["variable"])
     return [(tuple(entry[:3]), entry[3]) for entry in (record or {}).get("history", [])]
 
@@ -92,11 +97,9 @@ def meter_breakdown(world, meter):
     return round(_variable_number(world, meter["daily"]) - sum(entry["change"] for entry in changes), 6), changes
 
 
-def _apply_daily_meters(world, living):
-    """Add each shown meter's daily change, kept between 0 and its maximum, and note the
-    result in the meter variable's "history" as [year, month, day, value]; a new history
-    starts with the value before the first change. A meter counts as shown when any living
-    country sees its category."""
+def _shown_meters(world, living):
+    """[(variable, meter), ...] for each meter with a daily change that any living country
+    sees the category of."""
     default = default_catalog(world).get("categories", {})
     meters = {}
     for country_id in sorted(living):
@@ -110,17 +113,51 @@ def _apply_daily_meters(world, living):
             if (meter and meter.get("daily") and meter["variable"] not in meters
                     and not _first_unmet(world, country_id, cat.get("conditions", ()))):
                 meters[meter["variable"]] = meter
+    return sorted(meters.items())
+
+
+def _day_change(world, meter):
+    """The meter's daily change, give or take its "variation" at random."""
+    variation = meter.get("variation", 0)
+    return meter_reading(world, meter)[2] + random.choice((-variation, 0, variation))
+
+
+def _start_history(world, record, meter):
+    """Give a meter variable without a "history" MADE_UP_HISTORY_DAYS of made-up one, ending
+    today on its value: each day before is the next one less a day's change."""
+    if record.get("history"):
+        return
+    value, maximum, _daily = meter_reading(world, meter)
+    today = world.time_manager.day_number()
+    history = []
+    for day in range(today, today - MADE_UP_HISTORY_DAYS - 1, -1):
+        year, day_of_year = divmod(day, DAYS_PER_YEAR)
+        month_index, day_of_month = divmod(day_of_year, DAYS_PER_MONTH)
+        history.append([year, month_index + 1, day_of_month + 1, value])
+        value = round(max(0.0, min(maximum, value - _day_change(world, meter))), 6)
+    record["history"] = history[::-1]
+
+
+def start_meter_histories(world):
+    """Start the history of each shown meter that has none, so its graph is full from the start."""
+    for variable, meter in _shown_meters(world, queries.get_living_nations(world.map_data)):
+        record = script_variable(world, variable)
+        if record is not None:
+            _start_history(world, record, meter)
+
+
+def _apply_daily_meters(world, living):
+    """Add each shown meter's daily change, kept between 0 and its maximum, and note the
+    result in the meter variable's "history" as [year, month, day, value]."""
     time = world.time_manager
-    for variable, meter in sorted(meters.items()):
+    for variable, meter in _shown_meters(world, living):
         record = script_variable(world, variable)
         if record is None:
             continue
-        value, maximum, daily = meter_reading(world, meter)
-        history = record.setdefault("history", [])
-        if not history:
-            history.append([time.year, time.month_index + 1, time.day, value])
-        update_script_variable(world, variable, "Set", round(max(0.0, min(maximum, value + daily)), 6))
-        history.append([time.year, time.month_index + 1, time.day, meter_reading(world, meter)[0]])
+        _start_history(world, record, meter)
+        value, maximum, _daily = meter_reading(world, meter)
+        update_script_variable(world, variable, "Set", round(max(0.0, min(maximum, value + _day_change(world, meter))), 6))
+        record["history"].append([time.year, time.month_index + 1, time.day, meter_reading(world, meter)[0]])
 
 
 def _first_unmet(world, country_id, conditions):
@@ -317,10 +354,11 @@ def validate_catalog(data):
             raise ValueError(f"Invalid decision category: {cat_id}.")
         meter = cat.get("meter")
         if meter is not None and (
-                not isinstance(meter, dict) or not set(meter) <= {"variable", "max", "daily"}
+                not isinstance(meter, dict) or not set(meter) <= {"variable", "max", "daily", "variation"}
                 or not isinstance(meter.get("variable"), str) or not meter["variable"].strip()
                 or type(meter.get("max")) is not int or meter["max"] < 1
-                or not isinstance(meter.get("daily", ""), str)):
+                or not isinstance(meter.get("daily", ""), str)
+                or type(meter.get("variation", 0)) not in (int, float) or meter.get("variation", 0) < 0):
             raise ValueError(f"{cat['name']}: Invalid meter.")
         _validate_rules(cat.get("conditions", []), CONDITIONS, cat["name"])
 
