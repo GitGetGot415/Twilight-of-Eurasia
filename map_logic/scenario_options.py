@@ -78,20 +78,20 @@ def effect_source(name):
 
 
 def _meter_drifts(world):
-    """Names of the variables that are some decision category meter's monthly change."""
+    """Names of the variables that are some decision category meter's daily change."""
     catalogs = [getattr(world, "default_decisions", None) or queries.get_default_decisions()]
     catalogs += [country.get("decisions") or {} for country in world.nation_data.values() if isinstance(country, dict)]
-    return {cat["meter"]["monthly"] for catalog in catalogs for cat in catalog.get("categories", {}).values()
-            if (cat.get("meter") or {}).get("monthly")}
+    return {cat["meter"]["daily"] for catalog in catalogs for cat in catalog.get("categories", {}).values()
+            if (cat.get("meter") or {}).get("daily")}
 
 
 def _log_drift(world, record, before):
-    """Note a change to a meter's monthly change in the variable's "changes":
+    """Note a change to a meter's daily change in the variable's "changes":
     {"date": "YYYY-MM-DD", "change": n, "source": focus or decision name, when there is one}."""
     if record["name"] not in _meter_drifts(world):
         return
     time = world.time_manager
-    change = float(record["value"]) - before
+    change = round(float(record["value"]) - before, 6)
     entry = {"date": f"{time.year}-{time.month_index + 1:02d}-{time.day:02d}",
              "change": int(change) if record["type"] == "int" else change}
     if _effect_source:
@@ -116,7 +116,8 @@ def update_script_variable(world, name, op, value):
             math = _VARIABLE_MATH.get(op)
             if math:
                 current = math(current, change)
-            revised = str(int(current)) if record["type"] == "int" else str(current)
+            # Rounded, so sums like -0.1 + 0.05 stay -0.05 instead of -0.05000000000000001.
+            revised = str(int(current)) if record["type"] == "int" else str(round(current, 6))
         except (ValueError, OverflowError):
             return "Invalid scenario variable value."
     if revised == record["value"]:

@@ -41,10 +41,16 @@ METER_PANEL_GAP = 6
 METER_PANEL_BAR = 14
 METER_PANEL_LINE = 18
 METER_PANEL_GRAPH = 44
-METER_PANEL_CHANGES = 5  # The newest changes listed under the starting monthly change.
+METER_PANEL_CHANGES = 5  # The newest changes listed under the starting daily change.
 METER_PANEL_BG = (40, 24, 24)
 METER_PANEL_BORDER = (150, 35, 35)
 METER_LOW_COLOR = (200, 50, 50)  # The bar fades to this from METER_FILL_COLOR as it empties.
+
+
+def _meter_number(value):
+    """A meter value with up to 2 decimals: 55, 54.9, 54.95."""
+    text = f"{value:.2f}".rstrip("0").rstrip(".")
+    return "0" if text == "-0" else text
 ACTION_SIZE = (34, 28)
 ICON_SIZE = 18
 COST_GAP = 6
@@ -330,16 +336,16 @@ class DecisionsScreen(DockedPanelScreen):
                     self._draw_meter(surface, font, header_rect, cat["meter"])
 
     def _meter_text(self, font, meter):
-        """`value / max +n/m` for a category meter."""
-        value, maximum, monthly = decisions.meter_reading(self.map_screen.world, meter)
-        segments = [(f"{int(value)} / {maximum}", c.UI_TEXT_BRIGHT)]
-        if monthly:
-            segments.append((f" {monthly:+g}/m", resource_hud.pp_gain_color(monthly)))
+        """`value / max +n/d` for a category meter."""
+        value, maximum, daily = decisions.meter_reading(self.map_screen.world, meter)
+        segments = [(f"{_meter_number(value)} / {maximum}", c.UI_TEXT_BRIGHT)]
+        if daily:
+            segments.append((f" {daily:+g}/d", resource_hud.pp_gain_color(daily)))
         return tooltip.render_segments(font, segments)
 
     def _draw_meter(self, surface, font, header_rect, meter):
         """The bar and its numbers on the right of a category header."""
-        value, maximum, _monthly = decisions.meter_reading(self.map_screen.world, meter)
+        value, maximum, _daily = decisions.meter_reading(self.map_screen.world, meter)
         text = self._meter_text(font, meter)
         text_rect = text.get_rect(midright=(header_rect.right - METER_GAP, header_rect.centery))
         surface.blit(text, text_rect)
@@ -354,21 +360,23 @@ class DecisionsScreen(DockedPanelScreen):
 
     def _meter_panel_height(self, meter):
         height = 2 * METER_PANEL_PAD + METER_PANEL_BAR + METER_PANEL_GAP + METER_PANEL_GRAPH
-        if meter.get("monthly"):
+        if meter.get("daily"):
             height += METER_PANEL_LINE + METER_PANEL_GAP
         breakdown = decisions.meter_breakdown(self.map_screen.world, meter)
         if breakdown is not None:
             height += METER_PANEL_GAP + METER_PANEL_LINE * (1 + min(METER_PANEL_CHANGES, len(breakdown[1])))
         return height
 
-    def _month_label(self, year, month_index):
-        return f"{self.map_screen.world.time_manager.months[month_index][:3]} {year}"
+    def _date_label(self, date):
+        """`1 Jan 1991` for a drift log date ("1991-01-01")."""
+        year, month, day = (int(part) for part in date.split("-"))
+        return f"{day} {self.map_screen.world.time_manager.months[month - 1][:3]} {year}"
 
     def _draw_meter_panel(self, surface, font, rect, meter):
-        """The open shared bar: a full bar, its monthly change and when it reaches 0, a line of
-        its past values, and what set its monthly change."""
+        """The open shared bar: a full bar, its daily change and when it reaches 0, a line of
+        its value on each past day, and what set its daily change."""
         world = self.map_screen.world
-        value, maximum, monthly = decisions.meter_reading(world, meter)
+        value, maximum, daily = decisions.meter_reading(world, meter)
         pygame.draw.rect(surface, METER_PANEL_BG, rect)
         pygame.draw.rect(surface, METER_PANEL_BORDER, rect, 1)
         x, y = rect.x + METER_PANEL_PAD, rect.y + METER_PANEL_PAD
@@ -376,7 +384,7 @@ class DecisionsScreen(DockedPanelScreen):
         share = value / maximum
         fill_color = tuple(round(low + (high - low) * share) for low, high in zip(METER_LOW_COLOR, METER_FILL_COLOR))
 
-        numbers = font.render(f"{int(value)} / {maximum}", True, c.UI_TEXT_BRIGHT)
+        numbers = font.render(f"{_meter_number(value)} / {maximum}", True, c.UI_TEXT_BRIGHT)
         surface.blit(numbers, numbers.get_rect(midright=(x + width, y + METER_PANEL_BAR // 2)))
         bar = pygame.Rect(x, y, width - numbers.get_width() - METER_GAP, METER_PANEL_BAR)
         pygame.draw.rect(surface, c.HUD_PANEL_BG, bar)
@@ -387,12 +395,12 @@ class DecisionsScreen(DockedPanelScreen):
         pygame.draw.rect(surface, c.HUD_PANEL_BORDER, bar, 1)
         y += METER_PANEL_BAR + METER_PANEL_GAP
 
-        if meter.get("monthly"):
-            change = font.render(f"{monthly:+g}/m", True, resource_hud.pp_gain_color(monthly))
+        if meter.get("daily"):
+            change = font.render(f"{daily:+g}/d", True, resource_hud.pp_gain_color(daily))
             surface.blit(change, change.get_rect(midleft=(x, y + METER_PANEL_LINE // 2)))
             projection = decisions.meter_projection(world, meter)
             text = ("—" if projection is None
-                    else f"≈ {projection[0]} m  ({self._month_label(projection[1], projection[2])})")
+                    else f"≈ {projection[0]} d  ({projection[1]})")
             ending = font.render(text, True, c.UI_TEXT_LIGHT)
             surface.blit(ending, ending.get_rect(midright=(x + width, y + METER_PANEL_LINE // 2)))
             y += METER_PANEL_LINE + METER_PANEL_GAP
@@ -415,8 +423,7 @@ class DecisionsScreen(DockedPanelScreen):
         y += METER_PANEL_GAP
         lines = [(start, "start")]
         for entry in changes[-METER_PANEL_CHANGES:]:
-            year, month = (int(part) for part in entry["date"].split("-")[:2])
-            lines.append((entry["change"], entry.get("source") or self._month_label(year, month - 1)))
+            lines.append((entry["change"], entry.get("source") or self._date_label(entry["date"])))
         for amount, label in lines:
             amount_surf = font.render(f"{amount:+g}", True, resource_hud.pp_gain_color(amount))
             surface.blit(amount_surf, amount_surf.get_rect(midleft=(x, y + METER_PANEL_LINE // 2)))

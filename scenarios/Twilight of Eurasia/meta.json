@@ -49,13 +49,13 @@
     },
     {
       "name": "Union Cohesion",
-      "type": "int",
+      "type": "double",
       "value": "55"
     },
     {
       "name": "Cohesion Drift",
-      "type": "int",
-      "value": "-2"
+      "type": "double",
+      "value": "-0.1"
     },
     {
       "name": "Korea Plan",
@@ -4234,7 +4234,7 @@
             "meter": {
               "variable": "Union Cohesion",
               "max": 100,
-              "monthly": "Cohesion Drift"
+              "daily": "Cohesion Drift"
             }
           }
         },
@@ -4323,7 +4323,7 @@
               "kind": "modify_variable",
               "variable": "Cohesion Drift",
               "operation": "Add",
-              "value": "1"
+              "value": "0.05"
             }
           ]
         },
@@ -4418,7 +4418,7 @@
               "kind": "modify_variable",
               "variable": "Cohesion Drift",
               "operation": "Add",
-              "value": "1"
+              "value": "0.05"
             },
             {
               "kind": "add_modifier",
@@ -4471,7 +4471,7 @@
               "type": "Set Variable",
               "target": "Cohesion Drift",
               "unit_type": "Subtract",
-              "message": "1"
+              "message": "0.05"
             }
           ],
           "fire_once": true,
@@ -4500,7 +4500,7 @@
               "type": "Set Variable",
               "target": "Cohesion Drift",
               "unit_type": "Subtract",
-              "message": "1"
+              "message": "0.05"
             }
           ],
           "fire_once": true,
@@ -6219,7 +6219,7 @@
         "meter": {
           "variable": "Union Cohesion",
           "max": 100,
-          "monthly": "Cohesion Drift"
+          "daily": "Cohesion Drift"
         }
       }
     },

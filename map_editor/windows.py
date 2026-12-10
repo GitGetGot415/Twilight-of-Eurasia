@@ -864,11 +864,11 @@ class DecisionsWindow(Window):
         self.cat_priority = ttk.Spinbox(form, from_=-1000, to=1000, width=8)
         self.meter_variable = ChoiceBox(form, values=variables)
         self.meter_max = ttk.Spinbox(form, from_=1, to=10 ** 6, width=8)
-        self.meter_monthly = ChoiceBox(form, values=variables)
+        self.meter_daily = ChoiceBox(form, values=variables)
         text_frame, self.cat_description = widgets.text_box(form, 3)
         for row, (label, widget) in enumerate((("Name", self.cat_name), ("Priority", self.cat_priority),
                                                ("Description", text_frame), ("Meter", self.meter_variable),
-                                               ("Meter max", self.meter_max), ("Monthly change", self.meter_monthly))):
+                                               ("Meter max", self.meter_max), ("Daily change", self.meter_daily))):
             ttk.Label(form, text=label).grid(row=row, column=0, sticky="nw", pady=2)
             widget.grid(row=row, column=1, sticky="w" if isinstance(widget, ttk.Spinbox) else "ew", pady=2)
         self.cat_conditions = RuleList(form, app, 6, "Visible when", scenario_options.CONDITIONS)
@@ -971,7 +971,7 @@ class DecisionsWindow(Window):
             meter = cat.get("meter") or {}
             self.meter_variable.set(meter.get("variable", ""))
             self.meter_max.set(meter.get("max", 100))
-            self.meter_monthly.set(meter.get("monthly", ""))
+            self.meter_daily.set(meter.get("daily", ""))
             self.cat_conditions.load(cat.get("conditions", []))
             self.category_form.pack(fill="both", expand=True)
             return
@@ -1005,8 +1005,8 @@ class DecisionsWindow(Window):
             variable = self.meter_variable.get()
             if variable:
                 meter = {"variable": variable, "max": max(1, _whole_number(self.meter_max, 100))}
-                if self.meter_monthly.get():
-                    meter["monthly"] = self.meter_monthly.get()
+                if self.meter_daily.get():
+                    meter["daily"] = self.meter_daily.get()
                 cat["meter"] = meter
             else:
                 cat.pop("meter", None)

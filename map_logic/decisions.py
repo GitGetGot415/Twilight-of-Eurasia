@@ -5,7 +5,6 @@ import math
 
 import data.constants as c
 from data import queries
-from data.game_state import MONTHS_PER_YEAR
 from data.state_access import session_for, world_for
 from map_logic import modifiers
 from map_logic.scenario_options import (
@@ -58,59 +57,66 @@ def _variable_number(world, name):
 
 
 def meter_reading(world, meter):
-    """(value, maximum, monthly change or None) for a category meter."""
+    """(value, maximum, daily change or None) for a category meter."""
     maximum = meter["max"]
     value = max(0.0, min(maximum, _variable_number(world, meter["variable"])))
-    monthly = _variable_number(world, meter["monthly"]) if meter.get("monthly") else None
-    return value, maximum, monthly
+    daily = _variable_number(world, meter["daily"]) if meter.get("daily") else None
+    return value, maximum, daily
 
 
 def meter_projection(world, meter):
-    """(months, year, month index) of the 1st on which a falling meter's monthly change
-    takes it to 0, or None while it is not falling."""
-    value, _maximum, monthly = meter_reading(world, meter)
-    if not monthly or monthly >= 0:
+    """(days, date text) until a falling meter's daily change takes it to 0, or None while
+    it is not falling."""
+    value, _maximum, daily = meter_reading(world, meter)
+    if not daily or daily >= 0:
         return None
-    months = math.ceil(value / -monthly)
-    time = world.time_manager
-    year, month_index = divmod(time.year * MONTHS_PER_YEAR + time.month_index + months, MONTHS_PER_YEAR)
-    return months, year, month_index
+    # Rounded first: 55 / 0.1 comes out a hair over 550.
+    days = math.ceil(round(value / -daily, 6))
+    return days, world.time_manager.date_string_in_days(days)
 
 
 def meter_history(world, meter):
-    """The meter's value on each past 1st of the month while it was shown."""
+    """The meter's value at the end of each past day while it was shown."""
     record = script_variable(world, meter["variable"])
-    return [value for _year, _month, value in (record or {}).get("history", [])]
+    return [entry[-1] for entry in (record or {}).get("history", [])]
 
 
 def meter_breakdown(world, meter):
-    """(starting monthly change, [{"date", "change", "source"?}, ...]) for a meter's monthly
+    """(starting daily change, [{"date", "change", "source"?}, ...]) for a meter's daily
     change, or None without one. The changes come from scenario_options' drift log."""
-    record = script_variable(world, meter["monthly"]) if meter.get("monthly") else None
+    record = script_variable(world, meter["daily"]) if meter.get("daily") else None
     if record is None:
         return None
     changes = record.get("changes", [])
-    return _variable_number(world, meter["monthly"]) - sum(entry["change"] for entry in changes), changes
+    return round(_variable_number(world, meter["daily"]) - sum(entry["change"] for entry in changes), 6), changes
 
 
-def _apply_monthly_meters(world, living):
-    """Add each shown meter's monthly change once, kept between 0 and its maximum, and note
-    the result in the meter variable's "history" as [year, month, value]."""
+def _apply_daily_meters(world, living):
+    """Add each shown meter's daily change, kept between 0 and its maximum, and note the
+    result in the meter variable's "history" as [year, month, day, value]. A meter counts
+    as shown when any living country sees its category."""
+    default = default_catalog(world).get("categories", {})
     meters = {}
     for country_id in sorted(living):
-        for cat in catalog_for(world, country_id)["categories"].values():
+        country = world.nation_data.get(country_id)
+        if country_id in c.UNPLAYABLE_NATIONS or not isinstance(country, dict):
+            continue
+        # catalog_for's merge without its copies: a country's own category replaces the default one.
+        own = (country.get("decisions") or {}).get("categories", {})
+        for cat_id, cat in [*((key, value) for key, value in default.items() if key not in own), *own.items()]:
             meter = cat.get("meter")
-            if meter and meter.get("monthly") and not _first_unmet(world, country_id, cat.get("conditions", ())):
-                meters.setdefault(meter["variable"], meter)
+            if (meter and meter.get("daily") and meter["variable"] not in meters
+                    and not _first_unmet(world, country_id, cat.get("conditions", ()))):
+                meters[meter["variable"]] = meter
     time = world.time_manager
     for variable, meter in sorted(meters.items()):
-        value, maximum, monthly = meter_reading(world, meter)
-        update_script_variable(world, variable, "Set", max(0.0, min(maximum, value + monthly)))
+        value, maximum, daily = meter_reading(world, meter)
+        update_script_variable(world, variable, "Set", round(max(0.0, min(maximum, value + daily)), 6))
         record = script_variable(world, variable)
         if record is not None:
             value = meter_reading(world, meter)[0]
             record.setdefault("history", []).append(
-                [time.year, time.month_index + 1, int(value) if record["type"] == "int" else value])
+                [time.year, time.month_index + 1, time.day, int(value) if record["type"] == "int" else value])
 
 
 def _first_unmet(world, country_id, conditions):
@@ -258,11 +264,10 @@ def _prune_progress(country, progress):
 
 
 def tick(context):
-    """Tick active timed decisions and cooldowns by one day, and monthly meters on the 1st."""
+    """Tick active timed decisions, cooldowns and meters by one day."""
     world = world_for(context)
     living = queries.get_living_nations(world.map_data)
-    if world.time_manager.day == 1:
-        _apply_monthly_meters(world, living)
+    _apply_daily_meters(world, living)
     for country_id in sorted(living):
         country = world.nation_data.get(country_id)
         if not isinstance(country, dict):
@@ -308,10 +313,10 @@ def validate_catalog(data):
             raise ValueError(f"Invalid decision category: {cat_id}.")
         meter = cat.get("meter")
         if meter is not None and (
-                not isinstance(meter, dict) or not set(meter) <= {"variable", "max", "monthly"}
+                not isinstance(meter, dict) or not set(meter) <= {"variable", "max", "daily"}
                 or not isinstance(meter.get("variable"), str) or not meter["variable"].strip()
                 or type(meter.get("max")) is not int or meter["max"] < 1
-                or not isinstance(meter.get("monthly", ""), str)):
+                or not isinstance(meter.get("daily", ""), str)):
             raise ValueError(f"{cat['name']}: Invalid meter.")
         _validate_rules(cat.get("conditions", []), CONDITIONS, cat["name"])
 
