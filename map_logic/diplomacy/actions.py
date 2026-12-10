@@ -118,10 +118,12 @@ def declare_war(context, country, target):
                     and not queries.are_in_same_faction(attacker, defender, nation_data)):
                 war_actions.finalize_war(world.map_data, nation_data, attacker, defender,
                                          activate_guarantees=False)
-    for enemy in queries.get_enemies(country, nation_data):
-        notify(context, enemy, country, f"{_name(world, country)} has declared war on {_name(world, target)}!", target)
-    for ally in attackers[1:]:
-        notify(context, ally, country, f"We have joined {_name(world, country)}'s war on {_name(world, target)}.", target)
+    # The player hears of every declaration, not only those that involve them.
+    player = session_for(context).human_country
+    if player in attackers[1:]:
+        notify(context, player, country, f"We have joined {_name(world, country)}'s war on {_name(world, target)}.", target)
+    elif player in nation_data:
+        notify(context, player, country, f"{_name(world, country)} has declared war on {_name(world, target)}!", target)
     return f"War declared on {_name(world, target)}."
 
 
