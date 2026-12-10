@@ -1,4 +1,4 @@
-"""Read-only Military and Economy cards at the bottom of the Politics panel."""
+"""Read-only Military and Economy cards, in the Politics panel and the Diplomacy panel's Details tab."""
 
 import pygame
 
@@ -18,10 +18,12 @@ ECONOMY_COLUMN_FRACTIONS = (0.6, 0.96)
 
 
 class CountrySummary:
-    def __init__(self, map_screen, country_id, width):
+    def __init__(self, map_screen, country_id, width, *, titled=True):
+        """titled: each card names itself; the Politics panel puts its own header above it instead."""
         self.map_screen = map_screen
         self.country_id = country_id
         self.card_width = width
+        self.titled = titled
         self.summary = queries.get_country_summary(map_screen, country_id)
         self.cards = [self._card("Military", self._military_lines())]
         economy_lines = [] if self.summary["economy"]["available"] else ["Income, stockpiles, and industry are private."]
@@ -48,7 +50,8 @@ class CountrySummary:
         width = self.card_width - 2 * CARD_PADDING
         rendered_lines = [font.render(line, True, c.UI_TEXT_BRIGHT) for text in lines
                           for line in wrap_text(text, font, width)]
-        height = CARD_TITLE_HEIGHT + sum(line.get_height() + LINE_GAP for line in rendered_lines) + CARD_PADDING
+        title_height = CARD_TITLE_HEIGHT if self.titled else CARD_PADDING
+        height = title_height + sum(line.get_height() + LINE_GAP for line in rendered_lines) + CARD_PADDING
         table_y = height
         economy_details = []
         economy_data = self.summary["economy"]
@@ -65,9 +68,10 @@ class CountrySummary:
         ui_bars.draw_modal_box(card, card.get_rect(), bg_color=style["color"],
                                border_color=(75, 90, 115), border_width=1,
                                gradient_strength=style["gradient_strength"])
-        card.blit(fonts.get("normal").render(title, True, c.UI_ACCENT_BLUE),
-                  (CARD_PADDING, CARD_PADDING // 2))
-        y = CARD_TITLE_HEIGHT
+        if self.titled:
+            card.blit(fonts.get("normal").render(title, True, c.UI_ACCENT_BLUE),
+                      (CARD_PADDING, CARD_PADDING // 2))
+        y = title_height
         for line in rendered_lines:
             card.blit(line, (CARD_PADDING, y))
             y += line.get_height() + LINE_GAP

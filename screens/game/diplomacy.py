@@ -19,7 +19,6 @@ from map_logic.diplomacy import actions, peace
 from screens.game import politics
 from screens.game.country_summary import CountrySummary
 from ui.bars import resource_hud
-from ui.information import tooltip
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons, scrolling
@@ -54,11 +53,6 @@ ACTION_HEIGHT = 30
 ACTION_GAP = 4
 CROSS_SIZE = 16
 PP_ICON_SIZE = 14
-# A relation row: its icon, an arrow for the direction of a guarantee or
-# access, then the flags.
-ROW_ICON = 24
-ROW_ARROW = 10
-ROW_FLAGS_X = ROW_ICON + ROW_ARROW + 10
 
 
 def _relation_factor_text(world, kind, detail):
@@ -75,15 +69,6 @@ def _relation_factor_text(world, kind, detail):
             timing.append(f"until {world.time_manager.date_string_in_days(days)}")
         return f"{label} ({', '.join(timing)})" if timing else label
     return RELATION_FACTORS[kind]
-
-
-def _draw_arrow(surface, color, left, centery, width, pointing_right):
-    """A small arrow: a shaft and a head."""
-    right = left + width
-    tip, back = (right, left) if pointing_right else (left, right)
-    head = 4 if pointing_right else -4
-    pygame.draw.line(surface, color, (back, centery), (tip, centery), 2)
-    pygame.draw.polygon(surface, color, [(tip, centery), (tip - head, centery - 4), (tip - head, centery + 4)])
 
 
 class ActionButton(Button):
@@ -131,14 +116,11 @@ class DiplomacyScreen(politics.PoliticsScreen):
     OWN = False
     SUBPANELS = ("FOCUS_TREE",)
     follows_map_country = True
+    FOCUS_HEIGHT = 44
 
     def __init__(self):
         super().__init__()
         self.tab = "diplomacy"
-        # Hover areas outside the scrolling body, in screen coordinates.
-        self.fixed_hovers = []
-        self.static = []
-        self.boxes = []
 
     def entered_country(self):
         self.tab = "diplomacy"
@@ -267,7 +249,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
             x = hit.x + 8
             flag_y = hit.centery - OPINION_FLAG[1] // 2
             x = flag_icons.draw_flag(surface, giver, nation_data, x, flag_y, OPINION_FLAG)
-            _draw_arrow(surface, c.UI_TEXT_LIGHT, x, hit.centery, 14, True)
+            politics.draw_arrow(surface, c.UI_TEXT_LIGHT, x, hit.centery, 14, True)
             flag_icons.draw_flag(surface, taker, nation_data, x + 20, flag_y, OPINION_FLAG)
             number = font.render(f"{score:+d}" if score else "0", True, resource_hud.pp_gain_color(score))
             surface.blit(number, number.get_rect(midright=(hit.right - 8, hit.centery)))
@@ -304,21 +286,9 @@ class DiplomacyScreen(politics.PoliticsScreen):
         font = fonts.get("small")
         label = font.render("National Spirit", True, c.UI_TEXT_MUTED)
         self.static.append((label, label.get_rect(midleft=(rect.x + 8, rect.centery))))
-        self.spirit_tiles = []
-        spirits = nation.get("modifiers", {})
         left = rect.x + 8 + label.get_width() + 16
-        size = politics.SPIRIT_SIZE
-        room = rect.right - 6 - left
-        step = (min(size + politics.ITEM_GAP, (room - size) / (len(spirits) - 1))
-                if len(spirits) > 1 else 0)
-        for index, (modifier_id, entry) in enumerate(spirits.items()):
-            hit = pygame.Rect(left + round(index * step), rect.centery - size // 2, size, size)
-            stats = entry.get("stats", {})
-            icon = symbol_loader.get_symbol(
-                politics.SPIRIT_ICONS.get(next(iter(stats), None), politics.SPIRIT_FALLBACK_ICON), 1,
-                fit_size=(politics.SPIRIT_ICON_SIZE, politics.SPIRIT_ICON_SIZE))
-            self.spirit_tiles.append((hit, icon))
-            self.fixed_hovers.append((hit, self._spirit_lines(modifier_id, entry)))
+        self.spirit_tiles = self.spirit_row_tiles(nation, left, rect.right - 6,
+                                                  rect.centery - politics.SPIRIT_SIZE // 2)
         return rect.bottom + self.PAD
 
     def _actions(self, rect):
@@ -363,7 +333,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
 
     def _build_body(self, width):
         self.width = width
-        self.ops, self.hovers, self.flags, self.body_buttons = [], [], [], []
+        self.ops, self.hovers, self.flags = [], [], []
         if self.tab == "details":
             summary = CountrySummary(self.map_screen, self.country_id, width)
             body = pygame.Surface((width, summary.height), pygame.SRCALPHA)
@@ -378,46 +348,6 @@ class DiplomacyScreen(politics.PoliticsScreen):
             op(body)
         self.ops = []
         return body
-
-    def _rows(self):
-        """(icon, arrow, caption, countries, notes) for each relation row. The
-        arrow points away from the country for what it gives, towards it for what it gets."""
-        world = self.map_screen.world
-        nation_data = world.nation_data
-        country = nation_data[self.country_id]
-        rows = []
-        faction = queries.get_country_faction(self.country_id, nation_data)
-        if faction:
-            rows.append(("Faction", None, faction, *self.faction_members(faction)))
-        master = country.get("master", "")
-        if master:
-            rows.append(("King", None, "Overlord", [master],
-                         {master: [country.get("puppet_type", c.PUPPET_TYPE_AUTONOMOUS)]}))
-        puppets = list(country.get("puppets", []))
-        rows.append(("Pawn", None, "Subjects", puppets,
-                     {puppet: [nation_data.get(puppet, {}).get("puppet_type", c.PUPPET_TYPE_AUTONOMOUS)]
-                      for puppet in puppets}))
-        rows.append(("Attack", None, "War", queries.get_enemies(self.country_id, nation_data), None))
-        icons = {"Truce": ("Clock", None), "Guaranteeing": ("Shield", "right"), "Guaranteed by": ("Shield", "left"),
-                 "Grants access": ("Key", "right"), "Has access": ("Key", "left")}
-        for caption, countries, notes in self.relation_rows():
-            rows.append((*icons[caption], caption, countries, notes))
-        return rows
-
-    def _icon_row(self, icon_name, arrow, caption, countries, y, notes):
-        icon = symbol_loader.get_symbol(icon_name, 1, fit_size=(ROW_ICON, ROW_ICON))
-        hit = pygame.Rect(0, y, ROW_FLAGS_X - 4, politics.FLAG_SIZE[1])
-        self.ops.append(lambda surface: self._draw_row_icon(surface, hit, icon, arrow))
-        self.hovers.append((hit, [((caption, c.UI_TEXT_BRIGHT),)]))
-        self.add_flags(countries, ROW_FLAGS_X, y, self.width - ROW_FLAGS_X, notes)
-        return y + politics.FLAG_SIZE[1] + politics.ITEM_GAP
-
-    @staticmethod
-    def _draw_row_icon(surface, hit, icon, arrow):
-        if icon is not None:
-            surface.blit(icon, icon.get_rect(center=(hit.x + ROW_ICON // 2, hit.centery)))
-        if arrow:
-            _draw_arrow(surface, c.UI_TEXT_LIGHT, hit.x + ROW_ICON + 2, hit.centery, ROW_ARROW, arrow == "right")
 
     # ------------------------------------------------------------------ #
     #                         DRAWING                                    #
@@ -444,16 +374,3 @@ class DiplomacyScreen(politics.PoliticsScreen):
             surface.blit(self.body, (rect.x, rect.y + self.scroll.value))
             self._draw_flags(surface, rect)
         self.draw_list_scrollbar(surface, rect.right + 4, rect.top, rect.height, width=self.SCROLLBAR_WIDTH)
-
-    def draw(self, surface):
-        super().draw(surface)
-        if (self.body is None or self.live_content_busy or self.map_screen.session.thread_error
-                or self.panel_slide.active or not pygame.mouse.get_focused()):
-            return
-        position = pygame.mouse.get_pos()
-        if self.scroll.content_rect.collidepoint(position):
-            return
-        lines = next((lines for hit, lines in self.fixed_hovers if hit.collidepoint(position)), None)
-        if lines:
-            font = fonts.get("small")
-            tooltip.draw_text_tooltip(surface, [tooltip.render_segments(font, line) for line in lines], position)
