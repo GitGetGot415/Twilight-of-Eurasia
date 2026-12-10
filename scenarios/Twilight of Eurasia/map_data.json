@@ -52405,7 +52405,7 @@
     "is_coastal": false,
     "center": [4406, 630],
     "neighbors": [2785, 2629, 2437, 2734, 2520],
-    "owner": "Afghanistan",
+    "owner": "Soviet Union",
     "units": [
       {
         "unit_id": "620f8a8fdcf74d7aa73cdb5a06db281c",
@@ -52427,8 +52427,8 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Afghanistan"],
-    "state": "Khorugh"
+    "cores": ["Tajikistan", "Soviet Union"],
+    "state": "Dushanbe"
   },
   "(105, 10, 0)": {
     "id": 2665,
@@ -103349,23 +103349,6 @@
         },
         "naval_unit": false,
         "custom_name": "1st Infantry Division (1990)"
-      },
-      {
-        "unit_id": "93e69cd8a25b4405a3ed64060e340d21",
-        "type": "Motorized Infantry Type 1990",
-        "owner": "Suriname",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 2,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Motorized Infantry Division (1990)"
       }
     ],
     "orders": [],
@@ -103638,59 +103621,7 @@
     "center": [2122, 1250],
     "neighbors": [5141, 5114, 5085, 7347, 7480],
     "owner": "Guyane",
-    "units": [
-      {
-        "unit_id": "1bb910227e6e41b9b7a650f6b134d5dd",
-        "type": "Infantry Type 1990",
-        "owner": "Soviet Union",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "47th Infantry Division (1990)"
-      },
-      {
-        "unit_id": "94c1b884a6854dcd8a7f9b58efecd537",
-        "type": "Destroyer Type 1990",
-        "owner": "Soviet Union",
-        "health": 11200,
-        "max_health": 11200,
-        "speed": 1,
-        "attack": 7800,
-        "defense": 640,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "11th Destroyer (1990)"
-      },
-      {
-        "unit_id": "de224428be82405eb141a1a6e22a3784",
-        "type": "Motorized Infantry Type 1990",
-        "owner": "Soviet Union",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 2,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Motorized Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Guyane"],
