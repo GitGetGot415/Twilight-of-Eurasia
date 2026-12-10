@@ -4338,7 +4338,7 @@
               "kind": "modify_variable",
               "variable": "Cohesion Drift",
               "operation": "Subtract",
-              "value": "-0.1"
+              "value": "0.1"
             },
             {
               "kind": "modify_variable",
@@ -4903,9 +4903,9 @@
             "description": "Practice the crossing in home waters.",
             "cost": 50,
             "days": 30,
-            "cooldown_days": 60,
-            "fire_once": false,
-            "priority": 10,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 20,
             "visible_conditions": [],
             "conditions": [],
             "start_effects": [],
@@ -4914,7 +4914,7 @@
                 "kind": "modify_variable",
                 "variable": "Korea Plan",
                 "operation": "Add",
-                "value": "5"
+                "value": "10"
               }
             ]
           },
@@ -4987,6 +4987,26 @@
             "description": "Practice crossing the Yalu under fire.",
             "cost": 50,
             "days": 30,
+            "cooldown_days": 0,
+            "fire_once": true,
+            "priority": 20,
+            "visible_conditions": [],
+            "conditions": [],
+            "start_effects": [],
+            "effects": [
+              {
+                "kind": "modify_variable",
+                "variable": "Manchuria Plan",
+                "operation": "Add",
+                "value": "10"
+              }
+            ]
+          },
+          "c684e6c1e7eb4f3081b247390f10e8f4": {
+            "name": "Revise the Plan",
+            "category": "op_manchuria",
+            "cost": 50,
+            "days": 30,
             "cooldown_days": 60,
             "fire_once": false,
             "priority": 10,
@@ -5000,7 +5020,8 @@
                 "operation": "Add",
                 "value": "5"
               }
-            ]
+            ],
+            "description": "See if the plan can be improved."
           }
         }
       },
