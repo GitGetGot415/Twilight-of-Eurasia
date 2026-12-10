@@ -86,8 +86,8 @@ class Map(StateAccess, Screen):
     construction_factory_type = None
     economy_map_left = 0
     economy_map_top = 0
-    # The country the Politics panel opens on, when it is not the player's.
-    politics_country = None
+    # The country the Diplomacy panel opens on.
+    diplomacy_country = None
     selected_state_anchor = None
     system_menu_open = False
     system_menu_rect = None
@@ -549,10 +549,18 @@ class Map(StateAccess, Screen):
         if feedback:
             self.show_feedback("Map Unlocked")
 
-    def open_politics(self, country=None):
-        """Open the Politics panel on a country, by default the player's."""
-        self.politics_country = country
-        self.change_state("POLITICS")
+    def open_country(self, country=None, screen=None):
+        """The Politics panel for the player's country (the default), the Diplomacy
+        panel for another. screen: the docked panel asking, which goes there itself."""
+        if country is None or country == self.session.player_country:
+            state = "POLITICS"
+        else:
+            state = "DIPLOMACY"
+            self.diplomacy_country = country
+        if screen is None:
+            self.change_state(state)
+        else:
+            screen.go_to(state)
 
     def save_map_data(self, save_name=None, *, overwrite=False, save_path=None):
         if self.session.is_saving:

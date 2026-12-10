@@ -1,7 +1,10 @@
 """What one country can do to another, done at once.
 
-Countries never take diplomatic actions on their own: only scripted events,
-focuses, and decisions do, through perform(), which check() validates. Some
+Scripted events, focuses, and decisions act through perform(), which check()
+validates. A country's own choice, the player's from the Diplomacy panel or an
+AI's (ai_diplomacy.process_planners), goes through take(): it waits until the
+scenario's diplomacy conditions hold for that country (the "diplomacy_conditions"
+scenario rule, set in the editor's Game rules) and costs political power. Some
 actions need the other side's consent: an AI answers on the spot
 (ai_diplomacy.answer); a player is asked in a popup
 (nation_data[player]["requests"], answered through respond()).
@@ -19,6 +22,7 @@ from dataclasses import dataclass
 import data.constants as c
 from data import queries
 from data.state_access import session_for, world_for
+from map_logic import decisions
 from map_logic.ai import ai_diplomacy, scripted_events
 from map_logic.diplomacy import faction_actions, global_rules, guarantees, peace, puppet_actions, war_actions
 from data.game_state import DAYS_PER_MONTH
@@ -29,11 +33,13 @@ class Action:
     """label: the action's name in messages. check(world, country, target) is the reason the
     action is not allowed, or "". run(context, country, target) carries it out
     and says what happened. asks: whose consent it needs, if anyone's:
-    "target", or "leader" (the leader of the target's faction)."""
+    "target", or "leader" (the leader of the target's faction). cost: the
+    political power take() spends on it."""
     label: str
     check: object
     run: object
     asks: str = ""
+    cost: int = 0
 
 
 def _name(world, country):
@@ -333,26 +339,39 @@ def _take_puppets(context, country, target):
 
 
 ACTIONS = {
-    "WAR_DECLARATION": Action("Declare War", _check_war, declare_war),
-    "FACTION_INVITE": Action("Invite to Faction", _check_invite, lambda context, country, target: _join(context, country, target), asks="target"),
-    "JOIN_FACTION_REQ": Action("Ask to Join Faction", _check_join_request, lambda context, country, target: _join(context, target, country), asks="leader"),
+    "WAR_DECLARATION": Action("Declare War", _check_war, declare_war, cost=50),
+    "FACTION_INVITE": Action("Invite to Faction", _check_invite, lambda context, country, target: _join(context, country, target), asks="target", cost=25),
+    "JOIN_FACTION_REQ": Action("Ask to Join Faction", _check_join_request, lambda context, country, target: _join(context, target, country), asks="leader", cost=25),
     "LEAVE_FACTION": Action("Leave Faction", _check_leave, _leave),
-    "KICK_FACTION_MEMBER": Action("Expel from Faction", _check_kick, _kick),
+    "KICK_FACTION_MEMBER": Action("Expel from Faction", _check_kick, _kick, cost=25),
     "DISBAND_FACTION": Action("Disband Faction", _check_disband, _disband),
-    "GUARANTEE": Action("Guarantee Independence", _check_guarantee, _guarantee),
-    "REVOKE_GUARANTEE": Action("Revoke Guarantee", _check_revoke_guarantee, _revoke_guarantee),
-    "REQ_MILITARY_ACCESS": Action("Request Military Access", _check_access_request, _grant_access, asks="target"),
-    "CANCEL_MILITARY_ACCESS": Action("Cancel Military Access", _check_cancel_access, _cancel_access),
-    "REVOKE_MILITARY_ACCESS": Action("Revoke Military Access", _check_revoke_access, _revoke_access),
-    "WHITE_PEACE": Action("Offer White Peace", _check_white_peace, _white_peace, asks="target"),
+    "GUARANTEE": Action("Guarantee Independence", _check_guarantee, _guarantee, cost=50),
+    "REVOKE_GUARANTEE": Action("Revoke Guarantee", _check_revoke_guarantee, _revoke_guarantee, cost=25),
+    "REQ_MILITARY_ACCESS": Action("Request Military Access", _check_access_request, _grant_access, asks="target", cost=25),
+    "CANCEL_MILITARY_ACCESS": Action("Cancel Military Access", _check_cancel_access, _cancel_access, cost=10),
+    "REVOKE_MILITARY_ACCESS": Action("Revoke Military Access", _check_revoke_access, _revoke_access, cost=25),
+    "WHITE_PEACE": Action("Offer White Peace", _check_white_peace, _white_peace, asks="target", cost=25),
     "ANNEX_PUPPET": Action("Annex", _check_subject(True), _annex),
     "RELEASE_PUPPET": Action("Release", _check_subject(False), _release),
     "TAKE_PUPPETS": Action("Take Puppets", _check_subject(True), _take_puppets),
 }
 
+#: The actions a country chooses itself (take()), as the Diplomacy panel lists
+#: them. Of a pair, the second shows in place of the first while it is allowed:
+#: white peace while at war, revoking a guarantee while there is one.
+TAKEN = (
+    ("WAR_DECLARATION", "WHITE_PEACE"),
+    ("GUARANTEE", "REVOKE_GUARANTEE"),
+    ("REQ_MILITARY_ACCESS", "CANCEL_MILITARY_ACCESS"),
+    ("REVOKE_MILITARY_ACCESS",),
+    ("FACTION_INVITE", "KICK_FACTION_MEMBER"),
+    ("JOIN_FACTION_REQ",),
+)
 
-def check(context, country, target, action):
-    """Why country may not take this action against target, or "" when it may."""
+
+def check(context, country, target, action, *, scripted=True):
+    """Why country may not take this action against target, or "" when it may.
+    scripted: whether an event, focus, or decision makes the choice."""
     world = world_for(context)
     nation_data = world.nation_data
     definition = ACTIONS.get(action)
@@ -362,7 +381,7 @@ def check(context, country, target, action):
         return "that country no longer exists"
     reason = definition.check(world, country, target)
     if not reason:
-        choice = global_rules.Choice(global_rules.is_ai_controlled(context, country), scripted=True)
+        choice = global_rules.Choice(global_rules.is_ai_controlled(context, country), scripted=scripted)
         reason = global_rules.forbidden_reason(context, country, target, action, choices=(choice,))
     return reason
 
@@ -394,14 +413,54 @@ def answer(context, asked, asker, action):
     return ai_diplomacy.answer(context, asked, asker, action)
 
 
+def locked_reason(world, country):
+    """The first of the scenario's diplomacy conditions that country does not meet, or ""."""
+    conditions = queries.scenario_rule(world.scenario_settings, "diplomacy_conditions")
+    if country not in world.nation_data:
+        return "that country no longer exists"
+    unmet = decisions.first_unmet(world, country, conditions)
+    return f"requires {unmet}" if unmet else ""
+
+
+def take_reason(context, country, target, action):
+    """Why country may not choose this action against target itself, or "" when it may."""
+    world = world_for(context)
+    reason = locked_reason(world, country) or check(context, country, target, action, scripted=False)
+    if reason:
+        return reason
+    cost = ACTIONS[action].cost
+    if world.nation_data[country].get("political_power", 0.0) < cost:
+        return f"requires {cost} political power"
+    return ""
+
+
+def take(context, country, target, action):
+    """A country's own choice of action, the player's or an AI's. It costs
+    political power once it is done or sent. Returns (done, what happened)."""
+    reason = take_reason(context, country, target, action)
+    if reason:
+        return False, f"{ACTIONS[action].label}: {reason}."
+    done, message = _send(context, country, target, action)
+    if done:
+        record = world_for(context).nation_data[country]
+        record["political_power"] = record.get("political_power", 0.0) - ACTIONS[action].cost
+    return done, message
+
+
 def perform(context, country, target, action):
     """Take an action now for a scripted event, focus, or decision. Returns (done,
     what happened); a request to a player is sent and counts as done."""
     reason = check(context, country, target, action)
-    definition = ACTIONS.get(action)
     if reason:
+        definition = ACTIONS.get(action)
         label = definition.label if definition else action
         return False, f"{label}: {reason}."
+    return _send(context, country, target, action)
+
+
+def _send(context, country, target, action):
+    """Carries out an allowed action, or asks the country whose consent it needs."""
+    definition = ACTIONS[action]
     world = world_for(context)
     asked = who_answers(world, country, target, action)
     if asked is not None and asked != country:

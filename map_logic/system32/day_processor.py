@@ -1,7 +1,7 @@
 from data.state_access import world_for
 import asyncio
 from map_logic.diplomacy import actions, guarantees, peace, war_actions
-from map_logic.ai import (ai_armies, ai_research, ai_construction, ai_decisions,
+from map_logic.ai import (ai_armies, ai_research, ai_construction, ai_decisions, ai_diplomacy,
                           scripted_events, ai_world)
 from map_logic.ai.ai_tuning import AI_PLAN_INTERVAL_DAYS
 from map_logic.system32 import (
@@ -57,7 +57,7 @@ async def run_day(context):
 
     The hour's battles and movement run first. Then the AI decides: each AI
     nation plans every AI_PLAN_INTERVAL_DAYS days, on its own day of that
-    cycle (its research, focus, economy and unit orders), and the
+    cycle (its diplomacy, research, focus, economy and unit orders), and the
     nations at war give their units orders every day. Scripted events,
     diplomacy, research, focuses, capitulation, manpower,
     construction, production, deployments and reinforcement run every day.
@@ -102,6 +102,10 @@ async def _prepare_day(context):
 
         try:
             if planners:
+                print("[SYSTEM] Running AI Diplomacy...")
+                ai_diplomacy.process_planners(context, planners)
+                await asyncio.sleep(0)
+
                 print("[SYSTEM] Running AI Research...")
                 ai_research.process_ai_research(context, countries=planners)
                 focus_trees.queue_ai_focuses(context, planners)

@@ -723,7 +723,7 @@ class LiveMapScreen(Screen):
     dispatches_global_keys = True
     SLIDE_TRANSITION_STATES = frozenset({
         "MAP", "ORDERS", "PRODUCTION", "DEPLOYMENT", "ECONOMY",
-        "DECISIONS", "POLITICS", "PUPPETS", "RESEARCH",
+        "DECISIONS", "POLITICS", "DIPLOMACY", "PUPPETS", "RESEARCH",
     })
 
     def attach_live_map(self, map_screen):

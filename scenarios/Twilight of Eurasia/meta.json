@@ -13,7 +13,15 @@
     "fog_of_war": true,
     "use_scripted_events": true,
     "ai_disabled": false,
-    "force_time_appropriate_research": true
+    "force_time_appropriate_research": true,
+    "diplomacy_conditions": [
+      {
+        "kind": "scenario_variable",
+        "variable": "Soviet Phase",
+        "operator": ">=",
+        "value": "2"
+      }
+    ]
   },
   "scenario_metadata": {
     "author": "",

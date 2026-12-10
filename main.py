@@ -57,7 +57,7 @@ def _import_project_modules():
     global music_playback, sound_effects
     global LoadGame, Map, Menu, Settings, Credits, MusicPlayer, Keybinds, MouseSettings
     global OrdersScreen, settings_io, symbol_loader, modal_stack, screen_runner
-    global ResearchScreen, FocusTreeScreen, PoliticsScreen, EconomyScreen, ProductionScreen, DeploymentScreen, DecisionsScreen
+    global ResearchScreen, FocusTreeScreen, PoliticsScreen, DiplomacyScreen, EconomyScreen, ProductionScreen, DeploymentScreen, DecisionsScreen
     global CountrySelectScreen
     global FactionTerritoriesScreen, PuppetsScreen
     global ConsoleWindow, console_commands
@@ -97,6 +97,7 @@ def _import_project_modules():
     from screens.game.research import ResearchScreen
     from screens.game.focus_tree import FocusTreeScreen
     from screens.game.politics import PoliticsScreen
+    from screens.game.diplomacy import DiplomacyScreen
     from screens.game.economy import EconomyScreen
     from screens.game.decisions import DecisionsScreen
     from screens.setup.country_select import CountrySelectScreen
@@ -245,6 +246,7 @@ class Controller:
             "RESEARCH": ResearchScreen(),
             "FOCUS_TREE": FocusTreeScreen(),
             "POLITICS": PoliticsScreen(),
+            "DIPLOMACY": DiplomacyScreen(),
             "DECISIONS": DecisionsScreen(),
             "ECONOMY": EconomyScreen(),
             "COUNTRY_SELECT": CountrySelectScreen(),

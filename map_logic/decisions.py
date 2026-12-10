@@ -111,7 +111,7 @@ def _shown_meters(world, living):
         for cat_id, cat in [*((key, value) for key, value in default.items() if key not in own), *own.items()]:
             meter = cat.get("meter")
             if (meter and meter.get("daily") and meter["variable"] not in meters
-                    and not _first_unmet(world, country_id, cat.get("conditions", ()))):
+                    and not first_unmet(world, country_id, cat.get("conditions", ()))):
                 meters[meter["variable"]] = meter
     return sorted(meters.items())
 
@@ -163,7 +163,7 @@ def _apply_daily_meters(world, living):
         del history[:-METER_HISTORY_DAYS - 1]
 
 
-def _first_unmet(world, country_id, conditions):
+def first_unmet(world, country_id, conditions):
     for entry in conditions:
         rule = CONDITIONS[entry["kind"]]
         parameters = {key: value for key, value in entry.items() if key != "kind"}
@@ -188,7 +188,7 @@ def decision_status(world, country_id, decision_id, *, catalog=None):
     decision = catalog.get("decisions", {}).get(decision_id)
     if decision is None:
         return "hidden", "Unknown decision."
-    unmet_visible = _first_unmet(world, country_id, decision.get("visible_conditions", ()))
+    unmet_visible = first_unmet(world, country_id, decision.get("visible_conditions", ()))
     if unmet_visible:
         return "hidden", unmet_visible
 
@@ -203,7 +203,7 @@ def decision_status(world, country_id, decision_id, *, catalog=None):
     if decision_id in cooldowns:
         return "cooldown", f"Cooldown: {cooldowns[decision_id]}d"
 
-    unmet = _first_unmet(world, country_id, decision.get("conditions", ()))
+    unmet = first_unmet(world, country_id, decision.get("conditions", ()))
     if unmet:
         return "locked", unmet
     cost = decision.get("cost", 0)
@@ -233,7 +233,7 @@ def visible_sections(world, country_id):
     sections = []
     for cat_id, cat in sorted(categories.items(), key=lambda item: (
             category_group(shared, *item), -item[1].get("priority", 0), item[0])):
-        if _first_unmet(world, country_id, cat.get("conditions", ())):
+        if first_unmet(world, country_id, cat.get("conditions", ())):
             continue
         rows = sorted(grouped[cat_id], key=lambda item: (-item[1].get("priority", 0), item[1].get("name", item[0]), item[0]))
         if rows or cat.get("meter"):
@@ -246,7 +246,7 @@ def has_available_decision(world, country_id):
     catalog = catalog_for(world, country_id)
     categories = catalog.get("categories", {})
     visible_cats = {cat_id for cat_id, cat in categories.items()
-                    if not _first_unmet(world, country_id, cat.get("conditions", ()))}
+                    if not first_unmet(world, country_id, cat.get("conditions", ()))}
     for dec_id, decision in catalog.get("decisions", {}).items():
         if decision.get("category") not in visible_cats:
             continue

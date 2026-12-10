@@ -1779,6 +1779,9 @@ class RulesWindow(Window):
                 widget.set(value)
                 widget.grid(row=row, column=1, sticky="w", padx=(8, 0), pady=1)
             self.widgets[key] = widget
+        # A country chooses its own diplomatic actions once all of these hold for it.
+        self.diplomacy = RuleList(form, app, len(RULE_SETTINGS), "Diplomacy unlocked when", scenario_options.CONDITIONS)
+        self.diplomacy.load(settings.get("diplomacy_conditions", []))
 
         # Units come in families ("Infantry"); disabling a family removes every
         # level of it and any research exclusive to it.
@@ -1820,7 +1823,8 @@ class RulesWindow(Window):
     def changes(self):
         values = self._read()
         meta = self.app.world.meta
-        settings = {**meta.get("scenario_settings", {}), **values}
+        settings = {**meta.get("scenario_settings", {}), **values,
+                    "diplomacy_conditions": copy.deepcopy(self.diplomacy.entries)}
         box = self.disabled_units
         chosen = [box.families[i] for i in box.curselection()]
         if chosen:

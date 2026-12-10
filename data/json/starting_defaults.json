@@ -7,7 +7,8 @@
         "fog_of_war_strength": "normal",
         "truce_days": 180,
         "defense_at_zero_health": 0.0,
-        "use_scripted_events": true
+        "use_scripted_events": true,
+        "diplomacy_conditions": []
     },
     "settings": {
         "keybinds": {

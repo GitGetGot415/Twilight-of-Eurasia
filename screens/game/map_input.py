@@ -363,13 +363,13 @@ def open_battle(map_screen, province, origin=None):
 
 
 def _handle_state_panel_click(map_screen, event):
-    """The state panel's owner flag opens that country's Politics panel; a battle row opens that battle."""
+    """The state panel's owner flag opens that country's Politics or Diplomacy panel; a battle row opens that battle."""
     if event.type != pygame.MOUSEBUTTONDOWN or event.button != 1 or not dock.is_open(map_screen):
         return False
     panel = sidebar_info.selected_sidebar(map_screen)
     country = dock.country(map_screen)
     if panel.owner_rect and panel.owner_rect.collidepoint(event.pos) and country:
-        map_screen.open_politics(country)
+        map_screen.open_country(country)
         sound_effects.play_ui_sound("click")
         return True
     if map_screen._ignore_left_until_release:
@@ -392,7 +392,7 @@ def handle_map_events(map_screen, event):
         return
     if _handle_blocking_state(map_screen, event, mx, my):
         return
-    if flag_renderer.handle_flag_event(map_screen, event, event_pos, map_screen.open_politics):
+    if flag_renderer.handle_flag_event(map_screen, event, event_pos, map_screen.open_country):
         return
 
     if _handle_state_panel_click(map_screen, event):

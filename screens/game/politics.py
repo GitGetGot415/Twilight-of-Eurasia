@@ -1,11 +1,9 @@
-"""The Politics panel, for any country, as HoI4 shows it.
+"""The Politics panel, for the player's own country, as HoI4 shows it.
 
-The player's flag opens it for the player's country, and a state panel's owner
-flag for that state's owner. Under the leader and focus come the national
-spirits (the country's modifiers), the opinions between it and the player, its
-diplomacy as rows of flags, then its Military and Economy cards. Only the
-player's own country shows the buttons that change something. Clicking a flag
-shows that country.
+The player's flag opens it. Under the leader and focus come the national
+spirits (the country's modifiers), its diplomacy as rows of flags, then its
+Military and Economy cards. Clicking another country's flag opens the Diplomacy
+panel on it (screens/game/diplomacy.py), which builds on this one.
 """
 import pygame
 
@@ -36,18 +34,6 @@ SPIRIT_ICONS = {
     "training_speed": "Clock",
 }
 SPIRIT_FALLBACK_ICON = "Star"
-RELATION_FACTORS = {
-    "war": "At war",
-    "faction": "Same faction",
-    "shared_enemy": "Shared enemy",
-    "overlord": "Overlord's view of subject",
-    "subject": "Subject's view of overlord",
-}
-TEMPORARY_RELATION_FACTORS = {
-    "recent_war": "Recent war",
-    "recent_faction": "Recent faction departure",
-    "general": "General opinion",
-}
 
 SPIRIT_SIZE = 40
 SPIRIT_ICON_SIZE = 28
@@ -61,24 +47,6 @@ LABEL_GAP = 2
 SECTION_GAP = 10
 ROW_BUTTON_WIDTH = 92
 ROW_BUTTON_GAP = 4
-OPINION_HEIGHT = 24
-OPINION_PAD = 7
-
-
-def _relation_factor_text(world, kind, detail):
-    if kind == "disputes":
-        return f"Disputed provinces ({detail})"
-    if kind == "temporary":
-        name, entry = detail
-        label = TEMPORARY_RELATION_FACTORS.get(name, "Other opinion modifier")
-        decay, days = queries.modifier_decay(entry), queries.modifier_days(entry)
-        timing = []
-        if decay:
-            timing.append(f"fades {decay}/30d")
-        if days is not None:
-            timing.append(f"until {world.time_manager.date_string_in_days(days)}")
-        return f"{label} ({', '.join(timing)})" if timing else label
-    return RELATION_FACTORS[kind]
 
 
 def _flag_step(count, width):
@@ -94,6 +62,10 @@ class PoliticsScreen(DockedPanelScreen):
     PORTRAIT_SIZE = 106
     FOCUS_HEIGHT = 44
     SCROLLBAR_WIDTH = 12
+    #: Whether the panel shows the player's own country.
+    OWN = True
+    #: The screens this panel opens; coming back from one keeps the country shown.
+    SUBPANELS = ("FOCUS_TREE", "PUPPETS", "FACTION_TERRITORIES")
 
     def __init__(self):
         super().__init__()
@@ -108,28 +80,19 @@ class PoliticsScreen(DockedPanelScreen):
     def on_enter(self, app, previous):
         self.open_panel(app.states["MAP"])
         self.scroll.cancel()
-        subpanels = (app.states["FOCUS_TREE"], app.states["PUPPETS"], app.states["FACTION_TERRITORIES"])
-        if previous not in subpanels:
+        if previous not in [app.states[state] for state in self.SUBPANELS]:
             self.scroll.value = 0
-            self.country_id = self.map_screen.politics_country or self.map_screen.session.player_country
-        self.map_screen.politics_country = None
+            self.country_id = self.entered_country()
         self.body_stamp = None
         self.refresh_ui()
 
-    def is_own(self):
-        return self.country_id == self.map_screen.session.player_country
+    def entered_country(self):
+        return self.map_screen.session.player_country
 
     def show_country(self, country_id):
-        self.country_id = country_id
-        self.scroll.value = 0
-        self.refresh_ui()
-
-    def toggle_politics(self):
-        """The player's flag closes the panel, or switches it from another country to the player's."""
-        if self.is_own():
-            self.go_to("MAP")
-        else:
-            self.show_country(self.map_screen.session.player_country)
+        """Another country's flag opens the Diplomacy panel on it."""
+        if country_id != self.country_id:
+            self.map_screen.open_country(country_id, screen=self)
 
     def refresh_ui(self):
         self.elements = [self.make_close_button()]
@@ -156,7 +119,7 @@ class PoliticsScreen(DockedPanelScreen):
                 self.identity.append((font.render(fit_text(text, font, width), True, color),
                                       (x, leader_y + dy)))
 
-        focus = self.focus_button(x, width)
+        focus = self.focus_button(x, self.CONTENT_TOP + 66, width)
         self.elements.append(focus)
 
         body_top = max(focus.rect.bottom, self.portrait_rect.bottom) + self.PAD
@@ -182,7 +145,7 @@ class PoliticsScreen(DockedPanelScreen):
             button.click_guard = guard
             self.elements.append(button)
 
-    def focus_button(self, x, width):
+    def focus_button(self, x, y, width):
         world = self.map_screen.world
         tree = focus_trees.tree_for(world, self.country_id)
         progress = focus_trees.progress_for(world, self.country_id)
@@ -194,11 +157,11 @@ class PoliticsScreen(DockedPanelScreen):
             text = f"{queued['name']}\nSelected"
         elif not tree:
             text = "No National Focus Tree"
-        elif self.is_own() and not set(tree).issubset(progress.get("completed", [])):
+        elif self.OWN and not set(tree).issubset(progress.get("completed", [])):
             text = "Select a National Focus"
         else:
             text = "View National Focus Tree"
-        button = Button(x, self.CONTENT_TOP + 66, (width, self.FOCUS_HEIGHT), "blue", text,
+        button = Button(x, y, (width, self.FOCUS_HEIGHT), "blue", text,
                         lambda: self.go_to("FOCUS_TREE"), font_preset="normal")
         button.fit_text = True
         button.disabled = not tree
@@ -219,23 +182,13 @@ class PoliticsScreen(DockedPanelScreen):
         self.ops, self.hovers, self.flags, self.body_buttons = [], [], [], []
 
         y = self._spirits(country, 0)
-        y = self._opinions(y)
 
         faction = queries.get_country_faction(country_id, nation_data)
         if faction:
-            buttons = []
-            if self.is_own():
-                buttons.append(("Territories", lambda: self.go_to("FACTION_TERRITORIES"), "click"))
-                if queries.is_faction_leader(country_id, nation_data):
-                    buttons.append(("Rename", self.start_rename, "click"))
-            leader = queries.get_faction_leader(faction, nation_data)
-            members = sorted((member for member in queries.get_faction_members(faction, nation_data)
-                              if member != leader),
-                             key=lambda member: (queries.get_country_display_name(member, nation_data).casefold(),
-                                                 member))
-            members = ([leader] if leader else []) + members
-            notes = {member: ["Government in Exile"] for member in members
-                     if queries.is_government_in_exile(member, world.map_data, nation_data)}
+            buttons = [("Territories", lambda: self.go_to("FACTION_TERRITORIES"), "click")]
+            if queries.is_faction_leader(country_id, nation_data):
+                buttons.append(("Rename", self.start_rename, "click"))
+            members, notes = self.faction_members(faction)
             y = self._flag_row([(faction, c.COLOR_SUCCESS_GREEN)], members, y, notes, buttons)
 
         master = country.get("master", "")
@@ -243,11 +196,10 @@ class PoliticsScreen(DockedPanelScreen):
             y = self._flag_row([("Overlord", c.UI_TEXT_MUTED)], [master], y,
                                {master: [country.get("puppet_type", c.PUPPET_TYPE_AUTONOMOUS)]})
         puppets = list(country.get("puppets", []))
-        if puppets or self.is_own():
-            buttons = [("Manage", lambda: self.go_to("PUPPETS"), "puppets")] if self.is_own() else []
-            notes = {puppet: [nation_data.get(puppet, {}).get("puppet_type", c.PUPPET_TYPE_AUTONOMOUS)]
-                     for puppet in puppets}
-            y = self._flag_row([("Subjects", c.UI_TEXT_MUTED)], puppets, y, notes, buttons)
+        notes = {puppet: [nation_data.get(puppet, {}).get("puppet_type", c.PUPPET_TYPE_AUTONOMOUS)]
+                 for puppet in puppets}
+        y = self._flag_row([("Subjects", c.UI_TEXT_MUTED)], puppets, y, notes,
+                           [("Manage", lambda: self.go_to("PUPPETS"), "puppets")])
 
         enemies = queries.get_enemies(country_id, nation_data)
         if enemies:
@@ -256,15 +208,7 @@ class PoliticsScreen(DockedPanelScreen):
                                 (f"   VP {lost:.0%} / {peace.CAPITULATE_AT:.0%}", c.COLOR_DANGER_RED)],
                                enemies, y)
 
-        truces = queries.get_active_truces(country_id, nation_data)
-        truce_notes = {other: [f"until {world.time_manager.date_string_in_days(days)}"]
-                       for other, days in truces.items()}
-        for label, countries, notes in (
-                ("Truce", list(truces), truce_notes),
-                ("Guaranteeing", guarantees.guaranteed_targets(country_id, nation_data), None),
-                ("Guaranteed by", guarantees.guarantors_of(country_id, nation_data), None),
-                ("Grants access", queries.get_military_access_granted_by(country_id, nation_data), None),
-                ("Has access", queries.get_military_access_granted_to(country_id, nation_data), None)):
+        for label, countries, notes in self.relation_rows():
             if countries:
                 y = self._flag_row([(label, c.UI_TEXT_MUTED)], countries, y, notes)
 
@@ -275,6 +219,33 @@ class PoliticsScreen(DockedPanelScreen):
         summary.draw(body, 0, y)
         self.ops = []
         return body
+
+    def faction_members(self, faction):
+        """(members, notes): the faction's leader, then its members by name."""
+        world = self.map_screen.world
+        nation_data = world.nation_data
+        leader = queries.get_faction_leader(faction, nation_data)
+        members = sorted((member for member in queries.get_faction_members(faction, nation_data)
+                          if member != leader),
+                         key=lambda member: (queries.get_country_display_name(member, nation_data).casefold(),
+                                             member))
+        members = ([leader] if leader else []) + members
+        notes = {member: ["Government in Exile"] for member in members
+                 if queries.is_government_in_exile(member, world.map_data, nation_data)}
+        return members, notes
+
+    def relation_rows(self):
+        """(caption, countries, notes) for the truce, guarantee and access rows."""
+        world = self.map_screen.world
+        nation_data, country_id = world.nation_data, self.country_id
+        truces = queries.get_active_truces(country_id, nation_data)
+        truce_notes = {other: [f"until {world.time_manager.date_string_in_days(days)}"]
+                       for other, days in truces.items()}
+        return (("Truce", list(truces), truce_notes),
+                ("Guaranteeing", guarantees.guaranteed_targets(country_id, nation_data), None),
+                ("Guaranteed by", guarantees.guarantors_of(country_id, nation_data), None),
+                ("Grants access", queries.get_military_access_granted_by(country_id, nation_data), None),
+                ("Has access", queries.get_military_access_granted_to(country_id, nation_data), None))
 
     def _label(self, segments, y, buttons=()):
         """A row's caption on the left and its buttons on the right. Returns the y under it."""
@@ -290,17 +261,21 @@ class PoliticsScreen(DockedPanelScreen):
     def _flag_row(self, segments, countries, y, notes=None, buttons=()):
         """A caption, then the countries' flags on one line. The flags are drawn
         every frame (draw_flags), so the hovered one can be raised over the others."""
-        nation_data = self.map_screen.world.nation_data
         y = self._label(segments, y, buttons)
         if not countries:
             return y + SECTION_GAP
-        step = _flag_step(len(countries), self.width)
+        self.add_flags(countries, 0, y, self.width, notes)
+        return y + FLAG_SIZE[1] + SECTION_GAP
+
+    def add_flags(self, countries, x, y, width, notes=None):
+        """The countries' flags on one line of the body, from x, within width."""
+        nation_data = self.map_screen.world.nation_data
+        step = _flag_step(len(countries), width)
         for index, country in enumerate(countries):
-            hit = pygame.Rect(round(index * step), y, *FLAG_SIZE)
+            hit = pygame.Rect(x + round(index * step), y, *FLAG_SIZE)
             lines = [((queries.get_country_display_name(country, nation_data), c.UI_TEXT_BRIGHT),)]
             lines += [((note, c.UI_TEXT_LIGHT),) for note in (notes or {}).get(country, ())]
             self.flags.append((hit, country, lines))
-        return y + FLAG_SIZE[1] + SECTION_GAP
 
     def _spirits(self, country, y):
         """One tile per national modifier, as HoI4's national spirits."""
@@ -343,41 +318,6 @@ class PoliticsScreen(DockedPanelScreen):
             lines.append(((f"{days}d", c.UI_TEXT_MUTED),))
         return lines
 
-    def _opinions(self, y):
-        """Another country's opinion of the player and the player's of it, side by side."""
-        world = self.map_screen.world
-        nation_data = world.nation_data
-        player = self.map_screen.session.player_country
-        if self.is_own() or player not in nation_data or player in c.UNPLAYABLE_NATIONS:
-            return y
-        theirs, yours = queries.get_mutual_relation_breakdowns(self.country_id, player, nation_data,
-                                                               world.id_to_province)
-        name = queries.get_country_display_name(self.country_id, nation_data)
-        width = (self.width - ITEM_GAP) // 2
-        for index, (caption, title, factors) in enumerate((
-                ("Their opinion", f"{name}'s opinion of you", theirs),
-                ("Your opinion", f"Your opinion of {name}", yours))):
-            hit = pygame.Rect(index * (width + ITEM_GAP), y, width, OPINION_HEIGHT)
-            rows = [(_relation_factor_text(world, kind, detail), value) for kind, value, detail in factors if value]
-            score = sum(value for _, value in rows)
-            self.ops.append(lambda surface, hit=hit, caption=caption, score=score:
-                            self._draw_opinion(surface, hit, caption, score))
-            lines = [((title, c.UI_TEXT_BRIGHT),)]
-            lines += [((f"{label}  ", c.UI_TEXT_LIGHT), (f"{value:+d}", resource_hud.pp_gain_color(value)))
-                      for label, value in rows]
-            self.hovers.append((hit, lines))
-        return y + OPINION_HEIGHT + SECTION_GAP
-
-    @staticmethod
-    def _draw_opinion(surface, hit, caption, score):
-        font = fonts.get("small")
-        draw_pixel_panel(surface, hit, c.HUD_PANEL_BG, c.HUD_PANEL_BORDER, border_width=1)
-        number = font.render(f"{score:+d}" if score else "0", True, resource_hud.pp_gain_color(score))
-        label = font.render(fit_text(caption, font, hit.width - 3 * OPINION_PAD - number.get_width()),
-                            True, c.UI_TEXT_BRIGHT)
-        surface.blit(label, label.get_rect(midleft=(hit.left + OPINION_PAD, hit.centery)))
-        surface.blit(number, number.get_rect(midright=(hit.right - OPINION_PAD, hit.centery)))
-
     # ------------------------------------------------------------------ #
     #                         FACTION RENAME                             #
     # ------------------------------------------------------------------ #
@@ -390,7 +330,7 @@ class PoliticsScreen(DockedPanelScreen):
 
     def confirm_rename(self, new_name):
         """Applies the popup's answer. Cancel gives None, which changes nothing."""
-        if new_name is None or not self.is_own():
+        if new_name is None:
             return
         nation_data = self.map_screen.world.nation_data
         old_name = queries.get_country_faction(self.country_id, nation_data)
