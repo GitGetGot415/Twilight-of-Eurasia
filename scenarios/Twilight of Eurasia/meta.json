@@ -4497,6 +4497,132 @@
           ],
           "actions": [
             {
+              "type": "Give Territory",
+              "rule_parameters": {
+                "states": ["Leningrad", "Pskov", "Velikiy Novgorod", "Petrozavodsk", "Murmansk", "Archangel", "Vologda", "Kaliningrad"],
+                "country": "Leningrad Military District",
+                "must_control": true
+              }
+            },
+            {
+              "type": "Transfer Units",
+              "rule_parameters": {
+                "states": ["Leningrad", "Pskov", "Velikiy Novgorod", "Petrozavodsk", "Murmansk", "Archangel", "Vologda", "Kaliningrad"],
+                "source_country": "Soviet Union",
+                "unit_type": null,
+                "country": "Leningrad Military District",
+                "quantity": 999
+              }
+            },
+            {
+              "type": "Give Territory",
+              "rule_parameters": {
+                "states": ["Rostov-on-Don", "Shakhty", "Krasnodar", "Novorossiysk", "Stavropol", "Cherkessk", "Vladikavkaz", "Elista", "Volgograd", "Astrakhan"],
+                "country": "North Caucasus Military District",
+                "must_control": true
+              }
+            },
+            {
+              "type": "Transfer Units",
+              "rule_parameters": {
+                "states": ["Rostov-on-Don", "Shakhty", "Krasnodar", "Novorossiysk", "Stavropol", "Cherkessk", "Vladikavkaz", "Elista", "Volgograd", "Astrakhan"],
+                "source_country": "Soviet Union",
+                "unit_type": null,
+                "country": "North Caucasus Military District",
+                "quantity": 999
+              }
+            },
+            {
+              "type": "Remove General",
+              "rule_parameters": {
+                "general": "Valentin Varennikov"
+              }
+            },
+            {
+              "type": "Give Territory",
+              "rule_parameters": {
+                "states": ["Kuybyshev", "Saratov", "Ulyanovsk", "Penza", "Orenburg"],
+                "country": "Volga Military District",
+                "must_control": true
+              }
+            },
+            {
+              "type": "Transfer Units",
+              "rule_parameters": {
+                "states": ["Kuybyshev", "Saratov", "Ulyanovsk", "Penza", "Orenburg"],
+                "source_country": "Soviet Union",
+                "unit_type": null,
+                "country": "Volga Military District",
+                "quantity": 999
+              }
+            },
+            {
+              "type": "Remove General",
+              "rule_parameters": {
+                "general": "Boris Gromov"
+              }
+            },
+            {
+              "type": "Give Territory",
+              "rule_parameters": {
+                "states": ["Kazan", "Ufa", "Cheboksary", "Izhevsk"],
+                "country": "Idel-Ural",
+                "must_control": true
+              }
+            },
+            {
+              "type": "Transfer Units",
+              "rule_parameters": {
+                "states": ["Kazan", "Ufa", "Cheboksary", "Izhevsk"],
+                "source_country": "Soviet Union",
+                "unit_type": null,
+                "country": "Idel-Ural",
+                "quantity": 999
+              }
+            },
+            {
+              "type": "Give Territory",
+              "rule_parameters": {
+                "states": ["Sverdlovsk", "Perm", "Syktyvkar", "Chelyabinsk", "Tyumen", "Surgut"],
+                "country": "Ural Republic",
+                "must_control": true
+              }
+            },
+            {
+              "type": "Transfer Units",
+              "rule_parameters": {
+                "states": ["Sverdlovsk", "Perm", "Syktyvkar", "Chelyabinsk", "Tyumen", "Surgut"],
+                "source_country": "Soviet Union",
+                "unit_type": null,
+                "country": "Ural Republic",
+                "quantity": 999
+              }
+            },
+            {
+              "type": "Give Territory",
+              "rule_parameters": {
+                "states": ["Omsk", "Novosibirsk", "Tomsk", "Barnaul", "Kemerovo", "Krasnoyarsk"],
+                "country": "Siberian Military District",
+                "must_control": true
+              }
+            },
+            {
+              "type": "Transfer Units",
+              "rule_parameters": {
+                "states": ["Omsk", "Novosibirsk", "Tomsk", "Barnaul", "Kemerovo", "Krasnoyarsk"],
+                "source_country": "Soviet Union",
+                "unit_type": null,
+                "country": "Siberian Military District",
+                "quantity": 999
+              }
+            },
+            {
+              "type": "Remove General",
+              "rule_parameters": {
+                "general": "Alexander Lebed"
+              }
+            },
+            {
               "type": "Release Nations",
               "rule_parameters": {
                 "give_units": true
@@ -6347,6 +6473,348 @@
       "armies": [],
       "color": [103, 156, 147],
       "military_attaches": []
+    },
+    "Leningrad Military District": {
+      "name": "Leningrad Military District",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Leningrad",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [70, 110, 160],
+      "military_attaches": [],
+      "scripted_events": [
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "2"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Grant Core",
+              "rule_parameters": {
+                "states": ["Leningrad", "Pskov", "Velikiy Novgorod", "Petrozavodsk", "Murmansk", "Archangel", "Vologda", "Kaliningrad"],
+                "must_control": true
+              }
+            },
+            {
+              "type": "Declare War",
+              "target": "Soviet Union, North Caucasus Military District, Volga Military District, Idel-Ural, Ural Republic, Siberian Military District"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        }
+      ]
+    },
+    "North Caucasus Military District": {
+      "name": "North Caucasus Military District",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "North Caucasian",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [200, 150, 40],
+      "military_attaches": [],
+      "generals": {
+        "Valentin Varennikov": {
+          "name": "Valentin Varennikov",
+          "active": true,
+          "attack": 3,
+          "defense": 3,
+          "speed": 1,
+          "portrait": "Valentin Varennikov.png"
+        }
+      },
+      "scripted_events": [
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "2"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Grant Core",
+              "rule_parameters": {
+                "states": ["Rostov-on-Don", "Shakhty", "Krasnodar", "Novorossiysk", "Stavropol", "Cherkessk", "Vladikavkaz", "Elista", "Volgograd", "Astrakhan"],
+                "must_control": true
+              }
+            },
+            {
+              "type": "Declare War",
+              "target": "Soviet Union, Leningrad Military District, Volga Military District, Idel-Ural, Ural Republic, Siberian Military District"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        }
+      ]
+    },
+    "Volga Military District": {
+      "name": "Volga Military District",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Volga",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [120, 90, 170],
+      "military_attaches": [],
+      "generals": {
+        "Boris Gromov": {
+          "name": "Boris Gromov",
+          "active": true,
+          "attack": 4,
+          "defense": 2,
+          "speed": 3,
+          "portrait": "Boris Gromov.png"
+        }
+      },
+      "scripted_events": [
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "2"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Grant Core",
+              "rule_parameters": {
+                "states": ["Kuybyshev", "Saratov", "Ulyanovsk", "Penza", "Orenburg"],
+                "must_control": true
+              }
+            },
+            {
+              "type": "Declare War",
+              "target": "Soviet Union, Leningrad Military District, North Caucasus Military District, Idel-Ural, Ural Republic, Siberian Military District"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        }
+      ]
+    },
+    "Idel-Ural": {
+      "name": "Idel-Ural",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Idel-Ural",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [40, 150, 120],
+      "military_attaches": [],
+      "scripted_events": [
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "2"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Grant Core",
+              "rule_parameters": {
+                "states": ["Kazan", "Ufa", "Cheboksary", "Izhevsk"],
+                "must_control": true
+              }
+            },
+            {
+              "type": "Declare War",
+              "target": "Soviet Union, Leningrad Military District, North Caucasus Military District, Volga Military District, Ural Republic, Siberian Military District"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        }
+      ]
+    },
+    "Ural Republic": {
+      "name": "Ural Republic",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Ural",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [90, 90, 90],
+      "military_attaches": [],
+      "scripted_events": [
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "2"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Grant Core",
+              "rule_parameters": {
+                "states": ["Sverdlovsk", "Perm", "Syktyvkar", "Chelyabinsk", "Tyumen", "Surgut"],
+                "must_control": true
+              }
+            },
+            {
+              "type": "Declare War",
+              "target": "Soviet Union, Leningrad Military District, North Caucasus Military District, Volga Military District, Idel-Ural, Siberian Military District"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        }
+      ]
+    },
+    "Siberian Military District": {
+      "name": "Siberian Military District",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Siberian",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [220, 220, 220],
+      "military_attaches": [],
+      "generals": {
+        "Alexander Lebed": {
+          "name": "Alexander Lebed",
+          "active": true,
+          "attack": 3,
+          "defense": 1,
+          "speed": 5,
+          "portrait": "Alexander Lebed.png"
+        }
+      },
+      "scripted_events": [
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "2"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Grant Core",
+              "rule_parameters": {
+                "states": ["Omsk", "Novosibirsk", "Tomsk", "Barnaul", "Kemerovo", "Krasnoyarsk"],
+                "must_control": true
+              }
+            },
+            {
+              "type": "Declare War",
+              "target": "Soviet Union, Leningrad Military District, North Caucasus Military District, Volga Military District, Idel-Ural, Ural Republic"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        }
+      ]
     }
   },
   "factions": {

@@ -313,10 +313,10 @@ def _transfer_state(context, country_id, state, country):
 
 def _give_state(context, country_id, state, country, must_control):
     """Give the state to `country`: with must_control, the provinces of it this country owns,
-    and only while it holds the city; otherwise every province of it."""
-    world = context.world
-    if country not in queries.get_living_nations(world.map_data):
-        return "The recipient no longer owns territory."
+    and only while it holds the city; otherwise every province of it. A country with no
+    land may receive it, which brings that country onto the map."""
+    if country not in context.world.nation_data or country in c.UNPLAYABLE_NATIONS:
+        return "The recipient is unavailable."
     city, provinces = _state_land(context, state)
     if city is None:
         return "State is unavailable."
