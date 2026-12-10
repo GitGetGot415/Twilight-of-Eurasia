@@ -6,7 +6,7 @@ from copy import deepcopy
 import data.constants as c
 from data import queries
 from map_logic.scenario_options import (
-    CONDITIONS, REWARDS, condition_met, describe_parameters, reward_failures, validate_parameters,
+    CONDITIONS, REWARDS, condition_met, describe_parameters, effect_source, reward_failures, validate_parameters,
 )
 
 
@@ -175,7 +175,8 @@ def complete_focus(context, country_id, node_id):
 
 def _award_rewards(context, country, node, node_id, progress, *, starting=False):
     field = "start_effects" if starting else "effects"
-    skipped = list(apply_rewards(context, country, node.get(field, [])))
+    with effect_source(node["name"]):
+        skipped = list(apply_rewards(context, country, node.get(field, [])))
     if skipped:
         progress.setdefault("skipped_rewards", {}).setdefault(node_id, []).extend(skipped)
         if country == context.session.player_country:

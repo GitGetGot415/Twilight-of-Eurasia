@@ -2,6 +2,7 @@
 plus the comparison and scenario variable rules they share with scripted events."""
 
 from collections.abc import Callable
+from contextlib import contextmanager
 from dataclasses import dataclass
 import operator
 
@@ -61,18 +62,56 @@ def script_variable(world, name):
     return next((item for item in world.script_variables if item["name"] == name), None)
 
 
+# The focus or decision whose effects are running, named in a meter's drift log; None for
+# scripted events and the console, which the log dates instead.
+_effect_source = None
+
+
+@contextmanager
+def effect_source(name):
+    global _effect_source
+    previous, _effect_source = _effect_source, name
+    try:
+        yield
+    finally:
+        _effect_source = previous
+
+
+def _meter_drifts(world):
+    """Names of the variables that are some decision category meter's monthly change."""
+    catalogs = [getattr(world, "default_decisions", None) or queries.get_default_decisions()]
+    catalogs += [country.get("decisions") or {} for country in world.nation_data.values() if isinstance(country, dict)]
+    return {cat["meter"]["monthly"] for catalog in catalogs for cat in catalog.get("categories", {}).values()
+            if (cat.get("meter") or {}).get("monthly")}
+
+
+def _log_drift(world, record, before):
+    """Note a change to a meter's monthly change in the variable's "changes":
+    {"date": "YYYY-MM-DD", "change": n, "source": focus or decision name, when there is one}."""
+    if record["name"] not in _meter_drifts(world):
+        return
+    time = world.time_manager
+    change = float(record["value"]) - before
+    entry = {"date": f"{time.year}-{time.month_index + 1:02d}-{time.day:02d}",
+             "change": int(change) if record["type"] == "int" else change}
+    if _effect_source:
+        entry["source"] = _effect_source
+    record.setdefault("changes", []).append(entry)
+
+
 def update_script_variable(world, name, op, value):
     """Apply the shared scenario variable operation and return its result."""
     record = script_variable(world, name)
     if record is None:
         return "Scenario variable is unavailable."
+    before = None
     if record["type"] not in ("int", "double"):
         if op != "Set":
             return "Text variables support Set."
         revised = str(value)
     else:
         try:
-            current = float(record["value"])
+            current = before = float(record["value"])
             change = float(value)
             math = _VARIABLE_MATH.get(op)
             if math:
@@ -83,6 +122,8 @@ def update_script_variable(world, name, op, value):
     if revised == record["value"]:
         return "Scenario variable already has this value."
     record["value"] = revised
+    if before is not None:
+        _log_drift(world, record, before)
     return ""
 
 

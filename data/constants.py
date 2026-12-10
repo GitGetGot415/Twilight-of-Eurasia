@@ -160,6 +160,9 @@ DEFAULT_BG_COLOR = (30, 30, 30)
 
 UI_COLORS = {
     "red": ((200, 0, 0), (255, 50, 50)),
+    # The decision screen's shared-bar headers (Union Cohesion): its group, then the category.
+    "dark_red": ((110, 20, 20), (150, 40, 40)),
+    "header_red": ((150, 35, 35), (195, 60, 60)),
     "orange": ((200, 90, 0), (255, 140, 50)),
     "yellow": ((200, 150, 0), (255, 200, 50)),
     "purple": ((200, 0, 200), (255, 50, 255)),

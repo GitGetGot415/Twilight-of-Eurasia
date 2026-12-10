@@ -1,13 +1,15 @@
 """Own decision definitions, availability checks, execution, and daily timers."""
 
 from copy import deepcopy
+import math
 
 import data.constants as c
 from data import queries
+from data.game_state import MONTHS_PER_YEAR
 from data.state_access import session_for, world_for
 from map_logic import modifiers
 from map_logic.scenario_options import (
-    CONDITIONS, REWARDS, condition_met, describe_parameters, reward_failures, script_variable,
+    CONDITIONS, REWARDS, condition_met, describe_parameters, effect_source, reward_failures, script_variable,
     update_script_variable, validate_parameters,
 )
 
@@ -63,17 +65,52 @@ def meter_reading(world, meter):
     return value, maximum, monthly
 
 
+def meter_projection(world, meter):
+    """(months, year, month index) of the 1st on which a falling meter's monthly change
+    takes it to 0, or None while it is not falling."""
+    value, _maximum, monthly = meter_reading(world, meter)
+    if not monthly or monthly >= 0:
+        return None
+    months = math.ceil(value / -monthly)
+    time = world.time_manager
+    year, month_index = divmod(time.year * MONTHS_PER_YEAR + time.month_index + months, MONTHS_PER_YEAR)
+    return months, year, month_index
+
+
+def meter_history(world, meter):
+    """The meter's value on each past 1st of the month while it was shown."""
+    record = script_variable(world, meter["variable"])
+    return [value for _year, _month, value in (record or {}).get("history", [])]
+
+
+def meter_breakdown(world, meter):
+    """(starting monthly change, [{"date", "change", "source"?}, ...]) for a meter's monthly
+    change, or None without one. The changes come from scenario_options' drift log."""
+    record = script_variable(world, meter["monthly"]) if meter.get("monthly") else None
+    if record is None:
+        return None
+    changes = record.get("changes", [])
+    return _variable_number(world, meter["monthly"]) - sum(entry["change"] for entry in changes), changes
+
+
 def _apply_monthly_meters(world, living):
-    """Add each shown meter's monthly change once, kept between 0 and its maximum."""
+    """Add each shown meter's monthly change once, kept between 0 and its maximum, and note
+    the result in the meter variable's "history" as [year, month, value]."""
     meters = {}
     for country_id in sorted(living):
         for cat in catalog_for(world, country_id)["categories"].values():
             meter = cat.get("meter")
             if meter and meter.get("monthly") and not _first_unmet(world, country_id, cat.get("conditions", ())):
                 meters.setdefault(meter["variable"], meter)
+    time = world.time_manager
     for variable, meter in sorted(meters.items()):
         value, maximum, monthly = meter_reading(world, meter)
         update_script_variable(world, variable, "Set", max(0.0, min(maximum, value + monthly)))
+        record = script_variable(world, variable)
+        if record is not None:
+            value = meter_reading(world, meter)[0]
+            record.setdefault("history", []).append(
+                [time.year, time.month_index + 1, int(value) if record["type"] == "int" else value])
 
 
 def _first_unmet(world, country_id, conditions):
@@ -195,7 +232,8 @@ def take_decision(context, country_id, decision_id):
 
 
 def _run_effects(context, country_id, decision, effects):
-    skipped = list(_apply_rewards(context, country_id, effects))
+    with effect_source(decision["name"]):
+        skipped = list(_apply_rewards(context, country_id, effects))
     if skipped and country_id == session_for(context).player_country:
         context.show_feedback(f"{decision['name']}: {len(skipped)} effect(s) skipped.")
 
