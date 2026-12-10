@@ -1785,7 +1785,7 @@ class RulesWindow(Window):
         column = ttk.Frame(body, padding=(16, 0, 0, 0))
         column.pack(side="left", fill="both", expand=True)
         ttk.Label(column, text="Disabled units", font=("Segoe UI", 9, "bold")).pack(anchor="w")
-        frame, box = widgets.list_box(column, 12, multiple=True)
+        frame, box = widgets.list_box(column, 12, toggle=True)
         frame.pack(fill="both", expand=True)
         families = sorted({queries.get_base_item_name(name) for name in world.unit_library})
         widgets.fill(box, families)
