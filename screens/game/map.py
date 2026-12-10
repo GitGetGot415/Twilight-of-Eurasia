@@ -759,8 +759,6 @@ class Map(StateAccess, Screen):
         super().cancel_pointer_input()
         if self.army_order_editor is not None:
             self.army_order_editor.cancel_drag()
-        for popup in self.diplomatic_popups:
-            popup.is_dragging = False
 
     # The main loop leaves global keys (Back, Orders, Pause...) to handle_events,
     # so they wait with the other held input (see _hold_input).

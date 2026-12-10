@@ -60,15 +60,19 @@ def is_human(context, country):
 INBOX_LIMIT = 50
 
 
-def notify(context, country, sender, text):
-    """A message in the player's inbox, shown as a popup (ui/panels/diplomatic_popups.py).
-    AI countries get none."""
+def notify(context, country, sender, text, about=None):
+    """A message in the player's inbox, shown as a popup (ui/panels/diplomatic_popups.py)
+    with the flags of the sender and the other country it concerns: `about`, when that
+    is not the player. AI countries get none."""
     if not is_human(context, country):
         return
     world = world_for(context)
     inbox = world.nation_data[country].setdefault("inbox", [])
-    inbox.insert(0, {"type": "DIPLOMACY", "sender": sender, "content": text,
-                     "date": world.time_manager.get_date_string()})
+    message = {"type": "DIPLOMACY", "sender": sender, "content": text,
+               "date": world.time_manager.get_date_string()}
+    if about and about != country:
+        message["about"] = about
+    inbox.insert(0, message)
     del inbox[INBOX_LIMIT:]
 
 
@@ -115,9 +119,9 @@ def declare_war(context, country, target):
                 war_actions.finalize_war(world.map_data, nation_data, attacker, defender,
                                          activate_guarantees=False)
     for enemy in queries.get_enemies(country, nation_data):
-        notify(context, enemy, country, f"{_name(world, country)} has declared war on {_name(world, target)}!")
+        notify(context, enemy, country, f"{_name(world, country)} has declared war on {_name(world, target)}!", target)
     for ally in attackers[1:]:
-        notify(context, ally, country, f"We have joined {_name(world, country)}'s war on {_name(world, target)}.")
+        notify(context, ally, country, f"We have joined {_name(world, country)}'s war on {_name(world, target)}.", target)
     return f"War declared on {_name(world, target)}."
 
 

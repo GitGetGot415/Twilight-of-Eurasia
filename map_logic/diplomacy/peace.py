@@ -152,7 +152,7 @@ def conclude(context, loser, lead, terms):
         if country in nation_data:
             notify(context, country, lead,
                            f"Peace conference: {queries.get_country_display_name(loser, nation_data)} "
-                           f"has been {outcome} {queries.get_country_display_name(lead, nation_data)}.")
+                           f"has been {outcome} {queries.get_country_display_name(lead, nation_data)}.", loser)
     world.diplomacy_revision += 1
 
 

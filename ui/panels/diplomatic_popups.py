@@ -2,7 +2,7 @@ import pygame
 import data.constants as c
 from ui.rendering.font_manager import fonts
 from ui.widgets import text_utils
-from ui.widgets import ui_elements
+from ui.widgets import ui_elements, flag_icons
 from data import queries
 from ui import dialogs
 from ui.dialogs import pickers
@@ -12,105 +12,83 @@ from map_logic.diplomacy import actions, peace
 # LAYOUT
 # ==========================================
 
-POPUP_WIDTH = 450
-POPUP_HEIGHT = 130
-POPUP_MAX_LINES = 4
-POPUP_START_X = (c.SCREEN_WIDTH // 2) - (POPUP_WIDTH // 2)
-POPUP_START_Y = 100
-POPUP_OFFSET_STEP = 30
+# Every popup sits in the same place, centered on the screen, so a new one
+# covers the last until it is answered.
+POPUP_WIDTH = 480
+POPUP_HEIGHT = 270
+POPUP_RECT = pygame.Rect((c.SCREEN_WIDTH - POPUP_WIDTH) // 2, (c.SCREEN_HEIGHT - POPUP_HEIGHT) // 2,
+                         POPUP_WIDTH, POPUP_HEIGHT)
+POPUP_MAX_LINES = 6
 
-# Close ("X") box, anchored to the popup's top-right corner.
-POPUP_CLOSE_SIZE = 25
-POPUP_CLOSE_INSET_X = 30
-POPUP_CLOSE_INSET_Y = 5
+# The two flags at the ends of the title bar, the sender's on the left.
+POPUP_FLAG_SIZE = c.FLAG_SIZE
+POPUP_FLAG_INSET = 10
+POPUP_BODY_TOP = 70
+POPUP_LINE_GAP = 4
+POPUP_OK_SIZE = (120, 34)
+POPUP_OK_BOTTOM = 14
+
+ENTER_KEYS = (pygame.K_RETURN, pygame.K_KP_ENTER)
+
 
 class DiplomaticPopup:
-    def __init__(self, sender, text, index):
-        self.width = POPUP_WIDTH
-        self.height = POPUP_HEIGHT
+    def __init__(self, sender, about, text, nation_data):
+        self.rect = POPUP_RECT.copy()
+        rect = self.rect
+        flag_y = rect.y + POPUP_FLAG_INSET
+        self.flags = [(flag_icons.flag_surface(nation, nation_data, POPUP_FLAG_SIZE), (x, flag_y)) for nation, x in (
+            (sender, rect.x + POPUP_FLAG_INSET),
+            (about, rect.right - POPUP_FLAG_INSET - POPUP_FLAG_SIZE[0]))]
+        title_inset = 2 * POPUP_FLAG_INSET + POPUP_FLAG_SIZE[0]
+        self.title_rect = pygame.Rect(rect.x + title_inset, flag_y, rect.width - 2 * title_inset,
+                                      POPUP_FLAG_SIZE[1])
+        self.ok_rect = pygame.Rect(0, 0, *POPUP_OK_SIZE)
+        self.ok_rect.midbottom = (rect.centerx, rect.bottom - POPUP_OK_BOTTOM)
 
-        # Start positions
-        start_x = POPUP_START_X
-        start_y = POPUP_START_Y
-        
-        # Cascade offset (cap it so it doesn't push completely off screen)
-        offset_step = POPUP_OFFSET_STEP
-        max_offset = min(start_x, c.SCREEN_HEIGHT - start_y - self.height)
-        total_offset = min(offset_step * index, max_offset)
-        
-        self.rect = pygame.Rect(start_x + total_offset, start_y + total_offset, self.width, self.height)
-        self.x_rect = pygame.Rect(self.rect.right - POPUP_CLOSE_INSET_X, self.rect.y + POPUP_CLOSE_INSET_Y,
-                                  POPUP_CLOSE_SIZE, POPUP_CLOSE_SIZE)
-
-        self.sender = sender
-        self.text = text
-        self.is_dragging = False
-        self.drag_offset_x = 0
-        self.drag_offset_y = 0
-
-        self.font_title = fonts.get("heading2")
-        self.font_body = fonts.get("small")
-
-    def handle_event(self, event):
-        """Returns action string if a state change is needed, otherwise handles internal dragging."""
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            if self.x_rect.collidepoint(event.pos):
-                return "CLOSE"
-            elif self.rect.collidepoint(event.pos):
-                self.is_dragging = True
-                self.drag_offset_x = self.rect.x - event.pos[0]
-                self.drag_offset_y = self.rect.y - event.pos[1]
-                return "DRAG"
-                
-        elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-            self.is_dragging = False
-            
-        elif event.type == pygame.MOUSEMOTION:
-            if self.is_dragging:
-                self.rect.x = event.pos[0] + self.drag_offset_x
-                self.rect.y = event.pos[1] + self.drag_offset_y
-                self.x_rect.x = self.rect.right - POPUP_CLOSE_INSET_X
-                self.x_rect.y = self.rect.y + POPUP_CLOSE_INSET_Y
-                return "DRAG"
-        return None
+        font = fonts.get("normal")
+        render = lambda line: font.render(line, True, c.HUD_TEXT_COLOR)
+        # The title bar is as tall as the flags: a long name wraps onto a second line.
+        title = f"Transmission from {queries.get_country_display_name(sender, nation_data)}"
+        self.title = [render(line) for line in text_utils.wrap_text(
+            title, font, self.title_rect.width - 12, max_lines=2, ellipsis=c.ELLIPSIS)]
+        self.lines = [render(line) for line in text_utils.wrap_text(
+            text, font, rect.width - 40, max_lines=POPUP_MAX_LINES)]
+        self.ok_label = render("OK")
 
     def draw(self, surface):
-        # Draw background
-        ui_elements.draw_pixel_panel(surface, self.rect, (40, 40, 50), (200, 150, 50))
+        rect = self.rect
+        ui_elements.draw_hud_frame(surface, rect)
+        ui_elements.draw_pixel_panel(surface, self.title_rect, c.HUD_INSET_COLOR, c.HUD_PANEL_BORDER,
+                                     border_width=1, recessed=True)
+        y = self.title_rect.centery - sum(line.get_height() for line in self.title) // 2
+        for line in self.title:
+            surface.blit(line, line.get_rect(midtop=(self.title_rect.centerx, y)))
+            y += line.get_height()
+        for flag, position in self.flags:
+            surface.blit(flag, position)
+            pygame.draw.rect(surface, c.HUD_PANEL_BORDER, (*position, *POPUP_FLAG_SIZE), 1)
 
-        # Draw close button
-        ui_elements.draw_pixel_button(surface, self.x_rect, (150, 0, 0))
-        x_surf = self.font_body.render("X", True, (255, 255, 255))
-        surface.blit(x_surf, (self.x_rect.x + 8, self.x_rect.y + 3))
+        y = rect.y + POPUP_BODY_TOP
+        for line in self.lines:
+            surface.blit(line, line.get_rect(midtop=(rect.centerx, y)))
+            y += line.get_height() + POPUP_LINE_GAP
 
-        # Draw Title
-        title_surf = self.font_title.render(f"Diplomatic Alert: {self.sender}", True, c.COLOR_GOLD_HIGHLIGHT)
-        surface.blit(title_surf, (self.rect.x + 10, self.rect.y + 10))
-
-        # Capped at 4 lines so a long message can't spill out of the popup.
-        lines = text_utils.wrap_text(self.text, self.font_body, self.width - 20,
-                                     max_lines=POPUP_MAX_LINES)
-
-        y_off = self.rect.y + 45
-        for line in lines:
-            line_surf = self.font_body.render(line, True, c.UI_TEXT_BRIGHT)
-            surface.blit(line_surf, (self.rect.x + 10, y_off))
-            y_off += 20
+        ui_elements.draw_hud_button(surface, self.ok_rect,
+                                    hovered=self.ok_rect.collidepoint(pygame.mouse.get_pos()))
+        surface.blit(self.ok_label, self.ok_label.get_rect(center=self.ok_rect.center))
 
 
 def spawn_popups_for_player(map_screen):
-    """Show unseen messages in the player's inbox."""
-    if not hasattr(map_screen, 'diplomatic_popups'):
-        map_screen.diplomatic_popups = []
+    """Show unseen messages in the player's inbox. A message names the other
+    country it concerns in "about" when that is not the player."""
     player = map_screen.session.human_country
     if not player:
         return
     nation_data = map_screen.world.nation_data
     for msg in nation_data.get(player, {}).get("inbox", []):
         if not msg.get("popup_shown", False):
-            sender = queries.get_country_display_name(msg.get("sender", ""), nation_data)
-            popup = DiplomaticPopup(sender, msg.get("content", ""), len(map_screen.diplomatic_popups))
-            map_screen.diplomatic_popups.append(popup)
+            map_screen.diplomatic_popups.append(DiplomaticPopup(
+                msg.get("sender", ""), msg.get("about", player), msg.get("content", ""), nation_data))
             msg["popup_shown"] = True
 
 
@@ -178,37 +156,33 @@ def map_message_popups_visible(map_screen):
     ))
 
 def handle_events(map_screen, event):
-    if (not hasattr(map_screen, 'diplomatic_popups')
-            or not map_message_popups_visible(map_screen)):
+    """OK or Enter answers the top popup; holding Enter, whose key repeats, goes
+    through them one after another. Other clicks on the popup go nowhere."""
+    popups = map_screen.diplomatic_popups
+    if not popups or not map_message_popups_visible(map_screen):
         return False
-
-    # Process from top-most (last in list) to bottom-most
-    for i in reversed(range(len(map_screen.diplomatic_popups))):
-        popup = map_screen.diplomatic_popups[i]
-        res = popup.handle_event(event)
-        
-        if res == "CLOSE":
-            # Hybrid Audio execution for tactile feedback
-            pickers.play_click_sound()
-            map_screen.diplomatic_popups.pop(i)
-            return True
-            
-        elif res == "DRAG":
-            # Bring dragged window to front
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                p = map_screen.diplomatic_popups.pop(i)
-                map_screen.diplomatic_popups.append(p)
-            return True
-            
+    top = popups[-1]
+    if (event.type == pygame.KEYDOWN and event.key in ENTER_KEYS
+            and not map_screen.text_input_active):
+        _close_top(map_screen)
+        return True
+    if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP) and top.rect.collidepoint(event.pos):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and top.ok_rect.collidepoint(event.pos):
+            _close_top(map_screen)
+        return True
     return False
 
+
+def _close_top(map_screen):
+    pickers.play_click_sound()
+    map_screen.diplomatic_popups.pop()
+
+
 def draw(map_screen, surface):
-    if not hasattr(map_screen, 'diplomatic_popups'):
-        return
-    if not map_message_popups_visible(map_screen):
-        return
-    for popup in map_screen.diplomatic_popups:
-        popup.draw(surface)
+    """Only the top popup shows: the rest are hidden exactly beneath it."""
+    if map_screen.diplomatic_popups and map_message_popups_visible(map_screen):
+        map_screen.diplomatic_popups[-1].draw(surface)
+
 
 def clear_popups(map_screen):
     map_screen.diplomatic_popups = []
