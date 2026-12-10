@@ -1023,16 +1023,31 @@ class DockedPanelScreen(LiveMapScreen):
             button.draw(surface)
             button.is_selected = selected
 
-    def _draw_panel_chrome(self, surface):
-        dock.draw_frame(surface, self.panel_rect)
+    def panel_title_lines(self):
+        """The title, rendered and wrapped onto as many lines as it needs left of the close button."""
         title = self.get_panel_title()
-        if title:
+        cached = getattr(self, "_panel_title_cache", None)
+        if cached is None or cached[0] != title:
             font = fonts.get("heading2")
             close_left = self.panel_rect.right - self.PAD - dock.CLOSE_SIZE[0]
-            text = text_utils.fit_text(title, font, close_left - self.PAD - (self.panel_rect.x + self.PAD))
-            surface.blit(font.render(text, True, c.UI_TEXT_BRIGHT),
-                         (self.panel_rect.x + self.PAD,
-                          dock.TAB_Y + (dock.CLOSE_SIZE[1] - font.get_height()) // 2))
+            width = close_left - self.PAD - (self.panel_rect.x + self.PAD)
+            lines = [font.render(line, True, c.UI_TEXT_BRIGHT)
+                     for line in text_utils.wrap_text(title, font, width)] if title else []
+            cached = self._panel_title_cache = (title, lines)
+        return cached[1]
+
+    def title_extra_height(self):
+        """How far a title of more than one line pushes the panel's content down."""
+        return sum(line.get_height() for line in self.panel_title_lines()[1:])
+
+    def _draw_panel_chrome(self, surface):
+        dock.draw_frame(surface, self.panel_rect)
+        lines = self.panel_title_lines()
+        if lines:
+            y = dock.TAB_Y + (dock.CLOSE_SIZE[1] - lines[0].get_height()) // 2
+            for line in lines:
+                surface.blit(line, (self.panel_rect.x + self.PAD, y))
+                y += line.get_height()
 
     def _paint_panel(self, target):
         self._draw_panel_chrome(target)

@@ -188,18 +188,23 @@ class PoliticsScreen(DockedPanelScreen):
         if not nation:
             self.body = None
             return
-        pad, top = self.PAD, self.CONTENT_TOP
+        # A long title takes more lines, and the content starts under them.
+        pad, top = self.PAD, self.CONTENT_TOP + self.title_extra_height()
 
         # The portrait, with the leader's name and title on a banner under it.
         self.portrait_rect = pygame.Rect(pad, top, self.PORTRAIT_SIZE, self.PORTRAIT_SIZE)
         portrait = queries.load_country_image(nation.get("portrait_data", "DEFAULT"), c.PORTRAIT_SIZE,
                                               is_portrait=True, country_name=self.country_id)
         self.portrait = pygame.transform.scale(portrait, self.portrait_rect.size)
-        self.banner_rect = pygame.Rect(pad, self.portrait_rect.bottom, self.PORTRAIT_SIZE, BANNER_HEIGHT)
-        lines = [fonts.get(preset).render(fit_text(text, fonts.get(preset), self.banner_rect.width - 8), True, color)
-                 for text, preset, color in ((nation.get("leader_name", ""), "normal", c.UI_TEXT_BRIGHT),
-                                             (nation.get("leader_title", "").strip(), "small", c.UI_TEXT_MUTED))
-                 if text]
+        # The name and title wrap onto as many lines as they need; the banner grows to fit them.
+        lines = []
+        for text, preset, color in ((nation.get("leader_name", ""), "normal", c.UI_TEXT_BRIGHT),
+                                    (nation.get("leader_title", "").strip(), "small", c.UI_TEXT_MUTED)):
+            font = fonts.get(preset)
+            lines += [font.render(line, True, color) for line in wrap_text(text, font, self.PORTRAIT_SIZE - 8)
+                      if text]
+        height = max(BANNER_HEIGHT, sum(line.get_height() for line in lines) + 8)
+        self.banner_rect = pygame.Rect(pad, self.portrait_rect.bottom, self.PORTRAIT_SIZE, height)
         y = self.banner_rect.centery - sum(line.get_height() for line in lines) // 2
         for line in lines:
             self.static.append((line, line.get_rect(midtop=(self.banner_rect.centerx, y))))
