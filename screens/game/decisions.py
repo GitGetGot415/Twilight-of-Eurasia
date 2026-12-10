@@ -408,10 +408,17 @@ class DecisionsScreen(DockedPanelScreen):
         graph = pygame.Rect(x, y, width, METER_PANEL_GRAPH)
         pygame.draw.rect(surface, c.HUD_PANEL_BG, graph)
         pygame.draw.rect(surface, c.HUD_PANEL_BORDER, graph, 1)
-        values = decisions.meter_history(world, meter) + [value]
+        values = decisions.meter_history(world, meter)
+        # The history already ends on today's value; the current value adds a point only when
+        # something changed it since, such as a decision taken today.
+        if not values or values[-1] != value:
+            values.append(value)
         if len(values) >= 2:
+            # The lowest value so far sits at the bottom and the highest at the top; a flat line runs through the middle.
+            low, high = min(values), max(values)
             step = (graph.width - 4) / (len(values) - 1)
-            points = [(graph.x + 2 + i * step, graph.bottom - 2 - (graph.height - 4) * max(0, min(maximum, v)) / maximum)
+            points = [(graph.x + 2 + i * step,
+                       graph.bottom - 2 - (graph.height - 4) * ((v - low) / (high - low) if high > low else 0.5))
                       for i, v in enumerate(values)]
             pygame.draw.lines(surface, fill_color, False, points, 2)
         y += METER_PANEL_GRAPH

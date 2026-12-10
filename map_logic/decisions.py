@@ -93,8 +93,9 @@ def meter_breakdown(world, meter):
 
 def _apply_daily_meters(world, living):
     """Add each shown meter's daily change, kept between 0 and its maximum, and note the
-    result in the meter variable's "history" as [year, month, day, value]. A meter counts
-    as shown when any living country sees its category."""
+    result in the meter variable's "history" as [year, month, day, value]; a new history
+    starts with the value before the first change. A meter counts as shown when any living
+    country sees its category."""
     default = default_catalog(world).get("categories", {})
     meters = {}
     for country_id in sorted(living):
@@ -110,13 +111,15 @@ def _apply_daily_meters(world, living):
                 meters[meter["variable"]] = meter
     time = world.time_manager
     for variable, meter in sorted(meters.items()):
-        value, maximum, daily = meter_reading(world, meter)
-        update_script_variable(world, variable, "Set", round(max(0.0, min(maximum, value + daily)), 6))
         record = script_variable(world, variable)
-        if record is not None:
-            value = meter_reading(world, meter)[0]
-            record.setdefault("history", []).append(
-                [time.year, time.month_index + 1, time.day, int(value) if record["type"] == "int" else value])
+        if record is None:
+            continue
+        value, maximum, daily = meter_reading(world, meter)
+        history = record.setdefault("history", [])
+        if not history:
+            history.append([time.year, time.month_index + 1, time.day, value])
+        update_script_variable(world, variable, "Set", round(max(0.0, min(maximum, value + daily)), 6))
+        history.append([time.year, time.month_index + 1, time.day, meter_reading(world, meter)[0]])
 
 
 def _first_unmet(world, country_id, conditions):
