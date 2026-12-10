@@ -4903,34 +4903,33 @@
         "jp_expeditionary_army": {
           "name": "Continental Expeditionary Army",
           "description": "Of course, we can't take advantage of an imminent collapse without an army to enforce our will.",
-          "days": 45,
-          "position": [1, 1],
+          "days": 30,
+          "position": [2, 1],
           "priority": 50,
           "prerequisites": ["jp_lessons"],
           "conditions": [],
           "effects": [
             {
-              "kind": "add_modifier",
-              "modifier": "Expeditionary Army",
-              "stats": {
-                "training_speed": 0.1
-              },
-              "duration": 0
+              "kind": "add_units",
+              "states": ["Tokyo"],
+              "country": "Japanese Empire",
+              "unit_type": "Infantry Fighting Vehicle Type 1990",
+              "quantity": 3
             }
           ]
         },
         "jp_night_landing": {
-          "name": "Attack Bonus",
-          "description": "[idk]",
-          "days": 45,
-          "position": [1, 2],
+          "name": "Prepare the Army",
+          "description": "An army is nice and all, but if it doesn't fight effectively, then it's nothing more than a waste of resources.",
+          "days": 30,
+          "position": [2, 2],
           "priority": 50,
           "prerequisites": ["jp_expeditionary_army"],
           "conditions": [],
           "effects": [
             {
               "kind": "add_modifier",
-              "modifier": "a",
+              "modifier": "Trained Armies",
               "stats": {
                 "combat_attack": 0.05
               },
@@ -4939,12 +4938,12 @@
           ]
         },
         "jp_strait_supremacy": {
-          "name": "Strait Supremacy",
-          "description": "Take control of the waters between Japan and Korea.",
-          "days": 45,
-          "position": [2, 1],
+          "name": "Fleet Preparations",
+          "description": "Of course, in order to get to Korea, we need to control the seas between us and them so as to stage a landing...",
+          "days": 30,
+          "position": [4, 2],
           "priority": 60,
-          "prerequisites": ["jp_lessons"],
+          "prerequisites": ["jp_return_to_korea"],
           "conditions": [],
           "effects": [
             {
@@ -4956,12 +4955,12 @@
           ]
         },
         "jp_amphibious_fleet": {
-          "name": "Amphibious Fleet",
-          "description": "Build a fleet able to carry an army across the strait.",
-          "days": 45,
-          "position": [2, 2],
+          "name": "Finalize Korean and Manchurian Plan",
+          "description": "This will take a while, but when it's complete it will make us more prepared for what's to come.",
+          "days": 60,
+          "position": [3, 3],
           "priority": 60,
-          "prerequisites": ["jp_strait_supremacy"],
+          "prerequisites": ["jp_strait_supremacy", "jp_manchurian_ambitions"],
           "conditions": [],
           "effects": [
             {
@@ -4981,7 +4980,7 @@
         "jp_return_to_korea": {
           "name": "Return to Korea",
           "description": "Ah, Korea! Our first conquest, and the first territory we should focus on reclaiming. Not only does it have valuable resources, but it serves as a nice staging ground into China.",
-          "days": 45,
+          "days": 30,
           "position": [3, 1],
           "priority": 70,
           "prerequisites": ["jp_lessons"],
@@ -4998,10 +4997,10 @@
         "jp_manchurian_ambitions": {
           "name": "Manchurian Ambitions",
           "description": "After Korea, Manchuria is an obvious next step.",
-          "days": 45,
+          "days": 30,
           "position": [3, 2],
           "priority": 70,
-          "prerequisites": ["jp_return_to_korea"],
+          "prerequisites": ["jp_expeditionary_army", "jp_return_to_korea"],
           "conditions": [],
           "effects": [
             {
