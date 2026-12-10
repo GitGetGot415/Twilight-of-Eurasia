@@ -128,6 +128,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
     SCROLLBAR_WIDTH = 8
     OWN = False
     SUBPANELS = ("FOCUS_TREE",)
+    follows_map_country = True
 
     def __init__(self):
         super().__init__()

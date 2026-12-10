@@ -293,6 +293,13 @@ def _interactive_province(map_screen, pos):
     return province if province and _can_inspect_province(map_screen, province) else None
 
 
+def country_at(map_screen, pos):
+    """The country owning the province at pos that the player may click, or None."""
+    province = _interactive_province(map_screen, pos)
+    owner = province.get("owner") if province else None
+    return owner if owner in map_screen.world.nation_data and owner not in c.UNPLAYABLE_NATIONS else None
+
+
 def update_relations_hover(map_screen, *, workspace=None):
     """Resolve the live pointer after camera movement and reuse each country's view while hovered."""
     if (map_screen.map_mode != "RELATIONS" or map_screen.session.selection_mode

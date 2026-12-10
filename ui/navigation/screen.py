@@ -864,6 +864,8 @@ class DockedPanelScreen(LiveMapScreen):
     MENU_BUTTON = None
     PANEL_TITLE = ""
     exit_on_province_selection = False
+    #: A click on a country on the map shows that country in the panel instead.
+    follows_map_country = False
     PAD = dock.PAD
     CONTENT_TOP = dock.CONTENT_TOP
     # The band above the panel: the map's top bar and menu row.
@@ -981,11 +983,18 @@ class DockedPanelScreen(LiveMapScreen):
 
             if handled_army_input:
                 continue
-            if (self.exit_on_province_selection and event.type == pygame.MOUSEBUTTONDOWN
-                    and event.button == 1 and self.touch_map_at(event.pos) is map_screen
-                    and map_input.select_province_at(map_screen, event.pos)):
-                self.go_to("MAP")
-                return
+            if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
+                    and self.touch_map_at(event.pos) is map_screen):
+                if self.follows_map_country:
+                    country = map_input.country_at(map_screen, event.pos)
+                    if country:
+                        play_ui_sound("click_province")
+                        self.show_country(country)
+                        if self.done:
+                            return
+                elif self.exit_on_province_selection and map_input.select_province_at(map_screen, event.pos):
+                    self.go_to("MAP")
+                    return
             if event.type == pygame.MOUSEMOTION:
                 map_input.update_hover(map_screen, event.pos, workspace=self)
 
