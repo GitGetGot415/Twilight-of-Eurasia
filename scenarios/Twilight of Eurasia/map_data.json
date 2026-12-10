@@ -13068,7 +13068,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Tannu Tuva"],
     "state": "Kyzyl"
   },
   "(212, 2, 0)": {
@@ -16246,7 +16246,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Tannu Tuva"],
     "state": "Kyzyl",
     "victory_points": 1
   },
