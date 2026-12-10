@@ -6203,6 +6203,30 @@
       "armies": [],
       "color": [194, 118, 58],
       "military_attaches": []
+    },
+    "Zakytaishchyna": {
+      "name": "Zakytaishchyna",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "",
+      "leader_title": "",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Zakytaishchyna",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [193, 52, 56],
+      "military_attaches": []
     }
   },
   "factions": {

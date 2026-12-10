@@ -8033,7 +8033,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Blagoveshchensk"
   },
   "(205, 1, 0)": {
@@ -9543,7 +9543,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Blagoveshchensk"
   },
   "(27, 2, 0)": {
@@ -9849,7 +9849,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(46, 2, 0)": {
@@ -10231,7 +10231,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Blagoveshchensk"
   },
   "(70, 2, 0)": {
@@ -11407,7 +11407,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Blagoveshchensk"
   },
   "(124, 2, 0)": {
@@ -12025,7 +12025,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(156, 2, 0)": {
@@ -12064,7 +12064,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(159, 2, 0)": {
@@ -13424,7 +13424,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Blagoveshchensk"
   },
   "(227, 2, 0)": {
@@ -13437,7 +13437,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(228, 2, 0)": {
@@ -13450,7 +13450,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(229, 2, 0)": {
@@ -14232,7 +14232,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Blagoveshchensk"
   },
   "(2, 3, 0)": {
@@ -14245,7 +14245,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(3, 3, 0)": {
@@ -14688,7 +14688,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(31, 3, 0)": {
@@ -15596,7 +15596,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(73, 3, 0)": {
@@ -16260,7 +16260,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(102, 3, 0)": {
@@ -16273,7 +16273,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(103, 3, 0)": {
@@ -17181,7 +17181,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(153, 3, 0)": {
@@ -17371,7 +17371,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(157, 3, 0)": {
@@ -18055,7 +18055,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(191, 3, 0)": {
@@ -18231,7 +18231,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(199, 3, 0)": {
@@ -18366,7 +18366,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Blagoveshchensk",
     "victory_points": 1
   },
@@ -18380,7 +18380,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(205, 3, 0)": {
@@ -19306,7 +19306,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(238, 3, 0)": {
@@ -19319,7 +19319,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(239, 3, 0)": {
@@ -19469,7 +19469,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Blagoveshchensk"
   },
   "(245, 3, 0)": {
@@ -19482,7 +19482,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(246, 3, 0)": {
@@ -20835,7 +20835,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(64, 4, 0)": {
@@ -21054,7 +21054,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(78, 4, 0)": {
@@ -21264,7 +21264,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(86, 4, 0)": {
@@ -21863,7 +21863,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(118, 4, 0)": {
@@ -22027,7 +22027,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(129, 4, 0)": {
@@ -22382,7 +22382,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(145, 4, 0)": {
@@ -22659,7 +22659,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(153, 4, 0)": {
@@ -22902,7 +22902,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(166, 4, 0)": {
@@ -23419,7 +23419,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(196, 4, 0)": {
@@ -23689,7 +23689,7 @@
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Military Factory", "Civilian Factory", "Military Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk",
     "victory_points": 7
   },
@@ -23796,7 +23796,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(215, 4, 0)": {
@@ -24138,7 +24138,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(237, 4, 0)": {
@@ -24362,7 +24362,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(246, 4, 0)": {
@@ -24635,7 +24635,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(8, 5, 0)": {
@@ -25212,7 +25212,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(36, 5, 0)": {
@@ -26354,7 +26354,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(85, 5, 0)": {
@@ -26456,7 +26456,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Khabarovsk"
   },
   "(90, 5, 0)": {
@@ -26872,7 +26872,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(115, 5, 0)": {
@@ -27170,7 +27170,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(131, 5, 0)": {
@@ -27639,7 +27639,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(157, 5, 0)": {
@@ -28053,7 +28053,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(179, 5, 0)": {
@@ -29511,7 +29511,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(242, 5, 0)": {
@@ -29738,7 +29738,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(255, 5, 0)": {
@@ -30428,7 +30428,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(26, 6, 0)": {
@@ -31303,7 +31303,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(74, 6, 0)": {
@@ -32354,7 +32354,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(131, 6, 0)": {
@@ -32367,7 +32367,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(132, 6, 0)": {
@@ -32530,7 +32530,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(139, 6, 0)": {
@@ -34687,7 +34687,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(249, 6, 0)": {
@@ -34816,7 +34816,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(0, 7, 0)": {
@@ -35953,7 +35953,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(53, 7, 0)": {
@@ -36447,7 +36447,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(77, 7, 0)": {
@@ -37053,7 +37053,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(111, 7, 0)": {
@@ -37858,7 +37858,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(152, 7, 0)": {
@@ -37871,7 +37871,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(153, 7, 0)": {
@@ -38580,7 +38580,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(187, 7, 0)": {
@@ -38707,7 +38707,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(194, 7, 0)": {
@@ -39211,7 +39211,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Civilian Factory"],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok",
     "victory_points": 3
   },
@@ -39738,7 +39738,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(245, 7, 0)": {
@@ -40518,7 +40518,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(20, 8, 0)": {
@@ -40711,7 +40711,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Soviet Union"],
+    "cores": ["Soviet Union", "Zakytaishchyna"],
     "state": "Vladivostok"
   },
   "(32, 8, 0)": {
