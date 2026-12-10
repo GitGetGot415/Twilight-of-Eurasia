@@ -570,7 +570,7 @@ class DecisionsScreen(DockedPanelScreen):
             return
         if not LIST_RECT.collidepoint(pos):
             return
-        for row_rect, _dec_id, dec, status, reason in self.drawn_rows:
+        for row_rect, _dec_id, dec, status, reason, _lines in self.drawn_rows:
             if row_rect.collidepoint(pos):
                 raw = self._decision_tooltip_lines(dec, status, reason)
                 tooltip.draw_text_tooltip(surface, [font.render(text, True, color) for text, color in raw], pos)
