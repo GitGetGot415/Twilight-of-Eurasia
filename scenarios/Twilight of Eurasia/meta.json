@@ -247,9 +247,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 0, 64],
-      "military_attaches": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_attaches": []
     },
     "Algeria": {
       "name": "Algeria",
@@ -395,9 +393,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 180, 255],
-      "military_attaches": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_attaches": []
     },
     "Azerbaijan": {
       "name": "Azerbaijan",
@@ -493,9 +489,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 255, 0],
-      "military_attaches": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_attaches": []
     },
     "Belize": {
       "name": "Belize",
@@ -689,9 +683,7 @@
       "armies": [],
       "color": [0, 128, 0],
       "military_attaches": [],
-      "military_access": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_access": []
     },
     "Burkina Faso": {
       "name": "Burkina Faso",
@@ -1091,9 +1083,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 64, 64],
-      "military_attaches": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_attaches": []
     },
     "Djibouti": {
       "name": "Djibouti",
@@ -1432,9 +1422,7 @@
       "color": [0, 0, 255],
       "military_attaches": [],
       "military_access": [],
-      "war_durations": {},
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "war_durations": {}
     },
     "Gabon": {
       "name": "Gabon",
@@ -1508,9 +1496,7 @@
       "color": [128, 0, 255],
       "military_attaches": [],
       "military_access": [],
-      "war_durations": {},
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "war_durations": {}
     },
     "Ghana": {
       "name": "Ghana",
@@ -1558,9 +1544,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 255, 255],
-      "military_attaches": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_attaches": []
     },
     "Greenland": {
       "name": "Greenland",
@@ -1755,9 +1739,7 @@
       "armies": [],
       "color": [255, 128, 0],
       "military_attaches": [],
-      "military_access": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_access": []
     },
     "Iceland": {
       "name": "Iceland",
@@ -1928,9 +1910,7 @@
       "armies": [],
       "color": [0, 255, 0],
       "military_attaches": [],
-      "military_access": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_access": []
     },
     "Ivory Coast": {
       "name": "Ivory Coast",
@@ -2292,9 +2272,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 192],
-      "military_attaches": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_attaches": []
     },
     "Madagascar": {
       "name": "Madagascar",
@@ -2657,9 +2635,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [255, 128, 0],
-      "military_attaches": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_attaches": []
     },
     "New Zealand": {
       "name": "New Zealand",
@@ -2975,9 +2951,7 @@
       "armies": [],
       "color": [255, 128, 192],
       "military_attaches": [],
-      "military_access": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_access": []
     },
     "Portugal": {
       "name": "Portugal",
@@ -3123,9 +3097,7 @@
       "armies": [],
       "color": [255, 255, 0],
       "military_attaches": [],
-      "military_access": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_access": []
     },
     "Rwanda": {
       "name": "Rwanda",
@@ -4147,9 +4119,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 128, 255],
-      "military_attaches": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_attaches": []
     },
     "Zambia": {
       "name": "Zambia",
@@ -4224,7 +4194,6 @@
       "quality_position": -2,
       "military_attaches": [],
       "guarantees": ["Korea"],
-      "puppets": ["Albania", "Austria", "Belgium", "Czechoslovakia", "Denmark", "France", "Germany", "Greece", "Hungary", "Italy", "Luxembourg", "Netherlands", "Persia", "Poland", "Romania", "Yugoslavia", "Bulgaria"],
       "decisions": {
         "categories": {},
         "decisions": {
@@ -4528,10 +4497,6 @@
           ],
           "actions": [
             {
-              "type": "Release Puppet",
-              "target": "France,Germany,Italy,Belgium,Netherlands,Luxembourg,Denmark,Austria,Greece,Poland,Czechoslovakia,Hungary,Romania,Bulgaria,Albania,Yugoslavia,Persia"
-            },
-            {
               "type": "Release Nations",
               "rule_parameters": {}
             },
@@ -4622,9 +4587,7 @@
       "armies": [],
       "color": [0, 128, 192],
       "military_attaches": [],
-      "military_access": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_access": []
     },
     "Afghanistan": {
       "name": "Afghanistan",
@@ -5932,9 +5895,7 @@
         "submarine": 1
       },
       "quality_position": -2,
-      "military_attaches": [],
-      "master": "Soviet Union",
-      "puppet_type": "Integrated"
+      "military_attaches": []
     },
     "Three Fires Confederacy": {
       "name": "Three Fires Confederacy",
@@ -6182,7 +6143,7 @@
     "faction-9324d74bd32e4554b64438d1336c35f0": {
       "name": "Warsaw Pact",
       "leader": "Soviet Union",
-      "members": ["Albania", "Austria", "Belgium", "Bulgaria", "Denmark", "France", "Germany", "Greece", "Hungary", "Italy", "Luxembourg", "Netherlands", "Poland", "Romania", "Yugoslavia", "Soviet Union", "Czechoslovakia", "Persia"],
+      "members": ["Soviet Union"],
       "pre_war_borders": {}
     },
     "faction-722cedabf5924d5f98c55353158e63c6": {
