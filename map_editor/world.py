@@ -19,6 +19,7 @@ from PIL import Image
 import data.constants as c
 from data import map_files
 from data.queries import equipment
+from data.queries.industry import default_building_slots
 from data.queries.content import IMAGE_EXTENSIONS
 from data.queries.geometry import province_color_from_key
 from data.queries.industry import count_factories
@@ -301,7 +302,12 @@ class MapFolder:
 
     @staticmethod
     def no_city_changes(province):
-        return [(province, "victory_points", DELETE)] if "victory_points" in province else []
+        """A province stops being a city: its points and its building limit go."""
+        return [(province, key, DELETE) for key in ("victory_points", "building_slots") if key in province]
+
+    def default_building_slots(self, state):
+        """The building limit a state's city has until one is set."""
+        return default_building_slots(len(self.state_provinces(state)) + len(self.state_provinces(state, water=True)))
 
     @staticmethod
     def _move_state_buildings(members, city):
@@ -319,7 +325,12 @@ class MapFolder:
             return [] if get_victory_points(province) and province["buildings"] else self.no_city_changes(province)
         members = self.state_provinces(province["state"])
         old = next((p for p in members if get_victory_points(p)), None)
-        changes = self.no_city_changes(old) if old is not None and old is not province else []
+        changes = []
+        if old is not None and old is not province:
+            changes = self.no_city_changes(old)
+            # The building limit moves with the city.
+            if "building_slots" in old:
+                changes.append((province, "building_slots", old["building_slots"]))
         return changes + [(province, "victory_points", points)] + self._move_state_buildings(members, province)
 
     def moved_city_changes(self, province):

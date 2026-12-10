@@ -16,7 +16,7 @@ from data.game_state import DAYS_PER_MONTH
 from data.queries.geometry import get_victory_points
 from map_editor import diplomacy, widgets, windows
 from map_editor.widgets import ChoiceBox
-from map_editor.world import DEFAULT_IMAGE, TERRAIN_COLORS, country_image, image_files, is_water
+from map_editor.world import DEFAULT_IMAGE, DELETE, TERRAIN_COLORS, country_image, image_files, is_water
 
 # Reset on a new country copied from another, so it starts with no relations
 # and no industry orders.
@@ -126,18 +126,25 @@ class ProvincePanel(ttk.Frame):
         # Positive points make this province the state's city.
         self.victory_points = ttk.Spinbox(self, from_=0, to=999, width=6)
         self.victory_points.bind("<Return>", lambda e: self._set_city())
+        # The most factories the state's city can hold; empty goes back to the default for the state's size.
+        self.building_slots = ttk.Spinbox(self, from_=0, to=999, width=6)
+        self.building_slots.bind("<Return>", lambda e: self._set_building_slots())
         for row, (label, widget) in enumerate((("State owner", self.owner), ("Terrain", self.terrain),
-                                               ("State", self.state_name), ("City VP", self.victory_points)), start=1):
+                                               ("State", self.state_name), ("City VP", self.victory_points),
+                                               ("Max buildings", self.building_slots)), start=1):
             ttk.Label(self, text=label).grid(row=row, column=0, sticky="w", pady=2)
-            widget.grid(row=row, column=1, sticky="w" if widget is self.victory_points else "ew", pady=2)
+            widget.grid(row=row, column=1, sticky="w" if widget in (self.victory_points, self.building_slots) else "ew",
+                        pady=2)
         ttk.Button(self, text="Set", width=5, command=self._set_state).grid(row=3, column=2, padx=(4, 0))
         ttk.Button(self, text="Set", width=5, command=self._set_city).grid(row=4, column=2, padx=(4, 0))
+        self.building_slots_set = ttk.Button(self, text="Set", width=5, command=self._set_building_slots)
+        self.building_slots_set.grid(row=5, column=2, padx=(4, 0))
 
-        self.cores = self._section(5, "State cores", (), (
+        self.cores = self._section(6, "State cores", (), (
             ("Add", self._add_core), ("Remove", self._remove_core)))
-        self.buildings = self._section(7, "State buildings", world.building_names, (
+        self.buildings = self._section(8, "State buildings", world.building_names, (
             ("Add", self._add_building), ("Remove", self._remove_building)))
-        self.units = self._section(9, "Units", sorted(world.unit_library), (
+        self.units = self._section(10, "Units", sorted(world.unit_library), (
             ("Add", self._add_unit), ("Remove", self._remove_unit)), multiple=True)
         # The owner of the units selected in the list (Ctrl or Shift selects several).
         owner_row = ttk.Frame(self.units.controls.master)
@@ -182,8 +189,14 @@ class ProvincePanel(ttk.Frame):
         city = next((p for p in members if get_victory_points(p)), None)
         building_control_state = "normal" if city is not None else "disabled"
         self.buildings.choice.configure(state=building_control_state)
-        for button in self.buildings.buttons:
+        for button in (*self.buildings.buttons, self.building_slots_set):
             button.configure(state=building_control_state)
+        self.building_slots.configure(state="normal")
+        self.building_slots.delete(0, "end")
+        if city is not None:
+            self.building_slots.insert(0, city.get("building_slots",
+                                                   self.app.world.default_building_slots(city["state"])))
+        self.building_slots.configure(state=building_control_state)
         self.owner.configure(state="normal" if members else "disabled")
         self.cores.choice.configure(values=countries, state="normal" if members else "disabled")
         if self.cores.choice.get() not in countries:
@@ -260,6 +273,23 @@ class ProvincePanel(ttk.Frame):
             self.app.status.set("Move the city or clear its buildings first.")
             return
         self._edit(self.app.world.city_changes(self.province, points))
+
+    def _set_building_slots(self):
+        """Set the state's building limit on its city; empty goes back to the default."""
+        city = self._building_city()
+        if city is None:
+            return
+        text = self.building_slots.get().strip()
+        if not text:
+            if "building_slots" in city:
+                self._edit([(city, "building_slots", DELETE)])
+            return
+        try:
+            slots = int(text)
+        except ValueError:
+            return
+        if slots >= 0 and slots != city.get("building_slots"):
+            self._edit([(city, "building_slots", slots)])
 
     def _add_core(self):
         if self.province is not None:

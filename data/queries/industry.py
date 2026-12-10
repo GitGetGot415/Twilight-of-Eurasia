@@ -93,17 +93,27 @@ def get_factory_site(context, province):
     return get_state_city(context, province.get("state"))
 
 
+def default_building_slots(province_count):
+    """A state's factory slots when its city sets none: FACTORY_SLOTS_PER_PROVINCE per province."""
+    return province_count * c.FACTORY_SLOTS_PER_PROVINCE
+
+
+def get_building_slots(context, site):
+    """The most factories this state's city can hold: its "building_slots", set in the
+    map editor, else the default for the state's size, whoever holds the provinces."""
+    if "building_slots" in site:
+        return site["building_slots"]
+    return default_building_slots(get_state_size(context, site.get("state")))
+
+
 def get_factory_capacity(context, country_id, site):
     """Civilian, military, queued and maximum factories for this state's city.
-
-    Each province of the state gives FACTORY_SLOTS_PER_PROVINCE slots, whoever
-    holds it. The queue belongs to the specified country.
-    """
+    The queue belongs to the specified country."""
     buildings = site.get("buildings", ())
     queue = world_for(context).nation_data.get(country_id, {}).get("construction", ())
     queued = sum(project["building"] in c.FACTORY_BUILDINGS and project["province"] == site["id"]
                  for project in queue)
-    maximum = get_state_size(context, site.get("state")) * c.FACTORY_SLOTS_PER_PROVINCE
+    maximum = get_building_slots(context, site)
     return buildings.count(c.CIVILIAN_FACTORY), buildings.count(c.MILITARY_FACTORY), queued, maximum
 
 
