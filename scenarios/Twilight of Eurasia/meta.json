@@ -1422,7 +1422,49 @@
       "color": [0, 0, 255],
       "military_attaches": [],
       "military_access": [],
-      "war_durations": {}
+      "war_durations": {},
+      "generals": {
+        "Pierre Fontaine": {
+          "name": "Pierre Fontaine",
+          "active": true,
+          "attack": 1,
+          "defense": 2,
+          "speed": 1,
+          "portrait": "Pierre Fontaine.png"
+        }
+      },
+      "scripted_events": [
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "2"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Edit Leader Name",
+              "target": "None",
+              "message": "Pierre Fontaine"
+            },
+            {
+              "type": "Edit Leader Title",
+              "target": "None",
+              "message": "President"
+            },
+            {
+              "type": "Edit Portrait",
+              "target": "None",
+              "message": "Pierre Fontaine.png"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        }
+      ]
     },
     "Gabon": {
       "name": "Gabon",
@@ -1496,7 +1538,49 @@
       "color": [128, 0, 255],
       "military_attaches": [],
       "military_access": [],
-      "war_durations": {}
+      "war_durations": {},
+      "generals": {
+        "Fritz Weber": {
+          "name": "Fritz Weber",
+          "active": true,
+          "attack": 1,
+          "defense": 1,
+          "speed": 2,
+          "portrait": "Fritz Weber.png"
+        }
+      },
+      "scripted_events": [
+        {
+          "conditions": [
+            {
+              "chain": "AND",
+              "type": "Variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "2"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Edit Leader Name",
+              "target": "None",
+              "message": "Fritz Weber"
+            },
+            {
+              "type": "Edit Leader Title",
+              "target": "None",
+              "message": "Chancellor"
+            },
+            {
+              "type": "Edit Portrait",
+              "target": "None",
+              "message": "Fritz Weber.png"
+            }
+          ],
+          "fire_once": true,
+          "trigger_type": "Both"
+        }
+      ]
     },
     "Ghana": {
       "name": "Ghana",
@@ -4623,6 +4707,18 @@
               }
             },
             {
+              "type": "Remove General",
+              "rule_parameters": {
+                "general": "Pierre Fontaine"
+              }
+            },
+            {
+              "type": "Remove General",
+              "rule_parameters": {
+                "general": "Fritz Weber"
+              }
+            },
+            {
               "type": "Release Nations",
               "rule_parameters": {
                 "give_units": true
@@ -4656,7 +4752,7 @@
               "message": "Dimitri Yazov.png"
             },
             {
-              "type": "Edit Name",
+              "type": "Edit Leader Name",
               "target": "None",
               "message": "Dimitri Yazov"
             }
@@ -4705,6 +4801,22 @@
           "defense": 1,
           "speed": 5,
           "portrait": "Alexander Lebed.png"
+        },
+        "Pierre Fontaine": {
+          "name": "Pierre Fontaine",
+          "active": true,
+          "attack": 1,
+          "defense": 2,
+          "speed": 1,
+          "portrait": "Pierre Fontaine.png"
+        },
+        "Fritz Weber": {
+          "name": "Fritz Weber",
+          "active": true,
+          "attack": 1,
+          "defense": 1,
+          "speed": 2,
+          "portrait": "Fritz Weber.png"
         }
       },
       "modifiers": {
@@ -6266,52 +6378,7 @@
       "quality_position": 4,
       "guarantees": [],
       "military_attaches": [],
-      "puppets": [],
-      "generals": {
-        "Tatum Peyton": {
-          "name": "Tatum Peyton",
-          "active": true,
-          "attack": 1,
-          "defense": 1,
-          "speed": 1,
-          "portrait": "Tatum Peyton.png"
-        },
-        "John Chapple": {
-          "name": "John Chapple",
-          "active": true,
-          "attack": 2,
-          "defense": 3,
-          "speed": 2
-        },
-        "Nigel Bagnall": {
-          "name": "Nigel Bagnall",
-          "active": true,
-          "attack": 3,
-          "defense": 4,
-          "speed": 2
-        },
-        "Peter de la Billiere": {
-          "name": "Peter de la Billiere",
-          "active": true,
-          "attack": 4,
-          "defense": 2,
-          "speed": 4
-        },
-        "Rupert Smith": {
-          "name": "Rupert Smith",
-          "active": true,
-          "attack": 4,
-          "defense": 1,
-          "speed": 4
-        },
-        "Jeremy Mackenzie": {
-          "name": "Jeremy Mackenzie",
-          "active": true,
-          "attack": 2,
-          "defense": 3,
-          "speed": 3
-        }
-      }
+      "puppets": []
     },
     "Sakhalin": {
       "name": "Sakhalin",
