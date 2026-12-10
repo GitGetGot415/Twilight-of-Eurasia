@@ -117,9 +117,9 @@ def _shown_meters(world, living):
 
 
 def _day_change(world, meter):
-    """The meter's daily change, give or take up to its "variation" at random, in hundredths."""
+    """The meter's daily change, give or take its "variation" at random."""
     variation = meter.get("variation", 0)
-    return meter_reading(world, meter)[2] + round(random.uniform(-variation, variation), 2)
+    return meter_reading(world, meter)[2] + random.choice((-variation, 0, variation))
 
 
 def _start_history(world, record, meter):
