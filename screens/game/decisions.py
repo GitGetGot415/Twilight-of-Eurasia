@@ -514,6 +514,7 @@ class DecisionsScreen(DockedPanelScreen):
                 color = (resource_hud.pp_gain_color(entry["pp_change"])
                          if entry.get("kind") == "grant_political_power" else c.COLOR_SUCCESS_GREEN)
                 lines.append((scenario_options.describe(world, entry, scenario_options.REWARDS), color))
+                lines.extend((f"  • {line}", color) for line in scenario_options.stat_lines(entry))
         if reason and status != "available":
             lines.append((reason, (255, 130, 130) if status == "locked" else c.UI_TEXT_MUTED))
         return lines

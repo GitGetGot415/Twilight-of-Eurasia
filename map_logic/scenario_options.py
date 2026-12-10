@@ -161,7 +161,7 @@ FIELD_LABELS = {
     "technology": "Technology", "level": "Research Level", "points": "Research Points",
     "provinces": "Provinces", "country": "Country", "building": "Building", "days": "Construction Days",
     "resource": "Resource", "amount": "Amount", "pp_change": "Political Power",
-    "modifier": "Modifier ID", "stat": "Modifier Stat", "duration": "Duration Days (0 = Permanent)",
+    "modifier": "Modifier ID", "stats": "Modifier Stats", "duration": "Duration Days (0 = Permanent)",
     "variable": "Scenario Variable", "value": "Value", "date": "Date", "operator": "Operator",
     "quantity": "Amount", "must_control": "Must Control",
     "operation": "Operation", "request": "Diplomatic Action", "message": "Message",
@@ -396,12 +396,8 @@ def _grant_political_power(context, actor, pp_change):
     return modifiers.grant_political_power(context.world.nation_data[actor], pp_change)
 
 
-def _add_modifier(context, actor, modifier, stat, value, duration=0):
-    try:
-        amount = float(str(value).strip())
-    except ValueError:
-        return "Invalid modifier value."
-    return modifiers.add_modifier(context.world.nation_data[actor], modifier, {stat: amount}, duration)
+def _add_modifier(context, actor, modifier, stats, duration=0):
+    return modifiers.add_modifier(context.world.nation_data[actor], modifier, stats, duration)
 
 
 def _remove_modifier(context, actor, modifier):
@@ -443,8 +439,8 @@ GRANT_RESOURCES = Rule("Grant Resources", ("resource", "quantity"), "Grant {quan
 REWARDS = {
     "grant_resources": GRANT_RESOURCES,
     "grant_political_power": Rule("Grant Political Power", ("pp_change",), "Grant {pp_change} Political Power", _grant_political_power),
-    "add_modifier": Rule("Add National Modifier", ("modifier", "stat", "value", "duration"),
-                         "Modifier {modifier}: {stat} {value} ({duration})", _add_modifier, optional_fields=("duration",)),
+    "add_modifier": Rule("Add National Modifier", ("modifier", "stats", "duration"),
+                         "Modifier {modifier} ({duration})", _add_modifier, optional_fields=("duration",)),
     "remove_modifier": Rule("Remove National Modifier", ("modifier",), "Remove modifier {modifier}", _remove_modifier),
     "research_progress": Rule("Research Progress", ("technology", "level", "points"), "Add {points} research points to {technology} level {level}",
                               lambda ctx, actor, technology, level, points: research_processor.grant_research(ctx, actor, technology, level, points)),
@@ -463,9 +459,7 @@ REWARDS = {
                          "Remove up to {quantity} × {unit_type} ({source_country}) from {provinces}", _edit_tile_units),
     "transfer_units": Rule("Transfer Units", ("provinces", "source_country", "unit_type", "country", "quantity"),
                            "Transfer up to {quantity} × {unit_type} ({source_country}) in {provinces} to {country}", _edit_tile_units),
-    "set_variable": Rule("Set Scenario Variable", ("variable", "value"), "Set {variable} to {value}",
-                         lambda ctx, _, variable, value: update_script_variable(ctx.world, variable, "Set", value)),
-    "modify_variable": Rule("Modify Scenario Variable", ("variable", "operation", "value"), "{operation} {variable} with {value}",
+    "modify_variable": Rule("Scenario Variable", ("variable", "operation", "value"), "{change}",
                             lambda ctx, _, variable, operation, value: update_script_variable(ctx.world, variable, operation, value)),
     # Keep the stored reward identifier used by existing trees.
     "draft_diplomacy": Rule("Take Diplomatic Action", ("request", "country", "message"), "{request} ({country})", _send_diplomacy),
@@ -496,19 +490,16 @@ def validate_parameters(rule, parameters):
             valid = bool(province_ids(parameters))
         elif field in ("must_control", "require_leader"):
             valid = type(value) is bool
+        elif field == "stats":
+            valid = (isinstance(value, dict) and bool(value)
+                     and all(stat in c.NATIONAL_MODIFIER_STATS and type(amount) in (int, float)
+                             for stat, amount in value.items()))
         elif value is None and allows_any(rule, field):
             valid = True
         else:
             valid = isinstance(value, str) and (field in ("value", "message") or bool(value.strip()))
             if field == "resource":
                 valid = valid and value in c.ECON_RESOURCE_KEYS
-            if field == "stat":
-                valid = valid and value in c.NATIONAL_MODIFIER_STATS
-            if field == "value" and rule.apply is _add_modifier:
-                try:
-                    float(value.strip())
-                except ValueError:
-                    valid = False
             if field == "operator":
                 valid = valid and value in COMPARISON_OPERATORS
             if field == "date":
@@ -583,6 +574,21 @@ def describe(world, entry, rules):
     return describe_parameters(world, rules[entry["kind"]], entry)
 
 
+VARIABLE_CHANGES = {"Set": "Set {variable} to {value}", "Add": "Add {value} to {variable}",
+                    "Subtract": "Subtract {value} from {variable}", "Multiply": "Multiply {variable} by {value}",
+                    "Divide": "Divide {variable} by {value}"}
+
+
+def variable_change(fields):
+    """A Scenario Variable effect in words: "Add 5 to Union Cohesion"."""
+    return VARIABLE_CHANGES.get(fields["operation"], "{operation} {variable} {value}").format(**fields)
+
+
+def stat_lines(entry):
+    """One line per stat of an Add National Modifier effect, none for other rules."""
+    return [modifiers.format_stat_change(stat, amount) for stat, amount in entry.get("stats", {}).items()]
+
+
 def describe_parameters(world, rule, parameters):
     fields = dict(parameters)
     if "technology" in fields:
@@ -600,8 +606,8 @@ def describe_parameters(world, rule, parameters):
                                else queries.get_unit_display_name(fields["unit_type"], context=world))
     if "resource" in fields:
         fields["resource"] = fields["resource"].title()
-    if "stat" in fields:
-        fields["stat"] = c.NATIONAL_MODIFIER_STATS.get(fields["stat"], fields["stat"])
+    if "operation" in fields:
+        fields["change"] = variable_change(fields)
     if "duration" in rule.fields:
         days = fields.get("duration", 0)
         fields["duration"] = f"{days}d" if days and int(days) > 0 else "Permanent"

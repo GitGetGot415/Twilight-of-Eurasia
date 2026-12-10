@@ -91,9 +91,13 @@ def describe_rule(rule, parameters):
             value = scenario_options.DIPLOMATIC_ACTIONS.get(value, value)
         values[field] = value
     try:
-        return rule.description.format(**values)
+        if "operation" in values:
+            values["change"] = scenario_options.variable_change(values)
+        text = rule.description.format(**values)
     except (KeyError, IndexError):
         return rule.label
+    stats = scenario_options.stat_lines(parameters or {})
+    return f"{text}: {', '.join(stats)}" if stats else text
 
 
 DISCARD_QUESTION = "Discard changes?"
@@ -165,6 +169,8 @@ def _field_values(widget):
             values.append(child.getvar(variable) if variable else None)
         elif isinstance(child, ttk.Label):
             values.append(str(child.cget("text")))
+        elif isinstance(child, tk.Listbox):
+            values.append(child.get(0, "end"))
         values.extend(_field_values(child))
     return values
 
@@ -235,6 +241,9 @@ class RuleFields:
                 widget.set(value if value is not None else NUMBER_FIELDS[field])
             elif field == "provinces":
                 widget = ProvinceIdsEntry(master, app, value or [])
+            elif field == "stats":
+                widget = StatList(master, app)
+                widget.load(value or {})
             else:
                 choices = {
                     "technology": sorted(world.tech_tree),
@@ -243,7 +252,6 @@ class RuleFields:
                     "unit_type": sorted(world.unit_library),
                     "building": world.building_names,
                     "resource": list(c.ECON_RESOURCE_KEYS),
-                    "stat": list(c.NATIONAL_MODIFIER_STATS),
                     "variable": [v["name"] for v in world.meta.get("script_variables", [])],
                     "operation": list(scenario_options.VARIABLE_MATH_OPERATORS),
                     "request": list(scenario_options.DIPLOMATIC_ACTIONS),
@@ -274,6 +282,8 @@ class RuleFields:
                     raise ValueError(f"{scenario_options.FIELD_LABELS[field]} must be a whole number.") from None
             elif field == "provinces":
                 parameters[field] = widget.ids()
+            elif field == "stats":
+                parameters[field] = dict(widget.stats)
             else:
                 value = widget.get()
                 parameters[field] = None if value == "(Any)" else value
@@ -830,6 +840,40 @@ class ModifierDialog(Dialog):
             raise ValueError("The value must be a number, such as 0.1 for +10%.") from None
 
 
+class StatList(ttk.Frame):
+    """A modifier's stats, {stat: value}, as a list with Add, Edit and Remove."""
+
+    def __init__(self, master, app):
+        super().__init__(master)
+        self.app, self.stats = app, {}
+        frame, self.box = widgets.list_box(self, 3)
+        frame.pack(fill="x")
+        self.box.bind("<Double-Button-1>", lambda e: self._edit(True))
+        widgets.buttons(self, ("Add", lambda: self._edit(False)), ("Edit", lambda: self._edit(True)),
+                        ("Remove", self._remove)).pack(anchor="w", pady=(2, 0))
+
+    def load(self, stats):
+        self.stats = dict(stats)
+        widgets.fill(self.box, [f"{stat}: {value:+g}" for stat, value in self.stats.items()])
+
+    def _edit(self, existing):
+        index = widgets.selected(self.box) if existing else None
+        if existing and index is None:
+            return
+        stat = list(self.stats)[index] if index is not None else None
+        result = ModifierDialog(self.winfo_toplevel(), self.app, stat, self.stats.get(stat)).run()
+        if result is None:
+            return
+        stats = {key: value for key, value in self.stats.items() if key != stat}
+        stats[result[0]] = result[1]
+        self.load(stats)
+
+    def _remove(self):
+        index = widgets.selected(self.box)
+        if index is not None:
+            self.load({key: value for i, (key, value) in enumerate(self.stats.items()) if i != index})
+
+
 class DecisionsWindow(Window):
     """Edit a country's own decision categories and decisions, which it has on top of
     the default ones. Without a country it edits the defaults every country has. A country's
@@ -908,13 +952,8 @@ class DecisionsWindow(Window):
             row=len(rows), column=0, columnspan=2, sticky="w", pady=2)
         ttk.Label(fields, text="Modifier while active", font=("Segoe UI", 9, "bold")).grid(
             row=len(rows) + 1, column=0, columnspan=2, sticky="w", pady=(6, 0))
-        frame, self.modifier_list = widgets.list_box(fields, 3)
-        frame.grid(row=len(rows) + 2, column=0, columnspan=2, sticky="ew")
-        self.modifier_list.bind("<Double-Button-1>", lambda e: self._edit_modifier(True))
-        widgets.buttons(fields, ("Add", lambda: self._edit_modifier(False)), ("Edit", lambda: self._edit_modifier(True)),
-                        ("Remove", self._remove_modifier)).grid(row=len(rows) + 3, column=0, columnspan=2,
-                                                               sticky="w", pady=(2, 0))
-        self.modifier = {}
+        self.modifier = StatList(fields, app)
+        self.modifier.grid(row=len(rows) + 2, column=0, columnspan=2, sticky="ew")
         self.rule_lists = {field: RuleList(rules, app, index * 3, title, rule_set)
                            for index, (field, title, rule_set) in enumerate(DECISION_LISTS)}
 
@@ -1012,8 +1051,7 @@ class DecisionsWindow(Window):
         for field, spinbox in self.numbers.items():
             spinbox.set(dec.get(field, 0))
         self.fire_once.set(dec.get("fire_once", False))
-        self.modifier = dict(dec.get("modifier") or {})
-        self._show_modifier()
+        self.modifier.load(dec.get("modifier") or {})
         for field, rule_list in self.rule_lists.items():
             rule_list.load(dec.get(field, []))
         self.decision_form.pack(fill="both", expand=True)
@@ -1050,7 +1088,7 @@ class DecisionsWindow(Window):
         self._store_description(dec, self.dec_description)
         values = {field: _whole_number(spinbox, dec.get(field, 0)) for field, spinbox in self.numbers.items()}
         values["fire_once"] = self.fire_once.get()
-        values["modifier"] = dict(self.modifier)
+        values["modifier"] = dict(self.modifier.stats)
         values.update((field, rule_list.entries) for field, rule_list in self.rule_lists.items())
         for field, value in values.items():
             if field in DECISION_ALWAYS or field == "fire_once" or value:
@@ -1065,30 +1103,6 @@ class DecisionsWindow(Window):
             record["description"] = description
         else:
             record.pop("description", None)
-
-    # Modifier
-
-    def _show_modifier(self):
-        widgets.fill(self.modifier_list, [f"{stat}: {value:+g}" for stat, value in self.modifier.items()])
-
-    def _edit_modifier(self, existing):
-        index = widgets.selected(self.modifier_list) if existing else None
-        if existing and index is None:
-            return
-        stat = list(self.modifier)[index] if index is not None else None
-        result = ModifierDialog(self, self.app, stat, self.modifier.get(stat)).run()
-        if result is None:
-            return
-        if stat is not None and stat != result[0]:
-            del self.modifier[stat]
-        self.modifier[result[0]] = result[1]
-        self._show_modifier()
-
-    def _remove_modifier(self):
-        index = widgets.selected(self.modifier_list)
-        if index is not None:
-            del self.modifier[list(self.modifier)[index]]
-            self._show_modifier()
 
     # Adding, deleting and applying
 

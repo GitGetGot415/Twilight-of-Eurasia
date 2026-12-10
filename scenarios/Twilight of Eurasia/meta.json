@@ -4290,8 +4290,9 @@
             {
               "kind": "add_modifier",
               "modifier": "Market Councils",
-              "stat": "construction_speed",
-              "value": "0.1",
+              "stats": {
+                "construction_speed": 0.1
+              },
               "duration": 0
             },
             {
@@ -4324,8 +4325,9 @@
             {
               "kind": "add_modifier",
               "modifier": "Open Press",
-              "stat": "pp_gain",
-              "value": "0.25",
+              "stats": {
+                "pp_gain": 0.25
+              },
               "duration": 0
             },
             {
@@ -4349,8 +4351,9 @@
             {
               "kind": "add_modifier",
               "modifier": "State of Emergency",
-              "stat": "training_speed",
-              "value": "0.1",
+              "stats": {
+                "training_speed": 0.1
+              },
               "duration": 0
             },
             {
@@ -4385,8 +4388,9 @@
             {
               "kind": "add_modifier",
               "modifier": "Loyal Leaders",
-              "stat": "pp_gain",
-              "value": "0.5",
+              "stats": {
+                "pp_gain": 0.5
+              },
               "duration": 0
             }
           ]
@@ -4403,8 +4407,9 @@
             {
               "kind": "add_modifier",
               "modifier": "Garrisoned Capitals",
-              "stat": "combat_attack",
-              "value": "0.05",
+              "stats": {
+                "combat_attack": 0.05
+              },
               "duration": 0
             },
             {
@@ -4882,8 +4887,9 @@
             {
               "kind": "add_modifier",
               "modifier": "Expeditionary Army",
-              "stat": "training_speed",
-              "value": "0.1",
+              "stats": {
+                "training_speed": 0.1
+              },
               "duration": 0
             }
           ]
@@ -4900,8 +4906,9 @@
             {
               "kind": "add_modifier",
               "modifier": "a",
-              "stat": "combat_attack",
-              "value": "0.05",
+              "stats": {
+                "combat_attack": 0.05
+              },
               "duration": 0
             }
           ]

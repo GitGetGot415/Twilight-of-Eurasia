@@ -301,6 +301,8 @@ class FocusTreeScreen(LiveMapScreen):
                         cursor_y += max(body_font.get_linesize(), line_surf.get_height()) + DETAIL_LINE_GAP
                     return
             add_lines(f"• {description}", body_font, c.COLOR_SUCCESS_GREEN, x_offset=DETAIL_INDENT)
+            for line in scenario_options.stat_lines(entry):
+                add_lines(f"• {line}", body_font, c.COLOR_SUCCESS_GREEN, x_offset=2 * DETAIL_INDENT)
 
         add_lines(node["name"], title_font, c.COLOR_GOLD_HIGHLIGHT, gap=2)
         status_label, _ = STATUS.get(state, ("", "blue"))
