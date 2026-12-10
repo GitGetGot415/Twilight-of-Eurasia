@@ -4649,6 +4649,16 @@
               "target": "Soviet Phase",
               "unit_type": "Set",
               "message": "2"
+            },
+            {
+              "type": "Edit Portrait",
+              "target": "None",
+              "message": "Dimitri Yazov.png"
+            },
+            {
+              "type": "Edit Name",
+              "target": "None",
+              "message": "Dimitri Yazov"
             }
           ],
           "fire_once": true,
