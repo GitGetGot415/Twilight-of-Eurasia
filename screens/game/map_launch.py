@@ -40,9 +40,9 @@ def prepare_scenario_steps(path):
         for entry in game_map.playable_interesting_countries:
             country = entry["country"]
             record = game_map.world.nation_data[country]
-            queries.decode_b64_to_surf(record.get("portrait_data", "DEFAULT"), c.PORTRAIT_SIZE,
+            queries.load_country_image(record.get("portrait_data", "DEFAULT"), c.PORTRAIT_SIZE,
                                        is_portrait=True, country_name=country)
-            queries.decode_b64_to_surf(record.get("flag_data", "DEFAULT"), c.FLAG_SIZE, country_name=country)
+            queries.load_country_image(record.get("flag_data", "DEFAULT"), c.FLAG_SIZE, country_name=country)
         return PreparedScenario(game_map)
 
     return LoadingSteps(prepare(), map_steps.total + 1)

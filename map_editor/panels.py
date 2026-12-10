@@ -7,7 +7,7 @@ Apply button, so a map edit never overwrites what is being typed.
 import copy
 import random
 import tkinter as tk
-from tkinter import colorchooser, filedialog, messagebox, simpledialog, ttk
+from tkinter import colorchooser, messagebox, simpledialog, ttk
 
 from PIL import Image, ImageTk
 
@@ -16,7 +16,7 @@ from data.game_state import DAYS_PER_MONTH
 from data.queries.geometry import get_victory_points
 from map_editor import diplomacy, widgets, windows
 from map_editor.widgets import ChoiceBox
-from map_editor.world import TERRAIN_COLORS, country_image, encode_image, is_water
+from map_editor.world import DEFAULT_IMAGE, TERRAIN_COLORS, country_image, image_files, is_water
 
 # Reset on a new country copied from another, so it starts with no relations
 # and no industry orders.
@@ -29,7 +29,6 @@ NEW_COUNTRY_FIELDS = {
     "war_durations": {}, "scripted_events": [], "focus_tree": {}, "military_access": [], "guarantees": [],
 }
 RECOMMENDATION_RANKS = ("major", "minor")
-IMAGE_FILES = [("Images", "*.png *.jpg *.jpeg *.bmp *.gif"), ("All files", "*.*")]
 RESERVED_COUNTRY_IDS = {"GLOBAL_EVENTS", "WAR_PRE_MAPS", *c.UNPLAYABLE_NATIONS}
 
 
@@ -339,6 +338,7 @@ class CountryPanel(ttk.Frame):
         self.color = None
         self.images = {}
         self._previews = {}
+        self._image_choices = {}
         self.columnconfigure(1, weight=1)
 
         self.search = tk.StringVar()
@@ -381,10 +381,11 @@ class CountryPanel(ttk.Frame):
             preview = ttk.Label(box)
             preview.pack(anchor="w", pady=2)
             self._previews[field] = preview
-            row = ttk.Frame(box)
-            row.pack(anchor="w")
-            ttk.Button(row, text="Import...", command=lambda f=field: self._import_image(f)).pack(side="left")
-            ttk.Button(row, text="Default", command=lambda f=field: self._default_image(f)).pack(side="left", padx=2)
+            # A file in assets/flags or assets/portraits, or the country's own.
+            choice = ChoiceBox(box, values=[DEFAULT_IMAGE, *image_files(field)], width=24)
+            choice.pack(anchor="w")
+            choice.bind("<<ComboboxSelected>>", lambda _event, f=field: self._choose_image(f))
+            self._image_choices[field] = choice
 
         apply_row = ttk.Frame(self)
         apply_row.grid(row=12, column=0, columnspan=3, sticky="ew", pady=(6, 0))
@@ -429,6 +430,9 @@ class CountryPanel(ttk.Frame):
         self.color = list(record["color"]) if record and "color" in record else None
         self.swatch.configure(background=_hex(self.color) if self.color else "SystemButtonFace")
         self.images = {field: record.get(field, "DEFAULT") for field in self._previews} if record else {}
+        for field, choice in self._image_choices.items():
+            stored = self.images.get(field, "DEFAULT")
+            choice.set(DEFAULT_IMAGE if stored == "DEFAULT" else stored)
         self._show_images()
         self.refresh()
 
@@ -443,21 +447,10 @@ class CountryPanel(ttk.Frame):
             label.photo = ImageTk.PhotoImage(image.resize((width, height), Image.NEAREST))
             label.configure(image=label.photo)
 
-    def _import_image(self, field):
-        if self.country is None:
-            return
-        path = filedialog.askopenfilename(parent=self, title="Choose image", filetypes=IMAGE_FILES)
-        if path:
-            try:
-                self.images[field] = encode_image(Image.open(path), field)
-            except OSError as error:
-                messagebox.showerror("Import image", str(error), parent=self)
-                return
-            self._show_images()
-
-    def _default_image(self, field):
+    def _choose_image(self, field):
         if self.country is not None:
-            self.images[field] = "DEFAULT"
+            chosen = self._image_choices[field].get()
+            self.images[field] = "DEFAULT" if chosen in ("", DEFAULT_IMAGE) else chosen
             self._show_images()
 
     def _on_list_select(self, _event):

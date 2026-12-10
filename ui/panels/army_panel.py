@@ -1079,7 +1079,7 @@ def _draw_card(surface, army, rect, selected, general, unit_count):
     portrait_side = min(portrait_area.width, portrait_area.height)
     portrait_size = (portrait_side, portrait_side)
     portrait = ((queries.general_portrait(general, portrait_size) if general else None)
-                or queries.decode_b64_to_surf("DEFAULT", portrait_size, is_portrait=True))
+                or queries.load_country_image("DEFAULT", portrait_size, is_portrait=True))
     surface.blit(portrait, portrait.get_rect(center=portrait_area.center))
     pygame.draw.line(surface, symbol_color, portrait_area.topleft, portrait_area.bottomleft, 2)
     if general:

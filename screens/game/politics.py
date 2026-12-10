@@ -103,7 +103,7 @@ class PoliticsScreen(DockedPanelScreen):
             return
 
         self.portrait_rect = pygame.Rect(self.PAD, self.CONTENT_TOP, self.PORTRAIT_SIZE, self.PORTRAIT_SIZE)
-        portrait = queries.decode_b64_to_surf(nation.get("portrait_data", "DEFAULT"), c.PORTRAIT_SIZE,
+        portrait = queries.load_country_image(nation.get("portrait_data", "DEFAULT"), c.PORTRAIT_SIZE,
                                               is_portrait=True, country_name=self.country_id)
         self.portrait = pygame.transform.scale(portrait, self.portrait_rect.size)
         x = self.portrait_rect.right + self.PAD

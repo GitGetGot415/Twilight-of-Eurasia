@@ -51,7 +51,7 @@ class GeneralPickerScreen(ListSelectScreen):
     def _portrait(self, general_id):
         size = (PORTRAIT_SIZE, PORTRAIT_SIZE)
         return (queries.general_portrait(self.generals[general_id], size)
-                or queries.decode_b64_to_surf("DEFAULT", size, is_portrait=True))
+                or queries.load_country_image("DEFAULT", size, is_portrait=True))
 
     def _filtered_items(self):
         items = super()._filtered_items()

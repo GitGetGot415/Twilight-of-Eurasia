@@ -6,10 +6,8 @@ one undo step can cover provinces, countries and scenario fields alike. Values
 are replaced, never changed in place: undo puts the old object back.
 """
 
-import base64
 from collections import deque
 from contextlib import contextmanager
-import io
 import math
 import os
 import shutil
@@ -21,6 +19,7 @@ from PIL import Image
 import data.constants as c
 from data import map_files
 from data.queries import equipment
+from data.queries.content import IMAGE_EXTENSIONS
 from data.queries.geometry import province_color_from_key
 from data.queries.industry import count_factories
 from data.queries.saves import serialize_map_provinces
@@ -87,32 +86,31 @@ def _unique(name, taken):
 
 # --- Flags and portraits ------------------------------------------------------
 
+# A country's "flag_data" or "portrait_data" is "DEFAULT", the file named after the
+# country, or the name of another file in the folder. Never an encoded image.
 IMAGE_KINDS = {
-    "flag_data": (c.FLAGS_DIR, c.DEFAULT_FLAG_PATH, c.FLAG_SIZE),
-    "portrait_data": (c.PORTRAITS_DIR, c.DEFAULT_PORTRAIT_PATH, c.PORTRAIT_SIZE),
+    "flag_data": (c.FLAGS_DIR, c.DEFAULT_FLAG_PATH),
+    "portrait_data": (c.PORTRAITS_DIR, c.DEFAULT_PORTRAIT_PATH),
 }
+#: How the image choices show "DEFAULT".
+DEFAULT_IMAGE = "(default)"
 
 
-def encode_image(image, field):
-    """Base64 PNG text at the game's size for a flag or portrait."""
-    size = IMAGE_KINDS[field][2]
-    buffer = io.BytesIO()
-    image.convert("RGBA").resize(size, Image.LANCZOS).save(buffer, "PNG")
-    return base64.b64encode(buffer.getvalue()).decode("ascii")
+def image_files(field):
+    """The flag or portrait files to choose from: those in the folder but the default image."""
+    folder, default_path = IMAGE_KINDS[field]
+    default = os.path.basename(default_path)
+    return sorted(name for name in os.listdir(folder)
+                  if name.lower().endswith(IMAGE_EXTENSIONS) and name != default)
 
 
 def country_image(record, country, field):
-    """The image the game shows: the stored one, else the country's own file,
-    else the default. "DEFAULT" means the file."""
-    folder, default_path, _size = IMAGE_KINDS[field]
+    """The image the game shows: the file the record names, or for "DEFAULT" the
+    file named after the country; the default image when there is no such file."""
+    folder, default_path = IMAGE_KINDS[field]
     stored = record.get(field, "DEFAULT") if record else "DEFAULT"
-    if stored and stored not in ("DEFAULT", "ERROR"):
-        try:
-            return Image.open(io.BytesIO(base64.b64decode(stored, validate=True))).convert("RGBA")
-        except (ValueError, OSError):
-            pass
-    own = os.path.join(folder, f"{country}.png")
-    return Image.open(own if os.path.isfile(own) else default_path).convert("RGBA")
+    path = os.path.join(folder, f"{country}.png" if stored in (None, "", "DEFAULT") else stored)
+    return Image.open(path if os.path.isfile(path) else default_path).convert("RGBA")
 
 
 class PixelPatch:
@@ -1034,11 +1032,11 @@ class MapFolder:
         with self.step():
             record = self.nations[old]
             changes = []
-            # A "DEFAULT" image is the file named after the country, so keep it.
+            # A "DEFAULT" image is the file named after the country, so name that file.
             for field in IMAGE_KINDS:
                 own = os.path.join(IMAGE_KINDS[field][0], f"{old}.png")
                 if record.get(field, "DEFAULT") == "DEFAULT" and os.path.isfile(own):
-                    changes.append((record, field, encode_image(Image.open(own), field)))
+                    changes.append((record, field, f"{old}.png"))
             self.apply(changes)
             self.apply(_reference_changes(self.meta, old, new) + _reference_changes(self.map_data, old, new))
             self.apply(self._deleted_countries_change(gone=old, back=new))

@@ -10,7 +10,7 @@ game modules are imported as a library; no pygame window opens.
 import copy
 import os
 import tkinter as tk
-from tkinter import colorchooser, filedialog, messagebox, ttk
+from tkinter import colorchooser, messagebox, ttk
 from tkinter import font as tkfont
 import uuid
 
@@ -21,14 +21,13 @@ from data import queries
 from data import starting_defaults
 from map_editor import widgets
 from map_editor.widgets import ChoiceBox
-from map_editor.world import DELETE, encode_image
+from map_editor.world import DEFAULT_IMAGE, DELETE, image_files
 from map_logic import decisions, focus_trees, scenario_options
 from map_logic.ai import scripted_events
 from map_logic.diplomacy import global_rules
 
 TRIGGER_TYPES = ("AI Only", "Player Only", "Both")
 # The Generals window's portrait choice for none of the files.
-DEFAULT_PORTRAIT = "(default)"
 # Requests an event can answer with "Received Action".
 RECEIVED_ACTIONS = ("FACTION_INVITE", "JOIN_FACTION_REQ", "REQ_MILITARY_ACCESS", "WHITE_PEACE")
 # Operators and the value hint for each kind of event condition.
@@ -1192,8 +1191,6 @@ def describe_action(action):
         parts.append(f"{action.get('unit_type', 'Set')} {action.get('message', '')}")
     elif definition.field == "unit":
         parts.append(f"{action.get('unit_type', '')} in {action.get('message', '')}")
-    elif definition.field in ("flag", "portrait"):
-        parts.append("(image)")
     elif action.get("message"):
         parts.append(f": {action['message'][:60]}")
     return " ".join(parts)
@@ -1235,12 +1232,10 @@ class GeneralsWindow(Window):
         self.active_box = ttk.Checkbutton(form, text="Starts active", variable=self.active)
         self.active_box.grid(row=len(rows), column=0, columnspan=2, sticky="w", pady=2)
         # A portrait is one of the files in assets/portraits.
-        default = os.path.basename(c.DEFAULT_PORTRAIT_PATH)
-        self.portrait_files = sorted(name for name in os.listdir(c.PORTRAITS_DIR)
-                                     if name.lower().endswith(queries.IMAGE_EXTENSIONS) and name != default)
+        self.portrait_files = image_files("portrait_data")
         self.portrait_var = tk.StringVar()
         ttk.Label(form, text="Portrait").grid(row=len(rows) + 1, column=0, sticky="w", pady=2)
-        self.portrait = ChoiceBox(form, values=[DEFAULT_PORTRAIT, *self.portrait_files],
+        self.portrait = ChoiceBox(form, values=[DEFAULT_IMAGE, *self.portrait_files],
                                   textvariable=self.portrait_var, width=28)
         self.portrait.grid(row=len(rows) + 1, column=1, sticky="ew", pady=2)
         self.preview = ttk.Label(form)
@@ -1274,7 +1269,7 @@ class GeneralsWindow(Window):
         for stat, box in self.stats.items():
             box.set(general[stat] if general else c.GENERAL_LEVELS[0])
         self.active.set(bool(general and general["active"]))
-        self.portrait.set((general or {}).get("portrait") or DEFAULT_PORTRAIT)
+        self.portrait.set((general or {}).get("portrait") or DEFAULT_IMAGE)
         if general is None:
             for field in fields:
                 field.state(["disabled"])
@@ -1682,10 +1677,10 @@ class ActionDialog(Dialog):
             self.message = self._row("Color (r, g, b)", ttk.Entry(frame))
             ttk.Button(frame, text="Pick...", command=self._pick_color).grid(row=0, column=2, padx=4)
         elif field in ("flag", "portrait"):
-            self.image_text = action.get("message", "")
-            self.image_label = self._row("Image", ttk.Label(frame, text="(image chosen)" if self.image_text
-                                                            else "(none)"))
-            ttk.Button(frame, text="Choose image...", command=self._pick_image).grid(row=0, column=2, padx=4)
+            # A file in assets/flags or assets/portraits, as a general's portrait is.
+            self.message = self._row(field.capitalize(), ChoiceBox(frame, values=image_files(f"{field}_data")))
+            self.message.set(action.get("message", ""))
+            return
         if isinstance(self.message, ttk.Entry):
             self.message.insert(0, action.get("message", ""))
 
@@ -1695,23 +1690,15 @@ class ActionDialog(Dialog):
             self.message.delete(0, "end")
             self.message.insert(0, ", ".join(str(int(chosen[i:i + 2], 16)) for i in (1, 3, 5)))
 
-    def _pick_image(self):
-        path = filedialog.askopenfilename(parent=self, title="Choose image",
-                                          filetypes=[("Images", "*.png *.jpg *.jpeg *.bmp *.gif"), ("All", "*.*")])
-        if path:
-            field = "flag_data" if self.field == "flag" else "portrait_data"
-            self.image_text = encode_image(Image.open(path), field)
-            self.image_label.configure(text="(image chosen)")
-
     def read(self):
         kind = self.kind.get()
         if self.rule_fields is not None:
             return {"type": kind, "rule_parameters": self.rule_fields.read()}
         result = {"type": kind, "target": self.target.get() if self.target is not None else "None"}
         if self.field in ("flag", "portrait"):
-            if not self.image_text:
-                raise ValueError("Choose an image.")
-            result["message"] = self.image_text
+            if self.message.get() not in image_files(f"{self.field}_data"):
+                raise ValueError(f"Choose a {self.field}.")
+            result["message"] = self.message.get()
         elif self.message is not None:
             result["message"] = self.message.get()
         if self.unit_type is not None:

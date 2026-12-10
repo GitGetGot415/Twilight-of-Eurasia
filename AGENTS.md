@@ -1,4 +1,5 @@
 - **never generate images**
+- never store images in a json file as an encoded image (e.g. Base64): reference an image file in `assets` by name instead
 - never add in migration for older settings / saves
 - keep everything as simple and standardized as possible, reuse already existing features if it makes implementation easier
 - unless the user asks for you to do this, never edit existing UI to accommodate new UI. If they overlap, let them overlap.

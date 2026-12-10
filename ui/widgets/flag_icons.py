@@ -5,14 +5,13 @@ thing: a country identified in eighteen pixels rather than eighteen characters,
 because "United Kingdom v Vichy France" does not fit in a column and
 "[flag] v [flag]" does.
 
-Two copies of the decode-scale-border sequence already existed in
+Two copies of the load-scale-border sequence already existed in
 ui/panels/sidebar_info.py, and both re-ran pygame.transform.scale for every unit on
 every frame. The scaled surface is cached here instead: flags do not change
 during a game, and a busy province is thirty rows deep.
 
-queries.decode_b64_to_surf caches the full-size decode, but only at c.FLAG_SIZE
--- the base64 payload is raw pixels at that size, so it cannot be asked for a
-small one directly. This is the layer that turns it into a row icon.
+queries.load_country_image caches the flag at c.FLAG_SIZE; this is the layer
+that turns it into a row icon.
 """
 
 from functools import lru_cache
@@ -33,14 +32,14 @@ _cache = {}
 def flag_surface(nation, nation_data, size=ROW_FLAG_SIZE):
     """The nation's flag scaled to `size`, cached.
 
-    Keyed on the flag data rather than the nation name, so an editor changing a
-    flag mid-session shows the new one instead of a stale cache entry.
+    Keyed on the flag data as well as the nation name, so a flag changed
+    mid-session shows the new one instead of a stale cache entry.
     """
     flag_data = (nation_data.get(nation) or {}).get("flag_data", "DEFAULT")
     key = (nation, flag_data, size)
     if key not in _cache:
 
-        full = queries.decode_b64_to_surf(flag_data, c.FLAG_SIZE,
+        full = queries.load_country_image(flag_data, c.FLAG_SIZE,
                                           is_portrait=False, country_name=nation)
         _cache[key] = pygame.transform.scale(full, size)
     return _cache[key]

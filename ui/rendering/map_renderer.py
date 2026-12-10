@@ -333,7 +333,7 @@ def _draw_selection_hud(map_screen, surface):
     surface.blit(name_block, name_block.get_rect(midleft=(name_x, y + SELECTION_FLAG_SIZE[1] // 2)))
     y += SELECTION_FLAG_SIZE[1] + SELECTION_PAD
 
-    portrait = queries.decode_b64_to_surf(nation.get("portrait_data", "DEFAULT"), c.PORTRAIT_SIZE,
+    portrait = queries.load_country_image(nation.get("portrait_data", "DEFAULT"), c.PORTRAIT_SIZE,
                                           is_portrait=True, country_name=country)
     portrait_rect = pygame.Rect(x, y, SELECTION_PORTRAIT_SIZE, SELECTION_PORTRAIT_SIZE)
     surface.blit(pygame.transform.scale(portrait, portrait_rect.size), portrait_rect)

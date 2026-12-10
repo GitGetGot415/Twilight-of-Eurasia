@@ -125,14 +125,10 @@ def _saved_player_view(save_meta):
     return save_meta.get("player_country", "None")
 
 
-def _load_default_images(context, *, scrub_images=True):
+def _load_default_images(context):
     """Helper to ensure image data keys exist."""
     os.makedirs(c.FLAGS_DIR, exist_ok=True)
     os.makedirs(c.PORTRAITS_DIR, exist_ok=True)
-
-    # Scrub existing massive b64 strings that match defaults instantly upon load to free RAM
-    if scrub_images:
-        queries.scrub_default_images(context.world.nation_data)
 
     for country_name, n_data in context.world.nation_data.items():
         if not n_data.get("flag_data"):
@@ -340,7 +336,7 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
     yield "Loading Countries..."
     _load_nation_records(context, save_meta, disabled_tech_keys)
 
-    _load_default_images(context, scrub_images=load_presentation)
+    _load_default_images(context)
     # --- THE FIX: Use .get() with a fallback color ---
     context.nation_colors = queries.nation_colors_from(world_state.nation_data)
 
@@ -400,8 +396,6 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
                 save_name = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
             save_path = os.path.join(c.SAVES_DIR, save_name)
             os.makedirs(save_path, exist_ok=True)
-
-        queries.scrub_default_images(self.world.nation_data)
 
         save_dict = queries.build_save_dict(self)
         self.session.save_stage = 1
