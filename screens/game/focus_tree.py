@@ -30,6 +30,7 @@ DETAIL_COLOR = (40, 47, 64)
 LINK_COLOR = (127, 145, 161)
 LINK_ARROW_LENGTH = 10
 LINK_ARROW_HALF_WIDTH = 5
+LINK_DASH = (4, 4)  # Dash and gap of a "Require Any" prerequisite's dotted line.
 EXCLUSIVE_ARROW_COLOR = c.COLOR_SUCCESS_GREEN
 EXCLUSIVE_MARK_COLOR = c.UI_COLORS["red"][1]
 EXCLUSIVE_MARK_RADIUS = 8  # The "!" sits on a disc of the board's color that cuts the link.
@@ -100,8 +101,23 @@ def _draw_exclusive(surface, first, second, first_chosen, second_chosen):
         surface.blit(mark, mark.get_rect(center=middle))
 
 
-def _draw_prerequisite(surface, prerequisite, focus):
-    """Connect the facing edges, with an arrow pointing into the unlocked focus."""
+def _draw_dotted_lines(surface, color, points, width):
+    """pygame.draw.lines, dotted."""
+    dash, gap = LINK_DASH
+    for start, end in zip(points, points[1:]):
+        start, end = pygame.Vector2(start), pygame.Vector2(end)
+        length = start.distance_to(end)
+        if not length:
+            continue
+        direction = (end - start) / length
+        for offset in range(0, int(length), dash + gap):
+            pygame.draw.line(surface, color, start + direction * offset,
+                             start + direction * min(offset + dash, length), width)
+
+
+def _draw_prerequisite(surface, prerequisite, focus, *, any_of=False):
+    """Connect the facing edges, with an arrow pointing into the unlocked focus. A dotted line
+    when the focus needs any one of its prerequisites."""
     if prerequisite.bottom < focus.top or focus.bottom < prerequisite.top:
         if prerequisite.centery < focus.centery:
             start, end = prerequisite.midbottom, focus.midtop
@@ -119,7 +135,10 @@ def _draw_prerequisite(surface, prerequisite, focus):
     else:
         return  # Nodes can overlap while the editor moves them.
 
-    pygame.draw.lines(surface, LINK_COLOR, False, (start, *bends, end), 2)
+    if any_of:
+        _draw_dotted_lines(surface, LINK_COLOR, (start, *bends, end), 2)
+    else:
+        pygame.draw.lines(surface, LINK_COLOR, False, (start, *bends, end), 2)
     direction = pygame.Vector2(end) - bends[-1]
     if direction.length_squared() > LINK_ARROW_LENGTH ** 2:
         direction.normalize_ip()
@@ -431,8 +450,10 @@ class FocusTreeScreen(LiveMapScreen):
         surface.set_clip(old_clip.clip(self.board))
         for node_id, node in self.tree.items():
             focus = self.nodes[node_id].rect
-            for parent_id in node.get("prerequisites", []):
-                _draw_prerequisite(surface, self.nodes[parent_id].rect, focus)
+            prerequisites = node.get("prerequisites", [])
+            any_of = focus_trees.prerequisite_mode(node) == "any" and len(prerequisites) > 1
+            for parent_id in prerequisites:
+                _draw_prerequisite(surface, self.nodes[parent_id].rect, focus, any_of=any_of)
         # Each mutually exclusive pair once; a focus counts as chosen from its selection on.
         chosen = {key for key, (state, _reason) in self.states.items() if state in ("queued", "active", "completed")}
         drawn = set()

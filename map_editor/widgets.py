@@ -19,11 +19,12 @@ from tkinter import font as tkfont
 from tkinter import ttk
 
 
-def list_box(master, height, *, multiple=False):
-    """A list box with a vertical scrollbar. Returns (frame, box)."""
+def list_box(master, height, *, multiple=False, toggle=False):
+    """A list box with a vertical scrollbar. Returns (frame, box). `multiple` selects several
+    with Ctrl or Shift; with `toggle` each click picks or unpicks one."""
     frame = ttk.Frame(master)
     box = tk.Listbox(frame, height=height, exportselection=False, activestyle="none",
-                     selectmode="extended" if multiple else "browse")
+                     selectmode="multiple" if toggle else "extended" if multiple else "browse")
     bar = ttk.Scrollbar(frame, orient="vertical", command=box.yview)
     box.configure(yscrollcommand=bar.set)
     box.pack(side="left", fill="both", expand=True)

@@ -4422,10 +4422,24 @@
           ]
         },
         "c8604aa3d4d0434f940cbd82c948a5f9": {
-          "name": "New focus",
+          "name": "Industrialize Moscow",
           "days": 30,
           "position": [2, 2],
-          "prerequisites": ["su_union_in_crisis"]
+          "prerequisites": ["su_republic_treaty", "su_state_of_emergency"],
+          "prerequisite_mode": "any",
+          "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Moscow"],
+              "building": "Civilian Factory"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Moscow"],
+              "building": "Military Factory"
+            }
+          ],
+          "description": "If there's anywhere that we know Moscow won't be taken from us, it's Moscow. Some industrialization there will be very beneficial for us in the long term."
         }
       },
       "scripted_events": [

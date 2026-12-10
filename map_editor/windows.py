@@ -291,6 +291,8 @@ class StateList(ttk.Frame):
         ttk.Checkbutton(row, text="Pick", style="Toolbutton", variable=self.picking,
                         command=self._toggle_picking).pack(side="left", padx=(0, 4))
         ttk.Button(row, text="Remove", command=self._remove).pack(side="left")
+        ttk.Label(row, text="With Pick on, click a province on the map to add or remove its state",
+                  foreground="#666").pack(side="left", padx=(6, 0))
         row.pack(anchor="w", pady=(2, 0))
         self.bind("<Destroy>", lambda e: e.widget is self and self._stop_picking())
         self._show(states)
@@ -485,10 +487,10 @@ class FocusTreeWindow(Window):
         frame, self.description = widgets.text_box(form, 3)
         frame.grid(row=4, column=1, sticky="ew", pady=2)
         ttk.Label(form, text="Requires").grid(row=5, column=0, sticky="nw")
-        frame, self.prerequisites = widgets.list_box(form, 4, multiple=True)
+        frame, self.prerequisites = widgets.list_box(form, 4, toggle=True)
         frame.grid(row=5, column=1, sticky="ew", pady=2)
         ttk.Label(form, text="Excludes").grid(row=6, column=0, sticky="nw")
-        frame, self.exclusive = widgets.list_box(form, 4, multiple=True)
+        frame, self.exclusive = widgets.list_box(form, 4, toggle=True)
         frame.grid(row=6, column=1, sticky="ew", pady=2)
         self.rule_lists = {}
         row = 7
