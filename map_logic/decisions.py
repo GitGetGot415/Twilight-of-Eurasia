@@ -337,8 +337,9 @@ def tick(context):
         _prune_progress(country, progress)
 
 
-def validate_catalog(data):
-    """Validate a decisions catalog dict."""
+def validate_catalog(data, default_categories=()):
+    """Validate a decisions catalog dict. Its decisions may be filed under its own categories
+    or, for a country's catalog, under the default ones."""
     if not isinstance(data, dict):
         raise ValueError("Decisions catalog must be a dictionary.")
     categories = data.get("categories", {})
@@ -366,7 +367,8 @@ def validate_catalog(data):
         if (not isinstance(dec_id, str) or not dec_id.strip() or not isinstance(dec, dict)
                 or not isinstance(dec.get("name"), str) or not dec["name"].strip()
                 or not isinstance(dec.get("description", ""), str)
-                or not isinstance(dec.get("category"), str) or dec["category"] not in categories
+                or not isinstance(dec.get("category"), str)
+                or (dec["category"] not in categories and dec["category"] not in default_categories)
                 or type(dec.get("cost", 0)) is not int or dec.get("cost", 0) < 0
                 or type(dec.get("days", 0)) is not int or dec.get("days", 0) < 0
                 or type(dec.get("cooldown_days", 0)) is not int or dec.get("cooldown_days", 0) < 0
@@ -402,12 +404,13 @@ def restore_decisions(world, save_meta):
     default = save_meta.get("default_decisions", {})
     if default:
         validate_catalog(default)
+    default_categories = (default or queries.get_default_decisions()).get("categories", {})
     for country_id, country in world.nation_data.items():
         if not isinstance(country, dict):
             continue
         if "decisions" in country:
             try:
-                validate_catalog(country["decisions"])
+                validate_catalog(country["decisions"], default_categories)
             except ValueError as error:
                 raise ValueError(f"{country_id}: {error}") from error
         progress = country.get("decision_progress", {})

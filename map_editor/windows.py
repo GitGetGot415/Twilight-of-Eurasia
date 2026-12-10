@@ -832,7 +832,8 @@ class ModifierDialog(Dialog):
 
 class DecisionsWindow(Window):
     """Edit a country's own decision categories and decisions, which it has on top of
-    the default ones. Without a country it edits the defaults every country has."""
+    the default ones. Without a country it edits the defaults every country has. A country's
+    decisions may go in a default category, listed greyed out among its own."""
 
     def __init__(self, app, country=None):
         super().__init__(app, f"Decisions - {country}" if country else "Default decisions")
@@ -860,6 +861,7 @@ class DecisionsWindow(Window):
         bar.pack(side="right", fill="y")
         self.tree.pack(fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", lambda e: self._on_select())
+        self.tree.tag_configure("default", foreground="grey")
         panes.add(left, weight=1)
         right = ttk.Frame(panes, padding=(8, 0, 0, 0))
         panes.add(right, weight=3)
@@ -927,17 +929,30 @@ class DecisionsWindow(Window):
     def _iid(kind, key):
         return f"{kind[0]}:{key}"
 
+    def _default_categories(self):
+        """The default categories, which a country's decisions may also go in."""
+        if self.country is None:
+            return {}
+        return (self.app.world.meta.get("default_decisions") or queries.get_default_decisions()).get("categories", {})
+
+    def _all_categories(self):
+        """The categories this window's decisions may go in: its own over the default ones."""
+        return {**self._default_categories(), **self.catalog["categories"]}
+
     def _refresh_tree(self):
         tree = self.tree
         tree.delete(*tree.get_children())
         # The game's order: shared bars, then a country's own categories, then the other defaults.
-        shared = (self.catalog["categories"] if self.country is None
-                  else (self.app.world.meta.get("default_decisions") or queries.get_default_decisions())
-                  .get("categories", {}))
-        ordered = sorted(self.catalog["categories"].items(), key=lambda item: (
+        # A default category is listed only while it holds one of this country's decisions.
+        shared = self._default_categories() or self.catalog["categories"]
+        used = {dec.get("category") for dec in self.catalog["decisions"].values()}
+        listed = {cat_id: cat for cat_id, cat in self._all_categories().items()
+                  if cat_id in self.catalog["categories"] or cat_id in used}
+        ordered = sorted(listed.items(), key=lambda item: (
             decisions.category_group(shared, *item), -item[1].get("priority", 0), item[0]))
         for cat_id, cat in ordered:
-            tree.insert("", "end", iid=self._iid("category", cat_id), text=cat.get("name", cat_id), open=True)
+            tree.insert("", "end", iid=self._iid("category", cat_id), text=cat.get("name", cat_id), open=True,
+                        tags=() if cat_id in self.catalog["categories"] else ("default",))
         for dec_id, dec in self.catalog["decisions"].items():
             parent = self._iid("category", dec.get("category"))
             tree.insert(parent if tree.exists(parent) else "", "end", iid=self._iid("decision", dec_id),
@@ -961,7 +976,7 @@ class DecisionsWindow(Window):
         self._load_form()
 
     def _category_names(self):
-        return {cat.get("name", cat_id): cat_id for cat_id, cat in reversed(self.catalog["categories"].items())}
+        return {cat.get("name", cat_id): cat_id for cat_id, cat in reversed(self._all_categories().items())}
 
     # Forms
 
@@ -972,7 +987,9 @@ class DecisionsWindow(Window):
             return
         kind, key = self.selected
         if kind == "category":
-            cat = self.catalog["categories"][key]
+            cat = self.catalog["categories"].get(key)
+            if cat is None:  # A default category, edited with the defaults.
+                return
             self.cat_name.delete(0, "end")
             self.cat_name.insert(0, cat.get("name", ""))
             self.cat_priority.set(cat.get("priority", 0))
@@ -990,7 +1007,7 @@ class DecisionsWindow(Window):
         self.dec_name.insert(0, dec.get("name", ""))
         names = self._category_names()
         self.dec_category.configure(values=list(reversed(names)))
-        self.dec_category.set(self.catalog["categories"].get(dec.get("category"), {}).get("name", ""))
+        self.dec_category.set(self._all_categories().get(dec.get("category"), {}).get("name", ""))
         widgets.set_text(self.dec_description, dec.get("description", ""))
         for field, spinbox in self.numbers.items():
             spinbox.set(dec.get(field, 0))
@@ -1089,7 +1106,7 @@ class DecisionsWindow(Window):
         if self.selected is not None:
             kind, key = self.selected
             cat_id = key if kind == "category" else self.catalog["decisions"][key].get("category")
-        if cat_id not in self.catalog["categories"]:
+        if cat_id not in self._all_categories():
             cat_id = next(iter(self.catalog["categories"]), None)
         if cat_id is None:
             messagebox.showinfo(self.title(), "Add a category first.", parent=self)
@@ -1108,6 +1125,8 @@ class DecisionsWindow(Window):
             return
         kind, key = self.selected
         own = self.catalog["decisions"]
+        if kind == "category" and key not in self.catalog["categories"]:
+            return
         if kind == "category":
             inside = [dec_id for dec_id, dec in own.items() if dec.get("category") == key]
             name = self.catalog["categories"][key].get("name", key)
@@ -1126,9 +1145,15 @@ class DecisionsWindow(Window):
 
     def changes(self):
         self._store_form()
-        decisions.validate_catalog(self.catalog)
+        decisions.validate_catalog(self.catalog, self._default_categories())
         catalog = copy.deepcopy(self.catalog)
         if self.country is None:
+            # Countries' decisions may be in a default category: keep the ones they use.
+            for country, nation in self.app.world.nations.items():
+                try:
+                    decisions.validate_catalog(nation.get("decisions") or {}, catalog["categories"])
+                except ValueError as error:
+                    raise ValueError(f"{country}: {error}") from error
             return [(self.app.world.meta, "default_decisions", catalog)]
         empty = not catalog["categories"] and not catalog["decisions"]
         return [(self.app.world.nations[self.country], "decisions", DELETE if empty else catalog)]

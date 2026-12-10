@@ -4218,27 +4218,7 @@
       "guarantees": ["Korea"],
       "puppets": ["Albania", "Austria", "Belgium", "Czechoslovakia", "Denmark", "France", "Germany", "Greece", "Hungary", "Italy", "Luxembourg", "Netherlands", "Persia", "Poland", "Romania", "Yugoslavia", "Bulgaria"],
       "decisions": {
-        "categories": {
-          "union_cohesion": {
-            "name": "Union Cohesion",
-            "priority": 100,
-            "description": "Collapse at 0",
-            "conditions": [
-              {
-                "kind": "scenario_variable",
-                "variable": "Soviet Phase",
-                "operator": "==",
-                "value": "1"
-              }
-            ],
-            "meter": {
-              "variable": "Union Cohesion",
-              "max": 100,
-              "daily": "Cohesion Drift",
-              "variation": 0.05
-            }
-          }
-        },
+        "categories": {},
         "decisions": {
           "su_pay_the_garrisons": {
             "name": "Pay the Garrisons",
