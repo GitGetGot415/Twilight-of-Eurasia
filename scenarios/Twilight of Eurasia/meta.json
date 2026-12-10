@@ -226,7 +226,7 @@
       "military_attaches": []
     },
     "Albania": {
-      "name": "People's Socialist Republic of Albania",
+      "name": "Albania",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -374,7 +374,7 @@
       "puppet_type": "Autonomous"
     },
     "Austria": {
-      "name": "People's Republic of Austria",
+      "name": "Austria",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -472,7 +472,7 @@
       "military_attaches": []
     },
     "Belgium": {
-      "name": "People's Republic of Belgium",
+      "name": "Belgium",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -667,7 +667,7 @@
       "military_attaches": []
     },
     "Bulgaria": {
-      "name": "People's Republic of Bulgaria",
+      "name": "Bulgaria",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -1070,7 +1070,7 @@
       "military_attaches": []
     },
     "Denmark": {
-      "name": "People's Republic of Denmark",
+      "name": "Denmark",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -1409,7 +1409,7 @@
       "military_attaches": []
     },
     "France": {
-      "name": "French People's Republic",
+      "name": "France",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -1485,7 +1485,7 @@
       "military_attaches": []
     },
     "Germany": {
-      "name": "German Democratic Republic",
+      "name": "Germany",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -1537,7 +1537,7 @@
       "military_attaches": []
     },
     "Greece": {
-      "name": "People's Republic of Greece",
+      "name": "Greece",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -1733,7 +1733,7 @@
       "military_attaches": []
     },
     "Hungary": {
-      "name": "Hungarian People's Republic",
+      "name": "Hungary",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -1906,7 +1906,7 @@
       "military_attaches": []
     },
     "Italy": {
-      "name": "Italian People's Republic",
+      "name": "Italy",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -2271,7 +2271,7 @@
       "military_attaches": []
     },
     "Luxembourg": {
-      "name": "People's Republic of Luxembourg",
+      "name": "Luxembourg",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -2636,7 +2636,7 @@
       "military_attaches": []
     },
     "Netherlands": {
-      "name": "Dutch People's Republic",
+      "name": "Netherlands",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -2953,7 +2953,7 @@
       "military_attaches": []
     },
     "Poland": {
-      "name": "Polish People's Republic",
+      "name": "Poland",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -3101,7 +3101,7 @@
       "military_attaches": []
     },
     "Romania": {
-      "name": "Socialist Republic of Romania",
+      "name": "Romania",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -4126,7 +4126,7 @@
       "military_attaches": []
     },
     "Yugoslavia": {
-      "name": "Socialist Federal Republic of Yugoslavia",
+      "name": "Yugoslavia",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -4447,7 +4447,7 @@
               "building": "Military Factory"
             }
           ],
-          "description": "If there's anywhere that we know Moscow won't be taken from us, it's Moscow. Some industrialization there will be very beneficial for us in the long term."
+          "description": "If there's anywhere that we know won't be taken from us, it's Moscow. Some industrialization there will be very beneficial for us in the long term."
         }
       },
       "scripted_events": [
@@ -4600,7 +4600,7 @@
       }
     },
     "Czechoslovakia": {
-      "name": "Czechoslovak Socialist Republic",
+      "name": "Czechoslovakia",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5910,7 +5910,7 @@
       "military_attaches": []
     },
     "Persia": {
-      "name": "Persian People's Republic",
+      "name": "Persia",
       "adjective": "Persian",
       "color": [43, 157, 97],
       "is_playable": true,
