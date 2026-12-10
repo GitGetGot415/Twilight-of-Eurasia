@@ -324,7 +324,8 @@ def _handle_country_selection(map_screen, event, mx, my, on_ui):
 
 def _handle_combat_bubble_click(map_screen, event, on_ui, origin=None):
     """A province combat bubble opens that tile's Orders view with its battle
-    inspector already visible. Midpoint records are not produced anymore."""
+    inspector already visible. Midpoint records are not produced anymore. A grey
+    bubble the viewer cannot see into takes the click and does nothing."""
     if (event.type != pygame.MOUSEBUTTONDOWN or event.button != 1
             or on_ui
             or map_screen._ignore_left_until_release):
@@ -332,6 +333,10 @@ def _handle_combat_bubble_click(map_screen, event, on_ui, origin=None):
     bubble = overlay_renderer.combat_bubble_at_screen_pos(map_screen, event.pos)
     if bubble is None:
         return False
+    if not bubble["information_available"]:
+        map_screen.unit_selection_drag = None
+        map_screen._ignore_left_until_release = True
+        return True
     province = map_screen.world.id_to_province.get(bubble.get("orders_province_id"))
     if province is None:
         return False

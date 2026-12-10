@@ -217,16 +217,6 @@ def combat_outlook_color(winner_nation, nation_data, information_available=True)
             if color is not None else COMBAT_BUBBLE_UNKNOWN_COLOR)
 
 
-def _combat_is_visible(map_screen, province_ids, *, own_unit=False):
-    """One fog gate shared by predicted and persistent combat bubbles."""
-    visible = map_screen.visible_provinces
-    if visible is None:
-        return True
-    partial = map_screen.partial_visible_provinces or set()
-    return own_unit or any(province_id in visible or province_id in partial
-                           for province_id in province_ids)
-
-
 def _combat_information_available(map_screen, province_id):
     """Whether the viewer has full unit information for this battle tile."""
     visible = map_screen.visible_provinces
@@ -240,20 +230,25 @@ def combat_bubbles_are_visible(map_screen):
 
 
 def _combat_records_for_unit_view(map_screen, records):
-    """Project cached full-battle forecasts onto identifiable filtered units."""
+    """Project cached full-battle forecasts onto identifiable filtered units.
+    A battle the viewer cannot see into always keeps its grey bubble."""
     index = _unit_render_index(map_screen)
     cached = map_screen._combat_unit_view_cache
     if cached is not None and cached[0] is records and cached[1] is index:
         return cached[2]
     filtered = [record for record in records
-                if record["information_available"]
-                and record["unit_ids"] & index.view_unit_object_ids]
+                if not record["information_available"]
+                or record["unit_ids"] & index.view_unit_object_ids]
     map_screen._combat_unit_view_cache = (records, index, filtered)
     return filtered
 
 
 def combat_bubble_records(map_screen):
-    """Describe every visible combat bubble and its Orders-screen destination.
+    """Describe every combat bubble and its Orders-screen destination.
+
+    A battle the viewer cannot see into still shows, as a grey bubble without a
+    pointer that tells nothing about it and cannot be opened; a planned attack
+    there shows nothing.
 
     The records are intentionally data-only: rendering, unit hiding and input
     hit-testing all consume this same list so a combat category or click target
@@ -279,14 +274,15 @@ def combat_bubble_records(map_screen):
     nation_data = map_screen.world.nation_data
     for prediction in queries.get_combat_predictions(map_screen):
         province = map_screen.world.id_to_province[prediction["loc"]]
-        if not _combat_is_visible(map_screen, [province["id"]]):
+        information_available = _combat_information_available(
+            map_screen, province["id"])
+        actual_battle = not prediction["potential"]
+        if not information_available and not actual_battle:
             continue
         battle = prediction["battle"]
         battle_unit_ids = {id(unit) for side in battle.sides for unit in side.front + side.reserve}
-        actual_battle = not prediction["potential"]
-        combat_estimate = combat_forecast.simulate_battle(battle, nation_data)
-        information_available = _combat_information_available(
-            map_screen, province["id"])
+        combat_estimate = (combat_forecast.simulate_battle(battle, nation_data) if information_available
+                           else {"winner_nation": None, "days": None})
         winner_nation = combat_estimate["winner_nation"]
         category = (
             queries.get_combat_location_category(battle, player, nation_data)
@@ -303,7 +299,8 @@ def combat_bubble_records(map_screen):
             if map_screen.world.loop_map and abs(dx) > map_w / 2:
                 dx -= math.copysign(map_w, dx)
             center = (province["center"][0] - dx / 2, province["center"][1] - dy / 2)
-            direction = (dx, dy)
+            # A grey bubble has no pointer: it does not say which side attacks.
+            direction = (dx, dy) if information_available else None
         records.append({
             "kind": "province",
             "province_id": province["id"],
@@ -415,8 +412,10 @@ def _combat_bubble_key(record):
 
 
 def _combat_bubble_is_hovered(map_screen, record):
+    """A bubble that cannot be opened gets no hover feedback."""
     hovered = map_screen.hovered_combat_bubble
-    return hovered is not None and _combat_bubble_key(hovered) == _combat_bubble_key(record)
+    return (record["information_available"] and hovered is not None
+            and _combat_bubble_key(hovered) == _combat_bubble_key(record))
 
 
 def _highlight_combat_bubble(bubble):
