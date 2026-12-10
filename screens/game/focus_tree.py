@@ -30,6 +30,10 @@ DETAIL_COLOR = (40, 47, 64)
 LINK_COLOR = (127, 145, 161)
 LINK_ARROW_LENGTH = 10
 LINK_ARROW_HALF_WIDTH = 5
+EXCLUSIVE_ARROW_COLOR = c.COLOR_SUCCESS_GREEN
+EXCLUSIVE_MARK_COLOR = c.UI_COLORS["red"][1]
+EXCLUSIVE_MARK_RADIUS = 8  # The "!" sits on a disc of the board's color that cuts the link.
+EXCLUSIVE_MARK_GAP = 10  # From the middle of the link to the base of each middle arrow.
 STATUS = {
     "available": ("Available", "blue"),
     "queued": ("Selected", "orange"),
@@ -44,6 +48,56 @@ STATUS_TEXT_COLORS = {
     "completed": c.COLOR_SUCCESS_GREEN,
     "locked": c.UI_TEXT_MUTED,
 }
+
+
+def _draw_arrow(surface, color, tip, direction):
+    """An arrowhead with its tip at `tip`, pointing along the unit vector `direction`."""
+    tip = pygame.Vector2(tip)
+    base = tip - direction * LINK_ARROW_LENGTH
+    wing = pygame.Vector2(-direction.y, direction.x) * LINK_ARROW_HALF_WIDTH
+    pygame.draw.polygon(surface, color, (tip, base + wing, base - wing))
+
+
+def _facing_edges(first, second):
+    """The middles of two nodes' facing edges, or None while they overlap."""
+    if first.right < second.left:
+        return first.midright, second.midleft
+    if second.right < first.left:
+        return first.midleft, second.midright
+    if first.bottom < second.top:
+        return first.midbottom, second.midtop
+    if second.bottom < first.top:
+        return first.midtop, second.midbottom
+    return None
+
+
+def _draw_exclusive(surface, first, second, first_chosen, second_chosen):
+    """Link two mutually exclusive focuses with arrows into both and a "!" between, as HoI4
+    does. Once one is chosen only the arrow into it is left."""
+    edges = _facing_edges(first, second)
+    if edges is None:
+        return
+    start, end = (pygame.Vector2(point) for point in edges)
+    length = start.distance_to(end)
+    if length <= 2 * LINK_ARROW_LENGTH:
+        return
+    direction = (end - start).normalize()
+    pygame.draw.line(surface, LINK_COLOR, start, end, 2)
+    undecided = not first_chosen and not second_chosen
+    if first_chosen or undecided:
+        _draw_arrow(surface, EXCLUSIVE_ARROW_COLOR, start + direction, -direction)
+    if second_chosen or undecided:
+        _draw_arrow(surface, EXCLUSIVE_ARROW_COLOR, end - direction, direction)
+    # Between the end arrows, as room allows: the "!", then an arrow out to each side of it.
+    reach = EXCLUSIVE_MARK_GAP + LINK_ARROW_LENGTH
+    middle = (start + end) / 2
+    if undecided and length >= 2 * (LINK_ARROW_LENGTH + reach):
+        _draw_arrow(surface, EXCLUSIVE_ARROW_COLOR, middle - direction * reach, -direction)
+        _draw_arrow(surface, EXCLUSIVE_ARROW_COLOR, middle + direction * reach, direction)
+    if undecided and length >= 2 * (LINK_ARROW_LENGTH + EXCLUSIVE_MARK_RADIUS):
+        pygame.draw.circle(surface, BOARD_COLOR, middle, EXCLUSIVE_MARK_RADIUS)
+        mark = fonts.get_size(18, bold=True).render("!", True, EXCLUSIVE_MARK_COLOR)
+        surface.blit(mark, mark.get_rect(center=middle))
 
 
 def _draw_prerequisite(surface, prerequisite, focus):
@@ -69,10 +123,7 @@ def _draw_prerequisite(surface, prerequisite, focus):
     direction = pygame.Vector2(end) - bends[-1]
     if direction.length_squared() > LINK_ARROW_LENGTH ** 2:
         direction.normalize_ip()
-        tip = pygame.Vector2(end) - direction
-        base = tip - direction * LINK_ARROW_LENGTH
-        wing = pygame.Vector2(-direction.y, direction.x) * LINK_ARROW_HALF_WIDTH
-        pygame.draw.polygon(surface, LINK_COLOR, (tip, base + wing, base - wing))
+        _draw_arrow(surface, LINK_COLOR, pygame.Vector2(end) - direction, direction)
 
 
 class FocusTreeScreen(LiveMapScreen):
@@ -380,6 +431,16 @@ class FocusTreeScreen(LiveMapScreen):
             focus = self.nodes[node_id].rect
             for parent_id in node.get("prerequisites", []):
                 _draw_prerequisite(surface, self.nodes[parent_id].rect, focus)
+        # Each mutually exclusive pair once; a focus counts as chosen from its selection on.
+        chosen = {key for key, (state, _reason) in self.states.items() if state in ("queued", "active", "completed")}
+        drawn = set()
+        for node_id in self.tree:
+            for other_id in focus_trees.exclusive_nodes(self.tree, node_id):
+                pair = frozenset((node_id, other_id))
+                if len(pair) == 2 and pair not in drawn:
+                    drawn.add(pair)
+                    _draw_exclusive(surface, self.nodes[node_id].rect, self.nodes[other_id].rect,
+                                    node_id in chosen, other_id in chosen)
         for button in self.nodes.values():
             button.draw(surface)
         surface.set_clip(old_clip.clip(self.details_scroll.content_rect))
