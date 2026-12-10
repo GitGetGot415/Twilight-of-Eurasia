@@ -1,11 +1,13 @@
-"""The Diplomacy panel, for any country but the player's, as HoI4 shows it.
+"""The Diplomacy panel, for any country, the player's own too, as HoI4 shows it.
 
-Another country's flag opens it: on a state panel, in the Politics panel, or
-in this one. The header shows the flag, name, faction and leader, the opinions
-between the country and the player, and the victory points it has lost. The
-Diplomacy tab shows the leader, focus and national spirits, the country's
-relations as rows of an icon and flags, and the actions the player can take
-towards it (actions.TAKEN). An action shows a cross while it is not allowed,
+A country's flag opens it: on a state panel, in the Politics panel, or in this
+one; so does clicking the country on the map while it is open. Only the
+player's flag in the top corner opens Politics instead. The header shows the
+flag, name, faction and leader, the opinions between the country and the
+player, and the victory points it has lost. The Diplomacy tab shows the leader,
+focus and national spirits, the country's relations as rows of an icon and
+flags, and the actions the player can take towards it (actions.TAKEN); the
+player's own country has neither opinions nor actions. An action shows a cross while it is not allowed,
 else its political power cost; hovering a greyed one says why. The Details tab
 holds the Military and Economy cards.
 """
@@ -143,10 +145,8 @@ class DiplomacyScreen(politics.PoliticsScreen):
         return self.map_screen.diplomacy_country
 
     def show_country(self, country_id):
-        """The player's own flag opens the Politics panel; another shows that country here."""
-        if country_id == self.map_screen.session.player_country:
-            self.go_to("POLITICS")
-        elif country_id != self.country_id:
+        """A country's flag, or a click on it on the map, shows it here."""
+        if country_id != self.country_id:
             self.country_id = country_id
             self.scroll.value = 0
             self.refresh_ui()
@@ -238,7 +238,8 @@ class DiplomacyScreen(politics.PoliticsScreen):
         world = self.map_screen.world
         nation_data = world.nation_data
         player = self.map_screen.session.player_country
-        if player not in nation_data or player in c.UNPLAYABLE_NATIONS:
+        # The player's own country has no opinion box.
+        if player not in nation_data or player in c.UNPLAYABLE_NATIONS or player == self.country_id:
             return
         theirs, yours = queries.get_mutual_relation_breakdowns(self.country_id, player, nation_data,
                                                                world.id_to_province)
@@ -324,7 +325,8 @@ class DiplomacyScreen(politics.PoliticsScreen):
         """One button per action of actions.TAKEN towards the country shown."""
         world = self.map_screen.world
         player = self.map_screen.session.player_country
-        if player not in world.nation_data:
+        # The player takes no actions towards itself.
+        if player not in world.nation_data or player == self.country_id:
             return
         locked = actions.locked_reason(world, player)
         y = rect.y + COLUMN_PAD

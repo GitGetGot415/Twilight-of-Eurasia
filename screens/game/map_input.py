@@ -375,7 +375,7 @@ def open_battle(map_screen, province, origin=None):
 
 
 def _handle_state_panel_click(map_screen, event):
-    """The state panel's owner flag opens that country's Politics or Diplomacy panel; a battle row opens that battle."""
+    """The state panel's owner flag opens that country's Diplomacy panel; a battle row opens that battle."""
     if event.type != pygame.MOUSEBUTTONDOWN or event.button != 1 or not dock.is_open(map_screen):
         return False
     panel = sidebar_info.selected_sidebar(map_screen)

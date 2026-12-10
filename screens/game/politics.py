@@ -91,9 +91,8 @@ class PoliticsScreen(DockedPanelScreen):
         return self.map_screen.session.player_country
 
     def show_country(self, country_id):
-        """Another country's flag opens the Diplomacy panel on it."""
-        if country_id != self.country_id:
-            self.map_screen.open_country(country_id, screen=self)
+        """A country's flag opens the Diplomacy panel on it."""
+        self.map_screen.open_country(country_id, screen=self)
 
     def refresh_ui(self):
         self.elements = [self.make_close_button()]

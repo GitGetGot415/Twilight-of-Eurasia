@@ -550,9 +550,10 @@ class Map(StateAccess, Screen):
             self.show_feedback("Map Unlocked")
 
     def open_country(self, country=None, screen=None):
-        """The Politics panel for the player's country (the default), the Diplomacy
-        panel for another. screen: the docked panel asking, which goes there itself."""
-        if country is None or country == self.session.player_country:
+        """The Politics panel with no country (the player's flag), the Diplomacy panel
+        for any country given, the player's own too. screen: the docked panel asking,
+        which goes there itself."""
+        if country is None:
             state = "POLITICS"
         else:
             state = "DIPLOMACY"
