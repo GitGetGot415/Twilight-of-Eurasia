@@ -55,7 +55,7 @@
     {
       "name": "Cohesion Drift",
       "type": "double",
-      "value": "-0.1"
+      "value": "-0.2"
     },
     {
       "name": "Korea Plan",
@@ -4291,7 +4291,7 @@
           "name": "The Union in Crisis",
           "description": "Recent events have shown that our union is not as stable as we might have hoped it would be. This must be dealt with.",
           "days": 30,
-          "position": [3, 0],
+          "position": [2, 0],
           "priority": 100,
           "conditions": [],
           "effects": [
@@ -4304,10 +4304,10 @@
           ]
         },
         "su_republic_treaty": {
-          "name": "Republic Treaty",
-          "description": "Offer the republics a new treaty of union.",
+          "name": "Delay the Inevitable",
+          "description": "We must buy as much time as possible before things get out of hand. Hopefully this will make the collapse less violent.",
           "days": 45,
-          "position": [0, 1],
+          "position": [1, 1],
           "priority": 40,
           "prerequisites": ["su_union_in_crisis"],
           "exclusive": ["su_state_of_emergency"],
@@ -4342,6 +4342,12 @@
               "stat": "construction_speed",
               "value": "0.1",
               "duration": 0
+            },
+            {
+              "kind": "modify_variable",
+              "variable": "Union Cohesion",
+              "operation": "Add",
+              "value": "5"
             }
           ]
         },
@@ -4371,9 +4377,9 @@
         },
         "su_state_of_emergency": {
           "name": "State of Emergency",
-          "description": "Declare a state of emergency across the Union.",
+          "description": "Desperate measures must be taken if we are to survive. We cannot save the Union, there is no point in trying to delay the inevitable.",
           "days": 45,
-          "position": [2, 1],
+          "position": [3, 1],
           "priority": 50,
           "prerequisites": ["su_union_in_crisis"],
           "exclusive": ["su_republic_treaty"],
@@ -4385,6 +4391,18 @@
               "stat": "training_speed",
               "value": "0.1",
               "duration": 0
+            },
+            {
+              "kind": "modify_variable",
+              "variable": "Cohesion Drift",
+              "operation": "Subtract",
+              "value": "-0.1"
+            },
+            {
+              "kind": "modify_variable",
+              "variable": "Union Cohesion",
+              "operation": "Subtract",
+              "value": "5"
             }
           ]
         },
@@ -4394,7 +4412,7 @@
           "days": 45,
           "position": [2, 2],
           "priority": 50,
-          "prerequisites": ["su_state_of_emergency"],
+          "prerequisites": ["su_republic_treaty"],
           "conditions": [],
           "effects": [
             {
