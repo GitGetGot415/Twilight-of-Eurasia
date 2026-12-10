@@ -4316,7 +4316,7 @@
         },
         "su_open_press": {
           "name": "Open Press",
-          "description": "Allow the press to report on the crisis openly.",
+          "description": "It's no secret that the Union is doomed. If we let the press talk openly about it, at least people will know we're not blatantly lying to them about it.",
           "days": 30,
           "position": [0, 2],
           "priority": 40,
