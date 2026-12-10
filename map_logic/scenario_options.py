@@ -317,6 +317,27 @@ def _give_state(context, country_id, state, country, must_control):
     return ""
 
 
+def _release_nations(context, country_id):
+    """Release every country with no land whose cores this country holds: each gets
+    the provinces of this country that carry its core (the first such core)."""
+    world = context.world
+    living = set(queries.get_living_nations(world.map_data))
+    moves = []
+    for province in world.map_data.values():
+        if province.get("owner") != country_id:
+            continue
+        nation = next((core for core in province.get("cores", ())
+                       if core != country_id and core not in living and core in world.nation_data
+                       and core not in c.UNPLAYABLE_NATIONS), None)
+        if nation:
+            moves.append((province, nation))
+    if not moves:
+        return "There is no country to release."
+    for province, nation in moves:
+        ownership.transfer_scenario_province(context, province, nation, settlement=True)
+    return ""
+
+
 def grant_resources(context, country_id, resource, quantity):
     country = context.world.nation_data[country_id]
     country[resource] = country.get(resource, 0) + quantity
@@ -473,6 +494,7 @@ REWARDS = {
     "transfer_state": Rule("Transfer State", ("states", "country"), "Receive {states} from {country}", _transfer_state,
                            allow_any_owner=True),
     "give_state": Rule("Give Territory", ("states", "country", "must_control"), "Give {states} to {country} ({must_control})", _give_state),
+    "release_nations": Rule("Release Nations", (), "Release the countries whose cores it holds", _release_nations),
     "add_building": Rule("Add Building", ("states", "building"), "Build {building} in {states}", _add_building),
     "add_units": Rule("Add Units", ("states", "country", "unit_type", "quantity"),
                       "Add {quantity} × {unit_type} for {country} in {states}", _add_units),

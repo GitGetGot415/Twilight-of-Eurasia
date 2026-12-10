@@ -4532,6 +4532,10 @@
               "target": "France,Germany,Italy,Belgium,Netherlands,Luxembourg,Denmark,Austria,Greece,Poland,Czechoslovakia,Hungary,Romania,Bulgaria,Albania,Yugoslavia,Persia"
             },
             {
+              "type": "Release Nations",
+              "rule_parameters": {}
+            },
+            {
               "type": "Disband Faction",
               "rule_parameters": {
                 "require_leader": true

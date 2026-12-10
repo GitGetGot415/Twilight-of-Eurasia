@@ -280,7 +280,7 @@ def _edit(key, field, *, help_text=""):
     return Action(partial(_edit_field, field=key), field, help_text)
 
 
-SHARED_ACTION_IDS = ("research_progress", "research_level", "grant_core", "transfer_state", "give_state",
+SHARED_ACTION_IDS = ("research_progress", "research_level", "grant_core", "transfer_state", "give_state", "release_nations",
                      "add_building", "add_units", "remove_units", "transfer_units",
                      "add_general", "remove_general", "disband_faction")
 
