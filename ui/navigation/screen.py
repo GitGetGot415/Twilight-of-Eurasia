@@ -1022,11 +1022,11 @@ class DockedPanelScreen(LiveMapScreen):
                 el.handle_event(event)
             self.additional_events(event)
 
-    def draw_background(self, surface):
+    def draw_background(self, surface, *, highlighted_states=()):
         """The map with its HUD behind the docked panel."""
         map_screen = self.map_screen
         map_screen.draw_background(surface)
-        map_screen.draw_clean_map_background(surface, top_hud=True)
+        map_screen.draw_clean_map_background(surface, top_hud=True, highlighted_states=highlighted_states)
         ui_bars.draw_map_mode_bars(map_screen, surface)
         own = self.own_menu_button()
         for button in self.hud_buttons():

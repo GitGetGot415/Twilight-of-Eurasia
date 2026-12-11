@@ -124,7 +124,7 @@ def _draw_map_region(map_screen, surface, source, origin, layers, highlights, sh
                 surface.blit(pygame.transform.scale(cropped, highlight.size), highlight)
 
 
-def draw_map_screen(map_screen, surface, *, selected_routes=()):
+def draw_map_screen(map_screen, surface, *, selected_routes=(), highlighted_states=()):
     # --- LAYER 1: THE BASE MAP ---
     current_base = map_screen.active_map
     factory = hovered_factory_province = highlight = outlines = None
@@ -202,6 +202,8 @@ def draw_map_screen(map_screen, surface, *, selected_routes=()):
             if source.width > 0 and source.height > 0:
                 _draw_map_region(map_screen, surface, source, region_origin, map_layers, highlights,
                                  show_province_borders=factory is None)
+        if highlighted_states and not map_screen.session.is_saving:
+            province_select.draw_state_highlights(map_screen, surface, highlighted_states)
     finally:
         surface.set_clip(old_clip)
 

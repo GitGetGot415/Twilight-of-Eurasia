@@ -172,7 +172,13 @@ class DecisionsScreen(DockedPanelScreen):
                         lines = wrap_text(dec["name"], font, self._decision_name_width(width, dec_id, dec, status, reason,
                                                                                       progress, font))
                         height = _wrapped_height(lines, font, DECISION_HEIGHT)
-                        entries.append(("decision", y_offset, height, dec_id, dec, status, reason, lines))
+                        states = ()
+                        if dec.get("execute_operation") and status in ("available", "locked", "active"):
+                            operation = (cat.get("meter") or {}).get("operation") or {}
+                            if status == "active":
+                                operation = progress.get("operations", {}).get(cat_id, operation)
+                            states = tuple(operation.get("states", ()))
+                        entries.append(("decision", y_offset, height, dec_id, dec, status, reason, lines, states))
                         y_offset += height + ROW_GAP
 
         total_height = max(0, y_offset - ROW_GAP)
@@ -213,9 +219,9 @@ class DecisionsScreen(DockedPanelScreen):
                 self.add_list_row(btn)
                 continue
 
-            _, _, _, dec_id, dec, status, reason, lines = entry
+            _, _, _, dec_id, dec, status, reason, lines, states = entry
             row_rect = pygame.Rect(x, y, width, height)
-            self.drawn_rows.append((row_rect, dec_id, dec, status, reason, lines))
+            self.drawn_rows.append((row_rect, dec_id, dec, status, reason, lines, states))
             if status in ("available", "locked"):
                 btn = Button(
                     row_rect.right - 6 - ACTION_SIZE[0],
@@ -263,6 +269,16 @@ class DecisionsScreen(DockedPanelScreen):
     def refresh_live_contents(self):
         self.refresh_ui()
 
+    def _decision_row_at(self, position):
+        if LIST_RECT.collidepoint(position):
+            return next((row for row in self.drawn_rows if row[0].collidepoint(position)), None)
+        return None
+
+    def draw_background(self, surface):
+        row = (self._decision_row_at(pygame.mouse.get_pos())
+               if pygame.mouse.get_focused() and not self.panel_slide.active else None)
+        super().draw_background(surface, highlighted_states=row[-1] if row else ())
+
     def _draw_pp_bar(self, surface):
         pygame.draw.rect(surface, c.HUD_PANEL_BG, PP_BAR_RECT)
         pygame.draw.rect(surface, c.HUD_PANEL_BORDER, PP_BAR_RECT, 1)
@@ -304,7 +320,7 @@ class DecisionsScreen(DockedPanelScreen):
                 empty = font.render("No decisions available", True, c.UI_TEXT_MUTED)
                 surface.blit(empty, (LIST_RECT.x + 8, LIST_RECT.y + 8))
 
-            for row_rect, dec_id, dec, status, reason, lines in self.drawn_rows:
+            for row_rect, dec_id, dec, status, reason, lines, _states in self.drawn_rows:
                 fill = {
                     "available": AVAILABLE_ROW_COLOR,
                     "active": ACTIVE_ROW_COLOR,
@@ -574,11 +590,12 @@ class DecisionsScreen(DockedPanelScreen):
             return
         if not LIST_RECT.collidepoint(pos):
             return
-        for row_rect, _dec_id, dec, status, reason, _lines in self.drawn_rows:
-            if row_rect.collidepoint(pos):
-                raw = self._decision_tooltip_lines(dec, status, reason)
-                tooltip.draw_text_tooltip(surface, [font.render(text, True, color) for text, color in raw], pos)
-                return
+        row = self._decision_row_at(pos)
+        if row:
+            _, _, dec, status, reason, _, _ = row
+            raw = self._decision_tooltip_lines(dec, status, reason)
+            tooltip.draw_text_tooltip(surface, [font.render(text, True, color) for text, color in raw], pos)
+            return
         for header_rect, cat, _small_bar in self.drawn_headers:
             if header_rect.collidepoint(pos) and cat.get("description"):
                 raw = [(cat["name"], c.UI_TEXT_BRIGHT)]

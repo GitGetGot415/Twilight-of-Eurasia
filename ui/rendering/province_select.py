@@ -62,6 +62,17 @@ def province_fill(map_screen, province):
     return cached[1]
 
 
+def draw_state_highlights(map_screen, surface, states):
+    """Outline named states without changing the map selection."""
+    paths = []
+    for state in states:
+        provinces = queries.get_state_provinces(map_screen, state)
+        if provinces:
+            paths.extend(_outline(map_screen, provinces[0], True)[0])
+    if paths:
+        draw_paths(map_screen, surface, paths, SELECTED_COLOR, 3)
+
+
 def draw_outlines(map_screen, surface, selected, hovered):
     """The selected state's warm outer edge over thin dark province borders, a
     light gold outline on the clicked province in it, and a pale outline on the

@@ -332,7 +332,7 @@ class Map(StateAccess, Screen):
         self.feedback_text = ""
         self.feedback_timer = 0
 
-    def draw_clean_map_background(self, surface, top_hud=False, *, selected_routes=()):
+    def draw_clean_map_background(self, surface, top_hud=False, *, selected_routes=(), highlighted_states=()):
         """Temporarily hides UI elements and map selection to draw a clean background.
 
         top_hud keeps the flag and resources in the top bar, for the menu panels
@@ -353,7 +353,7 @@ class Map(StateAccess, Screen):
         self.hide_resource_hud = not top_hud
         self.hide_flag = not top_hud
 
-        self.additional_draw(surface, selected_routes=selected_routes)
+        self.additional_draw(surface, selected_routes=selected_routes, highlighted_states=highlighted_states)
 
         # Restore original states
         self.hide_flag = prev_flag
@@ -1047,8 +1047,9 @@ class Map(StateAccess, Screen):
         self.bg_color = camera_handler.get_dynamic_ocean_color(self.camera, self.min_zoom)
         map_renderer.draw_map_background(self, surface, self.bg_color)
 
-    def additional_draw(self, surface, *, selected_routes=()):
-        map_renderer.draw_map_screen(self, surface, selected_routes=selected_routes)
+    def additional_draw(self, surface, *, selected_routes=(), highlighted_states=()):
+        map_renderer.draw_map_screen(self, surface, selected_routes=selected_routes,
+                                     highlighted_states=highlighted_states)
         if self.unit_selection_drag:
             start = self.unit_selection_drag["start"]
             current = self.unit_selection_drag["current"]
