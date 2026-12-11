@@ -161,6 +161,7 @@ class SessionState:
     # Object IDs of units that moved during the current day.
     _units_with_move_order_today: set = field(default_factory=set)
     spectator_diplomatic_alerts: list = field(default_factory=list)
+    instant_focus: bool = False
 
     @property
     def human_country(self):

@@ -108,7 +108,7 @@ async def _prepare_day(context):
 
                 print("[SYSTEM] Running AI Research...")
                 ai_research.process_ai_research(context, countries=planners)
-                focus_trees.queue_ai_focuses(context, planners)
+                focus_trees.select_ai_focuses(context, planners)
                 await asyncio.sleep(0)
 
                 print("[SYSTEM] Running AI Economy & Construction...")

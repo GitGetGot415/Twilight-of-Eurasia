@@ -404,10 +404,11 @@ class FocusTreeScreen(LiveMapScreen):
             focus_trees.undo_selection(world, self.country_id)
             self.map_screen.invalidate_map_presentation_cache()
         else:
-            try:
-                focus_trees.queue_focus(world, self.country_id, self.selected)
-            except ValueError as error:
-                self.map_screen.show_feedback(str(error))
+            reason = focus_trees.select_focus(self.map_screen, self.country_id, self.selected)
+            if reason:
+                self.map_screen.show_feedback(reason)
+            elif self.map_screen.session.instant_focus:
+                self.map_screen.refresh_diplomacy_maps(land=True)
             else:
                 self.map_screen.invalidate_map_presentation_cache()
         self.refresh_ui()

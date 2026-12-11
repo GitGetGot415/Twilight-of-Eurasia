@@ -233,6 +233,14 @@ def _focus(map_screen, words, default):
     return [f"{_name(map_screen, country)}: {focus_trees.tree_for(world, country)[node_id]['name']} completed"]
 
 
+def _instant_focus(map_screen, words, default):
+    if words:
+        raise CommandError("Usage: instant_focus")
+    session = map_screen.session
+    session.instant_focus = not session.instant_focus
+    return [f"Instant focus {'on' if session.instant_focus else 'off'}"]
+
+
 def _two_countries(map_screen, words, usage):
     if not words:
         raise CommandError(f"Usage: {usage}")
@@ -378,6 +386,7 @@ COMMANDS = {
     "equipment": Command(("equipment <amount> <equipment> [country]",), "add equipment to stockpile", _equipment),
     "focus": Command(("focus [focus|current] [country]",), "finish a focus now",
                      _focus, redraw=True),
+    "instant_focus": Command(("instant_focus",), "toggle instant focus completion", _instant_focus),
     "war": Command(("war <country> <country>",), "start a war", _war, redraw=True),
     "peace": Command(("peace <country> <country>",), "end a war", _peace, redraw=True),
     "faction": Command(("faction create [country]", "faction join <leader> [country]",

@@ -79,9 +79,17 @@ def validate_selection(world, country_id, node_id):
         raise ValueError(reason)
 
 
-def queue_focus(world, country_id, node_id):
-    validate_selection(world, country_id, node_id)
+def select_focus(context, country_id, node_id):
+    """Select a legal focus and return any reason the selection was blocked."""
+    world = context.world
+    try:
+        validate_selection(world, country_id, node_id)
+    except ValueError as error:
+        return str(error)
+    if context.session.instant_focus:
+        return complete_focus(context, country_id, node_id)
     world.nation_data[country_id].setdefault("focus_progress", {})["queued"] = node_id
+    return ""
 
 
 def undo_selection(world, country_id):
@@ -93,7 +101,7 @@ def undo_selection(world, country_id):
             world.nation_data[country_id].pop("focus_progress")
 
 
-def queue_ai_focuses(context, countries):
+def select_ai_focuses(context, countries):
     world = context.world
     for country_id in sorted(countries):
         tree = tree_for(world, country_id)
@@ -102,7 +110,7 @@ def queue_ai_focuses(context, countries):
                      if node_status(tree, progress, node_id, world=world, country_id=country_id)[0] == "available"]
         if available:
             selected = min(available, key=lambda node_id: (-tree[node_id].get("priority", 0), node_id))
-            queue_focus(world, country_id, selected)
+            select_focus(context, country_id, selected)
 
 
 def start_queued(context):
@@ -153,7 +161,7 @@ def tick(context):
 
 
 def complete_focus(context, country_id, node_id):
-    """Finish a focus at once with its rewards (the console's focus command).
+    """Finish a focus at once with its rewards.
     Returns "" or why it cannot."""
     tree = tree_for(context.world, country_id)
     if node_id not in tree:
