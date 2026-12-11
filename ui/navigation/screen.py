@@ -771,10 +771,15 @@ class LiveMapScreen(Screen):
             button.is_pressed = False
 
     def handle_events(self, events):
+        # The map's diplomatic messages show over this screen and answer first.
+        from ui.panels import diplomatic_popups
+
         clock_keys = {get_keybind(action) for action in ("PAUSE", "SPEED_UP", "SPEED_DOWN")}
         for event in events:
             if self.done:
                 break
+            if diplomatic_popups.handle_events(self.map_screen, event, self):
+                continue
             if event.type == pygame.KEYDOWN and (not self.live_content_busy or event.key in clock_keys):
                 dispatch_global_keys(self, event)
             if self._handle_clock_pointer(event):
@@ -843,6 +848,9 @@ class LiveMapScreen(Screen):
             self._was_sliding = sliding
         top_bar_text.draw_controls(self.map_screen, surface)
         map_buttons.draw_hud_button_tooltip(self.map_screen, surface, (self.map_screen.btn_gp_music,))
+        # The map's diplomatic messages stay on top of every screen over the map.
+        from ui.panels import diplomatic_popups
+        diplomatic_popups.draw(self.map_screen, surface)
 
 
 class DockedPanelScreen(LiveMapScreen):

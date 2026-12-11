@@ -144,29 +144,20 @@ def ask_decisions(map_screen):
 
 
 def map_message_popups_visible(map_screen):
-    """Whether map-level messages may sit above the current map workspace.
+    """Messages show over the map and every screen on it (the map's panels, Orders,
+    the focus tree), whatever else is open; only saving and a crash hide them."""
+    return not (map_screen.session.is_saving or map_screen.session.thread_error)
 
-    Province details and other in-map menus need their own clear working area.
-    Keep message popups alive while those menus are open, but neither draw nor
-    let them intercept clicks until the player returns to the open map.
-    """
-    return not any((
-        getattr(map_screen, "selected_state_anchor", None),
-        map_screen.selected_province,
-        map_screen.session.selection_mode,
-        map_screen.session.is_saving,
-        map_screen.session.thread_error,
-    ))
-
-def handle_events(map_screen, event):
+def handle_events(map_screen, event, screen=None):
     """OK or Enter answers the top popup; holding Enter, whose key repeats, goes
-    through them one after another. Other clicks on the popup go nowhere."""
+    through them one after another. Other clicks on the popup go nowhere.
+    screen: the screen showing them (the map when None), whose text fields keep Enter."""
     popups = map_screen.diplomatic_popups
     if not popups or not map_message_popups_visible(map_screen):
         return False
     top = popups[-1]
     if (event.type == pygame.KEYDOWN and event.key in ENTER_KEYS
-            and not map_screen.text_input_active):
+            and not (screen or map_screen).text_input_active):
         _close_top(map_screen)
         return True
     if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP) and top.rect.collidepoint(event.pos):
