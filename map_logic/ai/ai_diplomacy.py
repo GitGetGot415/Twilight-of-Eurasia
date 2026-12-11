@@ -3,9 +3,12 @@
 On its planning day (process_planners, from day_processor._prepare_day) each AI
 country takes the same actions the player can, through actions.take, so they
 wait for the scenario's diplomacy conditions and cost political power:
-  * at peace, it may declare war (WAR_CHANCE each planning day) on the weakest
-    neighbour that holds its cores, while its side is at least WAR_RATIO times
-    as strong as the target's (factions and guarantors counted);
+  * it may declare war (the ai_war_chance scenario rule, each planning day) on
+    the weakest neighbour that holds its cores, while its side is at least
+    ai_war_ratio times as strong as the target's (factions and guarantors
+    counted). With no such neighbour, it may attack the weakest neighbour it is
+    not friendly with, while ai_conquest_ratio times as strong. A country
+    already at war counts its current enemies on the target's side;
   * as a faction leader, it invites a neighbour it likes (opinion FRIENDLY or
     more) that is in no faction; outside a faction, it asks to join the faction
     of a neighbour it likes when it is threatened: a stronger neighbour holds
@@ -25,10 +28,6 @@ from data.state_access import world_for
 from map_logic.ai import ai_armies, ai_world
 from map_logic.diplomacy import actions, guarantees, war_actions
 
-#: How much stronger a side must be to start a war.
-WAR_RATIO = 1.5
-#: The chance, each planning day at peace, that a country looks for a war.
-WAR_CHANCE = 0.25
 #: Opinion at which a country counts as a friend.
 FRIENDLY = 20
 #: How many countries an AI guarantees at most.
@@ -48,8 +47,15 @@ def _defenders_power(world, target):
                                        for guarantor in guarantees.guarantors_of(target, world.nation_data))
 
 
+def _opposition(world, country, target):
+    """What country would face: the target's side and the enemies it already fights."""
+    return _defenders_power(world, target) + sum(
+        world.military(enemy) + world.econ_power(enemy) / 100.0
+        for enemy in queries.get_enemies(country, world.nation_data))
+
+
 def _ratio(world, country, target):
-    return _power(world, country) / max(1.0, _defenders_power(world, target))
+    return _power(world, country) / max(1.0, _opposition(world, country, target))
 
 
 def _can(context, country, target, action):
@@ -62,12 +68,26 @@ def _take(context, world, country, target, action):
     return done
 
 
+def _war_targets(context, world, country, candidates, ratio):
+    return [target for target in candidates
+            if _ratio(world, country, target) >= ratio
+            and _can(context, country, target, "WAR_DECLARATION")]
+
+
 def _wars(context, world, country):
-    if queries.get_enemies(country, world.nation_data) or random.random() >= WAR_CHANCE:
+    rule = lambda name: queries.scenario_rule(world.scenario_settings, name)
+    if random.random() >= rule("ai_war_chance"):
         return
-    targets = [target for target in world.core_claim_targets(country) & world.neighbors[country]
-               if _ratio(world, country, target) >= WAR_RATIO
-               and _can(context, country, target, "WAR_DECLARATION")]
+    nation_data = world.nation_data
+    neighbors = world.neighbors[country]
+    claims = world.core_claim_targets(country) & neighbors
+    targets = _war_targets(context, world, country, claims, rule("ai_war_ratio"))
+    if not targets:
+        master = nation_data[country].get("master")
+        others = {target for target in neighbors - claims
+                  if target != master and nation_data.get(target, {}).get("master") != country
+                  and world.relation(country, target) < FRIENDLY}
+        targets = _war_targets(context, world, country, others, rule("ai_conquest_ratio"))
     if targets:
         target = min(sorted(targets), key=lambda target: _defenders_power(world, target))
         _take(context, world, country, target, "WAR_DECLARATION")

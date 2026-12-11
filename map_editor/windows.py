@@ -1774,12 +1774,18 @@ RULE_SETTINGS = (
     ("truce_days", f"Truce days after peace ({c.MIN_TRUCE_DAYS}-{c.MAX_TRUCE_DAYS})", int),
     ("damage_at_zero_health", "Damage at 0 health (0-1)", float),
     ("defense_at_zero_health", "Defense at 0 health (0-1)", float),
+    ("ai_war_chance", "AI war chance per plan (0-1)", float),
+    ("ai_war_ratio", "AI war strength, claims (1-10)", float),
+    ("ai_conquest_ratio", "AI war strength, no claims (1-10)", float),
 )
 # Each must lie in its range.
 RULE_RANGES = {
     "truce_days": (c.MIN_TRUCE_DAYS, c.MAX_TRUCE_DAYS),
     "damage_at_zero_health": (0, 1),
     "defense_at_zero_health": (0, 1),
+    "ai_war_chance": (0, 1),
+    "ai_war_ratio": (1, 10),
+    "ai_conquest_ratio": (1, 10),
 }
 
 

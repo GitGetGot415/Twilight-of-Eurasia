@@ -8,6 +8,9 @@
         "truce_days": 180,
         "defense_at_zero_health": 0.0,
         "use_scripted_events": true,
+        "ai_war_chance": 0.25,
+        "ai_war_ratio": 1.5,
+        "ai_conquest_ratio": 3.0,
         "diplomacy_conditions": []
     },
     "settings": {
