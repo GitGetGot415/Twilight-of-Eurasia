@@ -63,7 +63,7 @@ These take over when the Soviet Union collapses.
 - **Grigoriy Shirshin** (Tannu Tuva): First Secretary of the Tuvan Republican Committee of the CPSU from 1973 to 1991.
 - **Saparmurat Niyazov** (Turkmenistan): First Secretary of the Communist Party of Turkmenistan and President of the Turkmen SSR in 1990.
 - **Leonid Kravchuk** (Ukraine): Chairman of the Supreme Soviet of the Ukrainian SSR in 1990 and later first President of Ukraine.
-- **Margaret Thatcher** (United Kingdom): Prime Minister of the United Kingdom from 1979 to November 1990.
+- **John Major** (United Kingdom): Prime Minister of the United Kingdom from November 1990 to May 1997.
 - **Eduard Rossel** (Ural Republic): Head of the Sverdlovsk Oblast Executive Committee in 1990 who later spearheaded the Ural Republic.
 - **Islam Karimov** (Uzbekistan): First Secretary of the Communist Party of Uzbekistan and President of the Uzbek SSR from 1990.
 - **Janez Drnovšek** (Yugoslavia): President of the Presidency of Yugoslavia from May 1989 to May 1990.
