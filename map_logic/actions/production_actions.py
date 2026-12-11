@@ -45,7 +45,16 @@ def queue_construction(context, country_id, province, building, *, at_front=Fals
         raise ValueError("No factory slots.")
     items = [{"building": building, "province": province["id"], "progress": 0} for _ in range(amount)]
     queue = country.setdefault("construction", [])
-    if at_front:
+    key = (building, province["id"])
+    groups = queries.construction_groups(queue)
+    match = next((index for index, (_s, _e, grp) in enumerate(groups)
+                  if (grp[0]["building"], grp[0]["province"]) == key), None)
+    if match is not None:
+        _start, end, _grp = groups[match]
+        queue[end:end] = items
+        if at_front and match > 0:
+            move_construction_group(context, country_id, match, 0, authority=authority)
+    elif at_front:
         queue[0:0] = items
     else:
         queue.extend(items)
