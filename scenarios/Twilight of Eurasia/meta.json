@@ -4111,7 +4111,8 @@
           "active": true,
           "attack": 2,
           "defense": 3,
-          "speed": 2
+          "speed": 2,
+          "portrait": "John Chapple.png"
         },
         "Nigel Bagnall": {
           "name": "Nigel Bagnall",
