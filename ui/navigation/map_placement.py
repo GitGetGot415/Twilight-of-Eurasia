@@ -31,12 +31,11 @@ class MapPlacement:
                 self.handle_map_pointer(event)
 
     def handle_map_pointer(self, event):
+        """A click on the map places the selected item. The docked panel has already given
+        the press to the camera, so a press that dragged the map places nothing."""
         map_screen = self.map_screen
         over_map = self.over_map(event.pos)
         pressed = event.type == pygame.MOUSEBUTTONDOWN
-        if over_map or not pressed:
-            map_screen.camera.handle_input(event, map_screen, not over_map,
-                                           pan_buttons=map_input.mouse_buttons_for_map_panning())
         if pressed:
             if event.button == 1:
                 self.placement_press = event.pos if over_map and self.placement_item else None

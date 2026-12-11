@@ -998,11 +998,15 @@ class DockedPanelScreen(LiveMapScreen):
             if event.type == pygame.MOUSEMOTION:
                 map_input.update_hover(map_screen, event.pos, workspace=self)
 
-            # Off the panel the map pans and zooms.
-            if event.type in (pygame.MOUSEWHEEL, pygame.MOUSEMOTION, pygame.KEYDOWN):
+            # Off the panel the map pans and zooms, and the map's pan buttons (Mouse Settings)
+            # drag it: a press on the map starts the drag, and a release anywhere ends it.
+            pan_buttons = map_input.mouse_buttons_for_map_panning()
+            pan_press = (event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP)
+                         and event.button in pan_buttons)
+            if event.type in (pygame.MOUSEWHEEL, pygame.MOUSEMOTION, pygame.KEYDOWN) or pan_press:
                 on_ui = pos is None or self.touch_map_at(pos) is not map_screen
-                if event.type != pygame.MOUSEWHEEL or not on_ui:
-                    map_screen.camera.handle_input(event, map_screen, on_ui)
+                if event.type not in (pygame.MOUSEWHEEL, pygame.MOUSEBUTTONDOWN) or not on_ui:
+                    map_screen.camera.handle_input(event, map_screen, on_ui, pan_buttons=pan_buttons)
             on_panel = pos is not None and self.panel_contains(pos)
             if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEWHEEL) and not on_panel:
                 continue
