@@ -1,4 +1,5 @@
 {
     "Civilian Factory": {"group": "industry", "cost": 10800},
-    "Military Factory": {"group": "industry", "cost": 7200}
+    "Military Factory": {"group": "industry", "cost": 7200},
+    "Infrastructure": {"group": "industry", "cost_like": "Civilian Factory"}
 }

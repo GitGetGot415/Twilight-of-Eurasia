@@ -31,18 +31,17 @@ def _entry(items, index):
 # --- Construction ---
 
 def queue_construction(context, country_id, province, building, *, at_front=False, count=1, authority="player"):
-    """Queues one or more buildings. A factory goes to the city of the province's state.
-    Pass count=None to fill all remaining slots in the state."""
+    """Queue projects in the state's city. With count=None, fill the remaining
+    factory slots or queue one infrastructure project."""
     country = _country(context, country_id, authority)
     if error := queries.construction_error(context, country_id, province, building):
         raise ValueError(error)
+    province = queries.get_factory_site(context, province)
+    amount = max(1, count) if count is not None else 1
     if building in c.FACTORY_BUILDINGS:
-        province = queries.get_factory_site(context, province)
-    used, total = queries.get_factory_slots(context, country_id, province)
-    available = max(0, total - used)
-    amount = available if count is None else min(available, max(1, count))
-    if amount <= 0:
-        raise ValueError("No factory slots.")
+        used, total = queries.get_factory_slots(context, country_id, province)
+        available = total - used
+        amount = available if count is None else min(available, amount)
     items = [{"building": building, "province": province["id"], "progress": 0} for _ in range(amount)]
     queue = country.setdefault("construction", [])
     key = (building, province["id"])

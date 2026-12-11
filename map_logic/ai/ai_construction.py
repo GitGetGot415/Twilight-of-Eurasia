@@ -1,9 +1,10 @@
 """The AI's economy, once a planning pass for each AI nation: construction, production
 lines, and deployments.
 
-Construction keeps every available civilian factory busy. At war it builds
+Construction spreads civilian factories across available states. At war it builds
 military factories; at peace it builds civilian factories while they are less
 than AI_CIVILIAN_FACTORY_SHARE of all its factories, and military ones after.
+It expands infrastructure in full states when it runs out of free sites.
 
 Production lines follow ai_unit_eval: a shopping list of the units worth most
 to the nation for the war it is in, picked one at a time against its role
@@ -70,41 +71,41 @@ def _is_frontline(context, ai_name, prov):
 # --- Construction ---
 
 def _construct(context, ai_name, data, my_provs, industry, at_war):
-    """Keeps one project for every MAX_FACTORIES_PER_PROJECT civilian
-    factories, plus one, in the states with the most free factory slots."""
+    """Keep the construction teams spread across different states."""
     queue = data.setdefault("construction", [])
     wanted = industry["civilian"] // c.MAX_FACTORIES_PER_PROJECT + 1
-    if len(queue) >= wanted:
+    queued_sites = {project["province"] for project in queue}
+    if len(queued_sites) >= wanted:
         return
     counts = {c.CIVILIAN_FACTORY: industry["civilian"], c.MILITARY_FACTORY: industry["military"]}
     for project in queue:
         if project["building"] in counts:
             counts[project["building"]] += 1
 
-    # [city, free slots] of each state whose city is cored and away from the front.
+    # Cities with no queued work, a core, and no nearby fighting.
     sites = []
     for prov in my_provs:
-        if (queries.get_victory_points(prov) and queries.has_core(ai_name, prov)
+        if (prov["id"] not in queued_sites and queries.get_victory_points(prov) and queries.has_core(ai_name, prov)
                 and not _is_frontline(context, ai_name, prov)):
             used, total = queries.get_factory_slots(context, ai_name, prov)
-            if used < total:
-                sites.append([prov, total - used])
+            sites.append((prov, total - used))
 
-    while len(queue) < wanted and sites:
-        site = max(sites, key=lambda site: site[1])
+    for site, free_slots in sorted(sites, key=lambda entry: entry[1], reverse=True):
+        if len(queued_sites) >= wanted:
+            break
         total = counts[c.CIVILIAN_FACTORY] + counts[c.MILITARY_FACTORY]
         civilian_share = counts[c.CIVILIAN_FACTORY] / total if total else 0.0
         building = (c.MILITARY_FACTORY if at_war or civilian_share >= ai_tuning.AI_CIVILIAN_FACTORY_SHARE
                     else c.CIVILIAN_FACTORY)
+        if free_slots <= 0:
+            building = c.INFRASTRUCTURE
         try:
-            production_actions.queue_construction(context, ai_name, site[0], building, authority="ai")
+            production_actions.queue_construction(context, ai_name, site, building, authority="ai")
         except ValueError:
-            sites.remove(site)
             continue
-        site[1] -= 1
-        if site[1] <= 0:
-            sites.remove(site)
-        counts[building] += 1
+        queued_sites.add(site["id"])
+        if building in counts:
+            counts[building] += 1
 
 
 # --- Production lines ---

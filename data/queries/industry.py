@@ -56,25 +56,34 @@ def get_country_industry(context, country_id):
     return get_industry(country_id, world.nation_data, factories.get(country_id))
 
 
-def construction_shares(civilian, projects, *, country=None):
-    """Construction points each project gets today, in queue order.
-
-    Each project takes up to MAX_FACTORIES_PER_PROJECT civilian factories until
-    none are left.
-    """
-    factor = max(0.0, 1.0 + (queries.get_national_modifier(country, "construction_speed") if country else 0.0))
+def construction_assignments(civilian, projects):
+    """Assign factories to the first project at each state's city, in queue order."""
     remaining = max(0, civilian)
-    shares = []
-    for _project in projects:
+    assigned = []
+    sites = set()
+    for project in projects:
+        site = project["province"]
+        if site in sites:
+            assigned.append(0)
+            continue
+        sites.add(site)
         used = min(remaining, c.MAX_FACTORIES_PER_PROJECT)
         remaining -= used
-        shares.append(used * c.CONSTRUCTION_PER_FACTORY * factor)
-    return shares
+        assigned.append(used)
+    return assigned
+
+
+def construction_shares(civilian, projects, *, country=None):
+    """Construction points each project gets today, in queue order."""
+    factor = max(0.0, 1.0 + (queries.get_national_modifier(country, "construction_speed") if country else 0.0))
+    return [used * c.CONSTRUCTION_PER_FACTORY * factor for used in construction_assignments(civilian, projects)]
 
 
 def get_building_cost(name, context=None):
     """Construction points a building takes."""
-    return get_building_library(context).get(name, {}).get("cost", 0)
+    library = get_building_library(context)
+    cost_name = library.get(name, {}).get("cost_like", name)
+    return library.get(cost_name, {}).get("cost", 0)
 
 
 def get_line_output(line, country=None):
@@ -95,11 +104,11 @@ def default_building_slots(province_count):
 
 
 def get_building_slots(context, site):
-    """The most factories this state's city can hold: its "building_slots", set in the
-    map editor, else the default for the state's size, whoever holds the provinces."""
-    if "building_slots" in site:
-        return site["building_slots"]
-    return default_building_slots(get_state_size(context, site.get("state")))
+    """The state's base factory capacity plus its completed infrastructure."""
+    base = site.get("building_slots")
+    if base is None:
+        base = default_building_slots(get_state_size(context, site.get("state")))
+    return base + site.get("buildings", ()).count(c.INFRASTRUCTURE)
 
 
 def get_factory_capacity(context, country_id, site):
@@ -140,9 +149,9 @@ def construction_groups(queue):
 def construction_error(context, country_id, province, building):
     """Why this country cannot start this building here, or "".
 
-    A factory clicked anywhere in a state is built in the state's city.
+    Construction anywhere in a state is built in the state's city.
     """
-    if building not in get_building_library(context) or building not in c.FACTORY_BUILDINGS:
+    if building not in get_building_library(context) or building not in c.CONSTRUCTION_BUILDINGS:
         return "That building is unavailable."
     if is_water_province(province):
         return "You can only build on land."
@@ -150,12 +159,13 @@ def construction_error(context, country_id, province, building):
     if site is None:
         return "This province is in no state with a city."
     if site.get("owner") != country_id:
-        return f"Factories need the state's city, {site['state']}."
+        return f"Construction needs the state's city, {site['state']}."
     if not has_core(country_id, site):
         return "Core required."
-    used, total = get_factory_slots(context, country_id, site)
-    if used >= total:
-        return "No factory slots."
+    if building in c.FACTORY_BUILDINGS:
+        used, total = get_factory_slots(context, country_id, site)
+        if used >= total:
+            return "No factory slots."
     return ""
 
 

@@ -308,7 +308,12 @@ def _state_visual(map_screen, site, factory_type):
     elif factory_type == c.MILITARY_FACTORY:
         color_count = military
     fill = factory_fill_color(color_count)
-    if maximum > 0 and built + queued >= maximum:
+    if factory_type == c.INFRASTRUCTURE:
+        queue = map_screen.world.nation_data.get(site["owner"], {}).get("construction", ())
+        expanding = any(project["building"] == c.INFRASTRUCTURE and project["province"] == site["id"]
+                        for project in queue)
+        stripe = BUILDING_STRIPE_COLOR if expanding else fill
+    elif maximum > 0 and built + queued >= maximum:
         stripe = FULL_STRIPE_COLOR
     elif queued > 0:
         stripe = BUILDING_STRIPE_COLOR
@@ -346,12 +351,15 @@ def tooltip_lines(map_screen, site, building=c.CIVILIAN_FACTORY):
     queue = map_screen.world.nation_data.get(owner, {}).get("construction", ())
     q_civ = sum(p["building"] == c.CIVILIAN_FACTORY and p["province"] == site["id"] for p in queue)
     q_mil = sum(p["building"] == c.MILITARY_FACTORY and p["province"] == site["id"] for p in queue)
+    new_slots = sum(p["building"] == c.INFRASTRUCTURE and p["province"] == site["id"] for p in queue)
     built = civilian + military
     used = f"{built} + {queued}" if queued else str(built)
     civ_text = f"{civilian} (+{q_civ}) civ" if q_civ else f"{civilian} civ"
     mil_text = f"{military} (+{q_mil}) mil" if q_mil else f"{military} mil"
     state = site.get("state") or f"Province #{site['id']}"
     lines = [f"{state}: {used} / {maximum}  ·  {civ_text}  ·  {mil_text}"]
+    if new_slots:
+        lines.append(f"Queued slots +{new_slots}")
     if error := queries.construction_error(map_screen, owner, site, building):
         lines.append(error)
     return lines

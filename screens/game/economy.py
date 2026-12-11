@@ -52,7 +52,6 @@ PRIORITY_X = CIVS_X + CIVS_W + 6
 PRIORITY_BTN_SIZE = (24, 22)
 PRIORITY_GAP = 2
 
-BUILD_TOOLS = (c.CIVILIAN_FACTORY, c.MILITARY_FACTORY)
 _ARROWS = {}
 
 
@@ -67,7 +66,7 @@ def _arrow(up):
 
 
 def building_icon(building, size):
-    name = "Civillian Factory" if building == c.CIVILIAN_FACTORY else building
+    name = {c.CIVILIAN_FACTORY: "Civillian Factory", c.INFRASTRUCTURE: "Hammer"}.get(building, building)
     return symbol_loader.get_symbol(name, 1, None, fit_size=(size, size))
 
 
@@ -119,7 +118,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
         country = self.map_screen.world.nation_data.get(self.country_id)
         if country is not None:
             top = self.tool_rail_rect.y + 6
-            for index, building in enumerate(BUILD_TOOLS):
+            for index, building in enumerate(c.CONSTRUCTION_BUILDINGS):
                 button = HudButton(TOOL_X, top + index * (TOOL_SIZE + TOOL_GAP), (TOOL_SIZE, TOOL_SIZE),
                                    "", lambda tool=building: self.select_build_tool(tool),
                                    image=building_icon(building, TOOL_SIZE - 10))
@@ -145,14 +144,16 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
         small = fonts.get("small")
         world = self.map_screen.world
         country = world.nation_data.get(self.country_id)
-        points = queries.construction_shares(self.econ_cache["industry"]["civilian"], queue, country=country)
+        civilian = self.econ_cache["industry"]["civilian"]
+        assigned = queries.construction_assignments(civilian, queue)
+        points = queries.construction_shares(civilian, queue, country=country)
 
         locations = []
         for _start, _end, items in groups:
             province_id = items[0]["province"]
             province = world.id_to_province.get(province_id)
             label = f"Province #{province_id}"
-            if province and (items[0]["building"] in c.FACTORY_BUILDINGS or queries.get_victory_points(province)):
+            if province and (items[0]["building"] in c.CONSTRUCTION_BUILDINGS or queries.get_victory_points(province)):
                 label = province.get("state") or label
             locations.append((province, wrap_text(label, small, LOCATION_W - 10)))
 
@@ -170,7 +171,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
             start, _end, items = groups[group_index]
             head = items[0]
             province, name_lines = locations[group_index]
-            self.queue_rows.append((y, items, points[start]))
+            self.queue_rows.append((y, items, assigned[start], points[start]))
 
             loc_rect = pygame.Rect(LOCATION_X, y + 6, LOCATION_W, self.queue_row_height - 12)
             locate = HudButton(loc_rect.x, loc_rect.y, loc_rect.size, "\n".join(name_lines),
@@ -306,8 +307,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
         industry = self.econ_cache["industry"]
         total_civ = industry["civilian"]
         country = self.map_screen.world.nation_data.get(self.country_id, {})
-        points = queries.construction_shares(total_civ, self.projects, country=country)
-        active_civ = min(total_civ, sum(round(p // c.CONSTRUCTION_PER_FACTORY) for p in points))
+        active_civ = sum(queries.construction_assignments(total_civ, self.projects))
 
         civ_icon = building_icon(c.CIVILIAN_FACTORY, 24)
         x = rect.x + 12
@@ -376,7 +376,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
             if not self.queue_rows:
                 label = small.render("No projects queued", True, c.UI_TEXT_MUTED)
                 surface.blit(label, (LOCATION_X, queue_rect.top + 10))
-            for y, items, daily_points in self.queue_rows:
+            for y, items, assigned_civs, _daily_points in self.queue_rows:
                 row = pygame.Rect(queue_rect.x + 1, y + 1, queue_rect.width - 2, self.queue_row_height - 2)
                 ui_elements.draw_pixel_panel(surface, row, c.HUD_PANEL_BG, c.HUD_PANEL_BORDER, border_width=1)
                 head = items[0]
@@ -398,20 +398,19 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
                 civ_pill = pygame.Rect(CIVS_X, y + (self.queue_row_height - 22) // 2, CIVS_W, 22)
                 ui_elements.draw_pixel_panel(surface, civ_pill, c.HUD_INSET_COLOR, c.HUD_PANEL_BORDER,
                                              border_width=1, recessed=True)
-                assigned_civs = int(daily_points // c.CONSTRUCTION_PER_FACTORY)
                 civ_count = small.render(f"{assigned_civs}/{c.MAX_FACTORIES_PER_PROJECT}", True, c.UI_TEXT_BRIGHT)
                 surface.blit(civ_count, civ_count.get_rect(center=civ_pill.center))
         self.draw_list_scrollbar(surface, queue_rect.right + 4, queue_rect.top, queue_rect.height, SCROLLBAR_WIDTH)
 
     def _construction_tooltip(self, pos):
-        for y, items, daily_points in self.queue_rows:
+        for y, items, _assigned_civs, daily_points in self.queue_rows:
             if TASK_X <= pos[0] < TASK_X + TASK_W and y + 1 <= pos[1] < y + self.queue_row_height - 1:
                 project = items[0]
                 building = project["building"]
                 remaining = queries.get_building_cost(building, self.map_screen) - project["progress"]
-                if remaining > 0 and daily_points <= 0:
+                if daily_points <= 0:
                     return [building, "No progress"]
-                days = max(1, ceil(remaining / daily_points)) if daily_points > 0 else 1
+                days = max(1, ceil(remaining / daily_points))
                 return [building, "~1 day" if days == 1 else f"~{days} days"]
         return []
 
@@ -423,7 +422,9 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
             return
         pos = pygame.mouse.get_pos()
         tool = next((name for name, button in self.build_buttons.items() if button.rect.collidepoint(pos)), None)
-        if tool:
+        if tool == c.INFRASTRUCTURE:
+            lines = [tool, "+1 factory slot"]
+        elif tool:
             lines = [tool]
         elif self.queue_rect.collidepoint(pos):
             lines = self._construction_tooltip(pos)
