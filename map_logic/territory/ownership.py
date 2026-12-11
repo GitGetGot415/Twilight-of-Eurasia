@@ -38,6 +38,7 @@ def conquer_province(context, province, new_owner, *, refresh_visuals=True, chec
             world_state.owner_changes.append(province)
         province["owner"] = new_owner
         if old_owner != new_owner:
+            queries.forget_living_nations()
             if world_state.front_owner_changes is None:
                 fronts.update_ownership(world_state, {province["id"]: old_owner})
                 if context.presentation_enabled and not session_state.world_busy:

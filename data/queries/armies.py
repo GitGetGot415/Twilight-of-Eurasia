@@ -184,6 +184,53 @@ def _normalize_front_edges(edges, valid_ids):
     return [list(edge) for edge in sorted(pairs)]
 
 
+def prune_armies(nation_data, map_data):
+    """The day's army cleanup: what a day can change under an army. Drops dead,
+    transferred and duplicate units, empty armies, fronts on countries that are
+    gone and inactive generals. normalize_armies is the full repair, for loading
+    and army edits."""
+    ensure_unit_ids(map_data)
+    live_by_owner = _army_unit_ids_by_owner(map_data)
+    for country_id, country in (nation_data or {}).items():
+        if country_id in c.UNPLAYABLE_NATIONS or not isinstance(country, dict):
+            continue
+        armies = country.get("armies", [])
+        if not isinstance(armies, list):
+            country["armies"] = []
+            continue
+        live = live_by_owner.get(country_id, set())
+        generals = get_generals(country_id, nation_data)
+        kept, assigned, assigned_generals = [], set(), set()
+        for army in armies:
+            unit_ids = []
+            for unit_id in army.get("unit_ids", []):
+                if unit_id in live and unit_id not in assigned:
+                    unit_ids.append(unit_id)
+                    assigned.add(unit_id)
+            if not unit_ids:
+                continue
+            army["unit_ids"] = unit_ids
+            front = army.get("front")
+            if front is not None and (front not in nation_data or front == country_id):
+                army["front"] = None
+                army["offensive"] = []
+                if "front_edges" in army:
+                    army["front_edges"] = []
+            if not army.get("offensive"):
+                army.pop("offensive_active", None)
+            general_id = army.get("general_id")
+            if general_id is not None:
+                general = generals.get(general_id)
+                if (isinstance(general, dict) and general.get("active")
+                        and general_id not in assigned_generals):
+                    assigned_generals.add(general_id)
+                else:
+                    army.pop("general_id")
+            kept.append(army)
+        country["armies"] = kept
+    refresh_general_units(nation_data)
+
+
 def normalize_armies(nation_data, map_data):
     """Repair persistent army rosters against the current owned-unit state.
 

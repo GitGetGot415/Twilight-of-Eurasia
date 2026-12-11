@@ -79,11 +79,14 @@ async def run_day(context):
 
     Runs on its own thread through run_background (data/platform.py). The
     `await asyncio.sleep(0)` calls between phases are harmless there.
+    The countries alive are worked out once, and again only after a province
+    changes hands (queries.living_nations_snapshot).
     """
-    _resolve_hour(context)
-    lap("last hour")
-    await _prepare_day(context)
-    await _resolve_day(context)
+    with queries.living_nations_snapshot():
+        _resolve_hour(context)
+        lap("last hour")
+        await _prepare_day(context)
+        await _resolve_day(context)
 
 
 def _planners(world_state, nations):
@@ -235,7 +238,7 @@ async def _resolve_day(context):
     # Disbands, combat losses, captures, and nation death can all change the
     # set of live units.  Armies are organizational metadata, so prune their
     # membership only after the day's resolution has settled.
-    queries.normalize_armies(world_state.nation_data, world_state.map_data)
+    queries.prune_armies(world_state.nation_data, world_state.map_data)
     lap("normalize armies")
     # Each day idle army members walk back to their target area, and armies
     # with a front take their places along it and go on with their offensives.

@@ -1,8 +1,10 @@
 """Which countries exist, who plays them, what a viewer can see of them, their display colors, and per-country summaries."""
 
+import contextlib
 import copy
 import data.constants as c
 import random
+import threading
 from collections import Counter
 import unicodedata
 
@@ -141,13 +143,45 @@ def get_neighboring_nations(nation, map_data, id_to_province):
     return neighbors
 
 
+# get_living_nations' answer for one map, kept on this thread while
+# living_nations_snapshot is open, until a province changes hands
+# (forget_living_nations).
+_LIVING = threading.local()
+
+
+@contextlib.contextmanager
+def living_nations_snapshot():
+    """Within the block, get_living_nations scans the map again only after a
+    province changed hands. Nesting reuses the outer block."""
+    if getattr(_LIVING, "open", False):
+        yield
+        return
+    _LIVING.open, _LIVING.cached = True, None
+    try:
+        yield
+    finally:
+        _LIVING.open, _LIVING.cached = False, None
+
+
+def forget_living_nations():
+    """A province changed hands: the next get_living_nations scans the map."""
+    _LIVING.cached = None
+
+
 def get_living_nations(map_data):
     """Scans the map and returns a set of all nations that currently own at least one province."""
+    snapshot = getattr(_LIVING, "open", False)
+    cached = _LIVING.cached if snapshot else None
+    if cached is not None and cached[0] is map_data:
+        return set(cached[1])
     active_nations = set()
     for prov in map_data.values():
         owner = prov.get("owner")
         if owner and owner not in c.UNPLAYABLE_NATIONS:
             active_nations.add(owner)
+    if snapshot:
+        _LIVING.cached = (map_data, active_nations)
+        return set(active_nations)
     return active_nations
 
 

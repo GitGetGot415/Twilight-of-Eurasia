@@ -197,18 +197,17 @@ def world_to_screen(world_pos, context, offset=0):
 # identify the city province. The map editor places cities, which stay fixed
 # during the game.
 
-# (first province of the map, {state: city province}, {state: province count}).
-# States and cities never change in a game, so the index lives until another
-# map is loaded.
-_state_index = (None, {}, {})
+# (first province of the map, {state: city province}, {state: province count},
+# {state: [province]}). States and cities never change in a game, so the index
+# lives until another map is loaded.
+_state_index = (None, {}, {}, {})
 
 
 def get_state_provinces(context, state):
     """Every province of the named state, or [] for no state."""
     if not state:
         return []
-    return [province for province in world_for(context).map_data.values()
-            if province.get("state") == state]
+    return list(_index(context)[3].get(state, ()))
 
 
 def _index(context):
@@ -216,14 +215,15 @@ def _index(context):
     map_data = world_for(context).map_data
     first = next(iter(map_data.values()), None)
     if _state_index[0] is not first:
-        cities, sizes = {}, {}
+        cities, sizes, members = {}, {}, {}
         for province in map_data.values():
             state = province.get("state")
             if state:
                 sizes[state] = sizes.get(state, 0) + 1
+                members.setdefault(state, []).append(province)
                 if get_victory_points(province):
                     cities[state] = province
-        _state_index = (first, cities, sizes)
+        _state_index = (first, cities, sizes, members)
     return _state_index
 
 
