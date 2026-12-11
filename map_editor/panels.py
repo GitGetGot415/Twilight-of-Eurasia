@@ -395,12 +395,13 @@ class CountryPanel(ttk.Frame):
         self._previews = {}
         self._image_choices = {}
         self.columnconfigure(1, weight=1)
+        self.rowconfigure(1, weight=1)
 
         self.search = tk.StringVar()
         self.search.trace_add("write", lambda *_: self.refresh())
         ttk.Label(self, text="Search").grid(row=0, column=0, sticky="w")
         ttk.Entry(self, textvariable=self.search).grid(row=0, column=1, columnspan=2, sticky="ew", pady=2)
-        self.table = StatsTable(self, app.scale, "Country", 10, countries=True)
+        self.table = StatsTable(self, app.scale, "Country", 7, countries=True)
         self.table.grid(row=1, column=0, columnspan=3, sticky="nsew", pady=(2, 4))
         self.table.tree.bind("<<TreeviewSelect>>", self._on_list_select)
         _buttons = ttk.Frame(self)
@@ -429,16 +430,17 @@ class CountryPanel(ttk.Frame):
 
         images = ttk.Frame(self)
         images.grid(row=11, column=0, columnspan=3, sticky="ew", pady=(6, 0))
+        images.columnconfigure((0, 1), weight=1)
         for column, (field, title) in enumerate((("flag_data", "Flag"), ("portrait_data", "Portrait"))):
             box = ttk.Frame(images)
-            box.grid(row=0, column=column, sticky="nw", padx=(0, 12))
+            box.grid(row=0, column=column, sticky="new", padx=(0, 6 if column == 0 else 0))
             ttk.Label(box, text=title).pack(anchor="w")
             preview = ttk.Label(box)
             preview.pack(anchor="w", pady=2)
             self._previews[field] = preview
             # A file in assets/flags or assets/portraits, or the country's own.
-            choice = ChoiceBox(box, values=[DEFAULT_IMAGE, *image_files(field)], width=24)
-            choice.pack(anchor="w")
+            choice = ChoiceBox(box, values=[DEFAULT_IMAGE, *image_files(field)], width=16)
+            choice.pack(fill="x")
             choice.bind("<<ComboboxSelected>>", lambda _event, f=field: self._choose_image(f))
             self._image_choices[field] = choice
 
