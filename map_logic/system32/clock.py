@@ -18,6 +18,7 @@ from data.platform import run_background
 from map_logic.system32 import day_processor
 from data.game_state import HOURS_PER_DAY
 
+import time
 import traceback
 
 # Real seconds per in-game hour at each speed; the fastest runs as many hours
@@ -90,7 +91,14 @@ def update_clock(context):
     session_state.day_running = True
     # Set before the thread starts, so no input slips in as the day begins.
     session_state.world_busy = True
+    # TEMPORARY day-end timing (day_processor.day_timings).
+    day_processor.day_timings.clear()
+    day_processor.day_label = ""
+    _day_started_at[0] = day_processor._lap_at[0] = time.perf_counter()
     run_background(_run_day, context)
+
+
+_day_started_at = [0.0]
 
 
 def _show_hours(context, now):
@@ -107,6 +115,7 @@ async def _run_day(context):
         await day_processor.run_day(context)
         session_state.world_busy = False
         context.rebuild_map_layers_after_day()
+        day_processor.lap("map layers")
     except Exception:
         session_state.thread_error = traceback.format_exc()
         print(f"BACKGROUND CRASH CAUGHT:\n{session_state.thread_error}")
@@ -118,9 +127,22 @@ async def _run_day(context):
 def _finish_day(context):
     """Main-thread end of a day: presentation that the UI reads every frame."""
     session_state = session_for(context)
+    day_processor.lap("wait for frame")
     session_state.day_done = False
     session_state.day_running = False
     if session_state.thread_error:
         return
     context.invalidate_map_presentation_cache()
+    day_processor.lap("unit presentation")
     context.refresh_country_labels()
+    day_processor.lap("labels")
+    _print_day_timings(context)
+
+
+def _print_day_timings(context):
+    """TEMPORARY: one line per day, the clock's stop and each phase of 1 ms or more."""
+    total = time.perf_counter() - _day_started_at[0]
+    phases = ", ".join(f"{name} {1000 * seconds:.0f}" for name, seconds in day_processor.day_timings
+                       if seconds >= 0.001)
+    date = world_for(context).time_manager.get_date_string()
+    print(f"[DAY TIME] {date}: stop {1000 * total:.0f} ms | {day_processor.day_label} | {phases}", flush=True)

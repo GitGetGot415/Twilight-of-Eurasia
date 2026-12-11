@@ -1,5 +1,6 @@
 from data.state_access import world_for
 import asyncio
+import time
 from map_logic.diplomacy import actions, guarantees, peace, war_actions
 from map_logic.ai import (ai_armies, ai_research, ai_construction, ai_decisions, ai_diplomacy,
                           scripted_events, ai_world)
@@ -14,6 +15,20 @@ from map_logic.system32 import (
 )
 from map_logic import decisions, focus_trees, modifiers
 from data import queries
+
+
+# TEMPORARY day-end timing: (phase, seconds) for the day running now, and how
+# many AI nations planned and gave unit orders. clock._finish_day prints it.
+day_timings = []
+day_label = ""
+_lap_at = [0.0]
+
+
+def lap(name):
+    """Note the time since the last lap as this phase's."""
+    now = time.perf_counter()
+    day_timings.append((name, now - _lap_at[0]))
+    _lap_at[0] = now
 
 
 def run_hour(context):
@@ -66,6 +81,7 @@ async def run_day(context):
     `await asyncio.sleep(0)` calls between phases are harmless there.
     """
     _resolve_hour(context)
+    lap("last hour")
     await _prepare_day(context)
     await _resolve_day(context)
 
@@ -93,32 +109,42 @@ async def _prepare_day(context):
     planning = set(planners)
     unit_nations = [name for name in nations
                     if name in planning or queries.get_enemies(name, world_state.nation_data)]
+    global day_label
+    day_label = f"planning {len(planners)}, unit orders {len(unit_nations)}"
+    lap("ai setup")
 
     if unit_nations:
         # One sweep of the map answers the border/strength/relation questions
         # every AI pass below would otherwise re-derive per nation, per target.
         # It is torn down in the finally so nothing can read a stale one tomorrow.
         context.ai_world = ai_world.build(context)
+        lap("ai world")
 
         try:
             if planners:
                 print("[SYSTEM] Running AI Diplomacy...")
                 ai_diplomacy.process_planners(context, planners)
+                lap("ai diplomacy")
                 await asyncio.sleep(0)
 
                 print("[SYSTEM] Running AI Research...")
                 ai_research.process_ai_research(context, countries=planners)
+                lap("ai research")
                 focus_trees.select_ai_focuses(context, planners)
+                lap("ai focuses")
                 await asyncio.sleep(0)
 
                 print("[SYSTEM] Running AI Economy & Construction...")
                 ai_construction.process_ai_economy_decisions(context, countries=planners)
+                lap("ai economy")
                 ai_decisions.process_ai_decisions(context, countries=planners)
+                lap("ai decisions")
                 await asyncio.sleep(0)
 
             print("[SYSTEM] Generating AI Movement Orders...")
 
             ai_armies.process_ai_unit_orders(context, countries=unit_nations)
+            lap("ai unit orders")
             await asyncio.sleep(0)
         finally:
 
@@ -133,11 +159,13 @@ async def _prepare_day(context):
     # After the AI, so it can't immediately issue orders to units spawned by events today
     print("[SYSTEM] Running Scripted Events...")
     scripted_events.process_scripted_events(context)
+    lap("events")
     await asyncio.sleep(0)
 
     # Editor changes and scripted events can write wars and guarantees directly.
     guarantees.reconcile(world_state.nation_data)
     war_actions.reconcile_military_access(world_state.nation_data)
+    lap("guarantees, access")
     await asyncio.sleep(0)
 
     print("--- [PHASE 1] COMPLETE ---")
@@ -164,16 +192,20 @@ async def _resolve_day(context):
 
     focus_trees.start_queued(context)
     world_state.time_manager.next_day()
+    lap("owners, ghost wars, date")
 
     print("[SYSTEM] Executing Unit Orders & Combat...")
     movement_processor.process_unit_maintenance_orders(context)
+    lap("unit maintenance")
     await asyncio.sleep(0)
 
     # Construction, production and deployments, so new units can defend
     industry_processor.process_day(context)
+    lap("industry")
     await asyncio.sleep(0)
 
     combat_processor.check_for_post_combat_captures(context)
+    lap("captures")
     await asyncio.sleep(0)
 
     # Exile any units left standing on foreign soil without a legal right to be there
@@ -182,6 +214,7 @@ async def _resolve_day(context):
     # ...and re-embark anything left standing in the sea, which is the other way
     # a unit ends the day somewhere it could never legally have moved to.
     movement_processor.process_beached_units(context)
+    lap("stranded, beached")
 
     # Re-sync the owner snapshot to the now-settled owner. It must stay stale
     # (pre-capture) through combat/stranding above so order-of-execution doesn't
@@ -192,27 +225,33 @@ async def _resolve_day(context):
     for prov in world_state.map_data.values():
         prov["_hour_start_owner"] = prov.get("owner", "Unclaimed")
     world_state.owner_changes.clear()
+    lap("owner resync")
 
     # Kill orphaned units and ghost wars
     movement_processor.process_dead_nations(context)
     actions.tick_day(context)
     peace.check_capitulations(context)
+    lap("dead nations, capitulation")
     # Disbands, combat losses, captures, and nation death can all change the
     # set of live units.  Armies are organizational metadata, so prune their
     # membership only after the day's resolution has settled.
     queries.normalize_armies(world_state.nation_data, world_state.map_data)
+    lap("normalize armies")
     # Each day idle army members walk back to their target area, and armies
     # with a front take their places along it and go on with their offensives.
     queued_target_returns = queries.queue_idle_army_defense_orders(context)
     if queued_target_returns:
         print(f"[SYSTEM] Queued {queued_target_returns} army target-area return order(s).")
+    lap("army returns")
     fronts.order_all_armies(context)
+    lap("fronts")
     await asyncio.sleep(0)
 
     research_processor.process_national_research(context)
     modifiers.tick_day(context)
     decisions.tick(context)
     focus_trees.tick(context)
+    lap("research, decisions, focuses")
 
     print("--- [PHASE 2] COMPLETE ---")
     print("="*40 + "\n")
