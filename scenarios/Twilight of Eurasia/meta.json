@@ -25,7 +25,7 @@
   },
   "scenario_metadata": {
     "author": "",
-    "description": "The Soviet bloc is fraying. Korea still has Soviet protection.",
+    "description": "",
     "interesting_countries": [
       {
         "country": "Soviet Union",
@@ -4485,7 +4485,6 @@
       "color": [128, 0, 0],
       "quality_position": -2,
       "military_attaches": [],
-      "guarantees": ["Korea"],
       "decisions": {
         "categories": {},
         "decisions": {
@@ -4949,10 +4948,6 @@
               "rule_parameters": {
                 "require_leader": true
               }
-            },
-            {
-              "type": "Revoke Guarantee",
-              "target": "Korea"
             },
             {
               "type": "Set Variable",
@@ -5636,7 +5631,6 @@
       "diplo_responses": {},
       "armies": [],
       "quality_position": -2,
-      "military_access": ["Communist China"],
       "military_attaches": []
     },
     "Bahrain": {
