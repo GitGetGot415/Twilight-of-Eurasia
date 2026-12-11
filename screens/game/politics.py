@@ -103,7 +103,8 @@ class FocusBox(Button):
             return
         rect = self.rect
         hovered = not self.disabled and rect.collidepoint(pygame.mouse.get_pos())
-        draw_hud_button(surface, rect, hovered=hovered, pressed=hovered and self.is_pressed, disabled=self.disabled)
+        draw_hud_button(surface, rect, hovered=hovered, pressed=hovered and self.is_pressed,
+                        disabled=self.disabled, gold=True)
         font = fonts.get("normal")
         color = c.UI_TEXT_MUTED if self.disabled else c.HUD_TEXT_COLOR
         left = rect.x + 8

@@ -221,9 +221,13 @@ def draw_hud_frame(surface, rect, color=c.HUD_PANEL_BG, border_color=c.HUD_PANEL
 
 
 def draw_hud_button(surface, rect, *, hovered=False, pressed=False, selected=False,
-                    disabled=False, tab=False, danger=False):
+                    disabled=False, tab=False, danger=False, gold=False):
     inset = pressed or (selected and not tab)
-    if inset or disabled:
+    if disabled:
+        color = c.HUD_INSET_COLOR
+    elif gold:
+        color = c.HUD_GOLD_PRESSED_COLOR if inset else c.HUD_GOLD_HOVER_COLOR if hovered else c.HUD_GOLD_COLOR
+    elif inset:
         color = c.HUD_INSET_COLOR
     elif hovered:
         color = c.HUD_HOVER_COLOR

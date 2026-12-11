@@ -274,6 +274,9 @@ HUD_INSET_COLOR = (29, 34, 35)
 HUD_TEXT_COLOR = (228, 223, 210)
 HUD_ACCENT_COLOR = (192, 163, 107)
 HUD_DANGER_COLOR = (96, 48, 45)
+HUD_GOLD_COLOR = (118, 92, 34)
+HUD_GOLD_HOVER_COLOR = (142, 112, 46)
+HUD_GOLD_PRESSED_COLOR = (88, 68, 24)
 
 # Tool-window panel themes: (background, border, border width). Unpack one
 # straight into a MapOverlayScreen subclass and it gets the whole look:
