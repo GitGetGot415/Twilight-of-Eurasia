@@ -58,8 +58,7 @@ SPIRIT_BOX_HEIGHT = SPIRIT_LABEL_HEIGHT + SPIRIT_SIZE + 6
 BOX_ICON = 18
 BUTTON_ROW_HEIGHT = 26
 SECTION_HEADER_HEIGHT = 26
-# The focus box: an icon slot, the focus's name and a bar of its progress.
-FOCUS_ICON = "Target"
+# The focus box: the focus's name and a bar of its progress.
 FOCUS_INSET = 6
 FOCUS_BAR_HEIGHT = 8
 # A relation row: its icon, an arrow for the direction of a guarantee or
@@ -86,21 +85,18 @@ def draw_arrow(surface, color, left, centery, width, pointing_right):
 
 
 class FocusBox(Button):
-    """The national focus, as HoI4 shows it: an icon slot ("?" while none is
-    chosen), the focus's name and, once one is chosen, a bar of its progress
+    """The national focus: its name and, once one is chosen, a bar of its progress
     with the days left. rect's height is the least it takes; a name of several
     lines makes it taller."""
 
-    def __init__(self, rect, name, chosen, progress, days_left, callback):
-        self.slot_side = rect.height - 2 * FOCUS_INSET
+    def __init__(self, rect, name, progress, days_left, callback):
         font = fonts.get("normal")
-        text_width = rect.width - FOCUS_INSET - self.slot_side - 16
-        self.lines = wrap_text(name, font, text_width)
+        self.lines = wrap_text(name, font, rect.width - 16)
         needed = (2 * FOCUS_INSET + len(self.lines) * font.get_height()
                   + (FOCUS_BAR_HEIGHT + 4 if progress is not None else 0))
         super().__init__(rect.x, rect.y, (rect.width, max(rect.height, needed)), "blue", name, callback,
                          font_preset="normal")
-        self.chosen, self.progress, self.days_left = chosen, progress, days_left
+        self.progress, self.days_left = progress, days_left
 
     def draw(self, surface):
         if not self.visible:
@@ -108,17 +104,9 @@ class FocusBox(Button):
         rect = self.rect
         hovered = not self.disabled and rect.collidepoint(pygame.mouse.get_pos())
         draw_hud_button(surface, rect, hovered=hovered, pressed=hovered and self.is_pressed, disabled=self.disabled)
-        side = self.slot_side
-        slot = pygame.Rect(rect.x + FOCUS_INSET, rect.y + FOCUS_INSET, side, side)
-        draw_pixel_panel(surface, slot, c.HUD_INSET_COLOR, c.HUD_PANEL_BORDER, border_width=1, recessed=True)
-        icon = (symbol_loader.get_symbol(FOCUS_ICON, 1, fit_size=(side - 8, side - 8)) if self.chosen
-                else fonts.get("heading2").render("?", True, c.HUD_TEXT_COLOR))
-        if icon is not None:
-            surface.blit(icon, icon.get_rect(center=slot.center))
-
         font = fonts.get("normal")
         color = c.UI_TEXT_MUTED if self.disabled else c.HUD_TEXT_COLOR
-        left = slot.right + 8
+        left = rect.x + 8
         lines = [font.render(line, True, color) for line in self.lines]
         # Without a bar the name is centred; with one it sits above it.
         y = (rect.centery - len(lines) * font.get_height() // 2 if self.progress is None
@@ -286,8 +274,8 @@ class PoliticsScreen(DockedPanelScreen):
             name = "Select a National Focus"
         else:
             name = "View National Focus Tree"
-        box = FocusBox(pygame.Rect(x, y, width, self.FOCUS_HEIGHT), name, bool(active or queued), ratio,
-                       days_left, lambda: self.go_to("FOCUS_TREE"))
+        box = FocusBox(pygame.Rect(x, y, width, self.FOCUS_HEIGHT), name, ratio, days_left,
+                       lambda: self.go_to("FOCUS_TREE"))
         box.disabled = not tree
         return box
 
