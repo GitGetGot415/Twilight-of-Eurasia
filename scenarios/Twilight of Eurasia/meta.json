@@ -997,7 +997,13 @@
               "building": "Military Factory"
             }
           ],
-          "prerequisites": ["a323613094c744c2b7ccef5408645392"]
+          "prerequisites": ["a323613094c744c2b7ccef5408645392"],
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Beijing"]
+            }
+          ]
         },
         "b7c294fe60704f1aac9154c46b4ef5a5": {
           "name": "Guangzhou\n Industry",
@@ -4144,6 +4150,87 @@
               "pp_change": 100
             }
           ]
+        },
+        "uk_refit_escort_fleet": {
+          "name": "Improve the Fleet",
+          "days": 30,
+          "position": [1, 1],
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Plymouth"]
+            }
+          ],
+          "start_effects": [
+            {
+              "kind": "add_units",
+              "states": ["Plymouth"],
+              "country": "United Kingdom",
+              "unit_type": "Destroyer Type 1990",
+              "quantity": 1
+            }
+          ],
+          "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
+          "description": "Another Destroyer for the Royal Navy, coming right up!"
+        },
+        "uk_industrial_contracts": {
+          "name": "Industrial Contracts",
+          "days": 30,
+          "position": [3, 1],
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Liverpool"]
+            }
+          ],
+          "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Liverpool"],
+              "building": "Civilian Factory"
+            }
+          ],
+          "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
+          "description": "More industry will help fund any future endeavors we find ourselves in."
+        },
+        "uk_expand_arms_production": {
+          "name": "Expand Arms Production",
+          "days": 30,
+          "position": [3, 2],
+          "prerequisites": ["uk_industrial_contracts"],
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Birmingham"]
+            }
+          ],
+          "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Birmingham"],
+              "building": "Military Factory"
+            }
+          ],
+          "description": "More weapons will be helpful for enforcing our will."
+        },
+        "uk_expeditionary_reserve": {
+          "name": "Expeditionary Reserve",
+          "days": 30,
+          "position": [4, 2],
+          "prerequisites": ["uk_industrial_contracts"],
+          "effects": [
+            {
+              "kind": "grant_resources",
+              "resource": "manpower",
+              "quantity": 10000
+            },
+            {
+              "kind": "grant_equipment",
+              "equipment": "Rifles|Infantry Type 1990",
+              "quantity": 1000
+            }
+          ],
+          "description": "More equipment is always a good thing to have."
         }
       }
     },
