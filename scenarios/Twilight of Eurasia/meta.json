@@ -6990,7 +6990,7 @@
     "a79dd3aef4f442a388827352565de6ba": {
       "name": "Recruitment Propaganda",
       "days": 30,
-      "position": [2, 1],
+      "position": [3, 1],
       "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
       "description": "More manpower doesn't hurt.",
       "effects": [
@@ -7000,6 +7000,48 @@
           "quantity": 10000
         }
       ]
+    },
+    "be09c29585e74e76a047ff832afc245e": {
+      "name": "Obtain Weapons",
+      "days": 30,
+      "position": [2, 1],
+      "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
+      "effects": [
+        {
+          "kind": "grant_equipment",
+          "equipment": "Rifles|Infantry Type 1990",
+          "quantity": 1000
+        }
+      ],
+      "description": "Rifles are a very versitile weapon. We must have them."
+    },
+    "06cecec2085f4b03a196f31473546ec2": {
+      "name": "Requisition Trucks",
+      "days": 30,
+      "position": [2, 2],
+      "prerequisites": ["be09c29585e74e76a047ff832afc245e"],
+      "description": "Trucks are nessecary to supply our faster moving units. Thus, they must be obtained as well.",
+      "effects": [
+        {
+          "kind": "grant_equipment",
+          "equipment": "Trucks",
+          "quantity": 100
+        }
+      ]
+    },
+    "e790a9939d64491e86f62ee12657dd30": {
+      "name": "Infantry Fighting Vehicles",
+      "days": 30,
+      "position": [2, 3],
+      "prerequisites": ["06cecec2085f4b03a196f31473546ec2"],
+      "effects": [
+        {
+          "kind": "grant_equipment",
+          "equipment": "IFVs|Infantry Fighting Vehicle Type 1990",
+          "quantity": 100
+        }
+      ],
+      "description": "Infantry is nice and all, but if it can't get to where it needs to be fast enough, then it's not very useful."
     }
   },
   "default_decisions": {
