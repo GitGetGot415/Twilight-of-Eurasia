@@ -37,16 +37,20 @@ class MapPlacement:
         over_map = self.over_map(event.pos)
         pressed = event.type == pygame.MOUSEBUTTONDOWN
         if pressed:
-            if event.button == 1:
-                self.placement_press = event.pos if over_map and self.placement_item else None
+            buttons = (1, 3) if hasattr(self, "remove_at") else (1,)
+            if event.button in buttons:
+                self.placement_press = (event.button, event.pos) if over_map and self.placement_item else None
             return
 
         panned = map_screen.camera.finish_pan_drag(event.button)
-        if event.button == 1:
-            start, self.placement_press = self.placement_press, None
-            if (start is not None and self.placement_item and over_map and not panned
-                    and pygame.Vector2(start).distance_to(event.pos) <= 5):
-                self.place_at(event.pos)
+        if event.button in (1, 3):
+            press, self.placement_press = self.placement_press, None
+            if (press is not None and press[0] == event.button and self.placement_item and over_map and not panned
+                    and pygame.Vector2(press[1]).distance_to(event.pos) <= 5):
+                if event.button == 1:
+                    self.place_at(event.pos)
+                elif hasattr(self, "remove_at"):
+                    self.remove_at(event.pos)
 
     def cancel_pointer_input(self):
         super().cancel_pointer_input()

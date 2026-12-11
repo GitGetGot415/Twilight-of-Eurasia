@@ -24,9 +24,9 @@ FULL_STRIPE_COLOR = (45, 115, 245)
 STRIPE_PERIOD = 16
 STRIPE_WIDTH = 6
 _FULL_REPAINT_THRESHOLD = 64
-LABEL_BACKGROUND_COLOR = (21, 29, 34, 244)
-LABEL_BORDER_COLOR = (103, 126, 126)
-LABEL_HOVER_COLOR = (175, 233, 210)
+LABEL_BACKGROUND_COLOR = (*c.HUD_PANEL_BG, 240)
+LABEL_BORDER_COLOR = c.HUD_PANEL_BORDER
+LABEL_HOVER_COLOR = (255, 255, 255)
 LABEL_FULL_COLOR = (247, 179, 109)
 
 
@@ -211,11 +211,24 @@ class FactoryMap:
             xs = np.flatnonzero(selected.any(axis=1))
             ys = np.flatnonzero(selected.any(axis=0))
             bounds = pygame.Rect(xs[0], ys[0], xs[-1] - xs[0] + 1, ys[-1] - ys[0] + 1)
+            mask = selected[bounds.left:bounds.right, bounds.top:bounds.bottom]
+            edge = np.zeros_like(mask)
+            if mask.shape[0] > 1:
+                edge[1:] |= mask[1:] & ~mask[:-1]
+                edge[:-1] |= mask[:-1] & ~mask[1:]
+            if mask.shape[1] > 1:
+                edge[:, 1:] |= mask[:, 1:] & ~mask[:, :-1]
+                edge[:, :-1] |= mask[:, :-1] & ~mask[:, 1:]
+            edge[[0, -1], :] |= mask[[0, -1], :]
+            edge[:, [0, -1]] |= mask[:, [0, -1]]
             texture = pygame.Surface(bounds.size, pygame.SRCALPHA)
-            texture.fill(STATE_HOVER_COLOR)
+            pixels = pygame.surfarray.pixels3d(texture)
             alpha = pygame.surfarray.pixels_alpha(texture)
-            alpha *= selected[bounds.left:bounds.right, bounds.top:bounds.bottom]
-            del alpha
+            pixels[mask] = STATE_HOVER_COLOR[:3]
+            alpha[mask] = STATE_HOVER_COLOR[3]
+            pixels[edge] = (255, 255, 255)
+            alpha[edge] = 220
+            del pixels, alpha
             self.hover_texture = texture, bounds
         return self.hover_texture
 
@@ -315,7 +328,8 @@ def _label(built, queued, maximum):
     label = pygame.Surface((width, font.get_height() + 8), pygame.SRCALPHA)
     rect = label.get_rect()
     pygame.draw.rect(label, LABEL_BACKGROUND_COLOR, rect, border_radius=5)
-    border_color = LABEL_FULL_COLOR if built + queued >= maximum else LABEL_BORDER_COLOR
+    border_color = (LABEL_FULL_COLOR if built + queued >= maximum
+                    else c.HUD_ACCENT_COLOR if queued else LABEL_BORDER_COLOR)
     pygame.draw.rect(label, border_color, rect, 1, border_radius=5)
     x = 8
     for part in details:
@@ -327,10 +341,17 @@ def _label(built, queued, maximum):
 def tooltip_lines(map_screen, site, building=c.CIVILIAN_FACTORY):
     if not _show_site(map_screen, site):
         return []
-    civilian, military, queued, maximum = queries.get_factory_capacity(map_screen, site.get("owner"), site)
+    owner = site.get("owner")
+    civilian, military, queued, maximum = queries.get_factory_capacity(map_screen, owner, site)
+    queue = map_screen.world.nation_data.get(owner, {}).get("construction", ())
+    q_civ = sum(p["building"] == c.CIVILIAN_FACTORY and p["province"] == site["id"] for p in queue)
+    q_mil = sum(p["building"] == c.MILITARY_FACTORY and p["province"] == site["id"] for p in queue)
     built = civilian + military
     used = f"{built} + {queued}" if queued else str(built)
-    lines = [f"{used} / {maximum}  ·  {civilian} civ  ·  {military} mil"]
-    if error := queries.construction_error(map_screen, site["owner"], site, building):
+    civ_text = f"{civilian} (+{q_civ}) civ" if q_civ else f"{civilian} civ"
+    mil_text = f"{military} (+{q_mil}) mil" if q_mil else f"{military} mil"
+    state = site.get("state") or f"Province #{site['id']}"
+    lines = [f"{state}: {used} / {maximum}  ·  {civ_text}  ·  {mil_text}"]
+    if error := queries.construction_error(map_screen, owner, site, building):
         lines.append(error)
     return lines

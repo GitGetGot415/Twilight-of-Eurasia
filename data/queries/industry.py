@@ -119,6 +119,24 @@ def get_factory_slots(context, country_id, site):
     return civilian + military + queued, maximum
 
 
+def construction_groups(queue):
+    """Group consecutive construction projects with the same building and province.
+
+    Returns [(start, end, items), ...] where `items == queue[start:end]`.
+    """
+    groups = []
+    start = 0
+    while start < len(queue):
+        head = queue[start]
+        key = (head["building"], head["province"])
+        end = start + 1
+        while end < len(queue) and (queue[end]["building"], queue[end]["province"]) == key:
+            end += 1
+        groups.append((start, end, queue[start:end]))
+        start = end
+    return groups
+
+
 def construction_error(context, country_id, province, building):
     """Why this country cannot start this building here, or "".
 

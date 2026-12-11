@@ -30,14 +30,25 @@ def _entry(items, index):
 
 # --- Construction ---
 
-def queue_construction(context, country_id, province, building, *, authority="player"):
-    """Queues a building. A factory goes to the city of the province's state."""
+def queue_construction(context, country_id, province, building, *, at_front=False, count=1, authority="player"):
+    """Queues one or more buildings. A factory goes to the city of the province's state.
+    Pass count=None to fill all remaining slots in the state."""
     country = _country(context, country_id, authority)
     if error := queries.construction_error(context, country_id, province, building):
         raise ValueError(error)
     if building in c.FACTORY_BUILDINGS:
         province = queries.get_factory_site(context, province)
-    country.setdefault("construction", []).append({"building": building, "province": province["id"], "progress": 0})
+    used, total = queries.get_factory_slots(context, country_id, province)
+    available = max(0, total - used)
+    amount = available if count is None else min(available, max(1, count))
+    if amount <= 0:
+        raise ValueError("No factory slots.")
+    items = [{"building": building, "province": province["id"], "progress": 0} for _ in range(amount)]
+    queue = country.setdefault("construction", [])
+    if at_front:
+        queue[0:0] = items
+    else:
+        queue.extend(items)
 
 
 def cancel_construction(context, country_id, index, *, authority="player"):
@@ -51,6 +62,58 @@ def prioritize_construction(context, country_id, index, *, authority="player"):
     queue = _country(context, country_id, authority).get("construction", [])
     _entry(queue, index)
     queue.insert(0, queue.pop(index))
+
+
+def move_construction_group(context, country_id, group_index, target_index, *, authority="player"):
+    """Move a grouped run of identical state projects to `target_index`."""
+    queue = _country(context, country_id, authority).get("construction", [])
+    groups = [items for _start, _end, items in queries.construction_groups(queue)]
+    _entry(groups, group_index)
+    target = max(0, min(target_index, len(groups) - 1))
+    groups.insert(target, groups.pop(group_index))
+    queue[:] = [item for items in groups for item in items]
+
+
+def adjust_construction_group(context, country_id, group_index, delta, *, authority="player"):
+    """Add or remove one queued project at the end of a grouped row."""
+    queue = _country(context, country_id, authority).get("construction", [])
+    start, end, items = _entry(queries.construction_groups(queue), group_index)
+    if delta > 0:
+        head = items[0]
+        province = world_for(context).id_to_province.get(head["province"])
+        if province is None:
+            raise ValueError("State is unavailable.")
+        if error := queries.construction_error(context, country_id, province, head["building"]):
+            raise ValueError(error)
+        queue.insert(end, {"building": head["building"], "province": head["province"], "progress": 0})
+    elif delta < 0 and end > start:
+        queue.pop(end - 1)
+
+
+def cancel_construction_group(context, country_id, group_index, *, authority="player"):
+    """Cancel every project in a grouped row."""
+    queue = _country(context, country_id, authority).get("construction", [])
+    start, end, _items = _entry(queries.construction_groups(queue), group_index)
+    del queue[start:end]
+
+
+def cancel_state_construction(context, country_id, province, building=None, *, remove_all=False, authority="player"):
+    """Remove the last queued `building` in `province`'s state, or all queued projects when `remove_all`."""
+    queue = _country(context, country_id, authority).get("construction", [])
+    site = queries.get_factory_site(context, province) or province
+    if site is None:
+        return False
+    site_id = site["id"]
+    if remove_all:
+        before = len(queue)
+        queue[:] = [item for item in queue if item["province"] != site_id]
+        return len(queue) != before
+    for index in range(len(queue) - 1, -1, -1):
+        item = queue[index]
+        if item["province"] == site_id and (building is None or item["building"] == building):
+            queue.pop(index)
+            return True
+    return False
 
 
 # --- Production lines ---

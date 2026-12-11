@@ -1,76 +1,72 @@
 import pygame
-from ui.navigation.screen import DockedPanelScreen
+
 import data.constants as c
-from ui.widgets.ui_elements import Button
-from ui.widgets.text_utils import wrap_text
 from data import queries
 from map_logic.actions import production_actions
-from ui.background_styles import ECONOMY_PANEL_STYLES
-from ui.widgets import scrolling
-from ui.navigation.map_placement import MapPlacement
+from ui import sound_effects
+from ui.bars import resource_hud
 from ui.information import tooltip
+from ui.navigation.map_placement import MapPlacement
+from ui.navigation.screen import DockedPanelScreen
 from ui.rendering import factory_map, symbol_loader
 from ui.rendering.font_manager import fonts
-from ui.widgets import ui_elements
-
+from ui.widgets import scrolling, ui_elements
+from ui.widgets.text_utils import wrap_text
+from ui.widgets.ui_elements import HudButton
 
 # ==========================================
 # LAYOUT
 # ==========================================
 
-# The panel docked on the left of the map (DockedPanelScreen).
-PANEL_WIDTH = 500
+PANEL_WIDTH = 510
 PAD = DockedPanelScreen.PAD
 
-# Blocks: manpower, then factories. A block is at least BLOCK_HEIGHT tall and
-# grows when its text wraps; the construction queue starts under them.
-ROW_START_Y = DockedPanelScreen.CONTENT_TOP
-BLOCK_HEIGHT = 70
-BLOCK_GAP = 6
-ROW_TEXT_PAD = 5
+SUMMARY_Y = DockedPanelScreen.CONTENT_TOP
+SUMMARY_HEIGHT = 44
+HEADER_Y = SUMMARY_Y + SUMMARY_HEIGHT + 8
+HEADER_HEIGHT = 24
+QUEUE_TOP = HEADER_Y + HEADER_HEIGHT + 2
 
-# Construction queue and the build tools beside it. Its rows are at least
-# QUEUE_ROW_HEIGHT tall, all as tall as the longest wrapped task name needs.
-QUEUE_ROW_HEIGHT = 42
+TOOL_RAIL_WIDTH = 50
+TOOL_RAIL_X = PANEL_WIDTH - PAD - TOOL_RAIL_WIDTH
 TOOL_SIZE = 38
-TOOL_X = PANEL_WIDTH - PAD - TOOL_SIZE
+TOOL_X = TOOL_RAIL_X + (TOOL_RAIL_WIDTH - TOOL_SIZE) // 2
+TOOL_GAP = 6
+
 SCROLLBAR_WIDTH = 10
 QUEUE_X = PAD
-QUEUE_WIDTH = TOOL_X - 2 * PAD - SCROLLBAR_WIDTH - 4
-LOCATION_X = QUEUE_X + 5
-TASK_X = LOCATION_X + 127
-CIVS_ASSIGNED_X = QUEUE_X + QUEUE_WIDTH - 104
-PRIORITY_X = QUEUE_X + QUEUE_WIDTH - 67
-TASK_NAME_X = TASK_X + 23
-TASK_NAME_WIDTH = CIVS_ASSIGNED_X - TASK_X - 56
-TASK_BAR_HEIGHT = 11
-LOCATION_SIZE = (120, 28)
-ACTION_SIZE = (28, 28)
-BUILD_TOOLS = (
-    (c.CIVILIAN_FACTORY, "orange"),
-    (c.MILITARY_FACTORY, "red"),
-)
+QUEUE_WIDTH = TOOL_RAIL_X - 6 - SCROLLBAR_WIDTH - 4 - QUEUE_X
+QUEUE_ROW_HEIGHT = 46
 
-def format_amount(value, *, signed=False):
-    """Round every economy screen figure to the nearest whole number."""
-    return f"{round(value):+d}" if signed else str(round(value))
+LOCATION_X = QUEUE_X + 6
+LOCATION_W = 122
+TASK_X = LOCATION_X + LOCATION_W + 6
+TASK_W = 132
+TASK_BAR_HEIGHT = 9
+ADJUST_SIZE = (18, 18)
+CIVS_X = TASK_X + TASK_W + 6
+CIVS_W = 54
+PRIORITY_X = CIVS_X + CIVS_W + 6
+PRIORITY_BTN_SIZE = (24, 22)
+PRIORITY_GAP = 2
+
+BUILD_TOOLS = (c.CIVILIAN_FACTORY, c.MILITARY_FACTORY)
+_ARROWS = {}
 
 
-def income_detail_text(breakdown):
-    """List the manpower income entries in the shared breakdown order."""
-    parts = [f"{label}: {format_amount(breakdown[key], signed=True)}"
-             for key, label in queries.MANPOWER_BREAKDOWN_ENTRIES if key == "provinces" or breakdown[key]]
-    return "  |  ".join(parts)
+def _arrow(up):
+    """A small triangle for the move up/down buttons."""
+    if up not in _ARROWS:
+        image = pygame.Surface((11, 6), pygame.SRCALPHA)
+        points = ((0, 5), (5, 0), (10, 5)) if up else ((0, 0), (5, 5), (10, 0))
+        pygame.draw.polygon(image, c.UI_TEXT_BRIGHT, points)
+        _ARROWS[up] = image
+    return _ARROWS[up]
 
 
 def building_icon(building, size):
-    if building == c.CIVILIAN_FACTORY:
-        name, color = "Civillian Factory", None
-    elif building == c.MILITARY_FACTORY:
-        name, color = "Military Factory", None
-    else:
-        name, color = building, None
-    return symbol_loader.get_symbol(name, 1, color, fit_size=(size, size))
+    name = "Civillian Factory" if building == c.CIVILIAN_FACTORY else building
+    return symbol_loader.get_symbol(name, 1, None, fit_size=(size, size))
 
 
 class EconomyScreen(MapPlacement, DockedPanelScreen):
@@ -87,20 +83,15 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
         self.build_buttons = {}
         self.panel_elements = []
         self.queue_rows = []
-        self.blocks = []
-        self._layout(ROW_START_Y)
         self.queue_row_height = QUEUE_ROW_HEIGHT
-
-    def _layout(self, construction_y):
-        """Places the construction title, the queue's header and the queue from construction_y down."""
-        self.construction_y = construction_y
-        self.queue_header_y = construction_y + 29
-        top = self.queue_header_y + 24
-        self.queue_rect = pygame.Rect(QUEUE_X, top, QUEUE_WIDTH, c.SCREEN_HEIGHT - PAD - top)
-        self.queue_scroll_rect = pygame.Rect(QUEUE_X, top, QUEUE_WIDTH + 4 + SCROLLBAR_WIDTH, self.queue_rect.height)
+        self.summary_rect = pygame.Rect(PAD, SUMMARY_Y, PANEL_WIDTH - 2 * PAD, SUMMARY_HEIGHT)
+        self.header_rect = pygame.Rect(QUEUE_X, HEADER_Y, QUEUE_WIDTH, HEADER_HEIGHT)
+        self.tool_rail_rect = pygame.Rect(TOOL_RAIL_X, HEADER_Y, TOOL_RAIL_WIDTH,
+                                          c.SCREEN_HEIGHT - PAD - HEADER_Y)
+        self.queue_rect = pygame.Rect(QUEUE_X, QUEUE_TOP, QUEUE_WIDTH, c.SCREEN_HEIGHT - PAD - QUEUE_TOP)
+        self.queue_scroll_rect = pygame.Rect(QUEUE_X, QUEUE_TOP, QUEUE_WIDTH + 4 + SCROLLBAR_WIDTH,
+                                             self.queue_rect.height)
         self.scroll.content_rect = self.queue_rect
-        for index, button in enumerate(self.build_buttons.values()):
-            button.rect.y = top + index * (TOOL_SIZE + 6)
 
     @property
     def country_id(self):
@@ -125,17 +116,18 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
         self.panel_elements = [self.make_close_button()]
         country = self.map_screen.world.nation_data.get(self.country_id)
         if country is not None:
-            for index, (building, color) in enumerate(BUILD_TOOLS):
-                button = Button(TOOL_X, self.queue_rect.top + index * (TOOL_SIZE + 6), (TOOL_SIZE, TOOL_SIZE),
-                                color, building, lambda tool=building: self.select_build_tool(tool),
-                                image=building_icon(building, TOOL_SIZE - 10), show_text=False)
+            top = self.tool_rail_rect.y + 6
+            for index, building in enumerate(BUILD_TOOLS):
+                button = HudButton(TOOL_X, top + index * (TOOL_SIZE + TOOL_GAP), (TOOL_SIZE, TOOL_SIZE),
+                                   "", lambda tool=building: self.select_build_tool(tool),
+                                   image=building_icon(building, TOOL_SIZE - 10))
                 self.build_buttons[building] = button
                 self.panel_elements.append(button)
             self.refresh_economy_preview()
         self.refresh_ui()
 
     def refresh_economy_preview(self):
-        """Cache manpower and factory income when economy inputs change."""
+        """Cache manpower and factory counts when economy inputs change."""
         self.econ_cache = queries.get_economy_projections(
             self.country_id, self.map_screen.world.map_data, self.map_screen.world.nation_data,
             context=self.map_screen)
@@ -143,64 +135,79 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
     def refresh_ui(self):
         self.elements = self.panel_elements.copy()
         self.queue_rows = []
-        self.blocks = []
         if self.econ_cache is None:
-            self._layout(ROW_START_Y)
             return
-        manpower = self.econ_cache["manpower"]
-        industry = self.econ_cache["industry"]
-        construction = industry["civilian"] * c.CONSTRUCTION_PER_FACTORY
-        y = ROW_START_Y
-        for block in ((f"Manpower: {format_amount(self.map_screen.player_manpower)}", c.COLOR_RESOURCE_MANPOWER,
-                       f"{format_amount(manpower['total'], signed=True)}/day",
-                       f"Population: {c.MANPOWER_DAILY_SHARE:.3%}/day, {c.NON_CORE_MANPOWER_SHARE:.0%} without a core",
-                       income_detail_text(manpower)),
-                      (f"Factories: {industry['civilian']} civilian, {industry['military']} military",
-                       c.COLOR_RESOURCE_CIVILIAN, "",
-                       f"Civilian: {industry['civilian']}   |   Build points: {construction}/day",
-                       f"Military on production lines: {industry['assigned_military']}"
-                       f"   |   Idle: {industry['military'] - industry['assigned_military']}")):
-            rect, parts = self._block(y, *block)
-            self.blocks.append((rect, parts))
-            y = rect.bottom + BLOCK_GAP
-        self._layout(y + 8)
 
         queue = self.projects
+        groups = queries.construction_groups(queue)
         small = fonts.get("small")
-        names = [wrap_text(project["building"], small, TASK_NAME_WIDTH) for project in queue]
-        self.queue_row_height = max([QUEUE_ROW_HEIGHT] + [len(lines) * small.get_height() + 26 for lines in names])
-        queue_rect = self.queue_rect
-        self.scroll.limit = min(0, queue_rect.height - len(queue) * self.queue_row_height)
-        self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
-        country = self.map_screen.world.nation_data.get(self.country_id)
+        world = self.map_screen.world
+        country = world.nation_data.get(self.country_id)
         points = queries.construction_shares(self.econ_cache["industry"]["civilian"], queue, country=country)
-        rows = self.layout_list_rows(len(queue), self.queue_row_height, queue_rect.top,
+
+        locations = []
+        for _start, _end, items in groups:
+            province_id = items[0]["province"]
+            province = world.id_to_province.get(province_id)
+            label = f"Province #{province_id}"
+            if province and (items[0]["building"] in c.FACTORY_BUILDINGS or queries.get_victory_points(province)):
+                label = province.get("state") or label
+            locations.append((province, wrap_text(label, small, LOCATION_W - 10)))
+
+        self.queue_row_height = max(
+            [QUEUE_ROW_HEIGHT]
+            + [len(lines) * small.get_height() + 14 for _province, lines in locations])
+
+        queue_rect = self.queue_rect
+        self.scroll.limit = min(0, queue_rect.height - len(groups) * self.queue_row_height)
+        self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
+
+        rows = self.layout_list_rows(len(groups), self.queue_row_height, queue_rect.top,
                                     cull_top=queue_rect.top, cull_bottom=queue_rect.bottom)
-        for index, y in rows:
-            project = queue[index]
-            self.queue_rows.append((y, project, points[index] // c.CONSTRUCTION_PER_FACTORY, names[index]))
-            province_id = project["province"]
-            province = self.map_screen.world.id_to_province.get(province_id)
-            location = f"Province #{province_id}"
-            if province and (project["building"] in c.FACTORY_BUILDINGS or queries.get_victory_points(province)):
-                location = province.get("state") or location
-            # The button shrinks a long name, then wraps it.
-            locate = Button(LOCATION_X, y + 7, LOCATION_SIZE, "grey", location,
-                            lambda province=province: self.focus_province(province), font_preset="small")
-            locate.fit_text = True
+        for group_index, y in rows:
+            start, _end, items = groups[group_index]
+            head = items[0]
+            province, name_lines = locations[group_index]
+            assigned_civs = points[start] // c.CONSTRUCTION_PER_FACTORY
+            self.queue_rows.append((y, items, assigned_civs))
+
+            loc_rect = pygame.Rect(LOCATION_X, y + 6, LOCATION_W, self.queue_row_height - 12)
+            locate = HudButton(loc_rect.x, loc_rect.y, loc_rect.size, "\n".join(name_lines),
+                               lambda province=province: self.focus_province(province), font_preset="small")
             locate.disabled = province is None
             self.add_list_row(locate)
 
-            if index > 0:
-                self.add_list_row(Button(
-                    PRIORITY_X, y + 7, ACTION_SIZE, "blue", "^",
-                    lambda project=project: self.change_project(production_actions.prioritize_construction, project),
-                    font_preset="normal"))
-            self.add_list_row(Button(
-                PRIORITY_X + ACTION_SIZE[0] + 4, y + 7, ACTION_SIZE, "red", "X",
-                lambda project=project: self.change_project(production_actions.cancel_construction, project),
-                font_preset="normal"))
+            adj_y = y + 6
+            can_add = province is not None and not queries.construction_error(
+                self.map_screen, self.country_id, province, head["building"])
+            minus_btn = HudButton(TASK_X + TASK_W - 2 * ADJUST_SIZE[0] - 2, adj_y, ADJUST_SIZE, "-",
+                                  lambda gi=group_index: self.apply_construction(
+                                      production_actions.adjust_construction_group, gi, -1),
+                                  font_preset="small")
+            plus_btn = HudButton(TASK_X + TASK_W - ADJUST_SIZE[0], adj_y, ADJUST_SIZE, "+",
+                                 lambda gi=group_index: self.apply_construction(
+                                     production_actions.adjust_construction_group, gi, 1),
+                                 font_preset="small")
+            plus_btn.disabled = not can_add
+            self.add_list_row(minus_btn)
+            self.add_list_row(plus_btn)
 
+            btn_y = y + (self.queue_row_height - PRIORITY_BTN_SIZE[1]) // 2
+            up_btn = HudButton(PRIORITY_X, btn_y, PRIORITY_BTN_SIZE, "",
+                               lambda gi=group_index, total=len(groups): self.move_group(gi, -1, total),
+                               image=_arrow(True))
+            up_btn.disabled = group_index == 0
+            down_btn = HudButton(PRIORITY_X + PRIORITY_BTN_SIZE[0] + PRIORITY_GAP, btn_y, PRIORITY_BTN_SIZE, "",
+                                 lambda gi=group_index, total=len(groups): self.move_group(gi, 1, total),
+                                 image=_arrow(False))
+            down_btn.disabled = group_index >= len(groups) - 1
+            cancel_btn = HudButton(PRIORITY_X + 2 * (PRIORITY_BTN_SIZE[0] + PRIORITY_GAP), btn_y, PRIORITY_BTN_SIZE,
+                                   "X", lambda gi=group_index: self.apply_construction(
+                                       production_actions.cancel_construction_group, gi),
+                                   danger=True, font_preset="small")
+            self.add_list_row(up_btn)
+            self.add_list_row(down_btn)
+            self.add_list_row(cancel_btn)
 
     def select_build_tool(self, tool):
         self.placement_item = None if self.placement_item == tool else tool
@@ -208,26 +215,29 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
             button.is_selected = name == self.placement_item
         self.placement_press = None
 
-    def change_project(self, action, project):
-        index = next((i for i, item in enumerate(self.projects) if item is project), None)
-        if index is not None:
-            self.apply_construction(action, index)
+    def move_group(self, group_index, direction, total_groups):
+        if pygame.key.get_mods() & pygame.KMOD_SHIFT:
+            target = 0 if direction < 0 else total_groups - 1
+        else:
+            target = group_index + direction
+        self.apply_construction(production_actions.move_construction_group, group_index, target)
 
     def apply_construction(self, action, *args, feedback=None):
         session = self.map_screen.session
         if session.world_busy or session.is_saving:
-            return
+            return False
         try:
-            action(self.map_screen, self.country_id, *args)
+            result = action(self.map_screen, self.country_id, *args)
         except ValueError as error:
             self.map_screen.show_feedback(str(error))
-            return
+            return False
         self.map_screen.invalidate_map_presentation_cache()
-        if action is production_actions.prioritize_construction:
+        if action is production_actions.move_construction_group and args and args[-1] == 0:
             self.scroll.value = 0
         if feedback:
             self.map_screen.show_feedback(feedback)
         self.refresh_ui()
+        return True if result is None else result
 
     def placement_target(self, position):
         """(province, building, error)."""
@@ -250,7 +260,28 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
         if error:
             self.map_screen.show_feedback(error)
         elif province is not None:
-            self.apply_construction(production_actions.queue_construction, province, building)
+            mods = pygame.key.get_mods()
+            at_front = bool(mods & pygame.KMOD_CTRL)
+            count = None if (mods & pygame.KMOD_SHIFT) else 1
+            if self.apply_construction(
+                lambda ctx, cid, prov, bld: production_actions.queue_construction(
+                    ctx, cid, prov, bld, at_front=at_front, count=count),
+                province, building,
+            ):
+                sound_effects.play_ui_sound("click")
+
+    def remove_at(self, position):
+        site = factory_map.for_map(self.map_screen).site_at(self.map_screen, position, self.panel_rect.right)
+        if site is None:
+            return
+        remove_all = bool(pygame.key.get_mods() & pygame.KMOD_SHIFT)
+        building = None if remove_all else self.placement_item
+        if self.apply_construction(
+            lambda ctx, cid, prov, bld: production_actions.cancel_state_construction(
+                ctx, cid, prov, bld, remove_all=remove_all),
+            site, building,
+        ):
+            sound_effects.play_ui_sound("back")
 
     def draw_background(self, surface):
         map_screen = self.map_screen
@@ -268,73 +299,106 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
             map_screen.construction_factory_type = previous_factory_type
             map_screen.economy_map_left, map_screen.economy_map_top = previous_left, previous_top
 
-    def _block(self, y, title, color, right_text, line, detail):
-        """A block from y: its title and figure, then its line and detail, each wrapped to the
-        block's width. Returns (rect, [(surface, position)])."""
-        font_large, font_small = fonts.get("normal"), fonts.get("tiny")
-        width = self.panel_rect.width - 2 * PAD
-        x, text_y = self.panel_rect.x + PAD + ROW_TEXT_PAD, y + ROW_TEXT_PAD
-        inner_width = width - 2 * ROW_TEXT_PAD
-        parts = []
-        title_width = inner_width
-        if right_text:
-            right = font_large.render(right_text, True, c.UI_TEXT_LIGHT)
-            parts.append((right, right.get_rect(topright=(x + inner_width, text_y))))
-            title_width -= right.get_width() + 8
-        for text, font, text_color in ((title, font_large, color), (line, font_small, c.UI_TEXT_LIGHT),
-                                       (detail, font_small, c.UI_TEXT_MUTED)):
-            width_here = title_width if font is font_large else inner_width
-            for row in wrap_text(text, font, width_here):
-                parts.append((font.render(row, True, text_color), (x, text_y)))
-                text_y += font.get_linesize()
-        rect = pygame.Rect(self.panel_rect.x + PAD, y, width, max(BLOCK_HEIGHT, text_y + ROW_TEXT_PAD - y))
-        return rect, parts
+    def _draw_summary(self, surface):
+        rect = self.summary_rect
+        ui_elements.draw_hud_frame(surface, rect)
+        industry = self.econ_cache["industry"]
+        total_civ = industry["civilian"]
+        country = self.map_screen.world.nation_data.get(self.country_id, {})
+        points = queries.construction_shares(total_civ, self.projects, country=country)
+        active_civ = min(total_civ, sum(round(p // c.CONSTRUCTION_PER_FACTORY) for p in points))
+
+        civ_icon = building_icon(c.CIVILIAN_FACTORY, 24)
+        x = rect.x + 12
+        if civ_icon is not None:
+            surface.blit(civ_icon, civ_icon.get_rect(midleft=(x, rect.centery)))
+            x += 30
+        civ_text = fonts.get("heading2").render(
+            f"{active_civ}/{total_civ}", True,
+            c.COLOR_SUCCESS_GREEN if total_civ > 0 else c.UI_TEXT_MUTED)
+        surface.blit(civ_text, civ_text.get_rect(midleft=(x, rect.centery)))
+
+        tiny = fonts.get("tiny")
+        mid_x = rect.x + 150
+        civ_line = tiny.render(f"Civ: {total_civ}", True, c.COLOR_RESOURCE_CIVILIAN)
+        mil_line = tiny.render(f"Mil: {industry['military']}", True, c.COLOR_RESOURCE_MILITARY)
+        surface.blit(civ_line, (mid_x, rect.y + 8))
+        surface.blit(mil_line, (mid_x, rect.bottom - 8 - mil_line.get_height()))
+
+        speed_mod = queries.get_national_modifier(country, "construction_speed")
+        speed_color = (resource_hud.pp_gain_color(speed_mod)
+                       if speed_mod else c.UI_TEXT_LIGHT)
+        speed_label = fonts.get("normal").render(f"{speed_mod:+.0%}", True, speed_color)
+        speed_rect = speed_label.get_rect(midright=(rect.right - 14, rect.centery))
+        surface.blit(speed_label, speed_rect)
+        speed_icon = symbol_loader.get_symbol(ui_elements.ICON_SPEED, 1, fit_size=(18, 18))
+        if speed_icon is not None:
+            surface.blit(speed_icon, speed_icon.get_rect(midright=(speed_rect.left - 6, rect.centery)))
 
     def additional_draw(self, surface):
-        if not self.map_screen or self.econ_cache is None: return
-        style = ECONOMY_PANEL_STYLES["resource"]
-        for rect, parts in self.blocks:
-            ui_elements.draw_pixel_panel(surface, rect, style["color"], (100, 100, 100),
-                                         border_width=1, gradient_strength=style["gradient_strength"])
-            surface.blits(parts, doreturn=False)
+        if not self.map_screen or self.econ_cache is None:
+            return
+        self._draw_summary(surface)
         self.draw_construction(surface)
 
+    def draw_elements(self, surface):
+        super().draw_elements(surface)
+        if self.placement_item and self.placement_item in self.build_buttons:
+            pygame.draw.rect(surface, c.COLOR_GOLD_HIGHLIGHT, self.build_buttons[self.placement_item].rect, 2)
+
     def draw_construction(self, surface):
-        font = fonts.get("small")
-        title = fonts.get("heading2").render("Construction", True, c.UI_TEXT_BRIGHT)
-        surface.blit(title, (PAD, self.construction_y))
-        if self.placement_item:
-            hint_text = fonts.get("tiny").render("Click a state", True, c.UI_TEXT_MUTED)
-            surface.blit(hint_text, hint_text.get_rect(midleft=(PAD + title.get_width() + 10,
-                                                               self.construction_y + title.get_height() // 2)))
-        for label, x in (("Location", LOCATION_X), ("Task", TASK_X), ("Priority", PRIORITY_X), ("Build", TOOL_X + 4)):
-            surface.blit(font.render(label, True, c.UI_TEXT_LIGHT), (x, self.queue_header_y))
-        assigned = font.render("Civs", True, c.UI_TEXT_LIGHT)
-        surface.blit(assigned, assigned.get_rect(midtop=(CIVS_ASSIGNED_X, self.queue_header_y)))
+        small = fonts.get("small")
+        ui_elements.draw_pixel_panel(surface, self.header_rect, c.HUD_INSET_COLOR, c.HUD_PANEL_BORDER,
+                                     border_width=1, recessed=True)
+        header_y = self.header_rect.centery
+        for label, x in (("Location", LOCATION_X), ("Task", TASK_X), ("Priority", PRIORITY_X)):
+            surf = small.render(label, True, c.UI_TEXT_BRIGHT)
+            surface.blit(surf, surf.get_rect(midleft=(x, header_y)))
+
+        civ_header = small.render("#", True, c.UI_TEXT_BRIGHT)
+        civ_icon = building_icon(c.CIVILIAN_FACTORY, 14)
+        civ_center = CIVS_X + CIVS_W // 2
+        if civ_icon is not None:
+            total_w = civ_icon.get_width() + 4 + civ_header.get_width()
+            start_x = civ_center - total_w // 2
+            surface.blit(civ_icon, civ_icon.get_rect(midleft=(start_x, header_y)))
+            surface.blit(civ_header, civ_header.get_rect(midleft=(start_x + civ_icon.get_width() + 4, header_y)))
+        else:
+            surface.blit(civ_header, civ_header.get_rect(center=(civ_center, header_y)))
+
+        ui_elements.draw_hud_frame(surface, self.tool_rail_rect)
 
         queue_rect = self.queue_rect
-        pygame.draw.rect(surface, c.HUD_PANEL_BG, queue_rect)
+        ui_elements.draw_pixel_panel(surface, queue_rect, c.HUD_INSET_COLOR, c.HUD_PANEL_BORDER,
+                                     border_width=1, recessed=True)
         with scrolling.clip_scroll_region(surface, queue_rect):
             if not self.queue_rows:
-                label = font.render("No projects queued", True, c.UI_TEXT_MUTED)
-                surface.blit(label, (LOCATION_X, queue_rect.top + 9))
-            for y, project, assigned_civs, name_lines in self.queue_rows:
-                row = pygame.Rect(queue_rect.x, y, queue_rect.width, self.queue_row_height)
-                pygame.draw.line(surface, c.HUD_PANEL_BORDER, row.bottomleft, (row.right - 1, row.bottom))
-                building = project["building"]
+                label = small.render("No projects queued", True, c.UI_TEXT_MUTED)
+                surface.blit(label, (LOCATION_X, queue_rect.top + 10))
+            for y, items, assigned_civs in self.queue_rows:
+                row = pygame.Rect(queue_rect.x + 1, y + 1, queue_rect.width - 2, self.queue_row_height - 2)
+                ui_elements.draw_pixel_panel(surface, row, c.HUD_PANEL_BG, c.HUD_PANEL_BORDER, border_width=1)
+                head = items[0]
+                building = head["building"]
+
                 image = building_icon(building, 18)
                 if image is not None:
-                    surface.blit(image, image.get_rect(center=(TASK_X + 9, y + 13)))
-                for index, line in enumerate(name_lines):
-                    surface.blit(font.render(line, True, c.UI_TEXT_BRIGHT),
-                                 (TASK_NAME_X, y + 5 + index * font.get_height()))
-                count = font.render(f"{assigned_civs}/{c.MAX_FACTORIES_PER_PROJECT}", True, c.UI_TEXT_LIGHT)
-                surface.blit(count, count.get_rect(midtop=(CIVS_ASSIGNED_X, y + 5)))
+                    surface.blit(image, image.get_rect(center=(TASK_X + 10, y + 15)))
+                count_text = f"×{len(items)}" if len(items) > 1 else "1"
+                count_surf = small.render(count_text, True,
+                                          c.COLOR_GOLD_HIGHLIGHT if len(items) > 1 else c.UI_TEXT_BRIGHT)
+                surface.blit(count_surf, count_surf.get_rect(midleft=(TASK_X + 24, y + 15)))
+
                 cost = queries.get_building_cost(building, self.map_screen)
-                progress = project["progress"] / cost if cost else 1.0
-                progress_rect = pygame.Rect(TASK_X, row.bottom - 6 - TASK_BAR_HEIGHT, PRIORITY_X - TASK_X - 9,
-                                            TASK_BAR_HEIGHT)
+                progress = head["progress"] / cost if cost else 1.0
+                progress_rect = pygame.Rect(TASK_X, row.bottom - 5 - TASK_BAR_HEIGHT, TASK_W, TASK_BAR_HEIGHT)
                 ui_elements.draw_progress_bar(surface, progress_rect, progress)
+
+                civ_pill = pygame.Rect(CIVS_X, y + (self.queue_row_height - 22) // 2, CIVS_W, 22)
+                ui_elements.draw_pixel_panel(surface, civ_pill, c.HUD_INSET_COLOR, c.HUD_PANEL_BORDER,
+                                             border_width=1, recessed=True)
+                civ_count = small.render(f"{int(assigned_civs)}/{c.MAX_FACTORIES_PER_PROJECT}", True, c.UI_TEXT_BRIGHT)
+                surface.blit(civ_count, civ_count.get_rect(center=civ_pill.center))
         self.draw_list_scrollbar(surface, queue_rect.right + 4, queue_rect.top, queue_rect.height, SCROLLBAR_WIDTH)
 
     def draw(self, surface):
