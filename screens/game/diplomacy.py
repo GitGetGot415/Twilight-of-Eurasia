@@ -201,7 +201,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
         return position[1] + block.get_height()
 
     def _header(self, nation):
-        """Flag, name, faction and leader, then the opinion box and the victory point box.
+        """Flag, name and faction, then the opinion box and the victory point box.
         Returns its height: more than HEADER_HEIGHT when the text wraps onto more lines."""
         world = self.map_screen.world
         nation_data = world.nation_data
@@ -214,7 +214,6 @@ class DiplomacyScreen(politics.PoliticsScreen):
                        c.UI_TEXT_BRIGHT, (x, top), width)
         faction = queries.get_country_faction(self.country_id, nation_data)
         y = self._text(faction or "No faction", "small", c.UI_TEXT_LIGHT, (x, y + 1), width)
-        y = self._text(nation.get("leader_name", ""), "small", c.UI_TEXT_MUTED, (x, y + 1), width)
         height = max(HEADER_HEIGHT, y - top)
         self.header_flag = pygame.Rect(pad, top + (height - HEADER_FLAG[1]) // 2, *HEADER_FLAG)
 
@@ -274,7 +273,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
         surface.blit(text, text.get_rect(midbottom=(rect.centerx, rect.bottom - 5)))
 
     def _leader(self, nation, y):
-        """The portrait, then the leader's title above the focus button."""
+        """The portrait, then beside it the leader's name and title above the focus button."""
         pad = self.PAD
         self.portrait_rect = pygame.Rect(pad, y, PORTRAIT_SIZE, PORTRAIT_SIZE)
         portrait = queries.load_country_image(nation.get("portrait_data", "DEFAULT"), c.PORTRAIT_SIZE,
@@ -283,13 +282,18 @@ class DiplomacyScreen(politics.PoliticsScreen):
         x = self.portrait_rect.right + pad
         text_width = self.panel_rect.right - pad - x
         focus = self.focus_button(x, y, text_width)
-        title = render_wrapped_lines(nation.get("leader_title", "").strip(), fonts.get("small"), text_width - 16,
-                                     c.UI_TEXT_LIGHT)
-        # The title fills the room above the focus, and a taller title or focus pushes what follows down.
-        self.leader_rect = pygame.Rect(x, y, text_width, max(PORTRAIT_SIZE - focus.rect.height - pad,
-                                                             title.get_height() + 8))
+        lines = [render_wrapped_lines(text, fonts.get(preset), text_width - 16, color)
+                 for text, preset, color in ((nation.get("leader_name", "").strip(), "normal", c.UI_TEXT_BRIGHT),
+                                             (nation.get("leader_title", "").strip(), "small", c.UI_TEXT_MUTED))
+                 if text]
+        height = sum(line.get_height() for line in lines)
+        # The title and name fill the room above the focus; taller ones or a taller focus push what follows down.
+        self.leader_rect = pygame.Rect(x, y, text_width, max(PORTRAIT_SIZE - focus.rect.height - pad, height + 8))
         focus.rect.y = self.leader_rect.bottom + pad
-        self.static.append((title, title.get_rect(midleft=(x + 8, self.leader_rect.centery))))
+        line_y = self.leader_rect.centery - height // 2
+        for line in lines:
+            self.static.append((line, (x + 8, line_y)))
+            line_y += line.get_height()
         self.elements.append(focus)
         return max(self.portrait_rect.bottom, focus.rect.bottom) + pad
 
