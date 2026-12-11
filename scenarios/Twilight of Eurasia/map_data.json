@@ -1490,7 +1490,7 @@
     "cores": ["Iceland"],
     "state": "Reykjav\u00edk",
     "victory_points": 1,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 181141
   },
   "(85, 0, 0)": {
@@ -1692,7 +1692,7 @@
     "state": "Archangel",
     "victory_points": 2,
     "building_slots": 4,
-    "population": 603008
+    "population": 603308
   },
   "(97, 0, 0)": {
     "id": 97,
@@ -1848,7 +1848,7 @@
     "state": "Magadan",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 145584
+    "population": 150261
   },
   "(107, 0, 0)": {
     "id": 107,
@@ -2537,7 +2537,7 @@
     "state": "Yakutsk",
     "victory_points": 2,
     "building_slots": 2,
-    "population": 358799
+    "population": 363432
   },
   "(148, 0, 0)": {
     "id": 148,
@@ -2865,7 +2865,7 @@
     "state": "Puvirnituq",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 3921
+    "population": 5632
   },
   "(170, 0, 0)": {
     "id": 170,
@@ -3138,7 +3138,7 @@
     "state": "Surgut",
     "victory_points": 2,
     "building_slots": 4,
-    "population": 958722
+    "population": 1179643
   },
   "(185, 0, 0)": {
     "id": 185,
@@ -3670,7 +3670,7 @@
     "cores": ["Finland"],
     "state": "Turku",
     "victory_points": 1,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 175945
   },
   "(221, 0, 0)": {
@@ -4714,7 +4714,7 @@
     "state": "Tomsk",
     "victory_points": 2,
     "building_slots": 4,
-    "population": 597607
+    "population": 597617
   },
   "(18, 1, 0)": {
     "id": 274,
@@ -4910,7 +4910,7 @@
     "state": "Stockholm",
     "victory_points": 3,
     "building_slots": 4,
-    "population": 1531893
+    "population": 1542575
   },
   "(27, 1, 0)": {
     "id": 283,
@@ -5728,7 +5728,7 @@
     "state": "Juneau",
     "victory_points": 4,
     "building_slots": 2,
-    "population": 362463
+    "population": 436203
   },
   "(73, 1, 0)": {
     "id": 329,
@@ -7253,7 +7253,7 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": [],
     "cores": ["United Kingdom"],
     "state": "Inverness",
     "victory_points": 1,
@@ -8320,7 +8320,7 @@
     "state": "Daugavpils",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 1000
+    "population": 111564
   },
   "(213, 1, 0)": {
     "id": 469,
@@ -8938,7 +8938,7 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": [],
     "cores": ["Lithuania", "Soviet Union"],
     "state": "\u0160iauliai",
     "victory_points": 1,
@@ -9001,7 +9001,7 @@
     "state": "Glasgow",
     "victory_points": 2,
     "building_slots": 4,
-    "population": 1344373
+    "population": 1380227
   },
   "(241, 1, 0)": {
     "id": 497,
@@ -9234,7 +9234,7 @@
     "state": "Petropavlovsk-Kamchatsky",
     "victory_points": 2,
     "building_slots": 2,
-    "population": 214525
+    "population": 216873
   },
   "(255, 1, 0)": {
     "id": 511,
@@ -9561,7 +9561,7 @@
     "cores": ["Belarus", "Soviet Union"],
     "state": "Viciebsk",
     "victory_points": 1,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 560164
   },
   "(18, 2, 0)": {
@@ -9884,12 +9884,12 @@
     "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Military Factory"],
+    "buildings": ["Military Factory"],
     "cores": ["Iron Confederacy"],
     "state": "Edmonton",
     "victory_points": 4,
-    "building_slots": 5,
-    "population": 2457101
+    "building_slots": 4,
+    "population": 1350841
   },
   "(37, 2, 0)": {
     "id": 549,
@@ -10470,7 +10470,7 @@
     "cores": ["United Kingdom"],
     "state": "Belfast",
     "victory_points": 2,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 568013
   },
   "(71, 2, 0)": {
@@ -10678,12 +10678,12 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Lithuania", "Soviet Union"],
     "state": "Vilnius",
     "victory_points": 2,
-    "building_slots": 1,
-    "population": 111564
+    "building_slots": 2,
+    "population": 542366
   },
   "(79, 2, 0)": {
     "id": 591,
@@ -10729,7 +10729,7 @@
     "cores": ["Soviet Union"],
     "state": "Saransk",
     "victory_points": 1,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 556966
   },
   "(81, 2, 0)": {
@@ -11415,7 +11415,7 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Belarus", "Soviet Union"],
     "state": "Minsk",
     "victory_points": 3,
@@ -11754,7 +11754,7 @@
     "state": "Irkutsk",
     "victory_points": 2,
     "building_slots": 4,
-    "population": 1549325
+    "population": 1678574
   },
   "(129, 2, 0)": {
     "id": 641,
@@ -12497,12 +12497,12 @@
       }
     ],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["Belarus", "Soviet Union"],
     "state": "Hrodna",
     "victory_points": 2,
-    "building_slots": 4,
-    "population": 959947
+    "building_slots": 2,
+    "population": 417581
   },
   "(169, 2, 0)": {
     "id": 681,
@@ -14714,7 +14714,7 @@
     "state": "Cambridge",
     "victory_points": 1,
     "building_slots": 5,
-    "population": 2004791
+    "population": 2133279
   },
   "(14, 3, 0)": {
     "id": 782,
@@ -14754,7 +14754,7 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Military Factory"],
     "cores": ["Belarus", "Soviet Union"],
     "state": "Homyel'",
     "victory_points": 2,
@@ -14804,7 +14804,7 @@
     "state": "Chita",
     "victory_points": 1,
     "building_slots": 2,
-    "population": 489865
+    "population": 519297
   },
   "(20, 3, 0)": {
     "id": 788,
@@ -16293,8 +16293,8 @@
     "cores": ["United Kingdom"],
     "state": "Cardiff",
     "victory_points": 1,
-    "building_slots": 2,
-    "population": 294339
+    "building_slots": 4,
+    "population": 1155739
   },
   "(92, 3, 0)": {
     "id": 860,
@@ -16927,12 +16927,12 @@
     "owner": "Iron Confederacy",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Iron Confederacy"],
     "state": "Calgary",
     "victory_points": 3,
-    "building_slots": 1,
-    "population": 69724
+    "building_slots": 4,
+    "population": 1179924
   },
   "(121, 3, 0)": {
     "id": 889,
@@ -17146,12 +17146,12 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory", "Military Factory"],
     "cores": ["United Kingdom"],
     "state": "London",
     "victory_points": 5,
-    "building_slots": 8,
-    "population": 9884355
+    "building_slots": 10,
+    "population": 9755867
   },
   "(133, 3, 0)": {
     "id": 901,
@@ -17710,7 +17710,7 @@
     "state": "Regina",
     "victory_points": 4,
     "building_slots": 2,
-    "population": 523472
+    "population": 523713
   },
   "(158, 3, 0)": {
     "id": 926,
@@ -17744,7 +17744,7 @@
     "state": "Winnipeg",
     "victory_points": 5,
     "building_slots": 4,
-    "population": 728654
+    "population": 729654
   },
   "(159, 3, 0)": {
     "id": 927,
@@ -18598,12 +18598,12 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": ["Civilian Factory"],
     "cores": ["Belgium"],
     "state": "Gent",
     "victory_points": 2,
-    "building_slots": 5,
-    "population": 1772567
+    "building_slots": 4,
+    "population": 728567
   },
   "(201, 3, 0)": {
     "id": 969,
@@ -19507,7 +19507,7 @@
     "cores": ["Communist China"],
     "state": "Hulunbuir",
     "victory_points": 1,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 561154
   },
   "(232, 3, 0)": {
@@ -19618,12 +19618,12 @@
       }
     ],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": ["Civilian Factory"],
     "cores": ["United Kingdom"],
     "state": "Plymouth",
     "victory_points": 2,
-    "building_slots": 5,
-    "population": 1796155
+    "building_slots": 4,
+    "population": 934755
   },
   "(234, 3, 0)": {
     "id": 1002,
@@ -20178,8 +20178,8 @@
     "cores": ["Belgium"],
     "state": "Brussels",
     "victory_points": 3,
-    "building_slots": 6,
-    "population": 3481332
+    "building_slots": 5,
+    "population": 2732222
   },
   "(5, 4, 0)": {
     "id": 1029,
@@ -20237,7 +20237,7 @@
     "state": "Vancouver",
     "victory_points": 5,
     "building_slots": 5,
-    "population": 2655765
+    "population": 2656303
   },
   "(9, 4, 0)": {
     "id": 1033,
@@ -20713,12 +20713,12 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Military Factory"],
     "cores": ["Belgium"],
     "state": "Li\u00e8ge",
     "victory_points": 2,
-    "building_slots": 2,
-    "population": 451651
+    "building_slots": 4,
+    "population": 1200761
   },
   "(34, 4, 0)": {
     "id": 1058,
@@ -20853,7 +20853,7 @@
     "cores": ["Mongolia"],
     "state": "Erdenet",
     "victory_points": 1,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 178805
   },
   "(41, 4, 0)": {
@@ -20920,12 +20920,12 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Military Factory"],
     "cores": ["France"],
     "state": "Lille",
     "victory_points": 3,
-    "building_slots": 2,
-    "population": 299452
+    "building_slots": 4,
+    "population": 1343452
   },
   "(46, 4, 0)": {
     "id": 1070,
@@ -22207,7 +22207,7 @@
     "cores": ["Ukraine", "Soviet Union"],
     "state": "Poltava",
     "victory_points": 1,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 550589
   },
   "(114, 4, 0)": {
@@ -25166,12 +25166,12 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Military Factory"],
+    "buildings": ["Military Factory"],
     "cores": ["Ukraine", "Soviet Union"],
     "state": "Dnipro",
     "victory_points": 2,
-    "building_slots": 5,
-    "population": 2490380
+    "building_slots": 4,
+    "population": 1702380
   },
   "(13, 5, 0)": {
     "id": 1293,
@@ -26236,7 +26236,7 @@
     "cores": ["Maritime Federation"],
     "state": "St. John's",
     "victory_points": 3,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 174681
   },
   "(59, 5, 0)": {
@@ -26270,7 +26270,7 @@
     "cores": ["Austria"],
     "state": "Linz",
     "victory_points": 2,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 555440
   },
   "(60, 5, 0)": {
@@ -28099,12 +28099,12 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Military Factory"],
     "cores": ["Ukraine", "Soviet Union"],
     "state": "Zaporizhzhya",
     "victory_points": 2,
-    "building_slots": 2,
-    "population": 406784
+    "building_slots": 4,
+    "population": 1194784
   },
   "(153, 5, 0)": {
     "id": 1433,
@@ -28280,7 +28280,7 @@
     "cores": ["France"],
     "state": "Dijon",
     "victory_points": 4,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 169946
   },
   "(165, 5, 0)": {
@@ -28327,7 +28327,7 @@
     "cores": ["Austria"],
     "state": "Innsbruck",
     "victory_points": 3,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 182142
   },
   "(167, 5, 0)": {
@@ -29001,12 +29001,12 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Switzerland"],
     "state": "Z\u00fcrich",
     "victory_points": 2,
     "building_slots": 5,
-    "population": 2561012
+    "population": 2285683
   },
   "(196, 5, 0)": {
     "id": 1476,
@@ -30082,8 +30082,8 @@
     "cores": ["Laurentian Republic"],
     "state": "Greater Sudbury",
     "victory_points": 3,
-    "building_slots": 2,
-    "population": 248756
+    "building_slots": 1,
+    "population": 164951
   },
   "(244, 5, 0)": {
     "id": 1524,
@@ -30629,7 +30629,7 @@
     "state": "Szeged",
     "victory_points": 2,
     "building_slots": 2,
-    "population": 422036
+    "population": 252971
   },
   "(11, 6, 0)": {
     "id": 1547,
@@ -30806,12 +30806,12 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Switzerland"],
     "state": "Bern",
     "victory_points": 3,
-    "building_slots": 1,
-    "population": 154120
+    "building_slots": 2,
+    "population": 429449
   },
   "(19, 6, 0)": {
     "id": 1555,
@@ -31473,8 +31473,8 @@
     "cores": ["Romania"],
     "state": "Arad",
     "victory_points": 1,
-    "building_slots": 1,
-    "population": 133887
+    "building_slots": 2,
+    "population": 302952
   },
   "(49, 6, 0)": {
     "id": 1585,
@@ -32015,7 +32015,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": ["Civilian Factory"],
     "cores": ["Ukraine", "Soviet Union"],
     "state": "Odessa",
     "victory_points": 2,
@@ -32675,8 +32675,8 @@
     "cores": ["Three Fires Confederacy"],
     "state": "Sault Ste. Marie",
     "victory_points": 1,
-    "building_slots": 1,
-    "population": 122163
+    "building_slots": 2,
+    "population": 205968
   },
   "(116, 6, 0)": {
     "id": 1652,
@@ -33045,12 +33045,12 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Italy"],
     "state": "Venice",
     "victory_points": 3,
-    "building_slots": 2,
-    "population": 500021
+    "building_slots": 4,
+    "population": 770837
   },
   "(135, 6, 0)": {
     "id": 1671,
@@ -33074,12 +33074,12 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory"],
     "cores": ["Yugoslavia"],
     "state": "Ljubljana",
     "victory_points": 3,
-    "building_slots": 4,
-    "population": 1208325
+    "building_slots": 2,
+    "population": 485799
   },
   "(137, 6, 0)": {
     "id": 1673,
@@ -33908,7 +33908,7 @@
     "cores": ["Communist China"],
     "state": "Harbin",
     "victory_points": 3,
-    "building_slots": 8,
+    "building_slots": 10,
     "population": 9724939
   },
   "(179, 6, 0)": {
@@ -34401,12 +34401,12 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Military Factory"],
     "cores": ["Yugoslavia"],
     "state": "Zagreb",
     "victory_points": 8,
-    "building_slots": 1,
-    "population": 95077
+    "building_slots": 4,
+    "population": 817603
   },
   "(204, 6, 0)": {
     "id": 1740,
@@ -34417,12 +34417,12 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Soviet Union"],
     "state": "Krasnodar",
     "victory_points": 3,
-    "building_slots": 2,
-    "population": 302437
+    "building_slots": 4,
+    "population": 952288
   },
   "(205, 6, 0)": {
     "id": 1741,
@@ -34779,12 +34779,12 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": [],
     "cores": ["Soviet Union"],
     "state": "Novorossiysk",
     "victory_points": 1,
-    "building_slots": 4,
-    "population": 1136260
+    "building_slots": 2,
+    "population": 486409
   },
   "(224, 6, 0)": {
     "id": 1760,
@@ -34992,7 +34992,7 @@
     "state": "Milan",
     "victory_points": 3,
     "building_slots": 6,
-    "population": 3930694
+    "population": 3283197
   },
   "(233, 6, 0)": {
     "id": 1769,
@@ -37218,12 +37218,12 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Civilian Factory", "Military Factory"],
     "cores": ["Italy"],
     "state": "Genoa",
     "victory_points": 1,
-    "building_slots": 4,
-    "population": 1686062
+    "building_slots": 5,
+    "population": 2333559
   },
   "(83, 7, 0)": {
     "id": 1875,
@@ -37239,7 +37239,7 @@
     "state": "Bologna",
     "victory_points": 3,
     "building_slots": 4,
-    "population": 1229692
+    "population": 958876
   },
   "(84, 7, 0)": {
     "id": 1876,
@@ -38032,7 +38032,7 @@
     "state": "Bucharest",
     "victory_points": 3,
     "building_slots": 5,
-    "population": 2736681
+    "population": 2552411
   },
   "(126, 7, 0)": {
     "id": 1918,
@@ -38921,8 +38921,8 @@
     "cores": ["Kazakhstan", "Soviet Union"],
     "state": "Taraz",
     "victory_points": 2,
-    "building_slots": 1,
-    "population": 116121
+    "building_slots": 2,
+    "population": 474274
   },
   "(173, 7, 0)": {
     "id": 1965,
@@ -39630,8 +39630,8 @@
     "cores": ["Bulgaria"],
     "state": "Ruse",
     "victory_points": 1,
-    "building_slots": 1,
-    "population": 91400
+    "building_slots": 2,
+    "population": 275670
   },
   "(206, 7, 0)": {
     "id": 1998,
@@ -39776,7 +39776,7 @@
     "cores": ["Italy"],
     "state": "Ancona",
     "victory_points": 1,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 169010
   },
   "(214, 7, 0)": {
@@ -39818,8 +39818,8 @@
     "cores": ["Soviet Union", "Chechnya"],
     "state": "Grozny",
     "victory_points": 1,
-    "building_slots": 1,
-    "population": 1000
+    "building_slots": 2,
+    "population": 226100
   },
   "(217, 7, 0)": {
     "id": 2009,
@@ -40204,7 +40204,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": ["Civilian Factory"],
     "cores": ["France"],
     "state": "Toulouse",
     "victory_points": 3,
@@ -40859,7 +40859,7 @@
     "cores": ["Bulgaria"],
     "state": "Varna",
     "victory_points": 2,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 568108
   },
   "(3, 8, 0)": {
@@ -41569,7 +41569,7 @@
     "owner": "Hudson Republic",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Hudson Republic"],
     "state": "Albany",
     "victory_points": 3,
@@ -42147,7 +42147,7 @@
     "cores": ["Yugoslavia"],
     "state": "Prizen",
     "victory_points": 5,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 570349
   },
   "(63, 8, 0)": {
@@ -42892,7 +42892,7 @@
     "state": "Burgas",
     "victory_points": 2,
     "building_slots": 2,
-    "population": 418804
+    "population": 292334
   },
   "(99, 8, 0)": {
     "id": 2147,
@@ -43103,7 +43103,7 @@
     "state": "Makhachkala",
     "victory_points": 2,
     "building_slots": 4,
-    "population": 1044598
+    "population": 818498
   },
   "(112, 8, 0)": {
     "id": 2160,
@@ -43436,12 +43436,12 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Republic of New England"],
     "state": "Boston",
     "victory_points": 3,
     "building_slots": 8,
-    "population": 7740563
+    "population": 6463563
   },
   "(124, 8, 0)": {
     "id": 2172,
@@ -43578,8 +43578,8 @@
     "cores": ["Kyrgyzstan", "Soviet Union"],
     "state": "Talas",
     "victory_points": 2,
-    "building_slots": 2,
-    "population": 443034
+    "building_slots": 1,
+    "population": 84881
   },
   "(129, 8, 0)": {
     "id": 2177,
@@ -43827,7 +43827,7 @@
     "cores": ["Yugoslavia"],
     "state": "Podgorica",
     "victory_points": 3,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 182844
   },
   "(141, 8, 0)": {
@@ -43959,7 +43959,7 @@
     "state": "Batumi",
     "victory_points": 1,
     "building_slots": 2,
-    "population": 312640
+    "population": 468182
   },
   "(149, 8, 0)": {
     "id": 2197,
@@ -44063,7 +44063,7 @@
     "cores": ["Bulgaria"],
     "state": "Plovdiv",
     "victory_points": 2,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 563624
   },
   "(155, 8, 0)": {
@@ -44573,7 +44573,7 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": [],
     "cores": ["Italy"],
     "state": "Pescara",
     "victory_points": 1,
@@ -45985,7 +45985,7 @@
     "state": "Edirne",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 1000
+    "population": 126470
   },
   "(247, 8, 0)": {
     "id": 2295,
@@ -46136,12 +46136,12 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Republic of New England"],
     "state": "Providence",
     "victory_points": 1,
-    "building_slots": 1,
-    "population": 96178
+    "building_slots": 4,
+    "population": 1373178
   },
   "(253, 8, 0)": {
     "id": 2301,
@@ -47210,12 +47210,12 @@
     "owner": "Turkey",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Turkey"],
     "state": "Istanbul",
     "victory_points": 1,
-    "building_slots": 2,
-    "population": 271409
+    "building_slots": 10,
+    "population": 10332409
   },
   "(46, 9, 0)": {
     "id": 2350,
@@ -48120,12 +48120,12 @@
     "owner": "Turkey",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Turkey"],
     "state": "\u0130zmit",
     "victory_points": 1,
-    "building_slots": 10,
-    "population": 12703314
+    "building_slots": 4,
+    "population": 1150314
   },
   "(95, 9, 0)": {
     "id": 2399,
@@ -48776,8 +48776,8 @@
     "cores": ["Turkey"],
     "state": "Kars",
     "victory_points": 1,
-    "building_slots": 2,
-    "population": 265300
+    "building_slots": 1,
+    "population": 109758
   },
   "(133, 9, 0)": {
     "id": 2437,
@@ -48884,7 +48884,7 @@
     "owner": "Spain",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Spain"],
     "state": "Madrid",
     "victory_points": 5,
@@ -49030,12 +49030,12 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Hudson Republic"],
     "state": "New York",
     "victory_points": 2,
-    "building_slots": 1,
-    "population": 1000
+    "building_slots": 12,
+    "population": 19040000
   },
   "(147, 9, 0)": {
     "id": 2451,
@@ -49313,7 +49313,7 @@
     "cores": ["Tajikistan", "Soviet Union"],
     "state": "Leninabad",
     "victory_points": 2,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 168089
   },
   "(158, 9, 0)": {
@@ -50561,12 +50561,12 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Hudson Republic"],
     "state": "Trenton",
     "victory_points": 1,
-    "building_slots": 12,
-    "population": 19914414
+    "building_slots": 4,
+    "population": 874414
   },
   "(218, 9, 0)": {
     "id": 2522,
@@ -50608,12 +50608,12 @@
     "owner": "Turkey",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Turkey"],
     "state": "Bursa",
     "victory_points": 1,
-    "building_slots": 2,
-    "population": 349307
+    "building_slots": 5,
+    "population": 1841307
   },
   "(220, 9, 0)": {
     "id": 2524,
@@ -52142,7 +52142,7 @@
     "owner": "Spain",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Spain"],
     "state": "Valencia",
     "victory_points": 3,
@@ -52340,7 +52340,7 @@
     "cores": ["Turkmenistan", "Soviet Union"],
     "state": "T\u00fcrkmenabat",
     "victory_points": 1,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 567920
   },
   "(51, 10, 0)": {
@@ -52643,7 +52643,7 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": [],
     "cores": ["Italy"],
     "state": "Catanzaro",
     "victory_points": 2,
@@ -53827,8 +53827,8 @@
     "cores": ["Turkey"],
     "state": "Malatya",
     "victory_points": 1,
-    "building_slots": 2,
-    "population": 429961
+    "building_slots": 4,
+    "population": 891535
   },
   "(124, 10, 0)": {
     "id": 2684,
@@ -54614,12 +54614,12 @@
     "owner": "California Republic",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory"],
     "cores": ["California Republic"],
     "state": "Sacramento",
     "victory_points": 6,
     "building_slots": 6,
-    "population": 3057677
+    "population": 4661677
   },
   "(165, 10, 0)": {
     "id": 2725,
@@ -55164,7 +55164,7 @@
     "state": "Athens",
     "victory_points": 2,
     "building_slots": 6,
-    "population": 3779907
+    "population": 3792167
   },
   "(190, 10, 0)": {
     "id": 2750,
@@ -56124,7 +56124,7 @@
     "state": "Khorugh",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 1000
+    "population": 30000
   },
   "(226, 10, 0)": {
     "id": 2786,
@@ -56282,7 +56282,7 @@
     "cores": ["Turkmenistan", "Soviet Union"],
     "state": "Mary",
     "victory_points": 2,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 178708
   },
   "(238, 10, 0)": {
@@ -56418,7 +56418,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Military Factory"],
     "cores": ["Spain"],
     "state": "Seville",
     "victory_points": 3,
@@ -56844,7 +56844,7 @@
     "owner": "Soviet Union",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": ["Civilian Factory"],
     "cores": ["Italy"],
     "state": "Palermo",
     "victory_points": 3,
@@ -57067,8 +57067,8 @@
     "cores": ["California Republic"],
     "state": "San Francisco",
     "victory_points": 5,
-    "building_slots": 10,
-    "population": 10285255
+    "building_slots": 8,
+    "population": 8681255
   },
   "(9, 11, 0)": {
     "id": 2825,
@@ -57527,7 +57527,7 @@
     "state": "Angra do Hero\u00edsmo",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 1000
+    "population": 80182
   },
   "(26, 11, 0)": {
     "id": 2842,
@@ -57750,7 +57750,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Military Factory"],
     "cores": ["Turkey"],
     "state": "Adana",
     "victory_points": 1,
@@ -57949,7 +57949,7 @@
     "state": "Yantai",
     "victory_points": 3,
     "building_slots": 10,
-    "population": 11537447
+    "population": 9984447
   },
   "(47, 11, 0)": {
     "id": 2863,
@@ -58235,7 +58235,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": [],
     "cores": ["California Republic"],
     "state": "Las Vegas",
     "victory_points": 4,
@@ -58369,12 +58369,12 @@
     "owner": "Turkey",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": ["Civilian Factory"],
     "cores": ["Turkey"],
     "state": "Gaziantep",
     "victory_points": 1,
     "building_slots": 5,
-    "population": 2187664
+    "population": 1726090
   },
   "(66, 11, 0)": {
     "id": 2882,
@@ -59087,7 +59087,7 @@
     "state": "Weifang",
     "victory_points": 4,
     "building_slots": 6,
-    "population": 3176893
+    "population": 4729893
   },
   "(99, 11, 0)": {
     "id": 2915,
@@ -59530,7 +59530,7 @@
     "state": "Feyzabad",
     "victory_points": 2,
     "building_slots": 2,
-    "population": 418769
+    "population": 388769
   },
   "(121, 11, 0)": {
     "id": 2937,
@@ -61211,7 +61211,7 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": [],
     "cores": ["Spain"],
     "state": "Gibraltar",
     "victory_points": 1,
@@ -63368,7 +63368,7 @@
     "owner": "Comancheria",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Comancheria"],
     "state": "Albuquerque",
     "victory_points": 2,
@@ -64730,7 +64730,7 @@
     "state": "Oujda",
     "victory_points": 1,
     "building_slots": 2,
-    "population": 409391
+    "population": 552773
   },
   "(126, 12, 0)": {
     "id": 3198,
@@ -64746,7 +64746,7 @@
     "state": "Djelfa",
     "victory_points": 1,
     "building_slots": 2,
-    "population": 284773
+    "population": 410253
   },
   "(127, 12, 0)": {
     "id": 3199,
@@ -66225,7 +66225,7 @@
     "state": "El Oued",
     "victory_points": 1,
     "building_slots": 2,
-    "population": 311451
+    "population": 505846
   },
   "(197, 12, 0)": {
     "id": 3269,
@@ -66315,7 +66315,7 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Communist China"],
     "state": "Yancheng",
     "victory_points": 1,
@@ -66660,7 +66660,7 @@
     "state": "Gab\u00e8s",
     "victory_points": 2,
     "building_slots": 2,
-    "population": 522803
+    "population": 529426
   },
   "(216, 12, 0)": {
     "id": 3288,
@@ -68609,7 +68609,7 @@
     "cores": ["Republic of Louisiana"],
     "state": "Montgomery",
     "victory_points": 1,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 571027
   },
   "(51, 13, 0)": {
@@ -70021,7 +70021,7 @@
     "state": "Bazhong",
     "victory_points": 3,
     "building_slots": 8,
-    "population": 6667977
+    "population": 5562977
   },
   "(122, 13, 0)": {
     "id": 3450,
@@ -70575,7 +70575,7 @@
     "state": "N\u0101l\u016bt",
     "victory_points": 2,
     "building_slots": 1,
-    "population": 161633
+    "population": 162564
   },
   "(146, 13, 0)": {
     "id": 3474,
@@ -71071,7 +71071,7 @@
     "state": "Banghazi",
     "victory_points": 3,
     "building_slots": 4,
-    "population": 1498821
+    "population": 1507941
   },
   "(166, 13, 0)": {
     "id": 3494,
@@ -71269,12 +71269,12 @@
     "owner": "Comancheria",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": [],
     "cores": ["Comancheria"],
     "state": "El Paso",
     "victory_points": 1,
-    "building_slots": 5,
-    "population": 2371660
+    "building_slots": 4,
+    "population": 1028660
   },
   "(173, 13, 0)": {
     "id": 3501,
@@ -71785,7 +71785,7 @@
     "state": "Errachidia",
     "victory_points": 1,
     "building_slots": 2,
-    "population": 228489
+    "population": 242853
   },
   "(197, 13, 0)": {
     "id": 3525,
@@ -72227,12 +72227,12 @@
     "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Rio Bravo Republic"],
     "state": "Ciudad Ju\u00e1rez",
     "victory_points": 2,
-    "building_slots": 4,
-    "population": 1226472
+    "building_slots": 5,
+    "population": 2569472
   },
   "(219, 13, 0)": {
     "id": 3547,
@@ -72889,7 +72889,7 @@
     "state": "Mars\u00e1 Ma\u0163r\u016b\u1e29",
     "victory_points": 2,
     "building_slots": 1,
-    "population": 132412
+    "population": 157236
   },
   "(242, 13, 0)": {
     "id": 3570,
@@ -73620,7 +73620,7 @@
     "state": "Sirte",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 128173
+    "population": 147051
   },
   "(15, 14, 0)": {
     "id": 3599,
@@ -74691,8 +74691,8 @@
     "cores": ["Florida Republic"],
     "state": "Tallahassee",
     "victory_points": 1,
-    "building_slots": 2,
-    "population": 359143
+    "building_slots": 4,
+    "population": 580365
   },
   "(57, 14, 0)": {
     "id": 3641,
@@ -74773,7 +74773,7 @@
     "state": "Jacksonville",
     "victory_points": 1,
     "building_slots": 5,
-    "population": 2317380
+    "population": 2096158
   },
   "(59, 14, 0)": {
     "id": 3643,
@@ -75494,7 +75494,7 @@
     "cores": ["Persia"],
     "state": "Bandar-e Bushehr",
     "victory_points": 2,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 169060
   },
   "(98, 14, 0)": {
@@ -76008,7 +76008,7 @@
     "state": "Al Fayyum",
     "victory_points": 1,
     "building_slots": 5,
-    "population": 1760237
+    "population": 1761953
   },
   "(128, 14, 0)": {
     "id": 3712,
@@ -76371,8 +76371,8 @@
     "cores": ["Kuwait"],
     "state": "Kuwait City",
     "victory_points": 4,
-    "building_slots": 1,
-    "population": 1000
+    "building_slots": 5,
+    "population": 2063000
   },
   "(145, 14, 0)": {
     "id": 3729,
@@ -77071,12 +77071,12 @@
     "owner": "Communist China",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Military Factory"],
     "cores": ["Communist China"],
     "state": "Zigong",
     "victory_points": 2,
     "building_slots": 8,
-    "population": 6473725
+    "population": 7578725
   },
   "(179, 14, 0)": {
     "id": 3763,
@@ -77341,8 +77341,8 @@
     "cores": ["Spain"],
     "state": "Santa Cruz de Tenerife",
     "victory_points": 1,
-    "building_slots": 2,
-    "population": 389005
+    "building_slots": 4,
+    "population": 767500
   },
   "(191, 14, 0)": {
     "id": 3775,
@@ -77544,7 +77544,7 @@
     "state": "Guelmim",
     "victory_points": 1,
     "building_slots": 2,
-    "population": 416378
+    "population": 435148
   },
   "(198, 14, 0)": {
     "id": 3782,
@@ -79973,7 +79973,7 @@
     "state": "Miami",
     "victory_points": 8,
     "building_slots": 10,
-    "population": 16553843
+    "population": 16583220
   },
   "(58, 15, 0)": {
     "id": 3898,
@@ -80365,7 +80365,7 @@
     "state": "Luxor",
     "victory_points": 2,
     "building_slots": 4,
-    "population": 912760
+    "population": 1522008
   },
   "(80, 15, 0)": {
     "id": 3920,
@@ -80731,8 +80731,8 @@
     "cores": ["Egypt"],
     "state": "Sohag",
     "victory_points": 2,
-    "building_slots": 5,
-    "population": 2104903
+    "building_slots": 4,
+    "population": 1495655
   },
   "(97, 15, 0)": {
     "id": 3937,
@@ -80921,7 +80921,7 @@
     "owner": "The Bahamas",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": [],
     "cores": ["The Bahamas"],
     "state": "Freeport",
     "victory_points": 2,
@@ -81473,7 +81473,7 @@
     "state": "Quanzhou",
     "victory_points": 4,
     "building_slots": 6,
-    "population": 3192002
+    "population": 4655002
   },
   "(125, 15, 0)": {
     "id": 3965,
@@ -81502,12 +81502,12 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory"],
     "cores": ["Saudi Arabia"],
     "state": "Dammam",
     "victory_points": 4,
-    "building_slots": 8,
-    "population": 6433635
+    "building_slots": 6,
+    "population": 4370635
   },
   "(126, 15, 0)": {
     "id": 3966,
@@ -81635,7 +81635,7 @@
     "cores": ["Bahrain"],
     "state": "Manama",
     "victory_points": 1,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 563920
   },
   "(133, 15, 0)": {
@@ -82021,7 +82021,7 @@
     "owner": "Rio Bravo Republic",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Military Factory"],
+    "buildings": ["Military Factory"],
     "cores": ["Rio Bravo Republic"],
     "state": "Monterrey",
     "victory_points": 2,
@@ -82847,12 +82847,12 @@
     "owner": "Communist China",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory"],
     "cores": ["Communist China"],
     "state": "Xiamen",
     "victory_points": 1,
-    "building_slots": 10,
-    "population": 10321760
+    "building_slots": 8,
+    "population": 7257760
   },
   "(195, 15, 0)": {
     "id": 4035,
@@ -82868,7 +82868,7 @@
     "state": "Taipei",
     "victory_points": 4,
     "building_slots": 12,
-    "population": 25135684
+    "population": 25192119
   },
   "(196, 15, 0)": {
     "id": 4036,
@@ -83022,12 +83022,12 @@
     "owner": "The Bahamas",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["The Bahamas"],
     "state": "San Andros",
     "victory_points": 2,
-    "building_slots": 1,
-    "population": 1000
+    "building_slots": 2,
+    "population": 227940
   },
   "(200, 15, 0)": {
     "id": 4040,
@@ -83038,7 +83038,7 @@
     "owner": "Saudi Arabia",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Saudi Arabia"],
     "state": "Riyadh",
     "victory_points": 3,
@@ -83963,7 +83963,7 @@
     "state": "Ad Dakhla",
     "victory_points": 4,
     "building_slots": 1,
-    "population": 95989
+    "population": 158104
   },
   "(250, 15, 0)": {
     "id": 4090,
@@ -84471,7 +84471,7 @@
     "cores": ["Communist China"],
     "state": "Baise",
     "victory_points": 2,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 175282
   },
   "(18, 16, 0)": {
@@ -85080,8 +85080,8 @@
     "cores": ["Communist China"],
     "state": "Shantou",
     "victory_points": 2,
-    "building_slots": 4,
-    "population": 620162
+    "building_slots": 5,
+    "population": 2221162
   },
   "(54, 16, 0)": {
     "id": 4150,
@@ -86844,7 +86844,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Military Factory"],
     "cores": ["Saudi Arabia"],
     "state": "Jeddah",
     "victory_points": 4,
@@ -88411,7 +88411,7 @@
     "owner": "Laos",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": [],
     "cores": ["Laos"],
     "state": "Louangphrabang",
     "victory_points": 5,
@@ -88572,7 +88572,7 @@
     "cores": ["Myanmar"],
     "state": "Sittwe",
     "victory_points": 2,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 183293
   },
   "(207, 16, 0)": {
@@ -89386,7 +89386,7 @@
     "state": "Dongola",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 53759
+    "population": 57687
   },
   "(244, 16, 0)": {
     "id": 4340,
@@ -89591,7 +89591,7 @@
     "state": "Santiago (Dominican Republic)",
     "victory_points": 3,
     "building_slots": 5,
-    "population": 2543179
+    "population": 2548980
   },
   "(250, 16, 0)": {
     "id": 4346,
@@ -90360,12 +90360,12 @@
     "owner": "Laos",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Laos"],
     "state": "Vientiane",
     "victory_points": 4,
-    "building_slots": 1,
-    "population": 132305
+    "building_slots": 4,
+    "population": 886305
   },
   "(29, 17, 0)": {
     "id": 4381,
@@ -90555,7 +90555,7 @@
     "state": "Nouakchott",
     "victory_points": 2,
     "building_slots": 4,
-    "population": 1111389
+    "population": 1155654
   },
   "(42, 17, 0)": {
     "id": 4394,
@@ -91128,7 +91128,7 @@
     "state": "San Juan (Puerto Rico)",
     "victory_points": 4,
     "building_slots": 6,
-    "population": 2999885
+    "population": 3032428
   },
   "(64, 17, 0)": {
     "id": 4416,
@@ -91554,7 +91554,7 @@
     "state": "Gao",
     "victory_points": 1,
     "building_slots": 2,
-    "population": 237431
+    "population": 246431
   },
   "(90, 17, 0)": {
     "id": 4442,
@@ -92238,8 +92238,8 @@
     "cores": ["Antigua and Barbuda"],
     "state": "Saint John\u2019s",
     "victory_points": 1,
-    "building_slots": 1,
-    "population": 35499
+    "building_slots": 2,
+    "population": 203204
   },
   "(127, 17, 0)": {
     "id": 4479,
@@ -92325,7 +92325,7 @@
     "state": "Praia",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 1000
+    "population": 183975
   },
   "(132, 17, 0)": {
     "id": 4484,
@@ -92426,7 +92426,7 @@
     "cores": ["Myanmar"],
     "state": "Pathein",
     "victory_points": 2,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 569662
   },
   "(138, 17, 0)": {
@@ -93129,12 +93129,12 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": [],
     "cores": ["Thailand"],
     "state": "Khon Kaen",
     "victory_points": 4,
     "building_slots": 4,
-    "population": 1519886
+    "population": 765886
   },
   "(175, 17, 0)": {
     "id": 4527,
@@ -93357,7 +93357,7 @@
     "cores": ["Thailand"],
     "state": "Ubon Ratchathani",
     "victory_points": 2,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 567017
   },
   "(185, 17, 0)": {
@@ -93439,7 +93439,7 @@
     "state": "Maradi",
     "victory_points": 1,
     "building_slots": 4,
-    "population": 595322
+    "population": 695322
   },
   "(188, 17, 0)": {
     "id": 4540,
@@ -94030,7 +94030,7 @@
     "state": "Diffa",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 17897
+    "population": 48885
   },
   "(214, 17, 0)": {
     "id": 4566,
@@ -94509,7 +94509,7 @@
     "state": "Ab\u00e9ch\u00e9",
     "victory_points": 3,
     "building_slots": 2,
-    "population": 435148
+    "population": 448996
   },
   "(240, 17, 0)": {
     "id": 4592,
@@ -94731,7 +94731,7 @@
     "state": "Bilwi",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 87374
+    "population": 145631
   },
   "(246, 17, 0)": {
     "id": 4598,
@@ -94846,7 +94846,7 @@
     "state": "Banjul",
     "victory_points": 4,
     "building_slots": 2,
-    "population": 450079
+    "population": 493173
   },
   "(249, 17, 0)": {
     "id": 4601,
@@ -95790,7 +95790,7 @@
     "cores": ["India"],
     "state": "Bangalore",
     "victory_points": 3,
-    "building_slots": 8,
+    "building_slots": 10,
     "population": 9906536
   },
   "(37, 18, 0)": {
@@ -96040,7 +96040,7 @@
     "state": "Maiduguri",
     "victory_points": 4,
     "building_slots": 5,
-    "population": 2634938
+    "population": 2603950
   },
   "(51, 18, 0)": {
     "id": 4659,
@@ -96165,7 +96165,7 @@
     "state": "Koror",
     "victory_points": 4,
     "building_slots": 1,
-    "population": 122411
+    "population": 124911
   },
   "(55, 18, 0)": {
     "id": 4663,
@@ -96181,7 +96181,7 @@
     "state": "Ziguinchor",
     "victory_points": 2,
     "building_slots": 2,
-    "population": 270852
+    "population": 419474
   },
   "(56, 18, 0)": {
     "id": 4664,
@@ -96434,8 +96434,8 @@
     "cores": ["Saint Vincent and the Grenadines"],
     "state": "Kingstown",
     "victory_points": 1,
-    "building_slots": 1,
-    "population": 49485
+    "building_slots": 2,
+    "population": 240637
   },
   "(67, 18, 0)": {
     "id": 4675,
@@ -97223,8 +97223,8 @@
     "cores": ["Guinea-Bissau"],
     "state": "Bissau",
     "victory_points": 4,
-    "building_slots": 4,
-    "population": 657782
+    "building_slots": 2,
+    "population": 466066
   },
   "(104, 18, 0)": {
     "id": 4712,
@@ -98343,7 +98343,7 @@
     "cores": ["Ethiopia"],
     "state": "Bahir Dar",
     "victory_points": 4,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 557051
   },
   "(152, 18, 0)": {
@@ -99265,7 +99265,7 @@
     "cores": ["Cambodia"],
     "state": "Sihanoukville",
     "victory_points": 2,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 168946
   },
   "(198, 18, 0)": {
@@ -99760,7 +99760,7 @@
     "state": "Valencia (Venezuela)",
     "victory_points": 4,
     "building_slots": 8,
-    "population": 6057970
+    "population": 6204783
   },
   "(220, 18, 0)": {
     "id": 4828,
@@ -100427,7 +100427,7 @@
     "cores": ["Costa Rica"],
     "state": "Puntarenas",
     "victory_points": 1,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 172664
   },
   "(252, 18, 0)": {
@@ -102341,7 +102341,7 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Thailand"],
     "state": "Nakhon Si Thammarat",
     "victory_points": 3,
@@ -102828,7 +102828,7 @@
     "state": "Ciudad Guayana",
     "victory_points": 2,
     "building_slots": 4,
-    "population": 1205560
+    "population": 1449925
   },
   "(108, 19, 0)": {
     "id": 4972,
@@ -103956,7 +103956,7 @@
     "state": "Majuro",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 1000
+    "population": 25400
   },
   "(163, 19, 0)": {
     "id": 5027,
@@ -104430,7 +104430,7 @@
     "state": "Georgetown",
     "victory_points": 2,
     "building_slots": 2,
-    "population": 387813
+    "population": 388165
   },
   "(185, 19, 0)": {
     "id": 5049,
@@ -105352,8 +105352,8 @@
     "cores": ["Central African Republic"],
     "state": "Bangui",
     "victory_points": 2,
-    "building_slots": 2,
-    "population": 338751
+    "building_slots": 4,
+    "population": 1170676
   },
   "(226, 19, 0)": {
     "id": 5090,
@@ -105743,8 +105743,8 @@
     "cores": ["Somalia"],
     "state": "Beledweyne",
     "victory_points": 3,
-    "building_slots": 2,
-    "population": 181751
+    "building_slots": 1,
+    "population": 128866
   },
   "(247, 19, 0)": {
     "id": 5111,
@@ -106318,7 +106318,7 @@
     "state": "Mandera",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 113632
+    "population": 166517
   },
   "(19, 20, 0)": {
     "id": 5139,
@@ -106396,7 +106396,7 @@
     "state": "Vila Velha",
     "victory_points": 2,
     "building_slots": 5,
-    "population": 1934076
+    "population": 2253972
   },
   "(22, 20, 0)": {
     "id": 5142,
@@ -106664,7 +106664,7 @@
     "cores": ["Malaysia"],
     "state": "Kuala Lumpur",
     "victory_points": 5,
-    "building_slots": 6,
+    "building_slots": 8,
     "population": 5097735
   },
   "(38, 20, 0)": {
@@ -107297,8 +107297,8 @@
     "cores": ["Democratic Republic of the Congo"],
     "state": "Lisala",
     "victory_points": 1,
-    "building_slots": 5,
-    "population": 1770215
+    "building_slots": 4,
+    "population": 938290
   },
   "(74, 20, 0)": {
     "id": 5194,
@@ -107643,7 +107643,7 @@
     "cores": ["Equatorial Guinea"],
     "state": "Bata",
     "victory_points": 2,
-    "building_slots": 2,
+    "building_slots": 1,
     "population": 182136
   },
   "(88, 20, 0)": {
@@ -107774,7 +107774,7 @@
     "state": "Singapore",
     "victory_points": 4,
     "building_slots": 8,
-    "population": 6058700
+    "population": 6285366
   },
   "(91, 20, 0)": {
     "id": 5211,
@@ -108086,7 +108086,7 @@
     "state": "S\u00e3o Tom\u00e9",
     "victory_points": 4,
     "building_slots": 1,
-    "population": 1156
+    "population": 89375
   },
   "(108, 20, 0)": {
     "id": 5228,
@@ -109602,8 +109602,8 @@
     "cores": ["Peru"],
     "state": "Iquitos",
     "victory_points": 2,
-    "building_slots": 2,
-    "population": 168548
+    "building_slots": 4,
+    "population": 627287
   },
   "(173, 20, 0)": {
     "id": 5293,
@@ -109942,8 +109942,8 @@
     "cores": ["Brazil"],
     "state": "Bel\u00e9m",
     "victory_points": 2,
-    "building_slots": 5,
-    "population": 2743392
+    "building_slots": 6,
+    "population": 3058587
   },
   "(189, 20, 0)": {
     "id": 5309,
@@ -110688,7 +110688,7 @@
     "state": "Guayaquil",
     "victory_points": 3,
     "building_slots": 6,
-    "population": 3543894
+    "population": 3561186
   },
   "(214, 20, 0)": {
     "id": 5334,
@@ -110945,7 +110945,7 @@
     "cores": ["Tanzania"],
     "state": "Arusha",
     "victory_points": 2,
-    "building_slots": 4,
+    "building_slots": 2,
     "population": 570134
   },
   "(224, 20, 0)": {
@@ -111038,12 +111038,12 @@
     "owner": "Republic of the Congo",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": [],
     "cores": ["Republic of the Congo"],
     "state": "Pointe-Noire",
     "victory_points": 1,
-    "building_slots": 2,
-    "population": 282411
+    "building_slots": 4,
+    "population": 941495
   },
   "(231, 20, 0)": {
     "id": 5351,
@@ -111125,8 +111125,8 @@
     "cores": ["Democratic Republic of the Congo"],
     "state": "Bukavu",
     "victory_points": 2,
-    "building_slots": 1,
-    "population": 102250
+    "building_slots": 2,
+    "population": 539029
   },
   "(237, 20, 0)": {
     "id": 5357,
@@ -111425,7 +111425,7 @@
     "state": "Bujumbura",
     "victory_points": 2,
     "building_slots": 4,
-    "population": 1339490
+    "population": 902711
   },
   "(249, 20, 0)": {
     "id": 5369,
@@ -111547,7 +111547,7 @@
     "state": "Jayapura",
     "victory_points": 1,
     "building_slots": 2,
-    "population": 239260
+    "population": 342870
   },
   "(254, 20, 0)": {
     "id": 5374,
@@ -111605,7 +111605,7 @@
     "state": "S\u00e3o Lu\u00eds",
     "victory_points": 2,
     "building_slots": 5,
-    "population": 1781489
+    "population": 2008345
   },
   "(2, 21, 0)": {
     "id": 5378,
@@ -111890,12 +111890,12 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Republic of the Congo"],
     "state": "Brazzaville",
     "victory_points": 2,
-    "building_slots": 1,
-    "population": 72272
+    "building_slots": 4,
+    "population": 1427272
   },
   "(13, 21, 0)": {
     "id": 5389,
@@ -112596,8 +112596,8 @@
     "cores": ["Democratic Republic of the Congo"],
     "state": "Kinshasa",
     "victory_points": 8,
-    "building_slots": 10,
-    "population": 10869710
+    "building_slots": 8,
+    "population": 8855626
   },
   "(45, 21, 0)": {
     "id": 5421,
@@ -113176,7 +113176,7 @@
     "state": "Teresina",
     "victory_points": 2,
     "building_slots": 4,
-    "population": 1452447
+    "population": 1520503
   },
   "(75, 21, 0)": {
     "id": 5451,
@@ -116120,7 +116120,7 @@
     "state": "Petrolina",
     "victory_points": 1,
     "building_slots": 4,
-    "population": 857128
+    "population": 1101572
   },
   "(209, 21, 0)": {
     "id": 5585,
@@ -118194,12 +118194,12 @@
     "owner": "Comoros",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["Comoros"],
     "state": "Moroni",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 1000
+    "population": 128698
   },
   "(44, 22, 0)": {
     "id": 5676,
@@ -118314,8 +118314,8 @@
     "cores": ["Angola"],
     "state": "Benguela",
     "victory_points": 3,
-    "building_slots": 4,
-    "population": 663938
+    "building_slots": 2,
+    "population": 538306
   },
   "(50, 22, 0)": {
     "id": 5682,
@@ -118439,8 +118439,8 @@
     "cores": ["Peru"],
     "state": "Cusco",
     "victory_points": 2,
-    "building_slots": 2,
-    "population": 528707
+    "building_slots": 4,
+    "population": 599336
   },
   "(58, 22, 0)": {
     "id": 5690,
@@ -118456,7 +118456,7 @@
     "state": "Bras\u00edlia",
     "victory_points": 2,
     "building_slots": 8,
-    "population": 6880796
+    "population": 6891028
   },
   "(59, 22, 0)": {
     "id": 5691,
@@ -118493,12 +118493,12 @@
     "owner": "Comoros",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": [],
     "cores": ["Comoros"],
     "state": "Dzaoudzi",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 1000
+    "population": 32057
   },
   "(62, 22, 0)": {
     "id": 5694,
@@ -118974,7 +118974,7 @@
     "state": "Cuiab\u00e1",
     "victory_points": 1,
     "building_slots": 4,
-    "population": 1450876
+    "population": 1460817
   },
   "(83, 22, 0)": {
     "id": 5715,
@@ -119123,7 +119123,7 @@
     "state": "Apia",
     "victory_points": 2,
     "building_slots": 1,
-    "population": 61916
+    "population": 74492
   },
   "(91, 22, 0)": {
     "id": 5723,
@@ -119402,7 +119402,7 @@
     "state": "Lubango",
     "victory_points": 3,
     "building_slots": 1,
-    "population": 104236
+    "population": 171696
   },
   "(108, 22, 0)": {
     "id": 5740,
@@ -120268,7 +120268,7 @@
     "state": "Cairns",
     "victory_points": 6,
     "building_slots": 2,
-    "population": 455604
+    "population": 490193
   },
   "(153, 22, 0)": {
     "id": 5785,
@@ -120301,8 +120301,8 @@
     "cores": ["Bolivia"],
     "state": "La Paz",
     "victory_points": 2,
-    "building_slots": 4,
-    "population": 1670085
+    "building_slots": 5,
+    "population": 1927727
   },
   "(154, 22, 0)": {
     "id": 5786,
@@ -120418,8 +120418,8 @@
     "cores": ["Bolivia"],
     "state": "Cochabamba",
     "victory_points": 1,
-    "building_slots": 4,
-    "population": 1651804
+    "building_slots": 5,
+    "population": 1947662
   },
   "(160, 22, 0)": {
     "id": 5792,
@@ -121282,8 +121282,8 @@
     "cores": ["Namibia"],
     "state": "Rundu",
     "victory_points": 1,
-    "building_slots": 1,
-    "population": 137438
+    "building_slots": 2,
+    "population": 195610
   },
   "(202, 22, 0)": {
     "id": 5834,
@@ -124180,7 +124180,7 @@
     "state": "Gaborone",
     "victory_points": 6,
     "building_slots": 2,
-    "population": 169179
+    "population": 377590
   },
   "(91, 23, 0)": {
     "id": 5979,
@@ -125052,8 +125052,8 @@
     "cores": ["Argentina"],
     "state": "Resistencia",
     "victory_points": 2,
-    "building_slots": 1,
-    "population": 160982
+    "building_slots": 2,
+    "population": 548140
   },
   "(141, 23, 0)": {
     "id": 6029,
@@ -125152,7 +125152,7 @@
     "state": "Pretoria",
     "victory_points": 9,
     "building_slots": 10,
-    "population": 11489124
+    "population": 11280713
   },
   "(147, 23, 0)": {
     "id": 6035,
@@ -125845,7 +125845,7 @@
     "state": "Brisbane",
     "victory_points": 8,
     "building_slots": 6,
-    "population": 2990675
+    "population": 2990833
   },
   "(186, 23, 0)": {
     "id": 6074,
@@ -125951,8 +125951,8 @@
     "cores": ["Argentina"],
     "state": "Corrientes",
     "victory_points": 1,
-    "building_slots": 4,
-    "population": 852585
+    "building_slots": 2,
+    "population": 465427
   },
   "(194, 23, 0)": {
     "id": 6082,
@@ -128134,7 +128134,7 @@
     "state": "Perth",
     "victory_points": 9,
     "building_slots": 5,
-    "population": 1875748
+    "population": 1880877
   },
   "(45, 24, 0)": {
     "id": 6189,
