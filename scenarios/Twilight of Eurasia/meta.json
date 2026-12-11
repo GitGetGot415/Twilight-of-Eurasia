@@ -4200,7 +4200,7 @@
         "uk_industrial_contracts": {
           "name": "Industrial Contracts",
           "days": 30,
-          "position": [3, 1],
+          "position": [2, 1],
           "conditions": [
             {
               "kind": "owns_state",
@@ -4220,7 +4220,7 @@
         "uk_expand_arms_production": {
           "name": "Expand Arms Production",
           "days": 30,
-          "position": [3, 2],
+          "position": [2, 2],
           "prerequisites": ["uk_industrial_contracts"],
           "conditions": [
             {
@@ -4240,7 +4240,7 @@
         "uk_expeditionary_reserve": {
           "name": "Expeditionary Reserve",
           "days": 30,
-          "position": [4, 2],
+          "position": [3, 2],
           "prerequisites": ["uk_industrial_contracts"],
           "effects": [
             {
@@ -5396,7 +5396,7 @@
           "name": "Prepare for the Soviet Collapse",
           "description": "While on paper the Soviet Union is the strongest country, in reality they're nothing more than a rotting bloated corpse of an empire. It's painfully obvious to everyone else that their collapse is imminent. We should prepare ourselves for this inevitability.",
           "days": 30,
-          "position": [2, 0],
+          "position": [1, 0],
           "priority": 100,
           "conditions": [],
           "effects": [
@@ -5410,7 +5410,7 @@
           "name": "Continental Expeditionary Army",
           "description": "Of course, we can't take advantage of an imminent collapse without an army to enforce our will.",
           "days": 30,
-          "position": [2, 1],
+          "position": [1, 1],
           "priority": 50,
           "prerequisites": ["jp_lessons"],
           "conditions": [],
@@ -5428,7 +5428,7 @@
           "name": "Prepare the Army",
           "description": "An army is nice and all, but if it doesn't fight effectively, then it's nothing more than a waste of resources.",
           "days": 30,
-          "position": [2, 2],
+          "position": [1, 2],
           "priority": 50,
           "prerequisites": ["jp_expeditionary_army"],
           "conditions": [],
@@ -5447,7 +5447,7 @@
           "name": "Fleet Preparations",
           "description": "Of course, in order to get to Korea, we need to control the seas between us and them so as to stage a landing...",
           "days": 30,
-          "position": [4, 2],
+          "position": [3, 2],
           "priority": 60,
           "prerequisites": ["jp_return_to_korea"],
           "conditions": [],
@@ -5464,7 +5464,7 @@
           "name": "Finalize Korean and Manchurian Plan",
           "description": "This will take a while, but when it's complete it will make us more prepared for what's to come.",
           "days": 60,
-          "position": [3, 3],
+          "position": [2, 3],
           "priority": 60,
           "prerequisites": ["jp_strait_supremacy", "jp_manchurian_ambitions"],
           "conditions": [],
@@ -5487,7 +5487,7 @@
           "name": "Return to Korea",
           "description": "Ah, Korea! Our first conquest, and the first territory we should focus on reclaiming. Not only does it have valuable resources, but it serves as a nice staging ground into China.",
           "days": 30,
-          "position": [3, 1],
+          "position": [2, 1],
           "priority": 70,
           "prerequisites": ["jp_lessons"],
           "conditions": [],
@@ -5504,7 +5504,7 @@
           "name": "Manchurian Ambitions",
           "description": "After Korea, Manchuria is an obvious next step.",
           "days": 30,
-          "position": [3, 2],
+          "position": [2, 2],
           "priority": 70,
           "prerequisites": ["jp_expeditionary_army", "jp_return_to_korea"],
           "conditions": [],
