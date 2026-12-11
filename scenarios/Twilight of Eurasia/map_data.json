@@ -88071,25 +88071,7 @@
     "center": [2806, 968],
     "neighbors": [4376, 4089, 4393, 7105, 7116],
     "owner": "Mali",
-    "units": [
-      {
-        "unit_id": "660bca0c51f34d6fb1743ff79bb43740",
-        "type": "Infantry Type 1990",
-        "owner": "Mauritania",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Mauritania", "Mali"],
@@ -91619,25 +91601,7 @@
     "center": [2901, 1032],
     "neighbors": [4464, 4569, 4571, 4396],
     "owner": "Mali",
-    "units": [
-      {
-        "unit_id": "834c96251cff44ada2d9eebdd1c32e61",
-        "type": "Infantry Type 1990",
-        "owner": "Mauritania",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Mauritania", "Mali"],

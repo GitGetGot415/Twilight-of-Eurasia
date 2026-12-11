@@ -2749,15 +2749,12 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "Moroccan",
-      "at_war_with": ["Western Sahara"],
+      "at_war_with": [],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [128, 64, 64],
-      "military_attaches": [],
-      "war_durations": {
-        "Western Sahara": 0
-      }
+      "military_attaches": []
     },
     "Mozambique": {
       "name": "Mozambique",
@@ -3644,15 +3641,12 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "Sudanese",
-      "at_war_with": ["Sudan People's Liberation Movement"],
+      "at_war_with": [],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [247, 199, 9],
-      "military_attaches": [],
-      "war_durations": {
-        "Sudan People's Liberation Movement": 0
-      }
+      "military_attaches": []
     },
     "Sudan People's Liberation Movement": {
       "name": "Sudan People's Liberation Movement",
@@ -3671,15 +3665,12 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "South Sudanese",
-      "at_war_with": ["Sudan"],
+      "at_war_with": [],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [67, 173, 190],
-      "military_attaches": [],
-      "war_durations": {
-        "Sudan": 0
-      }
+      "military_attaches": []
     },
     "Suriname": {
       "name": "Suriname",
@@ -4395,15 +4386,12 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "adjective": "Western Saharan",
-      "at_war_with": ["Morocco"],
+      "at_war_with": [],
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
       "color": [200, 255, 0],
-      "military_attaches": [],
-      "war_durations": {
-        "Morocco": 0
-      }
+      "military_attaches": []
     },
     "Yemen": {
       "name": "Yemen",
