@@ -63,7 +63,7 @@ def _construct(context, country_id, country, industry):
         return
     queue[:] = [project for project in queue
                 if world.id_to_province.get(project["province"], {}).get("owner") == country_id]
-    for project, points in zip(list(queue), queries.construction_shares(industry["available_civilian"], queue, country=country)):
+    for project, points in zip(list(queue), queries.construction_shares(industry["civilian"], queue, country=country)):
         project["progress"] += points
         if project["progress"] < queries.get_building_cost(project["building"], context):
             continue

@@ -38,7 +38,7 @@
         "industrial_expansion": {
             "name": "Industrial Expansion",
             "category": "economic_policy",
-            "description": "Temporarily shift consumer output toward state construction.",
+            "description": "Temporarily expand state construction capacity.",
             "cost": 75,
             "days": 90,
             "cooldown_days": 180,
@@ -47,8 +47,7 @@
             "visible_conditions": [],
             "conditions": [],
             "modifier": {
-                "construction_speed": 0.15,
-                "consumer_goods": -0.05
+                "construction_speed": 0.15
             },
             "start_effects": [],
             "effects": []

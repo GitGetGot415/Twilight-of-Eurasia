@@ -550,7 +550,7 @@ def _update_menu_row(map_screen):
     map_screen.btn_focus_alert.visible = alerts["focus"]
     map_screen.btn_research_alert.visible = alerts["research"]
     map_screen.btn_civilian_alert.visible = bool(
-        industry and industry["available_civilian"] > c.MAX_FACTORIES_PER_PROJECT * len(construction))
+        industry and industry["civilian"] > c.MAX_FACTORIES_PER_PROJECT * len(construction))
     map_screen.btn_military_alert.visible = bool(industry and industry["military"] > industry["assigned_military"])
     map_screen.btn_army_alert.visible = alerts["army"] is not None
     x = map_screen.menu_row_rect.right + MENU_BUTTON_GAP

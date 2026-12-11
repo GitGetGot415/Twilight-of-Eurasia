@@ -59,7 +59,7 @@ class CountrySummary:
             height += ECONOMY_ROW_HEIGHT * (len(economy_data["resources"]) + 1)
             details_y = height + CARD_PADDING
             industry = economy_data["industry"]
-            details = [f"Civilian factories: {industry['civilian']} ({industry['consumer_goods']} on consumer goods)",
+            details = [f"Civilian factories: {industry['civilian']}",
                        f"Military factories: {industry['military']} ({industry['assigned_military']} on production lines)"]
             economy_details = [font.render(line, True, c.UI_TEXT_BRIGHT) for text in details for line in wrap_text(text, font, width)]
             height = details_y + sum(line.get_height() + LINE_GAP for line in economy_details) + CARD_PADDING

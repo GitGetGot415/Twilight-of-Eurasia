@@ -149,7 +149,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
             return
         manpower = self.econ_cache["manpower"]
         industry = self.econ_cache["industry"]
-        construction = industry["available_civilian"] * c.CONSTRUCTION_PER_FACTORY
+        construction = industry["civilian"] * c.CONSTRUCTION_PER_FACTORY
         y = ROW_START_Y
         for block in ((f"Manpower: {format_amount(self.map_screen.player_manpower)}", c.COLOR_RESOURCE_MANPOWER,
                        f"{format_amount(manpower['total'], signed=True)}/day",
@@ -157,8 +157,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
                        income_detail_text(manpower)),
                       (f"Factories: {industry['civilian']} civilian, {industry['military']} military",
                        c.COLOR_RESOURCE_CIVILIAN, "",
-                       f"Civilian: {industry['available_civilian']} available, {industry['consumer_goods']} consumer goods"
-                       f"   |   Build points: {construction}/day",
+                       f"Civilian: {industry['civilian']}   |   Build points: {construction}/day",
                        f"Military on production lines: {industry['assigned_military']}"
                        f"   |   Idle: {industry['military'] - industry['assigned_military']}")):
             rect, parts = self._block(y, *block)
@@ -174,7 +173,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
         self.scroll.limit = min(0, queue_rect.height - len(queue) * self.queue_row_height)
         self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
         country = self.map_screen.world.nation_data.get(self.country_id)
-        points = queries.construction_shares(self.econ_cache["industry"]["available_civilian"], queue, country=country)
+        points = queries.construction_shares(self.econ_cache["industry"]["civilian"], queue, country=country)
         rows = self.layout_list_rows(len(queue), self.queue_row_height, queue_rect.top,
                                     cull_top=queue_rect.top, cull_bottom=queue_rect.bottom)
         for index, y in rows:

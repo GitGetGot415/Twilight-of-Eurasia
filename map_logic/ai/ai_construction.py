@@ -70,10 +70,10 @@ def _is_frontline(context, ai_name, prov):
 # --- Construction ---
 
 def _construct(context, ai_name, data, my_provs, industry, at_war):
-    """Keeps one project for every MAX_FACTORIES_PER_PROJECT available civilian
+    """Keeps one project for every MAX_FACTORIES_PER_PROJECT civilian
     factories, plus one, in the states with the most free factory slots."""
     queue = data.setdefault("construction", [])
-    wanted = industry["available_civilian"] // c.MAX_FACTORIES_PER_PROJECT + 1
+    wanted = industry["civilian"] // c.MAX_FACTORIES_PER_PROJECT + 1
     if len(queue) >= wanted:
         return
     counts = {c.CIVILIAN_FACTORY: industry["civilian"], c.MILITARY_FACTORY: industry["military"]}

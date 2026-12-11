@@ -30,7 +30,6 @@ from ui.widgets.ui_elements import Button, HudButton, draw_hud_button, draw_pixe
 # A national spirit's icon comes from its first stat.
 SPIRIT_ICONS = {
     "pp_gain": "Political Power",
-    "consumer_goods": "Civillian Factory",
     "construction_speed": "Civillian Factory",
     "factory_output": "Military Factory",
     "research_speed": "Research",
@@ -434,8 +433,7 @@ class PoliticsScreen(DockedPanelScreen):
             name = catalog["decisions"].get(decision_id, {}).get("name", modifier_id)
         lines = [((name, c.UI_TEXT_BRIGHT),)]
         for stat, value in entry.get("stats", {}).items():
-            # More consumer goods leaves fewer factories, so it shows as a cost.
-            color = resource_hud.pp_gain_color(-value if stat == "consumer_goods" else value)
+            color = resource_hud.pp_gain_color(value)
             lines.append(((modifiers.format_stat_change(stat, value), color),))
         days = entry.get("days_remaining")
         if days is not None:

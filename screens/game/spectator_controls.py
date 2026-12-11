@@ -48,7 +48,6 @@ def open_global_economy(map_screen):
             "p_cur": int(world.nation_data.get(cid, {}).get("manpower", 0)),
             "p_inc": int(manpower[cid]["total"]),
             "civ": industry["civilian"],
-            "civ_free": industry["available_civilian"],
             "mil": industry["military"],
             "mil_used": industry["assigned_military"],
         })
@@ -57,7 +56,6 @@ def open_global_economy(map_screen):
                TableColumn("p_cur", "Cur", 80, group="Manpower"),
                TableColumn("p_inc", "Day", 80, group="Manpower"),
                TableColumn("civ", "Civ", 60, group="Factories"),
-               TableColumn("civ_free", "Free", 60, group="Factories"),
                TableColumn("mil", "Mil", 60, group="Factories"),
                TableColumn("mil_used", "Used", 60, group="Factories")]
 

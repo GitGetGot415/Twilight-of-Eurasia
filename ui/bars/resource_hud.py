@@ -45,7 +45,7 @@ def political_power_tooltip_lines(map_screen, font):
 def _tiles(map_screen, font):
     pp, _pp_income = queries.get_political_power_hud_values(map_screen)
     manpower, income, industry = queries.get_resource_hud_values(map_screen)
-    available, civilian = industry["available_civilian"], industry["civilian"]
+    civilian = industry["civilian"]
     assigned, military = industry["assigned_military"], industry["military"]
     pp_value = queries.format_number(pp)
 
@@ -57,8 +57,8 @@ def _tiles(map_screen, font):
     entries = (
         ("Political Power", pp_value, c.COLOR_RESOURCE_POLITICAL_POWER, None),
         ("General Recruitment", manpower_value, c.COLOR_RESOURCE_MANPOWER, manpower_details),
-        ("Civillian Factory", f"{available} / {civilian}", c.COLOR_RESOURCE_CIVILIAN,
-         ("Civilian factories", f"{available} available / {civilian} total")),
+        ("Civillian Factory", f"{civilian}", c.COLOR_RESOURCE_CIVILIAN,
+         ("Civilian factories", f"{civilian} total")),
         ("Military Factory", f"{assigned} / {military}", c.COLOR_RESOURCE_MILITARY,
          ("Military factories", f"{assigned} assigned / {military} total")),
     )

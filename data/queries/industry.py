@@ -41,13 +41,9 @@ def get_industry(country_id, nation_data, factories):
     civilian = factories.get(c.CIVILIAN_FACTORY, 0)
     military = factories.get(c.MILITARY_FACTORY, 0)
     country = nation_data.get(country_id, {})
-    share = max(0.0, min(1.0, c.CONSUMER_GOODS_SHARE + queries.get_national_modifier(country, "consumer_goods")))
-    consumer = min(civilian, round((civilian + military) * share))
     return {
         "civilian": civilian,
         "military": military,
-        "consumer_goods": consumer,
-        "available_civilian": civilian - consumer,
         "assigned_military": sum(line["factories"] for line in country.get("production", [])),
     }
 
@@ -60,14 +56,14 @@ def get_country_industry(context, country_id):
     return get_industry(country_id, world.nation_data, factories.get(country_id))
 
 
-def construction_shares(available_civilian, projects, *, country=None):
+def construction_shares(civilian, projects, *, country=None):
     """Construction points each project gets today, in queue order.
 
     Each project takes up to MAX_FACTORIES_PER_PROJECT civilian factories until
     none are left.
     """
     factor = max(0.0, 1.0 + (queries.get_national_modifier(country, "construction_speed") if country else 0.0))
-    remaining = max(0, available_civilian)
+    remaining = max(0, civilian)
     shares = []
     for _project in projects:
         used = min(remaining, c.MAX_FACTORIES_PER_PROJECT)

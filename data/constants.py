@@ -48,7 +48,6 @@ BASE_POLITICAL_POWER_PER_DAY = 2.0
 FOCUS_POLITICAL_POWER_COST_PER_DAY = 1.0
 NATIONAL_MODIFIER_STATS = {
     "pp_gain": "Daily Political Power",
-    "consumer_goods": "Consumer Goods",
     "construction_speed": "Construction Speed",
     "factory_output": "Factory Output",
     "research_speed": "Research Speed",
@@ -68,9 +67,6 @@ MILITARY_FACTORY = "Military Factory"
 FACTORY_BUILDINGS = (CIVILIAN_FACTORY, MILITARY_FACTORY)
 # How many factories a state can hold, per province of the state its owner holds.
 FACTORY_SLOTS_PER_PROVINCE = 2
-# Share of all factories that make consumer goods: that many civilian
-# factories do no construction.
-CONSUMER_GOODS_SHARE = 0.3
 # Construction points one civilian factory adds per day, and how many
 # civilian factories can work on one project.
 CONSTRUCTION_PER_FACTORY = 5
