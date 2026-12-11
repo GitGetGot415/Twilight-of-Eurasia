@@ -190,14 +190,14 @@ def damage_after_defense(unit, attack_per_target, nation_data=None):
     return max(0, attack_per_target - defense)
 
 
-def effective_damage_multiplier(unit, nation_data=None, *, province=None):
+def effective_damage_multiplier(unit, nation_data=None, *, province=None, assault=False, day_offset=0):
     """Scale damage by personnel, equipment, core territory, and the army's general.
 
     Combat resolution and unit panels must use the same product.
     Pass `nation_data` for scenario rules and equipment readiness.
     Omit it when comparing raw unit types for production or research.
     Pass `province`, the province fought over, to add the core territory
-    damage modifier.
+    damage modifier. An assault also gets any active operation for that state.
     Personnel and equipment still apply without country data.
     """
 
@@ -208,6 +208,11 @@ def effective_damage_multiplier(unit, nation_data=None, *, province=None):
                        + queries.unit_general_bonus(unit, nation_data, "attack"))
         if province is not None:
             national *= c.CORE_TERRITORY_DAMAGE if queries.has_core(owner, province) else c.NON_CORE_TERRITORY_DAMAGE
+            if assault and (world := getattr(nation_data, "world", None)) is not None:
+                from map_logic import decisions
+
+                day = world.time_manager.day_number() + day_offset
+                national *= 1 + decisions.operation_attack_bonus(nation_data.get(owner, {}), province.get("state"), day)
     personnel = health_multiplier(unit, nation_data, "damage_at_zero_health")
     return combat_readiness(unit, personnel, nation_data) * national
 
@@ -223,7 +228,7 @@ def volley(units, nation_data=None, *, province=None):
                for u in units)
 
 
-def exchange(battle, nation_data=None):
+def exchange(battle, nation_data=None, *, day_offset=0):
     """[(targets, total_attack)]: one volley for every nation in either front line.
 
     Each nation fires its front units' attack at the enemy front units it is at
@@ -232,7 +237,8 @@ def exchange(battle, nation_data=None):
     fires this hour, and nobody's share depends on who happened to resolve first.
     """
     shots = []
-    for side in battle.sides:
+    for index, side in enumerate(battle.sides):
+        assault = battle.width is not None and index == 0
         enemies = [unit for other in battle.sides if other is not side for unit in other.front]
         by_nation = {}
         for unit in side.front:
@@ -240,15 +246,16 @@ def exchange(battle, nation_data=None):
         for nation, units in by_nation.items():
             targets = [unit for unit in enemies
                        if queries.are_at_war(nation, queries.get_unit_combat_owner(unit), nation_data)]
-            shots.extend(damage_shots(units, targets, nation_data, province=battle.province))
+            shots.extend(damage_shots(units, targets, nation_data, province=battle.province,
+                                      assault=assault, day_offset=day_offset))
     return shots
 
 
-def damage_shots(units, targets, nation_data=None, attack_field="attack", *, province=None):
+def damage_shots(units, targets, nation_data=None, attack_field="attack", *, province=None, assault=False, day_offset=0):
     """[(targets, attack)]: the whole volley of units, spread over targets."""
     if not targets:
         return []
     attack = sum(unit.get(attack_field, unit.get("attack", c.DEFAULT_UNIT_ATK))
-                 * effective_damage_multiplier(unit, nation_data, province=province)
+                 * effective_damage_multiplier(unit, nation_data, province=province, assault=assault, day_offset=day_offset)
                  for unit in units)
     return [(targets, attack)]

@@ -16,6 +16,7 @@ from map_logic.scenario_options import (
 
 
 METER_HISTORY_DAYS = DAYS_PER_MONTH  # The days of a meter's history kept, and shown in its graph.
+OPERATION_MODES = {"timed": "Timed", "linear": "Linear decay", "permanent": "Permanent"}
 
 
 def default_catalog(world):
@@ -67,6 +68,58 @@ def meter_reading(world, meter):
     value = max(0.0, min(maximum, _variable_number(world, meter["variable"])))
     daily = _variable_number(world, meter["daily"]) if meter.get("daily") else None
     return value, maximum, daily
+
+
+def _operation_start_bonus(world, meter):
+    value, maximum, _daily = meter_reading(world, meter)
+    return meter["operation"]["max_attack_percent"] / 100 * value / maximum
+
+
+def _operation_remaining(operation, day):
+    if operation["mode"] == "permanent":
+        return None
+    return max(0, operation["duration"] - max(0, day - operation["started"]))
+
+
+def _operation_bonus(operation, day):
+    remaining = _operation_remaining(operation, day)
+    if remaining == 0:
+        return 0.0
+    if operation["mode"] == "linear":
+        return operation["bonus"] * remaining / operation["duration"]
+    return operation["bonus"]
+
+
+def operation_attack_bonus(country, state, day):
+    """The strongest active operation covering the province's state."""
+    operations = country.get("decision_progress", {}).get("operations", {})
+    return max((_operation_bonus(operation, day) for operation in operations.values()
+                if state in operation["states"]), default=0.0)
+
+
+def _operation_status(world, country_id, decision_id, decision, category, progress):
+    day = world.time_manager.day_number()
+    operation = progress.get("operations", {}).get(decision["category"])
+    if operation and (bonus := _operation_bonus(operation, day)) > 0:
+        remaining = _operation_remaining(operation, day)
+        duration = "Permanent" if remaining is None else f"{remaining}d"
+        return "active", f"+{bonus:.2%} · {duration}"
+
+    if decision.get("fire_once") and decision_id in progress.get("completed", ()):
+        return "completed", "Already completed."
+    unmet = first_unmet(world, country_id, category.get("conditions", ()))
+    if unmet:
+        return "locked", unmet
+    meter = category.get("meter") or {}
+    settings = meter.get("operation")
+    if not settings or not settings["states"]:
+        return "locked", "Set operation target states."
+    bonus = _operation_start_bonus(world, meter)
+    if bonus <= 0:
+        return "locked", "Requires planning progress."
+    mode = settings["mode"]
+    duration = OPERATION_MODES[mode] if mode == "permanent" else f"{settings['duration']}d · {OPERATION_MODES[mode]}"
+    return "available", f"+{bonus:.2%} attack · {duration}"
 
 
 def meter_projection(world, meter):
@@ -193,6 +246,12 @@ def decision_status(world, country_id, decision_id, *, catalog=None):
         return "hidden", unmet_visible
 
     progress = progress_for(world, country_id)
+    operation_info = ""
+    if decision.get("execute_operation"):
+        category = catalog["categories"].get(decision["category"], {})
+        status, operation_info = _operation_status(world, country_id, decision_id, decision, category, progress)
+        if status != "available":
+            return status, operation_info
     completed = set(progress.get("completed", ()))
     if decision_id in completed and decision.get("fire_once", False):
         return "completed", "Already completed."
@@ -210,7 +269,7 @@ def decision_status(world, country_id, decision_id, *, catalog=None):
     pp = world.nation_data.get(country_id, {}).get("political_power", 0.0)
     if pp < cost:
         return "locked", f"Requires {cost} Political Power."
-    return "available", ""
+    return "available", operation_info
 
 
 def visible_sections(world, country_id):
@@ -270,6 +329,17 @@ def take_decision(context, country_id, decision_id):
     country["political_power"] = country.get("political_power", 0.0) - cost
 
     progress = country.setdefault("decision_progress", {})
+    if decision.get("execute_operation"):
+        category_id = decision["category"]
+        meter = catalog["categories"][category_id]["meter"]
+        settings = meter["operation"]
+        progress.setdefault("operations", {})[category_id] = {
+            "started": world.time_manager.day_number(),
+            "bonus": _operation_start_bonus(world, meter),
+            "states": list(settings["states"]),
+            "mode": settings["mode"],
+            "duration": settings.get("duration", 0),
+        }
     _run_effects(context, country_id, decision, decision.get("start_effects", ()))
 
     days = decision.get("days", 0)
@@ -300,7 +370,7 @@ def _finish_decision(context, country_id, decision_id, decision, progress):
 
 
 def _prune_progress(country, progress):
-    for key in ("completed", "active", "cooldowns"):
+    for key in ("completed", "active", "cooldowns", "operations"):
         if key in progress and not progress[key]:
             progress.pop(key)
     if not progress:
@@ -319,6 +389,12 @@ def tick(context):
         progress = country.get("decision_progress")
         if not isinstance(progress, dict):
             continue
+
+        operations = progress.get("operations", {})
+        day = world.time_manager.day_number()
+        for category_id in list(operations):
+            if _operation_remaining(operations[category_id], day) == 0:
+                operations.pop(category_id)
 
         cooldowns = progress.get("cooldowns", {})
         for dec_id in list(cooldowns):
@@ -358,12 +434,14 @@ def validate_catalog(data, default_categories=()):
             raise ValueError(f"Invalid decision category: {cat_id}.")
         meter = cat.get("meter")
         if meter is not None and (
-                not isinstance(meter, dict) or not set(meter) <= {"variable", "max", "daily", "variation"}
+                not isinstance(meter, dict) or not set(meter) <= {"variable", "max", "daily", "variation", "operation"}
                 or not isinstance(meter.get("variable"), str) or not meter["variable"].strip()
                 or type(meter.get("max")) is not int or meter["max"] < 1
                 or not isinstance(meter.get("daily", ""), str)
                 or type(meter.get("variation", 0)) not in (int, float) or meter.get("variation", 0) < 0):
             raise ValueError(f"{cat['name']}: Invalid meter.")
+        if meter and "operation" in meter and not _valid_operation(meter["operation"], "max_attack_percent", 100):
+            raise ValueError(f"{cat['name']}: Invalid operation settings.")
         _validate_rules(cat.get("conditions", []), CONDITIONS, cat["name"])
 
     for dec_id, dec in decisions.items():
@@ -376,6 +454,8 @@ def validate_catalog(data, default_categories=()):
                 or type(dec.get("days", 0)) is not int or dec.get("days", 0) < 0
                 or type(dec.get("cooldown_days", 0)) is not int or dec.get("cooldown_days", 0) < 0
                 or type(dec.get("fire_once", False)) is not bool
+                or type(dec.get("execute_operation", False)) is not bool
+                or (dec.get("execute_operation") and dec.get("days", 0) != 0)
                 or type(dec.get("priority", 0)) is not int):
             raise ValueError(f"Invalid decision definition: {dec_id}.")
         mod = dec.get("modifier", {})
@@ -388,6 +468,19 @@ def validate_catalog(data, default_categories=()):
         _validate_rules(dec.get("conditions", []), CONDITIONS, dec["name"])
         _validate_rules(dec.get("start_effects", []), REWARDS, dec["name"])
         _validate_rules(dec.get("effects", []), REWARDS, dec["name"])
+
+
+def _valid_operation(operation, bonus_field, maximum):
+    if not isinstance(operation, dict):
+        return False
+    mode = operation.get("mode")
+    bonus = operation.get(bonus_field)
+    duration = operation.get("duration", 0)
+    states = operation.get("states")
+    return (isinstance(mode, str) and mode in OPERATION_MODES
+            and type(bonus) in (int, float) and 0 < bonus <= maximum
+            and type(duration) is int and (duration == 0 if mode == "permanent" else duration > 0)
+            and isinstance(states, list) and all(isinstance(state, str) and state.strip() for state in states))
 
 
 def _validate_rules(entries, rules, owner_name):
@@ -421,10 +514,15 @@ def restore_decisions(world, save_meta):
             raise ValueError(f"{country_id}: Invalid decision progress.")
         completed = progress.get("completed", [])
         timers = [progress.get(key, {}) for key in ("active", "cooldowns")]
+        operations = progress.get("operations", {})
         if (not isinstance(completed, list) or any(not isinstance(item, str) for item in completed)
                 or any(not isinstance(timer, dict)
                        or any(not isinstance(k, str) or type(v) is not int or v < 1 for k, v in timer.items())
-                       for timer in timers)):
+                       for timer in timers)
+                or not isinstance(operations, dict)
+                or any(not isinstance(k, str) or not _valid_operation(v, "bonus", 1.0)
+                       or not v["states"] or type(v.get("started")) is not int or v["started"] < 0
+                       for k, v in operations.items())):
             raise ValueError(f"{country_id}: Invalid decision progress.")
     world.default_decisions = deepcopy(default)
     modifiers.validate_country_state(world)

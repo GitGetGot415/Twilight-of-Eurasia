@@ -5148,7 +5148,13 @@
             ],
             "meter": {
               "variable": "Korea Plan",
-              "max": 100
+              "max": 100,
+              "operation": {
+                "mode": "linear",
+                "max_attack_percent": 50.0,
+                "states": ["Busan", "Chongjin", "Chuncheon", "Daejeon", "Hamhung", "Jeju City", "Pyongyang", "Seoul", "Wonsan", "Kanggye", "Daegu"],
+                "duration": 60
+              }
             }
           },
           "op_manchuria": {
@@ -5162,11 +5168,41 @@
             ],
             "meter": {
               "variable": "Manchuria Plan",
-              "max": 100
+              "max": 100,
+              "operation": {
+                "mode": "linear",
+                "max_attack_percent": 50.0,
+                "states": ["Chifeng", "Dalian", "Shenyang", "Changchun", "Harbin", "Jiamusi", "Hulunbuir", "Ulanhot", "Xilinhot"],
+                "duration": 60
+              }
             }
           }
         },
         "decisions": {
+          "jp_execute_korea": {
+            "name": "Execute Operation Korea",
+            "category": "op_korea",
+            "description": "Commit the current plan to boost land attacks in Korea.",
+            "cost": 0,
+            "fire_once": true,
+            "priority": 50,
+            "execute_operation": true,
+            "days": 0,
+            "cooldown_days": 0,
+            "visible_conditions": [],
+            "conditions": [],
+            "start_effects": [],
+            "effects": []
+          },
+          "jp_execute_manchuria": {
+            "name": "Execute Operation Manchuria",
+            "category": "op_manchuria",
+            "description": "Commit the current plan to boost land attacks in Manchuria.",
+            "cost": 0,
+            "fire_once": true,
+            "priority": 50,
+            "execute_operation": true
+          },
           "jp_survey_korean_coast": {
             "name": "Survey the Korean Coast",
             "category": "op_korea",

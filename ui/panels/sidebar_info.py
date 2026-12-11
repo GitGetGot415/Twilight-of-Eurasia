@@ -75,9 +75,10 @@ class _StatePanel:
     footers: dict = field(default_factory=dict)
 
 
-def unit_roster_row(profile, province, nation_data, is_combat):
+def unit_roster_row(profile, province, nation_data, is_combat, *, assault=False):
     """Presentation numbers derived from the shared damage/defense rules."""
-    damage = combat_rules.effective_damage_multiplier(profile, nation_data, province=province if is_combat else None)
+    damage = combat_rules.effective_damage_multiplier(profile, nation_data, province=province if is_combat else None,
+                                                      assault=assault)
     defense = combat_rules.defense_multiplier(profile, nation_data)
     return {
         "profile": profile,

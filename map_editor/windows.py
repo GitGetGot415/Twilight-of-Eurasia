@@ -302,9 +302,9 @@ class StateList(ttk.Frame):
                   foreground="#666").pack(side="left", padx=(6, 0))
         row.pack(anchor="w", pady=(2, 0))
         self.bind("<Destroy>", lambda e: e.widget is self and self._stop_picking())
-        self._show(states)
+        self.load(states)
 
-    def _show(self, states):
+    def load(self, states):
         self.states = list(states)
         widgets.fill(self.box, self.states)
 
@@ -323,12 +323,12 @@ class StateList(ttk.Frame):
             self.app.state_picker = None
 
     def _pick(self, state):
-        self._show([name for name in self.states if name != state] if state in self.states else [*self.states, state])
+        self.load([name for name in self.states if name != state] if state in self.states else [*self.states, state])
 
     def _remove(self):
         index = widgets.selected(self.box)
         if index is not None:
-            self._show(self.states[:index] + self.states[index + 1:])
+            self.load(self.states[:index] + self.states[index + 1:])
 
 
 class RuleDialog(Dialog):
@@ -929,6 +929,21 @@ class DecisionsWindow(Window):
             ttk.Label(form, text=label).grid(row=row, column=0, sticky="nw", pady=2)
             widget.grid(row=row, column=1, sticky="w" if isinstance(widget, ttk.Spinbox) else "ew", pady=2)
         self.cat_conditions = RuleList(form, app, 7, "Visible when", scenario_options.CONDITIONS)
+        row = form.grid_size()[1]
+        self.operation_mode = ttk.Combobox(form, state="readonly", values=("Disabled", *decisions.OPERATION_MODES.values()))
+        self.operation_attack = ttk.Spinbox(form, from_=0.01, to=100, increment=0.5, width=8)
+        self.operation_duration = ttk.Spinbox(form, from_=1, to=10 ** 6, width=8)
+        self.operation_states = StateList(form, app, [])
+        ttk.Label(form, text="Operation").grid(row=row, column=0, sticky="nw", pady=2)
+        self.operation_mode.grid(row=row, column=1, sticky="w", pady=2)
+        ttk.Label(form, text="Max attack bonus (%)").grid(row=row + 1, column=0, sticky="nw", pady=2)
+        self.operation_attack.grid(row=row + 1, column=1, sticky="w", pady=2)
+        self.operation_duration_label = ttk.Label(form, text="Duration (days)")
+        self.operation_duration_label.grid(row=row + 2, column=0, sticky="nw", pady=2)
+        self.operation_duration.grid(row=row + 2, column=1, sticky="w", pady=2)
+        ttk.Label(form, text="Target states").grid(row=row + 3, column=0, sticky="nw", pady=2)
+        self.operation_states.grid(row=row + 3, column=1, sticky="ew", pady=2)
+        self.operation_mode.bind("<<ComboboxSelected>>", lambda _event: self._show_operation_duration())
 
         # Decision form: fields on the left, rule lists on the right
         form = self.decision_form = ttk.Frame(right)
@@ -956,6 +971,9 @@ class DecisionsWindow(Window):
             row=len(rows) + 1, column=0, columnspan=2, sticky="w", pady=(6, 0))
         self.modifier = StatList(fields, app)
         self.modifier.grid(row=len(rows) + 2, column=0, columnspan=2, sticky="ew")
+        self.execute_operation = tk.BooleanVar()
+        ttk.Checkbutton(fields, text="Execute category operation", variable=self.execute_operation).grid(
+            row=len(rows) + 3, column=0, columnspan=2, sticky="w", pady=2)
         self.rule_lists = {field: RuleList(rules, app, index * 3, title, rule_set)
                            for index, (field, title, rule_set) in enumerate(DECISION_LISTS)}
 
@@ -1021,7 +1039,16 @@ class DecisionsWindow(Window):
 
     # Forms
 
+    def _show_operation_duration(self):
+        for widget in (self.operation_duration_label, self.operation_duration):
+            if self.operation_mode.get() in ("Timed", "Linear decay"):
+                widget.grid()
+            else:
+                widget.grid_remove()
+
     def _load_form(self):
+        self.operation_states.picking.set(False)
+        self.operation_states._stop_picking()
         self.category_form.pack_forget()
         self.decision_form.pack_forget()
         if self.selected is None:
@@ -1040,6 +1067,12 @@ class DecisionsWindow(Window):
             self.meter_max.set(meter.get("max", 100))
             self.meter_daily.set(meter.get("daily", ""))
             self.meter_variation.set(f"{meter.get('variation', 0):g}")
+            operation = meter.get("operation", {})
+            self.operation_mode.set(decisions.OPERATION_MODES.get(operation.get("mode"), "Disabled"))
+            self.operation_attack.set(f"{operation.get('max_attack_percent', 50):g}")
+            self.operation_duration.set(operation.get("duration", 60))
+            self.operation_states.load(operation.get("states", []))
+            self._show_operation_duration()
             self.cat_conditions.load(cat.get("conditions", []))
             self.category_form.pack(fill="both", expand=True)
             return
@@ -1053,6 +1086,7 @@ class DecisionsWindow(Window):
         for field, spinbox in self.numbers.items():
             spinbox.set(dec.get(field, 0))
         self.fire_once.set(dec.get("fire_once", False))
+        self.execute_operation.set(dec.get("execute_operation", False))
         self.modifier.load(dec.get("modifier") or {})
         for field, rule_list in self.rule_lists.items():
             rule_list.load(dec.get(field, []))
@@ -1077,6 +1111,14 @@ class DecisionsWindow(Window):
                     variation = _positive_number(self.meter_variation, (cat.get("meter") or {}).get("variation", 0))
                     if variation:
                         meter["variation"] = variation
+                mode = next((key for key, label in decisions.OPERATION_MODES.items()
+                             if label == self.operation_mode.get()), None)
+                if mode:
+                    operation = {"mode": mode, "max_attack_percent": _positive_number(self.operation_attack, 50),
+                                 "states": list(self.operation_states.states)}
+                    if mode != "permanent":
+                        operation["duration"] = _whole_number(self.operation_duration, 60)
+                    meter["operation"] = operation
                 cat["meter"] = meter
             else:
                 cat.pop("meter", None)
@@ -1090,6 +1132,7 @@ class DecisionsWindow(Window):
         self._store_description(dec, self.dec_description)
         values = {field: _whole_number(spinbox, dec.get(field, 0)) for field, spinbox in self.numbers.items()}
         values["fire_once"] = self.fire_once.get()
+        values["execute_operation"] = self.execute_operation.get()
         values["modifier"] = dict(self.modifier.stats)
         values.update((field, rule_list.entries) for field, rule_list in self.rule_lists.items())
         for field, value in values.items():

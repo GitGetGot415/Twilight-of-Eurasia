@@ -168,7 +168,7 @@ class DecisionsScreen(DockedPanelScreen):
                     y_offset += height + ROW_GAP
                 if expanded:
                     for dec_id, dec, status, reason in rows:
-                        lines = wrap_text(dec["name"], font, self._decision_name_width(width, dec_id, dec, status,
+                        lines = wrap_text(dec["name"], font, self._decision_name_width(width, dec_id, dec, status, reason,
                                                                                       progress, font))
                         height = _wrapped_height(lines, font, DECISION_HEIGHT)
                         entries.append(("decision", y_offset, height, dec_id, dec, status, reason, lines))
@@ -301,7 +301,7 @@ class DecisionsScreen(DockedPanelScreen):
                 empty = font.render("No decisions available", True, c.UI_TEXT_MUTED)
                 surface.blit(empty, (LIST_RECT.x + 8, LIST_RECT.y + 8))
 
-            for row_rect, dec_id, dec, status, _reason, lines in self.drawn_rows:
+            for row_rect, dec_id, dec, status, reason, lines in self.drawn_rows:
                 fill = {
                     "available": AVAILABLE_ROW_COLOR,
                     "active": ACTIVE_ROW_COLOR,
@@ -326,7 +326,8 @@ class DecisionsScreen(DockedPanelScreen):
                 elif status in ("active", "cooldown"):
                     days = progress.get("active" if status == "active" else "cooldowns", {}).get(dec_id, 0)
                     timer_color = c.COLOR_GOLD_HIGHLIGHT if status == "active" else c.UI_TEXT_MUTED
-                    timer_surf = font.render(f"{days}d", True, timer_color)
+                    timer_text = reason if status == "active" and dec.get("execute_operation") else f"{days}d"
+                    timer_surf = font.render(timer_text, True, timer_color)
                     timer_rect = timer_surf.get_rect(midright=(right_edge, row_rect.centery))
                     surface.blit(timer_surf, timer_rect)
                     right_edge = timer_rect.left - 4
@@ -385,14 +386,15 @@ class DecisionsScreen(DockedPanelScreen):
         pygame.draw.rect(surface, c.HUD_PANEL_BORDER, bar, 1)
 
     @staticmethod
-    def _decision_name_width(width, dec_id, dec, status, progress, font):
+    def _decision_name_width(width, dec_id, dec, status, reason, progress, font):
         """The room for a decision's name in a row of width, left of its button and cost, timer or "Done"."""
         right = width - 8
         if status in ("available", "locked"):
             right = width - 6 - ACTION_SIZE[0] - COST_GAP - font.size(str(dec.get("cost", 0)))[0] - 4 - SIDE_ICON - 6
         elif status in ("active", "cooldown"):
             days = progress.get("active" if status == "active" else "cooldowns", {}).get(dec_id, 0)
-            right -= font.size(f"{days}d")[0] + 4 + SIDE_ICON + 6
+            timer_text = reason if status == "active" and dec.get("execute_operation") else f"{days}d"
+            right -= font.size(timer_text)[0] + 4 + SIDE_ICON + 6
         elif status == "completed":
             right -= font.size("Done")[0] + 6
         return max(40, right - 8)
@@ -555,8 +557,10 @@ class DecisionsScreen(DockedPanelScreen):
                          if entry.get("kind") == "grant_political_power" else c.COLOR_SUCCESS_GREEN)
                 lines.append((scenario_options.describe(world, entry, scenario_options.REWARDS), color))
                 lines.extend((f"  • {line}", color) for line in scenario_options.stat_lines(entry))
-        if reason and status != "available":
-            lines.append((reason, (255, 130, 130) if status == "locked" else c.UI_TEXT_MUTED))
+        if reason:
+            color = ((255, 130, 130) if status == "locked" else c.COLOR_SUCCESS_GREEN
+                     if dec.get("execute_operation") and status in ("available", "active") else c.UI_TEXT_MUTED)
+            lines.extend((line, color) for line in wrap_text(reason, fonts.get("small"), 320))
         return lines
 
     def draw(self, surface):

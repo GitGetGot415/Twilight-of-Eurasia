@@ -43,7 +43,7 @@ def simulate_battle(battle, nation_data, max_days=100):
         current = combat_rules.Battle(province, battle.width, battle.directions,
                                       tuple(combat_rules.make_side(side, battle.width) for side in sides))
 
-        exchanges = combat_rules.exchange(current, nation_data)
+        exchanges = combat_rules.exchange(current, nation_data, day_offset=day)
         strength_before = sum(unit.get("health", 0) + queries.unit_org(unit)
                               for side in sides for unit in side)
         for targets, total_attack in exchanges:

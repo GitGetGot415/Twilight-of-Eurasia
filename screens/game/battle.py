@@ -142,8 +142,12 @@ class BattlePanel(ScrollPanes, Screen):
         if self.battle is None:
             return
         nation_data = self.map_screen.world.nation_data
+        attackers = set()
+        if self.battle.width is not None:
+            side = self.battle.sides[0]
+            attackers = {id(unit) for unit in side.front + side.reserve}
         for unit in self.battle_units():
-            row = sidebar_info.unit_roster_row(unit, self.province, nation_data, True)
+            row = sidebar_info.unit_roster_row(unit, self.province, nation_data, True, assault=id(unit) in attackers)
             combat_owner = queries.get_unit_combat_owner(unit)
             row["unit_icon"] = symbol_loader.get_symbol(
                 unit["type"], zoom=1,
