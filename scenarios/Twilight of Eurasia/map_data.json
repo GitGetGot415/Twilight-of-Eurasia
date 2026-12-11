@@ -4641,11 +4641,11 @@
     "is_coastal": true,
     "center": [1934, 289],
     "neighbors": [277, 506, 133, 414, 6640, 6642, 6643],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Labrador City"
   },
   "(13, 1, 0)": {
@@ -4782,12 +4782,12 @@
     "is_coastal": true,
     "center": [1885, 281],
     "neighbors": [261, 268, 370, 414, 6641, 6642],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [
       {
         "unit_id": "ffbb7e4567934fa68a974b923d31ec0a",
         "type": "Infantry Type 1990",
-        "owner": "Maritime Federation",
+        "owner": "Newfoundland",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -4804,7 +4804,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Labrador City"
   },
   "(22, 1, 0)": {
@@ -7237,11 +7237,11 @@
     "is_coastal": false,
     "center": [1886, 322],
     "neighbors": [268, 370, 594, 277, 506, 605],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Labrador City"
   },
   "(159, 1, 0)": {
@@ -9171,11 +9171,11 @@
     "is_coastal": true,
     "center": [1965, 355],
     "neighbors": [268, 588, 912, 594, 858, 414, 6643],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Labrador City"
   },
   "(251, 1, 0)": {
@@ -10613,12 +10613,12 @@
     "is_coastal": true,
     "center": [2025, 365],
     "neighbors": [912, 506, 6639, 6643, 6669, 6674, 6816],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [
       {
         "unit_id": "52bd63a2672348e48c1671f39bd9b707",
         "type": "Infantry Type 1990",
-        "owner": "Maritime Federation",
+        "owner": "Newfoundland",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -10635,7 +10635,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Labrador City"
   },
   "(77, 2, 0)": {
@@ -10751,11 +10751,11 @@
     "is_coastal": false,
     "center": [1894, 362],
     "neighbors": [605, 842, 506, 858, 414],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Labrador City",
     "victory_points": 1,
     "building_slots": 1,
@@ -18419,11 +18419,11 @@
     "is_coastal": true,
     "center": [2048, 425],
     "neighbors": [1233, 1182, 6669, 6816],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "St. John's"
   },
   "(193, 3, 0)": {
@@ -23177,12 +23177,12 @@
     "is_coastal": true,
     "center": [2057, 455],
     "neighbors": [960, 1200, 1233, 6669, 6815],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [
       {
         "unit_id": "9f353f55480b4531866412aaa6539d29",
         "type": "Infantry Type 1990",
-        "owner": "Maritime Federation",
+        "owner": "Newfoundland",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -23199,7 +23199,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "St. John's"
   },
   "(159, 4, 0)": {
@@ -23480,11 +23480,11 @@
     "is_coastal": true,
     "center": [2084, 453],
     "neighbors": [1338, 1182, 6669, 6815],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "St. John's"
   },
   "(177, 4, 0)": {
@@ -24175,11 +24175,11 @@
     "is_coastal": true,
     "center": [2024, 456],
     "neighbors": [960, 1182, 927, 6812, 6815, 6816],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "St. John's"
   },
   "(210, 4, 0)": {
@@ -26211,12 +26211,12 @@
     "is_coastal": true,
     "center": [2110, 468],
     "neighbors": [1200, 6669, 6672, 6815, 6854],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [
       {
         "unit_id": "0604b8c4ff7f4303a9c6a77144e7ad0a",
         "type": "Infantry Type 1990",
-        "owner": "Maritime Federation",
+        "owner": "Newfoundland",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -26233,7 +26233,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "St. John's",
     "victory_points": 3,
     "building_slots": 1,
@@ -27005,11 +27005,11 @@
     "is_coastal": true,
     "center": [1875, 468],
     "neighbors": [1580, 1232, 1366, 1240, 1498, 1437, 6813],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Fredericton"
   },
   "(94, 5, 0)": {
@@ -28164,11 +28164,11 @@
     "is_coastal": true,
     "center": [1892, 474],
     "neighbors": [1581, 1580, 1373, 6813],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Fredericton"
   },
   "(158, 5, 0)": {
@@ -29464,12 +29464,12 @@
     "is_coastal": false,
     "center": [1857, 482],
     "neighbors": [1669, 1640, 1580, 1525, 1366, 1373],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [
       {
         "unit_id": "8f00419a160f47e5be2f146eaf3da7be",
         "type": "Infantry Type 1990",
-        "owner": "Maritime Federation",
+        "owner": "Newfoundland",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -29486,7 +29486,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Fredericton"
   },
   "(219, 5, 0)": {
@@ -31038,11 +31038,11 @@
     "is_coastal": true,
     "center": [1979, 493],
     "neighbors": [927, 6812, 6814],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Halifax"
   },
   "(30, 6, 0)": {
@@ -31390,11 +31390,11 @@
     "is_coastal": false,
     "center": [1881, 487],
     "neighbors": [1640, 1581, 1687, 1498, 1373, 1437],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Fredericton"
   },
   "(45, 6, 0)": {
@@ -31403,11 +31403,11 @@
     "is_coastal": true,
     "center": [1900, 491],
     "neighbors": [1580, 1681, 1746, 1687, 1437, 6813],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Fredericton"
   },
   "(46, 6, 0)": {
@@ -31416,11 +31416,11 @@
     "is_coastal": true,
     "center": [1933, 490],
     "neighbors": [6812, 6813, 6814],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Charlottetown",
     "victory_points": 1,
     "building_slots": 1,
@@ -32447,12 +32447,12 @@
     "is_coastal": true,
     "center": [1871, 501],
     "neighbors": [1669, 1580, 1687, 1498, 6874],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [
       {
         "unit_id": "1c0e82960d6c425da3172ab657057743",
         "type": "Infantry Type 1990",
-        "owner": "Maritime Federation",
+        "owner": "Newfoundland",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -32469,7 +32469,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Fredericton",
     "victory_points": 2,
     "building_slots": 2,
@@ -33243,11 +33243,11 @@
     "is_coastal": true,
     "center": [1922, 502],
     "neighbors": [1832, 1581, 1746, 1754, 6813, 6814],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Halifax"
   },
   "(146, 6, 0)": {
@@ -33357,11 +33357,11 @@
     "is_coastal": true,
     "center": [1891, 501],
     "neighbors": [1640, 1580, 1581, 1746, 6874],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Fredericton"
   },
   "(152, 6, 0)": {
@@ -34513,11 +34513,11 @@
     "is_coastal": true,
     "center": [1913, 513],
     "neighbors": [1832, 1581, 1681, 1687, 1852, 6814, 6874],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Halifax"
   },
   "(211, 6, 0)": {
@@ -34673,11 +34673,11 @@
     "is_coastal": true,
     "center": [1940, 509],
     "neighbors": [1832, 1681, 1755, 6814],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Halifax"
   },
   "(219, 6, 0)": {
@@ -34686,11 +34686,11 @@
     "is_coastal": true,
     "center": [1955, 509],
     "neighbors": [1754, 6814],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Halifax"
   },
   "(220, 6, 0)": {
@@ -36375,11 +36375,11 @@
     "is_coastal": true,
     "center": [1928, 517],
     "neighbors": [1681, 1746, 1754, 6814],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory"],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Halifax",
     "victory_points": 4,
     "building_slots": 2,
@@ -36737,12 +36737,12 @@
     "is_coastal": true,
     "center": [1895, 529],
     "neighbors": [1746, 6814, 6874],
-    "owner": "Maritime Federation",
+    "owner": "Newfoundland",
     "units": [
       {
         "unit_id": "a4a87ae5b1e94e2d95c4d0cbc399f7bc",
         "type": "Infantry Type 1990",
-        "owner": "Maritime Federation",
+        "owner": "Newfoundland",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -36759,7 +36759,7 @@
       {
         "unit_id": "29e328c38e5846e8a2074178d934faca",
         "type": "Destroyer Type 1990",
-        "owner": "Maritime Federation",
+        "owner": "Newfoundland",
         "health": 11200,
         "max_health": 11200,
         "speed": 1,
@@ -36776,7 +36776,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Maritime Federation"],
+    "cores": ["Newfoundland"],
     "state": "Halifax"
   },
   "(61, 7, 0)": {

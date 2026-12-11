@@ -9,8 +9,6 @@ These take over when the Soviet Union collapses.
 - **Valentin Varennikov** (North Caucasus Military District): see Soviet Union below.
 - **Boris Gromov** (Volga Military District): see Soviet Union below.
 - **Alexander Lebed** (Siberian Military District): see Soviet Union below.
-- **Pierre Fontaine** (France): Not real.
-- **Fritz Weber** (Germany): Not real.
 
 ### Europe and Former USSR
 

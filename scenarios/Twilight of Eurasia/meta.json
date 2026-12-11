@@ -224,7 +224,7 @@
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
       "military_attaches": [],
-      "deleted_countries": ["Commonwealth of Virginia", "Florida Republic", "California Republic", "Republic of New England"]
+      "deleted_countries": ["Commonwealth of Virginia", "Florida Republic", "California Republic", "Republic of New England", "Maritime Federation"]
     },
     "Albania": {
       "name": "Albania",
@@ -1593,39 +1593,7 @@
           "speed": 1,
           "portrait": "Pierre Fontaine.png"
         }
-      },
-      "scripted_events": [
-        {
-          "conditions": [
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Soviet Phase",
-              "operator": "==",
-              "value": "2"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Edit Leader Name",
-              "target": "None",
-              "message": "Pierre Fontaine"
-            },
-            {
-              "type": "Edit Leader Title",
-              "target": "None",
-              "message": "President"
-            },
-            {
-              "type": "Edit Portrait",
-              "target": "None",
-              "message": "Pierre Fontaine.png"
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
-        }
-      ]
+      }
     },
     "Gabon": {
       "name": "Gabon",
@@ -1709,39 +1677,7 @@
           "speed": 2,
           "portrait": "Fritz Weber.png"
         }
-      },
-      "scripted_events": [
-        {
-          "conditions": [
-            {
-              "chain": "AND",
-              "type": "Variable",
-              "variable": "Soviet Phase",
-              "operator": "==",
-              "value": "2"
-            }
-          ],
-          "actions": [
-            {
-              "type": "Edit Leader Name",
-              "target": "None",
-              "message": "Fritz Weber"
-            },
-            {
-              "type": "Edit Leader Title",
-              "target": "None",
-              "message": "Chancellor"
-            },
-            {
-              "type": "Edit Portrait",
-              "target": "None",
-              "message": "Fritz Weber.png"
-            }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
-        }
-      ]
+      }
     },
     "Ghana": {
       "name": "Ghana",
@@ -4106,7 +4042,7 @@
       "quality_position": 4,
       "guarantees": ["Pakistan", "Republic of South Africa", "Pacific Republic", "Alaska"],
       "military_attaches": [],
-      "puppets": ["Maritime Federation", "Greenland"],
+      "puppets": ["Newfoundland", "Greenland"],
       "generals": {
         "Tatum Peyton": {
           "name": "Tatum Peyton",
@@ -5964,7 +5900,7 @@
       "manpower": 0,
       "leader_name": "Leon Shenandoah",
       "leader_title": "Tadodaho",
-      "flag_data": "DEFAULT",
+      "flag_data": "Iroquois Confederacy.png",
       "portrait_data": "DEFAULT",
       "at_war_with": [],
       "pending_diplomacy": {},
@@ -6051,32 +5987,6 @@
         "submarine": 1
       },
       "military_attaches": []
-    },
-    "Maritime Federation": {
-      "name": "Maritime Federation",
-      "adjective": "Maritime",
-      "color": [24, 150, 149],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "John Buchanan",
-      "leader_title": "Premier",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": [],
-      "master": "United Kingdom",
-      "puppet_type": "Autonomous"
     },
     "Pacific Republic": {
       "name": "Pacific Republic",
@@ -6409,7 +6319,7 @@
       "is_playable": true,
       "leader_name": "Bill Clements",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
+      "flag_data": "Texas.png",
       "portrait_data": "DEFAULT",
       "adjective": "Tejano",
       "at_war_with": [],
@@ -7218,6 +7128,32 @@
       "armies": [],
       "color": [109, 164, 131],
       "military_attaches": []
+    },
+    "Newfoundland": {
+      "name": "Newfoundland",
+      "adjective": "Newfoundland",
+      "color": [24, 150, 149],
+      "is_playable": true,
+      "manpower": 0,
+      "leader_name": "John Buchanan",
+      "leader_title": "Premier",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "military_attaches": [],
+      "master": "United Kingdom",
+      "puppet_type": "Autonomous"
     }
   },
   "factions": {
@@ -7230,7 +7166,7 @@
     "faction-722cedabf5924d5f98c55353158e63c6": {
       "name": "The Commonwealth",
       "leader": "United Kingdom",
-      "members": ["Australia", "Belize", "Greenland", "Iceland", "Jamaica", "New Zealand", "The Bahamas", "Trinidad and Tobago", "United Kingdom", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Hudson Republic", "Maritime Federation", "Virginia", "New England"],
+      "members": ["Australia", "Belize", "Greenland", "Iceland", "Jamaica", "New Zealand", "The Bahamas", "Trinidad and Tobago", "United Kingdom", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Hudson Republic", "Newfoundland", "Virginia", "New England"],
       "pre_war_borders": {}
     }
   },
