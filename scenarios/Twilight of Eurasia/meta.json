@@ -6976,9 +6976,30 @@
   },
   "default_focus_tree": {
     "50309f685ca34c1d9380a351548802d8": {
-      "name": "New focus",
+      "name": "Prepare for the Coming Storm",
       "days": 30,
-      "position": [0, 0]
+      "position": [2, 0],
+      "description": "While it is unfortunate that we have to use the Generic Focus tree, that doesn't mean we won't be able to play an important role in the chaos to come.",
+      "effects": [
+        {
+          "kind": "grant_political_power",
+          "pp_change": 100
+        }
+      ]
+    },
+    "a79dd3aef4f442a388827352565de6ba": {
+      "name": "Recruitment Propaganda",
+      "days": 30,
+      "position": [2, 1],
+      "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
+      "description": "More manpower doesn't hurt.",
+      "effects": [
+        {
+          "kind": "grant_resources",
+          "resource": "manpower",
+          "quantity": 10000
+        }
+      ]
     }
   },
   "default_decisions": {
