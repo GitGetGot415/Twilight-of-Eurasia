@@ -2,6 +2,7 @@
 - never store images in a json file as an encoded image (e.g. Base64): reference an image file in `assets` by name instead
 - never add in migration for older settings / saves
 - keep everything as simple and standardized as possible, reuse already existing features if it makes implementation easier
+- anything set in this project must be editable through `editor.py`
 - unless the user asks for you to do this, never edit existing UI to accommodate new UI. If they overlap, let them overlap.
 - when the user asks for a draggable popup, make the entire window draggable without adding a title bar or drag handle. Preserve normal button clicks and scrollbar behavior.
 - when UI text is too long for a single row, split it over multiple lines instead of cutting it off (no `...` truncation)
