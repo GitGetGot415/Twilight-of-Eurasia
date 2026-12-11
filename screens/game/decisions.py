@@ -366,12 +366,9 @@ class DecisionsScreen(DockedPanelScreen):
                     self._draw_meter(surface, font, header_rect, cat["meter"])
 
     def _meter_text(self, font, meter):
-        """`value / max +n/d` for a category meter."""
-        value, maximum, daily = decisions.meter_reading(self.map_screen.world, meter)
-        segments = [(f"{_meter_number(value)} / {maximum}", c.UI_TEXT_BRIGHT)]
-        if daily:
-            segments.append((f" {daily:+g}/d", resource_hud.pp_gain_color(daily)))
-        return tooltip.render_segments(font, segments)
+        """The current and maximum values shown in the header."""
+        value, maximum, _daily = decisions.meter_reading(self.map_screen.world, meter)
+        return font.render(f"{_meter_number(value)} / {maximum}", True, c.UI_TEXT_BRIGHT)
 
     def _draw_meter(self, surface, font, header_rect, meter):
         """The bar and its numbers on the right of a category header."""
