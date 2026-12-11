@@ -14,7 +14,10 @@ from ui.widgets.text_utils import render_inline_text, wrap_text
 MARGIN = 22
 GAP = 18
 BOARD_TOP = 106
-DETAIL_WIDTH = 345
+DETAIL_SIZE = (540, 520)
+DETAIL_CLOSE_SIZE = 28
+DETAIL_DRAG_THRESHOLD = 6
+DETAIL_ACTION_SIZE = (155, 34)
 DETAIL_LINE_GAP = 4
 DETAIL_BLOCK_GAP = 8
 DETAIL_SECTION_GAP = 10
@@ -142,6 +145,7 @@ class FocusTreeScreen(LiveMapScreen):
     back_state = "MAP"
     bg_color = (20, 24, 39)
     title_y = c.TOP_UI_HEIGHT + 2
+    selected = None
 
     def on_enter(self, app, previous):
         # The Politics and Diplomacy panels open the tree of the country they show.
@@ -156,9 +160,13 @@ class FocusTreeScreen(LiveMapScreen):
         self.done = False
         self.next_state = None
         self.selected = None
+        self.details = None
+        self.cancel_active_drags()
         self.pan_x.value = self.pan_y.value = 0
         self.details_scroll.value = 0
         self.refresh_ui()
+        self.pan_x.value = self.pan_x.limit // 2
+        self._position_nodes()
 
     @property
     def pan_x(self):
@@ -171,6 +179,10 @@ class FocusTreeScreen(LiveMapScreen):
     @property
     def details_scroll(self):
         return self.scroll_state("details")
+
+    @property
+    def reserved_keys(self):
+        return (pygame.K_ESCAPE,) if self.selected is not None else ()
 
     def get_title(self):
         return f"{queries.get_country_display_name(self.country_id, self.map_screen.world.nation_data)} Focus Tree"
@@ -187,11 +199,10 @@ class FocusTreeScreen(LiveMapScreen):
 
     def refresh_ui(self):
         self.tree, self.progress, show_status = self.board_data()
-        self.elements = [ui_elements.make_back_button(self.exit_screen, style="map")]
-        self.board = pygame.Rect(MARGIN, BOARD_TOP, c.SCREEN_WIDTH - 2 * MARGIN - DETAIL_WIDTH - GAP,
+        self.back_button = ui_elements.make_back_button(self.exit_screen, style="map")
+        self.elements = [self.back_button]
+        self.board = pygame.Rect(MARGIN, BOARD_TOP, c.SCREEN_WIDTH - 2 * MARGIN,
                                  c.SCREEN_HEIGHT - BOARD_TOP - MARGIN)
-        self.details = pygame.Rect(self.board.right + GAP, self.board.top, DETAIL_WIDTH, self.board.height)
-        self.details_scroll.content_rect = self.details.inflate(-2 * GAP, -2 * GAP - 50).move(0, -25)
         self.pan_x.content_rect = self.pan_y.content_rect = self.board
         self.positions = {key: node.get("position", [index % 3, index // 3])
                           for index, (key, node) in enumerate(self.tree.items())}
@@ -201,17 +212,19 @@ class FocusTreeScreen(LiveMapScreen):
                        if show_status else ("hidden", "")
                        for key in self.tree}
         if self.selected not in self.tree:
-            self.selected = self.progress.get("active") or self.progress.get("queued")
-        if self.selected not in self.tree:
-            self.selected = next(iter(self.tree), None)
+            self.selected = None
         self._node_buttons()
         self._detail_panel()
 
     def _set_board_bounds(self):
-        self.board_origin = tuple(min(0, min((xy[axis] for xy in self.positions.values()), default=0)) for axis in (0, 1))
+        first_column = min((xy[0] for xy in self.positions.values()), default=0)
+        first_row = min((xy[1] for xy in self.positions.values()), default=0)
+        self.board_origin = (first_column, min(0, first_row))
         for axis, scroll in enumerate((self.pan_x, self.pan_y)):
             max_pos = max((xy[axis] for xy in self.positions.values()), default=0)
             span = (max_pos - self.board_origin[axis]) * NODE_STEP[axis] + NODE_SIZE[axis] + 2 * GAP
+            if axis == 0:
+                self.board_inset_x = GAP + max(0, (self.board.width - span) // 2)
             scroll.limit = min(0, self.board.size[axis] - span)
             scroll.value = max(scroll.limit, min(0, scroll.value))
 
@@ -233,31 +246,81 @@ class FocusTreeScreen(LiveMapScreen):
         for node_id, button in self.nodes.items():
             x, y = self.positions[node_id]
             button.rect.topleft = (
-                self.board.x + GAP + (x - self.board_origin[0]) * NODE_STEP[0] + self.pan_x.value,
+                self.board.x + self.board_inset_x + (x - self.board_origin[0]) * NODE_STEP[0] + self.pan_x.value,
                 self.board.y + GAP + (y - self.board_origin[1]) * NODE_STEP[1] + self.pan_y.value,
             )
 
     def select(self, node_id):
+        self.cancel_active_drags()
+        self._cancel_pressed_elements()
         self.selected = node_id
         self.details_scroll.value = 0
         self.refresh_ui()
 
+    def close_details(self):
+        self.cancel_active_drags()
+        self.selected = None
+        self.refresh_ui()
+
+    def cancel_active_drags(self):
+        super().cancel_active_drags()
+        self.details_drag_offset = None
+        self.details_dragging = False
+
+    def handle_back_key(self):
+        if self.selected is None:
+            super().handle_back_key()
+        else:
+            self.close_details()
+
     def _detail_scrollbar_x(self):
-        return self.details.right - DETAIL_SCROLLBAR_WIDTH - DETAIL_SCROLLBAR_MARGIN
+        return self.details_scroll.content_rect.right + DETAIL_SCROLLBAR_MARGIN
+
+    def _detail_screen_bounds(self):
+        return pygame.Rect(0, c.TOP_UI_HEIGHT, c.SCREEN_WIDTH, c.SCREEN_HEIGHT - c.TOP_UI_HEIGHT)
 
     def _detail_panel(self):
         self.detail_items = []
-        self.details_scroll.limit = 0
+        self.detail_buttons = []
+        scroll = self.details_scroll
         if self.selected is None:
+            self.details = None
+            self.details_drag_offset = None
+            self.details_dragging = False
+            scroll.limit = 0
+            scroll.content_rect = scroll.track = scroll.handle = None
             return
         node = self.tree[self.selected]
         state, reason = self.states[self.selected]
+        width = min(DETAIL_SIZE[0], self.board.width - 2 * GAP)
+        height = min(DETAIL_SIZE[1], self.board.height - 2 * GAP)
+        center = self.details.center if self.details is not None else self.board.center
+        self.details = pygame.Rect(0, 0, width, height)
+        self.details.center = center
+        self.details.clamp_ip(self._detail_screen_bounds())
+        right = self.details.right - GAP
+        bottom = self.details.bottom - GAP
+        self.detail_buttons.append(ui_elements.HudButton(right - DETAIL_CLOSE_SIZE, self.details.top + GAP // 2,
+                                                         (DETAIL_CLOSE_SIZE, DETAIL_CLOSE_SIZE), "×",
+                                                         self.close_details, sound_kind="back"))
+        if state in ("available", "queued") and self.can_select():
+            undo = state == "queued"
+            bottom -= DETAIL_ACTION_SIZE[1]
+            self.detail_buttons.append(ui_elements.Button(right - DETAIL_ACTION_SIZE[0], bottom,
+                                                          DETAIL_ACTION_SIZE, "orange" if undo else "blue",
+                                                          "Undo Selection" if undo else "Start Focus", self.change_focus))
+            bottom -= GAP
+        self.elements.extend(self.detail_buttons)
+        left, top = self.details.x + GAP, self.details.y + GAP
+        content_right = right - DETAIL_CLOSE_SIZE - DETAIL_SCROLLBAR_WIDTH - DETAIL_SCROLLBAR_MARGIN
+        scroll.content_rect = pygame.Rect(left, top, content_right - left, bottom - top)
+
         world = self.map_screen.world
         title_font = fonts.get_size(22, bold=True)
         section_font = fonts.get_size(16, bold=True)
         body_font = fonts.get("normal")
         small_font = fonts.get("small")
-        wrap_width = self._detail_scrollbar_x() - self.details_scroll.content_rect.left - 10
+        wrap_width = scroll.content_rect.width
         cursor_y = 0
 
         def add_lines(text, font, color, *, x_offset=0, gap=DETAIL_LINE_GAP):
@@ -315,6 +378,10 @@ class FocusTreeScreen(LiveMapScreen):
                 add_lines(f"• {line}", body_font, c.COLOR_SUCCESS_GREEN, x_offset=2 * DETAIL_INDENT)
 
         add_lines(node["name"], title_font, c.COLOR_GOLD_HIGHLIGHT, gap=2)
+        days = node["days"]
+        add_pair("Duration: ", f"{days} day{'s' if days != 1 else ''}")
+        if state == "active":
+            add_pair("Days remaining: ", str(self.progress["days_remaining"]), c.COLOR_GOLD_HIGHLIGHT)
         add_divider()
 
         description = node.get("description", "").strip()
@@ -326,11 +393,6 @@ class FocusTreeScreen(LiveMapScreen):
                 accent_bar.fill(c.UI_ACCENT_BLUE)
                 self.detail_items.append((0, desc_y, accent_bar))
             cursor_y += DETAIL_BLOCK_GAP
-
-        days = node["days"]
-        add_pair("Duration: ", f"{days} day{'s' if days != 1 else ''}")
-        if state == "active":
-            add_pair("Days remaining: ", str(self.progress["days_remaining"]), c.COLOR_GOLD_HIGHLIGHT)
 
         completed = set(self.progress.get("completed", []))
         chosen = completed | ({self.progress["active"]} if self.progress.get("active") else set())
@@ -374,18 +436,11 @@ class FocusTreeScreen(LiveMapScreen):
             add_divider()
             add_lines(reason, small_font, DETAIL_WARNING_COLOR)
 
-        self.details_scroll.limit = min(0, self.details_scroll.content_rect.height - cursor_y)
-        self.details_scroll.value = max(self.details_scroll.limit, self.details_scroll.value)
-        if self.can_select():
-            undo = state == "queued"
-            button = ui_elements.Button(self.details.x + GAP, self.details.bottom - 50, (155, 34),
-                                        "orange" if undo else "blue", "Undo Selection" if undo else "Start Focus",
-                                        self.change_focus)
-            button.disabled = state not in ("available", "queued")
-            self.elements.append(button)
+        scroll.limit = min(0, scroll.content_rect.height - cursor_y)
+        scroll.scroll_by(0)
 
     def change_focus(self):
-        if not self.can_select():
+        if self.selected is None or not self.can_select():
             return
         world = self.map_screen.world
         if self.selected == focus_trees.progress_for(world, self.country_id).get("queued"):
@@ -401,17 +456,67 @@ class FocusTreeScreen(LiveMapScreen):
                 self.map_screen.invalidate_map_presentation_cache()
         self.refresh_ui()
 
+    def _handle_clock_pointer(self, event):
+        return self.selected is None and super()._handle_clock_pointer(event)
+
+    def _handle_detail_drag(self, event):
+        scroll = self.details_scroll
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.details.collidepoint(event.pos) and not (scroll.track and scroll.track.collidepoint(event.pos)):
+                self.details_drag_offset = (event.pos[0] - self.details.x, event.pos[1] - self.details.y)
+                self.details_dragging = False
+            return False
+        if self.details_drag_offset is None:
+            return False
+        if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+            dragged = self.details_dragging
+            self.details_drag_offset = None
+            self.details_dragging = False
+            return dragged
+        if event.type == pygame.MOUSEMOTION:
+            offset_x, offset_y = self.details_drag_offset
+            old_x, old_y = self.details.topleft
+            new_x, new_y = event.pos[0] - offset_x, event.pos[1] - offset_y
+            if not self.details_dragging:
+                if max(abs(new_x - old_x), abs(new_y - old_y)) < DETAIL_DRAG_THRESHOLD:
+                    return False
+                self.details_dragging = True
+                self._cancel_pressed_elements()
+            self.details.topleft = (new_x, new_y)
+            self.details.clamp_ip(self._detail_screen_bounds())
+            dx, dy = self.details.x - old_x, self.details.y - old_y
+            for rect in (scroll.content_rect, scroll.track, scroll.handle):
+                if rect is not None:
+                    rect.move_ip(dx, dy)
+            for button in self.detail_buttons:
+                button.rect.move_ip(dx, dy)
+        return self.details_dragging
+
+    def handle_live_events(self, events):
+        for event in events:
+            if self.selected is None:
+                super().handle_live_events([event])
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                self.close_details()
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not self.details.collidepoint(event.pos):
+                self.close_details()
+            elif self._handle_detail_drag(event):
+                continue
+            elif event.type == pygame.MOUSEWHEEL:
+                if self.details.collidepoint(pygame.mouse.get_pos()):
+                    self.scroll_by(event, self.details_scroll)
+            elif not self.handle_list_scroll(event, self.details_scroll):
+                for button in self.detail_buttons:
+                    button.handle_event(event)
+
     def additional_events(self, event):
+        if self.selected is not None:
+            return  # The node's mouse-up already opened the details window.
         if event.type == pygame.MOUSEWHEEL:
-            pointer = pygame.mouse.get_pos()
-            if self.details.collidepoint(pointer):
-                self.scroll_by(event, self.details_scroll)
-            elif self.board.collidepoint(pointer):
+            if self.board.collidepoint(pygame.mouse.get_pos()):
                 self.pan_y.scroll_by(event.y * self.scroll_speed)
                 self.pan_x.scroll_by(-event.x * self.scroll_speed)
                 self._position_nodes()
-            return
-        if self.handle_list_scroll(event, self.details_scroll, content=True):
             return
         moved_x = self.handle_content_drag(event, self.pan_x, refresh=False)
         moved_y = self.handle_content_drag(event, self.pan_y, refresh=False)
@@ -429,7 +534,6 @@ class FocusTreeScreen(LiveMapScreen):
 
     def additional_draw(self, surface):
         ui_elements.draw_pixel_panel(surface, self.board, BOARD_COLOR, gradient_strength=0.35, recessed=True)
-        ui_elements.draw_pixel_panel(surface, self.details, DETAIL_COLOR, gradient_strength=0.35)
         heading = self.board_heading()
         if heading:
             label = fonts.get("normal").render(heading, True, c.UI_TEXT_BRIGHT)
@@ -454,17 +558,21 @@ class FocusTreeScreen(LiveMapScreen):
                                     node_id in chosen, other_id in chosen)
         for button in self.nodes.values():
             button.draw(surface)
-        surface.set_clip(old_clip.clip(self.details_scroll.content_rect))
-        x, y = self.details_scroll.content_rect.topleft
-        for x_offset, y_offset, item in self.detail_items:
-            surface.blit(item, (x + x_offset, y + self.details_scroll.value + y_offset))
         surface.set_clip(old_clip)
-        self.draw_list_scrollbar(surface, self._detail_scrollbar_x(), self.details_scroll.content_rect.top,
-                                 self.details_scroll.content_rect.height, width=DETAIL_SCROLLBAR_WIDTH,
-                                 scroll=self.details_scroll)
 
     def draw_elements(self, surface):
-        nodes = set(self.nodes.values())
-        for element in self.elements:
-            if element not in nodes:
-                element.draw(surface)
+        self.back_button.draw(surface)
+        if self.details is None:
+            return
+        ui_elements.draw_pixel_panel(surface, self.details, DETAIL_COLOR, gradient_strength=0.35)
+        scroll = self.details_scroll
+        old_clip = surface.get_clip()
+        surface.set_clip(old_clip.clip(scroll.content_rect))
+        x, y = scroll.content_rect.topleft
+        for x_offset, y_offset, item in self.detail_items:
+            surface.blit(item, (x + x_offset, y + scroll.value + y_offset))
+        surface.set_clip(old_clip)
+        self.draw_list_scrollbar(surface, self._detail_scrollbar_x(), scroll.content_rect.top,
+                                 scroll.content_rect.height, width=DETAIL_SCROLLBAR_WIDTH, scroll=scroll)
+        for button in self.detail_buttons:
+            button.draw(surface)
