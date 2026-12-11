@@ -35,19 +35,12 @@ EXCLUSIVE_ARROW_COLOR = c.COLOR_SUCCESS_GREEN
 EXCLUSIVE_MARK_COLOR = c.UI_COLORS["red"][1]
 EXCLUSIVE_MARK_RADIUS = 8  # The "!" sits on a disc of the board's color that cuts the link.
 EXCLUSIVE_MARK_GAP = 10  # From the middle of the link to the base of each middle arrow.
-STATUS = {
-    "available": ("Available", "blue"),
-    "queued": ("Selected", "orange"),
-    "active": ("In Progress", "orange"),
-    "completed": ("Complete", "green"),
-    "locked": ("Locked", "grey"),
-}
-STATUS_TEXT_COLORS = {
-    "available": c.UI_ACCENT_BLUE,
-    "queued": c.UI_COLORS["orange"][1],
-    "active": c.COLOR_GOLD_HIGHLIGHT,
-    "completed": c.COLOR_SUCCESS_GREEN,
-    "locked": c.UI_TEXT_MUTED,
+STATUS_COLORS = {
+    "available": "blue",
+    "queued": "orange",
+    "active": "orange",
+    "completed": "green",
+    "locked": "grey",
 }
 
 
@@ -226,9 +219,8 @@ class FocusTreeScreen(LiveMapScreen):
         self.nodes = {}
         for node_id, node in self.tree.items():
             state, _ = self.states[node_id]
-            status, color = STATUS.get(state, ("", "blue"))
-            label = f"{node['name']}\n{status}" if status else node["name"]
-            button = ui_elements.Button(0, 0, NODE_SIZE, color, label,
+            color = STATUS_COLORS.get(state, "blue")
+            button = ui_elements.Button(0, 0, NODE_SIZE, color, node["name"],
                                         lambda key=node_id: self.select(key), font_preset="small")
             button.fit_text = True
             button.is_selected = node_id == self.selected
@@ -323,9 +315,6 @@ class FocusTreeScreen(LiveMapScreen):
                 add_lines(f"• {line}", body_font, c.COLOR_SUCCESS_GREEN, x_offset=2 * DETAIL_INDENT)
 
         add_lines(node["name"], title_font, c.COLOR_GOLD_HIGHLIGHT, gap=2)
-        status_label, _ = STATUS.get(state, ("", "blue"))
-        if status_label:
-            add_pair("Status: ", status_label, STATUS_TEXT_COLORS.get(state, c.UI_TEXT_LIGHT), font=small_font)
         add_divider()
 
         description = node.get("description", "").strip()
@@ -380,11 +369,10 @@ class FocusTreeScreen(LiveMapScreen):
             for message in skipped:
                 add_lines(f"• {message}", small_font, c.UI_TEXT_LIGHT, x_offset=DETAIL_INDENT)
 
-        if reason:
+        if state == "locked" and reason:
             cursor_y += 4
             add_divider()
-            reason_color = DETAIL_WARNING_COLOR if state == "locked" else STATUS_TEXT_COLORS.get(state, c.UI_TEXT_LIGHT)
-            add_lines(reason, small_font, reason_color)
+            add_lines(reason, small_font, DETAIL_WARNING_COLOR)
 
         self.details_scroll.limit = min(0, self.details_scroll.content_rect.height - cursor_y)
         self.details_scroll.value = max(self.details_scroll.limit, self.details_scroll.value)
