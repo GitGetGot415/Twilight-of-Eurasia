@@ -4040,7 +4040,7 @@
       "armies": [],
       "color": [255, 0, 128],
       "quality_position": 4,
-      "guarantees": ["Pakistan", "Republic of South Africa", "Pacific Republic", "Alaska"],
+      "guarantees": [],
       "military_attaches": [],
       "puppets": ["Newfoundland", "Greenland"],
       "generals": {
@@ -5582,7 +5582,7 @@
         "submarine": 1
       },
       "military_attaches": [],
-      "military_access": ["United Kingdom"]
+      "military_access": []
     },
     "Marshall Islands": {
       "name": "Marshall Islands",
@@ -6041,7 +6041,7 @@
         "submarine": 1
       },
       "military_attaches": [],
-      "military_access": ["United Kingdom"]
+      "military_access": []
     },
     "Mexica Federation": {
       "name": "Mexica Federation",
@@ -6212,7 +6212,7 @@
       "master": "Colombia",
       "puppet_type": "Autonomous",
       "military_attaches": [],
-      "military_access": ["United Kingdom"]
+      "military_access": []
     },
     "Guyane": {
       "name": "Guyane",
@@ -7061,7 +7061,7 @@
         "submarine": 1
       },
       "military_attaches": [],
-      "military_access": ["United Kingdom"]
+      "military_access": []
     },
     "California": {
       "name": "California Republic",
@@ -7196,7 +7196,7 @@
     "faction-722cedabf5924d5f98c55353158e63c6": {
       "name": "The Commonwealth",
       "leader": "United Kingdom",
-      "members": ["Australia", "Belize", "Greenland", "Iceland", "Jamaica", "New Zealand", "The Bahamas", "Trinidad and Tobago", "United Kingdom", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Hudson Republic", "Newfoundland", "Virginia", "New England"],
+      "members": ["Australia", "Belize", "Greenland", "Iceland", "Jamaica", "New Zealand", "Republic of South Africa", "The Bahamas", "Trinidad and Tobago", "United Kingdom", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Hudson Republic", "Virginia", "New England", "Newfoundland"],
       "pre_war_borders": {}
     }
   },
