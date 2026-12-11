@@ -968,7 +968,7 @@
         "26d55a5585cb40be8da6167cb329a502": {
           "name": "Political Manuvering",
           "days": 30,
-          "position": [2, 2],
+          "position": [1, 2],
           "effects": [
             {
               "kind": "add_modifier",
@@ -985,7 +985,7 @@
         "f3ec0a78018348b4a1005092b43835ab": {
           "name": "Upgrade Beijing",
           "days": 30,
-          "position": [3, 1],
+          "position": [2, 1],
           "description": "Beijing is a good first place to start.",
           "effects": [
             {
@@ -1004,7 +1004,7 @@
         "b7c294fe60704f1aac9154c46b4ef5a5": {
           "name": "Guangzhou\n Industry",
           "days": 30,
-          "position": [3, 2],
+          "position": [2, 2],
           "prerequisites": ["f3ec0a78018348b4a1005092b43835ab"],
           "description": "Guangzhou is already somewhat industrialized, but it doesn't hurt to industrialize it a bit more.",
           "effects": [
@@ -1023,7 +1023,7 @@
         "0d999180044b4962b86d7032a3e38af0": {
           "name": "Manchurian Factories",
           "days": 60,
-          "position": [4, 2],
+          "position": [3, 2],
           "prerequisites": ["f3ec0a78018348b4a1005092b43835ab"],
           "description": "While there aren't many people living here, there is a good amount of resources that could be exploited.",
           "effects": [
@@ -1037,7 +1037,7 @@
         "a323613094c744c2b7ccef5408645392": {
           "name": "Industrial Focus",
           "days": 30,
-          "position": [3, 0],
+          "position": [2, 0],
           "effects": [
             {
               "kind": "add_modifier",
@@ -1053,7 +1053,7 @@
         "24561cbb12254362a87967284592902b": {
           "name": "Shanghai Industry",
           "days": 30,
-          "position": [3, 3],
+          "position": [2, 3],
           "prerequisites": ["b7c294fe60704f1aac9154c46b4ef5a5"],
           "effects": [
             {
@@ -1072,7 +1072,7 @@
         "d4c73fb4614143ee8159799266234630": {
           "name": "Political Rewards",
           "days": 30,
-          "position": [2, 3],
+          "position": [1, 3],
           "prerequisites": ["26d55a5585cb40be8da6167cb329a502"],
           "effects": [
             {
@@ -1085,7 +1085,7 @@
         "9ae4ae01a5734256a245efff6ab838f3": {
           "name": "Interior Factories",
           "days": 90,
-          "position": [4, 3],
+          "position": [3, 3],
           "prerequisites": ["0d999180044b4962b86d7032a3e38af0"],
           "description": "Everyone always focuses on the cities to the east, but what about those further to the west?",
           "effects": [
