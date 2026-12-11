@@ -4122,7 +4122,7 @@
             }
           ],
           "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
-          "description": "Another Destroyer for the Royal Navy, coming right up!"
+          "description": "Another destroyer for the Royal Navy, coming right up!"
         },
         "uk_industrial_contracts": {
           "name": "Industrial Contracts",
@@ -4182,6 +4182,42 @@
             }
           ],
           "description": "More equipment is always a good thing to have."
+        },
+        "b8dc3ab5e5fb4e1db3139a2b421e7e7c": {
+          "name": "Aquire Submarines",
+          "days": 30,
+          "position": [1, 2],
+          "prerequisites": ["uk_refit_escort_fleet"],
+          "effects": [
+            {
+              "kind": "add_units",
+              "states": ["Plymouth"],
+              "country": "United Kingdom",
+              "unit_type": "Submarine Type 1990",
+              "quantity": 2
+            }
+          ],
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Plymouth"]
+            }
+          ],
+          "description": "Destroyers are great and all, but we can't forget about submarines!"
+        },
+        "e7c25a5ae2a242619502f9f49879593e": {
+          "name": "Requisition Trucks",
+          "days": 30,
+          "position": [3, 3],
+          "prerequisites": ["uk_expeditionary_reserve"],
+          "effects": [
+            {
+              "kind": "grant_equipment",
+              "equipment": "Trucks",
+              "quantity": 100
+            }
+          ],
+          "description": "More trucks to supply our faster moving units!"
         }
       }
     },
