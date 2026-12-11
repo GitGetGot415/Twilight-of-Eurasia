@@ -275,8 +275,8 @@ def draw_map_screen(map_screen, surface, *, selected_routes=()):
                 lines = factory_map.tooltip_lines(map_screen, hovered_factory_province)
                 rendered = [map_screen.small_font.render(line, True, c.UI_TEXT_BRIGHT) for line in lines]
                 tooltip.draw_text_tooltip(surface, rendered, pygame.mouse.get_pos())
-        elif (not dock.selection_province(map_screen)
-              or map_screen.base_layer == "RELATIONS"):
+        elif (not tooltip.draw_unit_stack_tooltip(map_screen, surface)
+              and (not dock.selection_province(map_screen) or map_screen.base_layer == "RELATIONS")):
             tooltip.draw_tooltip(map_screen, surface)
 
 

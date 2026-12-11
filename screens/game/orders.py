@@ -965,6 +965,9 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
                      for line in wrap_text(help_text, font, UNIT_TOOLTIP_TEXT_WIDTH)]
         else:
             lines = self._hovered_row_tooltip(position) if self._row_menu_rect is None else ()
-        tooltip.draw_text_tooltip(surface, lines, position)
+        if lines:
+            tooltip.draw_text_tooltip(surface, lines, position)
+        elif self._row_menu_rect is None:
+            tooltip.draw_unit_stack_tooltip(self.map_screen, surface, workspace=self)
         map_buttons.draw_hud_button_tooltip(
             self.map_screen, surface, map_buttons.hud_over_map_buttons(self.map_screen))

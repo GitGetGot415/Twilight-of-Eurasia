@@ -1321,6 +1321,12 @@ def army_group_presentation(map_screen, desired_groups):
     return presented_groups, transition_units, suppressed_unit_ids
 
 
+def unit_stack_at_screen_pos(map_screen, position):
+    """Return the topmost visible unit stack or army marker under the pointer."""
+    return next((stack for stack in reversed(map_screen.unit_hover_hitboxes)
+                 if stack["rect"].collidepoint(position)), None)
+
+
 def _publish_unit_stack_hitbox(map_screen, surface, rect, province, units, owner,
                                display_scale):
     """Publish and highlight one rendered unit stack or compact army marker."""

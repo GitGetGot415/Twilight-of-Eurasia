@@ -1,8 +1,11 @@
+from collections import Counter
+
 import pygame
 import data.constants as c
 from data import queries
 from ui.panels import dock
 from ui.rendering import overlay_renderer
+from ui.widgets.text_utils import wrap_text
 
 UNIT_PREVIEW_LIMIT = 5
 
@@ -101,6 +104,31 @@ def draw_tooltip(map_screen, surface):
 
     rendered_lines = [map_screen.small_font.render(line, True, (255, 255, 255)) for line in lines]
     draw_text_tooltip(surface, rendered_lines, pygame.mouse.get_pos())
+
+
+def draw_unit_stack_tooltip(map_screen, surface, *, workspace=None):
+    """Draw the composition of the stack rendered under the pointer."""
+    session = map_screen.session
+    if (session.selection_mode or session.world_busy or session.is_saving
+            or map_screen.unit_selection_drag or not pygame.mouse.get_focused()):
+        return False
+    position = pygame.mouse.get_pos()
+    if (workspace or map_screen).touch_map_at(position) is not map_screen:
+        return False
+    stack = overlay_renderer.unit_stack_at_screen_pos(map_screen, position)
+    if not stack or overlay_renderer.combat_bubble_at_screen_pos(map_screen, position):
+        return False
+
+    counts = Counter(unit.get("type", "Unit") for unit in stack["units"])
+    total = len(stack["units"])
+    lines = ["1 unit" if total == 1 else f"{total} units"]
+    library = queries.get_unit_library(map_screen)
+    lines.extend(f"{count} × {queries.get_unit_display_name(kind, library, context=map_screen)}"
+                 for kind, count in counts.most_common())
+    font = map_screen.small_font
+    wrapped = wrap_text("\n".join(lines), font, max(1, min(380, surface.get_width() - 20)))
+    draw_text_tooltip(surface, [font.render(line, True, c.UI_TEXT_BRIGHT) for line in wrapped], position)
+    return True
 
 
 def render_segments(font, segments):

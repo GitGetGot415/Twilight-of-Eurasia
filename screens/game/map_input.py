@@ -28,19 +28,6 @@ def map_ui_bar_at_position(map_screen, position):
     return any(rect and rect.collidepoint(position) for rect in rects)
 
 
-def _unit_stack_at(map_screen, position):
-    """Return the topmost visible unit stack under a screen position.
-
-    Hover hitboxes deliberately include visible foreign stacks; selection
-    hitboxes remain owned-only.  This lets the UI highlight what the player is
-    pointing at without granting interaction with hidden or foreign units.
-    """
-    for stack in reversed(map_screen.unit_hover_hitboxes):
-        if stack["rect"].collidepoint(position):
-            return stack
-    return None
-
-
 def _select_map_province(map_screen, position, *, dock_visible=True):
     """Run the normal map selection after a box-select check."""
     if map_screen.system_menu_open or map_ui_bar_at_position(map_screen, position):
@@ -275,7 +262,7 @@ def update_hover(map_screen, position, workspace=None):
     map_screen.hovered_unit_stack = (
         None if (map_screen.hovered_combat_bubble
                  or map_screen.session.selection_mode)
-        else _unit_stack_at(map_screen, (mx, my)))
+        else overlay_renderer.unit_stack_at_screen_pos(map_screen, (mx, my)))
 
     # A visible stack or battle gets the hover feedback instead of the land beneath it.
     map_screen.hovered_province = (
