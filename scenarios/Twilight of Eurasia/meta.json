@@ -4142,6 +4142,20 @@
           "defense": 3,
           "speed": 3
         }
+      },
+      "focus_tree": {
+        "50309f685ca34c1d9380a351548802d8": {
+          "name": "Gather the Commonwealth",
+          "days": 30,
+          "position": [2, 0],
+          "description": "While the Soviet Union is very big and powerful, this won't last forever. We need to figure out what to do next when they end up collapsing.",
+          "effects": [
+            {
+              "kind": "grant_political_power",
+              "pp_change": 100
+            }
+          ]
+        }
       }
     },
     "Uruguay": {
