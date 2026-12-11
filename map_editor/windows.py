@@ -73,6 +73,8 @@ def describe_rule(rule, parameters):
             value = "Any"
         elif field == "request":
             value = scenario_options.DIPLOMATIC_ACTIONS.get(value, value)
+        elif field == "equipment":
+            value = scenario_options.equipment_label(value)
         values[field] = value
     try:
         if "operation" in values:
@@ -211,6 +213,9 @@ class RuleFields:
         parameters = parameters or {}
         world = app.world
         countries = app.country_names()
+        equipment_labels = scenario_options.equipment_choices(world.unit_library)
+        equipment_models = {label: model for model, label in equipment_labels.items()}
+        self._equipment_models = equipment_models
         for row, field in enumerate(rule.fields, start=first_row):
             label = scenario_options.FIELD_LABELS.get(field, field)
             ttk.Label(master, text=label).grid(row=row, column=0, sticky="w", pady=2)
@@ -234,6 +239,7 @@ class RuleFields:
                     "operator": list(scenario_options.COMPARISON_OPERATORS),
                     "country": countries, "source_country": countries,
                     "unit_type": sorted(world.unit_library),
+                    "equipment": list(equipment_labels.values()),
                     "building": world.building_names,
                     "resource": list(c.ECON_RESOURCE_KEYS),
                     "variable": [v["name"] for v in world.meta.get("script_variables", [])],
@@ -250,7 +256,8 @@ class RuleFields:
                         choices = ["(Any)"] + choices
                     # The variable's name stays free text.
                     widget = (ttk.Combobox if field == "variable" else ChoiceBox)(master, values=choices)
-                    widget.set("(Any)" if value is None and any_allowed else (value or (choices[0] if choices else "")))
+                    shown = equipment_labels.get(value, value) if field == "equipment" and value is not None else value
+                    widget.set("(Any)" if value is None and any_allowed else (shown or (choices[0] if choices else "")))
             widget.grid(row=row, column=1, sticky="ew", pady=2)
             self.widgets[field] = widget
 
@@ -270,6 +277,8 @@ class RuleFields:
                 parameters[field] = dict(widget.stats)
             else:
                 value = widget.get()
+                if field == "equipment":
+                    value = self._equipment_models.get(value, value)
                 parameters[field] = None if value == "(Any)" else value
         scenario_options.validate_parameters(self.rule, parameters)
         return parameters

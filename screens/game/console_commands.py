@@ -13,9 +13,10 @@ import difflib
 import shlex
 
 from data import queries
+from data.queries import equipment
 from map_logic import focus_trees, modifiers
 from map_logic.diplomacy import faction_actions, puppet_actions, war_actions
-from map_logic.scenario_options import update_script_variable
+from map_logic.scenario_options import grant_equipment, update_script_variable
 from screens.setup import player_setup
 from ui.panels import dock
 
@@ -164,6 +165,40 @@ def _manpower(map_screen, words, default):
     record = map_screen.world.nation_data[country]
     record["manpower"] = max(0, record.get("manpower", 0) + _amount(words[0]))
     return [f"{_name(map_screen, country)}: {record['manpower']} manpower"]
+
+
+def _equipment(map_screen, words, default):
+    if len(words) < 2:
+        raise CommandError("Usage: equipment <amount> <equipment> [country]")
+    amount = _amount(words[0])
+    if amount <= 0:
+        raise CommandError("Amount must be positive.")
+    products = equipment.catalog(queries.get_unit_library(map_screen))[0]
+    rest = words[1:]
+    for count in range(len(rest), 0, -1):
+        try:
+            country = _last_country(map_screen, rest[count:], default)
+        except CommandError:
+            continue
+        query = " ".join(rest[:count]).casefold()
+        matches = [model for model, product in products.items()
+                   if query in (model.casefold(), product.label.casefold())]
+        if not matches:
+            matches = [model for model, product in products.items()
+                       if query in model.casefold() or query in product.label.casefold()]
+        if len(matches) == 1:
+            model = matches[0]
+            break
+        if len(matches) > 1:
+            labels = [products[m].label for m in matches[:6]]
+            raise CommandError("Matches: " + ", ".join(labels) + (", ..." if len(matches) > 6 else ""))
+    else:
+        raise CommandError(f"No equipment matches {' '.join(rest)}.")
+    reason = grant_equipment(map_screen, country, model, amount)
+    if reason:
+        raise CommandError(reason)
+    total = map_screen.world.nation_data[country]["stockpile"][model]
+    return [f"{_name(map_screen, country)}: {total:.0f} {products[model].label}"]
 
 
 def _focus_id(tree, text):
@@ -340,6 +375,7 @@ COMMANDS = {
     "tag": Command(("tag <country|spectator>",), "play as a country", _tag),
     "pp": Command(("pp <amount> [country]",), "add political power", _political_power),
     "manpower": Command(("manpower <amount> [country]",), "add manpower", _manpower),
+    "equipment": Command(("equipment <amount> <equipment> [country]",), "add equipment to stockpile", _equipment),
     "focus": Command(("focus [focus|current] [country]",), "finish a focus now",
                      _focus, redraw=True),
     "war": Command(("war <country> <country>",), "start a war", _war, redraw=True),

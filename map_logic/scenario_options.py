@@ -8,6 +8,7 @@ import operator
 
 import data.constants as c
 from data import queries
+from data.queries import equipment as equipment_data
 from map_logic import modifiers
 from map_logic.actions import production_actions, unit_actions
 from map_logic.diplomacy import guarantees
@@ -166,7 +167,7 @@ FIELD_LABELS = {
     "quantity": "Amount", "must_control": "Must Control",
     "operation": "Operation", "request": "Diplomatic Action", "message": "Message",
     "require_leader": "Require Faction Leader", "unit_type": "Unit Type", "source_country": "Current Unit Owner",
-    "focus": "Focus ID", "general": "General ID", "give_units": "Give Units in Released Land",
+    "equipment": "Equipment", "focus": "Focus ID", "general": "General ID", "give_units": "Give Units in Released Land",
 }
 #: The on/off fields: (default, (how a description says on, how it says off)).
 TOGGLE_FIELDS = {
@@ -375,6 +376,27 @@ def grant_resources(context, country_id, resource, quantity):
     return ""
 
 
+def equipment_choices(unit_library=None):
+    """Map canonical stockpile model IDs to display labels."""
+    library = queries.get_unit_library() if unit_library is None else unit_library
+    return {model: product.label for model, product in equipment_data.catalog(library)[0].items()}
+
+
+def equipment_label(model, context=None):
+    """Human-readable label for a stockpile model ID."""
+    library = queries.get_unit_library(context)
+    return equipment_choices(library).get(model, model)
+
+
+def grant_equipment(context, country_id, equipment, quantity):
+    """Add `quantity` units of `equipment` to the country's stockpile."""
+    if equipment not in equipment_choices(queries.get_unit_library(context)):
+        return "Equipment is unavailable."
+    stockpile = context.world.nation_data[country_id].setdefault("stockpile", {})
+    stockpile[equipment] = stockpile.get(equipment, 0) + quantity
+    return ""
+
+
 def _perform(context, actor, country, action):
     """A diplomatic action, taken now: "" when done, else why not."""
     # Imported here: the diplomacy actions reach this module through scripted events.
@@ -528,6 +550,8 @@ REWARDS = {
     "release_nations": Rule("Release Nations", ("give_units",), "Release the countries whose cores it holds ({give_units})",
                             _release_nations, optional_fields=("give_units",)),
     "add_building": Rule("Add Building", ("states", "building"), "Build {building} in {states}", _add_building),
+    "grant_equipment": Rule("Grant Equipment", ("equipment", "quantity"),
+                            "Grant {quantity} × {equipment}", grant_equipment),
     "add_units": Rule("Add Units", ("states", "country", "unit_type", "quantity"),
                       "Add {quantity} × {unit_type} for {country} in {states}", _add_units),
     "remove_units": Rule("Remove Units", ("states", "source_country", "unit_type", "quantity"),
@@ -575,6 +599,8 @@ def validate_parameters(rule, parameters):
             valid = isinstance(value, str) and (field in ("value", "message") or bool(value.strip()))
             if field == "resource":
                 valid = valid and value in c.ECON_RESOURCE_KEYS
+            if field == "equipment":
+                valid = valid and value in equipment_choices()
             if field == "operator":
                 valid = valid and value in COMPARISON_OPERATORS
             if field == "date":
@@ -662,6 +688,8 @@ def describe_parameters(world, rule, parameters):
                                else queries.get_unit_display_name(fields["unit_type"], context=world))
     if "resource" in fields:
         fields["resource"] = fields["resource"].title()
+    if "equipment" in fields:
+        fields["equipment"] = equipment_label(fields["equipment"], world)
     if "operation" in fields:
         fields["change"] = variable_change(fields)
     if "duration" in rule.fields:
