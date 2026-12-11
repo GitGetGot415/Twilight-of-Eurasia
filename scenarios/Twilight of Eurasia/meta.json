@@ -367,9 +367,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 0],
-      "military_attaches": [],
-      "master": "United Kingdom",
-      "puppet_type": "Autonomous"
+      "military_attaches": []
     },
     "Austria": {
       "name": "Austria",
@@ -513,8 +511,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 0, 255],
-      "military_attaches": [],
-      "military_access": ["United Kingdom"]
+      "military_attaches": []
     },
     "Benin": {
       "name": "Benin",
@@ -1980,8 +1977,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [128, 255, 255],
-      "military_attaches": [],
-      "military_access": ["United Kingdom"]
+      "military_attaches": []
     },
     "India": {
       "name": "India",
@@ -2175,9 +2171,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 64],
-      "military_attaches": [],
-      "master": "United Kingdom",
-      "puppet_type": "Autonomous"
+      "military_attaches": []
     },
     "Jordan": {
       "name": "Jordan",
@@ -2876,9 +2870,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [189, 15, 146],
-      "military_attaches": [],
-      "master": "United Kingdom",
-      "puppet_type": "Autonomous"
+      "military_attaches": []
     },
     "Nicaragua": {
       "name": "Nicaragua",
@@ -3848,9 +3840,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [0, 255, 255],
-      "military_attaches": [],
-      "master": "United Kingdom",
-      "puppet_type": "Autonomous"
+      "military_attaches": []
     },
     "The Gambia": {
       "name": "The Gambia",
@@ -3922,9 +3912,7 @@
       "diplo_responses": {},
       "armies": [],
       "color": [175, 8, 80],
-      "military_attaches": [],
-      "master": "United Kingdom",
-      "puppet_type": "Autonomous"
+      "military_attaches": []
     },
     "Tunisia": {
       "name": "Tunisia",
@@ -4094,9 +4082,9 @@
       "armies": [],
       "color": [255, 0, 128],
       "quality_position": 4,
-      "guarantees": ["Pakistan", "Republic of South Africa", "Iceland", "Republic of New England", "Commonwealth of Virginia", "Pacific Republic", "Alaska", "Belize"],
+      "guarantees": ["Pakistan", "Republic of South Africa", "Pacific Republic", "Alaska"],
       "military_attaches": [],
-      "puppets": ["Australia", "New Zealand", "Maritime Federation", "Greenland", "The Bahamas", "Jamaica", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Trinidad and Tobago"],
+      "puppets": ["Maritime Federation", "Greenland"],
       "generals": {
         "Tatum Peyton": {
           "name": "Tatum Peyton",
@@ -4153,6 +4141,38 @@
             {
               "kind": "grant_political_power",
               "pp_change": 100
+            }
+          ]
+        },
+        "uk_invite_pacific_allies": {
+          "name": "Invite Pacific Allies",
+          "days": 30,
+          "position": [2, 1],
+          "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
+          "description": "Invite the Pacific Republic and Alaska to the Commonwealth.",
+          "conditions": [
+            {
+              "kind": "scenario_variable",
+              "variable": "Soviet Phase",
+              "operator": ">=",
+              "value": "2"
+            },
+            {
+              "kind": "faction_leader"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "draft_diplomacy",
+              "request": "FACTION_INVITE",
+              "country": "Pacific Republic",
+              "message": ""
+            },
+            {
+              "kind": "draft_diplomacy",
+              "request": "FACTION_INVITE",
+              "country": "Alaska",
+              "message": ""
             }
           ]
         }
@@ -5703,9 +5723,7 @@
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
-      "military_attaches": [],
-      "master": "United Kingdom",
-      "puppet_type": "Autonomous"
+      "military_attaches": []
     },
     "Grenada": {
       "research": {
@@ -5729,9 +5747,7 @@
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
-      "military_attaches": [],
-      "master": "United Kingdom",
-      "puppet_type": "Autonomous"
+      "military_attaches": []
     },
     "Saint Vincent and the Grenadines": {
       "research": {
@@ -5755,9 +5771,7 @@
       "pending_diplomacy": {},
       "diplo_responses": {},
       "armies": [],
-      "military_attaches": [],
-      "master": "United Kingdom",
-      "puppet_type": "Autonomous"
+      "military_attaches": []
     },
     "Republic of New England": {
       "name": "Republic of New England",
@@ -5781,8 +5795,7 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": [],
-      "military_access": ["United Kingdom"]
+      "military_attaches": []
     },
     "Hudson Republic": {
       "name": "Hudson Republic",
@@ -5831,8 +5844,7 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": [],
-      "military_access": ["United Kingdom"]
+      "military_attaches": []
     },
     "Carolina Federation": {
       "name": "Carolina Federation",
@@ -7108,7 +7120,7 @@
     "faction-722cedabf5924d5f98c55353158e63c6": {
       "name": "The Commonwealth",
       "leader": "United Kingdom",
-      "members": ["United Kingdom", "Australia", "New Zealand", "Maritime Federation", "Greenland", "The Bahamas", "Jamaica", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Trinidad and Tobago"],
+      "members": ["United Kingdom", "Australia", "New Zealand", "Maritime Federation", "Greenland", "The Bahamas", "Jamaica", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Trinidad and Tobago", "Iceland", "Republic of New England", "Commonwealth of Virginia", "Belize"],
       "pre_war_borders": {}
     }
   },
