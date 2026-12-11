@@ -76,7 +76,7 @@ These take over when the Soviet Union collapses.
 - **Jiang Zemin** (Communist China): General Secretary of the Chinese Communist Party from 1989 to 2002.
 - **Xanana Gusmão** (East Timor): Leader of Falintil and the Timorese independence movement in 1990.
 - **Suharto** (Indonesia): President of Indonesia from 1967 to 1998.
-- **Ryuzo Sejima** (Japanese Empire): see Japanese Empire below.
+- **Shigeto Nagano** (Japanese Empire): see Japanese Empire below.
 - **Kim Il Sung** (Korea): Longtime leader and President of North Korea until 1994.
 - **Kaysone Phomvihane** (Laos): General Secretary of the Lao People's Revolutionary Party and Prime Minister in 1990.
 - **Mahathir Mohamad** (Malaysia): Prime Minister of Malaysia from 1981 to 2003.
@@ -286,3 +286,4 @@ These take over when the Soviet Union collapses.
 - **Ryuzo Sejima**: Imperial Japanese Army staff officer; a Soviet prisoner (1945–1956); later chairman of the trading company C. Itoh and an adviser to Prime Minister Nakasone.
 - **Taizo Terashima**: Japan Ground Self-Defense Force general; 18th Chairman of the Joint Staff Council (1990–1991).
 - **Makoto Sakuma**: Japanese naval officer who served as the 18th Chief of Staff of the Japan Maritime Self-Defense Force.
+- **Shigeto Nagano**: He became infamous in 1994 for publicly denying the Nanjing Massacre and insisting WWII was not a war of aggression. I think that says enough about him.
