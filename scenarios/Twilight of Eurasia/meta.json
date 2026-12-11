@@ -43,9 +43,9 @@
         "description": "See, because the USA doesn't exist, the Japanese were able to retain naval superiority, and as such no one could get to them. This has lead to a rather unique situation where despite losing everything on the mainland, as well as some of their colonies due to uprisings, they remain alive and still the very same nationalistic government they were some 50 years ago. While they're currently prevented from expanding anywhere else due to the Soviet Union, things might change if they were to collapse..."
       },
       {
-        "country": "Spain",
-        "rank": "minor",
-        "description": ""
+        "country": "United Kingdom",
+        "rank": "major",
+        "description": "While they did technically survive WW2, many allies were lost along the way, most notibly literally everyone in Europe. Though seeing as to how things are going with the Soviet Union, perhaps they aren't completely lost..."
       }
     ]
   },
@@ -4086,7 +4086,7 @@
       "leader_name": "John Major",
       "leader_title": "Prime Minister",
       "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
+      "portrait_data": "John Major.png",
       "adjective": "British",
       "at_war_with": [],
       "pending_diplomacy": {},
