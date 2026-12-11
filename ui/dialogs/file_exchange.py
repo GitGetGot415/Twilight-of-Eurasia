@@ -4,6 +4,7 @@ import os
 import zipfile
 import pygame
 from pathlib import Path
+import data.constants as c
 from data.platform import downloads_dir
 from data.queries.files import extract_and_flatten_zip, read_saved_content_summary
 from ui import dialogs
@@ -79,13 +80,13 @@ def export_file(file_name, produce, *, game_state=None):
     return choose_save_destination(default_path, export, game_state=game_state, title="Export File")
 
 
-def export_dir_as_zip(source_dir, zip_name, *, game_state=None):
-    """Zips a folder and sends it to the user.
+def export_dir_as_archive(source_dir, archive_name, *, game_state=None):
+    """Packages a folder into an archive and sends it to the user.
 
     Counterpart to extract_and_flatten_zip, and the single implementation
     behind every "Export" button (saves, scenarios).
     """
-    def zip_it(dest_path):
+    def write_archive(dest_path):
         destination = os.path.realpath(dest_path)
         with zipfile.ZipFile(dest_path, 'w', zipfile.ZIP_DEFLATED) as zipf:
             for root_dir, _dirs, files in os.walk(source_dir):
@@ -95,7 +96,7 @@ def export_dir_as_zip(source_dir, zip_name, *, game_state=None):
                         continue
                     zipf.write(full, os.path.relpath(full, source_dir))
 
-    return export_file(zip_name, zip_it, game_state=game_state)
+    return export_file(archive_name, write_archive, game_state=game_state)
 
 
 def open_saved_content_folder(game_state, title, start_dir, on_selected):
@@ -112,8 +113,8 @@ def open_saved_content_folder(game_state, title, start_dir, on_selected):
     pickers.open_file_browser(game_state, title, start_dir, mode="select_folder", on_result=picked)
 
 
-def import_zip_to_dir(game_state, target_parent_dir, on_success=None):
-    """Prompts for a .zip and unpacks it into a folder named after the archive.
+def import_archive_to_dir(game_state, target_parent_dir, on_success=None):
+    """Prompts for an archive and unpacks it into a folder named after the archive.
 
     Shared by the save and scenario import buttons; both used to open their own
     transient Tk root and duplicate the "_imported" collision suffix logic.
@@ -132,5 +133,5 @@ def import_zip_to_dir(game_state, target_parent_dir, on_success=None):
         except Exception as e:
             dialogs.show_error("Import Error", str(e))
 
-    pickers.open_file_browser(game_state, "Select Zip File", downloads_dir(),
-                      extensions=[".zip"], on_result=_after_pick)
+    pickers.open_file_browser(game_state, f"Select {c.ARCHIVE_EXTENSION} File", downloads_dir(),
+                              extensions=[c.ARCHIVE_EXTENSION], on_result=_after_pick)

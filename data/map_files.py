@@ -157,9 +157,10 @@ def _store_scenario_settings(context):
 
 
 def _resolve_load_path(load_path):
-    # --- ZIP FILE INTERCEPT ---
-    if str(load_path).lower().endswith(".zip"):
-        extract_target = str(load_path)[:-4] # Strip the .zip extension
+    # --- ARCHIVE INTERCEPT ---
+    ext = c.ARCHIVE_EXTENSION.lower()
+    if str(load_path).lower().endswith(ext):
+        extract_target = str(load_path)[:-len(ext)]
         queries.extract_and_flatten_zip(load_path, extract_target)
         load_path = extract_target
 

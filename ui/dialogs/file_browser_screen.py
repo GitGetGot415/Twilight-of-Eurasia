@@ -78,6 +78,7 @@ FILE_ICON = "Generic File.png"
 EXTENSION_ICONS = {
     **dict.fromkeys(IMAGE_EXTENSIONS, "Image.png"),
     **dict.fromkeys(c.MUSIC_AUDIO_EXTENSIONS, "Audio.png"),
+    c.ARCHIVE_EXTENSION.lower(): "Zip.png",
     ".zip": "Zip.png",
     ".json": "JSON.png",
     ".py": "Python.png",

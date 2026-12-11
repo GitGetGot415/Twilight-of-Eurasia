@@ -524,6 +524,7 @@ LIBRARY_JSON_INDENT = 4
 # non-flat lists by SAVE_INDENT spaces and keeps flat primitive lists on one
 # line. See map_files.dump_save_text.
 SAVE_INDENT = 2
+ARCHIVE_EXTENSION = ".eurasia"
 
 # Mouse controls are a per-button action map. The defaults come from
 # starting_defaults.json; names and labels here describe the available actions.

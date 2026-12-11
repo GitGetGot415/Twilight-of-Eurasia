@@ -84,7 +84,7 @@ class LoadGame(ScrollPanes, Screen):
     PRIMARY_ACTION_HEIGHT = 90
     PREVIEW_HEIGHT = 180
     SORTS = (("recent", "Modified"), ("name", "A-Z"), ("reverse_name", "Z-A"))
-    EMPTY_MESSAGE = "No saves yet. Save a game or import a .zip archive."
+    EMPTY_MESSAGE = f"No saves yet. Save a game or import a {c.ARCHIVE_EXTENSION} archive."
 
     def __init__(self):
         super().__init__()
@@ -166,8 +166,8 @@ class LoadGame(ScrollPanes, Screen):
 
         browse_button = Button(c.SCREEN_WIDTH - 496, 24, (160, 40), "blue", "Browse...", self.browse_save,
                                font_preset="button_small")
-        import_button = Button(c.SCREEN_WIDTH - 324, 24, (160, 40), "green", "Import .zip",
-                               lambda: file_exchange.import_zip_to_dir(self, c.SAVES_DIR, self.reload_entries),
+        import_button = Button(c.SCREEN_WIDTH - 324, 24, (160, 40), "green", f"Import {c.ARCHIVE_EXTENSION}",
+                               lambda: file_exchange.import_archive_to_dir(self, c.SAVES_DIR, self.reload_entries),
                                font_preset="button_small")
         self.elements.extend([
             make_back_button(self.exit_screen),
@@ -178,7 +178,7 @@ class LoadGame(ScrollPanes, Screen):
         ])
         if self.selected_entry:
             self.add_browser_action("Rename", lambda: self.call_selected(self.start_rename), 0, "blue")
-            self.add_browser_action("Export", lambda: self.call_selected(self.export_save_zip), 1, "green")
+            self.add_browser_action("Export", lambda: self.call_selected(self.export_save_archive), 1, "green")
             self.add_browser_action("Delete…", lambda: self.call_selected(self.start_delete), 2, "red")
         if self.selection_can_open:
             self.add_primary_action("Load Game")
@@ -378,9 +378,9 @@ class LoadGame(ScrollPanes, Screen):
         if self.selection_can_open:
             self.call_selected(self.load_specific_save)
 
-    def export_save_zip(self, folder_name):
-        file_exchange.export_dir_as_zip(os.path.join(c.SAVES_DIR, folder_name), f"{folder_name}.zip",
-                                        game_state=self)
+    def export_save_archive(self, folder_name):
+        file_exchange.export_dir_as_archive(os.path.join(c.SAVES_DIR, folder_name),
+                                            f"{folder_name}{c.ARCHIVE_EXTENSION}", game_state=self)
 
     def browse_save(self):
         file_exchange.open_saved_content_folder(
