@@ -146,13 +146,14 @@ def conclude(context, loser, lead, terms):
         assign_puppet(world.map_data, nation_data, lead, loser)
 
     # actions imports this module.
-    from map_logic.diplomacy.actions import notify
+    from map_logic.diplomacy.actions import notify, notify_spectator
     outcome = {ANNEX: "annexed by", PUPPET: "made a puppet of", KEEP: "at peace with"}[terms]
+    announcement = (f"Peace conference: {queries.get_country_display_name(loser, nation_data)} "
+                    f"has been {outcome} {queries.get_country_display_name(lead, nation_data)}.")
     for country in {loser, *victors}:
         if country in nation_data:
-            notify(context, country, lead,
-                           f"Peace conference: {queries.get_country_display_name(loser, nation_data)} "
-                           f"has been {outcome} {queries.get_country_display_name(lead, nation_data)}.", loser)
+            notify(context, country, lead, announcement, loser)
+    notify_spectator(context, lead, announcement, loser)
     world.diplomacy_revision += 1
 
 

@@ -1131,6 +1131,11 @@ class Map(StateAccess, Screen):
 
     def update(self):
         if self._unit_selection_player != self.session.player_country:
+            if "Spectator" in (self._unit_selection_player, self.session.player_country):
+                diplomatic_popups.clear_popups(self)
+                self._popup_presentation_revision = None
+                if self.session.player_country != "Spectator":
+                    self.session.spectator_diplomatic_alerts.clear()
             self.clear_map_unit_selection()
             self._unit_selection_player = self.session.player_country
         clock.update_clock(self)
@@ -1145,14 +1150,15 @@ class Map(StateAccess, Screen):
                 or pygame.time.get_ticks() - self._centers_updated_at >= CENTERS_UPDATE_MS):
             self.update_country_centers()
 
-        # Only spawn popups when the player is fully in control and no day is changing the world
+        # Wait until setup or any background world update finishes before reading alerts.
         is_playing = not self.session.world_busy and not self.session.selection_mode
 
         if is_playing:
             self._refresh_resource_hud_economy()
 
-        if is_playing and self._popup_presentation_revision != self._presentation_cache_revision:
-            diplomatic_popups.spawn_popups_for_player(self)
+        if is_playing and (self.session.spectator_diplomatic_alerts
+                           or self._popup_presentation_revision != self._presentation_cache_revision):
+            diplomatic_popups.spawn_popups(self)
             self._popup_presentation_revision = self._presentation_cache_revision
         if is_playing:
             diplomatic_popups.ask_decisions(self)

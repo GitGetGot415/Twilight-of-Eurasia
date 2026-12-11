@@ -56,24 +56,32 @@ def is_human(context, country):
     return country == session_for(context).human_country
 
 
-#: How many messages a player's inbox keeps.
+#: How many messages a player's inbox or the spectator's pending feed keeps.
 INBOX_LIMIT = 50
 
 
-def notify(context, country, sender, text, about=None):
-    """A message in the player's inbox, shown as a popup (ui/panels/diplomatic_popups.py)
-    with the flags of the sender and the other country it concerns: `about`, when that
-    is not the player. AI countries get none."""
-    if not is_human(context, country):
-        return
-    world = world_for(context)
-    inbox = world.nation_data[country].setdefault("inbox", [])
+def _queue_alert(context, inbox, sender, text, about):
     message = {"type": "DIPLOMACY", "sender": sender, "content": text,
-               "date": world.time_manager.get_date_string()}
-    if about and about != country:
+               "date": world_for(context).time_manager.get_date_string()}
+    if about:
         message["about"] = about
     inbox.insert(0, message)
     del inbox[INBOX_LIMIT:]
+
+
+def notify(context, country, sender, text, about=None):
+    """Send a country-specific popup to the player controlling that country."""
+    if not is_human(context, country):
+        return
+    inbox = world_for(context).nation_data[country].setdefault("inbox", [])
+    _queue_alert(context, inbox, sender, text, None if about == country else about)
+
+
+def notify_spectator(context, sender, text, about=None):
+    """Queue one announcement of a diplomatic event for the spectator."""
+    session = session_for(context)
+    if session.player_country == "Spectator" and not session.selection_mode:
+        _queue_alert(context, session.spectator_diplomatic_alerts, sender, text, about)
 
 
 # --- War ---
@@ -118,12 +126,14 @@ def declare_war(context, country, target):
                     and not queries.are_in_same_faction(attacker, defender, nation_data)):
                 war_actions.finalize_war(world.map_data, nation_data, attacker, defender,
                                          activate_guarantees=False)
-    # The player hears of every declaration, not only those that involve them.
+    # Every declaration is announced. An attacking ally gets a personal message.
+    announcement = f"{_name(world, country)} has declared war on {_name(world, target)}!"
     player = session_for(context).human_country
     if player in attackers[1:]:
         notify(context, player, country, f"We have joined {_name(world, country)}'s war on {_name(world, target)}.", target)
     elif player in nation_data:
-        notify(context, player, country, f"{_name(world, country)} has declared war on {_name(world, target)}!", target)
+        notify(context, player, country, announcement, target)
+    notify_spectator(context, country, announcement, target)
     return f"War declared on {_name(world, target)}."
 
 
@@ -147,10 +157,12 @@ def _join(context, leader, joiner):
     faction = queries.get_country_faction(leader, world.nation_data)
     if not faction_actions.finalize_faction_join(world.map_data, world.nation_data, leader, joiner):
         return f"{_name(world, joiner)} could not join {faction}."
+    announcement = f"{_name(world, joiner)} has joined {faction}."
     for member in queries.get_faction_members(faction, world.nation_data):
         if member != joiner:
-            notify(context, member, joiner, f"{_name(world, joiner)} has joined {faction}.")
+            notify(context, member, joiner, announcement)
     notify(context, joiner, leader, f"We have joined {faction}.")
+    notify_spectator(context, joiner, announcement, leader)
     return f"{_name(world, joiner)} joined {faction}."
 
 
@@ -203,6 +215,7 @@ def _kick(context, country, target):
     faction = queries.get_country_faction(country, world.nation_data)
     faction_actions.finalize_faction_kick(world.nation_data, country, target)
     notify(context, target, country, f"{_name(world, country)} has expelled us from {faction}.")
+    notify_spectator(context, country, f"{_name(world, country)} has expelled {_name(world, target)} from {faction}.", target)
     return f"{_name(world, target)} expelled from {faction}."
 
 
@@ -215,9 +228,11 @@ def _disband(context, country, _target):
     faction = queries.get_country_faction(country, world.nation_data)
     members = queries.get_faction_members(faction, world.nation_data)
     faction_actions.finalize_disband_faction(world.nation_data, country)
+    announcement = f"{_name(world, country)} has disbanded {faction}."
     for member in members:
         if member != country:
-            notify(context, member, country, f"{_name(world, country)} has disbanded {faction}.")
+            notify(context, member, country, announcement)
+    notify_spectator(context, country, announcement)
     return f"{faction} disbanded."
 
 
@@ -234,6 +249,7 @@ def _guarantee(context, country, target):
     world = world_for(context)
     guarantees.grant(country, target, world.nation_data)
     notify(context, target, country, f"{_name(world, country)} has guaranteed our independence.")
+    notify_spectator(context, country, f"{_name(world, country)} has guaranteed {_name(world, target)}'s independence.", target)
     return f"Guaranteed the independence of {_name(world, target)}."
 
 
@@ -245,6 +261,7 @@ def _revoke_guarantee(context, country, target):
     world = world_for(context)
     guarantees.revoke(country, target, world.nation_data)
     notify(context, target, country, f"{_name(world, country)} no longer guarantees our independence.")
+    notify_spectator(context, country, f"{_name(world, country)} has revoked its guarantee of {_name(world, target)}.", target)
     return f"Guarantee of {_name(world, target)} revoked."
 
 
@@ -266,6 +283,7 @@ def _grant_access(context, country, target):
     queries.add_nation_list_entry(world.nation_data, target, "military_access", country)
     world.diplomacy_revision += 1
     notify(context, country, target, f"{_name(world, target)} has granted us military access.")
+    notify_spectator(context, target, f"{_name(world, target)} has granted military access to {_name(world, country)}.", country)
     return f"{_name(world, target)} granted military access."
 
 
@@ -287,6 +305,7 @@ def _revoke_access(context, country, target):
     world = world_for(context)
     war_actions.revoke_military_access(world.nation_data, country, target)
     notify(context, target, country, f"{_name(world, country)} has revoked our military access.")
+    notify_spectator(context, country, f"{_name(world, country)} has revoked military access for {_name(world, target)}.", target)
     return f"Military access of {_name(world, target)} revoked."
 
 
@@ -308,6 +327,7 @@ def _white_peace(context, country, target):
     peace.white_peace(context, country, target)
     notify(context, target, country, f"White peace with {_name(world, country)}.")
     notify(context, country, target, f"White peace with {_name(world, target)}.")
+    notify_spectator(context, country, f"{_name(world, country)} and {_name(world, target)} agreed to a white peace.", target)
     return f"White peace with {_name(world, target)}."
 
 
@@ -335,6 +355,7 @@ def _release(context, country, target):
     world = world_for(context)
     puppet_actions.finalize_release(world.map_data, world.nation_data, country, target, context)
     notify(context, target, country, f"{_name(world, country)} has released us as an independent nation.")
+    notify_spectator(context, country, f"{_name(world, country)} has released {_name(world, target)} as an independent nation.", target)
     return f"Released {_name(world, target)}."
 
 

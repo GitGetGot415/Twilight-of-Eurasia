@@ -12,13 +12,12 @@ from map_logic.diplomacy import actions, peace
 # LAYOUT
 # ==========================================
 
-# Every popup is centered on the screen, so a new one covers the last until it
-# is answered. POPUP_HEIGHT is the least it takes: a long title or message
-# makes it taller.
+# Popups share the center of the screen and only the top one shows.
+# POPUP_HEIGHT is the minimum: long titles and messages make it taller.
 POPUP_WIDTH = 480
 POPUP_HEIGHT = 270
 
-# The two flags at the ends of the title bar, the sender's on the left.
+# The flags at the ends of the title bar, the sender's on the left.
 POPUP_FLAG_SIZE = c.FLAG_SIZE
 POPUP_FLAG_INSET = 10
 POPUP_BODY_GAP = 20
@@ -53,7 +52,7 @@ class DiplomaticPopup:
         flag_y = self.title_rect.centery - POPUP_FLAG_SIZE[1] // 2
         self.flags = [(flag_icons.flag_surface(nation, nation_data, POPUP_FLAG_SIZE), (x, flag_y)) for nation, x in (
             (sender, rect.x + POPUP_FLAG_INSET),
-            (about, rect.right - POPUP_FLAG_INSET - POPUP_FLAG_SIZE[0]))]
+            (about, rect.right - POPUP_FLAG_INSET - POPUP_FLAG_SIZE[0])) if nation is not None]
         self.body_top = self.title_rect.bottom + POPUP_BODY_GAP
         self.ok_rect = pygame.Rect(0, 0, *POPUP_OK_SIZE)
         self.ok_rect.midbottom = (rect.centerx, rect.bottom - POPUP_OK_BOTTOM)
@@ -81,13 +80,21 @@ class DiplomaticPopup:
         surface.blit(self.ok_label, self.ok_label.get_rect(center=self.ok_rect.center))
 
 
-def spawn_popups_for_player(map_screen):
-    """Show unseen messages in the player's inbox. A message names the other
-    country it concerns in "about" when that is not the player."""
-    player = map_screen.session.human_country
+def spawn_popups(map_screen):
+    """Present unseen messages for the current view."""
+    session = map_screen.session
+    nation_data = map_screen.world.nation_data
+    if session.player_country == "Spectator":
+        alerts = session.spectator_diplomatic_alerts
+        # The newest alert goes at the bottom of the stack so the visible one stays put.
+        map_screen.diplomatic_popups[:0] = [DiplomaticPopup(
+            alert["sender"], alert.get("about"), alert["content"], nation_data) for alert in alerts]
+        alerts.clear()
+        return
+
+    player = session.human_country
     if not player:
         return
-    nation_data = map_screen.world.nation_data
     for msg in nation_data.get(player, {}).get("inbox", []):
         if not msg.get("popup_shown", False):
             map_screen.diplomatic_popups.append(DiplomaticPopup(

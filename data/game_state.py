@@ -160,6 +160,7 @@ class SessionState:
     world_busy: bool = False
     # Object IDs of units that moved during the current day.
     _units_with_move_order_today: set = field(default_factory=set)
+    spectator_diplomatic_alerts: list = field(default_factory=list)
 
     @property
     def human_country(self):

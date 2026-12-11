@@ -83921,42 +83921,7 @@
     "center": [2807, 919],
     "neighbors": [4280, 3935, 7105, 7107, 7122],
     "owner": "Morocco",
-    "units": [
-      {
-        "unit_id": "0033e6f982764861817f65128070f3e8",
-        "type": "Infantry Type 1990",
-        "owner": "Western Sahara",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Infantry Division (1990)"
-      },
-      {
-        "unit_id": "909014a8ca4c44a6b886ef658faa5a2f",
-        "type": "Infantry Type 1990",
-        "owner": "Western Sahara",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Morocco", "Western Sahara"],
@@ -101210,59 +101175,7 @@
     "center": [3576, 1169],
     "neighbors": [4968, 4922, 4850, 4692],
     "owner": "Sudan",
-    "units": [
-      {
-        "unit_id": "739148b152854a69ac5c5b471f6e57c6",
-        "type": "Infantry Type 1990",
-        "owner": "Sudan People's Liberation Movement",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Infantry Division (1990)"
-      },
-      {
-        "unit_id": "75c0e501a3de409d81d2453708205079",
-        "type": "Infantry Type 1990",
-        "owner": "Sudan People's Liberation Movement",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Infantry Division (1990)"
-      },
-      {
-        "unit_id": "0a81f5def29448779968edaadb4ca541",
-        "type": "Infantry Type 1990",
-        "owner": "Sudan People's Liberation Movement",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "3rd Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Sudan", "Sudan People's Liberation Movement"],
@@ -102527,59 +102440,7 @@
     "center": [3678, 1203],
     "neighbors": [4897, 5057, 4995, 4947, 4851, 5087],
     "owner": "Sudan",
-    "units": [
-      {
-        "unit_id": "b926a0ff08474c3aac25761c0860ee63",
-        "type": "Infantry Type 1990",
-        "owner": "Sudan People's Liberation Movement",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "4th Infantry Division (1990)"
-      },
-      {
-        "unit_id": "d25c2e2f3ba946d1b4255ac1d954b1a2",
-        "type": "Infantry Type 1990",
-        "owner": "Sudan People's Liberation Movement",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "5th Infantry Division (1990)"
-      },
-      {
-        "unit_id": "18c9ca662b124ac28d21639ca4b0ad8d",
-        "type": "Infantry Type 1990",
-        "owner": "Sudan People's Liberation Movement",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "6th Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Sudan", "Sudan People's Liberation Movement"],
@@ -104916,59 +104777,7 @@
     "center": [3620, 1235],
     "neighbors": [4995, 5129, 5101, 5039, 5087],
     "owner": "Sudan",
-    "units": [
-      {
-        "unit_id": "ded7ca22ad5144eca754f08f496c1f32",
-        "type": "Infantry Type 1990",
-        "owner": "Sudan People's Liberation Movement",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "7th Infantry Division (1990)"
-      },
-      {
-        "unit_id": "4bfe3791d9c44702b568c5fae1ef65f2",
-        "type": "Infantry Type 1990",
-        "owner": "Sudan People's Liberation Movement",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "8th Infantry Division (1990)"
-      },
-      {
-        "unit_id": "0ffb710ac2ba4f8aacf1959de28770a9",
-        "type": "Infantry Type 1990",
-        "owner": "Sudan People's Liberation Movement",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "9th Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": [],
     "cores": ["Sudan", "Sudan People's Liberation Movement"],
