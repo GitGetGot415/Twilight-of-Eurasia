@@ -1,3 +1,5 @@
+from math import ceil
+
 import pygame
 
 import data.constants as c
@@ -168,8 +170,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
             start, _end, items = groups[group_index]
             head = items[0]
             province, name_lines = locations[group_index]
-            assigned_civs = points[start] // c.CONSTRUCTION_PER_FACTORY
-            self.queue_rows.append((y, items, assigned_civs))
+            self.queue_rows.append((y, items, points[start]))
 
             loc_rect = pygame.Rect(LOCATION_X, y + 6, LOCATION_W, self.queue_row_height - 12)
             locate = HudButton(loc_rect.x, loc_rect.y, loc_rect.size, "\n".join(name_lines),
@@ -375,7 +376,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
             if not self.queue_rows:
                 label = small.render("No projects queued", True, c.UI_TEXT_MUTED)
                 surface.blit(label, (LOCATION_X, queue_rect.top + 10))
-            for y, items, assigned_civs in self.queue_rows:
+            for y, items, daily_points in self.queue_rows:
                 row = pygame.Rect(queue_rect.x + 1, y + 1, queue_rect.width - 2, self.queue_row_height - 2)
                 ui_elements.draw_pixel_panel(surface, row, c.HUD_PANEL_BG, c.HUD_PANEL_BORDER, border_width=1)
                 head = items[0]
@@ -397,9 +398,22 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
                 civ_pill = pygame.Rect(CIVS_X, y + (self.queue_row_height - 22) // 2, CIVS_W, 22)
                 ui_elements.draw_pixel_panel(surface, civ_pill, c.HUD_INSET_COLOR, c.HUD_PANEL_BORDER,
                                              border_width=1, recessed=True)
-                civ_count = small.render(f"{int(assigned_civs)}/{c.MAX_FACTORIES_PER_PROJECT}", True, c.UI_TEXT_BRIGHT)
+                assigned_civs = int(daily_points // c.CONSTRUCTION_PER_FACTORY)
+                civ_count = small.render(f"{assigned_civs}/{c.MAX_FACTORIES_PER_PROJECT}", True, c.UI_TEXT_BRIGHT)
                 surface.blit(civ_count, civ_count.get_rect(center=civ_pill.center))
         self.draw_list_scrollbar(surface, queue_rect.right + 4, queue_rect.top, queue_rect.height, SCROLLBAR_WIDTH)
+
+    def _construction_tooltip(self, pos):
+        for y, items, daily_points in self.queue_rows:
+            if TASK_X <= pos[0] < TASK_X + TASK_W and y + 1 <= pos[1] < y + self.queue_row_height - 1:
+                project = items[0]
+                building = project["building"]
+                remaining = queries.get_building_cost(building, self.map_screen) - project["progress"]
+                if remaining > 0 and daily_points <= 0:
+                    return [building, "No progress"]
+                days = max(1, ceil(remaining / daily_points)) if daily_points > 0 else 1
+                return [building, "~1 day" if days == 1 else f"~{days} days"]
+        return []
 
     def draw(self, surface):
         super().draw(surface)
@@ -411,6 +425,8 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
         tool = next((name for name, button in self.build_buttons.items() if button.rect.collidepoint(pos)), None)
         if tool:
             lines = [tool]
+        elif self.queue_rect.collidepoint(pos):
+            lines = self._construction_tooltip(pos)
         elif not self.over_map(pos):
             return
         else:
