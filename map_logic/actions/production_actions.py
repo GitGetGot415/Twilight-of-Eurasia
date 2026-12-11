@@ -126,6 +126,18 @@ def cancel_state_construction(context, country_id, province, building=None, *, r
 
 # --- Production lines ---
 
+def trim_line_factories(country, military_factories):
+    """Remove assignments beyond current capacity, starting with the last line."""
+    lines = country.get("production", ())
+    excess = sum(line["factories"] for line in lines) - military_factories
+    for line in reversed(lines):
+        if excess <= 0:
+            break
+        cut = min(excess, line["factories"])
+        line["factories"] -= cut
+        excess -= cut
+
+
 def add_production_line(context, country_id, product, *, authority="player"):
     """Start a line with one free military factory, if available."""
     country = _country(context, country_id, authority)

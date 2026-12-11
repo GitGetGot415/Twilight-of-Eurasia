@@ -8,6 +8,7 @@ from data import queries
 from data.queries import equipment
 from data.state_access import session_for, world_for
 from map_logic.actions import production_actions
+from map_logic.ai import ai_construction
 from map_logic.system32 import combat_rules
 
 
@@ -20,6 +21,7 @@ def process_day(context):
     library = queries.get_unit_library(context)
     products, templates = equipment.catalog(library)
     models = equipment.models_by_slot(products)
+    _rebalance_changed_production(context, factories, library, ai_disabled)
     running = {}
     for name, country in world.nation_data.items():
         if name not in manpower:
@@ -43,10 +45,23 @@ def process_day(context):
     for name, country in running.items():
         _deploy(context, name, country, counters, library, templates, models)
         units = eligible.get(name, ())
-        waiting = equipment.shortages(units, country.get("deployments", ()), templates, {})
+        training_queue = country.get("deployments", ()) if queries.training_rate(country) > 0 else ()
+        waiting = equipment.shortages(units, training_queue, templates, {})
         surplus_models = {slot: available for slot, available in models.items() if waiting[slot] <= 1e-8}
         for unit in units:
             equipment.improve(unit, country["stockpile"], surplus_models, products, c.REINFORCE_PER_DAY)
+
+
+def _rebalance_changed_production(context, factories, library, ai_disabled):
+    """Compare capacity after transfers, before any equipment is produced today."""
+    world = world_for(context)
+    current = {name: counts[c.MILITARY_FACTORY] for name, counts in factories.items()
+               if counts[c.MILITARY_FACTORY] > 0}
+    previous = world.military_factory_counts or {}
+    changed = {name for name, count in current.items() if count != previous.get(name, 0)}
+    if changed and not ai_disabled:
+        ai_construction.rebalance_production(context, changed, factories, library)
+    world.military_factory_counts = current
 
 
 def _feedback(context, country_id, text):
@@ -81,14 +96,7 @@ def _produce(country, industry, products):
     lines = country.get("production")
     if not lines:
         return
-    # Lines lose the factories the country no longer has, last line first.
-    excess = industry["assigned_military"] - industry["military"]
-    for line in reversed(lines):
-        if excess <= 0:
-            break
-        cut = min(excess, line["factories"])
-        line["factories"] -= cut
-        excess -= cut
+    production_actions.trim_line_factories(country, industry["military"])
     stockpile = country.setdefault("stockpile", {})
     for line in lines:
         product = products.get(line["product"])
@@ -107,8 +115,8 @@ def _deploy(context, country_id, country, counters, library, templates, models):
     """Train units in queue order and deploy ready units with an available area."""
     queue = country.get("deployments", ())
     stockpile = country.setdefault("stockpile", {})
-    training_step = max(0.0, 1.0 + queries.get_national_modifier(country, "training_speed"))
-    for item in queue:
+    training_step = queries.training_rate(country)
+    for item in (queue if training_step > 0 else ()):
         unit_type = item["unit"]
         stats = library[unit_type]
         days = max(1, stats.get("training_days", 1))

@@ -52,6 +52,19 @@ def process_ai_economy_decisions(context, *, countries=None):
         _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, industry["military"])
 
 
+def rebalance_production(context, countries, factories, unit_library):
+    """Reallocate equipment lines after a factory change, without ordering new projects or units."""
+    active = set(queries.get_active_ai_nations(context, randomize=False)) & countries
+    if not active:
+        return
+    world = ai_world.build(context)
+    research_index = queries.get_unit_research_index(unit_library)
+    for country in sorted(active):
+        industry = queries.get_industry(country, world.nation_data, factories[country])
+        _plan_production(context, world, country, world.nation_data[country], industry,
+                         unit_library, research_index, rebalance=True)
+
+
 def _is_frontline(context, ai_name, prov):
     """Whether a province is under attack or has an enemy standing next door."""
     world_state = world_for(context)
@@ -110,9 +123,11 @@ def _construct(context, ai_name, data, my_provs, industry, at_war):
 
 # --- Production lines ---
 
-def _plan_production(context, world, ai_name, data, industry, unit_library, research_index):
+def _plan_production(context, world, ai_name, data, industry, unit_library, research_index, *, rebalance=False):
     """Translate planned divisions and shortages into demand for equipment models."""
-    if industry["military"] <= 0:
+    military = industry["military"]
+    production_actions.trim_line_factories(data, military)
+    if military <= 0:
         return []
     research = data.get("research", {})
     candidates = [name for name in ai_unit_eval.buildable_units(research, unit_library, research_index=research_index)
@@ -122,10 +137,10 @@ def _plan_production(context, world, ai_name, data, industry, unit_library, rese
     coast = len(world.coast_tiles.get(ai_name, ()))
     ctx = ai_unit_eval.context(
         volley=volley, stack=max(1.0, c.COMBAT_WIDTH), enemy_def=enemy_def, enemy_stack=enemy_stack,
-        frontline=max(1, land_border), coast=coast, budget=ai_unit_eval.spending_budget(industry["military"]))
+        frontline=max(1, land_border), coast=coast, budget=ai_unit_eval.spending_budget(military))
 
     units = [unit for unit, _province in world.units_by_owner.get(ai_name, ())]
-    queue = data.get("deployments", ())
+    queue = data.get("deployments", ()) if queries.training_rate(data) > 0 else ()
     stockpile = data.get("stockpile", {})
     products, templates = equipment.catalog(unit_library)
     available = equipment.available_products(unit_library, research, context=context)
@@ -166,19 +181,20 @@ def _plan_production(context, world, ai_name, data, industry, unit_library, rese
         if compatible:
             model = max(compatible, key=lambda name: spend.get(name, 0))
             active_need[model] = missing * products[model].cost
-    # Preserve hull production while there is a land equipment shortage.
-    if active_need:
+    # During routine planning, preserve hull production alongside land equipment shortages.
+    if active_need and not rebalance:
         active_need.update((name, cost) for name, cost in spend.items() if not products[name].slot)
     if allocation := active_need or spend:
-        _assign_factories(context, ai_name, data, allocation, industry["military"], available)
+        _assign_factories(context, ai_name, data, allocation, military, available, rebalance=rebalance)
     return plans
 
 
-def _assign_factories(context, ai_name, data, spend, military, buildable):
+def _assign_factories(context, ai_name, data, spend, military, buildable, *, rebalance=False):
     """Moves the military factories toward the shopping list's units, in proportion
     to what it spends on each, keeping existing lines (and their efficiency).
 
-    At most AI_FACTORY_MOVE_SHARE of the factories leave a line in one pass.
+    Routine passes move at most AI_FACTORY_MOVE_SHARE of capacity.
+    After capacity changes, assignments can reach their targets in one pass.
     A line the list does not want this time keeps its efficiency with no
     factories; it goes only when its unit can no longer be built. A unit
     wanting more than LINE_MAX_FACTORIES gets another line."""
@@ -194,8 +210,8 @@ def _assign_factories(context, ai_name, data, spend, military, buildable):
         if lines[index]["product"] not in buildable:
             production_actions.remove_production_line(context, ai_name, index, authority="ai")
 
-    # Take factories off the lines over their share, a few a pass.
-    moves = max(1, round(military * ai_tuning.AI_FACTORY_MOVE_SHARE))
+    # Take factories off the lines over their share.
+    moves = military if rebalance else max(1, round(military * ai_tuning.AI_FACTORY_MOVE_SHARE))
     left = dict(wanted)
     for index, line in enumerate(lines):
         cut = min(line["factories"] - max(0, left.get(line["product"], 0)), moves)
@@ -245,6 +261,8 @@ def _naval_need(land_border_count, sea_border_count):
 
 def _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, factories):
     """Queue a limited number of divisions and crew available warships."""
+    if queries.training_rate(data) <= 0:
+        return
     sites = [prov for prov in my_provs
              if queries.get_victory_points(prov) and queries.has_core(ai_name, prov)
              and not queries.is_province_in_active_combat(context, prov)]

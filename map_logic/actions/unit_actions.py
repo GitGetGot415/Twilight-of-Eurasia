@@ -152,12 +152,17 @@ def canonical_order(context, country_id, province, unit, order):
                 or any(isinstance(province_id, bool) or not isinstance(province_id, int)
                        for province_id in path)):
             raise ValueError("Invalid movement path.")
+        if not path:
+            return {"type": "MOVE", "path": []}
+        speeds = queries.unit_travel_speeds(context, unit)
         previous = province
         for province_id in path:
             destination = queries.province_for_order(context, province_id)
             if not queries.can_unit_move_step(
                     unit, previous, destination, world_state.nation_data, context=context):
                 raise ValueError("That unit cannot enter a province in this path.")
+            if speeds[queries.is_water_province(destination)] <= 0:
+                raise ValueError("That unit cannot move at its current speed.")
             previous = destination
         return {"type": "MOVE", "path": list(path)}
     if kind == "DISBAND":

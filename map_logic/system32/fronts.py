@@ -146,7 +146,7 @@ def is_division(context, unit):
     order = unit.get("order")
     return not (unit.get("health", 0) <= 0
                 or queries.is_naval_unit(unit.get("type", ""), context=context)
-                or queries.unit_movement_speed(unit) <= 0
+                or queries.unit_travel_speeds(context, unit)[0] <= 0
                 or (isinstance(order, dict) and order.get("type") in c.MULTI_DAY_ORDER_TYPES))
 
 

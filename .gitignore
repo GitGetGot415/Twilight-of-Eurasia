@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 /data/json/settings.local.json
 /assets/music
+/saves

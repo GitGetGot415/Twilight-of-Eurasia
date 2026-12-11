@@ -210,6 +210,11 @@ def get_deployment_site(context, country_id, province, unit_type):
     return min(coast, key=lambda other: other["id"], default=None)
 
 
+def training_rate(country):
+    """Training days gained per day before readiness limits progress."""
+    return max(0.0, 1.0 + queries.get_national_modifier(country, "training_speed"))
+
+
 def recruitment_error(context, country_id, unit_type):
     """Why this country cannot prepare this unit, or an empty string."""
     world = world_for(context)
@@ -221,6 +226,8 @@ def recruitment_error(context, country_id, unit_type):
     has_hull = stats is not None and stats.get("naval_unit") and country.get("stockpile", {}).get(unit_type, 0) >= 1
     if not unlocked and not has_hull:
         return "That unit is unavailable."
+    if training_rate(country) <= 0:
+        return "Training is paused."
     return ""
 
 

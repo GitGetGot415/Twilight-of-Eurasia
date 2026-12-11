@@ -148,6 +148,7 @@ def _clear_loaded_world(context):
     replace_mapping(world_state, "scenario_metadata", {})
     world_state.default_focus_tree = {}
     world_state.default_decisions = {}
+    world_state.military_factory_counts = None
 
 
 def _store_scenario_settings(context):

@@ -99,6 +99,8 @@ class WorldState:
     owner_changes: list = field(default_factory=list)
     # Original owners while hour resolution can still reverse a capture.
     front_owner_changes: dict | None = None
+    # Military capacity at the last daily production pass. Rebuilt on load.
+    military_factory_counts: dict | None = None
     map_w: int = 0
     map_h: int = 0
     movement_geometry: object = None

@@ -105,14 +105,21 @@ def move_step_distance(world, origin, destination):
     return _center_distance(world, origin, destination)
 
 
-def _travel_speeds(unit, context):
+def movement_rate(country):
+    """National multiplier for land and sea movement."""
+    return max(0.0, 1.0 + queries.get_national_modifier(country, "movement_speed"))
+
+
+def unit_travel_speeds(context, unit):
+    """Land and sea speed ratings after national, equipment, and general modifiers."""
+    nation_data = world_for(context).nation_data
+    factor = movement_rate(nation_data.get(unit.get("owner"), {}))
+    if factor <= 0:
+        return 0.0, 0.0
     unit_type = unit.get("type", "")
     speed = queries.unit_movement_speed(
         unit, disembarked=unit_type.startswith("Convoy") and "original_speed" in unit)
-    nation_data = world_for(context).nation_data
     speed *= 1.0 + queries.unit_general_bonus(unit, nation_data, "speed")
-    # The owner's Division Speed modifier; at -100% its units cannot move.
-    factor = max(0.0, 1.0 + queries.get_national_modifier(nation_data.get(unit.get("owner"), {}), "movement_speed"))
     return speed * factor, (speed if is_warship(unit_type, context=context) else c.CONVOY_SPEED) * factor
 
 
@@ -122,13 +129,13 @@ def _step_days(world, origin, destination, speeds):
 
 
 def move_step_days(context, unit, origin, destination):
-    return _step_days(world_for(context), origin, destination, _travel_speeds(unit, context))
+    return _step_days(world_for(context), origin, destination, unit_travel_speeds(context, unit))
 
 
 def _route_legs(context, unit, origin, path):
     world = world_for(context)
     provinces = world.id_to_province
-    speeds = _travel_speeds(unit, context)
+    speeds = unit_travel_speeds(context, unit)
     progress = move_progress(unit) if path[:1] == [unit.get("move_target")] else 0.0
     for province_id in path:
         destination = provinces.get(province_id)
@@ -168,9 +175,10 @@ def unit_attacks_across(context, unit, target):
         return False
     nation_data = world_for(context).nation_data
     side = get_unit_combat_owner(unit)
-    return any(other.get("health", 0) > 0 and is_land_combatant(other)
-               and are_at_war(side, get_unit_combat_owner(other), nation_data)
-               for other in target.get("units", []))
+    return (any(other.get("health", 0) > 0 and is_land_combatant(other)
+                and are_at_war(side, get_unit_combat_owner(other), nation_data)
+                for other in target.get("units", []))
+            and unit_travel_speeds(context, unit)[0] > 0)
 
 
 def attackers_of(context, province):
@@ -261,9 +269,12 @@ def find_unit_move_paths_to_destinations(unit, start_province, destination_ids,
     destinations = list(dict.fromkeys(destination_id for destination_id in destination_ids or ()
                                       if destination_id in id_to_province))
     world = getattr(context, "world", context)
-    speeds = _travel_speeds(unit, context)
+    speeds = unit_travel_speeds(context, unit)
+    start_id = start_province.get("id")
+    if max(speeds) <= 0:
+        return {start_id: []} if start_id in destinations else {}
     progress = move_progress(unit) if use_progress else 0.0
-    start_id, move_target = start_province.get("id"), unit.get("move_target")
+    move_target = unit.get("move_target")
 
     def step_days(origin, neighbor, *, embark=False):
         if not can_unit_move_step(unit, origin, neighbor, nation_data, context=context, allow_embark=embark):
