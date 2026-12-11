@@ -963,6 +963,139 @@
           "defense": 3,
           "speed": 1
         }
+      },
+      "focus_tree": {
+        "26d55a5585cb40be8da6167cb329a502": {
+          "name": "Political Manuvering",
+          "days": 30,
+          "position": [2, 2],
+          "effects": [
+            {
+              "kind": "add_modifier",
+              "modifier": "Political Manuvering",
+              "stats": {
+                "pp_gain": 0.25
+              },
+              "duration": 360
+            }
+          ],
+          "description": "We've been doing pretty well so far, perhaps there's some political power that could be squeezed out of this.",
+          "prerequisites": ["f3ec0a78018348b4a1005092b43835ab"]
+        },
+        "f3ec0a78018348b4a1005092b43835ab": {
+          "name": "Upgrade Beijing",
+          "days": 30,
+          "position": [3, 1],
+          "description": "Beijing is a good first place to start.",
+          "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Beijing"],
+              "building": "Civilian Factory"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Beijing"],
+              "building": "Military Factory"
+            }
+          ],
+          "prerequisites": ["a323613094c744c2b7ccef5408645392"]
+        },
+        "b7c294fe60704f1aac9154c46b4ef5a5": {
+          "name": "Guangzhou\n Industry",
+          "days": 30,
+          "position": [3, 2],
+          "prerequisites": ["f3ec0a78018348b4a1005092b43835ab"],
+          "description": "Guangzhou is already somewhat industrialized, but it doesn't hurt to industrialize it a bit more.",
+          "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Guangzhou"],
+              "building": "Civilian Factory"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Guangzhou"],
+              "building": "Military Factory"
+            }
+          ]
+        },
+        "0d999180044b4962b86d7032a3e38af0": {
+          "name": "Manchurian Factories",
+          "days": 60,
+          "position": [4, 2],
+          "prerequisites": ["f3ec0a78018348b4a1005092b43835ab"],
+          "description": "While there aren't many people living here, there is a good amount of resources that could be exploited.",
+          "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Chifeng", "Dalian", "Shenyang", "Changchun", "Harbin"],
+              "building": "Civilian Factory"
+            }
+          ]
+        },
+        "a323613094c744c2b7ccef5408645392": {
+          "name": "Industrial Focus",
+          "days": 30,
+          "position": [3, 0],
+          "effects": [
+            {
+              "kind": "add_modifier",
+              "modifier": "Industrial Boom",
+              "stats": {
+                "construction_speed": 0.5
+              },
+              "duration": 360
+            }
+          ],
+          "description": "We have a lot of people, but a suprisingly small number of factories in relation to them. This must be fixed."
+        },
+        "24561cbb12254362a87967284592902b": {
+          "name": "Shanghai Industry",
+          "days": 30,
+          "position": [3, 3],
+          "prerequisites": ["b7c294fe60704f1aac9154c46b4ef5a5"],
+          "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Shanghai"],
+              "building": "Civilian Factory"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Shanghai"],
+              "building": "Military Factory"
+            }
+          ],
+          "description": "Simmilar to Guangzhou, Shanghai is already industrialized, but it doesn't hurt to industrialize more."
+        },
+        "d4c73fb4614143ee8159799266234630": {
+          "name": "Political Rewards",
+          "days": 30,
+          "position": [2, 3],
+          "prerequisites": ["26d55a5585cb40be8da6167cb329a502"],
+          "effects": [
+            {
+              "kind": "grant_political_power",
+              "pp_change": 100
+            }
+          ],
+          "description": "With great power comes great responsibility, and given how the economy is doing, it's only fair that we be given great power for how responsibly we've been running things so far."
+        },
+        "9ae4ae01a5734256a245efff6ab838f3": {
+          "name": "Interior Factories",
+          "days": 90,
+          "position": [4, 3],
+          "prerequisites": ["0d999180044b4962b86d7032a3e38af0"],
+          "description": "Everyone always focuses on the cities to the east, but what about those further to the west?",
+          "effects": [
+            {
+              "kind": "add_building",
+              "states": ["\u00dcr\u00fcmqi", "Shache", "Aksu", "Korla", "Turpan", "Yumen", "Dalain Hob"],
+              "building": "Civilian Factory"
+            }
+          ]
+        }
       }
     },
     "Costa Rica": {
@@ -4745,16 +4878,6 @@
               "target": "Soviet Phase",
               "unit_type": "Set",
               "message": "2"
-            },
-            {
-              "type": "Edit Portrait",
-              "target": "None",
-              "message": "Dimitri Yazov.png"
-            },
-            {
-              "type": "Edit Leader Name",
-              "target": "None",
-              "message": "Dimitri Yazov"
             }
           ],
           "fire_once": true,
