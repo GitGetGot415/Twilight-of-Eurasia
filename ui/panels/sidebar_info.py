@@ -1,8 +1,11 @@
-"""The state panel in the lower-left corner of the map.
+"""The state panel in the lower-left corner of the map, as HoI4 shows a state.
 
-The selected state's name and owner flag sit at the top, then compact rows for
-its victory points and cores, battles and queues. A footer shows the province
-under the cursor while it is in the state, or else the clicked one.
+The state's name sits at the top. Under it, on the left: the owner's flag, the
+other countries with cores on it, its population and its victory points; on the
+right, its building slots as a fixed grid of GRID_COLUMNS x GRID_ROWS: built
+factories, then projects under construction, then empty slots, then padlocks
+for the rest. Battles follow in rows, and a footer shows the province under the
+cursor while it is in the state, or else the clicked one.
 """
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -11,13 +14,13 @@ import pygame
 import data.constants as c
 from data import queries
 from ui.bars import ui_bars
+from ui.information import tooltip
 from ui.panels import dock
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons
 from ui.widgets.text_utils import render_wrapped_lines
 from map_logic.system32 import combat_rules
-from screens.game import recruit_ui
 
 TERRAINS_DIR = "assets/terrains"
 
@@ -27,15 +30,28 @@ TERRAINS_DIR = "assets/terrains"
 
 PAD = dock.PAD
 HEADER_H = 40
-HEADER_FLAG_SIZE = (36, 24)
+OWNER_FLAG_SIZE = (48, 32)
 ROW_H = 22
 ICON_H = 16
 MAX_BATTLES = 3
-MAX_QUEUE_ROWS = 3
 FOOTER_H = 44
 FOOTER_PICTURE_SIZE = (FOOTER_H * 3, FOOTER_H)
-QUEUE_TEXT_COLOR = (255, 200, 50)
 BATTLE_COLOR = (255, 90, 80)
+
+# The left column: owner, claims, population and victory points.
+INFO_WIDTH = 112
+LABEL_COLOR = c.UI_TEXT_MUTED
+# The building slot grid, always GRID_COLUMNS x GRID_ROWS like HoI4's; slots past
+# the state's limit are locked.
+GRID_COLUMNS = 5
+GRID_ROWS = 5
+GRID_GAP = 4
+SLOT_ICON = 26
+SLOT_BG = (30, 33, 36)
+SLOT_BORDER = (90, 94, 98)
+LOCKED_BG = (22, 24, 26)
+LOCK_COLOR = (110, 112, 116)
+PROGRESS_COLOR = (230, 180, 60)
 
 
 class _Blits(list):
@@ -54,6 +70,8 @@ class _StatePanel:
     owner_rect: pygame.Rect | None
     battles: list
     footer_h: int
+    # [(rect, [line, ...])]: the hover text of each built or queued slot.
+    slot_tooltips: list = field(default_factory=list)
     footers: dict = field(default_factory=dict)
 
 
@@ -121,68 +139,139 @@ def _row_flag(blits, nation, nation_data, x, y):
     return flag_icons.draw_flag_centered(blits, nation, nation_data, x, y, ROW_H) - 2
 
 
+def _slot_icon(building):
+    name = "Civillian Factory" if building == c.CIVILIAN_FACTORY else "Military Factory"
+    return symbol_loader.get_symbol(name, 1, fit_size=(SLOT_ICON, SLOT_ICON))
+
+
+@lru_cache(maxsize=4)
+def _padlock(size):
+    """A padlock drawn in LOCK_COLOR: a shackle over a body."""
+    lock = pygame.Surface((size, size), pygame.SRCALPHA)
+    body = pygame.Rect(0, 0, size * 3 // 5, size * 2 // 5)
+    body.midbottom = (size // 2, size * 4 // 5)
+    shackle = pygame.Rect(0, 0, body.width * 2 // 3, body.height * 3 // 2)
+    shackle.midbottom = (size // 2, body.top + shackle.height // 2)
+    pygame.draw.arc(lock, LOCK_COLOR, shackle, 0, 3.1416, max(2, size // 12))
+    pygame.draw.rect(lock, LOCK_COLOR, body, border_radius=2)
+    return lock
+
+
+def _slots(map_screen, city):
+    """The state's slot contents in grid order: ("built", building) for each factory,
+    ("queued", building, progress) for each project its owner is building there (while
+    it is visible), then None for each empty slot; the grid locks the rest."""
+    buildings = city.get("buildings", ())
+    contents = [("built", name) for kind in (c.CIVILIAN_FACTORY, c.MILITARY_FACTORY)
+                for name in buildings if name == kind]
+    if queries.is_province_visible(map_screen, city["id"]):
+        queue = map_screen.world.nation_data.get(city.get("owner"), {}).get("construction", ())
+        for project in queue:
+            if project["province"] == city["id"] and project["building"] in c.FACTORY_BUILDINGS:
+                cost = queries.get_building_cost(project["building"], map_screen)
+                contents.append(("queued", project["building"], min(1.0, project["progress"] / cost) if cost else 1.0))
+    total = queries.get_building_slots(map_screen, city)
+    return contents + [None] * max(0, total - len(contents)), total
+
+
+def _grid(blits, tooltips, slots, x, y, width):
+    """The slot grid from (x, y) across width; returns its bottom."""
+    size = (width - (GRID_COLUMNS - 1) * GRID_GAP) // GRID_COLUMNS
+    for index in range(GRID_COLUMNS * GRID_ROWS):
+        row, column = divmod(index, GRID_COLUMNS)
+        cell = pygame.Rect(x + column * (size + GRID_GAP), y + row * (size + GRID_GAP), size, size)
+        image = pygame.Surface(cell.size, pygame.SRCALPHA)
+        content = slots[index] if index < len(slots) else "locked"
+        image.fill(LOCKED_BG if content == "locked" else SLOT_BG)
+        pygame.draw.rect(image, SLOT_BORDER, image.get_rect(), 1)
+        if content == "locked":
+            lock = _padlock(size)
+            image.blit(lock, lock.get_rect(center=image.get_rect().center))
+        elif content is not None:
+            icon = _slot_icon(content[1])
+            if icon is not None:
+                image.blit(icon, icon.get_rect(center=image.get_rect().center))
+            name = content[1]
+            if content[0] == "queued":
+                clock = _icon("Clock")
+                if clock is not None:
+                    image.blit(clock, (size - clock.get_width() - 2, 2))
+                bar = pygame.Rect(2, size - 6, size - 4, 4)
+                pygame.draw.rect(image, LOCKED_BG, bar)
+                pygame.draw.rect(image, PROGRESS_COLOR, (bar.x, bar.y, round(bar.width * content[2]), bar.height))
+                name = f"{name} {content[2]:.0%}"
+            tooltips.append((cell, [name]))
+        blits.blit(image, cell.topleft)
+    return y + GRID_ROWS * (size + GRID_GAP) - GRID_GAP
+
+
+def _info_column(map_screen, blits, owner, provinces, city, x, y):
+    """Owner, claims, population and victory points from (x, y); returns (bottom, owner flag rect)."""
+    nation_data = map_screen.world.nation_data
+    small = fonts.get("small")
+    owner_rect = None
+    if _is_nation(owner, nation_data):
+        blits.blit(small.render("Owner", True, LABEL_COLOR), (x, y))
+        y += small.get_height() + 2
+        owner_rect = pygame.Rect(x, y, *OWNER_FLAG_SIZE)
+        flag = flag_icons.flag_surface(owner, nation_data, OWNER_FLAG_SIZE).copy()
+        pygame.draw.rect(flag, c.UI_TEXT_LIGHT, flag.get_rect(), 1)
+        blits.blit(flag, owner_rect.topleft)
+        y = owner_rect.bottom + 6
+    # Other countries with cores on the state, a row of flags at a time.
+    claims = [core for core in dict.fromkeys(core for tile in provinces for core in tile.get("cores", []))
+              if core != owner and _is_nation(core, nation_data)]
+    blits.blit(small.render("Claims", True, LABEL_COLOR), (x, y))
+    y += small.get_height() + 2
+    flag_w, flag_h = flag_icons.ROW_FLAG_SIZE
+    if not claims:
+        blits.blit(small.render("-", True, LABEL_COLOR), (x, y))
+        y += small.get_height()
+    for index, core in enumerate(claims):
+        column = index % max(1, INFO_WIDTH // (flag_w + 4))
+        if index and column == 0:
+            y += flag_h + 4
+        flag_icons.draw_flag(blits, core, nation_data, x + column * (flag_w + 4), y)
+    y += (flag_h if claims else 0) + 8
+    for icon, value in (("Infantry", queries.format_number(city.get("population", 0))),
+                        ("Star", str(queries.get_victory_points(city)))):
+        row_x = _row_icon(blits, icon, x, y)
+        _row_text(blits, value, row_x, y)
+        y += ROW_H
+    return y, owner_rect
+
+
 def prepare_province_sidebar(map_screen, province):
     """Lay out the state panel for the clicked province."""
     nation_data = map_screen.world.nation_data
     provinces = dock.selection_provinces(map_screen, province)
     owner = dock.owner(map_screen, province)
     battles = _battles(map_screen, provinces)
-    queues = recruit_ui.selection_queues(provinces, map_screen)
-    queue_rows = min(MAX_QUEUE_ROWS, max(map(len, queues))) if queues else 0
-
     state = province.get("state")
-    show_land_details = state and not queries.is_water_province(province)
+    city = queries.get_state_city(map_screen, state) if state and not queries.is_water_province(province) else None
+
     x, right = PAD, dock.WIDTH - PAD
-    has_flag = _is_nation(owner, nation_data)
-    name_right = right - dock.CLOSE_SIZE[0] - 8 - (HEADER_FLAG_SIZE[0] + 8 if has_flag else 0)
+    name_right = right - dock.CLOSE_SIZE[0] - 8
     title = state or queries.get_country_display_name(province.get("owner", "Unclaimed"), nation_data)
     name_block = render_wrapped_lines(title, fonts.get("heading2"), name_right - x, c.UI_TEXT_BRIGHT)
     header_h = max(HEADER_H, name_block.get_height() + 12)
-    # Each queue row is as tall as the taller of its two wrapped items.
-    column_w = (right - x) // 2
-    queue_blocks = []
-    # No queues when fog hides the whole selection.
-    for items in queues or ():
-        shown = []
-        for index, item in enumerate(items[:queue_rows]):
-            if index == queue_rows - 1 and len(items) > queue_rows:
-                item = f"+{len(items) - queue_rows + 1}"
-            shown.append(render_wrapped_lines(item, fonts.get("small"), column_w - 4 - ICON_H - 6, QUEUE_TEXT_COLOR))
-        queue_blocks.append(shown)
-    queue_heights = [max([ROW_H] + [blocks[index].get_height() + 6 for blocks in queue_blocks
-                                    if index < len(blocks)]) for index in range(queue_rows)]
     footer_h = max(_footer_height(map_screen, tile) for tile in provinces)
 
-    height = (header_h + (ROW_H if show_land_details else 0)
-              + ROW_H * min(MAX_BATTLES, len(battles)) + sum(queue_heights) + 6 + footer_h + PAD)
-    rect = pygame.Rect(0, c.SCREEN_HEIGHT - height, dock.WIDTH, height)
-    blits = _Blits()
-
-    # --- Header: state name, then the owner flag left of the close button ---
+    # Laid out from 0 down, then moved up so the panel sits on the screen's bottom edge.
+    blits, tooltips = _Blits(), []
+    blits.blit(name_block, name_block.get_rect(midleft=(x, header_h // 2)))
+    y = header_h
     owner_rect = None
-    if has_flag:
-        owner_rect = pygame.Rect(0, 0, *HEADER_FLAG_SIZE)
-        owner_rect.midright = (right - dock.CLOSE_SIZE[0] - 8, rect.y + header_h // 2)
-        flag = flag_icons.flag_surface(owner, nation_data, HEADER_FLAG_SIZE).copy()
-        pygame.draw.rect(flag, c.UI_TEXT_LIGHT, flag.get_rect(), 1)
-        blits.blit(flag, owner_rect.topleft)
-    blits.blit(name_block, name_block.get_rect(midleft=(x, rect.y + header_h // 2)))
-    y = rect.y + header_h
-
-    # --- Victory points and cores ---
-    if show_land_details:
-        city = queries.get_state_city(map_screen, state)
-        row_x = _row_icon(blits, "Star", x, y)
-        row_x = _row_text(blits, str(queries.get_victory_points(city) if city else 0), row_x, y) + 16
-        row_x = _row_icon(blits, "Flag", row_x, y)
-        cores = dict.fromkeys(core for tile in provinces for core in tile.get("cores", []))
-        if not cores:
-            _row_text(blits, "-", row_x, y, c.UI_TEXT_MUTED)
-        for core in cores:
-            if row_x + flag_icons.ROW_FLAG_SIZE[0] > right:
-                break
-            row_x = _row_flag(blits, core, nation_data, row_x, y)
-        y += ROW_H
+    if city is not None:
+        # Owner, claims, population and points on the left; the slot grid on the right.
+        info_bottom, owner_rect = _info_column(map_screen, blits, owner, provinces, city, x, y)
+        grid_x = x + INFO_WIDTH + 8
+        slots, total = _slots(map_screen, city)
+        used = sum(content is not None for content in slots[:total])
+        count = fonts.get("small").render(f"{used}/{total}", True, c.UI_TEXT_LIGHT)
+        blits.blit(count, (grid_x, y))
+        grid_bottom = _grid(blits, tooltips, slots, grid_x, y + count.get_height() + 4, right - grid_x)
+        y = max(info_bottom, grid_bottom) + 8
 
     # --- Battles: [flags] 5 v 3 [flags], one per row ---
     battle_rows = []
@@ -200,17 +289,16 @@ def prepare_province_sidebar(map_screen, province):
         battle_rows.append((pygame.Rect(x, y, right - x, ROW_H), tile))
         y += ROW_H
 
-    # --- Queues: projects on the left, training on the right ---
-    for column, (blocks, icon) in enumerate(zip(queue_blocks, ("Hammer", "Training"))):
-        column_x = x + column * column_w
-        row_y = y
-        for index, block in enumerate(blocks):
-            text_x = _row_icon(blits, icon, column_x, row_y)
-            blits.blit(block, (text_x, row_y + 3))
-            row_y += queue_heights[index]
-    y += sum(queue_heights)
+    height = y + 6 + footer_h + PAD
+    top = c.SCREEN_HEIGHT - height
+    rect = pygame.Rect(0, top, dock.WIDTH, height)
+    blits = _Blits((image, (pos[0], pos[1] + top)) for image, pos in blits)
+    battle_rows = [(row.move(0, top), tile) for row, tile in battle_rows]
+    tooltips = [(cell.move(0, top), lines) for cell, lines in tooltips]
+    if owner_rect is not None:
+        owner_rect = owner_rect.move(0, top)
 
-    presentation = _StatePanel(province, provinces, rect, blits, owner_rect, battle_rows, footer_h)
+    presentation = _StatePanel(province, provinces, rect, blits, owner_rect, battle_rows, footer_h, tooltips)
     map_screen._province_sidebar = presentation
     return presentation
 
@@ -282,3 +370,9 @@ def draw_sidebar_info(map_screen, surface, presentation):
     pygame.draw.line(surface, c.UI_TEXT_MUTED, (rect.x + PAD, footer_top - 4), (rect.right - PAD, footer_top - 4))
     surface.blit(_footer(map_screen, presentation, footer_province(map_screen, presentation)),
                  (rect.x + PAD, footer_top))
+    if pygame.mouse.get_focused():
+        position = pygame.mouse.get_pos()
+        lines = next((lines for cell, lines in presentation.slot_tooltips if cell.collidepoint(position)), None)
+        if lines:
+            font = fonts.get("small")
+            tooltip.draw_text_tooltip(surface, [font.render(line, True, c.UI_TEXT_BRIGHT) for line in lines], position)
