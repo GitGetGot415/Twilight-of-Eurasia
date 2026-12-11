@@ -315,8 +315,8 @@ class _Land:
         return self.area[province_id]
 
 
-def _sea_routes(world_state, country, ports, targets):
-    """{target id: (travel days, port id)} for beaches in convoy reach."""
+def sea_routes(world_state, country, ports, targets, reach=SEA_REACH_DAYS):
+    """{target id: (travel days, port id)} for beaches within reach days of convoy travel."""
     id_to_province = world_state.id_to_province
     wanted = set(targets)
     best, found = {}, {}
@@ -341,7 +341,7 @@ def _sea_routes(world_state, country, ports, targets):
                 continue
             total = days + queries.move_step_days(world_state, convoy, province, neighbor)
             candidate = (total, port_id)
-            if total <= SEA_REACH_DAYS and candidate < best.get(neighbor_id, (math.inf, port_id)):
+            if total <= reach and candidate < best.get(neighbor_id, (math.inf, port_id)):
                 best[neighbor_id] = candidate
                 heapq.heappush(frontier, (total, port_id, neighbor_id))
     return found
@@ -357,7 +357,7 @@ def _new_trip(world_state, index, land, country, members, targets, score, count,
     for area, unit_ids in sorted(by_area.items(), key=lambda item: (-len(item[1]), item[0])):
         ports = [province["id"] for province in index.provinces.get(country, ())
                  if province.get("is_coastal") and land.area_of(province["id"]) == area]
-        routes = _sea_routes(world_state, country, ports, targets)
+        routes = sea_routes(world_state, country, ports, targets)
         if not routes:
             continue
         target = min(routes, key=lambda target_id: (score(target_id), routes[target_id][0], target_id))
@@ -463,7 +463,7 @@ def _sail(context, index, country, enemies, trip, units):
             if at_port and target.get("owner") in enemies:
                 world = ai_world.for_screen(context)
                 beaches = _beaches(world_state, index, country, [target["owner"]])
-                routes = _sea_routes(world_state, country, [port["id"]], beaches)
+                routes = sea_routes(world_state, country, [port["id"]], beaches)
                 if routes:
                     plan["target"] = min(routes, key=lambda beach_id: (
                         _visible_hostile_strength(context, world, country, id_to_province[beach_id]),

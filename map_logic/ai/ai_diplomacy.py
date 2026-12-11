@@ -7,8 +7,10 @@ wait for the scenario's diplomacy conditions and cost political power:
     the weakest neighbour that holds its cores, while its side is at least
     ai_war_ratio times as strong as the target's (factions and guarantors
     counted). With no such neighbour, it may attack the weakest neighbour it is
-    not friendly with, while ai_conquest_ratio times as strong. A country
-    already at war counts its current enemies on the target's side;
+    not friendly with, while ai_conquest_ratio times as strong. Neighbours are
+    the countries it borders by land and those whose coast its convoys reach
+    within ai_war_sea_days days (0: land only). A country already at war counts its current enemies on the
+    target's side;
   * as a faction leader, it invites a neighbour it likes (opinion FRIENDLY or
     more) that is in no faction; outside a faction, it asks to join the faction
     of a neighbour it likes when it is threatened: a stronger neighbour holds
@@ -23,6 +25,7 @@ answer() is how an AI replies to a request; actions.perform and actions.take ask
 
 import random
 
+import data.constants as c
 from data import queries
 from data.state_access import world_for
 from map_logic.ai import ai_armies, ai_world
@@ -74,12 +77,27 @@ def _war_targets(context, world, country, candidates, ratio):
             and _can(context, country, target, "WAR_DECLARATION")]
 
 
+def _in_reach(context, world, country, days):
+    """Countries country borders by land, and those whose coast its convoys
+    reach from its ports within days."""
+    reach = set(world.neighbors[country])
+    ports = [province["id"] for province in world.provs_by_owner.get(country, ()) if province.get("is_coastal")]
+    if ports and days > 0:
+        coasts = [province["id"] for owner, provinces in world.provs_by_owner.items()
+                  if owner != country and owner not in c.UNPLAYABLE_NATIONS
+                  for province in provinces
+                  if province.get("is_coastal") and not queries.is_water_province(province)]
+        routes = ai_armies.sea_routes(world_for(context), country, ports, coasts, days)
+        reach |= {world.id_to_province[province_id]["owner"] for province_id in routes}
+    return reach
+
+
 def _wars(context, world, country):
     rule = lambda name: queries.scenario_rule(world.scenario_settings, name)
     if random.random() >= rule("ai_war_chance"):
         return
     nation_data = world.nation_data
-    neighbors = world.neighbors[country]
+    neighbors = _in_reach(context, world, country, rule("ai_war_sea_days"))
     claims = world.core_claim_targets(country) & neighbors
     targets = _war_targets(context, world, country, claims, rule("ai_war_ratio"))
     if not targets:

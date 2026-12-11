@@ -1777,6 +1777,7 @@ RULE_SETTINGS = (
     ("ai_war_chance", "AI war chance per plan (0-1)", float),
     ("ai_war_ratio", "AI war strength, claims (1-10)", float),
     ("ai_conquest_ratio", "AI war strength, no claims (1-10)", float),
+    ("ai_war_sea_days", "AI war reach by sea, days (0-45)", int),
 )
 # Each must lie in its range.
 RULE_RANGES = {
@@ -1786,6 +1787,7 @@ RULE_RANGES = {
     "ai_war_chance": (0, 1),
     "ai_war_ratio": (1, 10),
     "ai_conquest_ratio": (1, 10),
+    "ai_war_sea_days": (0, 45),
 }
 
 
