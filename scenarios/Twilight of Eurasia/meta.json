@@ -4144,38 +4144,6 @@
               "pp_change": 100
             }
           ]
-        },
-        "uk_invite_pacific_allies": {
-          "name": "Invite Pacific Allies",
-          "days": 30,
-          "position": [2, 1],
-          "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
-          "description": "Invite the Pacific Republic and Alaska to the Commonwealth.",
-          "conditions": [
-            {
-              "kind": "scenario_variable",
-              "variable": "Soviet Phase",
-              "operator": ">=",
-              "value": "2"
-            },
-            {
-              "kind": "faction_leader"
-            }
-          ],
-          "effects": [
-            {
-              "kind": "draft_diplomacy",
-              "request": "FACTION_INVITE",
-              "country": "Pacific Republic",
-              "message": ""
-            },
-            {
-              "kind": "draft_diplomacy",
-              "request": "FACTION_INVITE",
-              "country": "Alaska",
-              "message": ""
-            }
-          ]
         }
       }
     },
