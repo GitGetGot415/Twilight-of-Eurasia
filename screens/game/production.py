@@ -105,6 +105,8 @@ PANEL_LABEL_OFFSET_Y = -45
 
 # Clip list rows to the space below the fixed factory summary.
 SCROLL_BOTTOM_PAD = 8
+SCROLLBAR_WIDTH = 10
+SCROLLBAR_X = DOCK_WIDTH - SCROLLBAR_WIDTH - 2
 CLICK_GUARD_TOP = HEADER_Y + HEADER_HEIGHT + 24
 CLICK_GUARD_BOTTOM = c.SCREEN_HEIGHT - 10
 LIST_START_Y = CLICK_GUARD_TOP - PANEL_LABEL_OFFSET_Y + PANEL_PAD_TOP
@@ -255,7 +257,10 @@ class ProductionScreen(CountryIndustryPanel):
                 current += (scroll_state.value - current) * SCROLL_LERP
                 setattr(self, attr, current)
 
-        # Keep scrollable buttons in sync with the clipped list.
+        self._sync_line_button_positions()
+
+    def _sync_line_button_positions(self):
+        """Keep the buttons in sync with the clipped list."""
         for el in self.elements:
             if getattr(el, 'is_scrollable', False):
                 el.rect.y = el.base_y + int(self.scroll_y)
@@ -317,6 +322,9 @@ class ProductionScreen(CountryIndustryPanel):
 
         self.scroll.limit = min(0, CLICK_GUARD_BOTTOM - SCROLL_BOTTOM_PAD - self._list_y)
         self.scroll.content_rect = pygame.Rect(0, CLICK_GUARD_TOP, DOCK_WIDTH, CLICK_GUARD_BOTTOM - CLICK_GUARD_TOP)
+        if self.scroll.limit == 0:
+            self.scroll.track = self.scroll.handle = None
+            self.scroll.bar_drag = False
 
         if self.country_id and self.show_catalog:
             close_btn = Button(self.catalog_rect.right - self.PAD - dock.CLOSE_SIZE[0], dock.TAB_Y,
@@ -342,8 +350,6 @@ class ProductionScreen(CountryIndustryPanel):
         setattr(self, f"{prefix}_start_y", self._list_y)
         add_rows()
         setattr(self, f"{prefix}_end_y", self._list_y)
-        if self._list_y > getattr(self, f"{prefix}_start_y"):
-            self._list_y += SECTION_SPACING
 
     def _owner_research(self):
         return self.country_data().get("research", {})
@@ -499,6 +505,26 @@ class ProductionScreen(CountryIndustryPanel):
             if self.apply_industry_action(production_actions.set_line_factories, index, factories):
                 sound_effects.play_ui_sound("click")
 
+    def handle_live_events(self, events):
+        scroll = self.scroll
+        for event in events:
+            if self.done:
+                return
+            if event.type == pygame.MOUSEMOTION and scroll.bar_drag and not event.buttons[0]:
+                scroll.cancel()
+            if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
+                    and scroll.track and scroll.track.collidepoint(event.pos)):
+                # Start from the visible offset if wheel scrolling is still settling.
+                scroll.value = self.scroll_y
+                scroll.content_drag = None
+                self.factory_slot_press = self.catalog_card_press = None
+                self._cancel_pressed_elements()
+            if scroll.handle_scrollbar(event):
+                self.scroll_y = scroll.value
+                self._sync_line_button_positions()
+            else:
+                super().handle_live_events([event])
+
     def additional_events(self, event):
         pos = getattr(event, "pos", None)
         if event.type == pygame.MOUSEWHEEL:
@@ -636,8 +662,10 @@ class ProductionScreen(CountryIndustryPanel):
         surface.blit(render_wrapped_lines(summary, fonts.get("tiny"), DOCK_WIDTH - 2 * self.PAD, c.UI_TEXT_LIGHT),
                      (self.PAD, HEADER_Y + HEADER_HEIGHT + 1))
 
-        self._draw_section_bars(surface, "lines", self.active_bars,
-                                self.scroll.content_rect, int(self.scroll_y))
+        rect = self.scroll.content_rect
+        self._draw_section_bars(surface, "lines", self.active_bars, rect, int(self.scroll_y))
+        self.scroll.draw_scrollbar(surface, SCROLLBAR_X, rect.top, rect.height,
+                                   SCROLLBAR_WIDTH, value=self.scroll_y)
 
     def _product_name(self, product):
         if product.slot in (equipment.RIFLES, equipment.TRUCKS):
