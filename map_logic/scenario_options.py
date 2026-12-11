@@ -314,9 +314,12 @@ def _transfer_state(context, country_id, state, country):
 def _give_state(context, country_id, state, country, must_control):
     """Give the state to `country`: with must_control, the provinces of it this country owns,
     and only while it holds the city; otherwise every province of it. A country with no
-    land may receive it, which brings that country onto the map."""
-    if country not in context.world.nation_data or country in c.UNPLAYABLE_NATIONS:
+    land may receive it, which brings that country onto the map with a manpower pool from
+    the population it receives."""
+    world = context.world
+    if country not in world.nation_data or country in c.UNPLAYABLE_NATIONS:
         return "The recipient is unavailable."
+    landless = country not in queries.get_living_nations(world.map_data)
     city, provinces = _state_land(context, state)
     if city is None:
         return "State is unavailable."
@@ -328,13 +331,17 @@ def _give_state(context, country_id, state, country, must_control):
         return "The recipient already owns the state."
     for province in moving:
         ownership.transfer_scenario_province(context, province, country)
+    if landless:
+        queries.set_population_manpower(world.map_data, world.nation_data, (country,))
     return ""
 
 
 def _release_nations(context, country_id, give_units=False):
     """Release every country with no land whose cores this country holds: each gets
     the provinces of this country that carry its core (the first such core). With
-    give_units, this country's units standing there go to it as well."""
+    give_units, this country's units standing there go to it as well. Each released
+    country's manpower pool comes from the population it receives, and this country's
+    is reset to what it keeps."""
     world = context.world
     living = set(queries.get_living_nations(world.map_data))
     moves = []
@@ -357,6 +364,8 @@ def _release_nations(context, country_id, give_units=False):
                     unit["order"] = {}
     if give_units:
         queries.normalize_armies(world.nation_data, world.map_data)
+    queries.set_population_manpower(world.map_data, world.nation_data,
+                                    {country_id, *(nation for _province, nation in moves)})
     return ""
 
 

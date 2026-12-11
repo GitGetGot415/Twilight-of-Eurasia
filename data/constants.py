@@ -34,10 +34,15 @@ SCREEN_WIDTH = 1280
 SCREEN_HEIGHT = 720
 
 # Economy Data
-# Manpower each owned province adds per day.
-# A province its owner has no core on adds NON_CORE_MANPOWER_SHARE of it.
-MANPOWER_PER_PROVINCE = 20
+# Manpower comes from population, set on each state's city (map editor). Each
+# province holds an even share of its state's population and adds
+# MANPOWER_DAILY_SHARE of that share to its owner each day; a province its owner
+# has no core on adds NON_CORE_MANPOWER_SHARE of it.
+MANPOWER_DAILY_SHARE = 0.00001
 NON_CORE_MANPOWER_SHARE = 0.1
+# A country's manpower pool when the game starts, or when it is released or
+# releases others: this share of the population it holds.
+STARTING_MANPOWER_SHARE = 0.01
 
 BASE_POLITICAL_POWER_PER_DAY = 2.0
 FOCUS_POLITICAL_POWER_COST_PER_DAY = 1.0

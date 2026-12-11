@@ -292,12 +292,46 @@ MANPOWER_BREAKDOWN_ENTRIES = (
 )
 
 
-def get_province_manpower(province):
-    """Manpower a province adds to its owner per day."""
+def state_populations(map_data):
+    """{state: the population each of its provinces holds}: the state's population,
+    set on its city, shared evenly over all its provinces."""
+    sizes, populations = {}, {}
+    for province in map_data.values():
+        state = province.get("state")
+        if state:
+            sizes[state] = sizes.get(state, 0) + 1
+            if "population" in province:
+                populations[state] = province["population"]
+    return {state: populations.get(state, 0) / size for state, size in sizes.items()}
+
+
+def get_province_population(province, shares):
+    """The population a land province holds for its owner, from state_populations."""
     owner = province.get("owner")
     if not owner or owner in c.UNPLAYABLE_NATIONS or is_water_province(province):
         return 0.0
-    return c.MANPOWER_PER_PROVINCE * (1.0 if has_core(owner, province) else c.NON_CORE_MANPOWER_SHARE)
+    return shares.get(province.get("state"), 0.0)
+
+
+def get_province_manpower(province, shares):
+    """Manpower a province adds to its owner per day."""
+    population = get_province_population(province, shares)
+    if not population:
+        return 0.0
+    return population * c.MANPOWER_DAILY_SHARE * (1.0 if has_core(province["owner"], province)
+                                                  else c.NON_CORE_MANPOWER_SHARE)
+
+
+def set_population_manpower(map_data, nation_data, countries):
+    """Each of these countries' manpower pool becomes STARTING_MANPOWER_SHARE of the population it holds."""
+    shares = state_populations(map_data)
+    held = dict.fromkeys(countries, 0.0)
+    for province in map_data.values():
+        if province.get("owner") in held:
+            held[province["owner"]] += get_province_population(province, shares)
+    for country, population in held.items():
+        if country in nation_data and country not in c.UNPLAYABLE_NATIONS:
+            nation_data[country]["manpower"] = round(population * c.STARTING_MANPOWER_SHARE)
 
 
 def calculate_manpower(map_data, nation_data, *, only=None):
@@ -308,10 +342,11 @@ def calculate_manpower(map_data, nation_data, *, only=None):
     pay it (economy_circle).
     """
     gross = {}
+    shares = state_populations(map_data)
     for province in map_data.values():
         owner = province.get("owner")
         if owner in nation_data and (only is None or owner in only):
-            gross[owner] = gross.get(owner, 0.0) + get_province_manpower(province)
+            gross[owner] = gross.get(owner, 0.0) + get_province_manpower(province, shares)
     result = {}
     for name in nation_data:
         if name in c.UNPLAYABLE_NATIONS or (only is not None and name not in only):

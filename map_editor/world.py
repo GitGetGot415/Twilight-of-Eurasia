@@ -300,10 +300,13 @@ class MapFolder:
             return None
         return next((p for p in self.state_provinces(state) if get_victory_points(p)), None)
 
+    #: What a state keeps on its city, besides its points: they move with the city.
+    CITY_FIELDS = ("building_slots", "population")
+
     @staticmethod
     def no_city_changes(province):
-        """A province stops being a city: its points and its building limit go."""
-        return [(province, key, DELETE) for key in ("victory_points", "building_slots") if key in province]
+        """A province stops being a city: its points and the state's city fields go."""
+        return [(province, key, DELETE) for key in ("victory_points", *MapFolder.CITY_FIELDS) if key in province]
 
     def default_building_slots(self, state):
         """The building limit a state's city has until one is set."""
@@ -328,9 +331,8 @@ class MapFolder:
         changes = []
         if old is not None and old is not province:
             changes = self.no_city_changes(old)
-            # The building limit moves with the city.
-            if "building_slots" in old:
-                changes.append((province, "building_slots", old["building_slots"]))
+            # The building limit and the population move with the city.
+            changes += [(province, key, old[key]) for key in self.CITY_FIELDS if key in old]
         return changes + [(province, "victory_points", points)] + self._move_state_buildings(members, province)
 
     def moved_city_changes(self, province):

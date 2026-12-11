@@ -912,7 +912,7 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "manpower": 6500,
+      "manpower": 0,
       "is_playable": true,
       "leader_name": "",
       "leader_title": "General Secretary",
@@ -3948,7 +3948,7 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "manpower": 2200,
+      "manpower": 0,
       "is_playable": true,
       "leader_name": "",
       "leader_title": "Prime Minister",
@@ -4263,7 +4263,7 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "manpower": 3900,
+      "manpower": 0,
       "is_playable": true,
       "at_war_with": [],
       "leader_name": "",
@@ -4890,7 +4890,7 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "manpower": 1800,
+      "manpower": 0,
       "is_playable": true,
       "at_war_with": [],
       "leader_name": "",
@@ -5384,7 +5384,7 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "manpower": 1200,
+      "manpower": 0,
       "is_playable": true,
       "at_war_with": [],
       "leader_name": "",
@@ -6164,7 +6164,7 @@
       "adjective": "Persian",
       "color": [43, 157, 97],
       "is_playable": true,
-      "manpower": 2300,
+      "manpower": 0,
       "leader_name": "",
       "leader_title": "Chair of the Independence Council",
       "flag_data": "DEFAULT",

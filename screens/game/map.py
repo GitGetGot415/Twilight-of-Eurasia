@@ -158,6 +158,9 @@ class Map(StateAccess, Screen):
             self._map_surface_cache["political_map"] = (self.id_map, inputs, self.political_map)
             # These layers are rebuilt before use.
             self.terrain_map = self.cores_map = self.id_map
+        if is_scenario:
+            # A new game: every country's manpower pool is a share of the population it holds.
+            queries.set_population_manpower(self.world.map_data, self.world.nation_data, self.world.nation_data)
 
         yield "Preparing Map Controls..."
         self._init_ui_layout()

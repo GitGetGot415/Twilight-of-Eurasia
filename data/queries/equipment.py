@@ -22,7 +22,7 @@ IFV_FAMILY = "Infantry Fighting Vehicle Type"
 
 # Unit definitions: tier years, manpower cost, and per-family base stats + per-tier step.
 UNIT_TIERS = (1990, 1992, 1994, 1996, 1998, 2000)
-UNIT_MANPOWER_COST = 1000
+UNIT_MANPOWER_COST = 10000
 UNIT_FAMILIES = {
     "Infantry Type": {
         "health": (2000, 200),

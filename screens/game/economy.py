@@ -153,7 +153,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
         y = ROW_START_Y
         for block in ((f"Manpower: {format_amount(self.map_screen.player_manpower)}", c.COLOR_RESOURCE_MANPOWER,
                        f"{format_amount(manpower['total'], signed=True)}/day",
-                       f"Per province: {c.MANPOWER_PER_PROVINCE}/day, {c.NON_CORE_MANPOWER_SHARE:.0%} without a core",
+                       f"Population: {c.MANPOWER_DAILY_SHARE:.3%}/day, {c.NON_CORE_MANPOWER_SHARE:.0%} without a core",
                        income_detail_text(manpower)),
                       (f"Factories: {industry['civilian']} civilian, {industry['military']} military",
                        c.COLOR_RESOURCE_CIVILIAN, "",
