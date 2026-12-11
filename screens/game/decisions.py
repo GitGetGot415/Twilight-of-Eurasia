@@ -31,14 +31,13 @@ LIST_SCROLL_RECT = pygame.Rect(LIST_RECT.x, LIST_RECT.y, LIST_RECT.width + 4 + S
 CATEGORY_HEIGHT = 30
 DECISION_HEIGHT = 40
 ROW_GAP = 6
-# Each group of categories (decisions.category_group) folds under its own header; what it holds is indented.
-GROUP_NAMES = {0: "Soviet", 2: "General"}  # Group 1 takes the country's name.
+# Country and general categories fold under group headers. Shared meters have their own top-level headers.
+GROUP_NAMES = {2: "General"}  # Group 1 takes the country's name.
 GROUP_INDENT = 12
 # The political power and clock icons beside a decision's cost or timer.
 SIDE_ICON = 14
 # Shared bars (group 0, such as Union Cohesion) stand out: red headers, and opening the category
 # shows the meter panel above its decisions.
-GROUP_COLORS = {0: "dark_red"}
 CATEGORY_COLORS = {0: "header_red"}
 OPEN_MARKER, CLOSED_MARKER = "▾", "▸"
 METER_PANEL_PAD = 8
@@ -136,15 +135,17 @@ class DecisionsScreen(DockedPanelScreen):
         entries = []
         y_offset = 0
         for group, group_sections in groups:
-            group_open = group not in self.collapsed_groups
-            name = GROUP_NAMES.get(group) or world.nation_data[self.country_id].get("name") or self.country_id
-            label = wrap_text(f"{OPEN_MARKER if group_open else CLOSED_MARKER}  {name} ({len(group_sections)})",
-                              font, LIST_RECT.width - 16)
-            height = _wrapped_height(label, font, CATEGORY_HEIGHT)
-            entries.append(("group", y_offset, height, group, "\n".join(label)))
-            y_offset += height + ROW_GAP
-            if not group_open:
-                continue
+            if group != 0:
+                group_open = group not in self.collapsed_groups
+                name = GROUP_NAMES.get(group) or world.nation_data[self.country_id].get("name") or self.country_id
+                label = wrap_text(f"{OPEN_MARKER if group_open else CLOSED_MARKER}  {name} ({len(group_sections)})",
+                                  font, LIST_RECT.width - 16)
+                height = _wrapped_height(label, font, CATEGORY_HEIGHT)
+                entries.append(("group", y_offset, height, group, "\n".join(label)))
+                y_offset += height + ROW_GAP
+                if not group_open:
+                    continue
+            header_width = LIST_RECT.width if group == 0 else width
             for cat_id, cat, rows in group_sections:
                 expanded = cat_id not in self.collapsed
                 panel = group == 0 and cat.get("meter")
@@ -155,7 +156,7 @@ class DecisionsScreen(DockedPanelScreen):
                     text += f" ({len(rows)})"
                 # An open meter panel shows the header's small bar at full size.
                 small_bar = cat.get("meter") and not (panel and expanded)
-                label_width = width - 16
+                label_width = header_width - 16
                 if small_bar:
                     label_width -= self._meter_text(font, cat["meter"]).get_width() + METER_BAR_SIZE[0] + 2 * METER_GAP
                 label = wrap_text(text, font, label_width)
@@ -192,7 +193,7 @@ class DecisionsScreen(DockedPanelScreen):
                 continue
             if kind == "group":
                 _, _, _, group, label = entry
-                btn = Button(LIST_RECT.x, y, (LIST_RECT.width, height), GROUP_COLORS.get(group, "light_blue"), label,
+                btn = Button(LIST_RECT.x, y, (LIST_RECT.width, height), "light_blue", label,
                              lambda g=group: self.toggle_group(g), font_preset="small")
                 btn.text_align = "left"
                 self.add_list_row(btn)
@@ -203,6 +204,8 @@ class DecisionsScreen(DockedPanelScreen):
                 continue
             if kind == "category":
                 _, _, _, cat_id, cat, label, small_bar, group = entry
+                if group == 0:
+                    x, width = LIST_RECT.x, LIST_RECT.width
                 self.drawn_headers.append((pygame.Rect(x, y, width, height), cat, small_bar))
                 btn = Button(x, y, (width, height), CATEGORY_COLORS.get(group, "grey"), label,
                              lambda cid=cat_id: self.toggle_category(cid), font_preset="small")
