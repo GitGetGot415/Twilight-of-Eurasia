@@ -14,7 +14,7 @@ Wars: the declarer and its puppets go to war with the target and its puppets
 fights together when it is attacked, and when its leader attacks: every member
 joins. A member that attacks on its own fights alone.
 
-Peace comes from capitulation and white peace (map_logic/diplomacy/peace.py).
+A war ends by ceasefire or capitulation (map_logic/diplomacy/peace.py).
 """
 
 from dataclasses import dataclass
@@ -311,7 +311,7 @@ def _revoke_access(context, country, target):
 
 # --- Peace ---
 
-def _check_white_peace(world, country, target):
+def _check_ceasefire(world, country, target):
     nation_data = world.nation_data
     if not queries.are_at_war(country, target, nation_data):
         return "the countries are not at war"
@@ -322,13 +322,13 @@ def _check_white_peace(world, country, target):
     return ""
 
 
-def _white_peace(context, country, target):
+def _ceasefire(context, country, target):
     world = world_for(context)
-    peace.white_peace(context, country, target)
-    notify(context, target, country, f"White peace with {_name(world, country)}.")
-    notify(context, country, target, f"White peace with {_name(world, target)}.")
-    notify_spectator(context, country, f"{_name(world, country)} and {_name(world, target)} agreed to a white peace.", target)
-    return f"White peace with {_name(world, target)}."
+    war_actions.finalize_neutral(world.nation_data, country, target)
+    notify(context, target, country, f"Ceasefire with {_name(world, country)}.")
+    notify(context, country, target, f"Ceasefire with {_name(world, target)}.")
+    notify_spectator(context, country, f"{_name(world, country)} and {_name(world, target)} agreed to a ceasefire.", target)
+    return f"Ceasefire with {_name(world, target)}."
 
 
 # --- Puppets ---
@@ -377,7 +377,7 @@ ACTIONS = {
     "REQ_MILITARY_ACCESS": Action("Request Military Access", _check_access_request, _grant_access, asks="target", cost=25),
     "CANCEL_MILITARY_ACCESS": Action("Cancel Military Access", _check_cancel_access, _cancel_access, cost=10),
     "REVOKE_MILITARY_ACCESS": Action("Revoke Military Access", _check_revoke_access, _revoke_access, cost=25),
-    "WHITE_PEACE": Action("Offer White Peace", _check_white_peace, _white_peace, asks="target", cost=25),
+    "CEASEFIRE": Action("Offer Ceasefire", _check_ceasefire, _ceasefire, asks="target", cost=25),
     "ANNEX_PUPPET": Action("Annex", _check_subject(True), _annex),
     "RELEASE_PUPPET": Action("Release", _check_subject(False), _release),
     "TAKE_PUPPETS": Action("Take Puppets", _check_subject(True), _take_puppets),
@@ -385,9 +385,9 @@ ACTIONS = {
 
 #: The actions a country chooses itself (take()), as the Diplomacy panel lists
 #: them. Of a pair, the second shows in place of the first while it is allowed:
-#: white peace while at war, revoking a guarantee while there is one.
+#: a ceasefire while at war, revoking a guarantee while there is one.
 TAKEN = (
-    ("WAR_DECLARATION", "WHITE_PEACE"),
+    ("WAR_DECLARATION", "CEASEFIRE"),
     ("GUARANTEE", "REVOKE_GUARANTEE"),
     ("REQ_MILITARY_ACCESS", "CANCEL_MILITARY_ACCESS"),
     ("REVOKE_MILITARY_ACCESS",),

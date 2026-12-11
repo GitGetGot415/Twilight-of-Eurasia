@@ -12,8 +12,8 @@ wait for the scenario's diplomacy conditions and cost political power:
     claims on its cores;
   * it guarantees a neighbour it likes when a country it likes less, and is no
     weaker than, threatens that neighbour;
-  * it offers white peace to an enemy when, after STALEMATE_DAYS days of war,
-    neither side holds STALEMATE of the other's victory points.
+  * after STALEMATE_DAYS days of war, it offers a ceasefire when its current
+    front gives it little chance to take a core it still claims.
 
 answer() is how an AI replies to a request; actions.perform and actions.take ask it.
 """
@@ -22,8 +22,8 @@ import random
 
 from data import queries
 from data.state_access import world_for
-from map_logic.ai import ai_world
-from map_logic.diplomacy import actions, guarantees, peace, war_actions
+from map_logic.ai import ai_armies, ai_world
+from map_logic.diplomacy import actions, guarantees, war_actions
 
 #: How much stronger a side must be to start a war.
 WAR_RATIO = 1.5
@@ -33,11 +33,8 @@ WAR_CHANCE = 0.25
 FRIENDLY = 20
 #: How many countries an AI guarantees at most.
 MAX_GUARANTEES = 3
-#: Days of war, and the share of victory points taken, below which a war is a stalemate.
+#: Days of war before the AI looks for a ceasefire or accepts one on an even front.
 STALEMATE_DAYS = 180
-STALEMATE = 0.1
-#: How far ahead in a war an AI must be to refuse white peace.
-WINNING = 0.15
 
 
 def _power(world, country):
@@ -112,15 +109,73 @@ def _guarantees(context, world, country):
             return
 
 
-def _peace(context, world, country):
+def _front_strength(world, viewer, side, opponent, border):
+    """Visible land strength on this side's border and one province behind it."""
+    provinces = world.id_to_province
+    nation_data = world.nation_data
+    allies = queries.get_all_friendly_nations(side, nation_data)
+    fighting = {ally for ally in allies if queries.are_at_war(ally, opponent, nation_data)}
+    near = border | {neighbor_id for province_id in border
+                     for neighbor_id in provinces[province_id].get("neighbors", ())
+                     if provinces.get(neighbor_id, {}).get("owner") == side
+                     and not queries.is_water_province(provinces[neighbor_id])}
+    visible = world.visible_provinces(viewer)
+    return sum(queries.calculate_unit_strength(unit, nation_data)
+               for province_id in near for unit in provinces[province_id].get("units", ())
+               if unit.get("health", 0) > 0 and queries.is_land_combatant(unit)
+               and queries.get_unit_combat_owner(unit) in fighting
+               and queries.is_unit_visible_on_map(unit, viewer, provinces[province_id], nation_data, visible))
+
+
+def _reachable_core(world, country, enemy, border):
+    """Whether a core the enemy holds lies along a land route from the front."""
+    if enemy not in world.core_claim_targets(country):
+        return False
+    provinces = world.id_to_province
+    pending = list(border)
+    visited = set(border)
+    while pending:
+        province = provinces[pending.pop()]
+        if country in province.get("cores", ()):
+            return True
+        for neighbor_id in province.get("neighbors", ()):
+            neighbor = provinces.get(neighbor_id)
+            if (neighbor_id not in visited and neighbor is not None
+                    and neighbor.get("owner") == enemy and not queries.is_water_province(neighbor)):
+                visited.add(neighbor_id)
+                pending.append(neighbor_id)
+    return False
+
+
+def _ceasefire_refusal(world, country, enemy):
+    """Judge the offer on the current front, where each side keeps its gains."""
+    provinces = world.id_to_province
+    border = {country: set(), enemy: set()}
+    for province_id in world.border_tiles.get(frozenset((country, enemy)), ()):
+        province = provinces[province_id]
+        if not queries.is_water_province(province):
+            border[province["owner"]].add(province_id)
+    if border[country] and border[enemy]:
+        ours = _front_strength(world, country, country, enemy, border[country])
+        theirs = _front_strength(world, country, enemy, country, border[enemy])
+        if theirs >= ai_armies.AI_ATTACK_RATIO * max(1.0, ours):
+            return ""
+        if (ours >= ai_armies.AI_ATTACK_RATIO * max(1.0, theirs)
+                and _reachable_core(world, country, enemy, border[enemy])):
+            return "we can still take territory we claim"
+    if world.nation_data[country].get("war_durations", {}).get(enemy, 0) < STALEMATE_DAYS:
+        return "the war has only just begun"
+    return ""
+
+
+def _ceasefires(context, world, country):
     nation_data = world.nation_data
     durations = nation_data[country].get("war_durations", {})
     for enemy in sorted(queries.get_enemies(country, nation_data)):
         if (durations.get(enemy, 0) >= STALEMATE_DAYS
-                and peace.surrender_progress(world, country) < STALEMATE
-                and peace.surrender_progress(world, enemy) < STALEMATE
-                and _can(context, country, enemy, "WHITE_PEACE")):
-            _take(context, world, country, enemy, "WHITE_PEACE")
+                and _can(context, country, enemy, "CEASEFIRE")
+                and not _ceasefire_refusal(world, country, enemy)):
+            _take(context, world, country, enemy, "CEASEFIRE")
 
 
 def process_planners(context, countries):
@@ -132,12 +187,15 @@ def process_planners(context, countries):
         _wars(context, world, country)
         _factions(context, world, country)
         _guarantees(context, world, country)
-        _peace(context, world, country)
+        _ceasefires(context, world, country)
 
 
 def answer(context, country, asker, action):
     """(accepted, reason): an AI country's reply to asker's request."""
     world = ai_world.for_screen(context)
+    if action == "CEASEFIRE":
+        reason = _ceasefire_refusal(world, country, asker)
+        return not reason, reason
     nation_data = world.nation_data
     opinion = world.relation(country, asker)
     if action == "FACTION_INVITE":
@@ -157,12 +215,5 @@ def answer(context, country, asker, action):
             return False, "we do not trust you"
         if war_actions.fights_allies_of(asker, country, nation_data):
             return False, "you are at war with our friends"
-        return True, ""
-    if action == "WHITE_PEACE":
-        lost = peace.surrender_progress(world, country)
-        if peace.surrender_progress(world, asker) - lost >= WINNING:
-            return False, "we are winning this war"
-        if nation_data[country].get("war_durations", {}).get(asker, 0) < STALEMATE_DAYS and lost < STALEMATE:
-            return False, "the war has only just begun"
         return True, ""
     return False, "we have no interest"

@@ -128,8 +128,8 @@ def save_own_pre_war_map(map_data, nation_data, nation):
     """Snapshots one nation's borders as it enters a war, if it is not already
     in one.
 
-    The pre-war borders are what capitulation is measured against and what
-    peace hands back (peace.py). A faction keeps its own snapshot.
+    Capitulation is measured against the pre-war borders (peace.py).
+    A faction keeps its own snapshot.
 
     Written once, at the start of the first war, and left alone until the last
     one ends: taking a fresh snapshot per war would quietly ratify every
@@ -203,7 +203,7 @@ def finalize_war(map_data, nation_data, a, b, activate_guarantees=True):
 
     for country, other in [(a, b), (b, a)]:
         if add_enemy(nation_data, country, other):
-            # How long the war has lasted, for the AI's white peace.
+            # How long the war has lasted, for the AI's ceasefire decisions.
             nation_data[country].setdefault("war_durations", {})[other] = 0
 
     # Pull subjects into the fray

@@ -287,7 +287,7 @@ SHARED_ACTION_IDS = ("research_progress", "research_level", "grant_core", "trans
 
 ACTIONS = {
     'Declare War': _request("WAR_DECLARATION", help_text='Declare War: Declares war on the target'),
-    'Offer White Peace': _request("WHITE_PEACE", help_text='Offer White Peace: Offers the target peace with the pre-war borders'),
+    'Offer Ceasefire': _request("CEASEFIRE", help_text='Offer Ceasefire: Proposes ending the war at the current borders'),
     'Join Faction': _request("JOIN_FACTION_REQ", help_text='Join Faction / Invite to Faction / Leave Faction: Modifies faction alignments'),
     'Create Faction': Action(_create_faction, "none", help_text="Create Faction: Founds a faction for the event's country."),
     'Invite to Faction': _request("FACTION_INVITE"),

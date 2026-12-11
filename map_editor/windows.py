@@ -29,7 +29,7 @@ from map_logic.diplomacy import global_rules
 TRIGGER_TYPES = ("AI Only", "Player Only", "Both")
 # The Generals window's portrait choice for none of the files.
 # Requests an event can answer with "Received Action".
-RECEIVED_ACTIONS = ("FACTION_INVITE", "JOIN_FACTION_REQ", "REQ_MILITARY_ACCESS", "WHITE_PEACE")
+RECEIVED_ACTIONS = ("FACTION_INVITE", "JOIN_FACTION_REQ", "REQ_MILITARY_ACCESS", "CEASEFIRE")
 # Operators and the value hint for each kind of event condition.
 CONDITION_FIELDS = {
     "country": (["=="], "Country"),

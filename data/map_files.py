@@ -285,8 +285,7 @@ def _load_factions(context, save_meta):
         fac = record["name"]
         if not record["pre_war_borders"] and queries.is_faction_at_war(fac, world_state.nation_data):
             queries.save_faction_pre_war_map(fac, world_state.map_data, world_state.nation_data)
-    # And for countries outside factions starting at war, so white peace and
-    # capitulation know their borders too.
+    # Capitulation also needs the borders of countries outside factions starting at war.
     war_maps = world_state.nation_data.get("WAR_PRE_MAPS")
     for country, record in list(world_state.nation_data.items()):
         if (isinstance(record, dict) and record.get("at_war_with")

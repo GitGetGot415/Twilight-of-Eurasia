@@ -102,7 +102,7 @@ def _join_request_sides(sender, target, nation_data):
 # Joining a faction also ends every war between the joiner and the faction's members.
 _ACTION_CHECKS = {
     "WAR_DECLARATION": ((DECLARE_WAR, _pair),),
-    "WHITE_PEACE": ((MAKE_PEACE, _pair),),
+    "CEASEFIRE": ((MAKE_PEACE, _pair),),
     "FACTION_INVITE": ((SHARE_FACTION, _invite_sides), (MAKE_PEACE, _invite_sides)),
     "JOIN_FACTION_REQ": ((SHARE_FACTION, _join_request_sides), (MAKE_PEACE, _join_request_sides)),
     "GUARANTEE": ((GUARANTEE, _pair),),

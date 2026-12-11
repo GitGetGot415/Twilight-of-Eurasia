@@ -187,7 +187,7 @@ NUMBER_MINIMUMS = {"level": 1, "points": 1, "amount": 0, "pp_change": -10000, "d
                    "quantity": 1}
 DIPLOMATIC_ACTIONS = {
     "WAR_DECLARATION": "Declare War",
-    "WHITE_PEACE": "Offer White Peace", "CREATE_FACTION": "Create Faction",
+    "CEASEFIRE": "Offer Ceasefire", "CREATE_FACTION": "Create Faction",
     "JOIN_FACTION_REQ": "Request to Join Faction", "FACTION_INVITE": "Invite to Faction",
     "GUARANTEE": "Guarantee Independence", "REQ_MILITARY_ACCESS": "Request Military Access",
     "REVOKE_GUARANTEE": "Revoke Guarantee", "RELEASE_PUPPET": "Release Puppet",

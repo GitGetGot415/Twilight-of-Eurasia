@@ -1,4 +1,4 @@
-"""Capitulation, the peace conference that follows it, and white peace.
+"""Capitulation and the peace conference that follows it.
 
 A country at war capitulates once its enemies hold CAPITULATE_AT of the
 victory points of the land it held when its wars began (the pre-war borders,
@@ -17,9 +17,6 @@ makes peace with every victor (its puppets with it). A player leading the
 victors chooses the terms in a dialog (nation_data[player]["peace_conferences"]
 holds the losers waiting for one); an AI annexes a loser left with fewer
 victory points than it lost, and makes a puppet of one left with more.
-
-White peace hands back the land each of two countries holds of the other's
-pre-war borders and ends the war between them.
 """
 
 from data import queries
@@ -155,19 +152,3 @@ def conclude(context, loser, lead, terms):
             notify(context, country, lead, announcement, loser)
     notify_spectator(context, lead, announcement, loser)
     world.diplomacy_revision += 1
-
-
-def white_peace(context, country, other):
-    """End the war between two countries, each giving back the other's pre-war land."""
-    world = world_for(context)
-    nation_data = world.nation_data
-    pre_war = faction_records.pre_war_index(nation_data)
-    returned = []
-    for province in world.map_data.values():
-        owner = province.get("owner")
-        before = pre_war.get(str(province["id"]))
-        if {owner, before} == {country, other}:
-            returned.append((province, before))
-    war_actions.finalize_neutral(nation_data, country, other)
-    for province, before in returned:
-        _transfer(context, province, before)

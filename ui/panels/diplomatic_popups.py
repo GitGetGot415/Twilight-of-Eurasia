@@ -135,8 +135,9 @@ def ask_decisions(map_screen):
             f"Do we annex the rest of {name}, make it our puppet, or leave it independent?",
             decide, yes_label="Annex", no_label="Puppet", back_label="Independent")
         return
-    if record.get("requests"):
-        request = record["requests"][0]
+    request = next((request for request in (record.get("requests") or ())
+                    if request.get("action") in actions.ACTIONS), None)
+    if request:
         sender = queries.get_country_display_name(request["from"], nation_data)
         label = actions.ACTIONS[request["action"]].label
         if request["target"] != player:
@@ -144,7 +145,7 @@ def ask_decisions(map_screen):
 
         def respond(accept):
             message = actions.respond(map_screen, player, request, bool(accept))
-            _after_decision(map_screen, message, land=request["action"] == "WHITE_PEACE")
+            _after_decision(map_screen, message, land=False)
 
         dialogs.ask_yes_no(f"Request from {sender}", f"{sender} proposes: {label}.", respond,
                            yes_label="Accept", no_label="Decline")
