@@ -223,7 +223,8 @@
       "diplo_responses": {},
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
-      "military_attaches": []
+      "military_attaches": [],
+      "deleted_countries": ["Commonwealth of Virginia", "Florida Republic", "California Republic", "Republic of New England"]
     },
     "Albania": {
       "name": "Albania",
@@ -5773,30 +5774,6 @@
       "armies": [],
       "military_attaches": []
     },
-    "Republic of New England": {
-      "name": "Republic of New England",
-      "adjective": "New English",
-      "color": [43, 148, 95],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "Michael Dukakis",
-      "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": []
-    },
     "Hudson Republic": {
       "name": "Hudson Republic",
       "adjective": "Hudson",
@@ -5820,31 +5797,7 @@
         "submarine": 1
       },
       "military_attaches": [],
-      "military_access": ["United Kingdom"]
-    },
-    "Commonwealth of Virginia": {
-      "name": "Commonwealth of Virginia",
-      "adjective": "Virginian",
-      "color": [125, 78, 149],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "Douglas Wilder",
-      "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": []
+      "military_access": []
     },
     "Carolina Federation": {
       "name": "Carolina Federation",
@@ -5854,7 +5807,7 @@
       "manpower": 0,
       "leader_name": "James G. Martin",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
+      "flag_data": "South Carolina.png",
       "portrait_data": "DEFAULT",
       "at_war_with": [],
       "pending_diplomacy": {},
@@ -5893,31 +5846,6 @@
         "submarine": 1
       },
       "military_attaches": []
-    },
-    "Florida Republic": {
-      "name": "Florida Republic",
-      "adjective": "Floridian",
-      "color": [219, 128, 54],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "Bob Martinez",
-      "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": [],
-      "military_access": ["United Kingdom"]
     },
     "Haudenosaunee Republic": {
       "name": "Haudenosaunee Republic",
@@ -6049,7 +5977,7 @@
       "manpower": 0,
       "leader_name": "Booth Gardner",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
+      "flag_data": "Pacific States of America.png",
       "portrait_data": "DEFAULT",
       "at_war_with": [],
       "pending_diplomacy": {},
@@ -6169,30 +6097,6 @@
       "is_playable": true,
       "manpower": 0,
       "leader_name": "Patrocinio Gonz\u00e1lez Garrido",
-      "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "military_attaches": []
-    },
-    "California Republic": {
-      "name": "California Republic",
-      "adjective": "Californian",
-      "color": [210, 156, 58],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "George Deukmejian",
       "leader_title": "Governor",
       "flag_data": "DEFAULT",
       "portrait_data": "DEFAULT",
@@ -6358,30 +6262,6 @@
       "color": [67, 157, 174],
       "military_attaches": []
     },
-    "Republic of Louisiana": {
-      "name": "Republic of Louisiana",
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "manpower": 0,
-      "is_playable": true,
-      "leader_name": "Buddy Roemer",
-      "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "adjective": "Louisianan",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "color": [58, 118, 182],
-      "military_attaches": []
-    },
     "Comancheria": {
       "name": "Comancheria",
       "research": {
@@ -6428,30 +6308,6 @@
       "diplo_responses": {},
       "armies": [],
       "color": [188, 146, 54],
-      "military_attaches": []
-    },
-    "Republic of Sonora": {
-      "name": "Republic of Sonora",
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "manpower": 0,
-      "is_playable": true,
-      "leader_name": "Rodolfo F\u00e9lix Vald\u00e9s",
-      "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "adjective": "Sonoran",
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "color": [109, 164, 131],
       "military_attaches": []
     },
     "Rio Bravo Republic": {
@@ -7108,6 +6964,151 @@
           "trigger_type": "Both"
         }
       ]
+    },
+    "Virginia": {
+      "name": "Commonwealth of Virginia",
+      "adjective": "Virginian",
+      "color": [125, 78, 149],
+      "is_playable": true,
+      "manpower": 0,
+      "leader_name": "Douglas Wilder",
+      "leader_title": "Governor",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "military_attaches": []
+    },
+    "Florida": {
+      "name": "Florida Republic",
+      "adjective": "Floridian",
+      "color": [219, 128, 54],
+      "is_playable": true,
+      "manpower": 0,
+      "leader_name": "Bob Martinez",
+      "leader_title": "Governor",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "military_attaches": [],
+      "military_access": ["United Kingdom"]
+    },
+    "California": {
+      "name": "California Republic",
+      "adjective": "Californian",
+      "color": [210, 156, 58],
+      "is_playable": true,
+      "manpower": 0,
+      "leader_name": "George Deukmejian",
+      "leader_title": "Governor",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "military_attaches": []
+    },
+    "Louisiana": {
+      "name": "Republic of Louisiana",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "Buddy Roemer",
+      "leader_title": "Governor",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Louisianan",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [58, 118, 182],
+      "military_attaches": []
+    },
+    "New England": {
+      "name": "Republic of New England",
+      "adjective": "New English",
+      "color": [43, 148, 95],
+      "is_playable": true,
+      "manpower": 0,
+      "leader_name": "Michael Dukakis",
+      "leader_title": "Governor",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "military_attaches": []
+    },
+    "Sonora": {
+      "name": "Republic of Sonora",
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "manpower": 0,
+      "is_playable": true,
+      "leader_name": "Rodolfo F\u00e9lix Vald\u00e9s",
+      "leader_title": "Governor",
+      "flag_data": "DEFAULT",
+      "portrait_data": "DEFAULT",
+      "adjective": "Sonoran",
+      "at_war_with": [],
+      "pending_diplomacy": {},
+      "diplo_responses": {},
+      "armies": [],
+      "color": [109, 164, 131],
+      "military_attaches": []
     }
   },
   "factions": {
@@ -7120,7 +7121,7 @@
     "faction-722cedabf5924d5f98c55353158e63c6": {
       "name": "The Commonwealth",
       "leader": "United Kingdom",
-      "members": ["United Kingdom", "Australia", "New Zealand", "Maritime Federation", "Greenland", "The Bahamas", "Jamaica", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Trinidad and Tobago", "Iceland", "Republic of New England", "Commonwealth of Virginia", "Belize"],
+      "members": ["Australia", "Belize", "Greenland", "Iceland", "Jamaica", "New Zealand", "The Bahamas", "Trinidad and Tobago", "United Kingdom", "Antigua and Barbuda", "Grenada", "Saint Vincent and the Grenadines", "Hudson Republic", "Maritime Federation", "Virginia", "New England"],
       "pre_war_borders": {}
     }
   },

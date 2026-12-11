@@ -29907,11 +29907,11 @@
     "is_coastal": false,
     "center": [1826, 481],
     "neighbors": [1478, 1318, 1525, 1366, 1629],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Augusta"
   },
   "(234, 5, 0)": {
@@ -30107,11 +30107,11 @@
     "is_coastal": false,
     "center": [1836, 491],
     "neighbors": [1786, 1669, 1513, 1366, 1816, 1498, 1629],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Augusta"
   },
   "(246, 5, 0)": {
@@ -32217,11 +32217,11 @@
     "is_coastal": false,
     "center": [1815, 502],
     "neighbors": [1478, 1896, 1513, 1745, 1525, 1816, 1628],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Augusta"
   },
   "(94, 6, 0)": {
@@ -32977,12 +32977,12 @@
     "is_coastal": true,
     "center": [1850, 502],
     "neighbors": [1786, 1640, 1525, 1498, 6874],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [
       {
         "unit_id": "3e0307ecb60c42a5ab26a2d86f364755",
         "type": "Infantry Type 1990",
-        "owner": "Republic of New England",
+        "owner": "New England",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -32999,7 +32999,7 @@
       {
         "unit_id": "15de707bde7e4aef9a180b5e67de099f",
         "type": "Infantry Type 1990",
-        "owner": "Republic of New England",
+        "owner": "New England",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -33016,7 +33016,7 @@
       {
         "unit_id": "e3fe967dd38f40968e5487996f7931cc",
         "type": "Infantry Type 1990",
-        "owner": "Republic of New England",
+        "owner": "New England",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -33033,7 +33033,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Augusta"
   },
   "(134, 6, 0)": {
@@ -34500,11 +34500,11 @@
     "is_coastal": false,
     "center": [1798, 515],
     "neighbors": [1896, 1815, 1628, 1629, 1982],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Augusta"
   },
   "(210, 6, 0)": {
@@ -35356,11 +35356,11 @@
     "is_coastal": true,
     "center": [1845, 516],
     "neighbors": [1816, 1779, 1525, 1669, 6874],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Augusta"
   },
   "(251, 6, 0)": {
@@ -35909,11 +35909,11 @@
     "is_coastal": false,
     "center": [1780, 529],
     "neighbors": [2054, 1745, 2002, 1718, 1851, 1628, 1982],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Concord"
   },
   "(24, 7, 0)": {
@@ -35922,11 +35922,11 @@
     "is_coastal": true,
     "center": [1824, 519],
     "neighbors": [1896, 1779, 1525, 1786, 1629],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Augusta"
   },
   "(25, 7, 0)": {
@@ -36721,11 +36721,11 @@
     "is_coastal": false,
     "center": [1771, 524],
     "neighbors": [1744, 1873, 2002, 1718, 1815],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Montpelier",
     "victory_points": 1,
     "building_slots": 1,
@@ -37202,11 +37202,11 @@
     "is_coastal": false,
     "center": [1756, 525],
     "neighbors": [1861, 1738, 1744, 2002, 1851, 1948],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Montpelier"
   },
   "(82, 7, 0)": {
@@ -37549,11 +37549,11 @@
     "is_coastal": true,
     "center": [1811, 529],
     "neighbors": [1745, 1779, 1816, 1629, 1982],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory"],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Augusta",
     "victory_points": 1,
     "building_slots": 2,
@@ -39312,12 +39312,12 @@
     "is_coastal": true,
     "center": [1796, 541],
     "neighbors": [2054, 1896, 1745, 1779, 1815, 2171],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [
       {
         "unit_id": "7d42731bcd5e4172a6a610751284b71d",
         "type": "Infantry Type 1990",
-        "owner": "Republic of New England",
+        "owner": "New England",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -39334,7 +39334,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Augusta"
   },
   "(191, 7, 0)": {
@@ -39709,11 +39709,11 @@
     "is_coastal": false,
     "center": [1758, 546],
     "neighbors": [2211, 2054, 2087, 1873, 1815, 1851, 1948],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Montpelier"
   },
   "(211, 7, 0)": {
@@ -40961,11 +40961,11 @@
     "is_coastal": false,
     "center": [1777, 551],
     "neighbors": [2211, 2212, 2002, 1815, 2171, 1982],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Concord",
     "victory_points": 1,
     "building_slots": 2,
@@ -43398,12 +43398,12 @@
     "is_coastal": true,
     "center": [1792, 566],
     "neighbors": [1779, 2212, 1982, 2054, 6870, 6872],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [
       {
         "unit_id": "4b01dc80c85d482da011953d77fa10a6",
         "type": "Infantry Type 1990",
-        "owner": "Republic of New England",
+        "owner": "New England",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -43420,7 +43420,7 @@
       {
         "unit_id": "09c67b31a256497d8ab8b81738defbb1",
         "type": "Destroyer Type 1990",
-        "owner": "Republic of New England",
+        "owner": "New England",
         "health": 11200,
         "max_health": 11200,
         "speed": 1,
@@ -43437,7 +43437,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Boston",
     "victory_points": 3,
     "building_slots": 8,
@@ -44352,11 +44352,11 @@
     "is_coastal": false,
     "center": [1760, 565],
     "neighbors": [2212, 2054, 2087, 2002, 2233, 2299, 2300],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Boston"
   },
   "(164, 8, 0)": {
@@ -44365,11 +44365,11 @@
     "is_coastal": true,
     "center": [1778, 566],
     "neighbors": [2211, 2054, 2171, 2300, 6872],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Boston"
   },
   "(165, 8, 0)": {
@@ -45195,12 +45195,12 @@
     "is_coastal": false,
     "center": [916, 583],
     "neighbors": [2496, 2534, 1991, 2253, 2292, 2038, 2395],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [
       {
         "unit_id": "88f6fc49af4c48ca8749dfefbf62bb8a",
         "type": "Infantry Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -45217,7 +45217,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Las Vegas"
   },
   "(205, 8, 0)": {
@@ -45933,11 +45933,11 @@
     "is_coastal": false,
     "center": [883, 582],
     "neighbors": [2122, 2252, 2038, 2296, 2395, 2013],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "San Francisco"
   },
   "(245, 8, 0)": {
@@ -46024,11 +46024,11 @@
     "is_coastal": false,
     "center": [854, 588],
     "neighbors": [2080, 2307, 2122, 2577, 2292, 2395, 2557],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "San Francisco"
   },
   "(249, 8, 0)": {
@@ -46081,12 +46081,12 @@
     "is_coastal": true,
     "center": [1755, 577],
     "neighbors": [2211, 2312, 2233, 2300, 6872],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [
       {
         "unit_id": "22aa79f5036c4f13826eb3ac45d16fa5",
         "type": "Infantry Type 1990",
-        "owner": "Republic of New England",
+        "owner": "New England",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -46103,7 +46103,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Military Factory"],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Hartford",
     "victory_points": 2,
     "building_slots": 6,
@@ -46115,12 +46115,12 @@
     "is_coastal": true,
     "center": [1772, 577],
     "neighbors": [2211, 2212, 2299, 6872],
-    "owner": "Republic of New England",
+    "owner": "New England",
     "units": [
       {
         "unit_id": "c4647718b5a847ac9e5ca3cc4195cad3",
         "type": "Infantry Type 1990",
-        "owner": "Republic of New England",
+        "owner": "New England",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -46137,7 +46137,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory"],
-    "cores": ["Republic of New England"],
+    "cores": ["New England"],
     "state": "Providence",
     "victory_points": 1,
     "building_slots": 4,
@@ -46248,11 +46248,11 @@
     "is_coastal": true,
     "center": [835, 589],
     "neighbors": [2080, 2092, 2577, 2296, 6764, 6976],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "San Francisco"
   },
   "(4, 9, 0)": {
@@ -48075,11 +48075,11 @@
     "is_coastal": false,
     "center": [885, 605],
     "neighbors": [2724, 2534, 2252, 2292, 2296, 2557],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "San Francisco"
   },
   "(92, 9, 0)": {
@@ -48980,7 +48980,7 @@
       {
         "unit_id": "05a26a070fa04b5c8b1f9a0dad014f78",
         "type": "Infantry Type 1990",
-        "owner": "Republic of New England",
+        "owner": "New England",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -48997,7 +48997,7 @@
       {
         "unit_id": "eaba096d84c3409793fe15554de529d9",
         "type": "Submarine Type 1990",
-        "owner": "Republic of New England",
+        "owner": "New England",
         "health": 5600,
         "max_health": 5600,
         "speed": 1,
@@ -49014,7 +49014,7 @@
       {
         "unit_id": "eb3d69b532414f35b545c6531f5d2812",
         "type": "Submarine Type 1990",
-        "owner": "Republic of New England",
+        "owner": "New England",
         "health": 5600,
         "max_health": 5600,
         "speed": 1,
@@ -49910,12 +49910,12 @@
     "is_coastal": false,
     "center": [927, 612],
     "neighbors": [2534, 2252, 2253, 2706, 2550],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [
       {
         "unit_id": "d752f0d8a56d4c99b55d8132da339dec",
         "type": "Infantry Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -49932,7 +49932,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Las Vegas"
   },
   "(193, 9, 0)": {
@@ -50092,11 +50092,11 @@
     "is_coastal": false,
     "center": [1622, 603],
     "neighbors": [2560, 2371, 2475, 2448, 2552],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Charleston"
   },
   "(199, 9, 0)": {
@@ -50808,12 +50808,12 @@
     "is_coastal": false,
     "center": [904, 617],
     "neighbors": [2496, 2724, 2761, 2252, 2706, 2395],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [
       {
         "unit_id": "04f4e7178dd94399bc187d770d22a968",
         "type": "Infantry Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -50830,7 +50830,7 @@
       {
         "unit_id": "9b94b1c961854d8d9722c542db1a02c6",
         "type": "Main Battle Tank Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 9500,
         "max_health": 9500,
         "speed": 2,
@@ -50847,7 +50847,7 @@
       {
         "unit_id": "bbe897af6d0b49b5bf9faac753e2e1bb",
         "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
@@ -50864,7 +50864,7 @@
       {
         "unit_id": "918d4f78a955403782fc3d57f2f960ba",
         "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
@@ -50881,7 +50881,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Las Vegas"
   },
   "(231, 9, 0)": {
@@ -50937,11 +50937,11 @@
     "is_coastal": false,
     "center": [1661, 609],
     "neighbors": [2659, 2440, 2616, 2475, 2380, 2608, 2677, 2552],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Baltimore"
   },
   "(234, 9, 0)": {
@@ -51168,11 +51168,11 @@
     "is_coastal": false,
     "center": [1641, 608],
     "neighbors": [2560, 2502, 2537, 2475, 2616],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Charleston"
   },
   "(249, 9, 0)": {
@@ -51260,11 +51260,11 @@
     "is_coastal": false,
     "center": [865, 624],
     "neighbors": [2724, 2824, 2577, 2296, 2395],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "San Francisco"
   },
   "(254, 9, 0)": {
@@ -51299,12 +51299,12 @@
     "is_coastal": false,
     "center": [1621, 614],
     "neighbors": [2691, 2502, 2616, 2448, 2642, 2552, 2525],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [
       {
         "unit_id": "a35d66a838d64cc38e871292a028dccc",
         "type": "Infantry Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -51321,7 +51321,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Charleston"
   },
   "(1, 10, 0)": {
@@ -51666,11 +51666,11 @@
     "is_coastal": true,
     "center": [844, 622],
     "neighbors": [2307, 2824, 2296, 2557, 6976],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "San Francisco"
   },
   "(18, 10, 0)": {
@@ -52126,11 +52126,11 @@
     "is_coastal": false,
     "center": [1697, 615],
     "neighbors": [2688, 2503, 2504, 2608, 2449, 2617],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Baltimore"
   },
   "(41, 10, 0)": {
@@ -52286,11 +52286,11 @@
     "is_coastal": false,
     "center": [1681, 617],
     "neighbors": [2688, 2503, 2440, 2537, 2600, 2677],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory"],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Baltimore",
     "victory_points": 4,
     "building_slots": 5,
@@ -52483,11 +52483,11 @@
     "is_coastal": false,
     "center": [1642, 618],
     "neighbors": [2560, 2691, 2659, 2537, 2552, 2715],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Charleston"
   },
   "(57, 10, 0)": {
@@ -52893,11 +52893,11 @@
     "is_coastal": false,
     "center": [1608, 623],
     "neighbors": [2560, 2691, 2776, 2650, 2525],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Charleston"
   },
   "(83, 10, 0)": {
@@ -53055,12 +53055,12 @@
     "is_coastal": false,
     "center": [1596, 625],
     "neighbors": [2757, 2641, 2642, 2776, 2525],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [
       {
         "unit_id": "5b75045a53154682b311e32bcd68dbaf",
         "type": "Infantry Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -53077,7 +53077,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Charleston"
   },
   "(91, 10, 0)": {
@@ -53262,11 +53262,11 @@
     "is_coastal": false,
     "center": [1656, 623],
     "neighbors": [2727, 2537, 2677, 2616, 2715],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Richmond"
   },
   "(100, 10, 0)": {
@@ -53739,11 +53739,11 @@
     "is_coastal": false,
     "center": [1674, 627],
     "neighbors": [2688, 2659, 2727, 2537, 2608, 2777, 2778],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Richmond"
   },
   "(118, 10, 0)": {
@@ -53909,12 +53909,12 @@
     "is_coastal": true,
     "center": [1693, 628],
     "neighbors": [2600, 2728, 2608, 2677, 2617, 2778, 6871],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [
       {
         "unit_id": "35a9f9376e5b47639f8420a3b398fbd6",
         "type": "Infantry Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -53931,7 +53931,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Baltimore"
   },
   "(129, 10, 0)": {
@@ -53987,11 +53987,11 @@
     "is_coastal": false,
     "center": [1624, 631],
     "neighbors": [2560, 2789, 2776, 2642, 2616, 2810, 2715],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Charleston"
   },
   "(132, 10, 0)": {
@@ -54302,12 +54302,12 @@
     "is_coastal": false,
     "center": [939, 638],
     "neighbors": [2496, 2534, 2761, 2799, 2550, 2775],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [
       {
         "unit_id": "1abec7cce7e647dfbcb2c60968594fa6",
         "type": "Infantry Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -54324,7 +54324,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Las Vegas"
   },
   "(147, 10, 0)": {
@@ -54440,11 +54440,11 @@
     "is_coastal": false,
     "center": [1644, 633],
     "neighbors": [2659, 2691, 2789, 2727, 2616],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Roanoke"
   },
   "(156, 10, 0)": {
@@ -54611,11 +54611,11 @@
     "is_coastal": false,
     "center": [884, 642],
     "neighbors": [2534, 2824, 2761, 2954, 2395, 2557],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory"],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Sacramento",
     "victory_points": 6,
     "building_slots": 6,
@@ -54653,11 +54653,11 @@
     "is_coastal": false,
     "center": [1658, 638],
     "neighbors": [2659, 2789, 2893, 2677, 2777, 2715],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Richmond"
   },
   "(168, 10, 0)": {
@@ -55281,11 +55281,11 @@
     "is_coastal": false,
     "center": [1590, 640],
     "neighbors": [2848, 2892, 2641, 2742, 2776, 2650],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Charleston",
     "victory_points": 3,
     "building_slots": 2,
@@ -55336,11 +55336,11 @@
     "is_coastal": false,
     "center": [900, 649],
     "neighbors": [2724, 3013, 2534, 2954, 2955, 2799, 2706],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Sacramento"
   },
   "(202, 10, 0)": {
@@ -55649,12 +55649,12 @@
     "is_coastal": false,
     "center": [969, 652],
     "neighbors": [2792, 2799, 2706, 2550, 2874, 3003, 2558, 2975],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [
       {
         "unit_id": "f59b407af72d46be87cf32a79a82aa16",
         "type": "Infantry Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -55671,7 +55671,7 @@
       {
         "unit_id": "3ffac8d3649f4237a735a894cc58f829",
         "type": "Main Battle Tank Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 9500,
         "max_health": 9500,
         "speed": 2,
@@ -55688,7 +55688,7 @@
       {
         "unit_id": "f885b765f0744590894f539794a5933c",
         "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
@@ -55705,7 +55705,7 @@
       {
         "unit_id": "a3d944275ce6459b8f45ddb001d2f63f",
         "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
@@ -55722,7 +55722,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Las Vegas"
   },
   "(216, 10, 0)": {
@@ -55731,11 +55731,11 @@
     "is_coastal": false,
     "center": [1608, 644],
     "neighbors": [2691, 2757, 2810, 2892, 2642, 2650],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Charleston"
   },
   "(217, 10, 0)": {
@@ -55744,12 +55744,12 @@
     "is_coastal": false,
     "center": [1668, 646],
     "neighbors": [2727, 2893, 2677, 2778, 2909],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [
       {
         "unit_id": "b037b5e9665845c5b41dd244bbb6e025",
         "type": "Infantry Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -55766,7 +55766,7 @@
       {
         "unit_id": "770716985f914059b6feabff01fd9440",
         "type": "Light Tank Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 5400,
         "max_health": 5400,
         "speed": 3,
@@ -55783,7 +55783,7 @@
       {
         "unit_id": "cc5f7892a46a4919b050b1a8e79d93e7",
         "type": "Armored Car Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 2800,
         "max_health": 2800,
         "speed": 4,
@@ -55800,7 +55800,7 @@
       {
         "unit_id": "8a4e4e8fb3c1434794af0e22d026e744",
         "type": "Armored Car Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 2800,
         "max_health": 2800,
         "speed": 4,
@@ -55817,7 +55817,7 @@
       {
         "unit_id": "01b2581feb6a4bb598b276f96efd0a6f",
         "type": "Armored Car Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 2800,
         "max_health": 2800,
         "speed": 4,
@@ -55834,7 +55834,7 @@
       {
         "unit_id": "b1518a3345364402ad74761e0a62d7bf",
         "type": "Armored Car Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 2800,
         "max_health": 2800,
         "speed": 4,
@@ -55851,7 +55851,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory", "Military Factory"],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Richmond",
     "victory_points": 1,
     "building_slots": 8,
@@ -55863,12 +55863,12 @@
     "is_coastal": true,
     "center": [1685, 645],
     "neighbors": [2688, 2898, 2677, 2777, 2909, 6871],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [
       {
         "unit_id": "ad0f9c0cedd246e9a2d362b124af2312",
         "type": "Infantry Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -55885,7 +55885,7 @@
       {
         "unit_id": "ca2caf333ddb4e368da8645305e5908e",
         "type": "Destroyer Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 11200,
         "max_health": 11200,
         "speed": 1,
@@ -55902,7 +55902,7 @@
       {
         "unit_id": "cf1bd5a1c08247b4bb683c1c5212922b",
         "type": "Main Battle Tank Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 9500,
         "max_health": 9500,
         "speed": 2,
@@ -55919,7 +55919,7 @@
       {
         "unit_id": "253291a44f7548b5b018c5eee4796d37",
         "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
@@ -55936,7 +55936,7 @@
       {
         "unit_id": "78de10e7a5ae4d7aa70af76a26ad5dbd",
         "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 3200,
         "max_health": 3200,
         "speed": 2,
@@ -55953,7 +55953,7 @@
       {
         "unit_id": "0d2ad36113094d47817134d135bb9d21",
         "type": "Submarine Type 1990",
-        "owner": "Commonwealth of Virginia",
+        "owner": "Virginia",
         "health": 5600,
         "max_health": 5600,
         "speed": 1,
@@ -55970,7 +55970,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Richmond"
   },
   "(219, 10, 0)": {
@@ -56171,11 +56171,11 @@
     "is_coastal": false,
     "center": [1642, 645],
     "neighbors": [2691, 2727, 2893, 2810, 2715],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Roanoke"
   },
   "(230, 10, 0)": {
@@ -56322,12 +56322,12 @@
     "is_coastal": false,
     "center": [926, 654],
     "neighbors": [2761, 2955, 2706, 2775, 2975],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [
       {
         "unit_id": "8fcc99ff03aa4b31b38bef6ddc6532f8",
         "type": "Infantry Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -56344,7 +56344,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Sacramento"
   },
   "(240, 10, 0)": {
@@ -56723,11 +56723,11 @@
     "is_coastal": false,
     "center": [1627, 652],
     "neighbors": [2691, 2789, 2985, 2892, 2893, 2776],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Roanoke",
     "victory_points": 1,
     "building_slots": 2,
@@ -57042,12 +57042,12 @@
     "is_coastal": true,
     "center": [864, 652],
     "neighbors": [2724, 2954, 2577, 2557, 6970, 6976],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [
       {
         "unit_id": "a4b91e36f64f4678a16432f44361ecf3",
         "type": "Destroyer Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 11200,
         "max_health": 11200,
         "speed": 1,
@@ -57064,7 +57064,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "San Francisco",
     "victory_points": 5,
     "building_slots": 8,
@@ -58214,12 +58214,12 @@
     "is_coastal": false,
     "center": [987, 670],
     "neighbors": [2792, 2984, 3179, 2775, 3003, 3068],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [
       {
         "unit_id": "08bc60ec403a42e4904221e49dee01d6",
         "type": "Infantry Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -58236,7 +58236,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Las Vegas",
     "victory_points": 4,
     "building_slots": 5,
@@ -58754,11 +58754,11 @@
     "is_coastal": false,
     "center": [1599, 660],
     "neighbors": [2848, 2757, 2985, 3021, 2992, 2776, 2810, 3006, 3016],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Roanoke"
   },
   "(77, 11, 0)": {
@@ -58767,11 +58767,11 @@
     "is_coastal": false,
     "center": [1648, 659],
     "neighbors": [2789, 2727, 2985, 2993, 2777, 2810, 2909, 3007],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Roanoke"
   },
   "(78, 11, 0)": {
@@ -58835,11 +58835,11 @@
     "is_coastal": true,
     "center": [1689, 661],
     "neighbors": [3008, 3017, 2778, 2909, 6871],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Richmond"
   },
   "(83, 11, 0)": {
@@ -58996,11 +58996,11 @@
     "is_coastal": false,
     "center": [1671, 661],
     "neighbors": [3008, 2893, 2993, 2898, 2777, 2778],
-    "owner": "Commonwealth of Virginia",
+    "owner": "Virginia",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Commonwealth of Virginia"],
+    "cores": ["Virginia"],
     "state": "Richmond"
   },
   "(94, 11, 0)": {
@@ -59943,11 +59943,11 @@
     "is_coastal": true,
     "center": [881, 668],
     "neighbors": [2724, 3013, 2824, 2761, 3063, 6970],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Sacramento"
   },
   "(139, 11, 0)": {
@@ -59956,11 +59956,11 @@
     "is_coastal": false,
     "center": [921, 677],
     "neighbors": [3141, 3013, 2761, 3113, 2799, 3185, 2975],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Sacramento"
   },
   "(140, 11, 0)": {
@@ -60354,11 +60354,11 @@
     "is_coastal": false,
     "center": [944, 674],
     "neighbors": [3113, 2955, 2799, 2775, 3003],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Los Angeles"
   },
   "(160, 11, 0)": {
@@ -60940,11 +60940,11 @@
     "is_coastal": false,
     "center": [960, 680],
     "neighbors": [3113, 2775, 2874, 3068, 2975],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Los Angeles"
   },
   "(188, 11, 0)": {
@@ -61091,11 +61091,11 @@
     "is_coastal": false,
     "center": [904, 679],
     "neighbors": [3141, 2761, 2954, 2955, 3063],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Sacramento"
   },
   "(198, 11, 0)": {
@@ -62033,11 +62033,11 @@
     "is_coastal": true,
     "center": [888, 684],
     "neighbors": [2954, 3141, 3013, 6970],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Sacramento"
   },
   "(248, 11, 0)": {
@@ -62219,11 +62219,11 @@
     "is_coastal": false,
     "center": [971, 694],
     "neighbors": [3113, 3179, 3246, 2874, 3003],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Los Angeles"
   },
   "(253, 11, 0)": {
@@ -63063,11 +63063,11 @@
     "is_coastal": false,
     "center": [941, 695],
     "neighbors": [2955, 3246, 3185, 3003, 3068, 2975],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Los Angeles"
   },
   "(42, 12, 0)": {
@@ -63681,11 +63681,11 @@
     "is_coastal": true,
     "center": [903, 698],
     "neighbors": [3013, 2955, 3185, 3063, 6970, 6977],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Sacramento"
   },
   "(70, 12, 0)": {
@@ -64458,11 +64458,11 @@
     "is_coastal": false,
     "center": [987, 709],
     "neighbors": [2984, 3342, 3246, 2874, 3291, 3068, 3167],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Los Angeles"
   },
   "(108, 12, 0)": {
@@ -64539,11 +64539,11 @@
     "is_coastal": true,
     "center": [923, 706],
     "neighbors": [3141, 3113, 2955, 3246, 6977],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory"],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Los Angeles",
     "victory_points": 8,
     "building_slots": 12,
@@ -64678,11 +64678,11 @@
     "is_coastal": false,
     "center": [1515, 722],
     "neighbors": [3217, 3265, 3310, 3352, 3374, 3378, 8840],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Montgomery"
   },
   "(124, 12, 0)": {
@@ -65072,11 +65072,11 @@
     "is_coastal": false,
     "center": [1440, 713],
     "neighbors": [3363, 3143, 3336, 3309, 3227, 3037, 3135],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Jackson"
   },
   "(145, 12, 0)": {
@@ -65085,11 +65085,11 @@
     "is_coastal": false,
     "center": [1497, 707],
     "neighbors": [3235, 3273, 3115, 3069, 3310, 3195, 8840],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Mobile"
   },
   "(146, 12, 0)": {
@@ -65362,11 +65362,11 @@
     "is_coastal": false,
     "center": [1456, 709],
     "neighbors": [3216, 3336, 3235, 3143],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Biloxi"
   },
   "(156, 12, 0)": {
@@ -65546,11 +65546,11 @@
     "is_coastal": false,
     "center": [1470, 713],
     "neighbors": [3143, 3336, 3273, 3114, 3115, 3217, 3227, 3357],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Biloxi"
   },
   "(164, 12, 0)": {
@@ -65761,12 +65761,12 @@
     "is_coastal": true,
     "center": [954, 721],
     "neighbors": [3113, 3179, 3342, 3185, 3440, 3068, 6977],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [
       {
         "unit_id": "260df416c0d94a8599c77f52cc7122f5",
         "type": "Destroyer Type 1990",
-        "owner": "California Republic",
+        "owner": "California",
         "health": 11200,
         "max_health": 11200,
         "speed": 1,
@@ -65783,7 +65783,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Los Angeles"
   },
   "(175, 12, 0)": {
@@ -66341,11 +66341,11 @@
     "is_coastal": false,
     "center": [1481, 718],
     "neighbors": [3393, 3235, 3217, 3357, 3310],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Mobile"
   },
   "(202, 12, 0)": {
@@ -67122,11 +67122,11 @@
     "is_coastal": false,
     "center": [1494, 726],
     "neighbors": [3217, 3273, 3378, 3393, 3403, 3195],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Mobile"
   },
   "(239, 12, 0)": {
@@ -67712,11 +67712,11 @@
     "is_coastal": false,
     "center": [1453, 727],
     "neighbors": [3363, 3235, 3216, 3416, 3227, 3357],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Biloxi"
   },
   "(9, 13, 0)": {
@@ -67859,11 +67859,11 @@
     "is_coastal": false,
     "center": [982, 730],
     "neighbors": [3440, 3291, 3179, 3246],
-    "owner": "California Republic",
+    "owner": "California",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["California Republic"],
+    "cores": ["California"],
     "state": "Los Angeles"
   },
   "(15, 13, 0)": {
@@ -68235,11 +68235,11 @@
     "is_coastal": false,
     "center": [1469, 738],
     "neighbors": [3393, 3521, 3235, 3336, 3273, 3416],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Biloxi"
   },
   "(30, 13, 0)": {
@@ -68386,11 +68386,11 @@
     "is_coastal": false,
     "center": [1436, 734],
     "neighbors": [3392, 3461, 3336, 3309, 3216, 3416],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Jackson"
   },
   "(36, 13, 0)": {
@@ -68482,11 +68482,11 @@
     "is_coastal": false,
     "center": [1380, 740],
     "neighbors": [3490, 3308, 3215, 3540, 3318, 3450, 3390],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Shreveport",
     "victory_points": 1,
     "building_slots": 2,
@@ -68550,11 +68550,11 @@
     "is_coastal": false,
     "center": [1525, 743],
     "neighbors": [3404, 3502, 3378, 3507, 3352, 3195],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Montgomery"
   },
   "(47, 13, 0)": {
@@ -68602,11 +68602,11 @@
     "is_coastal": false,
     "center": [1509, 739],
     "neighbors": [3403, 3502, 3374, 3506, 3310, 3195],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory"],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Montgomery",
     "victory_points": 1,
     "building_slots": 2,
@@ -68833,11 +68833,11 @@
     "is_coastal": false,
     "center": [1396, 738],
     "neighbors": [3490, 3369, 3308, 3309, 3391],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Shreveport"
   },
   "(63, 13, 0)": {
@@ -68846,11 +68846,11 @@
     "is_coastal": false,
     "center": [1407, 744],
     "neighbors": [3392, 3490, 3530, 3309, 3390],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Shreveport"
   },
   "(64, 13, 0)": {
@@ -68859,11 +68859,11 @@
     "is_coastal": false,
     "center": [1420, 745],
     "neighbors": [3363, 3461, 3530, 3309, 3511, 3391],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Shreveport"
   },
   "(65, 13, 0)": {
@@ -68872,11 +68872,11 @@
     "is_coastal": false,
     "center": [1481, 744],
     "neighbors": [3521, 3273, 3403, 3547, 3357, 3310],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Mobile"
   },
   "(66, 13, 0)": {
@@ -69005,12 +69005,12 @@
     "is_coastal": false,
     "center": [1492, 745],
     "neighbors": [3393, 3506, 3378, 3547, 3310],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [
       {
         "unit_id": "a210036cad684ccfaad6297645ca9598",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Louisiana",
+        "owner": "Louisiana",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -69027,7 +69027,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Mobile"
   },
   "(76, 13, 0)": {
@@ -69384,12 +69384,12 @@
     "is_coastal": false,
     "center": [1454, 745],
     "neighbors": [3521, 3363, 3461, 3336, 3357],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [
       {
         "unit_id": "87c42c80ebbb4c3bb0adb30b0d6c2a40",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Louisiana",
+        "owner": "Louisiana",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -69406,7 +69406,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Biloxi"
   },
   "(89, 13, 0)": {
@@ -69836,12 +69836,12 @@
     "is_coastal": true,
     "center": [972, 749],
     "neighbors": [3457, 3529, 3246, 3342, 3291, 6967, 6977],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [
       {
         "unit_id": "798559cdafbf4659b9fcfaaf0cebc107",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Sonora",
+        "owner": "Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -69858,7 +69858,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory"],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Tijuana",
     "victory_points": 2,
     "building_slots": 8,
@@ -70158,12 +70158,12 @@
     "is_coastal": true,
     "center": [1008, 753],
     "neighbors": [3529, 3402, 3323, 3440, 3545, 3291, 7079],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [
       {
         "unit_id": "8cc1b07ff7754a18ae1a1ce34528e423",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Sonora",
+        "owner": "Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -70180,7 +70180,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Hermosillo"
   },
   "(130, 13, 0)": {
@@ -70246,11 +70246,11 @@
     "is_coastal": false,
     "center": [1441, 753],
     "neighbors": [3392, 3521, 3363, 3580, 3511, 3416, 3612],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Jackson",
     "victory_points": 2,
     "building_slots": 2,
@@ -70985,12 +70985,12 @@
     "is_coastal": false,
     "center": [1393, 757],
     "neighbors": [3369, 3530, 3540, 3390, 3391],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [
       {
         "unit_id": "3f08ed70853e4229b56d51fedc29125a",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Louisiana",
+        "owner": "Louisiana",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -71007,7 +71007,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Shreveport"
   },
   "(163, 13, 0)": {
@@ -71295,11 +71295,11 @@
     "is_coastal": false,
     "center": [1518, 760],
     "neighbors": [3626, 3374, 3632, 3506, 3378, 3507],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Montgomery"
   },
   "(175, 13, 0)": {
@@ -71417,11 +71417,11 @@
     "is_coastal": false,
     "center": [1501, 762],
     "neighbors": [3403, 3502, 3632, 3378, 3547],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Montgomery"
   },
   "(179, 13, 0)": {
@@ -71518,11 +71518,11 @@
     "is_coastal": false,
     "center": [1429, 762],
     "neighbors": [3392, 3461, 3530, 3611, 3612],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Jackson"
   },
   "(184, 13, 0)": {
@@ -71720,11 +71720,11 @@
     "is_coastal": false,
     "center": [1465, 761],
     "neighbors": [3393, 3620, 3461, 3416, 3547, 3580, 3357],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Biloxi"
   },
   "(194, 13, 0)": {
@@ -71866,11 +71866,11 @@
     "is_coastal": true,
     "center": [982, 767],
     "neighbors": [3457, 3440, 3608, 6967, 7079],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Tijuana"
   },
   "(202, 13, 0)": {
@@ -71879,12 +71879,12 @@
     "is_coastal": false,
     "center": [1408, 764],
     "neighbors": [3392, 3490, 3651, 3540, 3511, 3611, 3391],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [
       {
         "unit_id": "a5731a83656f4eb6b9c6837398a118cc",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Louisiana",
+        "owner": "Louisiana",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -71901,7 +71901,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Shreveport"
   },
   "(203, 13, 0)": {
@@ -72090,11 +72090,11 @@
     "is_coastal": false,
     "center": [1385, 767],
     "neighbors": [3490, 3651, 3369, 3530, 3610, 3639, 3450],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Shreveport"
   },
   "(213, 13, 0)": {
@@ -72193,12 +72193,12 @@
     "is_coastal": true,
     "center": [1039, 768],
     "neighbors": [3457, 3402, 3662, 3382, 3578, 7079],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [
       {
         "unit_id": "c59d5a64bc6649e781bc4e57991c808b",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Sonora",
+        "owner": "Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -72215,7 +72215,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Hermosillo"
   },
   "(218, 13, 0)": {
@@ -72240,11 +72240,11 @@
     "is_coastal": false,
     "center": [1484, 765],
     "neighbors": [3393, 3521, 3620, 3403, 3632, 3506],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Mobile"
   },
   "(220, 13, 0)": {
@@ -73131,12 +73131,12 @@
     "is_coastal": false,
     "center": [1063, 780],
     "neighbors": [3746, 3589, 3435, 3662, 3705, 3382, 3545],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [
       {
         "unit_id": "8f0ffa31fae94b94a4eed06099f37596",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Sonora",
+        "owner": "Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -73153,7 +73153,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Hermosillo"
   },
   "(251, 13, 0)": {
@@ -73175,12 +73175,12 @@
     "is_coastal": true,
     "center": [1458, 774],
     "neighbors": [3521, 3620, 3461, 3612, 7144],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [
       {
         "unit_id": "612f8d9193804fdcadea67f3db35f3fb",
         "type": "Submarine Type 1990",
-        "owner": "Republic of Louisiana",
+        "owner": "Louisiana",
         "health": 5600,
         "max_health": 5600,
         "speed": 1,
@@ -73197,7 +73197,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Biloxi",
     "victory_points": 1,
     "building_slots": 2,
@@ -73474,12 +73474,12 @@
     "is_coastal": false,
     "center": [1088, 776],
     "neighbors": [3435, 3535, 3668, 3705, 3578],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [
       {
         "unit_id": "28d7e2f90eea44e68e26710851e37216",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Sonora",
+        "owner": "Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -73496,7 +73496,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Hermosillo"
   },
   "(6, 14, 0)": {
@@ -73835,11 +73835,11 @@
     "is_coastal": true,
     "center": [990, 785],
     "neighbors": [3529, 3743, 6967, 6969, 7079],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Tijuana"
   },
   "(25, 14, 0)": {
@@ -73874,11 +73874,11 @@
     "is_coastal": false,
     "center": [1418, 774],
     "neighbors": [3651, 3530, 3670, 3511, 3612],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "New Orleans"
   },
   "(28, 14, 0)": {
@@ -73887,11 +73887,11 @@
     "is_coastal": true,
     "center": [1441, 775],
     "neighbors": [3461, 3693, 3670, 3511, 3611, 3580, 7144],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "New Orleans"
   },
   "(29, 14, 0)": {
@@ -74072,12 +74072,12 @@
     "is_coastal": true,
     "center": [1479, 775],
     "neighbors": [3521, 3632, 3547, 3580, 7144],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [
       {
         "unit_id": "b2aedfdb76cc4aacb867768e57c38fb1",
         "type": "Destroyer Type 1990",
-        "owner": "Republic of Louisiana",
+        "owner": "Louisiana",
         "health": 11200,
         "max_health": 11200,
         "speed": 1,
@@ -74094,7 +74094,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory"],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Mobile",
     "victory_points": 1,
     "building_slots": 4,
@@ -74342,11 +74342,11 @@
     "is_coastal": true,
     "center": [1527, 777],
     "neighbors": [3502, 3632, 3507, 3640, 7142],
-    "owner": "Florida Republic",
+    "owner": "Florida",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Florida Republic"],
+    "cores": ["Florida"],
     "state": "Tallahassee"
   },
   "(43, 14, 0)": {
@@ -74456,11 +74456,11 @@
     "is_coastal": true,
     "center": [1507, 776],
     "neighbors": [3620, 3626, 3502, 3506, 3547, 7142, 7144],
-    "owner": "Florida Republic",
+    "owner": "Florida",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Florida Republic"],
+    "cores": ["Florida"],
     "state": "Tallahassee"
   },
   "(49, 14, 0)": {
@@ -74671,11 +74671,11 @@
     "is_coastal": true,
     "center": [1381, 784],
     "neighbors": [3610, 3651, 3540, 7146, 7162],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "New Orleans"
   },
   "(56, 14, 0)": {
@@ -74684,11 +74684,11 @@
     "is_coastal": true,
     "center": [1540, 783],
     "neighbors": [3522, 3626, 3507, 3641, 7076, 7142],
-    "owner": "Florida Republic",
+    "owner": "Florida",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Florida Republic"],
+    "cores": ["Florida"],
     "state": "Tallahassee",
     "victory_points": 1,
     "building_slots": 4,
@@ -74700,12 +74700,12 @@
     "is_coastal": true,
     "center": [1563, 783],
     "neighbors": [3522, 3554, 3725, 3640, 7076, 3656],
-    "owner": "Florida Republic",
+    "owner": "Florida",
     "units": [
       {
         "unit_id": "5ceeb0d9f01444dbae5a082488510243",
         "type": "Infantry Type 1990",
-        "owner": "Florida Republic",
+        "owner": "Florida",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -74722,7 +74722,7 @@
       {
         "unit_id": "61d14f43cabe4a05a9bd3a423da8c141",
         "type": "Submarine Type 1990",
-        "owner": "Florida Republic",
+        "owner": "Florida",
         "health": 5600,
         "max_health": 5600,
         "speed": 1,
@@ -74739,7 +74739,7 @@
       {
         "unit_id": "e74e8d699a0b45e8a22b8ef5c8baf2ef",
         "type": "Submarine Type 1990",
-        "owner": "Florida Republic",
+        "owner": "Florida",
         "health": 5600,
         "max_health": 5600,
         "speed": 1,
@@ -74756,7 +74756,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Florida Republic"],
+    "cores": ["Florida"],
     "state": "Jacksonville"
   },
   "(58, 14, 0)": {
@@ -74765,11 +74765,11 @@
     "is_coastal": true,
     "center": [1596, 783],
     "neighbors": [3597, 3656, 3725, 3726, 7072],
-    "owner": "Florida Republic",
+    "owner": "Florida",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory"],
-    "cores": ["Florida Republic"],
+    "cores": ["Florida"],
     "state": "Jacksonville",
     "victory_points": 1,
     "building_slots": 5,
@@ -74924,12 +74924,12 @@
     "is_coastal": true,
     "center": [1400, 784],
     "neighbors": [3530, 3540, 3670, 3639, 3611, 7146],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [
       {
         "unit_id": "88a66179355f4a47bd01a9a76453936d",
         "type": "Destroyer Type 1990",
-        "owner": "Republic of Louisiana",
+        "owner": "Louisiana",
         "health": 11200,
         "max_health": 11200,
         "speed": 1,
@@ -74946,7 +74946,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "New Orleans"
   },
   "(68, 14, 0)": {
@@ -75025,12 +75025,12 @@
     "is_coastal": false,
     "center": [1580, 785],
     "neighbors": [3554, 3597, 3641, 3642, 3725],
-    "owner": "Florida Republic",
+    "owner": "Florida",
     "units": [
       {
         "unit_id": "0dfb32cd101545739c1b74c0a90e8c65",
         "type": "Infantry Type 1990",
-        "owner": "Florida Republic",
+        "owner": "Florida",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -75047,7 +75047,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Florida Republic"],
+    "cores": ["Florida"],
     "state": "Jacksonville"
   },
   "(73, 14, 0)": {
@@ -75159,11 +75159,11 @@
     "is_coastal": true,
     "center": [1044, 789],
     "neighbors": [3746, 3545, 3578, 7079],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Hermosillo"
   },
   "(79, 14, 0)": {
@@ -75299,11 +75299,11 @@
     "is_coastal": true,
     "center": [1421, 787],
     "neighbors": [3651, 3693, 3611, 3612, 7146],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "New Orleans"
   },
   "(87, 14, 0)": {
@@ -75670,11 +75670,11 @@
     "is_coastal": true,
     "center": [1440, 794],
     "neighbors": [3612, 3670, 7144, 7146],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Military Factory"],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "New Orleans",
     "victory_points": 4,
     "building_slots": 5,
@@ -75920,11 +75920,11 @@
     "is_coastal": false,
     "center": [1090, 799],
     "neighbors": [3746, 3589, 3759, 3668, 3798, 3578],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Hermosillo"
   },
   "(122, 14, 0)": {
@@ -76307,12 +76307,12 @@
     "is_coastal": true,
     "center": [1586, 800],
     "neighbors": [3726, 3800, 3641, 7076, 3642, 3656],
-    "owner": "Florida Republic",
+    "owner": "Florida",
     "units": [
       {
         "unit_id": "aaf512604aac4795981e2a449506d479",
         "type": "Infantry Type 1990",
-        "owner": "Florida Republic",
+        "owner": "Florida",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -76329,7 +76329,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Florida Republic"],
+    "cores": ["Florida"],
     "state": "Jacksonville"
   },
   "(142, 14, 0)": {
@@ -76338,11 +76338,11 @@
     "is_coastal": true,
     "center": [1601, 803],
     "neighbors": [3725, 3800, 3801, 7072, 3642],
-    "owner": "Florida Republic",
+    "owner": "Florida",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Florida Republic"],
+    "cores": ["Florida"],
     "state": "Jacksonville"
   },
   "(143, 14, 0)": {
@@ -76689,11 +76689,11 @@
     "is_coastal": true,
     "center": [1013, 810],
     "neighbors": [3608, 3848, 6969, 7079],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Tijuana"
   },
   "(160, 14, 0)": {
@@ -76728,11 +76728,11 @@
     "is_coastal": true,
     "center": [1063, 809],
     "neighbors": [3662, 3798, 3705, 3578, 7079],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Hermosillo",
     "victory_points": 2,
     "building_slots": 5,
@@ -78003,12 +78003,12 @@
     "is_coastal": true,
     "center": [1089, 831],
     "neighbors": [3746, 3947, 3759, 3705, 7078, 7079],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [
       {
         "unit_id": "a80078c4eabc4e0882c609675068ed88",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Sonora",
+        "owner": "Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -78025,7 +78025,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Hermosillo"
   },
   "(215, 14, 0)": {
@@ -78047,12 +78047,12 @@
     "is_coastal": true,
     "center": [1588, 819],
     "neighbors": [3725, 3726, 3862, 3801, 7076],
-    "owner": "Florida Republic",
+    "owner": "Florida",
     "units": [
       {
         "unit_id": "e2ed793b75f04599b2a9346ddf74fd24",
         "type": "Infantry Type 1990",
-        "owner": "Florida Republic",
+        "owner": "Florida",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -78069,7 +78069,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Florida Republic"],
+    "cores": ["Florida"],
     "state": "Miami"
   },
   "(217, 14, 0)": {
@@ -78078,11 +78078,11 @@
     "is_coastal": true,
     "center": [1609, 823],
     "neighbors": [3909, 3726, 3862, 3800, 3897, 7074, 7072],
-    "owner": "Florida Republic",
+    "owner": "Florida",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Florida Republic"],
+    "cores": ["Florida"],
     "state": "Miami"
   },
   "(218, 14, 0)": {
@@ -79087,11 +79087,11 @@
     "is_coastal": true,
     "center": [1019, 834],
     "neighbors": [3908, 3743, 6969, 7079, 7194],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "La Paz (Mexico)"
   },
   "(9, 15, 0)": {
@@ -79370,11 +79370,11 @@
     "is_coastal": true,
     "center": [1595, 839],
     "neighbors": [3909, 3927, 3800, 3801, 3452, 7076],
-    "owner": "Florida Republic",
+    "owner": "Florida",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Florida Republic"],
+    "cores": ["Florida"],
     "state": "Miami"
   },
   "(23, 15, 0)": {
@@ -79965,11 +79965,11 @@
     "is_coastal": true,
     "center": [1621, 851],
     "neighbors": [3801, 3909, 3927, 7074, 7075],
-    "owner": "Florida Republic",
+    "owner": "Florida",
     "units": [],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
-    "cores": ["Florida Republic"],
+    "cores": ["Florida"],
     "state": "Miami",
     "victory_points": 8,
     "building_slots": 10,
@@ -80185,12 +80185,12 @@
     "is_coastal": true,
     "center": [1057, 874],
     "neighbors": [3848, 3916, 7078, 7079, 7194],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [
       {
         "unit_id": "85a538d1cc7d414c9e9bac949c99bd0e",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Sonora",
+        "owner": "Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -80207,7 +80207,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "La Paz (Mexico)",
     "victory_points": 2,
     "building_slots": 2,
@@ -80586,11 +80586,11 @@
     "is_coastal": true,
     "center": [1609, 860],
     "neighbors": [3897, 3452, 3909, 3862, 7075],
-    "owner": "Florida Republic",
+    "owner": "Florida",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Florida Republic"],
+    "cores": ["Florida"],
     "state": "Miami"
   },
   "(88, 15, 0)": {
@@ -80960,12 +80960,12 @@
     "is_coastal": true,
     "center": [1116, 868],
     "neighbors": [4070, 3948, 3759, 3538, 3861, 3798, 4024, 7078],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [
       {
         "unit_id": "94d19ef9137846b9bc43acb562506f78",
         "type": "Infantry Type 1990",
-        "owner": "Republic of Sonora",
+        "owner": "Sonora",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -80982,7 +80982,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory"],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Culiac\u00e1n",
     "victory_points": 1,
     "building_slots": 5,
@@ -83566,11 +83566,11 @@
     "is_coastal": true,
     "center": [1150, 903],
     "neighbors": [4100, 3947, 3538, 4024, 4188],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Culiac\u00e1n"
   },
   "(231, 15, 0)": {
@@ -85983,11 +85983,11 @@
     "is_coastal": true,
     "center": [1175, 934],
     "neighbors": [4100, 4294, 4070, 3538, 4217],
-    "owner": "Republic of Sonora",
+    "owner": "Sonora",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Sonora"],
+    "cores": ["Sonora"],
     "state": "Culiac\u00e1n"
   },
   "(93, 16, 0)": {
@@ -163880,11 +163880,11 @@
     "is_coastal": false,
     "center": [1517, 705],
     "neighbors": [3069, 3176, 3195, 3217, 3265],
-    "owner": "Republic of Louisiana",
+    "owner": "Louisiana",
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Republic of Louisiana"],
+    "cores": ["Louisiana"],
     "state": "Montgomery"
   }
 }
