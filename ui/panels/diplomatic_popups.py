@@ -46,6 +46,7 @@ NOTICE_TITLES = {actions.WAR_DECLARED: "War declared", actions.WAR_JOINED: "New 
 
 class DiplomaticPopup:
     def __init__(self, sender, about, text, nation_data):
+        self.has_appeared = False
         font = fonts.get("normal")
         render = lambda line: font.render(line, True, c.HUD_TEXT_COLOR)
         title_inset = 2 * POPUP_FLAG_INSET + POPUP_FLAG_SIZE[0]
@@ -131,6 +132,7 @@ class WarNotice:
     """A corner card for a war declaration or annexation, like HoI4's notifications."""
 
     def __init__(self, kind, sender, about, nation_data, start_hour):
+        self.has_appeared = False
         font = fonts.get("normal")
         name = lambda nation: queries.get_country_display_name(nation, nation_data)
         if kind == actions.ANNEXED:
@@ -359,12 +361,20 @@ def draw(map_screen, surface):
     """War notices, then only the top popup: the rest are hidden exactly beneath it."""
     if not map_message_popups_visible(map_screen):
         return
+    new_event = False
     if map_screen.war_notices:
         now, hours = _game_hour(map_screen), _notice_hours(map_screen)
         for notice in map_screen.war_notices:
             notice.draw(surface, (now - notice.start_hour) / hours)
+            new_event = new_event or not notice.has_appeared
+            notice.has_appeared = True
     if map_screen.diplomatic_popups:
-        map_screen.diplomatic_popups[-1].draw(surface)
+        popup = map_screen.diplomatic_popups[-1]
+        popup.draw(surface)
+        new_event = new_event or not popup.has_appeared
+        popup.has_appeared = True
+    if new_event:
+        sound_effects.play_ui_sound("send_message")
 
 
 def clear_popups(map_screen):
