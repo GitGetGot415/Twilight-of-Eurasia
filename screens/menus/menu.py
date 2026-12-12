@@ -2,6 +2,7 @@
 import math
 from functools import lru_cache
 from http.client import HTTPException
+import webbrowser
 
 import pygame
 from ui.widgets import text_utils, ui_elements
@@ -26,6 +27,7 @@ MENU_BUTTON_GAP = 10
 MENU_TEXT_SIZE = 24
 MENU_BUTTON_COLOR = "grey"
 VERSION_PADDING = 12
+MENU_LINKS_PADDING = 12
 
 # The sound each button plays. Other buttons click.
 MENU_BUTTON_SOUNDS = {"MUSIC_PLAYER": "open_music", "SETTINGS": "open_settings", "CREDITS": "paper"}
@@ -121,12 +123,29 @@ def _version_lines(version, width, color):
     return [font.render(line, True, color) for line in text_utils.wrap_text(version, font, width)]
 
 
+@lru_cache(maxsize=8)
+def _menu_link_lines(label, link_text, width):
+    font = fonts.get("small")
+    prefix = f"{label} - "
+    text = prefix + link_text
+    lines = []
+    for start, end in text_utils.wrap_paragraph_spans(text, font, width):
+        label_part = prefix[start:end]
+        link_part = text[max(start, len(prefix)):end]
+        lines.append((font.render(label_part, True, c.UI_TEXT_BRIGHT),
+                      font.render(link_part, True, c.UI_ACCENT_BLUE),
+                      font.render(link_part, True, c.UI_TEXT_BRIGHT)))
+    return lines
+
+
 class Menu(Screen):
     def __init__(self):
         super().__init__()
         self.prepared_scenario = None
         self.version_label, self.version_repository = game_version.read_build_version()
         self.version_status = (self.version_label, c.UI_TEXT_BRIGHT)
+        self.menu_links = map_files.read_json(c.MENU_LINKS_PATH)
+        self.menu_link_rects = []
         width, height = MENU_BUTTON_SIZE
         top = (c.SCREEN_HEIGHT - len(MENU_STATES) * height - (len(MENU_STATES) - 1) * MENU_BUTTON_GAP) // 2
         self.elements = []
@@ -218,7 +237,35 @@ class Menu(Screen):
             # Let the main loop handle cleanup and shutdown.
             pygame.event.post(pygame.event.Event(pygame.QUIT))
 
+    def additional_events(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            for rect, url in self.menu_link_rects:
+                if rect.collidepoint(event.pos):
+                    run_background(webbrowser.open, url)
+                    return
+
+    def _draw_menu_links(self, surface):
+        width = max(1, surface.get_width() // 2 - MENU_LINKS_PADDING)
+        bottom = surface.get_height() - MENU_LINKS_PADDING
+        mouse_pos = pygame.mouse.get_pos()
+        self.menu_link_rects.clear()
+        for link in reversed(self.menu_links):
+            lines = _menu_link_lines(link["text"], link["link_text"], width)
+            for label, link_text, hover_text in reversed(lines):
+                label_rect = label.get_rect(bottomleft=(MENU_LINKS_PADDING, bottom))
+                surface.blit(label, label_rect)
+                if link_text.get_width():
+                    link_rect = link_text.get_rect(topleft=label_rect.topright)
+                    hovered = link_rect.collidepoint(mouse_pos)
+                    surface.blit(hover_text if hovered else link_text, link_rect)
+                    color = c.UI_TEXT_BRIGHT if hovered else c.UI_ACCENT_BLUE
+                    y = link_rect.bottom - 1
+                    pygame.draw.line(surface, color, (link_rect.left, y), (link_rect.right - 1, y))
+                    self.menu_link_rects.append((link_rect, link["url"]))
+                bottom = label_rect.top
+
     def additional_draw(self, surface):
+        self._draw_menu_links(surface)
         status = self.version_status
         self.version_refresh.disabled = status is None
         text, color = status or (f"{self.version_label} · Checking", c.UI_TEXT_MUTED)

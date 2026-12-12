@@ -13,6 +13,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import colorchooser, messagebox, ttk
 from tkinter import font as tkfont
+from urllib.parse import urlsplit
 import uuid
 
 import data.constants as c
@@ -234,6 +235,31 @@ class GameVersionDialog(Dialog):
         except OSError as error:
             raise ValueError(str(error)) from error
         return True
+
+
+class MenuLinksDialog(Dialog):
+    def __init__(self, parent, app, links):
+        super().__init__(parent, app, "Main menu links")
+        self.rows = []
+        for index, link in enumerate(links):
+            row = index * 3
+            self.rows.append((
+                self.add_entry(row, f"Text {index + 1}", link["text"]),
+                self.add_entry(row + 1, f"Link text {index + 1}", link["link_text"]),
+                self.add_entry(row + 2, f"URL {index + 1}", link["url"]),
+            ))
+
+    def read(self):
+        links = []
+        for label_entry, link_entry, url_entry in self.rows:
+            label, link_text, url = (entry.get().strip() for entry in (label_entry, link_entry, url_entry))
+            if not label or not link_text:
+                raise ValueError("Enter the text and link text for each row.")
+            address = urlsplit(url)
+            if address.scheme not in ("http", "https") or not address.hostname or any(ch.isspace() for ch in url):
+                raise ValueError("Enter an HTTP or HTTPS URL for each row.")
+            links.append({"text": label, "link_text": link_text, "url": url})
+        return links
 
 
 class ConstructionCostsDialog(Dialog):

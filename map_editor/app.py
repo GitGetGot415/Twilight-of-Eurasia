@@ -120,6 +120,7 @@ class EditorApp:
         edit_menu.add_command(label="Redo", accelerator="Ctrl+Y", command=self.redo)
         edit_menu.add_separator()
         edit_menu.add_command(label="Game version", command=self.edit_game_version)
+        edit_menu.add_command(label="Main menu links", command=self.edit_menu_links)
         edit_menu.add_command(label="Construction costs", command=self.edit_construction_costs)
         edit_menu.add_command(label="Infantry research", command=self.edit_infantry_research)
         edit_menu.add_command(label="Checkerboard defaults", command=self.edit_checkerboard_defaults)
@@ -130,6 +131,16 @@ class EditorApp:
 
     def edit_game_version(self):
         windows.GameVersionDialog(self.root, self).run()
+
+    def edit_menu_links(self):
+        path = Path(c.MENU_LINKS_PATH)
+        try:
+            current = map_files.read_json(path)
+            links = windows.MenuLinksDialog(self.root, self, current).run()
+            if links is not None and links != current:
+                map_files.write_json(path.parent, path.name, links)
+        except (OSError, ValueError) as error:
+            messagebox.showerror("Main menu links", str(error), parent=self.root)
 
     def edit_construction_costs(self):
         path = Path(c.BUILDING_DATA_PATH)
