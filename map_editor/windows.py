@@ -17,7 +17,7 @@ import uuid
 import data.constants as c
 from PIL import Image, ImageTk
 
-from data import queries
+from data import game_version, queries
 from data import starting_defaults
 from map_editor import widgets
 from map_editor.widgets import ChoiceBox
@@ -202,6 +202,36 @@ class Dialog(tk.Toplevel):
 
     def read(self):
         raise NotImplementedError
+
+
+class GameVersionDialog(Dialog):
+    def __init__(self, parent, app):
+        super().__init__(parent, app, "Game version")
+        self.build = game_version.read_build_version()
+        self.published = game_version.read_published_version()
+        self.fields = []
+        for row, (label, value) in enumerate(zip(
+                ("Installed version", "GitHub repository", "Published version"), (*self.build, self.published))):
+            ttk.Label(self.body, text=label).grid(row=row, column=0, sticky="w", padx=(0, 8), pady=2)
+            entry = ttk.Entry(self.body, width=38)
+            entry.insert(0, value)
+            entry.grid(row=row, column=1, sticky="ew", pady=2)
+            self.fields.append(entry)
+
+    def read(self):
+        version, repository, published = (entry.get().strip() for entry in self.fields)
+        game_version.version_number(version)
+        game_version.validate_repository(repository)
+        game_version.version_number(published)
+        try:
+            if (version, repository) != self.build:
+                game_version.save_build_version(version, repository)
+                self.build = (version, repository)
+            if published != self.published:
+                game_version.save_published_version(published)
+        except OSError as error:
+            raise ValueError(str(error)) from error
+        return True
 
 
 class RuleFields:

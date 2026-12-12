@@ -4,10 +4,9 @@ import ctypes
 import os
 import sys
 import tkinter as tk
-from tkinter import filedialog, messagebox, simpledialog, ttk
+from tkinter import filedialog, messagebox, ttk
 
 import data.constants as c
-from data import game_version
 from map_editor import panels, windows
 from map_editor.widgets import ChoiceBox, install_undo
 from map_editor.map_view import MapView
@@ -124,18 +123,7 @@ class EditorApp:
         self.root.configure(menu=menu)
 
     def edit_game_version(self):
-        version = simpledialog.askstring("Game version", "Version", initialvalue=game_version.read_version(),
-                                         parent=self.root)
-        if version is None:
-            return
-        version = version.strip()
-        if not version:
-            messagebox.showerror("Game version", "Enter a version.", parent=self.root)
-            return
-        try:
-            game_version.save_version(version)
-        except OSError as error:
-            messagebox.showerror("Game version", str(error), parent=self.root)
+        windows.GameVersionDialog(self.root, self).run()
 
     def _build_body(self):
         self.body = ttk.Frame(self.root)

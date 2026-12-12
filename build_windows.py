@@ -57,8 +57,7 @@ def main():
         shutil.copytree(PROJECT / "scenarios", game / "scenarios")
         shutil.copytree(PROJECT / "data" / "json", game / "data" / "json",
                         ignore=shutil.ignore_patterns("settings.local.json"))
-        for filename in ("version.txt", "LICENSE"):
-            shutil.copy2(PROJECT / filename, game / filename)
+        shutil.copy2(PROJECT / "LICENSE", game / "LICENSE")
 
         archive = shutil.make_archive(str(build / "release"), "zip", root_dir=bundle, base_dir=GAME_NAME)
         Path(archive).replace(release_zip)

@@ -1,6 +1,7 @@
 """Main menu: one centered column that starts the game's scenario, loads a save, or opens a menu screen."""
 import math
 from functools import lru_cache
+from http.client import HTTPException
 
 import pygame
 from ui.widgets import text_utils, ui_elements
@@ -11,6 +12,7 @@ from ui.widgets.ui_elements import Button
 import data.constants as c
 from data import game_version, queries
 from data import map_files
+from data.platform import run_background
 from screens.game import map_launch
 
 from ui import dialogs
@@ -125,16 +127,17 @@ def _menu_checkerboard_overlay(tile, opacity):
 
 
 @lru_cache(maxsize=4)
-def _version_lines(version, width):
+def _version_lines(version, width, color):
     font = fonts.get("tiny")
-    return [font.render(line, True, c.UI_TEXT_BRIGHT) for line in text_utils.wrap_text(version, font, width)]
+    return [font.render(line, True, color) for line in text_utils.wrap_text(version, font, width)]
 
 
 class Menu(Screen):
     def __init__(self):
         super().__init__()
         self.prepared_scenario = None
-        self.version_label = game_version.read_version()
+        self.version_label, self.version_repository = game_version.read_build_version()
+        self.version_status = (self.version_label, c.UI_TEXT_BRIGHT)
         width, height = MENU_BUTTON_SIZE
         top = (c.SCREEN_HEIGHT - len(MENU_STATES) * height - (len(MENU_STATES) - 1) * MENU_BUTTON_GAP) // 2
         self.elements = []
@@ -147,6 +150,34 @@ class Menu(Screen):
         # Exit asks first, so the game is never closed by a single click.
         self.elements.append(Button(c.SCREEN_WIDTH - 120, 20, "small", "red", "Exit", self.confirm_exit,
                                     font_preset="button", sound_kind="back"))
+        self.version_refresh = Button(c.SCREEN_WIDTH - 94, c.SCREEN_HEIGHT - 58, (82, 26), "grey",
+                                      "Refresh", self.trigger_version_check, font_preset="small")
+        self.elements.append(self.version_refresh)
+        self.trigger_version_check()
+
+    def trigger_version_check(self):
+        if self.version_status is not None:
+            self.version_status = None
+            run_background(self._check_version)
+
+    def _check_version(self):
+        installed = self.version_label
+        try:
+            current_number = game_version.version_number(installed)
+            published = game_version.fetch_published_version(self.version_repository)
+            published_number = game_version.version_number(published)
+        except (OSError, HTTPException):
+            status = f"{installed} · Offline", (255, 200, 100)
+        except ValueError:
+            status = f"{installed} · Check failed" if installed else "Version unavailable", (255, 100, 100)
+        else:
+            if current_number == published_number:
+                status = f"{installed} · Up to date", c.COLOR_SUCCESS_GREEN
+            elif current_number > published_number:
+                status = f"{installed} · Dev (latest {published})", c.UI_ACCENT_BLUE
+            else:
+                status = f"{installed} · Update {published}", (255, 100, 100)
+        self.version_status = status
 
     def start_game(self):
         self.start_scenario(c.SCENARIO_PATH)
@@ -202,11 +233,13 @@ class Menu(Screen):
         surface.fill(c.DEFAULT_BG_COLOR)
 
     def additional_draw(self, surface):
-        if not self.version_label:
-            return
+        status = self.version_status
+        self.version_refresh.disabled = status is None
+        text, color = status or (f"{self.version_label} · Checking", c.UI_TEXT_MUTED)
         right = surface.get_width() - VERSION_PADDING
         bottom = surface.get_height() - VERSION_PADDING
-        for line in reversed(_version_lines(self.version_label, right - VERSION_PADDING)):
+        for line in reversed(_version_lines(text, right - VERSION_PADDING, color)):
             rect = line.get_rect(bottomright=(right, bottom))
             surface.blit(line, rect)
             bottom = rect.top
+        self.version_refresh.rect.bottomright = (right, bottom - 6)
