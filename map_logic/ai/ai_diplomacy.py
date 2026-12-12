@@ -3,14 +3,22 @@
 On its planning day (process_planners, from day_processor._prepare_day) each AI
 country takes the same actions the player can, through actions.take, so they
 wait for the scenario's diplomacy conditions and cost political power:
-  * it may declare war (the ai_war_chance scenario rule, each planning day) on
+  * it may plan a war (the ai_war_chance scenario rule, each planning day) on
     the weakest neighbour that holds its cores, while its side is at least
-    ai_war_ratio times as strong as the target's (factions and guarantors
-    counted). With no such neighbour, it may attack the weakest neighbour it is
-    not friendly with, while ai_conquest_ratio times as strong. Neighbours are
-    the countries it borders by land and those whose coast its convoys reach
-    within ai_war_sea_days days (0: land only). A country already at war counts its current enemies on the
-    target's side;
+    ai_war_ratio times as strong as the target's. With no such neighbour, it
+    may plan one on the weakest neighbour it is not friendly with, while
+    ai_conquest_ratio times as strong. Neighbours are the countries it borders
+    by land and those whose coast its convoys reach within ai_war_sea_days days
+    (0: land only). Its side is its own army, its puppets' and those of its
+    friends bordering the target; the target's side is the target's army, its
+    friends' and its guarantors'. A country already at war counts its current
+    enemies on the target's side;
+  * it declares a planned war once it is ready: across a land border, when its
+    divisions on that border are at least one per border province and that
+    ratio times as strong as the visible enemy along it; by sea only, when
+    INVASION_MIN divisions wait at the port of its invasion and its warships
+    outweigh those of the target's side. A plan is dropped after the
+    ai_war_prep_days rule's days, or when the ratio no longer holds;
   * as a faction leader, it invites a neighbour it likes (opinion FRIENDLY or
     more) that is in no faction; outside a faction, it asks to join the faction
     of a neighbour it likes when it is threatened: a stronger neighbour holds
@@ -44,21 +52,36 @@ def _power(world, country):
     return world.alliance_strength(country) + world.econ_power(country) / 100.0
 
 
+def _attackers(world, country, target):
+    """Who fights a war country starts on target: itself, its puppets, and its
+    friends bordering target."""
+    nation_data = world.nation_data
+    return {country} | {friend for friend in queries.get_all_friendly_nations(country, nation_data)
+                        if nation_data.get(friend, {}).get("master") == country
+                        or target in world.neighbors.get(friend, ())}
+
+
+def _defenders(world, target):
+    """The target's side: its friends, and its guarantors and their friends."""
+    side = set(queries.get_all_friendly_nations(target, world.nation_data))
+    for guarantor in guarantees.guarantors_of(target, world.nation_data):
+        side |= queries.get_all_friendly_nations(guarantor, world.nation_data)
+    return side
+
+
 def _defenders_power(world, target):
-    """The target's side: its own power and that of its guarantors."""
-    return _power(world, target) + sum(_power(world, guarantor)
-                                       for guarantor in guarantees.guarantors_of(target, world.nation_data))
+    return sum(world.military(nation) for nation in _defenders(world, target))
 
 
 def _opposition(world, country, target):
     """What country would face: the target's side and the enemies it already fights."""
     return _defenders_power(world, target) + sum(
-        world.military(enemy) + world.econ_power(enemy) / 100.0
-        for enemy in queries.get_enemies(country, world.nation_data))
+        world.military(enemy) for enemy in queries.get_enemies(country, world.nation_data))
 
 
 def _ratio(world, country, target):
-    return _power(world, country) / max(1.0, _opposition(world, country, target))
+    ours = sum(world.military(nation) for nation in _attackers(world, country, target))
+    return ours / max(1.0, _opposition(world, country, target))
 
 
 def _can(context, country, target, action):
@@ -69,6 +92,42 @@ def _take(context, world, country, target, action):
     done = actions.take(context, country, target, action)[0]
     world.invalidate_relations()
     return done
+
+
+def _navy(world, nations):
+    """The summed strength of these countries' warships."""
+    return sum(queries.calculate_unit_strength(unit, world.nation_data)
+               for nation in nations for unit, _province in world.units_by_owner.get(nation, ())
+               if unit.get("health", 0) > 0 and unit.get("naval_unit")
+               and not unit.get("type", "").startswith("Convoy"))
+
+
+def _ready(world, country, target, ratio):
+    """Whether country's forces stand ready for its planned war on target."""
+    nation_data = world.nation_data
+    border = {country: set(), target: set()}
+    for province_id in world.border_tiles.get(frozenset((country, target)), ()):
+        border[world.id_to_province[province_id]["owner"]].add(province_id)
+    if border[country]:
+        divisions = sum(1 for province_id in border[country]
+                        for unit in world.id_to_province[province_id].get("units", ())
+                        if unit.get("owner") == country and unit.get("health", 0) > 0
+                        and queries.is_land_combatant(unit))
+        ours = _front_strength(world, country, country, target, border[country],
+                               _attackers(world, country, target))
+        theirs = _front_strength(world, country, target, country, border[target], _defenders(world, target))
+        return divisions >= len(border[country]) and ours >= ratio * max(1.0, theirs)
+    trip = next((army for army in nation_data[country].get("armies", ()) if army.get("invasion")), None)
+    if trip is None:
+        return False
+    beach = world.id_to_province.get(trip["invasion"].get("target"))
+    if beach is None or beach.get("owner") != target:
+        return False
+    members = set(trip.get("unit_ids", ()))
+    port = world.id_to_province.get(trip["invasion"].get("port"), {})
+    waiting = sum(1 for unit in port.get("units", ()) if unit.get("unit_id") in members)
+    return (waiting >= ai_armies.INVASION_MIN
+            and _navy(world, {country}) > _navy(world, _defenders(world, target)))
 
 
 def _war_targets(context, world, country, candidates, ratio):
@@ -93,22 +152,38 @@ def _in_reach(context, world, country, days):
 
 
 def _wars(context, world, country):
+    """Follow the war plan, or make one."""
     rule = lambda name: queries.scenario_rule(world.scenario_settings, name)
+    nation_data = world.nation_data
+    data = nation_data[country]
+    today = world_for(context).time_manager.day_number()
+    plan = data.get("war_plan")
+    if plan is not None:
+        target, ratio = plan["target"], plan["ratio"]
+        if (target not in nation_data or queries.are_at_war(country, target, nation_data)
+                or today - plan["day"] > rule("ai_war_prep_days")
+                or _ratio(world, country, target) < ratio):
+            del data["war_plan"]
+        elif _ready(world, country, target, ratio) and _can(context, country, target, "WAR_DECLARATION"):
+            del data["war_plan"]
+            _take(context, world, country, target, "WAR_DECLARATION")
+        return
     if random.random() >= rule("ai_war_chance"):
         return
-    nation_data = world.nation_data
     neighbors = _in_reach(context, world, country, rule("ai_war_sea_days"))
     claims = world.core_claim_targets(country) & neighbors
-    targets = _war_targets(context, world, country, claims, rule("ai_war_ratio"))
+    ratio = rule("ai_war_ratio")
+    targets = _war_targets(context, world, country, claims, ratio)
     if not targets:
-        master = nation_data[country].get("master")
+        master = data.get("master")
         others = {target for target in neighbors - claims
                   if target != master and nation_data.get(target, {}).get("master") != country
                   and world.relation(country, target) < FRIENDLY}
-        targets = _war_targets(context, world, country, others, rule("ai_conquest_ratio"))
+        ratio = rule("ai_conquest_ratio")
+        targets = _war_targets(context, world, country, others, ratio)
     if targets:
         target = min(sorted(targets), key=lambda target: _defenders_power(world, target))
-        _take(context, world, country, target, "WAR_DECLARATION")
+        data["war_plan"] = {"target": target, "ratio": ratio, "day": today}
 
 
 def _threatened_by(world, country):
@@ -147,12 +222,14 @@ def _guarantees(context, world, country):
             return
 
 
-def _front_strength(world, viewer, side, opponent, border):
-    """Visible land strength on this side's border and one province behind it."""
+def _front_strength(world, viewer, side, opponent, border, fighting=None):
+    """Visible land strength on this side's border and one province behind it,
+    of the countries fighting (by default side's friends at war with opponent)."""
     provinces = world.id_to_province
     nation_data = world.nation_data
-    allies = queries.get_all_friendly_nations(side, nation_data)
-    fighting = {ally for ally in allies if queries.are_at_war(ally, opponent, nation_data)}
+    if fighting is None:
+        allies = queries.get_all_friendly_nations(side, nation_data)
+        fighting = {ally for ally in allies if queries.are_at_war(ally, opponent, nation_data)}
     near = border | {neighbor_id for province_id in border
                      for neighbor_id in provinces[province_id].get("neighbors", ())
                      if provinces.get(neighbor_id, {}).get("owner") == side

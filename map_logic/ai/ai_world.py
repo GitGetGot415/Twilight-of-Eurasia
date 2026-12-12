@@ -193,6 +193,16 @@ class AIWorld:
             self._relation[key] = cached
         return cached
 
+    def border_cover(self, nation):
+        """How many of nation's provinces border land of a country that is not its friend."""
+        friends = queries.friendly_nations_view(nation, self.nation_data)
+        own = set()
+        for other in self.neighbors.get(nation, ()):
+            if other not in friends:
+                own.update(province_id for province_id in self.border_tiles[frozenset((nation, other))]
+                           if self.id_to_province[province_id].get("owner") == nation)
+        return len(own)
+
     def invalidate_relations(self):
         """Drops memoised relation scores after a diplomatic action."""
         self._relation.clear()

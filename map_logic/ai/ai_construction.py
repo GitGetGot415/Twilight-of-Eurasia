@@ -10,14 +10,19 @@ Production lines follow ai_unit_eval: a shopping list of the units worth most
 to the nation for the war it is in, picked one at a time against its role
 targets, decides which units get lines and how many military factories each
 gets, in proportion to the cost of equipment shortages and planned units.
-Every model a waiting unit is missing gets at least one factory.
+Only units whose equipment AI_PRODUCTION_HORIZON_DAYS of military factory
+output pays for are on the list, and while the nation has fewer divisions than
+provinces on its borders with countries that are not its friends, it buys the
+cheapest division. Every model a waiting unit is missing gets at least one
+factory.
 
 Deployment queues divisions and crews available hulls in states whose cored
 cities it holds. Divisions whose main equipment sits unused in the stockpile
 go first; after that it queues only while the equipment still to make fits in
-AI_PRODUCTION_HORIZON_DAYS of military factory output. At war, land units deploy
-in the states with an enemy next door, if there are any. Queued units whose
-area was lost get a new one.
+the ai_queue_days rule's days of military factory output and the manpower the
+queue still needs fits in the manpower pool. At war, land units deploy in the
+states with an enemy next door, if there are any. Queued units whose area was
+lost get a new one.
 """
 
 import random
@@ -53,7 +58,8 @@ def process_ai_economy_decisions(context, *, countries=None):
         industry = queries.get_industry(ai_name, world_state.nation_data, factories.get(ai_name))
         _construct(context, ai_name, data, my_provs, industry, at_war)
         plans, backlog = _plan_production(context, world, ai_name, data, industry, unit_library, research_index)
-        _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, backlog, industry["military"])
+        _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, backlog, industry["military"],
+                queries.scenario_rule(world.scenario_settings, "ai_queue_days"))
 
 
 def rebalance_production(context, countries, factories, unit_library):
@@ -163,17 +169,30 @@ def _plan_production(context, world, ai_name, data, industry, unit_library, rese
         if name in values:
             value = values[name]
             have[value.role] = have.get(value.role, 0) + value.weight
-    buildable = {name: values[name] for name in candidates if name in values}
+    # A unit whose equipment the horizon's output does not pay for is not on the list.
+    buildable = {name: values[name] for name in candidates
+                 if name in values and equipment.unit_cost(name, unit_library) <= ctx.budget}
     targets = ai_unit_eval.role_targets(ctx, naval_need=_naval_need(land_border, coast), values=buildable)
+
+    # Until the borders are manned, the cheapest division is bought.
+    divisions = sum(1 for unit in units if queries.is_land_combatant(unit))
+    divisions += sum(1 for item in queue if item["unit"] in templates)
+    cover = world.border_cover(ai_name)
+    cheapest = min((name for name in buildable if name in templates),
+                   key=lambda name: (equipment.unit_cost(name, unit_library), name), default=None)
 
     spend = {}
     plans = []
     for _ in range(ai_tuning.AI_PRODUCTION_PICKS):
-        pick, _score = ai_unit_eval.pick_next(buildable, have, targets)
+        if cheapest is not None and divisions < cover:
+            pick = buildable[cheapest]
+        else:
+            pick, _score = ai_unit_eval.pick_next(buildable, have, targets)
         if pick is None:
             break
         if pick.name in templates:
             plans.append(pick.name)
+            divisions += 1
             orders = templates[pick.name].values()
         else:
             orders = [(pick.name, 1)]
@@ -304,10 +323,11 @@ def _naval_need(land_border_count, sea_border_count):
 
 # --- Deployment ---
 
-def _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, backlog, factories):
+def _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, backlog, factories, queue_days):
     """Queue divisions while the equipment still to make for them fits in
-    AI_PRODUCTION_HORIZON_DAYS of military factory output, give queued units
-    that lost their area a new one, and crew available warships."""
+    queue_days of military factory output and the manpower the queue still
+    needs fits in the pool, give queued units that lost their area a new one,
+    and crew available warships."""
     if queries.training_rate(data) <= 0:
         return
     sites = [prov for prov in my_provs
@@ -328,14 +348,20 @@ def _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, backl
                 except ValueError:
                     continue
 
-    budget = ai_unit_eval.spending_budget(factories)
-    queued = any(not unit_library.get(item["unit"], {}).get("naval_unit") for item in data.get("deployments", ()))
+    budget = factories * c.MILITARY_FACTORY_OUTPUT * queue_days
+    deployments = data.get("deployments", ())
+    queued = any(not unit_library.get(item["unit"], {}).get("naval_unit") for item in deployments)
+    manpower = data.get("manpower", 0) - sum(
+        max(0, unit_library.get(item["unit"], {}).get("cost_manpower", 0) - item.get("manpower", 0))
+        for item in deployments)
     for name, cost in plans:
-        # Always keep one division in training, however long its equipment takes.
-        if queued and backlog + cost > budget:
+        needed = unit_library[name].get("cost_manpower", 0)
+        # Always keep one division in training.
+        if queued and (backlog + cost > budget or needed > manpower):
             continue
         production_actions.queue_deployment(context, ai_name, random.choice(options), name, authority="ai")
         backlog += cost
+        manpower -= needed
         queued = True
 
     stockpile = data.get("stockpile", {})

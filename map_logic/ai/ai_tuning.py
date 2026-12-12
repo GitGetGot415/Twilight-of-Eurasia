@@ -41,8 +41,9 @@ AI_MANPOWER_PRICE = 0.1
 
 # Days of military factory output the role targets divide up
 # (ai_unit_eval.spending_budget). Units whose equipment takes longer than this
-# to make score less, and the AI queues divisions only while the equipment
-# still to make for them fits in it (ai_construction._deploy).
+# to make score less in research and are not bought (ai_construction._plan_production).
+# How much the AI queues at once is the ai_queue_days scenario rule
+# (ai_construction._deploy).
 AI_PRODUCTION_HORIZON_DAYS = 90
 
 # Army composition. Targets are per frontline tile; a role at its target is

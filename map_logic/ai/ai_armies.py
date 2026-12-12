@@ -5,7 +5,9 @@ with across a land border. At peace, or when no enemy shares a land border,
 one army watches the border with each neighbour that is not a friend.
 Each front gets a share of the divisions weighted by the enemy strength facing
 it (fronts.quotas), and a division stays in its army while that army still
-wants it, so armies do not reshuffle every day.
+wants it, so armies do not reshuffle every day. The front of a war the country
+plans (ai_diplomacy) gets an army too, with at least one division per province
+and enough to outweigh what faces it by the plan's ratio.
 
 An army at war goes on the offensive, toward the enemy's cities (or all its
 land when it has none), when its strength is at least AI_ATTACK_RATIO times
@@ -18,12 +20,22 @@ INVASION_SHARE of its divisions walk to a port, embark as convoys, and land on
 the enemy coast with the least visible defence, nearest first. Once ashore it
 has a land front like any other. Divisions that cannot reach their front over
 land are shipped the same way to a coastal province on it. Either kind of
-trip is an army with "invasion" on its record (_sail), one at a time.
+trip is an army with "invasion" on its record (_sail), one at a time. For a
+war planned on a country with no land border, the invasion gathers at its port
+before the war and waits there until it starts.
 
-The other units follow short rules: warships at war attack enemy ships close
-by when together they outweigh them by AI_ATTACK_RATIO; and land units at sea
-make for the nearest coast of their own. Damaged units reinforce by themselves
-(industry_processor).
+At sea, a province is dangerous where visible enemies stand or visible enemy
+warships stand next to it, unless the country's own warships there outweigh
+them by AI_ATTACK_RATIO. Convoys only sail by routes clear of danger, and
+wait at the port when there is none. While a sea trip is under way its
+warships sail ahead to the sea next to the landing beach and hold it.
+
+The other units follow short rules: warships at war that are outweighed where
+they are make for the nearest port of their own, and the rest, other than
+escorts, attack enemy ships close by when together they outweigh them by
+AI_ATTACK_RATIO; and land units at sea make for the nearest coast of their own,
+by a route clear of danger when there is one. Damaged units reinforce by
+themselves (industry_processor).
 
 Armies without a general get the best free one, through the same assignment
 as the player's picker (_assign_generals).
@@ -78,11 +90,17 @@ def process_ai_unit_orders(context, *, countries=None):
             if not units:
                 continue
             enemies = _enemies(context, country)
-            _organize_armies(context, world, index, country, enemies, units)
+            present, threat, own = (_sea_threat(context, world, country) if enemies
+                                    else (collections.Counter(), collections.Counter(), collections.Counter()))
+            danger = {province_id for province_id, strength in threat.items()
+                      if own[province_id] < AI_ATTACK_RATIO * strength}
+            _organize_armies(context, world, index, country, enemies, units, danger)
             _assign_generals(world_state, country)
             if enemies:
-                _navy(context, world, country, units)
-            _landings(context, index, country, units)
+                escorts = {unit_id for army in world_state.nation_data[country].get("armies", ())
+                           if army.get("invasion") for unit_id in army["invasion"].get("escorts", ())}
+                _navy(context, world, country, units, present, threat, own, escorts)
+            _landings(context, index, country, units, danger)
 
 
 def _assign_generals(world_state, country):
@@ -179,7 +197,7 @@ def _targets(index, enemy):
     return sorted(cities or [province["id"] for province in land])
 
 
-def _organize_armies(context, world, index, country, enemies, units):
+def _organize_armies(context, world, index, country, enemies, units, danger):
     """One army per front, sized by the strength facing it, each with its
     offensive started or halted by strength ratio; and a sea trip when one is
     under way or needed."""
@@ -187,7 +205,7 @@ def _organize_armies(context, world, index, country, enemies, units):
     nation_data = world_state.nation_data
     armies = nation_data[country].setdefault("armies", [])
     trip = next((army for army in armies if army.get("invasion")), None)
-    if trip is not None and not _sail(context, index, country, enemies, trip, units):
+    if trip is not None and not _sail(context, world, index, country, enemies, trip, units, danger):
         trip = None
     shipping = set(trip["unit_ids"]) if trip is not None else set()
     divisions = {unit["unit_id"]: (unit, province)
@@ -201,7 +219,7 @@ def _organize_armies(context, world, index, country, enemies, units):
             facing[enemy] = (front, _facing_strength(context, world, country, enemy, front))
     land = _Land(index, world_state, country)
     if enemies and not facing and trip is None:
-        trip = _plan_invasion(context, world, index, land, country, enemies, divisions, armies)
+        trip = _plan_invasion(context, world, index, land, country, enemies, divisions, armies, danger)
         if trip is not None:
             for unit_id in trip["unit_ids"]:
                 del divisions[unit_id]
@@ -210,6 +228,19 @@ def _organize_armies(context, world, index, country, enemies, units):
             front = fronts.front_provinces(world_state, country, rival, index)
             if front:
                 facing[rival] = (front, _facing_strength(context, world, country, rival, front))
+    planned = nation_data[country].get("war_plan", {}).get("target")
+    if planned in nation_data and planned not in facing:
+        front = fronts.front_provinces(world_state, country, planned, index)
+        if front:
+            facing[planned] = (front, _facing_strength(context, world, country, planned, front))
+        elif trip is None:
+            # No land border: the invasion gathers at its port before the war.
+            trip = _plan_invasion(context, world, index, land, country, [planned], divisions, armies, danger,
+                                  entry=False)
+            if trip is not None:
+                trip["invasion"]["planned"] = True
+                for unit_id in trip["unit_ids"]:
+                    del divisions[unit_id]
 
     roster = _front_armies(context, index, country, facing, divisions, armies) if facing and divisions else []
     if trip is None:
@@ -223,8 +254,7 @@ def _front_armies(context, index, country, facing, divisions, armies):
     """The front armies, each given its share of divisions and its offensive."""
     world_state = world_for(context)
     nation_data = world_state.nation_data
-    shares = fronts.quotas({enemy: strength for enemy, (_front, strength) in facing.items()},
-                           len(divisions))
+    shares = _shares(context, country, facing, divisions)
 
     # Divisions stay in the army of a front that still wants them.
     by_front = {}
@@ -278,6 +308,28 @@ def _front_armies(context, index, country, facing, divisions, armies):
     return roster
 
 
+def _shares(context, country, facing, divisions):
+    """How many divisions each front gets: by the strength facing it, except
+    that the front of a planned war gets at least one per province and enough
+    to outweigh what faces it by the plan's ratio."""
+    nation_data = world_for(context).nation_data
+    threats = {enemy: strength for enemy, (_front, strength) in facing.items()}
+    shares = fronts.quotas(threats, len(divisions))
+    plan = nation_data[country].get("war_plan")
+    target = plan["target"] if plan else None
+    if target not in facing or len(facing) == 1:
+        return shares
+    mean = sum(queries.calculate_unit_strength(unit, nation_data)
+               for unit, _province in divisions.values()) / len(divisions)
+    front, facing_strength = facing[target]
+    need = max(len(front), math.ceil(plan["ratio"] * facing_strength / max(1.0, mean)))
+    planned = min(len(divisions), max(need, shares[target]))
+    shares = fronts.quotas({enemy: strength for enemy, strength in threats.items() if enemy != target},
+                           len(divisions) - planned)
+    shares[target] = planned
+    return shares
+
+
 # --- Sea trips ---------------------------------------------------------------
 
 class _Land:
@@ -315,8 +367,9 @@ class _Land:
         return self.area[province_id]
 
 
-def sea_routes(world_state, country, ports, targets, reach=SEA_REACH_DAYS):
-    """{target id: (travel days, port id)} for beaches within reach days of convoy travel."""
+def sea_routes(world_state, country, ports, targets, reach=SEA_REACH_DAYS, avoid=()):
+    """{target id: (travel days, port id)} for beaches within reach days of
+    convoy travel, by routes through no sea province in avoid."""
     id_to_province = world_state.id_to_province
     wanted = set(targets)
     best, found = {}, {}
@@ -339,7 +392,8 @@ def sea_routes(world_state, country, ports, targets, reach=SEA_REACH_DAYS):
                 continue
             if not queries.is_water_province(neighbor) and (province_id == port_id or neighbor_id not in wanted):
                 continue
-            if queries.is_water_province(neighbor) and not queries.is_sea_province(neighbor):
+            if queries.is_water_province(neighbor) and (not queries.is_sea_province(neighbor)
+                                                        or neighbor_id in avoid):
                 continue
             total = days + queries.move_step_days(world_state, convoy, province, neighbor)
             candidate = (total, port_id)
@@ -349,9 +403,10 @@ def sea_routes(world_state, country, ports, targets, reach=SEA_REACH_DAYS):
     return found
 
 
-def _new_trip(world_state, index, land, country, members, targets, score, count, armies):
+def _new_trip(world_state, index, land, country, members, targets, score, count, armies, danger=()):
     """A sea trip for count of members (unit id -> (unit, province)), from the
-    port of their stretch of land that best reaches a target, or None."""
+    port of their stretch of land that best reaches a target by a route clear
+    of danger, or None."""
     id_to_province = world_state.id_to_province
     by_area = collections.defaultdict(list)
     for unit_id, (_unit, province) in members.items():
@@ -359,7 +414,7 @@ def _new_trip(world_state, index, land, country, members, targets, score, count,
     for area, unit_ids in sorted(by_area.items(), key=lambda item: (-len(item[1]), item[0])):
         ports = [province["id"] for province in index.provinces.get(country, ())
                  if province.get("is_coastal") and land.area_of(province["id"]) == area]
-        routes = sea_routes(world_state, country, ports, targets)
+        routes = sea_routes(world_state, country, ports, targets, avoid=danger)
         if not routes:
             continue
         target = min(routes, key=lambda target_id: (score(target_id), routes[target_id][0], target_id))
@@ -373,17 +428,18 @@ def _new_trip(world_state, index, land, country, members, targets, score, count,
     return None
 
 
-def _beaches(world_state, index, country, enemies):
-    """Coastal land of the enemies that country's land units may land on."""
+def _beaches(world_state, index, country, enemies, entry=True):
+    """Coastal land of the enemies that country's land units may land on
+    (with entry False, also before the war)."""
     return [province["id"] for enemy in enemies for province in index.provinces.get(enemy, ())
             if province.get("is_coastal")
-            and queries.can_land_units_enter(country, province, world_state.nation_data)]
+            and (not entry or queries.can_land_units_enter(country, province, world_state.nation_data))]
 
 
-def _plan_invasion(context, world, index, land, country, enemies, divisions, armies):
+def _plan_invasion(context, world, index, land, country, enemies, divisions, armies, danger, entry=True):
     """A naval invasion of the least defended enemy coast within reach, or None."""
     world_state = world_for(context)
-    beaches = _beaches(world_state, index, country, enemies)
+    beaches = _beaches(world_state, index, country, enemies, entry)
     if not beaches or len(divisions) < INVASION_MIN:
         return None
     defence = {}
@@ -395,7 +451,7 @@ def _plan_invasion(context, world, index, land, country, enemies, divisions, arm
         return defence[beach_id]
 
     count = max(INVASION_MIN, math.ceil(INVASION_SHARE * len(divisions)))
-    trip = _new_trip(world_state, index, land, country, divisions, beaches, score, count, armies)
+    trip = _new_trip(world_state, index, land, country, divisions, beaches, score, count, armies, danger)
     return trip if trip is not None and len(trip["unit_ids"]) >= INVASION_MIN else None
 
 
@@ -433,18 +489,77 @@ def _move_to(context, country, unit, province, target):
     return order is not None and _apply(context, country, province, unit, order)
 
 
-def _sail(context, index, country, enemies, trip, units):
-    """Gather at the port, then send the group to the landing target.
-    Returns False once it is over, and the trip's army is then dropped."""
+def _safe_paths(context, unit, province, destination_ids, danger, max_days=math.inf):
+    """{destination id: path} for the unit's legal routes through no province in danger."""
+    world_state = world_for(context)
+    nation_data = world_state.nation_data
+
+    def step(origin, neighbor):
+        if neighbor["id"] in danger or not queries.can_unit_move_step(unit, origin, neighbor, nation_data,
+                                                                      context=context):
+            return math.inf
+        return queries.move_step_days(context, unit, origin, neighbor)
+
+    return queries.find_paths(world_state, province, destination_ids, world_state.id_to_province, step, max_days)
+
+
+def _sail_to(context, country, unit, province, target, danger):
+    """Order a move to target by a route clear of danger; False when there is none."""
+    path = _safe_paths(context, unit, province, [target["id"]], danger, SEA_REACH_DAYS).get(target["id"])
+    return bool(path) and _apply(context, country, province, unit, {"type": "MOVE", "path": path})
+
+
+def _escort(context, country, plan, target, port, units):
+    """Send the warships to the sea next to the landing beach, nearest the
+    port, and keep them there."""
     world_state = world_for(context)
     id_to_province = world_state.id_to_province
+    nation_data = world_state.nation_data
+    seas = [province_id for province_id in target.get("neighbors", ())
+            if province_id in id_to_province and queries.is_sea_province(id_to_province[province_id])]
+    plan["escorts"] = []
+    if not seas:
+        return
+    origin = port or target
+    zone = min(seas, key=lambda province_id: (math.dist(id_to_province[province_id]["center"], origin["center"]),
+                                              province_id))
+    for unit, province in units:
+        if (unit.get("health", 0) <= 0 or _busy(unit)
+                or not queries.is_warship(unit.get("type", ""), context=context)
+                or queries.is_nation_in_combat_here(country, province, nation_data)):
+            continue
+        if province["id"] != zone and fronts._route(unit)[-1:] != [zone]:
+            paths = queries.find_unit_move_paths_to_destinations(
+                unit, province, [zone], id_to_province, nation_data, context=context, max_days=SEA_REACH_DAYS)
+            if zone not in paths or not _apply(context, country, province, unit,
+                                               {"type": "MOVE", "path": paths[zone]}):
+                continue
+        plan["escorts"].append(unit["unit_id"])
+
+
+def _sail(context, world, index, country, enemies, trip, units, danger):
+    """Gather at the port, send the warships ahead to hold the sea off the
+    landing beach, then send the group to the beach by a route clear of danger,
+    waiting at the port while there is none. A trip for a planned war waits at
+    the port until the war starts. Returns False once it is over, and the
+    trip's army is then dropped."""
+    world_state = world_for(context)
+    id_to_province = world_state.id_to_province
+    nation_data = world_state.nation_data
     plan = trip["invasion"]
-    days = world_state.time_manager.day_number() - plan.get("started", 0)
+    today = world_state.time_manager.day_number()
     target = id_to_province.get(plan.get("target"))
     port = id_to_province.get(plan.get("port"))
+    owner = target.get("owner") if target is not None else None
+    waiting = plan.get("planned") and not plan.get("sailed") and owner not in enemies
+    if waiting:
+        if nation_data[country].get("war_plan", {}).get("target") != owner:
+            return False
+        plan["started"] = today
+    days = today - plan.get("started", 0)
     if (days > SEA_TRIP_DAYS or target is None
             or (not plan.get("sailed") and (port is None or port.get("owner") != country))
-            or not queries.can_land_units_enter(country, target, world_state.nation_data)):
+            or (not waiting and not queries.can_land_units_enter(country, target, nation_data))):
         return False
     wanted = set(trip.get("unit_ids", ()))
     members = [(unit, province) for unit, province in units
@@ -455,27 +570,26 @@ def _sail(context, index, country, enemies, trip, units):
         for unit, province in members:
             if province["id"] == target["id"]:
                 continue
-            if fronts._route(unit)[-1:] == [target["id"]] or _move_to(context, country, unit, province, target):
+            if (fronts._route(unit)[-1:] == [target["id"]]
+                    or _sail_to(context, country, unit, province, target, danger)):
                 keep.append(unit["unit_id"])
     else:
         at_port = [(unit, province) for unit, province in members if province["id"] == port["id"]]
         away = [(unit, province) for unit, province in members if province["id"] != port["id"]]
-        if not away or days >= GATHER_DAYS:
+        if not waiting and at_port and (not away or days >= GATHER_DAYS):
             # Pick the least defended beach in reach again before departure.
-            if at_port and target.get("owner") in enemies:
-                world = ai_world.for_screen(context)
-                beaches = _beaches(world_state, index, country, [target["owner"]])
-                routes = sea_routes(world_state, country, [port["id"]], beaches)
+            if owner in enemies:
+                beaches = _beaches(world_state, index, country, [owner])
+                routes = sea_routes(world_state, country, [port["id"]], beaches, avoid=danger)
                 if routes:
                     plan["target"] = min(routes, key=lambda beach_id: (
                         _visible_hostile_strength(context, world, country, id_to_province[beach_id]),
                         routes[beach_id][0], beach_id))
                     target = id_to_province[plan["target"]]
-            for unit, province in at_port:
-                if _move_to(context, country, unit, province, target):
-                    keep.append(unit["unit_id"])
+            keep = [unit["unit_id"] for unit, province in at_port
+                    if _sail_to(context, country, unit, province, target, danger)]
             plan["sailed"] = bool(keep)
-        else:
+        if not keep:
             for unit, province in at_port:
                 if fronts._route(unit):
                     _apply(context, country, province, unit, {"type": "MOVE", "path": []})
@@ -484,46 +598,93 @@ def _sail(context, index, country, enemies, trip, units):
                 if fronts._route(unit)[-1:] == [port["id"]] or _move_to(context, country, unit, province, port):
                     keep.append(unit["unit_id"])
     trip["unit_ids"] = keep
+    if keep:
+        _escort(context, country, plan, target, port, units)
     return bool(keep)
 
 
 # --- Warships and units at sea -------------------------------------------------
 
-def _navy(context, world, country, units):
-    """Warships attack the enemy ships close by that together they outweigh."""
+def _sea_threat(context, world, country):
+    """(present, threat, own): Counters by sea province id of the strength of
+    the visible enemy units there; that plus the visible enemy warships next to
+    it; and country's own warships there."""
+    nation_data = world_for(context).nation_data
+    id_to_province = world.id_to_province
+    visible = world.visible_provinces(country)
+    present, threat, own = collections.Counter(), collections.Counter(), collections.Counter()
+    for province in world.water_provinces:
+        province_id = province["id"]
+        for unit in province.get("units", ()):
+            if unit.get("health", 0) <= 0:
+                continue
+            side = queries.get_unit_combat_owner(unit)
+            warship = queries.is_warship(unit.get("type", ""), context=context)
+            if side == country:
+                if warship:
+                    own[province_id] += queries.calculate_unit_strength(unit, nation_data)
+                continue
+            if (not queries.are_at_war(country, side, nation_data)
+                    or not queries.is_unit_visible_on_map(unit, country, province, nation_data, visible)):
+                continue
+            strength = queries.calculate_unit_strength(unit, nation_data)
+            present[province_id] += strength
+            threat[province_id] += strength
+            if warship:
+                for neighbor_id in province.get("neighbors", ()):
+                    neighbor = id_to_province.get(neighbor_id)
+                    if neighbor is not None and queries.is_water_province(neighbor):
+                        threat[neighbor_id] += strength
+    return present, threat, own
+
+
+def _navy(context, world, country, units, present, threat, own, escorts):
+    """Warships outweighed where they are make for the nearest port of their
+    own; the others, all but escorts, attack the enemy ships close by that
+    together they outweigh."""
     world_state = world_for(context)
     nation_data = world_state.nation_data
-    hostile = {}
-    for province in world.water_provinces:
-        strength = _visible_hostile_strength(context, world, country, province)
-        if strength > 0:
-            hostile[province["id"]] = strength
-    if not hostile:
-        return
-    reach = {}
+    ports = [province["id"] for province in world.provs_by_owner.get(country, ())
+             if province.get("is_coastal") and not queries.is_water_province(province)]
+    free = []
     for unit, province in units:
         if (unit.get("health", 0) <= 0 or _busy(unit)
                 or not queries.is_warship(unit.get("type", ""), context=context)
                 or queries.is_nation_in_combat_here(country, province, nation_data)):
             continue
+        province_id = province["id"]
+        if queries.is_water_province(province) and own[province_id] < threat[province_id]:
+            paths = queries.find_unit_move_paths_to_destinations(
+                unit, province, ports, world_state.id_to_province, nation_data,
+                context=context, max_days=LANDING_REACH_DAYS)
+            if paths and _apply(context, country, province, unit, {"type": "MOVE", "path": min(
+                    paths.values(), key=lambda path: queries.move_route_days(context, unit, province, path))}):
+                continue
+        if unit.get("unit_id") not in escorts:
+            free.append((unit, province))
+    if not present or not free:
+        return
+    reach = {}
+    for unit, province in free:
         paths = queries.find_unit_move_paths_to_destinations(
-            unit, province, sorted(hostile), world_state.id_to_province, nation_data,
+            unit, province, sorted(present), world_state.id_to_province, nation_data,
             context=context, max_days=NAVAL_REACH_DAYS)
         for target_id, path in paths.items():
             reach.setdefault(target_id, []).append((unit, province, path))
     sent = set()
-    for target_id in sorted(hostile, key=lambda province_id: (-hostile[province_id], province_id)):
+    for target_id in sorted(present, key=lambda province_id: (-present[province_id], province_id)):
         group = [(unit, province, path) for unit, province, path in reach.get(target_id, ())
                  if id(unit) not in sent]
         if group and (sum(queries.calculate_unit_strength(unit, nation_data) for unit, _province, _path in group)
-                      >= AI_ATTACK_RATIO * hostile[target_id]):
+                      >= AI_ATTACK_RATIO * threat[target_id]):
             for unit, province, path in group:
                 if _apply(context, country, province, unit, {"type": "MOVE", "path": path}):
                     sent.add(id(unit))
 
 
-def _landings(context, index, country, units):
-    """Land units at sea with nowhere to go make for the nearest coast of their own."""
+def _landings(context, index, country, units, danger):
+    """Land units at sea with nowhere to go make for the nearest coast of their
+    own, by a route clear of danger when there is one."""
     world_state = world_for(context)
     coasts = [province["id"] for province in index.provinces.get(country, ())
               if province.get("is_coastal")]
@@ -536,6 +697,7 @@ def _landings(context, index, country, units):
         paths = queries.find_unit_move_paths_to_destinations(
             unit, province, coasts, world_state.id_to_province, world_state.nation_data,
             context=context, max_days=LANDING_REACH_DAYS)
+        paths = {coast: path for coast, path in paths.items() if danger.isdisjoint(path)} or paths
         if paths:
             _apply(context, country, province, unit,
                    {"type": "MOVE", "path": min(paths.values(),

@@ -26,7 +26,8 @@ resolves rather than from a general notion of "good stats":
 Cost is the production points a unit's equipment takes plus its manpower,
 weighted by AI_MANPOWER_PRICE. A unit whose equipment the nation's military
 factories cannot make within AI_PRODUCTION_HORIZON_DAYS scores less in
-proportion.
+proportion (which is what research goes by), and production does not buy it
+at all (ai_construction._plan_production).
 
 Stdlib and `data` only, so it imports under Pyodide with the rest of the
 heuristic AI.

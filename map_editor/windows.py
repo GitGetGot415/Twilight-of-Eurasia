@@ -1812,6 +1812,8 @@ RULE_SETTINGS = (
     ("ai_war_ratio", "AI war strength, claims (1-10)", float),
     ("ai_conquest_ratio", "AI war strength, no claims (1-10)", float),
     ("ai_war_sea_days", "AI war reach by sea, days (0-45)", int),
+    ("ai_war_prep_days", "AI war preparation, days (15-365)", int),
+    ("ai_queue_days", "AI unit queue, days of output (1-90)", int),
     ("war_notice_days", "War notice shown, days (1-60)", int),
 )
 # Each must lie in its range.
@@ -1823,6 +1825,8 @@ RULE_RANGES = {
     "ai_war_ratio": (1, 10),
     "ai_conquest_ratio": (1, 10),
     "ai_war_sea_days": (0, 45),
+    "ai_war_prep_days": (15, 365),
+    "ai_queue_days": (1, 90),
     "war_notice_days": (1, 60),
 }
 
