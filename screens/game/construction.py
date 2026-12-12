@@ -423,12 +423,10 @@ class ConstructionScreen(MapPlacement, DockedPanelScreen):
             return
         pos = pygame.mouse.get_pos()
         tool = next((name for name, button in self.build_buttons.items() if button.rect.collidepoint(pos)), None)
-        if tool == c.INFRASTRUCTURE:
-            lines = [tool, "+1 factory slot"]
-        elif tool == c.CORE_PROJECT:
-            lines = [tool, f"{queries.get_building_cost(tool, self.map_screen):,}"]
-        elif tool:
-            lines = [tool]
+        if tool:
+            lines = [tool, f"[Cost: {queries.get_building_cost(tool, self.map_screen):,}]"]
+            if tool == c.INFRASTRUCTURE:
+                lines.append("+1 factory slot")
         elif self.queue_rect.collidepoint(pos):
             lines = self._construction_tooltip(pos)
         elif not self.over_map(pos):

@@ -166,6 +166,11 @@ def _translucent_background(size, color, recessed, border_width, gradient_streng
     return background
 
 
+def lighten(color, amount=40):
+    """The color with `amount` added to each channel, capped at 255."""
+    return tuple(min(255, channel + amount) for channel in color)
+
+
 def draw_pixel_panel(surface, rect, color, border_color=(20, 20, 20), *, gradient_strength=1.0,
                      border_width=2, recessed=False):
     """Draw a square panel with cached shading, bevels, and optional transparency."""

@@ -26,12 +26,7 @@ from ui.navigation.modal_screen import ModalScreen
 from ui.rendering.font_manager import fonts
 from ui.widgets import text_utils
 from ui.widgets.text_utils import render_inline_text
-from ui.widgets.ui_elements import Button, draw_text_input_background, process_text_input
-
-
-def _lighten(color, amount=40):
-    """Hover tint for a dialog action button."""
-    return tuple(min(255, channel + amount) for channel in color)
+from ui.widgets.ui_elements import Button, draw_text_input_background, lighten, process_text_input
 
 
 class DialogScreen(ModalScreen):
@@ -408,7 +403,7 @@ class _MessageModal(DialogScreen):
         self.panel_rect.centery = surface.get_height() // 2
         self.PANEL_BORDER = self.accent
         self.ok_rect = pygame.Rect(self.panel_rect.centerx - 60, self.panel_rect.bottom - 55, 120, 40)
-        self.add_button(self.ok_rect, "OK", self.accent, _lighten(self.accent), self.answer,
+        self.add_button(self.ok_rect, "OK", self.accent, lighten(self.accent), self.answer,
                         sound_kind="back" if self.is_info else "click")
 
         # Plain lines are drawn centred on BODY_DY, so the content starts half
