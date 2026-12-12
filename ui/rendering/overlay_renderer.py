@@ -1005,8 +1005,9 @@ def _army_average_center(records, map_screen):
 def compact_army_groups(map_screen, faded=False):
     """Build separate domain markers for each local army.
 
-    A marker requires every live member to be resolved, then represents only
-    members matching the current view (faded: the other branch's members).
+    A marker represents the army's members on the map that match the current
+    view (faded: the other branch's members); members killed since the day's
+    army pruning are left out rather than hiding the marker.
     Selecting all matching members expands the marker immediately.
     """
     if not uses_compact_army_icons(map_screen):
@@ -1034,8 +1035,6 @@ def compact_army_groups(map_screen, faded=False):
             continue
         records = [live_by_id[unit_id] for unit_id in member_ids
                    if unit_id in live_by_id]
-        if len(records) != len(member_ids):
-            continue
         records = [(unit, province) for unit, province in records
                    if id(unit) in shown_ids]
         if not records:
@@ -1082,28 +1081,66 @@ def _area_group_distance(first, second, map_screen):
     return math.hypot(delta_x, second[1] - first[1])
 
 
-def _nearby_area_clusters(records, map_screen):
-    """Partition one country's unit records into compact nearby map areas."""
-    if not records:
-        return []
+def _area_unit_key(unit):
+    unit_id = unit.get("unit_id")
+    return unit_id if isinstance(unit_id, str) else id(unit)
+
+
+def _nearby_area_clusters(records, map_screen, memory):
+    """Partition one country's unit records into compact nearby map areas, as
+    {area id: records}.
+
+    memory holds each area's center and members from the last frame, so a unit
+    stays in its area while that area's center is within reach, and an area
+    keeps its id as its units move. Units out of reach of their area join the
+    nearest area in reach, or start a new one. Areas that come within half the
+    reach of each other merge into the larger.
+    """
     radius = AREA_UNIT_GROUP_WORLD_RADIUS
-    clusters = []
+    previous = memory.get("anchors", {})
+    member_of = memory.get("members", {})
     # Stable spatial ordering keeps markers from changing merely because units
     # happen to be stored in a different province-dictionary order.
     ordered_records = sorted(
         records,
         key=lambda record: (record[1]["center"][0], record[1]["center"][1],
                             str(record[0].get("unit_id", ""))))
+    anchors, clusters, rest = {}, {}, []
     for record in ordered_records:
-        center = record[1]["center"]
-        nearby = [cluster for cluster in clusters
-                  if _area_group_distance(cluster["anchor"], center, map_screen) <= radius]
-        if nearby:
-            min(nearby, key=lambda cluster: _area_group_distance(
-                cluster["anchor"], center, map_screen))["records"].append(record)
+        area_id = member_of.get(_area_unit_key(record[0]))
+        anchor = previous.get(area_id)
+        if anchor is not None and _area_group_distance(anchor, record[1]["center"], map_screen) <= radius:
+            anchors[area_id] = anchor
+            clusters.setdefault(area_id, []).append(record)
         else:
-            clusters.append({"anchor": center, "records": [record]})
-    return [cluster["records"] for cluster in clusters]
+            rest.append(record)
+    for record in rest:
+        center = record[1]["center"]
+        nearby = [area_id for area_id, anchor in anchors.items()
+                  if _area_group_distance(anchor, center, map_screen) <= radius]
+        if nearby:
+            area_id = min(nearby, key=lambda area_id: (
+                _area_group_distance(anchors[area_id], center, map_screen), area_id))
+        else:
+            area_id = memory["next"] = memory.get("next", 0) + 1
+            anchors[area_id] = center
+        clusters.setdefault(area_id, []).append(record)
+
+    centers = {area_id: _army_average_center(cluster, map_screen) for area_id, cluster in clusters.items()}
+    for area_id in sorted(clusters, key=lambda area_id: (len(clusters[area_id]), -area_id)):
+        into = [other for other in clusters if other != area_id
+                and len(clusters[other]) >= len(clusters[area_id])
+                and _area_group_distance(centers[other], centers[area_id], map_screen) <= radius / 2]
+        if into:
+            other = min(into, key=lambda other: (
+                _area_group_distance(centers[other], centers[area_id], map_screen), other))
+            clusters[other] += clusters.pop(area_id)
+            centers[other] = _army_average_center(clusters[other], map_screen)
+            del centers[area_id]
+    memory["anchors"] = centers
+    memory["members"] = {_area_unit_key(unit): area_id
+                         for area_id, cluster in clusters.items() for unit, _province in cluster}
+    return clusters
 
 
 def compact_area_unit_groups(map_screen, organized_unit_object_ids, faded=False):
@@ -1142,8 +1179,10 @@ def compact_area_unit_groups(map_screen, organized_unit_object_ids, faded=False)
             stack_key = unit_index.stack_keys[id(unit)]
             records_by_owner.setdefault((owner, stack_key), []).append((unit, province))
 
+    memories = map_screen.area_group_clusters
     for (owner, stack_key), records in records_by_owner.items():
-        for cluster_records in _nearby_area_clusters(records, map_screen):
+        memory = memories.setdefault((owner, stack_key, faded), {})
+        for area_id, cluster_records in _nearby_area_clusters(records, map_screen, memory).items():
             units = [unit for unit, _province in cluster_records]
             # A selected local area stays expanded, so the selection remains
             # obvious and can be manipulated without a marker covering it.
@@ -1156,13 +1195,12 @@ def compact_area_unit_groups(map_screen, organized_unit_object_ids, faded=False)
             icon = compact_army_group_icon(None, best_unit, owner_color,
                                            box_size, len(units), zoom=map_screen.camera.zoom)
             anchor_province = cluster_records[0][1]
-            anchor_id = anchor_province.get("id", anchor_province["center"])
             groups.append({"army": None, "units": units,
                            # A stable cluster identity lets this virtual stack
                            # use the same compression animation as a real army.
-                           "presentation_id": (("area", owner, anchor_id)
+                           "presentation_id": (("area", owner, area_id)
                                                if stack_key == ("LAND", None)
-                                               else ("area", owner, anchor_id, stack_key)),
+                                               else ("area", owner, area_id, stack_key)),
                            "province": anchor_province,
                            "center": _army_average_center(cluster_records, map_screen),
                            "icon": icon, "faded": faded})
@@ -1239,8 +1277,8 @@ def army_group_presentation(map_screen, desired_groups):
                 # unit's compression animation.  This is only meaningful for
                 # a persistent army: an automatic area changing membership
                 # means units moved or disappeared, not that they were
-                # selected. Keep the existing center so a partial selection
-                # does not make the marker jump.
+                # selected. The marker's center covers its selected members
+                # too, so a partial selection does not make it jump.
                 member_ids = tuple(dict.fromkeys((*state.get("member_ids", ()),
                                                   *unit_ids)))
                 selected_before = set(member_ids) - set(state["unit_ids"])
@@ -1257,14 +1295,19 @@ def army_group_presentation(map_screen, desired_groups):
                 state["icon"] = group["icon"]
                 state["province"] = group["province"]
             else:
-                start_centers = {unit_id: live_records[unit_id][1]["center"]
-                                 for unit_id in unit_ids}
-                state = {"phase": "compress", "unit_ids": unit_ids,
-                         "member_ids": unit_ids,
-                         "starts": start_centers,
-                         "center": group["center"], "icon": group["icon"],
-                         "province": group["province"], "started_at": now}
-                states[army_id] = state
+                # Units moved, arrived or died: the marker stays as it is,
+                # instead of fading in again, and takes the new members.
+                for unit_id in unit_ids:
+                    state["starts"].setdefault(unit_id, live_records[unit_id][1]["center"])
+                if state["phase"] == "expand":
+                    state["phase"] = "collapsed"
+                state["unit_ids"] = unit_ids
+                state["member_ids"] = unit_ids
+                state["icon"] = group["icon"]
+                state["province"] = group["province"]
+        elif state["phase"] == "expand":
+            state["phase"] = "collapsed"
+        state["center"] = group["center"]
         state["stack_key"] = unit_index.stack_keys[unit_ids[0]]
         state["screen_offset"] = group.get("screen_offset", (0, 0))
         suppressed_unit_ids.update(unit_ids)

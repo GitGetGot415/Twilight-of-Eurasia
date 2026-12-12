@@ -323,6 +323,8 @@ class Map(StateAccess, Screen):
         self._selected_records_cache = None
         self.unit_selection_drag = None
         self.army_group_transition_states = {}
+        # The zoomed-out unit areas from the last frame, so their markers stay put.
+        self.area_group_clusters = {}
         # Army-card editing is local UI state like selection.  The edited
         # record itself still lives in nation_data and is saved/synchronized.
         self.army_editor_state = None
@@ -429,6 +431,7 @@ class Map(StateAccess, Screen):
             # keep issuing orders or drawing units from the previous filter.
             self.clear_map_unit_selection()
             self.army_group_transition_states.clear()
+            self.area_group_clusters.clear()
             self.unit_stack_hitboxes = []
             self.unit_hover_hitboxes = []
             self.hovered_unit_stack = None
