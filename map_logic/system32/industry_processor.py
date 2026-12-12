@@ -72,17 +72,17 @@ def _feedback(context, country_id, text):
 
 def _construction_can_continue(world, country_id, project):
     site = world.id_to_province.get(project["province"])
-    if site is None:
+    if site is None or site.get("owner") != country_id:
         return False
     if project["building"] == c.CORE_PROJECT:
         return (queries.get_factory_site(world, site) is site
                 and bool(queries.get_uncored_state_provinces(world, country_id, site["state"])))
-    return site.get("owner") == country_id
+    return True
 
 
 def _construct(context, country_id, country, industry):
-    """Civilian factories work through the queue in order. Core projects follow
-    the state, while physical construction requires control of the city."""
+    """Civilian factories work through the queue in order. Projects are dropped
+    when the country no longer controls their site."""
     world = world_for(context)
     queue = country.get("construction")
     if not queue:
@@ -98,7 +98,7 @@ def _construct(context, country_id, country, industry):
         province = world.id_to_province[project["province"]]
         building = project["building"]
         if building == c.CORE_PROJECT:
-            if not ownership.grant_state_core(context, country_id, province["state"], must_control=False):
+            if not ownership.grant_state_core(context, country_id, province["state"]):
                 _feedback(context, country_id, f"Cored {province['state']}")
         elif building in c.CONSTRUCTION_BUILDINGS:
             province.setdefault("buildings", []).append(building)

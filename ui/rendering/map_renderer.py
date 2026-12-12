@@ -152,8 +152,7 @@ def draw_map_screen(map_screen, surface, *, selected_routes=(), highlighted_stat
                 if deployment_picker.over_map(pointer):
                     hovered_factory_province, _ = deployment_picker.target_at(pointer)
             else:
-                hovered_factory_province = factory.site_at(
-                    map_screen, pointer, panel_left, building=map_screen.construction_factory_type)
+                hovered_factory_province = factory.site_at(map_screen, pointer, panel_left)
             highlight = factory.highlight(hovered_factory_province)
     map_layers = current_base, outlines, map_screen.fog_map
     province_fill = None if map_screen.session.selection_mode else province_select.province_fill(

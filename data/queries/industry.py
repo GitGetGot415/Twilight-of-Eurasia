@@ -157,14 +157,14 @@ def construction_error(context, country_id, province, building):
     site = get_factory_site(context, province)
     if site is None:
         return "This province is in no state with a city."
+    if site.get("owner") != country_id:
+        return f"Construction needs the state's city, {site['state']}."
     if building == c.CORE_PROJECT:
         if not get_uncored_state_provinces(context, country_id, site["state"]):
             return "State already cored."
         if core_project_queued(context, country_id, site):
             return "Core already queued."
         return ""
-    if site.get("owner") != country_id:
-        return f"Construction needs the state's city, {site['state']}."
     if not has_core(country_id, site):
         return "Core required."
     if building in c.FACTORY_BUILDINGS:

@@ -179,11 +179,11 @@ class FactoryMap:
         self.visual_key = key
         return True
 
-    def site_at(self, map_screen, position, left=0, *, building=None):
+    def site_at(self, map_screen, position, left=0):
         """Resolve an accessible construction site from a label or its state footprint."""
         if self.label_view == self.view_key(map_screen, left):
             for rect, site in reversed(self.label_hitboxes):
-                if rect.collidepoint(position) and _show_site(map_screen, site, building):
+                if rect.collidepoint(position) and _show_site(map_screen, site):
                     return site
 
         mx, my = position
@@ -195,7 +195,7 @@ class FactoryMap:
             x %= width
         if 0 <= x < width and 0 <= y < height:
             site = self.sites[self.state_ids[int(x), int(y)]]
-            if _show_site(map_screen, site, building):
+            if _show_site(map_screen, site):
                 return site
         return None
 
@@ -281,12 +281,8 @@ def for_map(map_screen):
     return geometry
 
 
-def _show_site(map_screen, site, building=None):
-    if site is None:
-        return False
-    if building == c.CORE_PROJECT:
-        return site["id"] not in map_screen.extreme_hidden_provinces
-    return (site.get("owner") == map_screen.session.player_country
+def _show_site(map_screen, site):
+    return (site is not None and site.get("owner") == map_screen.session.player_country
             and queries.is_province_visible(map_screen, site["id"]))
 
 
@@ -308,7 +304,7 @@ def factory_fill_color(built):
 
 
 def _state_visual(map_screen, site, factory_type):
-    if not _show_site(map_screen, site, factory_type):
+    if not _show_site(map_screen, site):
         return None
     if factory_type == c.CORE_PROJECT:
         country = map_screen.session.player_country
@@ -361,7 +357,7 @@ def _label(built, queued, maximum):
 
 
 def tooltip_lines(map_screen, site, building=c.CIVILIAN_FACTORY):
-    if not _show_site(map_screen, site, building):
+    if not _show_site(map_screen, site):
         return []
     if building == c.CORE_PROJECT:
         country = map_screen.session.player_country

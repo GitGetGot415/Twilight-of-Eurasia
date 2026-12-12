@@ -246,7 +246,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
         """(province, building, error)."""
         map_screen = self.map_screen
         building = self.placement_item
-        site = factory_map.for_map(map_screen).site_at(map_screen, position, self.panel_rect.right, building=building)
+        site = factory_map.for_map(map_screen).site_at(map_screen, position, self.panel_rect.right)
         error = queries.construction_error(map_screen, self.country_id, site, building) if site else ""
         return site, building, error
 
@@ -274,8 +274,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
                 sound_effects.play_ui_sound("click")
 
     def remove_at(self, position):
-        site = factory_map.for_map(self.map_screen).site_at(
-            self.map_screen, position, self.panel_rect.right, building=self.placement_item)
+        site = factory_map.for_map(self.map_screen).site_at(self.map_screen, position, self.panel_rect.right)
         if site is None:
             return
         remove_all = bool(pygame.key.get_mods() & pygame.KMOD_SHIFT)
@@ -436,8 +435,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
             return
         else:
             building = self.placement_item or c.CIVILIAN_FACTORY
-            site = factory_map.for_map(self.map_screen).site_at(
-                self.map_screen, pos, self.panel_rect.right, building=building)
+            site = factory_map.for_map(self.map_screen).site_at(self.map_screen, pos, self.panel_rect.right)
             lines = factory_map.tooltip_lines(self.map_screen, site, building)
         if not lines:
             return
