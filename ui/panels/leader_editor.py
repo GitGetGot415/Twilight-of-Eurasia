@@ -1,6 +1,8 @@
 """The player's leader, edited from the Politics panel's portrait: the leader's
 name and title, and a searchable list of the portraits in assets/portraits.
-Choosing a portrait keeps the window open, so all three can be changed at once.
+Choosing a portrait also names the leader after it (its file name), and keeps
+the window open, so all three can be changed at once. A name that differs from
+the portrait's shows (CUSTOM) beside it.
 """
 
 import os
@@ -22,6 +24,11 @@ FIELD_GAP = 10
 LEADER_TEXT_MAX_LENGTH = 60
 
 
+def _portrait_name(file_name):
+    """The name a portrait file gives a leader: the file name without its extension."""
+    return os.path.splitext(file_name)[0]
+
+
 class LeaderEditScreen(ListSelectScreen):
     PANEL_SIZE = (640, 600)
     ROW_HEIGHT = 64
@@ -31,7 +38,7 @@ class LeaderEditScreen(ListSelectScreen):
     def __init__(self, map_screen, country_id):
         self.country_id = country_id
         nation = map_screen.world.nation_data[country_id]
-        items = [(os.path.splitext(name)[0], name) for name in queries.portrait_files()]
+        items = [(_portrait_name(name), name) for name in queries.portrait_files()]
         super().__init__(map_screen, "Leader", "", items, self.set_portrait, close_on_select=False,
                          selected_value=nation.get("portrait_data"))
 
@@ -43,7 +50,16 @@ class LeaderEditScreen(ListSelectScreen):
 
     def set_portrait(self, file_name):
         self.nation["portrait_data"] = file_name
+        self.nation["leader_name"] = _portrait_name(file_name)
         self.selected_value = file_name
+
+    def name_label(self):
+        """The leader's name, with (CUSTOM) when it is not the portrait's."""
+        name = self.nation.get("leader_name", "")
+        portrait = self.nation.get("portrait_data")
+        if portrait and name != _portrait_name(portrait):
+            return f"{name} (CUSTOM)"
+        return name
 
     def select(self, item):
         super().select(item)
@@ -66,9 +82,10 @@ class LeaderEditScreen(ListSelectScreen):
                                 font_preset="tiny", sound_kind="back")]
         # The name and the title, each a button that asks for a new one.
         width = (p.width - 2 * SIDE_PAD - FIELD_GAP) // 2
+        labels = {"leader_name": self.name_label(), "leader_title": self.nation.get("leader_title", "")}
         for index, (field, allow_empty) in enumerate((("leader_name", False), ("leader_title", True))):
             button = Button(p.x + SIDE_PAD + index * (width + FIELD_GAP), p.y + FIELD_Y, (width, FIELD_HEIGHT),
-                            "blue", self.nation.get(field, "") or "-",
+                            "blue", labels[field] or "-",
                             lambda f=field, empty=allow_empty: self.edit_text(f, empty), font_preset="normal")
             button.fit_text = True
             self.elements.append(button)
