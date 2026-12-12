@@ -1,5 +1,5 @@
 {
-    "infantry_type": { "category": "INFANTRY", "cost": 900, "years": [1990, 1992, 1994, 1996, 1998, 2000], "max_lvl": 6, "display_name": "Infantry",
+    "infantry_type": { "category": "INFANTRY", "cost": 1800, "years": [1990, 1992, 1994, 1996, 1998, 2000], "max_lvl": 6, "display_name": "Infantry",
         "level_icons": {
             "1": "Infantry 1940-1954",
             "2": "Infantry 1955-1969",

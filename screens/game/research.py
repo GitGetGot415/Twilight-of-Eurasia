@@ -297,7 +297,9 @@ class ResearchDetailsScreen(ModalScreen):
         action = self._action()
         if action:
             label, color, callback = action
-            self.elements.append(Button(p.x + MODAL_ACTION_BTN_X, y, "medium", color, label, callback))
+            sound_kind = "research" if callback == self.start_research else "click"
+            self.elements.append(Button(p.x + MODAL_ACTION_BTN_X, y, "medium", color, label, callback,
+                                        sound_kind=sound_kind))
 
     def start_research(self):
         self.research.start_or_resume_research(self.node["tech_key"])

@@ -235,20 +235,21 @@ def _build_menu_row(map_screen):
 
     # As in HoI4, an alert shows only while there is something to do.
     alerts = (
-        ("btn_decisions_alert", "Decisions available", "decisions", lambda: map_screen.change_state("DECISIONS")),
-        ("btn_focus_alert", "No focus", "focus", open_focus_tree),
-        ("btn_research_alert", "Free research slot", "research", research_callback),
+        ("btn_decisions_alert", "Decisions available", "decisions", lambda: map_screen.change_state("DECISIONS"), "click"),
+        ("btn_focus_alert", "No focus", "focus", open_focus_tree, "click"),
+        ("btn_research_alert", "Free research slot", "research", research_callback, "research"),
         ("btn_civilian_alert", "Idle civilian factories", "industry",
-         lambda: map_screen.change_state("CONSTRUCTION")),
+         lambda: map_screen.change_state("CONSTRUCTION"), "click"),
         ("btn_military_alert", "Idle military factories",
-         "production", lambda: map_screen.change_state("PRODUCTION")),
-        ("btn_army_alert", "Units without an army", "unit", lambda: select_unassigned_units(map_screen)),
+         "production", lambda: map_screen.change_state("PRODUCTION"), "click"),
+        ("btn_army_alert", "Units without an army", "unit", lambda: select_unassigned_units(map_screen), "click"),
     )
     warning = _fitted_icon("warning", ALERT_WARNING_SIZE)
     map_screen.alert_buttons = []
     y = STRIP_TOP + (STRIP_HEIGHT - ALERT_BUTTON_SIZE[1]) // 2
-    for attr, label, icon_name, action in alerts:
-        button = AlertButton(0, y, ALERT_BUTTON_SIZE, label, action, image=_fitted_icon(icon_name, ALERT_ICON_SIZE))
+    for attr, label, icon_name, action, sound_kind in alerts:
+        button = AlertButton(0, y, ALERT_BUTTON_SIZE, label, action, image=_fitted_icon(icon_name, ALERT_ICON_SIZE),
+                             sound_kind=sound_kind)
         button.warning = warning
         setattr(map_screen, attr, button)
         map_screen.alert_buttons.append(button)

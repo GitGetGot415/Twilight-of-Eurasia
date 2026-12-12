@@ -133,7 +133,7 @@ class CountrySelectScreen(Screen):
                                         lambda country=country: self.select(country),
                                         image=self._card_image(country, inner_width, card_height,
                                                                name_surfs[country]),
-                                        show_text=False))
+                                        show_text=False, sound_kind="select_category"))
             x += card_width + CARD_GAP
         other = Button(x, MAJOR_TOP, (card_width, card_height), "blue", "Other Countries",
                        self.choose_on_map)
@@ -152,7 +152,8 @@ class CountrySelectScreen(Screen):
                                         minor_top + row * (MINOR_BUTTON_SIZE[1] + CARD_GAP),
                                         MINOR_BUTTON_SIZE, toggle_color(country == self.selected),
                                         self.name(country), lambda country=country: self.select(country),
-                                        image=self.images[country]["flag"], show_text=False))
+                                        image=self.images[country]["flag"], show_text=False,
+                                        sound_kind="select_category"))
 
         select_height = c.SIZES["medium"][1]
         select = Button("centered", c.SCREEN_HEIGHT - SELECT_BUTTON_BOTTOM_MARGIN - select_height, "medium",
