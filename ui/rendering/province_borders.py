@@ -1,5 +1,6 @@
-"""1-pixel screen-space borders between adjacent provinces of the unit view's
-branch: land provinces in the land view, sea provinces in the naval view."""
+"""The unit view's branch on the map: land provinces in the land view, sea
+provinces in the naval view. 1-pixel screen-space borders between adjacent
+provinces of the branch, and a shade that darkens everything outside it."""
 
 import numpy as np
 import pygame
@@ -8,6 +9,8 @@ from data import queries
 from ui.rendering import province_pixels
 
 _REGION_CACHE_LIMIT = 16
+#: How dark the land is in the naval view, and the water in the land view (0-255).
+OTHER_BRANCH_SHADE_ALPHA = 80
 #: {naval: (id_map, map_data, surface)}
 _DOMAIN_CACHE = {}
 _REGION_CACHE = {}
@@ -35,6 +38,30 @@ def _domain_surface(map_screen, naval):
     _DOMAIN_CACHE[naval] = (id_map, map_data, surface)
     _REGION_CACHE.clear()
     return surface
+
+
+def shade_for_region(map_screen, source, size):
+    """Return a cached SRCALPHA surface darkening everything outside the unit
+    view's branch for one viewport slice."""
+    if size[0] < 1 or size[1] < 1:
+        return None
+    domain = _domain_surface(map_screen, map_screen.unit_view_filter == "NAVAL")
+    key = ("shade", id(domain), (source.x, source.y, source.width, source.height), tuple(size))
+    cached = _REGION_CACHE.get(key)
+    if cached is not None:
+        return cached
+    scaled = pygame.transform.scale(domain.subsurface(source), size)
+    ids = pygame.surfarray.pixels2d(scaled)
+    outside = ids == 0
+    del ids
+    shade = pygame.Surface(size, pygame.SRCALPHA)
+    alpha_array = pygame.surfarray.pixels_alpha(shade)
+    alpha_array[outside] = OTHER_BRANCH_SHADE_ALPHA
+    del alpha_array
+    if len(_REGION_CACHE) >= _REGION_CACHE_LIMIT:
+        _REGION_CACHE.clear()
+    _REGION_CACHE[key] = shade
+    return shade
 
 
 def border_alpha(zoom):

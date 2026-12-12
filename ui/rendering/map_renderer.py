@@ -110,6 +110,10 @@ def _draw_map_region(map_screen, surface, source, origin, layers, highlights, sh
         if layer is not None:
             surface.blit(_scaled_map_region(map_screen, layer, source, target.size), target)
         if index == 0 and show_province_borders:
+            # The other branch's land or water is darker, under the borders.
+            shade = province_borders.shade_for_region(map_screen, source, target.size)
+            if shade is not None:
+                surface.blit(shade, target)
             borders = province_borders.for_region(map_screen, source, target.size)
             if borders is not None:
                 surface.blit(borders, target)
