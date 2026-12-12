@@ -75,6 +75,7 @@ class EditorApp:
         self.brush_unit_owner = tk.StringVar(value=PROVINCE_OWNER)
         self.brush_size = tk.IntVar(value=1)
         self.draw_whole_province = tk.BooleanVar(value=False)
+        self.show_units = tk.BooleanVar(value=False)
         self.show_buildings = tk.BooleanVar(value=False)
         self.show_cores = tk.BooleanVar(value=False)
         self.status = tk.StringVar()
@@ -98,6 +99,7 @@ class EditorApp:
         self.tool.trace_add("write", lambda *_: self._tool_changed())
         self.brush_size.trace_add("write", lambda *_: self._update_shape_controls())
         self.draw_whole_province.trace_add("write", lambda *_: self._update_shape_controls())
+        self.show_units.trace_add("write", lambda *_: self._set_overlays())
         self.show_buildings.trace_add("write", lambda *_: self._set_overlays())
         self.open(path)
 
@@ -143,6 +145,7 @@ class EditorApp:
                 self.size_box.pack(side="left")
         ttk.Separator(toolbar, orient="vertical").pack(side="left", fill="y", padx=8)
         ttk.Label(toolbar, text="Show").pack(side="left")
+        ttk.Checkbutton(toolbar, text="Units", variable=self.show_units).pack(side="left", padx=(4, 0))
         ttk.Checkbutton(toolbar, text="Buildings", variable=self.show_buildings).pack(side="left", padx=(4, 0))
         ttk.Checkbutton(toolbar, text="Cores", variable=self.show_cores, command=self._set_cores_view).pack(
             side="left", padx=(4, 0))
@@ -371,7 +374,7 @@ class EditorApp:
     def _set_overlays(self):
         if self.body is not None:
             overlays = {"Buildings"} if self.show_buildings.get() else set()
-            if self.tool.get() == "unit":
+            if self.show_units.get():
                 overlays.add("Units")
             self.view.overlays = overlays
             self.view.request_render()
