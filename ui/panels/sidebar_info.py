@@ -4,7 +4,8 @@ The state's name sits at the top. Under it, on the left: the owner's flag, the
 other countries with cores on it, its population and its victory points; on the
 right, its building slots as a fixed grid of GRID_COLUMNS x GRID_ROWS: built
 factories, then projects under construction, then empty slots, then padlocks
-for the rest. Battles follow in rows, and a footer shows the province under the
+for the rest. Battles follow in rows, then the units training to deploy there
+with their progress, and a footer shows the province under the
 cursor while it is in the state, or else the clicked one.
 """
 from dataclasses import dataclass, field
@@ -34,6 +35,8 @@ OWNER_FLAG_SIZE = (48, 32)
 ROW_H = 22
 ICON_H = 16
 MAX_BATTLES = 3
+MAX_TRAINING = 5
+TRAINING_BAR_W = 90
 FOOTER_H = 44
 FOOTER_PICTURE_SIZE = (FOOTER_H * 3, FOOTER_H)
 BATTLE_COLOR = (255, 90, 80)
@@ -116,6 +119,20 @@ def _battles(map_screen, provinces):
         if battle is not None:
             found.append((tile, battle))
     return found
+
+
+def _training(map_screen, provinces):
+    """(unit type, progress 0-1) for every unit training to deploy in the selection,
+    most advanced first, where the deployment site is visible."""
+    sites = {tile["id"] for tile in provinces if queries.is_province_visible(map_screen, tile["id"])}
+    library = queries.get_unit_library(map_screen)
+    found = []
+    for country in map_screen.world.nation_data.values():
+        for item in country.get("deployments", ()) if isinstance(country, dict) else ():
+            if item["province"] in sites:
+                days = max(1, library.get(item["unit"], {}).get("training_days", 1))
+                found.append((item["unit"], min(1.0, item["training"] / days)))
+    return sorted(found, key=lambda entry: -entry[1])
 
 
 def _is_nation(nation, nation_data):
@@ -289,6 +306,24 @@ def prepare_province_sidebar(map_screen, province):
             _row_text(blits, f"+{len(battles) - MAX_BATTLES}", row_x + 6, y, c.UI_TEXT_MUTED)
         battle_rows.append((pygame.Rect(x, y, right - x, ROW_H), tile))
         y += ROW_H
+
+    # --- Units in training here: [clock] name, then its progress bar ---
+    training = _training(map_screen, provinces)
+    for index, (unit_type, progress) in enumerate(training[:MAX_TRAINING]):
+        row_x = _row_icon(blits, "Clock", x, y)
+        bar_x = right - TRAINING_BAR_W
+        name = render_wrapped_lines(unit_type, fonts.get("small"), bar_x - 8 - row_x, c.UI_TEXT_LIGHT)
+        row_h = max(ROW_H, name.get_height())
+        blits.blit(name, (row_x, y + (row_h - name.get_height()) // 2))
+        bar = pygame.Surface((TRAINING_BAR_W, 6))
+        bar.fill(LOCKED_BG)
+        pygame.draw.rect(bar, PROGRESS_COLOR, (0, 0, round(TRAINING_BAR_W * progress), 6))
+        pygame.draw.rect(bar, SLOT_BORDER, bar.get_rect(), 1)
+        blits.blit(bar, (bar_x, y + (row_h - 6) // 2))
+        y += row_h
+        if index == MAX_TRAINING - 1 and len(training) > MAX_TRAINING:
+            _row_text(blits, f"+{len(training) - MAX_TRAINING}", x, y, c.UI_TEXT_MUTED)
+            y += ROW_H
 
     height = y + 6 + footer_h + PAD
     top = c.SCREEN_HEIGHT - height
