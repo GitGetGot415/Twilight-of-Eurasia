@@ -245,7 +245,7 @@ class Menu(Screen):
                     return
 
     def _draw_menu_links(self, surface):
-        width = max(1, surface.get_width() // 2 - MENU_LINKS_PADDING)
+        width = max(1, surface.get_width() - 2 * MENU_LINKS_PADDING)
         bottom = surface.get_height() - MENU_LINKS_PADDING
         mouse_pos = pygame.mouse.get_pos()
         self.menu_link_rects.clear()
