@@ -48,8 +48,7 @@ def grant_research(context, country_id, tech_key, target_level, points=None):
         return "This research level is unavailable."
     if current >= target_level:
         return "Research level already reached."
-    if target_level != current + 1 or not queries.check_tech_requirements(
-            research, queries.get_tech_requirements(tech, target_level), target_level):
+    if target_level != current + 1:
         return "Research requirements are still unmet."
     queue = country.get("research_queue", [])
     project = next((entry for entry in queue if entry["tech_name"] == tech_key), None)

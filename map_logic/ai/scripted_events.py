@@ -1,15 +1,18 @@
-"""Evaluate and perform scenario scripted events. The event editor reads its choices from this module."""
+"""Evaluate and perform scenario scripted events.
+
+An event's conditions and actions are the shared rule entries of scenario_options
+({"kind": ..., **fields}); a condition also carries its "chain" operator. A few
+conditions read the event pass itself, and "answer_request" answers requests. The
+event editor reads its choices from CONDITIONS and ACTIONS here."""
 
 from dataclasses import dataclass
-from functools import partial
-from typing import Callable
 import random
 
 from data import queries
 from data.state_access import world_for, session_for
 from map_logic import scenario_options
-from map_logic.diplomacy import actions as diplomacy_actions
 from map_logic.diplomacy import global_rules
+from map_logic.scenario_options import Rule
 
 #: A scripted answer to a request.
 ACCEPT, REJECT = "ACCEPT", "REJECT"
@@ -27,132 +30,41 @@ class EventRun:
 
 # --- Conditions ------------------------------------------------------------------------------
 
-def _random_value(run, _nation, condition):
+def _random_chance(run, _nation, chance):
     # A preview must not consume random numbers, so its result is unknown.
     if run.preview_request is not None:
         return None
-    value = random.random()
-    op = condition.get("operator", "==")
-    return op != "!=" and scenario_options.compare_number(value, op, condition.get("value", ""), float)
+    return random.random() < chance
 
 
-def _variable(run, _nation, condition):
-    op, value = condition.get("operator", "=="), condition.get("value", "")
-    record = scenario_options.script_variable(run.world, condition.get("variable", ""))
-    return scenario_options.compare_script_variable(record, op, value)
-
-
-def _living(condition):
-    """Require a living target country and a true result for it."""
-    return lambda run, nation, target: target in run.active_nations and condition(run, nation, target)
-
-
-def _nation_rule(rule):
-    """Adapt a query that takes (nation, target, nation_data)."""
-    return lambda run, nation, target: rule(nation, target, run.world.nation_data)
-
-
-def _relationship(kind, *, expected=True):
-    rule = scenario_options.CONDITIONS[kind]
-    return lambda run, nation, target: rule.apply(run.world, nation, target, living=run.active_nations, expected=expected)
-
-
-def _country_status(kind):
-    rule = scenario_options.CONDITIONS[kind]
-    return lambda run, country: rule.apply(run.world, country)
-
-
-def _negated(condition):
-    return lambda run, nation, target: not condition(run, nation, target)
-
-
-# These conditions take a comma-separated list of country IDs. Every country must pass.
-def _all_targets(rule):
-    """Require a matching result for every country in the list."""
-    def evaluate(run, nation, condition):
-        targets = [target.strip() for target in str(condition.get("value", "")).split(",") if target.strip()]
-        return bool(targets) and all(rule(run, nation, target) for target in targets)
-    return evaluate
-
-
-def _target_or_self(rule):
-    """Use the event owner when the country field is blank."""
-    return lambda run, nation, condition: rule(run, condition.get("value", "") or nation)
-
-
-def _received_action(run, _nation, condition):
+def _received_request(run, _nation, country, request):
     # Requests are answered the moment they arrive (see scripted_event_response_preview),
     # so this is only ever true while one is being answered.
-    op, value = condition.get("operator", "=="), condition.get("value", "")
-    return run.preview_request is not None and value == run.preview_request[1] and op == run.preview_request[2]
+    return run.preview_request is not None and run.preview_request[1:] == (country, request)
 
 
-def _occupying_core_of(run, nation, condition):
-    value = condition.get("value", "")
-    return any(province.get("owner") == nation and value in province.get("cores", [])
-               for province in run.world.map_data.values())
+def _player_controlled(run, nation, subject=""):
+    target = subject or nation
+    return target in run.human_players and target in run.active_nations
 
 
-def _borders(run, nation, condition):
-    return scenario_options.CONDITIONS["bordering"].apply(run.world, nation, condition.get("value", ""))
-
-
-@dataclass(frozen=True)
-class Condition:
-    evaluate: Callable
-    field: str
-    help_text: str
-    option: scenario_options.Rule | None = None
-
-
-def _shared_condition(rule):
-    def evaluate(run, nation, condition):
-        parameters = condition.get("rule_parameters")
-        try:
-            scenario_options.validate_parameters(rule, parameters)
-        except ValueError:
-            return False
-        return scenario_options.condition_met(run.world, nation, rule, parameters)
-
-    return Condition(evaluate, "scenario_rule", "", rule)
-
-
-SHARED_CONDITION_IDS = ("research_level", "resource_reserve", "date",
-                        "owns_state", "owns_building")
-
-
-CONDITIONS = {
-    'Variable': Condition(_variable, 'variable', 'Variable: Compares a selected global variable against a static value (supports math operators for numerical variables)'),
-    'At War With': Condition(_all_targets(_living(_nation_rule(queries.are_at_war))), 'countries', 'At War With: Checks if the nation is at war with the specified target(s) (comma-separated)'),
-    'Is At War': Condition(_target_or_self(lambda run, target: len(queries.get_enemies(target, run.world.nation_data)) > 0), 'country_or_self', 'Is At War: Checks if the target nation (or self if blank) is currently in any war'),
-    'In Faction With': Condition(_all_targets(_relationship("in_faction_with")), 'countries', 'In Faction With: Checks if the nation shares a faction with the target(s)'),
-    'Not In Faction With': Condition(_all_targets(_relationship("in_faction_with", expected=False)), 'countries', 'Not In Faction With: Checks if the nation does NOT share a faction with the target(s)'),
-    'Is In Faction': Condition(_target_or_self(_country_status("in_faction")), 'country_or_self', 'Is In Faction: Checks if the target nation (or self if blank) is currently in any faction'),
-    'Not In Faction': Condition(_target_or_self(lambda run, target: (target in run.active_nations and queries.get_country_faction(target, run.world.nation_data) == "")), 'country_or_self', 'Not In Faction: Checks if the target nation (or self if blank) is currently outside every faction'),
-    'Is Faction Leader': Condition(_target_or_self(_country_status("faction_leader")), 'country_or_self', 'Is Faction Leader: Checks if the target nation (or self if blank) is the leader of their faction'),
-    'Has Truce With': Condition(_all_targets(_relationship("has_truce")), 'countries', 'Has Truce With: Checks if the nation has an active truce with the specified target(s) (comma-separated)'),
-    'At Peace With': Condition(_all_targets(_living(_negated(_nation_rule(queries.are_at_war)))), 'countries', 'At Peace With: Checks if the nation is explicitly NOT at war with the target(s)'),
-    'Is At Peace': Condition(_target_or_self(lambda run, target: len(queries.get_enemies(target, run.world.nation_data)) == 0), 'country_or_self', 'Is At Peace: Checks if the target nation (or self if blank) is in ZERO wars'),
-    'Random (0.00 - 1.00)': Condition(_random_value, 'random', 'Random (0.00 - 1.00): Returns a random value between 0.0 and 1.0'),
-    'Received Action': Condition(_received_action, 'received_action', 'Received Action: True while this country answers that request from that sender; pair it with Accept / Reject Proposal'),
-    'Country Exists': Condition(_all_targets(lambda run, _nation, target: target in run.active_nations), 'countries', 'Country Exists: Checks if the target(s) currently hold territory on the map'),
-    "Country Doesn't Exist": Condition(_all_targets(lambda run, _nation, target: target not in run.active_nations), 'countries', "Country Doesn't Exist: Checks if the target(s) are completely wiped off the map"),
-    'Occupying Core Of': Condition(_occupying_core_of, 'country', 'Occupying Core Of: Checks if the nation occupies any core of the target'),
-    'Occupying All Cores Of': Condition(lambda run, nation, condition: queries.is_occupying_all_cores(nation, condition.get("value", ""), run.world.map_data), 'compare_countries', 'Occupying All Cores Of: Checks if the nation occupies EVERY core of the target'),
-    'Is AI Controlled': Condition(_target_or_self(lambda run, target: target not in run.human_players and target in run.active_nations), 'country_or_self', 'Is AI Controlled: Checks if the target nation (or self if blank) is controlled by AI'),
-    'Is Player Controlled': Condition(_target_or_self(lambda run, target: target in run.human_players and target in run.active_nations), 'country_or_self', 'Is Player Controlled: Checks if the target nation (or self if blank) is controlled by a human'),
-    'Bordering': Condition(_borders, 'country', 'Bordering / Not Bordering: Checks physical adjacency to the target'),
-    'Not Bordering': Condition(lambda run, nation, condition: not _borders(run, nation, condition), 'country', ''),
-    'Guaranteeing': Condition(_all_targets(_relationship("guaranteeing")), 'countries', 'Guaranteeing / Not Guaranteeing: Checks whether this country guarantees each target country'),
-    'Not Guaranteeing': Condition(_all_targets(_relationship("guaranteeing", expected=False)), 'countries', ''),
-    'Has Military Access Through': Condition(_all_targets(_relationship("has_military_access")), 'countries', "Has / Doesn't Have Military Access Through: Checks whether this country can move through each target country's territory"),
-    "Doesn't Have Military Access Through": Condition(_all_targets(_relationship("has_military_access", expected=False)), 'countries', ''),
-    'Grants Military Access To': Condition(_all_targets(_relationship("grants_military_access")), 'countries', "Grants / Doesn't Grant Military Access To: Checks whether each target country can move through this country's territory"),
-    "Doesn't Grant Military Access To": Condition(_all_targets(_relationship("grants_military_access", expected=False)), 'countries', ''),
-    'True': Condition(lambda _run, _nation, _condition: True, 'none', ''),
-    'False': Condition(lambda _run, _nation, _condition: False, 'none', ''),
-    **{rule.label: _shared_condition(rule) for rule in map(scenario_options.CONDITIONS.__getitem__, SHARED_CONDITION_IDS)},
+#: Conditions that read the event pass: apply(run, nation, **fields).
+RUN_CONDITIONS = {
+    "random": Rule("Random Chance", ("chance",), "Random chance {chance}", _random_chance),
+    "received_request": Rule("Received Request", ("country", "request"), "Receiving {request} from {country}",
+                             _received_request),
+    "player_controlled": Rule("Is Player Controlled", ("subject",), "{subject} is player controlled",
+                              _player_controlled, optional_fields=("subject",)),
 }
+CONDITIONS = {**scenario_options.CONDITIONS, **RUN_CONDITIONS}
+
+# Nothing happens when the event fires: the answer is read while a request is
+# being answered (scripted_event_response_preview).
+ACTIONS = {**scenario_options.REWARDS,
+           "answer_request": Rule("Answer Requests", ("country", "request", "accept"), "{accept} {request} from {country}",
+                                  lambda _context, _actor, **_fields: "")}
+
+CHAIN_OPS = ["AND", "OR", "XOR", "NOR", "NAND"]
 
 
 def _chain_condition_result(previous, current, chain):
@@ -179,141 +91,47 @@ def _chain_condition_result(previous, current, chain):
     return previous
 
 
+def _condition_result(run, nation, entry):
+    """True, False, or None while a preview cannot know (a Random Chance)."""
+    rule = CONDITIONS.get(entry.get("kind"))
+    if rule is None:
+        return False
+    parameters = scenario_options.entry_parameters(entry)
+    try:
+        scenario_options.validate_parameters(rule, parameters)
+    except ValueError:
+        return False
+    if entry["kind"] in RUN_CONDITIONS:
+        result = rule.apply(run, nation, **parameters)
+    else:
+        result = scenario_options.condition_met(run.world, nation, rule, parameters)
+    return result if result is None else result != bool(entry.get("not"))
+
+
 def _conditions_met(run, nation, conditions):
-    """Evaluate every condition. Do not stop early: each Random condition must draw its number."""
+    """Evaluate every condition. Do not stop early: each Random Chance must draw its number."""
     met = False
     for index, condition in enumerate(conditions):
-        definition = CONDITIONS.get(condition.get("type"))
-        result = definition.evaluate(run, nation, condition) if definition else False
+        result = _condition_result(run, nation, condition)
         met = result if index == 0 else _chain_condition_result(met, result, condition.get("chain", "AND"))
     return met
 
 
 # --- Actions ---------------------------------------------------------------------------------
 
-def _action_targets(act):
-    return [target.strip() for target in str(act.get("target", "None")).split(",") if target.strip()]
-
-
-def _edit_field(_run, _nation, data, act, *, field):
-    value = act.get("message", "")
-    if value:
-        data[field] = value
-
-
-def _edit_color(run, nation, data, act):
-    value = act.get("message", "")
-    if not value:
+def _perform_action(run, nation, entry):
+    rule = ACTIONS.get(entry.get("kind"))
+    if rule is None:
         return
+    parameters = scenario_options.entry_parameters(entry)
     try:
-        color = tuple(map(int, value.replace(" ", "").split(",")))
-    except (ValueError, AttributeError):
+        scenario_options.validate_parameters(rule, parameters)
+    except ValueError as error:
+        print(f"[SCRIPTED EVENT] Skipping {rule.label} for {nation}: {error}")
         return
-    if len(color) == 3:
-        data["color"] = list(color)
-        queries.sync_nation_colors(run.context)
-        run.context.centers_need_update = True
-
-
-def _set_variable(run, _nation, _data, act):
-    scenario_options.update_script_variable(run.world, act.get("target"), act.get("unit_type", "Set"), act.get("message", "0"))
-
-
-def _send_request(run, nation, target, action):
-    done, message = diplomacy_actions.perform(run.context, nation, target, action)
-    if not done:
-        print(f"[SCRIPTED EVENT] Skipping {action} from {nation} to {target}: {message}")
-
-
-@dataclass(frozen=True)
-class Action:
-    run: Callable
-    field: str
-    help_text: str = ""
-    response: tuple | None = None
-    option: scenario_options.Rule | None = None
-
-
-def _shared_action(rule):
-    def perform(run, nation, _data, action):
-        parameters = action.get("rule_parameters")
-        try:
-            scenario_options.validate_parameters(rule, parameters)
-        except ValueError as error:
-            print(f"[SCRIPTED EVENT] Skipping {rule.label} for {nation}: {error}")
-        else:
-            for target, reason in scenario_options.reward_failures(run.context, nation, rule, parameters):
-                label = rule.label
-                if len(parameters.get("states", ())) > 1:
-                    label = scenario_options.describe_parameters(run.world, rule, target)
-                print(f"[SCRIPTED EVENT] Skipping {label} for {nation}: {reason}")
-
-    return Action(perform, "scenario_rule", option=rule)
-
-
-def _request(action, *, help_text=""):
-    def send(run, nation, _data, act):
-        for target in _action_targets(act):
-            if target != "None":
-                _send_request(run, nation, target, action)
-    return Action(send, "target", help_text)
-
-
-def _own_action(action):
-    """A diplomatic action that applies to its own country."""
-    return Action(lambda run, nation, _data, _act: _send_request(run, nation, nation, action), "none")
-
-
-def _create_faction(run, nation, _data, _act):
-    reason = scenario_options.create_faction(run.context, nation)
-    if reason:
-        print(f"[SCRIPTED EVENT] Skipping faction creation for {nation}: {reason}")
-
-
-def _response(action, verdict, *, help_text=""):
-    # Nothing to do when the event fires: the answer is read while a request is
-    # being answered (scripted_event_response_preview).
-    return Action(lambda _run, _nation, _data, _act: None, "target", help_text, (action, verdict))
-
-
-def _edit(key, field, *, help_text=""):
-    return Action(partial(_edit_field, field=key), field, help_text)
-
-
-SHARED_ACTION_IDS = ("research_progress", "research_level", "grant_core", "transfer_state", "give_state", "release_nations",
-                     "add_building", "grant_equipment", "add_units", "remove_units", "transfer_units", "add_modifier",
-                     "remove_modifier", "add_general", "remove_general", "disband_faction")
-
-
-ACTIONS = {
-    'Declare War': _request("WAR_DECLARATION", help_text='Declare War: Declares war on the target'),
-    'Offer Ceasefire': _request("CEASEFIRE", help_text='Offer Ceasefire: Proposes ending the war at the current borders'),
-    'Join Faction': _request("JOIN_FACTION_REQ", help_text='Join Faction / Invite to Faction / Leave Faction: Modifies faction alignments'),
-    'Create Faction': Action(_create_faction, "none", help_text="Create Faction: Founds a faction for the event's country."),
-    'Invite to Faction': _request("FACTION_INVITE"),
-    'Leave Faction': _own_action("LEAVE_FACTION"),
-    'Accept Proposal': _response(None, ACCEPT, help_text='Accept / Reject Proposal: While the conditions hold, answers every request from the target(s); Accept / Reject Military Access answers only that request'),
-    'Reject Proposal': _response(None, REJECT),
-    'Accept Military Access': _response("REQ_MILITARY_ACCESS", ACCEPT),
-    'Reject Military Access': _response("REQ_MILITARY_ACCESS", REJECT),
-    'Set Variable': Action(_set_variable, 'variable', help_text='Set Variable: Modifies a selected global variable by setting, adding, subtracting, multiplying, or dividing it by a static value.'),
-    'Guarantee Independence': _request("GUARANTEE", help_text="Guarantee Independence / Request Military Access: Guarantees the selected country's independence, or asks it for military access."),
-    'Request Military Access': _request("REQ_MILITARY_ACCESS"),
-    'Revoke Guarantee': _request("REVOKE_GUARANTEE", help_text="Revoke Guarantee / Release Puppet: Ends this country's guarantee of the target(s), or releases its puppet(s)."),
-    'Release Puppet': _request("RELEASE_PUPPET"),
-    'Edit Name': _edit("name", 'text', help_text='Edit Name / Leader / Title: Changes cosmetic names for the event owner'),
-    'Edit Leader Name': _edit("leader_name", 'text'),
-    'Edit Leader Title': _edit("leader_title", 'text'),
-    'Edit Color': Action(_edit_color, 'color', help_text='Edit Color / Flag / Portrait: Modifies cosmetic visual aspects'),
-    'Edit Flag': _edit("flag_data", 'flag'),
-    'Edit Portrait': _edit("portrait_data", 'portrait'),
-    **{rule.label: _shared_action(rule) for rule in map(scenario_options.REWARDS.__getitem__, SHARED_ACTION_IDS)},
-    scenario_options.GRANT_RESOURCES.label: _shared_action(scenario_options.GRANT_RESOURCES),
-}
-
-CHAIN_OPS = ["AND", "OR", "XOR", "NOR", "NAND"]
-NUMERIC_OPS = [*scenario_options.COMPARISON_OPERATORS, *scenario_options.RANGE_OPERATORS]
-RANDOM_OPS = [op for op in NUMERIC_OPS if op != "!="]
+    for target, reason in scenario_options.reward_failures(run.context, nation, rule, parameters):
+        print(f"[SCRIPTED EVENT] Skipping {scenario_options.describe_parameters(run.world, rule, target)} "
+              f"for {nation}: {reason}")
 
 
 # --- Event processing ------------------------------------------------------------------------
@@ -323,14 +141,9 @@ def _scripted_event_response(actions, sender_nation, request_action):
     response = None
     matched = False
     for action in actions:
-        definition = ACTIONS.get(action.get("type"))
-        if definition is None or definition.response is None:
-            continue
-        expected_action, verdict = definition.response
-        if expected_action not in (None, request_action):
-            continue
-        if sender_nation in _action_targets(action):
-            response = verdict
+        if (action.get("kind") == "answer_request" and action.get("country") == sender_nation
+                and action.get("request") in (None, request_action)):
+            response = ACCEPT if action.get("accept", True) else REJECT
             matched = True
     return matched, response
 
@@ -405,9 +218,7 @@ def process_scripted_events(context, preview_request=None):
 
                 if met:
                     for act in event.get("actions", []):
-                        definition = ACTIONS.get(act.get("type"))
-                        if definition is not None:
-                            definition.run(run, nation, data, act)
+                        _perform_action(run, nation, act)
                     if event.get("fire_once", True) and index not in fired_events:
                         fired_events.append(index)
         if preview_request is not None:

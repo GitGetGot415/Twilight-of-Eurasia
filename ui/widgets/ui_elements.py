@@ -12,7 +12,7 @@ except Exception:
     pass
 import data.constants as c
 from data import queries
-from ui.background_styles import SLIDER_STYLES, TEXT_INPUT_STYLES
+from ui.background_styles import SLIDER_STYLES, TEXT_INPUT_STYLE
 from ui import sound_effects
 from ui.rendering.font_manager import fonts
 from ui.rendering import symbol_loader
@@ -774,15 +774,13 @@ def _text_box_text_x(rect, inner, text_width, pad_x, active):
     return text_x - max(0, text_width - available_width)
 
 
-def draw_text_input_background(surface, rect, active=False, *, style_name=None,
+def draw_text_input_background(surface, rect, active=False, *,
                                bg_color=None, border_color=None, gradient_strength=None):
     """Draw a text-entry background from the editable style settings."""
-    style = TEXT_INPUT_STYLES[style_name if style_name is not None else
-                              "active" if active else "inactive"]
     if bg_color is None:
-        bg_color = style["color"]
+        bg_color = TEXT_INPUT_STYLE["color"]
     if gradient_strength is None:
-        gradient_strength = style["gradient_strength"]
+        gradient_strength = TEXT_INPUT_STYLE["gradient_strength"]
     if border_color is None:
         border_color = c.INPUT_BORDER_ACTIVE if active else c.INPUT_BORDER
     draw_pixel_panel(surface, rect, bg_color, border_color, recessed=True,

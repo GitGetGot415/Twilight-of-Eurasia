@@ -1,5 +1,5 @@
 {
-    "infantry_type": { "category": "INFANTRY", "cost": 900, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000], "max_lvl": 6, "display_name": "Infantry",
+    "infantry_type": { "category": "INFANTRY", "cost": 900, "years": [1990, 1992, 1994, 1996, 1998, 2000], "max_lvl": 6, "display_name": "Infantry",
         "level_icons": {
             "1": "Infantry 1940-1954",
             "2": "Infantry 1955-1969",
@@ -9,7 +9,7 @@
             "6": "Infantry 2015+"
         }
     },
-    "armored_car": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000],
+    "armored_car": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "years": [1990, 1992, 1994, 1996, 1998, 2000],
         "level_icons": {
             "1": "Armored Car V",
             "2": "Armored Car VI",
@@ -19,7 +19,7 @@
             "6": "Armored Car"
         }
     },
-    "light_tank": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000],
+    "light_tank": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "years": [1990, 1992, 1994, 1996, 1998, 2000],
         "level_icons": {
             "1": "Light Tank IV",
             "2": "Light Tank V",
@@ -29,7 +29,7 @@
             "6": "Light Tank"
         }
     },
-    "main_battle_tank": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000],
+    "main_battle_tank": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "years": [1990, 1992, 1994, 1996, 1998, 2000],
         "level_icons": {
             "1": "Medium Tank IV",
             "2": "Main Battle Tank I",
@@ -39,6 +39,6 @@
             "6": "Main Battle Tank"
         }
     },
-    "destroyer": { "category": "NAVY", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000] },
-    "submarine": { "category": "NAVY", "max_lvl": 6, "cost": 2400, "req": {}, "years": [1990, 1992, 1994, 1996, 1998, 2000] }
+    "destroyer": { "category": "NAVY", "max_lvl": 6, "cost": 2400, "years": [1990, 1992, 1994, 1996, 1998, 2000] },
+    "submarine": { "category": "NAVY", "max_lvl": 6, "cost": 2400, "years": [1990, 1992, 1994, 1996, 1998, 2000] }
 }

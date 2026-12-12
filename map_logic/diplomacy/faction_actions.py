@@ -113,7 +113,7 @@ def _keep_own_pre_war_borders(nation_data, leaver, fac):
 
     mine = {prov_id: owner for prov_id, owner in snapshot.items() if owner == leaver}
     if mine:
-        nation_data.setdefault("WAR_PRE_MAPS", {})[leaver] = mine
+        world_for(nation_data).war_pre_maps[leaver] = mine
 
 
 def resent_departure(nation_data, a, b):

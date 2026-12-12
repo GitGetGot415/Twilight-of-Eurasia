@@ -909,7 +909,7 @@ class FileBrowserScreen(ModalScreen):
             return self._icon(folder_icon_name(self._full_path(entry.name)))
         return self._icon(EXTENSION_ICONS.get(os.path.splitext(entry.name)[1].lower(), FILE_ICON))
 
-    def _chrome_button(self, x, y, size, text, callback, font_preset="button_small"):
+    def _chrome_button(self, x, y, size, text, callback, font_preset="normal"):
         """A column header or breadcrumb: quieter than the action buttons around it."""
         button = Button(x, y, size, "grey", text, callback, font_preset=font_preset)
         button.set_colors(CHROME_COLOR, CHROME_HOVER_COLOR)
@@ -930,7 +930,7 @@ class FileBrowserScreen(ModalScreen):
                                                         (">", self._history_forward, bool(self.forward_stack)),
                                                         ("^", self._go_up, self._can_go_up()))):
             button = Button(self.nav_x + i * (self.NAV_W + self.NAV_GAP), self.toolbar_y,
-                            (self.NAV_W, self.TOOLBAR_H), "light_blue", label, callback, font_preset="button_small")
+                            (self.NAV_W, self.TOOLBAR_H), "light_blue", label, callback, font_preset="normal")
             button.apply_state(enabled=enabled, color="light_blue")
             self.elements.append(button)
 
@@ -941,7 +941,7 @@ class FileBrowserScreen(ModalScreen):
 
     def _add_breadcrumbs(self):
         """Lays the path out from its deepest folder, dropping parents that do not fit."""
-        font = fonts.get("button_small")
+        font = fonts.get("normal")
         bar = self.path_field.rect
         segments = breadcrumbs(self.current_dir)
         overflow_w = font.size(c.ELLIPSIS)[0] + self.CRUMB_SEP_W
@@ -980,13 +980,13 @@ class FileBrowserScreen(ModalScreen):
 
     def _add_places(self):
         place_w, place_h = c.SIZES["browser_place"]
-        font = fonts.get("button_small")
+        font = fonts.get("normal")
         x = self.sidebar_rect.x + self.PANE_GAP
         for i, (label, path) in enumerate(self.places):
             icon = self._icon(folder_icon_name(path))
             button = Button(x, self.sidebar_rect.y + self.PANE_GAP + i * (place_h + self.PLACE_GAP),
                             "browser_place", "light_blue", _fit_text(label, font, place_w - 46),
-                            lambda p=path: self._navigate(p), image=icon, font_preset="button_small",
+                            lambda p=path: self._navigate(p), image=icon, font_preset="normal",
                             sound_kind="select_category")
             button.is_selected = self._is_current(path)
             self.elements.append(button)
@@ -1018,13 +1018,13 @@ class FileBrowserScreen(ModalScreen):
         btn_size = (self.FORM_BTN_W, self.FORM_ROW_H)
         self.elements.append(self.name_field)
         self.confirm_btn = Button(self.form_btn_x, self.form_y, btn_size, "green", self.confirm_label,
-                                  self._open_action, font_preset="button_small")
+                                  self._open_action, font_preset="normal")
         self._update_confirm()
         self.elements.append(self.confirm_btn)
 
         type_y = self.form_y + self.FORM_ROW_STEP
         self.elements.append(Button(self.form_btn_x, type_y, btn_size, "red", "Cancel", self.exit_screen,
-                                    font_preset="button_small", sound_kind="back"))
+                                    font_preset="normal", sound_kind="back"))
 
         self._menu_buttons = []
         if self.extensions and self.mode != "select_folder":
@@ -1035,13 +1035,13 @@ class FileBrowserScreen(ModalScreen):
                                          self.show_hidden, "Show hidden files", self._toggle_hidden))
 
     def _add_type_menu(self, y):
-        font = fonts.get("button_small")
+        font = fonts.get("normal")
         options = self._type_options()
         size = (self.form_field_w, self.FORM_ROW_H)
         current = next(label for label, show_all in options if show_all == self.show_all_types)
         text_w = self.form_field_w - 2 * self.CRUMB_PAD - font.size("  v")[0]
         dropdown = Button(self.form_field_x, y, size, "light_blue", f"{_fit_text(current, font, text_w)}  v",
-                          self._toggle_type_menu, font_preset="button_small")
+                          self._toggle_type_menu, font_preset="normal")
         dropdown.text_align = "left"
         self.elements.append(dropdown)
 
@@ -1051,7 +1051,7 @@ class FileBrowserScreen(ModalScreen):
         for i, (label, show_all) in enumerate(options):
             option = Button(self.form_field_x, y - (len(options) - i) * self.MENU_ROW_H,
                             (self.form_field_w, self.MENU_ROW_H), "grey", _fit_text(label, font, text_w),
-                            lambda v=show_all: self._set_show_all_types(v), font_preset="button_small")
+                            lambda v=show_all: self._set_show_all_types(v), font_preset="normal")
             option.set_colors(CHROME_COLOR, CHROME_HOVER_COLOR)
             option.text_align = "left"
             option.is_selected = show_all == self.show_all_types

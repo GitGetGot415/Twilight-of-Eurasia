@@ -331,7 +331,7 @@ def _build_selection_buttons(map_screen):
              lambda: player_setup.open_interesting_countries(map_screen)),
             ("btn_random_country", "Select Random Country", lambda: select_random_country(map_screen))):
         button = Button(x, SELECTION_TOP_BUTTON_Y, SELECTION_TOP_BUTTON_SIZE, "blue", label, action,
-                        font_preset="button_small")
+                        font_preset="normal")
         button.fit_text = True
         setattr(map_screen, attr, button)
         x += SELECTION_TOP_BUTTON_SIZE[0] + 8
@@ -346,7 +346,7 @@ def _build_selection_buttons(map_screen):
     inner_x = SELECTION_START_BOX.x + SELECTION_PANEL_PAD
     map_screen.btn_setup_scripted_events = Button(
         inner_x, SELECTION_START_BOX.y + SELECTION_PANEL_PAD, SELECTION_RULE_SIZE, "green", "Scripted Events: ON",
-        toggle_scripted_events_action, font_preset="button_small")
+        toggle_scripted_events_action, font_preset="normal")
     map_screen.btn_setup_scripted_events.fit_text = True
     map_screen.btn_start = Button(
         inner_x, SELECTION_START_BOX.bottom - SELECTION_PANEL_PAD - SELECTION_START_SIZE[1], SELECTION_START_SIZE,

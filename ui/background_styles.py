@@ -14,12 +14,7 @@ COLOR_SLIDER_HANDLE = (200, 200, 200)
 
 EDITOR_BG = (23, 35, 61, 245)
 
-TEXT_INPUT_STYLES = {
-    "inactive": {"color": (0, 0, 0), "gradient_strength": 0.0},
-    "active": {"color": (0, 0, 0), "gradient_strength": 0.0},
-    "dialog": {"color": (0, 0, 0), "gradient_strength": 0.0},
-    "message": {"color": (0, 0, 0), "gradient_strength": 0.0},
-}
+TEXT_INPUT_STYLE = {"color": (0, 0, 0), "gradient_strength": 0.0}
 
 # Credits, help, confirmations, and other dialogs share this background.
 DIALOG_STYLES = {
@@ -32,13 +27,10 @@ COUNTRY_SUMMARY_STYLES = {
     "card": {"color": (35, 41, 53), "gradient_strength": 1.0},
 }
 
-# These entries match the category prefixes in production.SECTION_PANELS.
+# "other" and "infantry" are the styles named in production.SECTION_PANELS.
 PRODUCTION_PANEL_STYLES = {
     "other": {"color": (60, 40, 20), "gradient_strength": 0.0},
     "infantry": {"color": (30, 60, 30), "gradient_strength": 0.0},
-    "tank": {"color": (20, 45, 20), "gradient_strength": 0.0},
-    "navy": {"color": (30, 30, 60), "gradient_strength": 0.0},
-    "custom": {"color": (60, 55, 20), "gradient_strength": 0.0},
     "stats": {"color": (40, 40, 40), "gradient_strength": 0.0},
 }
 
@@ -46,30 +38,9 @@ COMBAT_PANEL_STYLES = {
     "main": {"color": c.PANEL_THEME_DANGER[0], "gradient_strength": 0.5},
 }
 
-ECONOMY_PANEL_STYLES = {
-    "resource": {"color": (40, 40, 50), "gradient_strength": 1.0},
-}
-
-DEFAULT_GRADIENT_EDITOR_PANELS = 0.5
-
 EDITOR_PANEL_STYLES = {
-    "metadata": {"color": c.PANEL_THEME_EDIT[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "research": {"color": c.PANEL_THEME_EDIT[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "research_list": {"color": c.PANEL_THEME_EDIT[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "date": {"color": c.PANEL_THEME_EDIT[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "starting_economy": {"color": c.PANEL_THEME_INFO[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "starting_economy_list": {"color": c.PANEL_THEME_CONFIRM[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "politics": {"color": c.PANEL_THEME_SPECIAL[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "politics_list": {"color": c.PANEL_THEME_SPECIAL[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "personality": {"color": c.PANEL_THEME_SPECIAL[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "personality_list": {"color": c.PANEL_THEME_SPECIAL[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "diplomacy": {"color": c.PANEL_THEME_INFO[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "resource_brush": {"color": c.PANEL_THEME_SPECIAL[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "clear_map": {"color": c.PANEL_THEME_DANGER[0], "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "scripted_events": {"color": c.MODAL_BG, "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "scripted_event_lists": {"color": (26, 26, 34), "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "unit_stats": {"color": c.MODAL_BG, "gradient_strength": DEFAULT_GRADIENT_EDITOR_PANELS},
-    "unit_stats_row": {"color": (44, 44, 56), "gradient_strength": 0.0},
+    "starting_economy": {"color": c.PANEL_THEME_INFO[0], "gradient_strength": 0.5},
+    "starting_economy_list": {"color": c.PANEL_THEME_CONFIRM[0], "gradient_strength": 0.5},
 }
 
 # The research timeline is shared by play, spectators, and the country editor.

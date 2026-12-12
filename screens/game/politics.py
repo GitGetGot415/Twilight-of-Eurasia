@@ -188,7 +188,7 @@ class PoliticsScreen(DockedPanelScreen):
 
         # The portrait, with the leader's name and title on a banner under it.
         self.portrait_rect = pygame.Rect(pad, top, self.PORTRAIT_SIZE, self.PORTRAIT_SIZE)
-        portrait = queries.load_country_image(nation.get("portrait_data", "DEFAULT"), c.PORTRAIT_SIZE,
+        portrait = queries.load_country_image(nation.get("portrait_data"), c.PORTRAIT_SIZE,
                                               is_portrait=True, country_name=self.country_id)
         self.portrait = pygame.transform.scale(portrait, self.portrait_rect.size)
         # The name and title wrap onto as many lines as they need; the banner grows to fit them.

@@ -276,7 +276,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
         """The portrait, then beside it the leader's name and title above the focus button."""
         pad = self.PAD
         self.portrait_rect = pygame.Rect(pad, y, PORTRAIT_SIZE, PORTRAIT_SIZE)
-        portrait = queries.load_country_image(nation.get("portrait_data", "DEFAULT"), c.PORTRAIT_SIZE,
+        portrait = queries.load_country_image(nation.get("portrait_data"), c.PORTRAIT_SIZE,
                                               is_portrait=True, country_name=self.country_id)
         self.portrait = pygame.transform.scale(portrait, self.portrait_rect.size)
         x = self.portrait_rect.right + pad

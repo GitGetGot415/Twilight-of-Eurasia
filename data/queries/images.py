@@ -1,7 +1,7 @@
 """Flag and portrait images: files in assets/flags and assets/portraits, scaled and cached.
 
-A country's "flag_data" or "portrait_data" is "DEFAULT", the file named after the
-country, or the name of another file in that folder. Images are never stored in
+A country's "flag_data" or "portrait_data" names a file in that folder; without one,
+the country uses the file named after it. Images are never stored in
 JSON as encoded text.
 """
 
@@ -39,15 +39,14 @@ def load_portrait_file(file_name, size):
 
 
 def load_country_image(value, size, is_portrait=False, country_name=None):
-    """A country's flag or portrait at size: for "DEFAULT" (or nothing) the file named
-    after the country, otherwise the file the value names; the default image when
-    there is no such file."""
+    """A country's flag or portrait at size: the file the value names, or without a value
+    the file named after the country; the default image when there is no such file."""
     cache_key = (value, size, is_portrait, country_name)
     if cache_key in _dynamic_image_cache:
         return _dynamic_image_cache[cache_key]
 
     folder = c.PORTRAITS_DIR if is_portrait else c.FLAGS_DIR
-    file_name = (f"{country_name}.png" if country_name else None) if value in (None, "", "DEFAULT") else value
+    file_name = value or (f"{country_name}.png" if country_name else None)
     scaled = _load_and_scale_local_image(os.path.join(folder, file_name), size) if file_name else None
     if not scaled:
         scaled = _load_and_scale_local_image(c.DEFAULT_PORTRAIT_PATH if is_portrait else c.DEFAULT_FLAG_PATH, size)

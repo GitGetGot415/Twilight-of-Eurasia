@@ -189,9 +189,9 @@ def retire_landless_nation(context, nation, *, force=False):
     if borders is not None:
         borders.pop(nation, None)
 
-def get_mixed_core_color(cores, nation_data=None):
+def get_mixed_core_color(cores, nation_data):
     """Helper function to average the colors of all cores on a tile."""
-    nations_dict = queries.nation_colors_from(nation_data) if nation_data is not None else queries.get_nation_colors() 
+    nations_dict = queries.nation_colors_from(nation_data)
     if not cores:
         return (255, 255, 255)
     if len(cores) == 1:

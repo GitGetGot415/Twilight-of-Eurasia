@@ -205,7 +205,7 @@ class BattlePanel(ScrollPanes, Screen):
         self._layout()
         close = Button(self.panel_rect.right - self.PAD - 96, self.footer_top + 6,
                        "list_row", "grey", "Close", self.exit_screen,
-                       font_preset="button_small", sound_kind="back")
+                       font_preset="normal", sound_kind="back")
         close.rect.width = 96
         self.elements = [close]
         self.row_paint = {}

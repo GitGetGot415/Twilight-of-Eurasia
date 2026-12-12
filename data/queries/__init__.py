@@ -19,7 +19,7 @@ The submodules are layered. A module imports only from modules earlier in this l
     movement        Whether a unit class may enter a tile, unit move steps, and path-finding.
     armies          Army groups, army symbols, defense-area orders, unit creation, strength, and combat predictions.
     relations       Relation scores, temporary modifiers, reachability, and the AI checks for war and peace.
-    saves           Save-dictionary builders and country-record compaction.
+    saves           Save-dictionary builders.
     images          Flag and portrait image encoding, decoding, and caching.
     files           ZIP extraction, import folder names, music album folders, and country appearance helpers.
 

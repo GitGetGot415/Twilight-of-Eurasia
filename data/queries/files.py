@@ -9,7 +9,6 @@ import zipfile
 from data.queries.countries import get_country_display_name
 from data.queries.saves import normalized_scenario_metadata
 from data import map_files
-from data import queries
 
 
 def read_saved_content_summary(directory):
@@ -43,13 +42,7 @@ def read_saved_content_summary(directory):
         if country == "Spectator":
             details.append("Player: Spectator")
         elif isinstance(country, str):
-            nations = dict(queries.get_country_data())
-            saved_nations = meta.get("nation_data", {})
-            if isinstance(saved_nations, dict):
-                nations.update({key: value for key, value in saved_nations.items() if value})
-            details.append(f"Player: {get_country_display_name(country, nations)}")
-    if meta.get("version"):
-        details.append(f"Game version: {meta['version']}")
+            details.append(f"Player: {get_country_display_name(country, meta.get('nation_data', {}))}")
     if metadata["author"]:
         details.append(f"Author: {metadata['author']}")
     if metadata["description"]:

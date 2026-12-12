@@ -87,13 +87,13 @@ def _unique(name, taken):
 
 # --- Flags and portraits ------------------------------------------------------
 
-# A country's "flag_data" or "portrait_data" is "DEFAULT", the file named after the
-# country, or the name of another file in the folder. Never an encoded image.
+# A country's "flag_data" or "portrait_data" names a file in the folder; without one,
+# the country uses the file named after it. Never an encoded image.
 IMAGE_KINDS = {
     "flag_data": (c.FLAGS_DIR, c.DEFAULT_FLAG_PATH),
     "portrait_data": (c.PORTRAITS_DIR, c.DEFAULT_PORTRAIT_PATH),
 }
-#: How the image choices show "DEFAULT".
+#: How the image choices show no file (the country's own).
 DEFAULT_IMAGE = "(default)"
 
 
@@ -106,11 +106,11 @@ def image_files(field):
 
 
 def country_image(record, country, field):
-    """The image the game shows: the file the record names, or for "DEFAULT" the
+    """The image the game shows: the file the record names, or without one the
     file named after the country; the default image when there is no such file."""
     folder, default_path = IMAGE_KINDS[field]
-    stored = record.get(field, "DEFAULT") if record else "DEFAULT"
-    path = os.path.join(folder, f"{country}.png" if stored in (None, "", "DEFAULT") else stored)
+    stored = record.get(field) if record else None
+    path = os.path.join(folder, stored or f"{country}.png")
     return Image.open(path if os.path.isfile(path) else default_path).convert("RGBA")
 
 
@@ -136,7 +136,6 @@ class MapFolder:
         self.building_library = map_files.read_json(c.BUILDING_DATA_PATH)
         self.building_names = [name for name in self.building_library if name != c.CORE_PROJECT]
         self.tech_tree = map_files.read_json(c.RESEARCH_TEMPLATE_PATH)
-        self.catalog_countries = set(map_files.read_json(c.COUNTRIES_DATA_PATH))
 
         # Pixel value i is province self.provinces[i]; 0 is no province.
         self.provinces = dict(enumerate(self.map_data.values(), start=1))
@@ -1038,21 +1037,20 @@ class MapFolder:
 
     def add_country(self, name, record):
         with self.step():
-            self.apply([(self.nations, name, record)] + self._deleted_countries_change(back=name))
+            self.apply([(self.nations, name, record)])
 
     def rename_country(self, old, new):
         """Rename a country everywhere it is mentioned, in one undo step."""
         with self.step():
             record = self.nations[old]
             changes = []
-            # A "DEFAULT" image is the file named after the country, so name that file.
+            # Without a file the image is the one named after the country, so name that file.
             for field in IMAGE_KINDS:
                 own = os.path.join(IMAGE_KINDS[field][0], f"{old}.png")
-                if record.get(field, "DEFAULT") == "DEFAULT" and os.path.isfile(own):
+                if not record.get(field) and os.path.isfile(own):
                     changes.append((record, field, f"{old}.png"))
             self.apply(changes)
             self.apply(_reference_changes(self.meta, old, new) + _reference_changes(self.map_data, old, new))
-            self.apply(self._deleted_countries_change(gone=old, back=new))
 
     def delete_country(self, name):
         """Remove a country: its land becomes unclaimed, its cores and units go,
@@ -1078,16 +1076,6 @@ class MapFolder:
                 }
                 if cleaned != factions:
                     self.apply([(self.meta, "factions", cleaned)])
-            self.apply(self._deleted_countries_change(gone=name))
-
-    def _deleted_countries_change(self, gone=None, back=None):
-        """The game adds back every country of data/json/countries_data.json
-        that a map leaves out, unless GLOBAL_EVENTS lists it as deleted."""
-        events = self.nations["GLOBAL_EVENTS"]
-        deleted = [name for name in events.get("deleted_countries", []) if name != back]
-        if gone in self.catalog_countries and gone not in deleted:
-            deleted.append(gone)
-        return [(events, "deleted_countries", deleted or DELETE)]
 
     # --- Saving -----------------------------------------------------------
 
@@ -1122,28 +1110,18 @@ def _assign(container, key, value):
 def _reference_changes(root, old, new):
     """Changes under `root` that rename country `old` to `new`, or remove it
     when `new` is None. Dictionaries are changed in place; lists and text are
-    replaced. Comma-separated country lists in events count too. Removing
-    drops list entries whose country or target it is, such as a global rule."""
+    replaced. Removing drops list entries that name it, such as a global rule
+    or a rule entry."""
     removing = new is None
     changes = []
 
-    def text(value):
-        if value == old:
-            return "" if removing else new
-        parts = value.split(",")
-        if len(parts) > 1 and any(part.strip() == old for part in parts):
-            if removing:
-                return ",".join(part for part in parts if part.strip() != old).strip()
-            return ",".join(part.replace(old, new) if part.strip() == old else part for part in parts)
-        return value
-
     def convert(value):
         if isinstance(value, str):
-            return text(value)
+            return ("" if removing else new) if value == old else value
         if isinstance(value, list):
             return [convert(item) for item in value
                     if not (removing and (item == old or isinstance(item, dict) and old in (
-                        item.get("country"), item.get("target"))))]
+                        item.get("country"), item.get("target"), item.get("subject"), item.get("source_country"))))]
         if isinstance(value, dict):
             return {(new if key == old else key): convert(item) for key, item in value.items()
                     if not (removing and key == old)}

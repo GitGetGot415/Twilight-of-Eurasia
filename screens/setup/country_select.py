@@ -77,9 +77,9 @@ class CountrySelectScreen(Screen):
 
     def _images(self, country):
         record = self.nation_data.get(country, {})
-        portrait = queries.load_country_image(record.get("portrait_data", "DEFAULT"), c.PORTRAIT_SIZE,
+        portrait = queries.load_country_image(record.get("portrait_data"), c.PORTRAIT_SIZE,
                                               is_portrait=True, country_name=country)
-        flag = queries.load_country_image(record.get("flag_data", "DEFAULT"), c.FLAG_SIZE, country_name=country)
+        flag = queries.load_country_image(record.get("flag_data"), c.FLAG_SIZE, country_name=country)
         large_portrait = pygame.transform.scale(
             portrait, (c.PORTRAIT_SIZE[0] * MAJOR_PORTRAIT_SCALE, c.PORTRAIT_SIZE[1] * MAJOR_PORTRAIT_SCALE))
         return {"portrait": large_portrait, "card_flag": pygame.transform.scale(flag, MAJOR_FLAG_SIZE), "flag": flag}

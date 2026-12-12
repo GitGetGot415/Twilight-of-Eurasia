@@ -27,15 +27,6 @@ def get_unit_research_year(tech_key, player_research, tech_tree):
     return years[max(0, min(lvl - 1, len(years) - 1))]
 
 
-def get_unit_for_family_year(unit_library, family, year, *, context=None):
-    """Find the latest equipment stage available at or before a year."""
-    candidates = [(get_unit_tier(name, unit_library, context=context), name)
-                  for name in unit_library
-                  if get_base_unit_name(name, unit_library, context=context) == family
-                  and get_unit_tier(name, unit_library, context=context) <= year]
-    return max(candidates)[1] if candidates else None
-
-
 def is_warship(unit_type, *, context=None):
     """Returns True if the unit is a combat naval vessel."""
     return is_naval_unit(unit_type, context=context) and not unit_type.startswith("Convoy")
@@ -167,9 +158,8 @@ CONDENSED_UNIT_NAME_PHRASES = {
 
 
 def _condense_words(name, word_map):
-    """Shared word-for-word substitution behind get_condensed_unit_name and
-    get_condensed_building_name: splits on spaces, swaps any word found in
-    word_map, and drops words mapped to "" (connector words like "Type")."""
+    """Word-for-word substitution behind get_condensed_unit_name: splits on spaces,
+    swaps any word found in word_map, and drops words mapped to "" (connector words like "Type")."""
     words = [word_map.get(w, w) for w in name.split(" ")]
     return " ".join(w for w in words if w)
 
@@ -205,24 +195,6 @@ def get_condensed_unit_name(unit_name, unit_library=None, *, context=None):
             break
 
     return _condense_words(unit_name, CONDENSED_UNIT_NAME_WORDS)
-
-
-# Word-for-word shorthand used ONLY by get_condensed_building_name, mirroring
-# CONDENSED_UNIT_NAME_WORDS (e.g. "Civilian Factory" -> "Civ Fac"); "Lvl" is
-# kept since it's already short.
-CONDENSED_BUILDING_NAME_WORDS = {
-    "Civilian": "Civ",
-    "Military": "Mil",
-    "Factory": "Fac",
-}
-
-
-def get_condensed_building_name(building_name):
-    """Shortens a building name via CONDENSED_BUILDING_NAME_WORDS for the same
-    space-constrained displays as get_condensed_unit_name. e.g. 'Military
-    Factory' -> 'Mil Fac'.
-    Names with no recognized words pass through unchanged. Everywhere else should keep showing the full name."""
-    return _condense_words(building_name, CONDENSED_BUILDING_NAME_WORDS)
 
 
 def get_base_item_name(name, *, context=None):
@@ -394,7 +366,6 @@ def get_unit_research_index(unit_library, *, context=None):
     schema = (
         tuple((name, repr(stats.get("metadata"))) for name, stats in unit_library.items()),
         tuple((key, tuple(info.get("years", ()))) for key, info in queries.get_tech_tree(context).items()),
-        tuple(sorted((base, tuple(techs)) for base, techs in c.OBSOLESCENCE_RULES.items())),
     )
     indexes = for_world(context).indexes if context is not None else None
     cached = indexes.get("unit_research") if indexes is not None else _UNIT_RESEARCH_INDEX_CACHE
@@ -434,12 +405,6 @@ def get_ordinal(n):
 def unit_display_domain(unit, *, context=None):
     """Show convoys with land units and warships with naval units."""
     return "NAVAL" if is_warship(unit.get("type", ""), context=context) else "LAND"
-
-
-def is_unit_obsolete(group_name, player_research):
-    """Checks if a unit group is obsolete based on researched techs."""
-    obsoleting_techs = c.OBSOLESCENCE_RULES.get(group_name, [])
-    return any(player_research.get(tech, 0) >= 1 for tech in obsoleting_techs)
 
 
 def get_grouped_units(unit_library, by_family=True, unit_filter=None, *, context=None):

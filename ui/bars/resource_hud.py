@@ -73,7 +73,7 @@ def _tiles(map_screen, font):
 def draw_top_resources(map_screen, surface):
     if map_screen.hide_resource_hud:
         return
-    font = fonts.get("resource_hud")
+    font = fonts.get("normal")
     for rect, icon_name, value, color, _ in _tiles(map_screen, font):
         surface.fill(TILE_COLOR, rect)
         pygame.draw.rect(surface, c.HUD_PANEL_BORDER, rect, 1)
@@ -89,7 +89,7 @@ def draw_tooltip(map_screen, surface):
     if (map_screen.hide_resource_hud or map_screen.session.selection_mode
             or x < RESOURCE_X or not 0 <= y < c.TOP_UI_HEIGHT):
         return
-    for rect, icon_name, _, _, details in _tiles(map_screen, fonts.get("resource_hud")):
+    for rect, icon_name, _, _, details in _tiles(map_screen, fonts.get("normal")):
         if rect.collidepoint(position):
             if icon_name == "Political Power":
                 lines = political_power_tooltip_lines(map_screen, map_screen.small_font)

@@ -195,9 +195,7 @@ def _clear_country_relationships(nation_data, country):
     list_fields = ("at_war_with", "puppets", "guarantees", "military_access")
     table_fields = ("relations", "temp_modifiers", "truces", "war_durations")
     queue_fields = ("inbox", "requests")
-    for country_id, record in nation_data.items():
-        if country_id in ("GLOBAL_EVENTS", "WAR_PRE_MAPS"):
-            continue
+    for record in nation_data.values():
         if record.get("master") == country:
             record["master"] = ""
             record["puppet_type"] = ""
@@ -211,7 +209,7 @@ def _clear_country_relationships(nation_data, country):
                     if key == country or _references_country(value, country):
                         del table[key]
     faction_records.set_pre_war_map(nation_data, country, None)
-    individual_maps = nation_data.get("WAR_PRE_MAPS", {})
+    individual_maps = world_for(nation_data).war_pre_maps
     individual_maps.pop(country, None)
     for maps in (faction_records.pre_war_maps(nation_data), individual_maps):
         for borders in maps.values():

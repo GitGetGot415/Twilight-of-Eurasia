@@ -10,8 +10,8 @@ from data.game_state import DAYS_PER_MONTH, DAYS_PER_YEAR
 from data.state_access import session_for, world_for
 from map_logic import modifiers
 from map_logic.scenario_options import (
-    CONDITIONS, REWARDS, condition_met, describe_parameters, effect_source, reward_failures, script_variable,
-    update_script_variable, validate_parameters,
+    CONDITIONS, REWARDS, apply_rewards, effect_source, first_unmet, script_variable, update_script_variable,
+    validate_entries,
 )
 
 
@@ -216,23 +216,6 @@ def _apply_daily_meters(world, living):
         del history[:-METER_HISTORY_DAYS - 1]
 
 
-def first_unmet(world, country_id, conditions):
-    for entry in conditions:
-        rule = CONDITIONS[entry["kind"]]
-        parameters = {key: value for key, value in entry.items() if key != "kind"}
-        if not condition_met(world, country_id, rule, parameters):
-            return describe_parameters(world, rule, parameters)
-    return ""
-
-
-def _apply_rewards(context, country_id, rewards):
-    for entry in rewards:
-        rule = REWARDS[entry["kind"]]
-        parameters = {key: value for key, value in entry.items() if key != "kind"}
-        for target, reason in reward_failures(context, country_id, rule, parameters):
-            yield f"{describe_parameters(context.world, rule, target)}. {reason}"
-
-
 def decision_status(world, country_id, decision_id, *, catalog=None):
     """Return (status, reason) for one decision on a country."""
     if country_id not in queries.get_living_nations(world.map_data):
@@ -353,7 +336,7 @@ def take_decision(context, country_id, decision_id):
 
 def _run_effects(context, country_id, decision, effects):
     with effect_source(decision["name"]):
-        skipped = list(_apply_rewards(context, country_id, effects))
+        skipped = list(apply_rewards(context, country_id, effects))
     if skipped and country_id == session_for(context).player_country:
         context.show_feedback(f"{decision['name']}: {len(skipped)} effect(s) skipped.")
 
@@ -442,7 +425,7 @@ def validate_catalog(data, default_categories=()):
             raise ValueError(f"{cat['name']}: Invalid meter.")
         if meter and "operation" in meter and not _valid_operation(meter["operation"], "max_attack_percent", 100):
             raise ValueError(f"{cat['name']}: Invalid operation settings.")
-        _validate_rules(cat.get("conditions", []), CONDITIONS, cat["name"])
+        validate_entries(cat.get("conditions", []), CONDITIONS, cat["name"])
 
     for dec_id, dec in decisions.items():
         if (not isinstance(dec_id, str) or not dec_id.strip() or not isinstance(dec, dict)
@@ -464,10 +447,10 @@ def validate_catalog(data, default_categories=()):
             for stat, val in mod.items()
         ):
             raise ValueError(f"{dec['name']}: Invalid modifier stats.")
-        _validate_rules(dec.get("visible_conditions", []), CONDITIONS, dec["name"])
-        _validate_rules(dec.get("conditions", []), CONDITIONS, dec["name"])
-        _validate_rules(dec.get("start_effects", []), REWARDS, dec["name"])
-        _validate_rules(dec.get("effects", []), REWARDS, dec["name"])
+        validate_entries(dec.get("visible_conditions", []), CONDITIONS, dec["name"])
+        validate_entries(dec.get("conditions", []), CONDITIONS, dec["name"])
+        validate_entries(dec.get("start_effects", []), REWARDS, dec["name"])
+        validate_entries(dec.get("effects", []), REWARDS, dec["name"])
 
 
 def _valid_operation(operation, bonus_field, maximum):
@@ -481,18 +464,6 @@ def _valid_operation(operation, bonus_field, maximum):
             and type(bonus) in (int, float) and 0 < bonus <= maximum
             and type(duration) is int and (duration == 0 if mode == "permanent" else duration > 0)
             and isinstance(states, list) and all(isinstance(state, str) and state.strip() for state in states))
-
-
-def _validate_rules(entries, rules, owner_name):
-    if not isinstance(entries, list):
-        raise ValueError(f"{owner_name}: Rules must be a list.")
-    for entry in entries:
-        if not isinstance(entry, dict) or not isinstance(entry.get("kind"), str) or entry["kind"] not in rules:
-            raise ValueError(f"{owner_name}: Unknown rule.")
-        try:
-            validate_parameters(rules[entry["kind"]], {k: v for k, v in entry.items() if k != "kind"})
-        except ValueError as error:
-            raise ValueError(f"{owner_name}: {error}") from error
 
 
 def restore_decisions(world, save_meta):

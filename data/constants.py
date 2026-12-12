@@ -27,7 +27,7 @@ TERRAIN_COLORS = {
 }
 
 # Owner groupings for logic and UI checks
-UNPLAYABLE_NATIONS = ["None", "Unclaimed", "The Rot", "Ocean", "Lakes", "Spectator", "GLOBAL_EVENTS"]
+UNPLAYABLE_NATIONS = ["None", "Unclaimed", "Ocean", "Lakes", "Spectator"]
 
 # Width and Height
 SCREEN_WIDTH = 1280
@@ -152,12 +152,6 @@ PUPPET_TYPE_INTEGRATED = "Integrated"
 MAX_PUPPET_SIPHON = 0.50
 
 # ==========================================
-# UNIT OBSOLESCENCE
-# ==========================================
-
-OBSOLESCENCE_RULES = {}
-
-# ==========================================
 # GLOBAL COLORS & PALETTES
 # ==========================================
 
@@ -167,68 +161,36 @@ FOCUS_TREE_BOARD_COLOR = tuple(get_starting_value("settings", "focus_tree_board_
 
 UI_COLORS = {
     "red": ((200, 0, 0), (255, 50, 50)),
-    # The decision screen's shared-bar headers (Union Cohesion): its group, then the category.
-    "dark_red": ((110, 20, 20), (150, 40, 40)),
     "header_red": ((150, 35, 35), (195, 60, 60)),
     "orange": ((200, 90, 0), (255, 140, 50)),
-    "yellow": ((200, 150, 0), (255, 200, 50)),
-    "purple": ((200, 0, 200), (255, 50, 255)),
     "pink": ((200, 100, 100), (255, 150, 150)),
     "green": ((0, 150, 0), (0, 200, 0)),
     "light_blue": ((100, 100, 200), (150, 150, 255)),
     "blue": ((0, 0, 200), (50, 50, 255)),
     "white": ((200, 200, 200), (255, 255, 255)),
-    "light_grey": ((150, 150, 150), (200, 200, 200)),
     "grey": ((100, 100, 100), (150, 150, 150))
 }
 
 SIZES = {
     "tiny_square": (30, 30),
-    "small_square": (40, 40),
-    "medium_square": (50, 50),
     # Research node buttons.
     "tech_square": (60, 60),
     "tech_square_medium": (100, 60),
     "tech_square_wide": (150, 60),
     "tech_square_very_wide": (200, 60),
     "tech_square_ultra_wide": (270, 60),
-    "left_ui_button": (120, 30),
-    "new_game": (300, 50),
     "production": (130, 30),
     "orders": (100, 50),
     "small": (100, 40),
     "tiny": (80, 30),
-    "thin": (150, 30),
-    "puppet_option": (100, 30),
-    "character_portrait_tile": (190, 190),
-    # Compact Orders roster: three header controls and six icon commands per row.
-    "orders_action_icon": (28, 28),
-    "left_ui_bar": (120, 50),
     "song": (580, 30),
-    "asset_folder": (200, 36),
-    "asset_file": (270, 22),
     "save_file": (745, 30),
-    "small_save_button": (100, 30),
-    "keys": (60, 30),
     "menu": (180, 50),
     "medium": (200, 50),
-    "setting_option": (250, 40),
-    "brick": (150, 50),
-    # Scenario settings screen: same width as "medium" but thinner, so a whole
-    # scenario's worth of toggles/sliders can fit on one screen without scrolling.
-    "scenario_setting_button": (200, 36),
     "scenario_setting_info": (32, 32),
-    "editor_ui": (300, 40),
-    "FTAP": (400, 40),
-    "large": (300, 80),
     "list_row": (520, 34),
     # File browser sidebar shortcut.
     "browser_place": (210, 30),
-    # Tab button in the unit stats editors.
-    "browser_tool": (170, 40),
-    # Editor forms (unit/country editors).
-    "form_row": (420, 30),
-    "form_tool": (130, 32),
 }
 
 COLOR_GOLD_HIGHLIGHT = (255, 215, 0)
@@ -293,8 +255,6 @@ HUD_GOLD_PRESSED_COLOR = (88, 68, 24)
 PANEL_THEME_DANGER  = ((40, 30, 30), (255, 50, 50), 3)   # declaring war, leaving, wiping the map
 PANEL_THEME_CONFIRM = (MODAL_BG, (76, 175, 80), 3)       # agreeing to something: peace, trade
 PANEL_THEME_INFO    = (MODAL_BG, HUD_PANEL_BORDER, 2)   # showing state: puppets, diplomacy
-PANEL_THEME_EDIT    = (MODAL_BG, (255, 152, 0), 2)       # editing scenario data: research, date
-PANEL_THEME_SPECIAL = (MODAL_BG, (150, 100, 250), 2)     # brushes and personality tuning
 
 # Pixels per wheel notch. Screen.scroll_speed mirrors this; panels that roll
 # their own wheel handling should read it from here rather than redeclaring it.
@@ -313,7 +273,7 @@ INPUT_BORDER_ACTIVE = (255, 255, 255)
 BACK_BTN_TOPLEFT = (20, 20)
 
 # Owner names that mean "nobody owns this". Deliberately NOT UNPLAYABLE_NATIONS:
-# that list also carries "The Rot"/"Spectator"/"GLOBAL_EVENTS"
+# that list also carries "Spectator"
 # and omits "", so substituting it would change which provinces count as empty.
 OWNERLESS_OWNERS = ("Unclaimed", "None", "Ocean", "Lakes")
 UNOWNED_LAND_OWNERS = ("Unclaimed", "None", "")
@@ -516,7 +476,6 @@ SOUND_CLICK_PATH = "assets/sounds/Slider.wav"
 SOUND_SLIDER_PATH = "assets/sounds/Info.mp3"
 
 # JSON Data
-COUNTRIES_DATA_PATH = "data/json/countries_data.json"
 RESEARCH_TEMPLATE_PATH = "data/json/research_template.json"
 BUILDING_DATA_PATH = "data/json/building_data.json"
 DEFAULT_DECISIONS_PATH = "data/json/default_decisions.json"

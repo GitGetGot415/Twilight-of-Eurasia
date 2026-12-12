@@ -27,20 +27,8 @@ from map_logic.ai import scripted_events
 from map_logic.diplomacy import global_rules
 
 TRIGGER_TYPES = ("AI Only", "Player Only", "Both")
-# The Generals window's portrait choice for none of the files.
-# Requests an event can answer with "Received Action".
-RECEIVED_ACTIONS = ("FACTION_INVITE", "JOIN_FACTION_REQ", "REQ_MILITARY_ACCESS", "CEASEFIRE")
-# Operators and the value hint for each kind of event condition.
-CONDITION_FIELDS = {
-    "country": (["=="], "Country"),
-    "countries": (["=="], "Countries, comma separated"),
-    "country_or_self": (["=="], "Country, or blank for this country"),
-    "count": (scripted_events.NUMERIC_OPS, "Number"),
-    "random": (scripted_events.RANDOM_OPS, "0.00 - 1.00"),
-    "received_action": (list(RECEIVED_ACTIONS), "Sending country"),
-    "none": (["=="], ""),
-    "compare_countries": (["==", "!="], "Countries, comma separated"),
-}
+# The rule tables whose entries can be negated with "not".
+CONDITION_TABLES = (scenario_options.CONDITIONS, scripted_events.CONDITIONS)
 VARIABLE_TYPES = ("int", "double", "string")
 NUMBER_FIELDS = scenario_options.NUMBER_MINIMUMS
 FOCUS_CELL = (170, 80)
@@ -69,10 +57,12 @@ def describe_rule(rule, parameters):
             value = ", ".join(value or [])
         elif field in scenario_options.TOGGLE_FIELDS:
             value = scenario_options.toggle_text(field, value)
-        elif value is None and field in ("country", "source_country", "unit_type"):
+        elif value is None and field in ("country", "source_country", "unit_type", "request"):
             value = "Any"
         elif field == "request":
             value = scenario_options.DIPLOMATIC_ACTIONS.get(value, value)
+        elif field == "subject":
+            value = value or "This country"
         elif field == "equipment":
             value = scenario_options.equipment_label(value)
         values[field] = value
@@ -84,6 +74,15 @@ def describe_rule(rule, parameters):
         return rule.label
     stats = scenario_options.stat_lines(parameters or {})
     return f"{text}: {', '.join(stats)}" if stats else text
+
+
+def describe_entry(rules, entry):
+    """One line for a stored rule entry, "not" included."""
+    rule = rules.get(entry.get("kind"))
+    if rule is None:
+        return str(entry)
+    text = describe_rule(rule, scenario_options.entry_parameters(entry))
+    return f"Not: {text}" if entry.get("not") else text
 
 
 DISCARD_QUESTION = "Discard changes?"
@@ -304,6 +303,14 @@ class RuleFields:
             elif field == "stats":
                 widget = StatList(master, app)
                 widget.load(value or {})
+            elif field == "subject":
+                widget = ttk.Combobox(master, values=[""] + countries)
+                widget.set(value or "")
+            elif field in ("flag", "portrait"):
+                # A file in assets/flags or assets/portraits, as a general's portrait is.
+                choices = image_files(f"{field}_data")
+                widget = ChoiceBox(master, values=choices)
+                widget.set(value or (choices[0] if choices else ""))
             else:
                 choices = {
                     "technology": sorted(world.tech_tree),
@@ -322,6 +329,9 @@ class RuleFields:
                     widget.insert(0, "" if value is None else str(value))
                     if field == "date":
                         ttk.Label(master, text="YYYY-MM-DD", foreground="#666").grid(row=row, column=2, sticky="w")
+                    elif field == "color":
+                        ttk.Button(master, text="Pick...", command=lambda w=widget: self._pick_color(w)).grid(
+                            row=row, column=2, padx=4)
                 else:
                     if any_allowed:
                         choices = ["(Any)"] + choices
@@ -331,6 +341,13 @@ class RuleFields:
                     widget.set("(Any)" if value is None and any_allowed else (shown or (choices[0] if choices else "")))
             widget.grid(row=row, column=1, sticky="ew", pady=2)
             self.widgets[field] = widget
+
+    @staticmethod
+    def _pick_color(entry):
+        _rgb, chosen = colorchooser.askcolor(parent=entry)
+        if chosen:
+            entry.delete(0, "end")
+            entry.insert(0, ", ".join(str(int(chosen[i:i + 2], 16)) for i in (1, 3, 5)))
 
     def read(self):
         parameters = {}
@@ -346,6 +363,11 @@ class RuleFields:
                 parameters[field] = list(widget.states)
             elif field == "stats":
                 parameters[field] = dict(widget.stats)
+            elif field == "chance":
+                try:
+                    parameters[field] = float(widget.get())
+                except ValueError:
+                    raise ValueError(f"{scenario_options.FIELD_LABELS[field]} must be a number.") from None
             else:
                 value = widget.get()
                 if field == "equipment":
@@ -403,21 +425,37 @@ class StateList(ttk.Frame):
 
 
 class RuleDialog(Dialog):
-    """Pick a rule kind and fill in its parameters; returns {"kind": ..., **parameters}."""
+    """Pick a rule kind and fill in its parameters; returns {"kind": ..., **parameters}.
+    A condition can be negated ("not"); with `chain`, an event condition also picks its chain operator."""
 
-    def __init__(self, parent, app, title, rules, entry):
+    def __init__(self, parent, app, title, rules, entry, *, chain=False):
         super().__init__(parent, app, title)
+        entry = entry or {}
         self.rules = rules
         self.labels = {rule.label: kind for kind, rule in rules.items()}
-        self.parameters = {key: value for key, value in (entry or {}).items() if key != "kind"}
-        ttk.Label(self.body, text="Kind").grid(row=0, column=0, sticky="w", pady=2)
+        self.parameters = scenario_options.entry_parameters(entry)
+        row = 0
+        self.chain = None
+        if chain:
+            ttk.Label(self.body, text="Chain").grid(row=row, column=0, sticky="w", pady=2)
+            self.chain = ChoiceBox(self.body, values=scripted_events.CHAIN_OPS, width=8)
+            self.chain.set(entry.get("chain", "AND"))
+            self.chain.grid(row=row, column=1, sticky="w", pady=2)
+            row += 1
+        ttk.Label(self.body, text="Kind").grid(row=row, column=0, sticky="w", pady=2)
         self.kind = ChoiceBox(self.body, values=list(self.labels), width=34)
-        kind = (entry or {}).get("kind", next(iter(rules)))
+        kind = entry.get("kind", next(iter(rules)))
         self.kind.set(rules[kind].label if kind in rules else "")
-        self.kind.grid(row=0, column=1, sticky="ew", pady=2)
+        self.kind.grid(row=row, column=1, sticky="ew", pady=2)
         self.kind.bind("<<ComboboxSelected>>", lambda e: self._build(None))
+        row += 1
+        self.negated = None
+        if any(rules is table for table in CONDITION_TABLES):
+            self.negated = tk.BooleanVar(value=bool(entry.get("not")))
+            ttk.Checkbutton(self.body, text="Not", variable=self.negated).grid(row=row, column=1, sticky="w", pady=2)
+            row += 1
         self.fields_frame = ttk.Frame(self.body)
-        self.fields_frame.grid(row=1, column=0, columnspan=3, sticky="nsew")
+        self.fields_frame.grid(row=row, column=0, columnspan=3, sticky="nsew")
         self.fields_frame.columnconfigure(1, weight=1)
         self._build(self.parameters)
 
@@ -431,7 +469,12 @@ class RuleDialog(Dialog):
         kind = self.labels.get(self.kind.get())
         if kind is None:
             raise ValueError("Choose a kind.")
-        return {"kind": kind, **self.fields.read()}
+        result = {"kind": kind, **self.fields.read()}
+        if self.negated is not None and self.negated.get():
+            result["not"] = True
+        if self.chain is not None:
+            result["chain"] = self.chain.get()
+        return result
 
 
 # --- Research ------------------------------------------------------------------
@@ -681,8 +724,7 @@ class FocusTreeWindow(Window):
                 if other in node.get(field, []):
                     box.selection_set(position)
         for field, _title, rules in FOCUS_LISTS:
-            widgets.fill(self.rule_lists[field], [describe_rule(rules[entry["kind"]], entry) if entry.get("kind") in rules
-                                           else str(entry) for entry in node.get(field, [])])
+            widgets.fill(self.rule_lists[field], [describe_entry(rules, entry) for entry in node.get(field, [])])
 
     def _store_form(self):
         node = self.tree.get(self.selected)
@@ -863,8 +905,7 @@ class RuleList:
 
     def load(self, entries):
         self.entries = copy.deepcopy(list(entries))
-        widgets.fill(self.box, [describe_rule(self.rules[entry["kind"]], entry) if entry.get("kind") in self.rules
-                                else str(entry) for entry in self.entries])
+        widgets.fill(self.box, [describe_entry(self.rules, entry) for entry in self.entries])
 
     def _edit_selected(self):
         index = widgets.selected(self.box)
@@ -1318,34 +1359,6 @@ class DecisionsWindow(Window):
 
 # --- Scripted events -------------------------------------------------------------------
 
-def describe_condition(index, condition):
-    definition = scripted_events.CONDITIONS.get(condition.get("type"))
-    prefix = "IF" if index == 0 else condition.get("chain", "AND")
-    if definition and definition.option:
-        return f"{prefix} {describe_rule(definition.option, condition.get('rule_parameters'))}"
-    variable = f" {condition['variable']}" if condition.get("variable") else ""
-    value = condition.get("value", "")
-    return f"{prefix} {condition.get('type')}{variable} {condition.get('operator', '==')} {value}".rstrip()
-
-
-def describe_action(action):
-    definition = scripted_events.ACTIONS.get(action.get("type"))
-    if definition is None:
-        return f"{action.get('type')} (not a game action)"
-    if definition.option:
-        return describe_rule(definition.option, action.get("rule_parameters"))
-    parts = [action.get("type")]
-    if action.get("target") not in (None, "", "None"):
-        parts.append(f"-> {action['target']}")
-    if definition.field == "variable":
-        parts.append(f"{action.get('unit_type', 'Set')} {action.get('message', '')}")
-    elif definition.field == "unit":
-        parts.append(f"{action.get('unit_type', '')} in {action.get('message', '')}")
-    elif action.get("message"):
-        parts.append(f": {action['message'][:60]}")
-    return " ".join(parts)
-
-
 class GeneralsWindow(Window):
     """A country's generals: ID, name, portrait, attack, defense and speed, and
     whether they start active. Scenario effects and the console add and remove
@@ -1565,17 +1578,24 @@ class EventsWindow(Window):
 
     @staticmethod
     def _event_summary(index, event):
-        actions = ", ".join(action.get("type", "?") for action in event.get("actions", [])) or "no actions"
+        actions = ", ".join(scripted_events.ACTIONS[action["kind"]].label if action.get("kind") in scripted_events.ACTIONS
+                            else "?" for action in event.get("actions", [])) or "no actions"
         return f"{index + 1}. {actions}  [{event.get('trigger_type', 'AI Only')}]"
+
+    @staticmethod
+    def _condition_summary(index, condition):
+        prefix = "IF" if index == 0 else condition.get("chain", "AND")
+        return f"{prefix} {describe_entry(scripted_events.CONDITIONS, condition)}"
 
     def _select_event(self):
         self.current = widgets.selected(self.event_list)
         event = self.events[self.current] if self.current is not None else None
         self.fire_once.set(event.get("fire_once", True) if event else True)
         self.trigger.set(event.get("trigger_type", "AI Only") if event else "")
-        widgets.fill(self.lists["conditions"], [describe_condition(i, condition)
-                                         for i, condition in enumerate(event.get("conditions", []))] if event else [])
-        widgets.fill(self.lists["actions"], [describe_action(action) for action in event.get("actions", [])] if event else [])
+        widgets.fill(self.lists["conditions"], [self._condition_summary(i, condition)
+                                                for i, condition in enumerate(event.get("conditions", []))] if event else [])
+        widgets.fill(self.lists["actions"], [describe_entry(scripted_events.ACTIONS, action)
+                                             for action in event.get("actions", [])] if event else [])
 
     def _store_header(self):
         if self.current is not None:
@@ -1584,7 +1604,7 @@ class EventsWindow(Window):
             event["trigger_type"] = self.trigger.get() or "AI Only"
 
     def _add_event(self):
-        self.events.append({"conditions": [{"chain": "AND", "type": "True", "operator": "==", "value": ""}],
+        self.events.append({"conditions": [{"kind": "always"}],
                             "actions": [], "fire_once": True, "trigger_type": "AI Only"})
         self._refresh(keep=len(self.events) - 1)
 
@@ -1603,9 +1623,9 @@ class EventsWindow(Window):
         rows = self.events[self.current].setdefault(field, [])
         current = rows[index] if index is not None else None
         if field == "conditions":
-            result = ConditionDialog(self, self.app, current, self.variables, first=index in (None, 0) and not rows).run()
+            result = RuleDialog(self, self.app, "Event condition", scripted_events.CONDITIONS, current, chain=True).run()
         else:
-            result = ActionDialog(self, self.app, current, self.variables).run()
+            result = RuleDialog(self, self.app, "Event action", scripted_events.ACTIONS, current).run()
         if result is None:
             return
         if index is None:
@@ -1684,178 +1704,6 @@ class VariableDialog(Dialog):
             except ValueError:
                 raise ValueError(f"The starting value must be a number ({kind}).") from None
         return {"name": name, "type": kind, "value": value}
-
-
-class ConditionDialog(Dialog):
-    def __init__(self, parent, app, condition, variables, *, first):
-        super().__init__(parent, app, "Event condition")
-        self.variables = variables
-        self.condition = condition or {"chain": "AND", "type": "True", "operator": "==", "value": ""}
-        self.chain = ChoiceBox(self.body, values=scripted_events.CHAIN_OPS, width=8)
-        self.chain.set(self.condition.get("chain", "AND"))
-        self.kind = ChoiceBox(self.body, values=list(scripted_events.CONDITIONS), width=34)
-        self.kind.set(self.condition.get("type", "True"))
-        self.kind.bind("<<ComboboxSelected>>", lambda e: self._build(reset=True))
-        ttk.Label(self.body, text="Chain").grid(row=0, column=0, sticky="w", pady=2)
-        self.chain.grid(row=0, column=1, sticky="w", pady=2)
-        if first:
-            ttk.Label(self.body, text="(the first condition starts the chain)", foreground="#666").grid(
-                row=0, column=2, sticky="w")
-        ttk.Label(self.body, text="Condition").grid(row=1, column=0, sticky="w", pady=2)
-        self.kind.grid(row=1, column=1, columnspan=2, sticky="ew", pady=2)
-        self.help = ttk.Label(self.body, foreground="#555", wraplength=round(420 * app.scale))
-        self.help.grid(row=2, column=0, columnspan=3, sticky="w", pady=(2, 6))
-        self.fields_frame = ttk.Frame(self.body)
-        self.fields_frame.grid(row=3, column=0, columnspan=3, sticky="nsew")
-        self.fields_frame.columnconfigure(1, weight=1)
-        self._build(reset=False)
-
-    def _build(self, *, reset):
-        for child in self.fields_frame.winfo_children():
-            child.destroy()
-        condition = {} if reset else self.condition
-        definition = scripted_events.CONDITIONS[self.kind.get()]
-        self.help.configure(text=definition.help_text)
-        self.rule_fields = self.variable = None
-        frame = self.fields_frame
-        if definition.option:
-            self.rule_fields = RuleFields(frame, self.app, definition.option, condition.get("rule_parameters"), 0)
-            return
-        row = 0
-        if definition.field == "variable":
-            ttk.Label(frame, text="Variable").grid(row=row, column=0, sticky="w", pady=2)
-            self.variable = ChoiceBox(frame, values=[v["name"] for v in self.variables])
-            self.variable.set(condition.get("variable", ""))
-            self.variable.grid(row=row, column=1, sticky="ew", pady=2)
-            row += 1
-            record = next((v for v in self.variables if v["name"] == condition.get("variable")), None)
-            operators = list(scenario_options.variable_operators(record or {"type": "int"}))
-            hint = "Value"
-        else:
-            operators, hint = CONDITION_FIELDS.get(definition.field, (["=="], "Value"))
-        ttk.Label(frame, text="Operator").grid(row=row, column=0, sticky="w", pady=2)
-        self.operator = ChoiceBox(frame, values=list(operators), width=16)
-        self.operator.set(condition.get("operator", operators[0]) if condition.get("operator") in operators
-                          else operators[0])
-        self.operator.grid(row=row, column=1, sticky="w", pady=2)
-        row += 1
-        if definition.field == "none":
-            self.value = None
-            return
-        ttk.Label(frame, text=hint).grid(row=row, column=0, sticky="w", pady=2)
-        if definition.field in ("country", "country_or_self", "received_action"):
-            self.value = ttk.Combobox(frame, values=[""] + self.app.country_names())
-            self.value.set(condition.get("value", ""))
-        else:
-            self.value = ttk.Entry(frame)
-            self.value.insert(0, condition.get("value", ""))
-        self.value.grid(row=row, column=1, sticky="ew", pady=2)
-
-    def read(self):
-        kind = self.kind.get()
-        result = {"chain": self.chain.get(), "type": kind}
-        if self.rule_fields is not None:
-            result["rule_parameters"] = self.rule_fields.read()
-            return result
-        if self.variable is not None:
-            if not self.variable.get():
-                raise ValueError("Choose a variable.")
-            result["variable"] = self.variable.get()
-        result["operator"] = self.operator.get()
-        result["value"] = "" if self.value is None else self.value.get().strip()
-        return result
-
-
-class ActionDialog(Dialog):
-    def __init__(self, parent, app, action, variables):
-        super().__init__(parent, app, "Event action")
-        self.variables = variables
-        self.action = action or {"type": "Declare War", "target": "None", "message": ""}
-        ttk.Label(self.body, text="Action").grid(row=0, column=0, sticky="w", pady=2)
-        kinds = list(scripted_events.ACTIONS)
-        if self.action.get("type") not in kinds:
-            kinds.append(self.action.get("type"))
-        self.kind = ChoiceBox(self.body, values=kinds, width=34)
-        self.kind.set(self.action.get("type"))
-        self.kind.bind("<<ComboboxSelected>>", lambda e: self._build(reset=True))
-        self.kind.grid(row=0, column=1, columnspan=2, sticky="ew", pady=2)
-        self.help = ttk.Label(self.body, foreground="#555", wraplength=round(420 * app.scale))
-        self.help.grid(row=1, column=0, columnspan=3, sticky="w", pady=(2, 6))
-        self.fields_frame = ttk.Frame(self.body)
-        self.fields_frame.grid(row=2, column=0, columnspan=3, sticky="nsew")
-        self.fields_frame.columnconfigure(1, weight=1)
-        self._build(reset=False)
-
-    def _row(self, label, widget):
-        row = len(self.fields_frame.grid_slaves(column=0))
-        ttk.Label(self.fields_frame, text=label).grid(row=row, column=0, sticky="w", pady=2)
-        widget.grid(row=row, column=1, sticky="ew", pady=2)
-        return widget
-
-    def _build(self, *, reset):
-        for child in self.fields_frame.winfo_children():
-            child.destroy()
-        action = {} if reset else self.action
-        definition = scripted_events.ACTIONS.get(self.kind.get())
-        self.field = definition.field if definition else "unknown"
-        self.help.configure(text=definition.help_text if definition else
-                            "The game has no such action, so it does nothing. Choose another action.")
-        self.rule_fields = self.target = self.unit_type = self.message = None
-        frame = self.fields_frame
-        if definition is None:
-            self.message = self._row("Message", ttk.Entry(frame))
-            self.message.insert(0, action.get("message", ""))
-            return
-        if definition.option:
-            self.rule_fields = RuleFields(frame, self.app, definition.option, action.get("rule_parameters"), 0)
-            return
-        field = self.field
-        if field == "variable":
-            self.target = self._row("Variable", ChoiceBox(frame,
-                                                             values=[v["name"] for v in self.variables]))
-            self.target.set(action.get("target", ""))
-            self.unit_type = self._row("Operation", ChoiceBox(frame,
-                                                                 values=scenario_options.VARIABLE_MATH_OPERATORS))
-            self.unit_type.set(action.get("unit_type", "Set"))
-            self.message = self._row("Value", ttk.Entry(frame))
-        elif field == "target":
-            self.target = self._row("Country", ttk.Combobox(frame, values=["None"] + self.app.country_names()))
-            self.target.set(action.get("target", "None"))
-        elif field == "text":
-            self.message = self._row("Text", ttk.Entry(frame))
-        elif field == "color":
-            self.message = self._row("Color (r, g, b)", ttk.Entry(frame))
-            ttk.Button(frame, text="Pick...", command=self._pick_color).grid(row=0, column=2, padx=4)
-        elif field in ("flag", "portrait"):
-            # A file in assets/flags or assets/portraits, as a general's portrait is.
-            self.message = self._row(field.capitalize(), ChoiceBox(frame, values=image_files(f"{field}_data")))
-            self.message.set(action.get("message", ""))
-            return
-        if isinstance(self.message, ttk.Entry):
-            self.message.insert(0, action.get("message", ""))
-
-    def _pick_color(self):
-        _rgb, chosen = colorchooser.askcolor(parent=self)
-        if chosen:
-            self.message.delete(0, "end")
-            self.message.insert(0, ", ".join(str(int(chosen[i:i + 2], 16)) for i in (1, 3, 5)))
-
-    def read(self):
-        kind = self.kind.get()
-        if self.rule_fields is not None:
-            return {"type": kind, "rule_parameters": self.rule_fields.read()}
-        result = {"type": kind, "target": self.target.get() if self.target is not None else "None"}
-        if self.field in ("flag", "portrait"):
-            if self.message.get() not in image_files(f"{self.field}_data"):
-                raise ValueError(f"Choose a {self.field}.")
-            result["message"] = self.message.get()
-        elif self.message is not None:
-            result["message"] = self.message.get()
-        if self.unit_type is not None:
-            result["unit_type"] = self.unit_type.get()
-        if self.field == "variable" and not result["target"]:
-            raise ValueError("Choose a variable.")
-        return result
 
 
 # --- Game rules -------------------------------------------------------------------

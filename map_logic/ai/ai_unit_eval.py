@@ -162,9 +162,7 @@ def buildable_units(research, unit_library, *, research_index=None):
         return cached
 
     best = []
-    for base, tiers in index:
-        if queries.is_unit_obsolete(base, research):
-            continue
+    for _base, tiers in index:
         for name, _tier, requirement in tiers:
             if queries.unit_requirement_is_met(requirement, research, context=unit_library):
                 best.append(name)

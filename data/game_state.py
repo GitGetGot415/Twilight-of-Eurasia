@@ -86,6 +86,8 @@ class WorldState:
     runtime_rules: RuntimeRules = field(default_factory=RuntimeRules)
     factions: dict = field(default_factory=dict)
     faction_membership: dict = field(default_factory=dict)
+    # Pre-war borders of countries at war outside a faction: {country: {province id: owner}}.
+    war_pre_maps: dict = field(default_factory=dict)
     diplomacy_revision: int = 0
     script_variables: list = field(default_factory=list)
     global_rules: list = field(default_factory=list)
@@ -117,7 +119,7 @@ class WorldState:
         result = object.__new__(type(self))
         for name, value in self.__dict__.items():
             if name in ("scenario_settings", "scenario_metadata", "runtime_rules", "default_focus_tree",
-                        "default_decisions", "factions", "faction_membership"):
+                        "default_decisions", "factions", "faction_membership", "war_pre_maps"):
                 value = copy.deepcopy(value)
             elif isinstance(value, (dict, list)):
                 value = value.copy()

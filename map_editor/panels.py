@@ -19,17 +19,17 @@ from map_editor.widgets import ChoiceBox
 from map_editor.world import DEFAULT_IMAGE, DELETE, TERRAIN_COLORS, country_image, image_files, is_water
 
 # Reset on a new country copied from another, so it starts with no relations
-# and no industry orders.
+# and no industry orders. Its flag and portrait go too, so it uses its own.
 NEW_COUNTRY_FIELDS = {
     "manpower": 0, "construction": [], "production": [], "stockpile": {}, "deployments": [],
     "leader_name": "", "leader_title": "",
-    "flag_data": "DEFAULT", "portrait_data": "DEFAULT", "at_war_with": [],
+    "at_war_with": [],
     "puppets": [], "master": "", "armies": [], "temp_modifiers": {},
     "requests": [], "inbox": [], "relations": {},
     "war_durations": {}, "scripted_events": [], "focus_tree": {}, "military_access": [], "guarantees": [],
 }
 RECOMMENDATION_RANKS = ("major", "minor")
-RESERVED_COUNTRY_IDS = {"GLOBAL_EVENTS", "WAR_PRE_MAPS", *c.UNPLAYABLE_NATIONS}
+RESERVED_COUNTRY_IDS = set(c.UNPLAYABLE_NATIONS)
 
 
 def _hex(color):
@@ -487,10 +487,9 @@ class CountryPanel(ttk.Frame):
         self.playable.set(bool(record and record.get("is_playable")))
         self.color = list(record["color"]) if record and "color" in record else None
         self.swatch.configure(background=_hex(self.color) if self.color else "SystemButtonFace")
-        self.images = {field: record.get(field, "DEFAULT") for field in self._previews} if record else {}
+        self.images = {field: record.get(field) for field in self._previews} if record else {}
         for field, choice in self._image_choices.items():
-            stored = self.images.get(field, "DEFAULT")
-            choice.set(DEFAULT_IMAGE if stored == "DEFAULT" else stored)
+            choice.set(self.images.get(field) or DEFAULT_IMAGE)
         self._show_images()
         self.refresh()
 
@@ -499,7 +498,7 @@ class CountryPanel(ttk.Frame):
             if self.country is None:
                 label.configure(image="")
                 continue
-            image = country_image({field: self.images.get(field, "DEFAULT")}, self.country, field)
+            image = country_image(self.images, self.country, field)
             height = round(48 * self.app.scale)
             width = round(image.width * height / image.height)
             label.photo = ImageTk.PhotoImage(image.resize((width, height), Image.NEAREST))
@@ -508,7 +507,7 @@ class CountryPanel(ttk.Frame):
     def _choose_image(self, field):
         if self.country is not None:
             chosen = self._image_choices[field].get()
-            self.images[field] = "DEFAULT" if chosen in ("", DEFAULT_IMAGE) else chosen
+            self.images[field] = None if chosen in ("", DEFAULT_IMAGE) else chosen
             self._show_images()
 
     def _on_list_select(self, _event):
@@ -553,7 +552,7 @@ class CountryPanel(ttk.Frame):
             changes.append((record, "is_playable", self.playable.get()))
             if self.color:
                 changes.append((record, "color", self.color))
-            changes += [(record, field, value) for field, value in self.images.items()]
+            changes += [(record, field, value or DELETE) for field, value in self.images.items()]
             changed = world.apply(changes) or renamed
         if renamed and self.app.brush_country.get() != self.country:
             self.app.brush_country.set(self.country)
@@ -593,6 +592,8 @@ class CountryPanel(ttk.Frame):
         for field, value in NEW_COUNTRY_FIELDS.items():
             if field in record:
                 record[field] = copy.deepcopy(value)
+        record.pop("flag_data", None)
+        record.pop("portrait_data", None)
         record.update(name=key, adjective=key, is_playable=True,
                       color=[random.randint(40, 230) for _ in range(3)])
         world.add_country(key, record)

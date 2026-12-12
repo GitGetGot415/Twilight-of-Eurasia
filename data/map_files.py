@@ -107,10 +107,9 @@ def read_scenario_country_selection(load_path):
         return {}, []
 
     map_data = read_provinces(load_path)
-    queries.overlay_saved_province_data(map_data, save_meta.get("provinces", {}))
     for province in map_data.values():
         province["owner"] = _province_owner(province)
-    nation_data = queries.merge_country_templates(save_meta["nation_data"])
+    nation_data = save_meta["nation_data"]
     return nation_data, queries.playable_interesting_countries(entries, map_data, nation_data)
 
 
@@ -125,18 +124,6 @@ def _saved_player_view(save_meta):
     return save_meta.get("player_country", "None")
 
 
-def _load_default_images(context):
-    """Helper to ensure image data keys exist."""
-    os.makedirs(c.FLAGS_DIR, exist_ok=True)
-    os.makedirs(c.PORTRAITS_DIR, exist_ok=True)
-
-    for country_name, n_data in context.world.nation_data.items():
-        if not n_data.get("flag_data"):
-            n_data["flag_data"] = "DEFAULT"
-        if not n_data.get("portrait_data"):
-            n_data["portrait_data"] = "DEFAULT"
-
-
 def _clear_loaded_world(context):
     world_state = world_for(context)
     # Ensure no residual data from a previous map persists during the load
@@ -144,6 +131,7 @@ def _clear_loaded_world(context):
     replace_mapping(world_state, "id_to_province", {})
     replace_mapping(world_state, "nation_data", {})
     world_state.factions = {}
+    world_state.war_pre_maps = {}
     replace_mapping(world_state, "raw_json_data", {})
     replace_mapping(world_state, "scenario_metadata", {})
     world_state.default_focus_tree = {}
@@ -207,8 +195,6 @@ def _load_nation_records(context, save_meta, disabled_tech_keys):
     world_state = world_for(context)
     # --- 3. Load Nation Data ---
     replace_mapping(world_state, "nation_data", save_meta["nation_data"])
-    # Empty saved records refer to the shared country catalog.
-    queries.merge_country_templates(world_state.nation_data)
 
     if disabled_tech_keys:
         # Every country template starts with a handful of techs pre-researched
@@ -253,12 +239,6 @@ def _load_provinces(context, raw_map_data, save_meta, disabled_units):
     # --- 5. Province Processing ---
     replace_mapping(world_state, "raw_json_data", raw_map_data)
 
-    # Saves store province state in map_data.json. Province state in
-    # meta.json, where a scenario keeps it, goes over it.
-    if "provinces" in save_meta:
-        queries.overlay_saved_province_data(
-            world_state.raw_json_data, save_meta["provinces"])
-
     for k, v in world_state.raw_json_data.items():
         color_tuple = queries.province_color_from_key(k)
 
@@ -287,13 +267,11 @@ def _load_factions(context, save_meta):
         if not record["pre_war_borders"] and queries.is_faction_at_war(fac, world_state.nation_data):
             queries.save_faction_pre_war_map(fac, world_state.map_data, world_state.nation_data)
     # Capitulation also needs the borders of countries outside factions starting at war.
-    war_maps = world_state.nation_data.get("WAR_PRE_MAPS")
-    for country, record in list(world_state.nation_data.items()):
-        if (isinstance(record, dict) and record.get("at_war_with")
+    world_state.war_pre_maps = war_maps = copy.deepcopy(save_meta["war_pre_maps"])
+    for country, record in world_state.nation_data.items():
+        if (record.get("at_war_with")
                 and not queries.get_country_faction(country, world_state.nation_data)
-                and country not in (war_maps or {})):
-            if war_maps is None:
-                war_maps = world_state.nation_data.setdefault("WAR_PRE_MAPS", {})
+                and country not in war_maps):
             war_maps[country] = {
                 str(province["id"]): country for province in world_state.map_data.values()
                 if province.get("owner") == country}
@@ -337,7 +315,6 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
     yield "Loading Countries..."
     _load_nation_records(context, save_meta, disabled_tech_keys)
 
-    _load_default_images(context)
     # --- THE FIX: Use .get() with a fallback color ---
     context.nation_colors = queries.nation_colors_from(world_state.nation_data)
 

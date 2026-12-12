@@ -35,7 +35,7 @@ def flag_surface(nation, nation_data, size=ROW_FLAG_SIZE):
     Keyed on the flag data as well as the nation name, so a flag changed
     mid-session shows the new one instead of a stale cache entry.
     """
-    flag_data = (nation_data.get(nation) or {}).get("flag_data", "DEFAULT")
+    flag_data = (nation_data.get(nation) or {}).get("flag_data")
     key = (nation, flag_data, size)
     if key not in _cache:
 

@@ -265,7 +265,7 @@ class ProductionScreen(CountryIndustryPanel):
             if getattr(el, 'is_scrollable', False):
                 el.rect.y = el.base_y + int(self.scroll_y)
 
-    def _add_scroll_button(self, x_pos, y_offset, color, text, callback, *, size, font_preset="button_small",
+    def _add_scroll_button(self, x_pos, y_offset, color, text, callback, *, size, font_preset="normal",
                            image=None):
         """Register a button that moves with the production list."""
         btn = Button(x_pos, y_offset + int(self.scroll_y), size, color, text, callback, image=image,

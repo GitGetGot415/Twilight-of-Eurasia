@@ -90,7 +90,7 @@ class TableScreen(Screen):
         x = self.table_x
         for col in self.columns:
             btn = Button(x, self.HEADER_Y, "small", "blue", col.label,
-                        lambda c=col: self.sort_by(c), font_preset="button_small")
+                        lambda c=col: self.sort_by(c), font_preset="normal")
             btn.rect.width, btn.rect.height = col.width, 28
             self.elements.append(btn)
             x += col.width

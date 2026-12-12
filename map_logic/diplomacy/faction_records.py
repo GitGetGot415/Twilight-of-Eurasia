@@ -69,7 +69,7 @@ def pre_war_maps(nation_data):
 def pre_war_index(nation_data):
     """Resolve overlapping snapshots in the same order for every border reader."""
     owners = {}
-    for borders in (*pre_war_maps(nation_data).values(), *(nation_data.get("WAR_PRE_MAPS") or {}).values()):
+    for borders in (*pre_war_maps(nation_data).values(), *world_for(nation_data).war_pre_maps.values()):
         if isinstance(borders, dict):
             owners.update((str(tile), owner) for tile, owner in borders.items())
     return owners

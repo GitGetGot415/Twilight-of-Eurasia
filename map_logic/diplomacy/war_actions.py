@@ -9,6 +9,7 @@ each other where the concerns interact.
 
 from data import queries
 from data.game_state import WorldNations
+from data.state_access import world_for
 import data.constants as c
 
 from map_logic.diplomacy import guarantees
@@ -137,8 +138,7 @@ def save_own_pre_war_map(map_data, nation_data, nation):
     """
     if queries.get_enemies(nation, nation_data):
         return
-    maps = nation_data.setdefault("WAR_PRE_MAPS", {})
-    maps[nation] = {str(prov["id"]): nation for prov in map_data.values()
+    world_for(nation_data).war_pre_maps[nation] = {str(prov["id"]): nation for prov in map_data.values()
                     if prov.get("owner") == nation}
 
 
@@ -146,9 +146,7 @@ def clear_own_pre_war_map_if_peace(nation_data, nation):
     """Drops the snapshot once this nation has no wars left to measure against."""
     if queries.get_enemies(nation, nation_data):
         return
-    maps = nation_data.get("WAR_PRE_MAPS")
-    if isinstance(maps, dict):
-        maps.pop(nation, None)
+    world_for(nation_data).war_pre_maps.pop(nation, None)
 
 
 def finalize_war(map_data, nation_data, a, b, activate_guarantees=True):

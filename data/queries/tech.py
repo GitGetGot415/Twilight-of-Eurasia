@@ -56,9 +56,6 @@ def get_tech_unlocks(tech_key, level, *, context=None, unit_unlocks=None):
     if unit_unlocks is None:
         unit_unlocks = get_unit_unlock_index(context)
     unlocks = []
-    for target_key, target_level in get_tech_level_gate_unlocks(tech_key, level, context=context):
-        name = get_tech_display_name(target_key, context=context)
-        unlocks.append(f"Research prerequisite: {name}, level {target_level}")
     if tech_key == "submarine":
         unlocks.append("Invisible to neutral/enemy nations unless engaged in active combat")
 
@@ -89,59 +86,6 @@ def get_upgrade_target(unit_type, player_research, unit_library, tech_tree, *, c
     return None
 
 
-REQ_GROUP_KEYS = ("OR", "AND")
-
-
-def get_tech_level_gate_unlocks(tech_key, level, *, context=None):
-    """Return first research levels and added level gates that name this technology level."""
-    unlocks = []
-    for key, data in queries.get_tech_tree(context).items():
-        gates = [(1, data.get("req", {}))]
-        gates.extend((int(target), reqs) for target, reqs in data.get("level_reqs", {}).items())
-        for target, requirements in gates:
-            if ((key, target) not in unlocks
-                    and any(dependency == tech_key and tech_requirement_level(required, target) == level
-                            for dependency, required in queries.walk_tech_requirements(requirements))):
-                unlocks.append((key, target))
-    return unlocks
-
-
-def get_tech_requirements(tech_data, target_level=1):
-    """Combine base requirements with gates at or below the target level."""
-    requirements = [tech_data.get("req", {})]
-    requirements.extend(reqs for level, reqs in tech_data.get("level_reqs", {}).items()
-                        if int(level) <= target_level)
-    requirements = [reqs for reqs in requirements if reqs]
-    if not requirements:
-        return {}
-    return requirements[0] if len(requirements) == 1 else {"AND": requirements}
-
-
-def tech_requirement_level(value, target_level):
-    """Resolve a fixed prerequisite level or a MATCH_LEVEL expression."""
-    if isinstance(value, str) and value.startswith("MATCH_LEVEL"):
-        offset = value[len("MATCH_LEVEL"):]
-        return target_level + (int(offset) if offset else 0)
-    return value
-
-
-def check_tech_requirements(res_levels, reqs, target_lvl=1):
-    """Centralized tech requirement checker.
-
-    A plain {tech: lvl, ...} mapping means every entry has to be met. "OR" and
-    "AND" each take a LIST of such mappings and may be nested inside each other:
-        {"AND": [{"heavy_tank": 4}, {"OR": [{"light_tank": 1}, {"armored_car": 1}]}]}
-    Anything that is not a group key is read as a tech name.
-    """
-    if not reqs: return True
-
-    if "OR" in reqs:
-        return any(check_tech_requirements(res_levels, sub, target_lvl) for sub in reqs["OR"])
-    if "AND" in reqs:
-        return all(check_tech_requirements(res_levels, sub, target_lvl) for sub in reqs["AND"])
-    return all(res_levels.get(k, 0) >= tech_requirement_level(v, target_lvl) for k, v in reqs.items())
-
-
 def research_start_error(tech_name, tech, research):
     """Return why a country cannot add the next level to its research queue."""
     if not isinstance(tech, dict):
@@ -151,9 +95,6 @@ def research_start_error(tech_name, tech, research):
         return "Invalid research level."
     if current_level >= tech.get("max_lvl", 0):
         return "That research is already complete."
-    next_level = current_level + 1
-    if not check_tech_requirements(research, get_tech_requirements(tech, next_level), next_level):
-        return "Research requirements are not met."
     cost = tech.get("cost")
     if not isinstance(cost, (int, float)) or cost <= 0:
         return "Invalid research technology."
@@ -161,7 +102,7 @@ def research_start_error(tech_name, tech, research):
 
 
 def canonical_research_selection(country_data, requested, tech_tree=None, *, context=None):
-    """Preview an ordered selection using the country's progress and prerequisites."""
+    """Preview an ordered selection using the country's progress."""
     if (not isinstance(requested, list) or len(requested) > c.RESEARCH_SLOTS or
             any(not isinstance(tech, str) for tech in requested) or len(set(requested)) != len(requested)):
         raise ValueError("Invalid research selection.")
@@ -210,72 +151,17 @@ def canonical_research_selection(country_data, requested, tech_tree=None, *, con
 
 
 def edited_research_levels(research, tech_key, level, researched, tech_tree=None, *, context=None):
-    """Grant prerequisites or remove dependent levels without changing the input."""
+    """Set a technology to at least `level` (researched) or below it, without changing the input."""
     tree = queries.get_tech_tree(context) if tech_tree is None else tech_tree
     if not isinstance(tech_key, str) or tech_key not in tree:
         raise ValueError("This technology is not available in this map.")
     if isinstance(level, bool) or not isinstance(level, int) or not 1 <= level <= tree[tech_key]["max_lvl"]:
         raise ValueError("Choose a technology level within this map's research tree.")
+    current = research.get(tech_key, 0)
     if researched is None:
-        researched = research.get(tech_key, 0) < level
+        researched = current < level
     result = dict(research)
-
-    def grant(key, required, state, visiting, verified):
-        if required <= 0 or verified.get(key, 0) >= required:
-            return
-        if key not in tree or required > tree[key]["max_lvl"]:
-            raise ValueError("A research prerequisite is unavailable in this map.")
-        if key in visiting:
-            raise ValueError("Research prerequisites contain a cycle.")
-        for target in range(verified.get(key, 0) + 1, required + 1):
-            satisfy(get_tech_requirements(tree[key], target), target, state, visiting | {key}, verified)
-            state[key] = max(state.get(key, 0), target)
-            verified[key] = target
-
-    def satisfy(requirements, target, state, visiting, verified):
-        if "OR" in requirements:
-            candidates = []
-            for branch in requirements["OR"]:
-                candidate = dict(state)
-                candidate_verified = dict(verified)
-                try:
-                    satisfy(branch, target, candidate, visiting, candidate_verified)
-                except ValueError:
-                    continue
-                added = sum(max(0, value - state.get(key, 0)) for key, value in candidate.items())
-                candidates.append((added, candidate, candidate_verified))
-            if not candidates:
-                raise ValueError("No research prerequisite branch is available in this map.")
-            _, chosen, chosen_verified = min(candidates, key=lambda item: item[0])
-            state.update(chosen)
-            verified.update(chosen_verified)
-        elif "AND" in requirements:
-            for branch in requirements["AND"]:
-                satisfy(branch, target, state, visiting, verified)
-        else:
-            for key, value in requirements.items():
-                grant(key, tech_requirement_level(value, target), state, visiting, verified)
-
-    if researched:
-        grant(tech_key, level, result, set(), {})
-    else:
-        result[tech_key] = min(result.get(tech_key, 0), level - 1)
-        affected = {tech_key}
-        while True:
-            changed = False
-            for key, data in tree.items():
-                requirements = get_tech_requirements(data, data["max_lvl"])
-                if not any(dependency in affected for dependency, _ in queries.walk_tech_requirements(requirements)):
-                    continue
-                current = result.get(key, 0)
-                for target in range(1, current + 1):
-                    if not queries.check_tech_requirements(result, get_tech_requirements(data, target), target):
-                        result[key] = target - 1
-                        affected.add(key)
-                        changed = True
-                        break
-            if not changed:
-                break
+    result[tech_key] = max(current, level) if researched else min(current, level - 1)
     return result
 
 
@@ -313,9 +199,7 @@ def preview_country_research_edit(country, tech_key, level, *, context=None):
     if isinstance(current_research, str):
         pending.add(current_research)
     for key in pending:
-        if key in tree and (research.get(key, 0) >= tree[key]["max_lvl"]
-                           or not queries.check_tech_requirements(research, get_tech_requirements(tree[key], research.get(key, 0) + 1),
-                                                          research.get(key, 0) + 1)):
+        if key in tree and research.get(key, 0) >= tree[key]["max_lvl"]:
             invalidated.add(key)
     if "research_queue" in country:
         country["research_queue"][:] = [project for project in country["research_queue"]
@@ -356,66 +240,13 @@ def confirm_country_research_edit(context, country_id, original, draft):
     _apply_country_research_state(country, draft)
 
 
-def walk_tech_requirements(reqs):
-    """Yields every (tech_name, required_level) leaf in a req block, at any nesting depth."""
-    for key, val in (reqs or {}).items():
-        if key in REQ_GROUP_KEYS:
-            for sub in val:
-                yield from walk_tech_requirements(sub)
-        else:
-            yield key, val
-
-
-def strip_disabled_tech_requirements(reqs, disabled_techs):
-    """Rebuilds a req block with every leaf naming a disabled tech bypassed
-    (treated as already satisfied), so a scenario that disables a unit/building
-    never leaves some other tech permanently unresearchable behind it.
-
-    Mirrors the OR/AND walk in check_tech_requirements/walk_tech_requirements,
-    but returns a smaller req tree instead of a bool: a satisfied AND clause is
-    dropped, and an OR satisfied by one clause collapses the whole group.
-    """
-    if not reqs or not disabled_techs:
-        return reqs or {}
-
-    if "OR" in reqs:
-        subs = [strip_disabled_tech_requirements(sub, disabled_techs) for sub in reqs["OR"]]
-        if any(not sub for sub in subs):
-            return {}
-        return {"OR": subs}
-
-    if "AND" in reqs:
-        subs = [strip_disabled_tech_requirements(sub, disabled_techs) for sub in reqs["AND"]]
-        subs = [sub for sub in subs if sub]
-        if not subs:
-            return {}
-        if len(subs) == 1:
-            return subs[0]
-        return {"AND": subs}
-
-    return {k: v for k, v in reqs.items() if k not in disabled_techs}
-
-
 def get_exact_year(time_manager):
     """Calculates the exact fractional year based on the game's 360-day calendar."""
     return time_manager.year + (time_manager.month_index / 12.0) + (time_manager.day / 360.0)
 
 
-def get_research_year(nation_data, country_id, current_exact_year):
-    """The year a country's ahead-of-time penalty measures from.
-
-    Quality shifts it: a professional country researches as though it were up
-    to ten months later, a numerous one as though it were up to ten months
-    earlier. The calendar itself does not move.
-    """
-    return current_exact_year
-
-
 def get_research_multiplier(current_exact_year, target_year):
-    """Calculates the ahead-of-time penalty multiplier.
-
-    Pass a country's get_research_year, not the bare calendar year.
-    """
+    """Calculates the ahead-of-time penalty multiplier."""
     years_ahead = target_year - current_exact_year
     if years_ahead > 0:
         return 0.5 ** years_ahead
@@ -444,7 +275,6 @@ def get_normal_research_progress(nation_data, country_id, tech_tree, current_yea
     country = nation_data[country_id]
     levels = country.get("research", {})
     base_points = get_base_research_points(nation_data, country_id)
-    research_year = get_research_year(nation_data, country_id, current_year)
     progress = {}
     for project in country.get("research_queue", []):
         tech_name = project["tech_name"]
@@ -452,7 +282,7 @@ def get_normal_research_progress(nation_data, country_id, tech_tree, current_yea
         years = tech_tree.get(tech_name, {}).get("years", [1850])
         target_year = years[min(level, len(years) - 1)]
         rate = get_project_research_rate(base_points, nation_data, country_id, tech_name, level + 1)
-        progress[tech_name] = rate * get_research_multiplier(research_year, target_year)
+        progress[tech_name] = rate * get_research_multiplier(current_year, target_year)
     return progress
 
 

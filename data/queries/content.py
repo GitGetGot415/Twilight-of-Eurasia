@@ -16,7 +16,6 @@ _JSON_CACHE = {
     "building_library": {"path": c.BUILDING_DATA_PATH, "data": None},
     "default_decisions": {"path": c.DEFAULT_DECISIONS_PATH, "data": None},
     "tech_tree": {"path": c.RESEARCH_TEMPLATE_PATH, "data": None},
-    "country_data": {"path": c.COUNTRIES_DATA_PATH, "data": None},
 }
 
 
@@ -100,20 +99,11 @@ def get_building_library(context=None): return _game_library("building_library",
 def get_tech_tree(context=None): return _game_library("tech_tree", context)
 
 
-def get_country_data(): return _load_cached_json("country_data")
-
-
 def get_default_decisions(): return _load_cached_json("default_decisions")
 
 
-#: Fallback portrait -- the game's original default look.
+#: Image files the game reads: flags, portraits and album covers.
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg")
-
-
-def get_research_years(*, context=None):
-    """Copy equipment research dates for saves and snapshots."""
-    tree = queries.get_tech_tree(context)
-    return {key: list(tree[key]["years"]) for key in c.DATED_UNIT_RESEARCH_TRACKS if key in tree}
 
 
 def get_time_appropriate_research(start_year, *, context=None):

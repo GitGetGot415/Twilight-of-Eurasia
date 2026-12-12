@@ -13,16 +13,13 @@ from data.queries.factions import are_in_same_faction
 from data import queries
 
 
-def get_country_display_name(country_id, nation_data, *, use_library=False):
+def get_country_display_name(country_id, nation_data):
     """Return the player-facing name for a country ID.
 
     Nation IDs are storage and protocol keys.  UI callers should use this
     helper rather than exposing one directly; the ID is the fallback for a
     country without a name.
-    Use the country library for contacts that can refer to an absent country.
     """
-    if use_library and (not isinstance(nation_data, dict) or country_id not in nation_data):
-        nation_data = queries.get_country_data()
     country = nation_data.get(country_id, {}) if isinstance(nation_data, dict) else {}
     name = country.get("name") if isinstance(country, dict) else None
     return name.strip() if isinstance(name, str) and name.strip() else str(country_id)
@@ -352,8 +349,7 @@ def effective_nation_color(country, nation_data, default=DEFAULT_NATION_COLOR):
 def nation_colors_from(nation_data):
     """{Name: (R, G, B)} for Pygame rendering, from an in-memory nation table.
 
-    The fallback matters: utility entities (Ocean, Lakes, GLOBAL_EVENTS) carry
-    no color, and indexing straight into them used to raise.
+    A record without a color gets the default color.
     """
     return {name: effective_nation_color(name, nation_data)
             for name in nation_data}
@@ -364,11 +360,6 @@ def sync_nation_colors(context):
     nation_data = getattr(getattr(context, "world", None), "nation_data", None)
     if isinstance(nation_data, dict):
         context.nation_colors = nation_colors_from(nation_data)
-
-
-def get_nation_colors():
-    """The same mapping, for the countries as they ship on disk."""
-    return nation_colors_from(queries.get_country_data())
 
 
 # --- Per-country summaries and shared-economy views ---

@@ -22,9 +22,9 @@ from dataclasses import dataclass
 import data.constants as c
 from data import queries
 from data.state_access import session_for, world_for
-from map_logic import decisions
+from map_logic import scenario_options
 from map_logic.ai import ai_diplomacy, scripted_events
-from map_logic.diplomacy import faction_actions, global_rules, guarantees, peace, puppet_actions, war_actions
+from map_logic.diplomacy import faction_actions, global_rules, guarantees, puppet_actions, war_actions
 from data.game_state import DAYS_PER_MONTH
 
 
@@ -445,7 +445,7 @@ def locked_reason(world, country):
     conditions = queries.scenario_rule(world.scenario_settings, "diplomacy_conditions")
     if country not in world.nation_data:
         return "that country no longer exists"
-    unmet = decisions.first_unmet(world, country, conditions)
+    unmet = scenario_options.first_unmet(world, country, conditions)
     return f"requires {unmet}" if unmet else ""
 
 

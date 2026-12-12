@@ -162,16 +162,16 @@ class LoadGame(ScrollPanes, Screen):
         self._prepare_details()
 
         browse_button = Button(c.SCREEN_WIDTH - 496, 24, (160, 40), "blue", "Browse...", self.browse_save,
-                               font_preset="button_small")
+                               font_preset="normal")
         import_button = Button(c.SCREEN_WIDTH - 324, 24, (160, 40), "green", f"Import {c.ARCHIVE_EXTENSION}",
                                lambda: file_exchange.import_archive_to_dir(self, c.SAVES_DIR, self.reload_entries),
-                               font_preset="button_small")
+                               font_preset="normal")
         self.elements.extend([
             make_back_button(self.exit_screen),
             browse_button,
             import_button,
             Button(c.SCREEN_WIDTH - 152, 24, (128, 40), "grey", "Refresh", self.reload_entries,
-                   font_preset="button_small"),
+                   font_preset="normal"),
         ])
         if self.selected_entry:
             self.add_browser_action("Rename", lambda: self.call_selected(self.start_rename), 0, "blue")
@@ -353,7 +353,7 @@ class LoadGame(ScrollPanes, Screen):
                  - self.ACTION_GAP * (self.ACTION_COUNT - 1)) // self.ACTION_COUNT
         x = self.detail_panel.x + self.MARGIN + slot * (width + self.ACTION_GAP)
         button = Button(x, self.action_top, (width, self.ACTION_HEIGHT), color, label, callback,
-                        font_preset="button_small", sound_kind="click")
+                        font_preset="normal", sound_kind="click")
         button.apply_state(enabled=self.selected_entry is not None, color=color)
         self.elements.append(button)
 

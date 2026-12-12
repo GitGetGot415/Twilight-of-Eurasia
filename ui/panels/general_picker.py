@@ -51,7 +51,7 @@ class GeneralPickerScreen(ListSelectScreen):
     def _portrait(self, general_id):
         size = (PORTRAIT_SIZE, PORTRAIT_SIZE)
         return (queries.general_portrait(self.generals[general_id], size)
-                or queries.load_country_image("DEFAULT", size, is_portrait=True))
+                or queries.load_country_image(None, size, is_portrait=True))
 
     def _filtered_items(self):
         items = super()._filtered_items()
@@ -74,7 +74,7 @@ class GeneralPickerScreen(ListSelectScreen):
         self.elements = [Button(p.right - 44, p.y + 14, (28, 28), "red", "X", self.exit_screen,
                                 font_preset="tiny", sound_kind="back")]
         name = Button(p.x + SIDE_PAD, header_y, (120, HEADER_HEIGHT), "blue", "Name",
-                      lambda: self.sort_by(None), font_preset="button_small")
+                      lambda: self.sort_by(None), font_preset="normal")
         name.is_selected = self.sort_stat is None
         self.elements.append(name)
         for index, stat in enumerate(c.GENERAL_STATS):

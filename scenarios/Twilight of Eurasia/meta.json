@@ -85,14 +85,6 @@
     "destroyer": 1,
     "submarine": 1
   },
-  "research_years": {
-    "infantry_type": [1990, 1992, 1994, 1996, 1998, 2000],
-    "armored_car": [1990, 1992, 1994, 1996, 1998, 2000],
-    "light_tank": [1990, 1992, 1994, 1996, 1998, 2000],
-    "main_battle_tank": [1990, 1992, 1994, 1996, 1998, 2000],
-    "destroyer": [1990, 1992, 1994, 1996, 1998, 2000],
-    "submarine": [1990, 1992, 1994, 1996, 1998, 2000]
-  },
   "nation_data": {
     "Katanga": {
       "name": "Katanga",
@@ -108,15 +100,10 @@
       "is_playable": true,
       "leader_name": "Nguza Karl-i-Bond",
       "leader_title": "Leader",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Katangan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [210, 165, 55],
-      "military_attaches": []
+      "color": [210, 165, 55]
     },
     "Unclaimed": {
       "name": "Unclaimed",
@@ -133,38 +120,9 @@
       "at_war_with": [],
       "leader_name": "",
       "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
       "relations": {},
       "adjective": "Unclaimed",
-      "diplo_responses": {},
-      "color": [255, 255, 255],
-      "military_attaches": []
-    },
-    "The Rot": {
-      "name": "The Rot",
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 0,
-        "light_tank": 0,
-        "main_battle_tank": 0,
-        "destroyer": 0,
-        "submarine": 0
-      },
-      "manpower": 0,
-      "is_playable": true,
-      "at_war_with": [],
-      "leader_name": "",
-      "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
-      "relations": {},
-      "adjective": "Rotten",
-      "diplo_responses": {},
-      "color": [0, 0, 0],
-      "military_attaches": []
+      "color": [255, 255, 255]
     },
     "Ocean": {
       "name": "Ocean",
@@ -181,14 +139,9 @@
       "at_war_with": [],
       "leader_name": "",
       "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
       "relations": {},
       "adjective": "",
-      "diplo_responses": {},
-      "color": [10, 20, 40],
-      "military_attaches": []
+      "color": [10, 20, 40]
     },
     "Lakes": {
       "name": "Lakes",
@@ -205,26 +158,9 @@
       "at_war_with": [],
       "leader_name": "",
       "leader_title": "",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
       "relations": {},
       "adjective": "Lakean",
-      "diplo_responses": {},
-      "color": [10, 20, 40],
-      "military_attaches": []
-    },
-    "GLOBAL_EVENTS": {
-      "is_playable": false,
-      "log": [],
-      "news_flash": [],
-      "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "military_attaches": [],
-      "deleted_countries": ["Commonwealth of Virginia", "Florida Republic", "California Republic", "Republic of New England", "Maritime Federation"]
+      "color": [10, 20, 40]
     },
     "Albania": {
       "name": "Albania",
@@ -240,15 +176,10 @@
       "is_playable": true,
       "leader_name": "Ramiz Alia",
       "leader_title": "First Secretary",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Albanian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 0, 64],
-      "military_attaches": []
+      "color": [128, 0, 64]
     },
     "Algeria": {
       "name": "Algeria",
@@ -264,15 +195,10 @@
       "is_playable": true,
       "leader_name": "Chadli Bendjedid",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Algerian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 0, 255],
-      "military_attaches": []
+      "color": [255, 0, 255]
     },
     "Angola": {
       "name": "Angola",
@@ -288,15 +214,10 @@
       "is_playable": true,
       "leader_name": "Jos\u00e9 Eduardo dos Santos",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Angolan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [185, 7, 70],
-      "military_attaches": []
+      "color": [185, 7, 70]
     },
     "Argentina": {
       "name": "Argentina",
@@ -312,15 +233,10 @@
       "is_playable": true,
       "leader_name": "Carlos Menem",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Argentine",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 255, 255],
-      "military_attaches": []
+      "color": [128, 255, 255]
     },
     "Armenia": {
       "name": "Armenia",
@@ -336,15 +252,10 @@
       "is_playable": true,
       "leader_name": "Suren Arutyunyan",
       "leader_title": "First Secretary",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Armenian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [115, 14, 140],
-      "military_attaches": []
+      "color": [115, 14, 140]
     },
     "Australia": {
       "name": "Australia",
@@ -360,15 +271,10 @@
       "is_playable": true,
       "leader_name": "Bob Hawke",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Australian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 0],
-      "military_attaches": []
+      "color": [0, 128, 0]
     },
     "Austria": {
       "name": "Austria",
@@ -384,15 +290,10 @@
       "is_playable": true,
       "leader_name": "Franz Muhri",
       "leader_title": "Chair",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Austrian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 180, 255],
-      "military_attaches": []
+      "color": [255, 180, 255]
     },
     "Azerbaijan": {
       "name": "Azerbaijan",
@@ -408,15 +309,10 @@
       "is_playable": true,
       "leader_name": "Ayaz Mutalibov",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Azerbaijanian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 174, 136],
-      "military_attaches": []
+      "color": [255, 174, 136]
     },
     "Bangladesh": {
       "name": "Bangladesh",
@@ -432,15 +328,10 @@
       "is_playable": true,
       "leader_name": "Hussain Muhammad Ershad",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Bangladeshi",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 150, 0],
-      "military_attaches": []
+      "color": [0, 150, 0]
     },
     "Belarus": {
       "name": "Belarus",
@@ -456,15 +347,10 @@
       "is_playable": true,
       "leader_name": "Nikolai Dementey",
       "leader_title": "Chair of the Supreme Soviet",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Belarusian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 255, 64],
-      "military_attaches": []
+      "color": [0, 255, 64]
     },
     "Belgium": {
       "name": "Belgium",
@@ -480,15 +366,10 @@
       "is_playable": true,
       "leader_name": "Louis Van Geyt",
       "leader_title": "Chair",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Belgian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 255, 0],
-      "military_attaches": []
+      "color": [255, 255, 0]
     },
     "Belize": {
       "name": "Belize",
@@ -504,15 +385,10 @@
       "is_playable": true,
       "leader_name": "George Cadle Price",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Belizian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 0, 255],
-      "military_attaches": []
+      "color": [0, 0, 255]
     },
     "Benin": {
       "name": "Benin",
@@ -528,15 +404,10 @@
       "is_playable": true,
       "leader_name": "Mathieu K\u00e9r\u00e9kou",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Beninean",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [100, 200, 0],
-      "military_attaches": []
+      "color": [100, 200, 0]
     },
     "Bhutan": {
       "name": "Bhutan",
@@ -552,15 +423,10 @@
       "is_playable": true,
       "leader_name": "Jigme Singye Wangchuck",
       "leader_title": "King",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Bhutanese",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 188, 64],
-      "military_attaches": []
+      "color": [255, 188, 64]
     },
     "Bolivia": {
       "name": "Bolivia",
@@ -576,15 +442,10 @@
       "is_playable": true,
       "leader_name": "Jaime Paz Zamora",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Bolivian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 128, 255],
-      "military_attaches": []
+      "color": [128, 128, 255]
     },
     "Botswana": {
       "name": "Botswana",
@@ -600,15 +461,10 @@
       "is_playable": true,
       "leader_name": "Quett Masire",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Botswanan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 255, 255],
-      "military_attaches": []
+      "color": [128, 255, 255]
     },
     "Brazil": {
       "name": "Brazil",
@@ -624,15 +480,10 @@
       "is_playable": true,
       "leader_name": "Jos\u00e9 Sarney",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Brazilian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 0],
-      "military_attaches": []
+      "color": [0, 128, 0]
     },
     "Brunei": {
       "name": "Brunei",
@@ -648,15 +499,10 @@
       "is_playable": true,
       "leader_name": "Hassanal Bolkiah",
       "leader_title": "Sultan",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Bruneian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 255, 0],
-      "military_attaches": []
+      "color": [255, 255, 0]
     },
     "Bulgaria": {
       "name": "Bulgaria",
@@ -672,15 +518,10 @@
       "is_playable": true,
       "leader_name": "Petar Mladenov",
       "leader_title": "Chair of the State Council",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Bulgarian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 0],
-      "military_attaches": [],
       "military_access": []
     },
     "Burkina Faso": {
@@ -697,15 +538,10 @@
       "is_playable": true,
       "leader_name": "Blaise Compaor\u00e9",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Burkina Fasoan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 200, 0],
-      "military_attaches": []
+      "color": [0, 200, 0]
     },
     "Burundi": {
       "name": "Burundi",
@@ -721,15 +557,10 @@
       "is_playable": true,
       "leader_name": "Pierre Buyoya",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Burundian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 255],
-      "military_attaches": []
+      "color": [0, 128, 255]
     },
     "Cambodia": {
       "name": "Cambodia",
@@ -745,15 +576,10 @@
       "is_playable": true,
       "leader_name": "Hun Sen",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Cambodian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 0, 255],
-      "military_attaches": []
+      "color": [128, 0, 255]
     },
     "Cameroon": {
       "name": "Cameroon",
@@ -769,15 +595,10 @@
       "is_playable": true,
       "leader_name": "Paul Biya",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Cameroonian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 200, 0],
-      "military_attaches": []
+      "color": [0, 200, 0]
     },
     "Central African Republic": {
       "name": "Central African Republic",
@@ -793,15 +614,10 @@
       "is_playable": true,
       "leader_name": "Andr\u00e9 Kolingba",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Central African",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [100, 200, 0],
-      "military_attaches": []
+      "color": [100, 200, 0]
     },
     "Chad": {
       "name": "Chad",
@@ -817,15 +633,10 @@
       "is_playable": true,
       "leader_name": "Hiss\u00e8ne Habr\u00e9",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Chadean",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [150, 100, 200],
-      "military_attaches": []
+      "color": [150, 100, 200]
     },
     "Chechnya": {
       "name": "Chechnya",
@@ -842,14 +653,9 @@
       "adjective": "Chechnyan",
       "leader_name": "Doku Zavgayev",
       "leader_title": "Chair of the Supreme Soviet",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 0],
-      "military_attaches": []
+      "color": [0, 128, 0]
     },
     "Chile": {
       "name": "Chile",
@@ -865,15 +671,10 @@
       "is_playable": true,
       "leader_name": "Augusto Pinochet",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Chilean",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 64, 64],
-      "military_attaches": []
+      "color": [128, 64, 64]
     },
     "Colombia": {
       "name": "Colombia",
@@ -889,16 +690,11 @@
       "is_playable": true,
       "leader_name": "Virgilio Barco Vargas",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Colombian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [217, 217, 0],
-      "puppets": ["Panama Canal District"],
-      "military_attaches": []
+      "puppets": ["Panama Canal District"]
     },
     "Communist China": {
       "name": "People's Republic of China",
@@ -914,16 +710,11 @@
       "is_playable": true,
       "leader_name": "Jiang Zemin",
       "leader_title": "General Secretary",
-      "flag_data": "DEFAULT",
       "portrait_data": "Jiang Zemin.png",
       "adjective": "Chinese",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [255, 0, 0],
-      "quality_position": 2,
-      "military_attaches": [],
       "generals": {
         "Chi Haotian": {
           "name": "Chi Haotian",
@@ -1140,15 +931,10 @@
       "is_playable": true,
       "leader_name": "\u00d3scar Arias",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Costa Rican",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [43, 149, 255],
-      "military_attaches": []
+      "color": [43, 149, 255]
     },
     "Cuba": {
       "name": "Cuba",
@@ -1164,15 +950,10 @@
       "is_playable": true,
       "leader_name": "Fidel Castro",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Cuban",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 0, 255],
-      "military_attaches": []
+      "color": [128, 0, 255]
     },
     "Cyprus": {
       "name": "Cyprus",
@@ -1188,15 +969,10 @@
       "is_playable": true,
       "leader_name": "George Vassiliou",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Cyprusian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 200, 0],
-      "military_attaches": []
+      "color": [255, 200, 0]
     },
     "Democratic Republic of the Congo": {
       "name": "People's Republic of the Congo",
@@ -1212,15 +988,10 @@
       "is_playable": true,
       "leader_name": "Mobutu Sese Seko",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Congolese",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 128, 0],
-      "military_attaches": []
+      "color": [128, 128, 0]
     },
     "Denmark": {
       "name": "Denmark",
@@ -1236,15 +1007,10 @@
       "is_playable": true,
       "leader_name": "Ole Sohn",
       "leader_title": "Chair",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Danish",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 64, 64],
-      "military_attaches": []
+      "color": [128, 64, 64]
     },
     "Djibouti": {
       "name": "Djibouti",
@@ -1260,15 +1026,10 @@
       "is_playable": true,
       "leader_name": "Hassan Gouled Aptidon",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Djiboutian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 192],
-      "military_attaches": []
+      "color": [0, 128, 192]
     },
     "Dominican Republic": {
       "name": "Dominican Republic",
@@ -1284,15 +1045,10 @@
       "is_playable": true,
       "leader_name": "Joaqu\u00edn Balaguer",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Dominican",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 128, 255],
-      "military_attaches": []
+      "color": [128, 128, 255]
     },
     "East Timor": {
       "name": "East Timor (UNTAET)",
@@ -1309,14 +1065,9 @@
       "adjective": "East Timorese",
       "leader_name": "Xanana Gusm\u00e3o",
       "leader_title": "Commander",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 0, 0],
-      "military_attaches": []
+      "color": [255, 0, 0]
     },
     "Ecuador": {
       "name": "Ecuador",
@@ -1332,15 +1083,10 @@
       "is_playable": true,
       "leader_name": "Rodrigo Borja Cevallos",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Ecuadorian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 255, 102],
-      "military_attaches": []
+      "color": [255, 255, 102]
     },
     "Egypt": {
       "name": "Egypt",
@@ -1356,15 +1102,10 @@
       "is_playable": true,
       "leader_name": "Hosni Mubarak",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Egyptian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 172, 89],
-      "military_attaches": []
+      "color": [255, 172, 89]
     },
     "El Salvador": {
       "name": "El Salvador",
@@ -1380,15 +1121,10 @@
       "is_playable": true,
       "leader_name": "Alfredo Cristiani",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Salvadoran",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 255, 64],
-      "military_attaches": []
+      "color": [0, 255, 64]
     },
     "Equatorial Guinea": {
       "name": "Equatorial Guinea",
@@ -1404,15 +1140,10 @@
       "is_playable": true,
       "leader_name": "Teodoro Obiang Nguema Mbasogo",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Equatorial Guinean",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 255, 0],
-      "military_attaches": []
+      "color": [128, 255, 0]
     },
     "Eritrea": {
       "name": "Eritrea",
@@ -1428,15 +1159,10 @@
       "is_playable": true,
       "leader_name": "Isaias Afwerki",
       "leader_title": "Secretary-General",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Eritrean",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [155, 155, 255],
-      "military_attaches": []
+      "color": [155, 155, 255]
     },
     "Estonia": {
       "name": "Estonia",
@@ -1452,15 +1178,10 @@
       "is_playable": true,
       "leader_name": "Arnold R\u00fc\u00fctel",
       "leader_title": "Chair of the Supreme Council",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Estonian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 255],
-      "military_attaches": []
+      "color": [0, 128, 255]
     },
     "Eswatini": {
       "name": "Swaziland",
@@ -1476,15 +1197,10 @@
       "is_playable": true,
       "leader_name": "Mswati III",
       "leader_title": "King",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Eswatinian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 192],
-      "military_attaches": []
+      "color": [0, 128, 192]
     },
     "Ethiopia": {
       "name": "Ethiopia",
@@ -1500,15 +1216,10 @@
       "is_playable": true,
       "leader_name": "Mengistu Haile Mariam",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Ethiopian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 0, 255],
-      "military_attaches": []
+      "color": [128, 0, 255]
     },
     "Fiji": {
       "name": "Fiji",
@@ -1524,15 +1235,10 @@
       "is_playable": true,
       "leader_name": "Kamisese Mara",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Fijian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 255, 255],
-      "military_attaches": []
+      "color": [128, 255, 255]
     },
     "Finland": {
       "name": "Finland",
@@ -1548,16 +1254,10 @@
       "is_playable": true,
       "leader_name": "Mauno Koivisto",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Finnish",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [159, 255, 255],
-      "quality_position": 0,
-      "military_attaches": []
+      "color": [159, 255, 255]
     },
     "France": {
       "name": "France",
@@ -1573,15 +1273,10 @@
       "is_playable": true,
       "leader_name": "Georges Marchais",
       "leader_title": "General Secretary",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "French",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [0, 0, 255],
-      "military_attaches": [],
       "military_access": [],
       "war_durations": {},
       "generals": {
@@ -1609,15 +1304,10 @@
       "is_playable": true,
       "leader_name": "Omar Bongo",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Gabonese",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 0, 255],
-      "military_attaches": []
+      "color": [0, 0, 255]
     },
     "Georgia": {
       "name": "Georgia",
@@ -1633,15 +1323,10 @@
       "is_playable": true,
       "leader_name": "Givi Gumbaridze",
       "leader_title": "Chair of the Supreme Soviet",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Georgian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 97, 193],
-      "military_attaches": []
+      "color": [0, 97, 193]
     },
     "Germany": {
       "name": "Germany",
@@ -1657,15 +1342,10 @@
       "is_playable": true,
       "leader_name": "Hans Modrow",
       "leader_title": "Chair of the Council of Ministers",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "German",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [128, 0, 255],
-      "military_attaches": [],
       "military_access": [],
       "war_durations": {},
       "generals": {
@@ -1693,15 +1373,10 @@
       "is_playable": true,
       "leader_name": "Jerry Rawlings",
       "leader_title": "Chair of the PNDC",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Ghanan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 200, 64],
-      "military_attaches": []
+      "color": [255, 200, 64]
     },
     "Greece": {
       "name": "Greece",
@@ -1717,15 +1392,10 @@
       "is_playable": true,
       "leader_name": "Harilaos Florakis",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Greek",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 255, 255],
-      "military_attaches": []
+      "color": [0, 255, 255]
     },
     "Greenland": {
       "name": "Greenland",
@@ -1741,15 +1411,10 @@
       "is_playable": true,
       "leader_name": "Jonathan Motzfeldt",
       "leader_title": "Premier",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Green",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [0, 255, 128],
-      "military_attaches": [],
       "master": "United Kingdom",
       "puppet_type": "Autonomous"
     },
@@ -1767,15 +1432,10 @@
       "is_playable": true,
       "leader_name": "Vinicio Cerezo",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Guatemalan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 128, 255],
-      "military_attaches": []
+      "color": [128, 128, 255]
     },
     "Guinea": {
       "name": "Guinea",
@@ -1791,15 +1451,10 @@
       "is_playable": true,
       "leader_name": "Lansana Cont\u00e9",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Guinean",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 128, 192],
-      "military_attaches": []
+      "color": [255, 128, 192]
     },
     "Guinea-Bissau": {
       "name": "Guinea-Bissau",
@@ -1815,15 +1470,10 @@
       "is_playable": true,
       "leader_name": "Jo\u00e3o Bernardo Vieira",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Guinea-Bissauean",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 128, 0],
-      "military_attaches": []
+      "color": [128, 128, 0]
     },
     "Guyana": {
       "name": "Guyana",
@@ -1839,15 +1489,10 @@
       "is_playable": true,
       "leader_name": "Desmond Hoyte",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Guyanan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [100, 255, 100],
-      "military_attaches": []
+      "color": [100, 255, 100]
     },
     "Haiti": {
       "name": "Haiti",
@@ -1863,15 +1508,10 @@
       "is_playable": true,
       "leader_name": "Ertha Pascal-Trouillot",
       "leader_title": "Provisional President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Haitian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 128, 192],
-      "military_attaches": []
+      "color": [255, 128, 192]
     },
     "Honduras": {
       "name": "Honduras",
@@ -1887,15 +1527,10 @@
       "is_playable": true,
       "leader_name": "Rafael Leonardo Callejas",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Honduran",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 0, 255],
-      "military_attaches": []
+      "color": [255, 0, 255]
     },
     "Hungary": {
       "name": "Hungary",
@@ -1911,15 +1546,10 @@
       "is_playable": true,
       "leader_name": "Mikl\u00f3s N\u00e9meth",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Hungarian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [255, 128, 0],
-      "military_attaches": [],
       "military_access": []
     },
     "Iceland": {
@@ -1936,15 +1566,10 @@
       "is_playable": true,
       "leader_name": "Steingr\u00edmur Hermannsson",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Ice",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 255, 255],
-      "military_attaches": []
+      "color": [128, 255, 255]
     },
     "India": {
       "name": "India",
@@ -1960,16 +1585,10 @@
       "is_playable": true,
       "leader_name": "Vishwanath Pratap Singh",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Indian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 128, 64],
-      "quality_position": 0,
-      "military_attaches": []
+      "color": [255, 128, 64]
     },
     "Indonesia": {
       "name": "Indonesia",
@@ -1985,15 +1604,10 @@
       "is_playable": true,
       "leader_name": "Suharto",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Indonesian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 0, 255],
-      "military_attaches": []
+      "color": [255, 0, 255]
     },
     "Iraq": {
       "name": "Republic of Iraq",
@@ -2009,15 +1623,10 @@
       "is_playable": true,
       "leader_name": "Saddam Hussein",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Iraqi",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 64, 64],
-      "military_attaches": []
+      "color": [128, 64, 64]
     },
     "Ireland": {
       "name": "Ireland",
@@ -2033,15 +1642,10 @@
       "is_playable": true,
       "leader_name": "Charles Haughey",
       "leader_title": "Taoiseach",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Irish",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 255, 64],
-      "military_attaches": []
+      "color": [0, 255, 64]
     },
     "Israel": {
       "name": "Israel",
@@ -2057,15 +1661,10 @@
       "is_playable": true,
       "leader_name": "Yitzhak Shamir",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Israeli",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [51, 153, 255],
-      "military_attaches": []
+      "color": [51, 153, 255]
     },
     "Italy": {
       "name": "Italy",
@@ -2081,15 +1680,10 @@
       "is_playable": true,
       "leader_name": "Achille Occhetto",
       "leader_title": "General Secretary",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Italian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [0, 255, 0],
-      "military_attaches": [],
       "military_access": []
     },
     "Ivory Coast": {
@@ -2106,15 +1700,10 @@
       "is_playable": true,
       "leader_name": "F\u00e9lix Houphou\u00ebt-Boigny",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Ivorian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 255, 0],
-      "military_attaches": []
+      "color": [128, 255, 0]
     },
     "Jamaica": {
       "name": "Jamaica",
@@ -2130,15 +1719,10 @@
       "is_playable": true,
       "leader_name": "Michael Manley",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Jamaican",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 64],
-      "military_attaches": []
+      "color": [0, 128, 64]
     },
     "Jordan": {
       "name": "Jordan",
@@ -2154,15 +1738,10 @@
       "is_playable": true,
       "leader_name": "Hussein bin Talal",
       "leader_title": "King",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Jordinian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [167, 255, 79],
-      "military_attaches": []
+      "color": [167, 255, 79]
     },
     "Kazakhstan": {
       "name": "Kazakhstan",
@@ -2178,15 +1757,10 @@
       "is_playable": true,
       "leader_name": "Nursultan Nazarbayev",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Kazakhstanian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [100, 200, 255],
-      "military_attaches": []
+      "color": [100, 200, 255]
     },
     "Kenya": {
       "name": "Kenya",
@@ -2202,15 +1776,10 @@
       "is_playable": true,
       "leader_name": "Daniel arap Moi",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Kenyan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 200, 100],
-      "military_attaches": []
+      "color": [0, 200, 100]
     },
     "Kuwait": {
       "name": "Kuwait",
@@ -2226,15 +1795,10 @@
       "is_playable": true,
       "leader_name": "Jaber Al-Ahmad Al-Sabah",
       "leader_title": "Emir",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Kuwaiti",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 128, 255],
-      "military_attaches": []
+      "color": [128, 128, 255]
     },
     "Kyrgyzstan": {
       "name": "Kyrgyzstan",
@@ -2250,15 +1814,10 @@
       "is_playable": true,
       "leader_name": "Absamat Masaliyev",
       "leader_title": "Chair of the Supreme Soviet",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Kyrgyzstanian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 0, 0],
-      "military_attaches": []
+      "color": [255, 0, 0]
     },
     "Laos": {
       "name": "Laos",
@@ -2274,15 +1833,10 @@
       "is_playable": true,
       "leader_name": "Kaysone Phomvihane",
       "leader_title": "General Secretary",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Laotian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [200, 60, 60],
-      "military_attaches": []
+      "color": [200, 60, 60]
     },
     "Latvia": {
       "name": "Latvia",
@@ -2298,15 +1852,10 @@
       "is_playable": true,
       "leader_name": "Anatolijs Gorbunovs",
       "leader_title": "Chair of the Supreme Council",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Latvian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [185, 7, 70],
-      "military_attaches": []
+      "color": [185, 7, 70]
     },
     "Lebanon": {
       "name": "Lebanon",
@@ -2322,15 +1871,10 @@
       "is_playable": true,
       "leader_name": "Elias Hrawi",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Lebanonese",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [145, 255, 172],
-      "military_attaches": []
+      "color": [145, 255, 172]
     },
     "Lesotho": {
       "name": "Lesotho",
@@ -2346,15 +1890,10 @@
       "is_playable": true,
       "leader_name": "Justin Lekhanya",
       "leader_title": "Chair of the Military Council",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Lesothoian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 255, 192],
-      "military_attaches": []
+      "color": [0, 255, 192]
     },
     "Liberia": {
       "name": "Liberia",
@@ -2370,15 +1909,10 @@
       "is_playable": true,
       "leader_name": "Samuel Doe",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Liberian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 211, 168],
-      "military_attaches": []
+      "color": [255, 211, 168]
     },
     "Libya": {
       "name": "Libya",
@@ -2394,15 +1928,10 @@
       "is_playable": true,
       "leader_name": "Muammar Gaddafi",
       "leader_title": "Leader of the Revolution",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Libyan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 0],
-      "military_attaches": []
+      "color": [0, 128, 0]
     },
     "Lithuania": {
       "name": "Lithuania",
@@ -2418,15 +1947,10 @@
       "is_playable": true,
       "leader_name": "Vytautas Landsbergis",
       "leader_title": "Chair of the Supreme Council",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Lithuanian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 255, 128],
-      "military_attaches": []
+      "color": [255, 255, 128]
     },
     "Luxembourg": {
       "name": "Luxembourg",
@@ -2442,15 +1966,10 @@
       "is_playable": true,
       "leader_name": "Ren\u00e9 Urbany",
       "leader_title": "Chair",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Luxembourgish",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 192],
-      "military_attaches": []
+      "color": [0, 128, 192]
     },
     "Madagascar": {
       "name": "Madagascar",
@@ -2466,15 +1985,10 @@
       "is_playable": true,
       "leader_name": "Didier Ratsiraka",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Madagascarian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [200, 150, 100],
-      "military_attaches": []
+      "color": [200, 150, 100]
     },
     "Malawi": {
       "name": "Malawi",
@@ -2490,15 +2004,10 @@
       "is_playable": true,
       "leader_name": "Hastings Banda",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Malawian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 0],
-      "military_attaches": []
+      "color": [0, 128, 0]
     },
     "Malaysia": {
       "name": "Malaysia",
@@ -2514,15 +2023,10 @@
       "is_playable": true,
       "leader_name": "Mahathir Mohamad",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Malaysian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [234, 234, 0],
-      "military_attaches": []
+      "color": [234, 234, 0]
     },
     "Mali": {
       "name": "Mali Federation",
@@ -2538,15 +2042,10 @@
       "is_playable": true,
       "leader_name": "Moussa Traor\u00e9",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Malian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 128, 64],
-      "military_attaches": []
+      "color": [128, 128, 64]
     },
     "Malta": {
       "name": "Malta",
@@ -2556,10 +2055,6 @@
       "leader_title": "Prime Minister",
       "manpower": 0,
       "at_war_with": [],
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [228, 196, 80],
       "research": {
@@ -2569,8 +2064,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Mauritania": {
       "name": "Mauritania",
@@ -2586,15 +2080,10 @@
       "is_playable": true,
       "leader_name": "Maaouya Ould Sid'Ahmed Taya",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Mauritanian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [100, 150, 100],
-      "military_attaches": []
+      "color": [100, 150, 100]
     },
     "Mauritius": {
       "name": "Mauritius",
@@ -2610,15 +2099,10 @@
       "is_playable": true,
       "leader_name": "Anerood Jugnauth",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Mauritian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [74, 185, 152],
-      "military_attaches": []
+      "color": [74, 185, 152]
     },
     "Moldova": {
       "name": "Moldova",
@@ -2634,15 +2118,10 @@
       "is_playable": true,
       "leader_name": "Mircea Snegur",
       "leader_title": "Chair of the Supreme Soviet",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Moldovan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 128, 0],
-      "military_attaches": []
+      "color": [128, 128, 0]
     },
     "Mongolia": {
       "name": "Mongolia",
@@ -2658,15 +2137,10 @@
       "is_playable": true,
       "leader_name": "Punsalmaagiin Ochirbat",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Mongolian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 64, 64],
-      "military_attaches": []
+      "color": [128, 64, 64]
     },
     "Morocco": {
       "name": "Morocco",
@@ -2682,15 +2156,10 @@
       "is_playable": true,
       "leader_name": "Hassan II",
       "leader_title": "King",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Moroccan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 64, 64],
-      "military_attaches": []
+      "color": [128, 64, 64]
     },
     "Mozambique": {
       "name": "Mozambique",
@@ -2706,15 +2175,10 @@
       "is_playable": true,
       "leader_name": "Joaquim Chissano",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Mozambiquian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 160, 160],
-      "military_attaches": []
+      "color": [0, 160, 160]
     },
     "Myanmar": {
       "name": "Myanmar",
@@ -2730,15 +2194,10 @@
       "is_playable": true,
       "leader_name": "Saw Maung",
       "leader_title": "Chair of the State Council",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Myanmarian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 128, 192],
-      "military_attaches": []
+      "color": [128, 128, 192]
     },
     "Namibia": {
       "name": "Namibia",
@@ -2754,15 +2213,10 @@
       "is_playable": true,
       "leader_name": "Sam Nujoma",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Namibian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 128, 192],
-      "military_attaches": []
+      "color": [128, 128, 192]
     },
     "Nepal": {
       "name": "Kingdom of Nepal",
@@ -2778,15 +2232,10 @@
       "is_playable": true,
       "leader_name": "Birendra Bir Bikram Shah",
       "leader_title": "King",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Nepali",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 0, 0],
-      "military_attaches": []
+      "color": [128, 0, 0]
     },
     "Netherlands": {
       "name": "Netherlands",
@@ -2802,15 +2251,10 @@
       "is_playable": true,
       "leader_name": "Ina Brouwer",
       "leader_title": "Parliamentary Leader",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Dutch",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 128, 0],
-      "military_attaches": []
+      "color": [255, 128, 0]
     },
     "New Zealand": {
       "name": "New Zealand",
@@ -2826,15 +2270,10 @@
       "is_playable": true,
       "leader_name": "Geoffrey Palmer",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "New Zealand",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [189, 15, 146],
-      "military_attaches": []
+      "color": [189, 15, 146]
     },
     "Nicaragua": {
       "name": "Nicaragua",
@@ -2850,15 +2289,10 @@
       "is_playable": true,
       "leader_name": "Daniel Ortega",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Nicaraguan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 64, 128],
-      "military_attaches": []
+      "color": [0, 64, 128]
     },
     "Niger": {
       "name": "Niger",
@@ -2874,15 +2308,10 @@
       "is_playable": true,
       "leader_name": "Ali Saibou",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Nigerian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 255, 128],
-      "military_attaches": []
+      "color": [128, 255, 128]
     },
     "Nigeria": {
       "name": "Nigeria",
@@ -2898,15 +2327,10 @@
       "is_playable": true,
       "leader_name": "Ibrahim Babangida",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Nigerian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 0],
-      "military_attaches": []
+      "color": [0, 128, 0]
     },
     "Norway": {
       "name": "Norway",
@@ -2922,15 +2346,10 @@
       "is_playable": true,
       "leader_name": "Jan P. Syse",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Norwegian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 0, 0],
-      "military_attaches": []
+      "color": [255, 0, 0]
     },
     "Oman": {
       "name": "Oman",
@@ -2946,15 +2365,10 @@
       "is_playable": true,
       "leader_name": "Qaboos bin Said Al Said",
       "leader_title": "Sultan",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Omani",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 255, 255],
-      "military_attaches": []
+      "color": [128, 255, 255]
     },
     "Pakistan": {
       "name": "Pakistan",
@@ -2970,16 +2384,10 @@
       "is_playable": true,
       "leader_name": "Benazir Bhutto",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Pakistani",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 0],
-      "quality_position": 0,
-      "military_attaches": []
+      "color": [0, 128, 0]
     },
     "Palestine": {
       "name": "Palestine",
@@ -2995,15 +2403,10 @@
       "is_playable": true,
       "leader_name": "Yasser Arafat",
       "leader_title": "Chair",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Palestinian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 191, 0],
-      "military_attaches": []
+      "color": [0, 191, 0]
     },
     "Papua New Guinea": {
       "name": "Papua New Guinea",
@@ -3019,15 +2422,10 @@
       "is_playable": true,
       "leader_name": "Rabbie Namaliu",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Papua New Guinean",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 64, 64],
-      "military_attaches": []
+      "color": [128, 64, 64]
     },
     "Paraguay": {
       "name": "Paraguay",
@@ -3043,15 +2441,10 @@
       "is_playable": true,
       "leader_name": "Andr\u00e9s Rodr\u00edguez",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Paraguayan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 0, 255],
-      "military_attaches": []
+      "color": [128, 0, 255]
     },
     "Peru": {
       "name": "Peru",
@@ -3067,15 +2460,10 @@
       "is_playable": true,
       "leader_name": "Alan Garc\u00eda",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Peruvian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 193, 164],
-      "military_attaches": []
+      "color": [255, 193, 164]
     },
     "Philippines": {
       "name": "Philippines",
@@ -3091,15 +2479,10 @@
       "is_playable": true,
       "leader_name": "Corazon Aquino",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Filipino",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [105, 0, 210],
-      "military_attaches": []
+      "color": [105, 0, 210]
     },
     "Poland": {
       "name": "Poland",
@@ -3115,15 +2498,10 @@
       "is_playable": true,
       "leader_name": "Wojciech Jaruzelski",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Polish",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [255, 128, 192],
-      "military_attaches": [],
       "military_access": []
     },
     "Portugal": {
@@ -3140,15 +2518,10 @@
       "is_playable": true,
       "leader_name": "\u00c1lvaro Cunhal",
       "leader_title": "General Secretary",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Portuguese",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 0],
-      "military_attaches": []
+      "color": [0, 128, 0]
     },
     "Puerto Rico": {
       "name": "Puerto Rico",
@@ -3164,15 +2537,10 @@
       "is_playable": true,
       "leader_name": "Rafael Hern\u00e1ndez Col\u00f3n",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Puerto Rican",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [200, 0, 200],
-      "military_attaches": []
+      "color": [200, 0, 200]
     },
     "Qatar": {
       "name": "Qatar",
@@ -3188,15 +2556,10 @@
       "is_playable": true,
       "leader_name": "Khalifa bin Hamad Al Thani",
       "leader_title": "Emir",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Qatari",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [183, 0, 91],
-      "military_attaches": []
+      "color": [183, 0, 91]
     },
     "Republic of South Africa": {
       "name": "Republic of South Africa",
@@ -3212,16 +2575,10 @@
       "is_playable": true,
       "leader_name": "F. W. de Klerk",
       "leader_title": "State President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "South African",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 0],
-      "quality_position": 3,
-      "military_attaches": []
+      "color": [0, 128, 0]
     },
     "Republic of the Congo": {
       "name": "Republic of the Congo",
@@ -3237,15 +2594,10 @@
       "is_playable": true,
       "leader_name": "Denis Sassou Nguesso",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Congolese",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 255, 128],
-      "military_attaches": []
+      "color": [0, 255, 128]
     },
     "Romania": {
       "name": "Romania",
@@ -3261,15 +2613,10 @@
       "is_playable": true,
       "leader_name": "Ion Iliescu",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Romanian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [255, 255, 0],
-      "military_attaches": [],
       "military_access": []
     },
     "Rwanda": {
@@ -3286,15 +2633,10 @@
       "is_playable": true,
       "leader_name": "Juv\u00e9nal Habyarimana",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Rwandan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [217, 217, 0],
-      "military_attaches": []
+      "color": [217, 217, 0]
     },
     "Samoa": {
       "name": "Samoa",
@@ -3304,10 +2646,6 @@
       "leader_title": "Prime Minister",
       "manpower": 0,
       "at_war_with": [],
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [180, 91, 212],
       "research": {
@@ -3317,8 +2655,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Sao Tome and Principe": {
       "name": "Sao Tome and Principe",
@@ -3328,10 +2665,6 @@
       "leader_title": "President",
       "manpower": 0,
       "at_war_with": [],
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [118, 200, 79],
       "research": {
@@ -3341,8 +2674,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Saudi Arabia": {
       "name": "Saudi Arabia",
@@ -3358,15 +2690,10 @@
       "is_playable": true,
       "leader_name": "Fahd bin Abdulaziz Al Saud",
       "leader_title": "King",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Saudi Arabian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 0],
-      "military_attaches": []
+      "color": [0, 128, 0]
     },
     "Senegal": {
       "name": "Senegal",
@@ -3382,15 +2709,10 @@
       "is_playable": true,
       "leader_name": "Abdou Diouf",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Senegalese",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 191, 0],
-      "military_attaches": []
+      "color": [0, 191, 0]
     },
     "Sierra Leone": {
       "name": "Sierra Leone",
@@ -3406,15 +2728,10 @@
       "is_playable": true,
       "leader_name": "Joseph Saidu Momoh",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Sierra Leonean",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 255, 64],
-      "military_attaches": []
+      "color": [128, 255, 64]
     },
     "Singapore": {
       "name": "Singapore",
@@ -3430,15 +2747,10 @@
       "is_playable": true,
       "leader_name": "Lee Kuan Yew",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Singaporian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [246, 91, 148],
-      "military_attaches": []
+      "color": [246, 91, 148]
     },
     "Solomon Islands": {
       "name": "Solomon Islands",
@@ -3454,15 +2766,10 @@
       "is_playable": true,
       "leader_name": "Solomon Mamaloni",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Solomonian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 150, 150],
-      "military_attaches": []
+      "color": [0, 150, 150]
     },
     "Somalia": {
       "name": "Somalia",
@@ -3478,15 +2785,10 @@
       "is_playable": true,
       "leader_name": "Siad Barre",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Somalian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [170, 255, 255],
-      "military_attaches": []
+      "color": [170, 255, 255]
     },
     "Somaliland": {
       "name": "Somaliland",
@@ -3503,14 +2805,9 @@
       "adjective": "Somalilanders",
       "leader_name": "Abdirahman Ahmed Ali Tur",
       "leader_title": "Chair",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [219, 115, 74],
-      "military_attaches": []
+      "color": [219, 115, 74]
     },
     "Spain": {
       "name": "Spain",
@@ -3526,15 +2823,10 @@
       "is_playable": true,
       "leader_name": "Julio Anguita",
       "leader_title": "General Secretary",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Spanish",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 255, 0],
-      "military_attaches": []
+      "color": [255, 255, 0]
     },
     "Sri Lanka": {
       "name": "Sri Lanka",
@@ -3550,15 +2842,10 @@
       "is_playable": true,
       "leader_name": "Ranasinghe Premadasa",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Sri Lankan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 64, 64],
-      "military_attaches": []
+      "color": [128, 64, 64]
     },
     "Sudan": {
       "name": "Sudan",
@@ -3574,15 +2861,10 @@
       "is_playable": true,
       "leader_name": "Omar al-Bashir",
       "leader_title": "Chair of the RCC",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Sudanese",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [247, 199, 9],
-      "military_attaches": []
+      "color": [247, 199, 9]
     },
     "Sudan People's Liberation Movement": {
       "name": "Sudan People's Liberation Movement",
@@ -3598,15 +2880,10 @@
       "is_playable": true,
       "leader_name": "John Garang",
       "leader_title": "Commander-in-Chief",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "South Sudanese",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [67, 173, 190],
-      "military_attaches": []
+      "color": [67, 173, 190]
     },
     "Suriname": {
       "name": "Suriname",
@@ -3622,15 +2899,10 @@
       "is_playable": true,
       "leader_name": "Ramsewak Shankar",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Surinamean",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 200, 0],
-      "military_attaches": []
+      "color": [0, 200, 0]
     },
     "Sweden": {
       "name": "Sweden",
@@ -3646,15 +2918,10 @@
       "is_playable": true,
       "leader_name": "Ingvar Carlsson",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Swedish",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 255],
-      "military_attaches": []
+      "color": [0, 128, 255]
     },
     "Switzerland": {
       "name": "Switzerland",
@@ -3670,15 +2937,10 @@
       "is_playable": true,
       "leader_name": "Arnold Koller",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Swiss",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 0, 0],
-      "military_attaches": []
+      "color": [255, 0, 0]
     },
     "Syria": {
       "name": "Syria",
@@ -3694,15 +2956,10 @@
       "is_playable": true,
       "leader_name": "Hafez al-Assad",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Syrian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [138, 197, 255],
-      "military_attaches": []
+      "color": [138, 197, 255]
     },
     "Tajikistan": {
       "name": "Tajikistan",
@@ -3718,15 +2975,10 @@
       "is_playable": true,
       "leader_name": "Kakhar Mahkamov",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Tajikistanian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 128, 64],
-      "military_attaches": []
+      "color": [255, 128, 64]
     },
     "Tanzania": {
       "name": "Tanzania",
@@ -3742,15 +2994,10 @@
       "is_playable": true,
       "leader_name": "Ali Hassan Mwinyi",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Tanzanian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 200, 200],
-      "military_attaches": []
+      "color": [0, 200, 200]
     },
     "Thailand": {
       "name": "Thailand",
@@ -3766,15 +3013,10 @@
       "is_playable": true,
       "leader_name": "Chatichai Choonhavan",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Thai",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 206, 183],
-      "military_attaches": []
+      "color": [255, 206, 183]
     },
     "The Bahamas": {
       "name": "The Bahamas",
@@ -3790,15 +3032,10 @@
       "is_playable": true,
       "leader_name": "Lynden Pindling",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "The Bahaman",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 255, 255],
-      "military_attaches": []
+      "color": [0, 255, 255]
     },
     "The Gambia": {
       "name": "The Gambia",
@@ -3814,15 +3051,10 @@
       "is_playable": true,
       "leader_name": "Dawda Jawara",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "The Gambian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 255, 0],
-      "military_attaches": []
+      "color": [128, 255, 0]
     },
     "Togo": {
       "name": "Togo",
@@ -3838,15 +3070,10 @@
       "is_playable": true,
       "leader_name": "Gnassingb\u00e9 Eyad\u00e9ma",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Togan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 128, 128],
-      "military_attaches": []
+      "color": [255, 128, 128]
     },
     "Trinidad and Tobago": {
       "name": "Trinidad and Tobago",
@@ -3863,14 +3090,9 @@
       "adjective": "Trinidad and Tobagoan",
       "leader_name": "A. N. R. Robinson",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [175, 8, 80],
-      "military_attaches": []
+      "color": [175, 8, 80]
     },
     "Tunisia": {
       "name": "Tunisia",
@@ -3886,15 +3108,10 @@
       "is_playable": true,
       "leader_name": "Zine El Abidine Ben Ali",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Tunisian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 255, 255],
-      "military_attaches": []
+      "color": [0, 255, 255]
     },
     "Turkey": {
       "name": "Turkey",
@@ -3910,16 +3127,10 @@
       "is_playable": true,
       "leader_name": "Turgut \u00d6zal",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Turkish",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 128, 0],
-      "quality_position": 2,
-      "military_attaches": []
+      "color": [255, 128, 0]
     },
     "Turkmenistan": {
       "name": "Turkmenistan",
@@ -3935,15 +3146,10 @@
       "is_playable": true,
       "leader_name": "Saparmurat Niyazov",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Turkmenistanian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 64],
-      "military_attaches": []
+      "color": [0, 128, 64]
     },
     "Uganda": {
       "name": "Uganda",
@@ -3959,15 +3165,10 @@
       "is_playable": true,
       "leader_name": "Yoweri Museveni",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Ugandan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [200, 128, 64],
-      "military_attaches": []
+      "color": [200, 128, 64]
     },
     "Ukraine": {
       "name": "Ukraine",
@@ -3983,15 +3184,10 @@
       "is_playable": true,
       "leader_name": "Leonid Kravchuk",
       "leader_title": "Chair of the Supreme Soviet",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Ukrainian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 128, 255],
-      "military_attaches": []
+      "color": [0, 128, 255]
     },
     "United Arab Emirates": {
       "name": "United Arab Emirates",
@@ -4007,15 +3203,10 @@
       "is_playable": true,
       "leader_name": "Zayed bin Sultan Al Nahyan",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Arabic",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 128, 255],
-      "military_attaches": []
+      "color": [128, 128, 255]
     },
     "United Kingdom": {
       "name": "United Kingdom",
@@ -4031,17 +3222,12 @@
       "is_playable": true,
       "leader_name": "John Major",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
       "portrait_data": "John Major.png",
       "adjective": "British",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [255, 0, 128],
-      "quality_position": 4,
       "guarantees": [],
-      "military_attaches": [],
       "puppets": ["Newfoundland", "Greenland"],
       "generals": {
         "Tatum Peyton": {
@@ -4235,15 +3421,10 @@
       "is_playable": true,
       "leader_name": "Julio Mar\u00eda Sanguinetti",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Uruguayan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 191, 191],
-      "military_attaches": []
+      "color": [0, 191, 191]
     },
     "Uzbekistan": {
       "name": "Uzbekistan",
@@ -4259,15 +3440,10 @@
       "is_playable": true,
       "leader_name": "Islam Karimov",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Uzbekistanian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 255, 255],
-      "military_attaches": []
+      "color": [128, 255, 255]
     },
     "Vanuatu": {
       "name": "Vanuatu",
@@ -4283,15 +3459,10 @@
       "is_playable": true,
       "leader_name": "Walter Lini",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Vanuatuan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 255, 64],
-      "military_attaches": []
+      "color": [0, 255, 64]
     },
     "Venezuela": {
       "name": "Venezuela",
@@ -4307,15 +3478,10 @@
       "is_playable": true,
       "leader_name": "Carlos Andr\u00e9s P\u00e9rez",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Venezuelan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 64, 64],
-      "military_attaches": []
+      "color": [128, 64, 64]
     },
     "Vietnam": {
       "name": "Vietnam",
@@ -4331,15 +3497,10 @@
       "is_playable": true,
       "leader_name": "Nguy\u1ec5n V\u0103n Linh",
       "leader_title": "General Secretary",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Vietnamese",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [191, 0, 0],
-      "military_attaches": []
+      "color": [191, 0, 0]
     },
     "Western Sahara": {
       "name": "Western Sahara",
@@ -4355,15 +3516,10 @@
       "is_playable": true,
       "leader_name": "Mohamed Abdelaziz",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Western Saharan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [200, 255, 0],
-      "military_attaches": []
+      "color": [200, 255, 0]
     },
     "Yemen": {
       "name": "Yemen",
@@ -4379,15 +3535,10 @@
       "is_playable": true,
       "leader_name": "Ali Abdullah Saleh",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Yemeni",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [255, 173, 91],
-      "military_attaches": []
+      "color": [255, 173, 91]
     },
     "Yugoslavia": {
       "name": "Yugoslavia",
@@ -4403,15 +3554,10 @@
       "is_playable": true,
       "leader_name": "Janez Drnov\u0161ek",
       "leader_title": "Chair of the Presidency",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Yugoslav",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 128, 255],
-      "military_attaches": []
+      "color": [128, 128, 255]
     },
     "Zambia": {
       "name": "Zambia",
@@ -4427,15 +3573,10 @@
       "is_playable": true,
       "leader_name": "Kenneth Kaunda",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Zambian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 180, 0],
-      "military_attaches": []
+      "color": [0, 180, 0]
     },
     "Zimbabwe": {
       "name": "Rhodesia",
@@ -4451,15 +3592,10 @@
       "is_playable": true,
       "leader_name": "Robert Mugabe",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Rhodesian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [0, 180, 0],
-      "military_attaches": []
+      "color": [0, 180, 0]
     },
     "Soviet Union": {
       "name": "Soviet Union",
@@ -4476,15 +3612,10 @@
       "at_war_with": [],
       "leader_name": "Mikhail Gorbachev",
       "leader_title": "Chair of the Union Council",
-      "flag_data": "DEFAULT",
       "portrait_data": "Mikhail Gorbachev.png",
       "adjective": "Soviet",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [128, 0, 0],
-      "quality_position": -2,
-      "military_attaches": [],
       "decisions": {
         "categories": {},
         "decisions": {
@@ -4718,18 +3849,18 @@
       },
       "scripted_events": [
         {
+          "fire_once": true,
+          "trigger_type": "Both",
           "conditions": [
             {
               "chain": "AND",
-              "type": "Date",
-              "rule_parameters": {
-                "operator": ">=",
-                "date": "1991-01-01"
-              }
+              "kind": "date",
+              "operator": ">=",
+              "date": "1991-01-01"
             },
             {
               "chain": "AND",
-              "type": "Variable",
+              "kind": "scenario_variable",
               "variable": "Soviet Phase",
               "operator": "==",
               "value": "1"
@@ -4737,28 +3868,26 @@
           ],
           "actions": [
             {
-              "type": "Set Variable",
-              "target": "Cohesion Drift",
-              "unit_type": "Subtract",
-              "message": "0.05"
+              "kind": "modify_variable",
+              "variable": "Cohesion Drift",
+              "operation": "Subtract",
+              "value": "0.05"
             }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
+          ]
         },
         {
+          "fire_once": true,
+          "trigger_type": "Both",
           "conditions": [
             {
               "chain": "AND",
-              "type": "Date",
-              "rule_parameters": {
-                "operator": ">=",
-                "date": "1991-07-01"
-              }
+              "kind": "date",
+              "operator": ">=",
+              "date": "1991-07-01"
             },
             {
               "chain": "AND",
-              "type": "Variable",
+              "kind": "scenario_variable",
               "variable": "Soviet Phase",
               "operator": "==",
               "value": "1"
@@ -4766,27 +3895,27 @@
           ],
           "actions": [
             {
-              "type": "Set Variable",
-              "target": "Cohesion Drift",
-              "unit_type": "Subtract",
-              "message": "0.05"
+              "kind": "modify_variable",
+              "variable": "Cohesion Drift",
+              "operation": "Subtract",
+              "value": "0.05"
             }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
+          ]
         },
         {
+          "fire_once": true,
+          "trigger_type": "Both",
           "conditions": [
             {
               "chain": "AND",
-              "type": "Variable",
+              "kind": "scenario_variable",
               "variable": "Union Cohesion",
               "operator": "<=",
               "value": "0"
             },
             {
               "chain": "AND",
-              "type": "Variable",
+              "kind": "scenario_variable",
               "variable": "Soviet Phase",
               "operator": "==",
               "value": "1"
@@ -4794,170 +3923,128 @@
           ],
           "actions": [
             {
-              "type": "Give Territory",
-              "rule_parameters": {
-                "states": ["Leningrad", "Pskov", "Velikiy Novgorod", "Petrozavodsk", "Murmansk", "Archangel", "Vologda", "Kaliningrad"],
-                "country": "Leningrad Military District",
-                "must_control": true
-              }
+              "kind": "give_state",
+              "states": ["Leningrad", "Pskov", "Velikiy Novgorod", "Petrozavodsk", "Murmansk", "Archangel", "Vologda", "Kaliningrad"],
+              "country": "Leningrad Military District",
+              "must_control": true
             },
             {
-              "type": "Transfer Units",
-              "rule_parameters": {
-                "states": ["Leningrad", "Pskov", "Velikiy Novgorod", "Petrozavodsk", "Murmansk", "Archangel", "Vologda", "Kaliningrad"],
-                "source_country": "Soviet Union",
-                "unit_type": null,
-                "country": "Leningrad Military District",
-                "quantity": 999
-              }
+              "kind": "transfer_units",
+              "states": ["Leningrad", "Pskov", "Velikiy Novgorod", "Petrozavodsk", "Murmansk", "Archangel", "Vologda", "Kaliningrad"],
+              "source_country": "Soviet Union",
+              "unit_type": null,
+              "country": "Leningrad Military District",
+              "quantity": 999
             },
             {
-              "type": "Give Territory",
-              "rule_parameters": {
-                "states": ["Rostov-on-Don", "Shakhty", "Krasnodar", "Novorossiysk", "Stavropol", "Cherkessk", "Vladikavkaz", "Elista", "Volgograd", "Astrakhan"],
-                "country": "North Caucasus Military District",
-                "must_control": true
-              }
+              "kind": "give_state",
+              "states": ["Rostov-on-Don", "Shakhty", "Krasnodar", "Novorossiysk", "Stavropol", "Cherkessk", "Vladikavkaz", "Elista", "Volgograd", "Astrakhan"],
+              "country": "North Caucasus Military District",
+              "must_control": true
             },
             {
-              "type": "Transfer Units",
-              "rule_parameters": {
-                "states": ["Rostov-on-Don", "Shakhty", "Krasnodar", "Novorossiysk", "Stavropol", "Cherkessk", "Vladikavkaz", "Elista", "Volgograd", "Astrakhan"],
-                "source_country": "Soviet Union",
-                "unit_type": null,
-                "country": "North Caucasus Military District",
-                "quantity": 999
-              }
+              "kind": "transfer_units",
+              "states": ["Rostov-on-Don", "Shakhty", "Krasnodar", "Novorossiysk", "Stavropol", "Cherkessk", "Vladikavkaz", "Elista", "Volgograd", "Astrakhan"],
+              "source_country": "Soviet Union",
+              "unit_type": null,
+              "country": "North Caucasus Military District",
+              "quantity": 999
             },
             {
-              "type": "Remove General",
-              "rule_parameters": {
-                "general": "Valentin Varennikov"
-              }
+              "kind": "remove_general",
+              "general": "Valentin Varennikov"
             },
             {
-              "type": "Give Territory",
-              "rule_parameters": {
-                "states": ["Kuybyshev", "Saratov", "Ulyanovsk", "Penza", "Orenburg"],
-                "country": "Volga Military District",
-                "must_control": true
-              }
+              "kind": "give_state",
+              "states": ["Kuybyshev", "Saratov", "Ulyanovsk", "Penza", "Orenburg"],
+              "country": "Volga Military District",
+              "must_control": true
             },
             {
-              "type": "Transfer Units",
-              "rule_parameters": {
-                "states": ["Kuybyshev", "Saratov", "Ulyanovsk", "Penza", "Orenburg"],
-                "source_country": "Soviet Union",
-                "unit_type": null,
-                "country": "Volga Military District",
-                "quantity": 999
-              }
+              "kind": "transfer_units",
+              "states": ["Kuybyshev", "Saratov", "Ulyanovsk", "Penza", "Orenburg"],
+              "source_country": "Soviet Union",
+              "unit_type": null,
+              "country": "Volga Military District",
+              "quantity": 999
             },
             {
-              "type": "Remove General",
-              "rule_parameters": {
-                "general": "Boris Gromov"
-              }
+              "kind": "remove_general",
+              "general": "Boris Gromov"
             },
             {
-              "type": "Give Territory",
-              "rule_parameters": {
-                "states": ["Kazan", "Ufa", "Cheboksary", "Izhevsk"],
-                "country": "Idel-Ural",
-                "must_control": true
-              }
+              "kind": "give_state",
+              "states": ["Kazan", "Ufa", "Cheboksary", "Izhevsk"],
+              "country": "Idel-Ural",
+              "must_control": true
             },
             {
-              "type": "Transfer Units",
-              "rule_parameters": {
-                "states": ["Kazan", "Ufa", "Cheboksary", "Izhevsk"],
-                "source_country": "Soviet Union",
-                "unit_type": null,
-                "country": "Idel-Ural",
-                "quantity": 999
-              }
+              "kind": "transfer_units",
+              "states": ["Kazan", "Ufa", "Cheboksary", "Izhevsk"],
+              "source_country": "Soviet Union",
+              "unit_type": null,
+              "country": "Idel-Ural",
+              "quantity": 999
             },
             {
-              "type": "Give Territory",
-              "rule_parameters": {
-                "states": ["Sverdlovsk", "Perm", "Syktyvkar", "Chelyabinsk", "Tyumen", "Surgut"],
-                "country": "Ural Republic",
-                "must_control": true
-              }
+              "kind": "give_state",
+              "states": ["Sverdlovsk", "Perm", "Syktyvkar", "Chelyabinsk", "Tyumen", "Surgut"],
+              "country": "Ural Republic",
+              "must_control": true
             },
             {
-              "type": "Transfer Units",
-              "rule_parameters": {
-                "states": ["Sverdlovsk", "Perm", "Syktyvkar", "Chelyabinsk", "Tyumen", "Surgut"],
-                "source_country": "Soviet Union",
-                "unit_type": null,
-                "country": "Ural Republic",
-                "quantity": 999
-              }
+              "kind": "transfer_units",
+              "states": ["Sverdlovsk", "Perm", "Syktyvkar", "Chelyabinsk", "Tyumen", "Surgut"],
+              "source_country": "Soviet Union",
+              "unit_type": null,
+              "country": "Ural Republic",
+              "quantity": 999
             },
             {
-              "type": "Give Territory",
-              "rule_parameters": {
-                "states": ["Omsk", "Novosibirsk", "Tomsk", "Barnaul", "Kemerovo", "Krasnoyarsk"],
-                "country": "Siberian Military District",
-                "must_control": true
-              }
+              "kind": "give_state",
+              "states": ["Omsk", "Novosibirsk", "Tomsk", "Barnaul", "Kemerovo", "Krasnoyarsk"],
+              "country": "Siberian Military District",
+              "must_control": true
             },
             {
-              "type": "Transfer Units",
-              "rule_parameters": {
-                "states": ["Omsk", "Novosibirsk", "Tomsk", "Barnaul", "Kemerovo", "Krasnoyarsk"],
-                "source_country": "Soviet Union",
-                "unit_type": null,
-                "country": "Siberian Military District",
-                "quantity": 999
-              }
+              "kind": "transfer_units",
+              "states": ["Omsk", "Novosibirsk", "Tomsk", "Barnaul", "Kemerovo", "Krasnoyarsk"],
+              "source_country": "Soviet Union",
+              "unit_type": null,
+              "country": "Siberian Military District",
+              "quantity": 999
             },
             {
-              "type": "Remove General",
-              "rule_parameters": {
-                "general": "Alexander Lebed"
-              }
+              "kind": "remove_general",
+              "general": "Alexander Lebed"
             },
             {
-              "type": "Remove General",
-              "rule_parameters": {
-                "general": "Pierre Fontaine"
-              }
+              "kind": "remove_general",
+              "general": "Pierre Fontaine"
             },
             {
-              "type": "Remove General",
-              "rule_parameters": {
-                "general": "Fritz Weber"
-              }
+              "kind": "remove_general",
+              "general": "Fritz Weber"
             },
             {
-              "type": "Release Nations",
-              "rule_parameters": {
-                "give_units": true
-              }
+              "kind": "release_nations",
+              "give_units": true
             },
             {
-              "type": "Remove National Modifier",
-              "rule_parameters": {
-                "modifier": "Collapsing Bureaucracy"
-              }
+              "kind": "remove_modifier",
+              "modifier": "Collapsing Bureaucracy"
             },
             {
-              "type": "Disband Faction",
-              "rule_parameters": {
-                "require_leader": true
-              }
+              "kind": "disband_faction",
+              "require_leader": true
             },
             {
-              "type": "Set Variable",
-              "target": "Soviet Phase",
-              "unit_type": "Set",
-              "message": "2"
+              "kind": "modify_variable",
+              "variable": "Soviet Phase",
+              "operation": "Set",
+              "value": "2"
             }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
+          ]
         }
       ],
       "generals": {
@@ -5046,14 +4133,9 @@
       "at_war_with": [],
       "leader_name": "V\u00e1clav Havel",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Czechoslovak",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [0, 128, 192],
-      "military_attaches": [],
       "military_access": []
     },
     "Afghanistan": {
@@ -5071,14 +4153,9 @@
       "at_war_with": [],
       "leader_name": "Mohammad Najibullah",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Afghan",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [128, 128, 192],
-      "military_attaches": []
+      "color": [128, 128, 192]
     },
     "Japanese Empire": {
       "name": "Japanese Empire",
@@ -5096,14 +4173,9 @@
       "at_war_with": [],
       "leader_name": "Ryuzo Sejima",
       "leader_title": "Chair of the Military Council",
-      "flag_data": "DEFAULT",
       "portrait_data": "Shigeto Nagano.png",
       "adjective": "Japanese",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "quality_position": 5,
-      "military_attaches": [],
       "decisions": {
         "categories": {
           "op_korea": {
@@ -5545,11 +4617,7 @@
       "manpower": 0,
       "leader_name": "John Waihee III",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -5558,8 +4626,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Alaska": {
       "name": "Alaska",
@@ -5569,11 +4636,7 @@
       "manpower": 0,
       "leader_name": "Steve Cowper",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -5583,7 +4646,6 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": [],
       "military_access": []
     },
     "Marshall Islands": {
@@ -5602,13 +4664,8 @@
       "at_war_with": [],
       "leader_name": "Amata Kabua",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Marshallian",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "military_attaches": []
+      "armies": []
     },
     "Korea": {
       "name": "Korea",
@@ -5626,14 +4683,8 @@
       "at_war_with": [],
       "leader_name": "Kim Il Sung",
       "leader_title": "Chair of the State Council",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Korean",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "quality_position": -2,
-      "military_attaches": []
+      "armies": []
     },
     "Bahrain": {
       "name": "Bahrain",
@@ -5652,12 +4703,7 @@
       "adjective": "Bahrainian",
       "leader_name": "Isa bin Salman Al Khalifa",
       "leader_title": "Emir",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "military_attaches": []
+      "armies": []
     },
     "Cabo Verde": {
       "name": "Cabo Verde",
@@ -5668,8 +4714,6 @@
       "leader_name": "Aristides Pereira",
       "leader_title": "President",
       "at_war_with": [],
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5678,10 +4722,7 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "military_attaches": []
+      "armies": []
     },
     "Comoros": {
       "name": "Comoros",
@@ -5692,8 +4733,6 @@
       "leader_name": "Said Mohamed Djohar",
       "leader_title": "President",
       "at_war_with": [],
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5702,10 +4741,7 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "military_attaches": []
+      "armies": []
     },
     "Federated States of Micronesia": {
       "name": "Federated States of Micronesia",
@@ -5716,8 +4752,6 @@
       "leader_name": "John R. Haglelgam",
       "leader_title": "President",
       "at_war_with": [],
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5726,10 +4760,7 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "military_attaches": []
+      "armies": []
     },
     "Kiribati": {
       "name": "Kiribati",
@@ -5740,8 +4771,6 @@
       "leader_name": "Ieremia Tabai",
       "leader_title": "President",
       "at_war_with": [],
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5750,10 +4779,7 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "military_attaches": []
+      "armies": []
     },
     "Nauru": {
       "name": "Nauru",
@@ -5764,8 +4790,6 @@
       "leader_name": "Bernard Dowiyogo",
       "leader_title": "President",
       "at_war_with": [],
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5774,10 +4798,7 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "military_attaches": []
+      "armies": []
     },
     "Antigua and Barbuda": {
       "research": {
@@ -5796,12 +4817,7 @@
       "adjective": "Antiguan and Barbudan",
       "leader_name": "Vere Bird",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "military_attaches": []
+      "armies": []
     },
     "Grenada": {
       "research": {
@@ -5820,12 +4836,7 @@
       "adjective": "Grenadian",
       "leader_name": "Ben Jones",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "military_attaches": []
+      "armies": []
     },
     "Saint Vincent and the Grenadines": {
       "research": {
@@ -5844,12 +4855,7 @@
       "adjective": "Vincentian",
       "leader_name": "James Fitz-Allen Mitchell",
       "leader_title": "Prime Minister",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
-      "diplo_responses": {},
-      "armies": [],
-      "military_attaches": []
+      "armies": []
     },
     "Hudson Republic": {
       "name": "Hudson Republic",
@@ -5859,11 +4865,7 @@
       "manpower": 0,
       "leader_name": "Mario Cuomo",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -5873,7 +4875,6 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": [],
       "military_access": []
     },
     "Carolina Federation": {
@@ -5885,10 +4886,7 @@
       "leader_name": "James G. Martin",
       "leader_title": "Governor",
       "flag_data": "South Carolina.png",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -5897,8 +4895,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Georgia Republic": {
       "name": "Georgia Republic",
@@ -5908,11 +4905,7 @@
       "manpower": 0,
       "leader_name": "Joe Frank Harris",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -5921,8 +4914,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Haudenosaunee Republic": {
       "name": "Haudenosaunee Republic",
@@ -5933,10 +4925,7 @@
       "leader_name": "Leon Shenandoah",
       "leader_title": "Tadodaho",
       "flag_data": "Iroquois Confederacy.png",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -5945,8 +4934,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Sovereign League of Cahokia": {
       "name": "Sovereign League of Cahokia",
@@ -5956,11 +4944,7 @@
       "manpower": 0,
       "leader_name": "Floyd Leonard",
       "leader_title": "Chief",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -5969,8 +4953,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Iron Confederacy": {
       "name": "Iron Confederacy",
@@ -5980,11 +4963,7 @@
       "manpower": 0,
       "leader_name": "Roland Crowe",
       "leader_title": "Chief",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -5993,8 +4972,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Laurentian Republic": {
       "name": "Laurentian Republic",
@@ -6004,11 +4982,7 @@
       "manpower": 0,
       "leader_name": "David Peterson",
       "leader_title": "Premier",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -6017,8 +4991,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Pacific Republic": {
       "name": "Pacific Republic",
@@ -6029,10 +5002,7 @@
       "leader_name": "Booth Gardner",
       "leader_title": "Governor",
       "flag_data": "Pacific States of America.png",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -6042,7 +5012,6 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": [],
       "military_access": []
     },
     "Mexica Federation": {
@@ -6053,11 +5022,7 @@
       "manpower": 0,
       "leader_name": "Manuel Camacho Sol\u00eds",
       "leader_title": "Head of Government",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -6066,8 +5031,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Purepecha Republic": {
       "name": "Pur\u00e9pecha Republic",
@@ -6077,11 +5041,7 @@
       "manpower": 0,
       "leader_name": "Genovevo Figueroa Alcocer",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -6090,8 +5050,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Oaxaca Confederation": {
       "name": "Oaxaca Confederation",
@@ -6101,11 +5060,7 @@
       "manpower": 0,
       "leader_name": "Heladio Ram\u00edrez L\u00f3pez",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -6114,8 +5069,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Yucatan League": {
       "name": "Yucatan League",
@@ -6125,11 +5079,7 @@
       "manpower": 0,
       "leader_name": "V\u00edctor Manzanilla Schaffer",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -6138,8 +5088,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Maya Federation": {
       "name": "Maya Federation",
@@ -6149,11 +5098,7 @@
       "manpower": 0,
       "leader_name": "Patrocinio Gonz\u00e1lez Garrido",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -6162,8 +5107,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Pacific Islands Federation": {
       "name": "Pacific Islands Federation",
@@ -6173,11 +5117,7 @@
       "manpower": 0,
       "leader_name": "Amata Kabua",
       "leader_title": "President",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -6186,8 +5126,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Panama Canal District": {
       "name": "Panama Canal District",
@@ -6197,11 +5136,7 @@
       "manpower": 0,
       "leader_name": "Gilberto Guardia F\u00e1brega",
       "leader_title": "Administrator",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -6213,7 +5148,6 @@
       },
       "master": "Colombia",
       "puppet_type": "Autonomous",
-      "military_attaches": [],
       "military_access": []
     },
     "Guyane": {
@@ -6231,14 +5165,9 @@
       "at_war_with": [],
       "leader_name": "\u00c9lie Castor",
       "leader_title": "President of the General Council",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
       "relations": {},
       "adjective": "Guyane",
-      "diplo_responses": {},
-      "color": [228, 199, 182],
-      "military_attaches": []
+      "color": [228, 199, 182]
     },
     "New Caledonia": {
       "name": "New Caledonia",
@@ -6255,14 +5184,9 @@
       "at_war_with": [],
       "leader_name": "Bernard Grasset",
       "leader_title": "High Commissioner",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
-      "pending_diplomacy": {},
       "relations": {},
       "adjective": "New Caledonia",
-      "diplo_responses": {},
-      "color": [214, 92, 74],
-      "military_attaches": []
+      "color": [214, 92, 74]
     },
     "Persia": {
       "name": "Persia",
@@ -6272,11 +5196,7 @@
       "manpower": 0,
       "leader_name": "Dariush Forouhar",
       "leader_title": "Chair of the Independence Council",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -6285,9 +5205,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "quality_position": -2,
-      "military_attaches": []
+      }
     },
     "Three Fires Confederacy": {
       "name": "Three Fires Confederacy",
@@ -6303,15 +5221,10 @@
       "is_playable": true,
       "leader_name": "Gaiashkibos",
       "leader_title": "Council Chair",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Anishinaabe",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [67, 157, 174],
-      "military_attaches": []
+      "color": [67, 157, 174]
     },
     "Comancheria": {
       "name": "Comancheria",
@@ -6327,15 +5240,10 @@
       "is_playable": true,
       "leader_name": "Kenneth Saupitty",
       "leader_title": "Chair",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Comanche",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [176, 70, 48],
-      "military_attaches": []
+      "color": [176, 70, 48]
     },
     "Republic of Tejas": {
       "name": "Republic of Tejas",
@@ -6352,14 +5260,10 @@
       "leader_name": "Bill Clements",
       "leader_title": "Governor",
       "flag_data": "Texas.png",
-      "portrait_data": "DEFAULT",
       "adjective": "Tejano",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [188, 146, 54],
-      "military_attaches": []
+      "color": [188, 146, 54]
     },
     "Rio Bravo Republic": {
       "name": "R\u00edo Bravo Republic",
@@ -6375,15 +5279,10 @@
       "is_playable": true,
       "leader_name": "Jorge Trevi\u00f1o Mart\u00ednez",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "R\u00edo Bravan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [74, 145, 165],
-      "military_attaches": []
+      "color": [74, 145, 165]
     },
     "Quebec": {
       "name": "Quebec",
@@ -6393,11 +5292,7 @@
       "manpower": 0,
       "leader_name": "Robert Bourassa",
       "leader_title": "Premier",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -6407,7 +5302,6 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": [],
       "military_access": []
     },
     "Sint Maarten": {
@@ -6424,17 +5318,11 @@
       "is_playable": true,
       "leader_name": "Claude Wathey",
       "leader_title": "Island Council Leader",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Sint Maarten",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [182, 184, 123],
-      "quality_position": 4,
       "guarantees": [],
-      "military_attaches": [],
       "puppets": []
     },
     "Sakhalin": {
@@ -6451,15 +5339,10 @@
       "is_playable": true,
       "leader_name": "Valentin Fyodorov",
       "leader_title": "Chair of the Executive Committee",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Sakhalin",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [133, 130, 205],
-      "military_attaches": []
+      "color": [133, 130, 205]
     },
     "Kamchatka": {
       "name": "Kamchatka",
@@ -6475,15 +5358,10 @@
       "is_playable": true,
       "leader_name": "Vladimir Biryukov",
       "leader_title": "Chair of the Executive Committee",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Kamchatka",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [194, 118, 58],
-      "military_attaches": []
+      "color": [194, 118, 58]
     },
     "Zakytaishchyna": {
       "name": "Zakytaishchyna",
@@ -6499,15 +5377,10 @@
       "is_playable": true,
       "leader_name": "Vladimir Kuznetsov",
       "leader_title": "Chair of the Executive Committee",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Zakytaishchyna",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [193, 52, 56],
-      "military_attaches": []
+      "color": [193, 52, 56]
     },
     "Magadan": {
       "name": "Magadan",
@@ -6523,15 +5396,10 @@
       "is_playable": true,
       "leader_name": "Alexander Bogdanov",
       "leader_title": "First Secretary",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Magadan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [152, 51, 96],
-      "military_attaches": []
+      "color": [152, 51, 96]
     },
     "Tannu Tuva": {
       "name": "Tannu Tuva",
@@ -6547,15 +5415,10 @@
       "is_playable": true,
       "leader_name": "Grigoriy Shirshin",
       "leader_title": "First Secretary",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Tannu Tuva",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [141, 173, 123],
-      "military_attaches": []
+      "color": [141, 173, 123]
     },
     "Buryatia": {
       "name": "Buryatia",
@@ -6571,15 +5434,10 @@
       "is_playable": true,
       "leader_name": "Leonid Potapov",
       "leader_title": "First Secretary",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Buryatia",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [171, 139, 229],
-      "military_attaches": []
+      "color": [171, 139, 229]
     },
     "Irkutsk": {
       "name": "Irkutsk",
@@ -6595,15 +5453,10 @@
       "is_playable": true,
       "leader_name": "Yuri Nozhikov",
       "leader_title": "Chair of the Executive Committee",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Irkutsk",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [153, 83, 64],
-      "military_attaches": []
+      "color": [153, 83, 64]
     },
     "Dagestan": {
       "name": "Dagestan",
@@ -6619,15 +5472,10 @@
       "is_playable": true,
       "leader_name": "Magomedali Magomedov",
       "leader_title": "Chair of the Supreme Soviet",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Dagestan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [103, 156, 147],
-      "military_attaches": []
+      "color": [103, 156, 147]
     },
     "Leningrad Military District": {
       "name": "Leningrad Military District",
@@ -6643,21 +5491,18 @@
       "is_playable": true,
       "leader_name": "Viktor Ermakov",
       "leader_title": "District Commander",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Leningrad",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [70, 110, 160],
-      "military_attaches": [],
       "scripted_events": [
         {
+          "fire_once": true,
+          "trigger_type": "Both",
           "conditions": [
             {
               "chain": "AND",
-              "type": "Variable",
+              "kind": "scenario_variable",
               "variable": "Soviet Phase",
               "operator": "==",
               "value": "2"
@@ -6665,19 +5510,47 @@
           ],
           "actions": [
             {
-              "type": "Grant Core",
-              "rule_parameters": {
-                "states": ["Leningrad", "Pskov", "Velikiy Novgorod", "Petrozavodsk", "Murmansk", "Archangel", "Vologda", "Kaliningrad"],
-                "must_control": true
-              }
+              "kind": "grant_core",
+              "states": ["Leningrad", "Pskov", "Velikiy Novgorod", "Petrozavodsk", "Murmansk", "Archangel", "Vologda", "Kaliningrad"],
+              "must_control": true
             },
             {
-              "type": "Declare War",
-              "target": "Soviet Union, North Caucasus Military District, Volga Military District, Idel-Ural, Ural Republic, Siberian Military District"
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Soviet Union",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "North Caucasus Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Volga Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Idel-Ural",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Ural Republic",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Siberian Military District",
+              "message": ""
             }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
+          ]
         }
       ]
     },
@@ -6695,15 +5568,10 @@
       "is_playable": true,
       "leader_name": "Valentin Varennikov",
       "leader_title": "District Commander",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "North Caucasian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [200, 150, 40],
-      "military_attaches": [],
       "generals": {
         "Valentin Varennikov": {
           "name": "Valentin Varennikov",
@@ -6716,10 +5584,12 @@
       },
       "scripted_events": [
         {
+          "fire_once": true,
+          "trigger_type": "Both",
           "conditions": [
             {
               "chain": "AND",
-              "type": "Variable",
+              "kind": "scenario_variable",
               "variable": "Soviet Phase",
               "operator": "==",
               "value": "2"
@@ -6727,34 +5597,59 @@
           ],
           "actions": [
             {
-              "type": "Edit Leader Name",
-              "target": "None",
-              "message": "Valentin Varennikov"
+              "kind": "set_leader_name",
+              "text": "Valentin Varennikov"
             },
             {
-              "type": "Edit Leader Title",
-              "target": "None",
-              "message": "District Commander"
+              "kind": "set_leader_title",
+              "text": "District Commander"
             },
             {
-              "type": "Edit Portrait",
-              "target": "None",
-              "message": "Valentin Varennikov.png"
+              "kind": "set_portrait",
+              "portrait": "Valentin Varennikov.png"
             },
             {
-              "type": "Grant Core",
-              "rule_parameters": {
-                "states": ["Rostov-on-Don", "Shakhty", "Krasnodar", "Novorossiysk", "Stavropol", "Cherkessk", "Vladikavkaz", "Elista", "Volgograd", "Astrakhan"],
-                "must_control": true
-              }
+              "kind": "grant_core",
+              "states": ["Rostov-on-Don", "Shakhty", "Krasnodar", "Novorossiysk", "Stavropol", "Cherkessk", "Vladikavkaz", "Elista", "Volgograd", "Astrakhan"],
+              "must_control": true
             },
             {
-              "type": "Declare War",
-              "target": "Soviet Union, Leningrad Military District, Volga Military District, Idel-Ural, Ural Republic, Siberian Military District"
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Soviet Union",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Leningrad Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Volga Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Idel-Ural",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Ural Republic",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Siberian Military District",
+              "message": ""
             }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
+          ]
         }
       ]
     },
@@ -6772,15 +5667,10 @@
       "is_playable": true,
       "leader_name": "Boris Gromov",
       "leader_title": "District Commander",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Volga",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [120, 90, 170],
-      "military_attaches": [],
       "generals": {
         "Boris Gromov": {
           "name": "Boris Gromov",
@@ -6793,10 +5683,12 @@
       },
       "scripted_events": [
         {
+          "fire_once": true,
+          "trigger_type": "Both",
           "conditions": [
             {
               "chain": "AND",
-              "type": "Variable",
+              "kind": "scenario_variable",
               "variable": "Soviet Phase",
               "operator": "==",
               "value": "2"
@@ -6804,34 +5696,59 @@
           ],
           "actions": [
             {
-              "type": "Edit Leader Name",
-              "target": "None",
-              "message": "Boris Gromov"
+              "kind": "set_leader_name",
+              "text": "Boris Gromov"
             },
             {
-              "type": "Edit Leader Title",
-              "target": "None",
-              "message": "District Commander"
+              "kind": "set_leader_title",
+              "text": "District Commander"
             },
             {
-              "type": "Edit Portrait",
-              "target": "None",
-              "message": "Boris Gromov.png"
+              "kind": "set_portrait",
+              "portrait": "Boris Gromov.png"
             },
             {
-              "type": "Grant Core",
-              "rule_parameters": {
-                "states": ["Kuybyshev", "Saratov", "Ulyanovsk", "Penza", "Orenburg"],
-                "must_control": true
-              }
+              "kind": "grant_core",
+              "states": ["Kuybyshev", "Saratov", "Ulyanovsk", "Penza", "Orenburg"],
+              "must_control": true
             },
             {
-              "type": "Declare War",
-              "target": "Soviet Union, Leningrad Military District, North Caucasus Military District, Idel-Ural, Ural Republic, Siberian Military District"
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Soviet Union",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Leningrad Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "North Caucasus Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Idel-Ural",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Ural Republic",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Siberian Military District",
+              "message": ""
             }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
+          ]
         }
       ]
     },
@@ -6849,21 +5766,18 @@
       "is_playable": true,
       "leader_name": "Mintimer Shaimiev",
       "leader_title": "Chair of the Supreme Soviet",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Idel-Ural",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [40, 150, 120],
-      "military_attaches": [],
       "scripted_events": [
         {
+          "fire_once": true,
+          "trigger_type": "Both",
           "conditions": [
             {
               "chain": "AND",
-              "type": "Variable",
+              "kind": "scenario_variable",
               "variable": "Soviet Phase",
               "operator": "==",
               "value": "2"
@@ -6871,19 +5785,47 @@
           ],
           "actions": [
             {
-              "type": "Grant Core",
-              "rule_parameters": {
-                "states": ["Kazan", "Ufa", "Cheboksary", "Izhevsk"],
-                "must_control": true
-              }
+              "kind": "grant_core",
+              "states": ["Kazan", "Ufa", "Cheboksary", "Izhevsk"],
+              "must_control": true
             },
             {
-              "type": "Declare War",
-              "target": "Soviet Union, Leningrad Military District, North Caucasus Military District, Volga Military District, Ural Republic, Siberian Military District"
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Soviet Union",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Leningrad Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "North Caucasus Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Volga Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Ural Republic",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Siberian Military District",
+              "message": ""
             }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
+          ]
         }
       ]
     },
@@ -6901,21 +5843,18 @@
       "is_playable": true,
       "leader_name": "Eduard Rossel",
       "leader_title": "Chair of the Executive Committee",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Ural",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [90, 90, 90],
-      "military_attaches": [],
       "scripted_events": [
         {
+          "fire_once": true,
+          "trigger_type": "Both",
           "conditions": [
             {
               "chain": "AND",
-              "type": "Variable",
+              "kind": "scenario_variable",
               "variable": "Soviet Phase",
               "operator": "==",
               "value": "2"
@@ -6923,19 +5862,47 @@
           ],
           "actions": [
             {
-              "type": "Grant Core",
-              "rule_parameters": {
-                "states": ["Sverdlovsk", "Perm", "Syktyvkar", "Chelyabinsk", "Tyumen", "Surgut"],
-                "must_control": true
-              }
+              "kind": "grant_core",
+              "states": ["Sverdlovsk", "Perm", "Syktyvkar", "Chelyabinsk", "Tyumen", "Surgut"],
+              "must_control": true
             },
             {
-              "type": "Declare War",
-              "target": "Soviet Union, Leningrad Military District, North Caucasus Military District, Volga Military District, Idel-Ural, Siberian Military District"
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Soviet Union",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Leningrad Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "North Caucasus Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Volga Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Idel-Ural",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Siberian Military District",
+              "message": ""
             }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
+          ]
         }
       ]
     },
@@ -6953,15 +5920,10 @@
       "is_playable": true,
       "leader_name": "Alexander Lebed",
       "leader_title": "District Commander",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Siberian",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "color": [220, 220, 220],
-      "military_attaches": [],
       "generals": {
         "Alexander Lebed": {
           "name": "Alexander Lebed",
@@ -6974,10 +5936,12 @@
       },
       "scripted_events": [
         {
+          "fire_once": true,
+          "trigger_type": "Both",
           "conditions": [
             {
               "chain": "AND",
-              "type": "Variable",
+              "kind": "scenario_variable",
               "variable": "Soviet Phase",
               "operator": "==",
               "value": "2"
@@ -6985,34 +5949,59 @@
           ],
           "actions": [
             {
-              "type": "Edit Leader Name",
-              "target": "None",
-              "message": "Alexander Lebed"
+              "kind": "set_leader_name",
+              "text": "Alexander Lebed"
             },
             {
-              "type": "Edit Leader Title",
-              "target": "None",
-              "message": "District Commander"
+              "kind": "set_leader_title",
+              "text": "District Commander"
             },
             {
-              "type": "Edit Portrait",
-              "target": "None",
-              "message": "Alexander Lebed.png"
+              "kind": "set_portrait",
+              "portrait": "Alexander Lebed.png"
             },
             {
-              "type": "Grant Core",
-              "rule_parameters": {
-                "states": ["Omsk", "Novosibirsk", "Tomsk", "Barnaul", "Kemerovo", "Krasnoyarsk"],
-                "must_control": true
-              }
+              "kind": "grant_core",
+              "states": ["Omsk", "Novosibirsk", "Tomsk", "Barnaul", "Kemerovo", "Krasnoyarsk"],
+              "must_control": true
             },
             {
-              "type": "Declare War",
-              "target": "Soviet Union, Leningrad Military District, North Caucasus Military District, Volga Military District, Idel-Ural, Ural Republic"
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Soviet Union",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Leningrad Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "North Caucasus Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Volga Military District",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Idel-Ural",
+              "message": ""
+            },
+            {
+              "kind": "diplomatic_action",
+              "request": "WAR_DECLARATION",
+              "country": "Ural Republic",
+              "message": ""
             }
-          ],
-          "fire_once": true,
-          "trigger_type": "Both"
+          ]
         }
       ]
     },
@@ -7024,11 +6013,7 @@
       "manpower": 0,
       "leader_name": "Douglas Wilder",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -7037,8 +6022,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Florida": {
       "name": "Florida Republic",
@@ -7048,11 +6032,7 @@
       "manpower": 0,
       "leader_name": "Bob Martinez",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -7062,7 +6042,6 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": [],
       "military_access": []
     },
     "California": {
@@ -7073,11 +6052,7 @@
       "manpower": 0,
       "leader_name": "George Deukmejian",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -7086,8 +6061,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Louisiana": {
       "name": "Republic of Louisiana",
@@ -7103,15 +6077,10 @@
       "is_playable": true,
       "leader_name": "Buddy Roemer",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Louisianan",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [58, 118, 182],
-      "military_attaches": []
+      "color": [58, 118, 182]
     },
     "New England": {
       "name": "Republic of New England",
@@ -7121,11 +6090,7 @@
       "manpower": 0,
       "leader_name": "Michael Dukakis",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -7134,8 +6099,7 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      },
-      "military_attaches": []
+      }
     },
     "Sonora": {
       "name": "Republic of Sonora",
@@ -7151,15 +6115,10 @@
       "is_playable": true,
       "leader_name": "Rodolfo F\u00e9lix Vald\u00e9s",
       "leader_title": "Governor",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "adjective": "Sonoran",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
-      "color": [109, 164, 131],
-      "military_attaches": []
+      "color": [109, 164, 131]
     },
     "Newfoundland": {
       "name": "Newfoundland",
@@ -7169,11 +6128,7 @@
       "manpower": 0,
       "leader_name": "John Buchanan",
       "leader_title": "Premier",
-      "flag_data": "DEFAULT",
-      "portrait_data": "DEFAULT",
       "at_war_with": [],
-      "pending_diplomacy": {},
-      "diplo_responses": {},
       "armies": [],
       "research": {
         "infantry_type": 1,
@@ -7183,7 +6138,6 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_attaches": [],
       "master": "United Kingdom",
       "puppet_type": "Autonomous"
     }
@@ -7202,6 +6156,7 @@
       "pre_war_borders": {}
     }
   },
+  "war_pre_maps": {},
   "default_focus_tree": {
     "50309f685ca34c1d9380a351548802d8": {
       "name": "Prepare for the Coming Storm",

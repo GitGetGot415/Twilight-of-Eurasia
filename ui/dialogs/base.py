@@ -318,8 +318,7 @@ class _TextInputModal(DialogScreen):
     def draw_body(self, surface):
         self.draw_body_lines(surface)
         border_color = (220, 80, 80) if self.error_text else c.COLOR_GOLD_HIGHLIGHT
-        draw_text_input_background(surface, self.input_rect, active=True,
-                                   style_name="dialog", border_color=border_color)
+        draw_text_input_background(surface, self.input_rect, active=True, border_color=border_color)
         text_rect = self.input_rect.inflate(-8, -6)
         input_surf = self.msg_font.render(self.text or INPUT_HINT, True,
                                           (255, 255, 255) if self.text else c.UI_TEXT_MUTED)

@@ -61,19 +61,6 @@ def queue_construction(context, country_id, province, building, *, at_front=Fals
         queue.extend(items)
 
 
-def cancel_construction(context, country_id, index, *, authority="player"):
-    queue = _country(context, country_id, authority).get("construction", [])
-    _entry(queue, index)
-    queue.pop(index)
-
-
-def prioritize_construction(context, country_id, index, *, authority="player"):
-    """Moves a project to the front of the queue."""
-    queue = _country(context, country_id, authority).get("construction", [])
-    _entry(queue, index)
-    queue.insert(0, queue.pop(index))
-
-
 def move_construction_group(context, country_id, group_index, target_index, *, authority="player"):
     """Move a grouped run of identical state projects to `target_index`."""
     queue = _country(context, country_id, authority).get("construction", [])

@@ -54,8 +54,7 @@ def process_ai_research(context, *, countries=None):
         # "cheapest brand-new tech", with no notion of whether the thing it
         # unlocked was any use: an island power researched armour. The historical-pace
         # term survives, but as a multiplier on value rather than as the key.
-        # Quality shifts the year the ahead-of-time penalty measures from.
-        current_year = queries.get_research_year(world_state.nation_data, ai_name, world_state.time_manager.year)
+        current_year = world_state.time_manager.year
         available_techs = _rank_for_nation(
             available_techs, ai_name, data, military_factories, world,
             unit_library, current_year, research_index=research_index)

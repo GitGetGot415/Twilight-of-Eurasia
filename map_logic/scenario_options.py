@@ -1,5 +1,7 @@
-"""Definitions and validation for authored scenario conditions and effects,
-plus the comparison and scenario variable rules they share with scripted events."""
+"""Definitions, validation and evaluation of the authored rules that focuses, decisions,
+scripted events and the diplomacy conditions share: conditions and effects stored as
+{"kind": ..., **fields}. A condition may carry "not": true; an event condition also
+carries its "chain" operator."""
 
 from collections.abc import Callable
 from contextlib import contextmanager
@@ -21,7 +23,6 @@ _ALL_COMPARISONS = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<":
                     ">=": operator.ge, "<=": operator.le}
 COMPARISON_OPERATORS = tuple(_ALL_COMPARISONS)
 TEXT_COMPARISON_OPERATORS = ("==", "!=")
-RANGE_OPERATORS = ("BETWEEN (INC)", "BETWEEN (EXC)")
 
 
 def compare_values(current, op, target):
@@ -31,22 +32,6 @@ def compare_values(current, op, target):
 
 def int_value(text):
     return int(float(text))
-
-
-def compare_number(current, op, value, parse):
-    """Compare a number to a single value or a comma-separated BETWEEN range."""
-    text = str(value)
-    try:
-        if "BETWEEN" in op:
-            parts = text.split(",")
-            if len(parts) < 2:
-                return False
-            low, high = parse(parts[0].strip()), parse(parts[1].strip())
-            return low <= current <= high if op == "BETWEEN (INC)" else low < current < high
-        target = parse(text.strip())
-    except ValueError:
-        return False
-    return compare_values(current, op, target)
 
 
 _VARIABLE_MATH = {
@@ -168,12 +153,15 @@ FIELD_LABELS = {
     "operation": "Operation", "request": "Diplomatic Action", "message": "Message",
     "require_leader": "Require Faction Leader", "unit_type": "Unit Type", "source_country": "Current Unit Owner",
     "equipment": "Equipment", "focus": "Focus ID", "general": "General ID", "give_units": "Give Units in Released Land",
+    "subject": "Country (blank = this country)", "chance": "Chance (0.00 - 1.00)", "text": "Text",
+    "color": "Color (R, G, B)", "flag": "Flag", "portrait": "Portrait", "accept": "Accept",
 }
 #: The on/off fields: (default, (how a description says on, how it says off)).
 TOGGLE_FIELDS = {
     "must_control": (True, ("Must Control", "Any Owner")),
     "require_leader": (True, ("Leader Only", "Any Member")),
     "give_units": (False, ("Units Too", "Land Only")),
+    "accept": (True, ("Accept", "Reject")),
 }
 
 
@@ -187,7 +175,7 @@ NUMBER_MINIMUMS = {"level": 1, "points": 1, "amount": 0, "pp_change": -10000, "d
                    "quantity": 1}
 DIPLOMATIC_ACTIONS = {
     "WAR_DECLARATION": "Declare War",
-    "CEASEFIRE": "Offer Ceasefire", "CREATE_FACTION": "Create Faction",
+    "CEASEFIRE": "Offer Ceasefire",
     "JOIN_FACTION_REQ": "Request to Join Faction", "FACTION_INVITE": "Invite to Faction",
     "GUARANTEE": "Guarantee Independence", "REQ_MILITARY_ACCESS": "Request Military Access",
     "REVOKE_GUARANTEE": "Revoke Guarantee", "RELEASE_PUPPET": "Release Puppet",
@@ -215,6 +203,20 @@ def _resources(world, country, resource, amount, operator):
 
 def _political_power(world, country, operator, amount):
     return compare_values(world.nation_data[country].get("political_power", 0.0), operator, amount)
+
+
+def _subject(country, subject):
+    """A rule's optional country: blank means the country the rule belongs to."""
+    return subject or country
+
+
+def _at_any_war(world, country, subject=""):
+    return bool(queries.get_enemies(_subject(country, subject), world.nation_data))
+
+
+def _occupying_core(world, country, country_of_core):
+    return any(province.get("owner") == country and country_of_core in province.get("cores", [])
+               for province in world.map_data.values())
 
 
 def _war_state(world, country_id, country, *, at_war):
@@ -394,8 +396,6 @@ def _send_diplomacy(context, actor, request, country, message):
     world = context.world
     if country == actor or country not in queries.get_politically_active_nations(world.map_data, world.nation_data):
         return "Choose another active country."
-    if request == "CREATE_FACTION":
-        return create_faction(context, actor)
     return _perform(context, actor, country, request)
 
 
@@ -423,6 +423,30 @@ def _disband_faction(context, actor, require_leader=True):
     faction = queries.get_country_faction(actor, nation_data)
     leader = actor if require_leader or not faction else queries.get_faction_leader(faction, nation_data)
     return _perform(context, leader, leader, "DISBAND_FACTION")
+
+
+def _set_country_field(field):
+    def apply(context, actor, **values):
+        (value,) = values.values()
+        context.world.nation_data[actor][field] = value
+        return ""
+    return apply
+
+
+def parse_color(value):
+    """"R, G, B" as a tuple of three 0-255 numbers, or None."""
+    try:
+        color = tuple(int(part) for part in str(value).replace(" ", "").split(","))
+    except ValueError:
+        return None
+    return color if len(color) == 3 and all(0 <= channel <= 255 for channel in color) else None
+
+
+def _set_color(context, actor, color):
+    context.world.nation_data[actor]["color"] = list(parse_color(color))
+    queries.sync_nation_colors(context)
+    context.centers_need_update = True
+    return ""
 
 
 def _add_units(context, _actor, state, country, unit_type, quantity):
@@ -495,10 +519,13 @@ CONDITIONS = {
     "at_peace": Rule("At Peace", ("country",), "Be at peace with {country}", lambda ctx, actor, **args: _war_state(ctx, actor, at_war=False, **args)),
     "scenario_variable": Rule("Scenario Variable", ("variable", "operator", "value"), "{variable} {operator} {value}", _variable_matches),
     "date": Rule("Date", ("operator", "date"), "Date {operator} {date}", _date),
-    "in_faction": Rule("Is In Faction", (), "Belong to a faction",
-                       lambda world, actor: bool(queries.get_country_faction(actor, world.nation_data))),
-    "faction_leader": Rule("Is Faction Leader", (), "Lead a faction",
-                           lambda world, actor: bool(queries.is_faction_leader(actor, world.nation_data))),
+    "at_any_war": Rule("Is At War", ("subject",), "{subject} is at war", _at_any_war, optional_fields=("subject",)),
+    "in_faction": Rule("Is In Faction", ("subject",), "{subject} is in a faction",
+                       lambda world, actor, subject="": bool(queries.get_country_faction(_subject(actor, subject), world.nation_data)),
+                       optional_fields=("subject",)),
+    "faction_leader": Rule("Is Faction Leader", ("subject",), "{subject} leads a faction",
+                           lambda world, actor, subject="": bool(queries.is_faction_leader(_subject(actor, subject), world.nation_data)),
+                           optional_fields=("subject",)),
     "in_faction_with": _country_relationship("In Faction With", "Share a faction with {country}",
                                             lambda world, actor, country: queries.are_in_same_faction(actor, country, world.nation_data)),
     "has_truce": _country_relationship("Has Truce With", "Have a truce with {country}",
@@ -513,6 +540,13 @@ CONDITIONS = {
     "guaranteeing": _country_relationship("Guaranteeing", "Guarantee {country}",
                                           lambda world, actor, country: country in guarantees.guaranteed_targets(actor, world.nation_data)),
     "focus_completed": Rule("Focus Completed", ("focus",), "Complete {focus}", _focus_completed),
+    "country_exists": Rule("Country Exists", ("country",), "{country} exists",
+                           lambda world, _actor, country: country in queries.get_living_nations(world.map_data)),
+    "occupying_core": Rule("Occupying Core Of", ("country",), "Occupy a core of {country}",
+                           lambda world, actor, country: _occupying_core(world, actor, country)),
+    "occupying_all_cores": Rule("Occupying All Cores Of", ("country",), "Occupy every core of {country}",
+                                lambda world, actor, country: queries.is_occupying_all_cores(actor, country, world.map_data)),
+    "always": Rule("Always", (), "Always", lambda _world, _actor: True),
 }
 GRANT_RESOURCES = Rule("Grant Resources", ("resource", "quantity"), "Grant {quantity} {resource}", grant_resources)
 
@@ -545,8 +579,8 @@ REWARDS = {
                            "Transfer up to {quantity} × {unit_type} ({source_country}) in {states} to {country}", _edit_state_units),
     "modify_variable": Rule("Scenario Variable", ("variable", "operation", "value"), "{change}",
                             lambda ctx, _, variable, operation, value: update_script_variable(ctx.world, variable, operation, value)),
-    # Keep the stored reward identifier used by existing trees.
-    "draft_diplomacy": Rule("Take Diplomatic Action", ("request", "country", "message"), "{request} ({country})", _send_diplomacy),
+    "diplomatic_action": Rule("Take Diplomatic Action", ("request", "country", "message"), "{request} ({country})", _send_diplomacy),
+    "create_faction": Rule("Create Faction", (), "Create a faction", create_faction),
     "leave_faction": Rule("Leave Faction", (), "Leave the faction",
                           lambda ctx, actor: _perform(ctx, actor, actor, "LEAVE_FACTION")),
     "add_general": Rule("Add General", ("general",), "Add general {general}",
@@ -555,12 +589,19 @@ REWARDS = {
                            lambda ctx, actor, general: queries.set_general_active(actor, general, False, ctx.world.nation_data)),
     "disband_faction": Rule("Disband Faction", ("require_leader",), "Disband the faction ({require_leader})",
                             _disband_faction, optional_fields=("require_leader",)),
+    "set_name": Rule("Edit Name", ("text",), "Rename to {text}", _set_country_field("name")),
+    "set_leader_name": Rule("Edit Leader Name", ("text",), "Leader: {text}", _set_country_field("leader_name")),
+    "set_leader_title": Rule("Edit Leader Title", ("text",), "Leader title: {text}", _set_country_field("leader_title")),
+    "set_color": Rule("Edit Color", ("color",), "Color: {color}", _set_color),
+    "set_flag": Rule("Edit Flag", ("flag",), "Flag: {flag}", _set_country_field("flag_data")),
+    "set_portrait": Rule("Edit Portrait", ("portrait",), "Portrait: {portrait}", _set_country_field("portrait_data")),
 }
 
 
 def allows_any(rule, field):
     return ((field == "country" and rule.allow_any_owner)
-            or (field in ("source_country", "unit_type") and "source_country" in rule.fields))
+            or (field in ("source_country", "unit_type") and "source_country" in rule.fields)
+            or (field == "request" and "accept" in rule.fields))
 
 
 def validate_parameters(rule, parameters):
@@ -574,6 +615,8 @@ def validate_parameters(rule, parameters):
             valid = bool(state_names(parameters))
         elif field in TOGGLE_FIELDS:
             valid = type(value) is bool
+        elif field == "chance":
+            valid = type(value) in (int, float) and 0 <= value <= 1
         elif field == "stats":
             valid = (isinstance(value, dict) and bool(value)
                      and all(stat in c.NATIONAL_MODIFIER_STATS and type(amount) in (int, float)
@@ -581,7 +624,7 @@ def validate_parameters(rule, parameters):
         elif value is None and allows_any(rule, field):
             valid = True
         else:
-            valid = isinstance(value, str) and (field in ("value", "message") or bool(value.strip()))
+            valid = isinstance(value, str) and (field in ("value", "message", "subject") or bool(value.strip()))
             if field == "resource":
                 valid = valid and value in c.ECON_RESOURCE_KEYS
             if field == "equipment":
@@ -594,6 +637,8 @@ def validate_parameters(rule, parameters):
                 valid = valid and value in VARIABLE_MATH_OPERATORS
             if field == "request":
                 valid = valid and value in DIPLOMATIC_ACTIONS
+            if field == "color":
+                valid = valid and parse_color(value) is not None
         if not valid:
             raise ValueError(f"{rule.label} has an invalid {FIELD_LABELS[field]}.")
 
@@ -637,8 +682,54 @@ def reward_failures(context, country, rule, parameters):
             yield target, reason
 
 
+#: The keys of a stored rule entry that are not the rule's own fields.
+ENTRY_KEYS = ("kind", "not", "chain")
+
+
+def entry_parameters(entry):
+    return {key: value for key, value in entry.items() if key not in ENTRY_KEYS}
+
+
+def condition_holds(world, country, entry):
+    """Whether a stored condition entry holds, its "not" applied."""
+    met = condition_met(world, country, CONDITIONS[entry["kind"]], entry_parameters(entry))
+    return met != bool(entry.get("not"))
+
+
+def first_unmet(world, country, conditions):
+    """The first condition entry that does not hold, in words, or ""."""
+    for entry in conditions:
+        if not condition_holds(world, country, entry):
+            return describe(world, entry, CONDITIONS)
+    return ""
+
+
+def apply_rewards(context, country, rewards):
+    """Apply effect entries in order, yielding one line for each part that could not apply."""
+    for entry in rewards:
+        rule = REWARDS[entry["kind"]]
+        for target, reason in reward_failures(context, country, rule, entry_parameters(entry)):
+            yield f"{describe_parameters(context.world, rule, target)}. {reason}"
+
+
+def validate_entries(entries, rules, owner_name):
+    """Check a list of stored rule entries against `rules`."""
+    if not isinstance(entries, list):
+        raise ValueError(f"{owner_name}: Rules must be a list.")
+    for entry in entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get("kind"), str) or entry["kind"] not in rules:
+            raise ValueError(f"{owner_name}: Unknown rule.")
+        if not isinstance(entry.get("not", False), bool):
+            raise ValueError(f"{owner_name}: Invalid rule.")
+        try:
+            validate_parameters(rules[entry["kind"]], entry_parameters(entry))
+        except ValueError as error:
+            raise ValueError(f"{owner_name}: {error}") from error
+
+
 def describe(world, entry, rules):
-    return describe_parameters(world, rules[entry["kind"]], entry)
+    text = describe_parameters(world, rules[entry["kind"]], entry_parameters(entry))
+    return f"Not: {text}" if entry.get("not") else text
 
 
 VARIABLE_CHANGES = {"Set": "Set {variable} to {value}", "Add": "Add {value} to {variable}",
@@ -686,7 +777,10 @@ def describe_parameters(world, rule, parameters):
         if field in rule.fields:
             fields[field] = toggle_text(field, fields.get(field))
     if "request" in fields:
-        fields["request"] = DIPLOMATIC_ACTIONS[fields["request"]]
+        fields["request"] = DIPLOMATIC_ACTIONS.get(fields["request"], "any request")
+    if "subject" in rule.fields:
+        subject = fields.get("subject")
+        fields["subject"] = queries.get_country_display_name(subject, world.nation_data) if subject else "This country"
     if "focus" in fields:
         fields["focus"] = _focus_name(world, fields["focus"])
     if "general" in fields:

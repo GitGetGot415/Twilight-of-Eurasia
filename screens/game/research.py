@@ -215,8 +215,7 @@ class ResearchDetailsScreen(ModalScreen):
         # --- AHEAD OF TIME SIMULATION ---
         target_year = self.node.get("target_year", 1900)
         actual_days = 0
-        sim_year = queries.get_research_year(map_screen.world.nation_data, subject,
-                                             queries.get_exact_year(time_manager))
+        sim_year = queries.get_exact_year(time_manager)
         pts_accumulated = 0
         year_inc = 1 / 360.0
 
@@ -666,12 +665,8 @@ class ResearchScreen(DockedPanelScreen):
             elif is_researching and cur_lvl + 1 == lvl:
                 status = "RESEARCHING"
             elif cur_lvl == lvl - 1:
-                reqs = queries.get_tech_requirements(self.tech_tree[tech_key], lvl)
-                if self.check_requirements(res_levels, reqs, lvl):
-                    status = "AVAILABLE"
-                else:
-                    status = "LOCKED"
-                    
+                status = "AVAILABLE"
+
             btn_color = STATUS_COLORS[status]
 
             icon_scale = presentation["icon_scale"]
@@ -708,11 +703,6 @@ class ResearchScreen(DockedPanelScreen):
             btn.is_tech_node = True
 
             self.elements.append(btn)
-
-    def check_requirements(self, res_levels, reqs, target_lvl=1):
-        # Single source of truth, so this screen and the AI can never disagree
-        # about whether a tech is available.
-        return queries.check_tech_requirements(res_levels, reqs, target_lvl)
 
     def open_modal(self, node_info):
         if self.editing_research_levels:
@@ -860,7 +850,7 @@ class ResearchScreen(DockedPanelScreen):
                                      (month_x, axis_y + TIMELINE_MONTH_TICK_HALF))
 
     def cache_connections(self, res_levels):
-        """Prepare prerequisite lines and arrows at state or category changes."""
+        """Prepare the level-to-level lines and arrows at state or category changes."""
         self.connection_segments = []
         lookup = {(n["key"], n["lvl"]): n for n in self.nodes}
         
@@ -902,26 +892,9 @@ class ResearchScreen(DockedPanelScreen):
                         arrow = (tip, left_wing, right_wing)
                     self.connection_segments.append((p2, p1, color, arrow))
 
-            # Draw standard linear connection to previous level
+            # Draw the connection to the previous level
             if l > 1:
                 draw_line_to_prev(k, l - 1)
-                
-            reqs = queries.get_tech_requirements(self.tech_tree[k], l)
-            previous_reqs = (set(queries.walk_tech_requirements(
-                queries.get_tech_requirements(self.tech_tree[k], l - 1))) if l > 1 else set())
-            
-            def process_req(req_k, req_v):
-                # If the requirement is dynamic, draw it for EVERY level
-                if isinstance(req_v, str) and req_v.startswith("MATCH_LEVEL"):
-                    req_val = queries.tech_requirement_level(req_v, l)
-                    draw_line_to_prev(req_k, req_val)
-                # Draw fixed requirements where they first enter the chain.
-                elif (req_k, req_v) not in previous_reqs:
-                    draw_line_to_prev(req_k, req_v)
-
-            # Draw an arrow per prerequisite, whatever OR/AND nesting it sits in
-            for req_k, req_v in queries.walk_tech_requirements(reqs):
-                process_req(req_k, req_v)
 
     def draw_connections(self, surface):
         for start, end, color, arrow in self.connection_segments:

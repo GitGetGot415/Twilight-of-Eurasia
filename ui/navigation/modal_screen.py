@@ -73,7 +73,7 @@ class ModalScreen(ScrollPanes, Screen):
 
     def button(self, x, y, width, color, text, callback, preset="list_row", sound_kind="click"):
         return self._sized(Button(x, y, preset, color, text, callback,
-                                  font_preset="button_small", sound_kind=sound_kind), width)
+                                  font_preset="normal", sound_kind=sound_kind), width)
 
     def toggle(self, x, y, width, checked, text, callback):
         # A long label shrinks, then wraps, instead of being cut off.

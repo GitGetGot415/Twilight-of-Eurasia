@@ -405,7 +405,7 @@ class MapView(tk.Canvas):
         """Cached (flag + unit box) image for one (owner, unit_type) stack row."""
         color = tuple(self._nation_color(owner))
         record = self.world.nations.get(owner)
-        flag_data = record.get("flag_data", "DEFAULT") if record else "DEFAULT"
+        flag_data = record.get("flag_data") if record else None
         key = (owner, unit_type, color, flag_data, row_h, flag_w, box_w)
         cached = self._unit_badges.get(key)
         if cached is not None:

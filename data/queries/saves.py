@@ -1,12 +1,9 @@
-"""Save-dictionary builders and country-record compaction."""
+"""Save-dictionary builders."""
 
 import copy
 from datetime import datetime
-import data.constants as c
 from data.state_access import session_for, world_for
 from data.queries.countries import INTERESTING_COUNTRY_RANKS
-from data.queries.content import get_research_years
-from data import queries
 
 
 def normalized_scenario_metadata(metadata):
@@ -35,26 +32,6 @@ def normalized_interesting_countries(value):
         listed.add(entry["country"])
     return entries
 
-def merge_country_templates(nation_data):
-    """Expand compacted catalog placeholders in place.
-
-    Empty save records are references to the shared country catalog. Filling
-    them in place preserves the saved iteration order, including custom IDs,
-    without restoring countries that were deleted or absent from the save.
-    Copies keep live edits from changing the process-wide template cache.
-    """
-    templates = queries.get_country_data()
-    for country, record in nation_data.items():
-        if isinstance(record, dict) and not record and country in templates:
-            record.update(copy.deepcopy(templates[country]))
-    return nation_data
-
-
-def overlay_saved_province_data(map_data, saved_provinces):
-    """Apply saved province state to its map-data records."""
-    for json_key, saved_province in saved_provinces.items():
-        map_data[json_key].update(copy.deepcopy(saved_province))
-
 
 def serialize_map_provinces(provinces):
     """Copy province records for disk. The object key carries the map color."""
@@ -65,80 +42,9 @@ def serialize_map_provinces(provinces):
 
 
 def build_map_data_save(context):
-    """Return a self-contained map snapshot with current province state.
-
-    Province state is stored in map_data.json for new saves. This makes the
-    separate meta.json province overlay unnecessary while retaining the
-    structural and unknown fields already attached to each live province.
-    """
+    """Return a self-contained map snapshot with current province state, including
+    the structural and unknown fields attached to each live province."""
     return serialize_map_provinces(world_for(context).raw_json_data)
-
-
-# These optional bookkeeping fields have empty defaults at their readers.
-# Do not generalize this to arbitrary empty values: an empty custom field may
-# be an intentional override and must survive a save.
-_EMPTY_COUNTRY_SAVE_FIELDS = {
-    "relations": {},
-    "armies": [],
-    "war_durations": {},
-}
-
-
-def _country_uses_only_template_defaults(country, template):
-    """Whether restoring this record loses no authored or gameplay state."""
-    if not isinstance(country, dict):
-        return False
-    for key, value in country.items():
-        if key == "research" and isinstance(value, dict):
-            # The loader already fills missing research keys. Preserve any
-            # override or unknown technology, including an explicitly zero level.
-            baseline = template.get(key, {})
-            if any(tech not in baseline or level != baseline[tech]
-                   for tech, level in value.items()):
-                return False
-        elif (key in ("flag_data", "portrait_data")
-              and not template.get(key) and value in ("", "DEFAULT")):
-            # _load_default_images resolves both to the same local/default asset.
-            continue
-        elif key in template:
-            if value != template[key]:
-                return False
-        elif key not in _EMPTY_COUNTRY_SAVE_FIELDS or value != _EMPTY_COUNTRY_SAVE_FIELDS[key]:
-            return False
-    return True
-
-
-def compact_nation_data(nation_data, *reference_blocks):
-    """Replace unused, unmodified catalog records with empty template references.
-
-    Keep every custom/modified record and the transitive country references in
-    retained state, province data and metadata. Scanning dictionary keys too
-    protects diplomacy tables and pre-war ownership maps. Unknown state is
-    retained conservatively. Empty placeholders preserve iteration order (and
-    thus AI/random/diplomacy ordering) without duplicating hundreds of templates.
-    Live state and shared templates are never mutated.
-    """
-    templates = queries.get_country_data()
-    candidates = {
-        name for name, country in nation_data.items()
-        if name in templates and name not in c.UNPLAYABLE_NATIONS
-        and _country_uses_only_template_defaults(country, templates[name])
-    }
-    required = set(nation_data) - candidates
-    pending = [nation_data[name] for name in required]
-    pending.extend(reference_blocks)
-    while pending:
-        value = pending.pop()
-        if isinstance(value, dict):
-            pending.extend(value.keys())
-            pending.extend(value.values())
-        elif isinstance(value, (list, tuple, set)):
-            pending.extend(value)
-        elif isinstance(value, str) and value in nation_data and value not in required:
-            required.add(value)
-            pending.append(nation_data[value])
-    return {name: country if name in required else {}
-            for name, country in nation_data.items()}
 
 
 def build_save_dict(context):
@@ -163,12 +69,12 @@ def build_save_dict(context):
         "script_variables": world_state.script_variables,
         "global_rules": world_state.global_rules,
         "default_research": world_state.default_research,
-        "research_years": get_research_years(context=context),
         "factions": copy.deepcopy(world_state.factions),
+        "war_pre_maps": copy.deepcopy(world_state.war_pre_maps),
     }
     if world_state.default_focus_tree:
         save_dict["default_focus_tree"] = copy.deepcopy(world_state.default_focus_tree)
     if world_state.default_decisions:
         save_dict["default_decisions"] = copy.deepcopy(world_state.default_decisions)
-    save_dict["nation_data"] = compact_nation_data(world_state.nation_data, world_state.map_data, save_dict)
+    save_dict["nation_data"] = dict(world_state.nation_data)
     return save_dict
