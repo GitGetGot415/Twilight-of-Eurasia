@@ -2,7 +2,7 @@
 
 import data.constants as c
 from data.settings_io import save_settings
-from ui import sound_effects
+from ui import dialogs, sound_effects
 from ui.bars import ui_bars
 from ui.navigation.screen import Screen
 from ui.widgets.ui_elements import Button, Slider, make_back_button, make_toggle_button
@@ -41,6 +41,7 @@ class Settings(Screen):
             Button(x, 445, (width, 40), "blue", "Mouse Controls", lambda: self.go_to("MOUSE_SETTINGS")),
             self.checkerboard_speed_slider,
             self.checkerboard_strength_slider,
+            Button(x, c.SCREEN_HEIGHT - 70, (width, 40), "red", "Reset to Defaults", self.confirm_reset_defaults),
         ]
 
     def save(self):
@@ -48,6 +49,15 @@ class Settings(Screen):
 
     def toggle_fullscreen(self):
         self.controller.toggle_fullscreen()
+
+    def confirm_reset_defaults(self):
+        dialogs.ask_yes_no("Reset Settings", "Restore all player settings to their defaults?",
+                           self.reset_defaults, yes_label="Reset", no_label="Cancel", destructive=True)
+
+    def reset_defaults(self, confirmed):
+        if confirmed:
+            self.controller.reset_settings()
+            self.refresh_ui()
 
     def toggle_fps(self):
         self.controller.show_fps = not self.controller.show_fps

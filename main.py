@@ -209,10 +209,7 @@ class Controller:
             "names": symbol_loader.get_symbol("Text", 0.5),
         }
 
-        self.keybinds, settings = settings_io.load_settings()
-        for name, value in settings.items():
-            setattr(self, name, value)
-        c.apply_runtime_settings(settings)
+        self.apply_settings(*settings_io.load_settings())
 
         # Apply volume to global sounds on boot.
         sound_effects.global_sfx_volume = self.sfx_volume
@@ -254,6 +251,37 @@ class Controller:
             "FACTION_TERRITORIES": FactionTerritoriesScreen(),
         }
         self.active_state = self.states["MENU"]
+
+    def apply_settings(self, keybinds, settings):
+        self.keybinds = keybinds
+        for name, value in settings.items():
+            setattr(self, name, value)
+        c.apply_runtime_settings(settings)
+
+    def reset_settings(self):
+        music = self.music
+        if music is not None:
+            source_position = music.source_position()
+            if source_position is None:
+                source_position = music_playback.source_seconds_from_timeline(
+                    getattr(self, "_frozen_time", 0.0), music.speed, self.music_pitch_timeline)
+
+        self.apply_settings(settings_io.default_keybinds(), settings_io.settings_defaults())
+        ui_bars.checkerboard_scroll_offset()
+        sound_effects.set_sfx_volume(self.sfx_volume)
+        sound_effects.set_sfx_pitch(self.sfx_pitch)
+        self.sync_music_preferences()
+        if music is not None:
+            music.set_volume(self.track_volume(self.now_playing))
+            music.set_speed(0.5 + self.music_pitch)
+            self._frozen_time = music_playback.timeline_seconds_from_source(
+                source_position, music.speed, self.music_pitch_timeline)
+        if self.is_fullscreen:
+            self.set_fullscreen(False)
+
+        settings_io.save_settings(self)
+        for name in ("KEYBINDS", "MOUSE_SETTINGS", "MUSIC_PLAYER"):
+            self.states[name].refresh_ui()
 
     def release_map(self):
         """Free the active campaign when leaving it or replacing it.
@@ -343,7 +371,9 @@ class Controller:
 
         self.all_albums = synced_albums
         self.album_cover_paths = album_cover_paths
+        self.sync_music_preferences()
 
+    def sync_music_preferences(self):
         # Clean up any active albums that were deleted from the disk
         self.active_albums = [a for a in self.active_albums if a in self.all_albums]
         self.build_playlist()
@@ -452,8 +482,10 @@ class Controller:
         if self.last_toggle_time is not None and current_time - self.last_toggle_time < 500:
             return
 
-        self.is_fullscreen = not self.is_fullscreen
-        if self.is_fullscreen:
+        self.set_fullscreen(not self.is_fullscreen)
+
+    def set_fullscreen(self, enabled):
+        if enabled:
             try:
                 self.screen = ui_bars.set_display_mode((c.SCREEN_WIDTH, c.SCREEN_HEIGHT), pygame.FULLSCREEN)
             except pygame.error:
@@ -461,6 +493,7 @@ class Controller:
                 self.screen = ui_bars.set_display_mode((info.current_w, info.current_h), pygame.NOFRAME)
         else:
             self.screen = ui_bars.set_display_mode((c.SCREEN_WIDTH, c.SCREEN_HEIGHT))
+        self.is_fullscreen = enabled
 
         # Update toggle time AFTER transition, so cooldown starts when screen is ready
         self.last_toggle_time = pygame.time.get_ticks()
