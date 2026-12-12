@@ -30,7 +30,8 @@ ENTER_KEYS = (pygame.K_RETURN, pygame.K_KP_ENTER)
 # War and annexation notices all appear at the same spot in the bottom-right
 # corner above the map-mode box, each newer one in front. Their bar fills over
 # the war_notice_days rule, then they go. A left drag moves one (and brings it
-# to the front); a right click removes one.
+# to the front); a right click removes one. Those about the player's own
+# country (its wars, and annexations it takes part in) are popups instead.
 NOTICE_WIDTH = 340
 NOTICE_PAD = 10
 NOTICE_GAP = 6
@@ -45,13 +46,14 @@ NOTICE_TITLES = {actions.WAR_DECLARED: "War declared", actions.WAR_JOINED: "New 
 
 
 class DiplomaticPopup:
-    def __init__(self, sender, about, text, nation_data):
+    def __init__(self, sender, about, text, nation_data, title=None):
         self.has_appeared = False
         font = fonts.get("normal")
         render = lambda line: font.render(line, True, c.HUD_TEXT_COLOR)
         title_inset = 2 * POPUP_FLAG_INSET + POPUP_FLAG_SIZE[0]
         # The title bar is at least as tall as the flags; a long name wraps onto more lines.
-        title = f"Transmission from {queries.get_country_display_name(sender, nation_data)}"
+        if title is None:
+            title = f"Transmission from {queries.get_country_display_name(sender, nation_data)}"
         self.title = [render(line) for line in text_utils.wrap_text(
             title, font, POPUP_WIDTH - 2 * title_inset - 12)]
         self.lines = [render(line) for line in text_utils.wrap_text(text, font, POPUP_WIDTH - 40)]
@@ -201,17 +203,32 @@ def _notice_hours(map_screen):
     return max(1, queries.scenario_rule(map_screen.world.scenario_settings, "war_notice_days")) * HOURS_PER_DAY
 
 
+def _concerns_player(map_screen, message, about, nation_data):
+    """Whether a war or annexation notice is about the player's country: it joined
+    an ally's war, took part in the annexation (only the loser and the victors
+    hear of one), or is on a side of the declared war, itself or by faction."""
+    player = map_screen.session.human_country
+    if not player:
+        return False
+    if message.get("type") != actions.WAR_DECLARED:
+        return True
+    return any(nation == player or queries.are_in_same_faction(player, nation, nation_data)
+               for nation in (message.get("sender"), about) if nation)
+
+
 def _add_message(map_screen, message, about, nation_data):
-    """A war declaration or annexation becomes a corner notice; any other message a popup."""
+    """A war declaration or annexation becomes a corner notice, unless it is about
+    the player's country; it and any other message become a popup."""
     kind = message.get("type")
-    if kind in NOTICE_TITLES:
+    if kind in NOTICE_TITLES and not _concerns_player(map_screen, message, about, nation_data):
         notice = WarNotice(kind, message.get("sender", ""), about, nation_data, _game_hour(map_screen))
         tray = map_screen.map_mode_rect
         notice.rect.bottomright = (tray.right, tray.top - NOTICE_GAP)
         map_screen.war_notices.append(notice)
     else:
         map_screen.diplomatic_popups.append(DiplomaticPopup(
-            message.get("sender", ""), about, message.get("content", ""), nation_data))
+            message.get("sender", ""), about, message.get("content", ""), nation_data,
+            title=NOTICE_TITLES.get(kind)))
 
 
 def spawn_popups(map_screen):
