@@ -119,6 +119,8 @@ class EditorApp:
         edit_menu.add_command(label="Undo", accelerator="Ctrl+Z", command=self.undo)
         edit_menu.add_command(label="Redo", accelerator="Ctrl+Y", command=self.redo)
         edit_menu.add_separator()
+        edit_menu.add_command(label="Renumber provinces", command=self.renumber_provinces)
+        edit_menu.add_separator()
         edit_menu.add_command(label="Game version", command=self.edit_game_version)
         edit_menu.add_command(label="Main menu links", command=self.edit_menu_links)
         edit_menu.add_command(label="Main menu title image", command=self.edit_menu_title_image)
@@ -441,6 +443,10 @@ class EditorApp:
         else:
             self.country_panel.refresh()
         self._update_title()
+
+    def renumber_provinces(self):
+        self.world.renumber_provinces()
+        self.changed(reload_forms=True)
 
     def undo(self):
         if self.world.undo():

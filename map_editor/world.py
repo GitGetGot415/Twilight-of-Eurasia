@@ -221,6 +221,9 @@ class MapFolder:
                 self.geometry_dirty = True
             else:
                 _assign(change[0], change[1], change[3] if new else change[2])
+                if change[1] == "map_color":
+                    # A province's color changed (renumber_provinces): repaint id_map.png.
+                    self.geometry_dirty = True
         target.append(step)
         self.dirty = True
         self.reindex()
@@ -1033,6 +1036,85 @@ class MapFolder:
             found.update(np.unique(left[right == index]).tolist())
         return found - {0, index}
 
+    # --- Province numbers ---------------------------------------------------
+
+    def renumber_provinces(self):
+        """Number the provinces 1, 2, 3... state by state in one undo step, so a
+        state's provinces are consecutive and a state cut off from others sits
+        next to the land it came from.
+
+        States go in order of the lowest number in or next to them, and a
+        state's provinces keep their order. Provinces with no state come last.
+        Each province's color spells its new number, so id_map.png is repainted
+        on save. Every stored province number is changed with it."""
+        with self.step():
+            self.finish_shapes()
+            counts = np.bincount(self.areas.ravel(), minlength=self.next_index)
+            empty = [i for i in self.provinces if not counts[i]]
+            if empty:
+                self.apply(self._province_removals(empty))
+
+            groups = {}
+            for province in self.provinces.values():
+                state = province.get("state")
+                key = (state, is_water(province)) if state else (None, province["id"])
+                groups.setdefault(key, []).append(province)
+
+            def rank(group):
+                key, members = group
+                own = min(p["id"] for p in members)
+                if key[0] is None:
+                    return 1, own, own
+                return 0, min(min(p["id"], *p["neighbors"]) for p in members), own
+
+            order = [p for _key, members in sorted(groups.items(), key=rank)
+                     for p in sorted(members, key=lambda p: p["id"])]
+            new_id = {p["id"]: number for number, p in enumerate(order, start=1)}
+            if all(old == number for old, number in new_id.items()):
+                return
+            remap = lambda value: new_id.get(value, value) if isinstance(value, int) else value
+
+            keys = {p["id"]: key for key, p in self.map_data.items()}
+            # Every key goes first, so map_data comes back in number order.
+            changes = [(self.map_data, keys[p["id"]], DELETE) for p in order]
+            for p in order:
+                number = new_id[p["id"]]
+                color = (number & 255, (number >> 8) & 255, number >> 16)
+                changes += [(p, "id", number), (p, "map_color", color),
+                            (p, "neighbors", sorted(new_id[n] for n in p["neighbors"] if n in new_id)),
+                            (p, "units", [_renumbered_unit(unit, remap) for unit in p["units"]]),
+                            (self.map_data, str(color), p)]
+            changes += self._province_reference_changes(remap)
+            self.apply(changes)
+            self.geometry_dirty = True
+
+    def _province_reference_changes(self, remap):
+        """Changes renumbering the province numbers the scenario stores: pre-war
+        borders, construction and deployment queues, and armies."""
+        def by_province(borders):
+            return {(str(remap(int(key))) if isinstance(key, str) and key.isdigit() else key): owner
+                    for key, owner in borders.items()}
+
+        changes = []
+        war_maps = self.meta.get("war_pre_maps")
+        if isinstance(war_maps, dict):
+            changes.append((self.meta, "war_pre_maps", {
+                country: by_province(borders) if isinstance(borders, dict) else borders
+                for country, borders in war_maps.items()}))
+        for record in (self.meta.get("factions") or {}).values():
+            if isinstance(record, dict) and isinstance(record.get("pre_war_borders"), dict):
+                changes.append((record, "pre_war_borders", by_province(record["pre_war_borders"])))
+        for nation in self.nations.values():
+            for field in ("construction", "deployments"):
+                if isinstance(nation.get(field), list):
+                    changes.append((nation, field, [
+                        {**item, "province": remap(item["province"])} if isinstance(item, dict) and "province" in item
+                        else item for item in nation[field]]))
+            if isinstance(nation.get("armies"), list):
+                changes.append((nation, "armies", [_renumbered_army(army, remap) if isinstance(army, dict) else army
+                                                   for army in nation["armies"]]))
+        return changes
+
     # --- Countries ----------------------------------------------------------
 
     def add_country(self, name, record):
@@ -1098,6 +1180,33 @@ class MapFolder:
         map_files.write_json(path, "meta.json", self.meta)
         map_files.write_json(path, "map_data.json", serialize_map_provinces(self.map_data))
         self.dirty = self.geometry_dirty = False
+
+
+def _renumbered_unit(unit, remap):
+    """A copy of a unit with the province numbers it stores renumbered."""
+    unit = dict(unit)
+    order = unit.get("order")
+    if isinstance(order, dict) and isinstance(order.get("path"), list):
+        unit["order"] = {**order, "path": [remap(step) for step in order["path"]]}
+    for field in ("move_target", "_current_province_id"):
+        if field in unit:
+            unit[field] = remap(unit[field])
+    return unit
+
+
+def _renumbered_army(army, remap):
+    """A copy of an army with its areas, front and sea trip renumbered."""
+    army = dict(army)
+    for field in ("defense_area", "offensive"):
+        if isinstance(army.get(field), list):
+            army[field] = [remap(province) for province in army[field]]
+    if isinstance(army.get("front_edges"), list):
+        army["front_edges"] = [[remap(province) for province in edge] if isinstance(edge, list) else edge
+                               for edge in army["front_edges"]]
+    if isinstance(army.get("invasion"), dict):
+        army["invasion"] = {key: remap(value) if key in ("target", "port", "zone") else value
+                            for key, value in army["invasion"].items()}
+    return army
 
 
 def _assign(container, key, value):
