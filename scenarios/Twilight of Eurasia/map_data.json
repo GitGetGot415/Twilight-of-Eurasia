@@ -49120,12 +49120,9 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory", "Military Factory"],
+    "buildings": [],
     "cores": ["Virginia"],
-    "state": "Richmond",
-    "victory_points": 1,
-    "building_slots": 8,
-    "population": 8676485
+    "state": "Richmond"
   },
   "(218, 10, 0)": {
     "id": 2778,
@@ -49239,9 +49236,12 @@
       }
     ],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory", "Military Factory"],
     "cores": ["Virginia"],
-    "state": "Richmond"
+    "state": "Richmond",
+    "building_slots": 8,
+    "population": 8676485,
+    "victory_points": 1
   },
   "(219, 10, 0)": {
     "id": 2779,

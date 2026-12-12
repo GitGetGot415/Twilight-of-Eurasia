@@ -207,16 +207,13 @@ def deployment_group_army(items):
 def get_deployment_site(context, country_id, province, unit_type):
     """Where a unit deployed in this province's state appears: the state's city.
 
-    A ship needs the coast: the city when it is coastal, else the state's
-    first coastal province the country holds. None when there is no such place.
+    A ship deploys only at a city on the coast. None when there is no such city.
     """
     city = get_state_city(context, province.get("state"))
-    if (city is None or city.get("is_coastal", False)
-            or not get_unit_library(context).get(unit_type, {}).get("naval_unit")):
-        return city
-    coast = [other for other in get_state_provinces(context, city["state"])
-             if other.get("owner") == country_id and other.get("is_coastal", False)]
-    return min(coast, key=lambda other: other["id"], default=None)
+    if (city is not None and not city.get("is_coastal", False)
+            and get_unit_library(context).get(unit_type, {}).get("naval_unit")):
+        return None
+    return city
 
 
 def training_rate(country):
@@ -255,7 +252,7 @@ def deployment_target(context, country_id, province, unit_type):
         return None, f"Must core {city['state']} before deploying!"
     site = get_deployment_site(context, country_id, province, unit_type)
     if site is None:
-        return None, "Naval units need a coastal province of yours in this state."
+        return None, "Naval units need a coastal city."
     return site, ""
 
 
