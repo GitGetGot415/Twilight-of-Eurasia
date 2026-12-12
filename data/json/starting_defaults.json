@@ -37,7 +37,7 @@
         "music_pitch": 0.5,
         "sfx_pitch": 0.5,
         "show_fps": false,
-        "checkerboard_color": [48, 0, 16],
+        "checkerboard_color": [60, 0, 8],
         "checkerboard_scroll_speed": 16,
         "checkerboard_gradient_strength": 0.0,
         "focus_tree_board_color": [57, 19, 25],
