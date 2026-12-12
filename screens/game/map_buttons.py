@@ -465,7 +465,7 @@ def _update_system_menu(map_screen, has_player_country):
     for button in (map_screen.btn_gp_settings, map_screen.btn_exit_to_menu, map_screen.slider_camera_tilt):
         button.visible = True
     map_screen.btn_gp_save.visible = True
-    map_screen.btn_gp_save.disabled = not has_player_country
+    map_screen.btn_gp_save.disabled = not has_player_country and map_screen.session.player_country != "Spectator"
 
 
 def _update_clock_buttons(map_screen, is_saving):
