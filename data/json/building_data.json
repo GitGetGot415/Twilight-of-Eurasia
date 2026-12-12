@@ -1,6 +1,6 @@
 {
-    "Civilian Factory": {"group": "industry", "cost": 10800},
-    "Military Factory": {"group": "industry", "cost": 7200},
-    "Infrastructure": {"group": "industry", "cost_like": "Civilian Factory"},
-    "Core": {"group": "territory", "cost_like": "Civilian Factory", "cost_multiplier": 5}
+    "Civilian Factory": {"group": "industry", "cost": 10000},
+    "Military Factory": {"group": "industry", "cost": 8000},
+    "Infrastructure": {"group": "industry", "cost": 10000},
+    "Core": {"group": "territory", "cost": 50000}
 }

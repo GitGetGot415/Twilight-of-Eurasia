@@ -82,10 +82,7 @@ def construction_shares(civilian, projects, *, country=None):
 
 def get_building_cost(name, context=None):
     """Construction points a project takes."""
-    library = get_building_library(context)
-    project = library.get(name, {})
-    cost_name = project.get("cost_like", name)
-    return library.get(cost_name, {}).get("cost", 0) * project.get("cost_multiplier", 1)
+    return get_building_library(context).get(name, {}).get("cost", 0)
 
 
 def get_line_output(line, country=None):

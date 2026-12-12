@@ -120,7 +120,10 @@ class EditorApp:
         edit_menu.add_command(label="Redo", accelerator="Ctrl+Y", command=self.redo)
         edit_menu.add_separator()
         edit_menu.add_command(label="Game version", command=self.edit_game_version)
-        edit_menu.add_command(label="Core construction cost", command=self.edit_core_cost)
+        edit_menu.add_command(label="Core construction cost",
+                              command=lambda: self.edit_construction_cost(c.CORE_PROJECT))
+        edit_menu.add_command(label="Infrastructure construction cost",
+                              command=lambda: self.edit_construction_cost(c.INFRASTRUCTURE))
         menu.add_cascade(label="File", menu=file_menu)
         menu.add_cascade(label="Edit", menu=edit_menu)
         self.root.configure(menu=menu)
@@ -128,16 +131,16 @@ class EditorApp:
     def edit_game_version(self):
         windows.GameVersionDialog(self.root, self).run()
 
-    def edit_core_cost(self):
+    def edit_construction_cost(self, project):
         path = Path(c.BUILDING_DATA_PATH)
-        title = "Core construction cost"
+        title = f"{project} construction cost"
         try:
-            current = map_files.read_json(path)[c.CORE_PROJECT]["cost_multiplier"]
-            factor = simpledialog.askinteger(title, "Civilian factory cost multiplier", minvalue=1,
-                                             initialvalue=current, parent=self.root)
-            if factor is not None and factor != current:
+            current = map_files.read_json(path)[project]["cost"]
+            cost = simpledialog.askinteger(title, "Construction points", minvalue=1,
+                                            initialvalue=current, parent=self.root)
+            if cost is not None and cost != current:
                 library = map_files.read_json(path)
-                library[c.CORE_PROJECT]["cost_multiplier"] = factor
+                library[project]["cost"] = cost
                 map_files.write_json(path.parent, path.name, library)
         except (OSError, ValueError, KeyError) as error:
             messagebox.showerror(title, str(error), parent=self.root)
