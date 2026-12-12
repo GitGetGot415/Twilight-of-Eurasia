@@ -4,8 +4,7 @@ from ui.rendering.font_manager import fonts
 from ui.widgets import text_utils
 from ui.widgets import ui_elements, flag_icons
 from data import queries
-from ui import dialogs
-from ui.dialogs import pickers
+from ui import dialogs, sound_effects
 from map_logic.diplomacy import actions
 from data.game_state import HOURS_PER_DAY
 
@@ -248,10 +247,13 @@ def _newest_notice_in_front(map_screen, first_new):
 
 def expire_notices(map_screen):
     """Drop war notices whose time is up."""
-    if map_screen.war_notices:
+    notices = map_screen.war_notices
+    if notices:
         now, hours = _game_hour(map_screen), _notice_hours(map_screen)
-        map_screen.war_notices = [notice for notice in map_screen.war_notices
-                                  if now - notice.start_hour < hours]
+        remaining = [notice for notice in notices if now - notice.start_hour < hours]
+        if len(remaining) < len(notices):
+            map_screen.war_notices = remaining
+            sound_effects.play_ui_sound("select_sub_category")
 
 
 def notice_at(map_screen, position):
@@ -324,7 +326,7 @@ def handle_events(map_screen, event, screen=None):
         notice = notice_at(map_screen, event.pos)
         if notice is not None:
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 3:
-                pickers.play_click_sound()
+                sound_effects.play_ui_sound("select_sub_category")
                 map_screen.war_notices.remove(notice)
                 map_screen._notice_right_click = True
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -349,7 +351,7 @@ def handle_events(map_screen, event, screen=None):
 
 
 def _close_top(map_screen):
-    pickers.play_click_sound()
+    sound_effects.play_ui_sound("select_sub_category")
     map_screen.diplomatic_popups.pop()
 
 
