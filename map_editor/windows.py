@@ -1803,7 +1803,6 @@ class VariableDialog(Dialog):
 RULE_SETTINGS = (
     ("fog_of_war", "Fog of war", bool),
     ("fog_of_war_strength", "Fog strength", ("lite", "normal", "extreme")),
-    ("use_scripted_events", "Scripted events", bool),
     ("ai_disabled", "AI disabled", bool),
     ("force_time_appropriate_research", "Research set by the start year", bool),
     ("truce_days", f"Truce days after peace ({c.MIN_TRUCE_DAYS}-{c.MAX_TRUCE_DAYS})", int),

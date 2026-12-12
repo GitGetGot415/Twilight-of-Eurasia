@@ -168,11 +168,9 @@ def _event_can_fire(event, index, fired_events, nation, human_players):
 
 
 def process_scripted_events(context, preview_request=None):
-    """Processes scenario-specific scripted events for AI nations."""
+    """Evaluate scenario events and run their actions or preview a request response."""
     world_state = world_for(context)
     session_state = session_for(context)
-    if not queries.scenario_rule(world_state.scenario_settings, "use_scripted_events"):
-        return None
 
     human_player = session_state.human_country
     run = EventRun(context, world_state, set(queries.get_living_nations(world_state.map_data)),

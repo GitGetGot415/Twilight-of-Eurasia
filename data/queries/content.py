@@ -19,14 +19,6 @@ _JSON_CACHE = {
 }
 
 
-def scenario_has_scripted_events(nation_data):
-    """Checks if any nation in the scenario has scripted events."""
-    for data in nation_data.values():
-        if isinstance(data, dict) and data.get("scripted_events"):
-            return True
-    return False
-
-
 def scenario_rule(scenario_settings, name):
     """The single reader for every scenario rule: the world's or the map's
     `scenario_settings` value, or the rule's starting default."""

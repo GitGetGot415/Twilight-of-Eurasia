@@ -11,7 +11,6 @@
   "player_country": "Editor",
   "scenario_settings": {
     "fog_of_war": true,
-    "use_scripted_events": true,
     "ai_disabled": false,
     "force_time_appropriate_research": true,
     "diplomacy_conditions": [

@@ -77,12 +77,10 @@ SELECTION_BOTTOM_BUTTON_Y = c.SCREEN_HEIGHT - 8 - SELECTION_BOTTOM_BUTTON_SIZE[1
 SELECTION_PANEL_WIDTH = 316
 SELECTION_PANEL_X = c.SCREEN_WIDTH - 8 - SELECTION_PANEL_WIDTH
 SELECTION_PANEL_PAD = 8
-SELECTION_RULE_SIZE = (SELECTION_PANEL_WIDTH - 2 * SELECTION_PANEL_PAD, 36)
 SELECTION_START_SIZE = (SELECTION_PANEL_WIDTH - 2 * SELECTION_PANEL_PAD, 46)
-# Rules and Start sit in a box in the bottom-right corner.
+# Start sits in a box in the bottom-right corner.
 SELECTION_START_BOX = pygame.Rect(
-    SELECTION_PANEL_X, 0, SELECTION_PANEL_WIDTH,
-    SELECTION_RULE_SIZE[1] + SELECTION_START_SIZE[1] + 3 * SELECTION_PANEL_PAD)
+    SELECTION_PANEL_X, 0, SELECTION_PANEL_WIDTH, SELECTION_START_SIZE[1] + 2 * SELECTION_PANEL_PAD)
 SELECTION_START_BOX.bottom = c.SCREEN_HEIGHT - 8
 # The chosen country's details sit in the top-right corner.
 SELECTION_COUNTRY_RECT = pygame.Rect(SELECTION_PANEL_X, c.TOP_UI_HEIGHT + 8, SELECTION_PANEL_WIDTH, 274)
@@ -321,14 +319,7 @@ def select_random_country(map_screen):
 
 
 def _build_selection_buttons(map_screen):
-    """The country selection screen: country pickers, rules, Start, Back and Spectator."""
-
-    def toggle_scripted_events_action():
-        if not queries.scenario_has_scripted_events(map_screen.world.nation_data):
-            return
-        settings = map_screen.world.scenario_settings
-        enabled = settings["use_scripted_events"] = not queries.scenario_rule(settings, "use_scripted_events")
-        map_screen.show_feedback(f"Scripted Events: {'ON' if enabled else 'OFF'}")
+    """The country selection screen: country pickers, Start, Back and Spectator."""
 
     x = 8
     for attr, label, action in (
@@ -349,10 +340,6 @@ def _build_selection_buttons(map_screen):
                                       lambda: player_setup.start_spectator(map_screen), font_preset="normal")
 
     inner_x = SELECTION_START_BOX.x + SELECTION_PANEL_PAD
-    map_screen.btn_setup_scripted_events = Button(
-        inner_x, SELECTION_START_BOX.y + SELECTION_PANEL_PAD, SELECTION_RULE_SIZE, "green", "Scripted Events: ON",
-        toggle_scripted_events_action, font_preset="normal")
-    map_screen.btn_setup_scripted_events.fit_text = True
     map_screen.btn_start = Button(
         inner_x, SELECTION_START_BOX.bottom - SELECTION_PANEL_PAD - SELECTION_START_SIZE[1], SELECTION_START_SIZE,
         "green", "Start", lambda: start_selected_country(map_screen), sound_kind=None)
@@ -381,8 +368,7 @@ def render_buttons(map_screen):
         *top_bar_text.control_buttons(map_screen),
         map_screen.btn_close_info,
         map_screen.btn_interesting_countries, map_screen.btn_random_country,
-        map_screen.btn_back_to_menu, map_screen.btn_spectator,
-        map_screen.btn_setup_scripted_events, map_screen.btn_start,
+        map_screen.btn_back_to_menu, map_screen.btn_spectator, map_screen.btn_start,
         # The system menu opens over everything else.
         map_screen.btn_gp_save, map_screen.btn_gp_settings,
         map_screen.btn_exit_to_menu,
@@ -433,12 +419,6 @@ def _update_selection_mode_buttons(map_screen):
     map_screen.btn_back_to_menu.visible = True
     map_screen.btn_spectator.visible = True
 
-    has_events = queries.scenario_has_scripted_events(map_screen.world.nation_data)
-    events_enabled = queries.scenario_rule(map_screen.world.scenario_settings, "use_scripted_events")
-    map_screen.btn_setup_scripted_events.apply_state(
-        visible=True, enabled=has_events,
-        text=f"Scripted Events: {'ON' if events_enabled else 'OFF'}" if has_events else "No Scripted Events",
-        color=ui_elements.on_off_color(events_enabled) if has_events else "grey")
     map_screen.btn_start.apply_state(visible=True, enabled=pending, text="Start",
                                      color="green" if pending else "grey")
 
