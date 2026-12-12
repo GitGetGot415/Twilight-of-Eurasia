@@ -17,7 +17,7 @@ from data.queries.geometry import get_victory_points
 from map_editor.world import TERRAIN_COLORS, country_image, is_water
 from ui.rendering import symbol_loader
 from ui.rendering.factory_map import FACTORY_COLOR_CAP, factory_fill_color
-from ui.rendering.map_utils import WATER_COLOR, core_color, state_color
+from ui.rendering.map_utils import core_color, state_color
 
 BACKGROUND_COLOR = (36, 38, 46)
 NO_PROVINCE_COLOR = (20, 20, 24)
@@ -28,6 +28,9 @@ SHAPE_SEAM_COLOR = (175, 185, 202)
 JUNCTION_COLOR = (255, 96, 80)
 SELECTED_COLOR = (255, 255, 255)
 UNSET_LAND_COLOR = (92, 92, 92)
+# Water in every view but Terrain: much brighter than the game's, so the editor
+# shows coasts and sea states clearly.
+EDITOR_WATER_COLOR = (96, 156, 230)
 # Detailed views show province borders from this zoom.
 PROVINCE_BORDER_ZOOM = 2.0
 # Unit badges and building icons appear from this zoom.
@@ -243,13 +246,15 @@ class MapView(tk.Canvas):
         mode = self.display_mode
         if mode == "Terrain":
             return TERRAIN_COLORS.get(province["terrain"], UNSET_LAND_COLOR), province["terrain"]
-        if mode == "Political":
-            return self._nation_color(owner), owner
         state = province.get("state")
         if is_water(province):
+            if mode == "Political":
+                return EDITOR_WATER_COLOR, owner
             if mode == "States" and state:
-                return state_color(WATER_COLOR, state), (owner, state)
-            return WATER_COLOR, "water"
+                return state_color(EDITOR_WATER_COLOR, state), (owner, state)
+            return EDITOR_WATER_COLOR, "water"
+        if mode == "Political":
+            return self._nation_color(owner), owner
         if mode == "Cores":
             group, color = core_color(province["cores"], self._core_nation_colors, UNSET_LAND_COLOR)
             return color, group
