@@ -117,9 +117,8 @@ class Controller:
     soloud = None
     # The playback object for the current track: see ui/music_playback.py.
     music = None
-    # A superevent on the map holds the music; whether it was paused before.
-    _music_held = False
-    _music_was_paused = False
+    # Whether the map showed a superevent last frame: one appearing switches the song.
+    _superevent_shown = False
     last_toggle_time = None
     is_fullscreen = False
 
@@ -515,15 +514,13 @@ class Controller:
                 fps = DAY_RUNNING_FPS
             self.clock.tick(fps)
 
-            # A superevent on the map pauses the music until it is closed.
-            held = map_screen is not None and diplomatic_popups.superevent_open(map_screen)
-            if self.music is not None and held != self._music_held:
-                if held:
-                    self._music_was_paused = self.music.paused
-                    self.music.pause(True)
-                elif not self._music_was_paused:
-                    self.music.pause(False)
-            self._music_held = held
+            # A superevent appearing on the map switches to another song, from its start.
+            shown = map_screen is not None and diplomatic_popups.superevent_open(map_screen)
+            if shown and not self._superevent_shown:
+                self.play_random_song()
+                if self.active_state == self.states.get("MUSIC_PLAYER"):
+                    self.states["MUSIC_PLAYER"].refresh_ui()
+            self._superevent_shown = shown
 
             # --- SONG END CHECK ---
             music = self.music

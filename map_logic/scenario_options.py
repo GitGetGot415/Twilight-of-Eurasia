@@ -402,7 +402,8 @@ def _send_diplomacy(context, actor, request, country, message):
 
 def _superevent(context, actor, title, text, button):
     """A large popup every viewer sees, with the Tank Explosion sound; the game
-    and the music pause until it is closed (ui/panels/diplomatic_popups.py)."""
+    pauses until it is closed and the music switches to another song
+    (ui/panels/diplomatic_popups.py)."""
     from map_logic.diplomacy import actions
 
     actions.announce_superevent(context, actor, title, text, button)

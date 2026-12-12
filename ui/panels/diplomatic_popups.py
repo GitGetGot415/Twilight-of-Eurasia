@@ -28,8 +28,8 @@ POPUP_OK_BOTTOM = 14
 ENTER_KEYS = (pygame.K_RETURN, pygame.K_KP_ENTER)
 
 # A superevent (actions.SUPEREVENT): a larger popup over the others, with its
-# title in gold and its own button label. It plays Tank Explosion, and the
-# clock and the music pause until it is closed.
+# title in gold and its own button label. It plays Tank Explosion, the clock
+# pauses until it is closed, and the music switches to another song (main.py).
 SUPEREVENT_WIDTH = 640
 SUPEREVENT_PAD = 24
 SUPEREVENT_GAP = 18
@@ -148,7 +148,7 @@ class SuperEventPopup:
 
 
 def superevent_open(map_screen):
-    """Whether a superevent is waiting to be closed (main.py holds the music meanwhile)."""
+    """Whether a superevent is waiting to be closed (main.py switches the song when one appears)."""
     return any(isinstance(popup, SuperEventPopup) for popup in map_screen.diplomatic_popups)
 
 
