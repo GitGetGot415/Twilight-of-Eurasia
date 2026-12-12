@@ -1154,7 +1154,8 @@ def _draw_card_status(map_screen, surface, army, rect, position, controls_enable
     return (_status(map_screen, army),) if rect.collidepoint(position) else ()
 
 
-def draw(map_screen, surface, orders_screen=None, selected_ids=None, *, docked=False):
+def draw(map_screen, surface, orders_screen=None, selected_ids=None, *, docked=False, pointer_covered=False):
+    """pointer_covered: the pointer is on a panel over the bar, so nothing on the bar is hovered."""
     if not map_screen.can_select_map_units():
         return
     show_create = orders_screen is not None
@@ -1167,7 +1168,7 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None, *, docked=F
     clip = surface.get_clip()
     card_area = bar.inflate(-2, -2).clip(clip)
     surface.set_clip(card_area)
-    position = pygame.mouse.get_pos()
+    position = (-1, -1) if pointer_covered else pygame.mouse.get_pos()
     hover_lines = ()
     drag = getattr(map_screen, "_army_card_drag", None)
     active_drag = drag if drag and drag["active"] else None

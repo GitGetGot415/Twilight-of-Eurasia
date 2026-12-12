@@ -964,7 +964,10 @@ class DockedPanelScreen(LiveMapScreen):
                     return
                 continue
 
-            handled_army_input = army_panel.handle_event(map_screen, event, docked=True)
+            # Clicks and scrolling on the panel belong to it, not the army bar under it.
+            covered = (event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEWHEEL)
+                       and pos is not None and self.panel_contains(pos))
+            handled_army_input = not covered and army_panel.handle_event(map_screen, event, docked=True)
             if not handled_army_input:
                 for button in self.hud_buttons():
                     button.handle_event(event)
@@ -1072,8 +1075,10 @@ class DockedPanelScreen(LiveMapScreen):
         from ui.panels import army_panel
 
         self.draw_background(surface)
+        # The army bar lies under the docked panels.
+        army_panel.draw(self.map_screen, surface, docked=True,
+                        pointer_covered=self.panel_contains(pygame.mouse.get_pos()))
         self.draw_docked_panels(surface)
-        army_panel.draw(self.map_screen, surface, docked=True)
         self.draw_feedback(surface)
         map_buttons.draw_hud_button_tooltip(self.map_screen, surface, self.hud_buttons())
         resource_hud.draw_tooltip(self.map_screen, surface)
