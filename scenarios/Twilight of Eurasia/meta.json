@@ -5164,7 +5164,8 @@
       },
       "master": "Colombia",
       "puppet_type": "Autonomous",
-      "military_access": []
+      "military_access": [],
+      "flag_data": "Panama.png"
     },
     "Guyane": {
       "name": "Guyane",
