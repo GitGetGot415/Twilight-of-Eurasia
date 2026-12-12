@@ -1039,12 +1039,11 @@ class MapFolder:
     # --- Province numbers ---------------------------------------------------
 
     def renumber_provinces(self):
-        """Number the provinces 1, 2, 3... state by state in one undo step, so a
-        state's provinces are consecutive and a state cut off from others sits
-        next to the land it came from.
+        """Number the provinces 1, 2, 3... in reading order in one undo step: top
+        to bottom by the y of their center, and left to right by its x along
+        each row. Two provinces never share a center; if they did, the lower
+        old number would go first.
 
-        States go in order of the lowest number in or next to them, and a
-        state's provinces keep their order. Provinces with no state come last.
         Each province's color spells its new number, so id_map.png is repainted
         on save. Every stored province number is changed with it."""
         with self.step():
@@ -1054,21 +1053,7 @@ class MapFolder:
             if empty:
                 self.apply(self._province_removals(empty))
 
-            groups = {}
-            for province in self.provinces.values():
-                state = province.get("state")
-                key = (state, is_water(province)) if state else (None, province["id"])
-                groups.setdefault(key, []).append(province)
-
-            def rank(group):
-                key, members = group
-                own = min(p["id"] for p in members)
-                if key[0] is None:
-                    return 1, own, own
-                return 0, min(min(p["id"], *p["neighbors"]) for p in members), own
-
-            order = [p for _key, members in sorted(groups.items(), key=rank)
-                     for p in sorted(members, key=lambda p: p["id"])]
+            order = sorted(self.provinces.values(), key=lambda p: (p["center"][1], p["center"][0], p["id"]))
             new_id = {p["id"]: number for number, p in enumerate(order, start=1)}
             if all(old == number for old, number in new_id.items()):
                 return
