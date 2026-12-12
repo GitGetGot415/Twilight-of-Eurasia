@@ -686,7 +686,7 @@ ARMY_GROUP_TRANSITION_SECONDS = 0.1
 # Compact markers must read as a formation rather than an ordinary division.
 COMPACT_GROUP_MARKER_SCALE = 1.4
 # Unit boxes have a readability floor. This applies an additional bounded zoom factor
-# to formation circles so they still visibly shrink at the widest map view.
+# to formation counters so they still visibly shrink at the widest map view.
 COMPACT_GROUP_MIN_ZOOM_SCALE = 0.5
 # A group should replace several nearby division displays, not recreate one
 # marker per province.  This fixed map-space radius keeps group membership and
@@ -926,7 +926,7 @@ def unit_symbol_name(unit):
 
 def compact_army_group_icon(army, best_unit, owner_color, size, count,
                             zoom=ARMY_GROUP_ICON_MAX_ZOOM):
-    """Return a larger circular formation marker with its icon and count."""
+    """Return a rectangular formation counter with its icon and count."""
     if isinstance(size, tuple):
         box_size = size
     else:
@@ -934,7 +934,8 @@ def compact_army_group_icon(army, best_unit, owner_color, size, count,
     zoom_fraction = min(1.0, max(0.0, zoom / ARMY_GROUP_ICON_MAX_ZOOM))
     zoom_scale = (COMPACT_GROUP_MIN_ZOOM_SCALE
                   + ((1.0 - COMPACT_GROUP_MIN_ZOOM_SCALE) * zoom_fraction))
-    diameter = max(8, round(max(box_size) * COMPACT_GROUP_MARKER_SCALE * zoom_scale))
+    scale = COMPACT_GROUP_MARKER_SCALE * zoom_scale
+    width, height = (max(8, round(dimension * scale)) for dimension in box_size)
     army_signature = None
     if army is not None:
         # Custom emblems are JSON row lists; snapshot their contents for the
@@ -944,49 +945,48 @@ def compact_army_group_icon(army, best_unit, owner_color, size, count,
             tuple(army.get("symbol_color") or ()), army.get("symbol_rotation"),
             army.get("symbol_flipped"))
     key = ("compact-group", army_signature, unit_symbol_name(best_unit),
-           tuple(owner_color), count, diameter)
+           tuple(owner_color), count, (width, height))
 
     def build():
-        marker = pygame.Surface((diameter, diameter), pygame.SRCALPHA)
-        center = (diameter // 2, diameter // 2)
-        radius = max(1, diameter // 2 - 1)
-        pygame.draw.circle(marker, UNIT_BOX_BG_COLOR, center, radius)
-        pygame.draw.circle(marker, owner_color, center, radius,
-                           max(1, round(diameter * 0.08)))
+        marker = pygame.Surface((width, height), pygame.SRCALPHA)
+        marker.fill(UNIT_BOX_BG_COLOR)
+        border = max(1, round(height * 0.08))
+        pygame.draw.rect(marker, owner_color, marker.get_rect(), border)
+        padding = border + 1
+        content_height = max(1, height - 2 * padding)
+        content_width = max(1, width // 2 - padding - 1)
 
         has_authored_emblem = bool(army and (army.get("symbol")
                                                or army.get("custom_symbol")))
-        formation_icon = army_emblem_surface(army, max(8, round(diameter * 0.58)))
+        formation_icon = army_emblem_surface(army, max(8, content_height))
         if formation_icon is None and not has_authored_emblem:
             formation_icon = symbol_loader.get_symbol(
                 unit_symbol_name(best_unit), 2.5, color=owner_color)
         if formation_icon:
-            max_icon_size = max(1, round(diameter * 0.46))
-            if (formation_icon.get_width() > max_icon_size
-                    or formation_icon.get_height() > max_icon_size):
-                scale = min(max_icon_size / formation_icon.get_width(),
-                            max_icon_size / formation_icon.get_height())
+            if (formation_icon.get_width() > content_width
+                    or formation_icon.get_height() > content_height):
+                scale = min(content_width / formation_icon.get_width(),
+                            content_height / formation_icon.get_height())
                 formation_icon = pygame.transform.smoothscale(
                     formation_icon,
                     (max(1, round(formation_icon.get_width() * scale)),
                      max(1, round(formation_icon.get_height() * scale))))
             marker.blit(formation_icon, formation_icon.get_rect(
-                center=(round(diameter * 0.36), center[1])))
+                center=(padding + content_width // 2, height // 2)))
 
         font = fonts.get("button")
         count_text = font.render(str(count), True, UNIT_BOX_TEXT_COLOR)
         count_shadow = font.render(str(count), True, (0, 0, 0))
-        max_count_size = max(1, round(diameter * 0.34))
-        if (count_text.get_width() > max_count_size
-                or count_text.get_height() > max_count_size):
-            scale = min(max_count_size / count_text.get_width(),
-                        max_count_size / count_text.get_height())
+        if (count_text.get_width() > content_width
+                or count_text.get_height() > content_height):
+            scale = min(content_width / count_text.get_width(),
+                        content_height / count_text.get_height())
             count_text = pygame.transform.smoothscale(
                 count_text, (max(1, round(count_text.get_width() * scale)),
                              max(1, round(count_text.get_height() * scale))))
             count_shadow = pygame.transform.smoothscale(
                 count_shadow, count_text.get_size())
-        count_center = (round(diameter * 0.68), center[1])
+        count_center = (width - padding - (content_width + 1) // 2, height // 2)
         marker.blit(count_shadow, count_shadow.get_rect(
             center=(count_center[0] + 1, count_center[1] + 1)))
         marker.blit(count_text, count_text.get_rect(center=count_center))
