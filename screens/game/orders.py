@@ -4,7 +4,7 @@ import pygame
 import data.constants as c
 from ui.navigation.screen import LiveMapScreen
 from ui.widgets.ui_elements import Button, HudButton
-from ui.rendering import symbol_loader
+from ui.rendering import overlay_renderer, symbol_loader
 from ui.rendering.font_manager import fonts
 from data import queries
 from map_logic.actions import unit_actions
@@ -280,8 +280,11 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
                     return True
                 stack = drag["stack"]
                 if stack is None:
-                    self._return_to_clicked_province(event.pos)
-                    return True
+                    stack = overlay_renderer.faded_stack_at_screen_pos(self.map_screen, event.pos)
+                    if stack is None:
+                        self._return_to_clicked_province(event.pos)
+                        return True
+                    self.map_screen.set_unit_view_filter(stack["view"])
                 if self.map_screen.click_select_map_units(
                         stack["units"], additive=drag["additive"]):
                     self.inspect_province(stack["province"])

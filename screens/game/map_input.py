@@ -162,8 +162,11 @@ def _handle_map_unit_selection(map_screen, event, on_ui):
                 return True
             stack = drag.get("stack")
             if stack is None:
-                _select_map_province(map_screen, event.pos)
-                return True
+                stack = overlay_renderer.faded_stack_at_screen_pos(map_screen, event.pos)
+                if stack is None:
+                    _select_map_province(map_screen, event.pos)
+                    return True
+                map_screen.set_unit_view_filter(stack["view"])
             units = stack["units"]
             if map_screen.click_select_map_units(units, additive=drag["additive"]):
                 map_screen.open_orders_for_unit_stack(stack["province"], units)

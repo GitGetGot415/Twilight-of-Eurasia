@@ -18,6 +18,7 @@ UNIT_BOX_HEIGHT = 40
 UNIT_BOX_BG_COLOR = (80, 80, 80, 200)
 UNIT_BOX_TEXT_COLOR = (255, 255, 255)
 #: The other branch's units show faded and unselectable: ships in the land view, troops in the naval view.
+#: Clicking a faded stack switches to its view (faded_stack_at_screen_pos).
 FADED_VIEW_FILTERS = {"LAND": "NAVAL", "NAVAL": "LAND"}
 FADED_UNIT_ALPHA = 120
 
@@ -1393,6 +1394,17 @@ def unit_stack_at_screen_pos(map_screen, position):
                  if stack["rect"].collidepoint(position)), None)
 
 
+def faded_stack_at_screen_pos(map_screen, position):
+    """The topmost faded stack or marker (the other branch's units) under the
+    pointer, as {"rect", "province", "units", "view"}: view is the unit view
+    that shows them. A click on one switches to that view and is then taken as
+    a click on the stack; box selection never takes faded units."""
+    stack = next((stack for stack in reversed(map_screen.faded_unit_hitboxes)
+                  if stack["rect"].collidepoint(position)), None)
+    view = FADED_VIEW_FILTERS.get(map_screen.unit_view_filter)
+    return dict(stack, view=view) if stack is not None and view else None
+
+
 def _publish_unit_stack_hitbox(map_screen, surface, rect, province, units, owner,
                                display_scale):
     """Publish and highlight one rendered unit stack or compact army marker."""
@@ -1452,6 +1464,8 @@ def draw_compact_army_groups(map_screen, surface, groups):
             rect = icon.get_rect(center=(int(sx), int(sy)))
             surface.blit(icon, rect)
             if faded:
+                map_screen.faded_unit_hitboxes.append(
+                    {"rect": rect, "province": group["province"], "units": list(group["units"])})
                 continue
             _publish_unit_stack_hitbox(
                 map_screen, surface, rect, group["province"], group["units"],
@@ -1608,6 +1622,9 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
         if stack_alpha == 255:
             _publish_unit_stack_hitbox(map_screen, surface, rect, province,
                                        owner_units, owner, display_scale)
+        elif id(owner_units[0]) in faded_ids:
+            map_screen.faded_unit_hitboxes.append(
+                {"rect": rect, "province": province, "units": list(owner_units)})
 
         # Move the offset down for the next owner's box in the stack.
         current_sy += row_height + gap

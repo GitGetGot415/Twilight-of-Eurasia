@@ -310,6 +310,9 @@ class Map(StateAccess, Screen):
         self.selected_unit_ids = set()
         self.unit_stack_hitboxes = []
         self.unit_hover_hitboxes = []
+        # The faded stacks (the other branch's units) as drawn; a click on one
+        # switches the unit view and selects it.
+        self.faded_unit_hitboxes = []
         # Presentation-derived data is valid only until an explicit state or
         # order boundary.  Render helpers use this revision instead of
         # re-running simulations on every planning frame.
@@ -434,6 +437,7 @@ class Map(StateAccess, Screen):
             self.area_group_clusters.clear()
             self.unit_stack_hitboxes = []
             self.unit_hover_hitboxes = []
+            self.faded_unit_hitboxes = []
             self.hovered_unit_stack = None
             overlay_renderer._unit_render_index(self)
             army_panel.prepare(self)

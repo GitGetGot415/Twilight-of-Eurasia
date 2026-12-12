@@ -229,6 +229,7 @@ def draw_map_screen(map_screen, surface, *, selected_routes=(), highlighted_stat
     # them every frame so zoom, tilt, fog, and stacked owner order stay exact.
     map_screen.unit_stack_hitboxes = []
     map_screen.unit_hover_hitboxes = []
+    map_screen.faded_unit_hitboxes = []
     order_editor = getattr(map_screen, "army_order_editor", None)
     if order_editor and (map_screen.session.world_busy
                          or getattr(order_editor.workspace, "battle_screen", None) is not None):
