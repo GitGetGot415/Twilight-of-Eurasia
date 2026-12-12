@@ -4,9 +4,10 @@ import ctypes
 import os
 import sys
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 
 import data.constants as c
+from data import game_version
 from map_editor import panels, windows
 from map_editor.widgets import ChoiceBox, install_undo
 from map_editor.map_view import MapView
@@ -116,9 +117,25 @@ class EditorApp:
         edit_menu = tk.Menu(menu, tearoff=False)
         edit_menu.add_command(label="Undo", accelerator="Ctrl+Z", command=self.undo)
         edit_menu.add_command(label="Redo", accelerator="Ctrl+Y", command=self.redo)
+        edit_menu.add_separator()
+        edit_menu.add_command(label="Game version", command=self.edit_game_version)
         menu.add_cascade(label="File", menu=file_menu)
         menu.add_cascade(label="Edit", menu=edit_menu)
         self.root.configure(menu=menu)
+
+    def edit_game_version(self):
+        version = simpledialog.askstring("Game version", "Version", initialvalue=game_version.read_version(),
+                                         parent=self.root)
+        if version is None:
+            return
+        version = version.strip()
+        if not version:
+            messagebox.showerror("Game version", "Enter a version.", parent=self.root)
+            return
+        try:
+            game_version.save_version(version)
+        except OSError as error:
+            messagebox.showerror("Game version", str(error), parent=self.root)
 
     def _build_body(self):
         self.body = ttk.Frame(self.root)

@@ -3,12 +3,13 @@ import math
 from functools import lru_cache
 
 import pygame
-from ui.widgets import ui_elements
+from ui.widgets import text_utils, ui_elements
 from ui import sound_effects
 from ui.navigation.screen import Screen
+from ui.rendering.font_manager import fonts
 from ui.widgets.ui_elements import Button
 import data.constants as c
-from data import queries
+from data import game_version, queries
 from data import map_files
 from screens.game import map_launch
 
@@ -22,6 +23,7 @@ MENU_BUTTON_SIZE = (180, 38)
 MENU_BUTTON_GAP = 10
 MENU_TEXT_SIZE = 24
 MENU_BUTTON_COLOR = "grey"
+VERSION_PADDING = 12
 
 # The sound each button plays. Other buttons click.
 MENU_BUTTON_SOUNDS = {"MUSIC_PLAYER": "open_music", "SETTINGS": "open_settings", "CREDITS": "paper"}
@@ -122,10 +124,17 @@ def _menu_checkerboard_overlay(tile, opacity):
 
 
 
+@lru_cache(maxsize=4)
+def _version_lines(version, width):
+    font = fonts.get("tiny")
+    return [font.render(line, True, c.UI_TEXT_BRIGHT) for line in text_utils.wrap_text(version, font, width)]
+
+
 class Menu(Screen):
     def __init__(self):
         super().__init__()
         self.prepared_scenario = None
+        self.version_label = game_version.read_version()
         width, height = MENU_BUTTON_SIZE
         top = (c.SCREEN_HEIGHT - len(MENU_STATES) * height - (len(MENU_STATES) - 1) * MENU_BUTTON_GAP) // 2
         self.elements = []
@@ -191,3 +200,13 @@ class Menu(Screen):
 
     def draw_background(self, surface):
         surface.fill(c.DEFAULT_BG_COLOR)
+
+    def additional_draw(self, surface):
+        if not self.version_label:
+            return
+        right = surface.get_width() - VERSION_PADDING
+        bottom = surface.get_height() - VERSION_PADDING
+        for line in reversed(_version_lines(self.version_label, right - VERSION_PADDING)):
+            rect = line.get_rect(bottomright=(right, bottom))
+            surface.blit(line, rect)
+            bottom = rect.top
