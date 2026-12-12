@@ -49,6 +49,16 @@ def is_water(province):
     return province["terrain"] in c.WATER_TERRAINS
 
 
+def province_color(number, water):
+    """The id_map.png color that spells a province number: its low byte is the
+    green of land and the blue of water, so on the id map land looks green
+    and water (lakes too) blue. The middle byte is red; the high byte takes
+    the channel left over. Land and water colors only meet at (red, 0, 0),
+    where the numbers are equal, so they never clash below 65536 provinces."""
+    low, middle, high = number & 255, (number >> 8) & 255, number >> 16
+    return (middle, high, low) if water else (middle, low, high)
+
+
 def _line_pixels(x0, y0, x1, y1):
     """4-connected integer pixels along the segment from (x0, y0) to (x1, y1)."""
     dx, dy = abs(x1 - x0), abs(y1 - y0)
@@ -666,10 +676,10 @@ class MapFolder:
         `like`. Returns its pixel index; paint it with paint_disc."""
         province_id = max(self.by_id) + 1
         used = {p["map_color"] for p in self.provinces.values()}
-        # Province colors spell the id, low byte first.
-        while (province_id & 255, (province_id >> 8) & 255, province_id >> 16) in used:
+        water = is_water(like)
+        while province_color(province_id, water) in used:
             province_id += 1
-        color = (province_id & 255, (province_id >> 8) & 255, province_id >> 16)
+        color = province_color(province_id, water)
         key = str(color)
         record = {"id": province_id, "terrain": like["terrain"], "is_coastal": False, "center": like["center"],
                   "neighbors": [], "owner": like["owner"], "units": [],
@@ -1044,8 +1054,9 @@ class MapFolder:
         each row. Two provinces never share a center; if they did, the lower
         old number would go first.
 
-        Each province's color spells its new number, so id_map.png is repainted
-        on save. Every stored province number is changed with it."""
+        Each province's color spells its new number (province_color), so
+        id_map.png is repainted on save; a map already in order is only
+        recolored where its colors break that rule. Every stored province number is changed with it."""
         with self.step():
             self.finish_shapes()
             counts = np.bincount(self.areas.ravel(), minlength=self.next_index)
@@ -1055,7 +1066,8 @@ class MapFolder:
 
             order = sorted(self.provinces.values(), key=lambda p: (p["center"][1], p["center"][0], p["id"]))
             new_id = {p["id"]: number for number, p in enumerate(order, start=1)}
-            if all(old == number for old, number in new_id.items()):
+            if all(p["id"] == new_id[p["id"]] and p["map_color"] == province_color(p["id"], is_water(p))
+                   for p in order):
                 return
             remap = lambda value: new_id.get(value, value) if isinstance(value, int) else value
 
@@ -1064,7 +1076,7 @@ class MapFolder:
             changes = [(self.map_data, keys[p["id"]], DELETE) for p in order]
             for p in order:
                 number = new_id[p["id"]]
-                color = (number & 255, (number >> 8) & 255, number >> 16)
+                color = province_color(number, is_water(p))
                 changes += [(p, "id", number), (p, "map_color", color),
                             (p, "neighbors", sorted(new_id[n] for n in p["neighbors"] if n in new_id)),
                             (p, "units", [_renumbered_unit(unit, remap) for unit in p["units"]]),
