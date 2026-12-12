@@ -9,6 +9,7 @@ game modules are imported as a library; no pygame window opens.
 
 import copy
 import os
+from pathlib import Path
 import tkinter as tk
 from tkinter import colorchooser, messagebox, ttk
 from tkinter import font as tkfont
@@ -19,11 +20,13 @@ from PIL import Image, ImageTk
 
 from data import game_version, queries
 from data import starting_defaults
+from data.queries import equipment
 from map_editor import widgets
 from map_editor.widgets import ChoiceBox
 from map_editor.world import DEFAULT_IMAGE, DELETE, image_files
 from map_logic import decisions, focus_trees, scenario_options
 from map_logic.ai import scripted_events
+from ui.rendering.symbol_loader import CLASSIC_UNIT_ART_DIR
 
 TRIGGER_TYPES = ("AI Only", "Player Only", "Both")
 # The rule tables whose entries can be negated with "not".
@@ -245,6 +248,67 @@ class ConstructionCostsDialog(Dialog):
         if any(cost < 1 for cost in costs.values()):
             raise ValueError("Enter a positive whole number for each cost.")
         return costs
+
+
+class InfantryResearchDialog(Dialog):
+    def __init__(self, parent, app, tech):
+        super().__init__(parent, app, "Infantry research")
+        self.tech = tech
+        self.cost = self.add_entry(0, "Research cost", tech["cost"])
+        table = ttk.Frame(self.body)
+        table.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(8, 0))
+        for column, label in enumerate(("Model", "Research year", "Name", "Icon", "Benefit")):
+            ttk.Label(table, text=label).grid(row=0, column=column, sticky="w", padx=4)
+
+        icons = ["", *sorted({file.stem for folder in (c.ASSETS_DIR, CLASSIC_UNIT_ART_DIR)
+                             for file in Path(folder).glob("*.png")}, key=str.casefold)]
+        self.rows = {}
+        for row, model_year in enumerate(equipment.INFANTRY_UNIT_TIERS, start=1):
+            level = str(row)
+            ttk.Label(table, text=model_year).grid(row=row, column=0, sticky="w", padx=4)
+            year = ttk.Entry(table, width=8)
+            year.insert(0, tech["years"][row - 1])
+            name = ttk.Entry(table, width=24)
+            name.insert(0, tech.get("level_names", {}).get(level, ""))
+            icon = ChoiceBox(table, values=icons, width=23)
+            icon.set(tech.get("level_icons", {}).get(level, ""))
+            for column, field in enumerate((year, name, icon), start=1):
+                field.grid(row=row, column=column, sticky="ew", padx=4, pady=2)
+
+            effects = {}
+            for effect, amount in tech.get("level_effects", {}).get(level, {}).items():
+                fields = ttk.Frame(table)
+                fields.grid(row=row, column=4, sticky="w", padx=4)
+                field = ttk.Entry(fields, width=5)
+                field.insert(0, amount)
+                field.pack(side="left")
+                label = ("Truck and IFV replacements (%)" if effect == "vehicle_reinforcement"
+                         else effect.replace("_", " ").capitalize())
+                ttk.Label(fields, text=label).pack(side="left", padx=4)
+                effects[effect] = field
+            self.rows[level] = year, name, icon, effects
+
+    def read(self):
+        cost = _whole_number(self.cost, 0)
+        if cost < 1:
+            raise ValueError("Enter a positive whole-number research cost.")
+
+        years, names, icons, effects = [], {}, {}, {}
+        for level, (year, name, icon, fields) in self.rows.items():
+            years.append(_whole_number(year, 0))
+            if label := name.get().strip():
+                names[level] = label
+            if asset := icon.get():
+                icons[level] = asset
+            if fields:
+                effects[level] = {effect: _whole_number(field, -1) for effect, field in fields.items()}
+                if any(amount < 0 for amount in effects[level].values()):
+                    raise ValueError("Enter a nonnegative whole number for each benefit.")
+        if not (1 <= years[0] and years[-1] <= 9999
+                and all(first < second for first, second in zip(years, years[1:]))):
+            raise ValueError("Enter whole-number research years from 1 to 9999 in increasing order.")
+        return {**self.tech, "cost": cost, "years": years, "level_names": names,
+                "level_icons": icons, "level_effects": effects}
 
 
 class CheckerboardDefaultsDialog(Dialog):

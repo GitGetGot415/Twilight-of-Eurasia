@@ -11,6 +11,15 @@ from data.queries.unit_info import (
 from data import queries
 
 
+_INFANTRY_EFFECT_LABELS = {
+    "organization": "Organization +{}",
+    "soldier_health": "Soldier health +{}",
+    "vehicle_reinforcement": "Truck and IFV replacements +{}%",
+    "soldier_attack": "Soldier attack +{}",
+    "training_days_saved": "Training time −{}d",
+}
+
+
 def apply_time_appropriate_research_to_map(context, year):
     """Overwrites the map default and every living nation's research with the
     time-appropriate levels for `year`.
@@ -27,9 +36,11 @@ def apply_time_appropriate_research_to_map(context, year):
     return time_app_res
 
 
-def get_tech_display_name(tech_key, *, context=None):
+def get_tech_display_name(tech_key, *, context=None, level=None):
     """Keep research labels independent of stable save/protocol IDs."""
-    return queries.get_tech_tree(context).get(tech_key, {}).get("display_name", tech_key.replace("_", " ").title())
+    tech = queries.get_tech_tree(context).get(tech_key, {})
+    return (tech.get("level_names", {}).get(str(level))
+            or tech.get("display_name", tech_key.replace("_", " ").title()))
 
 
 def get_unit_unlock_index(context=None):
@@ -58,10 +69,21 @@ def get_tech_unlocks(tech_key, level, *, context=None, unit_unlocks=None):
     unlocks = []
     if tech_key == "submarine":
         unlocks.append("Invisible to neutral/enemy nations unless engaged in active combat")
+    elif tech_key == "infantry_type":
+        effects = queries.get_tech_tree(context).get(tech_key, {}).get("level_effects", {}).get(str(level), {})
+        unlocks.extend(_INFANTRY_EFFECT_LABELS[key].format(amount) for key, amount in effects.items() if amount)
 
     unlocks.extend(unit_unlocks.get((tech_key, level), ()))
 
     return unlocks
+
+
+def get_infantry_vehicle_reinforcement_bonus(research, tech_tree):
+    """The fraction added to truck and IFV replacement rates after research."""
+    effects = tech_tree.get("infantry_type", {}).get("level_effects", {})
+    researched = research.get("infantry_type", 0)
+    return sum(effect.get("vehicle_reinforcement", 0)
+               for level, effect in effects.items() if int(level) <= researched) / 100
 
 
 def get_upgrade_target(unit_type, player_research, unit_library, tech_tree, *, context=None):

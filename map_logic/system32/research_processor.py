@@ -26,7 +26,9 @@ def process_national_research(context):
                 _finish_research_level(country_data, tech_key)
                 
                 if country_name == session_state.player_country:
-                    context.show_feedback(f"TECH FINISHED: {queries.get_tech_display_name(tech_key, context=context)}")
+                    level = country_data["research"][tech_key]
+                    name = queries.get_tech_display_name(tech_key, context=context, level=level)
+                    context.show_feedback(f"TECH FINISHED: {name}")
                 
                 # Remove completed tech from queue
                 queue.pop(i)

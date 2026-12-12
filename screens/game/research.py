@@ -410,7 +410,6 @@ class ResearchScreen(DockedPanelScreen):
         # The timeline pane holds the target offset; scroll_x eases toward it.
         self.scroll_x = 0
         self.pixels_per_year = PIXELS_PER_YEAR
-        self.timeline_scroll.limit = (TIMELINE_YEARS[0] - TIMELINE_YEARS[-1]) * self.pixels_per_year
         self.timeline_scroll.content_rect = pygame.Rect(self.panel_rect.x, TIMELINE_TOP, self.panel_rect.width,
                                                         self.panel_rect.bottom - TIMELINE_TOP)
 
@@ -476,6 +475,10 @@ class ResearchScreen(DockedPanelScreen):
                     "base_y": row_y + NODE_ROW_OFFSET_Y,
                 })
 
+        years = [*TIMELINE_YEARS, *(node["year"] for node in self.nodes)]
+        self.timeline_years = range(min(years), max(years) + 1)
+        self.timeline_scroll.limit = (self.timeline_years[0] - self.timeline_years[-1]) * self.pixels_per_year
+
     def slots_rect(self):
         """The strip of active research slots above the timeline."""
         return pygame.Rect(self.panel_rect.x + PANEL_PAD, SLOTS_Y,
@@ -526,15 +529,20 @@ class ResearchScreen(DockedPanelScreen):
         return years[min(max(lvl, 1) - 1, len(years) - 1)]
 
     def get_display_name(self, tech_key, lvl):
-        """Show single-level unit labels without changing the referenced unit type."""
+        """Show a named upgrade or its usual unit label."""
+        level_name = self.tech_tree.get(tech_key, {}).get("level_names", {}).get(str(lvl))
+        if level_name:
+            return level_name
         return queries.get_unit_display_name(self.get_entity_name(tech_key, lvl), self.unit_library)
 
     def get_entity_name(self, tech_key, lvl):
         """The content identifier of a technology level or its unlocked unit.
 
-        Explicit level names take precedence. Dated tracks use their equipment
-        year, and other multi-level tracks use Roman numerals.
+        Infantry model IDs use fixed equipment years. Other dated tracks use
+        the research year, and other multi-level tracks use Roman numerals.
         """
+        if tech_key == "infantry_type":
+            return f"{equipment.RIFLE_SOURCE_FAMILY} {equipment.INFANTRY_UNIT_TIERS[lvl - 1]}"
         tech = self.tech_tree.get(tech_key, {})
         level_name = tech.get("level_names", {}).get(str(lvl))
         if level_name:
@@ -554,7 +562,7 @@ class ResearchScreen(DockedPanelScreen):
     def year_to_x(self, year, include_scroll=True):
         """Screen x of a year on the timeline. The node buttons position
         themselves before the scroll offset is applied, hence the flag."""
-        x = (year - TIMELINE_YEARS[0]) * self.pixels_per_year + self.panel_rect.centerx
+        x = (year - self.timeline_years[0]) * self.pixels_per_year + self.panel_rect.centerx
         return x + self.scroll_x if include_scroll else x
 
     def center_timeline_on_current_year(self):
@@ -836,14 +844,17 @@ class ResearchScreen(DockedPanelScreen):
         pygame.draw.line(surface, (150, 150, 150), (panel.left, axis_y), (panel.right, axis_y), 3)
         year_font = fonts.get("heading2")
 
-        for year in TIMELINE_YEARS:
+        first_x = self.year_to_x(self.timeline_years[0])
+        start = max(0, math.floor((panel.left - first_x) / self.pixels_per_year))
+        stop = 1 + math.floor((panel.right - first_x) / self.pixels_per_year)
+        for year in self.timeline_years[start:stop]:
             x = self.year_to_x(year)
             if panel.left <= x < panel.right:
                 pygame.draw.line(surface, (200, 200, 200), (x, axis_y - TIMELINE_TICK_HALF),
                                  (x, axis_y + TIMELINE_TICK_HALF), 2)
                 txt = year_font.render(str(year), True, c.UI_TEXT_LIGHT)
                 surface.blit(txt, (x - txt.get_width() // 2, axis_y + TIMELINE_YEAR_LABEL_OFFSET_Y))
-            if year == TIMELINE_YEARS[-1]:
+            if year == self.timeline_years[-1]:
                 break
             for month in range(1, 12):
                 month_x = round(x + month * self.pixels_per_year / 12)

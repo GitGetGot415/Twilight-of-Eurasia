@@ -162,6 +162,7 @@ def _deploy(context, country_id, country, counters, library, templates, models):
 def _reinforce(context, library, models):
     """Deliver independent replacements to land units resting on friendly land."""
     world = world_for(context)
+    tech_tree = queries.get_tech_tree(context)
     occupied = [province for province in world.map_data.values() if province.get("units")]
     fighting = set()
     for province in occupied:
@@ -171,6 +172,7 @@ def _reinforce(context, library, models):
             fighting.update(id(unit) for side in battle.sides for unit in side.front + side.reserve)
 
     eligible = {}
+    vehicle_rates = {}
     for province in occupied:
         if queries.is_water_province(province):
             continue
@@ -189,7 +191,12 @@ def _reinforce(context, library, models):
             stockpile = country.setdefault("stockpile", {})
             if requirements := unit.get("equipment_requirements"):
                 eligible.setdefault(nation, []).append(unit)
-                equipment.supply(unit["equipment"], requirements, stockpile, models, c.REINFORCE_PER_DAY)
+                if nation not in vehicle_rates:
+                    bonus = queries.get_infantry_vehicle_reinforcement_bonus(country.get("research", {}), tech_tree)
+                    rate = c.REINFORCE_PER_DAY * (1 + bonus)
+                    vehicle_rates[nation] = {equipment.TRUCKS: rate, equipment.IFVS: rate}
+                equipment.supply(unit["equipment"], requirements, stockpile, models, c.REINFORCE_PER_DAY,
+                                 slot_rates=vehicle_rates[nation])
             elif stats.get("naval_unit"):
                 hull = queries.get_base_unit_type(unit)
                 share = min(share, stockpile.get(hull, 0))
