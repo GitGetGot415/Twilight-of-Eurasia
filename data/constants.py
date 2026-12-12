@@ -56,6 +56,7 @@ NATIONAL_MODIFIER_STATS = {
     "training_speed": "Training Speed",
     "movement_speed": "Division Speed",
     "unit_disband_blocked": "Cannot Disband Units",
+    "unit_training_blocked": "Cannot Train Units",
 }
 
 # The resources a country stores. Integrated puppets pay a share of each to

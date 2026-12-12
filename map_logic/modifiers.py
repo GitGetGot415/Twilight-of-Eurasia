@@ -72,13 +72,17 @@ def tick_day(context):
             country.pop("modifiers", None)
 
 
+#: Stats that forbid something while above 0, shown by name alone.
+BLOCKING_STATS = ("unit_disband_blocked", "unit_training_blocked")
+
+
 def format_stat_change(stat, value):
     """Compact human-readable description for one modifier stat."""
     label = c.NATIONAL_MODIFIER_STATS.get(stat, stat)
     amount = float(value)
     if stat == "pp_gain":
         return f"{amount:+g} {label}"
-    if stat == "unit_disband_blocked" and amount > 0:
+    if stat in BLOCKING_STATS and amount > 0:
         return label
     return f"{amount:+.0%} {label}"
 

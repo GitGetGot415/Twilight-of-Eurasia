@@ -217,7 +217,10 @@ def get_deployment_site(context, country_id, province, unit_type):
 
 
 def training_rate(country):
-    """Training days gained per day before readiness limits progress."""
+    """Training days gained per day before readiness limits progress; none while
+    the country cannot train units."""
+    if not queries.can_train_units(country):
+        return 0.0
     return max(0.0, 1.0 + queries.get_national_modifier(country, "training_speed"))
 
 

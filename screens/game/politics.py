@@ -434,7 +434,7 @@ class PoliticsScreen(DockedPanelScreen):
             name = catalog["decisions"].get(decision_id, {}).get("name", modifier_id)
         lines = [((name, c.UI_TEXT_BRIGHT),)]
         for stat, value in entry.get("stats", {}).items():
-            color = resource_hud.pp_gain_color(-value if stat == "unit_disband_blocked" else value)
+            color = resource_hud.pp_gain_color(-value if stat in modifiers.BLOCKING_STATS else value)
             lines.append(((modifiers.format_stat_change(stat, value), color),))
         days = entry.get("days_remaining")
         if days is not None:

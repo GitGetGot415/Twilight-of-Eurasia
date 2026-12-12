@@ -282,6 +282,10 @@ def can_disband_units(country):
     return get_national_modifier(country, "unit_disband_blocked") <= 0
 
 
+def can_train_units(country):
+    return get_national_modifier(country, "unit_training_blocked") <= 0
+
+
 def get_political_power_income(country):
     """Daily political power breakdown for one country."""
     if not isinstance(country, dict):

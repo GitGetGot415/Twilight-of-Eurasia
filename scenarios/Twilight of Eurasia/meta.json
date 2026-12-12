@@ -4107,10 +4107,10 @@
         "Collapsing Bureaucracy": {
           "stats": {
             "movement_speed": -1.0,
-            "training_speed": -1.0,
             "construction_speed": -1.0,
             "factory_output": -0.5,
-            "unit_disband_blocked": 1.0
+            "unit_disband_blocked": 1.0,
+            "unit_training_blocked": 1.0
           },
           "days_remaining": null
         }
