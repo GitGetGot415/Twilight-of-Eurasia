@@ -60373,7 +60373,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Korea"],
+    "cores": ["Korea", "Japanese Empire"],
     "state": "Jeju City",
     "victory_points": 2,
     "building_slots": 2,

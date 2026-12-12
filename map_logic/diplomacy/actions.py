@@ -11,8 +11,8 @@ actions need the other side's consent: an AI answers on the spot
 
 Wars: the declarer and its puppets go to war with the target and its puppets
 (war_actions.finalize_war), and the target's guarantors join it. A faction
-fights together when it is attacked, and when its leader attacks: every member
-joins. A member that attacks on its own fights alone.
+fights together: when one of its members attacks or is attacked, every member
+joins.
 
 A war ends by ceasefire or capitulation (map_logic/diplomacy/peace.py).
 """
@@ -112,7 +112,7 @@ def declare_war(context, country, target):
     attackers = [country]
     defenders = [target]
     attacking_faction = queries.get_country_faction(country, nation_data)
-    if attacking_faction and queries.is_faction_leader(country, nation_data):
+    if attacking_faction:
         attackers += [member for member in queries.get_faction_members(attacking_faction, nation_data)
                       if member != country]
     defending_faction = queries.get_country_faction(target, nation_data)
