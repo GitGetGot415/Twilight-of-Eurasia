@@ -503,6 +503,7 @@ class Screen(ScrollPaneOwner):
             surface.blit(bg_img, (0, 0))
         else:
             self.draw_checkerboard_background(surface)
+            ui_bars.draw_checkerboard_glow(surface)
 
     def draw_checkerboard_background(self, surface, *, opacity=255, scroll_y_scale=1.0,
                                      scroll_x_scale=1.0, origin=(0, 0), tile_scale=(1.0, 1.0)):

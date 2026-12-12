@@ -80,6 +80,22 @@ def draw_checkerboard_region(surface, pattern, rect, source_position, opacity):
     finally:
         pattern.set_alpha(opacity)
 
+
+@lru_cache(maxsize=4)
+def _checkerboard_glow(size, color):
+    glow = pygame.Surface(size)
+    soft_color = tuple(channel // 4 for channel in color)
+    ui_elements.draw_color_gradient(glow, glow.get_rect(), ((0, 0, 0), soft_color, color), stepped=False)
+    return glow
+
+
+def draw_checkerboard_glow(surface):
+    """Brighten the bottom of the checkerboard while keeping its square contrast."""
+    width, height = surface.get_size()
+    glow_height = max(1, height // 2)
+    glow = _checkerboard_glow((width, glow_height), c.CHECKERBOARD_GLOW_COLOR)
+    surface.blit(glow, (0, height - glow_height), special_flags=pygame.BLEND_RGB_ADD)
+
 # ==========================================
 # UNIFIED UI HELPERS
 # ==========================================

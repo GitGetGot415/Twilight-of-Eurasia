@@ -254,8 +254,10 @@ class CheckerboardDefaultsDialog(Dialog):
         super().__init__(parent, app, "Checkerboard defaults")
         self.speed = self.add_entry(0, "Scroll speed (px/s)", settings["checkerboard_scroll_speed"])
         self.strength = self.add_entry(1, "Saturation", settings["checkerboard_gradient_strength"])
-        color = ", ".join(map(str, settings["checkerboard_color"]))
-        self.color = self.add_entry(2, "Color (R, G, B)", color)
+        self.color_fields = {}
+        for row, (key, label) in enumerate((("checkerboard_color", "Color (R, G, B)"),
+                                           ("checkerboard_glow_color", "Glow color (R, G, B)")), start=2):
+            self.color_fields[key] = self.add_entry(row, label, ", ".join(map(str, settings[key])))
 
     def read(self):
         speed = _whole_number(self.speed, -1)
@@ -264,11 +266,13 @@ class CheckerboardDefaultsDialog(Dialog):
         strength = float(self.strength.get())
         if not 0 <= strength <= c.MAX_CHECKERBOARD_GRADIENT_STRENGTH:
             raise ValueError(f"Use a saturation from 0 to {c.MAX_CHECKERBOARD_GRADIENT_STRENGTH:g}.")
-        color = [int(channel) for channel in self.color.get().split(",")]
-        if len(color) != 3 or any(not 0 <= channel <= 255 for channel in color):
-            raise ValueError("Enter three color values from 0 to 255.")
-        return {"checkerboard_scroll_speed": speed, "checkerboard_gradient_strength": round(strength, 2),
-                "checkerboard_color": color}
+        values = {"checkerboard_scroll_speed": speed, "checkerboard_gradient_strength": round(strength, 2)}
+        for key, entry in self.color_fields.items():
+            color = [int(channel) for channel in entry.get().split(",")]
+            if len(color) != 3 or any(not 0 <= channel <= 255 for channel in color):
+                raise ValueError("Enter three color values from 0 to 255.")
+            values[key] = color
+        return values
 
 
 class RuleFields:
