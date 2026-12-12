@@ -1,6 +1,7 @@
 import pygame
 import data.constants as c
 from ui.rendering.font_manager import fonts
+from ui.information import tooltip
 from ui.widgets import text_utils
 from ui.widgets import ui_elements, flag_icons
 from data import queries
@@ -36,6 +37,7 @@ NOTICE_WIDTH = 340
 NOTICE_PAD = 10
 NOTICE_GAP = 6
 NOTICE_FLAG_SIZE = (48, 32)
+NOTICE_BODY_LINE_COUNT = 4
 NOTICE_BAR_HEIGHT = 10
 NOTICE_NAME_COLOR = c.COLOR_GOLD_HIGHLIGHT
 NOTICE_WAR_COLOR = c.COLOR_DANGER_RED
@@ -108,6 +110,13 @@ def _wrap_colored(parts, font, max_width):
             # A part continues the previous word when neither side has a space ("Japan" + "'s").
             joined = line and index == 0 and not after_space
             piece = font.render(word, True, color)
+            if piece.get_width() > max_width:
+                chunks = text_utils.wrap_text(word, font, max_width)
+                if line:
+                    lines.append(line)
+                lines.extend([(font.render(chunk, True, color), 0)] for chunk in chunks[:-1])
+                piece = font.render(chunks[-1], True, color)
+                line, width, joined = [], 0, False
             gap = 0 if joined or not line else space
             if line and width + gap + piece.get_width() > max_width and not joined:
                 lines.append(line)
@@ -142,14 +151,26 @@ class WarNotice:
         title_width = NOTICE_WIDTH - 2 * (2 * NOTICE_PAD + NOTICE_FLAG_SIZE[0])
         self.title = [font.render(line, True, c.HUD_TEXT_COLOR)
                       for line in text_utils.wrap_text(NOTICE_TITLES[kind], font, title_width)]
-        self.lines = _wrap_colored(parts, font, NOTICE_WIDTH - 2 * NOTICE_PAD)
+        body_width = NOTICE_WIDTH - 2 * NOTICE_PAD
+        line_height = font.get_height()
+        self.body_height = NOTICE_BODY_LINE_COUNT * line_height
+        lines = _wrap_colored(parts, font, body_width)
+        line_widths = [line[-1][1] + line[-1][0].get_width() for line in lines]
+        body = pygame.Surface((max(line_widths), len(lines) * line_height), pygame.SRCALPHA)
+        for row, (line, width) in enumerate(zip(lines, line_widths)):
+            x = (body.get_width() - width) // 2
+            for piece, offset in line:
+                body.blit(piece, (x + offset, row * line_height))
+        scale = min(1.0, body_width / body.get_width(), self.body_height / body.get_height())
+        if scale < 1.0:
+            size = tuple(max(1, int(dimension * scale)) for dimension in body.get_size())
+            body = pygame.transform.smoothscale(body, size)
+        self.body = body
         self.flags = [flag_icons.flag_surface(nation, nation_data, NOTICE_FLAG_SIZE) for nation in (sender, about)]
-        self.title_height = max(NOTICE_FLAG_SIZE[1], sum(line.get_height() for line in self.title))
-        self.line_height = font.get_height()
-        self.height = (NOTICE_PAD + self.title_height + NOTICE_GAP + len(self.lines) * self.line_height
-                       + NOTICE_GAP + NOTICE_BAR_HEIGHT + NOTICE_PAD)
+        self.title_height = max(NOTICE_FLAG_SIZE[1], 2 * line_height)
+        height = 2 * NOTICE_PAD + self.title_height + 2 * NOTICE_GAP + self.body_height + NOTICE_BAR_HEIGHT
         self.start_hour = start_hour
-        self.rect = pygame.Rect(0, 0, NOTICE_WIDTH, self.height)
+        self.rect = pygame.Rect(0, 0, NOTICE_WIDTH, height)
 
     def draw(self, surface, progress):
         rect = self.rect
@@ -163,13 +184,8 @@ class WarNotice:
         for line in self.title:
             surface.blit(line, line.get_rect(midtop=(rect.centerx, y)))
             y += line.get_height()
-        y = top + self.title_height + NOTICE_GAP
-        for line in self.lines:
-            width = line[-1][1] + line[-1][0].get_width()
-            x = rect.centerx - width // 2
-            for piece, offset in line:
-                surface.blit(piece, (x + offset, y))
-            y += self.line_height
+        body_y = top + self.title_height + NOTICE_GAP + self.body_height // 2
+        surface.blit(self.body, self.body.get_rect(center=(rect.centerx, body_y)))
         bar = pygame.Rect(rect.x + NOTICE_PAD, rect.bottom - NOTICE_PAD - NOTICE_BAR_HEIGHT,
                           rect.width - 2 * NOTICE_PAD, NOTICE_BAR_HEIGHT)
         ui_elements.draw_progress_bar(surface, bar, progress, NOTICE_BAR_COLOR,
@@ -346,6 +362,10 @@ def draw(map_screen, surface):
         now, hours = _game_hour(map_screen), _notice_hours(map_screen)
         for notice in map_screen.war_notices:
             notice.draw(surface, (now - notice.start_hour) / hours)
+        position = pygame.mouse.get_pos()
+        if notice_at(map_screen, position) is not None and getattr(map_screen, "_notice_drag", None) is None:
+            hint = fonts.get("small").render("Right-click to dismiss", True, c.UI_TEXT_BRIGHT)
+            tooltip.draw_text_tooltip(surface, (hint,), position)
     if map_screen.diplomatic_popups:
         map_screen.diplomatic_popups[-1].draw(surface)
 
