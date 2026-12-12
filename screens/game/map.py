@@ -332,11 +332,13 @@ class Map(StateAccess, Screen):
         self.feedback_text = ""
         self.feedback_timer = 0
 
-    def draw_clean_map_background(self, surface, top_hud=False, *, selected_routes=(), highlighted_states=()):
+    def draw_clean_map_background(self, surface, top_hud=False, *, selected_routes=(), highlighted_states=(),
+                                  draw_hud=True):
         """Temporarily hides UI elements and map selection to draw a clean background.
 
         top_hud keeps the flag and resources in the top bar, for the menu panels
         docked beside the map (DockedPanelScreen).
+        A screen with its own bar can pass draw_hud=False.
         """
         selection = self.selected_province, self.selected_state_anchor
         self.selected_province = self.selected_state_anchor = None
@@ -353,14 +355,15 @@ class Map(StateAccess, Screen):
         self.hide_resource_hud = not top_hud
         self.hide_flag = not top_hud
 
-        self.additional_draw(surface, selected_routes=selected_routes, highlighted_states=highlighted_states)
-
-        # Restore original states
-        self.hide_flag = prev_flag
-        self.hide_hud = prev_hud
-        self.hide_tooltip = prev_tooltip
-        self.hide_resource_hud = prev_resources
-        self.selected_province, self.selected_state_anchor = selection
+        try:
+            self.additional_draw(surface, selected_routes=selected_routes, highlighted_states=highlighted_states,
+                                 draw_hud=draw_hud)
+        finally:
+            self.hide_flag = prev_flag
+            self.hide_hud = prev_hud
+            self.hide_tooltip = prev_tooltip
+            self.hide_resource_hud = prev_resources
+            self.selected_province, self.selected_state_anchor = selection
 
     # --- Properties ---
     @property
@@ -1047,10 +1050,10 @@ class Map(StateAccess, Screen):
         self.bg_color = camera_handler.get_dynamic_ocean_color(self.camera, self.min_zoom)
         map_renderer.draw_map_background(self, surface, self.bg_color)
 
-    def additional_draw(self, surface, *, selected_routes=(), highlighted_states=()):
+    def additional_draw(self, surface, *, selected_routes=(), highlighted_states=(), draw_hud=True):
         map_renderer.draw_map_screen(self, surface, selected_routes=selected_routes,
-                                     highlighted_states=highlighted_states)
-        if self.unit_selection_drag:
+                                     highlighted_states=highlighted_states, draw_hud=draw_hud)
+        if draw_hud and self.unit_selection_drag:
             start = self.unit_selection_drag["start"]
             current = self.unit_selection_drag["current"]
             rect = pygame.Rect(start, (current[0] - start[0], current[1] - start[1]))

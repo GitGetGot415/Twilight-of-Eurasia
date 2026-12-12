@@ -124,7 +124,7 @@ def _draw_map_region(map_screen, surface, source, origin, layers, highlights, sh
                 surface.blit(pygame.transform.scale(cropped, highlight.size), highlight)
 
 
-def draw_map_screen(map_screen, surface, *, selected_routes=(), highlighted_states=()):
+def draw_map_screen(map_screen, surface, *, selected_routes=(), highlighted_states=(), draw_hud=True):
     # --- LAYER 1: THE BASE MAP ---
     current_base = map_screen.active_map
     factory = hovered_factory_province = highlight = outlines = None
@@ -211,9 +211,10 @@ def draw_map_screen(map_screen, surface, *, selected_routes=(), highlighted_stat
     # so rendering does not compete with the save for the GIL.
     if map_screen.session.is_saving:
         loading_bar.draw_simple_refresh_bar(surface, "Saving Game...", map_screen.session.save_stage, SAVE_STAGES)
-        ui_bars.draw_ui_bars(map_screen, surface)
-        if not map_screen.session.selection_mode:
-            top_bar_text.draw_top_text(map_screen, surface)
+        if draw_hud:
+            ui_bars.draw_ui_bars(map_screen, surface)
+            if not map_screen.session.selection_mode:
+                top_bar_text.draw_top_text(map_screen, surface)
         return
 
     # --- LAYER 1.5: SELECTED STATE AND HOVER OUTLINES ---
@@ -255,6 +256,8 @@ def draw_map_screen(map_screen, surface, *, selected_routes=(), highlighted_stat
         order_editor.draw_map(surface)
 
     # --- LAYER 4: UI BARS & HUD ---
+    if not draw_hud:
+        return
     ui_bars.draw_ui_bars(map_screen, surface)
 
     if not map_screen.session.selection_mode:

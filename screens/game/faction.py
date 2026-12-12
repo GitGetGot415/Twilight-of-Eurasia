@@ -3,9 +3,8 @@ import pygame
 from ui.navigation.screen import Screen
 import data.constants as c
 from ui.bars import ui_bars
+from ui.rendering.font_manager import fonts
 from ui.widgets.ui_elements import make_back_button
-
-from screens.game import map_input
 
 
 class FactionTerritoriesScreen(Screen):
@@ -24,7 +23,9 @@ class FactionTerritoriesScreen(Screen):
         self.refresh_ui()
 
     def refresh_ui(self):
-        self.elements = [make_back_button(self.exit_screen)]
+        back_button = make_back_button(self.exit_screen)
+        back_button.rect.centery = self.map_screen.top_bar_rect.centery
+        self.elements = [back_button]
 
     def draw_background(self, surface):
         # Same live flat/checkerboard ocean background as the main map
@@ -36,21 +37,24 @@ class FactionTerritoriesScreen(Screen):
             super().draw_background(surface)
 
     def additional_draw(self, surface):
-        if not self.map_screen: return
+        map_screen = self.map_screen
+        if not map_screen:
+            return
 
-        prev_layer = self.map_screen.base_layer
-        prev_active = self.map_screen.active_map
-        
-        self.map_screen.base_layer = "FACTION_TERRITORIES"
-        self.map_screen.rebuild_stale_map_layers("faction_territories")
-        self.map_screen.active_map = self.map_screen.faction_territories_map
-        
-        self.map_screen.draw_clean_map_background(surface)
-        
-        self.map_screen.base_layer = prev_layer
-        self.map_screen.active_map = prev_active
-        
-        ui_bars.draw_centered_title(surface, "Faction Territories (Pre-War Borders)", c.TOP_BAR_UI_CENTER_Y)
+        previous_layer, previous_map = map_screen.base_layer, map_screen.active_map
+        try:
+            map_screen.base_layer = "FACTION_TERRITORIES"
+            map_screen.rebuild_stale_map_layers("faction_territories")
+            map_screen.active_map = map_screen.faction_territories_map
+            map_screen.draw_clean_map_background(surface, draw_hud=False)
+        finally:
+            map_screen.base_layer, map_screen.active_map = previous_layer, previous_map
+
+        top_bar = map_screen.top_bar_rect
+        ui_bars.draw_top_bar(surface, top_bar)
+        title_y = top_bar.centery - fonts.get("heading1").get_height() // 2
+        ui_bars.draw_centered_title(surface, "Faction Territories (Pre-War Borders)", title_y,
+                                    center_x=top_bar.centerx)
 
     def update(self):
         super().update()
@@ -69,6 +73,6 @@ class FactionTerritoriesScreen(Screen):
             position = getattr(event, "pos", None)
             if position is None:
                 position = pygame.mouse.get_pos()
-            on_ui = map_input.map_ui_bar_at_position(self.map_screen, position)
+            on_ui = self.map_screen.top_bar_rect.collidepoint(position)
             self.map_screen.camera.handle_input(event, self.map_screen, on_ui)
 
