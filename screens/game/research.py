@@ -52,8 +52,6 @@ TIMELINE_YEARS = range(1990, 2001)
 # Each technology's node row; the others use RESEARCH_DEFAULT_ROW_Y.
 RESEARCH_ROW_Y = {"infantry_type": 218, "armored_car": 308, "light_tank": 374,
                   "main_battle_tank": 440, "destroyer": 530, "submarine": 596}
-INFANTRY_BONUS_ROW_Y = 263
-INFANTRY_BONUS_NODE_SIZE = 40
 RESEARCH_DEFAULT_ROW_Y = 350
 NODE_ROW_HALF_HEIGHT = 30
 PIXELS_PER_YEAR = 240
@@ -470,8 +468,8 @@ class ResearchScreen(DockedPanelScreen):
         """Position every technology on the shared timeline."""
         self.nodes = []
         for tech_key, data in self.tech_tree.items():
-            row_y = (INFANTRY_BONUS_ROW_Y if "infantry_bonus" in data
-                     else RESEARCH_ROW_Y.get(tech_key, RESEARCH_DEFAULT_ROW_Y))
+            row_key = "infantry_type" if "infantry_bonus" in data else tech_key
+            row_y = RESEARCH_ROW_Y.get(row_key, RESEARCH_DEFAULT_ROW_Y)
             for lvl in range(1, data["max_lvl"] + 1):
                 self.nodes.append({
                     "key": tech_key,
@@ -653,7 +651,6 @@ class ResearchScreen(DockedPanelScreen):
             display_name = self.get_display_name(tech_key, lvl)
             entity_name = self.get_entity_name(tech_key, lvl)
             tech = self.tech_tree[tech_key]
-            is_bonus = "infantry_bonus" in tech
             presentation = {**NODE_DEFAULTS, **CATEGORY_NODE_SETTINGS.get(tech["category"], {}),
                             **TECH_NODE_SETTINGS.get(tech_key, {})}
             raw_btn_w, raw_btn_h = c.SIZES[presentation["button_size"]]
@@ -661,8 +658,6 @@ class ResearchScreen(DockedPanelScreen):
 
             btn_w = max(1, int(raw_btn_w))
             btn_h = max(1, int(raw_btn_h))
-            if is_bonus:
-                btn_w = btn_h = INFANTRY_BONUS_NODE_SIZE
             x_offset = btn_w // 2
 
             base_x = self.year_to_x(year, include_scroll=False) - x_offset
@@ -677,7 +672,7 @@ class ResearchScreen(DockedPanelScreen):
                 status = "COMPLETED"
             elif is_researching and cur_lvl + 1 == lvl:
                 status = "RESEARCHING"
-            elif cur_lvl == lvl - 1:
+            elif cur_lvl == lvl - 1 and not queries.research_start_error(tech_key, self.tech_tree, res_levels):
                 status = "AVAILABLE"
 
             btn_color = STATUS_COLORS[status]
@@ -686,8 +681,7 @@ class ResearchScreen(DockedPanelScreen):
             # Use the resolved image's research scale.
             icon_scale *= symbol_loader.get_research_scale(icon_name)
 
-            icon_box = (btn_w - 8, btn_h - 8) if is_bonus else None
-            icon = symbol_loader.get_symbol(icon_name, icon_scale, fit_size=icon_box)
+            icon = symbol_loader.get_symbol(icon_name, icon_scale)
             
             node_info = {
                 "tech_key": tech_key,
@@ -870,6 +864,8 @@ class ResearchScreen(DockedPanelScreen):
         """Prepare the level-to-level lines and arrows at state or category changes."""
         self.connection_segments = []
         lookup = {(n["key"], n["lvl"]): n for n in self.nodes}
+        infantry_order = queries.get_infantry_research_order(self.tech_tree)
+        infantry_predecessors = dict(zip(infantry_order[1:], infantry_order))
         
         for node in self.nodes:
             k = node["key"]
@@ -909,8 +905,10 @@ class ResearchScreen(DockedPanelScreen):
                         arrow = (tip, left_wing, right_wing)
                     self.connection_segments.append((p2, p1, color, arrow))
 
-            # Draw the connection to the previous level
-            if l > 1:
+            # Infantry follows the chain through its bonus projects.
+            if previous := infantry_predecessors.get((k, l)):
+                draw_line_to_prev(*previous)
+            elif l > 1 and (k, l) not in infantry_order:
                 draw_line_to_prev(k, l - 1)
 
     def draw_connections(self, surface):

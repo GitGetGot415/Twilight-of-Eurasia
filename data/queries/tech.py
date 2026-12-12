@@ -108,8 +108,29 @@ def get_upgrade_target(unit_type, player_research, unit_library, tech_tree, *, c
     return None
 
 
-def research_start_error(tech_name, tech, research):
+def get_infantry_research_order(tech_tree):
+    """List equipment levels and bonus projects in their timeline order."""
+    steps = [(year, "infantry_type", level)
+             for level, year in enumerate(tech_tree.get("infantry_type", {}).get("years", ()), start=1)]
+    steps.extend((tech["years"][0], key, 1)
+                 for key, tech in tech_tree.items() if "infantry_bonus" in tech)
+    return [(key, level) for _, key, level in sorted(steps, key=lambda step: step[0])]
+
+
+def missing_research_prerequisite(tech_key, level, research, tech_tree):
+    """Return the first outstanding step before an infantry project, if any."""
+    if tech_key != "infantry_type" and "infantry_bonus" not in tech_tree.get(tech_key, {}):
+        return None
+    order = get_infantry_research_order(tech_tree)
+    node = (tech_key, level)
+    if node not in order:
+        return None
+    return next(((key, tier) for key, tier in order[:order.index(node)] if research.get(key, 0) < tier), None)
+
+
+def research_start_error(tech_name, tech_tree, research):
     """Return why a country cannot add the next level to its research queue."""
+    tech = tech_tree.get(tech_name)
     if not isinstance(tech, dict):
         return "Unknown research technology."
     current_level = research.get(tech_name, 0)
@@ -120,6 +141,8 @@ def research_start_error(tech_name, tech, research):
     cost = tech.get("cost")
     if not isinstance(cost, (int, float)) or cost <= 0:
         return "Invalid research technology."
+    if missing_research_prerequisite(tech_name, current_level + 1, research, tech_tree):
+        return "Research requirements are still unmet."
     return ""
 
 
@@ -159,7 +182,7 @@ def canonical_research_selection(country_data, requested, tech_tree=None, *, con
             # Running projects keep both their remaining points and any other recorded fields.
             project = copy.deepcopy(running[tech_name])
         else:
-            error = research_start_error(tech_name, tech, research)
+            error = research_start_error(tech_name, tech_tree, research)
             if error:
                 raise ValueError(error)
             cost = tech["cost"]
@@ -184,6 +207,17 @@ def edited_research_levels(research, tech_key, level, researched, tech_tree=None
         researched = current < level
     result = dict(research)
     result[tech_key] = max(current, level) if researched else min(current, level - 1)
+    order = get_infantry_research_order(tree)
+    node = (tech_key, level)
+    if node in order:
+        index = order.index(node)
+        if researched:
+            for key, tier in order[:index]:
+                result[key] = max(result.get(key, 0), tier)
+        else:
+            for key, tier in order[index + 1:]:
+                if result.get(key, 0) >= tier:
+                    result[key] = tier - 1
     return result
 
 
@@ -221,7 +255,9 @@ def preview_country_research_edit(country, tech_key, level, *, context=None):
     if isinstance(current_research, str):
         pending.add(current_research)
     for key in pending:
-        if key in tree and research.get(key, 0) >= tree[key]["max_lvl"]:
+        level = research.get(key, 0)
+        if key in tree and (level >= tree[key]["max_lvl"]
+                            or missing_research_prerequisite(key, level + 1, research, tree)):
             invalidated.add(key)
     if "research_queue" in country:
         country["research_queue"][:] = [project for project in country["research_queue"]

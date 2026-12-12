@@ -15,11 +15,15 @@ def process_national_research(context):
         if not queue: continue
 
         normal = queries.get_normal_research_progress(world_state.nation_data, country_name, template, current_exact_year)
+        research = country_data.setdefault("research", {})
 
         # We iterate backwards through the queue so we can safely remove items
         for i in range(len(queue) - 1, -1, -1):
             project = queue[i]
             tech_key = project["tech_name"]
+            level = research.get(tech_key, 0) + 1
+            if queries.missing_research_prerequisite(tech_key, level, research, template):
+                continue
             project["points_remaining"] -= normal[tech_key]
 
             if project["points_remaining"] <= 0:
@@ -46,14 +50,15 @@ def _finish_research_level(context, country_id, tech_key):
 def grant_research(context, country_id, tech_key, target_level, points=None):
     """Apply a scenario award to one level. Return the reason if it cannot apply."""
     country = world_for(context).nation_data[country_id]
-    tech = queries.get_tech_tree(context).get(tech_key)
+    tree = queries.get_tech_tree(context)
+    tech = tree.get(tech_key)
     research = country.get("research", {})
     current = research.get(tech_key, 0)
     if not tech or target_level > tech.get("max_lvl", 0):
         return "This research level is unavailable."
     if current >= target_level:
         return "Research level already reached."
-    if target_level != current + 1:
+    if target_level != current + 1 or queries.missing_research_prerequisite(tech_key, target_level, research, tree):
         return "Research requirements are still unmet."
     queue = country.get("research_queue", [])
     project = next((entry for entry in queue if entry["tech_name"] == tech_key), None)

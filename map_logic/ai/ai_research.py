@@ -38,7 +38,7 @@ def process_ai_research(context, *, countries=None):
 
         available_techs = []
         for tech_key, t_data in tech_tree.items():
-            if tech_key in queued or queries.research_start_error(tech_key, t_data, res_levels):
+            if tech_key in queued or queries.research_start_error(tech_key, tech_tree, res_levels):
                 continue
             # Fetch the historical year to avoid massive ahead-of-time penalties
             current_level = res_levels.get(tech_key, 0)
