@@ -58,7 +58,7 @@ MUSIC_RIGHT_CONTROL_W = 200
 MUSIC_RIGHT_CONTROL_X = MUSIC_RIGHT_PANE_X + (MUSIC_RIGHT_PANE_W - MUSIC_RIGHT_CONTROL_W) // 2
 MUSIC_STARTING_SONG_Y = 390
 MUSIC_PIN_BUTTON_SIZE = (MUSIC_RIGHT_CONTROL_W, 32)
-MUSIC_PIN_LABEL_GAP = 28
+MUSIC_PIN_LABEL_GAP = 12
 MUSIC_PIN_BUTTON_GAP = 8
 MUSIC_PROGRESS_X = MUSIC_LEFT_PANE_W + 20
 MUSIC_PROGRESS_Y = 155
@@ -433,8 +433,12 @@ class MusicPlayer(ScrollPanes, Screen):
         self.elements.append(Button(slider_x, reset_y, "medium", "red", "Reset to Default", self.reset_audio_defaults))
 
         # The starting song is independent of active albums and shuffle exclusions.
+        track = self.controller.starting_song
+        name = os.path.basename(track) if track else "None (Random)"
+        self.starting_song_label = render_wrapped_lines(f"Starting Song: {name}", fonts.get("normal"),
+                                                        MUSIC_RIGHT_CONTROL_W, c.COLOR_GOLD_HIGHLIGHT)
         self.elements.append(ScreenLayer(self, "draw_starting_song_label"))
-        set_y = MUSIC_STARTING_SONG_Y + MUSIC_PIN_LABEL_GAP
+        set_y = MUSIC_STARTING_SONG_Y + self.starting_song_label.get_height() + MUSIC_PIN_LABEL_GAP
         set_button = Button(slider_x, set_y, MUSIC_PIN_BUTTON_SIZE, "blue", "Set as Starting Song",
                             self.set_starting_song, font_size=18)
         set_button.apply_state(enabled=bool(self.controller.now_playing)
@@ -737,12 +741,7 @@ class MusicPlayer(ScrollPanes, Screen):
 
     def draw_starting_song_label(self, surface):
         """Fixed HUD label showing which track, if any, starts on boot."""
-        font = fonts.get("normal")
-        track = self.controller.starting_song
-        name = os.path.basename(track) if track else "None (Random)"
-        surface.blit(render_wrapped_lines(f"Starting Song: {name}", font, MUSIC_RIGHT_CONTROL_W,
-                                          c.COLOR_GOLD_HIGHLIGHT),
-                     (MUSIC_RIGHT_CONTROL_X, MUSIC_STARTING_SONG_Y))
+        surface.blit(self.starting_song_label, (MUSIC_RIGHT_CONTROL_X, MUSIC_STARTING_SONG_Y))
 
     def draw_elements(self, surface):
         """Two independent scrolling panes, each cropped to its own rect."""
