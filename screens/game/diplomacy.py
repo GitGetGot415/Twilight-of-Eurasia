@@ -119,6 +119,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
     PANEL_TITLE = "Diplomacy"
     PANEL_WIDTH = 560
     SCROLLBAR_WIDTH = 8
+    OVERLORD_ICON = "Star"
     OWN = False
     SUBPANELS = ("FOCUS_TREE",)
     follows_map_country = True

@@ -133,6 +133,7 @@ class PoliticsScreen(DockedPanelScreen):
     PORTRAIT_SIZE = 120
     FOCUS_HEIGHT = 56
     SCROLLBAR_WIDTH = 12
+    OVERLORD_ICON = "King"
     #: Whether the panel shows the player's own country.
     OWN = True
     #: The screens this panel opens; coming back from one keeps the country shown.
@@ -350,7 +351,7 @@ class PoliticsScreen(DockedPanelScreen):
             rows.append(("Faction", None, faction, *self.faction_members(faction)))
         master = country.get("master", "")
         if master:
-            rows.append(("King", None, "Overlord", [master],
+            rows.append((self.OVERLORD_ICON, None, "Overlord", [master],
                          {master: [country.get("puppet_type", c.PUPPET_TYPE_AUTONOMOUS)]}))
         puppets = list(country.get("puppets", []))
         rows.append(("Pawn", None, "Subjects", puppets,
