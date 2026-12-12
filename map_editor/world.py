@@ -21,7 +21,7 @@ from data import map_files
 from data.queries import equipment
 from data.queries.industry import default_building_slots
 from data.queries.content import IMAGE_EXTENSIONS
-from data.queries.geometry import province_color_from_key
+from data.queries.geometry import is_sea_province, province_color_from_key
 from data.queries.industry import count_factories
 from data.queries.saves import serialize_map_provinces
 from data.queries.geometry import get_victory_points
@@ -402,7 +402,7 @@ class MapFolder:
 
     def _is_coastal(self, province):
         return not is_water(province) and any(
-            is_water(self.by_id[n]) for n in province["neighbors"] if n in self.by_id)
+            is_sea_province(self.by_id[n]) for n in province["neighbors"] if n in self.by_id)
 
     def new_unit(self, unit_type, owner):
         stats = self.unit_library[unit_type]
@@ -416,7 +416,7 @@ class MapFolder:
 
         When `owner` is None, Add uses each land province's own owner and Remove
         drops the last unit of `unit_type` regardless of owner. Naval units are
-        only allowed on water or coastal land; land units only on land.
+        only allowed on sea or coastal land; land units only on land.
         """
         if action == "Remove All":
             return [(province, "units", []) for province in provinces if province["units"]], ""
@@ -439,8 +439,8 @@ class MapFolder:
                 continue
 
             if is_naval:
-                if not is_water(province) and not self._is_coastal(province):
-                    reason = "Naval units can only be placed on water or coastal land."
+                if not is_sea_province(province) and not self._is_coastal(province):
+                    reason = "Naval units can only be placed on sea or coastal land."
                     continue
             elif is_water(province):
                 reason = "Land units cannot be placed on water."

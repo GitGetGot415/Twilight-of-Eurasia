@@ -273,7 +273,7 @@
   "(19, 0, 0)": {
     "id": 19,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3574, 69],
     "neighbors": [14, 15, 22, 27, 28],
     "owner": "Finland",
@@ -370,7 +370,7 @@
   "(26, 0, 0)": {
     "id": 26,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3621, 88],
     "neighbors": [33, 40, 14, 21, 27],
     "owner": "Soviet Union",
@@ -413,7 +413,7 @@
   "(28, 0, 0)": {
     "id": 28,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3561, 93],
     "neighbors": [33, 34, 46, 47, 19, 22, 27],
     "owner": "Finland",
@@ -514,7 +514,7 @@
   "(33, 0, 0)": {
     "id": 33,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3601, 108],
     "neighbors": [40, 46, 55, 26, 27, 28],
     "owner": "Finland",
@@ -659,7 +659,7 @@
   "(40, 0, 0)": {
     "id": 40,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3639, 114],
     "neighbors": [33, 37, 74, 48, 81, 21, 55, 26],
     "owner": "Soviet Union",
@@ -1277,7 +1277,7 @@
   "(74, 0, 0)": {
     "id": 74,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3658, 152],
     "neighbors": [40, 105, 48, 81, 112, 52, 60],
     "owner": "Soviet Union",
@@ -1394,7 +1394,7 @@
   "(83, 0, 0)": {
     "id": 83,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3595, 155],
     "neighbors": [98, 69, 108, 79, 114, 55],
     "owner": "Finland",
@@ -1752,7 +1752,7 @@
   "(105, 0, 0)": {
     "id": 105,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3697, 172],
     "neighbors": [128, 74, 111, 112, 152, 60],
     "owner": "Soviet Union",
@@ -1812,7 +1812,7 @@
   "(108, 0, 0)": {
     "id": 108,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3582, 178],
     "neighbors": [98, 131, 138, 139, 174, 114, 83, 150, 88, 158],
     "owner": "Finland",
@@ -1911,7 +1911,7 @@
   "(114, 0, 0)": {
     "id": 114,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3617, 176],
     "neighbors": [131, 134, 108, 79, 81, 146, 83],
     "owner": "Finland",
@@ -2008,7 +2008,7 @@
   "(120, 0, 0)": {
     "id": 120,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3346, 179],
     "neighbors": [130, 140, 110, 116, 148, 154, 92],
     "owner": "Sweden",
@@ -2177,7 +2177,7 @@
   "(130, 0, 0)": {
     "id": 130,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3360, 191],
     "neighbors": [137, 110, 177, 148, 120, 154],
     "owner": "Sweden",
@@ -2283,7 +2283,7 @@
   "(138, 0, 0)": {
     "id": 138,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3546, 188],
     "neighbors": [163, 104, 108, 150, 88, 125],
     "owner": "Finland",
@@ -2347,7 +2347,7 @@
   "(143, 0, 0)": {
     "id": 143,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3751, 202],
     "neighbors": [128, 206, 111, 122, 159],
     "owner": "Soviet Union",
@@ -2386,7 +2386,7 @@
   "(146, 0, 0)": {
     "id": 146,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3629, 193],
     "neighbors": [131, 134, 114, 182, 156],
     "owner": "Finland",
@@ -2503,7 +2503,7 @@
   "(152, 0, 0)": {
     "id": 152,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3702, 204],
     "neighbors": [128, 161, 105, 203, 112],
     "owner": "Soviet Union",
@@ -2532,7 +2532,7 @@
   "(154, 0, 0)": {
     "id": 154,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3350, 204],
     "neighbors": [130, 167, 200, 140, 207, 177, 148, 120],
     "owner": "Sweden",
@@ -2558,7 +2558,7 @@
   "(156, 0, 0)": {
     "id": 156,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3649, 199],
     "neighbors": [160, 195, 134, 112, 146, 182],
     "owner": "Soviet Union",
@@ -2602,7 +2602,7 @@
   "(158, 0, 0)": {
     "id": 158,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3577, 208],
     "neighbors": [194, 163, 202, 139, 108, 174, 150, 215, 222],
     "owner": "Finland",
@@ -2628,7 +2628,7 @@
   "(160, 0, 0)": {
     "id": 160,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3665, 204],
     "neighbors": [112, 161, 195, 156],
     "owner": "Soviet Union",
@@ -2641,7 +2641,7 @@
   "(161, 0, 0)": {
     "id": 161,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3682, 210],
     "neighbors": [160, 195, 203, 112, 152, 250, 251],
     "owner": "Soviet Union",
@@ -2667,7 +2667,7 @@
   "(163, 0, 0)": {
     "id": 163,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3540, 206],
     "neighbors": [194, 201, 170, 138, 208, 150, 125, 158],
     "owner": "Finland",
@@ -2780,7 +2780,7 @@
   "(170, 0, 0)": {
     "id": 170,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3512, 208],
     "neighbors": [163, 201, 142, 214, 186, 220, 125],
     "owner": "Finland",
@@ -2835,7 +2835,7 @@
   "(174, 0, 0)": {
     "id": 174,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3608, 209],
     "neighbors": [131, 202, 139, 108, 204, 211, 182, 158],
     "owner": "Finland",
@@ -2957,7 +2957,7 @@
   "(182, 0, 0)": {
     "id": 182,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3629, 209],
     "neighbors": [195, 131, 204, 174, 146, 156],
     "owner": "Finland",
@@ -3309,7 +3309,7 @@
   "(203, 0, 0)": {
     "id": 203,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3712, 226],
     "neighbors": [128, 161, 227, 267, 152, 251],
     "owner": "Soviet Union",
@@ -3322,7 +3322,7 @@
   "(204, 0, 0)": {
     "id": 204,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3616, 221],
     "neighbors": [226, 195, 174, 241, 211, 182],
     "owner": "Soviet Union",
@@ -3348,7 +3348,7 @@
   "(206, 0, 0)": {
     "id": 206,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3763, 232],
     "neighbors": [128, 227, 292, 143, 272, 254, 190, 159],
     "owner": "Soviet Union",
@@ -3374,7 +3374,7 @@
   "(208, 0, 0)": {
     "id": 208,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3538, 223],
     "neighbors": [194, 163, 201, 235, 244, 214],
     "owner": "Finland",
@@ -3453,7 +3453,7 @@
   "(214, 0, 0)": {
     "id": 214,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3517, 227],
     "neighbors": [201, 170, 208, 243, 244, 220],
     "owner": "Finland",
@@ -3637,7 +3637,7 @@
   "(226, 0, 0)": {
     "id": 226,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3622, 231],
     "neighbors": [195, 265, 204, 237, 241, 275],
     "owner": "Soviet Union",
@@ -3650,7 +3650,7 @@
   "(227, 0, 0)": {
     "id": 227,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3739, 236],
     "neighbors": [128, 292, 294, 267, 203, 206],
     "owner": "Soviet Union",
@@ -3823,7 +3823,7 @@
   "(237, 0, 0)": {
     "id": 237,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3635, 234],
     "neighbors": [265, 226, 195, 269],
     "owner": "Soviet Union",
@@ -4083,7 +4083,7 @@
   "(250, 0, 0)": {
     "id": 250,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3683, 242],
     "neighbors": [161, 195, 266, 303, 251],
     "owner": "Soviet Union",
@@ -4330,7 +4330,7 @@
   "(6, 1, 0)": {
     "id": 262,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3312, 248],
     "neighbors": [289, 258, 293, 248, 249, 314, 315],
     "owner": "Sweden",
@@ -4418,7 +4418,7 @@
   "(10, 1, 0)": {
     "id": 266,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3665, 245],
     "neighbors": [195, 269, 303, 305, 250],
     "owner": "Soviet Union",
@@ -4457,7 +4457,7 @@
   "(13, 1, 0)": {
     "id": 269,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3647, 247],
     "neighbors": [195, 265, 266, 299, 237, 305],
     "owner": "Soviet Union",
@@ -4483,7 +4483,7 @@
   "(15, 1, 0)": {
     "id": 271,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3339, 247],
     "neighbors": [289, 239, 280, 249, 315, 316],
     "owner": "Sweden",
@@ -4496,7 +4496,7 @@
   "(16, 1, 0)": {
     "id": 272,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3782, 254],
     "neighbors": [292, 331, 206, 345, 254],
     "owner": "Soviet Union",
@@ -4782,7 +4782,7 @@
   "(33, 1, 0)": {
     "id": 289,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3327, 250],
     "neighbors": [249, 315, 262, 271],
     "owner": "Sweden",
@@ -4877,7 +4877,7 @@
   "(36, 1, 0)": {
     "id": 292,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3755, 258],
     "neighbors": [322, 355, 227, 294, 331, 206, 272, 348],
     "owner": "Soviet Union",
@@ -4945,7 +4945,7 @@
   "(41, 1, 0)": {
     "id": 297,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3363, 258],
     "neighbors": [354, 233, 342, 280, 281, 316, 349, 319],
     "owner": "Sweden",
@@ -5091,7 +5091,7 @@
   "(49, 1, 0)": {
     "id": 305,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3654, 261],
     "neighbors": [266, 363, 299, 269, 303, 336, 374, 344],
     "owner": "Soviet Union",
@@ -5277,7 +5277,7 @@
   "(60, 1, 0)": {
     "id": 316,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3349, 260],
     "neighbors": [297, 271, 341, 280, 315, 349],
     "owner": "Sweden",
@@ -5344,7 +5344,7 @@
   "(65, 1, 0)": {
     "id": 321,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3595, 261],
     "neighbors": [320, 298, 291, 330],
     "owner": "Soviet Union",
@@ -5414,7 +5414,7 @@
   "(69, 1, 0)": {
     "id": 325,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3867, 268],
     "neighbors": [420, 229, 326, 327, 431, 242],
     "owner": "Soviet Union",
@@ -5440,7 +5440,7 @@
   "(71, 1, 0)": {
     "id": 327,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3891, 274],
     "neighbors": [325, 398, 431, 304, 209, 242, 401, 444],
     "owner": "Soviet Union",
@@ -5469,7 +5469,7 @@
   "(73, 1, 0)": {
     "id": 329,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3565, 265],
     "neighbors": [320, 362, 300, 302, 350],
     "owner": "Soviet Union",
@@ -5482,7 +5482,7 @@
   "(74, 1, 0)": {
     "id": 330,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3606, 265],
     "neighbors": [320, 321, 291, 376, 317, 351],
     "owner": "Soviet Union",
@@ -5559,7 +5559,7 @@
   "(80, 1, 0)": {
     "id": 336,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3664, 277],
     "neighbors": [453, 363, 303, 305, 435, 372, 374],
     "owner": "Soviet Union",
@@ -5628,7 +5628,7 @@
   "(85, 1, 0)": {
     "id": 341,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3336, 272],
     "neighbors": [353, 385, 407, 315, 316, 349],
     "owner": "Sweden",
@@ -5684,7 +5684,7 @@
   "(89, 1, 0)": {
     "id": 345,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3808, 275],
     "neighbors": [356, 331, 272, 252, 437, 380, 254],
     "owner": "Soviet Union",
@@ -5790,7 +5790,7 @@
   "(97, 1, 0)": {
     "id": 353,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3321, 277],
     "neighbors": [419, 433, 371, 341, 407, 315],
     "owner": "Sweden",
@@ -5821,7 +5821,7 @@
   "(98, 1, 0)": {
     "id": 354,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3364, 276],
     "neighbors": [385, 297, 393, 342, 408, 349],
     "owner": "Sweden",
@@ -5853,7 +5853,7 @@
   "(99, 1, 0)": {
     "id": 355,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3766, 287],
     "neighbors": [416, 292, 487, 331, 462, 348, 380],
     "owner": "Soviet Union",
@@ -5986,7 +5986,7 @@
   "(106, 1, 0)": {
     "id": 362,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3571, 276],
     "neighbors": [320, 387, 388, 329, 410, 350],
     "owner": "Soviet Union",
@@ -6183,7 +6183,7 @@
   "(118, 1, 0)": {
     "id": 374,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3648, 284],
     "neighbors": [453, 363, 396, 336, 305, 469, 344],
     "owner": "Soviet Union",
@@ -6209,7 +6209,7 @@
   "(120, 1, 0)": {
     "id": 376,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3606, 278],
     "neighbors": [320, 388, 424, 330, 400, 411, 351],
     "owner": "Soviet Union",
@@ -6261,7 +6261,7 @@
   "(124, 1, 0)": {
     "id": 380,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3792, 287],
     "neighbors": [355, 331, 462, 437, 472, 345],
     "owner": "Soviet Union",
@@ -6347,7 +6347,7 @@
   "(129, 1, 0)": {
     "id": 385,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3348, 285],
     "neighbors": [448, 449, 354, 341, 407, 408, 349],
     "owner": "Sweden",
@@ -6389,7 +6389,7 @@
   "(132, 1, 0)": {
     "id": 388,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3586, 281],
     "neighbors": [320, 362, 427, 376, 410, 411],
     "owner": "Soviet Union",
@@ -7043,7 +7043,7 @@
   "(164, 1, 0)": {
     "id": 420,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3849, 297],
     "neighbors": [356, 325, 326, 493, 431, 437, 503, 444],
     "owner": "Soviet Union",
@@ -7348,7 +7348,7 @@
   "(185, 1, 0)": {
     "id": 441,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5014, 327],
     "neighbors": [440, 474, 640, 542],
     "owner": "Soviet Union",
@@ -7408,7 +7408,7 @@
   "(188, 1, 0)": {
     "id": 444,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3874, 308],
     "neighbors": [420, 454, 327, 431, 401, 530, 503, 536],
     "owner": "Soviet Union",
@@ -8046,7 +8046,7 @@
   "(218, 1, 0)": {
     "id": 474,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5091, 353],
     "neighbors": [459, 846, 339, 854, 984, 441, 542],
     "owner": "Soviet Union",
@@ -8116,7 +8116,7 @@
   "(222, 1, 0)": {
     "id": 478,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4003, 322],
     "neighbors": [614, 455, 615, 585, 394, 524, 463, 562, 499, 404],
     "owner": "Soviet Union",
@@ -8530,7 +8530,7 @@
   "(243, 1, 0)": {
     "id": 499,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3972, 320],
     "neighbors": [463, 593, 562, 501, 478],
     "owner": "Soviet Union",
@@ -8847,7 +8847,7 @@
   "(1, 2, 0)": {
     "id": 513,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1252, 341],
     "neighbors": [645, 677, 646, 488, 779, 780, 406, 573],
     "owner": "Iron Confederacy",
@@ -9903,7 +9903,7 @@
   "(61, 2, 0)": {
     "id": 573,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1326, 364],
     "neighbors": [513, 646, 391, 617, 434, 406, 926],
     "owner": "Iron Confederacy",
@@ -10152,7 +10152,7 @@
   "(73, 2, 0)": {
     "id": 585,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3980, 342],
     "neighbors": [614, 685, 562, 634, 478],
     "owner": "Soviet Union",
@@ -10316,7 +10316,7 @@
   "(81, 2, 0)": {
     "id": 593,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3940, 346],
     "neighbors": [592, 562, 499, 501, 698, 634],
     "owner": "Soviet Union",
@@ -11078,7 +11078,7 @@
   "(122, 2, 0)": {
     "id": 634,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3950, 362],
     "neighbors": [585, 810, 685, 593, 562, 817, 698],
     "owner": "Soviet Union",
@@ -11183,7 +11183,7 @@
   "(128, 2, 0)": {
     "id": 640,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4974, 369],
     "neighbors": [440, 441, 763, 542],
     "owner": "Soviet Union",
@@ -13365,7 +13365,7 @@
   "(251, 2, 0)": {
     "id": 763,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4937, 389],
     "neighbors": [640, 1064, 846, 919, 723, 918, 439, 440, 542],
     "owner": "Soviet Union",
@@ -13661,7 +13661,7 @@
   "(11, 3, 0)": {
     "id": 779,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1254, 392],
     "neighbors": [513, 932, 677, 645, 1038, 1081, 959],
     "owner": "Iron Confederacy",
@@ -13692,7 +13692,7 @@
   "(12, 3, 0)": {
     "id": 780,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1288, 388],
     "neighbors": [513, 926, 645, 646],
     "owner": "Iron Confederacy",
@@ -14059,7 +14059,7 @@
   "(37, 3, 0)": {
     "id": 805,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1477, 395],
     "neighbors": [1093, 1094, 873, 526, 559, 857, 475],
     "owner": "Laurentian Republic",
@@ -14795,7 +14795,7 @@
   "(78, 3, 0)": {
     "id": 846,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5026, 400],
     "neighbors": [1064, 984, 474, 763, 542, 1055],
     "owner": "Soviet Union",
@@ -14977,7 +14977,7 @@
   "(89, 3, 0)": {
     "id": 857,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1446, 408],
     "neighbors": [805, 1093, 559, 1114, 1147, 733],
     "owner": "Laurentian Republic",
@@ -16225,7 +16225,7 @@
   "(158, 3, 0)": {
     "id": 926,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1329, 421],
     "neighbors": [1025, 1251, 645, 646, 617, 780, 1038, 573],
     "owner": "Iron Confederacy",
@@ -18329,7 +18329,7 @@
   "(14, 4, 0)": {
     "id": 1038,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1294, 428],
     "neighbors": [1251, 645, 779, 1271, 1081, 1306, 926],
     "owner": "Iron Confederacy",
@@ -18974,7 +18974,7 @@
   "(53, 4, 0)": {
     "id": 1077,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3681, 422],
     "neighbors": [1061, 1099, 944, 1205, 987, 1150],
     "owner": "Soviet Union",
@@ -19212,7 +19212,7 @@
   "(70, 4, 0)": {
     "id": 1094,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1495, 434],
     "neighbors": [1093, 805, 873, 1289, 1207, 1147],
     "owner": "Laurentian Republic",
@@ -19301,7 +19301,7 @@
   "(75, 4, 0)": {
     "id": 1099,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3671, 428],
     "neighbors": [1060, 1136, 1077, 1205, 987, 1244],
     "owner": "Soviet Union",
@@ -19728,7 +19728,7 @@
   "(102, 4, 0)": {
     "id": 1126,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4166, 453],
     "neighbors": [1121, 1633, 1284, 997, 1606, 1483, 1518, 1336, 1018],
     "owner": "Soviet Union",
@@ -20031,7 +20031,7 @@
   "(123, 4, 0)": {
     "id": 1147,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1447, 443],
     "neighbors": [1093, 1094, 1381, 1289, 857, 1114],
     "owner": "Laurentian Republic",
@@ -20097,7 +20097,7 @@
   "(126, 4, 0)": {
     "id": 1150,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3693, 434],
     "neighbors": [1091, 1252, 1061, 1137, 1077, 1205],
     "owner": "Soviet Union",
@@ -20888,7 +20888,7 @@
   "(173, 4, 0)": {
     "id": 1197,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3846, 448],
     "neighbors": [1253, 1125, 1388, 1393, 1138, 1275],
     "owner": "Soviet Union",
@@ -21044,7 +21044,7 @@
   "(183, 4, 0)": {
     "id": 1207,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1532, 447],
     "neighbors": [1094, 904, 873, 1289, 1007, 1332],
     "owner": "Laurentian Republic",
@@ -21671,7 +21671,7 @@
   "(220, 4, 0)": {
     "id": 1244,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3670, 447],
     "neighbors": [1377, 1252, 1099, 1136, 1205, 1334, 1311],
     "owner": "Soviet Union",
@@ -21796,7 +21796,7 @@
   "(228, 4, 0)": {
     "id": 1252,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3689, 447],
     "neighbors": [1360, 1267, 1205, 1334, 1244, 1150, 1137],
     "owner": "Soviet Union",
@@ -21809,7 +21809,7 @@
   "(229, 4, 0)": {
     "id": 1253,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3873, 458],
     "neighbors": [1507, 1125, 1254, 1388, 1197, 1452, 1108],
     "owner": "Soviet Union",
@@ -21838,7 +21838,7 @@
   "(231, 4, 0)": {
     "id": 1255,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4069, 470],
     "neighbors": [1313, 1121, 1336, 935, 1644, 1550, 1042, 1656],
     "owner": "Soviet Union",
@@ -22848,7 +22848,7 @@
   "(33, 5, 0)": {
     "id": 1313,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4032, 464],
     "neighbors": [1255, 935, 1550, 1335, 1086],
     "owner": "Soviet Union",
@@ -23182,7 +23182,7 @@
   "(52, 5, 0)": {
     "id": 1332,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1549, 464],
     "neighbors": [1569, 1413, 1191, 1289, 1007, 1207],
     "owner": "Laurentian Republic",
@@ -23239,7 +23239,7 @@
   "(55, 5, 0)": {
     "id": 1335,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3999, 468],
     "neighbors": [1313, 1165, 1550, 1362, 1491, 1022, 1086],
     "owner": "Soviet Union",
@@ -24073,7 +24073,7 @@
   "(101, 5, 0)": {
     "id": 1381,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1412, 467],
     "neighbors": [1289, 1522, 1331, 1527, 1114, 1147],
     "owner": "Three Fires Confederacy",
@@ -24266,7 +24266,7 @@
   "(113, 5, 0)": {
     "id": 1393,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3841, 471],
     "neighbors": [1506, 1573, 1388, 1197, 1531, 1275, 1631],
     "owner": "Soviet Union",
@@ -24373,7 +24373,7 @@
   "(121, 5, 0)": {
     "id": 1401,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4466, 475],
     "neighbors": [998, 1417, 1519, 946, 1624, 1658],
     "owner": "Soviet Union",
@@ -24608,7 +24608,7 @@
   "(137, 5, 0)": {
     "id": 1417,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4409, 481],
     "neighbors": [998, 1401, 1035, 1741, 1624, 1337, 1722],
     "owner": "Soviet Union",
@@ -25907,7 +25907,7 @@
   "(203, 5, 0)": {
     "id": 1483,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4206, 489],
     "neighbors": [1633, 1284, 1606, 1126, 1750, 1558, 1878],
     "owner": "Soviet Union",
@@ -26032,7 +26032,7 @@
   "(211, 5, 0)": {
     "id": 1491,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3965, 485],
     "neighbors": [1632, 1550, 1362, 1427, 1335],
     "owner": "Soviet Union",
@@ -26306,7 +26306,7 @@
   "(226, 5, 0)": {
     "id": 1506,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3851, 480],
     "neighbors": [1507, 1388, 1393, 1532, 1631],
     "owner": "Soviet Union",
@@ -26319,7 +26319,7 @@
   "(227, 5, 0)": {
     "id": 1507,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3873, 480],
     "neighbors": [1506, 1253, 1701, 1452, 1388, 1549, 1680, 1532],
     "owner": "Soviet Union",
@@ -26535,7 +26535,7 @@
   "(238, 5, 0)": {
     "id": 1518,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4153, 488],
     "neighbors": [1633, 1126, 1735, 1770, 1336],
     "owner": "Soviet Union",
@@ -26587,7 +26587,7 @@
   "(242, 5, 0)": {
     "id": 1522,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1401, 484],
     "neighbors": [1381, 1289, 1675, 1676, 1587, 1527],
     "owner": "Three Fires Confederacy",
@@ -26600,7 +26600,7 @@
   "(243, 5, 0)": {
     "id": 1523,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1613, 487],
     "neighbors": [1442, 1767, 1579, 1677, 1620, 1371],
     "owner": "Laurentian Republic",
@@ -26812,7 +26812,7 @@
   "(1, 6, 0)": {
     "id": 1537,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1466, 487],
     "neighbors": [1289, 1577, 1707, 1649, 1662],
     "owner": "Three Fires Confederacy",
@@ -27439,7 +27439,7 @@
   "(33, 6, 0)": {
     "id": 1569,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1558, 486],
     "neighbors": [1413, 1289, 1578, 1677, 1651, 1332],
     "owner": "Laurentian Republic",
@@ -27664,7 +27664,7 @@
   "(41, 6, 0)": {
     "id": 1577,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1432, 490],
     "neighbors": [1537, 1289, 1706, 1587, 1662],
     "owner": "Three Fires Confederacy",
@@ -27677,7 +27677,7 @@
   "(42, 6, 0)": {
     "id": 1578,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1576, 486],
     "neighbors": [1569, 1579, 1413, 1677],
     "owner": "Laurentian Republic",
@@ -27708,7 +27708,7 @@
   "(43, 6, 0)": {
     "id": 1579,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1591, 490],
     "neighbors": [1413, 1578, 1677, 1523, 1371],
     "owner": "Laurentian Republic",
@@ -27839,7 +27839,7 @@
   "(51, 6, 0)": {
     "id": 1587,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1416, 488],
     "neighbors": [1289, 1706, 1577, 1676, 1522],
     "owner": "Three Fires Confederacy",
@@ -28604,7 +28604,7 @@
   "(96, 6, 0)": {
     "id": 1632,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3948, 495],
     "neighbors": [1453, 1550, 1427, 1491, 1690],
     "owner": "Soviet Union",
@@ -28617,7 +28617,7 @@
   "(97, 6, 0)": {
     "id": 1633,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4174, 501],
     "neighbors": [1606, 1126, 1735, 1865, 1483, 1518, 1750, 1783],
     "owner": "Soviet Union",
@@ -28921,7 +28921,7 @@
   "(113, 6, 0)": {
     "id": 1649,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1489, 498],
     "neighbors": [1537, 1289, 1707, 1677, 1650],
     "owner": "Three Fires Confederacy",
@@ -28934,7 +28934,7 @@
   "(114, 6, 0)": {
     "id": 1650,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1513, 495],
     "neighbors": [1289, 1651, 1677, 1649],
     "owner": "Three Fires Confederacy",
@@ -28947,7 +28947,7 @@
   "(115, 6, 0)": {
     "id": 1651,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1538, 494],
     "neighbors": [1289, 1650, 1677, 1569],
     "owner": "Three Fires Confederacy",
@@ -29015,7 +29015,7 @@
   "(120, 6, 0)": {
     "id": 1656,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4064, 511],
     "neighbors": [2018, 1255, 1644, 1550, 1818, 1951],
     "owner": "Soviet Union",
@@ -29041,7 +29041,7 @@
   "(122, 6, 0)": {
     "id": 1658,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4465, 504],
     "neighbors": [1519, 1624, 1401, 1692, 1885],
     "owner": "Soviet Union",
@@ -29589,7 +29589,7 @@
   "(154, 6, 0)": {
     "id": 1690,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3933, 507],
     "neighbors": [1760, 1632, 1864, 1453, 1550, 1616, 1905],
     "owner": "Soviet Union",
@@ -29615,7 +29615,7 @@
   "(156, 6, 0)": {
     "id": 1692,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4444, 513],
     "neighbors": [1927, 1741, 1624, 1658, 1885],
     "owner": "Soviet Union",
@@ -29906,7 +29906,7 @@
   "(171, 6, 0)": {
     "id": 1707,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1476, 506],
     "neighbors": [1537, 1677, 1774, 1870, 1649, 1662],
     "owner": "Three Fires Confederacy",
@@ -30496,7 +30496,7 @@
   "(205, 6, 0)": {
     "id": 1741,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4411, 518],
     "neighbors": [1927, 1417, 1969, 1624, 1722, 1692],
     "owner": "Soviet Union",
@@ -30914,7 +30914,7 @@
   "(231, 6, 0)": {
     "id": 1767,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1636, 509],
     "neighbors": [1860, 1677, 1871, 1776, 1523, 1620],
     "owner": "Haudenosaunee Republic",
@@ -30995,7 +30995,7 @@
   "(234, 6, 0)": {
     "id": 1770,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4135, 520],
     "neighbors": [1984, 1735, 1644, 1518, 1783, 1336, 2074, 1823],
     "owner": "Soviet Union",
@@ -31078,7 +31078,7 @@
   "(239, 6, 0)": {
     "id": 1775,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1545, 513],
     "neighbors": [1827, 1915, 1677, 1895],
     "owner": "Haudenosaunee Republic",
@@ -31091,7 +31091,7 @@
   "(240, 6, 0)": {
     "id": 1776,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1652, 516],
     "neighbors": [1636, 1860, 1767, 1960, 1777, 1620],
     "owner": "Haudenosaunee Republic",
@@ -31104,7 +31104,7 @@
   "(241, 6, 0)": {
     "id": 1777,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1664, 518],
     "neighbors": [1636, 1960, 1708, 1776, 1872],
     "owner": "Haudenosaunee Republic",
@@ -31117,7 +31117,7 @@
   "(242, 6, 0)": {
     "id": 1778,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1707, 514],
     "neighbors": [1861, 1638, 1960, 1738, 1708, 1552, 1872, 1588, 1882],
     "owner": "Haudenosaunee Republic",
@@ -31221,7 +31221,7 @@
   "(247, 6, 0)": {
     "id": 1783,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4158, 520],
     "neighbors": [1984, 1633, 2019, 1735, 1865, 1770],
     "owner": "Soviet Union",
@@ -31766,7 +31766,7 @@
   "(26, 7, 0)": {
     "id": 1818,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4028, 527],
     "neighbors": [1656, 1939, 1550, 1951],
     "owner": "Soviet Union",
@@ -31992,7 +31992,7 @@
   "(35, 7, 0)": {
     "id": 1827,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1555, 525],
     "neighbors": [2053, 1994, 1677, 1775, 1915],
     "owner": "Haudenosaunee Republic",
@@ -32517,7 +32517,7 @@
   "(68, 7, 0)": {
     "id": 1860,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1639, 526],
     "neighbors": [1767, 1960, 1871, 1776, 2001, 2047],
     "owner": "Haudenosaunee Republic",
@@ -32686,7 +32686,7 @@
   "(78, 7, 0)": {
     "id": 1870,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1480, 530],
     "neighbors": [2086, 1707, 1677, 1774, 1908, 1946],
     "owner": "Three Fires Confederacy",
@@ -32717,7 +32717,7 @@
   "(79, 7, 0)": {
     "id": 1871,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1618, 526],
     "neighbors": [1860, 1767, 1677, 2001, 1947],
     "owner": "Haudenosaunee Republic",
@@ -32748,7 +32748,7 @@
   "(80, 7, 0)": {
     "id": 1872,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1683, 522],
     "neighbors": [1960, 1777, 1778, 1708],
     "owner": "Haudenosaunee Republic",
@@ -32887,7 +32887,7 @@
   "(90, 7, 0)": {
     "id": 1882,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1714, 527],
     "neighbors": [1861, 1960, 2025, 1995, 1778],
     "owner": "Haudenosaunee Republic",
@@ -33059,7 +33059,7 @@
   "(103, 7, 0)": {
     "id": 1895,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1523, 527],
     "neighbors": [1993, 1915, 1677, 1987, 1775],
     "owner": "Haudenosaunee Republic",
@@ -33245,7 +33245,7 @@
   "(113, 7, 0)": {
     "id": 1905,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3927, 536],
     "neighbors": [1990, 1864, 1550, 2128, 2008, 1690],
     "owner": "Soviet Union",
@@ -33656,7 +33656,7 @@
   "(138, 7, 0)": {
     "id": 1930,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1052, 554],
     "neighbors": [2272, 1762, 2216, 2347, 2060, 1967, 1845, 1814, 2332],
     "owner": "Iron Confederacy",
@@ -33917,7 +33917,7 @@
   "(155, 7, 0)": {
     "id": 1947,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1602, 536],
     "neighbors": [2001, 2107, 1677, 1871],
     "owner": "Haudenosaunee Republic",
@@ -33987,7 +33987,7 @@
   "(159, 7, 0)": {
     "id": 1951,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4048, 551],
     "neighbors": [2018, 2256, 1939, 1656, 1818],
     "owner": "Soviet Union",
@@ -34435,7 +34435,7 @@
   "(182, 7, 0)": {
     "id": 1974,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4518, 542],
     "neighbors": [1952, 1751, 2028, 2160, 2161, 1879],
     "owner": "Soviet Union",
@@ -34622,7 +34622,7 @@
   "(195, 7, 0)": {
     "id": 1987,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1517, 544],
     "neighbors": [1895, 2184, 1993, 1677, 2130],
     "owner": "Haudenosaunee Republic",
@@ -34635,7 +34635,7 @@
   "(196, 7, 0)": {
     "id": 1988,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1576, 544],
     "neighbors": [2178, 1994, 1677, 2106, 2107],
     "owner": "Haudenosaunee Republic",
@@ -34679,7 +34679,7 @@
   "(198, 7, 0)": {
     "id": 1990,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3939, 546],
     "neighbors": [1550, 2159, 2128, 1905, 1939, 2205],
     "owner": "Soviet Union",
@@ -34752,7 +34752,7 @@
   "(202, 7, 0)": {
     "id": 1994,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1563, 541],
     "neighbors": [1827, 1988, 2053, 1677, 2106],
     "owner": "Haudenosaunee Republic",
@@ -34768,7 +34768,7 @@
   "(203, 7, 0)": {
     "id": 1995,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1700, 547],
     "neighbors": [2210, 2116, 1960, 2025, 2136, 1882],
     "owner": "Haudenosaunee Republic",
@@ -34852,7 +34852,7 @@
   "(209, 7, 0)": {
     "id": 2001,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1613, 544],
     "neighbors": [1860, 2107, 1871, 2131, 1947, 2047],
     "owner": "Haudenosaunee Republic",
@@ -35355,7 +35355,7 @@
   "(236, 7, 0)": {
     "id": 2028,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4480, 546],
     "neighbors": [2182, 1927, 2090, 2160, 1974, 1879, 1885],
     "owner": "Soviet Union",
@@ -35807,7 +35807,7 @@
   "(255, 7, 0)": {
     "id": 2047,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1628, 549],
     "neighbors": [1860, 1960, 2001, 2131, 2070],
     "owner": "Haudenosaunee Republic",
@@ -36247,7 +36247,7 @@
   "(22, 8, 0)": {
     "id": 2070,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1654, 550],
     "neighbors": [1960, 2131, 2195, 2071, 2170, 2047],
     "owner": "Haudenosaunee Republic",
@@ -36263,7 +36263,7 @@
   "(23, 8, 0)": {
     "id": 2071,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1669, 550],
     "neighbors": [1960, 2170, 2116, 2070],
     "owner": "Haudenosaunee Republic",
@@ -36320,7 +36320,7 @@
   "(26, 8, 0)": {
     "id": 2074,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4128, 555],
     "neighbors": [1984, 2275, 2248, 1770, 2190, 2197, 1823],
     "owner": "Soviet Union",
@@ -36515,7 +36515,7 @@
   "(38, 8, 0)": {
     "id": 2086,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1476, 555],
     "neighbors": [2114, 2243, 1677, 1870, 2259, 1946],
     "owner": "Three Fires Confederacy",
@@ -36878,7 +36878,7 @@
   "(58, 8, 0)": {
     "id": 2106,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1567, 553],
     "neighbors": [2178, 1988, 2053, 1994, 2194, 2169],
     "owner": "Haudenosaunee Republic",
@@ -36891,7 +36891,7 @@
   "(59, 8, 0)": {
     "id": 2107,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1594, 555],
     "neighbors": [2178, 1988, 1677, 2001, 2194, 2131, 1947],
     "owner": "Haudenosaunee Republic",
@@ -37085,7 +37085,7 @@
   "(68, 8, 0)": {
     "id": 2116,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1683, 560],
     "neighbors": [2210, 1960, 2280, 1995, 2320, 2071, 2170],
     "owner": "Haudenosaunee Republic",
@@ -37797,7 +37797,7 @@
   "(111, 8, 0)": {
     "id": 2159,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3947, 561],
     "neighbors": [1939, 2205, 1990, 2247],
     "owner": "Soviet Union",
@@ -37843,7 +37843,7 @@
   "(113, 8, 0)": {
     "id": 2161,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4521, 568],
     "neighbors": [1952, 2336, 2148, 2182, 2160, 1974, 2331],
     "owner": "Soviet Union",
@@ -38058,7 +38058,7 @@
   "(121, 8, 0)": {
     "id": 2169,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1559, 563],
     "neighbors": [2115, 2053, 2218, 2194, 2131, 2297, 2106],
     "owner": "Haudenosaunee Republic",
@@ -38288,7 +38288,7 @@
   "(134, 8, 0)": {
     "id": 2182,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4482, 576],
     "neighbors": [2336, 2090, 2028, 2414, 2222, 2160, 2161, 2520],
     "owner": "Soviet Union",
@@ -38332,7 +38332,7 @@
   "(136, 8, 0)": {
     "id": 2184,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1517, 566],
     "neighbors": [1987, 2310, 1677, 2130, 2232, 2329],
     "owner": "Haudenosaunee Republic",
@@ -38431,7 +38431,7 @@
   "(142, 8, 0)": {
     "id": 2190,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4110, 572],
     "neighbors": [2275, 2248, 2412, 1823, 2074, 2175],
     "owner": "Soviet Union",
@@ -38504,7 +38504,7 @@
   "(146, 8, 0)": {
     "id": 2194,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1572, 562],
     "neighbors": [2178, 2131, 2169, 2106, 2107],
     "owner": "Haudenosaunee Republic",
@@ -38520,7 +38520,7 @@
   "(147, 8, 0)": {
     "id": 2195,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1644, 564],
     "neighbors": [2273, 2131, 2070, 2263, 2170],
     "owner": "Haudenosaunee Republic",
@@ -39417,7 +39417,7 @@
   "(199, 8, 0)": {
     "id": 2247,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3956, 574],
     "neighbors": [2401, 2343, 2159, 1939, 2205, 2366],
     "owner": "Soviet Union",
@@ -39448,7 +39448,7 @@
   "(200, 8, 0)": {
     "id": 2248,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4136, 590],
     "neighbors": [2275, 2344, 2412, 2573, 2190, 2197, 2074, 2591],
     "owner": "Soviet Union",
@@ -39606,7 +39606,7 @@
   "(208, 8, 0)": {
     "id": 2256,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4074, 576],
     "neighbors": [2018, 2412, 1939, 1951, 2175],
     "owner": "Soviet Union",
@@ -39663,7 +39663,7 @@
   "(211, 8, 0)": {
     "id": 2259,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1482, 576],
     "neighbors": [2243, 2086, 1677, 2319, 2385],
     "owner": "Sovereign League of Cahokia",
@@ -39739,7 +39739,7 @@
   "(215, 8, 0)": {
     "id": 2263,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1631, 573],
     "neighbors": [2273, 2371, 2341, 2131, 2195, 2298],
     "owner": "Haudenosaunee Republic",
@@ -39919,7 +39919,7 @@
   "(224, 8, 0)": {
     "id": 2272,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1020, 580],
     "neighbors": [1930, 2060, 2446, 2262, 2332],
     "owner": "Iron Confederacy",
@@ -40342,7 +40342,7 @@
   "(249, 8, 0)": {
     "id": 2297,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1558, 579],
     "neighbors": [2340, 2406, 2218, 2418, 2131, 2354, 2169],
     "owner": "Haudenosaunee Republic",
@@ -40373,7 +40373,7 @@
   "(250, 8, 0)": {
     "id": 2298,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1620, 579],
     "neighbors": [2371, 2448, 2131, 2263, 2330],
     "owner": "Haudenosaunee Republic",
@@ -40574,7 +40574,7 @@
   "(6, 9, 0)": {
     "id": 2310,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1517, 587],
     "neighbors": [2498, 2184, 2474, 2319, 2329, 1677],
     "owner": "Sovereign League of Cahokia",
@@ -40700,7 +40700,7 @@
   "(15, 9, 0)": {
     "id": 2319,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1499, 587],
     "neighbors": [2498, 2310, 1677, 2385, 2545, 2259],
     "owner": "Sovereign League of Cahokia",
@@ -40925,7 +40925,7 @@
   "(26, 9, 0)": {
     "id": 2330,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1608, 581],
     "neighbors": [2448, 2298, 2131, 2370],
     "owner": "Haudenosaunee Republic",
@@ -41240,7 +41240,7 @@
   "(39, 9, 0)": {
     "id": 2343,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3972, 586],
     "neighbors": [2247, 1939, 2458, 2493, 2366],
     "owner": "Soviet Union",
@@ -41310,7 +41310,7 @@
   "(43, 9, 0)": {
     "id": 2347,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1056, 597],
     "neighbors": [2599, 2216, 1930, 2666, 2446, 2332, 2430],
     "owner": "Iron Confederacy",
@@ -41477,7 +41477,7 @@
   "(50, 9, 0)": {
     "id": 2354,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1578, 583],
     "neighbors": [2370, 2406, 2447, 2131, 2419, 2297],
     "owner": "Haudenosaunee Republic",
@@ -41550,7 +41550,7 @@
   "(54, 9, 0)": {
     "id": 2358,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3915, 589],
     "neighbors": [2564, 2315, 2316, 2509, 2452, 2548, 2390, 2204],
     "owner": "Soviet Union",
@@ -41778,7 +41778,7 @@
   "(66, 9, 0)": {
     "id": 2370,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1595, 588],
     "neighbors": [2448, 2354, 2419, 2131, 2517, 2330, 2525],
     "owner": "Haudenosaunee Republic",
@@ -42108,7 +42108,7 @@
   "(86, 9, 0)": {
     "id": 2390,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3901, 591],
     "neighbors": [2400, 2315, 2541, 2509, 2358, 2488],
     "owner": "Soviet Union",
@@ -42436,7 +42436,7 @@
   "(108, 9, 0)": {
     "id": 2412,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4098, 602],
     "neighbors": [2469, 2248, 2591, 2190, 2256, 1939, 2619, 2175],
     "owner": "Soviet Union",
@@ -42968,7 +42968,7 @@
   "(142, 9, 0)": {
     "id": 2446,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1027, 606],
     "neighbors": [2272, 2666, 2347, 2262, 2332, 2558],
     "owner": "Iron Confederacy",
@@ -43217,7 +43217,7 @@
   "(154, 9, 0)": {
     "id": 2458,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3981, 599],
     "neighbors": [2598, 2343, 2510, 1939, 2493],
     "owner": "Soviet Union",
@@ -43424,7 +43424,7 @@
   "(165, 9, 0)": {
     "id": 2469,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4063, 605],
     "neighbors": [2619, 1939, 2412, 2510],
     "owner": "Soviet Union",
@@ -44826,7 +44826,7 @@
   "(237, 9, 0)": {
     "id": 2541,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3898, 609],
     "neighbors": [2564, 2509, 2605, 2646, 2390, 2488],
     "owner": "Soviet Union",
@@ -45209,7 +45209,7 @@
   "(4, 10, 0)": {
     "id": 2564,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3909, 612],
     "neighbors": [2628, 2541, 2509, 2548, 2358, 2646],
     "owner": "Soviet Union",
@@ -45352,7 +45352,7 @@
   "(12, 10, 0)": {
     "id": 2572,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3863, 614],
     "neighbors": [2436, 2508, 2605, 2732, 2480, 2672, 2645, 2488, 2717],
     "owner": "Turkey",
@@ -45814,7 +45814,7 @@
   "(38, 10, 0)": {
     "id": 2598,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3975, 615],
     "neighbors": [2499, 2510, 2647, 2458, 2493],
     "owner": "Soviet Union",
@@ -46225,7 +46225,7 @@
   "(59, 10, 0)": {
     "id": 2619,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4084, 631],
     "neighbors": [2469, 2821, 2828, 2412, 2510, 2701, 2591],
     "owner": "Soviet Union",
@@ -46661,7 +46661,7 @@
   "(87, 10, 0)": {
     "id": 2647,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3967, 624],
     "neighbors": [2499, 2598, 2765, 2510, 2618],
     "owner": "Soviet Union",
@@ -47142,7 +47142,7 @@
   "(112, 10, 0)": {
     "id": 2672,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3874, 627],
     "neighbors": [2732, 2572, 2605, 2771, 2646],
     "owner": "Turkey",
@@ -47942,7 +47942,7 @@
   "(157, 10, 0)": {
     "id": 2717,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3847, 634],
     "neighbors": [2827, 2732, 2572, 2645, 2745],
     "owner": "Turkey",
@@ -47955,7 +47955,7 @@
   "(158, 10, 0)": {
     "id": 2718,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3904, 635],
     "neighbors": [2820, 2628, 2733, 2771, 2646, 2842],
     "owner": "Soviet Union",
@@ -48191,7 +48191,7 @@
   "(173, 10, 0)": {
     "id": 2733,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3921, 635],
     "neighbors": [2628, 2820, 2542, 2900, 2618, 2718, 2783],
     "owner": "Soviet Union",
@@ -48707,7 +48707,7 @@
   "(205, 10, 0)": {
     "id": 2765,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3965, 644],
     "neighbors": [2887, 2764, 2510, 2929, 2930, 2647, 2618],
     "owner": "Soviet Union",
@@ -48864,7 +48864,7 @@
   "(211, 10, 0)": {
     "id": 2771,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3879, 642],
     "neighbors": [2882, 2827, 2732, 2672, 2869, 2646, 2842, 2718],
     "owner": "Turkey",
@@ -50164,7 +50164,7 @@
   "(11, 11, 0)": {
     "id": 2827,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3849, 645],
     "neighbors": [2882, 2859, 2732, 2745, 2771, 2905, 2717],
     "owner": "Turkey",
@@ -50180,7 +50180,7 @@
   "(12, 11, 0)": {
     "id": 2828,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4082, 656],
     "neighbors": [2821, 2950, 2982, 2510, 3032, 2619],
     "owner": "Soviet Union",
@@ -50459,7 +50459,7 @@
   "(26, 11, 0)": {
     "id": 2842,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3902, 650],
     "neighbors": [2820, 2771, 2869, 2934, 2935, 2718],
     "owner": "Soviet Union",
@@ -51319,7 +51319,7 @@
   "(71, 11, 0)": {
     "id": 2887,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3988, 660],
     "neighbors": [3018, 2765, 2510, 2930, 2996, 2974],
     "owner": "Soviet Union",
@@ -51631,7 +51631,7 @@
   "(84, 11, 0)": {
     "id": 2900,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3932, 660],
     "neighbors": [3011, 2820, 2764, 2733, 2929, 2935, 2783],
     "owner": "Soviet Union",
@@ -52227,7 +52227,7 @@
   "(119, 11, 0)": {
     "id": 2935,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3913, 667],
     "neighbors": [3011, 2820, 3045, 2900, 2934, 2842, 3070],
     "owner": "Soviet Union",
@@ -52991,7 +52991,7 @@
   "(158, 11, 0)": {
     "id": 2974,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4022, 671],
     "neighbors": [2982, 2887, 3018, 2510, 3071],
     "owner": "Soviet Union",
@@ -53095,7 +53095,7 @@
   "(166, 11, 0)": {
     "id": 2982,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4051, 672],
     "neighbors": [2828, 2510, 3032, 2974, 3071],
     "owner": "Soviet Union",
@@ -57940,7 +57940,7 @@
   "(169, 12, 0)": {
     "id": 3241,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5233, 712],
     "neighbors": [3264, 3233, 3347, 3322, 3133, 3103],
     "owner": "Communist China",
@@ -59534,7 +59534,7 @@
   "(250, 12, 0)": {
     "id": 3322,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5222, 725],
     "neighbors": [3264, 3425, 3241, 3347, 3388],
     "owner": "Communist China",
@@ -60785,7 +60785,7 @@
   "(60, 13, 0)": {
     "id": 3388,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5241, 738],
     "neighbors": [3233, 3426, 3361, 3425, 3467, 3347, 3476, 3322],
     "owner": "Communist China",
@@ -62737,7 +62737,7 @@
   "(159, 13, 0)": {
     "id": 3487,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5274, 754],
     "neighbors": [3426, 3434, 3567, 3472, 3537, 3510],
     "owner": "Communist China",
@@ -63159,7 +63159,7 @@
   "(182, 13, 0)": {
     "id": 3510,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5261, 760],
     "neighbors": [3426, 3588, 3625, 3467, 3567, 3487],
     "owner": "Communist China",
@@ -64253,7 +64253,7 @@
   "(234, 13, 0)": {
     "id": 3562,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5174, 768],
     "neighbors": [3520, 3649, 3619, 3587, 3660, 3481, 3515],
     "owner": "Communist China",
@@ -64863,7 +64863,7 @@
   "(3, 14, 0)": {
     "id": 3587,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5197, 776],
     "neighbors": [3520, 3708, 3649, 3562, 3665, 3733, 3577, 3516],
     "owner": "Communist China",
@@ -65455,7 +65455,7 @@
   "(35, 14, 0)": {
     "id": 3619,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5154, 782],
     "neighbors": [3648, 3562, 3707, 3660, 3756, 3763, 3544, 3515],
     "owner": "Communist China",
@@ -66177,7 +66177,7 @@
   "(65, 14, 0)": {
     "id": 3649,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5180, 784],
     "neighbors": [3587, 3748, 3562, 3660, 3707, 3708],
     "owner": "Communist China",
@@ -67190,7 +67190,7 @@
   "(123, 14, 0)": {
     "id": 3707,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5168, 793],
     "neighbors": [3649, 3619, 3748, 3660, 3763],
     "owner": "Communist China",
@@ -67593,7 +67593,7 @@
   "(149, 14, 0)": {
     "id": 3733,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5204, 805],
     "neighbors": [3587, 3748, 3785, 3821, 3665, 3835, 3708, 3742],
     "owner": "Communist China",
@@ -67881,7 +67881,7 @@
   "(164, 14, 0)": {
     "id": 3748,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [5182, 805],
     "neighbors": [3649, 3813, 3821, 3763, 3733, 3707, 3708],
     "owner": "Communist China",
@@ -73197,7 +73197,7 @@
   "(188, 15, 0)": {
     "id": 4028,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3675, 890],
     "neighbors": [3936, 4102, 4126, 4154, 3966, 4006, 3961],
     "owner": "Egypt",
@@ -74435,7 +74435,7 @@
   "(6, 16, 0)": {
     "id": 4102,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3652, 912],
     "neighbors": [3936, 4236, 4176, 4154, 4028],
     "owner": "Egypt",
@@ -75857,7 +75857,7 @@
   "(80, 16, 0)": {
     "id": 4176,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3682, 927],
     "neighbors": [4102, 4236, 4247, 4154, 4253, 4126],
     "owner": "Egypt",
@@ -82374,7 +82374,7 @@
   "(141, 17, 0)": {
     "id": 4493,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3354, 1062],
     "neighbors": [4676, 4519, 4689, 4658, 4479],
     "owner": "Chad",
@@ -85247,7 +85247,7 @@
   "(20, 18, 0)": {
     "id": 4628,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4975, 1082],
     "neighbors": [4642, 4582, 4587, 4683, 4690, 4629, 4665],
     "owner": "Cambodia",
@@ -85554,7 +85554,7 @@
   "(34, 18, 0)": {
     "id": 4642,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4961, 1087],
     "neighbors": [4641, 4683, 4587, 4628, 4661, 4698],
     "owner": "Cambodia",
@@ -85830,7 +85830,7 @@
   "(50, 18, 0)": {
     "id": 4658,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3326, 1104],
     "neighbors": [4705, 4775, 4493, 4654, 4689, 4565, 4758, 4479],
     "owner": "Nigeria",
@@ -86044,7 +86044,7 @@
   "(59, 18, 0)": {
     "id": 4667,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3747, 1103],
     "neighbors": [4736, 4677, 4614, 4617, 4750, 4756, 4666],
     "owner": "Ethiopia",
@@ -86255,7 +86255,7 @@
   "(68, 18, 0)": {
     "id": 4676,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3377, 1103],
     "neighbors": [4705, 4519, 4780, 4493, 4689, 4695, 4511],
     "owner": "Chad",
@@ -86268,7 +86268,7 @@
   "(69, 18, 0)": {
     "id": 4677,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3775, 1101],
     "neighbors": [4736, 4614, 4615, 4725, 4759, 4667],
     "owner": "Ethiopia",
@@ -86565,7 +86565,7 @@
   "(82, 18, 0)": {
     "id": 4690,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [4986, 1103],
     "neighbors": [4739, 4746, 4683, 4721, 4628, 4665, 4698],
     "owner": "Cambodia",
@@ -86641,7 +86641,7 @@
   "(85, 18, 0)": {
     "id": 4693,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1541, 1111],
     "neighbors": [4704, 4684, 4754, 4792, 4606, 4671],
     "owner": "Nicaragua",
@@ -86844,7 +86844,7 @@
   "(97, 18, 0)": {
     "id": 4705,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3370, 1119],
     "neighbors": [4676, 4775, 4808, 4780, 4689, 4658],
     "owner": "Chad",
@@ -87888,7 +87888,7 @@
   "(148, 18, 0)": {
     "id": 4756,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3751, 1128],
     "neighbors": [4736, 4750, 4759, 4667, 4861],
     "owner": "Ethiopia",
@@ -87997,7 +87997,7 @@
   "(151, 18, 0)": {
     "id": 4759,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3766, 1136],
     "neighbors": [4736, 4800, 4864, 4677, 4872, 4756, 4725, 4861],
     "owner": "Ethiopia",
@@ -88499,7 +88499,7 @@
   "(175, 18, 0)": {
     "id": 4783,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3182, 1134],
     "neighbors": [4811, 4847, 4688, 4848, 4786, 4821, 4630],
     "owner": "Nigeria",
@@ -89021,7 +89021,7 @@
   "(203, 18, 0)": {
     "id": 4811,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3161, 1140],
     "neighbors": [4871, 4841, 4749, 4783, 4688, 4847],
     "owner": "Nigeria",
@@ -89866,7 +89866,7 @@
   "(240, 18, 0)": {
     "id": 4848,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3181, 1157],
     "neighbors": [4871, 4847, 4783, 4885, 4821, 4920],
     "owner": "Nigeria",
@@ -90305,7 +90305,7 @@
   "(7, 19, 0)": {
     "id": 4871,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3153, 1161],
     "neighbors": [4841, 4811, 4847, 4848, 4946, 4920],
     "owner": "Nigeria",
@@ -90769,7 +90769,7 @@
   "(32, 19, 0)": {
     "id": 4896,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3075, 1171],
     "neighbors": [4840, 4938, 4875, 4977, 4884, 4958],
     "owner": "Ghana",
@@ -91433,7 +91433,7 @@
   "(68, 19, 0)": {
     "id": 4932,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2968, 1180],
     "neighbors": [4870, 4936, 5000, 4937, 5011, 4982, 4854],
     "owner": "Ivory Coast",
@@ -91520,7 +91520,7 @@
   "(73, 19, 0)": {
     "id": 4937,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2994, 1183],
     "neighbors": [4932, 5001, 5011, 4854, 4956],
     "owner": "Ivory Coast",
@@ -91554,7 +91554,7 @@
   "(74, 19, 0)": {
     "id": 4938,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3099, 1179],
     "neighbors": [4896, 4875, 4880, 4977, 4989, 4959],
     "owner": "Togo",
@@ -92007,7 +92007,7 @@
   "(94, 19, 0)": {
     "id": 4958,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3048, 1191],
     "neighbors": [4896, 5035, 5006, 5007, 4977, 4884, 4956],
     "owner": "Ghana",
@@ -92607,7 +92607,7 @@
   "(125, 19, 0)": {
     "id": 4989,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3101, 1194],
     "neighbors": [5025, 4938, 4977, 5012, 4959],
     "owner": "Togo",
@@ -92771,7 +92771,7 @@
   "(136, 19, 0)": {
     "id": 5000,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2967, 1204],
     "neighbors": [4932, 5061, 5001, 5073, 5011, 5044, 4982],
     "owner": "Ivory Coast",
@@ -92784,7 +92784,7 @@
   "(137, 19, 0)": {
     "id": 5001,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3001, 1205],
     "neighbors": [5061, 5062, 5000, 4937, 5035, 5011, 4956],
     "owner": "Ivory Coast",
@@ -93372,7 +93372,7 @@
   "(161, 19, 0)": {
     "id": 5025,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3101, 1205],
     "neighbors": [5036, 4977, 5012, 5049, 5050, 4989],
     "owner": "Togo",
@@ -93887,7 +93887,7 @@
   "(187, 19, 0)": {
     "id": 5051,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3750, 1230],
     "neighbors": [5057, 5125, 4998, 4969, 5065, 5133, 5047, 5144],
     "owner": "Ethiopia",
@@ -95437,7 +95437,7 @@
   "(5, 20, 0)": {
     "id": 5125,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3723, 1265],
     "neighbors": [5057, 5194, 5133, 5109, 5146, 5051, 5182],
     "owner": "Kenya",
@@ -95781,7 +95781,7 @@
   "(24, 20, 0)": {
     "id": 5144,
     "terrain": "desert",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3757, 1273],
     "neighbors": [5217, 5065, 5194, 5133, 5136, 5051, 5212],
     "owner": "Kenya",
@@ -96113,7 +96113,7 @@
   "(43, 20, 0)": {
     "id": 5163,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3657, 1288],
     "neighbors": [5188, 5129, 5226, 5225, 5197, 5232, 5109, 5146, 5245, 5215, 5087],
     "owner": "Uganda",
@@ -96414,7 +96414,7 @@
   "(62, 20, 0)": {
     "id": 5182,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3710, 1300],
     "neighbors": [5125, 5194, 5226, 5197, 5237, 5273, 5146, 5275],
     "owner": "Uganda",
@@ -96516,7 +96516,7 @@
   "(68, 20, 0)": {
     "id": 5188,
     "terrain": "jungle",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3625, 1301],
     "neighbors": [5256, 5129, 5225, 5163, 5258, 5165],
     "owner": "Democratic Republic of the Congo",
@@ -96657,7 +96657,7 @@
   "(74, 20, 0)": {
     "id": 5194,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3736, 1296],
     "neighbors": [5217, 5125, 5133, 5237, 5144, 5182],
     "owner": "Kenya",
@@ -96697,7 +96697,7 @@
   "(77, 20, 0)": {
     "id": 5197,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3694, 1293],
     "neighbors": [5226, 5163, 5146, 5182, 5215],
     "owner": "Uganda",
@@ -97398,7 +97398,7 @@
   "(106, 20, 0)": {
     "id": 5226,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3687, 1312],
     "neighbors": [5163, 5197, 5275, 5245, 5182, 5215],
     "owner": "Uganda",
@@ -97515,7 +97515,7 @@
   "(112, 20, 0)": {
     "id": 5232,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3652, 1315],
     "neighbors": [5225, 5258, 5163, 5265, 5245],
     "owner": "Uganda",
@@ -97881,7 +97881,7 @@
   "(125, 20, 0)": {
     "id": 5245,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3675, 1322],
     "neighbors": [5226, 5163, 5232, 5265, 5275],
     "owner": "Uganda",
@@ -98157,7 +98157,7 @@
   "(136, 20, 0)": {
     "id": 5256,
     "terrain": "jungle",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3602, 1330],
     "neighbors": [5188, 5258, 5165, 5231, 5295, 5297, 5298],
     "owner": "Democratic Republic of the Congo",
@@ -98186,7 +98186,7 @@
   "(138, 20, 0)": {
     "id": 5258,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3632, 1331],
     "neighbors": [5188, 5256, 5225, 5288, 5232, 5265, 5298],
     "owner": "Uganda",
@@ -98437,7 +98437,7 @@
   "(145, 20, 0)": {
     "id": 5265,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3656, 1331],
     "neighbors": [5288, 5258, 5232, 5275, 5245],
     "owner": "Uganda",
@@ -98600,7 +98600,7 @@
   "(153, 20, 0)": {
     "id": 5273,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3727, 1346],
     "neighbors": [5325, 5326, 5237, 5270, 5275, 5182, 5343],
     "owner": "Kenya",
@@ -98836,7 +98836,7 @@
   "(168, 20, 0)": {
     "id": 5288,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3640, 1348],
     "neighbors": [5320, 5258, 5265, 5298, 5297, 5275],
     "owner": "Uganda",
@@ -99001,7 +99001,7 @@
   "(177, 20, 0)": {
     "id": 5297,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3602, 1356],
     "neighbors": [5256, 5288, 5352, 5320, 5356, 5295, 5298],
     "owner": "Democratic Republic of the Congo",
@@ -99437,7 +99437,7 @@
   "(200, 20, 0)": {
     "id": 5320,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3638, 1367],
     "neighbors": [5288, 5352, 5360, 5297, 5368, 5275],
     "owner": "Rwanda",
@@ -99681,7 +99681,7 @@
   "(205, 20, 0)": {
     "id": 5325,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3710, 1378],
     "neighbors": [5417, 5389, 5424, 5273, 5275, 5343],
     "owner": "Tanzania",
@@ -100280,7 +100280,7 @@
   "(236, 20, 0)": {
     "id": 5356,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3593, 1392],
     "neighbors": [5352, 5421, 5295, 5297, 5461, 5398, 5368],
     "owner": "Democratic Republic of the Congo",
@@ -100353,7 +100353,7 @@
   "(240, 20, 0)": {
     "id": 5360,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3654, 1388],
     "neighbors": [5409, 5320, 5389, 5368, 5275],
     "owner": "Tanzania",
@@ -100493,7 +100493,7 @@
   "(248, 20, 0)": {
     "id": 5368,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3624, 1391],
     "neighbors": [5409, 5320, 5352, 5356, 5421, 5360],
     "owner": "Burundi",
@@ -101012,7 +101012,7 @@
   "(13, 21, 0)": {
     "id": 5389,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3673, 1406],
     "neighbors": [5409, 5474, 5325, 5360, 5424, 5427, 5275],
     "owner": "Tanzania",
@@ -101372,7 +101372,7 @@
   "(33, 21, 0)": {
     "id": 5409,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3640, 1413],
     "neighbors": [5474, 5421, 5389, 5360, 5368],
     "owner": "Tanzania",
@@ -102441,7 +102441,7 @@
   "(85, 21, 0)": {
     "id": 5461,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3584, 1435],
     "neighbors": [5473, 5506, 5478, 5510, 5356, 5421, 5398],
     "owner": "Katanga",
@@ -102689,7 +102689,7 @@
   "(98, 21, 0)": {
     "id": 5474,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3654, 1447],
     "neighbors": [5409, 5545, 5516, 5421, 5389, 5520, 5427],
     "owner": "Tanzania",
@@ -102780,7 +102780,7 @@
   "(102, 21, 0)": {
     "id": 5478,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3615, 1461],
     "neighbors": [5506, 5421, 5461, 5566, 5576],
     "owner": "Katanga",
@@ -103333,7 +103333,7 @@
   "(130, 21, 0)": {
     "id": 5506,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3587, 1471],
     "neighbors": [5572, 5510, 5478, 5576, 5589, 5461],
     "owner": "Katanga",
@@ -103626,7 +103626,7 @@
   "(140, 21, 0)": {
     "id": 5516,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3657, 1479],
     "neighbors": [5601, 5474, 5545, 5421, 5520, 5566],
     "owner": "Tanzania",
@@ -103713,7 +103713,7 @@
   "(144, 21, 0)": {
     "id": 5520,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3683, 1482],
     "neighbors": [5601, 5474, 5608, 5545, 5516, 5613, 5424, 5521, 5427, 5556],
     "owner": "Tanzania",
@@ -104048,7 +104048,7 @@
   "(158, 21, 0)": {
     "id": 5534,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2355, 1481],
     "neighbors": [5505, 5538, 5486, 5582, 5584, 5463, 5594, 5596, 5503],
     "owner": "Brazil",
@@ -104416,7 +104416,7 @@
   "(180, 21, 0)": {
     "id": 5556,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3707, 1499],
     "neighbors": [5604, 5541, 5613, 5520, 5521, 5616],
     "owner": "Tanzania",
@@ -104577,7 +104577,7 @@
   "(190, 21, 0)": {
     "id": 5566,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3636, 1496],
     "neighbors": [5601, 5478, 5576, 5516, 5421, 5591],
     "owner": "Zambia",
@@ -104916,7 +104916,7 @@
   "(206, 21, 0)": {
     "id": 5582,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2302, 1511],
     "neighbors": [5574, 5512, 5625, 5594, 5534, 5503],
     "owner": "Brazil",
@@ -105097,7 +105097,7 @@
   "(213, 21, 0)": {
     "id": 5589,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3583, 1517],
     "neighbors": [5506, 5572, 5576, 5643, 5591, 5620],
     "owner": "Katanga",
@@ -105141,7 +105141,7 @@
   "(215, 21, 0)": {
     "id": 5591,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3613, 1517],
     "neighbors": [5601, 5633, 5635, 5576, 5643, 5589, 5566],
     "owner": "Zambia",
@@ -105276,7 +105276,7 @@
   "(220, 21, 0)": {
     "id": 5596,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2329, 1522],
     "neighbors": [5640, 5584, 5617, 5649, 5625, 5594, 5534],
     "owner": "Brazil",
@@ -105344,7 +105344,7 @@
   "(225, 21, 0)": {
     "id": 5601,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3644, 1521],
     "neighbors": [5633, 5635, 5608, 5516, 5520, 5653, 5591, 5566],
     "owner": "Zambia",
@@ -105389,7 +105389,7 @@
   "(228, 21, 0)": {
     "id": 5604,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3721, 1526],
     "neighbors": [5541, 5611, 5616, 5556, 5654],
     "owner": "Tanzania",
@@ -105668,7 +105668,7 @@
   "(237, 21, 0)": {
     "id": 5613,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3678, 1530],
     "neighbors": [5608, 5520, 5616, 5556, 5653, 5622, 5658],
     "owner": "Zambia",
@@ -105808,7 +105808,7 @@
   "(246, 21, 0)": {
     "id": 5622,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3693, 1541],
     "neighbors": [5616, 5658, 5613, 5678],
     "owner": "Malawi",
@@ -105940,7 +105940,7 @@
   "(249, 21, 0)": {
     "id": 5625,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2276, 1539],
     "neighbors": [5574, 5639, 5640, 5677, 5582, 5594, 5596],
     "owner": "Brazil",
@@ -106178,7 +106178,7 @@
   "(3, 22, 0)": {
     "id": 5635,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3616, 1546],
     "neighbors": [5633, 5601, 5672, 5643, 5653, 5591],
     "owner": "Zambia",
@@ -106526,7 +106526,7 @@
   "(22, 22, 0)": {
     "id": 5654,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3730, 1562],
     "neighbors": [5604, 5674, 5611, 5740, 5645, 5616, 5727],
     "owner": "Mozambique",
@@ -106943,7 +106943,7 @@
   "(46, 22, 0)": {
     "id": 5678,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3694, 1571],
     "neighbors": [5616, 5713, 5622, 5658, 5692],
     "owner": "Malawi",
@@ -107608,7 +107608,7 @@
   "(81, 22, 0)": {
     "id": 5713,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3703, 1590],
     "neighbors": [5730, 5740, 5678, 5616, 5748, 5692],
     "owner": "Malawi",
@@ -107760,7 +107760,7 @@
   "(89, 22, 0)": {
     "id": 5721,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1836, 1604],
     "neighbors": [5761, 5737, 5773, 5785, 5661, 5694],
     "owner": "Bolivia",
@@ -108007,7 +108007,7 @@
   "(105, 22, 0)": {
     "id": 5737,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1809, 1617],
     "neighbors": [5793, 5835, 5822, 5773, 5689, 5746, 5782, 5721, 5694],
     "owner": "Peru",
@@ -108068,7 +108068,7 @@
   "(108, 22, 0)": {
     "id": 5740,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3725, 1604],
     "neighbors": [5774, 5616, 5713, 5748, 5654, 5727],
     "owner": "Malawi",
@@ -108899,7 +108899,7 @@
   "(153, 22, 0)": {
     "id": 5785,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1838, 1629],
     "neighbors": [5761, 5773, 5817, 5721, 5822],
     "owner": "Bolivia",
@@ -109021,7 +109021,7 @@
   "(158, 22, 0)": {
     "id": 5790,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3581, 1641],
     "neighbors": [5760, 5792, 5767, 5836, 5806, 5786],
     "owner": "Zambia",
@@ -109050,7 +109050,7 @@
   "(160, 22, 0)": {
     "id": 5792,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3616, 1634],
     "neighbors": [5760, 5796, 5828, 5806, 5821, 5790],
     "owner": "Zimbabwe",
@@ -109629,7 +109629,7 @@
   "(190, 22, 0)": {
     "id": 5822,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1829, 1652],
     "neighbors": [5737, 5835, 5773, 5817, 5848, 5785],
     "owner": "Bolivia",
@@ -109725,7 +109725,7 @@
   "(196, 22, 0)": {
     "id": 5828,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3605, 1661],
     "neighbors": [5792, 5865, 5867, 5836, 5806, 5821],
     "owner": "Zimbabwe",
@@ -109888,7 +109888,7 @@
   "(204, 22, 0)": {
     "id": 5836,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [3568, 1671],
     "neighbors": [5827, 5828, 5867, 5806, 5871, 5847, 5786, 5790],
     "owner": "Zimbabwe",
@@ -110033,7 +110033,7 @@
   "(214, 22, 0)": {
     "id": 5846,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2113, 1685],
     "neighbors": [5732, 5894, 5832, 5864, 5917, 5903, 5872, 5904, 5789],
     "owner": "Brazil",
@@ -110406,7 +110406,7 @@
   "(232, 22, 0)": {
     "id": 5864,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2180, 1687],
     "neighbors": [5859, 5798, 5896, 5901, 5904, 5908, 5846, 5789],
     "owner": "Brazil",
@@ -110652,7 +110652,7 @@
   "(245, 22, 0)": {
     "id": 5877,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2235, 1691],
     "neighbors": [5859, 5861, 5895, 5896, 5899, 5844, 5911],
     "owner": "Brazil",
@@ -111068,7 +111068,7 @@
   "(7, 23, 0)": {
     "id": 5895,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2264, 1705],
     "neighbors": [5889, 5861, 5930, 5877, 5911],
     "owner": "Brazil",
@@ -111155,7 +111155,7 @@
   "(11, 23, 0)": {
     "id": 5899,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2234, 1713],
     "neighbors": [5896, 5930, 5911, 5877, 5943, 5946],
     "owner": "Brazil",
@@ -111181,7 +111181,7 @@
   "(13, 23, 0)": {
     "id": 5901,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2171, 1712],
     "neighbors": [5864, 5904, 5938, 5908, 5917],
     "owner": "Brazil",
@@ -111485,7 +111485,7 @@
   "(29, 23, 0)": {
     "id": 5917,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2147, 1729],
     "neighbors": [5894, 5901, 5967, 5904, 5968, 5938, 5846],
     "owner": "Brazil",
@@ -111767,7 +111767,7 @@
   "(42, 23, 0)": {
     "id": 5930,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2262, 1723],
     "neighbors": [5889, 5895, 5899, 5935, 5911, 5946],
     "owner": "Brazil",
@@ -111895,7 +111895,7 @@
   "(50, 23, 0)": {
     "id": 5938,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2177, 1738],
     "neighbors": [5952, 5901, 5967, 5908, 5974, 5917],
     "owner": "Brazil",
@@ -112403,7 +112403,7 @@
   "(80, 23, 0)": {
     "id": 5968,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2127, 1763],
     "neighbors": [5894, 5992, 5917, 5967, 6000, 5974, 5949, 6015],
     "owner": "Brazil",
@@ -112499,7 +112499,7 @@
   "(86, 23, 0)": {
     "id": 5974,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2164, 1761],
     "neighbors": [5952, 5967, 5968, 6000, 5938, 6003],
     "owner": "Brazil",
@@ -112847,7 +112847,7 @@
   "(104, 23, 0)": {
     "id": 5992,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2084, 1774],
     "neighbors": [6016, 6017, 5956, 5989, 6024, 5968, 5949, 6015],
     "owner": "Paraguay",
@@ -113170,7 +113170,7 @@
   "(127, 23, 0)": {
     "id": 6015,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2119, 1796],
     "neighbors": [5992, 6024, 6062, 5968, 6000, 6038],
     "owner": "Brazil",
@@ -113214,7 +113214,7 @@
   "(129, 23, 0)": {
     "id": 6017,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2084, 1797],
     "neighbors": [6016, 5992, 6024, 6061, 6038, 6040],
     "owner": "Paraguay",
@@ -113651,7 +113651,7 @@
   "(150, 23, 0)": {
     "id": 6038,
     "terrain": "forest",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2093, 1822],
     "neighbors": [6017, 6024, 6088, 6089, 6061, 6062, 6093, 6079, 6015],
     "owner": "Argentina",
@@ -115484,7 +115484,7 @@
   "(253, 23, 0)": {
     "id": 6141,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [2139, 1886],
     "neighbors": [6122, 6162, 6133, 6182],
     "owner": "Brazil",
@@ -119960,7 +119960,7 @@
   "(251, 24, 0)": {
     "id": 6395,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1759, 2198],
     "neighbors": [6405, 6407, 6384, 6392, 6396, 6398],
     "owner": "Chile",
@@ -119999,7 +119999,7 @@
   "(254, 24, 0)": {
     "id": 6398,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1749, 2203],
     "neighbors": [6403, 6407, 6410, 6392, 6395],
     "owner": "Chile",
@@ -120090,7 +120090,7 @@
   "(5, 25, 0)": {
     "id": 6405,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1773, 2219],
     "neighbors": [6401, 6407, 6408, 6410, 6417, 6395, 6396],
     "owner": "Argentina",
@@ -120154,7 +120154,7 @@
   "(10, 25, 0)": {
     "id": 6410,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1758, 2227],
     "neighbors": [6403, 6405, 6407, 6412, 6416, 6417, 6398],
     "owner": "Argentina",
@@ -120265,7 +120265,7 @@
   "(17, 25, 0)": {
     "id": 6417,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1761, 2239],
     "neighbors": [6405, 6408, 6410, 6412, 6416, 6419, 6420, 6421],
     "owner": "Argentina",
@@ -120291,7 +120291,7 @@
   "(19, 25, 0)": {
     "id": 6419,
     "terrain": "mountain",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1780, 2245],
     "neighbors": [6408, 6417, 6418, 6421, 6423, 6425],
     "owner": "Argentina",
@@ -120368,7 +120368,7 @@
   "(25, 25, 0)": {
     "id": 6425,
     "terrain": "hills",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1776, 2265],
     "neighbors": [6419, 6421, 6423, 6424, 6429, 6431],
     "owner": "Argentina",
@@ -120488,7 +120488,7 @@
   "(31, 25, 0)": {
     "id": 6431,
     "terrain": "plains",
-    "is_coastal": true,
+    "is_coastal": false,
     "center": [1781, 2283],
     "neighbors": [6433, 6423, 6425, 6429, 6430],
     "owner": "Chile",

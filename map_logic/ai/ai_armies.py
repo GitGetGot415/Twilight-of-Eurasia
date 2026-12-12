@@ -339,6 +339,8 @@ def sea_routes(world_state, country, ports, targets, reach=SEA_REACH_DAYS):
                 continue
             if not queries.is_water_province(neighbor) and (province_id == port_id or neighbor_id not in wanted):
                 continue
+            if queries.is_water_province(neighbor) and not queries.is_sea_province(neighbor):
+                continue
             total = days + queries.move_step_days(world_state, convoy, province, neighbor)
             candidate = (total, port_id)
             if total <= reach and candidate < best.get(neighbor_id, (math.inf, port_id)):

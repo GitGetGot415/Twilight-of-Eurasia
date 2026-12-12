@@ -150,6 +150,11 @@ def is_water_province(province):
     return province.get("terrain") in c.WATER_TERRAINS
 
 
+def is_sea_province(province):
+    """A water tile units can sail; lakes are water no unit can enter."""
+    return is_water_province(province) and province.get("terrain") != "lakes"
+
+
 def get_wrapped_x(x1, x2, map_w, loop_map):
     """Returns the modified x2 to account for shortest map wrap distance."""
     if loop_map:

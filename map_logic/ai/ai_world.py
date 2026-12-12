@@ -94,7 +94,8 @@ class AIWorld:
                     continue
 
                 if queries.is_water_province(n_prov):
-                    self.coast_tiles[owner].add(prov_id)
+                    if queries.is_sea_province(n_prov):
+                        self.coast_tiles[owner].add(prov_id)
                     continue
 
                 n_owner = n_prov.get("owner")

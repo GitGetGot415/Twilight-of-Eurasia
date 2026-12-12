@@ -254,7 +254,7 @@ def _put_to_sea(context, province, unit):
         order["path"] = []
     sea = next((neighbor for neighbor in (world_state.id_to_province.get(neighbor_id)
                                           for neighbor_id in sorted(province.get("neighbors", []), key=str))
-                if neighbor is not None and queries.is_water_province(neighbor)), None)
+                if neighbor is not None and queries.is_sea_province(neighbor)), None)
     if sea is None:
         unit["health"] = 0
         return

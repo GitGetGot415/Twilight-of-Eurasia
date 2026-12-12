@@ -4,7 +4,7 @@ import heapq
 import math
 import data.constants as c
 from data.state_access import world_for
-from data.queries.geometry import get_wrapped_x, is_water_province
+from data.queries.geometry import get_wrapped_x, is_sea_province, is_water_province
 from data.queries.unit_info import is_warship
 from data.queries.combat_state import get_unit_combat_owner, is_hostile_territory, is_land_combatant
 from data.queries.diplomacy import are_at_war, has_military_access
@@ -44,6 +44,8 @@ def can_unit_move_step(unit, current_province, destination, nation_data, *, cont
     if not current_province or not destination:
         return False
     if destination.get("id") not in current_province.get("neighbors", []):
+        return False
+    if is_water_province(destination) and not is_sea_province(destination):
         return False
     combat_owner = get_unit_combat_owner(unit)
     unit_type = unit.get("type", "")
