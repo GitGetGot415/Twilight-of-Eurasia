@@ -192,7 +192,7 @@ def _references_country(value, country):
 
 def _clear_country_relationships(nation_data, country):
     """Remove live relations and requests. Preserve historical world events."""
-    list_fields = ("at_war_with", "puppets", "guarantees", "military_access", "peace_conferences")
+    list_fields = ("at_war_with", "puppets", "guarantees", "military_access")
     table_fields = ("relations", "temp_modifiers", "truces", "war_durations")
     queue_fields = ("inbox", "requests")
     for country_id, record in nation_data.items():

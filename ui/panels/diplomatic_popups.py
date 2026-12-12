@@ -6,7 +6,7 @@ from ui.widgets import ui_elements, flag_icons
 from data import queries
 from ui import dialogs
 from ui.dialogs import pickers
-from map_logic.diplomacy import actions, peace
+from map_logic.diplomacy import actions
 
 # ==========================================
 # LAYOUT
@@ -108,7 +108,7 @@ def _after_decision(map_screen, message, *, land):
 
 
 def ask_decisions(map_screen):
-    """Ask the player about the first request or peace conference waiting on them.
+    """Ask the player about the first request waiting on them.
 
     The dialog is modal, so the clock stands still until it is answered; the
     next one is asked on a later frame.
@@ -118,23 +118,6 @@ def ask_decisions(map_screen):
     if not record:
         return
     nation_data = map_screen.world.nation_data
-    if record.get("peace_conferences"):
-        loser = record["peace_conferences"][0]
-        name = queries.get_country_display_name(loser, nation_data)
-
-        def decide(answer):
-            if loser in record.get("peace_conferences", []):
-                record["peace_conferences"].remove(loser)
-            terms = {True: peace.ANNEX, False: peace.PUPPET}.get(answer, peace.KEEP)
-            peace.conclude(map_screen, loser, player, terms)
-            _after_decision(map_screen, f"Peace conference with {name} concluded.", land=True)
-
-        dialogs.ask_yes_no(
-            f"{name} has capitulated",
-            f"As the leading victor we set the terms. Every victor keeps the land it holds. "
-            f"Do we annex the rest of {name}, make it our puppet, or leave it independent?",
-            decide, yes_label="Annex", no_label="Puppet", back_label="Independent")
-        return
     request = next((request for request in (record.get("requests") or ())
                     if request.get("action") in actions.ACTIONS), None)
     if request:

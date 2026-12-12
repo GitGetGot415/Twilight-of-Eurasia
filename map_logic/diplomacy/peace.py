@@ -1,4 +1,4 @@
-"""Capitulation and the peace conference that follows it.
+"""Capitulation and the annexation that follows it.
 
 A country at war capitulates once its enemies hold CAPITULATE_AT of the
 victory points of the land it held when its wars began (the pre-war borders,
@@ -6,29 +6,18 @@ faction_records; its cores when nothing was recorded). Victory points are its
 cities' (data/queries/states.py); land without a city counts each province as
 one point instead. Checked every day (check_capitulations).
 
-The peace conference is decided by the lead victor: the enemy holding most of
-the loser's victory points. Its terms are one of
-  ANNEX   the lead victor takes the land the loser still holds;
-  PUPPET  the loser becomes the lead victor's puppet;
-  KEEP    the loser stays independent.
-Whatever the terms, every victor keeps the loser's land it holds, the loser
-hands back what it holds of the victors' pre-war land, leaves its faction and
-makes peace with every victor (its puppets with it). A player leading the
-victors chooses the terms in a dialog (nation_data[player]["peace_conferences"]
-holds the losers waiting for one); an AI annexes a loser left with fewer
-victory points than it lost, and makes a puppet of one left with more.
+The lead victor is the enemy holding most of the loser's victory points.
+Every victor keeps the loser's land it holds, the loser hands back what it
+holds of the victors' pre-war land, and the lead victor annexes the rest.
 """
 
 from data import queries
-from data.state_access import session_for, world_for
+from data.state_access import world_for
 from map_logic.diplomacy import faction_actions, faction_records, war_actions
-from map_logic.diplomacy.puppet_actions import assign_puppet
 from map_logic.territory import ownership
 
 #: Share of its pre-war victory points a country can lose before it capitulates.
-CAPITULATE_AT = 0.6
-
-ANNEX, PUPPET, KEEP = "annex", "puppet", "keep"
+CAPITULATE_AT = 0.8
 
 
 def _homeland(world, country, pre_war):
@@ -73,42 +62,28 @@ def lead_victor(world, loser, pre_war=None):
     return max(sorted(held), key=held.get) if held else None
 
 
-def ai_terms(world, loser, lead, pre_war=None):
-    """The AI's terms: annex what is left when the loser has lost more victory points than it kept."""
-    if pre_war is None:
-        pre_war = faction_records.pre_war_index(world.nation_data)
-    points = _homeland_points(world, loser, pre_war)
-    kept = sum(value for owner, value in points if owner == loser)
-    return ANNEX if kept <= sum(value for _owner, value in points) - kept else PUPPET
-
-
 def check_capitulations(context):
     """Every country whose enemies hold enough of its land capitulates."""
     world = world_for(context)
     nation_data = world.nation_data
-    human = session_for(context).human_country
-    waiting = set(nation_data.get(human, {}).get("peace_conferences", [])) if human else set()
     pre_war = faction_records.pre_war_index(nation_data)
     for country in sorted(queries.get_politically_active_nations(world.map_data, nation_data)):
-        if (country in waiting or not queries.get_enemies(country, nation_data)
+        if (not queries.get_enemies(country, nation_data)
                 or surrender_progress(world, country, pre_war) < CAPITULATE_AT):
             continue
         lead = lead_victor(world, country, pre_war)
         if lead is None:
             continue
-        if lead == human:
-            nation_data[human].setdefault("peace_conferences", []).append(country)
-        else:
-            conclude(context, country, lead, ai_terms(world, country, lead, pre_war))
-            pre_war = faction_records.pre_war_index(nation_data)
+        conclude(context, country, lead)
+        pre_war = faction_records.pre_war_index(nation_data)
 
 
 def _transfer(context, province, recipient):
     ownership.transfer_scenario_province(context, province, recipient, settlement=True)
 
 
-def conclude(context, loser, lead, terms):
-    """The peace conference after loser's capitulation, on lead's terms."""
+def conclude(context, loser, lead):
+    """The peace after loser's capitulation: lead annexes what is left of it."""
     world = world_for(context)
     nation_data = world.nation_data
     if loser not in nation_data or lead not in nation_data:
@@ -135,18 +110,14 @@ def conclude(context, loser, lead, terms):
     for province, owner in returned:
         if owner in victors:
             _transfer(context, province, owner)
-    if terms == ANNEX:
-        for province in list(world.map_data.values()):
-            if province.get("owner") == loser:
-                _transfer(context, province, lead)
-    elif terms == PUPPET and loser in nation_data:
-        assign_puppet(world.map_data, nation_data, lead, loser)
+    for province in list(world.map_data.values()):
+        if province.get("owner") == loser:
+            _transfer(context, province, lead)
 
     # actions imports this module.
     from map_logic.diplomacy.actions import notify, notify_spectator
-    outcome = {ANNEX: "annexed by", PUPPET: "made a puppet of", KEEP: "at peace with"}[terms]
-    announcement = (f"Peace conference: {queries.get_country_display_name(loser, nation_data)} "
-                    f"has been {outcome} {queries.get_country_display_name(lead, nation_data)}.")
+    announcement = (f"{queries.get_country_display_name(loser, nation_data)} "
+                    f"has been annexed by {queries.get_country_display_name(lead, nation_data)}.")
     for country in {loser, *victors}:
         if country in nation_data:
             notify(context, country, lead, announcement, loser)
