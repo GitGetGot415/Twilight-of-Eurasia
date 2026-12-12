@@ -569,7 +569,7 @@ def make_back_button(on_click, style="menu", pos=None, label="Back", color="red"
     """The one way to build a screen's back button.
 
     There were ~40 of these written out by hand in four different position
-    conventions, and one file (faction.py) used two of them for the same
+    conventions, and one file (faction_territories.py) used two of them for the same
     button on two of its screens. The two dominant conventions are kept as two
     named styles rather than merged: collapsing them would move the button on
     every menu screen or on every map-layered screen, for no benefit.

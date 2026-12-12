@@ -9,11 +9,12 @@ import zipfile
 from data.queries.countries import get_country_display_name
 from data.queries.saves import normalized_scenario_metadata
 from data import map_files
+from data.game_state import format_date
 
 
 def read_saved_content_summary(directory):
     """Read browser details without loading map geometry or images."""
-    result = {"details": [], "error": "", "date_label": "", "author": "", "description": ""}
+    result = {"details": [], "error": "", "author": "", "description": ""}
     if not os.path.isfile(os.path.join(directory, "map_data.json")):
         result["error"] = "map_data.json is missing. Import a complete map or save."
     meta_path = os.path.join(directory, "meta.json")
@@ -35,8 +36,7 @@ def read_saved_content_summary(directory):
         # Dates are display-only here. The loader owns defaults and conversion.
         day, month, year = date.get("day"), date.get("month"), date.get("year")
         if all(isinstance(value, int) for value in (day, month, year)) and 0 <= month < 12:
-            result["date_label"] = f"{day}/{month + 1}/{year}"
-            details.append(f"Game date: {result['date_label']} (day/month/year)")
+            details.append(f"Game date: {format_date(year, month, day)}")
     country = meta.get("player_country")
     if country and country != "None":
         if country == "Spectator":

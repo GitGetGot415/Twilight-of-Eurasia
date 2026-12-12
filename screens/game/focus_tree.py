@@ -183,7 +183,7 @@ class FocusTreeScreen(LiveMapScreen):
         return (pygame.K_ESCAPE,) if self.selected is not None else ()
 
     def get_title(self):
-        return f"{queries.get_country_display_name(self.country_id, self.map_screen.world.nation_data)} Focus Tree"
+        return f"Focus Tree · {queries.get_country_display_name(self.country_id, self.map_screen.world.nation_data)}"
 
     def can_select(self):
         session = self.map_screen.session
@@ -377,7 +377,7 @@ class FocusTreeScreen(LiveMapScreen):
 
         add_lines(node["name"], title_font, c.COLOR_GOLD_HIGHLIGHT, gap=2)
         days = node["days"]
-        add_pair("Duration: ", f"{days} day{'s' if days != 1 else ''}")
+        add_pair("Duration: ", f"{days}d")
         if state == "active":
             add_pair("Days remaining: ", str(self.progress["days_remaining"]), c.COLOR_GOLD_HIGHLIGHT)
         add_divider()
@@ -527,7 +527,7 @@ class FocusTreeScreen(LiveMapScreen):
         active = self.tree.get(self.progress.get("active"))
         if active:
             remaining = self.progress["days_remaining"]
-            source += f"  •  {active['name']}  •  {remaining} day{'s' if remaining != 1 else ''} left"
+            source += f"  •  {active['name']}  •  {remaining}d"
         return source
 
     def additional_draw(self, surface):

@@ -6,7 +6,7 @@ import pygame
 
 import data.constants as c
 from data import queries
-from data.game_state import DAYS_PER_MONTH, DAYS_PER_YEAR
+from data.game_state import DAYS_PER_MONTH, DAYS_PER_YEAR, format_date, format_day
 from map_logic import decisions, modifiers, scenario_options
 from ui.bars import resource_hud
 from ui.widgets import scrolling
@@ -440,7 +440,7 @@ class DecisionsScreen(DockedPanelScreen):
     def _date_label(self, date):
         """`1 Jan 1991` for a drift log date ("1991-01-01")."""
         year, month, day = (int(part) for part in date.split("-"))
-        return f"{day} {self.map_screen.world.time_manager.months[month - 1][:3]} {year}"
+        return format_date(year, month - 1, day)
 
     @staticmethod
     def _axis_ticks(low, high):
@@ -510,7 +510,7 @@ class DecisionsScreen(DockedPanelScreen):
             pygame.draw.line(surface, METER_PANEL_GRID, (tick_x, graph.y), (tick_x, graph.bottom - 1))
             if (day + 1) % METER_PANEL_LABEL_DAYS:
                 continue
-            label = axis_font.render(f"{day + 1} {world.time_manager.months[month_index][:3]}", True, c.UI_TEXT_LIGHT)
+            label = axis_font.render(format_day(month_index, day + 1), True, c.UI_TEXT_LIGHT)
             label_rect = label.get_rect(midtop=(tick_x, graph.bottom + 3))
             label_rect.clamp_ip(pygame.Rect(label_area.x, label_rect.y, label_area.width, label.get_height()))
             surface.blit(label, label_rect)
@@ -534,7 +534,7 @@ class DecisionsScreen(DockedPanelScreen):
             row("Change", f"{daily:+g}{variation}/d", resource_hud.pp_gain_color(daily))
             y += METER_PANEL_LINE
             projection = decisions.meter_projection(world, meter)
-            row("Collapse", "\u2014" if projection is None else f"\u2248 {projection[0]} d  ({projection[1]})",
+            row("Collapse", "\u2014" if projection is None else f"~{projection[0]}d  ({projection[1]})",
                 c.UI_TEXT_BRIGHT)
             y += METER_PANEL_LINE
 

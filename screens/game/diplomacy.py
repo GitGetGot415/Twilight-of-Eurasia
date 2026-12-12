@@ -322,7 +322,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
             action = next((other for other in pair[1:]
                            if not actions.ACTIONS[other].check(world, player, self.country_id)), pair[0])
             definition = actions.ACTIONS[action]
-            blocked = locked or actions.check(self.map_screen, player, self.country_id, action, scripted=False)
+            blocked = locked or actions.check(self.map_screen, player, self.country_id, action)
             reason = actions.take_reason(self.map_screen, player, self.country_id, action)
             button = ActionButton(pygame.Rect(rect.x + COLUMN_PAD, y, rect.width - 2 * COLUMN_PAD, ACTION_HEIGHT),
                                   definition.label, definition.cost, bool(blocked),

@@ -57,7 +57,7 @@ def _import_project_modules():
     global music_playback, sound_effects
     global LoadGame, Map, Menu, Settings, Credits, MusicPlayer, Keybinds, MouseSettings
     global OrdersScreen, settings_io, symbol_loader, modal_stack, screen_runner
-    global ResearchScreen, FocusTreeScreen, PoliticsScreen, DiplomacyScreen, EconomyScreen, ProductionScreen, DeploymentScreen, DecisionsScreen
+    global ResearchScreen, FocusTreeScreen, PoliticsScreen, DiplomacyScreen, ConstructionScreen, ProductionScreen, DeploymentScreen, DecisionsScreen
     global CountrySelectScreen
     global FactionTerritoriesScreen, PuppetsScreen
     global ConsoleWindow, console_commands
@@ -98,12 +98,12 @@ def _import_project_modules():
     from screens.game.focus_tree import FocusTreeScreen
     from screens.game.politics import PoliticsScreen
     from screens.game.diplomacy import DiplomacyScreen
-    from screens.game.economy import EconomyScreen
+    from screens.game.construction import ConstructionScreen
     from screens.game.decisions import DecisionsScreen
     from screens.setup.country_select import CountrySelectScreen
     from screens.game.production import ProductionScreen
     from screens.game.deployment import DeploymentScreen
-    from screens.game.faction import FactionTerritoriesScreen
+    from screens.game.faction_territories import FactionTerritoriesScreen
     from screens.game.puppets import PuppetsScreen
     from screens.game import console_commands
     from ui.panels.console import ConsoleWindow
@@ -248,7 +248,7 @@ class Controller:
             "POLITICS": PoliticsScreen(),
             "DIPLOMACY": DiplomacyScreen(),
             "DECISIONS": DecisionsScreen(),
-            "ECONOMY": EconomyScreen(),
+            "CONSTRUCTION": ConstructionScreen(),
             "COUNTRY_SELECT": CountrySelectScreen(),
             "PUPPETS": PuppetsScreen(),
             "FACTION_TERRITORIES": FactionTerritoriesScreen(),
@@ -510,7 +510,7 @@ class Controller:
 
             # FULLSCREEN toggles the display itself, not an action routed to
             # whichever screen currently owns events, so unlike
-            # BACK/ORDERS/ECONOMY/CLEAR_ORDERS
+            # BACK/ORDERS/PRODUCTION/CLEAR_ORDERS
             # below it has to work even while a modal (dialog, sub-screen) is on
             # top -- gated on *that* screen's listening_for, same as modal_stack.push
             # resolves the real screen out of a _ScreenModal wrapper.

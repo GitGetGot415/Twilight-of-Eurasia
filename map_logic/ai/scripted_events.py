@@ -11,7 +11,6 @@ import random
 from data import queries
 from data.state_access import world_for, session_for
 from map_logic import scenario_options
-from map_logic.diplomacy import global_rules
 from map_logic.scenario_options import Rule
 
 #: A scripted answer to a request.
@@ -152,15 +151,9 @@ def scripted_event_response_preview(context, nation, sender, action):
     """How nation's scripted events answer sender's request: "YES", "NO", "MAYBE"
     (it hangs on a Random condition) or None (no event answers it).
 
-    Changes nothing and draws no random numbers. An accepting event cannot
-    break a global rule that binds scripted events.
+    Changes nothing and draws no random numbers.
     """
-    response = process_scripted_events(context, preview_request=(nation, sender, action))
-    if response in ("YES", "MAYBE"):
-        choice = global_rules.Choice(global_rules.is_ai_controlled(context, nation), accepting=True, scripted=True)
-        if global_rules.forbidden_reason(context, sender, nation, action, choices=(choice,)):
-            return "NO"
-    return response
+    return process_scripted_events(context, preview_request=(nation, sender, action))
 
 
 def _event_can_fire(event, index, fired_events, nation, human_players):

@@ -314,7 +314,7 @@ class BattlePanel(ScrollPanes, Screen):
             days = self.outcome["days"]
             self.forecast_label = f"{name} favored"
             if days:
-                self.forecast_label += " · ~1 day" if days == 1 else f" · ~{days} days"
+                self.forecast_label += f" · ~{days}d"
             remaining = max(0.0, min(1.0, self.outcome["winner_org_fraction"]))
             self.forecast_share = (1 + remaining if winning_side is self.near_far()[0]
                                    else 1 - remaining) / 2
@@ -536,7 +536,7 @@ class BattlePanel(ScrollPanes, Screen):
             lines.extend(f"{slot} {counts[slot]:.0f}/{needed}"
                          for slot, (_, needed) in requirements.items())
             if equipment.TRUCKS in requirements:
-                lines.append(f"{row['speed'] * c.MOVEMENT_PIXELS_PER_SPEED:g} px/day")
+                lines.append(f"{row['speed'] * c.MOVEMENT_PIXELS_PER_SPEED:g} px/d")
         loss = self.losses.get(id(unit))
         if loss is None:
             lines.append("Reserve")

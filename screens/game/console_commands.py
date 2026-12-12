@@ -155,7 +155,7 @@ def _political_power(map_screen, words, default):
     country = _last_country(map_screen, words[1:], default)
     record = map_screen.world.nation_data[country]
     modifiers.grant_political_power(record, _amount(words[0]))
-    return [f"{_name(map_screen, country)}: {record['political_power']:.0f} political power"]
+    return [f"{_name(map_screen, country)}: {record['political_power']:.0f} Political Power"]
 
 
 def _manpower(map_screen, words, default):
@@ -164,7 +164,7 @@ def _manpower(map_screen, words, default):
     country = _last_country(map_screen, words[1:], default)
     record = map_screen.world.nation_data[country]
     record["manpower"] = max(0, record.get("manpower", 0) + _amount(words[0]))
-    return [f"{_name(map_screen, country)}: {record['manpower']} manpower"]
+    return [f"{_name(map_screen, country)}: {record['manpower']} Manpower"]
 
 
 def _equipment(map_screen, words, default):
@@ -381,8 +381,8 @@ def _variable(map_screen, words, default):
 COMMANDS = {
     "help": Command(("help [command]",), "this list, or one command", _help),
     "tag": Command(("tag <country|spectator>",), "play as a country", _tag),
-    "pp": Command(("pp <amount> [country]",), "add political power", _political_power),
-    "manpower": Command(("manpower <amount> [country]",), "add manpower", _manpower),
+    "pp": Command(("pp <amount> [country]",), "add Political Power", _political_power),
+    "manpower": Command(("manpower <amount> [country]",), "add Manpower", _manpower),
     "equipment": Command(("equipment <amount> <equipment> [country]",), "add equipment to stockpile", _equipment),
     "focus": Command(("focus [focus|current] [country]",), "finish a focus now",
                      _focus, redraw=True),

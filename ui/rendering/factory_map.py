@@ -1,4 +1,4 @@
-"""State boundaries, hover and factory capacity in the Economy map view."""
+"""State boundaries, hover and factory capacity in the Construction map view."""
 
 from functools import lru_cache
 

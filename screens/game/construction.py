@@ -71,9 +71,9 @@ def building_icon(building, size):
     return symbol_loader.get_symbol(name, 1, None, fit_size=(size, size))
 
 
-class EconomyScreen(MapPlacement, DockedPanelScreen):
-    STATE = "ECONOMY"
-    MENU_BUTTON = "btn_gp_econ"
+class ConstructionScreen(MapPlacement, DockedPanelScreen):
+    STATE = "CONSTRUCTION"
+    MENU_BUTTON = "btn_gp_construction"
     PANEL_WIDTH = PANEL_WIDTH
     PANEL_TITLE = "Construction"
 
@@ -412,7 +412,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
                 if daily_points <= 0:
                     return [building, "No progress"]
                 days = max(1, ceil(remaining / daily_points))
-                return [building, "~1 day" if days == 1 else f"~{days} days"]
+                return [building, f"~{days}d"]
         return []
 
     def draw(self, surface):

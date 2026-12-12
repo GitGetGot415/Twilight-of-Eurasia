@@ -62,7 +62,7 @@ class ContentRow(Button):
 
 class LoadGame(ScrollPanes, Screen):
     back_state = "MENU"
-    title = "LOAD GAME"
+    title = "Load Game"
 
     MARGIN = 24
     GAP = 16
@@ -189,7 +189,7 @@ class LoadGame(ScrollPanes, Screen):
                 for entry in files:
                     if not entry.name.startswith(".") and entry.is_dir():
                         modified = entry.stat().st_mtime
-                        label = datetime.fromtimestamp(modified).strftime("Modified %d %b %Y, %H:%M")
+                        label = datetime.fromtimestamp(modified).strftime(c.FILE_TIME_FORMAT)
                         entries.append(ContentEntry(entry.name, entry.path, modified, label))
         except OSError as error:
             return entries, f"Cannot read this directory: {error}"

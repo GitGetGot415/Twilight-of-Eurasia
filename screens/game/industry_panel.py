@@ -59,7 +59,7 @@ class CountryIndustryPanel(DockedPanelScreen):
     def handle_orders_key(self):
         map_input.open_orders_keybind(self.map_screen, origin=self)
 
-    def handle_economy_key(self):
+    def handle_production_key(self):
         map_input.open_production_keybind(self.map_screen, origin=self)
 
     def apply_industry_action(self, action, *args, feedback=None):

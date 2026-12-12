@@ -67,7 +67,6 @@ def build_save_dict(context):
         "scenario_settings": scenario_settings,
         "scenario_metadata": normalized_scenario_metadata(world_state.scenario_metadata),
         "script_variables": world_state.script_variables,
-        "global_rules": world_state.global_rules,
         "default_research": world_state.default_research,
         "factions": copy.deepcopy(world_state.factions),
         "war_pre_maps": copy.deepcopy(world_state.war_pre_maps),

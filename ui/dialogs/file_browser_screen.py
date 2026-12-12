@@ -96,7 +96,6 @@ STATUS_INFO_COLOR = (170, 200, 170)
 
 PATH_HINT = "Type any path here and press Enter"
 SIZE_UNITS = ("B", "KB", "MB", "GB", "TB")
-MODIFIED_FORMAT = "%Y-%m-%d %H:%M"
 TYPE_AHEAD_RESET_MS = 800
 
 
@@ -211,7 +210,7 @@ def format_modified(timestamp):
     if timestamp is None:
         return ""
     try:
-        return time.strftime(MODIFIED_FORMAT, time.localtime(timestamp))
+        return time.strftime(c.FILE_TIME_FORMAT, time.localtime(timestamp))
     except (OSError, OverflowError, ValueError):
         return ""
 

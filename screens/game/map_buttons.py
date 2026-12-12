@@ -215,13 +215,13 @@ def _build_menu_row(map_screen):
     # Left to right. update_button_states closes the row up around hidden buttons.
     menu_row = (
         ("btn_gp_decisions", "Decisions", "decisions", lambda: map_screen.change_state("DECISIONS"), "click"),
-        ("btn_gp_rd", "Research", "research", research_callback, "research"),
-        ("btn_gp_econ", "Construction", "industry",
-         spectator_or(spectator_controls.open_spectator_economy_editor, "ECONOMY"), "click"),
+        ("btn_gp_research", "Research", "research", research_callback, "research"),
+        ("btn_gp_construction", "Construction", "industry",
+         spectator_or(spectator_controls.open_spectator_economy_editor, "CONSTRUCTION"), "click"),
         ("btn_gp_production", "Production", "production", lambda: map_screen.change_state("PRODUCTION"), "click"),
-        ("btn_gp_deployment", "Recruit & Deploy", "deployment", lambda: map_screen.change_state("DEPLOYMENT"), "click"),
-        ("btn_global_econ_overview", "World Economy", "state",
-         lambda: spectator_controls.open_global_economy(map_screen), None),
+        ("btn_gp_deployment", "Deployment", "deployment", lambda: map_screen.change_state("DEPLOYMENT"), "click"),
+        ("btn_world_economy", "World Economy", "state",
+         lambda: spectator_controls.open_world_economy(map_screen), None),
     )
     map_screen.menu_row_buttons = []
     for attr, label, icon_name, action, sound_kind in menu_row:
@@ -236,13 +236,13 @@ def _build_menu_row(map_screen):
     # As in HoI4, an alert shows only while there is something to do.
     alerts = (
         ("btn_decisions_alert", "Decisions available", "decisions", lambda: map_screen.change_state("DECISIONS")),
-        ("btn_focus_alert", "No national focus selected", "focus", open_focus_tree),
+        ("btn_focus_alert", "No focus", "focus", open_focus_tree),
         ("btn_research_alert", "Free research slot", "research", research_callback),
-        ("btn_civilian_alert", "Idle civilian factories: start more construction", "industry",
-         lambda: map_screen.change_state("ECONOMY")),
-        ("btn_military_alert", "Idle military factories: assign them to production lines",
+        ("btn_civilian_alert", "Idle civilian factories", "industry",
+         lambda: map_screen.change_state("CONSTRUCTION")),
+        ("btn_military_alert", "Idle military factories",
          "production", lambda: map_screen.change_state("PRODUCTION")),
-        ("btn_army_alert", "Units not in an army", "unit", lambda: select_unassigned_units(map_screen)),
+        ("btn_army_alert", "Units without an army", "unit", lambda: select_unassigned_units(map_screen)),
     )
     warning = _fitted_icon("warning", ALERT_WARNING_SIZE)
     map_screen.alert_buttons = []
@@ -531,7 +531,7 @@ def _update_menu_row(map_screen):
     is_spec = country == "Spectator"
     for button in map_screen.menu_row_buttons:
         button.visible = True
-    map_screen.btn_global_econ_overview.visible = is_spec
+    map_screen.btn_world_economy.visible = is_spec
 
     x = MENU_ROW_X
     for button in map_screen.menu_row_buttons:

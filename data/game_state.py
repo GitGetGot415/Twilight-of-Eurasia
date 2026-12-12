@@ -11,6 +11,19 @@ DAYS_PER_MONTH = 30
 MONTHS_PER_YEAR = 12
 DAYS_PER_YEAR = DAYS_PER_MONTH * MONTHS_PER_YEAR
 HOURS_PER_DAY = 24
+MONTHS = ("January", "February", "March", "April", "May", "June",
+          "July", "August", "September", "October", "November", "December")
+
+
+def format_day(month_index, day):
+    """`1 Jan`: a date without its year, where the year is plain. day counts from 1."""
+    return f"{day} {MONTHS[month_index][:3]}"
+
+
+def format_date(year, month_index, day):
+    """`1 Jan 1990`: the one way the game shows a date. day counts from 1."""
+    return f"{format_day(month_index, day)} {year}"
+
 
 class TimeHandler:
     def __init__(self, start_year=c.START_YEAR):
@@ -19,11 +32,6 @@ class TimeHandler:
         self.month_index = 0
         self.year = max(c.START_YEAR, start_year)
         self.elapsed_days = 0 # Days passed since the scenario began
-
-        self.months = [
-            "January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November", "December"
-        ]
 
     def _date_index(self):
         return self.year * DAYS_PER_YEAR + self.month_index * DAYS_PER_MONTH + self.day - 1
@@ -43,7 +51,7 @@ class TimeHandler:
     def _format_date(self, date_index):
         year, day_of_year = divmod(date_index, DAYS_PER_YEAR)
         month_index, day = divmod(day_of_year, DAYS_PER_MONTH)
-        return f"{day + 1} {self.months[month_index][:3]} {year}"
+        return format_date(year, month_index, day + 1)
 
     def date_string_in_days(self, days):
         """Calendar date string `days` days from the current date."""
@@ -90,7 +98,6 @@ class WorldState:
     war_pre_maps: dict = field(default_factory=dict)
     diplomacy_revision: int = 0
     script_variables: list = field(default_factory=list)
-    global_rules: list = field(default_factory=list)
     default_research: object = None
     default_focus_tree: dict = field(default_factory=dict)
     default_decisions: dict = field(default_factory=dict)

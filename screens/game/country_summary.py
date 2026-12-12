@@ -88,7 +88,7 @@ class CountrySummary:
         font = fonts.get("small")
         right_edges = [int(self.card_width * fraction) for fraction in ECONOMY_COLUMN_FRACTIONS]
         card.blit(font.render("Resource", True, c.UI_TEXT_MUTED), (CARD_PADDING, top))
-        for title, right in zip(("Stock", "Per Day"), right_edges):
+        for title, right in zip(("Stock", "/d"), right_edges):
             rendered = font.render(title, True, c.UI_TEXT_MUTED)
             card.blit(rendered, rendered.get_rect(topright=(right, top)))
         for index, row in enumerate(self.summary["economy"]["resources"], 1):

@@ -795,7 +795,7 @@ class ScenarioPanel(ttk.Frame):
 
 
 class EventsPanel(ttk.Frame):
-    """Scripted events, focus trees, decisions and global rules for the whole scenario."""
+    """Scripted events, focus trees and decisions for the whole scenario."""
 
     def __init__(self, master, app):
         super().__init__(master, padding=6)
@@ -822,9 +822,7 @@ class EventsPanel(ttk.Frame):
                 ("Default focus tree", "Every country without a focus tree of its own uses this one.",
                  "Default focus tree...", lambda: windows.FocusTreeWindow(app)),
                 ("Default decisions", "Every country has these decisions as well as its own.",
-                 "Default decisions...", lambda: windows.DecisionsWindow(app)),
-                ("Global rules", "Forbid one diplomatic outcome between two countries for the whole game.",
-                 "Global rules...", lambda: windows.GlobalRulesWindow(app)))):
+                 "Default decisions...", lambda: windows.DecisionsWindow(app)))):
             top = 4 + row * 3
             ttk.Label(self, text=title, font=bold).grid(row=top, column=0, columnspan=2, sticky="w", pady=(14, 2))
             ttk.Label(self, text=text, wraplength=wrap).grid(row=top + 1, column=0, columnspan=2, sticky="w")

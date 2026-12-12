@@ -24,7 +24,7 @@ from data import queries
 from data.state_access import session_for, world_for
 from map_logic import scenario_options
 from map_logic.ai import ai_diplomacy, scripted_events
-from map_logic.diplomacy import faction_actions, global_rules, guarantees, puppet_actions, war_actions
+from map_logic.diplomacy import faction_actions, guarantees, puppet_actions, war_actions
 from data.game_state import DAYS_PER_MONTH
 
 
@@ -396,9 +396,8 @@ TAKEN = (
 )
 
 
-def check(context, country, target, action, *, scripted=True):
-    """Why country may not take this action against target, or "" when it may.
-    scripted: whether an event, focus, or decision makes the choice."""
+def check(context, country, target, action):
+    """Why country may not take this action against target, or "" when it may."""
     world = world_for(context)
     nation_data = world.nation_data
     definition = ACTIONS.get(action)
@@ -406,11 +405,7 @@ def check(context, country, target, action, *, scripted=True):
         return "unknown diplomatic action"
     if country not in nation_data or target not in nation_data:
         return "that country no longer exists"
-    reason = definition.check(world, country, target)
-    if not reason:
-        choice = global_rules.Choice(global_rules.is_ai_controlled(context, country), scripted=scripted)
-        reason = global_rules.forbidden_reason(context, country, target, action, choices=(choice,))
-    return reason
+    return definition.check(world, country, target)
 
 
 def who_answers(world, country, target, action):
@@ -426,15 +421,10 @@ def who_answers(world, country, target, action):
 
 def answer(context, asked, asker, action):
     """(accepted, reason): how asked replies to asker's request. A scripted event
-    of asked's that answers it decides first, then the scenario's rules, then
-    the AI's own judgement."""
+    of asked's that answers it decides first, then the AI's own judgement."""
     scripted = scripted_events.scripted_event_response_preview(context, asked, asker, action)
     if scripted == "NO":
         return False, "a scripted event refuses"
-    choice = global_rules.Choice(True, accepting=True, scripted=scripted == "YES")
-    reason = global_rules.forbidden_reason(context, asker, asked, action, choices=(choice,))
-    if reason:
-        return False, reason
     if scripted == "YES":
         return True, ""
     return ai_diplomacy.answer(context, asked, asker, action)
@@ -452,12 +442,12 @@ def locked_reason(world, country):
 def take_reason(context, country, target, action):
     """Why country may not choose this action against target itself, or "" when it may."""
     world = world_for(context)
-    reason = locked_reason(world, country) or check(context, country, target, action, scripted=False)
+    reason = locked_reason(world, country) or check(context, country, target, action)
     if reason:
         return reason
     cost = ACTIONS[action].cost
     if world.nation_data[country].get("political_power", 0.0) < cost:
-        return f"requires {cost} political power"
+        return f"requires {cost} Political Power"
     return ""
 
 

@@ -1110,8 +1110,7 @@ def _assign(container, key, value):
 def _reference_changes(root, old, new):
     """Changes under `root` that rename country `old` to `new`, or remove it
     when `new` is None. Dictionaries are changed in place; lists and text are
-    replaced. Removing drops list entries that name it, such as a global rule
-    or a rule entry."""
+    replaced. Removing drops list entries that name it, such as a rule entry."""
     removing = new is None
     changes = []
 

@@ -220,7 +220,6 @@ def _restore_session_properties(context, save_meta):
     world_state.loop_map = save_meta["loop_map"]
     world_state.default_research = save_meta["default_research"]
     world_state.script_variables = save_meta["script_variables"]
-    world_state.global_rules = save_meta["global_rules"]
 
     world_state.time_manager = TimeHandler(start_year=save_meta["date"]["year"])
     world_state.time_manager.hour = save_meta["date"]["hour"]
@@ -371,7 +370,7 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
         else:
             # Standard Game Save
             if not save_name:
-                save_name = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+                save_name = datetime.now().strftime(c.SAVE_NAME_FORMAT)
             save_path = os.path.join(c.SAVES_DIR, save_name)
             os.makedirs(save_path, exist_ok=True)
 

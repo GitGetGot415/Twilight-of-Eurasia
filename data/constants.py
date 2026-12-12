@@ -492,6 +492,9 @@ LIBRARY_JSON_INDENT = 4
 # line. See map_files.dump_save_text.
 SAVE_INDENT = 2
 ARCHIVE_EXTENSION = ".eurasia"
+# A file's modification time as shown (time.strftime), and a new save's folder name.
+FILE_TIME_FORMAT = "%d %b %Y, %H:%M"
+SAVE_NAME_FORMAT = "%Y-%m-%d_%H-%M-%S"
 
 # Mouse controls are a per-button action map. The defaults come from
 # starting_defaults.json; names and labels here describe the available actions.

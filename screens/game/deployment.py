@@ -19,7 +19,7 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
     STATE = "DEPLOYMENT"
     MENU_BUTTON = "btn_gp_deployment"
     PANEL_WIDTH = 580
-    PANEL_TITLE = "Recruit & Deploy"
+    PANEL_TITLE = "Deployment"
 
     GROUP_HEIGHT = 60
     UNIT_HEIGHT = 34

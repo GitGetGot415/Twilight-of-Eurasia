@@ -26,7 +26,7 @@
             "FULLSCREEN": "f11",
             "BACK": "escape",
             "ORDERS": "q",
-            "ECONOMY": "w",
+            "PRODUCTION": "w",
             "CLEAR_ORDERS": "delete",
             "PAUSE": "space",
             "SPEED_UP": "=",

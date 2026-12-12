@@ -574,7 +574,7 @@ class Map(StateAccess, Screen):
             return # Already saving, ignore duplicate clicks
         if save_name is None and save_path is None:
             file_exchange.choose_save_destination(
-                os.path.join(c.SAVES_DIR, datetime.now().strftime("%Y-%m-%d_%H-%M-%S")),
+                os.path.join(c.SAVES_DIR, datetime.now().strftime(c.SAVE_NAME_FORMAT)),
                 lambda path, replace: self.save_map_data(overwrite=replace, save_path=path),
                 game_state=self, title="Save Game", directory=True)
             return
@@ -1035,7 +1035,7 @@ class Map(StateAccess, Screen):
         clock.change_speed(self, step)
         map_buttons.update_button_states(self)
 
-    def handle_economy_key(self):
+    def handle_production_key(self):
         """W. Open national Production."""
         if self.session.selection_mode:
             return

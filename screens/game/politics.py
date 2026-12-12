@@ -168,7 +168,7 @@ class PoliticsScreen(DockedPanelScreen):
         if not self.OWN or self.country_id is None:
             return self.PANEL_TITLE
         name = queries.get_country_display_name(self.country_id, self.map_screen.world.nation_data)
-        return f"{self.PANEL_TITLE} - {name}"
+        return f"{self.PANEL_TITLE} · {name}"
 
     def show_country(self, country_id):
         """A country's flag opens the Diplomacy panel on it."""

@@ -118,9 +118,9 @@ def dispatch_global_keys(state, event):
     elif event.key == get_keybind("ORDERS"):
         if hasattr(state, "handle_orders_key"):
             state.handle_orders_key()
-    elif event.key == get_keybind("ECONOMY"):
-        if hasattr(state, "handle_economy_key"):
-            state.handle_economy_key()
+    elif event.key == get_keybind("PRODUCTION"):
+        if hasattr(state, "handle_production_key"):
+            state.handle_production_key()
     elif event.key == get_keybind("CLEAR_ORDERS"):
         if hasattr(state, "handle_clear_orders_key"):
             state.handle_clear_orders_key()
@@ -714,7 +714,7 @@ class LiveMapScreen(Screen):
 
     dispatches_global_keys = True
     SLIDE_TRANSITION_STATES = frozenset({
-        "MAP", "ORDERS", "PRODUCTION", "DEPLOYMENT", "ECONOMY",
+        "MAP", "ORDERS", "PRODUCTION", "DEPLOYMENT", "CONSTRUCTION",
         "DECISIONS", "POLITICS", "DIPLOMACY", "PUPPETS", "RESEARCH",
     })
 

@@ -28,7 +28,7 @@ def spec_select_research_country(map_screen):
     screen_runner.run_screen(ResearchCountrySelectScreen(map_screen), map_screen=map_screen)
 
 
-def open_global_economy(map_screen):
+def open_world_economy(map_screen):
     """Opens a full-screen sortable table of every active country's detailed income."""
     if not _has_active_countries(map_screen):
         return
@@ -59,7 +59,7 @@ def open_global_economy(map_screen):
                TableColumn("mil", "Mil", 60, group="Factories"),
                TableColumn("mil_used", "Used", 60, group="Factories")]
 
-    screen_runner.run_screen(TableScreen(map_screen, "Global Economy Overview", columns, rows), map_screen=map_screen)
+    screen_runner.run_screen(TableScreen(map_screen, "World Economy", columns, rows), map_screen=map_screen)
 
 
 class StartingEconomyEditScreen(MapOverlayScreen):
@@ -108,7 +108,7 @@ class StartingEconomyEditScreen(MapOverlayScreen):
             field.rect.topleft = (p.centerx - 20, p.y + 90 + row * 60)
         self.elements = [
             make_back_button(self.exit_screen, style="map"),
-            Button(self.centered_x("medium"), p.bottom - 55, "medium", "green", "Save Economy", self.apply),
+            Button(self.centered_x("medium"), p.bottom - 55, "medium", "green", "Save", self.apply),
         ] + list(self.fields.values())
 
     def draw_content(self, surface):
@@ -131,14 +131,14 @@ class StartingEconomyEditScreen(MapOverlayScreen):
         self.done = True
 
     def get_panel_title(self):
-        return queries.get_country_display_name(self.country_id, self.map_screen.world.nation_data) + " Economy"
+        return f"Starting Economy · {queries.get_country_display_name(self.country_id, self.map_screen.world.nation_data)}"
 
 
 class StartingEconomyListScreen(MapOverlayScreen):
     """Searchable list of the living nations; a row opens that nation's economy."""
     PANEL_BG, PANEL_BORDER, PANEL_BORDER_WIDTH = c.PANEL_THEME_CONFIRM
     PANEL_STYLE = EDITOR_PANEL_STYLES["starting_economy_list"]
-    PANEL_TITLE = "Starting Economy Editor"
+    PANEL_TITLE = "Starting Economy"
     pans_camera = False
     back_state = "MAP"
     TITLE_PRESET = "heading2"

@@ -161,7 +161,7 @@ class UnitCommandControls:
         """Q. Open Orders -- see screens.game.map_input.open_orders_keybind."""
         map_input.open_orders_keybind(self.map_screen, origin=self)
 
-    def handle_economy_key(self):
+    def handle_production_key(self):
         """W. Open Production -- see screens.game.map_input.open_production_keybind."""
         map_input.open_production_keybind(self.map_screen, origin=self)
 
@@ -273,7 +273,7 @@ class UnitCommandControls:
         tm = getattr(getattr(self.map_screen, "world", None), "time_manager", None)
         if tm is not None:
             return tm.date_string_in_days(days)
-        return f"{days} day{'s' if days != 1 else ''}"
+        return f"{days}d"
 
     def upgrade_unit(self, index, target_type, province=None):
         name = queries.get_unit_display_name(target_type, self.unit_library)

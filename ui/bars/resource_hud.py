@@ -30,7 +30,7 @@ def political_power_tooltip_lines(map_screen, font):
     pp, pp_income = queries.get_political_power_hud_values(map_screen)
     rows = [
         (("Political Power: ", c.UI_TEXT_BRIGHT), (str(int(pp)), c.COLOR_RESOURCE_POLITICAL_POWER)),
-        (("Daily gain: ", c.UI_TEXT_BRIGHT), (f"{pp_income['total']:+g}", pp_gain_color(pp_income["total"]))),
+        (("Gain: ", c.UI_TEXT_BRIGHT), (f"{pp_income['total']:+g}/d", pp_gain_color(pp_income["total"]))),
         (("Base: ", c.UI_TEXT_LIGHT), (f"{pp_income['base']:+g}", pp_gain_color(pp_income["base"]))),
     ]
     if pp_income["focus"]:
@@ -52,7 +52,7 @@ def _tiles(map_screen, font):
     manpower_value = queries.format_number(manpower)
     manpower_details = (f"Manpower: {manpower_value}",)
     if income is not None:
-        manpower_details += (f"Daily gain: {queries.format_number(income)}",)
+        manpower_details += (f"Gain: {queries.format_number(income)}/d",)
 
     entries = (
         ("Political Power", pp_value, c.COLOR_RESOURCE_POLITICAL_POWER, None),

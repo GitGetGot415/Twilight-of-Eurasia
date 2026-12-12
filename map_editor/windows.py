@@ -1,5 +1,5 @@
 """Editor windows: a country's research, focus tree, decisions, generals and scripted
-events, and the scenario's game rules and global rules.
+events, and the scenario's game rules.
 
 Each window edits a copy and writes it back with Apply as one undo step. The
 rule tables (event conditions and actions, focus and decision conditions and effects) come
@@ -24,7 +24,6 @@ from map_editor.widgets import ChoiceBox
 from map_editor.world import DEFAULT_IMAGE, DELETE, image_files
 from map_logic import decisions, focus_trees, scenario_options
 from map_logic.ai import scripted_events
-from map_logic.diplomacy import global_rules
 
 TRIGGER_TYPES = ("AI Only", "Player Only", "Both")
 # The rule tables whose entries can be negated with "not".
@@ -1714,7 +1713,7 @@ class VariableDialog(Dialog):
 RULE_SETTINGS = (
     ("fog_of_war", "Fog of war", bool),
     ("fog_of_war_strength", "Fog strength", ("lite", "normal", "extreme")),
-    ("use_scripted_events", "Scripted events and global rules", bool),
+    ("use_scripted_events", "Scripted events", bool),
     ("ai_disabled", "AI disabled", bool),
     ("force_time_appropriate_research", "Research set by the start year", bool),
     ("truce_days", f"Truce days after peace ({c.MIN_TRUCE_DAYS}-{c.MAX_TRUCE_DAYS})", int),
@@ -1824,100 +1823,3 @@ class RulesWindow(Window):
         else:
             settings.pop("unit_disabled", None)
         return [(meta, "scenario_settings", settings)]
-
-
-# --- Global rules -------------------------------------------------------------------
-
-class GlobalRulesWindow(Window):
-    """Rules that forbid one diplomatic outcome between two countries for the
-    whole game (see map_logic/diplomacy/global_rules.py)."""
-
-    def __init__(self, app):
-        super().__init__(app, "Global rules")
-        self.rules = copy.deepcopy(app.world.meta.get("global_rules", []))
-        self.geometry(f"{round(640 * app.scale)}x{round(560 * app.scale)}")
-
-        bottom = widgets.buttons(self, ("Apply", self._apply), ("Close", self.close))
-        bottom.pack(side="bottom", fill="x", padx=8, pady=8)
-        body = ttk.Frame(self, padding=8)
-        body.pack(fill="both", expand=True)
-        ttk.Label(body, wraplength=round(600 * app.scale), justify="left", text=(
-            "Each rule reads \"country may never do this to target\". Rules apply while scripted events are on. "
-            "Strong binds everyone, players too. Decent binds AI countries. Weak stops AI countries "
-            "proposing or declaring it, but they may still accept it.")).pack(anchor="w")
-        frame, self.list = widgets.list_box(body, 10)
-        frame.pack(fill="both", expand=True, pady=6)
-        self.list.bind("<<ListboxSelect>>", lambda e: self._load_rule())
-
-        form = ttk.Frame(body)
-        form.pack(fill="x")
-        form.columnconfigure(1, weight=1)
-        countries = app.country_names()
-        self.country = ChoiceBox(form, values=countries)
-        self.rule = ChoiceBox(form, values=global_rules.RULE_TYPES)
-        self.rule.set(global_rules.RULE_TYPES[0])
-        self.target = ChoiceBox(form, values=countries)
-        self.strength = ChoiceBox(form, values=global_rules.STRENGTHS)
-        self.strength.set(global_rules.STRONG)
-        for row, (label, widget) in enumerate((("Country", self.country), ("May never", self.rule),
-                                               ("Target", self.target), ("Strength", self.strength))):
-            ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", pady=2)
-            widget.grid(row=row, column=1, sticky="ew", pady=2)
-        self.bypass = tk.BooleanVar(value=False)
-        ttk.Checkbutton(form, text="Scripted events must obey it too", variable=self.bypass).grid(
-            row=4, column=0, columnspan=2, sticky="w", pady=2)
-        widgets.buttons(body, ("Add", self._add), ("Update", self._update), ("Remove", self._remove)).pack(
-            anchor="w", pady=(4, 0))
-        self._refresh()
-
-    @staticmethod
-    def _describe(rule):
-        events = ", scripted events too" if rule["bypass_scripted_events"] else ""
-        return f"{rule['country']} may never {rule['rule'].lower()} {rule['target']}  [{rule['strength']}{events}]"
-
-    def _refresh(self, keep=None):
-        widgets.fill(self.list, [self._describe(rule) for rule in self.rules])
-        if keep is not None and keep < len(self.rules):
-            self.list.selection_set(keep)
-
-    def _load_rule(self):
-        index = widgets.selected(self.list)
-        if index is None:
-            return
-        rule = self.rules[index]
-        for widget, field in ((self.country, "country"), (self.rule, "rule"),
-                              (self.target, "target"), (self.strength, "strength")):
-            widget.set(rule[field])
-        self.bypass.set(rule["bypass_scripted_events"])
-
-    def _read(self):
-        country, target = self.country.get(), self.target.get()
-        if not country or not target:
-            messagebox.showerror(self.title(), "Choose both countries.", parent=self)
-            return None
-        if country == target:
-            messagebox.showerror(self.title(), "A rule needs two different countries.", parent=self)
-            return None
-        return {"country": country, "rule": self.rule.get(), "target": target,
-                "strength": self.strength.get(), "bypass_scripted_events": self.bypass.get()}
-
-    def _add(self):
-        rule = self._read()
-        if rule is not None:
-            self.rules.append(rule)
-            self._refresh(keep=len(self.rules) - 1)
-
-    def _update(self):
-        index, rule = widgets.selected(self.list), self._read()
-        if index is not None and rule is not None:
-            self.rules[index] = rule
-            self._refresh(keep=index)
-
-    def _remove(self):
-        index = widgets.selected(self.list)
-        if index is not None:
-            del self.rules[index]
-            self._refresh()
-
-    def changes(self):
-        return [(self.app.world.meta, "global_rules", copy.deepcopy(self.rules))]

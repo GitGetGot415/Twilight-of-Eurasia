@@ -199,9 +199,9 @@ class ResearchDetailsScreen(ModalScreen):
         if pts_per_day > 0:
             base_days = max(1, math.ceil(base_time))
             if time_manager is not None:
-                time_txt = f"{base_days} days, {time_manager.date_string_in_days(base_days)}"
+                time_txt = f"{base_days}d, {time_manager.date_string_in_days(base_days)}"
             else:
-                time_txt = f"{base_days} days"
+                time_txt = f"{base_days}d"
         else:
             time_txt = "normal research halted"
         sharing_text = (f"; +{int(faction_bonus * 100)}% sharing" if faction_bonus else "")
@@ -230,12 +230,12 @@ class ResearchDetailsScreen(ModalScreen):
         if pts_per_day <= 0:
             warning = "Normal research is halted at full Authoritarian."
         elif pts_accumulated < cost:
-            warning = f"Estimated Actual Time: >{MAX_RESEARCH_SIMULATION_DAYS} days"
+            warning = f"Estimated Actual Time: >{MAX_RESEARCH_SIMULATION_DAYS}d"
         elif actual_days > base_days:
             if time_manager is not None:
-                warning = f"Ahead of Time Penalty! Est. {actual_days} days ({time_manager.date_string_in_days(actual_days)})"
+                warning = f"Ahead of Time Penalty! Est. {actual_days}d ({time_manager.date_string_in_days(actual_days)})"
             else:
-                warning = f"Ahead of Time Penalty! Estimated Actual Time: ~{actual_days} days"
+                warning = f"Ahead of Time Penalty! Estimated Actual Time: ~{actual_days}d"
         self.warning_icon_size = max(16, fonts.get("normal").get_height())
         self.warning_icon = ui_elements.scale_icon(ICON_WARNING, self.warning_icon_size) if warning else None
         # The warning wraps beside its icon; its extra lines push the body down.
@@ -375,7 +375,7 @@ class ResearchDetailsScreen(ModalScreen):
                 )
                 y_off += self.modal_body_line_step
 
-                txt1 = f"Training Time: {max(1, s.get('training_days', 1))} days"
+                txt1 = f"Training Time: {max(1, s.get('training_days', 1))}d"
                 surface.blit(font_small.render(txt1, True, c.UI_TEXT_LIGHT), (text_x, y_off))
                 y_off += self.modal_body_line_step
 
@@ -384,7 +384,7 @@ class ResearchDetailsScreen(ModalScreen):
 
 class ResearchScreen(DockedPanelScreen):
     STATE = "RESEARCH"
-    MENU_BUTTON = "btn_gp_rd"
+    MENU_BUTTON = "btn_gp_research"
     PANEL_WIDTH = PANEL_WIDTH
 
     def __init__(self):
@@ -459,7 +459,7 @@ class ResearchScreen(DockedPanelScreen):
     def get_panel_title(self):
         if not self.map_screen or self.subject == self.map_screen.session.player_country:
             return "Research"
-        return f"{queries.get_country_display_name(self.subject, self.map_screen.world.nation_data)} Research"
+        return f"Research · {queries.get_country_display_name(self.subject, self.map_screen.world.nation_data)}"
 
     def setup_nodes(self):
         """Position every technology on the shared timeline."""
@@ -628,7 +628,7 @@ class ResearchScreen(DockedPanelScreen):
         else:
             daily_points = queries.get_unmodified_research_points()
             self.header_output_surface = fonts.get("normal").render(
-                f"{daily_points:,.2f} pts/day", True, (0, 255, 255))
+                f"{daily_points:,.2f} pts/d", True, (0, 255, 255))
             close_left = self.panel_rect.right - PANEL_PAD - dock.CLOSE_SIZE[0]
             self.header_output_rect = self.header_output_surface.get_rect(
                 midright=(close_left - HEADER_OUTPUT_GAP, dock.TAB_Y + dock.CLOSE_SIZE[1] // 2))

@@ -15,7 +15,7 @@ from map_logic import modifiers
 from map_logic.actions import production_actions, unit_actions
 from map_logic.diplomacy import guarantees
 from map_logic.system32 import research_processor
-from data.game_state import DAYS_PER_MONTH, MONTHS_PER_YEAR
+from data.game_state import DAYS_PER_MONTH, MONTHS_PER_YEAR, format_date
 from map_logic.territory import ownership
 
 
@@ -751,6 +751,9 @@ def describe_parameters(world, rule, parameters):
     fields = dict(parameters)
     if "technology" in fields:
         fields["technology"] = queries.get_tech_display_name(fields["technology"], context=world)
+    if parse_date(fields.get("date", "")):
+        year, month, day = parse_date(fields["date"])
+        fields["date"] = format_date(year, month - 1, day)
     if "states" in fields:
         fields["states"] = ", ".join(fields["states"])
     if "country" in fields:

@@ -30,7 +30,7 @@ KEYBIND_ACTIONS = (
     ("FULLSCREEN", "Fullscreen"),
     ("BACK", "Back"),
     ("ORDERS", "Orders"),
-    ("ECONOMY", "Production"),
+    ("PRODUCTION", "Production"),
     ("CLEAR_ORDERS", "Clear Orders"),
     ("PAUSE", "Pause"),
     ("SPEED_UP", "Faster"),

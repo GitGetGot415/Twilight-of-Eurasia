@@ -90,7 +90,7 @@ def validate_country_state(world):
             continue
         pp = country.get("political_power", 0.0)
         if isinstance(pp, bool) or not isinstance(pp, (int, float)):
-            raise ValueError(f"{country_id}: Invalid political power.")
+            raise ValueError(f"{country_id}: Invalid Political Power.")
         modifiers = country.get("modifiers", {})
         if not isinstance(modifiers, dict):
             raise ValueError(f"{country_id}: Invalid modifiers.")
