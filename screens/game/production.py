@@ -47,7 +47,7 @@ EQUIPMENT_FILTERS = (
     ((equipment.RIFLES,), "Rifles", ("Assault Rifle.png", "assets/images")),
     ((equipment.TRUCKS,), "Trucks", ("Truck.png", "assets/classic")),
     ((equipment.IFVS, equipment.ARMORED_CARS), "Armor", ("Armored.png", "assets/images")),
-    ((equipment.TANKS,), "Tanks", ("Land.png", "assets/images")),
+    ((equipment.LIGHT_TANKS, equipment.MBTS), "Tanks", ("Land.png", "assets/images")),
     (("",), "Ships", ("Naval.png", "assets/images")),
 )
 
@@ -658,7 +658,8 @@ class ProductionScreen(CountryIndustryPanel):
         stocks = equipment.quantities(self.country_data().get("stockpile", {}))
         summary = "  ".join(f"{label} {queries.format_number(stocks[slot])}" for slot, label in (
             (equipment.RIFLES, "Rifles"), (equipment.TRUCKS, "Trucks"),
-            (equipment.IFVS, "IFVs"), (equipment.ARMORED_CARS, "Cars"), (equipment.TANKS, "Tanks")))
+            (equipment.IFVS, "IFVs"), (equipment.ARMORED_CARS, "Cars"),
+            (equipment.LIGHT_TANKS, "Light tanks"), (equipment.MBTS, "MBTs")))
         surface.blit(render_wrapped_lines(summary, fonts.get("tiny"), DOCK_WIDTH - 2 * self.PAD, c.UI_TEXT_LIGHT),
                      (self.PAD, HEADER_Y + HEADER_HEIGHT + 1))
 

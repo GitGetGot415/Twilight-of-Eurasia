@@ -14,7 +14,8 @@ RIFLES = "Rifles"
 TRUCKS = "Trucks"
 IFVS = "IFVs"
 ARMORED_CARS = "Armored cars"
-TANKS = "Tanks"
+LIGHT_TANKS = "Light tanks"
+MBTS = "MBTs"
 
 # Unit families that supply rifle tiers or are excluded from division templates.
 RIFLE_SOURCE_FAMILY = "Infantry Type"
@@ -125,8 +126,8 @@ UNIT_FAMILIES = {
 VEHICLE_SLOTS = {
     IFV_FAMILY: IFVS,
     "Armored Car": ARMORED_CARS,
-    "Light Tank": TANKS,
-    "Main Battle Tank": TANKS,
+    "Light Tank": LIGHT_TANKS,
+    "Main Battle Tank": MBTS,
 }
 
 # Equipment counts required per division, and cost per item/ship (constant across all year/level variants of a family).
