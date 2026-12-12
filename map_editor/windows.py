@@ -947,6 +947,33 @@ class StatList(ttk.Frame):
             self.load({key: value for i, (key, value) in enumerate(self.stats.items()) if i != index})
 
 
+class NationalModifiersWindow(Window):
+    def __init__(self, app, country):
+        super().__init__(app, f"National modifiers · {country}")
+        self.record = app.world.nations[country]
+        self.modifiers = copy.deepcopy(self.record["modifiers"])
+        self.current = next(iter(self.modifiers))
+        body = ttk.Frame(self, padding=8)
+        body.pack(fill="both", expand=True)
+        self.choice = ChoiceBox(body, values=list(self.modifiers), width=28)
+        self.choice.set(self.current)
+        self.choice.pack(fill="x", pady=(0, 6))
+        self.choice.bind("<<ComboboxSelected>>", self._select_modifier)
+        self.stats = StatList(body, app)
+        self.stats.load(self.modifiers[self.current]["stats"])
+        self.stats.pack(fill="both", expand=True)
+        ttk.Button(body, text="Apply", command=self._apply).pack(anchor="e", pady=(6, 0))
+
+    def _select_modifier(self, _event):
+        self.modifiers[self.current]["stats"] = dict(self.stats.stats)
+        self.current = self.choice.get()
+        self.stats.load(self.modifiers[self.current]["stats"])
+
+    def changes(self):
+        self.modifiers[self.current]["stats"] = dict(self.stats.stats)
+        return [(self.record, "modifiers", copy.deepcopy(self.modifiers))]
+
+
 class DecisionsWindow(Window):
     """Edit a country's own decision categories and decisions, which it has on top of
     the default ones. Without a country it edits the defaults every country has. A country's

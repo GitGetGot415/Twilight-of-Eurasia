@@ -78,6 +78,8 @@ def format_stat_change(stat, value):
     amount = float(value)
     if stat == "pp_gain":
         return f"{amount:+g} {label}"
+    if stat == "unit_disband_blocked" and amount > 0:
+        return label
     return f"{amount:+.0%} {label}"
 
 

@@ -244,7 +244,10 @@ class UnitCommandControls:
             add("Cancel disband", "Cancel disband order",
                 lambda: self.cancel_unit_order(index, province), sound_kind=None)
         else:
-            add("Disband", "Disband unit", lambda: self.disband_unit(index, province), danger=True)
+            country = self.map_screen.world.nation_data.get(unit["owner"])
+            allowed = queries.can_disband_units(country)
+            help_text = "Disband unit" if allowed else unit_actions.DISBAND_BLOCKED_MESSAGE
+            add("Disband", help_text, lambda: self.disband_unit(index, province), enabled=allowed, danger=True)
         return buttons
 
     def start_renaming(self, unit):
@@ -275,7 +278,7 @@ class UnitCommandControls:
     def upgrade_unit(self, index, target_type, province=None):
         name = queries.get_unit_display_name(target_type, self.unit_library)
         self._apply_maintenance(index, province, {"type": "UPGRADE", "target_type": target_type},
-                                lambda order: f"Upgrade to {name} ordered ({self._completion_label(order['days_left'])}).")
+                                lambda _unit, order: f"Upgrade to {name} ordered ({self._completion_label(order['days_left'])}).")
 
     def _apply_maintenance(self, index, province, order, feedback):
         province = province or self.target_province
@@ -291,21 +294,15 @@ class UnitCommandControls:
             self.map_screen.show_feedback(str(error))
             return
         self._mark_draft_changed()
-        self.map_screen.show_feedback(feedback(result.order))
+        self.map_screen.show_feedback(feedback(unit, result.order))
         self.refresh_ui()
 
     def disband_unit(self, index, province=None):
-        province = province or self.target_province
-        units = province.get("units", [])
-        if 0 <= index < len(units):
-            unit = units[index]
-            if self._command_blocked(unit):
-                return
-            unit_actions.apply_action(self.map_screen, unit["owner"], province, unit, {"type": "DISBAND", "days_left": 1})
-            self._mark_draft_changed()
-            self.map_screen.show_feedback(
-                f"Disbanding {queries.get_unit_display_name(unit.get('type'), self.unit_library)} ({self._completion_label(1)})")
-            self.refresh_ui()
+        def feedback(unit, order):
+            name = queries.get_unit_display_name(unit.get("type"), self.unit_library)
+            return f"Disbanding {name} ({self._completion_label(order['days_left'])})"
+
+        self._apply_maintenance(index, province, {"type": "DISBAND"}, feedback)
 
     def cancel_unit_order(self, index, province=None):
         province = province or self.target_province

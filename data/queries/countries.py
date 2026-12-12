@@ -268,14 +268,21 @@ def is_playable(nation, nation_data):
 
 
 def get_national_modifier(country, stat):
-    """Sum an active national modifier stat across all modifiers on a country."""
+    """Sum a country's modifiers. A full construction penalty stops construction."""
     if not isinstance(country, dict):
         return 0.0
     total = 0.0
     for entry in country.get("modifiers", {}).values():
         if isinstance(entry, dict):
-            total += float(entry.get("stats", {}).get(stat, 0.0))
+            amount = float(entry.get("stats", {}).get(stat, 0.0))
+            if stat == "construction_speed" and amount <= -1.0:
+                return -1.0
+            total += amount
     return total
+
+
+def can_disband_units(country):
+    return get_national_modifier(country, "unit_disband_blocked") <= 0
 
 
 def get_political_power_income(country):

@@ -375,6 +375,10 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
 
         Upgrade and disband replace current orders.
         """
+        if command == "DISBAND":
+            country = self.map_screen.world.nation_data.get(self.map_screen.session.player_country)
+            if not queries.can_disband_units(country):
+                return []
         candidates = []
         combat_cache = {}
         if records is None:

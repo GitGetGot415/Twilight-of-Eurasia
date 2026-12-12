@@ -452,7 +452,8 @@ class CountryPanel(ttk.Frame):
         for index, (text, window) in enumerate((
                 ("Research...", windows.ResearchWindow), ("Focus tree...", windows.FocusTreeWindow),
                 ("Events...", windows.EventsWindow), ("Diplomacy...", diplomacy.DiplomacyWindow),
-                ("Generals...", windows.GeneralsWindow), ("Decisions...", windows.DecisionsWindow))):
+                ("Generals...", windows.GeneralsWindow), ("Decisions...", windows.DecisionsWindow),
+                ("National modifiers...", windows.NationalModifiersWindow))):
             ttk.Button(editors, text=text, command=lambda w=window: self._open(w)).grid(
                 row=index // 2, column=index % 2, sticky="ew", padx=(0, 4), pady=(0, 4))
         editors.columnconfigure((0, 1), weight=1)
@@ -564,6 +565,9 @@ class CountryPanel(ttk.Frame):
             return
         if window is diplomacy.DiplomacyWindow and self.country in c.UNPLAYABLE_NATIONS:
             messagebox.showinfo("Diplomacy", f"{self.country} cannot have diplomatic relations.", parent=self)
+            return
+        if window is windows.NationalModifiersWindow and not self.app.world.nations[self.country].get("modifiers"):
+            messagebox.showinfo("National modifiers", "This country has no starting modifiers.", parent=self)
             return
         window(self.app, self.country)
 

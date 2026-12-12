@@ -73,6 +73,11 @@ def process_unit_maintenance_orders(context, order_types=None):
                 continue
 
             # 1. Validation & pre-decrement checks
+            if (order_type == "DISBAND"
+                    and not queries.can_disband_units(world_state.nation_data.get(unit.get("owner")))):
+                unit.pop("order", None)
+                units_to_keep.append(unit)
+                continue
             if order_type == "UPGRADE" and queries.get_unit_tier(unit.get("type", ""), context=context) <= 0:
                 unit["order"] = {"type": "MOVE", "path": []}
                 units_to_keep.append(unit)

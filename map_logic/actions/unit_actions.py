@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from data import queries
 from data.state_access import world_for, session_for
 
+DISBAND_BLOCKED_MESSAGE = "Unit disbanding is disabled."
+
 @dataclass(frozen=True)
 class UnitActionResult:
     order: object
@@ -44,6 +46,8 @@ def prepare_action(context, country_id, province, unit, order):
         if (existing.get("type") == kind and (kind == "DISBAND" or (
                 kind == "UPGRADE" and existing.get("target_type") == order.get("target_type")))):
             # Progress belongs to the existing order.
+            if kind == "DISBAND":
+                canonical_order(context, country_id, province, unit, order)
             return UnitActionResult(copy.deepcopy(existing), False)
     canonical = canonical_order(context, country_id, province, unit, order)
     return UnitActionResult(canonical, canonical != existing)
@@ -166,6 +170,8 @@ def canonical_order(context, country_id, province, unit, order):
             previous = destination
         return {"type": "MOVE", "path": list(path)}
     if kind == "DISBAND":
+        if not queries.can_disband_units(world_state.nation_data.get(country_id)):
+            raise ValueError(DISBAND_BLOCKED_MESSAGE)
         return {"type": "DISBAND", "days_left": 1}
     if kind == "UPGRADE":
         proposed = maintenance_order(context, country_id, province, unit, kind)
