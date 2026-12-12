@@ -17,6 +17,9 @@ UNIT_BOX_WIDTH = 80
 UNIT_BOX_HEIGHT = 40
 UNIT_BOX_BG_COLOR = (80, 80, 80, 200)
 UNIT_BOX_TEXT_COLOR = (255, 255, 255)
+#: The other branch's units show faded and unselectable: ships in the land view, troops in the naval view.
+FADED_VIEW_FILTERS = {"LAND": "NAVAL", "NAVAL": "LAND"}
+FADED_UNIT_ALPHA = 120
 
 #: How far outside the viewport a province centre may sit and still be drawn.
 #: A province is culled by its centre, but what hangs off it is much bigger than
@@ -50,6 +53,9 @@ class _UnitRenderIndex:
         self.training_province_object_ids = set()
         self.stack_keys = {}
         view_records = []
+        faded_filter = FADED_VIEW_FILTERS.get(view_filter)
+        self.faded_units_by_province = {}
+        self.faded_unit_object_ids = set()
 
         for province in world.map_data.values():
             units = province.get("units", [])
@@ -68,6 +74,11 @@ class _UnitRenderIndex:
                                if queries.unit_matches_view_filter(unit, view_filter, context=world))
             self.view_units_by_province[id(province)] = view_units
             view_records.extend((unit, province) for unit in view_units)
+            if faded_filter:
+                faded_units = tuple(unit for unit in units
+                                    if queries.unit_matches_view_filter(unit, faded_filter, context=world))
+                self.faded_units_by_province[id(province)] = faded_units
+                self.faded_unit_object_ids.update(id(unit) for unit in faded_units)
             centers.append(province.get("center", (0.0, 0.0)))
 
         self.occupied_provinces = tuple(occupied)
@@ -538,7 +549,11 @@ def draw_overlay_content(map_screen, surface, draw_combat=True, *, draw_routes=F
     organized_unit_object_ids = unit_index.organized_unit_object_ids(map_screen)
     area_groups = compact_area_unit_groups(map_screen, organized_unit_object_ids)
     desired_groups = [*army_groups, *area_groups]
-    _space_compact_groups(desired_groups)
+    # The other branch's markers skip the compress animation: they can't be selected.
+    faded_groups = [*compact_army_groups(map_screen, faded=True),
+                    *compact_area_unit_groups(map_screen, organized_unit_object_ids, faded=True)]
+    faded_compact_ids = {id(unit) for group in faded_groups for unit in group["units"]}
+    _space_compact_groups([*desired_groups, *faded_groups])
     compact_groups, transition_units, compact_unit_object_ids = army_group_presentation(
         map_screen, desired_groups)
     if draw_routes:
@@ -605,11 +620,16 @@ def draw_overlay_content(map_screen, surface, draw_combat=True, *, draw_routes=F
                     province, map_screen.world.nation_data)]
                 display_units = [unit for unit in visible_units
                                  if id(unit) not in compact_unit_object_ids]
+                faded_units = unit_index.faded_units_by_province.get(id(province), ())
+                if faded_units:
+                    faded_units = [unit for unit in queries.filter_visible_units(
+                        faded_units, map_screen.session.player_country, province,
+                        map_screen.world.nation_data) if id(unit) not in faded_compact_ids]
                 order_editor = getattr(map_screen, "army_order_editor", None)
                 editor_alpha = getattr(order_editor, "unit_box_alpha", 255)
-                if display_units and editor_alpha > 0:
+                if (display_units or faded_units) and editor_alpha > 0:
                     draw_unit_icon(map_screen, surface, sx, sy, province,
-                                   is_partial, units=display_units,
+                                   is_partial, units=display_units, faded_units=faded_units,
                                    units_are_visible=True, alpha=editor_alpha)
 
                 if not is_partial and id(province) in unit_index.training_province_object_ids:
@@ -633,6 +653,7 @@ def draw_overlay_content(map_screen, surface, draw_combat=True, *, draw_routes=F
                         surface.blit(upgrade_sym, rect)
 
     draw_army_group_transition_units(map_screen, surface, transition_units)
+    draw_compact_army_groups(map_screen, surface, faded_groups)
     draw_compact_army_groups(map_screen, surface, compact_groups)
 
     # The map can paint bubbles separately above the unit markers.
@@ -981,12 +1002,12 @@ def _army_average_center(records, map_screen):
         map_screen.world.map_w)
 
 
-def compact_army_groups(map_screen):
+def compact_army_groups(map_screen, faded=False):
     """Build separate domain markers for each local army.
 
     A marker requires every live member to be resolved, then represents only
-    members matching the current view. Selecting all matching members expands
-    the marker immediately.
+    members matching the current view (faded: the other branch's members).
+    Selecting all matching members expands the marker immediately.
     """
     if not uses_compact_army_icons(map_screen):
         return []
@@ -1002,6 +1023,7 @@ def compact_army_groups(map_screen):
         if unit.get("owner") == player_country
         and isinstance(unit.get("unit_id"), str)
     }
+    shown_ids = unit_index.faded_unit_object_ids if faded else unit_index.view_unit_object_ids
     scaled_w, scaled_h, _display_scale = unit_box_size(map_screen)
     box_size = (scaled_w, scaled_h)
     is_selected = map_screen.is_unit_selected
@@ -1015,7 +1037,7 @@ def compact_army_groups(map_screen):
         if len(records) != len(member_ids):
             continue
         records = [(unit, province) for unit, province in records
-                   if id(unit) in unit_index.view_unit_object_ids]
+                   if id(unit) in shown_ids]
         if not records:
             continue
         # A partial selection remains visible and controllable, but it must
@@ -1037,7 +1059,7 @@ def compact_army_groups(map_screen):
                                                else ("army", army["id"], stack_key)),
                            "province": domain_records[0][1],
                            "center": _army_average_center(domain_records, map_screen),
-                           "icon": icon})
+                           "icon": icon, "faded": faded})
     _space_compact_groups(groups)
     return groups
 
@@ -1084,7 +1106,7 @@ def _nearby_area_clusters(records, map_screen):
     return [cluster["records"] for cluster in clusters]
 
 
-def compact_area_unit_groups(map_screen, organized_unit_object_ids):
+def compact_area_unit_groups(map_screen, organized_unit_object_ids, faded=False):
     """Build fog-safe strategic markers for ungrouped and foreign units.
 
     Persistent armies retain their existing average-position markers.  Units
@@ -1092,7 +1114,7 @@ def compact_area_unit_groups(map_screen, organized_unit_object_ids):
     position.  That gives every visible force a map presence without exposing
     another country's private army organization or making one marker per
     scattered division.  Partially visible provinces do not reveal a marker at
-    this formation-level detail.
+    this formation-level detail. faded: the other branch's units instead.
     """
     if not uses_compact_army_icons(map_screen):
         return []
@@ -1105,11 +1127,12 @@ def compact_area_unit_groups(map_screen, organized_unit_object_ids):
 
     records_by_owner = {}
     unit_index = _unit_render_index(map_screen)
+    units_by_province = unit_index.faded_units_by_province if faded else unit_index.view_units_by_province
     for province in unit_index.occupied_provinces:
         if not _province_is_fully_visible(map_screen, province):
             continue
         for unit in queries.filter_visible_units(
-                unit_index.view_units_by_province.get(id(province), ()), player_country, province,
+                units_by_province.get(id(province), ()), player_country, province,
                 map_screen.world.nation_data):
             if id(unit) in organized_unit_object_ids:
                 continue
@@ -1142,7 +1165,7 @@ def compact_area_unit_groups(map_screen, organized_unit_object_ids):
                                                else ("area", owner, anchor_id, stack_key)),
                            "province": anchor_province,
                            "center": _army_average_center(cluster_records, map_screen),
-                           "icon": icon})
+                           "icon": icon, "faded": faded})
 
     # Several countries can still produce a marker at exactly the same map
     # point.  Separate only those collisions, instead of offsetting all area
@@ -1370,7 +1393,8 @@ def draw_compact_army_groups(map_screen, surface, groups):
                if map_screen.world.loop_map else [0])
     for group in groups:
         icon = group["icon"]
-        alpha = group.get("alpha", 255)
+        faded = group.get("faded", False)
+        alpha = min(group.get("alpha", 255), FADED_UNIT_ALPHA if faded else 255)
         if alpha < 255:
             icon = icon.copy()
             icon.set_alpha(alpha)
@@ -1384,6 +1408,8 @@ def draw_compact_army_groups(map_screen, surface, groups):
                 continue
             rect = icon.get_rect(center=(int(sx), int(sy)))
             surface.blit(icon, rect)
+            if faded:
+                continue
             _publish_unit_stack_hitbox(
                 map_screen, surface, rect, group["province"], group["units"],
                 map_screen.session.player_country, display_scale)
@@ -1404,7 +1430,8 @@ def draw_army_group_transition_units(map_screen, surface, transition_units):
 
 
 def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
-                   units=None, units_are_visible=False, alpha=255):
+                   units=None, units_are_visible=False, alpha=255, faded_units=()):
+    """faded_units: the other branch's units, stacked with these, faded and without hitboxes."""
     # While editing an army's orders, keep the map legible under force boxes.
     order_editor = getattr(map_screen, "army_order_editor", None)
     alpha = min(alpha, getattr(order_editor, "unit_box_alpha", 255))
@@ -1415,11 +1442,17 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
         units = province.get("units", [])
     # Callers supplying explicit units (including animation frames) share the
     # same cached membership; classification never runs for every frame.
-    allowed = _unit_render_index(map_screen).view_unit_object_ids
+    unit_index = _unit_render_index(map_screen)
+    allowed = unit_index.view_unit_object_ids
     units = [unit for unit in units if id(unit) in allowed]
+    faded_units = [unit for unit in faded_units if id(unit) in unit_index.faded_unit_object_ids]
     if not units_are_visible:
         units = queries.filter_visible_units(
             units, map_screen.session.player_country, province, map_screen.world.nation_data)
+        faded_units = queries.filter_visible_units(
+            faded_units, map_screen.session.player_country, province, map_screen.world.nation_data)
+    faded_ids = {id(unit) for unit in faded_units}
+    units = [*units, *faded_units]
     if not units:
         return
 
@@ -1463,7 +1496,6 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
     # Split every stack into its selected and unselected members so a mixed
     # stack remains readable and the two groups can be clicked independently.
     is_selected = map_screen.is_unit_selected
-    unit_index = _unit_render_index(map_screen)
     split_stacks = []
     for owner, army, stack_units in unit_stacks:
         for _key, records in _split_display_records(((unit, province) for unit in stack_units),
@@ -1486,10 +1518,11 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
     # Start drawing from the top of the stack and move down.
     current_sy = sy - (total_stack_height // 2) + (row_height // 2)
 
-    # Sort selected stacks above their unselected neighbours.
+    # Sort selected stacks above their unselected neighbours, and faded stacks last.
     def get_stack_sort_weight(stack):
         _owner, _army, owner_units = stack
-        return (1 if any(is_selected(unit) for unit in owner_units) else 0,
+        return (id(owner_units[0]) not in faded_ids,
+                1 if any(is_selected(unit) for unit in owner_units) else 0,
                 sum(u.get("health", 0) for u in owner_units))
 
     sorted_stacks = sorted(unit_stacks, key=get_stack_sort_weight, reverse=True)
@@ -1503,11 +1536,12 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
 
         unit_count = len(owner_units)
         owner_color = map_screen.nation_colors.get(owner, (200, 200, 200))
+        stack_alpha = min(alpha, FADED_UNIT_ALPHA) if id(owner_units[0]) in faded_ids else alpha
 
         final_surf = unit_box(unit_symbol_name(best_unit), owner_color, unit_count,
                               (scaled_w, scaled_h))
         rect = final_surf.get_rect(center=(sx, int(current_sy)))
-        if alpha < 255:
+        if stack_alpha < 255:
             icon_surface = pygame.Surface(final_surf.get_size(), pygame.SRCALPHA)
             local_rect = final_surf.get_rect()
             icon_surface.blit(final_surf, local_rect)
@@ -1515,7 +1549,7 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
                 icon_surface, owner_units, owner, map_screen.session.player_country,
                 map_screen.world.nation_data, local_rect, scaled_w, army=army)
             draw_army_emblem(icon_surface, army, local_rect, indicator_left, scaled_h)
-            icon_surface.set_alpha(alpha)
+            icon_surface.set_alpha(stack_alpha)
             surface.blit(icon_surface, rect)
         else:
             surface.blit(final_surf, rect)
@@ -1526,8 +1560,9 @@ def draw_unit_icon(map_screen, surface, sx, sy, province, is_partial=False,
 
         # Only visible, rendered owner stacks publish a hitbox.  The event
         # layer additionally checks authority before selecting, but never
-        # publishing a hidden stack here prevents fog-of-war leakage.
-        if alpha == 255:
+        # publishing a hidden stack here prevents fog-of-war leakage. Faded
+        # stacks (the other branch) publish none, so they can't be selected.
+        if stack_alpha == 255:
             _publish_unit_stack_hitbox(map_screen, surface, rect, province,
                                        owner_units, owner, display_scale)
 
