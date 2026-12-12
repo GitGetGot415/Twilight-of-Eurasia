@@ -119,13 +119,13 @@ def _menu_gradient_colors():
 
 @lru_cache(maxsize=4)
 def _version_lines(version, width, color):
-    font = fonts.get("tiny")
+    font = fonts.get("button")
     return [font.render(line, True, color) for line in text_utils.wrap_text(version, font, width)]
 
 
 @lru_cache(maxsize=8)
 def _menu_link_lines(label, link_text, width):
-    font = fonts.get("small")
+    font = fonts.get("button")
     prefix = f"{label} - "
     text = prefix + link_text
     lines = []
