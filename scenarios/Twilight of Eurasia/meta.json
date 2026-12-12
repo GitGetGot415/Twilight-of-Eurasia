@@ -1276,17 +1276,7 @@
       "armies": [],
       "color": [0, 0, 255],
       "military_access": [],
-      "war_durations": {},
-      "generals": {
-        "Pierre Fontaine": {
-          "name": "Pierre Fontaine",
-          "active": true,
-          "attack": 1,
-          "defense": 2,
-          "speed": 1,
-          "portrait": "Pierre Fontaine.png"
-        }
-      }
+      "war_durations": {}
     },
     "Gabon": {
       "name": "Gabon",
@@ -1345,17 +1335,7 @@
       "armies": [],
       "color": [128, 0, 255],
       "military_access": [],
-      "war_durations": {},
-      "generals": {
-        "Fritz Weber": {
-          "name": "Fritz Weber",
-          "active": true,
-          "attack": 1,
-          "defense": 1,
-          "speed": 2,
-          "portrait": "Fritz Weber.png"
-        }
-      }
+      "war_durations": {}
     },
     "Ghana": {
       "name": "Ghana",
@@ -3228,14 +3208,6 @@
       "guarantees": [],
       "puppets": ["Newfoundland", "Greenland"],
       "generals": {
-        "Tatum Peyton": {
-          "name": "Tatum Peyton",
-          "active": true,
-          "attack": 1,
-          "defense": 1,
-          "speed": 1,
-          "portrait": "Tatum Peyton.png"
-        },
         "John Chapple": {
           "name": "John Chapple",
           "active": true,
@@ -4021,14 +3993,6 @@
               "general": "Viktor Yermakov"
             },
             {
-              "kind": "remove_general",
-              "general": "Pierre Fontaine"
-            },
-            {
-              "kind": "remove_general",
-              "general": "Fritz Weber"
-            },
-            {
               "kind": "release_nations",
               "give_units": true
             },
@@ -4103,22 +4067,6 @@
           "defense": 3,
           "speed": 1,
           "portrait": "Viktor Yermakov.png"
-        },
-        "Pierre Fontaine": {
-          "name": "Pierre Fontaine",
-          "active": true,
-          "attack": 1,
-          "defense": 2,
-          "speed": 1,
-          "portrait": "Pierre Fontaine.png"
-        },
-        "Fritz Weber": {
-          "name": "Fritz Weber",
-          "active": true,
-          "attack": 1,
-          "defense": 1,
-          "speed": 2,
-          "portrait": "Fritz Weber.png"
         }
       },
       "modifiers": {

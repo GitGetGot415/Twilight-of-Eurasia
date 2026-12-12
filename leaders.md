@@ -260,8 +260,6 @@ These take over when the Soviet Union collapses.
 - **Boris Gromov**: Commanded the 40th Army in Afghanistan and led its 1989 withdrawal; later Governor of Moscow Oblast.
 - **Alexander Lebed**: Airborne general; commanded the 14th Army in Transnistria (1992–1995), ran for president in 1996, then governed Krasnoyarsk Krai.
 - **Viktor Yermakov**: see Leningrad Military District above.
-- **Pierre Fontaine**: Not real.
-- **Fritz Weber**: Not real.
 
 ### Communist China
 
@@ -273,7 +271,6 @@ These take over when the Soviet Union collapses.
 
 ### United Kingdom
 
-- **Tatum Peyton**: Not real.
 - **John Chapple**: Field Marshal; Chief of the General Staff (1988–1992).
 - **Nigel Bagnall**: Field Marshal; Chief of the General Staff (1985–1988).
 - **Peter de la Billière**: Commanded British forces in the 1991 Gulf War; earlier led the SAS.
