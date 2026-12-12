@@ -15,7 +15,7 @@ from data import queries
 _INFANTRY_EFFECT_LABELS = {
     "organization": "Organization +{}",
     "soldier_health": "Soldier health +{}",
-    "vehicle_reinforcement": "Truck and IFV replacements +{}%",
+    "rifle_output": "Rifle production +{}%",
     "soldier_attack": "Soldier attack +{}",
     "training_days_saved": "Training time −{}d",
 }

@@ -16,10 +16,10 @@
         "level_icons": { "1": "Shield" }, "infantry_bonus": { "soldier_health": 100 }
     },
     "3d_printing": { "category": "INFANTRY", "cost": 1800, "years": [1995], "max_lvl": 1, "display_name": "3D Printing",
-        "level_icons": { "1": "3D Printing" }, "infantry_bonus": { "vehicle_reinforcement": 20 }
+        "level_icons": { "1": "3D Printing" }, "icon_scale_multiplier": 2, "infantry_bonus": { "rifle_output": 10 }
     },
     "modular_rifles": { "category": "INFANTRY", "cost": 1800, "years": [1997], "max_lvl": 1, "display_name": "Modular Rifles",
-        "level_icons": { "1": "Assault Rifle" }, "infantry_bonus": { "soldier_attack": 25 }
+        "level_icons": { "1": "Assault Rifle" }, "button_width": 120, "infantry_bonus": { "soldier_attack": 25 }
     },
     "simulator_training": { "category": "INFANTRY", "cost": 1800, "years": [1999], "max_lvl": 1, "display_name": "Simulator Training",
         "level_icons": { "1": "Training" }, "infantry_bonus": { "training_days_saved": 5 }

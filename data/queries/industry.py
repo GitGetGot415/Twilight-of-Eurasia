@@ -16,6 +16,7 @@ map_logic/system32/industry_processor.py runs them each day.
 """
 
 import data.constants as c
+from data.queries import equipment
 from data.queries.content import get_building_library, get_unit_library
 from data.queries.geometry import get_state_city, get_state_provinces, get_state_size, is_water_province
 from data.state_access import session_for, world_for
@@ -85,9 +86,12 @@ def get_building_cost(name, context=None):
     return get_building_library(context).get(name, {}).get("cost", 0)
 
 
-def get_line_output(line, country=None):
+def get_line_output(line, country=None, *, context=None):
     """Production points a production line adds per day."""
     factor = max(0.0, 1.0 + (queries.get_national_modifier(country, "factory_output") if country else 0.0))
+    if country and equipment.slot_for(line.get("product", "")) == equipment.RIFLES:
+        bonuses = queries.get_infantry_research_bonuses(country, queries.get_tech_tree(context))
+        factor *= 1 + bonuses["rifle_output"] / 100
     return line["factories"] * c.MILITARY_FACTORY_OUTPUT * line["efficiency"] * factor
 
 

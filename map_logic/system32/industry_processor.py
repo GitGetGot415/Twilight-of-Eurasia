@@ -33,7 +33,7 @@ def process_day(context):
             continue
         industry = queries.get_industry(name, world.nation_data, factories.get(name))
         _construct(context, name, country, industry)
-        _produce(country, industry, products)
+        _produce(context, country, industry, products)
         queue = country.get("deployments", ())
         for item in tuple(queue):
             if item["unit"] not in library:
@@ -105,7 +105,7 @@ def _construct(context, country_id, country, industry):
             _feedback(context, country_id, f"CONSTRUCTED: {building}")
 
 
-def _produce(country, industry, products):
+def _produce(context, country, industry, products):
     """Production lines turn military factories into equipment for the stockpile."""
     lines = country.get("production")
     if not lines:
@@ -117,7 +117,7 @@ def _produce(country, industry, products):
         cost = product.cost if product else 0
         if line["factories"] <= 0 or cost <= 0:
             continue
-        line["progress"] += queries.get_line_output(line, country)
+        line["progress"] += queries.get_line_output(line, country, context=context)
         made = int((line["progress"] + 1e-9) / cost)
         if made:
             stockpile[line["product"]] = stockpile.get(line["product"], 0) + made
@@ -163,7 +163,6 @@ def _deploy(context, country_id, country, counters, library, templates, models):
 def _reinforce(context, library, models):
     """Deliver independent replacements to land units resting on friendly land."""
     world = world_for(context)
-    tech_tree = queries.get_tech_tree(context)
     occupied = [province for province in world.map_data.values() if province.get("units")]
     fighting = set()
     for province in occupied:
@@ -173,7 +172,6 @@ def _reinforce(context, library, models):
             fighting.update(id(unit) for side in battle.sides for unit in side.front + side.reserve)
 
     eligible = {}
-    vehicle_rates = {}
     for province in occupied:
         if queries.is_water_province(province):
             continue
@@ -192,12 +190,7 @@ def _reinforce(context, library, models):
             stockpile = country.setdefault("stockpile", {})
             if requirements := unit.get("equipment_requirements"):
                 eligible.setdefault(nation, []).append(unit)
-                if nation not in vehicle_rates:
-                    bonuses = queries.get_infantry_research_bonuses(country, tech_tree)
-                    rate = c.REINFORCE_PER_DAY * (1 + bonuses["vehicle_reinforcement"] / 100)
-                    vehicle_rates[nation] = {equipment.TRUCKS: rate, equipment.IFVS: rate}
-                equipment.supply(unit["equipment"], requirements, stockpile, models, c.REINFORCE_PER_DAY,
-                                 slot_rates=vehicle_rates[nation])
+                equipment.supply(unit["equipment"], requirements, stockpile, models, c.REINFORCE_PER_DAY)
             elif stats.get("naval_unit"):
                 hull = queries.get_base_unit_type(unit)
                 share = min(share, stockpile.get(hull, 0))

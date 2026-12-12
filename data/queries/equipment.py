@@ -334,12 +334,11 @@ def lose_equipment(unit, share):
     }
 
 
-def supply(inventory, requirements, stockpile, models, rate=1.0, *, slot_rates=None):
+def supply(inventory, requirements, stockpile, models, rate=1.0):
     """Fill each shortage independently using the best compatible gear available."""
     counts = quantities(inventory)
-    slot_rates = slot_rates or {}
     for slot, (_preferred, needed) in requirements.items():
-        missing = min(needed * slot_rates.get(slot, rate), needed - counts[slot])
+        missing = min(needed * rate, needed - counts[slot])
         if missing <= 1e-9:
             continue
         for model in models.get(slot, ()):

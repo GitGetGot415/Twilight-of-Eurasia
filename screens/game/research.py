@@ -656,7 +656,7 @@ class ResearchScreen(DockedPanelScreen):
             raw_btn_w, raw_btn_h = c.SIZES[presentation["button_size"]]
             icon_name = tech.get("level_icons", {}).get(str(lvl), entity_name)
 
-            btn_w = max(1, int(raw_btn_w))
+            btn_w = max(1, int(tech.get("button_width", raw_btn_w)))
             btn_h = max(1, int(raw_btn_h))
             x_offset = btn_w // 2
 
@@ -677,7 +677,7 @@ class ResearchScreen(DockedPanelScreen):
 
             btn_color = STATUS_COLORS[status]
 
-            icon_scale = presentation["icon_scale"]
+            icon_scale = presentation["icon_scale"] * tech.get("icon_scale_multiplier", 1)
             # Use the resolved image's research scale.
             icon_scale *= symbol_loader.get_research_scale(icon_name)
 

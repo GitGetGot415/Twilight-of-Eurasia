@@ -730,7 +730,7 @@ class ProductionScreen(CountryIndustryPanel):
         image = _product_art(product, self.country_id, self.map_screen) if product else None
         if image is not None:
             surface.blit(image, image.get_rect(center=(art.centerx, art.bottom - NEXT_BAR_HEIGHT - ART_BOX[1] // 2)))
-        output = queries.get_line_output(line, self.country_data()) / cost if cost else 0
+        output = queries.get_line_output(line, self.country_data(), context=self.map_screen) / cost if cost else 0
         surface.blit(font.render(f"{output:.2f}/d", True, BAR_YIELD_COLOR), (art.x + CARD_PAD, art.y + 3))
         stock = self.country_data().get("stockpile", {}).get(model, 0)
         shortage = self.shortages[product.slot] if product else 0

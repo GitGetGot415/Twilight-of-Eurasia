@@ -250,12 +250,15 @@ class ConstructionCostsDialog(Dialog):
 
 
 class InfantryResearchDialog(Dialog):
+    PRESENTATION_COLUMNS = (("icon_scale_multiplier", "Icon scale"), ("button_width", "Width (px)"))
+
     def __init__(self, parent, app, projects):
         super().__init__(parent, app, "Infantry research")
         self.projects = projects
         table = ttk.Frame(self.body)
         table.grid(row=0, column=0, columnspan=2, sticky="ew")
-        for column, label in enumerate(("Year", "Name", "Icon", "Cost", "Bonus")):
+        headings = ("Year", "Name", "Icon", "Cost", "Bonus", *(label for _, label in self.PRESENTATION_COLUMNS))
+        for column, label in enumerate(headings):
             ttk.Label(table, text=label).grid(row=0, column=column, sticky="w", padx=4)
 
         icons = sorted({file.stem for folder in (c.ASSETS_DIR, CLASSIC_UNIT_ART_DIR)
@@ -279,22 +282,32 @@ class InfantryResearchDialog(Dialog):
             amount = ttk.Entry(fields, width=5)
             amount.insert(0, value)
             amount.pack(side="left")
-            label = ("Truck and IFV replacements (%)" if effect == "vehicle_reinforcement"
+            label = ("Rifle production (%)" if effect == "rifle_output"
                      else effect.replace("_", " ").capitalize())
             ttk.Label(fields, text=label).pack(side="left", padx=4)
-            self.rows[key] = year, name, icon, cost, effect, amount
+            presentation = {}
+            for column, (setting, _) in enumerate(self.PRESENTATION_COLUMNS, start=5):
+                if setting in tech:
+                    field = ttk.Entry(table, width=7)
+                    field.insert(0, tech[setting])
+                    field.grid(row=row, column=column, sticky="ew", padx=4, pady=2)
+                    presentation[setting] = field
+            self.rows[key] = year, name, icon, cost, effect, amount, presentation
 
     def read(self):
         projects = {}
-        for key, (year, name, icon, cost, effect, amount) in self.rows.items():
+        for key, (year, name, icon, cost, effect, amount, presentation) in self.rows.items():
             year = _whole_number(year, 0)
             cost = _whole_number(cost, 0)
             amount = _whole_number(amount, -1)
             name = name.get().strip()
             if not (1 <= year <= 9999 and cost >= 1 and amount >= 0 and name):
                 raise ValueError("Enter a name, a year from 1 to 9999, a positive cost, and a nonnegative bonus.")
+            sizes = {setting: _whole_number(field, 0) for setting, field in presentation.items()}
+            if any(size < 1 for size in sizes.values()):
+                raise ValueError("Enter a positive whole number for each icon scale or button width.")
             projects[key] = {**self.projects[key], "years": [year], "display_name": name, "cost": cost,
-                             "level_icons": {"1": icon.get()}, "infantry_bonus": {effect: amount}}
+                             "level_icons": {"1": icon.get()}, "infantry_bonus": {effect: amount}, **sizes}
         return projects
 
 
