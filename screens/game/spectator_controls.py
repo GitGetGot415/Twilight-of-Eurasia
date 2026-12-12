@@ -52,7 +52,8 @@ def open_world_economy(map_screen):
             "mil_used": industry["assigned_military"],
         })
 
-    columns = [TableColumn("country", "Country", 160, align="left"),
+    # Wide enough for the longest names, such as "Sudan People's Liberation Movement".
+    columns = [TableColumn("country", "Country", 290, align="left"),
                TableColumn("p_cur", "Cur", 80, group="Manpower"),
                TableColumn("p_inc", "Day", 80, group="Manpower"),
                TableColumn("civ", "Civ", 60, group="Factories"),
