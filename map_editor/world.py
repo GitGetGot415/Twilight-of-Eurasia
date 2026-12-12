@@ -134,7 +134,7 @@ class MapFolder:
         self.nations = self.meta["nation_data"]
         self.unit_library = equipment.build_unit_library()
         self.building_library = map_files.read_json(c.BUILDING_DATA_PATH)
-        self.building_names = list(self.building_library)
+        self.building_names = [name for name in self.building_library if name != c.CORE_PROJECT]
         self.tech_tree = map_files.read_json(c.RESEARCH_TEMPLATE_PATH)
         self.catalog_countries = set(map_files.read_json(c.COUNTRIES_DATA_PATH))
 

@@ -4,7 +4,7 @@ lines, and deployments.
 Construction spreads civilian factories across available states. At war it builds
 military factories; at peace it builds civilian factories while they are less
 than AI_CIVILIAN_FACTORY_SHARE of all its factories, and military ones after.
-It expands infrastructure in full states when it runs out of free sites.
+It cores held states or expands infrastructure when it runs out of free sites.
 
 Production lines follow ai_unit_eval: a shopping list of the units worth most
 to the nation for the war it is in, picked one at a time against its role
@@ -95,22 +95,27 @@ def _construct(context, ai_name, data, my_provs, industry, at_war):
         if project["building"] in counts:
             counts[project["building"]] += 1
 
-    # Cities with no queued work, a core, and no nearby fighting.
+    # Cities with no queued work or nearby fighting.
     sites = []
     for prov in my_provs:
-        if (prov["id"] not in queued_sites and queries.get_victory_points(prov) and queries.has_core(ai_name, prov)
+        if (prov["id"] not in queued_sites and queries.get_victory_points(prov)
                 and not _is_frontline(context, ai_name, prov)):
             used, total = queries.get_factory_slots(context, ai_name, prov)
-            sites.append((prov, total - used))
+            needs_core = not queries.has_core(ai_name, prov)
+            sites.append((prov, total - used, needs_core))
 
-    for site, free_slots in sorted(sites, key=lambda entry: entry[1], reverse=True):
+    # Prefer free factory slots, then unlock uncored sites, then expand capacity.
+    sites.sort(key=lambda entry: (not entry[2] and entry[1] > 0, entry[2], entry[1]), reverse=True)
+    for site, free_slots, needs_core in sites:
         if len(queued_sites) >= wanted:
             break
         total = counts[c.CIVILIAN_FACTORY] + counts[c.MILITARY_FACTORY]
         civilian_share = counts[c.CIVILIAN_FACTORY] / total if total else 0.0
         building = (c.MILITARY_FACTORY if at_war or civilian_share >= ai_tuning.AI_CIVILIAN_FACTORY_SHARE
                     else c.CIVILIAN_FACTORY)
-        if free_slots <= 0:
+        if needs_core:
+            building = c.CORE_PROJECT
+        elif free_slots <= 0:
             building = c.INFRASTRUCTURE
         try:
             production_actions.queue_construction(context, ai_name, site, building, authority="ai")

@@ -2,11 +2,13 @@
 
 import ctypes
 import os
+from pathlib import Path
 import sys
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 
 import data.constants as c
+from data import map_files
 from map_editor import panels, windows
 from map_editor.widgets import ChoiceBox, install_undo
 from map_editor.map_view import MapView
@@ -118,12 +120,27 @@ class EditorApp:
         edit_menu.add_command(label="Redo", accelerator="Ctrl+Y", command=self.redo)
         edit_menu.add_separator()
         edit_menu.add_command(label="Game version", command=self.edit_game_version)
+        edit_menu.add_command(label="Core construction cost", command=self.edit_core_cost)
         menu.add_cascade(label="File", menu=file_menu)
         menu.add_cascade(label="Edit", menu=edit_menu)
         self.root.configure(menu=menu)
 
     def edit_game_version(self):
         windows.GameVersionDialog(self.root, self).run()
+
+    def edit_core_cost(self):
+        path = Path(c.BUILDING_DATA_PATH)
+        title = "Core construction cost"
+        try:
+            current = map_files.read_json(path)[c.CORE_PROJECT]["cost_multiplier"]
+            factor = simpledialog.askinteger(title, "Civilian factory cost multiplier", minvalue=1,
+                                             initialvalue=current, parent=self.root)
+            if factor is not None and factor != current:
+                library = map_files.read_json(path)
+                library[c.CORE_PROJECT]["cost_multiplier"] = factor
+                map_files.write_json(path.parent, path.name, library)
+        except (OSError, ValueError, KeyError) as error:
+            messagebox.showerror(title, str(error), parent=self.root)
 
     def _build_body(self):
         self.body = ttk.Frame(self.root)

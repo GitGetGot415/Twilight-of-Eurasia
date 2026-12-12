@@ -7,7 +7,7 @@ import pygame
 
 import data.constants as c
 from data import queries
-from ui.rendering import province_pixels
+from ui.rendering import province_pixels, symbol_loader
 from ui.rendering.font_manager import fonts
 
 
@@ -179,11 +179,11 @@ class FactoryMap:
         self.visual_key = key
         return True
 
-    def site_at(self, map_screen, position, left=0):
-        """Resolve an accessible factory site from a label or its state footprint."""
+    def site_at(self, map_screen, position, left=0, *, building=None):
+        """Resolve an accessible construction site from a label or its state footprint."""
         if self.label_view == self.view_key(map_screen, left):
             for rect, site in reversed(self.label_hitboxes):
-                if rect.collidepoint(position) and _show_site(map_screen, site):
+                if rect.collidepoint(position) and _show_site(map_screen, site, building):
                     return site
 
         mx, my = position
@@ -195,7 +195,7 @@ class FactoryMap:
             x %= width
         if 0 <= x < width and 0 <= y < height:
             site = self.sites[self.state_ids[int(x), int(y)]]
-            if _show_site(map_screen, site):
+            if _show_site(map_screen, site, building):
                 return site
         return None
 
@@ -246,6 +246,8 @@ class FactoryMap:
         world = map_screen.world
         offsets = (0, -world.map_w, world.map_w) if self.loop_map else (0,)
         hovered_state = (hovered or {}).get("state")
+        core_tool = map_screen.construction_factory_type == c.CORE_PROJECT
+        core_icon = symbol_loader.get_symbol("Star", 1, None, fit_size=(20, 20)) if core_tool else None
         for site, visible in zip(self.sites, self.visible_sites):
             if not visible:
                 continue
@@ -253,9 +255,14 @@ class FactoryMap:
                 center = queries.world_to_screen(site["center"], map_screen, offset)
                 if not search_area.collidepoint(center):
                     continue
-                civilian, military, queued, maximum = queries.get_factory_capacity(
-                    map_screen, site["owner"], site)
-                label = _label(civilian + military, queued, maximum)
+                if core_tool:
+                    if core_icon is None:
+                        continue
+                    label = core_icon
+                else:
+                    civilian, military, queued, maximum = queries.get_factory_capacity(
+                        map_screen, site["owner"], site)
+                    label = _label(civilian + military, queued, maximum)
                 rect = label.get_rect(center=center).move(-clip.x, -clip.y)
                 visible_rect = target.blit(label, rect)
                 if not visible_rect:
@@ -274,8 +281,12 @@ def for_map(map_screen):
     return geometry
 
 
-def _show_site(map_screen, site):
-    return (site is not None and site.get("owner") == map_screen.session.player_country
+def _show_site(map_screen, site, building=None):
+    if site is None:
+        return False
+    if building == c.CORE_PROJECT:
+        return site["id"] not in map_screen.extreme_hidden_provinces
+    return (site.get("owner") == map_screen.session.player_country
             and queries.is_province_visible(map_screen, site["id"]))
 
 
@@ -297,8 +308,14 @@ def factory_fill_color(built):
 
 
 def _state_visual(map_screen, site, factory_type):
-    if not _show_site(map_screen, site):
+    if not _show_site(map_screen, site, factory_type):
         return None
+    if factory_type == c.CORE_PROJECT:
+        country = map_screen.session.player_country
+        if not queries.get_uncored_state_provinces(map_screen, country, site["state"]):
+            return None
+        queued = queries.core_project_queued(map_screen, country, site)
+        return MIN_FACTORY_COLOR, BUILDING_STRIPE_COLOR if queued else MIN_FACTORY_COLOR
     civilian, military, queued, maximum = queries.get_factory_capacity(
         map_screen, site["owner"], site)
     built = civilian + military
@@ -344,8 +361,12 @@ def _label(built, queued, maximum):
 
 
 def tooltip_lines(map_screen, site, building=c.CIVILIAN_FACTORY):
-    if not _show_site(map_screen, site):
+    if not _show_site(map_screen, site, building):
         return []
+    if building == c.CORE_PROJECT:
+        country = map_screen.session.player_country
+        error = queries.construction_error(map_screen, country, site, building)
+        return [site["state"], error or f"Core · {queries.get_building_cost(building, map_screen):,}"]
     owner = site.get("owner")
     civilian, military, queued, maximum = queries.get_factory_capacity(map_screen, owner, site)
     queue = map_screen.world.nation_data.get(owner, {}).get("construction", ())

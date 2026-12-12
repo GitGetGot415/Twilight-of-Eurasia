@@ -283,21 +283,6 @@ def _state_land(context, state):
     return queries.get_state_city(context, state), provinces
 
 
-def _grant_core(context, country, state, must_control=True):
-    """Core every province of the state; with must_control, only while holding its city."""
-    city, provinces = _state_land(context, state)
-    if city is None:
-        return "State is unavailable."
-    if must_control and city.get("owner") != country:
-        return "This country does not hold the state's city."
-    missing = [province for province in provinces if country not in province.get("cores", [])]
-    if not missing:
-        return "The state is already a core."
-    for province in missing:
-        ownership.add_core(context, province, country, primary=False)
-    return ""
-
-
 def _transfer_state(context, country_id, state, country):
     """Receive the state's provinces that `country` owns, or any owner's when it is None."""
     city, provinces = _state_land(context, state)
@@ -543,7 +528,7 @@ REWARDS = {
     "research_level": Rule("Grant Research Level", ("technology", "level"), "Complete {technology} level {level}",
                            lambda ctx, actor, technology, level: research_processor.grant_research(ctx, actor, technology, level)),
     "grant_core": Rule("Grant Core", ("states", "must_control"), "Grant a core on {states} ({must_control})",
-                       _grant_core, optional_fields=("must_control",)),
+                       ownership.grant_state_core, optional_fields=("must_control",)),
     "transfer_state": Rule("Transfer State", ("states", "country"), "Receive {states} from {country}", _transfer_state,
                            allow_any_owner=True),
     "give_state": Rule("Give Territory", ("states", "country", "must_control"), "Give {states} to {country} ({must_control})", _give_state),

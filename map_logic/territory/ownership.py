@@ -243,3 +243,18 @@ def add_core(context, province, nation, *, refresh_visuals=True, primary=True):
         if refresh_visuals:
             refresh_core_tint(context, province, cores)
 
+
+def grant_state_core(context, country, state, must_control=True):
+    """Core the state's land. When required, the country must hold the city."""
+    city = queries.get_state_city(context, state)
+    if city is None:
+        return "State is unavailable."
+    if must_control and city.get("owner") != country:
+        return "This country does not hold the state's city."
+    missing = queries.get_uncored_state_provinces(context, country, state)
+    if not missing:
+        return "The state is already a core."
+    for province in missing:
+        add_core(context, province, country, primary=False)
+    return ""
+

@@ -32,13 +32,15 @@ def _entry(items, index):
 
 def queue_construction(context, country_id, province, building, *, at_front=False, count=1, authority="player"):
     """Queue projects in the state's city. With count=None, fill the remaining
-    factory slots or queue one infrastructure project."""
+    factory slots or queue one project. A core is always a single project."""
     country = _country(context, country_id, authority)
     if error := queries.construction_error(context, country_id, province, building):
         raise ValueError(error)
     province = queries.get_factory_site(context, province)
     amount = max(1, count) if count is not None else 1
-    if building in c.FACTORY_BUILDINGS:
+    if building == c.CORE_PROJECT:
+        amount = 1
+    elif building in c.FACTORY_BUILDINGS:
         used, total = queries.get_factory_slots(context, country_id, province)
         available = total - used
         amount = available if count is None else min(available, amount)
@@ -327,6 +329,8 @@ def refund_deployment(country, item):
 def add_building(context, country_id, province, building):
     """A finished awarded building, with the checks for starting one: "" when built, else
     why not. A factory goes in the city of the province's state."""
+    if building == c.CORE_PROJECT:
+        return "That building is unavailable."
     if error := queries.construction_error(context, country_id, province, building):
         return error
     queries.get_factory_site(context, province).setdefault("buildings", []).append(building)

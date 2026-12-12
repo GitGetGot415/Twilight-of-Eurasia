@@ -65,8 +65,10 @@ ECON_RESOURCE_KEYS = ("manpower",)
 CIVILIAN_FACTORY = "Civilian Factory"
 MILITARY_FACTORY = "Military Factory"
 INFRASTRUCTURE = "Infrastructure"
+CORE_PROJECT = "Core"
 FACTORY_BUILDINGS = (CIVILIAN_FACTORY, MILITARY_FACTORY)
 CONSTRUCTION_BUILDINGS = (*FACTORY_BUILDINGS, INFRASTRUCTURE)
+CONSTRUCTION_PROJECTS = (*CONSTRUCTION_BUILDINGS, CORE_PROJECT)
 # How many factories a state can hold, per province of the state its owner holds.
 FACTORY_SLOTS_PER_PROVINCE = 2
 # Construction points one civilian factory adds per day, and how many

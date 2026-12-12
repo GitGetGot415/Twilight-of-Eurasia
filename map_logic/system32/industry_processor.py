@@ -10,6 +10,7 @@ from data.state_access import session_for, world_for
 from map_logic.actions import production_actions
 from map_logic.ai import ai_construction
 from map_logic.system32 import combat_rules
+from map_logic.territory import ownership
 
 
 def process_day(context):
@@ -69,15 +70,24 @@ def _feedback(context, country_id, text):
         context.show_feedback(text)
 
 
+def _construction_can_continue(world, country_id, project):
+    site = world.id_to_province.get(project["province"])
+    if site is None:
+        return False
+    if project["building"] == c.CORE_PROJECT:
+        return (queries.get_factory_site(world, site) is site
+                and bool(queries.get_uncored_state_provinces(world, country_id, site["state"])))
+    return site.get("owner") == country_id
+
+
 def _construct(context, country_id, country, industry):
-    """Civilian factories work through the queue in order. A project in a
-    province the country lost is dropped."""
+    """Civilian factories work through the queue in order. Core projects follow
+    the state, while physical construction requires control of the city."""
     world = world_for(context)
     queue = country.get("construction")
     if not queue:
         return
-    queue[:] = [project for project in queue
-                if world.id_to_province.get(project["province"], {}).get("owner") == country_id]
+    queue[:] = [project for project in queue if _construction_can_continue(world, country_id, project)]
     for project, points in zip(list(queue), queries.construction_shares(industry["civilian"], queue, country=country)):
         if points <= 0:
             continue
@@ -86,9 +96,13 @@ def _construct(context, country_id, country, industry):
             continue
         queue.remove(project)
         province = world.id_to_province[project["province"]]
-        if project["building"] in c.CONSTRUCTION_BUILDINGS:
-            province.setdefault("buildings", []).append(project["building"])
-            _feedback(context, country_id, f"CONSTRUCTED: {project['building']}")
+        building = project["building"]
+        if building == c.CORE_PROJECT:
+            if not ownership.grant_state_core(context, country_id, province["state"], must_control=False):
+                _feedback(context, country_id, f"Cored {province['state']}")
+        elif building in c.CONSTRUCTION_BUILDINGS:
+            province.setdefault("buildings", []).append(building)
+            _feedback(context, country_id, f"CONSTRUCTED: {building}")
 
 
 def _produce(country, industry, products):

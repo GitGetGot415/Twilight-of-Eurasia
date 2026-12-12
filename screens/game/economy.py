@@ -66,7 +66,8 @@ def _arrow(up):
 
 
 def building_icon(building, size):
-    name = {c.CIVILIAN_FACTORY: "Civillian Factory", c.INFRASTRUCTURE: "Hammer"}.get(building, building)
+    name = {c.CIVILIAN_FACTORY: "Civillian Factory", c.INFRASTRUCTURE: "Hammer",
+            c.CORE_PROJECT: "Star"}.get(building, building)
     return symbol_loader.get_symbol(name, 1, None, fit_size=(size, size))
 
 
@@ -118,7 +119,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
         country = self.map_screen.world.nation_data.get(self.country_id)
         if country is not None:
             top = self.tool_rail_rect.y + 6
-            for index, building in enumerate(c.CONSTRUCTION_BUILDINGS):
+            for index, building in enumerate(c.CONSTRUCTION_PROJECTS):
                 button = HudButton(TOOL_X, top + index * (TOOL_SIZE + TOOL_GAP), (TOOL_SIZE, TOOL_SIZE),
                                    "", lambda tool=building: self.select_build_tool(tool),
                                    image=building_icon(building, TOOL_SIZE - 10))
@@ -153,7 +154,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
             province_id = items[0]["province"]
             province = world.id_to_province.get(province_id)
             label = f"Province #{province_id}"
-            if province and (items[0]["building"] in c.CONSTRUCTION_BUILDINGS or queries.get_victory_points(province)):
+            if province and (items[0]["building"] in c.CONSTRUCTION_PROJECTS or queries.get_victory_points(province)):
                 label = province.get("state") or label
             locations.append((province, wrap_text(label, small, LOCATION_W - 10)))
 
@@ -245,7 +246,7 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
         """(province, building, error)."""
         map_screen = self.map_screen
         building = self.placement_item
-        site = factory_map.for_map(map_screen).site_at(map_screen, position, self.panel_rect.right)
+        site = factory_map.for_map(map_screen).site_at(map_screen, position, self.panel_rect.right, building=building)
         error = queries.construction_error(map_screen, self.country_id, site, building) if site else ""
         return site, building, error
 
@@ -273,7 +274,8 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
                 sound_effects.play_ui_sound("click")
 
     def remove_at(self, position):
-        site = factory_map.for_map(self.map_screen).site_at(self.map_screen, position, self.panel_rect.right)
+        site = factory_map.for_map(self.map_screen).site_at(
+            self.map_screen, position, self.panel_rect.right, building=self.placement_item)
         if site is None:
             return
         remove_all = bool(pygame.key.get_mods() & pygame.KMOD_SHIFT)
@@ -424,6 +426,8 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
         tool = next((name for name, button in self.build_buttons.items() if button.rect.collidepoint(pos)), None)
         if tool == c.INFRASTRUCTURE:
             lines = [tool, "+1 factory slot"]
+        elif tool == c.CORE_PROJECT:
+            lines = [tool, f"{queries.get_building_cost(tool, self.map_screen):,}"]
         elif tool:
             lines = [tool]
         elif self.queue_rect.collidepoint(pos):
@@ -431,8 +435,10 @@ class EconomyScreen(MapPlacement, DockedPanelScreen):
         elif not self.over_map(pos):
             return
         else:
-            site = factory_map.for_map(self.map_screen).site_at(self.map_screen, pos, self.panel_rect.right)
-            lines = factory_map.tooltip_lines(self.map_screen, site, self.placement_item or c.CIVILIAN_FACTORY)
+            building = self.placement_item or c.CIVILIAN_FACTORY
+            site = factory_map.for_map(self.map_screen).site_at(
+                self.map_screen, pos, self.panel_rect.right, building=building)
+            lines = factory_map.tooltip_lines(self.map_screen, site, building)
         if not lines:
             return
         font = fonts.get("small")

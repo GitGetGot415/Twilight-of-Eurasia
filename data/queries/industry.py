@@ -1,8 +1,9 @@
 """Manpower, cores, factories, construction, production lines, the equipment stockpile and deployments.
 
 Factories stand in a state's city: it holds them, and whoever holds it uses
-them. A factory project's "province" is that city. Units deploy in a state
-too, and appear at its city (get_deployment_site).
+them. Construction projects use the city as their site. A core project applies
+to the state's land. Units deploy in a state too, and appear at its city
+(get_deployment_site).
 
 A country keeps four lists in its nation data:
     "construction"  projects in priority order: {"building", "province", "progress"}
@@ -80,10 +81,11 @@ def construction_shares(civilian, projects, *, country=None):
 
 
 def get_building_cost(name, context=None):
-    """Construction points a building takes."""
+    """Construction points a project takes."""
     library = get_building_library(context)
-    cost_name = library.get(name, {}).get("cost_like", name)
-    return library.get(cost_name, {}).get("cost", 0)
+    project = library.get(name, {})
+    cost_name = project.get("cost_like", name)
+    return library.get(cost_name, {}).get("cost", 0) * project.get("cost_multiplier", 1)
 
 
 def get_line_output(line, country=None):
@@ -147,17 +149,23 @@ def construction_groups(queue):
 
 
 def construction_error(context, country_id, province, building):
-    """Why this country cannot start this building here, or "".
+    """Why this country cannot start this project here, or an empty string.
 
-    Construction anywhere in a state is built in the state's city.
+    The state's city is the target site for its construction queue.
     """
-    if building not in get_building_library(context) or building not in c.CONSTRUCTION_BUILDINGS:
+    if building not in get_building_library(context) or building not in c.CONSTRUCTION_PROJECTS:
         return "That building is unavailable."
     if is_water_province(province):
         return "You can only build on land."
     site = get_factory_site(context, province)
     if site is None:
         return "This province is in no state with a city."
+    if building == c.CORE_PROJECT:
+        if not get_uncored_state_provinces(context, country_id, site["state"]):
+            return "State already cored."
+        if core_project_queued(context, country_id, site):
+            return "Core already queued."
+        return ""
     if site.get("owner") != country_id:
         return f"Construction needs the state's city, {site['state']}."
     if not has_core(country_id, site):
@@ -255,6 +263,16 @@ def deployment_target(context, country_id, province, unit_type):
 def has_core(nation, province):
     """Whether this province is a core of the nation."""
     return nation in province.get("cores", ())
+
+
+def get_uncored_state_provinces(context, country_id, state):
+    return [province for province in get_state_provinces(context, state)
+            if not is_water_province(province) and not has_core(country_id, province)]
+
+
+def core_project_queued(context, country_id, site):
+    queue = world_for(context).nation_data.get(country_id, {}).get("construction", ())
+    return any(project["building"] == c.CORE_PROJECT and project["province"] == site["id"] for project in queue)
 
 
 def get_siphon_rates(nation_data_block):
