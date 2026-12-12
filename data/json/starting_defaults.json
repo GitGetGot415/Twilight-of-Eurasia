@@ -38,6 +38,7 @@
         "music_pitch": 0.5,
         "sfx_pitch": 0.5,
         "show_fps": false,
+        "menu_title_image": "Title.png",
         "checkerboard_color": [60, 0, 8],
         "checkerboard_glow_color": [86, 30, 24],
         "checkerboard_scroll_speed": 16,

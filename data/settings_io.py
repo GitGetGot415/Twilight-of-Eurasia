@@ -15,9 +15,10 @@ def _key_code(name):
 
 def settings_defaults():
     values = starting_defaults.get_starting_default("settings")
-    # Keybinds load separately. Shared colors come from the project palette.
+    # Keybinds load separately. Shared appearance comes from the project defaults.
     del values["keybinds"]
     del values["checkerboard_color"], values["checkerboard_glow_color"], values["focus_tree_board_color"]
+    del values["menu_title_image"]
     return values
 
 

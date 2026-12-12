@@ -121,6 +121,7 @@ class EditorApp:
         edit_menu.add_separator()
         edit_menu.add_command(label="Game version", command=self.edit_game_version)
         edit_menu.add_command(label="Main menu links", command=self.edit_menu_links)
+        edit_menu.add_command(label="Main menu title image", command=self.edit_menu_title_image)
         edit_menu.add_command(label="Construction costs", command=self.edit_construction_costs)
         edit_menu.add_command(label="Infantry research", command=self.edit_infantry_research)
         edit_menu.add_command(label="Checkerboard defaults", command=self.edit_checkerboard_defaults)
@@ -141,6 +142,23 @@ class EditorApp:
                 map_files.write_json(path.parent, path.name, links)
         except (OSError, ValueError) as error:
             messagebox.showerror("Main menu links", str(error), parent=self.root)
+
+    def edit_menu_title_image(self):
+        title = "Main menu title image"
+
+        def choose_image(current):
+            folder = Path(c.BACKGROUNDS_DIR).resolve()
+            filename = filedialog.askopenfilename(parent=self.root, title=title, initialdir=str(folder),
+                                                   initialfile=current["menu_title_image"],
+                                                   filetypes=[("PNG images", "*.png")])
+            if not filename:
+                return None
+            image = Path(filename).resolve()
+            if image.parent != folder or image.suffix.lower() != ".png":
+                raise ValueError("Choose a PNG in assets/backgrounds.")
+            return {"menu_title_image": image.name}
+
+        self._edit_appearance_defaults(title, choose_image)
 
     def edit_construction_costs(self):
         path = Path(c.BUILDING_DATA_PATH)

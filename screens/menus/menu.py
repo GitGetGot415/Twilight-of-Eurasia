@@ -7,12 +7,14 @@ import webbrowser
 import pygame
 from ui.widgets import text_utils, ui_elements
 from ui import sound_effects
+from ui.bars import ui_bars
 from ui.navigation.screen import Screen
 from ui.rendering.font_manager import fonts
 from ui.widgets.ui_elements import Button
 import data.constants as c
 from data import game_version, queries
 from data import map_files
+from data.starting_defaults import get_starting_value
 from data.platform import run_background
 from screens.game import map_launch
 
@@ -26,6 +28,7 @@ MENU_BUTTON_SIZE = (180, 38)
 MENU_BUTTON_GAP = 10
 MENU_TEXT_SIZE = 24
 MENU_BUTTON_COLOR = "grey"
+MENU_TITLE_PADDING = 12
 VERSION_PADDING = 12
 MENU_LINKS_PADDING = 12
 
@@ -144,6 +147,7 @@ class Menu(Screen):
         self.prepared_scenario = None
         self.version_label, self.version_repository = game_version.read_build_version()
         self.version_status = (self.version_label, c.UI_TEXT_BRIGHT)
+        self.menu_title_image = get_starting_value("settings", "menu_title_image")
         self.menu_links = map_files.read_json(c.MENU_LINKS_PATH)
         self.menu_link_rects = []
         width, height = MENU_BUTTON_SIZE
@@ -265,6 +269,8 @@ class Menu(Screen):
                 bottom = label_rect.top
 
     def additional_draw(self, surface):
+        title = ui_bars.get_ui_image(self.menu_title_image, directory=c.BACKGROUNDS_DIR)
+        surface.blit(title, (MENU_TITLE_PADDING, MENU_TITLE_PADDING))
         self._draw_menu_links(surface)
         status = self.version_status
         self.version_refresh.disabled = status is None
