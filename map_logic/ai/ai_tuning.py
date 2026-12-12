@@ -34,11 +34,15 @@ AI_W_SOAK = 0.35
 AI_MIN_DAMAGE_FRACTION = 0.10
 
 # What one point of manpower costs a unit, in production points
-# (ai_unit_eval.unit_pain).
-AI_MANPOWER_PRICE = 1.0
+# (ai_unit_eval.unit_pain). Low because military factories, not manpower, are
+# what limits how many units a nation makes: at 1.0 a division's 10,000
+# manpower hid most of the cost gap between infantry and tanks.
+AI_MANPOWER_PRICE = 0.1
 
 # Days of military factory output the role targets divide up
-# (ai_unit_eval.spending_budget).
+# (ai_unit_eval.spending_budget). Units whose equipment takes longer than this
+# to make score less, and the AI queues divisions only while the equipment
+# still to make for them fits in it (ai_construction._deploy).
 AI_PRODUCTION_HORIZON_DAYS = 90
 
 # Army composition. Targets are per frontline tile; a role at its target is

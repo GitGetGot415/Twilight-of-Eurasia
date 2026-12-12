@@ -24,7 +24,9 @@ resolves rather than from a general notion of "good stats":
   - Terrain never affects combat, so it is not scored.
 
 Cost is the production points a unit's equipment takes plus its manpower,
-weighted by AI_MANPOWER_PRICE.
+weighted by AI_MANPOWER_PRICE. A unit whose equipment the nation's military
+factories cannot make within AI_PRODUCTION_HORIZON_DAYS scores less in
+proportion.
 
 Stdlib and `data` only, so it imports under Pyodide with the rest of the
 heuristic AI.
@@ -244,6 +246,11 @@ def evaluate(names, unit_library, ctx):
 
         pain = unit_pain(name, stats, unit_library)
         score = combat / pain if pain > 0 else 0.0
+        # A unit whose equipment takes longer than the horizon to make is worth
+        # proportionally less: it holds a queue slot and its manpower until then.
+        cost = equipment.unit_cost(name, unit_library)
+        if ctx.budget > 0 and cost > ctx.budget:
+            score *= ctx.budget / cost
 
         values[name] = UnitValue(name=name, role=role, score=score, combat=combat,
                                  offense=offense, durability=durability, soak=health,
