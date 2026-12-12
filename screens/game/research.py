@@ -16,7 +16,7 @@ from ui.dialogs.list_select_screen import ListSelectScreen
 from ui.navigation.modal_screen import ModalScreen
 from ui.navigation.screen_runner import run_screen
 from ui import dialogs
-from map_logic.system32.research_processor import select_research
+from map_logic.system32.research_processor import grant_research, select_research
 
 ICON_WARNING = "Warning"
 MAX_RESEARCH_SIMULATION_DAYS = 36500
@@ -303,7 +303,7 @@ class ResearchDetailsScreen(ModalScreen):
                                         sound_kind=sound_kind))
 
     def start_research(self):
-        self.research.start_or_resume_research(self.node["tech_key"])
+        self.research.start_or_resume_research(self.node["tech_key"], level=self.node["level"])
         self.exit_screen()
 
     def pause_research(self):
@@ -717,6 +717,10 @@ class ResearchScreen(DockedPanelScreen):
             self.toggle_editor_tech(node_info["tech_key"], node_info["level"])
             return
         self.cancel_active_drags()
+        if (self.map_screen.session.instant_research and self.can_edit
+                and node_info["status"] in ("AVAILABLE", "RESEARCHING")):
+            self.start_or_resume_research(node_info["tech_key"], level=node_info["level"])
+            return
         self.details_screen = ResearchDetailsScreen(self, node_info)
         run_screen(self.details_screen, self._details_closed, self.map_screen)
 
@@ -809,16 +813,26 @@ class ResearchScreen(DockedPanelScreen):
         self.research_confirmation_pending = False
         super().exit_screen()
 
-    def start_or_resume_research(self, tech_name):
+    def start_or_resume_research(self, tech_name, *, level=None):
         if self.editing_research_levels or not self.can_edit:
             return
         player_data = self.subject_data
-        requested = [project["tech_name"] for project in player_data.get("research_queue", [])]
-        try:
-            select_research(player_data, requested + [tech_name], self.tech_tree)
-        except ValueError as error:
-            self.map_screen.show_feedback(str(error))
-            return
+        if self.map_screen.session.instant_research:
+            if level is None:
+                level = player_data.get("research", {}).get(tech_name, 0) + 1
+            reason = grant_research(self.map_screen, self.subject, tech_name, level)
+            if reason:
+                self.map_screen.show_feedback(reason)
+                return
+            name = queries.get_tech_display_name(tech_name, context=self.map_screen)
+            self.map_screen.show_feedback(f"TECH FINISHED: {name}")
+        else:
+            requested = [project["tech_name"] for project in player_data.get("research_queue", [])]
+            try:
+                select_research(player_data, requested + [tech_name], self.tech_tree)
+            except ValueError as error:
+                self.map_screen.show_feedback(str(error))
+                return
         self._mark_draft_changed()
         self.refresh_ui()
 

@@ -285,6 +285,14 @@ def _apply_country_research_state(country, state):
             country[key] = value
 
 
+def _apply_country_research_edit(context, country_id, country, draft):
+    tree = queries.get_tech_tree(context)
+    before = get_infantry_research_bonuses(country, tree)
+    _apply_country_research_state(country, draft)
+    if before != get_infantry_research_bonuses(country, tree):
+        queries.refresh_unit_stats(context, country_id=country_id)
+
+
 def confirm_country_research_edit(context, country_id, original, draft):
     """Save a permitted spectator draft only if the live research is unchanged."""
     world_state = world_for(context)
@@ -295,10 +303,25 @@ def confirm_country_research_edit(context, country_id, original, draft):
     country = world_state.nation_data[country_id]
     if country_research_edit_state(country) != original:
         raise ValueError("Country research changed while editing. Cancel and reopen this country's research.")
-    _apply_country_research_state(country, draft)
-    tree = queries.get_tech_tree(context)
-    if get_infantry_research_bonuses(original, tree) != get_infantry_research_bonuses(country, tree):
-        queries.refresh_unit_stats(context, country_id=country_id)
+    _apply_country_research_edit(context, country_id, country, draft)
+
+
+def set_country_research_level(context, country_id, tech_key, level):
+    """Set one country's research to an exact level and return discarded projects."""
+    tech = queries.get_tech_tree(context).get(tech_key)
+    if tech is None:
+        raise ValueError("This technology is not available in this map.")
+    if type(level) is not int or not 0 <= level <= tech["max_lvl"]:
+        raise ValueError(f"Choose a research level from 0 to {tech['max_lvl']}.")
+    country = world_for(context).nation_data[country_id]
+    current = country.get("research", {}).get(tech_key, 0)
+    if current == level:
+        return set()
+    # To lower a track, remove the first completed level above the desired one.
+    changed_level = level if level > current else level + 1
+    draft, discarded = preview_country_research_edit(country, tech_key, changed_level, context=context)
+    _apply_country_research_edit(context, country_id, country, draft)
+    return discarded
 
 
 def get_exact_year(time_manager):

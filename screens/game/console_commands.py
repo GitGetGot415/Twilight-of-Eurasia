@@ -241,6 +241,40 @@ def _instant_focus(map_screen, words, default):
     return [f"Instant focus {'on' if session.instant_focus else 'off'}"]
 
 
+def _instant_research(map_screen, words, default):
+    if words:
+        raise CommandError("Usage: instant_research")
+    session = map_screen.session
+    session.instant_research = not session.instant_research
+    return [f"Instant research {'on' if session.instant_research else 'off'}"]
+
+
+def _research(map_screen, words, default):
+    if len(words) < 2:
+        raise CommandError("Usage: research <level> <technology> [country]")
+    level = _amount(words[0])
+    names = {key: queries.get_tech_display_name(key, context=map_screen)
+             for key in queries.get_tech_tree(map_screen)}
+    rest = words[1:]
+    for count in range(len(rest), 0, -1):
+        name = " ".join(rest[:count]).casefold()
+        tech_key = next((key for key, label in names.items() if name in (key.casefold(), label.casefold())), None)
+        if tech_key is not None:
+            country = _living(map_screen, _last_country(map_screen, rest[count:], default))
+            break
+    else:
+        raise CommandError(f"No technology matches {' '.join(rest)}.")
+    try:
+        discarded = queries.set_country_research_level(map_screen, country, tech_key, level)
+    except ValueError as error:
+        raise CommandError(str(error)) from None
+    lines = [f"{_name(map_screen, country)}: {names[tech_key]} {level}"]
+    if discarded:
+        labels = ", ".join(sorted(names.get(key, key) for key in discarded))
+        lines.append(f"Research progress cleared: {labels}")
+    return lines
+
+
 def _two_countries(map_screen, words, usage):
     if not words:
         raise CommandError(f"Usage: {usage}")
@@ -387,6 +421,8 @@ COMMANDS = {
     "focus": Command(("focus [focus|current] [country]",), "finish a focus now",
                      _focus, redraw=True),
     "instant_focus": Command(("instant_focus",), "toggle instant focus completion", _instant_focus),
+    "research": Command(("research <level> <technology> [country]",), "set a country's research level", _research),
+    "instant_research": Command(("instant_research",), "toggle instant completion on research click", _instant_research),
     "war": Command(("war <country> <country>",), "start a war", _war, redraw=True),
     "peace": Command(("peace <country> <country>",), "end a war", _peace, redraw=True),
     "faction": Command(("faction create [country]", "faction join <leader> [country]",

@@ -173,6 +173,7 @@ class SessionState:
     _units_with_move_order_today: set = field(default_factory=set)
     spectator_diplomatic_alerts: list = field(default_factory=list)
     instant_focus: bool = False
+    instant_research: bool = False
 
     @property
     def human_country(self):
