@@ -160,9 +160,9 @@ OBSOLESCENCE_RULES = {}
 # GLOBAL COLORS & PALETTES
 # ==========================================
 
-# Screens draw their checkerboard from this color unless they set their own.
-# Menus fill their background with it.
+# The fill beneath the shared checkerboard on screens without a background image.
 DEFAULT_BG_COLOR = (30, 30, 30)
+CHECKERBOARD_COLOR = tuple(get_starting_value("settings", "checkerboard_color"))
 
 UI_COLORS = {
     "red": ((200, 0, 0), (255, 50, 50)),
@@ -500,7 +500,10 @@ SAVES_DIR = get_starting_value("settings", "saves_dir")
 DEFAULT_FLAG_PATH = "assets/flags/default_flag.png"
 DEFAULT_PORTRAIT_PATH = "assets/portraits/default_portrait.png"
 
-CHECKERBOARD_SCROLL_SPEED = 16  # pixels/sec
+CHECKERBOARD_SCROLL_SPEED = get_starting_value("settings", "checkerboard_scroll_speed")  # pixels/sec
+CHECKERBOARD_GRADIENT_STRENGTH = get_starting_value("settings", "checkerboard_gradient_strength")
+MAX_CHECKERBOARD_SCROLL_SPEED = 100
+MAX_CHECKERBOARD_GRADIENT_STRENGTH = 2.0
 
 FLAG_SIZE = (60, 40)
 PORTRAIT_SIZE = (60, 60)
@@ -554,8 +557,8 @@ MOUSE_BUTTON_ACTIONS = default_mouse_button_actions()
 # ==========================================
 # RUNTIME SETTINGS
 # ==========================================
-# Two settings are mirrored onto this module because the code that reads them
-# -- the save paths and map input -- is too low-level to reach the Controller.
+# Shared save paths, map input and background rendering read these settings
+# without depending on the Controller.
 
 def apply_runtime_settings(values):
     """Mirrors the settings above onto this module.
@@ -564,7 +567,12 @@ def apply_runtime_settings(values):
     left alone, so a screen that changed one setting can pass just that one.
     """
     global SAVES_DIR, MOUSE_BUTTON_ACTIONS
+    global CHECKERBOARD_SCROLL_SPEED, CHECKERBOARD_GRADIENT_STRENGTH
     if "saves_dir" in values:
         SAVES_DIR = values["saves_dir"]
     if "mouse_button_actions" in values:
         MOUSE_BUTTON_ACTIONS = values["mouse_button_actions"]
+    if "checkerboard_scroll_speed" in values:
+        CHECKERBOARD_SCROLL_SPEED = values["checkerboard_scroll_speed"]
+    if "checkerboard_gradient_strength" in values:
+        CHECKERBOARD_GRADIENT_STRENGTH = values["checkerboard_gradient_strength"]

@@ -63,7 +63,6 @@ class MouseSettings(Screen):
         super().__init__()
         self.controller = controller
         self.preview = preview
-        self.bg_color = (40, 40, 40)
         self.refresh_ui()
 
     @staticmethod

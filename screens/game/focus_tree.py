@@ -143,7 +143,6 @@ def _draw_prerequisite(surface, prerequisite, focus, *, any_of=False):
 
 class FocusTreeScreen(LiveMapScreen):
     back_state = "MAP"
-    bg_color = (20, 24, 39)
     title_y = c.TOP_UI_HEIGHT + 2
     selected = None
 

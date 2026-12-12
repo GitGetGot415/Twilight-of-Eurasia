@@ -3,6 +3,7 @@
 import data.constants as c
 from data.settings_io import save_settings
 from ui import sound_effects
+from ui.bars import ui_bars
 from ui.navigation.screen import Screen
 from ui.widgets.ui_elements import Button, Slider, make_back_button, make_toggle_button
 
@@ -18,13 +19,18 @@ class Settings(Screen):
         self.return_to_previous_context(app, previous)
         self.refresh_ui()
 
-    def draw_background(self, surface):
-        surface.fill(c.DEFAULT_BG_COLOR)
-
     def refresh_ui(self):
         controller = self.controller
         x = c.SCREEN_WIDTH // 2 - 140
         width = 280
+        speed = controller.checkerboard_scroll_speed
+        strength = controller.checkerboard_gradient_strength
+        self.checkerboard_speed_slider = Slider(
+            x, 520, width, f"Checkerboard Speed: {speed:g} px/s", speed, self.set_checkerboard_speed,
+            visual_max=c.MAX_CHECKERBOARD_SCROLL_SPEED, allowed_max=c.MAX_CHECKERBOARD_SCROLL_SPEED)
+        self.checkerboard_strength_slider = Slider(
+            x, 595, width, f"Checkerboard Saturation: {strength:.2f}", strength, self.set_checkerboard_strength,
+            visual_max=c.MAX_CHECKERBOARD_GRADIENT_STRENGTH, allowed_max=c.MAX_CHECKERBOARD_GRADIENT_STRENGTH)
         self.elements = [
             make_back_button(self.exit_screen),
             Button(x, 130, (width, 40), "blue", "Toggle Fullscreen", self.toggle_fullscreen),
@@ -33,6 +39,8 @@ class Settings(Screen):
             Slider(x, 320, width, "Sound Effects Volume", controller.sfx_volume, self.set_sfx_volume),
             Button(x, 395, (width, 40), "blue", "Key Bindings", lambda: self.go_to("KEYBINDS")),
             Button(x, 445, (width, 40), "blue", "Mouse Controls", lambda: self.go_to("MOUSE_SETTINGS")),
+            self.checkerboard_speed_slider,
+            self.checkerboard_strength_slider,
         ]
 
     def save(self):
@@ -55,4 +63,19 @@ class Settings(Screen):
         self.controller.music_volume = value
         if self.controller.music is not None:
             self.controller.music.set_volume(self.controller.track_volume(self.controller.now_playing))
+        self.save()
+
+    def set_checkerboard_speed(self, value):
+        speed = round(value)
+        self.controller.checkerboard_scroll_speed = speed
+        c.apply_runtime_settings({"checkerboard_scroll_speed": speed})
+        ui_bars.checkerboard_scroll_offset()
+        self.checkerboard_speed_slider.text = f"Checkerboard Speed: {speed} px/s"
+        self.save()
+
+    def set_checkerboard_strength(self, value):
+        strength = round(value, 2)
+        self.controller.checkerboard_gradient_strength = strength
+        c.apply_runtime_settings({"checkerboard_gradient_strength": strength})
+        self.checkerboard_strength_slider.text = f"Checkerboard Saturation: {strength:.2f}"
         self.save()

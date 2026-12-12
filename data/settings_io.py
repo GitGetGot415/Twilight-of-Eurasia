@@ -15,7 +15,8 @@ def _key_code(name):
 
 def settings_defaults():
     values = starting_defaults.get_starting_default("settings")
-    del values["keybinds"]
+    # Keybinds load separately. The checkerboard color comes from the shared palette.
+    del values["keybinds"], values["checkerboard_color"]
     return values
 
 

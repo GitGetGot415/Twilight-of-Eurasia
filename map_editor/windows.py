@@ -249,6 +249,28 @@ class ConstructionCostsDialog(Dialog):
         return costs
 
 
+class CheckerboardDefaultsDialog(Dialog):
+    def __init__(self, parent, app, settings):
+        super().__init__(parent, app, "Checkerboard defaults")
+        self.speed = self.add_entry(0, "Scroll speed (px/s)", settings["checkerboard_scroll_speed"])
+        self.strength = self.add_entry(1, "Saturation", settings["checkerboard_gradient_strength"])
+        color = ", ".join(map(str, settings["checkerboard_color"]))
+        self.color = self.add_entry(2, "Color (R, G, B)", color)
+
+    def read(self):
+        speed = _whole_number(self.speed, -1)
+        if not 0 <= speed <= c.MAX_CHECKERBOARD_SCROLL_SPEED:
+            raise ValueError(f"Use a whole-number speed from 0 to {c.MAX_CHECKERBOARD_SCROLL_SPEED}.")
+        strength = float(self.strength.get())
+        if not 0 <= strength <= c.MAX_CHECKERBOARD_GRADIENT_STRENGTH:
+            raise ValueError(f"Use a saturation from 0 to {c.MAX_CHECKERBOARD_GRADIENT_STRENGTH:g}.")
+        color = [int(channel) for channel in self.color.get().split(",")]
+        if len(color) != 3 or any(not 0 <= channel <= 255 for channel in color):
+            raise ValueError("Enter three color values from 0 to 255.")
+        return {"checkerboard_scroll_speed": speed, "checkerboard_gradient_strength": round(strength, 2),
+                "checkerboard_color": color}
+
+
 class RuleFields:
     """Widgets for the parameters of one game rule (scenario_options.Rule)."""
 

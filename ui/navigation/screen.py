@@ -24,9 +24,6 @@ KEYBIND_MOUSE_BUTTONS = {
     "MOUSE_RIGHT_CLICK": 3,
 }
 
-DEFAULT_BG_COLOR = c.DEFAULT_BG_COLOR
-
-
 def host_map_screen(screen):
     """The map a screen is layered over, or the opener when it has no map."""
     return getattr(screen, "map_screen", None) or screen
@@ -157,7 +154,6 @@ class ScreenLayer:
         getattr(self.screen, self.draw_method)(surface)
 
 class Screen(ScrollPaneOwner):
-    bg_color = DEFAULT_BG_COLOR
     reserved_keys = ()
 
     # Screens layered over the map set this; it drives feedback text and keybind lookup.
@@ -506,19 +502,19 @@ class Screen(ScrollPaneOwner):
                 bg_img = pygame.transform.scale(bg_img, surface.get_size())
             surface.blit(bg_img, (0, 0))
         else:
-            # Screens with no dedicated bg_image_path get an endlessly
-            # scrolling checkerboard tinted to their own bg_color instead of
-            # a flat fill -- see ui_bars.get_checkerboard_tile.
-            self.draw_checkerboard_background(surface, self.bg_color)
+            surface.fill(c.DEFAULT_BG_COLOR)
+            self.draw_checkerboard_background(surface)
 
-    def draw_checkerboard_background(self, surface, base_color, *, tile=None, scroll_y_scale=1.0,
+    def draw_checkerboard_background(self, surface, *, scroll_y_scale=1.0,
                                      scroll_x_scale=1.0, origin=(0, 0), tile_scale=(1.0, 1.0)):
         # Draw the tile in a grid slightly larger than the screen, offset by a
         # time-based amount that grows down and to the right. Since the tile
         # is seamless, wrapping the offset back to 0 every tile-length makes
         # the motion loop forever with no seam.
-        if tile is None:
-            tile = ui_bars.get_checkerboard_tile(base_color)
+        clip = surface.get_clip()
+        if ui_bars.CHECKERBOARD_OPACITY <= 0 or not clip:
+            return
+        tile = ui_bars.get_checkerboard_tile()
         tile_w, tile_h = tile.get_size()
         period_x = max(1.0, tile_w * tile_scale[0])
         period_y = max(1.0, tile_h * tile_scale[1])
@@ -529,11 +525,7 @@ class Screen(ScrollPaneOwner):
 
         start_x = (origin[0] - offset_x) % period_x - period_x
         start_y = (origin[1] - offset_y) % period_y - period_y
-        clip = surface.get_clip()
-        if clip.width <= 0 or clip.height <= 0:
-            return
         canvas = ui_bars.checkerboard_canvas(clip.size)
-        opaque_tile = ui_bars.opaque_checkerboard_tile(tile)
         base_x, base_y = math.floor(start_x), math.floor(start_y)
         canvas_x, canvas_y = clip.left - 1, clip.top - 1
         # Keep the fractional translation separate from rounded tile boundaries.
@@ -548,10 +540,10 @@ class Screen(ScrollPaneOwner):
             for col in range(first_col, last_col):
                 left = base_x + round(col * period_x) - canvas_x
                 right = base_x + round((col + 1) * period_x) - canvas_x
-                scaled = ui_bars.scaled_checkerboard_tile(opaque_tile, (right - left, bottom - top))
+                scaled = ui_bars.scaled_checkerboard_tile(tile, (right - left, bottom - top))
                 canvas.blit(scaled, (left, top))
         ui_bars.draw_checkerboard_region(
-            surface, canvas, clip, (1 - (start_x - base_x), 1 - (start_y - base_y)), tile.get_alpha())
+            surface, canvas, clip, (1 - (start_x - base_x), 1 - (start_y - base_y)), ui_bars.CHECKERBOARD_OPACITY)
 
     def draw(self, surface):
         # 1. Fill background or draw background image

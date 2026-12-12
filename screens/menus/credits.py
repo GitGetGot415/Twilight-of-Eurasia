@@ -1,5 +1,4 @@
 import pygame
-import data.constants as c
 from ui.navigation.screen import Screen
 from ui.widgets.ui_elements import make_back_button
 from ui.rendering.font_manager import fonts
@@ -179,9 +178,6 @@ class Credits(Screen):
                     
             self.credits_list.append(credit_entry)
             current_y += 50
-
-    def draw_background(self, surface):
-        surface.fill(c.DEFAULT_BG_COLOR)
 
     def additional_events(self, event):
         # Hook into mouse clicks to open the info popup for a clicked name

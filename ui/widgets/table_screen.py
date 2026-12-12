@@ -45,7 +45,6 @@ class TableScreen(Screen):
                  on_row_click=None, row_tint=None):
         super().__init__()
         self.map_screen = host_map_screen(game_state)
-        self.bg_color = (25, 28, 35)
         self.title = title
         self.columns = columns
         self.rows = rows

@@ -157,7 +157,6 @@ class MusicPlayer(ScrollPanes, Screen):
     def __init__(self, controller):
         super().__init__()
         self.controller = controller
-        self.bg_color = (25, 25, 30)
         self.back_state = "MENU"
 
         # Force the first update to sync with any track already playing.

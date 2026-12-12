@@ -103,9 +103,6 @@ class LoadGame(ScrollPanes, Screen):
                                       font_preset=self.SEARCH_FONT)
         self.refresh_ui()
 
-    def draw_background(self, surface):
-        surface.fill(c.DEFAULT_BG_COLOR)
-
     def on_enter(self, app, previous):
         # Refresh on entry. Frame updates use cached entries.
         self.selected_entry = None

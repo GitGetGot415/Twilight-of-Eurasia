@@ -10,22 +10,28 @@ from ui.widgets import text_utils, ui_elements
 
 # Scrolling checkerboard drawn behind any screen that has no bg_image_path
 # (see Screen.draw_checkerboard_background). The on-disk file is a plain
-# red template -- it exists only to define the light/dark contrast ratio
-# between squares; at runtime it's recolored to match each screen's own
-# bg_color instead of being drawn red.
+# red template that defines the brightness ratios for the shared tint.
 CHECKERBOARD_TEMPLATE_FILE = "Checkerboard.png"
+CHECKERBOARD_OPACITY = 50  # 0 hides the overlay; 255 makes it opaque
 
 # Cache the images using a tuple (filename, scale, directory) as the key
 _ui_images_cache = {}
 
-# Recolored checkerboard tiles, cached by color so each screen only pays the
-# generation cost once
-_checkerboard_cache = {}
+_checkerboard_scroll_clock = None
 
 
 def checkerboard_scroll_offset():
-    """The shared checkerboard animation phase, in pixels."""
-    return pygame.time.get_ticks() * c.CHECKERBOARD_SCROLL_SPEED / 1000.0
+    """Advance the shared checkerboard phase without jumping when speed changes."""
+    global _checkerboard_scroll_clock
+    ticks = pygame.time.get_ticks()
+    speed = c.CHECKERBOARD_SCROLL_SPEED
+    if _checkerboard_scroll_clock is None:
+        offset = ticks * speed / 1000.0
+    else:
+        previous_ticks, offset, previous_speed = _checkerboard_scroll_clock
+        offset += max(0, ticks - previous_ticks) * previous_speed / 1000.0
+    _checkerboard_scroll_clock = (ticks, offset, speed)
+    return offset
 
 
 @lru_cache(maxsize=32)
@@ -34,14 +40,6 @@ def scaled_checkerboard_tile(tile, size):
     if size == tile.get_size():
         return tile
     return pygame.transform.scale(tile, size)
-
-
-@lru_cache(maxsize=32)
-def opaque_checkerboard_tile(tile):
-    """Apply checkerboard opacity after interpolation, once per background layer."""
-    opaque = tile.copy()
-    opaque.set_alpha(None)
-    return opaque
 
 
 @lru_cache(maxsize=4)
@@ -220,26 +218,13 @@ def get_ui_image(filename, scale=1.0, directory=c.ASSETS_DIR):
     return _ui_images_cache[cache_key]
 
 
-def get_checkerboard_tile(base_color):
-    """Builds (and caches) a checkerboard tile tinted to base_color.
+def get_checkerboard_tile():
+    """Return the tile for the shared checkerboard color and shading."""
+    return _checkerboard_tile(c.CHECKERBOARD_COLOR, c.CHECKERBOARD_GRADIENT_STRENGTH)
 
-    The on-disk template (CHECKERBOARD_TEMPLATE_FILE) is plain red -- it's
-    only sampled to learn the brightness ratio between its two squares and
-    its seam line versus its base square. Those ratios are then applied to
-    base_color via uniform per-channel scaling, which changes value without
-    touching hue, so every screen gets a checkerboard in its own bg_color
-    rather than the template's literal red.
 
-    base_color is quantized before use so callers with a continuously
-    changing color (the Map screen's zoom-driven ocean tint) can't grow the
-    cache without bound -- a couple of shades of visual precision buys an
-    always-small cache.
-    """
-    quantized = tuple(min(255, max(0, round(ch / 4) * 4)) for ch in base_color)
-    if quantized in _checkerboard_cache:
-        return _checkerboard_cache[quantized]
-    base_color = quantized
-
+@lru_cache(maxsize=64)
+def _checkerboard_tile(base_color, gradient_strength):
     template = get_ui_image(CHECKERBOARD_TEMPLATE_FILE, directory=c.BACKGROUNDS_DIR)
     square = template.get_width() // 2
 
@@ -250,6 +235,7 @@ def get_checkerboard_tile(base_color):
     def brightness(color):
         return sum(color) / 3.0
 
+    # Scale each color channel equally to retain the hue across both shades and the seams.
     base_brightness = brightness(color_a) or 1.0
     ratio_b = brightness(color_b) / base_brightness
     ratio_seam = brightness(seam) / base_brightness
@@ -268,12 +254,11 @@ def get_checkerboard_tile(base_color):
             color = shade_a if (row + col) % 2 == 0 else shade_b
             ui_elements.draw_pixel_panel(
                 tile, pygame.Rect(col * square, row * square, square, square),
-                color, border_color=None, border_width=0, gradient_strength=0.0,
+                color, border_color=None, border_width=0, gradient_strength=gradient_strength,
             )
     pygame.draw.line(tile, shade_seam, (0, square), (tile_size, square))
     pygame.draw.line(tile, shade_seam, (square, 0), (square, tile_size))
 
-    _checkerboard_cache[quantized] = tile
     return tile
 
 def draw_top_bar(surface, rect):

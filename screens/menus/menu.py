@@ -62,8 +62,6 @@ MENU_WATER_START_COLOR = (30, 62, 160)
 MENU_WATER_END_COLOR = (10, 25, 55)
 MENU_WATER_START_FADE_COLOR = (20, 42, 115)
 MENU_WATER_END_FADE_COLOR = (6, 15, 35)
-MENU_CHECKERBOARD_COLOR = (60, 30, 90)
-MENU_CHECKERBOARD_OPACITY = 50  # 0 hides the overlay; 255 makes it opaque
 
 
 @lru_cache(maxsize=4)
@@ -115,15 +113,6 @@ def _menu_gradient_colors():
             queries.lerp_color(MENU_SKY_END_COLOR, MENU_SKY_END_FADE_COLOR, blend),
             queries.lerp_color(MENU_WATER_START_COLOR, MENU_WATER_START_FADE_COLOR, blend),
             queries.lerp_color(MENU_WATER_END_COLOR, MENU_WATER_END_FADE_COLOR, blend))
-
-
-@lru_cache(maxsize=2)
-def _menu_checkerboard_overlay(tile, opacity):
-    """Cache a transparent copy without changing the shared checkerboard tile."""
-    overlay = tile.copy()
-    overlay.set_alpha(opacity)
-    return overlay
-
 
 
 @lru_cache(maxsize=4)
@@ -228,9 +217,6 @@ class Menu(Screen):
             sound_effects.play_ui_sound("back")
             # Let the main loop handle cleanup and shutdown.
             pygame.event.post(pygame.event.Event(pygame.QUIT))
-
-    def draw_background(self, surface):
-        surface.fill(c.DEFAULT_BG_COLOR)
 
     def additional_draw(self, surface):
         status = self.version_status

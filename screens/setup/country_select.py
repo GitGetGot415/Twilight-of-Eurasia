@@ -216,7 +216,7 @@ class CountrySelectScreen(Screen):
         return LoadingSteps(load_then_preselect(), steps.total)
 
     def draw_background(self, surface):
-        surface.fill(c.DEFAULT_BG_COLOR)
+        super().draw_background(surface)
         # Drawn here, before the title, so the title and buttons sit on the panel.
         draw_pixel_panel(surface, self.panel_rect, MENU_BUTTON_PANEL_COLOR, MENU_BUTTON_PANEL_BORDER_COLOR,
                          gradient_strength=MENU_BUTTON_PANEL_GRADIENT_STRENGTH,

@@ -8,7 +8,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 import data.constants as c
-from data import map_files
+from data import map_files, starting_defaults
 from map_editor import panels, windows
 from map_editor.widgets import ChoiceBox, install_undo
 from map_editor.map_view import MapView
@@ -121,6 +121,7 @@ class EditorApp:
         edit_menu.add_separator()
         edit_menu.add_command(label="Game version", command=self.edit_game_version)
         edit_menu.add_command(label="Construction costs", command=self.edit_construction_costs)
+        edit_menu.add_command(label="Checkerboard defaults", command=self.edit_checkerboard_defaults)
         menu.add_cascade(label="File", menu=file_menu)
         menu.add_cascade(label="Edit", menu=edit_menu)
         self.root.configure(menu=menu)
@@ -142,6 +143,19 @@ class EditorApp:
                 map_files.write_json(path.parent, path.name, library)
         except (OSError, ValueError, KeyError) as error:
             messagebox.showerror("Construction costs", str(error), parent=self.root)
+
+    def edit_checkerboard_defaults(self):
+        path = Path(starting_defaults.STARTING_DEFAULTS_PATH)
+        try:
+            current = starting_defaults.read_starting_defaults(path)["settings"]
+            values = windows.CheckerboardDefaultsDialog(self.root, self, current).run()
+            changes = {key: value for key, value in (values or {}).items() if value != current[key]}
+            if changes:
+                defaults = starting_defaults.read_starting_defaults(path)
+                defaults["settings"].update(changes)
+                map_files.write_json(path.parent, path.name, defaults)
+        except (OSError, ValueError, KeyError) as error:
+            messagebox.showerror("Checkerboard defaults", str(error), parent=self.root)
 
     def _build_body(self):
         self.body = ttk.Frame(self.root)

@@ -79,7 +79,6 @@ class Keybinds(Screen):
         super().__init__()
         self.controller = controller
         self.preview = preview
-        self.bg_color = (40, 40, 40)
         self.listening_for = None
         self.refresh_ui()
 
