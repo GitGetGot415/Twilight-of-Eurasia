@@ -40,6 +40,7 @@
         "checkerboard_color": [48, 0, 16],
         "checkerboard_scroll_speed": 16,
         "checkerboard_gradient_strength": 0.0,
+        "focus_tree_board_color": [57, 19, 25],
         "saves_dir": "saves",
         "mouse_button_actions": {
             "left": {

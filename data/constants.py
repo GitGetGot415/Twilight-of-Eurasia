@@ -161,6 +161,7 @@ OBSOLESCENCE_RULES = {}
 # ==========================================
 
 CHECKERBOARD_COLOR = tuple(get_starting_value("settings", "checkerboard_color"))
+FOCUS_TREE_BOARD_COLOR = tuple(get_starting_value("settings", "focus_tree_board_color"))
 
 UI_COLORS = {
     "red": ((200, 0, 0), (255, 50, 50)),

@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import sys
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import colorchooser, filedialog, messagebox, ttk
 
 import data.constants as c
 from data import map_files, starting_defaults
@@ -122,6 +122,7 @@ class EditorApp:
         edit_menu.add_command(label="Game version", command=self.edit_game_version)
         edit_menu.add_command(label="Construction costs", command=self.edit_construction_costs)
         edit_menu.add_command(label="Checkerboard defaults", command=self.edit_checkerboard_defaults)
+        edit_menu.add_command(label="Focus Tree background", command=self.edit_focus_tree_background)
         menu.add_cascade(label="File", menu=file_menu)
         menu.add_cascade(label="Edit", menu=edit_menu)
         self.root.configure(menu=menu)
@@ -145,17 +146,31 @@ class EditorApp:
             messagebox.showerror("Construction costs", str(error), parent=self.root)
 
     def edit_checkerboard_defaults(self):
+        self._edit_appearance_defaults(
+            "Checkerboard defaults", lambda current: windows.CheckerboardDefaultsDialog(self.root, self, current).run())
+
+    def edit_focus_tree_background(self):
+        title = "Focus Tree background"
+
+        def choose_color(current):
+            color, _ = colorchooser.askcolor(tuple(current["focus_tree_board_color"]), title=title, parent=self.root)
+            if color is not None:
+                return {"focus_tree_board_color": [round(channel) for channel in color]}
+
+        self._edit_appearance_defaults(title, choose_color)
+
+    def _edit_appearance_defaults(self, title, edit):
         path = Path(starting_defaults.STARTING_DEFAULTS_PATH)
         try:
             current = starting_defaults.read_starting_defaults(path)["settings"]
-            values = windows.CheckerboardDefaultsDialog(self.root, self, current).run()
+            values = edit(current)
             changes = {key: value for key, value in (values or {}).items() if value != current[key]}
             if changes:
                 defaults = starting_defaults.read_starting_defaults(path)
                 defaults["settings"].update(changes)
                 map_files.write_json(path.parent, path.name, defaults)
         except (OSError, ValueError, KeyError) as error:
-            messagebox.showerror("Checkerboard defaults", str(error), parent=self.root)
+            messagebox.showerror(title, str(error), parent=self.root)
 
     def _build_body(self):
         self.body = ttk.Frame(self.root)

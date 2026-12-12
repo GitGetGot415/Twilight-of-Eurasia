@@ -28,7 +28,6 @@ DETAIL_DIVIDER_COLOR = (75, 86, 110)
 DETAIL_WARNING_COLOR = c.UI_COLORS["pink"][1]
 NODE_SIZE = (164, 54)
 NODE_STEP = (196, 96)
-BOARD_COLOR = (30, 36, 53)
 DETAIL_COLOR = (40, 47, 64)
 LINK_COLOR = (127, 145, 161)
 LINK_ARROW_LENGTH = 10
@@ -92,7 +91,7 @@ def _draw_exclusive(surface, first, second, first_chosen, second_chosen):
         _draw_arrow(surface, EXCLUSIVE_ARROW_COLOR, middle - direction * reach, -direction)
         _draw_arrow(surface, EXCLUSIVE_ARROW_COLOR, middle + direction * reach, direction)
     if undecided and length >= 2 * (LINK_ARROW_LENGTH + EXCLUSIVE_MARK_RADIUS):
-        pygame.draw.circle(surface, BOARD_COLOR, middle, EXCLUSIVE_MARK_RADIUS)
+        pygame.draw.circle(surface, c.FOCUS_TREE_BOARD_COLOR, middle, EXCLUSIVE_MARK_RADIUS)
         mark = fonts.get_size(18, bold=True).render("!", True, EXCLUSIVE_MARK_COLOR)
         surface.blit(mark, mark.get_rect(center=middle))
 
@@ -532,7 +531,8 @@ class FocusTreeScreen(LiveMapScreen):
         return source
 
     def additional_draw(self, surface):
-        ui_elements.draw_pixel_panel(surface, self.board, BOARD_COLOR, gradient_strength=0.35, recessed=True)
+        ui_elements.draw_pixel_panel(surface, self.board, c.FOCUS_TREE_BOARD_COLOR, gradient_strength=0.35,
+                                     recessed=True)
         heading = self.board_heading()
         if heading:
             label = fonts.get("normal").render(heading, True, c.UI_TEXT_BRIGHT)
