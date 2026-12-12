@@ -160,8 +160,6 @@ OBSOLESCENCE_RULES = {}
 # GLOBAL COLORS & PALETTES
 # ==========================================
 
-# The fill beneath the shared checkerboard on screens without a background image.
-DEFAULT_BG_COLOR = (30, 30, 30)
 CHECKERBOARD_COLOR = tuple(get_starting_value("settings", "checkerboard_color"))
 
 UI_COLORS = {

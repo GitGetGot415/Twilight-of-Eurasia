@@ -24,6 +24,7 @@ from screens.menus import menu
 # key deliberately includes every camera-derived input to a transform.
 _VIEWPORT_SCALE_CACHE_LIMIT = 16
 MAP_CHECKERBOARD_SCALE = 0.5
+MAP_CHECKERBOARD_OPACITY = 50
 
 # The selection screen's country panel, in the top-right corner.
 SELECTION_FLAG_SIZE = (96, 64)
@@ -83,7 +84,8 @@ def draw_map_background(map_screen, surface, ocean_color):
             sky = menu._menu_background((surface.get_width(), background_height), *menu._menu_gradient_colors())
             surface.blit(sky, (0, horizon - round(background_height * menu.MENU_WATERLINE_RATIO)))
             map_screen.draw_checkerboard_background(
-                surface, origin=origin, scroll_x_scale=camera.zoom, scroll_y_scale=camera.zoom,
+                surface, opacity=MAP_CHECKERBOARD_OPACITY, origin=origin,
+                scroll_x_scale=camera.zoom, scroll_y_scale=camera.zoom,
                 tile_scale=(checkerboard_scale, checkerboard_scale))
     finally:
         surface.set_clip(old_clip)

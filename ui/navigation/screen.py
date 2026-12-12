@@ -502,17 +502,16 @@ class Screen(ScrollPaneOwner):
                 bg_img = pygame.transform.scale(bg_img, surface.get_size())
             surface.blit(bg_img, (0, 0))
         else:
-            surface.fill(c.DEFAULT_BG_COLOR)
             self.draw_checkerboard_background(surface)
 
-    def draw_checkerboard_background(self, surface, *, scroll_y_scale=1.0,
+    def draw_checkerboard_background(self, surface, *, opacity=255, scroll_y_scale=1.0,
                                      scroll_x_scale=1.0, origin=(0, 0), tile_scale=(1.0, 1.0)):
         # Draw the tile in a grid slightly larger than the screen, offset by a
         # time-based amount that grows down and to the right. Since the tile
         # is seamless, wrapping the offset back to 0 every tile-length makes
         # the motion loop forever with no seam.
         clip = surface.get_clip()
-        if ui_bars.CHECKERBOARD_OPACITY <= 0 or not clip:
+        if opacity <= 0 or not clip:
             return
         tile = ui_bars.get_checkerboard_tile()
         tile_w, tile_h = tile.get_size()
@@ -543,7 +542,7 @@ class Screen(ScrollPaneOwner):
                 scaled = ui_bars.scaled_checkerboard_tile(tile, (right - left, bottom - top))
                 canvas.blit(scaled, (left, top))
         ui_bars.draw_checkerboard_region(
-            surface, canvas, clip, (1 - (start_x - base_x), 1 - (start_y - base_y)), ui_bars.CHECKERBOARD_OPACITY)
+            surface, canvas, clip, (1 - (start_x - base_x), 1 - (start_y - base_y)), opacity)
 
     def draw(self, surface):
         # 1. Fill background or draw background image

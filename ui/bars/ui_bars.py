@@ -12,7 +12,6 @@ from ui.widgets import text_utils, ui_elements
 # (see Screen.draw_checkerboard_background). The on-disk file is a plain
 # red template that defines the brightness ratios for the shared tint.
 CHECKERBOARD_TEMPLATE_FILE = "Checkerboard.png"
-CHECKERBOARD_OPACITY = 50  # 0 hides the overlay; 255 makes it opaque
 
 # Cache the images using a tuple (filename, scale, directory) as the key
 _ui_images_cache = {}
