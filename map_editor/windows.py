@@ -182,6 +182,13 @@ class Dialog(tk.Toplevel):
         ttk.Button(bottom, text="Cancel", command=self.close).pack(side="right", padx=4)
         self.protocol("WM_DELETE_WINDOW", self.close)
 
+    def add_entry(self, row, label, value):
+        ttk.Label(self.body, text=label).grid(row=row, column=0, sticky="w", padx=(0, 8), pady=2)
+        entry = ttk.Entry(self.body, width=38)
+        entry.insert(0, value)
+        entry.grid(row=row, column=1, sticky="ew", pady=2)
+        return entry
+
     def run(self):
         self._opened = _field_values(self)
         self.wait_window(self)
@@ -209,14 +216,9 @@ class GameVersionDialog(Dialog):
         super().__init__(parent, app, "Game version")
         self.build = game_version.read_build_version()
         self.published = game_version.read_published_version()
-        self.fields = []
-        for row, (label, value) in enumerate(zip(
-                ("Installed version", "GitHub repository", "Published version"), (*self.build, self.published))):
-            ttk.Label(self.body, text=label).grid(row=row, column=0, sticky="w", padx=(0, 8), pady=2)
-            entry = ttk.Entry(self.body, width=38)
-            entry.insert(0, value)
-            entry.grid(row=row, column=1, sticky="ew", pady=2)
-            self.fields.append(entry)
+        labels = ("Installed version", "GitHub repository", "Published version")
+        self.fields = [self.add_entry(row, label, value)
+                       for row, (label, value) in enumerate(zip(labels, (*self.build, self.published)))]
 
     def read(self):
         version, repository, published = (entry.get().strip() for entry in self.fields)
@@ -232,6 +234,19 @@ class GameVersionDialog(Dialog):
         except OSError as error:
             raise ValueError(str(error)) from error
         return True
+
+
+class ConstructionCostsDialog(Dialog):
+    def __init__(self, parent, app, costs):
+        super().__init__(parent, app, "Construction costs")
+        self.fields = {project: self.add_entry(row, project, cost)
+                       for row, (project, cost) in enumerate(costs.items())}
+
+    def read(self):
+        costs = {project: _whole_number(entry, 0) for project, entry in self.fields.items()}
+        if any(cost < 1 for cost in costs.values()):
+            raise ValueError("Enter a positive whole number for each cost.")
+        return costs
 
 
 class RuleFields:

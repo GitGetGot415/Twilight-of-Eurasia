@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import sys
 import tkinter as tk
-from tkinter import filedialog, messagebox, simpledialog, ttk
+from tkinter import filedialog, messagebox, ttk
 
 import data.constants as c
 from data import map_files
@@ -120,10 +120,7 @@ class EditorApp:
         edit_menu.add_command(label="Redo", accelerator="Ctrl+Y", command=self.redo)
         edit_menu.add_separator()
         edit_menu.add_command(label="Game version", command=self.edit_game_version)
-        edit_menu.add_command(label="Core construction cost",
-                              command=lambda: self.edit_construction_cost(c.CORE_PROJECT))
-        edit_menu.add_command(label="Infrastructure construction cost",
-                              command=lambda: self.edit_construction_cost(c.INFRASTRUCTURE))
+        edit_menu.add_command(label="Construction costs", command=self.edit_construction_costs)
         menu.add_cascade(label="File", menu=file_menu)
         menu.add_cascade(label="Edit", menu=edit_menu)
         self.root.configure(menu=menu)
@@ -131,19 +128,20 @@ class EditorApp:
     def edit_game_version(self):
         windows.GameVersionDialog(self.root, self).run()
 
-    def edit_construction_cost(self, project):
+    def edit_construction_costs(self):
         path = Path(c.BUILDING_DATA_PATH)
-        title = f"{project} construction cost"
         try:
-            current = map_files.read_json(path)[project]["cost"]
-            cost = simpledialog.askinteger(title, "Construction points", minvalue=1,
-                                            initialvalue=current, parent=self.root)
-            if cost is not None and cost != current:
+            library = map_files.read_json(path)
+            current = {project: library[project]["cost"] for project in c.CONSTRUCTION_PROJECTS}
+            costs = windows.ConstructionCostsDialog(self.root, self, current).run()
+            changes = {project: cost for project, cost in (costs or {}).items() if cost != current[project]}
+            if changes:
                 library = map_files.read_json(path)
-                library[project]["cost"] = cost
+                for project, cost in changes.items():
+                    library[project]["cost"] = cost
                 map_files.write_json(path.parent, path.name, library)
         except (OSError, ValueError, KeyError) as error:
-            messagebox.showerror(title, str(error), parent=self.root)
+            messagebox.showerror("Construction costs", str(error), parent=self.root)
 
     def _build_body(self):
         self.body = ttk.Frame(self.root)
