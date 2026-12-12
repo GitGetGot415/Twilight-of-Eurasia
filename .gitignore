@@ -3,3 +3,4 @@ __pycache__/
 /data/json/settings.local.json
 /assets/music
 /saves
+/dist/
