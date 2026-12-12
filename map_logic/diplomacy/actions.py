@@ -63,6 +63,7 @@ INBOX_LIMIT = 50
 #: Message types the map shows as corner notices instead of popups.
 WAR_DECLARED = "WAR_DECLARED"
 WAR_JOINED = "WAR_JOINED"
+ANNEXED = "ANNEXED"
 
 
 def _queue_alert(context, inbox, sender, text, about, kind):

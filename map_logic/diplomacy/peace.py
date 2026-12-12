@@ -115,11 +115,11 @@ def conclude(context, loser, lead):
             _transfer(context, province, lead)
 
     # actions imports this module.
-    from map_logic.diplomacy.actions import notify, notify_spectator
+    from map_logic.diplomacy.actions import notify, notify_spectator, ANNEXED
     announcement = (f"{queries.get_country_display_name(loser, nation_data)} "
                     f"has been annexed by {queries.get_country_display_name(lead, nation_data)}.")
     for country in {loser, *victors}:
         if country in nation_data:
-            notify(context, country, lead, announcement, loser)
-    notify_spectator(context, lead, announcement, loser)
+            notify(context, country, lead, announcement, loser, ANNEXED)
+    notify_spectator(context, lead, announcement, loser, ANNEXED)
     world.diplomacy_revision += 1

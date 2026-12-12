@@ -28,7 +28,7 @@ POPUP_OK_BOTTOM = 14
 
 ENTER_KEYS = (pygame.K_RETURN, pygame.K_KP_ENTER)
 
-# War notices stack in the bottom-right corner above the map-mode box, each
+# War and annexation notices stack in the bottom-right corner above the map-mode box, each
 # newer one in front and NOTICE_STACK_STEP higher. Their bar fills over the
 # war_notice_days rule, then they go. A right click removes one.
 NOTICE_WIDTH = 340
@@ -40,7 +40,8 @@ NOTICE_BAR_HEIGHT = 10
 NOTICE_NAME_COLOR = c.COLOR_GOLD_HIGHLIGHT
 NOTICE_WAR_COLOR = c.COLOR_DANGER_RED
 NOTICE_BAR_COLOR = (80, 150, 70)
-NOTICE_TITLES = {actions.WAR_DECLARED: "War declared", actions.WAR_JOINED: "New war participant"}
+NOTICE_TITLES = {actions.WAR_DECLARED: "War declared", actions.WAR_JOINED: "New war participant",
+                 actions.ANNEXED: "Country annexed"}
 
 
 class DiplomaticPopup:
@@ -120,12 +121,17 @@ def _wrap_colored(parts, font, max_width):
 
 
 class WarNotice:
-    """A corner card for a war declaration, like HoI4's notifications."""
+    """A corner card for a war declaration or annexation, like HoI4's notifications."""
 
     def __init__(self, kind, sender, about, nation_data, start_hour):
         font = fonts.get("normal")
         name = lambda nation: queries.get_country_display_name(nation, nation_data)
-        if kind == actions.WAR_JOINED:
+        if kind == actions.ANNEXED:
+            # sender annexed about.
+            parts = [(name(about), NOTICE_NAME_COLOR), (" has been ", c.HUD_TEXT_COLOR),
+                     ("annexed", NOTICE_WAR_COLOR), (" by ", c.HUD_TEXT_COLOR),
+                     (name(sender), NOTICE_NAME_COLOR), (".", c.HUD_TEXT_COLOR)]
+        elif kind == actions.WAR_JOINED:
             parts = [("We have joined ", c.HUD_TEXT_COLOR), (name(sender), NOTICE_NAME_COLOR),
                      ("'s ", c.HUD_TEXT_COLOR), ("war", NOTICE_WAR_COLOR), (" on ", c.HUD_TEXT_COLOR),
                      (name(about), NOTICE_NAME_COLOR), (".", c.HUD_TEXT_COLOR)]
@@ -180,7 +186,7 @@ def _notice_hours(map_screen):
 
 
 def _add_message(map_screen, message, about, nation_data):
-    """A war declaration becomes a corner notice; any other message a popup."""
+    """A war declaration or annexation becomes a corner notice; any other message a popup."""
     kind = message.get("type")
     if kind in NOTICE_TITLES:
         map_screen.war_notices.append(WarNotice(kind, message.get("sender", ""), about, nation_data,
