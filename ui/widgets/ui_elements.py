@@ -531,14 +531,16 @@ class Button:
                     self.callback()
 
 class HudButton(Button):
-    """A compact HUD control with the standard Button input handling."""
+    """A compact HUD control with the standard Button input handling.
+    tooltip: the hover text when it differs from the label."""
 
     def __init__(self, x, y, size, text, callback, *, image=None, tab=False, danger=False,
-                 font_preset="normal", sound_kind="click"):
+                 font_preset="normal", sound_kind="click", tooltip=None):
         super().__init__(x, y, size, "grey", text, callback, image=image,
                          font_preset=font_preset, sound_kind=sound_kind)
         self.tab = tab
         self.danger = danger
+        self.tooltip = tooltip
 
     def draw(self, surface):
         if not self.visible:

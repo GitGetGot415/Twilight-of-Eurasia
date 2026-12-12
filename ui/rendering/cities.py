@@ -1,4 +1,4 @@
-"""City markers: a square and name on each state's city when zoomed in.
+"""City markers: a square and name on each state's city while City Names is on, at every zoom.
 
 Cities are geography, so they show through fog of war in every map mode.
 """
@@ -8,8 +8,6 @@ import pygame
 from data import queries
 from ui.rendering.font_manager import fonts
 
-# Markers and names both appear from this camera zoom.
-CITY_NAME_ZOOM = 2.5
 MARKER_SIZE = 6
 MARKER_COLOR = (235, 235, 235)
 OUTLINE_COLOR = (20, 20, 20)
@@ -31,8 +29,7 @@ def _name_surfaces(name):
 
 
 def draw_cities(map_screen, surface):
-    zoom = map_screen.camera.zoom
-    if zoom < CITY_NAME_ZOOM:
+    if not map_screen.show_city_names:
         return
     world = map_screen.world
     offsets = (0, -world.map_w, world.map_w) if world.loop_map else (0,)

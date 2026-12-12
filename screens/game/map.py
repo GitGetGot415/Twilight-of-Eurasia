@@ -259,6 +259,8 @@ class Map(StateAccess, Screen):
         # Country selection keeps country names visible, but still shows units
         # so the player can assess the nation they are about to command.
         self.show_country_names = True
+        # City names start hidden.
+        self.show_city_names = False
 
     def _init_view_mode(self, load_path, is_scenario):
         # --- 1. Basic State Variables ---
@@ -408,6 +410,9 @@ class Map(StateAccess, Screen):
     # The selected map-mode button shows the mode, so these show no message.
     def toggle_country_names(self):
         self.show_country_names = not self.show_country_names
+
+    def toggle_city_names(self):
+        self.show_city_names = not self.show_city_names
 
     def set_unit_view_filter(self, view_filter):
         """Switch the local unit overlay without changing any world state."""

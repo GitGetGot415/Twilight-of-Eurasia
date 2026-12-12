@@ -281,8 +281,10 @@ def _build_map_mode_buttons(map_screen):
             tab=True, sound_kind="select_mode"))
 
     map_screen.unit_view_buttons = {}
-    names_x = tray.right - MAP_MODE_PAD - MAP_FILTER_BUTTON_SIZE[0]
-    first_filter_x = names_x - len(queries.UNIT_VIEW_FILTERS) * filter_step
+    city_names_x = tray.right - MAP_MODE_PAD - MAP_FILTER_BUTTON_SIZE[0]
+    names_x = city_names_x - filter_step
+    # Unit filters sit at the left, apart from the name toggles at the right.
+    first_filter_x = tray.left + MAP_MODE_PAD
     for column, view_filter in enumerate(queries.UNIT_VIEW_FILTERS):
         # The Blank view's button is empty: a clear image keeps its name for the hover text only.
         image = (pygame.Surface((1, 1), pygame.SRCALPHA) if view_filter == "BLANK"
@@ -294,6 +296,8 @@ def _build_map_mode_buttons(map_screen):
 
     map_screen.btn_toggle_names = HudButton(names_x, top, MAP_FILTER_BUTTON_SIZE, "Names",
                                             map_screen.toggle_country_names, image=_fitted_icon("names", 16))
+    map_screen.btn_toggle_city_names = HudButton(city_names_x, top, MAP_FILTER_BUTTON_SIZE, "C",
+                                                 map_screen.toggle_city_names, tooltip="City Names")
 
 
 def _build_dock_buttons(map_screen):
@@ -369,7 +373,7 @@ def render_buttons(map_screen):
         *map_screen.unit_view_buttons.values(),
         map_screen.btn_view_terrain, map_screen.btn_view_political, map_screen.btn_view_relations,
         map_screen.btn_view_cores, map_screen.btn_view_factions, map_screen.btn_view_states,
-        map_screen.btn_toggle_names,
+        map_screen.btn_toggle_names, map_screen.btn_toggle_city_names,
     ]
     map_screen.elements = [
         *map_screen.map_mode_buttons,
@@ -417,7 +421,7 @@ def draw_hud_button_tooltip(map_screen, surface, buttons=None):
         buttons = (map_screen.btn_gp_music, *hud_row_buttons(map_screen), *map_screen.map_mode_buttons)
     for button in buttons:
         if button.visible and button.rect.collidepoint(position):
-            label = map_screen.small_font.render(button.text, True, (255, 255, 255))
+            label = map_screen.small_font.render(getattr(button, "tooltip", None) or button.text, True, (255, 255, 255))
             tooltip.draw_text_tooltip(surface, (label,), position)
             return
 
@@ -447,7 +451,8 @@ def _update_view_toggles(map_screen):
         (map_screen.btn_view_cores, map_screen.base_layer == "CORES"),
         (map_screen.btn_view_factions, map_screen.base_layer == "FACTIONS"),
         (map_screen.btn_view_states, map_screen.base_layer == "STATES"),
-        (map_screen.btn_toggle_names, map_screen.show_country_names)
+        (map_screen.btn_toggle_names, map_screen.show_country_names),
+        (map_screen.btn_toggle_city_names, map_screen.show_city_names),
     ]
     for btn, is_active in toggles:
         btn.visible = True
