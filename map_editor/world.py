@@ -132,9 +132,10 @@ class MapFolder:
         for key, province in self.map_data.items():
             province["map_color"] = province_color_from_key(key)
         self.nations = self.meta["nation_data"]
-        self.load_research()
+        self.unit_library = equipment.build_unit_library()
         self.building_library = map_files.read_json(c.BUILDING_DATA_PATH)
         self.building_names = [name for name in self.building_library if name != c.CORE_PROJECT]
+        self.tech_tree = map_files.read_json(c.RESEARCH_TEMPLATE_PATH)
 
         # Pixel value i is province self.provinces[i]; 0 is no province.
         self.provinces = dict(enumerate(self.map_data.values(), start=1))
@@ -155,10 +156,6 @@ class MapFolder:
         self._touched = set()
         self.dirty = False
         self.geometry_dirty = False
-
-    def load_research(self):
-        self.tech_tree = map_files.read_json(c.RESEARCH_TEMPLATE_PATH)
-        self.unit_library = equipment.build_unit_library(self.tech_tree)
 
     def reindex(self):
         self.by_id = {p["id"]: p for p in self.provinces.values()}

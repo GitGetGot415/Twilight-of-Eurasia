@@ -130,10 +130,11 @@ def _deploy(context, country_id, country, counters, library, templates, models):
     queue = country.get("deployments", ())
     stockpile = country.setdefault("stockpile", {})
     training_step = queries.training_rate(country)
+    bonuses = queries.get_infantry_research_bonuses(country, queries.get_tech_tree(context)) if queue else {}
     for item in (queue if training_step > 0 else ()):
         unit_type = item["unit"]
         stats = library[unit_type]
-        days = max(1, stats.get("training_days", 1))
+        days = queries.get_unit_training_days(stats, bonuses)
         requirements = templates.get(unit_type)
         naval = stats.get("naval_unit")
         readiness = 1.0
@@ -192,8 +193,8 @@ def _reinforce(context, library, models):
             if requirements := unit.get("equipment_requirements"):
                 eligible.setdefault(nation, []).append(unit)
                 if nation not in vehicle_rates:
-                    bonus = queries.get_infantry_vehicle_reinforcement_bonus(country.get("research", {}), tech_tree)
-                    rate = c.REINFORCE_PER_DAY * (1 + bonus)
+                    bonuses = queries.get_infantry_research_bonuses(country, tech_tree)
+                    rate = c.REINFORCE_PER_DAY * (1 + bonuses["vehicle_reinforcement"] / 100)
                     vehicle_rates[nation] = {equipment.TRUCKS: rate, equipment.IFVS: rate}
                 equipment.supply(unit["equipment"], requirements, stockpile, models, c.REINFORCE_PER_DAY,
                                  slot_rates=vehicle_rates[nation])

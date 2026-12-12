@@ -19,7 +19,10 @@ def place_units(context, province, country, unit_type, quantity=1, *, before_cha
     library = queries.get_unit_library(context)
     if unit_type not in library:
         raise ValueError("This unit's family is disabled in the map's defaults.")
-    units = [queries.create_unit_dict(unit_type, country, library) for _ in range(quantity)]
+    nation = world_for(context).nation_data.get(country, {})
+    bonuses = queries.get_infantry_research_bonuses(nation, queries.get_tech_tree(context))
+    units = [queries.create_unit_dict(unit_type, country, library, infantry_bonuses=bonuses)
+             for _ in range(quantity)]
     if units and before_change:
         before_change()
     province.setdefault("units", []).extend(units)

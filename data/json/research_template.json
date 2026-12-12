@@ -1,32 +1,28 @@
 {
-    "infantry_type": { "category": "INFANTRY", "cost": 1800, "years": [1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000], "max_lvl": 11, "display_name": "Infantry",
-        "level_names": {
-            "2": "Field Radios",
-            "4": "Improved Body Armor",
-            "6": "3D Printing",
-            "8": "Modular Rifles",
-            "10": "Simulator Training"
-        },
+    "infantry_type": { "category": "INFANTRY", "cost": 1800, "years": [1990, 1992, 1994, 1996, 1998, 2000], "max_lvl": 6, "display_name": "Infantry",
         "level_icons": {
             "1": "Infantry 1940-1954",
-            "2": "Lightning",
-            "3": "Infantry 1955-1969",
-            "4": "Shield",
-            "5": "Infantry 1970-1984",
-            "6": "3D Printing",
-            "7": "Infantry 1985-1999",
-            "8": "Assault Rifle",
-            "9": "Infantry 2000-2014",
-            "10": "Training",
-            "11": "Infantry 2015+"
-        },
-        "level_effects": {
-            "2": { "organization": 5 },
-            "4": { "soldier_health": 100 },
-            "6": { "vehicle_reinforcement": 20 },
-            "8": { "soldier_attack": 25 },
-            "10": { "training_days_saved": 5 }
+            "2": "Infantry 1955-1969",
+            "3": "Infantry 1970-1984",
+            "4": "Infantry 1985-1999",
+            "5": "Infantry 2000-2014",
+            "6": "Infantry 2015+"
         }
+    },
+    "field_radios": { "category": "INFANTRY", "cost": 1800, "years": [1991], "max_lvl": 1, "display_name": "Field Radios",
+        "level_icons": { "1": "Lightning" }, "infantry_bonus": { "organization": 5 }
+    },
+    "improved_body_armor": { "category": "INFANTRY", "cost": 1800, "years": [1993], "max_lvl": 1, "display_name": "Improved Body Armor",
+        "level_icons": { "1": "Shield" }, "infantry_bonus": { "soldier_health": 100 }
+    },
+    "3d_printing": { "category": "INFANTRY", "cost": 1800, "years": [1995], "max_lvl": 1, "display_name": "3D Printing",
+        "level_icons": { "1": "3D Printing" }, "infantry_bonus": { "vehicle_reinforcement": 20 }
+    },
+    "modular_rifles": { "category": "INFANTRY", "cost": 1800, "years": [1997], "max_lvl": 1, "display_name": "Modular Rifles",
+        "level_icons": { "1": "Assault Rifle" }, "infantry_bonus": { "soldier_attack": 25 }
+    },
+    "simulator_training": { "category": "INFANTRY", "cost": 1800, "years": [1999], "max_lvl": 1, "display_name": "Simulator Training",
+        "level_icons": { "1": "Training" }, "infantry_bonus": { "training_days_saved": 5 }
     },
     "armored_car": { "category": "TANKS", "max_lvl": 6, "cost": 2400, "years": [1990, 1992, 1994, 1996, 1998, 2000],
         "level_icons": {

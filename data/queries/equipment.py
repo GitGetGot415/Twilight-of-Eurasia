@@ -22,8 +22,6 @@ IFV_FAMILY = "Infantry Fighting Vehicle Type"
 
 # Unit definitions: tier years, manpower cost, and per-family base stats + per-tier step.
 UNIT_TIERS = (1990, 1992, 1994, 1996, 1998, 2000)
-# Model years are part of the unit IDs. The research dates can be edited independently.
-INFANTRY_UNIT_TIERS = tuple(range(UNIT_TIERS[0], UNIT_TIERS[-1] + 1))
 UNIT_MANPOWER_COST = 10000
 UNIT_FAMILIES = {
     "Infantry Type": {
@@ -155,38 +153,25 @@ MIXED_ARMOR_WEIGHT = 0.75
 _default_catalog = None
 
 
-def build_unit_library(tech_tree):
-    """Build the equipment models and carry each infantry benefit into later tiers."""
+def build_unit_library():
+    """Expand UNIT_FAMILIES across UNIT_TIERS into the full unit library dict."""
     library = {}
-    infantry_effects = tech_tree.get("infantry_type", {}).get("level_effects", {})
     for family, cfg in UNIT_FAMILIES.items():
         prefix = family if family.endswith(" Type") else f"{family} Type"
         h_base, h_step = cfg["health"]
         a_base, a_step = cfg["attack"]
         d_base, d_step = cfg["defense"]
-        infantry = cfg["tech"] == "infantry_type"
-        soldier = infantry and family != IFV_FAMILY
-        tiers = INFANTRY_UNIT_TIERS if infantry else UNIT_TIERS
-        step_spacing = 2 if infantry else 1
-        bonuses = Counter()
-        for i, year in enumerate(tiers):
+        for i, year in enumerate(UNIT_TIERS):
             name = f"{prefix} {year}"
-            level = i + 1
-            if infantry:
-                req = {"tech": cfg["tech"], "level": level}
-                bonuses.update(infantry_effects.get(str(level), {}))
-            else:
-                req = {"tech": cfg["tech"], "year": year}
-            health_bonus = bonuses["soldier_health"] if soldier else 0
-            attack_bonus = bonuses["soldier_attack"] if soldier else 0
+            req = {"tech": cfg["tech"], "year": year}
             library[name] = {
-                "health": h_base + h_step * i // step_spacing + health_bonus,
-                "attack": a_base + a_step * i // step_spacing + attack_bonus,
-                "defense": d_base + d_step * i // step_spacing,
-                "max_org": cfg["org"] + bonuses["organization"],
+                "health": h_base + h_step * i,
+                "attack": a_base + a_step * i,
+                "defense": d_base + d_step * i,
+                "max_org": cfg["org"],
                 "speed": cfg["speed"],
                 "cost_manpower": UNIT_MANPOWER_COST,
-                "training_days": max(1, cfg["training_days"] - bonuses["training_days_saved"]),
+                "training_days": cfg["training_days"],
                 "naval_unit": cfg["naval_unit"],
                 "order": {},
                 "metadata": {

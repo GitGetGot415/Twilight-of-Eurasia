@@ -52,6 +52,8 @@ TIMELINE_YEARS = range(1990, 2001)
 # Each technology's node row; the others use RESEARCH_DEFAULT_ROW_Y.
 RESEARCH_ROW_Y = {"infantry_type": 218, "armored_car": 308, "light_tank": 374,
                   "main_battle_tank": 440, "destroyer": 530, "submarine": 596}
+INFANTRY_BONUS_ROW_Y = 263
+INFANTRY_BONUS_NODE_SIZE = 40
 RESEARCH_DEFAULT_ROW_Y = 350
 NODE_ROW_HALF_HEIGHT = 30
 PIXELS_PER_YEAR = 240
@@ -251,6 +253,7 @@ class ResearchDetailsScreen(ModalScreen):
         research = self.research
         map_screen = research.map_screen
         self.entity_name = research.get_entity_name(self.node["tech_key"], self.node["level"])
+        self.is_infantry_bonus = "infantry_bonus" in research.tech_tree[self.node["tech_key"]]
         self.modal_unlocks = queries.get_tech_unlocks(
             self.node["tech_key"], self.node["level"], context=map_screen)
         if self.entity_name in self.unit_library:
@@ -335,7 +338,8 @@ class ResearchDetailsScreen(ModalScreen):
         unlocks = self.modal_unlocks
         font_small = self.modal_body_font
         if unlocks:
-            surface.blit(font_small.render("Unlocks:", True, (150, 255, 150)), (text_x, y_off))
+            label = "Bonus" if self.is_infantry_bonus else "Unlocks:"
+            surface.blit(font_small.render(label, True, (150, 255, 150)), (text_x, y_off))
             y_off += self.modal_body_line_step
             for rendered in self.modal_unlock_surfaces:
                 surface.blit(rendered, (text_x, y_off))
@@ -466,7 +470,8 @@ class ResearchScreen(DockedPanelScreen):
         """Position every technology on the shared timeline."""
         self.nodes = []
         for tech_key, data in self.tech_tree.items():
-            row_y = RESEARCH_ROW_Y.get(tech_key, RESEARCH_DEFAULT_ROW_Y)
+            row_y = (INFANTRY_BONUS_ROW_Y if "infantry_bonus" in data
+                     else RESEARCH_ROW_Y.get(tech_key, RESEARCH_DEFAULT_ROW_Y))
             for lvl in range(1, data["max_lvl"] + 1):
                 self.nodes.append({
                     "key": tech_key,
@@ -529,20 +534,15 @@ class ResearchScreen(DockedPanelScreen):
         return years[min(max(lvl, 1) - 1, len(years) - 1)]
 
     def get_display_name(self, tech_key, lvl):
-        """Show a named upgrade or its usual unit label."""
-        level_name = self.tech_tree.get(tech_key, {}).get("level_names", {}).get(str(lvl))
-        if level_name:
-            return level_name
+        """Show the research name or the unlocked unit's label."""
         return queries.get_unit_display_name(self.get_entity_name(tech_key, lvl), self.unit_library)
 
     def get_entity_name(self, tech_key, lvl):
         """The content identifier of a technology level or its unlocked unit.
 
-        Infantry model IDs use fixed equipment years. Other dated tracks use
-        the research year, and other multi-level tracks use Roman numerals.
+        Explicit level names take precedence. Dated tracks use their equipment
+        year, and other multi-level tracks use Roman numerals.
         """
-        if tech_key == "infantry_type":
-            return f"{equipment.RIFLE_SOURCE_FAMILY} {equipment.INFANTRY_UNIT_TIERS[lvl - 1]}"
         tech = self.tech_tree.get(tech_key, {})
         level_name = tech.get("level_names", {}).get(str(lvl))
         if level_name:
@@ -653,6 +653,7 @@ class ResearchScreen(DockedPanelScreen):
             display_name = self.get_display_name(tech_key, lvl)
             entity_name = self.get_entity_name(tech_key, lvl)
             tech = self.tech_tree[tech_key]
+            is_bonus = "infantry_bonus" in tech
             presentation = {**NODE_DEFAULTS, **CATEGORY_NODE_SETTINGS.get(tech["category"], {}),
                             **TECH_NODE_SETTINGS.get(tech_key, {})}
             raw_btn_w, raw_btn_h = c.SIZES[presentation["button_size"]]
@@ -660,6 +661,8 @@ class ResearchScreen(DockedPanelScreen):
 
             btn_w = max(1, int(raw_btn_w))
             btn_h = max(1, int(raw_btn_h))
+            if is_bonus:
+                btn_w = btn_h = INFANTRY_BONUS_NODE_SIZE
             x_offset = btn_w // 2
 
             base_x = self.year_to_x(year, include_scroll=False) - x_offset
@@ -683,7 +686,8 @@ class ResearchScreen(DockedPanelScreen):
             # Use the resolved image's research scale.
             icon_scale *= symbol_loader.get_research_scale(icon_name)
 
-            icon = symbol_loader.get_symbol(icon_name, icon_scale)
+            icon_box = (btn_w - 8, btn_h - 8) if is_bonus else None
+            icon = symbol_loader.get_symbol(icon_name, icon_scale, fit_size=icon_box)
             
             node_info = {
                 "tech_key": tech_key,

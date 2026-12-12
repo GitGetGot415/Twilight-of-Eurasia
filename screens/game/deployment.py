@@ -56,6 +56,7 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             return
 
         country = self.country_data()
+        self.infantry_bonuses = queries.get_infantry_research_bonuses(country, queries.get_tech_tree(self.map_screen))
         _, self.requirements = equipment.catalog(self.unit_library)
         research = country.get("research", {})
         stockpile = country.get("stockpile", {})
@@ -171,7 +172,7 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             lines.extend(f"{slot} {counts[slot]:.0f}/{needed}"
                          for slot, (_, needed) in self.requirements.get(unit, {}).items())
             lines.append(f"MP {manpower:.0f}/{stats.get('cost_manpower', 0)}")
-            lines.append(f"{max(1, stats.get('training_days', 1))}d")
+            lines.append(f"{queries.get_unit_training_days(stats, self.infantry_bonuses)}d")
             self.tooltips["templates"].append((rect, lines))
 
     def _add_queue(self, armies):
@@ -267,7 +268,7 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
             needs.append(("MP", item["manpower"], manpower))
         needs.sort(key=lambda need: need[1] / need[2])
         supply = needs[0][1] / needs[0][2] if needs else 1.0
-        days = max(1, stats.get("training_days", 1))
+        days = queries.get_unit_training_days(stats, self.infantry_bonuses)
         training = item["training"]
         timing = f"{training:.1f}/{days}d"
         ready = training >= days - 1e-8

@@ -10,6 +10,7 @@ from data.queries.unit_info import (
 )
 from data import queries
 from data.queries import equipment
+from data.state_access import world_for
 
 
 def is_in_transport(unit):
@@ -98,6 +99,12 @@ def embark_unit(unit, *, context=None):
 def set_unit_owner(unit, country_id, *, context=None):
     """Transfer a unit to another country."""
     unit["owner"] = country_id
+    if context is not None:
+        library = queries.get_unit_library(context)
+        if _uses_infantry_research(library.get(get_base_unit_type(unit), {})):
+            country = world_for(context).nation_data.get(country_id, {})
+            bonuses = queries.get_infantry_research_bonuses(country, queries.get_tech_tree(context))
+            apply_library_stats(unit, library, infantry_bonuses=bonuses)
 
 
 def unit_max_org(unit):
@@ -172,14 +179,34 @@ def revert_transport(unit, *, context=None):
         if key in unit: del unit[key]
 
 
-def refresh_unit_stats(map_data, unit_library):
-    """Apply library stats to every map unit. Runs on load."""
-    for province in map_data.values():
+def refresh_unit_stats(context, *, country_id=None):
+    """Apply base stats and research bonuses to units already on the map."""
+    world = world_for(context)
+    library = queries.get_unit_library(context)
+    tech_tree = queries.get_tech_tree(context)
+    bonuses = {}
+    for province in world.map_data.values():
         for unit in province.get("units", []):
-            apply_library_stats(unit, unit_library)
+            owner = unit.get("owner")
+            if country_id is not None and (
+                owner != country_id or not _uses_infantry_research(library.get(get_base_unit_type(unit), {}))
+            ):
+                continue
+            if owner not in bonuses:
+                bonuses[owner] = queries.get_infantry_research_bonuses(world.nation_data.get(owner, {}), tech_tree)
+            apply_library_stats(unit, library, infantry_bonuses=bonuses[owner])
 
 
-def library_unit_stats(stats):
+def _uses_infantry_research(stats):
+    return stats.get("metadata", {}).get("research", {}).get("tech") == "infantry_type"
+
+
+def get_unit_training_days(stats, infantry_bonuses):
+    saved = infantry_bonuses.get("training_days_saved", 0) if _uses_infantry_research(stats) else 0
+    return max(1, stats.get("training_days", 1) - saved)
+
+
+def library_unit_stats(stats, *, infantry_bonuses=None):
     """Return the combat fields a unit record copies from its library entry."""
     result = {"max_health": stats.get("health", c.DEFAULT_UNIT_HP),
               "attack": stats.get("attack", c.DEFAULT_UNIT_ATK),
@@ -187,6 +214,11 @@ def library_unit_stats(stats):
               "speed": stats.get("speed", c.DEFAULT_UNIT_SPD)}
     if "max_org" in stats:
         result["max_org"] = stats["max_org"]
+    if infantry_bonuses and _uses_infantry_research(stats):
+        result["max_org"] += infantry_bonuses.get("organization", 0)
+        if stats["metadata"]["family"] != equipment.IFV_FAMILY:
+            result["max_health"] += infantry_bonuses.get("soldier_health", 0)
+            result["attack"] += infantry_bonuses.get("soldier_attack", 0)
     return result
 
 
@@ -195,11 +227,11 @@ def _convoy_stats():
     return {**library_unit_stats(stats), "naval_unit": True}
 
 
-def apply_library_stats(unit, unit_library):
+def apply_library_stats(unit, unit_library, *, infantry_bonuses=None):
     """Set a unit's combat stats from the unit library and keep its health fraction.
 
     Library entries supply the base stats. Unit records hold the effective
-    values and refresh on load and type changes.
+    values and refresh after ownership, research, or unit type changes, and on load.
     A convoy takes its own stats from the shared constants and keeps
     the carried unit's library stats in its original_* fields.
     Return False for a type that is not in the library, and leave the unit unchanged.
@@ -211,7 +243,7 @@ def apply_library_stats(unit, unit_library):
         return False
     old_max = unit.get("max_health")
     old_max_org = unit.get("max_org")
-    values = library_unit_stats(stats)
+    values = library_unit_stats(stats, infantry_bonuses=infantry_bonuses)
     if convoy:
         unit.update({"original_" + field: value for field, value in values.items()})
         values = {**_convoy_stats(), "max_org": values["max_org"]}

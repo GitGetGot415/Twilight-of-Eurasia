@@ -20,7 +20,6 @@ from PIL import Image, ImageTk
 
 from data import game_version, queries
 from data import starting_defaults
-from data.queries import equipment
 from map_editor import widgets
 from map_editor.widgets import ChoiceBox
 from map_editor.world import DEFAULT_IMAGE, DELETE, image_files
@@ -251,64 +250,52 @@ class ConstructionCostsDialog(Dialog):
 
 
 class InfantryResearchDialog(Dialog):
-    def __init__(self, parent, app, tech):
+    def __init__(self, parent, app, projects):
         super().__init__(parent, app, "Infantry research")
-        self.tech = tech
-        self.cost = self.add_entry(0, "Research cost", tech["cost"])
+        self.projects = projects
         table = ttk.Frame(self.body)
-        table.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(8, 0))
-        for column, label in enumerate(("Model", "Research year", "Name", "Icon", "Benefit")):
+        table.grid(row=0, column=0, columnspan=2, sticky="ew")
+        for column, label in enumerate(("Year", "Name", "Icon", "Cost", "Bonus")):
             ttk.Label(table, text=label).grid(row=0, column=column, sticky="w", padx=4)
 
-        icons = ["", *sorted({file.stem for folder in (c.ASSETS_DIR, CLASSIC_UNIT_ART_DIR)
-                             for file in Path(folder).glob("*.png")}, key=str.casefold)]
+        icons = sorted({file.stem for folder in (c.ASSETS_DIR, CLASSIC_UNIT_ART_DIR)
+                        for file in Path(folder).glob("*.png")}, key=str.casefold)
         self.rows = {}
-        for row, model_year in enumerate(equipment.INFANTRY_UNIT_TIERS, start=1):
-            level = str(row)
-            ttk.Label(table, text=model_year).grid(row=row, column=0, sticky="w", padx=4)
+        for row, (key, tech) in enumerate(projects.items(), start=1):
             year = ttk.Entry(table, width=8)
-            year.insert(0, tech["years"][row - 1])
+            year.insert(0, tech["years"][0])
             name = ttk.Entry(table, width=24)
-            name.insert(0, tech.get("level_names", {}).get(level, ""))
+            name.insert(0, tech["display_name"])
             icon = ChoiceBox(table, values=icons, width=23)
-            icon.set(tech.get("level_icons", {}).get(level, ""))
-            for column, field in enumerate((year, name, icon), start=1):
+            icon.set(tech["level_icons"]["1"])
+            cost = ttk.Entry(table, width=7)
+            cost.insert(0, tech["cost"])
+            for column, field in enumerate((year, name, icon, cost)):
                 field.grid(row=row, column=column, sticky="ew", padx=4, pady=2)
 
-            effects = {}
-            for effect, amount in tech.get("level_effects", {}).get(level, {}).items():
-                fields = ttk.Frame(table)
-                fields.grid(row=row, column=4, sticky="w", padx=4)
-                field = ttk.Entry(fields, width=5)
-                field.insert(0, amount)
-                field.pack(side="left")
-                label = ("Truck and IFV replacements (%)" if effect == "vehicle_reinforcement"
-                         else effect.replace("_", " ").capitalize())
-                ttk.Label(fields, text=label).pack(side="left", padx=4)
-                effects[effect] = field
-            self.rows[level] = year, name, icon, effects
+            effect, value = next(iter(tech["infantry_bonus"].items()))
+            fields = ttk.Frame(table)
+            fields.grid(row=row, column=4, sticky="w", padx=4)
+            amount = ttk.Entry(fields, width=5)
+            amount.insert(0, value)
+            amount.pack(side="left")
+            label = ("Truck and IFV replacements (%)" if effect == "vehicle_reinforcement"
+                     else effect.replace("_", " ").capitalize())
+            ttk.Label(fields, text=label).pack(side="left", padx=4)
+            self.rows[key] = year, name, icon, cost, effect, amount
 
     def read(self):
-        cost = _whole_number(self.cost, 0)
-        if cost < 1:
-            raise ValueError("Enter a positive whole-number research cost.")
-
-        years, names, icons, effects = [], {}, {}, {}
-        for level, (year, name, icon, fields) in self.rows.items():
-            years.append(_whole_number(year, 0))
-            if label := name.get().strip():
-                names[level] = label
-            if asset := icon.get():
-                icons[level] = asset
-            if fields:
-                effects[level] = {effect: _whole_number(field, -1) for effect, field in fields.items()}
-                if any(amount < 0 for amount in effects[level].values()):
-                    raise ValueError("Enter a nonnegative whole number for each benefit.")
-        if not (1 <= years[0] and years[-1] <= 9999
-                and all(first < second for first, second in zip(years, years[1:]))):
-            raise ValueError("Enter whole-number research years from 1 to 9999 in increasing order.")
-        return {**self.tech, "cost": cost, "years": years, "level_names": names,
-                "level_icons": icons, "level_effects": effects}
+        projects = {}
+        for key, (year, name, icon, cost, effect, amount) in self.rows.items():
+            year = _whole_number(year, 0)
+            cost = _whole_number(cost, 0)
+            amount = _whole_number(amount, -1)
+            name = name.get().strip()
+            if not (1 <= year <= 9999 and cost >= 1 and amount >= 0 and name):
+                raise ValueError("Enter a name, a year from 1 to 9999, a positive cost, and a nonnegative bonus.")
+            projects[key] = {**self.projects[key], "years": [year], "display_name": name, "cost": cost,
+                             "level_icons": {"1": icon.get()}, "infantry_bonus": {effect: amount}}
+        return projects
 
 
 class CheckerboardDefaultsDialog(Dialog):

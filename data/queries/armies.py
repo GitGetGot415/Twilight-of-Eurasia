@@ -13,10 +13,10 @@ from data import queries
 from data.queries import equipment
 
 
-def create_unit_dict(unit_type, owner, unit_library):
+def create_unit_dict(unit_type, owner, unit_library, *, infantry_bonuses=None):
     """Generates a standard base unit dictionary to avoid redundant stat parsing."""
     stats = unit_library.get(unit_type, {})
-    combat = library_unit_stats(stats)
+    combat = library_unit_stats(stats, infantry_bonuses=infantry_bonuses)
     unit = {
         # Unlike Python's ``id()``, this survives save/load, tournament files,
         # and authoritative real-time snapshots.  UI selection remains local,

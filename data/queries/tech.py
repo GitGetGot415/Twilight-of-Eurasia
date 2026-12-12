@@ -1,6 +1,7 @@
 """Technology and research queries, unit unlock lookups, and research-edit previews."""
 
 import copy
+from collections import Counter
 import data.constants as c
 from data.state_access import world_for, session_for
 from data.queries.content import get_time_appropriate_research
@@ -33,14 +34,13 @@ def apply_time_appropriate_research_to_map(context, year):
     world_state.default_research = time_app_res.copy()
     for cid in queries.get_living_nations(world_state.map_data):
         world_state.nation_data[cid]["research"] = time_app_res.copy()
+    queries.refresh_unit_stats(context)
     return time_app_res
 
 
-def get_tech_display_name(tech_key, *, context=None, level=None):
+def get_tech_display_name(tech_key, *, context=None):
     """Keep research labels independent of stable save/protocol IDs."""
-    tech = queries.get_tech_tree(context).get(tech_key, {})
-    return (tech.get("level_names", {}).get(str(level))
-            or tech.get("display_name", tech_key.replace("_", " ").title()))
+    return queries.get_tech_tree(context).get(tech_key, {}).get("display_name", tech_key.replace("_", " ").title())
 
 
 def get_unit_unlock_index(context=None):
@@ -69,21 +69,21 @@ def get_tech_unlocks(tech_key, level, *, context=None, unit_unlocks=None):
     unlocks = []
     if tech_key == "submarine":
         unlocks.append("Invisible to neutral/enemy nations unless engaged in active combat")
-    elif tech_key == "infantry_type":
-        effects = queries.get_tech_tree(context).get(tech_key, {}).get("level_effects", {}).get(str(level), {})
-        unlocks.extend(_INFANTRY_EFFECT_LABELS[key].format(amount) for key, amount in effects.items() if amount)
+    effects = queries.get_tech_tree(context).get(tech_key, {}).get("infantry_bonus", {})
+    unlocks.extend(_INFANTRY_EFFECT_LABELS[key].format(amount) for key, amount in effects.items())
 
     unlocks.extend(unit_unlocks.get((tech_key, level), ()))
 
     return unlocks
 
 
-def get_infantry_vehicle_reinforcement_bonus(research, tech_tree):
-    """The fraction added to truck and IFV replacement rates after research."""
-    effects = tech_tree.get("infantry_type", {}).get("level_effects", {})
-    researched = research.get("infantry_type", 0)
-    return sum(effect.get("vehicle_reinforcement", 0)
-               for level, effect in effects.items() if int(level) <= researched) / 100
+def get_infantry_research_bonuses(country, tech_tree):
+    """Collect the bonuses from a country's finished infantry projects."""
+    bonuses = Counter()
+    for key, level in country.get("research", {}).items():
+        if level > 0:
+            bonuses.update(tech_tree.get(key, {}).get("infantry_bonus", {}))
+    return bonuses
 
 
 def get_upgrade_target(unit_type, player_research, unit_library, tech_tree, *, context=None):
@@ -260,6 +260,9 @@ def confirm_country_research_edit(context, country_id, original, draft):
     if country_research_edit_state(country) != original:
         raise ValueError("Country research changed while editing. Cancel and reopen this country's research.")
     _apply_country_research_state(country, draft)
+    tree = queries.get_tech_tree(context)
+    if get_infantry_research_bonuses(original, tree) != get_infantry_research_bonuses(country, tree):
+        queries.refresh_unit_stats(context, country_id=country_id)
 
 
 def get_exact_year(time_manager):

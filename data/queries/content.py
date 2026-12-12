@@ -47,7 +47,7 @@ def _load_cached_json(cache_key, *, reload=False):
     if cache_obj["data"] is None or reload:
         if cache_key == "unit_library":
             from data.queries import equipment
-            cache_obj["data"] = equipment.build_unit_library(get_tech_tree())
+            cache_obj["data"] = equipment.build_unit_library()
             return cache_obj["data"]
         file_path = cache_obj["path"]
         if reload:
@@ -71,8 +71,6 @@ def save_cached_json(cache_key, new_data):
     cache_obj = queries._JSON_CACHE[cache_key]
     if cache_key in ("unit_library", "tech_tree"):
         queries.invalidate_unit_metadata()
-    if cache_key == "tech_tree":
-        queries._JSON_CACHE["unit_library"]["data"] = None
     cache_obj["data"] = new_data
     if cache_obj["path"] is None:
         return

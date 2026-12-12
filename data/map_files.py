@@ -323,9 +323,14 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
     _load_provinces(context, raw_map_data, save_meta, disabled_units)
     world_state.movement_geometry = queries.MovementGeometry(world_state)
 
-    # Units always take their stats from the active library.
+    # Set time-appropriate research only for a fresh scenario. Refresh unit
+    # stats from the resulting research, or from the research loaded in a save.
     yield "Preparing Units..."
-    queries.refresh_unit_stats(world_state.map_data, unit_lib)
+    if session_state.selection_mode and queries.scenario_rule(
+            world_state.scenario_settings, "force_time_appropriate_research"):
+        queries.apply_time_appropriate_research_to_map(context, world_state.time_manager.year)
+    else:
+        queries.refresh_unit_stats(context)
     yield "Preparing Diplomacy..."
     _load_factions(context, save_meta)
 
@@ -336,13 +341,6 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
             if not unit.get("custom_name"):
                 unit["custom_name"] = queries.generate_unit_custom_name(unit, unit_counters, context=context)
 
-    # --- FORCE TIME-APPROPRIATE RESEARCH ---
-    # Only when actually starting a fresh game from a scenario (selection_mode) --
-    # never on a save already in progress, where research has since moved on
-    # through normal play.
-    if session_state.selection_mode and queries.scenario_rule(
-            world_state.scenario_settings, "force_time_appropriate_research"):
-        queries.apply_time_appropriate_research_to_map(context, world_state.time_manager.year)
     if session_state.selection_mode:
         from data.queries import equipment
 

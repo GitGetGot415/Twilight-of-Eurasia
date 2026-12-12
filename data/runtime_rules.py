@@ -42,6 +42,8 @@ class RuntimeRules:
         if disabled:
             # Several unit families can share the same research track.
             disabled.difference_update(queries.get_unit_metadata(name, units)["research"]["tech"] for name in units)
+        if "infantry_type" in disabled:
+            disabled.update(key for key, tech in tree.items() if "infantry_bonus" in tech)
         for key in disabled:
             tree.pop(key, None)
         for name, library in active.items():
@@ -65,7 +67,7 @@ def for_world(context):
         from data import queries
         runtime.rebuild(world.scenario_settings, {
             name: queries._load_cached_json(name)
-            for name in ('tech_tree', 'unit_library', 'building_library')})
+            for name in ('unit_library', 'building_library', 'tech_tree')})
     return runtime
 
 
@@ -76,7 +78,7 @@ def rebuild(context, *, reload_defaults=False):
 
     runtime = for_world(context)
     defaults = {name: queries._load_cached_json(name, reload=reload_defaults)
-                for name in ('tech_tree', 'unit_library', 'building_library')}
+                for name in ('unit_library', 'building_library', 'tech_tree')}
     runtime.rebuild(world_for(context).scenario_settings, defaults)
     return runtime
 

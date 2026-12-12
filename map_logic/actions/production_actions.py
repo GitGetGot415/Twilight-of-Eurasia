@@ -259,6 +259,7 @@ def deploy_ready_units(context, country_id, items, counters):
     world = world_for(context)
     country = world.nation_data[country_id]
     library = queries.get_unit_library(context)
+    bonuses = queries.get_infantry_research_bonuses(country, queries.get_tech_tree(context))
     _, requirements = equipment.catalog(library)
     deployed = set()
     arrivals = {}
@@ -272,12 +273,12 @@ def deploy_ready_units(context, country_id, items, counters):
             item["province"] = None
             continue
         unit_type = item["unit"]
-        days = max(1, library[unit_type].get("training_days", 1))
+        days = queries.get_unit_training_days(library[unit_type], bonuses)
         if item["training"] < days - 1e-8 or queries.is_province_in_active_combat(context, province):
             continue
         if not counters:
             counters.append(queries.build_active_unit_counters(world.map_data, context=context))
-        unit = queries.create_unit_dict(unit_type, country_id, library)
+        unit = queries.create_unit_dict(unit_type, country_id, library, infantry_bonuses=bonuses)
         if requirements.get(unit_type):
             unit["equipment"] = item["equipment"]
         unit["custom_name"] = queries.generate_unit_custom_name(unit, counters[0], context=context)

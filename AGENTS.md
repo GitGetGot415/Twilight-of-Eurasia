@@ -1,3 +1,8 @@
+- **IF YOU EDIT ANYTHING THAT ISN'T EXPLICITLY REQUESTED TO BE EDITED, SAY WHAT THOSE CHANGES ARE**
+- even if it's an obvious bug or improvement, say exactly what you did and why
+
+=====
+
 - **never generate images**
 - never store images in a json file as an encoded image (e.g. Base64): reference an image file in `assets` by name instead
 - never add in migration for older settings / saves
