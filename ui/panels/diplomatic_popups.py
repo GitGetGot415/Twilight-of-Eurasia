@@ -1,7 +1,6 @@
 import pygame
 import data.constants as c
 from ui.rendering.font_manager import fonts
-from ui.information import tooltip
 from ui.widgets import text_utils
 from ui.widgets import ui_elements, flag_icons
 from data import queries
@@ -362,10 +361,6 @@ def draw(map_screen, surface):
         now, hours = _game_hour(map_screen), _notice_hours(map_screen)
         for notice in map_screen.war_notices:
             notice.draw(surface, (now - notice.start_hour) / hours)
-        position = pygame.mouse.get_pos()
-        if notice_at(map_screen, position) is not None and getattr(map_screen, "_notice_drag", None) is None:
-            hint = fonts.get("small").render("Right-click to dismiss", True, c.UI_TEXT_BRIGHT)
-            tooltip.draw_text_tooltip(surface, (hint,), position)
     if map_screen.diplomatic_popups:
         map_screen.diplomatic_popups[-1].draw(surface)
 
