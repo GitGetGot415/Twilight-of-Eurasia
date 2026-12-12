@@ -37519,23 +37519,6 @@
         "custom_name": "1st Infantry Fighting Vehicle Division (1990)"
       },
       {
-        "unit_id": "6cec4acf5f724c6a87dcd48a4e9131dc",
-        "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Korea",
-        "health": 3072.0,
-        "max_health": 3072,
-        "speed": 2,
-        "attack": 1470.0,
-        "defense": 294.0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Infantry Fighting Vehicle Division (1990)"
-      },
-      {
         "unit_id": "170483a45e4a46c196f9021c5714e908",
         "type": "Armored Car Type 1990",
         "owner": "Korea",
@@ -40875,23 +40858,6 @@
         "custom_name": "1st Main Battle Tank Division (1990)"
       },
       {
-        "unit_id": "7e1d9a5d4f7a4b9d8ccaad1577b38032",
-        "type": "Main Battle Tank Type 1990",
-        "owner": "Korea",
-        "health": 9120.0,
-        "max_health": 9120,
-        "speed": 2,
-        "attack": 9500,
-        "defense": 475,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Main Battle Tank Division (1990)"
-      },
-      {
         "unit_id": "c1dc58eee66d43ee8f38a5bb09e15faa",
         "type": "Infantry Fighting Vehicle Type 1990",
         "owner": "Korea",
@@ -41189,23 +41155,6 @@
         },
         "naval_unit": false,
         "custom_name": "5th Infantry Fighting Vehicle Division (1990)"
-      },
-      {
-        "unit_id": "66fdccd891354393b544664fbd6235e4",
-        "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Korea",
-        "health": 3072.0,
-        "max_health": 3072,
-        "speed": 2,
-        "attack": 1470.0,
-        "defense": 294.0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "6th Infantry Fighting Vehicle Division (1990)"
       }
     ],
     "orders": [],
@@ -43232,23 +43181,6 @@
         },
         "naval_unit": true,
         "custom_name": "1st Submarine (1990)"
-      },
-      {
-        "unit_id": "3199c0c4e83a4a64be4c55fbf00c002c",
-        "type": "Submarine Type 1990",
-        "owner": "Korea",
-        "health": 5600,
-        "max_health": 5600,
-        "speed": 1,
-        "attack": 2800,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "2nd Submarine (1990)"
       }
     ],
     "orders": [],
@@ -44365,23 +44297,6 @@
         },
         "naval_unit": false,
         "custom_name": "8th Infantry Fighting Vehicle Division (1990)"
-      },
-      {
-        "unit_id": "ac872e44a5604dad8997326712f75bc3",
-        "type": "Armored Car Type 1990",
-        "owner": "Korea",
-        "health": 2800,
-        "max_health": 2800,
-        "speed": 4,
-        "attack": 2200,
-        "defense": 240,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "3rd Armored Car Division (1990)"
       }
     ],
     "orders": [],
@@ -47277,23 +47192,6 @@
         },
         "naval_unit": false,
         "custom_name": "7th Infantry Division (1990)"
-      },
-      {
-        "unit_id": "f1cf11b16e904c0f8e6668dc2802ab33",
-        "type": "Infantry Type 1990",
-        "owner": "Korea",
-        "health": 3072.0,
-        "max_health": 3072,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "11th Infantry Division (1990)"
       }
     ],
     "orders": [],
@@ -48353,23 +48251,6 @@
         },
         "naval_unit": false,
         "custom_name": "13th Infantry Division (1990)"
-      },
-      {
-        "unit_id": "93e9bde0a76b42eea4d3dc6d1be11231",
-        "type": "Infantry Type 1990",
-        "owner": "Korea",
-        "health": 3072.0,
-        "max_health": 3072,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "15th Infantry Division (1990)"
       }
     ],
     "orders": [],
@@ -49926,23 +49807,6 @@
         },
         "naval_unit": false,
         "custom_name": "17th Infantry Division (1990)"
-      },
-      {
-        "unit_id": "811fbd5c5e104476801cb798bb00eebf",
-        "type": "Infantry Type 1990",
-        "owner": "Korea",
-        "health": 3072.0,
-        "max_health": 3072,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "18th Infantry Division (1990)"
       }
     ],
     "orders": [],
@@ -50418,23 +50282,6 @@
         },
         "naval_unit": false,
         "custom_name": "23rd Infantry Division (1990)"
-      },
-      {
-        "unit_id": "b39a76d1cfc6473fabe82f9c358dffdd",
-        "type": "Infantry Type 1990",
-        "owner": "Korea",
-        "health": 3072.0,
-        "max_health": 3072,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "25th Infantry Division (1990)"
       }
     ],
     "orders": [],
@@ -54055,23 +53902,6 @@
         "custom_name": "11th Infantry Fighting Vehicle Division (1990)"
       },
       {
-        "unit_id": "46f36aa038c849dea4f27ff85989acbd",
-        "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Korea",
-        "health": 3072.0,
-        "max_health": 3072,
-        "speed": 2,
-        "attack": 1470.0,
-        "defense": 294.0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "12th Infantry Fighting Vehicle Division (1990)"
-      },
-      {
         "unit_id": "79b38dbc14434f839495b7c81a993e13",
         "type": "Destroyer Type 1990",
         "owner": "Korea",
@@ -55216,6 +55046,22 @@
         },
         "naval_unit": false,
         "custom_name": "22nd Infantry Division (1990)"
+      },
+      {
+        "unit_id": "6572f7474cc342b69ec6a06ee845a773",
+        "type": "Main Battle Tank Type 1990",
+        "owner": "Japanese Empire",
+        "health": 10000,
+        "max_health": 10000,
+        "speed": 2,
+        "attack": 4000,
+        "defense": 500,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
       }
     ],
     "orders": [],
@@ -56605,23 +56451,6 @@
         },
         "naval_unit": false,
         "custom_name": "13th Infantry Fighting Vehicle Division (1990)"
-      },
-      {
-        "unit_id": "24aad7749215495aadbe03adbd59fa03",
-        "type": "Infantry Type 1990",
-        "owner": "Korea",
-        "health": 3072,
-        "max_health": 3072,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "32nd Infantry Division (1990)"
       }
     ],
     "orders": [],
@@ -56892,6 +56721,22 @@
         },
         "naval_unit": true,
         "custom_name": "2nd Destroyer (1990)"
+      },
+      {
+        "unit_id": "7f37602692454dbba39a5bc6bff76e4a",
+        "type": "Main Battle Tank Type 1990",
+        "owner": "Japanese Empire",
+        "health": 10000,
+        "max_health": 10000,
+        "speed": 2,
+        "attack": 4000,
+        "defense": 500,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
       }
     ],
     "orders": [],
@@ -57689,6 +57534,22 @@
         },
         "naval_unit": true,
         "custom_name": "3rd Destroyer (1990)"
+      },
+      {
+        "unit_id": "025967a0100044569f70289227b16e3f",
+        "type": "Main Battle Tank Type 1990",
+        "owner": "Japanese Empire",
+        "health": 10000,
+        "max_health": 10000,
+        "speed": 2,
+        "attack": 4000,
+        "defense": 500,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
       }
     ],
     "orders": [],
