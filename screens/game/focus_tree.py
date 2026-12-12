@@ -458,6 +458,31 @@ class FocusTreeScreen(LiveMapScreen):
     def _handle_clock_pointer(self, event):
         return self.selected is None and super()._handle_clock_pointer(event)
 
+    def _handle_detail_board_click(self, event):
+        if event.type not in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP) or event.button != 1:
+            return False
+        outside = not self.details.collidepoint(event.pos)
+        on_board = outside and self.board.collidepoint(event.pos)
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            if not outside:
+                return False
+            if on_board:
+                for button in reversed(self.nodes.values()):
+                    if button.rect.collidepoint(event.pos):
+                        button.handle_event(event)
+                        return True
+            self.close_details()
+            return True
+
+        pressed = next((button for button in self.nodes.values() if button.is_pressed), None)
+        if pressed is None:
+            return False
+        if on_board:
+            pressed.handle_event(event)
+        else:
+            pressed.is_pressed = False
+        return True
+
     def _handle_detail_drag(self, event):
         scroll = self.details_scroll
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -497,9 +522,7 @@ class FocusTreeScreen(LiveMapScreen):
                 super().handle_live_events([event])
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 self.close_details()
-            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not self.details.collidepoint(event.pos):
-                self.close_details()
-            elif self._handle_detail_drag(event):
+            elif self._handle_detail_drag(event) or self._handle_detail_board_click(event):
                 continue
             elif event.type == pygame.MOUSEWHEEL:
                 if self.details.collidepoint(pygame.mouse.get_pos()):
