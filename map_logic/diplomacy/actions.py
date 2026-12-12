@@ -64,11 +64,13 @@ INBOX_LIMIT = 50
 WAR_DECLARED = "WAR_DECLARED"
 WAR_JOINED = "WAR_JOINED"
 ANNEXED = "ANNEXED"
+#: A world event every viewer sees as a large popup (announce_superevent).
+SUPEREVENT = "SUPEREVENT"
 
 
-def _queue_alert(context, inbox, sender, text, about, kind):
+def _queue_alert(context, inbox, sender, text, about, kind, **fields):
     message = {"type": kind, "sender": sender, "content": text,
-               "date": world_for(context).time_manager.get_date_string()}
+               "date": world_for(context).time_manager.get_date_string(), **fields}
     if about:
         message["about"] = about
     inbox.insert(0, message)
@@ -88,6 +90,20 @@ def notify_spectator(context, sender, text, about=None, kind="DIPLOMACY"):
     session = session_for(context)
     if session.player_country == "Spectator" and not session.selection_mode:
         _queue_alert(context, session.spectator_diplomatic_alerts, sender, text, about, kind)
+
+
+def announce_superevent(context, sender, title, text, button):
+    """Queue a superevent for whoever is watching: the human player, whatever
+    country it plays, or the spectator. button is the label that closes it."""
+    session = session_for(context)
+    nation_data = world_for(context).nation_data
+    if session.human_country in nation_data:
+        inbox = nation_data[session.human_country].setdefault("inbox", [])
+    elif session.player_country == "Spectator" and not session.selection_mode:
+        inbox = session.spectator_diplomatic_alerts
+    else:
+        return
+    _queue_alert(context, inbox, sender, text, None, SUPEREVENT, title=title, button=button)
 
 
 # --- War ---

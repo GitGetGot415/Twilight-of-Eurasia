@@ -155,6 +155,7 @@ FIELD_LABELS = {
     "equipment": "Equipment", "focus": "Focus ID", "general": "General ID", "give_units": "Give Units in Released Land",
     "subject": "Country (blank = this country)", "chance": "Chance (0.00 - 1.00)", "text": "Text",
     "color": "Color (R, G, B)", "flag": "Flag", "portrait": "Portrait", "accept": "Accept",
+    "title": "Title", "button": "Button",
 }
 #: The on/off fields: (default, (how a description says on, how it says off)).
 TOGGLE_FIELDS = {
@@ -399,6 +400,14 @@ def _send_diplomacy(context, actor, request, country, message):
     return _perform(context, actor, country, request)
 
 
+def _superevent(context, actor, title, text, button):
+    """A large popup every viewer sees, with the Tank Explosion sound; the game
+    and the music pause until it is closed (ui/panels/diplomatic_popups.py)."""
+    from map_logic.diplomacy import actions
+
+    actions.announce_superevent(context, actor, title, text, button)
+
+
 def create_faction(context, country):
     """Found a faction as an authored scenario effect."""
     from map_logic.diplomacy import faction_actions
@@ -580,6 +589,7 @@ REWARDS = {
     "modify_variable": Rule("Scenario Variable", ("variable", "operation", "value"), "{change}",
                             lambda ctx, _, variable, operation, value: update_script_variable(ctx.world, variable, operation, value)),
     "diplomatic_action": Rule("Take Diplomatic Action", ("request", "country", "message"), "{request} ({country})", _send_diplomacy),
+    "superevent": Rule("Superevent", ("title", "text", "button"), "Superevent: {title}", _superevent),
     "create_faction": Rule("Create Faction", (), "Create a faction", create_faction),
     "leave_faction": Rule("Leave Faction", (), "Leave the faction",
                           lambda ctx, actor: _perform(ctx, actor, actor, "LEAVE_FACTION")),

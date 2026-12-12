@@ -61,6 +61,7 @@ def _import_project_modules():
     global CountrySelectScreen
     global FactionTerritoriesScreen, PuppetsScreen
     global ConsoleWindow, console_commands
+    global diplomatic_popups
 
     # A frozen build keeps its assets next to the executable.
     if getattr(sys, 'frozen', False):
@@ -107,6 +108,7 @@ def _import_project_modules():
     from screens.game.puppets import PuppetsScreen
     from screens.game import console_commands
     from ui.panels.console import ConsoleWindow
+    from ui.panels import diplomatic_popups
 
     pygame.display.set_caption(c.GAME_TITLE)
 
@@ -115,6 +117,9 @@ class Controller:
     soloud = None
     # The playback object for the current track: see ui/music_playback.py.
     music = None
+    # A superevent on the map holds the music; whether it was paused before.
+    _music_held = False
+    _music_was_paused = False
     last_toggle_time = None
     is_fullscreen = False
 
@@ -509,6 +514,16 @@ class Controller:
             if map_screen is not None and map_screen.session.day_running:
                 fps = DAY_RUNNING_FPS
             self.clock.tick(fps)
+
+            # A superevent on the map pauses the music until it is closed.
+            held = map_screen is not None and diplomatic_popups.superevent_open(map_screen)
+            if self.music is not None and held != self._music_held:
+                if held:
+                    self._music_was_paused = self.music.paused
+                    self.music.pause(True)
+                elif not self._music_was_paused:
+                    self.music.pause(False)
+            self._music_held = held
 
             # --- SONG END CHECK ---
             music = self.music

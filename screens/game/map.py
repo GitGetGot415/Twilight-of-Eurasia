@@ -239,6 +239,8 @@ class Map(StateAccess, Screen):
 
         self.diplomatic_popups = []
         self.war_notices = []
+        # A superevent stopped the running clock; closing the last one starts it again.
+        self._superevent_paused_clock = False
 
         # The day's AI map snapshot (map_logic/ai/ai_world.py). Only ever set
         # while the AI passes of a day are running; None the rest of the

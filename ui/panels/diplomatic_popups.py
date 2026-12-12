@@ -27,6 +27,16 @@ POPUP_OK_BOTTOM = 14
 
 ENTER_KEYS = (pygame.K_RETURN, pygame.K_KP_ENTER)
 
+# A superevent (actions.SUPEREVENT): a larger popup over the others, with its
+# title in gold and its own button label. It plays Tank Explosion, and the
+# clock and the music pause until it is closed.
+SUPEREVENT_WIDTH = 640
+SUPEREVENT_PAD = 24
+SUPEREVENT_GAP = 18
+SUPEREVENT_BUTTON_HEIGHT = 40
+SUPEREVENT_BUTTON_MIN_WIDTH = 160
+SUPEREVENT_TITLE_COLOR = c.COLOR_GOLD_HIGHLIGHT
+
 # War and annexation notices all appear at the same spot in the bottom-right
 # corner above the map-mode box, each newer one in front. Their bar fills over
 # the war_notice_days rule, then they go. A left drag moves one (and brings it
@@ -97,6 +107,49 @@ class DiplomaticPopup:
         ui_elements.draw_hud_button(surface, self.ok_rect,
                                     hovered=self.ok_rect.collidepoint(pygame.mouse.get_pos()))
         surface.blit(self.ok_label, self.ok_label.get_rect(center=self.ok_rect.center))
+
+
+class SuperEventPopup:
+    """A superevent: title, text and one button, centred over the map."""
+
+    def __init__(self, title, text, button):
+        self.has_appeared = False
+        title_font, font = fonts.get("heading1"), fonts.get("normal")
+        width = SUPEREVENT_WIDTH - 2 * SUPEREVENT_PAD
+        self.title = [title_font.render(line, True, SUPEREVENT_TITLE_COLOR)
+                      for line in text_utils.wrap_text(title, title_font, width)]
+        self.lines = [font.render(line, True, c.HUD_TEXT_COLOR) for line in text_utils.wrap_text(text, font, width)]
+        self.ok_label = font.render(button, True, c.HUD_TEXT_COLOR)
+        title_height = sum(line.get_height() for line in self.title)
+        body_height = sum(line.get_height() + POPUP_LINE_GAP for line in self.lines)
+        height = (2 * SUPEREVENT_PAD + title_height + 2 * SUPEREVENT_GAP + body_height
+                  + SUPEREVENT_BUTTON_HEIGHT)
+        self.rect = pygame.Rect((c.SCREEN_WIDTH - SUPEREVENT_WIDTH) // 2, (c.SCREEN_HEIGHT - height) // 2,
+                                SUPEREVENT_WIDTH, height)
+        self.body_top = self.rect.y + SUPEREVENT_PAD + title_height + SUPEREVENT_GAP
+        self.ok_rect = pygame.Rect(0, 0, max(SUPEREVENT_BUTTON_MIN_WIDTH, self.ok_label.get_width() + 40),
+                                   SUPEREVENT_BUTTON_HEIGHT)
+        self.ok_rect.midbottom = (self.rect.centerx, self.rect.bottom - SUPEREVENT_PAD)
+
+    def draw(self, surface):
+        rect = self.rect
+        ui_elements.draw_hud_frame(surface, rect)
+        y = rect.y + SUPEREVENT_PAD
+        for line in self.title:
+            surface.blit(line, line.get_rect(midtop=(rect.centerx, y)))
+            y += line.get_height()
+        y = self.body_top
+        for line in self.lines:
+            surface.blit(line, line.get_rect(midtop=(rect.centerx, y)))
+            y += line.get_height() + POPUP_LINE_GAP
+        ui_elements.draw_hud_button(surface, self.ok_rect,
+                                    hovered=self.ok_rect.collidepoint(pygame.mouse.get_pos()))
+        surface.blit(self.ok_label, self.ok_label.get_rect(center=self.ok_rect.center))
+
+
+def superevent_open(map_screen):
+    """Whether a superevent is waiting to be closed (main.py holds the music meanwhile)."""
+    return any(isinstance(popup, SuperEventPopup) for popup in map_screen.diplomatic_popups)
 
 
 def _wrap_colored(parts, font, max_width):
@@ -220,7 +273,15 @@ def _add_message(map_screen, message, about, nation_data):
     """A war declaration or annexation becomes a corner notice, unless it is about
     the player's country; it and any other message become a popup."""
     kind = message.get("type")
-    if kind in NOTICE_TITLES and not _concerns_player(map_screen, message, about, nation_data):
+    if kind == actions.SUPEREVENT:
+        session = map_screen.session
+        if not session.clock_paused:
+            # The clock starts again once the last superevent is closed.
+            session.clock_paused = True
+            map_screen._superevent_paused_clock = True
+        map_screen.diplomatic_popups.append(SuperEventPopup(
+            message.get("title", ""), message.get("content", ""), message.get("button", "OK")))
+    elif kind in NOTICE_TITLES and not _concerns_player(map_screen, message, about, nation_data):
         notice = WarNotice(kind, message.get("sender", ""), about, nation_data, _game_hour(map_screen))
         tray = map_screen.map_mode_rect
         notice.rect.bottomright = (tray.right, tray.top - NOTICE_GAP)
@@ -245,6 +306,7 @@ def spawn_popups(map_screen):
         # The newest alert goes at the bottom of the stack so the visible one stays put.
         map_screen.diplomatic_popups += popups
         _newest_notice_in_front(map_screen, first_new)
+        _superevents_on_top(map_screen)
         alerts.clear()
         return
 
@@ -257,6 +319,12 @@ def spawn_popups(map_screen):
             _add_message(map_screen, msg, msg.get("about", player), nation_data)
             msg["popup_shown"] = True
     _newest_notice_in_front(map_screen, first_new)
+    _superevents_on_top(map_screen)
+
+
+def _superevents_on_top(map_screen):
+    """Superevents show before ordinary popups (the last popup shows)."""
+    map_screen.diplomatic_popups.sort(key=lambda popup: isinstance(popup, SuperEventPopup))
 
 
 def _newest_notice_in_front(map_screen, first_new):
@@ -372,13 +440,17 @@ def handle_events(map_screen, event, screen=None):
 def _close_top(map_screen):
     sound_effects.play_ui_sound("select_sub_category")
     map_screen.diplomatic_popups.pop()
+    # The last superevent closed starts the clock again if one stopped it.
+    if map_screen._superevent_paused_clock and not superevent_open(map_screen):
+        map_screen._superevent_paused_clock = False
+        map_screen.session.clock_paused = False
 
 
 def draw(map_screen, surface):
     """War notices, then only the top popup: the rest are hidden exactly beneath it."""
     if not map_message_popups_visible(map_screen):
         return
-    new_event = False
+    new_event = new_superevent = False
     if map_screen.war_notices:
         now, hours = _game_hour(map_screen), _notice_hours(map_screen)
         for notice in map_screen.war_notices:
@@ -388,13 +460,18 @@ def draw(map_screen, surface):
     if map_screen.diplomatic_popups:
         popup = map_screen.diplomatic_popups[-1]
         popup.draw(surface)
-        new_event = new_event or not popup.has_appeared
+        if not popup.has_appeared:
+            new_superevent = isinstance(popup, SuperEventPopup)
+            new_event = True
         popup.has_appeared = True
-    if new_event:
+    if new_superevent:
+        sound_effects.play_ui_sound("tank_explosion")
+    elif new_event:
         sound_effects.play_ui_sound("send_message")
 
 
 def clear_popups(map_screen):
     map_screen.diplomatic_popups = []
+    map_screen._superevent_paused_clock = False
     map_screen.war_notices = []
     map_screen._notice_drag = None
