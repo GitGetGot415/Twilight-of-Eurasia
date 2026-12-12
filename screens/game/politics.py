@@ -2,6 +2,8 @@
 
 The player's flag opens it, titled with the country's name. The leader's
 portrait sits at the top left with their name and title on a banner under it;
+on the player's own country a brush in the portrait's corner opens the
+leader's name, title and portrait for editing (ui/panels/leader_editor.py);
 beside it come the national focus, the national spirits (the country's
 modifiers) and the faction. A row of buttons opens the faction's territories,
 the subjects and the faction's rename, each greyed when it does not apply.
@@ -20,7 +22,9 @@ from screens.game.country_summary import CountrySummary
 from ui import dialogs, sound_effects
 from ui.bars import resource_hud
 from ui.information import tooltip
+from ui.navigation import screen_runner
 from ui.navigation.screen import DockedPanelScreen
+from ui.panels.leader_editor import LeaderEditScreen
 from ui.rendering import country_names, symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons, scrolling
@@ -39,6 +43,11 @@ SPIRIT_ICONS = {
     "movement_speed": "Truck",
 }
 SPIRIT_FALLBACK_ICON = "Star"
+
+# The brush in the portrait's top left corner that opens the leader's editor.
+LEADER_EDIT_BUTTON = 24
+LEADER_EDIT_ICON = 16
+LEADER_EDIT_INSET = 4
 
 SPIRIT_SIZE = 40
 SPIRIT_ICON_SIZE = 28
@@ -192,6 +201,12 @@ class PoliticsScreen(DockedPanelScreen):
         portrait = queries.load_country_image(nation.get("portrait_data"), c.PORTRAIT_SIZE,
                                               is_portrait=True, country_name=self.country_id)
         self.portrait = pygame.transform.scale(portrait, self.portrait_rect.size)
+        if self.OWN:
+            brush = symbol_loader.get_symbol("Brush", 1, fit_size=(LEADER_EDIT_ICON, LEADER_EDIT_ICON))
+            self.elements.append(Button(self.portrait_rect.x + LEADER_EDIT_INSET,
+                                        self.portrait_rect.y + LEADER_EDIT_INSET,
+                                        (LEADER_EDIT_BUTTON, LEADER_EDIT_BUTTON), "blue", "", self.edit_leader,
+                                        image=brush, show_text=False))
         # The name and title wrap onto as many lines as they need; the banner grows to fit them.
         lines = []
         for text, preset, color in ((nation.get("leader_name", ""), "normal", c.UI_TEXT_BRIGHT),
@@ -444,6 +459,11 @@ class PoliticsScreen(DockedPanelScreen):
     # ------------------------------------------------------------------ #
     #                         FACTION RENAME                             #
     # ------------------------------------------------------------------ #
+
+    def edit_leader(self):
+        """Opens the leader's name, title and portrait; the panel shows them once it closes."""
+        screen_runner.run_screen(LeaderEditScreen(self.map_screen, self.country_id), on_done=self.refresh_ui,
+                                 map_screen=self.map_screen)
 
     def start_rename(self):
         """Opens the popup that asks for a new faction name."""

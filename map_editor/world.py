@@ -20,7 +20,7 @@ import data.constants as c
 from data import map_files
 from data.queries import equipment
 from data.queries.industry import default_building_slots
-from data.queries.content import IMAGE_EXTENSIONS
+from data.queries.images import image_files_in
 from data.queries.geometry import is_sea_province, province_color_from_key
 from data.queries.industry import count_factories
 from data.queries.saves import serialize_map_provinces
@@ -109,10 +109,7 @@ DEFAULT_IMAGE = "(default)"
 
 def image_files(field):
     """The flag or portrait files to choose from: those in the folder but the default image."""
-    folder, default_path = IMAGE_KINDS[field]
-    default = os.path.basename(default_path)
-    return sorted(name for name in os.listdir(folder)
-                  if name.lower().endswith(IMAGE_EXTENSIONS) and name != default)
+    return image_files_in(*IMAGE_KINDS[field])
 
 
 def country_image(record, country, field):
