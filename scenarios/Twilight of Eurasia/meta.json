@@ -4018,6 +4018,10 @@
             },
             {
               "kind": "remove_general",
+              "general": "Viktor Yermakov"
+            },
+            {
+              "kind": "remove_general",
               "general": "Pierre Fontaine"
             },
             {
@@ -4085,6 +4089,14 @@
           "defense": 1,
           "speed": 5,
           "portrait": "Alexander Lebed.png"
+        },
+        "Viktor Yermakov": {
+          "name": "Viktor Yermakov",
+          "active": true,
+          "attack": 2,
+          "defense": 3,
+          "speed": 1,
+          "portrait": "Viktor Yermakov.png"
         },
         "Pierre Fontaine": {
           "name": "Pierre Fontaine",
@@ -5487,12 +5499,22 @@
       },
       "manpower": 0,
       "is_playable": true,
-      "leader_name": "Viktor Ermakov",
+      "leader_name": "Viktor Yermakov",
       "leader_title": "District Commander",
       "adjective": "Leningrad",
       "at_war_with": [],
       "armies": [],
       "color": [70, 110, 160],
+      "generals": {
+        "Viktor Yermakov": {
+          "name": "Viktor Yermakov",
+          "active": true,
+          "attack": 2,
+          "defense": 3,
+          "speed": 1,
+          "portrait": "Viktor Yermakov.png"
+        }
+      },
       "scripted_events": [
         {
           "fire_once": true,
@@ -5507,6 +5529,18 @@
             }
           ],
           "actions": [
+            {
+              "kind": "set_leader_name",
+              "text": "Viktor Yermakov"
+            },
+            {
+              "kind": "set_leader_title",
+              "text": "District Commander"
+            },
+            {
+              "kind": "set_portrait",
+              "portrait": "Viktor Yermakov.png"
+            },
             {
               "kind": "grant_core",
               "states": ["Leningrad", "Pskov", "Velikiy Novgorod", "Petrozavodsk", "Murmansk", "Archangel", "Vologda", "Kaliningrad"],

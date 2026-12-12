@@ -41,7 +41,7 @@ These take over when the Soviet Union collapses.
 - **Nursultan Nazarbayev** (Kazakhstan): First Secretary of the Communist Party of Kazakhstan and President of the Kazakh SSR in 1990.
 - **Absamat Masaliyev** (Kyrgyzstan): First Secretary of the Communist Party of Kirghizia and Supreme Soviet Chairman in early 1990.
 - **Anatolijs Gorbunovs** (Latvia): Chairman of the Supreme Soviet/Council of Latvia from 1988 to 1993.
-- **Viktor Ermakov** (Leningrad Military District): Soviet Colonel-General who commanded the Leningrad Military District from 1987 to July 1990.
+- **Viktor Yermakov** (Leningrad Military District): Soviet Colonel-General who commanded the Leningrad Military District from 1987 to July 1990.
 - **Vytautas Landsbergis** (Lithuania): Leader of Sąjūdis and Chairman of Lithuania's Supreme Council from March 1990.
 - **René Urbany** (Luxembourg): Chairman of the Communist Party of Luxembourg until his death in 1990.
 - **Alexander Bogdanov** (Magadan): First Secretary of the Magadan Oblast CPSU Committee until 1990.
@@ -259,6 +259,7 @@ These take over when the Soviet Union collapses.
 - **Mikhail Moiseyev**: Chief of the Soviet General Staff (1988–1991).
 - **Boris Gromov**: Commanded the 40th Army in Afghanistan and led its 1989 withdrawal; later Governor of Moscow Oblast.
 - **Alexander Lebed**: Airborne general; commanded the 14th Army in Transnistria (1992–1995), ran for president in 1996, then governed Krasnoyarsk Krai.
+- **Viktor Yermakov**: see Leningrad Military District above.
 - **Pierre Fontaine**: Not real.
 - **Fritz Weber**: Not real.
 
