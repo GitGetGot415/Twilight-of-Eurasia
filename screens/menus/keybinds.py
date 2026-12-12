@@ -7,23 +7,20 @@ from ui.widgets import text_utils
 from ui.rendering.font_manager import fonts
 
 # --- Keybinds screen layout ---
-KEYBINDS_RESET_X = c.SCREEN_WIDTH // 2 - 100
-# Keep the Back and Reset controls in their established positions while
-# centering the three-column binding group more comfortably on the screen.
-KEYBINDS_BINDING_COLUMNS_SHIFT_X = 100
-KEYBINDS_ROW_X = KEYBINDS_RESET_X + KEYBINDS_BINDING_COLUMNS_SHIFT_X
-KEYBINDS_NAVIGATION_COLUMN_X = KEYBINDS_ROW_X - c.SIZES["medium"][0] - 60
-KEYBINDS_MOUSE_COLUMN_X = KEYBINDS_NAVIGATION_COLUMN_X - c.SIZES["medium"][0] - 60
+KEYBINDS_BUTTON_SIZE = (355, 58)
+KEYBINDS_LABEL_MARGIN = 8
+KEYBINDS_COLUMN_GAP_X = 24
 KEYBINDS_ROW_START_Y = 150
-KEYBINDS_ROW_GAP_Y = 70
-KEYBINDS_RESET_GAP_Y = 30
+KEYBINDS_ROW_GAP_Y = 62
+KEYBINDS_RESET_Y = c.SCREEN_HEIGHT - 70
 KEYBINDS_COLUMN_HEADING_Y = KEYBINDS_ROW_START_Y - 35
 KEYBINDS_WARNING_TOP_Y = 600
 KEYBINDS_WARNING_SIDE_MARGIN = 55
 # Each binding gets an adjacent clear button.
 KEYBINDS_REMOVE_GAP_X = 5
 KEYBINDS_REMOVE_SIZE = (30, 30)
-KEYBINDS_REMOVE_Y_NUDGE = (c.SIZES["medium"][1] - KEYBINDS_REMOVE_SIZE[1]) // 2
+KEYBINDS_REMOVE_Y_NUDGE = (KEYBINDS_BUTTON_SIZE[1] - KEYBINDS_REMOVE_SIZE[1]) // 2
+KEYBINDS_COLUMN_WIDTH = KEYBINDS_BUTTON_SIZE[0] + KEYBINDS_REMOVE_GAP_X + KEYBINDS_REMOVE_SIZE[0]
 
 # (action, label) in screen order. Bindings belong to starting_defaults.json.
 KEYBIND_ACTIONS = (
@@ -37,8 +34,7 @@ KEYBIND_ACTIONS = (
     ("SPEED_DOWN", "Slower"),
 )
 
-# Map-camera bindings get their own left column: they are all related and
-# keeping them beside each other makes a remapped directional layout legible.
+# Map-camera bindings share the middle column so remapped directions stay together.
 MAP_PANNING_KEYBIND_ACTIONS = (
     ("PAN_LEFT", "Pan Left"),
     ("PAN_RIGHT", "Pan Right"),
@@ -55,6 +51,20 @@ MOUSE_CLICK_KEYBIND_ACTIONS = (
 
 ALL_KEYBIND_ACTIONS = (MOUSE_CLICK_KEYBIND_ACTIONS
                        + MAP_PANNING_KEYBIND_ACTIONS + KEYBIND_ACTIONS)
+
+KEYBIND_COLUMNS = (
+    ("Mouse Clicks", MOUSE_CLICK_KEYBIND_ACTIONS),
+    ("Map Panning", MAP_PANNING_KEYBIND_ACTIONS),
+    ("Other Keybinds", KEYBIND_ACTIONS),
+)
+
+
+def _binding_columns():
+    step = KEYBINDS_COLUMN_WIDTH + KEYBINDS_COLUMN_GAP_X
+    group_width = len(KEYBIND_COLUMNS) * step - KEYBINDS_COLUMN_GAP_X
+    left = (c.SCREEN_WIDTH - group_width) // 2
+    for index, (heading, actions) in enumerate(KEYBIND_COLUMNS):
+        yield left + index * step, heading, actions
 
 
 def keybind_conflicts(keybinds):
@@ -89,18 +99,11 @@ class Keybinds(Screen):
     def refresh_ui(self):
         self.elements = [make_back_button(self.exit_screen)]
 
-        self._add_binding_column(MOUSE_CLICK_KEYBIND_ACTIONS,
-                                 KEYBINDS_MOUSE_COLUMN_X)
-        self._add_binding_column(MAP_PANNING_KEYBIND_ACTIONS,
-                                 KEYBINDS_NAVIGATION_COLUMN_X)
-
-        y = KEYBINDS_ROW_START_Y
-        for action, label in KEYBIND_ACTIONS:
-            self._add_binding_button(action, label, KEYBINDS_ROW_X, y)
-            y += KEYBINDS_ROW_GAP_Y
+        for x, _heading, actions in _binding_columns():
+            self._add_binding_column(actions, x)
 
         self.elements.append(
-            Button(KEYBINDS_RESET_X, y + KEYBINDS_RESET_GAP_Y, "medium", "red", "Reset Keybinds", self.reset_defaults)
+            Button("centered", KEYBINDS_RESET_Y, "medium", "red", "Reset Keybinds", self.reset_defaults)
         )
 
     def _add_binding_column(self, actions, x):
@@ -118,12 +121,14 @@ class Keybinds(Screen):
             key = self.controller.keybinds[action]
             key_name = pygame.key.name(key).upper() if key is not None else "UNASSIGNED"
             text = f"{label} Key: {key_name}"
+        text_width = KEYBINDS_BUTTON_SIZE[0] - 2 * KEYBINDS_LABEL_MARGIN
+        text = "\n".join(text_utils.wrap_text(text, fonts.get("button"), text_width))
         self.elements.append(
-            Button(x, y, "medium", "grey", text,
+            Button(x, y, KEYBINDS_BUTTON_SIZE, "grey", text,
                    lambda a=action: self.start_listening(a))
         )
         self.elements.append(
-            Button(x + c.SIZES["medium"][0] + KEYBINDS_REMOVE_GAP_X,
+            Button(x + KEYBINDS_BUTTON_SIZE[0] + KEYBINDS_REMOVE_GAP_X,
                    y + KEYBINDS_REMOVE_Y_NUDGE, KEYBINDS_REMOVE_SIZE, "red", "x",
                    lambda a=action: self.remove_binding(a), font_preset="tiny")
         )
@@ -158,12 +163,10 @@ class Keybinds(Screen):
     def additional_draw(self, surface):
         """Label the columns and expose non-blocking duplicate-key warnings."""
         font = fonts.get("small")
-        for x, heading in ((KEYBINDS_MOUSE_COLUMN_X, "Mouse Clicks"),
-                           (KEYBINDS_NAVIGATION_COLUMN_X, "Map Panning"),
-                           (KEYBINDS_ROW_X, "Other Keybinds")):
+        for x, heading, _actions in _binding_columns():
             label = font.render(heading, True, c.UI_TEXT_DIM)
             surface.blit(label, label.get_rect(
-                center=(x + c.SIZES["medium"][0] // 2, KEYBINDS_COLUMN_HEADING_Y)))
+                center=(x + KEYBINDS_BUTTON_SIZE[0] // 2, KEYBINDS_COLUMN_HEADING_Y)))
 
         conflicts = keybind_conflicts(self.controller.keybinds)
         if not conflicts:
