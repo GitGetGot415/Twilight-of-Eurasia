@@ -7,6 +7,7 @@ from data import queries
 from ui import dialogs
 from ui.dialogs import pickers
 from map_logic.diplomacy import actions
+from data.game_state import HOURS_PER_DAY
 
 # ==========================================
 # LAYOUT
@@ -26,6 +27,20 @@ POPUP_OK_SIZE = (120, 34)
 POPUP_OK_BOTTOM = 14
 
 ENTER_KEYS = (pygame.K_RETURN, pygame.K_KP_ENTER)
+
+# War notices stack in the bottom-right corner above the map-mode box, each
+# newer one in front and NOTICE_STACK_STEP higher. Their bar fills over the
+# war_notice_days rule, then they go. A right click removes one.
+NOTICE_WIDTH = 340
+NOTICE_PAD = 10
+NOTICE_GAP = 6
+NOTICE_STACK_STEP = 12
+NOTICE_FLAG_SIZE = (48, 32)
+NOTICE_BAR_HEIGHT = 10
+NOTICE_NAME_COLOR = c.COLOR_GOLD_HIGHLIGHT
+NOTICE_WAR_COLOR = c.COLOR_DANGER_RED
+NOTICE_BAR_COLOR = (80, 150, 70)
+NOTICE_TITLES = {actions.WAR_DECLARED: "War declared", actions.WAR_JOINED: "New war participant"}
 
 
 class DiplomaticPopup:
@@ -80,26 +95,156 @@ class DiplomaticPopup:
         surface.blit(self.ok_label, self.ok_label.get_rect(center=self.ok_rect.center))
 
 
+def _wrap_colored(parts, font, max_width):
+    """Wrap (text, color) parts word by word into lines of rendered words."""
+    lines, line, width = [], [], 0
+    space = font.size(" ")[0]
+    after_space = True
+    for text, color in parts:
+        for index, word in enumerate(text.split(" ")):
+            if not word:
+                continue
+            # A part continues the previous word when neither side has a space ("Japan" + "'s").
+            joined = line and index == 0 and not after_space
+            piece = font.render(word, True, color)
+            gap = 0 if joined or not line else space
+            if line and width + gap + piece.get_width() > max_width and not joined:
+                lines.append(line)
+                line, width, gap = [], 0, 0
+            line.append((piece, width + gap))
+            width += gap + piece.get_width()
+        after_space = text.endswith(" ")
+    if line:
+        lines.append(line)
+    return lines
+
+
+class WarNotice:
+    """A corner card for a war declaration, like HoI4's notifications."""
+
+    def __init__(self, kind, sender, about, nation_data, start_hour):
+        font = fonts.get("normal")
+        name = lambda nation: queries.get_country_display_name(nation, nation_data)
+        if kind == actions.WAR_JOINED:
+            parts = [("We have joined ", c.HUD_TEXT_COLOR), (name(sender), NOTICE_NAME_COLOR),
+                     ("'s ", c.HUD_TEXT_COLOR), ("war", NOTICE_WAR_COLOR), (" on ", c.HUD_TEXT_COLOR),
+                     (name(about), NOTICE_NAME_COLOR), (".", c.HUD_TEXT_COLOR)]
+        else:
+            parts = [(name(sender), NOTICE_NAME_COLOR), (" has ", c.HUD_TEXT_COLOR),
+                     ("declared war", NOTICE_WAR_COLOR), (" on ", c.HUD_TEXT_COLOR),
+                     (name(about), NOTICE_NAME_COLOR), ("!", c.HUD_TEXT_COLOR)]
+        title_width = NOTICE_WIDTH - 2 * (2 * NOTICE_PAD + NOTICE_FLAG_SIZE[0])
+        self.title = [font.render(line, True, c.HUD_TEXT_COLOR)
+                      for line in text_utils.wrap_text(NOTICE_TITLES[kind], font, title_width)]
+        self.lines = _wrap_colored(parts, font, NOTICE_WIDTH - 2 * NOTICE_PAD)
+        self.flags = [flag_icons.flag_surface(nation, nation_data, NOTICE_FLAG_SIZE) for nation in (sender, about)]
+        self.title_height = max(NOTICE_FLAG_SIZE[1], sum(line.get_height() for line in self.title))
+        self.line_height = font.get_height()
+        self.height = (NOTICE_PAD + self.title_height + NOTICE_GAP + len(self.lines) * self.line_height
+                       + NOTICE_GAP + NOTICE_BAR_HEIGHT + NOTICE_PAD)
+        self.start_hour = start_hour
+        self.rect = pygame.Rect(0, 0, NOTICE_WIDTH, self.height)
+
+    def draw(self, surface, progress):
+        rect = self.rect
+        ui_elements.draw_hud_frame(surface, rect)
+        top = rect.y + NOTICE_PAD
+        flag_y = top + (self.title_height - NOTICE_FLAG_SIZE[1]) // 2
+        for flag, x in zip(self.flags, (rect.x + NOTICE_PAD, rect.right - NOTICE_PAD - NOTICE_FLAG_SIZE[0])):
+            surface.blit(flag, (x, flag_y))
+            pygame.draw.rect(surface, c.HUD_PANEL_BORDER, (x, flag_y, *NOTICE_FLAG_SIZE), 1)
+        y = top + (self.title_height - sum(line.get_height() for line in self.title)) // 2
+        for line in self.title:
+            surface.blit(line, line.get_rect(midtop=(rect.centerx, y)))
+            y += line.get_height()
+        y = top + self.title_height + NOTICE_GAP
+        for line in self.lines:
+            width = line[-1][1] + line[-1][0].get_width()
+            x = rect.centerx - width // 2
+            for piece, offset in line:
+                surface.blit(piece, (x + offset, y))
+            y += self.line_height
+        bar = pygame.Rect(rect.x + NOTICE_PAD, rect.bottom - NOTICE_PAD - NOTICE_BAR_HEIGHT,
+                          rect.width - 2 * NOTICE_PAD, NOTICE_BAR_HEIGHT)
+        ui_elements.draw_progress_bar(surface, bar, progress, NOTICE_BAR_COLOR,
+                                      track_color=c.HUD_INSET_COLOR, border_color=c.HUD_PANEL_BORDER)
+
+
+def _game_hour(map_screen):
+    time_manager = map_screen.world.time_manager
+    return time_manager.elapsed_days * HOURS_PER_DAY + time_manager.hour
+
+
+def _notice_hours(map_screen):
+    return max(1, queries.scenario_rule(map_screen.world.scenario_settings, "war_notice_days")) * HOURS_PER_DAY
+
+
+def _add_message(map_screen, message, about, nation_data):
+    """A war declaration becomes a corner notice; any other message a popup."""
+    kind = message.get("type")
+    if kind in NOTICE_TITLES:
+        map_screen.war_notices.append(WarNotice(kind, message.get("sender", ""), about, nation_data,
+                                                _game_hour(map_screen)))
+    else:
+        map_screen.diplomatic_popups.append(DiplomaticPopup(
+            message.get("sender", ""), about, message.get("content", ""), nation_data))
+
+
 def spawn_popups(map_screen):
     """Present unseen messages for the current view."""
     session = map_screen.session
     nation_data = map_screen.world.nation_data
     if session.player_country == "Spectator":
         alerts = session.spectator_diplomatic_alerts
+        popups = map_screen.diplomatic_popups
+        map_screen.diplomatic_popups = []
+        first_new = len(map_screen.war_notices)
+        for alert in alerts:
+            _add_message(map_screen, alert, alert.get("about"), nation_data)
         # The newest alert goes at the bottom of the stack so the visible one stays put.
-        map_screen.diplomatic_popups[:0] = [DiplomaticPopup(
-            alert["sender"], alert.get("about"), alert["content"], nation_data) for alert in alerts]
+        map_screen.diplomatic_popups += popups
+        _newest_notice_in_front(map_screen, first_new)
         alerts.clear()
         return
 
     player = session.human_country
     if not player:
         return
+    first_new = len(map_screen.war_notices)
     for msg in nation_data.get(player, {}).get("inbox", []):
         if not msg.get("popup_shown", False):
-            map_screen.diplomatic_popups.append(DiplomaticPopup(
-                msg.get("sender", ""), msg.get("about", player), msg.get("content", ""), nation_data))
+            _add_message(map_screen, msg, msg.get("about", player), nation_data)
             msg["popup_shown"] = True
+    _newest_notice_in_front(map_screen, first_new)
+
+
+def _newest_notice_in_front(map_screen, first_new):
+    """Messages come newest first; the newest notice goes last, in front."""
+    map_screen.war_notices[first_new:] = map_screen.war_notices[first_new:][::-1]
+
+
+def expire_notices(map_screen):
+    """Drop war notices whose time is up."""
+    if map_screen.war_notices:
+        now, hours = _game_hour(map_screen), _notice_hours(map_screen)
+        map_screen.war_notices = [notice for notice in map_screen.war_notices
+                                  if now - notice.start_hour < hours]
+
+
+def _layout_notices(map_screen):
+    """Place the notices above the map-mode box, the newest in front and highest."""
+    tray = map_screen.map_mode_rect
+    for index, notice in enumerate(map_screen.war_notices):
+        notice.rect.bottomright = (tray.right, tray.top - NOTICE_GAP - index * NOTICE_STACK_STEP)
+
+
+def notice_at(map_screen, position):
+    """The front-most war notice under a screen position."""
+    if not map_message_popups_visible(map_screen):
+        return None
+    _layout_notices(map_screen)
+    return next((notice for notice in reversed(map_screen.war_notices)
+                 if notice.rect.collidepoint(position)), None)
 
 
 def _after_decision(map_screen, message, *, land):
@@ -143,6 +288,20 @@ def handle_events(map_screen, event, screen=None):
     """OK or Enter answers the top popup; holding Enter, whose key repeats, goes
     through them one after another. Other clicks on the popup go nowhere.
     screen: the screen showing them (the map when None), whose text fields keep Enter."""
+    # The release of a right click that removed a notice is the notice's too,
+    # so Orders does not take it as a move order.
+    if (event.type == pygame.MOUSEBUTTONUP and event.button == 3
+            and getattr(map_screen, "_notice_right_click", False)):
+        map_screen._notice_right_click = False
+        return True
+    if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
+        notice = notice_at(map_screen, event.pos)
+        if notice is not None:
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 3:
+                pickers.play_click_sound()
+                map_screen.war_notices.remove(notice)
+                map_screen._notice_right_click = True
+            return True
     popups = map_screen.diplomatic_popups
     if not popups or not map_message_popups_visible(map_screen):
         return False
@@ -164,10 +323,18 @@ def _close_top(map_screen):
 
 
 def draw(map_screen, surface):
-    """Only the top popup shows: the rest are hidden exactly beneath it."""
-    if map_screen.diplomatic_popups and map_message_popups_visible(map_screen):
+    """War notices, then only the top popup: the rest are hidden exactly beneath it."""
+    if not map_message_popups_visible(map_screen):
+        return
+    if map_screen.war_notices:
+        _layout_notices(map_screen)
+        now, hours = _game_hour(map_screen), _notice_hours(map_screen)
+        for notice in map_screen.war_notices:
+            notice.draw(surface, (now - notice.start_hour) / hours)
+    if map_screen.diplomatic_popups:
         map_screen.diplomatic_popups[-1].draw(surface)
 
 
 def clear_popups(map_screen):
     map_screen.diplomatic_popups = []
+    map_screen.war_notices = []

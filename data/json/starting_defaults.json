@@ -12,6 +12,7 @@
         "ai_war_ratio": 1.5,
         "ai_conquest_ratio": 3.0,
         "ai_war_sea_days": 5,
+        "war_notice_days": 5,
         "diplomacy_conditions": []
     },
     "settings": {

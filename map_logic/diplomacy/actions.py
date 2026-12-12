@@ -60,8 +60,13 @@ def is_human(context, country):
 INBOX_LIMIT = 50
 
 
-def _queue_alert(context, inbox, sender, text, about):
-    message = {"type": "DIPLOMACY", "sender": sender, "content": text,
+#: Message types the map shows as corner notices instead of popups.
+WAR_DECLARED = "WAR_DECLARED"
+WAR_JOINED = "WAR_JOINED"
+
+
+def _queue_alert(context, inbox, sender, text, about, kind):
+    message = {"type": kind, "sender": sender, "content": text,
                "date": world_for(context).time_manager.get_date_string()}
     if about:
         message["about"] = about
@@ -69,19 +74,19 @@ def _queue_alert(context, inbox, sender, text, about):
     del inbox[INBOX_LIMIT:]
 
 
-def notify(context, country, sender, text, about=None):
-    """Send a country-specific popup to the player controlling that country."""
+def notify(context, country, sender, text, about=None, kind="DIPLOMACY"):
+    """Send a country-specific popup (kind: a war notice type) to the player controlling that country."""
     if not is_human(context, country):
         return
     inbox = world_for(context).nation_data[country].setdefault("inbox", [])
-    _queue_alert(context, inbox, sender, text, None if about == country else about)
+    _queue_alert(context, inbox, sender, text, None if about == country else about, kind)
 
 
-def notify_spectator(context, sender, text, about=None):
+def notify_spectator(context, sender, text, about=None, kind="DIPLOMACY"):
     """Queue one announcement of a diplomatic event for the spectator."""
     session = session_for(context)
     if session.player_country == "Spectator" and not session.selection_mode:
-        _queue_alert(context, session.spectator_diplomatic_alerts, sender, text, about)
+        _queue_alert(context, session.spectator_diplomatic_alerts, sender, text, about, kind)
 
 
 # --- War ---
@@ -130,10 +135,11 @@ def declare_war(context, country, target):
     announcement = f"{_name(world, country)} has declared war on {_name(world, target)}!"
     player = session_for(context).human_country
     if player in attackers[1:]:
-        notify(context, player, country, f"We have joined {_name(world, country)}'s war on {_name(world, target)}.", target)
+        notify(context, player, country, f"We have joined {_name(world, country)}'s war on {_name(world, target)}.",
+               target, WAR_JOINED)
     elif player in nation_data:
-        notify(context, player, country, announcement, target)
-    notify_spectator(context, country, announcement, target)
+        notify(context, player, country, announcement, target, WAR_DECLARED)
+    notify_spectator(context, country, announcement, target, WAR_DECLARED)
     return f"War declared on {_name(world, target)}."
 
 

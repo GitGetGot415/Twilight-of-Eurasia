@@ -238,6 +238,7 @@ class Map(StateAccess, Screen):
         self.stale_map_layers = set()
 
         self.diplomatic_popups = []
+        self.war_notices = []
 
         # The day's AI map snapshot (map_logic/ai/ai_world.py). Only ever set
         # while the AI passes of a day are running; None the rest of the
@@ -762,6 +763,8 @@ class Map(StateAccess, Screen):
         if diplomatic_popups.map_message_popups_visible(self):
             if any(popup.rect.collidepoint(position) for popup in self.diplomatic_popups):
                 return None
+        if diplomatic_popups.notice_at(self, position) is not None:
+            return None
         if any(element.visible and element.rect.collidepoint(position)
                for element in self.elements if isinstance(element, Button)):
             return None
@@ -1171,6 +1174,7 @@ class Map(StateAccess, Screen):
             self._popup_presentation_revision = self._presentation_cache_revision
         if is_playing:
             diplomatic_popups.ask_decisions(self)
+            diplomatic_popups.expire_notices(self)
 
         self.bg_color = camera_handler.get_dynamic_ocean_color(self.camera, self.min_zoom)
         map_buttons.update_button_states(self)
