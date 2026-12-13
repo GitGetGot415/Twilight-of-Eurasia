@@ -6381,6 +6381,23 @@
         }
       ],
       "description": "Infantry is nice and all, but if it can't get to where it needs to be fast enough, then it's not very useful."
+    },
+    "1438d73867ac4d728dc8b29fe4fd3da0": {
+      "name": "Build Industry",
+      "days": 30,
+      "position": [1, 1],
+      "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
+      "description": "A strong industry is a necessity for building a strong country. We should get started on that right away.",
+      "effects": [
+        {
+          "kind": "add_modifier",
+          "modifier": "Building Industry",
+          "stats": {
+            "construction_speed": 0.25
+          },
+          "duration": 360
+        }
+      ]
     }
   },
   "default_decisions": {
