@@ -276,9 +276,9 @@ def _assign_factories(context, ai_name, data, spend, military, buildable, missin
     rifles and trucks rounding down to no factories would stall it for good.
     Routine passes move at most AI_FACTORY_MOVE_SHARE of capacity.
     After capacity changes, assignments can reach their targets in one pass.
-    A line the list does not want this time keeps its efficiency with no
-    factories; it goes only when its unit can no longer be built. A unit
-    wanting more than LINE_MAX_FACTORIES gets another line."""
+    A line left with no factories is deleted, as every line is, and so is one
+    whose unit can no longer be built. A unit wanting more than
+    LINE_MAX_FACTORIES gets another line."""
     total = sum(spend.values())
     shares = {name: military * points / total for name, points in spend.items()}
     wanted = {name: int(share) for name, share in shares.items()}
@@ -304,11 +304,13 @@ def _assign_factories(context, ai_name, data, spend, military, buildable, missin
     # Take factories off the lines over their share.
     moves = military if rebalance else max(1, round(military * ai_tuning.AI_FACTORY_MOVE_SHARE))
     left = dict(wanted)
-    for index, line in enumerate(lines):
+    # A line cut to no factories is deleted, so each one is found again by identity.
+    for line in list(lines):
         if not own(line):
             continue
         cut = min(line["factories"] - max(0, left.get(line["product"], 0)), moves)
         if cut > 0:
+            index = next(index for index, other in enumerate(lines) if other is line)
             production_actions.set_line_factories(context, ai_name, index, line["factories"] - cut,
                                                   authority="ai")
             moves -= cut
@@ -327,7 +329,10 @@ def _assign_factories(context, ai_name, data, spend, military, buildable, missin
                           if own(line) and line["product"] == name and line["factories"] < c.LINE_MAX_FACTORIES),
                          None)
             if index is None:
-                production_actions.add_production_line(context, ai_name, name, authority="ai")
+                try:
+                    production_actions.add_production_line(context, ai_name, name, authority="ai")
+                except ValueError:
+                    break
                 index = len(lines) - 1
                 before = 0
             else:
