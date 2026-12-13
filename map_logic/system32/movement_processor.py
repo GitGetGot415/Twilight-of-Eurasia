@@ -49,13 +49,13 @@ def process_dead_nations(context):
             break_puppet_link(world_state.nation_data, master, nation)
 
 def process_unit_maintenance_orders(context, order_types=None):
-    """Process disband and upgrade timers.
+    """Process disband timers.
 
     Consolidates the individual maintenance passes into a single sweep over provinces and units.
     """
     world_state = world_for(context)
     unit_library = queries.get_unit_library(context)
-    allowed_types = {"DISBAND", "UPGRADE"}
+    allowed_types = {"DISBAND"}
     if order_types is not None:
         allowed_types.intersection_update(order_types)
 
@@ -78,10 +78,6 @@ def process_unit_maintenance_orders(context, order_types=None):
                 unit.pop("order", None)
                 units_to_keep.append(unit)
                 continue
-            if order_type == "UPGRADE" and queries.get_unit_tier(unit.get("type", ""), context=context) <= 0:
-                unit["order"] = {"type": "MOVE", "path": []}
-                units_to_keep.append(unit)
-                continue
 
             # 2. Timer decrement
             order["days_left"] -= 1
@@ -93,23 +89,13 @@ def process_unit_maintenance_orders(context, order_types=None):
                     # The unit's equipment and manpower return, as much as its health has left.
                     _return_to_stockpile(country, unit, unit_library)
                     continue
-                elif order_type == "UPGRADE":
-                    target_type = order.get("target_type")
-                    stockpile = country.get("stockpile", {})
-                    if (not unit.get("equipment_requirements") and target_type in unit_library
-                            and stockpile.get(target_type, 0) >= 1):
-                        stockpile[target_type] -= 1
-                        _return_to_stockpile(country, unit, unit_library, manpower=False)
-                        unit["type"] = target_type
-                        queries.apply_library_stats(unit, unit_library)
-                    unit["order"] = {"type": "MOVE", "path": []}
 
             units_to_keep.append(unit)
 
         province["units"] = units_to_keep
 
 
-def _return_to_stockpile(country, unit, unit_library, *, manpower=True):
+def _return_to_stockpile(country, unit, unit_library):
     """A unit's equipment, and its manpower, back to its owner in proportion to its health."""
     unit_type = queries.get_base_unit_type(unit)
     share = max(0.0, min(1.0, unit.get("health", 0) / max(1, unit.get("max_health", 1))))
@@ -119,8 +105,7 @@ def _return_to_stockpile(country, unit, unit_library, *, manpower=True):
             stockpile[model] = stockpile.get(model, 0) + amount
     else:
         stockpile[unit_type] = stockpile.get(unit_type, 0) + share
-    if manpower:
-        country["manpower"] = country.get("manpower", 0) + share * unit_library.get(unit_type, {}).get("cost_manpower", 0)
+    country["manpower"] = country.get("manpower", 0) + share * unit_library.get(unit_type, {}).get("cost_manpower", 0)
 
 
 def arrive(context, arriving):

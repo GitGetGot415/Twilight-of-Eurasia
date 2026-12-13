@@ -5,10 +5,7 @@ from collections import Counter
 import data.constants as c
 from data.state_access import world_for, session_for
 from data.queries.content import get_time_appropriate_research
-from data.queries.unit_info import (
-    get_unit_research_year,
-    get_unit_research_requirement,
-)
+from data.queries.unit_info import get_unit_research_requirement
 from data import queries
 
 
@@ -84,28 +81,6 @@ def get_infantry_research_bonuses(country, tech_tree):
         if level > 0:
             bonuses.update(tech_tree.get(key, {}).get("infantry_bonus", {}))
     return bonuses
-
-
-def get_upgrade_target(unit_type, player_research, unit_library, tech_tree, *, context=None):
-    """Return the researched equipment stage or tier within the current family."""
-    current = queries.get_unit_metadata(unit_type, unit_library, context=context)
-    if current["tier_order"] <= 0:
-        return None
-    track = current["research"]["tech"]
-    yearly = ("year" in current["research"] or
-              any("minimum_year" in requirement for requirement in current["requirements"]))
-    target = (get_unit_research_year(track, player_research, tech_tree) if yearly
-              else player_research.get(track, 0))
-    if target is None or target <= 0:
-        return None
-    for name in unit_library:
-        metadata = queries.get_unit_metadata(name, unit_library, context=context)
-        if metadata["family"] != current["family"] or metadata["tier_order"] <= current["tier_order"]:
-            continue
-        level = metadata["tier_order"] if yearly else metadata["research"].get("level", 1)
-        if level == target:
-            return name
-    return None
 
 
 def get_infantry_research_order(tech_tree):

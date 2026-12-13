@@ -265,6 +265,27 @@ def available_products(library, research, *, context=None):
     return {name: product for name, product in products.items() if name in unlocked and product.cost > 0}
 
 
+def product_family(product, library):
+    """What every version of a product shares, such as rifles or destroyers; None for trucks."""
+    if not product.source:
+        return None
+    return product.slot, library.get(product.source, {}).get("metadata", {}).get("family")
+
+
+def product_tier(product, library):
+    return library.get(product.source, {}).get("metadata", {}).get("tier_order", product.tier)
+
+
+def product_versions(name, available, library):
+    """The other available products of name's family, oldest first."""
+    family = product_family(available[name], library) if name in available else None
+    if family is None:
+        return []
+    return sorted((other for other, product in available.items()
+                   if other != name and product_family(product, library) == family),
+                  key=lambda other: (product_tier(available[other], library), other))
+
+
 def unit_cost(unit_type, library=None):
     products, templates = catalog(queries.get_unit_library() if library is None else library)
     if unit_type in templates:

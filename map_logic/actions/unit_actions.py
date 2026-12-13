@@ -46,11 +46,9 @@ def prepare_action(context, country_id, province, unit, order):
         kind = order.get("type")
         if not isinstance(kind, str):
             raise ValueError("Invalid unit order type.")
-        if (existing.get("type") == kind and (kind == "DISBAND" or (
-                kind == "UPGRADE" and existing.get("target_type") == order.get("target_type")))):
+        if existing.get("type") == kind == "DISBAND":
             # Progress belongs to the existing order.
-            if kind == "DISBAND":
-                canonical_order(context, country_id, province, unit, order)
+            canonical_order(context, country_id, province, unit, order)
             return UnitActionResult(copy.deepcopy(existing), False)
     canonical = canonical_order(context, country_id, province, unit, order)
     return UnitActionResult(canonical, canonical != existing)
@@ -110,39 +108,6 @@ def apply_batch(context, country_id, choices, *, authority="player"):
     return [result for _, result in prepared]
 
 
-def _in_combat(context, country_id, province, cache):
-    key = (country_id, id(province))
-    if cache is not None and key in cache:
-        return cache[key]
-    result = queries.is_province_in_active_combat(context, province)
-    if cache is not None:
-        cache[key] = result
-    return result
-
-
-def maintenance_order(context, country_id, province, unit, kind, *, combat_cache=None):
-    """Return the new upgrade order offered at this location."""
-    if kind != "UPGRADE":
-        raise ValueError("Unknown maintenance order.")
-    world = world_for(context)
-    source = unit.get("type", "")
-    research = world.nation_data.get(country_id, {}).get("research", {})
-    in_combat = _in_combat(context, country_id, province, combat_cache)
-    if unit.get("equipment_requirements"):
-        raise ValueError("Land equipment upgrades automatically.")
-    library = queries.get_unit_library(context)
-    target = queries.get_upgrade_target(source, research, library, queries.get_tech_tree(context), context=context)
-    if not target or not queries.is_unit_unlocked(target, research, library, context=context):
-        raise ValueError("Upgrade: maximum level reached")
-    if in_combat:
-        raise ValueError("Upgrade: unavailable in combat")
-    if province.get("owner") != country_id:
-        raise ValueError("Upgrade: requires your own province")
-    if world.nation_data.get(country_id, {}).get("stockpile", {}).get(target, 0) < 1:
-        raise ValueError("Upgrade: no equipment in the stockpile")
-    return {"type": kind, "days_left": 1, "target_type": target}
-
-
 def canonical_order(context, country_id, province, unit, order):
     """Validate and normalize a unit order."""
     world_state = world_for(context)
@@ -176,9 +141,4 @@ def canonical_order(context, country_id, province, unit, order):
         if not queries.can_disband_units(world_state.nation_data.get(country_id)):
             raise ValueError(DISBAND_BLOCKED_MESSAGE)
         return {"type": "DISBAND", "days_left": 1}
-    if kind == "UPGRADE":
-        proposed = maintenance_order(context, country_id, province, unit, kind)
-        if order.get("target_type") != proposed["target_type"]:
-            raise ValueError("Invalid unit upgrade.")
-        return proposed
     raise ValueError("Unknown unit order.")

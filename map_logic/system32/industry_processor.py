@@ -106,23 +106,30 @@ def _construct(context, country_id, country, industry):
 
 
 def _produce(context, country, industry, products):
-    """Production lines turn military factories into equipment for the stockpile."""
+    """Production lines turn military factories into equipment for the stockpile.
+    A ship line or a conversion line ends with its one ship."""
     lines = country.get("production")
     if not lines:
         return
     production_actions.trim_line_factories(country, industry["military"])
     stockpile = country.setdefault("stockpile", {})
+    finished = []
     for line in lines:
         product = products.get(line["product"])
-        cost = product.cost if product else 0
+        cost = queries.get_line_cost(line, products)
         if line["factories"] <= 0 or cost <= 0:
             continue
         line["progress"] += queries.get_line_output(line, country, context=context)
         made = int((line["progress"] + 1e-9) / cost)
+        if made and (line.get("convert") or (product and not product.slot)):
+            stockpile[line["product"]] = stockpile.get(line["product"], 0) + 1
+            finished.append(line)
+            continue
         if made:
             stockpile[line["product"]] = stockpile.get(line["product"], 0) + made
             line["progress"] = max(0, line["progress"] - made * cost)
         line["efficiency"] = min(c.LINE_MAX_EFFICIENCY, line["efficiency"] + c.LINE_EFFICIENCY_GAIN)
+    lines[:] = [line for line in lines if not any(line is done for done in finished)]
 
 
 def _deploy(context, country_id, country, counters, library, templates, models):

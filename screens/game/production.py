@@ -12,6 +12,7 @@ from ui.widgets import ui_elements
 from ui.widgets.text_utils import render_wrapped_lines, wrap_text
 from ui.widgets.ui_elements import Button
 from ui import sound_effects
+from ui.dialogs import pickers
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from data import queries
@@ -50,6 +51,9 @@ EQUIPMENT_FILTERS = (
     ((equipment.LIGHT_TANKS, equipment.MBTS), "Tanks", ("Land.png", "assets/images")),
     (("",), "Ships", ("Naval.png", "assets/images")),
 )
+# The catalog card below the ships that starts a conversion line.
+CONVERT_CARD = "Convert"
+CONVERT_ART = ("Naval.png", "assets/images")
 
 # Production line cards: a header strip (priority, name, efficiency, factories)
 # over a body of unit art and the factory grid. Clicking a slot of the grid
@@ -147,6 +151,11 @@ def _header_height(card_rect):
 
 def _wrapped_height(lines, font, least, pad):
     return max(least, len(lines) * font.get_height() + pad)
+
+
+def _art_rect(card_rect):
+    """Screen rect of the equipment picture on a line card at card_rect."""
+    return pygame.Rect(card_rect.x, card_rect.y + _header_height(card_rect), ART_WIDTH, CARD_BODY_HEIGHT)
 
 
 def _cell_rect(card_rect, slot):
@@ -379,6 +388,7 @@ class ProductionScreen(CountryIndustryPanel):
         available = self.military_factories - self.assigned_factories()
         if not lines:
             self._add_bar("NOTE", {"text": "Choose Add Line to start production."})
+        researched = equipment.available_products(self.unit_library, self._owner_research(), context=self.map_screen)
         for index, line in enumerate(lines):
             top = self._list_y
             header_y = top + CARD_BUTTON_Y
@@ -401,7 +411,13 @@ class ProductionScreen(CountryIndustryPanel):
             remove.disabled = not editable
             product = self.products.get(line["product"])
             name = self._product_name(product) if product else line["product"]
-            self._add_bar("LINE", {"line": line, "index": index,
+            if line.get("convert"):
+                old = self.products.get(line["convert"])
+                name = f"{self._product_name(old) if old else line['convert']} > {name}"
+            # Clicking the picture makes another version of the same equipment.
+            versions = ([] if line.get("convert")
+                        else equipment.product_versions(line["product"], researched, self.unit_library))
+            self._add_bar("LINE", {"line": line, "index": index, "versions": versions,
                                    "name_lines": wrap_text(name, fonts.get("small"), NAME_WIDTH)})
 
     def assigned_factories(self):
@@ -421,9 +437,14 @@ class ProductionScreen(CountryIndustryPanel):
         rows = sorted(((name, options[name]) for name in visible
                        if options[name].slot not in self.hidden_equipment_slots),
                       key=lambda item: (item[1].cost, item[1].label, item[0]))
-        for name, product in rows:
+        last_ship = max((index for index, (_name, product) in enumerate(rows) if not product.slot), default=None)
+        for index, (name, product) in enumerate(rows):
             name_lines = wrap_text(self._product_name(product), fonts.get("small"), CARD_WIDTH - EQUIPMENT_NAME_PAD)
             self._add_catalog_bar("EQUIPMENT", {"name": name, "product": product, "name_lines": name_lines})
+            if index == last_ship:
+                self._add_catalog_bar("CONVERT", {
+                    "name": CONVERT_CARD, "name_lines": [CONVERT_CARD],
+                    "conversions": queries.ship_conversions(self.map_screen, self.country_data())})
         if not rows:
             self._add_catalog_bar("NOTE", {"text": "No matching equipment" if options else "No equipment researched"})
 
@@ -462,13 +483,36 @@ class ProductionScreen(CountryIndustryPanel):
                 and self.catalog_scroll.content_rect.collidepoint(pos)):
             return None
         for base_rect, stats, bar_type in self.catalog_bars:
-            if bar_type == "EQUIPMENT" and base_rect.move(0, int(self.catalog_scroll_y)).collidepoint(pos):
+            if (bar_type == "EQUIPMENT" or bar_type == "CONVERT" and stats["conversions"]) and base_rect.move(
+                    0, int(self.catalog_scroll_y)).collidepoint(pos):
                 return stats["name"]
         return None
 
     def add_line(self, product):
-        if self.apply_industry_action(production_actions.add_production_line, product):
+        if product == CONVERT_CARD:
+            self.choose_conversion()
+        elif self.apply_industry_action(production_actions.add_production_line, product):
             sound_effects.play_ui_sound("click")
+
+    def choose_conversion(self):
+        """Pick an older stored ship to rebuild as the newest version."""
+        conversions = queries.ship_conversions(self.map_screen, self.country_data())
+        items = [(f"{self._product_name(self.products[old])} > {self._product_name(self.products[new])}", old)
+                 for old, new in sorted(conversions.items())]
+        pickers.open_listbox_selector(
+            self, CONVERT_CARD, "", items,
+            lambda ship: self.apply_industry_action(production_actions.add_conversion_line, ship))
+
+    def choose_version(self, index):
+        """Pick another version of a line's equipment."""
+        card = next((card for _rect, card, kind in self.active_bars if kind == "LINE" and card["index"] == index),
+                    None)
+        if card is None or not card["versions"]:
+            return
+        items = [(self._product_name(self.products[name]), name) for name in card["versions"]]
+        pickers.open_listbox_selector(
+            self, self._product_name(self.products[card["line"]["product"]]), "", items,
+            lambda product: self.apply_industry_action(production_actions.switch_line_product, index, product))
 
     def change_line(self, index, delta):
         lines = self.country_data().get("production", [])
@@ -487,14 +531,18 @@ class ProductionScreen(CountryIndustryPanel):
         self.apply_industry_action(production_actions.remove_production_line, index, feedback="Production line removed")
 
     def _slot_at(self, pos):
-        """(line index, slot number from 1) of the factory slot at this screen point, or None."""
+        """(line index, slot number from 1) of the factory slot at this screen point,
+        (line index, 0) on the picture of a line with other versions, or None."""
         if not self.scroll.content_rect.collidepoint(pos):
             return None
         for base_rect, card, bar_type in self.active_bars:
             if bar_type == "LINE":
+                card_rect = base_rect.move(0, int(self.scroll_y))
                 for slot in range(c.LINE_MAX_FACTORIES):
-                    if _cell_rect(base_rect.move(0, int(self.scroll_y)), slot).collidepoint(pos):
+                    if _cell_rect(card_rect, slot).collidepoint(pos):
                         return card["index"], slot + 1
+                if card["versions"] and _art_rect(card_rect).collidepoint(pos):
+                    return card["index"], 0
         return None
 
     def click_slot(self, index, slot):
@@ -577,7 +625,10 @@ class ProductionScreen(CountryIndustryPanel):
         if event.type == pygame.MOUSEBUTTONDOWN:
             self.factory_slot_press = line, slot
         elif pressed and pressed[0] is line and pressed[1] == slot:
-            self.click_slot(index, slot)
+            if slot:
+                self.click_slot(index, slot)
+            else:
+                self.choose_version(index)
 
     def cancel_pointer_input(self):
         super().cancel_pointer_input()
@@ -634,7 +685,7 @@ class ProductionScreen(CountryIndustryPanel):
                 if bar_type == "LINE":
                     self._draw_card(surface, stats, bar_rect)
                     continue
-                if bar_type == "EQUIPMENT":
+                if bar_type in ("EQUIPMENT", "CONVERT"):
                     self._draw_equipment_card(surface, stats, bar_rect)
                     continue
                 ui_elements.draw_pixel_background(surface, bar_rect, PRODUCTION_PANEL_STYLES["stats"])
@@ -674,15 +725,17 @@ class ProductionScreen(CountryIndustryPanel):
         return queries.get_condensed_unit_name(product.source, self.unit_library, context=self.map_screen)
 
     def _draw_equipment_card(self, surface, stats, rect):
-        product = stats["product"]
+        """An equipment card, or the convert card (stats without a "product")."""
+        product = stats.get("product")
         mouse = pygame.mouse.get_pos()
-        can_add = self._can_add_equipment()
+        can_add = self._can_add_equipment() and (product is not None or bool(stats["conversions"]))
         hovered = (can_add and self.catalog_scroll.content_rect is not None
                    and self.catalog_scroll.content_rect.collidepoint(mouse) and rect.collidepoint(mouse))
         ui_elements.draw_hud_frame(surface, rect,
                                    color=(42, 54, 42) if hovered else ART_COLOR,
                                    border_color=CELL_HOVER_COLOR if hovered else c.HUD_PANEL_BORDER)
-        image = _product_art(product, self.country_id, self.map_screen, EQUIPMENT_ART_BOX)
+        image = (_product_art(product, self.country_id, self.map_screen, EQUIPMENT_ART_BOX) if product
+                 else _equipment_art(*CONVERT_ART, EQUIPMENT_ART_BOX))
         if image is not None:
             surface.blit(image, image.get_rect(center=(rect.x + 57, rect.centery)))
         font = fonts.get("small")
@@ -691,7 +744,8 @@ class ProductionScreen(CountryIndustryPanel):
         for line in stats["name_lines"]:
             surface.blit(font.render(line, True, name_color), (rect.x + EQUIPMENT_NAME_X, y))
             y += font.get_height()
-        cost = font.render(f"{product.cost:g}", True, c.COLOR_GOLD_HIGHLIGHT if can_add else c.UI_TEXT_MUTED)
+        cost = font.render(f"{product.cost if product else c.SHIP_CONVERSION_COST:g}", True,
+                           c.COLOR_GOLD_HIGHLIGHT if can_add else c.UI_TEXT_MUTED)
         surface.blit(cost, cost.get_rect(midright=(rect.right - 14, rect.centery)))
 
     def _draw_card(self, surface, card, rect):
@@ -699,7 +753,7 @@ class ProductionScreen(CountryIndustryPanel):
         line = card["line"]
         model = line["product"]
         product = self.products.get(model)
-        cost = product.cost if product else 0
+        cost = queries.get_line_cost(line, self.products)
 
         # --- Header: priority, name, efficiency, factories ---
         header = pygame.Rect(rect.x, rect.y, rect.width, _header_height(rect))
@@ -726,7 +780,7 @@ class ProductionScreen(CountryIndustryPanel):
         # --- Body: unit art with output and stock, then the factory grid ---
         body = pygame.Rect(rect.x, header.bottom, rect.width, CARD_BODY_HEIGHT)
         surface.fill(CARD_BODY_COLOR, body)
-        art = pygame.Rect(body.x, body.y, ART_WIDTH, CARD_BODY_HEIGHT)
+        art = _art_rect(rect)
         surface.fill(ART_COLOR, art)
         image = _product_art(product, self.country_id, self.map_screen) if product else None
         if image is not None:
@@ -746,6 +800,8 @@ class ProductionScreen(CountryIndustryPanel):
                                         fit_size=(GRID_ICON_SIZE, GRID_ICON_SIZE))
         mouse = pygame.mouse.get_pos()
         hover = self.can_edit() and self.scroll.content_rect.collidepoint(mouse)
+        if hover and card["versions"] and art.collidepoint(mouse):
+            pygame.draw.rect(surface, CELL_HOVER_COLOR, art, 1)
         for slot in range(c.LINE_MAX_FACTORIES):
             cell = _cell_rect(rect, slot)
             filled = slot < line["factories"]

@@ -138,6 +138,33 @@ def add_production_line(context, country_id, product, *, authority="player"):
     set_line_factories(context, country_id, len(lines) - 1, 1, authority=authority)
 
 
+def add_conversion_line(context, country_id, ship, *, authority="player"):
+    """Take an older ship out of the stockpile and start a line rebuilding it as
+    the newest available version, with one free military factory, if available."""
+    country = _country(context, country_id, authority)
+    target = queries.ship_conversions(context, country).get(ship)
+    if target is None:
+        raise ValueError("No older ship to convert.")
+    country["stockpile"][ship] -= 1
+    lines = country.setdefault("production", [])
+    lines.append({"product": target, "convert": ship, "factories": 0,
+                  "efficiency": c.LINE_START_EFFICIENCY, "progress": 0})
+    set_line_factories(context, country_id, len(lines) - 1, 1, authority=authority)
+
+
+def switch_line_product(context, country_id, index, product, *, authority="player"):
+    """Make another available version of a line's equipment; the line drops to
+    LINE_SWITCH_EFFICIENCY if it was above it."""
+    country = _country(context, country_id, authority)
+    line = _entry(country.get("production", []), index)
+    library = queries.get_unit_library(context)
+    available = equipment.available_products(library, country.get("research", {}), context=context)
+    if line.get("convert") or product not in equipment.product_versions(line["product"], available, library):
+        raise ValueError("That equipment cannot be made on this line.")
+    line["product"] = product
+    line["efficiency"] = min(line["efficiency"], c.LINE_SWITCH_EFFICIENCY)
+
+
 def set_line_factories(context, country_id, index, factories, *, authority="player"):
     """Gives a line this many military factories, as many as are free, up to LINE_MAX_FACTORIES."""
     country = _country(context, country_id, authority)
@@ -158,9 +185,14 @@ def move_production_line(context, country_id, index, target, *, authority="playe
 
 
 def remove_production_line(context, country_id, index, *, authority="player"):
-    lines = _country(context, country_id, authority).get("production", [])
+    """Remove a line; a conversion line gives its older ship back to the stockpile."""
+    country = _country(context, country_id, authority)
+    lines = country.get("production", [])
     _entry(lines, index)
-    lines.pop(index)
+    line = lines.pop(index)
+    if line.get("convert"):
+        stockpile = country.setdefault("stockpile", {})
+        stockpile[line["convert"]] = stockpile.get(line["convert"], 0) + 1
 
 
 # --- Deployment ---

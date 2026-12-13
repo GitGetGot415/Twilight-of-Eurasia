@@ -7,7 +7,10 @@ to the state's land. Units deploy in a state too, and appear at its city
 
 A country keeps four lists in its nation data:
     "construction"  projects in priority order: {"building", "province", "progress"}
-    "production"    lines: {"product", "factories", "efficiency", "progress"}
+    "production"    lines: {"product", "factories", "efficiency", "progress", "convert"?}
+                    A ship line ends once it has made one ship. A conversion line
+                    ("convert": the older ship it holds) ends once it has rebuilt
+                    that ship as its product.
     "stockpile"     available models and hulls: {product: amount}
     "deployments"   units in training: {"unit", "province", "training", "manpower", "equipment"}
                     "group_id" identifies a training group, "army_id" is optional,
@@ -93,6 +96,31 @@ def get_line_output(line, country=None, *, context=None):
         bonuses = queries.get_infantry_research_bonuses(country, queries.get_tech_tree(context))
         factor *= 1 + bonuses["rifle_output"] / 100
     return line["factories"] * c.MILITARY_FACTORY_OUTPUT * line["efficiency"] * factor
+
+
+def get_line_cost(line, products):
+    """Production points one item of a line takes."""
+    if line.get("convert"):
+        return c.SHIP_CONVERSION_COST
+    product = products.get(line["product"])
+    return product.cost if product else 0
+
+
+def ship_conversions(context, country):
+    """{stored ship: the newest available version of it} for every older ship in the stockpile."""
+    library = get_unit_library(context)
+    available = equipment.available_products(library, country.get("research", {}), context=context)
+    products = equipment.catalog(library)[0]
+    result = {}
+    for name, amount in country.get("stockpile", {}).items():
+        product = products.get(name)
+        if amount < 1 or product is None or product.slot:
+            continue
+        newer = [other for other in equipment.product_versions(name, available | {name: product}, library)
+                 if equipment.product_tier(available[other], library) > equipment.product_tier(product, library)]
+        if newer:
+            result[name] = newer[-1]
+    return result
 
 
 def get_factory_site(context, province):

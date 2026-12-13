@@ -376,14 +376,13 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
     def _batch_command_candidates(self, command, records=None):
         """Return selected units which can use one batch command.
 
-        Upgrade and disband replace current orders.
+        Disband replaces current orders.
         """
         if command == "DISBAND":
             country = self.map_screen.world.nation_data.get(self.map_screen.session.player_country)
             if not queries.can_disband_units(country):
                 return []
         candidates = []
-        combat_cache = {}
         if records is None:
             records = self.map_screen.selected_unit_records()
         for unit, province in records:
@@ -392,13 +391,6 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
                 continue
             if command == "DISBAND":
                 candidates.append((unit, province))
-            elif command == "UPGRADE":
-                try:
-                    order = unit_actions.maintenance_order(
-                        self.map_screen, unit["owner"], province, unit, command, combat_cache=combat_cache)
-                except ValueError:
-                    continue
-                candidates.append((unit, province, order["target_type"]))
         return candidates
 
     def _selected_units_with_order(self, order_type, records=None):
@@ -433,13 +425,6 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
         unit_actions.apply_batch(self.map_screen, self.map_screen.session.player_country,
             [(unit, province, {"type": "DISBAND"}) for unit, province in candidates])
         self._finish_batch_command("Disband", len(candidates))
-
-    def upgrade_selected_units(self):
-        candidates = self._batch_command_candidates("UPGRADE")
-        unit_actions.apply_batch(self.map_screen, self.map_screen.session.player_country,
-            [(unit, province, {"type": "UPGRADE", "target_type": target})
-             for unit, province, target in candidates])
-        self._finish_batch_command("Upgrade", len(candidates))
 
     def _visible_rows(self, selected_records=None):
         """Selected units plus their army peers in each army's saved order."""
@@ -598,13 +583,11 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
 
     def _add_batch_commands(self, command, can_manage):
         for glyph, label, kind, start_order in (
-                ("\u2212", "Disband", "DISBAND", self.disband_selected_units),
-                ("\u2191", "Upgrade", "UPGRADE", self.upgrade_selected_units)):
+                ("\u2212", "Disband", "DISBAND", self.disband_selected_units),):
             active = self._selected_units_with_order(kind, self._selected_display_records)
             candidates = self._batch_command_candidates(kind, self._selected_display_records)
             active_ids = {id(unit) for unit, _province in active}
-            # A mixed selection can contain units that cannot upgrade. Offer
-            # batch cancel once every unit this action covers has that order.
+            # Offer batch cancel once every unit this action covers has that order.
             can_cancel = bool(active_ids) and all(id(candidate[0]) in active_ids for candidate in candidates)
             count = len(active) if can_cancel else len(candidates)
             if can_cancel:

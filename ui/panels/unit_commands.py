@@ -38,7 +38,7 @@ UNIT_ROW_HEIGHT = 27
 ROW_ACTION_SIZE = 21
 ROW_ACTION_GAP = 3
 ACTION_ICON_INSET = 2
-ORDER_STATUS_ICONS = {"MOVE": "Triangle", "UPGRADE": "Upgrading", "DISBAND": "Disbanding"}
+ORDER_STATUS_ICONS = {"MOVE": "Triangle", "DISBAND": "Disbanding"}
 UNIT_HEALTH_COLOR = (174, 146, 90)
 UNIT_ORG_COLOR = (107, 157, 136)
 UNIT_METER_TRACK_COLOR = (22, 28, 28)
@@ -227,19 +227,6 @@ class UnitCommandControls:
             buttons.append(button)
 
         add("Rename", "Rename unit", lambda: self.start_renaming(unit))
-        if order_type == "UPGRADE":
-            add("Cancel upgrade", "Cancel upgrade order",
-                lambda: self.cancel_unit_order(index, province), sound_kind=None)
-        else:
-            try:
-                prepared = unit_actions.maintenance_order(
-                    self.map_screen, unit["owner"], province, unit, "UPGRADE")
-            except ValueError as error:
-                add("Upgrade", str(error), lambda: None, enabled=False)
-            else:
-                target_type = prepared["target_type"]
-                add("Upgrade", f"Upgrade to {target_type}",
-                    lambda: self.upgrade_unit(index, target_type, province))
         if order_type == "DISBAND":
             add("Cancel disband", "Cancel disband order",
                 lambda: self.cancel_unit_order(index, province), sound_kind=None)
@@ -274,11 +261,6 @@ class UnitCommandControls:
         if tm is not None:
             return tm.date_string_in_days(days)
         return f"{days}d"
-
-    def upgrade_unit(self, index, target_type, province=None):
-        name = queries.get_unit_display_name(target_type, self.unit_library)
-        self._apply_maintenance(index, province, {"type": "UPGRADE", "target_type": target_type},
-                                lambda _unit, order: f"Upgrade to {name} ordered ({self._completion_label(order['days_left'])}).")
 
     def _apply_maintenance(self, index, province, order, feedback):
         province = province or self.target_province
@@ -494,8 +476,6 @@ class UnitCommandControls:
         order_type = order.get("type", "")
         days = order.get("days_left")
         day_suffix = f" | {days}d" if days is not None else ""
-        if order_type == "UPGRADE":
-            return f"Upgrade to {queries.get_unit_display_name(order.get('target_type', '?'))}{day_suffix}"
         if order_type == "DISBAND":
             return f"Disbanding{day_suffix}"
         return order_type.title() if order_type else "Order queued"

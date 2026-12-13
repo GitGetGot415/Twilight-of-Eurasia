@@ -10,7 +10,6 @@ from map_logic.system32 import combat_forecast
 
 ICON_TRAINING = "Training"
 ICON_DISBANDING = "Disbanding"
-ICON_UPGRADING = "Upgrading"
 OVERLAY_STATUS_ICON_SCALE = 0.6
 OVERLAY_STATUS_ICON_ALPHA = 180  # 0 to 255 transparency scale
 UNIT_BOX_WIDTH = 80
@@ -645,13 +644,6 @@ def draw_overlay_content(map_screen, surface, draw_combat=True, *, draw_routes=F
                     if disband_sym:
                         rect = disband_sym.get_rect(center=(sx, sy))
                         surface.blit(disband_sym, rect)
-
-                # --- Upgrade Indicator ---
-                if not is_partial and any(u.get("order", {}).get("type") == "UPGRADE" for u in display_units):
-                    upgrade_sym = status_icon(map_screen, ICON_UPGRADING)
-                    if upgrade_sym:
-                        rect = upgrade_sym.get_rect(center=(sx, sy))
-                        surface.blit(upgrade_sym, rect)
 
     draw_army_group_transition_units(map_screen, surface, transition_units)
     draw_compact_army_groups(map_screen, surface, faded_groups)

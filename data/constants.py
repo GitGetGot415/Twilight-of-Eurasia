@@ -80,11 +80,15 @@ MAX_FACTORIES_PER_PROJECT = 15
 # Production points one military factory adds per day at full efficiency.
 MILITARY_FACTORY_OUTPUT = 20
 # A production line's efficiency starts low and grows each day to its cap.
-LINE_START_EFFICIENCY = 0.5
+LINE_START_EFFICIENCY = 0.2
+# A line switched to another version of its equipment drops to this efficiency, if above it.
+LINE_SWITCH_EFFICIENCY = 0.6
 LINE_EFFICIENCY_GAIN = 0.01
 LINE_MAX_EFFICIENCY = 1.0
 # Military factories one production line can take.
 LINE_MAX_FACTORIES = 15
+# Production points a conversion line takes to rebuild a stored ship as a newer one.
+SHIP_CONVERSION_COST = 1000
 # Share of its maximum health a damaged unit regains per day, paid for from
 # the stockpile and manpower in proportion.
 REINFORCE_PER_DAY = 0.1
@@ -360,7 +364,7 @@ CONVOY_SPEED = 1
 # rethink its movement; these are the ones it must NOT wipe, or the order is
 # destroyed before the day processor ever sees it. A unit doing any of
 # these cannot also move.
-MULTI_DAY_ORDER_TYPES = ("DISBAND", "UPGRADE")
+MULTI_DAY_ORDER_TYPES = ("DISBAND",)
 
 # ==========================================
 # STAT ICONS
