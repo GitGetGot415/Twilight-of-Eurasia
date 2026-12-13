@@ -10825,12 +10825,9 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": [],
     "cores": ["United Kingdom"],
-    "state": "Glasgow",
-    "victory_points": 2,
-    "building_slots": 4,
-    "population": 1380227
+    "state": "Glasgow"
   },
   "(2, 176, 0)": {
     "id": 688,
@@ -11439,9 +11436,12 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["United Kingdom"],
-    "state": "Glasgow"
+    "state": "Glasgow",
+    "building_slots": 4,
+    "population": 1380227,
+    "victory_points": 2
   },
   "(2, 210, 0)": {
     "id": 722,
