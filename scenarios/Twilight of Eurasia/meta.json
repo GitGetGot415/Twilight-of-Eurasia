@@ -4839,7 +4839,8 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_access": []
+      "military_access": [],
+      "flag_data": "Philadelphia.png"
     },
     "Carolina Federation": {
       "name": "Carolina Federation",
