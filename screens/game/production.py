@@ -104,6 +104,8 @@ CELL_BORDER_COLOR = (90, 90, 90)
 CELL_HOVER_COLOR = (255, 255, 255)
 EFFICIENCY_COLOR = (200, 150, 60)
 NEXT_BAR_COLOR = (80, 160, 80)
+# The same bar on a ship or conversion line.
+NAVAL_NEXT_BAR_COLOR = (70, 120, 210)
 # A line making more than one item a day shows a full bar with stripes moving left to right.
 STRIPE_COLOR = (255, 255, 255, 70)
 STRIPE_PERIOD = 16
@@ -855,11 +857,12 @@ class ProductionScreen(CountryIndustryPanel):
         progress = 1 if many else min(1, line["progress"] / cost) if cost else 0
         next_bar = pygame.Rect(art.x + CARD_PAD, art.bottom - NEXT_BAR_SPACE, art.width - 2 * CARD_PAD,
                                NEXT_BAR_HEIGHT)
-        ui_elements.draw_progress_bar(surface, next_bar, progress, NEXT_BAR_COLOR, border_color=BAR_BORDER_COLOR)
+        naval = queries.is_naval_line(line)
+        ui_elements.draw_progress_bar(surface, next_bar, progress, NAVAL_NEXT_BAR_COLOR if naval else NEXT_BAR_COLOR,
+                                      border_color=BAR_BORDER_COLOR)
         if many:
             _draw_stripes(surface, next_bar.inflate(-4, -4))
 
-        naval = queries.is_naval_line(line)
         icon = symbol_loader.get_symbol(c.DOCKYARD if naval else c.MILITARY_FACTORY, 1,
                                         fit_size=(GRID_ICON_SIZE, GRID_ICON_SIZE))
         mouse = pygame.mouse.get_pos()
