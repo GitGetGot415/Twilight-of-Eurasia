@@ -318,7 +318,9 @@ def get_armies(country_id, nation_data, map_data):
 
 def get_generals(country_id, nation_data):
     """A country's generals by ID: {"name", "portrait" (a file in assets/portraits), "attack",
-    "defense", "speed", "active"}. The map editor sets them; scenario effects switch them on and off."""
+    "defense", "speed", "active", "recruited"?}. The map editor sets them; scenario effects
+    switch them on and off. Recruited ones (recruit_general) are the country's own: only
+    they can be renamed, given a portrait, or fired."""
     country = (nation_data or {}).get(country_id)
     generals = country.get("generals") if isinstance(country, dict) else None
     return generals if isinstance(generals, dict) else {}
@@ -332,8 +334,9 @@ def active_general(country_id, general_id, nation_data):
 
 def general_portrait(general, size):
     """A general's portrait, scaled to size, from the file named by their "portrait" in
-    assets/portraits; None when they have no portrait or the file is missing."""
-    return queries.load_portrait_file(general.get("portrait"), size)
+    assets/portraits; the generic portrait when they have none or the file is missing."""
+    return (queries.load_portrait_file(general.get("portrait"), size)
+            or queries.load_portrait_file(c.GENERIC_PORTRAIT_FILE, size))
 
 
 def general_bonus(general, stat):
@@ -374,6 +377,7 @@ def validate_generals(nation_data):
                 or not isinstance(general.get("name"), str) or not general["name"].strip()
                 or not isinstance(general.get("portrait", ""), str)
                 or type(general.get("active")) is not bool
+                or type(general.get("recruited", False)) is not bool
                 or any(type(general.get(stat)) is not int or not low <= general[stat] <= high
                        for stat in c.GENERAL_STATS)
                 for general_id, general in generals.items()):
@@ -386,6 +390,8 @@ def set_general_active(country_id, general_id, active, nation_data):
     general = get_generals(country_id, nation_data).get(general_id)
     if not isinstance(general, dict):
         return "Unknown general."
+    if general.get("recruited"):
+        return "Recruited generals are fired, not removed."
     if general.get("active") == active:
         return "The general is already active." if active else "The general is already inactive."
     general["active"] = active
@@ -393,6 +399,48 @@ def set_general_active(country_id, general_id, active, nation_data):
         for army in nation_data[country_id].get("armies", ()):
             if army.get("general_id") == general_id:
                 army.pop("general_id")
+    refresh_general_units(nation_data)
+    return ""
+
+
+def general_recruit_cost(country_id, nation_data):
+    """The political power the country's next general costs: the general_cost_base
+    rule, plus the general_cost_step rule for each general it has."""
+    count = sum(1 for general in get_generals(country_id, nation_data).values() if general.get("active"))
+    return (queries.nation_rule(nation_data, "general_cost_base")
+            + count * queries.nation_rule(nation_data, "general_cost_step"))
+
+
+def recruit_general(country_id, nation_data):
+    """Pay for a new general with a name from the general_names rule and random
+    GENERAL_RECRUIT_LEVELS skills. Returns their ID, or None when unaffordable."""
+    country = nation_data.get(country_id)
+    cost = general_recruit_cost(country_id, nation_data)
+    if not isinstance(country, dict) or country.get("political_power", 0.0) < cost:
+        return None
+    generals = country.setdefault("generals", {})
+    names = queries.nation_rule(nation_data, "general_names")
+    used = {general["name"] for general in generals.values()}
+    number = 1
+    while f"recruited_{number}" in generals:
+        number += 1
+    general_id = f"recruited_{number}"
+    generals[general_id] = {"name": random.choice([name for name in names if name not in used] or names),
+                            "active": True, "recruited": True,
+                            **{stat: random.randint(*c.GENERAL_RECRUIT_LEVELS) for stat in c.GENERAL_STATS}}
+    country["political_power"] = country.get("political_power", 0.0) - cost
+    return general_id
+
+
+def fire_general(country_id, general_id, nation_data):
+    """Delete a recruited general and their command. Returns "" or why not."""
+    general = get_generals(country_id, nation_data).get(general_id)
+    if not isinstance(general, dict) or not general.get("recruited"):
+        return "Only recruited generals can be fired."
+    del nation_data[country_id]["generals"][general_id]
+    for army in nation_data[country_id].get("armies", ()):
+        if army.get("general_id") == general_id:
+            army.pop("general_id")
     refresh_general_units(nation_data)
     return ""
 

@@ -1,9 +1,10 @@
-"""The player's leader, edited from the Politics panel's portrait: the leader's
-name and title, and a searchable list of the portraits in assets/portraits.
-Choosing a portrait also names the leader after it (its file name), and keeps
-the window open, so all three can be changed at once. A name that differs from
-the portrait's shows (CUSTOM) beside it. Each change redraws the screen behind
-the window, so the Politics panel shows it at once.
+"""A person's name, title and portrait: the player's leader, from the Politics
+panel's portrait, or a recruited general, from the general picker (no title).
+A searchable list shows the portraits in assets/portraits. Choosing a portrait
+also names the person after it (its file name), and keeps the window open, so
+everything can be changed at once. A name that differs from the portrait's
+shows (CUSTOM) beside it. Each change redraws the screen behind the window, so
+the screen behind shows it at once.
 """
 
 import os
@@ -21,14 +22,17 @@ SCROLLBAR_SPACE = 40
 FIELD_Y = 60
 FIELD_HEIGHT = 34
 FIELD_GAP = 10
-#: The longest leader name or title.
+#: The longest name or title.
 LEADER_TEXT_MAX_LENGTH = 60
+#: The record keys a window edits: a leader's in their country's record, a general's in theirs.
+LEADER_FIELDS = {"name": "leader_name", "title": "leader_title", "portrait": "portrait_data"}
+GENERAL_FIELDS = {"name": "name", "title": None, "portrait": "portrait"}
 #: Where the pointer is reported while the screen behind is redrawn, so nothing there shows hover.
 POINTER_AWAY = (-10000, -10000)
 
 
 def _portrait_name(file_name):
-    """The name a portrait file gives a leader: the file name without its extension."""
+    """The name a portrait file gives a person: the file name without its extension."""
     return os.path.splitext(file_name)[0]
 
 
@@ -38,30 +42,32 @@ class LeaderEditScreen(ListSelectScreen):
     SEARCH_BOX_Y = FIELD_Y + FIELD_HEIGHT + 14
     ROW_TOP = SEARCH_BOX_Y + 34 + 16
 
-    def __init__(self, map_screen, country_id, draw_behind):
-        """draw_behind(surface) refreshes and draws the screen this window covers."""
-        self.country_id = country_id
+    def __init__(self, map_screen, title, record_of, fields, draw_behind):
+        """record_of() is the edited record, and fields its keys (LEADER_FIELDS or
+        GENERAL_FIELDS). draw_behind(surface) refreshes and draws the screen this
+        window covers."""
+        self.record_of = record_of
+        self.fields = fields
         self.draw_behind = draw_behind
-        nation = map_screen.world.nation_data[country_id]
         items = [(_portrait_name(name), name) for name in queries.portrait_files()]
-        super().__init__(map_screen, "Leader", "", items, self.set_portrait, close_on_select=False,
-                         background_draw=self.redraw_behind, selected_value=nation.get("portrait_data"))
+        super().__init__(map_screen, title, "", items, self.set_portrait, close_on_select=False,
+                         background_draw=self.redraw_behind, selected_value=record_of().get(fields["portrait"]))
 
     @property
-    def nation(self):
-        return self.map_screen.world.nation_data[self.country_id]
+    def record(self):
+        return self.record_of()
 
     # --- Changes ------------------------------------------------------------
 
     def set_portrait(self, file_name):
-        self.nation["portrait_data"] = file_name
-        self.nation["leader_name"] = _portrait_name(file_name)
+        self.record[self.fields["portrait"]] = file_name
+        self.record[self.fields["name"]] = _portrait_name(file_name)
         self.selected_value = file_name
 
     def name_label(self):
-        """The leader's name, with (CUSTOM) when it is not the portrait's."""
-        name = self.nation.get("leader_name", "")
-        portrait = self.nation.get("portrait_data")
+        """The name, with (CUSTOM) when it is not the portrait's."""
+        name = self.record.get(self.fields["name"], "")
+        portrait = self.record.get(self.fields["portrait"])
         if portrait and name != _portrait_name(portrait):
             return f"{name} (CUSTOM)"
         return name
@@ -82,12 +88,12 @@ class LeaderEditScreen(ListSelectScreen):
     def edit_text(self, field, allow_empty):
         def apply(text):
             if text is not None:
-                self.nation[field] = text.strip()
+                self.record[field] = text.strip()
                 self.refresh_ui()
                 if self.background is not None:
                     self.redraw_behind(self.background)
 
-        dialogs.ask_string("Leader", "", apply, initial=self.nation.get(field, ""), allow_empty=allow_empty,
+        dialogs.ask_string(self.title, "", apply, initial=self.record.get(field, ""), allow_empty=allow_empty,
                            max_length=LEADER_TEXT_MAX_LENGTH)
 
     # --- Layout -------------------------------------------------------------
@@ -96,12 +102,14 @@ class LeaderEditScreen(ListSelectScreen):
         p = self.panel_rect
         self.elements = [Button(p.right - 44, p.y + 14, (28, 28), "red", "X", self.exit_screen,
                                 font_preset="tiny", sound_kind="back")]
-        # The name and the title, each a button that asks for a new one.
-        width = (p.width - 2 * SIDE_PAD - FIELD_GAP) // 2
-        labels = {"leader_name": self.name_label(), "leader_title": self.nation.get("leader_title", "")}
-        for index, (field, allow_empty) in enumerate((("leader_name", False), ("leader_title", True))):
+        # The name and any title, each a button that asks for a new one.
+        fields = [(self.fields["name"], self.name_label(), False)]
+        if self.fields["title"]:
+            fields.append((self.fields["title"], self.record.get(self.fields["title"], ""), True))
+        width = (p.width - 2 * SIDE_PAD - FIELD_GAP * (len(fields) - 1)) // len(fields)
+        for index, (field, label, allow_empty) in enumerate(fields):
             button = Button(p.x + SIDE_PAD + index * (width + FIELD_GAP), p.y + FIELD_Y, (width, FIELD_HEIGHT),
-                            "blue", labels[field] or "-",
+                            "blue", label or "-",
                             lambda f=field, empty=allow_empty: self.edit_text(f, empty), font_preset="normal")
             button.fit_text = True
             self.elements.append(button)

@@ -765,25 +765,20 @@ def open_general_picker(map_screen, army, orders_screen):
     country = map_screen.session.player_country
     army_id = army["id"]
     world = map_screen.world
-    generals = {general_id: general for general_id, general in queries.get_generals(country, world.nation_data).items()
-                if general.get("active")}
-    commands = {other["general_id"]: other["name"]
-                for other in queries.get_armies(country, world.nation_data, world.map_data)
-                if other["id"] != army_id and other.get("general_id")}
     choice = []
 
     def apply_choice():
-        if (not choice or map_screen.session.player_country != country or map_screen.world is not world
-                or map_screen.session.world_busy or not map_screen.can_select_map_units()):
-            return
-        if queries.assign_army_general(country, army_id, choice[0], world.nation_data, world.map_data) is None:
+        if (choice and map_screen.session.player_country == country and map_screen.world is world
+                and not map_screen.session.world_busy and map_screen.can_select_map_units()
+                and queries.assign_army_general(country, army_id, choice[0], world.nation_data,
+                                                world.map_data) is None):
             map_screen.show_feedback("The general assignment is no longer available.")
-            return
+        # Recruiting, firing and editing in the picker change the cards even without a choice.
         _refresh_presentation(map_screen)
         if orders_screen is not None:
             orders_screen.refresh_ui()
 
-    picker = GeneralPickerScreen(map_screen, army, generals, commands, choice.append)
+    picker = GeneralPickerScreen(map_screen, country, army, choice.append)
     screen_runner.run_screen(picker, apply_choice, map_screen)
 
 

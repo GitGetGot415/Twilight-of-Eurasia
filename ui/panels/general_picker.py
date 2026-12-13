@@ -1,7 +1,9 @@
 """An army's commander picker: its country's active generals with their portraits
 and skills, sorted by name or by a skill and searchable by name, like HoI4's
 commander list. A general who commands another army shows its name and moves
-when chosen; Unassign leaves the army without one.
+when chosen; Unassign leaves the army without one. Recruit buys a new general
+for political power; a recruited general's row has a brush on the portrait,
+which edits their name and portrait, and Fire, which deletes them.
 """
 
 import pygame
@@ -9,6 +11,9 @@ import pygame
 import data.constants as c
 from data import queries
 from ui.dialogs.list_select_screen import ListSelectScreen
+from ui.navigation import screen_runner
+from ui.navigation.screen import host_map_screen
+from ui.panels.leader_editor import GENERAL_FIELDS, LeaderEditScreen
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.widgets import scrolling
@@ -22,6 +27,13 @@ SIDE_PAD = 20
 SCROLLBAR_SPACE = 40
 STRIP_HEIGHT = 14
 STRIP_ICON = 10
+EDIT_BUTTON = 18
+EDIT_ICON = 12
+EDIT_INSET = 2
+FIRE_SIZE = (48, 26)
+FOOTER_BUTTON = (200, 36)
+FOOTER_GAP = 10
+PP_ICON = 20
 
 
 class GeneralPickerScreen(ListSelectScreen):
@@ -31,15 +43,31 @@ class GeneralPickerScreen(ListSelectScreen):
     ROW_TOP = HEADER_Y + HEADER_HEIGHT + 10
     FOOTER_HEIGHT = 64
 
-    def __init__(self, game_state, army, generals, commands, on_confirm):
-        """generals: {id: record} of the active generals. commands: {general id: army name}
-        for those leading another army. on_confirm gets the chosen ID, or None to unassign."""
-        self.generals = generals
-        self.commands = commands
+    def __init__(self, game_state, country_id, army, on_confirm):
+        """on_confirm gets the chosen ID, or None to unassign."""
+        self.country_id = country_id
+        self.army_id = army["id"]
         self.sort_stat = None
         self.rows = []
-        items = [(general["name"], general_id) for general_id, general in generals.items()]
+        self.generals, self.commands = {}, {}
+        items = self._load(host_map_screen(game_state).world)
         super().__init__(game_state, army["name"], "", items, on_confirm, selected_value=army.get("general_id"))
+
+    def _load(self, world):
+        """Read the country's active generals into self.generals ({id: record}) and those
+        leading another army into self.commands ({id: army name}); returns the list items."""
+        self.generals = {general_id: general for general_id, general
+                         in queries.get_generals(self.country_id, world.nation_data).items() if general.get("active")}
+        self.commands = {other["general_id"]: other["name"]
+                         for other in queries.get_armies(self.country_id, world.nation_data, world.map_data)
+                         if other["id"] != self.army_id and other.get("general_id")}
+        return [(general["name"], general_id) for general_id, general in self.generals.items()]
+
+    def reload(self):
+        self.items = self._load(self.map_screen.world)
+        if self.selected_value not in self.generals:
+            self.selected_value = None
+        self.refresh_ui()
 
     # --- Layout -------------------------------------------------------------
 
@@ -49,9 +77,7 @@ class GeneralPickerScreen(ListSelectScreen):
         return right - (len(c.GENERAL_STATS) - index - 0.5) * STAT_WIDTH
 
     def _portrait(self, general_id):
-        size = (PORTRAIT_SIZE, PORTRAIT_SIZE)
-        return (queries.general_portrait(self.generals[general_id], size)
-                or queries.load_country_image(None, size, is_portrait=True))
+        return queries.general_portrait(self.generals[general_id], (PORTRAIT_SIZE, PORTRAIT_SIZE))
 
     def _filtered_items(self):
         items = super()._filtered_items()
@@ -68,6 +94,36 @@ class GeneralPickerScreen(ListSelectScreen):
         self.on_confirm(None)
         self.exit_screen()
 
+    # --- Recruiting ---------------------------------------------------------
+
+    def _can_act(self):
+        return not self.map_screen.session.world_busy and self.map_screen.can_select_map_units()
+
+    def recruit(self):
+        if self._can_act():
+            queries.recruit_general(self.country_id, self.map_screen.world.nation_data)
+            self.reload()
+
+    def fire(self, general_id):
+        if self._can_act():
+            queries.fire_general(self.country_id, general_id, self.map_screen.world.nation_data)
+            self.reload()
+
+    def edit(self, general_id):
+        """The general's name and portrait; the list shows each change as it is made."""
+        if not self._can_act():
+            return
+
+        def draw_behind(surface):
+            self.reload()
+            self.draw(surface)
+
+        world, country_id = self.map_screen.world, self.country_id
+        screen = LeaderEditScreen(self.map_screen, "General",
+                                  lambda: queries.get_generals(country_id, world.nation_data)[general_id],
+                                  GENERAL_FIELDS, draw_behind)
+        screen_runner.run_screen(screen, on_done=self.reload, map_screen=self.map_screen)
+
     def refresh_ui(self):
         p = self.panel_rect
         header_y = p.y + self.HEADER_Y
@@ -83,8 +139,16 @@ class GeneralPickerScreen(ListSelectScreen):
                             "blue", "", lambda s=stat: self.sort_by(s), image=icon, show_text=False)
             button.is_selected = self.sort_stat == stat
             self.elements.append(button)
-        unassign = Button(p.centerx - 100, p.bottom - self.FOOTER_HEIGHT + 14, (200, 36), "red", "Unassign",
-                          self.unassign)
+        footer_y = p.bottom - self.FOOTER_HEIGHT + 14
+        nation_data = self.map_screen.world.nation_data
+        cost = queries.general_recruit_cost(self.country_id, nation_data)
+        recruit = Button(p.centerx - FOOTER_GAP // 2 - FOOTER_BUTTON[0], footer_y, FOOTER_BUTTON, "green",
+                         f"Recruit {cost}", self.recruit,
+                         image=symbol_loader.get_symbol("Political Power", 1, fit_size=(PP_ICON, PP_ICON)))
+        recruit.apply_state(enabled=nation_data[self.country_id].get("political_power", 0.0) >= cost,
+                            color="green")
+        self.elements.append(recruit)
+        unassign = Button(p.centerx + FOOTER_GAP // 2, footer_y, FOOTER_BUTTON, "red", "Unassign", self.unassign)
         unassign.apply_state(enabled=self.selected_value is not None, color="red")
         self.elements.append(unassign)
 
@@ -106,6 +170,23 @@ class GeneralPickerScreen(ListSelectScreen):
             row.is_selected = general_id == self.selected_value
             self.add_list_row(row)
             self.rows.append((row.rect, general_id))
+            if self.generals[general_id].get("recruited"):
+                self._add_recruit_buttons(row, general_id)
+
+    def _add_recruit_buttons(self, row, general_id):
+        """A recruited general's brush, on the portrait's top-left corner, and Fire,
+        before the skills. A click on them does not also choose the row."""
+        portrait_top = row.rect.centery - PORTRAIT_SIZE // 2
+        brush = symbol_loader.get_symbol("Brush", 1, fit_size=(EDIT_ICON, EDIT_ICON))
+        edit = Button(row.rect.x + 10 + EDIT_INSET, portrait_top + EDIT_INSET, (EDIT_BUTTON, EDIT_BUTTON), "blue",
+                      "", lambda: self.edit(general_id), image=brush, show_text=False)
+        fire = Button(self._stat_x(0) - STAT_WIDTH // 2 - 6 - FIRE_SIZE[0], row.rect.centery - FIRE_SIZE[1] // 2,
+                      FIRE_SIZE, "red", "Fire", lambda: self.fire(general_id), font_preset="tiny")
+        for button in (edit, fire):
+            self.add_list_row(button)
+        guard = row.click_guard
+        row.click_guard = lambda: guard() and not any(button.rect.collidepoint(pygame.mouse.get_pos())
+                                                      for button in (edit, fire))
 
     # --- Drawing ------------------------------------------------------------
 

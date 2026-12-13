@@ -1585,7 +1585,7 @@ class GeneralsWindow(Window):
             self.preview.configure(image="")
             return
         file = self.portrait.get()
-        path = os.path.join(c.PORTRAITS_DIR, file) if file in self.portrait_files else c.DEFAULT_PORTRAIT_PATH
+        path = os.path.join(c.PORTRAITS_DIR, file if file in self.portrait_files else c.GENERIC_PORTRAIT_FILE)
         size = round(64 * self.app.scale)
         image = Image.open(path).convert("RGBA").resize((size, size), Image.NEAREST)
         self.preview.photo = ImageTk.PhotoImage(image)
@@ -1815,6 +1815,8 @@ RULE_SETTINGS = (
     ("ai_war_prep_days", "AI war preparation, days (15-365)", int),
     ("ai_queue_days", "AI unit queue, days of output (1-90)", int),
     ("war_notice_days", "War notice shown, days (1-60)", int),
+    ("general_cost_base", "General cost, first (0-1000)", int),
+    ("general_cost_step", "General cost, added per general (0-1000)", int),
 )
 # Each must lie in its range.
 RULE_RANGES = {
@@ -1828,6 +1830,8 @@ RULE_RANGES = {
     "ai_war_prep_days": (15, 365),
     "ai_queue_days": (1, 90),
     "war_notice_days": (1, 60),
+    "general_cost_base": (0, 1000),
+    "general_cost_step": (0, 1000),
 }
 
 
@@ -1885,6 +1889,14 @@ class RulesWindow(Window):
         self.disabled_units = box
         ttk.Label(column, text="The selected ones are disabled.", foreground="#666").pack(anchor="w")
 
+        # A recruited general gets one of these names, one a line.
+        column = ttk.Frame(body, padding=(16, 0, 0, 0))
+        column.pack(side="left", fill="both", expand=True)
+        ttk.Label(column, text="General names", font=("Segoe UI", 9, "bold")).pack(anchor="w")
+        frame, self.general_names = widgets.text_box(column, 12, width=24)
+        frame.pack(fill="both", expand=True)
+        widgets.set_text(self.general_names, "\n".join(settings["general_names"]))
+
     def _read(self):
         values = {}
         for key, label, kind in RULE_SETTINGS:
@@ -1904,6 +1916,10 @@ class RulesWindow(Window):
             if not low <= value <= high:
                 raise ValueError(f"{label}: must be from {low} to {high}.")
             values[key] = value
+        names = [line.strip() for line in self.general_names.get("1.0", "end").splitlines() if line.strip()]
+        if not names:
+            raise ValueError("General names: give at least one.")
+        values["general_names"] = names
         return values
 
     def changes(self):

@@ -24,3 +24,4 @@
 - when something is deleted, remove it completely so it acts as if it never existed in the first place
 - never run headless game simulations (advancing the game without a window, e.g. simulating months or years of play to check how it turns out)
 - never manually check screenshots (e.g. capturing the game window and viewing the images to verify a change)
+- speak to the user using ADS-STE100 Simplified Technical English

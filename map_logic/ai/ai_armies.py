@@ -38,7 +38,9 @@ by a route clear of danger when there is one. Damaged units reinforce by
 themselves (industry_processor).
 
 Armies without a general get the best free one, through the same assignment
-as the player's picker (_assign_generals).
+as the player's picker; when there are too few free ones, the AI recruits more
+while it can pay for them, as the player's Recruit does (_assign_generals). It
+never fires one: a recruit costs no upkeep, and firing refunds nothing.
 
 The AI sees what fog of war lets it see.
 """
@@ -104,10 +106,16 @@ def process_ai_unit_orders(context, *, countries=None):
 
 
 def _assign_generals(world_state, country):
-    """Give the largest armies without a general the free active generals, best first."""
+    """Recruit generals while armies outnumber the free ones and the country can pay,
+    then give the largest armies without a general the free active generals, best first."""
     nation_data, map_data = world_state.nation_data, world_state.map_data
     armies = queries.get_armies(country, nation_data, map_data)
     taken = {army.get("general_id") for army in armies}
+    generals = queries.get_generals(country, nation_data)
+    waiting = sum(1 for army in armies if not army.get("general_id"))
+    free = sum(1 for general_id, general in generals.items() if general.get("active") and general_id not in taken)
+    while free < waiting and queries.recruit_general(country, nation_data) is not None:
+        free += 1
     generals = queries.get_generals(country, nation_data)
     free = sorted((general_id for general_id, general in generals.items()
                    if general.get("active") and general_id not in taken),

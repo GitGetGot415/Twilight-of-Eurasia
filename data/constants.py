@@ -433,6 +433,8 @@ UNASSIGNED_ARMY_ID = "__unassigned__"
 GENERAL_STATS = ("attack", "defense", "speed")
 GENERAL_LEVELS = (1, 9)
 GENERAL_BONUS_PER_LEVEL = 0.05
+# A recruited general's skills are each a random level from this range.
+GENERAL_RECRUIT_LEVELS = (1, 3)
 UNASSIGNED_ARMY_COLOR = (55, 55, 55)
 # New armies choose one of these high-contrast colors.  Keeping the palette
 # bounded makes both their emblems and the matching Orders roster bands easy
@@ -461,6 +463,8 @@ SAVES_DIR = get_starting_value("settings", "saves_dir")
 # Default Map Assets
 DEFAULT_FLAG_PATH = "assets/flags/default_flag.png"
 DEFAULT_PORTRAIT_PATH = "assets/portraits/default_portrait.png"
+# The portrait of a general without one of their own, in PORTRAITS_DIR.
+GENERIC_PORTRAIT_FILE = "generic_portrait.png"
 
 CHECKERBOARD_SCROLL_SPEED = get_starting_value("settings", "checkerboard_scroll_speed")  # pixels/sec
 CHECKERBOARD_GRADIENT_STRENGTH = get_starting_value("settings", "checkerboard_gradient_strength")

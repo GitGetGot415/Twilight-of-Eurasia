@@ -24,7 +24,7 @@ from ui.bars import resource_hud
 from ui.information import tooltip
 from ui.navigation import screen_runner
 from ui.navigation.screen import DockedPanelScreen
-from ui.panels.leader_editor import LeaderEditScreen
+from ui.panels.leader_editor import LEADER_FIELDS, LeaderEditScreen
 from ui.rendering import country_names, symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.widgets import flag_icons, scrolling
@@ -466,8 +466,10 @@ class PoliticsScreen(DockedPanelScreen):
             self.refresh_ui()
             self.draw(surface)
 
-        screen_runner.run_screen(LeaderEditScreen(self.map_screen, self.country_id, draw_behind),
-                                 on_done=self.refresh_ui, map_screen=self.map_screen)
+        world, country_id = self.map_screen.world, self.country_id
+        screen = LeaderEditScreen(self.map_screen, "Leader", lambda: world.nation_data[country_id], LEADER_FIELDS,
+                                  draw_behind)
+        screen_runner.run_screen(screen, on_done=self.refresh_ui, map_screen=self.map_screen)
 
     def start_rename(self):
         """Opens the popup that asks for a new faction name."""
