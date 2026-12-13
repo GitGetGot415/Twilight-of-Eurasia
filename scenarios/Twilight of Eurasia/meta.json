@@ -5036,25 +5036,6 @@
         "submarine": 1
       }
     },
-    "Yucatan League": {
-      "name": "Yucatan League",
-      "adjective": "Yucatecan",
-      "color": [57, 142, 86],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "V\u00edctor Manzanilla Schaffer",
-      "leader_title": "Governor",
-      "at_war_with": [],
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      }
-    },
     "Maya Federation": {
       "name": "Maya Federation",
       "adjective": "Maya",
@@ -6132,6 +6113,25 @@
       },
       "master": "United Kingdom",
       "puppet_type": "Autonomous"
+    },
+    "Yucatan": {
+      "name": "Yucatan League",
+      "adjective": "Yucatecan",
+      "color": [57, 142, 86],
+      "is_playable": true,
+      "manpower": 0,
+      "leader_name": "V\u00edctor Manzanilla Schaffer",
+      "leader_title": "Governor",
+      "at_war_with": [],
+      "armies": [],
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      }
     }
   },
   "factions": {
