@@ -102,6 +102,10 @@ CELL_BORDER_COLOR = (90, 90, 90)
 CELL_HOVER_COLOR = (255, 255, 255)
 EFFICIENCY_COLOR = (200, 150, 60)
 NEXT_BAR_COLOR = (80, 160, 80)
+# A line card's outline: green for land equipment, blue for ships.
+LAND_LINE_COLOR = c.COLOR_SUCCESS_GREEN
+NAVAL_LINE_COLOR = c.UI_ACCENT_BLUE
+LINE_OUTLINE_WIDTH = 2
 
 # Colored section panels drawn behind each group of rows
 PANEL_X = 10
@@ -122,11 +126,12 @@ LIST_START_Y = CLICK_GUARD_TOP - PANEL_LABEL_OFFSET_Y + PANEL_PAD_TOP
 SCROLL_WHEEL_STEP = 50
 SCROLL_LERP = 0.15
 
-# --- Section panels: (attr prefix, label, border, text color, background style) ---
+# --- Section panels: (attr prefix, label, border or None, text color, background style) ---
 # Each entry paints one colored block behind its rows. Adding a section means
 # adding a row here plus the matching self.<prefix>_start_y / _end_y markers.
+# The lines have no section border: each line card has its own (LAND_LINE_COLOR, NAVAL_LINE_COLOR).
 SECTION_PANELS = [
-    ("lines",    "PRODUCTION LINES",   (200, 100, 30),  (255, 150, 50),  "other"),
+    ("lines",    "PRODUCTION LINES",   None,  (255, 150, 50),  "other"),
     ("equipment", "EQUIPMENT", (50, 150, 50), c.COLOR_SUCCESS_GREEN, "infantry"),
 ]
 
@@ -154,6 +159,12 @@ def _header_height(card_rect):
 
 def _wrapped_height(lines, font, least, pad):
     return max(least, len(lines) * font.get_height() + pad)
+
+
+def _is_naval_line(line, products):
+    """Whether a line makes ships: a ship line or a conversion line."""
+    product = products.get(line["product"])
+    return bool(line.get("convert")) or (product is not None and not product.slot)
 
 
 def _art_rect(card_rect):
@@ -423,14 +434,16 @@ class ProductionScreen(CountryIndustryPanel):
             art = _art_rect(pygame.Rect(LIST_X, top, CARD_WIDTH,
                                         _wrapped_height(name_lines, fonts.get("small"), CARD_HEADER_HEIGHT, 8)
                                         + CARD_BODY_HEIGHT))
-            gear = symbol_loader.get_symbol(ui_elements.ICON_PRODUCTION, 1,
-                                            fit_size=(VERSION_ICON_SIZE, VERSION_ICON_SIZE))
-            version = self._add_scroll_button(art.x + CARD_PAD,
-                                              art.bottom - NEXT_BAR_HEIGHT - CARD_PAD - VERSION_BUTTON_SIZE[1],
-                                              "green", "", lambda i=index: self.choose_version(i),
-                                              size=VERSION_BUTTON_SIZE, image=gear)
-            version.show_text = False
-            version.disabled = not editable or not versions
+            # Ship lines make one ship and end, so they have no gear.
+            if not _is_naval_line(line, self.products):
+                gear = symbol_loader.get_symbol(ui_elements.ICON_PRODUCTION, 1,
+                                                fit_size=(VERSION_ICON_SIZE, VERSION_ICON_SIZE))
+                version = self._add_scroll_button(art.x + CARD_PAD,
+                                                  art.bottom - NEXT_BAR_HEIGHT - CARD_PAD - VERSION_BUTTON_SIZE[1],
+                                                  "green", "", lambda i=index: self.choose_version(i),
+                                                  size=VERSION_BUTTON_SIZE, image=gear)
+                version.show_text = False
+                version.disabled = not editable or not versions
             self._add_bar("LINE", {"line": line, "index": index, "versions": versions, "name_lines": name_lines})
 
     def assigned_factories(self):
@@ -681,7 +694,8 @@ class ProductionScreen(CountryIndustryPanel):
                 panel = pygame.Rect(x_offset + PANEL_X, start_y + scroll - PANEL_PAD_TOP,
                                     PANEL_WIDTH, end_y - start_y + PANEL_PAD_TOP)
                 ui_elements.draw_pixel_background(surface, panel, PRODUCTION_PANEL_STYLES[style])
-                pygame.draw.rect(surface, border, panel, 2)
+                if border is not None:
+                    pygame.draw.rect(surface, border, panel, 2)
                 surface.blit(heading_font.render(label, True, text_color),
                              (x_offset + PANEL_LABEL_X, start_y + scroll + PANEL_LABEL_OFFSET_Y))
 
@@ -814,7 +828,8 @@ class ProductionScreen(CountryIndustryPanel):
             pygame.draw.rect(surface, CELL_HOVER_COLOR if hovered else CELL_BORDER_COLOR, cell, 1)
             if filled and icon is not None:
                 surface.blit(icon, icon.get_rect(center=cell.center))
-        pygame.draw.rect(surface, BAR_BORDER_COLOR, rect, 1)
+        pygame.draw.rect(surface, NAVAL_LINE_COLOR if _is_naval_line(line, self.products) else LAND_LINE_COLOR,
+                         rect, LINE_OUTLINE_WIDTH)
 
     def _draw_bar(self, surface, font, stats, rect):
         text = font.render(stats["text"], True, BAR_STAT_COLOR)

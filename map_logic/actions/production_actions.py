@@ -153,13 +153,14 @@ def add_conversion_line(context, country_id, ship, *, authority="player"):
 
 
 def switch_line_product(context, country_id, index, product, *, authority="player"):
-    """Make another available version of a line's equipment; the line drops to
-    LINE_SWITCH_EFFICIENCY if it was above it."""
+    """Make another available version of a line's land equipment; the line drops
+    to LINE_SWITCH_EFFICIENCY if it was above it. Ship lines make one ship and end."""
     country = _country(context, country_id, authority)
     line = _entry(country.get("production", []), index)
     library = queries.get_unit_library(context)
     available = equipment.available_products(library, country.get("research", {}), context=context)
-    if line.get("convert") or product not in equipment.product_versions(line["product"], available, library):
+    if (line.get("convert") or product not in available or not available[product].slot
+            or product not in equipment.product_versions(line["product"], available, library)):
         raise ValueError("That equipment cannot be made on this line.")
     line["product"] = product
     line["efficiency"] = min(line["efficiency"], c.LINE_SWITCH_EFFICIENCY)
