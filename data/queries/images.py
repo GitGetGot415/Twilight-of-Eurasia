@@ -29,18 +29,18 @@ def _load_and_scale_local_image(file_path, size):
     return None
 
 
-def image_files_in(folder, default_path):
-    """The image files in folder to choose from, but the default image."""
+def image_files_in(folder, default_path=None):
+    """The image files in folder to choose from, but any default image."""
     from data.queries.content import IMAGE_EXTENSIONS
 
-    default = os.path.basename(default_path)
+    default = os.path.basename(default_path) if default_path else None
     return sorted(name for name in os.listdir(folder)
                   if name.lower().endswith(IMAGE_EXTENSIONS) and name != default)
 
 
 def portrait_files():
-    """The portraits in assets/portraits a leader may take."""
-    return image_files_in(c.PORTRAITS_DIR, c.DEFAULT_PORTRAIT_PATH)
+    """The portraits in assets/portraits a leader or general may take, the default one too."""
+    return image_files_in(c.PORTRAITS_DIR)
 
 
 def load_portrait_file(file_name, size):

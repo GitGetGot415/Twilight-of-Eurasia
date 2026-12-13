@@ -3,7 +3,8 @@ panel's portrait, or a recruited general, from the general picker (no title).
 A searchable list shows the portraits in assets/portraits. Choosing a portrait
 also names the person after it (its file name), and keeps the window open, so
 everything can be changed at once. A name that differs from the portrait's
-shows (CUSTOM) beside it. Each change redraws the screen behind the window, so
+shows (CUSTOM) beside it. The default and generic portraits are no one's, so
+choosing one keeps the name. Each change redraws the screen behind the window, so
 the screen behind shows it at once.
 """
 
@@ -11,6 +12,7 @@ import os
 
 import pygame
 
+import data.constants as c
 from data import queries
 from ui import dialogs
 from ui.dialogs.list_select_screen import ListSelectScreen
@@ -27,6 +29,8 @@ LEADER_TEXT_MAX_LENGTH = 60
 #: The record keys a window edits: a leader's in their country's record, a general's in theirs.
 LEADER_FIELDS = {"name": "leader_name", "title": "leader_title", "portrait": "portrait_data"}
 GENERAL_FIELDS = {"name": "name", "title": None, "portrait": "portrait"}
+#: Portraits that give no name: choosing one keeps the name, and no name is (CUSTOM) beside one.
+NAMELESS_PORTRAITS = {os.path.basename(c.DEFAULT_PORTRAIT_PATH), c.GENERIC_PORTRAIT_FILE}
 #: Where the pointer is reported while the screen behind is redrawn, so nothing there shows hover.
 POINTER_AWAY = (-10000, -10000)
 
@@ -61,14 +65,15 @@ class LeaderEditScreen(ListSelectScreen):
 
     def set_portrait(self, file_name):
         self.record[self.fields["portrait"]] = file_name
-        self.record[self.fields["name"]] = _portrait_name(file_name)
+        if file_name not in NAMELESS_PORTRAITS:
+            self.record[self.fields["name"]] = _portrait_name(file_name)
         self.selected_value = file_name
 
     def name_label(self):
         """The name, with (CUSTOM) when it is not the portrait's."""
         name = self.record.get(self.fields["name"], "")
         portrait = self.record.get(self.fields["portrait"])
-        if portrait and name != _portrait_name(portrait):
+        if portrait and portrait not in NAMELESS_PORTRAITS and name != _portrait_name(portrait):
             return f"{name} (CUSTOM)"
         return name
 
