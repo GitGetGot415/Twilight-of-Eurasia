@@ -8888,7 +8888,7 @@
     "owner": "United Kingdom",
     "units": [],
     "orders": [],
-    "buildings": [],
+    "buildings": ["Civilian Factory"],
     "cores": ["United Kingdom"],
     "state": "Inverness",
     "victory_points": 1,
@@ -10842,7 +10842,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Civilian Factory", "Military Factory"],
     "cores": ["United Kingdom"],
     "state": "Edinburgh",
     "victory_points": 2,
@@ -19937,7 +19937,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": ["Civilian Factory", "Military Factory"],
     "cores": ["United Kingdom"],
     "state": "Portsmouth",
     "victory_points": 3,
@@ -20899,7 +20899,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Civilian Factory", "Military Factory"],
     "cores": ["United Kingdom"],
     "state": "Plymouth",
     "victory_points": 2,
@@ -63740,7 +63740,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory", "Military Factory", "Military Factory"],
     "cores": ["Japanese Empire"],
     "state": "\u014csaka",
     "victory_points": 2,
@@ -66038,7 +66038,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory"],
     "cores": ["Japanese Empire"],
     "state": "Fukuoka",
     "victory_points": 2,
