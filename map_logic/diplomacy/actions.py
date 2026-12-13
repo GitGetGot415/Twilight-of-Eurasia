@@ -453,19 +453,27 @@ def answer(context, asked, asker, action):
     return ai_diplomacy.answer(context, asked, asker, action)
 
 
-def locked_reason(world, country):
-    """The first of the scenario's diplomacy conditions that country does not meet, or ""."""
-    conditions = queries.scenario_rule(world.scenario_settings, "diplomacy_conditions")
+def locked_reason(world, country, action=None):
+    """Why country's diplomatic actions are locked, or "" while the scenario's
+    diplomacy conditions all hold for it: the country's own locked text, then for
+    a declaration of war the war_locked_text rule, then the diplomacy_locked_text
+    rule, then the first unmet condition."""
+    settings = world.scenario_settings
+    conditions = queries.scenario_rule(settings, "diplomacy_conditions")
     if country not in world.nation_data:
         return "that country no longer exists"
     unmet = scenario_options.first_unmet(world, country, conditions)
-    return f"requires {unmet}" if unmet else ""
+    if not unmet:
+        return ""
+    war_text = queries.scenario_rule(settings, "war_locked_text") if action == "WAR_DECLARATION" else ""
+    return (world.nation_data[country].get("diplomacy_locked_text") or war_text
+            or queries.scenario_rule(settings, "diplomacy_locked_text") or f"requires {unmet}")
 
 
 def take_reason(context, country, target, action):
     """Why country may not choose this action against target itself, or "" when it may."""
     world = world_for(context)
-    reason = locked_reason(world, country) or check(context, country, target, action)
+    reason = locked_reason(world, country, action) or check(context, country, target, action)
     if reason:
         return reason
     cost = ACTIONS[action].cost

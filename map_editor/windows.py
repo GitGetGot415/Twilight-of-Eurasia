@@ -1798,7 +1798,7 @@ class VariableDialog(Dialog):
 # --- Game rules -------------------------------------------------------------------
 
 # The scenario settings a map sets: (key, label, kind). kind is bool, int,
-# float, or the choices of a setting. A new game starts with the map's values;
+# float, str (a line of text), or the choices of a setting. A new game starts with the map's values;
 # a setting the map leaves out keeps its starting default.
 RULE_SETTINGS = (
     ("fog_of_war", "Fog of war", bool),
@@ -1817,6 +1817,8 @@ RULE_SETTINGS = (
     ("war_notice_days", "War notice shown, days (1-60)", int),
     ("general_cost_base", "General cost, first (0-1000)", int),
     ("general_cost_step", "General cost, added per general (0-1000)", int),
+    ("diplomacy_locked_text", "Diplomacy locked text (empty: the unmet condition)", str),
+    ("war_locked_text", "Declare war locked text (empty: the text above)", str),
 )
 # Each must lie in its range.
 RULE_RANGES = {
@@ -1860,13 +1862,17 @@ class RulesWindow(Window):
                 widget.grid(row=row, column=0, columnspan=2, sticky="w", pady=1)
             else:
                 ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", pady=1)
-                if isinstance(kind, tuple):
+                if kind is str:
+                    widget = ttk.Entry(form, width=44)
+                    widget.insert(0, value)
+                elif isinstance(kind, tuple):
                     widget = ChoiceBox(form, values=kind, width=10)
+                    widget.set(value)
                 else:
                     low, high = RULE_RANGES[key]
                     widget = ttk.Spinbox(form, from_=low, to=high, width=10,
                                          increment=0.05 if kind is float else 1)
-                widget.set(value)
+                    widget.set(value)
                 widget.grid(row=row, column=1, sticky="w", padx=(8, 0), pady=1)
             self.widgets[key] = widget
         # A country chooses its own diplomatic actions once all of these hold for it.
@@ -1905,7 +1911,7 @@ class RulesWindow(Window):
                 values[key] = widget.var.get()
                 continue
             text = widget.get().strip()
-            if isinstance(kind, tuple):
+            if kind is str or isinstance(kind, tuple):
                 values[key] = text
                 continue
             try:

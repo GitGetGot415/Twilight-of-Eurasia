@@ -29,6 +29,8 @@ NEW_COUNTRY_FIELDS = {
     "war_durations": {}, "scripted_events": [], "focus_tree": {}, "military_access": [], "guarantees": [],
 }
 RECOMMENDATION_RANKS = ("major", "minor")
+# A country's own text for its locked diplomatic actions (actions.locked_reason).
+OWN_LOCKED_TEXT = "diplomacy_locked_text"
 RESERVED_COUNTRY_IDS = set(c.UNPLAYABLE_NATIONS)
 
 
@@ -416,20 +418,24 @@ class CountryPanel(ttk.Frame):
         self.id_entry = ttk.Entry(self)
         self.id_entry.grid(row=4, column=1, columnspan=2, sticky="ew", pady=2)
         self.fields = {}
+        # The diplomacy locked text replaces the scenario's own for this country; empty keeps that.
         for row, (field, label) in enumerate((("name", "Name"), ("adjective", "Adjective"),
-                                              ("leader_name", "Leader name"), ("leader_title", "Leader title")),
+                                              ("leader_name", "Leader name"), ("leader_title", "Leader title"),
+                                              (OWN_LOCKED_TEXT, "Diplomacy locked text")),
                                              start=5):
             ttk.Label(self, text=label).grid(row=row, column=0, sticky="w", pady=2)
             self.fields[field] = ttk.Entry(self)
             self.fields[field].grid(row=row, column=1, columnspan=2, sticky="ew", pady=2)
+        row += 1
         self.playable = tk.BooleanVar()
-        ttk.Checkbutton(self, text="Playable", variable=self.playable).grid(row=9, column=0, columnspan=2, sticky="w")
-        ttk.Label(self, text="Color").grid(row=10, column=0, sticky="w", pady=2)
+        ttk.Checkbutton(self, text="Playable", variable=self.playable).grid(row=row, column=0, columnspan=2,
+                                                                             sticky="w")
+        ttk.Label(self, text="Color").grid(row=row + 1, column=0, sticky="w", pady=2)
         self.swatch = tk.Button(self, width=6, relief="groove", command=self._choose_color)
-        self.swatch.grid(row=10, column=1, sticky="w", pady=2)
+        self.swatch.grid(row=row + 1, column=1, sticky="w", pady=2)
 
         images = ttk.Frame(self)
-        images.grid(row=11, column=0, columnspan=3, sticky="ew", pady=(6, 0))
+        images.grid(row=row + 2, column=0, columnspan=3, sticky="ew", pady=(6, 0))
         images.columnconfigure((0, 1), weight=1)
         for column, (field, title) in enumerate((("flag_data", "Flag"), ("portrait_data", "Portrait"))):
             box = ttk.Frame(images)
@@ -445,10 +451,10 @@ class CountryPanel(ttk.Frame):
             self._image_choices[field] = choice
 
         apply_row = ttk.Frame(self)
-        apply_row.grid(row=12, column=0, columnspan=3, sticky="ew", pady=(6, 0))
+        apply_row.grid(row=row + 3, column=0, columnspan=3, sticky="ew", pady=(6, 0))
         ttk.Button(apply_row, text="Apply", command=self._apply).pack(side="left")
         editors = ttk.Frame(self)
-        editors.grid(row=13, column=0, columnspan=3, sticky="ew", pady=(10, 0))
+        editors.grid(row=row + 4, column=0, columnspan=3, sticky="ew", pady=(10, 0))
         for index, (text, window) in enumerate((
                 ("Research...", windows.ResearchWindow), ("Focus tree...", windows.FocusTreeWindow),
                 ("Events...", windows.EventsWindow), ("Diplomacy...", diplomacy.DiplomacyWindow),
@@ -548,7 +554,8 @@ class CountryPanel(ttk.Frame):
                 world.rename_country(self.country, new_id)
                 self.country = new_id
             record = world.nations[self.country]
-            changes = [(record, field, entry.get().strip()) for field, entry in self.fields.items()]
+            changes = [(record, field, entry.get().strip() or (DELETE if field == OWN_LOCKED_TEXT else ""))
+                       for field, entry in self.fields.items()]
             changes.append((record, "is_playable", self.playable.get()))
             if self.color:
                 changes.append((record, "color", self.color))
