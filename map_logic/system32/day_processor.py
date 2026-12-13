@@ -13,6 +13,21 @@ from map_logic.system32 import (
 )
 from map_logic import decisions, focus_trees, modifiers
 from data import queries
+import time
+
+
+# TEMPORARY [DAY TIME] timer for the web test build: how long each part of a day takes.
+_laps = []
+
+
+def lap(name):
+    _laps.append((name, time.perf_counter()))
+
+
+def print_laps():
+    parts = [f"{name} {1000 * (end - start):.0f}" for (_, start), (name, end) in zip(_laps, _laps[1:])]
+    total = 1000 * (_laps[-1][1] - _laps[0][1]) if _laps else 0
+    print(f"[DAY TIME] {total:.0f} ms: " + ", ".join(parts))
 
 
 def run_hour(context):
@@ -65,10 +80,15 @@ def run_day(context):
     The countries alive are worked out once, and again only after a province
     changes hands (queries.living_nations_snapshot).
     """
+    _laps.clear()
+    lap("start")
     with queries.living_nations_snapshot():
         _resolve_hour(context)
+        lap("hour")
         _prepare_day(context)
+        lap("ai+events")
         _resolve_day(context)
+        lap("day")
 
 
 def _planners(world_state, nations):
@@ -110,7 +130,9 @@ def _prepare_day(context):
                 ai_decisions.process_ai_decisions(context, countries=planners)
 
 
+            lap("ai plans")
             ai_armies.process_ai_unit_orders(context, countries=unit_nations)
+            lap("ai units")
         finally:
 
             # Every AI pass is done. Scripted events below can hand provinces
@@ -189,7 +211,9 @@ def _resolve_day(context):
     # Each day idle army members walk back to their target area, and armies
     # with a front take their places along it and go on with their offensives.
     queries.queue_idle_army_defense_orders(context)
+    lap("upkeep")
     fronts.order_all_armies(context)
+    lap("fronts")
 
     research_processor.process_national_research(context)
     modifiers.tick_day(context)

@@ -1,8 +1,13 @@
-"""Small desktop helpers: loading-step iterators, the Downloads folder, and background work."""
+"""Small desktop helpers: loading-step iterators, the Downloads folder, background
+work, and whether the game runs in a browser (the pygbag web build, build_web.py)."""
 
 from pathlib import Path
 
+import sys
 import threading
+
+# pygbag runs the game in a browser, where sys.platform is "emscripten".
+IS_WEB = sys.platform == "emscripten"
 
 
 class LoadingSteps:
@@ -25,5 +30,9 @@ def downloads_dir():
 
 
 def run_background(fn, *args, **kwargs):
-    """Run `fn` on a daemon thread so the render loop keeps drawing."""
+    """Run `fn` on a daemon thread so the render loop keeps drawing. A browser
+    has no threads: there `fn` runs now, and the screen waits for it."""
+    if IS_WEB:
+        fn(*args, **kwargs)
+        return
     threading.Thread(target=fn, args=args, kwargs=kwargs, daemon=True).start()

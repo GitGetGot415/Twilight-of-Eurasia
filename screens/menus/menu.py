@@ -15,7 +15,7 @@ import data.constants as c
 from data import game_version, queries
 from data import map_files
 from data.starting_defaults import get_starting_value
-from data.platform import run_background
+from data.platform import IS_WEB, run_background
 from screens.game import map_launch
 
 from ui import dialogs
@@ -168,6 +168,10 @@ class Menu(Screen):
         self.trigger_version_check()
 
     def trigger_version_check(self):
+        if IS_WEB:
+            # The test web build does not check for updates.
+            self.version_status = self.version_label, c.UI_TEXT_BRIGHT
+            return
         if self.version_status is not None:
             self.version_status = None
             run_background(self._check_version)
@@ -245,7 +249,9 @@ class Menu(Screen):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             for rect, url in self.menu_link_rects:
                 if rect.collidepoint(event.pos):
-                    run_background(webbrowser.open, url)
+                    # The test web build does not open links.
+                    if not IS_WEB:
+                        run_background(webbrowser.open, url)
                     return
 
     def _draw_menu_links(self, surface):

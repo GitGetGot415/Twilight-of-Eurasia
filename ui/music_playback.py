@@ -13,8 +13,6 @@ source_position() returns None when the backend cannot report a position.
 The music player then keeps its last known position.
 """
 
-import ctypes
-
 import pygame
 
 import data.constants as c
@@ -86,6 +84,8 @@ class SoLoudPlayback:
         # non-ASCII filenames/titles (e.g. Japanese) silently fail to open.
         # Reading the bytes with Python (Unicode-path-safe) and streaming them
         # in via load_mem() avoids that codepage round-trip.
+        # Imported here: SoLoud is desktop-only, and a browser may not have ctypes.
+        import ctypes
         with open(self.track_path, 'rb') as f:
             data = f.read()
         buf = (ctypes.c_ubyte * len(data)).from_buffer_copy(data)

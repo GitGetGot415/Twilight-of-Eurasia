@@ -14,7 +14,7 @@ import pygame
 from ui.navigation.screen import dispatch_global_keys
 from ui.navigation import modal_stack
 from ui.panels import loading_bar
-from data.platform import run_background
+from data.platform import IS_WEB, run_background
 
 
 class _LoadingModal:
@@ -76,7 +76,10 @@ class _LoadingModal:
             elif self.on_done:
                 self.on_done(self.result)
             return
-        if not self.started:
+        if IS_WEB:
+            # No threads in a browser: one loading step a frame, so the bar moves.
+            self._advance()
+        elif not self.started:
             self.started = True
             run_background(self._run)
 

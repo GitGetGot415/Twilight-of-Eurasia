@@ -1,3 +1,11 @@
+# /// script
+# dependencies = [
+#   "numpy",
+# ]
+# ///
+# The block above tells the web build (pygbag, build_web.py) to load numpy
+# before the game starts. Desktop Python ignores it.
+
 import random
 
 import gc
@@ -66,6 +74,7 @@ def _import_project_modules():
     global FactionTerritoriesScreen, PuppetsScreen
     global ConsoleWindow, console_commands
     global diplomatic_popups
+    global IS_WEB
 
     # A frozen build keeps its assets next to the executable, or in a macOS app's Resources folder.
     if getattr(sys, 'frozen', False):
@@ -116,6 +125,7 @@ def _import_project_modules():
     from screens.game import console_commands
     from ui.panels.console import ConsoleWindow
     from ui.panels import diplomatic_popups
+    from data.platform import IS_WEB
 
     pygame.display.set_caption(c.GAME_TITLE)
 
@@ -126,6 +136,8 @@ class Controller:
     music = None
     # Whether the map showed a superevent last frame: one appearing switches the song.
     _superevent_shown = False
+    # Music starts after the first frame is drawn.
+    _startup_music_pending = True
     last_toggle_time = None
     is_fullscreen = False
 
@@ -179,7 +191,8 @@ class Controller:
                 c.USE_SOLOUD = False # Fallback triggered!
 
         # If SoLoud is disabled, or if it failed the try/except block above, boot Pygame.
-        if not c.USE_SOLOUD:
+        # The test web build has no sound.
+        if not c.USE_SOLOUD and not IS_WEB:
             pygame.mixer.init()
             sound_effects.load_pygame_ui_sounds()
 
@@ -528,138 +541,162 @@ class Controller:
                 and self._camera_view(map_screen) == camera)
 
     def run(self):
-        startup_music_pending = True
-        while True:
-            # --- THE MAGIC CPU FIX ---
-            map_screen = self.states["MAP"]
-            day_running = map_screen is not None and map_screen.session.day_running
-            sys.setswitchinterval(DAY_SWITCH_INTERVAL if day_running else SWITCH_INTERVAL)
-            self.clock.tick(DAY_RUNNING_FPS if day_running else TARGET_FPS)
+        """The desktop loop: frames until the game closes."""
+        while self.frame():
+            pass
 
-            # A superevent appearing on the map switches to another song, from its start.
-            shown = map_screen is not None and diplomatic_popups.superevent_open(map_screen)
-            if shown and not self._superevent_shown:
+    def frame(self):
+        """One frame of the game. Returns False once the game closes."""
+        # --- THE MAGIC CPU FIX ---
+        map_screen = self.states["MAP"]
+        day_running = map_screen is not None and map_screen.session.day_running
+        sys.setswitchinterval(DAY_SWITCH_INTERVAL if day_running else SWITCH_INTERVAL)
+        self.clock.tick(DAY_RUNNING_FPS if day_running else TARGET_FPS)
+
+        # A superevent appearing on the map switches to another song, from its start.
+        shown = map_screen is not None and diplomatic_popups.superevent_open(map_screen)
+        if shown and not self._superevent_shown:
+            self.play_random_song()
+            if self.active_state == self.states.get("MUSIC_PLAYER"):
+                self.states["MUSIC_PLAYER"].refresh_ui()
+        self._superevent_shown = shown
+
+        # --- SONG END CHECK ---
+        music = self.music
+        if music is not None:
+            music.update()
+            if music.error is not None:
+                failed_track = self.now_playing
+                music.stop()
+                self.music = None
+                self._failed_music_tracks.add(failed_track)
+                print(f"Music playback failed: {music.error}")
                 self.play_random_song()
                 if self.active_state == self.states.get("MUSIC_PLAYER"):
                     self.states["MUSIC_PLAYER"].refresh_ui()
-            self._superevent_shown = shown
+            elif music.finished:
+                self.play_random_song()
+                if self.active_state == self.states.get("MUSIC_PLAYER"):
+                    self.states["MUSIC_PLAYER"].refresh_ui()
 
-            # --- SONG END CHECK ---
-            music = self.music
-            if music is not None:
-                music.update()
-                if music.error is not None:
-                    failed_track = self.now_playing
-                    music.stop()
-                    self.music = None
-                    self._failed_music_tracks.add(failed_track)
-                    print(f"Music playback failed: {music.error}")
-                    self.play_random_song()
-                    if self.active_state == self.states.get("MUSIC_PLAYER"):
-                        self.states["MUSIC_PLAYER"].refresh_ui()
-                elif music.finished:
-                    self.play_random_song()
-                    if self.active_state == self.states.get("MUSIC_PLAYER"):
-                        self.states["MUSIC_PLAYER"].refresh_ui()
+        events = received = pygame.event.get()
 
-            events = received = pygame.event.get()
+        for event in events:
+            if event.type == pygame.QUIT:
+                self._shutdown_audio()
+                return False
 
+        # MODAL STACK: dialogs/prompts/sub-screens (ui/navigation/modal_stack.py) take over
+        # events/update/draw from active_state while any are open, instead of
+        # running their own nested blocking loop (see modal_stack.py's docstring
+        # for why).
+        top_modal = modal_stack.active()
+
+        # FULLSCREEN toggles the display itself, not an action routed to
+        # whichever screen currently owns events, so unlike
+        # BACK/ORDERS/PRODUCTION/CLEAR_ORDERS
+        # below it has to work even while a modal (dialog, sub-screen) is on
+        # top -- gated on *that* screen's listening_for, same as modal_stack.push
+        # resolves the real screen out of a _ScreenModal wrapper.
+        listening_screen = self.active_state if top_modal is None else getattr(top_modal, "screen", top_modal)
+        # The console sits over everything, so it takes its events first.
+        events = self.console.handle_events(events, typing_elsewhere=keyboard_input_is_captured(listening_screen))
+        if self.console.pending and (map_screen is None
+                                     or not (map_screen.session.world_busy or map_screen.session.is_saving)):
+            self.console.run_pending(
+                lambda text: console_commands.execute(self.active_state, map_screen, text))
+        # While the pointer is over the console, the screens beneath see it
+        # off-screen, so nothing behind the console shows hover.
+        with self.console.mouse_hidden():
+            events = synthesize_keybind_mouse_events(
+                events, self.keybinds,
+                allow_keydown=not keyboard_input_is_captured(listening_screen),
+                reserved_keys=getattr(listening_screen, "reserved_keys", ()))
             for event in events:
-                if event.type == pygame.QUIT:
-                    self._shutdown_audio()
-                    return
+                if (event.type == pygame.KEYDOWN and not getattr(listening_screen, "listening_for", None)
+                        and event.key not in getattr(listening_screen, "reserved_keys", ())
+                        and event.key == self.keybinds.get("FULLSCREEN", pygame.K_F11)):
+                    sound_effects.play_ui_sound("click")
+                    self.toggle_fullscreen()
 
-            # MODAL STACK: dialogs/prompts/sub-screens (ui/navigation/modal_stack.py) take over
-            # events/update/draw from active_state while any are open, instead of
-            # running their own nested blocking loop (see modal_stack.py's docstring
-            # for why).
+            if top_modal is None:
+                # GLOBAL KEYBOARD HANDLING
+                for event in events:
+                    if (event.type == pygame.KEYDOWN and not getattr(self.active_state, "listening_for", None)
+                            and not getattr(self.active_state, "dispatches_global_keys", False)):
+                        dispatch_global_keys(self.active_state, event)
+
+                self.active_state.handle_events(events)
+            else:
+                top_modal.handle_events(events)
+
+            # Re-check: handle_events above may have just pushed or popped a modal
+            # (e.g. a button click opened a confirm dialog). Whatever is on top now
+            # is what gets updated/drawn this frame, matching how the old blocking
+            # dialogs took over instantly, within the same call, with no extra frame
+            # of the screen underneath rendering first.
             top_modal = modal_stack.active()
 
-            # FULLSCREEN toggles the display itself, not an action routed to
-            # whichever screen currently owns events, so unlike
-            # BACK/ORDERS/PRODUCTION/CLEAR_ORDERS
-            # below it has to work even while a modal (dialog, sub-screen) is on
-            # top -- gated on *that* screen's listening_for, same as modal_stack.push
-            # resolves the real screen out of a _ScreenModal wrapper.
-            listening_screen = self.active_state if top_modal is None else getattr(top_modal, "screen", top_modal)
-            # The console sits over everything, so it takes its events first.
-            events = self.console.handle_events(events, typing_elsewhere=keyboard_input_is_captured(listening_screen))
-            if self.console.pending and (map_screen is None
-                                         or not (map_screen.session.world_busy or map_screen.session.is_saving)):
-                self.console.run_pending(
-                    lambda text: console_commands.execute(self.active_state, map_screen, text))
-            # While the pointer is over the console, the screens beneath see it
-            # off-screen, so nothing behind the console shows hover.
-            with self.console.mouse_hidden():
-                events = synthesize_keybind_mouse_events(
-                    events, self.keybinds,
-                    allow_keydown=not keyboard_input_is_captured(listening_screen),
-                    reserved_keys=getattr(listening_screen, "reserved_keys", ()))
-                for event in events:
-                    if (event.type == pygame.KEYDOWN and not getattr(listening_screen, "listening_for", None)
-                            and event.key not in getattr(listening_screen, "reserved_keys", ())
-                            and event.key == self.keybinds.get("FULLSCREEN", pygame.K_F11)):
-                        sound_effects.play_ui_sound("click")
-                        self.toggle_fullscreen()
-
-                if top_modal is None:
-                    # GLOBAL KEYBOARD HANDLING
-                    for event in events:
-                        if (event.type == pygame.KEYDOWN and not getattr(self.active_state, "listening_for", None)
-                                and not getattr(self.active_state, "dispatches_global_keys", False)):
-                            dispatch_global_keys(self.active_state, event)
-
-                    self.active_state.handle_events(events)
-                else:
-                    top_modal.handle_events(events)
-
-                # Re-check: handle_events above may have just pushed or popped a modal
-                # (e.g. a button click opened a confirm dialog). Whatever is on top now
-                # is what gets updated/drawn this frame, matching how the old blocking
-                # dialogs took over instantly, within the same call, with no extra frame
-                # of the screen underneath rendering first.
+            # Same idea for an ordinary state switch: a button clicked just above
+            # (change_state/exit_screen/go_to) may have already marked active_state
+            # done. Flip now, in the same frame, so the screen being left never
+            # draws once more with post-click state (a newly selected province, a
+            # changed view mode) before the screen it is switching to appears.
+            if top_modal is None and self.active_state.done:
+                self.flip_state()
                 top_modal = modal_stack.active()
 
-                # Same idea for an ordinary state switch: a button clicked just above
-                # (change_state/exit_screen/go_to) may have already marked active_state
-                # done. Flip now, in the same frame, so the screen being left never
-                # draws once more with post-click state (a newly selected province, a
-                # changed view mode) before the screen it is switching to appears.
-                if top_modal is None and self.active_state.done:
+            unchanged = False
+            if top_modal is not None:
+                top_modal.update()
+                top_modal.draw(self.screen)
+            else:
+                camera = self._camera_view(map_screen)
+                self.active_state.update()
+                unchanged = self._day_frame_unchanged(map_screen, received, camera)
+                if not unchanged:
+                    self.active_state.draw(self.screen)
+
+                if self.active_state.done:
                     self.flip_state()
-                    top_modal = modal_stack.active()
+                    unchanged = False
 
-                unchanged = False
-                if top_modal is not None:
-                    top_modal.update()
-                    top_modal.draw(self.screen)
-                else:
-                    camera = self._camera_view(map_screen)
-                    self.active_state.update()
-                    unchanged = self._day_frame_unchanged(map_screen, received, camera)
-                    if not unchanged:
-                        self.active_state.draw(self.screen)
+        if unchanged:
+            return True
 
-                    if self.active_state.done:
-                        self.flip_state()
-                        unchanged = False
+        if self.show_fps:
+            fps_surface = self.fps_font.render(f"FPS: {int(self.clock.get_fps())}", True, (255, 255, 255))
+            self.screen.blit(fps_surface, fps_surface.get_rect(topright=(c.SCREEN_WIDTH - 10, 10)))
 
-            if unchanged:
-                continue
-
-            if self.show_fps:
-                fps_surface = self.fps_font.render(f"FPS: {int(self.clock.get_fps())}", True, (255, 255, 255))
-                self.screen.blit(fps_surface, fps_surface.get_rect(topright=(c.SCREEN_WIDTH - 10, 10)))
-
-            self.console.draw(self.screen)
-            pygame.display.flip()
-            if startup_music_pending:
-                startup_music_pending = False
-                if self.now_playing == "None":
-                    self.play_startup_song()
+        self.console.draw(self.screen)
+        pygame.display.flip()
+        if self._startup_music_pending:
+            self._startup_music_pending = False
+            if self.now_playing == "None":
+                self.play_startup_song()
+        return True
 
 
 def _run_game():
+    """Start the game and run it on the desktop."""
+    _start_game().run()
+
+
+async def _run_web_game():
+    """Start the game and run it in a browser (build_web.py). pygbag needs the
+    loop to give control back to the browser after every frame."""
+    import asyncio
+    import traceback
+    try:
+        game = _start_game()
+        while game.frame():
+            await asyncio.sleep(0)
+    except Exception:
+        # The browser shows this in its console (F12).
+        traceback.print_exc()
+
+
+def _start_game():
     # The real-time clock runs each day on a background thread
     # (map_logic/system32/clock.py). The main loop sets how often the
     # interpreter lock is handed over (SWITCH_INTERVAL).
@@ -681,7 +718,7 @@ def _run_game():
             menu.start_scenario(requested_scenario)
 
     screen_runner.run_loading(map_launch.prepare_scenario_steps(c.SCENARIO_PATH), on_done=open_menu)
-    game.run()
+    return game
 
 
 def _write_crash_log(crash_log_path=None):
@@ -767,7 +804,10 @@ def _write_crash_log(crash_log_path=None):
         pass
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and sys.platform == "emscripten":
+    import asyncio
+    asyncio.run(_run_web_game())
+elif __name__ == "__main__":
     try:
         _run_game()
     except Exception:
