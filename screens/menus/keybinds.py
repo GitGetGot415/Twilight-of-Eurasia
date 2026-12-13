@@ -7,13 +7,16 @@ from ui.widgets import text_utils
 from ui.rendering.font_manager import fonts
 
 # --- Keybinds screen layout ---
-KEYBINDS_BUTTON_SIZE = (355, 58)
+KEYBINDS_BUTTON_SIZE = (355, 36)
 KEYBINDS_LABEL_MARGIN = 8
 KEYBINDS_COLUMN_GAP_X = 24
 KEYBINDS_ROW_START_Y = 150
-KEYBINDS_ROW_GAP_Y = 62
+KEYBINDS_ROW_GAP_Y = 42
 KEYBINDS_RESET_Y = c.SCREEN_HEIGHT - 70
-KEYBINDS_COLUMN_HEADING_Y = KEYBINDS_ROW_START_Y - 35
+# A section's heading sits this far above its first row; a later section in a
+# column starts this far below the last row of the one before it.
+KEYBINDS_HEADING_OFFSET_Y = 35
+KEYBINDS_SECTION_GAP_Y = 50
 KEYBINDS_WARNING_TOP_Y = 600
 KEYBINDS_WARNING_SIDE_MARGIN = 55
 # Each binding gets an adjacent clear button.
@@ -34,7 +37,7 @@ KEYBIND_ACTIONS = (
     ("SPEED_DOWN", "Slower"),
 )
 
-# Map-camera bindings share the middle column so remapped directions stay together.
+# Map-camera bindings sit together below the mouse clicks.
 MAP_PANNING_KEYBIND_ACTIONS = (
     ("PAN_LEFT", "Pan Left"),
     ("PAN_RIGHT", "Pan Right"),
@@ -42,7 +45,7 @@ MAP_PANNING_KEYBIND_ACTIONS = (
     ("PAN_DOWN", "Pan Down"),
 )
 
-# Keyboard mouse clicks sit to the left of map panning.
+# Keyboard mouse clicks head the left column.
 MOUSE_CLICK_KEYBIND_ACTIONS = (
     ("MOUSE_LEFT_CLICK", "Left Click"),
     ("MOUSE_MIDDLE_CLICK", "Middle Click"),
@@ -52,19 +55,23 @@ MOUSE_CLICK_KEYBIND_ACTIONS = (
 ALL_KEYBIND_ACTIONS = (MOUSE_CLICK_KEYBIND_ACTIONS
                        + MAP_PANNING_KEYBIND_ACTIONS + KEYBIND_ACTIONS)
 
+# Columns, left to right, each a list of (heading, actions) sections, top to bottom.
 KEYBIND_COLUMNS = (
-    ("Mouse Clicks", MOUSE_CLICK_KEYBIND_ACTIONS),
-    ("Map Panning", MAP_PANNING_KEYBIND_ACTIONS),
-    ("Other Keybinds", KEYBIND_ACTIONS),
+    (("Mouse Clicks", MOUSE_CLICK_KEYBIND_ACTIONS), ("Map Panning", MAP_PANNING_KEYBIND_ACTIONS)),
+    (("Other Keybinds", KEYBIND_ACTIONS),),
 )
 
 
-def _binding_columns():
+def _binding_sections():
+    """(x, y of the first row, heading, actions) for every section."""
     step = KEYBINDS_COLUMN_WIDTH + KEYBINDS_COLUMN_GAP_X
     group_width = len(KEYBIND_COLUMNS) * step - KEYBINDS_COLUMN_GAP_X
     left = (c.SCREEN_WIDTH - group_width) // 2
-    for index, (heading, actions) in enumerate(KEYBIND_COLUMNS):
-        yield left + index * step, heading, actions
+    for index, sections in enumerate(KEYBIND_COLUMNS):
+        y = KEYBINDS_ROW_START_Y
+        for heading, actions in sections:
+            yield left + index * step, y, heading, actions
+            y += len(actions) * KEYBINDS_ROW_GAP_Y + KEYBINDS_SECTION_GAP_Y
 
 
 def keybind_conflicts(keybinds):
@@ -99,16 +106,15 @@ class Keybinds(Screen):
     def refresh_ui(self):
         self.elements = [make_back_button(self.exit_screen)]
 
-        for x, _heading, actions in _binding_columns():
-            self._add_binding_column(actions, x)
+        for x, y, _heading, actions in _binding_sections():
+            self._add_binding_column(actions, x, y)
 
         self.elements.append(
             Button("centered", KEYBINDS_RESET_Y, "medium", "red", "Reset Keybinds", self.reset_defaults)
         )
 
-    def _add_binding_column(self, actions, x):
-        """Build one vertical keybind column from the canonical action list."""
-        y = KEYBINDS_ROW_START_Y
+    def _add_binding_column(self, actions, x, y):
+        """Build one section's keybind rows from the canonical action list."""
         for action, label in actions:
             self._add_binding_button(action, label, x, y)
             y += KEYBINDS_ROW_GAP_Y
@@ -161,12 +167,12 @@ class Keybinds(Screen):
             self.go_back()
 
     def additional_draw(self, surface):
-        """Label the columns and expose non-blocking duplicate-key warnings."""
+        """Label the sections and expose non-blocking duplicate-key warnings."""
         font = fonts.get("small")
-        for x, heading, _actions in _binding_columns():
+        for x, y, heading, _actions in _binding_sections():
             label = font.render(heading, True, c.UI_TEXT_DIM)
             surface.blit(label, label.get_rect(
-                center=(x + KEYBINDS_BUTTON_SIZE[0] // 2, KEYBINDS_COLUMN_HEADING_Y)))
+                center=(x + KEYBINDS_BUTTON_SIZE[0] // 2, y - KEYBINDS_HEADING_OFFSET_Y)))
 
         conflicts = keybind_conflicts(self.controller.keybinds)
         if not conflicts:
