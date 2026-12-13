@@ -66871,7 +66871,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Israel"],
+    "cores": ["Israel", "Palestine"],
     "state": "Jerusalem"
   },
   "(15, 35, 0)": {
@@ -67878,7 +67878,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory", "Military Factory"],
-    "cores": ["Israel"],
+    "cores": ["Israel", "Palestine"],
     "state": "Jerusalem",
     "victory_points": 6,
     "building_slots": 8,
@@ -69256,7 +69256,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Israel"],
+    "cores": ["Israel", "Palestine"],
     "state": "Jerusalem"
   },
   "(15, 164, 0)": {
@@ -69389,7 +69389,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Palestine"],
+    "cores": ["Palestine", "Israel"],
     "state": "Jericho",
     "victory_points": 3,
     "building_slots": 1,
@@ -70253,7 +70253,7 @@
     ],
     "orders": [],
     "buildings": ["Civilian Factory"],
-    "cores": ["Palestine"],
+    "cores": ["Palestine", "Israel"],
     "state": "Ashdod",
     "victory_points": 3,
     "building_slots": 2,
@@ -71407,7 +71407,7 @@
     "units": [],
     "orders": [],
     "buildings": [],
-    "cores": ["Palestine"],
+    "cores": ["Palestine", "Israel"],
     "state": "Jericho"
   },
   "(16, 20, 0)": {
@@ -71464,7 +71464,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Israel"],
+    "cores": ["Israel", "Palestine"],
     "state": "Beer Sheva",
     "victory_points": 3,
     "building_slots": 2,
@@ -73353,7 +73353,7 @@
     ],
     "orders": [],
     "buildings": [],
-    "cores": ["Israel"],
+    "cores": ["Israel", "Palestine"],
     "state": "Beer Sheva"
   },
   "(16, 115, 0)": {
