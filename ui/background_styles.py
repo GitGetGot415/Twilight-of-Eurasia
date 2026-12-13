@@ -27,9 +27,8 @@ COUNTRY_SUMMARY_STYLES = {
     "card": {"color": (35, 41, 53), "gradient_strength": 1.0},
 }
 
-# "other" and "infantry" are the styles named in production.SECTION_PANELS.
+# "infantry" is the style named in production.SECTION_PANELS; "stats" is the note row.
 PRODUCTION_PANEL_STYLES = {
-    "other": {"color": (60, 40, 20), "gradient_strength": 0.0},
     "infantry": {"color": (30, 60, 30), "gradient_strength": 0.0},
     "stats": {"color": (40, 40, 40), "gradient_strength": 0.0},
 }

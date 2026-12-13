@@ -126,12 +126,12 @@ LIST_START_Y = CLICK_GUARD_TOP - PANEL_LABEL_OFFSET_Y + PANEL_PAD_TOP
 SCROLL_WHEEL_STEP = 50
 SCROLL_LERP = 0.15
 
-# --- Section panels: (attr prefix, label, border or None, text color, background style) ---
+# --- Section panels: (attr prefix, label, border or None, text color, background style or None) ---
 # Each entry paints one colored block behind its rows. Adding a section means
 # adding a row here plus the matching self.<prefix>_start_y / _end_y markers.
-# The lines have no section border: each line card has its own (LAND_LINE_COLOR, NAVAL_LINE_COLOR).
+# The lines have only their label: each line card has its own outline (LAND_LINE_COLOR, NAVAL_LINE_COLOR).
 SECTION_PANELS = [
-    ("lines",    "PRODUCTION LINES",   None,  (255, 150, 50),  "other"),
+    ("lines",    "PRODUCTION LINES",   None,  (255, 255, 255),  None),
     ("equipment", "EQUIPMENT", (50, 150, 50), c.COLOR_SUCCESS_GREEN, "infantry"),
 ]
 
@@ -693,7 +693,8 @@ class ProductionScreen(CountryIndustryPanel):
 
                 panel = pygame.Rect(x_offset + PANEL_X, start_y + scroll - PANEL_PAD_TOP,
                                     PANEL_WIDTH, end_y - start_y + PANEL_PAD_TOP)
-                ui_elements.draw_pixel_background(surface, panel, PRODUCTION_PANEL_STYLES[style])
+                if style is not None:
+                    ui_elements.draw_pixel_background(surface, panel, PRODUCTION_PANEL_STYLES[style])
                 if border is not None:
                     pygame.draw.rect(surface, border, panel, 2)
                 surface.blit(heading_font.render(label, True, text_color),
