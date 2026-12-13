@@ -4488,7 +4488,7 @@
           "name": "Prepare for the Soviet Collapse",
           "description": "While on paper the Soviet Union is the strongest country, in reality they're nothing more than a rotting bloated corpse of an empire. It's painfully obvious to everyone else that their collapse is imminent. We should prepare ourselves for this inevitability.",
           "days": 30,
-          "position": [1, 0],
+          "position": [0, 0],
           "priority": 100,
           "conditions": [],
           "effects": [
@@ -4502,7 +4502,7 @@
           "name": "Continental Expeditionary Army",
           "description": "Of course, we can't take advantage of an imminent collapse without an army to enforce our will.",
           "days": 30,
-          "position": [1, 1],
+          "position": [0, 1],
           "priority": 50,
           "prerequisites": ["jp_lessons"],
           "conditions": [],
@@ -4520,7 +4520,7 @@
           "name": "Prepare the Army",
           "description": "An army is nice and all, but if it doesn't fight effectively, then it's nothing more than a waste of resources.",
           "days": 30,
-          "position": [1, 2],
+          "position": [0, 2],
           "priority": 50,
           "prerequisites": ["jp_expeditionary_army"],
           "conditions": [],
@@ -4539,39 +4539,39 @@
           "name": "Fleet Preparations",
           "description": "Of course, in order to get to Korea, we need to control the seas between us and them so as to stage a landing...",
           "days": 30,
-          "position": [3, 2],
+          "position": [1, 2],
           "priority": 60,
           "prerequisites": ["jp_return_to_korea"],
-          "conditions": [],
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Tokyo"]
+            }
+          ],
           "effects": [
             {
-              "kind": "modify_variable",
-              "variable": "Korea Plan",
-              "operation": "Add",
-              "value": "10"
+              "kind": "add_units",
+              "states": ["Tokyo"],
+              "country": "Japanese Empire",
+              "unit_type": "Destroyer Type 1990",
+              "quantity": 1
             }
           ]
         },
         "jp_amphibious_fleet": {
-          "name": "Finalize Korean and Manchurian Plan",
+          "name": "Finalize Korean Plan",
           "description": "This will take a while, but when it's complete it will make us more prepared for what's to come.",
           "days": 60,
-          "position": [2, 3],
+          "position": [1, 3],
           "priority": 60,
-          "prerequisites": ["jp_strait_supremacy", "jp_manchurian_ambitions"],
+          "prerequisites": ["jp_strait_supremacy"],
           "conditions": [],
           "effects": [
             {
               "kind": "modify_variable",
               "variable": "Korea Plan",
               "operation": "Add",
-              "value": "10"
-            },
-            {
-              "kind": "modify_variable",
-              "variable": "Manchuria Plan",
-              "operation": "Add",
-              "value": "10"
+              "value": "20"
             }
           ]
         },
@@ -4579,7 +4579,7 @@
           "name": "Return to Korea",
           "description": "Ah, Korea! Our first conquest, and the first territory we should focus on reclaiming. Not only does it have valuable resources, but it serves as a nice staging ground into China.",
           "days": 30,
-          "position": [2, 1],
+          "position": [1, 1],
           "priority": 70,
           "prerequisites": ["jp_lessons"],
           "conditions": [],
@@ -4596,9 +4596,9 @@
           "name": "Manchurian Ambitions",
           "description": "After Korea, Manchuria is an obvious next step.",
           "days": 30,
-          "position": [2, 2],
+          "position": [3, 1],
           "priority": 70,
-          "prerequisites": ["jp_expeditionary_army", "jp_return_to_korea"],
+          "prerequisites": ["3c30f9711aa4428a960f15b96bff3ecd"],
           "conditions": [],
           "effects": [
             {
@@ -4612,7 +4612,7 @@
         "055bc8474df045c0acf1d09bfb722dc0": {
           "name": "Exploit Korea",
           "days": 30,
-          "position": [1, 5],
+          "position": [4, 1],
           "description": "With Korea secured, we can now focus on getting as much out of it as we can. This will be useful for later conquests.",
           "effects": [
             {
@@ -4655,7 +4655,7 @@
         "3c30f9711aa4428a960f15b96bff3ecd": {
           "name": "Korea Secured",
           "days": 30,
-          "position": [1, 4],
+          "position": [4, 0],
           "conditions": [
             {
               "kind": "occupying_all_cores",
