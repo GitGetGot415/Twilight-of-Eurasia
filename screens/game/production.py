@@ -86,8 +86,10 @@ CARD_BODY_HEIGHT = 2 * CARD_PAD + GRID_ROWS * GRID_CELL + (GRID_ROWS - 1) * GRID
 # A card's header is at least CARD_HEADER_HEIGHT tall and grows when the line's name wraps.
 NAME_WIDTH = EFFICIENCY_X - NAME_X - 8
 ART_WIDTH = GRID_X - CARD_PAD
-ART_BOX = (ART_WIDTH - 2 * CARD_PAD, CARD_BODY_HEIGHT - 24)
-NEXT_BAR_HEIGHT = 4
+# The bar along the bottom of a line's picture: progress toward its next item.
+NEXT_BAR_HEIGHT = 14
+NEXT_BAR_SPACE = NEXT_BAR_HEIGHT + CARD_PAD
+ART_BOX = (ART_WIDTH - 2 * CARD_PAD, CARD_BODY_HEIGHT - 20 - NEXT_BAR_SPACE)
 # The gear button on the bottom-left of a line's picture picks another version of its equipment.
 VERSION_BUTTON_SIZE = (22, 22)
 VERSION_ICON_SIZE = 16
@@ -439,7 +441,7 @@ class ProductionScreen(CountryIndustryPanel):
                 gear = symbol_loader.get_symbol(ui_elements.ICON_PRODUCTION, 1,
                                                 fit_size=(VERSION_ICON_SIZE, VERSION_ICON_SIZE))
                 version = self._add_scroll_button(art.x + CARD_PAD,
-                                                  art.bottom - NEXT_BAR_HEIGHT - CARD_PAD - VERSION_BUTTON_SIZE[1],
+                                                  art.bottom - NEXT_BAR_SPACE - CARD_PAD - VERSION_BUTTON_SIZE[1],
                                                   "green", "", lambda i=index: self.choose_version(i),
                                                   size=VERSION_BUTTON_SIZE, image=gear)
                 version.show_text = False
@@ -805,7 +807,7 @@ class ProductionScreen(CountryIndustryPanel):
         surface.fill(ART_COLOR, art)
         image = _product_art(product, self.country_id, self.map_screen) if product else None
         if image is not None:
-            surface.blit(image, image.get_rect(center=(art.centerx, art.bottom - NEXT_BAR_HEIGHT - ART_BOX[1] // 2)))
+            surface.blit(image, image.get_rect(center=(art.centerx, art.bottom - NEXT_BAR_SPACE - ART_BOX[1] // 2)))
         output = queries.get_line_output(line, self.country_data(), context=self.map_screen) / cost if cost else 0
         surface.blit(font.render(f"{output:.2f}/d", True, BAR_YIELD_COLOR), (art.x + CARD_PAD, art.y + 3))
         stock = self.country_data().get("stockpile", {}).get(model, 0)
@@ -814,8 +816,9 @@ class ProductionScreen(CountryIndustryPanel):
         stock = font.render(label, True, c.COLOR_GOLD_HIGHLIGHT)
         surface.blit(stock, stock.get_rect(topright=(art.right - CARD_PAD, art.y + 3)))
         progress = min(1, line["progress"] / cost) if cost else 0
-        surface.fill(NEXT_BAR_COLOR, (art.x, art.bottom - NEXT_BAR_HEIGHT, round(art.width * progress),
-                                      NEXT_BAR_HEIGHT))
+        next_bar = pygame.Rect(art.x + CARD_PAD, art.bottom - NEXT_BAR_SPACE, art.width - 2 * CARD_PAD,
+                               NEXT_BAR_HEIGHT)
+        ui_elements.draw_progress_bar(surface, next_bar, progress, NEXT_BAR_COLOR, border_color=BAR_BORDER_COLOR)
 
         icon = symbol_loader.get_symbol(c.MILITARY_FACTORY, 1,
                                         fit_size=(GRID_ICON_SIZE, GRID_ICON_SIZE))
