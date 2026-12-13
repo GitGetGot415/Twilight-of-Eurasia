@@ -35,7 +35,8 @@ from ui.widgets.ui_elements import Button, HudButton, draw_hud_button, draw_pixe
 SPIRIT_ICONS = {
     "pp_gain": "Political Power",
     "construction_speed": "Civillian Factory",
-    "factory_output": "Military Factory",
+    "military_factory_output": "Military Factory",
+    "dockyard_output": "Dockyard",
     "research_speed": "Research",
     "manpower_factor": "Infantry",
     "combat_attack": "Target",

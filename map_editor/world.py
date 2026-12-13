@@ -646,7 +646,8 @@ class MapFolder:
             totals["states"] = len(states[country])
             totals["civilian"] = factories.get(country, {}).get(c.CIVILIAN_FACTORY, 0)
             totals["military"] = factories.get(country, {}).get(c.MILITARY_FACTORY, 0)
-            totals["factories"] = totals["civilian"] + totals["military"]
+            totals["dockyards"] = factories.get(country, {}).get(c.DOCKYARD, 0)
+            totals["factories"] = totals["civilian"] + totals["military"] + totals["dockyards"]
         return stats
 
     def state_statistics(self):
@@ -656,14 +657,16 @@ class MapFolder:
             if is_water(p) or not (state := p.get("state")):
                 continue
             totals = stats.setdefault(state, dict(provinces=0, victory_points=0, civilian=0, military=0,
-                                                 factories=0, units=0))
+                                                 dockyards=0, factories=0, units=0))
             civilian = p["buildings"].count(c.CIVILIAN_FACTORY)
             military = p["buildings"].count(c.MILITARY_FACTORY)
+            dockyards = p["buildings"].count(c.DOCKYARD)
             totals["provinces"] += 1
             totals["victory_points"] += get_victory_points(p)
             totals["civilian"] += civilian
             totals["military"] += military
-            totals["factories"] += civilian + military
+            totals["dockyards"] += dockyards
+            totals["factories"] += civilian + military + dockyards
             totals["units"] += len(p["units"])
         return stats
 

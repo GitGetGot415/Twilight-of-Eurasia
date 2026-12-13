@@ -199,6 +199,7 @@ class Controller:
             "unit": symbol_loader.get_symbol("Infantry", 2),
             "industry": symbol_loader.get_symbol("Civillian Factory", 2),
             "production": symbol_loader.get_symbol("Military Factory", 2),
+            "dockyard": symbol_loader.get_symbol("Dockyard", 2),
             "deployment": symbol_loader.get_symbol("General Recruitment", 1),
             "terrain": symbol_loader.get_symbol("Mountains", 1.5),
             "political": symbol_loader.get_symbol("Flag", 1.5),

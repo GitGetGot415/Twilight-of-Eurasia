@@ -45,7 +45,8 @@ class StatsTable(ttk.Frame):
         if countries:
             columns.append(("states", "States", 49))
         columns += [("factories", "Fac.", 42), ("victory_points", "VP", 40),
-                    ("civilian", "Civ.", 40), ("military", "Mil.", 40), ("units", "Units", 48)]
+                    ("civilian", "Civ.", 40), ("military", "Mil.", 40), ("dockyards", "Dock.", 44),
+                    ("units", "Units", 48)]
         self.columns = {key: label for key, label, _ in columns}
         self.sort_key, self.descending = "name", False
         self.rows = {}

@@ -168,12 +168,6 @@ def _wrapped_height(lines, font, least, pad):
     return max(least, len(lines) * font.get_height() + pad)
 
 
-def _is_naval_line(line, products):
-    """Whether a line makes ships: a ship line or a conversion line."""
-    product = products.get(line["product"])
-    return bool(line.get("convert")) or (product is not None and not product.slot)
-
-
 def _art_rect(card_rect):
     """Screen rect of the equipment picture on a line card at card_rect."""
     return pygame.Rect(card_rect.x, card_rect.y + _header_height(card_rect), ART_WIDTH, CARD_BODY_HEIGHT)
@@ -259,8 +253,9 @@ class ProductionScreen(CountryIndustryPanel):
         self.catalog_card_press = None
 
     def refresh_factory_capacity(self):
-        self.military_factories = (queries.get_country_industry(self.map_screen, self.country_id)["military"]
-                                   if self.country_id else 0)
+        """The country's military factories and dockyards, counted on the map."""
+        industry = queries.get_country_industry(self.map_screen, self.country_id) if self.country_id else {}
+        self.capacity = {False: industry.get("military", 0), True: industry.get("dockyards", 0)}
 
     def refresh_live_contents(self):
         self.refresh_factory_capacity()
@@ -426,14 +421,14 @@ class ProductionScreen(CountryIndustryPanel):
     def _add_line_rows(self):
         lines = self.country_data().get("production", [])
         editable = self.can_edit()
-        available = self.military_factories - self.assigned_factories()
         if not lines:
             self._add_bar("NOTE", {"text": "Choose Add Line to start production."})
         researched = equipment.available_products(self.unit_library, self._owner_research(), context=self.map_screen)
         for index, line in enumerate(lines):
             top = self._list_y
             header_y = top + CARD_BUTTON_Y
-            more = editable and available > 0 and line["factories"] < c.LINE_MAX_FACTORIES
+            naval = queries.is_naval_line(line)
+            more = editable and self.free_factories(naval) > 0 and line["factories"] < c.LINE_MAX_FACTORIES
 
             for x, step, image in ((MOVE_UP_X, -1, _arrow(up=True)), (MOVE_DOWN_X, 1, _arrow(up=False))):
                 button = self._add_scroll_button(LIST_X + x, header_y, "grey", "",
@@ -463,7 +458,7 @@ class ProductionScreen(CountryIndustryPanel):
                                         _wrapped_height(name_lines, fonts.get("small"), CARD_HEADER_HEIGHT, 8)
                                         + CARD_BODY_HEIGHT))
             # Ship lines make one ship and end, so they have no gear.
-            if not _is_naval_line(line, self.products):
+            if not naval:
                 gear = symbol_loader.get_symbol(ui_elements.ICON_PRODUCTION, 1,
                                                 fit_size=(VERSION_ICON_SIZE, VERSION_ICON_SIZE))
                 version = self._add_scroll_button(art.x + CARD_PAD,
@@ -474,8 +469,13 @@ class ProductionScreen(CountryIndustryPanel):
                 version.disabled = not editable or not versions
             self._add_bar("LINE", {"line": line, "index": index, "versions": versions, "name_lines": name_lines})
 
-    def assigned_factories(self):
-        return sum(line["factories"] for line in self.country_data().get("production", []))
+    def assigned_factories(self, naval):
+        """Dockyards (naval) or military factories the country's lines use."""
+        return sum(line["factories"] for line in self.country_data().get("production", [])
+                   if queries.is_naval_line(line) == naval)
+
+    def free_factories(self, naval):
+        return self.capacity[naval] - self.assigned_factories(naval)
 
     def _add_equipment_rows(self):
         options = equipment.available_products(self.unit_library, self._owner_research(), context=self.map_screen)
@@ -528,8 +528,13 @@ class ProductionScreen(CountryIndustryPanel):
         self.catalog_scroll_y = self.catalog_scroll.value = 0
         self.refresh_ui()
 
-    def _can_add_equipment(self):
-        return self.can_edit() and self.assigned_factories() < self.military_factories
+    def _can_add_card(self, stats):
+        """Whether a catalog card can start a line: a free dockyard for ships and
+        conversions, a free military factory for the rest."""
+        product = stats.get("product")
+        if product is None and not stats["conversions"]:
+            return False
+        return self.can_edit() and self.free_factories(product is None or not product.slot) > 0
 
     def _equipment_at(self, pos):
         """Product key of the catalog card at this screen point, or None."""
@@ -537,8 +542,8 @@ class ProductionScreen(CountryIndustryPanel):
                 and self.catalog_scroll.content_rect.collidepoint(pos)):
             return None
         for base_rect, stats, bar_type in self.catalog_bars:
-            if (bar_type == "EQUIPMENT" or bar_type == "CONVERT" and stats["conversions"]) and base_rect.move(
-                    0, int(self.catalog_scroll_y)).collidepoint(pos):
+            if (bar_type in ("EQUIPMENT", "CONVERT") and self._can_add_card(stats)
+                    and base_rect.move(0, int(self.catalog_scroll_y)).collidepoint(pos)):
                 return stats["name"]
         return None
 
@@ -649,7 +654,7 @@ class ProductionScreen(CountryIndustryPanel):
                 return
             if self.show_catalog and event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP) and event.button == 1:
                 pressed_card, self.catalog_card_press = self.catalog_card_press, None
-                hit_card = self._equipment_at(event.pos) if on_catalog and self._can_add_equipment() else None
+                hit_card = self._equipment_at(event.pos) if on_catalog else None
                 if event.type == pygame.MOUSEBUTTONDOWN and hit_card is not None:
                     self.catalog_card_press = hit_card
                 elif event.type == pygame.MOUSEBUTTONUP and pressed_card is not None and pressed_card == hit_card:
@@ -748,15 +753,17 @@ class ProductionScreen(CountryIndustryPanel):
             return
         font = fonts.get("heading2")
         summary_y = HEADER_Y + 15
-        icon = symbol_loader.get_symbol(c.MILITARY_FACTORY, 1,
-                                        fit_size=(SUMMARY_ICON_SIZE, SUMMARY_ICON_SIZE))
         x = self.PAD
-        if icon is not None:
-            surface.blit(icon, icon.get_rect(midleft=(x, summary_y)))
-            x += SUMMARY_ICON_SIZE + 8
-        assigned = font.render(f"{self.assigned_factories()} / {self.military_factories}", True,
-                               c.COLOR_RESOURCE_MILITARY)
-        surface.blit(assigned, assigned.get_rect(midleft=(x, summary_y)))
+        # Military factories, then dockyards: assigned / total.
+        for naval, building in ((False, c.MILITARY_FACTORY), (True, c.DOCKYARD)):
+            icon = symbol_loader.get_symbol(building, 1, fit_size=(SUMMARY_ICON_SIZE, SUMMARY_ICON_SIZE))
+            if icon is not None:
+                surface.blit(icon, icon.get_rect(midleft=(x, summary_y)))
+                x += SUMMARY_ICON_SIZE + 8
+            assigned = font.render(f"{self.assigned_factories(naval)} / {self.capacity[naval]}", True,
+                                   c.COLOR_RESOURCE_MILITARY)
+            surface.blit(assigned, assigned.get_rect(midleft=(x, summary_y)))
+            x += assigned.get_width() + 16
         stocks = equipment.quantities(self.country_data().get("stockpile", {}))
         summary = "  ".join(f"{label} {queries.format_number(stocks[slot])}" for slot, label in (
             (equipment.RIFLES, "Rifles"), (equipment.TRUCKS, "Trucks"),
@@ -779,7 +786,7 @@ class ProductionScreen(CountryIndustryPanel):
         """An equipment card, or the convert card (stats without a "product")."""
         product = stats.get("product")
         mouse = pygame.mouse.get_pos()
-        can_add = self._can_add_equipment() and (product is not None or bool(stats["conversions"]))
+        can_add = self._can_add_card(stats)
         hovered = (can_add and self.catalog_scroll.content_rect is not None
                    and self.catalog_scroll.content_rect.collidepoint(mouse) and rect.collidepoint(mouse))
         ui_elements.draw_hud_frame(surface, rect,
@@ -852,7 +859,8 @@ class ProductionScreen(CountryIndustryPanel):
         if many:
             _draw_stripes(surface, next_bar.inflate(-4, -4))
 
-        icon = symbol_loader.get_symbol(c.MILITARY_FACTORY, 1,
+        naval = queries.is_naval_line(line)
+        icon = symbol_loader.get_symbol(c.DOCKYARD if naval else c.MILITARY_FACTORY, 1,
                                         fit_size=(GRID_ICON_SIZE, GRID_ICON_SIZE))
         mouse = pygame.mouse.get_pos()
         hover = self.can_edit() and self.scroll.content_rect.collidepoint(mouse)
@@ -864,8 +872,7 @@ class ProductionScreen(CountryIndustryPanel):
             pygame.draw.rect(surface, CELL_HOVER_COLOR if hovered else CELL_BORDER_COLOR, cell, 1)
             if filled and icon is not None:
                 surface.blit(icon, icon.get_rect(center=cell.center))
-        pygame.draw.rect(surface, NAVAL_LINE_COLOR if _is_naval_line(line, self.products) else LAND_LINE_COLOR,
-                         rect, LINE_OUTLINE_WIDTH)
+        pygame.draw.rect(surface, NAVAL_LINE_COLOR if naval else LAND_LINE_COLOR, rect, LINE_OUTLINE_WIDTH)
 
     def _draw_bar(self, surface, font, stats, rect):
         text = font.render(stats["text"], True, BAR_STAT_COLOR)

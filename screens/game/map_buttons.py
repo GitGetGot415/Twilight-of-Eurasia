@@ -241,6 +241,8 @@ def _build_menu_row(map_screen):
          lambda: map_screen.change_state("CONSTRUCTION"), "click"),
         ("btn_military_alert", "Idle military factories",
          "production", lambda: map_screen.change_state("PRODUCTION"), "puppets"),
+        ("btn_dockyard_alert", "Idle dockyards",
+         "dockyard", lambda: map_screen.change_state("PRODUCTION"), "puppets"),
         ("btn_army_alert", "Units without an army", "unit", lambda: select_unassigned_units(map_screen), "click"),
     )
     warning = _fitted_icon("warning", ALERT_WARNING_SIZE)
@@ -539,6 +541,7 @@ def _update_menu_row(map_screen):
     map_screen.btn_civilian_alert.visible = bool(
         industry and industry["civilian"] > c.MAX_FACTORIES_PER_PROJECT * len(construction))
     map_screen.btn_military_alert.visible = bool(industry and industry["military"] > industry["assigned_military"])
+    map_screen.btn_dockyard_alert.visible = bool(industry and industry["dockyards"] > industry["assigned_dockyards"])
     map_screen.btn_army_alert.visible = alerts["army"] is not None
     x = map_screen.menu_row_rect.right + MENU_BUTTON_GAP
     for button in map_screen.alert_buttons:

@@ -91,11 +91,6 @@ AI_SLOT_QUALITY_EXPONENT = 1.25
 AI_PEACETIME_THREAT_MULTIPLIER = 3.0
 
 AI_NAVY_PER_COAST_TILE = 0.5 # Warships wanted per coastal tile, as a role target
-# The naval target is also capped at what this share of the production budget
-# buys, as the land roles are capped by theirs. Without it a long coast asked
-# for more warships than the budget pays for, and once the army met its targets
-# warships took nearly every military factory.
-AI_NAVAL_SPEND_SHARE = 0.2
 
 AI_MIN_COAST_FOR_NAVY = 8 # Tiles needed to justify building a navy
 
@@ -106,6 +101,10 @@ AI_MIN_COAST_FOR_NAVY = 8 # Tiles needed to justify building a navy
 # of all its factories, and military factories after. At war it builds only
 # military factories.
 AI_CIVILIAN_FACTORY_SHARE = 0.6
+# A country with a navy to build keeps one dockyard for each this many military
+# factories, and at least one, building a dockyard in place of a military factory
+# while it has fewer.
+AI_MILITARY_FACTORIES_PER_DOCKYARD = 5
 
 # How many units the AI's shopping list holds when it splits its military
 # factories between production lines.

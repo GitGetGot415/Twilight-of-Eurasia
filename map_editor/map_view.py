@@ -39,6 +39,8 @@ MIN_ZOOM, MAX_ZOOM = 0.1, 16.0
 # A right press that moves less than this many screen pixels is a click, not a pan.
 CLICK_SLOP = 4
 BUILDING_ICONS_DIR = "assets/buildings"
+# The factory kinds of world.state_statistics the Buildings overlay can count, all by default.
+FACTORY_KINDS = ("civilian", "military", "dockyards")
 FACTORY_COLORS = np.array([factory_fill_color(count) for count in range(FACTORY_COLOR_CAP + 1)],
                           dtype=np.uint8)
 
@@ -51,6 +53,8 @@ class MapView(tk.Canvas):
         self.on_right_click = on_right_click
         self.mode = "Political"
         self.overlays = set()
+        # The state_statistics factory kinds the Buildings overlay counts.
+        self.factory_kinds = FACTORY_KINDS
         self.show_cities = False
         self.show_city_names = False
         self.show_cores = False
@@ -231,7 +235,7 @@ class MapView(tk.Canvas):
             if state and (mode == "States" or not water[i]):
                 states[i] = state_ids.setdefault(state, len(state_ids) + 1)
             if not water[i] and state in state_stats:
-                factories[i] = min(state_stats[state]["factories"], FACTORY_COLOR_CAP)
+                factories[i] = min(sum(state_stats[state][kind] for kind in self.factory_kinds), FACTORY_COLOR_CAP)
         self._colors, self._groups, self._states, self._water = colors, groups, states, water
         self._factories = factories
         self._overlay_index = np.array(list(world.provinces), dtype=np.int64)

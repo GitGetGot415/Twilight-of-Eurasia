@@ -260,9 +260,9 @@ class FactoryMap:
                         continue
                     label = core_icon
                 else:
-                    civilian, military, queued, maximum = queries.get_factory_capacity(
+                    civilian, military, dockyards, queued, maximum = queries.get_factory_capacity(
                         map_screen, site["owner"], site)
-                    label = _label(civilian + military, queued, maximum)
+                    label = _label(civilian + military + dockyards, queued, maximum)
                 rect = label.get_rect(center=center).move(-clip.x, -clip.y)
                 visible_rect = target.blit(label, rect)
                 if not visible_rect:
@@ -312,14 +312,19 @@ def _state_visual(map_screen, site, factory_type):
             return None
         queued = queries.core_project_queued(map_screen, country, site)
         return MIN_FACTORY_COLOR, BUILDING_STRIPE_COLOR if queued else MIN_FACTORY_COLOR
-    civilian, military, queued, maximum = queries.get_factory_capacity(
+    # Dockyards stand only in states whose city is on the coast.
+    if factory_type == c.DOCKYARD and not site.get("is_coastal", False):
+        return None
+    civilian, military, dockyards, queued, maximum = queries.get_factory_capacity(
         map_screen, site["owner"], site)
-    built = civilian + military
+    built = civilian + military + dockyards
     color_count = built
     if factory_type == c.CIVILIAN_FACTORY:
         color_count = civilian
     elif factory_type == c.MILITARY_FACTORY:
         color_count = military
+    elif factory_type == c.DOCKYARD:
+        color_count = dockyards
     fill = factory_fill_color(color_count)
     if factory_type == c.INFRASTRUCTURE:
         queue = map_screen.world.nation_data.get(site["owner"], {}).get("construction", ())
@@ -364,17 +369,18 @@ def tooltip_lines(map_screen, site, building=c.CIVILIAN_FACTORY):
         error = queries.construction_error(map_screen, country, site, building)
         return [site["state"], error or f"Core · {queries.get_building_cost(building, map_screen):,}"]
     owner = site.get("owner")
-    civilian, military, queued, maximum = queries.get_factory_capacity(map_screen, owner, site)
+    civilian, military, dockyards, queued, maximum = queries.get_factory_capacity(map_screen, owner, site)
     queue = map_screen.world.nation_data.get(owner, {}).get("construction", ())
-    q_civ = sum(p["building"] == c.CIVILIAN_FACTORY and p["province"] == site["id"] for p in queue)
-    q_mil = sum(p["building"] == c.MILITARY_FACTORY and p["province"] == site["id"] for p in queue)
     new_slots = sum(p["building"] == c.INFRASTRUCTURE and p["province"] == site["id"] for p in queue)
-    built = civilian + military
+    built = civilian + military + dockyards
     used = f"{built} + {queued}" if queued else str(built)
-    civ_text = f"{civilian} (+{q_civ}) civ" if q_civ else f"{civilian} civ"
-    mil_text = f"{military} (+{q_mil}) mil" if q_mil else f"{military} mil"
+    parts = []
+    for count, kind, label in ((civilian, c.CIVILIAN_FACTORY, "civ"), (military, c.MILITARY_FACTORY, "mil"),
+                               (dockyards, c.DOCKYARD, "dock")):
+        waiting = sum(p["building"] == kind and p["province"] == site["id"] for p in queue)
+        parts.append(f"{count} (+{waiting}) {label}" if waiting else f"{count} {label}")
     state = site.get("state") or f"Province #{site['id']}"
-    lines = [f"{state}: {used} / {maximum}  ·  {civ_text}  ·  {mil_text}"]
+    lines = [f"{state}: {used} / {maximum}  ·  " + "  ·  ".join(parts)]
     if new_slots:
         lines.append(f"Queued slots +{new_slots}")
     if error := queries.construction_error(map_screen, owner, site, building):

@@ -27,7 +27,7 @@ from data import queries
 
 
 def count_factories(map_data):
-    """{owner: {"Civilian Factory": n, "Military Factory": n}} for every owner with a factory."""
+    """{owner: {"Civilian Factory": n, "Military Factory": n, "Dockyard": n}} for every owner with a factory."""
     counts = {}
     for province in map_data.values():
         for name in province.get("buildings", ()):
@@ -37,19 +37,31 @@ def count_factories(map_data):
     return counts
 
 
+def is_naval_line(line):
+    """Whether a production line makes ships, on dockyards: a ship line or a conversion line.
+    Every other line makes land equipment, on military factories."""
+    return bool(line.get("convert") or get_unit_library().get(line["product"], {}).get("naval_unit"))
+
+
+def line_capacity_keys(line):
+    """The get_industry keys of the factories a line uses and of those assigned: dockyards for ships."""
+    return ("dockyards", "assigned_dockyards") if is_naval_line(line) else ("military", "assigned_military")
+
+
 def get_industry(country_id, nation_data, factories):
     """A country's factories and what they are doing.
 
     `factories` is the country's entry of count_factories, or None.
     """
     factories = factories or {}
-    civilian = factories.get(c.CIVILIAN_FACTORY, 0)
-    military = factories.get(c.MILITARY_FACTORY, 0)
     country = nation_data.get(country_id, {})
+    lines = country.get("production", [])
     return {
-        "civilian": civilian,
-        "military": military,
-        "assigned_military": sum(line["factories"] for line in country.get("production", [])),
+        "civilian": factories.get(c.CIVILIAN_FACTORY, 0),
+        "military": factories.get(c.MILITARY_FACTORY, 0),
+        "dockyards": factories.get(c.DOCKYARD, 0),
+        "assigned_military": sum(line["factories"] for line in lines if not is_naval_line(line)),
+        "assigned_dockyards": sum(line["factories"] for line in lines if is_naval_line(line)),
     }
 
 
@@ -90,12 +102,16 @@ def get_building_cost(name, context=None):
 
 
 def get_line_output(line, country=None, *, context=None):
-    """Production points a production line adds per day."""
-    factor = max(0.0, 1.0 + (queries.get_national_modifier(country, "factory_output") if country else 0.0))
+    """Production points a production line adds per day: its military factories,
+    or for ships its dockyards, each with its own output modifier."""
+    naval = is_naval_line(line)
+    modifier = "dockyard_output" if naval else "military_factory_output"
+    factor = max(0.0, 1.0 + (queries.get_national_modifier(country, modifier) if country else 0.0))
     if country and equipment.slot_for(line.get("product", "")) == equipment.RIFLES:
         bonuses = queries.get_infantry_research_bonuses(country, queries.get_tech_tree(context))
         factor *= 1 + bonuses["rifle_output"] / 100
-    return line["factories"] * c.MILITARY_FACTORY_OUTPUT * line["efficiency"] * factor
+    output = c.DOCKYARD_OUTPUT if naval else c.MILITARY_FACTORY_OUTPUT
+    return line["factories"] * output * line["efficiency"] * factor
 
 
 def get_line_cost(line, products):
@@ -143,20 +159,21 @@ def get_building_slots(context, site):
 
 
 def get_factory_capacity(context, country_id, site):
-    """Civilian, military, queued and maximum factories for this state's city.
-    The queue belongs to the specified country."""
+    """Civilian factories, military factories, dockyards, queued and maximum
+    factories for this state's city. The queue belongs to the specified country."""
     buildings = site.get("buildings", ())
     queue = world_for(context).nation_data.get(country_id, {}).get("construction", ())
     queued = sum(project["building"] in c.FACTORY_BUILDINGS and project["province"] == site["id"]
                  for project in queue)
     maximum = get_building_slots(context, site)
-    return buildings.count(c.CIVILIAN_FACTORY), buildings.count(c.MILITARY_FACTORY), queued, maximum
+    return (buildings.count(c.CIVILIAN_FACTORY), buildings.count(c.MILITARY_FACTORY), buildings.count(c.DOCKYARD),
+            queued, maximum)
 
 
 def get_factory_slots(context, country_id, site):
     """(used, total) factory slots, including this country's queued factories."""
-    civilian, military, queued, maximum = get_factory_capacity(context, country_id, site)
-    return civilian + military + queued, maximum
+    civilian, military, dockyards, queued, maximum = get_factory_capacity(context, country_id, site)
+    return civilian + military + dockyards + queued, maximum
 
 
 def construction_groups(queue):
@@ -199,6 +216,8 @@ def construction_error(context, country_id, province, building):
         return ""
     if not has_core(country_id, site):
         return "Core required."
+    if building == c.DOCKYARD and not site.get("is_coastal", False):
+        return "Dockyards need a city on the coast."
     if building in c.FACTORY_BUILDINGS:
         used, total = get_factory_slots(context, country_id, site)
         if used >= total:

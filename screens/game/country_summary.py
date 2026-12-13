@@ -60,7 +60,8 @@ class CountrySummary:
             details_y = height + CARD_PADDING
             industry = economy_data["industry"]
             details = [f"Civilian factories: {industry['civilian']}",
-                       f"Military factories: {industry['military']} ({industry['assigned_military']} on production lines)"]
+                       f"Military factories: {industry['military']} ({industry['assigned_military']} on production lines)",
+                       f"Dockyards: {industry['dockyards']} ({industry['assigned_dockyards']} on production lines)"]
             economy_details = [font.render(line, True, c.UI_TEXT_BRIGHT) for text in details for line in wrap_text(text, font, width)]
             height = details_y + sum(line.get_height() + LINE_GAP for line in economy_details) + CARD_PADDING
         card = pygame.Surface((self.card_width, height), pygame.SRCALPHA)

@@ -50,6 +50,8 @@ def open_world_economy(map_screen):
             "civ": industry["civilian"],
             "mil": industry["military"],
             "mil_used": industry["assigned_military"],
+            "dock": industry["dockyards"],
+            "dock_used": industry["assigned_dockyards"],
         })
 
     # Wide enough for the longest names, such as "Sudan People's Liberation Movement".
@@ -58,7 +60,9 @@ def open_world_economy(map_screen):
                TableColumn("p_inc", "Day", 80, group="Manpower"),
                TableColumn("civ", "Civ", 60, group="Factories"),
                TableColumn("mil", "Mil", 60, group="Factories"),
-               TableColumn("mil_used", "Used", 60, group="Factories")]
+               TableColumn("mil_used", "Used", 60, group="Factories"),
+               TableColumn("dock", "Dock", 60, group="Factories"),
+               TableColumn("dock_used", "Used", 60, group="Factories")]
 
     screen_runner.run_screen(TableScreen(map_screen, "World Economy", columns, rows), map_screen=map_screen)
 

@@ -115,20 +115,23 @@ def cancel_state_construction(context, country_id, province, building=None, *, r
 
 # --- Production lines ---
 
-def trim_line_factories(country, military_factories):
-    """Remove assignments beyond current capacity, starting with the last line."""
+def trim_line_factories(country, industry):
+    """Remove assignments beyond current capacity, starting with the last line.
+    Military factories and dockyards are each trimmed on their own lines."""
     lines = country.get("production", ())
-    excess = sum(line["factories"] for line in lines) - military_factories
-    for line in reversed(lines):
-        if excess <= 0:
-            break
-        cut = min(excess, line["factories"])
-        line["factories"] -= cut
-        excess -= cut
+    for naval, capacity in ((False, industry["military"]), (True, industry["dockyards"])):
+        kind = [line for line in lines if queries.is_naval_line(line) == naval]
+        excess = sum(line["factories"] for line in kind) - capacity
+        for line in reversed(kind):
+            if excess <= 0:
+                break
+            cut = min(excess, line["factories"])
+            line["factories"] -= cut
+            excess -= cut
 
 
 def add_production_line(context, country_id, product, *, authority="player"):
-    """Start a line with one free military factory, if available."""
+    """Start a line with one free military factory, or for ships one free dockyard, if available."""
     country = _country(context, country_id, authority)
     if product not in equipment.available_products(
             queries.get_unit_library(context), country.get("research", {}), context=context):
@@ -140,7 +143,7 @@ def add_production_line(context, country_id, product, *, authority="player"):
 
 def add_conversion_line(context, country_id, ship, *, authority="player"):
     """Take an older ship out of the stockpile and start a line rebuilding it as
-    the newest available version, with one free military factory, if available."""
+    the newest available version, with one free dockyard, if available."""
     country = _country(context, country_id, authority)
     target = queries.ship_conversions(context, country).get(ship)
     if target is None:
@@ -167,13 +170,15 @@ def switch_line_product(context, country_id, index, product, *, authority="playe
 
 
 def set_line_factories(context, country_id, index, factories, *, authority="player"):
-    """Gives a line this many military factories, as many as are free, up to LINE_MAX_FACTORIES."""
+    """Gives a line this many military factories, or for ships dockyards, as many as
+    are free, up to LINE_MAX_FACTORIES."""
     country = _country(context, country_id, authority)
     line = _entry(country.get("production", []), index)
     if type(factories) is not int:
         raise ValueError("Invalid factory count.")
     industry = queries.get_country_industry(context, country_id)
-    free = industry["military"] - industry["assigned_military"] + line["factories"]
+    total, assigned = queries.line_capacity_keys(line)
+    free = industry[total] - industry[assigned] + line["factories"]
     line["factories"] = max(0, min(factories, free, c.LINE_MAX_FACTORIES))
 
 

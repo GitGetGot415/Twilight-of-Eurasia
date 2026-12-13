@@ -56,13 +56,13 @@ def process_day(context):
 def _rebalance_changed_production(context, factories, library, ai_disabled):
     """Compare capacity after transfers, before any equipment is produced today."""
     world = world_for(context)
-    current = {name: counts[c.MILITARY_FACTORY] for name, counts in factories.items()
-               if counts[c.MILITARY_FACTORY] > 0}
-    previous = world.military_factory_counts or {}
-    changed = {name for name, count in current.items() if count != previous.get(name, 0)}
+    current = {name: (counts[c.MILITARY_FACTORY], counts[c.DOCKYARD]) for name, counts in factories.items()
+               if counts[c.MILITARY_FACTORY] or counts[c.DOCKYARD]}
+    previous = world.production_factory_counts or {}
+    changed = {name for name, count in current.items() if count != previous.get(name, (0, 0))}
     if changed and not ai_disabled:
         ai_construction.rebalance_production(context, changed, factories, library)
-    world.military_factory_counts = current
+    world.production_factory_counts = current
 
 
 def _feedback(context, country_id, text):
@@ -111,7 +111,7 @@ def _produce(context, country, industry, products):
     lines = country.get("production")
     if not lines:
         return
-    production_actions.trim_line_factories(country, industry["military"])
+    production_actions.trim_line_factories(country, industry)
     stockpile = country.setdefault("stockpile", {})
     finished = []
     for line in lines:

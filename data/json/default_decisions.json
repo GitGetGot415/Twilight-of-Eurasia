@@ -64,7 +64,7 @@
             "visible_conditions": [],
             "conditions": [],
             "modifier": {
-                "factory_output": 0.15
+                "military_factory_output": 0.15
             },
             "start_effects": [],
             "effects": []

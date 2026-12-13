@@ -47,6 +47,7 @@ def _tiles(map_screen, font):
     manpower, income, industry = queries.get_resource_hud_values(map_screen)
     civilian = industry["civilian"]
     assigned, military = industry["assigned_military"], industry["military"]
+    assigned_dockyards, dockyards = industry["assigned_dockyards"], industry["dockyards"]
     pp_value = queries.format_number(pp)
 
     manpower_value = queries.format_number(manpower)
@@ -61,6 +62,8 @@ def _tiles(map_screen, font):
          ("Civilian factories", f"{civilian} total")),
         ("Military Factory", f"{assigned} / {military}", c.COLOR_RESOURCE_MILITARY,
          ("Military factories", f"{assigned} assigned / {military} total")),
+        ("Dockyard", f"{assigned_dockyards} / {dockyards}", c.COLOR_RESOURCE_MILITARY,
+         ("Dockyards", f"{assigned_dockyards} assigned / {dockyards} total")),
     )
     x = RESOURCE_X
     for icon_name, value, color, details in entries:

@@ -158,7 +158,8 @@ def _row_flag(blits, nation, nation_data, x, y):
 
 
 def _slot_icon(building):
-    name = "Civillian Factory" if building == c.CIVILIAN_FACTORY else "Military Factory"
+    # The civilian factory's image file is spelled "Civillian".
+    name = "Civillian Factory" if building == c.CIVILIAN_FACTORY else building
     return symbol_loader.get_symbol(name, 1, fit_size=(SLOT_ICON, SLOT_ICON))
 
 
@@ -180,8 +181,7 @@ def _slots(map_screen, city):
     ("queued", building, progress) for each project its owner is building there (while
     it is visible), then None for each empty slot; the grid locks the rest."""
     buildings = city.get("buildings", ())
-    contents = [("built", name) for kind in (c.CIVILIAN_FACTORY, c.MILITARY_FACTORY)
-                for name in buildings if name == kind]
+    contents = [("built", name) for kind in c.FACTORY_BUILDINGS for name in buildings if name == kind]
     if queries.is_province_visible(map_screen, city["id"]):
         queue = map_screen.world.nation_data.get(city.get("owner"), {}).get("construction", ())
         for project in queue:

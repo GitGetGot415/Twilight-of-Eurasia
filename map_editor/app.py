@@ -11,7 +11,7 @@ import data.constants as c
 from data import map_files, starting_defaults
 from map_editor import panels, windows
 from map_editor.widgets import ChoiceBox, install_undo
-from map_editor.map_view import MapView
+from map_editor.map_view import FACTORY_KINDS, MapView
 from map_editor.world import TERRAIN_COLORS, MapFolder, is_water
 
 TITLE = "Twilight of Eurasia Map Editor"
@@ -79,6 +79,8 @@ class EditorApp:
         self.draw_whole_province = tk.BooleanVar(value=False)
         self.show_units = tk.BooleanVar(value=False)
         self.show_buildings = tk.BooleanVar(value=False)
+        # Which factories the Buildings overlay counts: map_view.FACTORY_KINDS.
+        self.counted_factories = {kind: tk.BooleanVar(value=True) for kind in FACTORY_KINDS}
         self.show_cores = tk.BooleanVar(value=False)
         self.status = tk.StringVar()
         self.tool_hint = tk.StringVar()
@@ -103,6 +105,8 @@ class EditorApp:
         self.draw_whole_province.trace_add("write", lambda *_: self._update_shape_controls())
         self.show_units.trace_add("write", lambda *_: self._set_overlays())
         self.show_buildings.trace_add("write", lambda *_: self._set_overlays())
+        for variable in self.counted_factories.values():
+            variable.trace_add("write", lambda *_: self._set_counted_factories())
         self.open(path)
 
     # --- Window -------------------------------------------------------------
@@ -246,6 +250,8 @@ class EditorApp:
         ttk.Label(toolbar, text="Show").pack(side="left")
         ttk.Checkbutton(toolbar, text="Units", variable=self.show_units).pack(side="left", padx=(4, 0))
         ttk.Checkbutton(toolbar, text="Buildings", variable=self.show_buildings).pack(side="left", padx=(4, 0))
+        for kind, label in zip(FACTORY_KINDS, ("Civ", "Mil", "Dock")):
+            ttk.Checkbutton(toolbar, text=label, variable=self.counted_factories[kind]).pack(side="left", padx=(2, 0))
         ttk.Checkbutton(toolbar, text="Cores", variable=self.show_cores, command=self._set_cores_view).pack(
             side="left", padx=(4, 0))
 
@@ -304,6 +310,7 @@ class EditorApp:
         self.view = MapView(panes, self.world, scale=self.scale, on_press=self._press, on_drag=self._drag,
                             on_release=self._release, on_hover=self._hover, on_right_click=self._right_click)
         self.view.show_cores = self.show_cores.get()
+        self.view.factory_kinds = self._counted_factory_kinds()
         self._tool_changed()
         if self.view.show_cores:
             self.view.refresh_colors()
@@ -473,6 +480,15 @@ class EditorApp:
             state = "disabled" if self.brush_unit_action.get() == "Remove All" else "normal"
             self._brush_boxes["unit"].configure(state=state)
             self._brush_boxes["unit_owner"].configure(state=state)
+
+    def _counted_factory_kinds(self):
+        return tuple(kind for kind in FACTORY_KINDS if self.counted_factories[kind].get())
+
+    def _set_counted_factories(self):
+        """Recolor the Buildings overlay with only the checked factory kinds."""
+        if self.body is not None:
+            self.view.factory_kinds = self._counted_factory_kinds()
+            self.view.refresh_colors()
 
     def _set_overlays(self):
         if self.body is not None:

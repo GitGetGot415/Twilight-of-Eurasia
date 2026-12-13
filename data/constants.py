@@ -49,7 +49,8 @@ FOCUS_POLITICAL_POWER_COST_PER_DAY = 1.0
 NATIONAL_MODIFIER_STATS = {
     "pp_gain": "Daily Political Power",
     "construction_speed": "Construction Speed",
-    "factory_output": "Factory Output",
+    "military_factory_output": "Military Factory Output",
+    "dockyard_output": "Dockyard Output",
     "research_speed": "Research Speed",
     "manpower_factor": "Manpower Gain",
     "combat_attack": "Division Attack",
@@ -66,9 +67,12 @@ ECON_RESOURCE_KEYS = ("manpower",)
 # --- Industry (data/queries/industry.py) ---
 CIVILIAN_FACTORY = "Civilian Factory"
 MILITARY_FACTORY = "Military Factory"
+# Dockyards build ships, and only ships; military factories build everything else.
+# A dockyard stands only in a state whose city is on the coast.
+DOCKYARD = "Dockyard"
 INFRASTRUCTURE = "Infrastructure"
 CORE_PROJECT = "Core"
-FACTORY_BUILDINGS = (CIVILIAN_FACTORY, MILITARY_FACTORY)
+FACTORY_BUILDINGS = (CIVILIAN_FACTORY, MILITARY_FACTORY, DOCKYARD)
 CONSTRUCTION_BUILDINGS = (*FACTORY_BUILDINGS, INFRASTRUCTURE)
 CONSTRUCTION_PROJECTS = (*CONSTRUCTION_BUILDINGS, CORE_PROJECT)
 # How many factories a state can hold, per province of the state its owner holds.
@@ -77,15 +81,16 @@ FACTORY_SLOTS_PER_PROVINCE = 2
 # civilian factories can work on one project.
 CONSTRUCTION_PER_FACTORY = 5
 MAX_FACTORIES_PER_PROJECT = 15
-# Production points one military factory adds per day at full efficiency.
+# Production points one military factory, or one dockyard, adds per day at full efficiency.
 MILITARY_FACTORY_OUTPUT = 20
+DOCKYARD_OUTPUT = 20
 # A production line's efficiency starts low and grows each day to its cap.
 LINE_START_EFFICIENCY = 0.2
 # A line switched to another version of its equipment drops to this efficiency, if above it.
 LINE_SWITCH_EFFICIENCY = 0.6
 LINE_EFFICIENCY_GAIN = 0.01
 LINE_MAX_EFFICIENCY = 1.0
-# Military factories one production line can take.
+# Military factories or dockyards one production line can take.
 LINE_MAX_FACTORIES = 15
 # Production points a conversion line takes to rebuild a stored ship as a newer one.
 SHIP_CONVERSION_COST = 1000

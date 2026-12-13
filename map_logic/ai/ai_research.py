@@ -29,6 +29,7 @@ def process_ai_research(context, *, countries=None):
     for ai_name in ai_nations:
         data = world_state.nation_data[ai_name]
         military_factories = factories.get(ai_name, {}).get(c.MILITARY_FACTORY, 0)
+        dockyards = factories.get(ai_name, {}).get(c.DOCKYARD, 0)
 
         queued = [project["tech_name"] for project in data.get("research_queue", [])]
         if len(queued) >= c.RESEARCH_SLOTS:
@@ -56,7 +57,7 @@ def process_ai_research(context, *, countries=None):
         # term survives, but as a multiplier on value rather than as the key.
         current_year = world_state.time_manager.year
         available_techs = _rank_for_nation(
-            available_techs, ai_name, data, military_factories, world,
+            available_techs, ai_name, data, military_factories, dockyards, world,
             unit_library, current_year, research_index=research_index)
 
         requested = _choose_research(queued, available_techs, res_levels, unit_library, research_index)
@@ -95,7 +96,7 @@ def _choose_research(queued, ranked, research, unit_library, research_index):
     return requested
 
 
-def _rank_for_nation(available_techs, ai_name, data, military_factories, world,
+def _rank_for_nation(available_techs, ai_name, data, military_factories, dockyards, world,
                      unit_library, current_year, *, research_index=None):
     """Best-first order of the techs this nation could start next."""
     if not available_techs:
@@ -114,7 +115,8 @@ def _rank_for_nation(available_techs, ai_name, data, military_factories, world,
         enemy_def=enemy_def, enemy_stack=enemy_stack,
         frontline=max(1, frontline),
         coast=len(world.coast_tiles.get(ai_name, ())) if world else 0,
-        budget=ai_unit_eval.spending_budget(military_factories))
+        budget=ai_unit_eval.spending_budget(military_factories),
+        naval_budget=ai_unit_eval.spending_budget(dockyards, c.DOCKYARD_OUTPUT))
 
     return rank_available(
         available_techs, research, unit_library, ctx,

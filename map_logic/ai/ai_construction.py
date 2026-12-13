@@ -4,14 +4,20 @@ lines, and deployments.
 Construction spreads civilian factories across available states. At war it builds
 military factories; at peace it builds civilian factories while they are less
 than AI_CIVILIAN_FACTORY_SHARE of all its factories, and military ones after.
+A country with a navy to build builds a dockyard, in a state with a coastal
+city, in place of a military factory while it has fewer than one dockyard per
+AI_MILITARY_FACTORIES_PER_DOCKYARD military factories, and at least one.
 It cores held states or expands infrastructure when it runs out of free sites.
 
 Production lines follow ai_unit_eval: a shopping list of the units worth most
 to the nation for the war it is in, picked one at a time against its role
 targets, decides which units get lines and how many military factories each
 gets, in proportion to the cost of equipment shortages and planned units.
-Only units whose equipment AI_PRODUCTION_HORIZON_DAYS of military factory
-output pays for are on the list, and while the nation has fewer divisions than
+Military factories make only land equipment; warships are not on the list.
+While its navy is under the target its coast sets, the dockyards build the
+best warship it has researched, however long that takes. Only units whose
+equipment AI_PRODUCTION_HORIZON_DAYS of military factory output pays for are
+on the list, and while the nation has fewer divisions than
 provinces on its borders with countries that are not its friends, it buys the
 cheapest division. Every model a waiting unit is missing gets at least one
 factory.
@@ -56,7 +62,8 @@ def process_ai_economy_decisions(context, *, countries=None):
             continue
         at_war = bool(queries.get_enemies(ai_name, world_state.nation_data))
         industry = queries.get_industry(ai_name, world_state.nation_data, factories.get(ai_name))
-        _construct(context, ai_name, data, my_provs, industry, at_war)
+        navy = _naval_need(len(world.land_border_tiles.get(ai_name, ())), len(world.coast_tiles.get(ai_name, ()))) > 0
+        _construct(context, ai_name, data, my_provs, industry, at_war, navy)
         plans, backlog = _plan_production(context, world, ai_name, data, industry, unit_library, research_index)
         _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, backlog, industry["military"],
                 queries.scenario_rule(world.scenario_settings, "ai_queue_days"))
@@ -93,14 +100,16 @@ def _is_frontline(context, ai_name, prov):
 
 # --- Construction ---
 
-def _construct(context, ai_name, data, my_provs, industry, at_war):
-    """Keep the construction teams spread across different states."""
+def _construct(context, ai_name, data, my_provs, industry, at_war, navy):
+    """Keep the construction teams spread across different states. `navy`: the
+    country has a coast worth a navy, so it keeps dockyards."""
     queue = data.setdefault("construction", [])
     wanted = industry["civilian"] // c.MAX_FACTORIES_PER_PROJECT + 1
     queued_sites = {project["province"] for project in queue}
     if len(queued_sites) >= wanted:
         return
-    counts = {c.CIVILIAN_FACTORY: industry["civilian"], c.MILITARY_FACTORY: industry["military"]}
+    counts = {c.CIVILIAN_FACTORY: industry["civilian"], c.MILITARY_FACTORY: industry["military"],
+              c.DOCKYARD: industry["dockyards"]}
     for project in queue:
         if project["building"] in counts:
             counts[project["building"]] += 1
@@ -119,10 +128,14 @@ def _construct(context, ai_name, data, my_provs, industry, at_war):
     for site, free_slots, needs_core in sites:
         if len(queued_sites) >= wanted:
             break
-        total = counts[c.CIVILIAN_FACTORY] + counts[c.MILITARY_FACTORY]
+        total = sum(counts.values())
         civilian_share = counts[c.CIVILIAN_FACTORY] / total if total else 0.0
         building = (c.MILITARY_FACTORY if at_war or civilian_share >= ai_tuning.AI_CIVILIAN_FACTORY_SHARE
                     else c.CIVILIAN_FACTORY)
+        if (building == c.MILITARY_FACTORY and navy and site.get("is_coastal")
+                and counts[c.DOCKYARD] < max(1, counts[c.MILITARY_FACTORY]
+                                             // ai_tuning.AI_MILITARY_FACTORIES_PER_DOCKYARD)):
+            building = c.DOCKYARD
         if needs_core:
             building = c.CORE_PROJECT
         elif free_slots <= 0:
@@ -140,9 +153,9 @@ def _construct(context, ai_name, data, my_provs, industry, at_war):
 
 def _plan_production(context, world, ai_name, data, industry, unit_library, research_index, *, rebalance=False):
     """Translate planned divisions and shortages into demand for equipment models."""
-    military = industry["military"]
-    production_actions.trim_line_factories(data, military)
-    if military <= 0:
+    military, dockyards = industry["military"], industry["dockyards"]
+    production_actions.trim_line_factories(data, industry)
+    if military <= 0 and dockyards <= 0:
         return [], 0
     research = data.get("research", {})
     candidates = [name for name in ai_unit_eval.buildable_units(research, unit_library, research_index=research_index)
@@ -152,7 +165,8 @@ def _plan_production(context, world, ai_name, data, industry, unit_library, rese
     coast = len(world.coast_tiles.get(ai_name, ()))
     ctx = ai_unit_eval.context(
         volley=volley, stack=max(1.0, c.COMBAT_WIDTH), enemy_def=enemy_def, enemy_stack=enemy_stack,
-        frontline=max(1, land_border), coast=coast, budget=ai_unit_eval.spending_budget(military))
+        frontline=max(1, land_border), coast=coast, budget=ai_unit_eval.spending_budget(military),
+        naval_budget=ai_unit_eval.spending_budget(dockyards, c.DOCKYARD_OUTPUT))
 
     units = [unit for unit, _province in world.units_by_owner.get(ai_name, ())]
     queue = data.get("deployments", ()) if queries.training_rate(data) > 0 else ()
@@ -169,10 +183,15 @@ def _plan_production(context, world, ai_name, data, industry, unit_library, rese
         if name in values:
             value = values[name]
             have[value.role] = have.get(value.role, 0) + value.weight
-    # A unit whose equipment the horizon's output does not pay for is not on the list.
+    # Land units only: a unit whose equipment the horizon's output does not pay for is not on the list.
     buildable = {name: values[name] for name in candidates
-                 if name in values and equipment.unit_cost(name, unit_library) <= ctx.budget}
-    targets = ai_unit_eval.role_targets(ctx, naval_need=_naval_need(land_border, coast), values=buildable)
+                 if name in values and not values[name].naval
+                 and equipment.unit_cost(name, unit_library) <= ctx.budget}
+    naval_need = _naval_need(land_border, coast)
+    targets = ai_unit_eval.role_targets(ctx, naval_need=naval_need, values=buildable)
+    # The dockyards build the best researched warship while the navy is under its target.
+    warship = max((values[name] for name in candidates if name in values and values[name].naval and name in available),
+                  key=lambda value: (value.score, value.name), default=None)
 
     # Until the borders are manned, the cheapest division is bought.
     divisions = sum(1 for unit in units if queries.is_land_combatant(unit))
@@ -211,11 +230,12 @@ def _plan_production(context, world, ai_name, data, industry, unit_library, rese
             active_need[model] = missing * products[model].cost
     short = set(active_need)
     backlog = sum(active_need.values())
-    # During routine planning, preserve hull production alongside land equipment shortages.
-    if active_need and not rebalance:
-        active_need.update((name, cost) for name, cost in spend.items() if not products[name].slot)
-    if allocation := active_need or spend:
-        _assign_factories(context, ai_name, data, allocation, military, available, short, rebalance=rebalance)
+    # Military factories cover the land equipment; dockyards cover the warships.
+    if land := active_need or {name: cost for name, cost in spend.items() if products[name].slot}:
+        _assign_factories(context, ai_name, data, land, military, available, short, rebalance=rebalance)
+    if dockyards and warship is not None and have.get(ai_unit_eval.ROLE_NAVAL, 0) < naval_need:
+        _assign_factories(context, ai_name, data, {warship.name: products[warship.name].cost}, dockyards,
+                          available, set(), rebalance=rebalance, naval=True)
     return _priced_plans(units, queue, stockpile, products, templates, buildable, plans), backlog
 
 
@@ -244,9 +264,12 @@ def _priced_plans(units, queue, stockpile, products, templates, buildable, plans
     return priced
 
 
-def _assign_factories(context, ai_name, data, spend, military, buildable, missing, *, rebalance=False):
+def _assign_factories(context, ai_name, data, spend, military, buildable, missing, *, rebalance=False,
+                      naval=False):
     """Moves the military factories toward the shopping list's units, in proportion
     to what it spends on each, keeping existing lines (and their efficiency).
+    With `naval`, `military` is the dockyards and only ship lines change; else
+    only land equipment lines change.
 
     Every model in `missing` gets at least one factory while there are enough to
     go round: a division trains only once all its equipment is in, so cheap
@@ -270,14 +293,20 @@ def _assign_factories(context, ai_name, data, spend, military, buildable, missin
             wanted[name] = 1
 
     lines = data.setdefault("production", [])
+
+    def own(line):
+        return queries.is_naval_line(line) == naval
+
     for index in reversed(range(len(lines))):
-        if lines[index]["product"] not in buildable:
+        if own(lines[index]) and lines[index]["product"] not in buildable:
             production_actions.remove_production_line(context, ai_name, index, authority="ai")
 
     # Take factories off the lines over their share.
     moves = military if rebalance else max(1, round(military * ai_tuning.AI_FACTORY_MOVE_SHARE))
     left = dict(wanted)
     for index, line in enumerate(lines):
+        if not own(line):
+            continue
         cut = min(line["factories"] - max(0, left.get(line["product"], 0)), moves)
         if cut > 0:
             production_actions.set_line_factories(context, ai_name, index, line["factories"] - cut,
@@ -288,13 +317,15 @@ def _assign_factories(context, ai_name, data, spend, military, buildable, missin
     # Give the free factories to the units furthest under their share.
     current = {}
     for line in lines:
-        current[line["product"]] = current.get(line["product"], 0) + line["factories"]
+        if own(line):
+            current[line["product"]] = current.get(line["product"], 0) + line["factories"]
     free = military - sum(current.values())
     for name in sorted(wanted, key=lambda name: wanted[name] - current.get(name, 0), reverse=True):
         need = min(free, wanted[name] - current.get(name, 0))
         while need > 0:
             index = next((index for index, line in enumerate(lines)
-                          if line["product"] == name and line["factories"] < c.LINE_MAX_FACTORIES), None)
+                          if own(line) and line["product"] == name and line["factories"] < c.LINE_MAX_FACTORIES),
+                         None)
             if index is None:
                 production_actions.add_production_line(context, ai_name, name, authority="ai")
                 index = len(lines) - 1

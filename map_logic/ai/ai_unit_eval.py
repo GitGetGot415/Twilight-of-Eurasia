@@ -65,25 +65,26 @@ UnitValue = collections.namedtuple(
 #: enemy_stack -- how many enemy bodies a volley gets divided between
 #: frontline   -- tiles that need holding, which caps how many hitters can fire
 #: coast       -- coastal tiles, which sets the naval target
-#: budget      -- total pain this nation can commit, which is what the role
-#:                targets actually divide up
+#: budget      -- total pain this nation can commit with its military
+#:                factories, which is what the land role targets divide up
+#: naval_budget -- the same for its dockyards, which alone build warships
 Context = collections.namedtuple(
-    "Context", "volley stack enemy_def enemy_stack frontline coast budget")
+    "Context", "volley stack enemy_def enemy_stack frontline coast budget naval_budget")
 
 
 def context(volley=1.0, stack=5.0, enemy_def=0.0, enemy_stack=5.0,
-            frontline=1.0, coast=0.0, budget=0.0):
+            frontline=1.0, coast=0.0, budget=0.0, naval_budget=0.0):
     """Context with defaults, so callers only name what they know."""
     return Context(volley=float(volley), stack=float(stack),
                    enemy_def=float(enemy_def), enemy_stack=float(enemy_stack),
                    frontline=float(frontline), coast=float(coast),
-                   budget=float(budget))
+                   budget=float(budget), naval_budget=float(naval_budget))
 
 
-def spending_budget(military_factories):
-    """Production points this nation's military factories make over
-    AI_PRODUCTION_HORIZON_DAYS, which is what the role targets divide up."""
-    return float(military_factories) * c.MILITARY_FACTORY_OUTPUT * ai_tuning.AI_PRODUCTION_HORIZON_DAYS
+def spending_budget(factories, output=c.MILITARY_FACTORY_OUTPUT):
+    """Production points these military factories, or with DOCKYARD_OUTPUT these
+    dockyards, make over AI_PRODUCTION_HORIZON_DAYS."""
+    return float(factories) * output * ai_tuning.AI_PRODUCTION_HORIZON_DAYS
 
 
 def effective_attack(attack, ctx):
@@ -250,8 +251,9 @@ def evaluate(names, unit_library, ctx):
         # A unit whose equipment takes longer than the horizon to make is worth
         # proportionally less: it holds a queue slot and its manpower until then.
         cost = equipment.unit_cost(name, unit_library)
-        if ctx.budget > 0 and cost > ctx.budget:
-            score *= ctx.budget / cost
+        budget = ctx.naval_budget if naval else ctx.budget
+        if budget > 0 and cost > budget:
+            score *= budget / cost
 
         values[name] = UnitValue(name=name, role=role, score=score, combat=combat,
                                  offense=offense, durability=durability, soak=health,
@@ -327,8 +329,8 @@ def role_targets(ctx, naval_need, values=None):
       - assault and depth take their share by *spend*, because a heavy tank costs
         seventeen infantry and a count-based split silently commits the whole
         budget to armour
-      - the navy wants a warship per few coastal tiles, but no more than
-        AI_NAVAL_SPEND_SHARE of the budget buys
+      - the navy wants a warship per few coastal tiles, but no more than its
+        dockyards' naval_budget buys, and none without dockyards
 
     `values` is optional only so targets can be asked for before a valuation
     exists; without one it falls back to plain counts.
@@ -342,7 +344,7 @@ def role_targets(ctx, naval_need, values=None):
             ROLE_ASSAULT: width_cap,
             ROLE_LINE: min(depth_cap,
                            max(ai_tuning.AI_MIN_ROLE_TARGET, width_cap * ai_tuning.AI_LINE_SPEND_RATIO)),
-            ROLE_NAVAL: max(0.0, naval_need),
+            ROLE_NAVAL: max(0.0, naval_need) if ctx.naval_budget > 0 else 0.0,
         }
 
     shares = {
@@ -362,11 +364,10 @@ def role_targets(ctx, naval_need, values=None):
 
     targets[ROLE_ASSAULT] = min(targets[ROLE_ASSAULT], width_cap)
     targets[ROLE_LINE] = min(targets[ROLE_LINE], depth_cap)
-    naval = max(0.0, naval_need)
+    naval = max(0.0, naval_need) if ctx.naval_budget > 0 else 0.0
     naval_pain = _cheapest_pain(values, ROLE_NAVAL)
     if naval > 0 and naval_pain > 0:
-        naval = min(naval, max(ai_tuning.AI_MIN_ROLE_TARGET,
-                               ctx.budget * ai_tuning.AI_NAVAL_SPEND_SHARE / naval_pain))
+        naval = min(naval, max(ai_tuning.AI_MIN_ROLE_TARGET, ctx.naval_budget / naval_pain))
     targets[ROLE_NAVAL] = naval
     return targets
 

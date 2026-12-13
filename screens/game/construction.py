@@ -324,8 +324,10 @@ class ConstructionScreen(MapPlacement, DockedPanelScreen):
         mid_x = rect.x + 150
         civ_line = tiny.render(f"Civ: {total_civ}", True, c.COLOR_RESOURCE_CIVILIAN)
         mil_line = tiny.render(f"Mil: {industry['military']}", True, c.COLOR_RESOURCE_MILITARY)
+        dock_line = tiny.render(f"Dock: {industry['dockyards']}", True, c.COLOR_RESOURCE_MILITARY)
         surface.blit(civ_line, (mid_x, rect.y + 8))
         surface.blit(mil_line, (mid_x, rect.bottom - 8 - mil_line.get_height()))
+        surface.blit(dock_line, (mid_x + max(civ_line.get_width(), mil_line.get_width()) + 12, rect.y + 8))
 
         speed_mod = queries.get_national_modifier(country, "construction_speed")
         speed_color = (resource_hud.pp_gain_color(speed_mod)
