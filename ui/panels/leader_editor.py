@@ -2,7 +2,8 @@
 name and title, and a searchable list of the portraits in assets/portraits.
 Choosing a portrait also names the leader after it (its file name), and keeps
 the window open, so all three can be changed at once. A name that differs from
-the portrait's shows (CUSTOM) beside it.
+the portrait's shows (CUSTOM) beside it. Each change redraws the screen behind
+the window, so the Politics panel shows it at once.
 """
 
 import os
@@ -22,6 +23,8 @@ FIELD_HEIGHT = 34
 FIELD_GAP = 10
 #: The longest leader name or title.
 LEADER_TEXT_MAX_LENGTH = 60
+#: Where the pointer is reported while the screen behind is redrawn, so nothing there shows hover.
+POINTER_AWAY = (-10000, -10000)
 
 
 def _portrait_name(file_name):
@@ -35,12 +38,14 @@ class LeaderEditScreen(ListSelectScreen):
     SEARCH_BOX_Y = FIELD_Y + FIELD_HEIGHT + 14
     ROW_TOP = SEARCH_BOX_Y + 34 + 16
 
-    def __init__(self, map_screen, country_id):
+    def __init__(self, map_screen, country_id, draw_behind):
+        """draw_behind(surface) refreshes and draws the screen this window covers."""
         self.country_id = country_id
+        self.draw_behind = draw_behind
         nation = map_screen.world.nation_data[country_id]
         items = [(_portrait_name(name), name) for name in queries.portrait_files()]
         super().__init__(map_screen, "Leader", "", items, self.set_portrait, close_on_select=False,
-                         selected_value=nation.get("portrait_data"))
+                         background_draw=self.redraw_behind, selected_value=nation.get("portrait_data"))
 
     @property
     def nation(self):
@@ -61,6 +66,15 @@ class LeaderEditScreen(ListSelectScreen):
             return f"{name} (CUSTOM)"
         return name
 
+    def redraw_behind(self, surface):
+        """Draws the covered screen, as it now is, into this window's background."""
+        real = pygame.mouse.get_pos
+        pygame.mouse.get_pos = lambda: POINTER_AWAY
+        try:
+            self.draw_behind(surface)
+        finally:
+            pygame.mouse.get_pos = real
+
     def select(self, item):
         super().select(item)
         self.refresh_ui()
@@ -70,6 +84,8 @@ class LeaderEditScreen(ListSelectScreen):
             if text is not None:
                 self.nation[field] = text.strip()
                 self.refresh_ui()
+                if self.background is not None:
+                    self.redraw_behind(self.background)
 
         dialogs.ask_string("Leader", "", apply, initial=self.nation.get(field, ""), allow_empty=allow_empty,
                            max_length=LEADER_TEXT_MAX_LENGTH)

@@ -461,9 +461,13 @@ class PoliticsScreen(DockedPanelScreen):
     # ------------------------------------------------------------------ #
 
     def edit_leader(self):
-        """Opens the leader's name, title and portrait; the panel shows them once it closes."""
-        screen_runner.run_screen(LeaderEditScreen(self.map_screen, self.country_id), on_done=self.refresh_ui,
-                                 map_screen=self.map_screen)
+        """Opens the leader's name, title and portrait; the panel shows each change as it is made."""
+        def draw_behind(surface):
+            self.refresh_ui()
+            self.draw(surface)
+
+        screen_runner.run_screen(LeaderEditScreen(self.map_screen, self.country_id, draw_behind),
+                                 on_done=self.refresh_ui, map_screen=self.map_screen)
 
     def start_rename(self):
         """Opens the popup that asks for a new faction name."""
