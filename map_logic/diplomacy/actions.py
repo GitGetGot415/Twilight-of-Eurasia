@@ -103,11 +103,14 @@ def announce(context, sender, announcement, about=None, personal=None):
     world = world_for(context)
     personal = personal or {}
     player = session_for(context).human_country
-    if player in personal:
+    # No player country (the spectator, or none yet) gets only the spectator's notice below.
+    if player not in world.nation_data:
+        pass
+    elif player in personal:
         notify(context, player, sender, personal[player], about)
     elif player in (sender, about):
         notify(context, player, sender, announcement, about)
-    elif player in world.nation_data:
+    else:
         notify(context, player, sender, announcement, about, DIPLOMATIC_EVENT)
     notify_spectator(context, sender, announcement, about, DIPLOMATIC_EVENT)
 
