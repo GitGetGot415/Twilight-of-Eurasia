@@ -316,10 +316,10 @@ class ProductionScreen(CountryIndustryPanel):
                 el.rect.y = el.base_y + int(self.scroll_y)
 
     def _add_scroll_button(self, x_pos, y_offset, color, text, callback, *, size, font_preset="normal",
-                           image=None):
+                           image=None, sound_kind="click"):
         """Register a button that moves with the production list."""
         btn = Button(x_pos, y_offset + int(self.scroll_y), size, color, text, callback, image=image,
-                     font_preset=font_preset)
+                     font_preset=font_preset, sound_kind=sound_kind)
         btn.base_y = y_offset
         btn.is_scrollable = True
         btn.click_guard = lambda: self.scroll.content_rect.collidepoint(pygame.mouse.get_pos())
@@ -350,7 +350,7 @@ class ProductionScreen(CountryIndustryPanel):
             self.elements.append(self.country_button(COUNTRY_BUTTON_X, HEADER_Y))
         if self.country_id:
             catalog = Button(CATALOG_BUTTON_X, HEADER_Y, (114, 30), "blue", "Add Line",
-                             self.toggle_catalog, font_preset="small")
+                             self.toggle_catalog, font_preset="small", sound_kind="paper")
             catalog.disabled = not self.can_edit()
             self.elements.append(catalog)
 
@@ -444,7 +444,8 @@ class ProductionScreen(CountryIndustryPanel):
             for x, label, delta in ((MINUS_X, "-", -1), (PLUS_X, "+", 1)):
                 button = self._add_scroll_button(LIST_X + x, header_y, "blue", label,
                                                  lambda i=index, d=delta: self.change_line(i, d),
-                                                 size=CARD_BUTTON_SIZE, font_preset="normal")
+                                                 size=CARD_BUTTON_SIZE, font_preset="normal",
+                                                 sound_kind="select_unit")
                 button.disabled = not more if delta > 0 else not editable or line["factories"] <= 0
             remove = self._add_scroll_button(LIST_X + REMOVE_X, header_y, "red", "X",
                                              lambda i=index: self.remove_line(i), size=CARD_BUTTON_SIZE,
@@ -545,16 +546,18 @@ class ProductionScreen(CountryIndustryPanel):
         if product == CONVERT_CARD:
             self.choose_conversion()
         elif self.apply_industry_action(production_actions.add_production_line, product):
-            sound_effects.play_ui_sound("click")
+            sound_effects.play_ui_sound("select_category")
 
     def choose_conversion(self):
         """Pick an older stored ship to rebuild as the newest version."""
         conversions = queries.ship_conversions(self.map_screen, self.country_data())
         items = [(f"{self._product_name(self.products[old])} > {self._product_name(self.products[new])}", old)
                  for old, new in sorted(conversions.items())]
-        pickers.open_listbox_selector(
-            self, CONVERT_CARD, "", items,
-            lambda ship: self.apply_industry_action(production_actions.add_conversion_line, ship))
+        def add(ship):
+            if self.apply_industry_action(production_actions.add_conversion_line, ship):
+                sound_effects.play_ui_sound("select_category")
+
+        pickers.open_listbox_selector(self, CONVERT_CARD, "", items, add)
 
     def choose_version(self, index):
         """Pick another version of a line's equipment."""
@@ -600,7 +603,7 @@ class ProductionScreen(CountryIndustryPanel):
         if 0 <= index < len(lines):
             factories = slot - 1 if lines[index]["factories"] == slot else slot
             if self.apply_industry_action(production_actions.set_line_factories, index, factories):
-                sound_effects.play_ui_sound("click")
+                sound_effects.play_ui_sound("select_unit")
 
     def handle_live_events(self, events):
         scroll = self.scroll

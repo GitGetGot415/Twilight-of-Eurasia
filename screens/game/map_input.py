@@ -423,9 +423,9 @@ def handle_map_events(map_screen, event):
 
 
 def open_production_keybind(map_screen, origin=None):
-    """Open national Production from the active screen."""
+    """Open national Production from the active screen, with the Production button's sound."""
     origin = origin or map_screen
-    sound_effects.play_ui_sound("select_view")
+    sound_effects.play_ui_sound("puppets")
     player = map_screen.session.player_country
     if player == "Spectator" or queries.is_playable(player, map_screen.world.nation_data):
         if origin is map_screen:

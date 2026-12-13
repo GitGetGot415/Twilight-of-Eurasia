@@ -216,7 +216,7 @@ def _build_menu_row(map_screen):
         ("btn_gp_research", "Research", "research", research_callback, "research"),
         ("btn_gp_construction", "Construction", "industry",
          spectator_or(spectator_controls.open_spectator_economy_editor, "CONSTRUCTION"), "click"),
-        ("btn_gp_production", "Production", "production", lambda: map_screen.change_state("PRODUCTION"), "click"),
+        ("btn_gp_production", "Production", "production", lambda: map_screen.change_state("PRODUCTION"), "puppets"),
         ("btn_gp_deployment", "Deployment", "deployment", lambda: map_screen.change_state("DEPLOYMENT"), "click"),
         ("btn_world_economy", "World Economy", "state",
          lambda: spectator_controls.open_world_economy(map_screen), None),
@@ -239,7 +239,7 @@ def _build_menu_row(map_screen):
         ("btn_civilian_alert", "Idle civilian factories", "industry",
          lambda: map_screen.change_state("CONSTRUCTION"), "click"),
         ("btn_military_alert", "Idle military factories",
-         "production", lambda: map_screen.change_state("PRODUCTION"), "click"),
+         "production", lambda: map_screen.change_state("PRODUCTION"), "puppets"),
         ("btn_army_alert", "Units without an army", "unit", lambda: select_unassigned_units(map_screen), "click"),
     )
     warning = _fitted_icon("warning", ALERT_WARNING_SIZE)
