@@ -504,6 +504,54 @@ def take(context, country, target, action):
     return done, message
 
 
+def create_faction_reason(context, country, civilian=None):
+    """Why country may not start forming a faction itself, or "" when it may. It
+    needs the faction_cost rule's political power and the faction_factories
+    rule's civilian factories; civilian is its count of them, when known."""
+    world = world_for(context)
+    nation_data = world.nation_data
+    reason = locked_reason(world, country)
+    if reason:
+        return reason
+    record = nation_data[country]
+    if queries.get_country_faction(country, nation_data):
+        return "the country is already in a faction"
+    if not queries.can_choose_own_faction(country, nation_data):
+        return "a puppet follows its master's faction"
+    if queries.faction_project(record):
+        return "a faction is already being formed"
+    settings = world.scenario_settings
+    cost = queries.scenario_rule(settings, "faction_cost")
+    if record.get("political_power", 0.0) < cost:
+        return f"requires {cost} Political Power"
+    factories = queries.scenario_rule(settings, "faction_factories")
+    if civilian is None:
+        civilian = queries.get_country_industry(context, country)["civilian"]
+    if civilian < factories:
+        return f"requires {factories} civilian factories"
+    return ""
+
+
+def create_faction(context, country, civilian=None):
+    """A country's own start of forming a faction, the player's or an AI's: it
+    pays the faction_cost rule's political power, then its civilian factories
+    build the faction first in its construction queue, faction_factories of them
+    for faction_days days; with fewer the faction takes longer. Returns (done,
+    what happened)."""
+    reason = create_faction_reason(context, country, civilian)
+    if reason:
+        return False, f"Create Faction: {reason}."
+    world = world_for(context)
+    settings = world.scenario_settings
+    record = world.nation_data[country]
+    record["political_power"] = record.get("political_power", 0.0) - queries.scenario_rule(settings, "faction_cost")
+    factories = queries.scenario_rule(settings, "faction_factories")
+    cost = factories * queries.scenario_rule(settings, "faction_days") * c.CONSTRUCTION_PER_FACTORY
+    record.setdefault("construction", []).insert(0, {"building": c.FACTION_PROJECT, "province": None,
+                                                     "progress": 0, "factories": factories, "cost": cost})
+    return True, "Forming a faction"
+
+
 def perform(context, country, target, action):
     """Take an action now for a scripted event, focus, or decision. Returns (done,
     what happened); a request to a player is sent and counts as done."""

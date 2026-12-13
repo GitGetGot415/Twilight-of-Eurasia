@@ -9,6 +9,7 @@ from data.queries import equipment
 from data.state_access import session_for, world_for
 from map_logic.actions import production_actions
 from map_logic.ai import ai_construction
+from map_logic.diplomacy import faction_actions
 from map_logic.system32 import combat_rules
 from map_logic.territory import ownership
 
@@ -71,6 +72,10 @@ def _feedback(context, country_id, text):
 
 
 def _construction_can_continue(world, country_id, project):
+    if project["building"] == c.FACTION_PROJECT:
+        # A country that joins a faction or becomes a puppet stops forming its own.
+        return (not queries.get_country_faction(country_id, world.nation_data)
+                and queries.can_choose_own_faction(country_id, world.nation_data))
     site = world.id_to_province.get(project["province"])
     if site is None or site.get("owner") != country_id:
         return False
@@ -82,7 +87,8 @@ def _construction_can_continue(world, country_id, project):
 
 def _construct(context, country_id, country, industry):
     """Civilian factories work through the queue in order. Projects are dropped
-    when the country no longer controls their site."""
+    when the country no longer controls their site. A faction being formed is
+    always first; with fewer factories than it uses it goes on more slowly."""
     world = world_for(context)
     queue = country.get("construction")
     if not queue:
@@ -92,11 +98,16 @@ def _construct(context, country_id, country, industry):
         if points <= 0:
             continue
         project["progress"] += points
-        if project["progress"] < queries.get_building_cost(project["building"], context):
+        if project["progress"] < queries.get_project_cost(project, context):
             continue
         queue.remove(project)
-        province = world.id_to_province[project["province"]]
         building = project["building"]
+        if building == c.FACTION_PROJECT:
+            faction_actions.finalize_create_faction(world.map_data, world.nation_data, country_id)
+            world.diplomacy_revision += 1
+            _feedback(context, country_id, f"Founded {queries.get_country_faction(country_id, world.nation_data)}")
+            continue
+        province = world.id_to_province[project["province"]]
         if building == c.CORE_PROJECT:
             if not ownership.grant_state_core(context, country_id, province["state"]):
                 _feedback(context, country_id, f"Cored {province['state']}")

@@ -5,14 +5,17 @@ portrait sits at the top left with their name and title on a banner under it;
 on the player's own country a brush in the portrait's corner opens the
 leader's name, title and portrait for editing (ui/panels/leader_editor.py);
 beside it come the national focus, the national spirits (the country's
-modifiers) and the faction. A row of buttons opens the faction's territories,
-the subjects and the Manage faction window (rename, leave or disband the
-faction), each greyed when it does not apply.
+modifiers) and the faction; outside one, Create Faction (actions.create_faction)
+in its place, with a bar of its progress while it is formed. A row of buttons
+opens the faction's territories, the subjects and the Manage faction window
+(rename, leave or disband the faction), each greyed when it does not apply.
 Under them, sections with a header each: the country's relations as rows of an
 icon and flags, then its Military and Economy cards. Clicking a country's flag
 opens the Diplomacy panel on it (screens/game/diplomacy.py), which builds on
 this one.
 """
+from math import ceil
+
 import pygame
 
 import data.constants as c
@@ -279,11 +282,19 @@ class PoliticsScreen(DockedPanelScreen):
         faction = queries.get_country_faction(self.country_id, nation_data)
         icon = symbol_loader.get_symbol("Faction", 1, fit_size=(BOX_ICON, BOX_ICON))
         text_x = x + 8 + (BOX_ICON + 8 if icon is not None else 0)
-        text = render_wrapped_lines(faction or "No faction", fonts.get("normal"), x + width - 8 - text_x,
-                                    c.UI_TEXT_BRIGHT if faction else c.UI_TEXT_MUTED)
+        # Outside a faction, the player's own country has Create Faction in place of the name.
+        create = None
+        if faction or not self.OWN:
+            text = render_wrapped_lines(faction or "No faction", fonts.get("normal"), x + width - 8 - text_x,
+                                        c.UI_TEXT_BRIGHT if faction else c.UI_TEXT_MUTED)
+            text_height = text.get_height()
+        else:
+            create = self.create_faction_button(nation, text_x, faction_y + 4, x + width - 8 - text_x)
+            self.elements.append(create)
+            text_height = create.rect.height
 
         # The banner and the faction box both reach the bottom of the taller side.
-        bottom = max(self.portrait_rect.bottom + banner_height, faction_y + text.get_height() + 8,
+        bottom = max(self.portrait_rect.bottom + banner_height, faction_y + text_height + 8,
                      faction_y + BOX_ICON + 8)
         self.banner_rect = pygame.Rect(pad, self.portrait_rect.bottom, self.PORTRAIT_SIZE,
                                        bottom - self.portrait_rect.bottom)
@@ -294,7 +305,11 @@ class PoliticsScreen(DockedPanelScreen):
         self.faction_rect = pygame.Rect(x, faction_y, width, bottom - faction_y)
         if icon is not None:
             self.static.append((icon, icon.get_rect(midleft=(x + 8, self.faction_rect.centery))))
-        self.static.append((text, text.get_rect(midleft=(text_x, self.faction_rect.centery))))
+        if create is None:
+            self.static.append((text, text.get_rect(midleft=(text_x, self.faction_rect.centery))))
+        else:
+            create.rect.centery = self.faction_rect.centery
+            self.fixed_hovers.append((create.rect, self.create_faction_lines()))
 
         # The faction's territories, the subjects and the faction; greyed when they do not apply.
         y = self.banner_rect.bottom + pad
@@ -342,6 +357,45 @@ class PoliticsScreen(DockedPanelScreen):
                        lambda: self.go_to("FOCUS_TREE"))
         box.disabled = not tree
         return box
+
+    def create_faction_button(self, nation, x, y, width):
+        """Create Faction: greyed while the country may not start one; while one
+        is being formed, a bar of its progress with the days left."""
+        self.civilian = queries.get_country_industry(self.map_screen, self.country_id)["civilian"]
+        project = queries.faction_project(nation)
+        ratio = days_left = None
+        if project:
+            queue = nation.get("construction", [])
+            daily = queries.construction_shares(self.civilian, queue, country=nation)[queue.index(project)]
+            cost = queries.get_project_cost(project, self.map_screen)
+            ratio = min(1.0, project["progress"] / cost) if cost else 1.0
+            days_left = ceil((cost - project["progress"]) / daily) if daily > 0 else None
+        box = FocusBox(pygame.Rect(x, y, width, BOX_ICON + 16), "Create Faction", ratio, days_left,
+                       self.create_faction)
+        box.disabled = bool(actions.create_faction_reason(self.map_screen, self.country_id, self.civilian))
+        return box
+
+    def create_faction_lines(self):
+        """The hover of Create Faction: its political power, then its civilian
+        factories and days, then why it is greyed."""
+        settings = self.map_screen.world.scenario_settings
+        rule = lambda name: queries.scenario_rule(settings, name)
+        lines = [((f"{rule('faction_cost')} Political Power", c.COLOR_RESOURCE_POLITICAL_POWER),),
+                 ((f"{rule('faction_factories')} Civilian Factories · {rule('faction_days')}d",
+                   c.COLOR_RESOURCE_CIVILIAN),)]
+        reason = actions.create_faction_reason(self.map_screen, self.country_id, self.civilian)
+        if reason:
+            lines.append(((reason[0].upper() + reason[1:], c.UI_TEXT_LIGHT),))
+        return lines
+
+    def create_faction(self):
+        session = self.map_screen.session
+        if session.world_busy or session.is_saving:
+            return
+        message = actions.create_faction(self.map_screen, self.country_id, self.civilian)[1]
+        self.map_screen.show_feedback(message)
+        self.body_stamp = None
+        self.refresh_ui()
 
     def spirit_row_tiles(self, nation, left, right, top):
         """[(hit, icon)]: one tile per national modifier from left, overlapping

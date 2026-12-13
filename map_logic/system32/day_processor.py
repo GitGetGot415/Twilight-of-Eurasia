@@ -124,6 +124,8 @@ async def _prepare_day(context):
             # wrong, so the snapshot never outlives the passes it was built for.
             context.ai_world = None
 
+    ai_diplomacy.create_factions(context, nations)
+
     # --- Process Scripted Events ---
     # After the AI, so it can't immediately issue orders to units spawned by events today
     scripted_events.process_scripted_events(context)

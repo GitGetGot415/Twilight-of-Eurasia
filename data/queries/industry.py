@@ -7,6 +7,8 @@ to the state's land. Units deploy in a state too, and appear at its city
 
 A country keeps four lists in its nation data:
     "construction"  projects in priority order: {"building", "province", "progress"}
+                    A faction being formed is first, with no province: it adds
+                    "factories" (the most it uses) and "cost" (its points).
     "production"    lines: {"product", "factories", "efficiency", "progress", "convert"?}
                     A ship line ends once it has made one ship. A conversion line
                     ("convert": the older ship it holds) ends once it has rebuilt
@@ -84,7 +86,7 @@ def construction_assignments(civilian, projects):
             assigned.append(0)
             continue
         sites.add(site)
-        used = min(remaining, c.MAX_FACTORIES_PER_PROJECT)
+        used = min(remaining, project.get("factories", c.MAX_FACTORIES_PER_PROJECT))
         remaining -= used
         assigned.append(used)
     return assigned
@@ -99,6 +101,17 @@ def construction_shares(civilian, projects, *, country=None):
 def get_building_cost(name, context=None):
     """Construction points a project takes."""
     return get_building_library(context).get(name, {}).get("cost", 0)
+
+
+def get_project_cost(project, context=None):
+    """Construction points this queued project takes: its own cost, else its building's."""
+    return project["cost"] if "cost" in project else get_building_cost(project["building"], context)
+
+
+def faction_project(country):
+    """The faction this country is forming, or None."""
+    return next((project for project in country.get("construction", ())
+                 if project["building"] == c.FACTION_PROJECT), None)
 
 
 def get_line_output(line, country=None, *, context=None):

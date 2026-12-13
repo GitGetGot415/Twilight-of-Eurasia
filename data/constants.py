@@ -72,6 +72,9 @@ MILITARY_FACTORY = "Military Factory"
 DOCKYARD = "Dockyard"
 INFRASTRUCTURE = "Infrastructure"
 CORE_PROJECT = "Core"
+# Forming a faction (actions.create_faction): a construction project with no site,
+# always first in the queue.
+FACTION_PROJECT = "Faction"
 FACTORY_BUILDINGS = (CIVILIAN_FACTORY, MILITARY_FACTORY, DOCKYARD)
 CONSTRUCTION_BUILDINGS = (*FACTORY_BUILDINGS, INFRASTRUCTURE)
 CONSTRUCTION_PROJECTS = (*CONSTRUCTION_BUILDINGS, CORE_PROJECT)

@@ -154,7 +154,9 @@ class ConstructionScreen(MapPlacement, DockedPanelScreen):
             province_id = items[0]["province"]
             province = world.id_to_province.get(province_id)
             label = f"Province #{province_id}"
-            if province and (items[0]["building"] in c.CONSTRUCTION_PROJECTS or queries.get_victory_points(province)):
+            if items[0]["building"] == c.FACTION_PROJECT:
+                label = c.FACTION_PROJECT
+            elif province and (items[0]["building"] in c.CONSTRUCTION_PROJECTS or queries.get_victory_points(province)):
                 label = province.get("state") or label
             locations.append((province, wrap_text(label, small, LOCATION_W - 10)))
 
@@ -166,11 +168,14 @@ class ConstructionScreen(MapPlacement, DockedPanelScreen):
         self.scroll.limit = min(0, queue_rect.height - len(groups) * self.queue_row_height)
         self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
 
+        # A faction being formed stays first: its row has no controls, and none moves above it.
+        pinned = 1 if queue and queue[0]["building"] == c.FACTION_PROJECT else 0
         rows = self.layout_list_rows(len(groups), self.queue_row_height, queue_rect.top,
                                     cull_top=queue_rect.top, cull_bottom=queue_rect.bottom)
         for group_index, y in rows:
             start, _end, items = groups[group_index]
             head = items[0]
+            fixed = group_index < pinned
             province, name_lines = locations[group_index]
             self.queue_rows.append((y, items, assigned[start], points[start]))
 
@@ -191,7 +196,8 @@ class ConstructionScreen(MapPlacement, DockedPanelScreen):
                                  lambda gi=group_index: self.apply_construction(
                                      production_actions.adjust_construction_group, gi, 1),
                                  font_preset="small")
-            plus_btn.disabled = not can_add
+            plus_btn.disabled = fixed or not can_add
+            minus_btn.disabled = fixed
             self.add_list_row(minus_btn)
             self.add_list_row(plus_btn)
 
@@ -199,15 +205,16 @@ class ConstructionScreen(MapPlacement, DockedPanelScreen):
             up_btn = HudButton(PRIORITY_X, btn_y, PRIORITY_BTN_SIZE, "",
                                lambda gi=group_index, total=len(groups): self.move_group(gi, -1, total),
                                image=_arrow(True))
-            up_btn.disabled = group_index == 0
+            up_btn.disabled = group_index <= pinned
             down_btn = HudButton(PRIORITY_X + PRIORITY_BTN_SIZE[0] + PRIORITY_GAP, btn_y, PRIORITY_BTN_SIZE, "",
                                  lambda gi=group_index, total=len(groups): self.move_group(gi, 1, total),
                                  image=_arrow(False))
-            down_btn.disabled = group_index >= len(groups) - 1
+            down_btn.disabled = fixed or group_index >= len(groups) - 1
             cancel_btn = HudButton(PRIORITY_X + 2 * (PRIORITY_BTN_SIZE[0] + PRIORITY_GAP), btn_y, PRIORITY_BTN_SIZE,
                                    "X", lambda gi=group_index: self.apply_construction(
                                        production_actions.cancel_construction_group, gi),
                                    danger=True, font_preset="small")
+            cancel_btn.disabled = fixed
             self.add_list_row(up_btn)
             self.add_list_row(down_btn)
             self.add_list_row(cancel_btn)
@@ -393,7 +400,7 @@ class ConstructionScreen(MapPlacement, DockedPanelScreen):
                                           c.COLOR_GOLD_HIGHLIGHT if len(items) > 1 else c.UI_TEXT_BRIGHT)
                 surface.blit(count_surf, count_surf.get_rect(midleft=(TASK_X + 24, y + 15)))
 
-                cost = queries.get_building_cost(building, self.map_screen)
+                cost = queries.get_project_cost(head, self.map_screen)
                 progress = head["progress"] / cost if cost else 1.0
                 progress_rect = pygame.Rect(TASK_X, row.bottom - 5 - TASK_BAR_HEIGHT, TASK_W, TASK_BAR_HEIGHT)
                 ui_elements.draw_progress_bar(surface, progress_rect, progress)
@@ -401,7 +408,8 @@ class ConstructionScreen(MapPlacement, DockedPanelScreen):
                 civ_pill = pygame.Rect(CIVS_X, y + (self.queue_row_height - 22) // 2, CIVS_W, 22)
                 ui_elements.draw_pixel_panel(surface, civ_pill, c.HUD_INSET_COLOR, c.HUD_PANEL_BORDER,
                                              border_width=1, recessed=True)
-                civ_count = small.render(f"{assigned_civs}/{c.MAX_FACTORIES_PER_PROJECT}", True, c.UI_TEXT_BRIGHT)
+                most = head.get("factories", c.MAX_FACTORIES_PER_PROJECT)
+                civ_count = small.render(f"{assigned_civs}/{most}", True, c.UI_TEXT_BRIGHT)
                 surface.blit(civ_count, civ_count.get_rect(center=civ_pill.center))
         self.draw_list_scrollbar(surface, queue_rect.right + 4, queue_rect.top, queue_rect.height, SCROLLBAR_WIDTH)
 
@@ -410,7 +418,7 @@ class ConstructionScreen(MapPlacement, DockedPanelScreen):
             if TASK_X <= pos[0] < TASK_X + TASK_W and y + 1 <= pos[1] < y + self.queue_row_height - 1:
                 project = items[0]
                 building = project["building"]
-                remaining = queries.get_building_cost(building, self.map_screen) - project["progress"]
+                remaining = queries.get_project_cost(project, self.map_screen) - project["progress"]
                 if daily_points <= 0:
                     return [building, "No progress"]
                 days = max(1, ceil(remaining / daily_points))

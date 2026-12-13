@@ -24,6 +24,8 @@ wait for the scenario's diplomacy conditions and cost political power:
     of a neighbour it likes when it is threatened: a stronger neighbour holds
     claims on its cores; as a member, it leaves its faction when its opinion of
     the leader falls below the ai_faction_leave_opinion scenario rule;
+  * every day, not only on its planning day, it starts forming a faction of its
+    own as soon as it may (create_factions);
   * it guarantees a neighbour it likes when a country it likes less, and is no
     weaker than, threatens that neighbour;
   * after STALEMATE_DAYS days of war, it offers a ceasefire when its current
@@ -299,6 +301,24 @@ def _ceasefires(context, world, country):
                 and _can(context, country, enemy, "CEASEFIRE")
                 and not _ceasefire_refusal(world, country, enemy)):
             _take(context, world, country, enemy, "CEASEFIRE")
+
+
+def create_factions(context, countries):
+    """Every day, each of these AI countries starts forming a faction as soon as
+    it may (actions.create_faction)."""
+    nation_data = world_for(context).nation_data
+    factories = None
+    for country in countries:
+        record = nation_data.get(country)
+        # The cheap checks first; the map is counted once, and only when needed.
+        if (record is None or queries.get_country_faction(country, nation_data)
+                or not queries.can_choose_own_faction(country, nation_data) or queries.faction_project(record)):
+            continue
+        if factories is None:
+            factories = queries.count_factories(world_for(context).map_data)
+        civilian = factories.get(country, {}).get(c.CIVILIAN_FACTORY, 0)
+        if not actions.create_faction_reason(context, country, civilian):
+            actions.create_faction(context, country, civilian)
 
 
 def process_planners(context, countries):

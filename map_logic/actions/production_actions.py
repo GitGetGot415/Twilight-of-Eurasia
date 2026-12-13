@@ -30,6 +30,19 @@ def _entry(items, index):
 
 # --- Construction ---
 
+def _pinned(queue):
+    """How many entries (and grouped rows) stay first: a faction being formed."""
+    return 1 if queue and queue[0]["building"] == c.FACTION_PROJECT else 0
+
+
+def _unpinned_entry(queue, group_index):
+    """A grouped row the player may change: not the faction being formed."""
+    start, end, items = _entry(queries.construction_groups(queue), group_index)
+    if items[0]["building"] == c.FACTION_PROJECT:
+        raise ValueError("The faction stays first.")
+    return start, end, items
+
+
 def queue_construction(context, country_id, province, building, *, at_front=False, count=1, authority="player"):
     """Queue projects in the state's city. With count=None, fill the remaining
     factory slots or queue one project. A core is always a single project."""
@@ -56,7 +69,8 @@ def queue_construction(context, country_id, province, building, *, at_front=Fals
         if at_front and match > 0:
             move_construction_group(context, country_id, match, 0, authority=authority)
     elif at_front:
-        queue[0:0] = items
+        pinned = _pinned(queue)
+        queue[pinned:pinned] = items
     else:
         queue.extend(items)
 
@@ -64,9 +78,9 @@ def queue_construction(context, country_id, province, building, *, at_front=Fals
 def move_construction_group(context, country_id, group_index, target_index, *, authority="player"):
     """Move a grouped run of identical state projects to `target_index`."""
     queue = _country(context, country_id, authority).get("construction", [])
+    _unpinned_entry(queue, group_index)
     groups = [items for _start, _end, items in queries.construction_groups(queue)]
-    _entry(groups, group_index)
-    target = max(0, min(target_index, len(groups) - 1))
+    target = max(_pinned(queue), min(target_index, len(groups) - 1))
     groups.insert(target, groups.pop(group_index))
     queue[:] = [item for items in groups for item in items]
 
@@ -74,7 +88,7 @@ def move_construction_group(context, country_id, group_index, target_index, *, a
 def adjust_construction_group(context, country_id, group_index, delta, *, authority="player"):
     """Add or remove one queued project at the end of a grouped row."""
     queue = _country(context, country_id, authority).get("construction", [])
-    start, end, items = _entry(queries.construction_groups(queue), group_index)
+    start, end, items = _unpinned_entry(queue, group_index)
     if delta > 0:
         head = items[0]
         province = world_for(context).id_to_province.get(head["province"])
@@ -90,7 +104,7 @@ def adjust_construction_group(context, country_id, group_index, delta, *, author
 def cancel_construction_group(context, country_id, group_index, *, authority="player"):
     """Cancel every project in a grouped row."""
     queue = _country(context, country_id, authority).get("construction", [])
-    start, end, _items = _entry(queries.construction_groups(queue), group_index)
+    start, end, _items = _unpinned_entry(queue, group_index)
     del queue[start:end]
 
 
