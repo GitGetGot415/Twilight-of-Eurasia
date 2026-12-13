@@ -780,6 +780,16 @@
             {
               "kind": "add_building",
               "states": ["Beijing"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Beijing"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Beijing"],
               "building": "Civilian Factory"
             },
             {
@@ -812,6 +822,16 @@
             {
               "kind": "add_building",
               "states": ["Guangzhou"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Guangzhou"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Guangzhou"],
               "building": "Civilian Factory"
             },
             {
@@ -834,6 +854,11 @@
           ],
           "description": "While there aren't many people living here, there is a good amount of resources that could be exploited.",
           "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Chifeng", "Dalian", "Shenyang", "Changchun", "Harbin"],
+              "building": "Infrastructure"
+            },
             {
               "kind": "add_building",
               "states": ["Chifeng", "Dalian", "Shenyang", "Changchun", "Harbin"],
@@ -869,6 +894,16 @@
             }
           ],
           "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Shanghai"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Shanghai"],
+              "building": "Infrastructure"
+            },
             {
               "kind": "add_building",
               "states": ["Shanghai"],
@@ -908,6 +943,11 @@
           ],
           "description": "Everyone always focuses on the cities to the east, but what about those further to the west?",
           "effects": [
+            {
+              "kind": "add_building",
+              "states": ["\u00dcr\u00fcmqi", "Shache", "Aksu", "Korla", "Turpan", "Yumen", "Dalain Hob"],
+              "building": "Infrastructure"
+            },
             {
               "kind": "add_building",
               "states": ["\u00dcr\u00fcmqi", "Shache", "Aksu", "Korla", "Turpan", "Yumen", "Dalain Hob"],
@@ -3296,6 +3336,11 @@
             {
               "kind": "add_building",
               "states": ["Liverpool"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Liverpool"],
               "building": "Civilian Factory"
             }
           ],
@@ -3314,6 +3359,11 @@
             }
           ],
           "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Birmingham"],
+              "building": "Infrastructure"
+            },
             {
               "kind": "add_building",
               "states": ["Birmingham"],
@@ -3805,6 +3855,16 @@
             }
           ],
           "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Moscow"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Moscow"],
+              "building": "Infrastructure"
+            },
             {
               "kind": "add_building",
               "states": ["Moscow"],
