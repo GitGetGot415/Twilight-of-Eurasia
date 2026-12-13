@@ -30,6 +30,7 @@ ENTER_KEYS = (pygame.K_RETURN, pygame.K_KP_ENTER)
 # A superevent (actions.SUPEREVENT): a larger popup over the others, with its
 # title in gold and its own button label. It plays Tank Explosion, the clock
 # pauses until it is closed, and the music switches to another song (main.py).
+# A left drag anywhere on it but its button moves it.
 SUPEREVENT_WIDTH = 640
 SUPEREVENT_PAD = 24
 SUPEREVENT_GAP = 18
@@ -130,6 +131,14 @@ class SuperEventPopup:
         self.ok_rect = pygame.Rect(0, 0, max(SUPEREVENT_BUTTON_MIN_WIDTH, self.ok_label.get_width() + 40),
                                    SUPEREVENT_BUTTON_HEIGHT)
         self.ok_rect.midbottom = (self.rect.centerx, self.rect.bottom - SUPEREVENT_PAD)
+
+    def move_to(self, topleft):
+        """Moves the popup, kept on the screen, with its text and button."""
+        old_x, old_y = self.rect.topleft
+        self.rect.topleft = topleft
+        self.rect.clamp_ip(pygame.Rect(0, 0, c.SCREEN_WIDTH, c.SCREEN_HEIGHT))
+        self.body_top += self.rect.y - old_y
+        self.ok_rect.move_ip(self.rect.x - old_x, self.rect.y - old_y)
 
     def draw(self, surface):
         rect = self.rect
@@ -423,6 +432,17 @@ def handle_events(map_screen, event, screen=None):
                 map_screen._notice_drag = (notice, (event.pos[0] - notice.rect.x, event.pos[1] - notice.rect.y))
             return True
     popups = map_screen.diplomatic_popups
+    # A left drag anywhere on a superevent but its button moves it.
+    superevent_drag = getattr(map_screen, "_superevent_drag", None)
+    if superevent_drag is not None:
+        popup, offset = superevent_drag
+        if event.type == pygame.MOUSEMOTION:
+            if popup in popups:
+                popup.move_to((event.pos[0] - offset[0], event.pos[1] - offset[1]))
+            return True
+        if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+            map_screen._superevent_drag = None
+            return True
     if not popups or not map_message_popups_visible(map_screen):
         return False
     top = popups[-1]
@@ -431,8 +451,11 @@ def handle_events(map_screen, event, screen=None):
         _close_top(map_screen)
         return True
     if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP) and top.rect.collidepoint(event.pos):
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and top.ok_rect.collidepoint(event.pos):
-            _close_top(map_screen)
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if top.ok_rect.collidepoint(event.pos):
+                _close_top(map_screen)
+            elif isinstance(top, SuperEventPopup):
+                map_screen._superevent_drag = (top, (event.pos[0] - top.rect.x, event.pos[1] - top.rect.y))
         return True
     return False
 
@@ -475,3 +498,4 @@ def clear_popups(map_screen):
     map_screen._superevent_paused_clock = False
     map_screen.war_notices = []
     map_screen._notice_drag = None
+    map_screen._superevent_drag = None
