@@ -12,11 +12,11 @@ message and centred on the surface it opens over.
 from fnmatch import fnmatchcase
 import os
 from pathlib import Path
-import webbrowser
 
 import pygame
 
 import data.constants as c
+from data.platform import open_link
 from data.settings_io import get_keybind
 from ui import sound_effects
 from ui.background_styles import DIALOG_STYLES
@@ -659,7 +659,7 @@ class _PersonInfoModal(_MessageModal):
     def handle_content_click(self, pos):
         for rect, link in zip(self.link_rects, self.links):
             if link.get("url") and rect.move(0, self.scroll.value).collidepoint(pos):
-                webbrowser.open(link["url"])
+                open_link(link["url"])
                 return True
         return False
 

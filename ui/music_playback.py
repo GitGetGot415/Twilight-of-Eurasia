@@ -16,6 +16,7 @@ The music player then keeps its last known position.
 import pygame
 
 import data.constants as c
+from data.platform import IS_WEB
 
 
 # Decoding a whole file to read its length is slow, so keep each result.
@@ -23,6 +24,9 @@ _SOUND_FILE_LENGTHS = {}
 
 
 def load_pygame_sound(path):
+    if IS_WEB:
+        # build_web.py converts MP3 files to OGG, which the browser can play.
+        path = path[:-4] + ".ogg" if path.lower().endswith(".mp3") else path
     return pygame.mixer.Sound(path)
 
 

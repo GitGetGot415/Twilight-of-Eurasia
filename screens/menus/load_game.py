@@ -8,6 +8,7 @@ import shutil
 import pygame
 
 import data.constants as c
+from data.platform import IS_WEB, sync_persisted
 from data import queries
 from screens.game import map_launch
 from ui import dialogs
@@ -168,7 +169,8 @@ class LoadGame(ScrollPanes, Screen):
                                font_preset="normal")
         self.elements.extend([
             make_back_button(self.exit_screen),
-            browse_button,
+            # The browser has no folders of its own to browse.
+            *(() if IS_WEB else (browse_button,)),
             import_button,
             Button(c.SCREEN_WIDTH - 152, 24, (128, 40), "grey", "Refresh", self.reload_entries,
                    font_preset="normal"),
@@ -407,6 +409,7 @@ class LoadGame(ScrollPanes, Screen):
         new_path = os.path.join(c.SAVES_DIR, name)
         if name and name != old_name and not os.path.exists(new_path):
             os.rename(old_path, new_path)
+            sync_persisted(c.SAVES_DIR)
         if name and not os.path.exists(old_path) and os.path.isdir(new_path):
             self.selected_entry = ContentEntry(name, new_path, 0, "")
         self.reload_entries()
@@ -420,6 +423,7 @@ class LoadGame(ScrollPanes, Screen):
         path = os.path.join(c.SAVES_DIR, name)
         if os.path.exists(path):
             shutil.rmtree(path)
+            sync_persisted(c.SAVES_DIR)
         self.reload_entries()
 
     # ---------------------------------------------------------------- #

@@ -2,7 +2,6 @@
 import math
 from functools import lru_cache
 from http.client import HTTPException
-import webbrowser
 
 import pygame
 from ui.widgets import text_utils, ui_elements
@@ -15,7 +14,7 @@ import data.constants as c
 from data import game_version, queries
 from data import map_files
 from data.starting_defaults import get_starting_value
-from data.platform import IS_WEB, run_background
+from data.platform import IS_WEB, open_link, run_background
 from screens.game import map_launch
 
 from ui import dialogs
@@ -160,8 +159,10 @@ class Menu(Screen):
                 MENU_BUTTON_SIZE, MENU_BUTTON_COLOR, MENU_BUTTON_TEXT[state], callback,
                 font_size=MENU_TEXT_SIZE, sound_kind=MENU_BUTTON_SOUNDS.get(state, "click")))
         # Exit asks first, so the game is never closed by a single click.
-        self.elements.append(Button(c.SCREEN_WIDTH - 120, 20, "small", "red", "Exit", self.confirm_exit,
-                                    font_preset="button", sound_kind="back"))
+        # A web page cannot close itself, so the browser has no Exit.
+        if not IS_WEB:
+            self.elements.append(Button(c.SCREEN_WIDTH - 120, 20, "small", "red", "Exit", self.confirm_exit,
+                                        font_preset="button", sound_kind="back"))
         self.version_refresh = Button(c.SCREEN_WIDTH - 94, c.SCREEN_HEIGHT - 58, (82, 26), "grey",
                                       "Refresh", self.trigger_version_check, font_preset="small")
         self.elements.append(self.version_refresh)
@@ -169,7 +170,7 @@ class Menu(Screen):
 
     def trigger_version_check(self):
         if IS_WEB:
-            # The test web build does not check for updates.
+            # A web page always serves the newest build: no update check.
             self.version_status = self.version_label, c.UI_TEXT_BRIGHT
             return
         if self.version_status is not None:
@@ -249,9 +250,7 @@ class Menu(Screen):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             for rect, url in self.menu_link_rects:
                 if rect.collidepoint(event.pos):
-                    # The test web build does not open links.
-                    if not IS_WEB:
-                        run_background(webbrowser.open, url)
+                    open_link(url)
                     return
 
     def _draw_menu_links(self, surface):

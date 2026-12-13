@@ -5,6 +5,7 @@ import os
 import pygame
 
 import data.constants as c
+from data.platform import sync_persisted
 from data import starting_defaults
 from data.queries import content
 
@@ -37,6 +38,7 @@ def _write(keybinds, values):
     names = {action: pygame.key.name(code) if code is not None else None
              for action, code in keybinds.items()}
     content.save_cached_json("settings", dict(values, keybinds=names))
+    sync_persisted(c.SETTINGS_CONFIG_PATH)
 
 
 def load_settings():

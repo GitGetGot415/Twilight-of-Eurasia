@@ -36,8 +36,8 @@ def main():
     if sysconfig.get_platform() != "win-amd64":
         raise SystemExit("Build with x64 Python on Windows.")
 
-    dist = PROJECT / "dist"
-    dist.mkdir(exist_ok=True)
+    dist = PROJECT / "dist" / "windows"
+    dist.mkdir(parents=True, exist_ok=True)
     release_zip = dist / f"{GAME_NAME} Windows x64.zip"
 
     with TemporaryDirectory(prefix="windows-build-", dir=dist) as folder:

@@ -19,7 +19,7 @@ from data.state_access import StateAccess
 from data.game_state import SessionState, WorldState
 from data.settings_io import get_keybind
 from data import map_files
-from data.platform import LoadingSteps, run_background
+from data.platform import IS_WEB, LoadingSteps, run_background
 
 # Core Game State & Global UI Elements
 from ui.navigation.screen import Screen, dispatch_global_keys, press_menu_button
@@ -586,6 +586,9 @@ class Map(StateAccess, Screen):
     def save_map_data(self, save_name=None, *, overwrite=False, save_path=None):
         if self.session.is_saving:
             return # Already saving, ignore duplicate clicks
+        if save_name is None and save_path is None and IS_WEB:
+            # The browser keeps every save in the saves folder: there is no folder to choose.
+            save_name = datetime.now().strftime(c.SAVE_NAME_FORMAT)
         if save_name is None and save_path is None:
             file_exchange.choose_save_destination(
                 os.path.join(c.SAVES_DIR, datetime.now().strftime(c.SAVE_NAME_FORMAT)),

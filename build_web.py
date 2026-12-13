@@ -1,49 +1,87 @@
-"""Build the test web version with pygbag and serve it at http://localhost:8000.
+"""Build the web release ZIP with pygbag: upload it to a website such as itch.io.
 
-Usage: python build_web.py   (needs: pip install pygbag)
-
-The test build has no sound and no music. Stop the server with Ctrl+C.
+Usage: python build_web.py [--serve]
+Needs the build tools: pip install pygbag imageio-ffmpeg
+--serve also shows the built game at http://localhost:8000 (stop it with Ctrl+C).
 """
 
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
+import zipfile
 
 
 PROJECT = Path(__file__).resolve().parent
 GAME_NAME = "Twilight of Eurasia"
-STAGE = PROJECT / "dist" / "web"
 CODE = ("data", "map_logic", "screens", "ui")
-SOUND_FILES = ("*.mp3", "*.wav", "*.ogg")
+SERVE_PORT = 8000
 
 
-def stage():
-    """Copy what the game needs into dist/web, the folder pygbag builds."""
-    if STAGE.exists():
-        shutil.rmtree(STAGE)
-    STAGE.mkdir(parents=True)
-    shutil.copy2(PROJECT / "main.py", STAGE / "main.py")
+def stage(folder):
+    """Copy what the game needs into the folder pygbag builds."""
+    folder.mkdir()
+    shutil.copy2(PROJECT / "main.py", folder / "main.py")
     for package in CODE:
-        shutil.copytree(PROJECT / package, STAGE / package,
+        shutil.copytree(PROJECT / package, folder / package,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "settings.local.json"))
-    shutil.copytree(PROJECT / "assets", STAGE / "assets",
-                    ignore=shutil.ignore_patterns("music", *SOUND_FILES))
-    shutil.copytree(PROJECT / "scenarios", STAGE / "scenarios")
-    shutil.copy2(PROJECT / "LICENSE", STAGE / "LICENSE")
+    shutil.copytree(PROJECT / "assets", folder / "assets", ignore=shutil.ignore_patterns("music"))
+    shutil.copytree(PROJECT / "scenarios", folder / "scenarios")
+    shutil.copy2(PROJECT / "LICENSE", folder / "LICENSE")
+
+
+def convert_sounds(folder):
+    """Replace each MP3 with an OGG file: the browser's mixer cannot play MP3.
+    ui/music_playback.load_pygame_sound loads the OGG in its place."""
+    import imageio_ffmpeg
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    for mp3 in (folder / "assets").rglob("*.mp3"):
+        subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", mp3, "-c:a", "libvorbis", "-q:a", "4",
+                        mp3.with_suffix(".ogg")], check=True)
+        mp3.unlink()
+
+
+def serve(release_zip):
+    """Show the built game in a browser, from the release ZIP."""
+    with TemporaryDirectory(prefix="web-serve-") as folder:
+        with zipfile.ZipFile(release_zip) as archive:
+            archive.extractall(folder)
+        handler = partial(SimpleHTTPRequestHandler, directory=folder)
+        print(f"Open http://localhost:{SERVE_PORT} (stop with Ctrl+C).", flush=True)
+        with ThreadingHTTPServer(("localhost", SERVE_PORT), handler) as server:
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
 
 
 def main():
-    stage()
-    print(f"Staged {STAGE}. Open http://localhost:8000 once pygbag is serving.", flush=True)
-    subprocess.run([
-        sys.executable, "-m", "pygbag",
-        "--app_name", GAME_NAME,
-        # Without this, pygbag waits for an audio unlock that never comes.
-        "--ume_block", "0",
-        "--icon", str(STAGE / "assets" / "icon" / "icon.png"),
-        str(STAGE),
-    ], cwd=PROJECT, check=True)
+    dist = PROJECT / "dist" / "web"
+    dist.mkdir(parents=True, exist_ok=True)
+    release_zip = dist / f"{GAME_NAME} Web.zip"
+
+    with TemporaryDirectory(prefix="web-build-", dir=dist) as folder:
+        game = Path(folder) / "game"
+        stage(game)
+        convert_sounds(game)
+        subprocess.run([
+            sys.executable, "-m", "pygbag", "--build", "--archive",
+            "--app_name", GAME_NAME,
+            # The sounds are OGG and WAV, which the browser plays.
+            "--disable-sound-format-error",
+            # Without this, pygbag waits for an audio unlock that never comes.
+            "--ume_block", "0",
+            "--icon", str(game / "assets" / "icon" / "icon.png"),
+            str(game),
+        ], cwd=PROJECT, check=True)
+        (game / "build" / "web.zip").replace(release_zip)
+
+    print(f"Built {release_zip}")
+    if "--serve" in sys.argv[1:]:
+        serve(release_zip)
 
 
 if __name__ == "__main__":

@@ -138,12 +138,18 @@ class Controller:
     _superevent_shown = False
     # Music starts after the first frame is drawn.
     _startup_music_pending = True
+    # In a browser, whether the first click or key press has started the mixer.
+    _web_audio_started = False
     last_toggle_time = None
     is_fullscreen = False
 
     def __init__(self):
         sound_effects.load_sound_volumes()
         pygame.init()
+        if IS_WEB:
+            # A browser starts sound only after the player clicks or types:
+            # the mixer starts then (frame), not here.
+            pygame.mixer.quit()
         pygame.key.set_repeat(KEY_REPEAT_DELAY, KEY_REPEAT_INTERVAL)
 
         self.clock = pygame.time.Clock()
@@ -191,7 +197,6 @@ class Controller:
                 c.USE_SOLOUD = False # Fallback triggered!
 
         # If SoLoud is disabled, or if it failed the try/except block above, boot Pygame.
-        # The test web build has no sound.
         if not c.USE_SOLOUD and not IS_WEB:
             pygame.mixer.init()
             sound_effects.load_pygame_ui_sounds()
@@ -581,6 +586,12 @@ class Controller:
 
         events = received = pygame.event.get()
 
+        if IS_WEB and not self._web_audio_started and any(
+                event.type in (pygame.MOUSEBUTTONDOWN, pygame.KEYDOWN, pygame.FINGERDOWN) for event in events):
+            self._web_audio_started = True
+            pygame.mixer.init()
+            sound_effects.load_pygame_ui_sounds()
+
         for event in events:
             if event.type == pygame.QUIT:
                 self._shutdown_audio()
@@ -688,6 +699,9 @@ async def _run_web_game():
     import asyncio
     import traceback
     try:
+        # The saves and settings stored in the browser, before anything reads them.
+        from data.platform import restore_persisted
+        await restore_persisted()
         game = _start_game()
         while game.frame():
             await asyncio.sleep(0)

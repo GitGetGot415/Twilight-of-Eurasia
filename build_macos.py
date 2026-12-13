@@ -36,8 +36,8 @@ def main():
     if sys.platform != "darwin":
         raise SystemExit("Build on macOS.")
 
-    dist = PROJECT / "dist"
-    dist.mkdir(exist_ok=True)
+    dist = PROJECT / "dist" / "macos"
+    dist.mkdir(parents=True, exist_ok=True)
     release_zip = dist / f"{GAME_NAME} macOS {platform.machine()}.zip"
 
     with TemporaryDirectory(prefix="macos-build-", dir=dist) as folder:

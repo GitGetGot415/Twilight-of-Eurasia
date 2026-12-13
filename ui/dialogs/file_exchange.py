@@ -5,7 +5,7 @@ import zipfile
 import pygame
 from pathlib import Path
 import data.constants as c
-from data.platform import downloads_dir
+from data.platform import IS_WEB, download_file, downloads_dir, pick_upload_file, sync_persisted
 from data.queries.files import extract_and_flatten_zip, read_saved_content_summary
 from ui import dialogs
 from ui.dialogs import pickers
@@ -96,6 +96,13 @@ def export_dir_as_archive(source_dir, archive_name, *, game_state=None):
                         continue
                     zipf.write(full, os.path.relpath(full, source_dir))
 
+    if IS_WEB:
+        # The browser downloads the archive to the player's own Downloads folder.
+        temporary = os.path.join("/tmp", archive_name)
+        write_archive(temporary)
+        download_file(temporary, archive_name)
+        os.remove(temporary)
+        return temporary
     return export_file(archive_name, write_archive, game_state=game_state)
 
 
@@ -127,11 +134,16 @@ def import_archive_to_dir(game_state, target_parent_dir, on_success=None):
             target_dir += "_imported"
         try:
             extract_and_flatten_zip(file_path, target_dir)
+            sync_persisted(target_parent_dir)
             dialogs.show_success("Import Success", "Imported successfully.")
             if on_success:
                 on_success()
         except Exception as e:
             dialogs.show_error("Import Error", str(e))
 
+    if IS_WEB:
+        # The browser's own file picker uploads a file from the player's computer.
+        pick_upload_file([c.ARCHIVE_EXTENSION], _after_pick)
+        return
     pickers.open_file_browser(game_state, f"Select {c.ARCHIVE_EXTENSION} File", downloads_dir(),
                               extensions=[c.ARCHIVE_EXTENSION], on_result=_after_pick)

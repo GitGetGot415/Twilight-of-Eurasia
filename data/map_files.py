@@ -13,7 +13,7 @@ import pygame
 import data.constants as c
 from data import game_version, queries
 from data import starting_defaults
-from data.platform import LoadingSteps
+from data.platform import LoadingSteps, sync_persisted
 from data.runtime_rules import rebuild
 from data.state_access import world_for, session_for, replace_mapping
 from map_logic import decisions, focus_trees
@@ -388,6 +388,7 @@ def save_map_data(self, save_name=None, *, overwrite=False, save_path=None, geom
         # Terrain, political, and cores surfaces are derived from map/province data
         # and regenerated during Map initialization, so only id_map.png is saved.
         pygame.image.save(id_map, os.path.join(save_path, "id_map.png"))
+        sync_persisted(c.SAVES_DIR)
         self.session.save_stage = 4
 
         self.show_feedback(f"Saved: {save_name} to {save_path}")
