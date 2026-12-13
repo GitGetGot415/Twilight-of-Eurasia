@@ -4548,6 +4548,69 @@
               "value": "10"
             }
           ]
+        },
+        "055bc8474df045c0acf1d09bfb722dc0": {
+          "name": "Exploit Korea",
+          "days": 30,
+          "position": [1, 5],
+          "description": "With Korea secured, we can now focus on getting as much out of it as we can. This will be useful for later conquests.",
+          "effects": [
+            {
+              "kind": "add_modifier",
+              "modifier": "Exploiting Korea",
+              "stats": {
+                "military_factory_output": 0.5
+              },
+              "duration": 360
+            },
+            {
+              "kind": "add_building",
+              "states": ["Tokyo"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Tokyo"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Tokyo"],
+              "building": "Civilian Factory"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Tokyo"],
+              "building": "Military Factory"
+            }
+          ],
+          "prerequisites": ["3c30f9711aa4428a960f15b96bff3ecd"]
+        },
+        "3c30f9711aa4428a960f15b96bff3ecd": {
+          "name": "Korea Secured",
+          "days": 30,
+          "position": [1, 4],
+          "conditions": [
+            {
+              "kind": "occupying_all_cores",
+              "country": "Korea"
+            }
+          ],
+          "description": "We've done it! We managed to retake Korea! This will undoubtedly be a very popular turn of events.",
+          "effects": [
+            {
+              "kind": "grant_political_power",
+              "pp_change": 100
+            },
+            {
+              "kind": "add_modifier",
+              "modifier": "Korea Secured",
+              "stats": {
+                "pp_gain": 0.5
+              },
+              "duration": 360
+            }
+          ]
         }
       },
       "generals": {

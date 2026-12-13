@@ -13693,7 +13693,24 @@
     "center": [3387, 349],
     "neighbors": [759, 816, 873, 874, 916, 939],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "f7946e23368d4ccebd7c3ad05f3d28b9",
+        "type": "Destroyer Type 1990",
+        "owner": "Soviet Union",
+        "health": 12000,
+        "max_health": 12000,
+        "speed": 1,
+        "attack": 4000,
+        "defense": 650,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": true
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
@@ -14487,7 +14504,24 @@
     "center": [3249, 356],
     "neighbors": [815, 831, 832, 924, 925, 972, 1004],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "a1c23ae721f3454786ea3bd71591e868",
+        "type": "Destroyer Type 1990",
+        "owner": "Soviet Union",
+        "health": 12000,
+        "max_health": 12000,
+        "speed": 1,
+        "attack": 4000,
+        "defense": 650,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": true
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory", "Military Factory", "Dockyard"],
     "cores": ["Germany"],
@@ -15344,7 +15378,24 @@
     "center": [2925, 365],
     "neighbors": [858, 859, 910, 962, 1028, 1047, 1069],
     "owner": "Ireland",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "c553c572bcb24c3e840e3e5a5b34555b",
+        "type": "Destroyer Type 1990",
+        "owner": "Ireland",
+        "health": 12000,
+        "max_health": 12000,
+        "speed": 1,
+        "attack": 4000,
+        "defense": 650,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": true
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Ireland"],
@@ -20981,7 +21032,24 @@
     "center": [3375, 411],
     "neighbors": [1172, 1197, 1202, 1269, 1324, 1356],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "2a583405ef97451eb0933f9842738e63",
+        "type": "Light Tank Type 1990",
+        "owner": "Soviet Union",
+        "health": 5000,
+        "max_health": 5000,
+        "speed": 3,
+        "attack": 2000,
+        "defense": 250,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
@@ -22752,7 +22820,24 @@
     "center": [3334, 426],
     "neighbors": [1289, 1297, 1380, 1381, 1441, 1463],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "5a4737d80b364d99b009e845cfd706d8",
+        "type": "Armored Car Type 1990",
+        "owner": "Soviet Union",
+        "health": 3000,
+        "max_health": 3000,
+        "speed": 4,
+        "attack": 1000,
+        "defense": 250,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Czechoslovakia"],
@@ -22897,7 +22982,24 @@
     "center": [3443, 427],
     "neighbors": [1266, 1279, 1349, 1361, 1447, 1464],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "bcb293bec5fe4f4ebc1cda9246cf297d",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory"],
     "cores": ["Poland"],
@@ -23208,7 +23310,24 @@
     "center": [3200, 430],
     "neighbors": [1311, 1312, 1394, 1410, 1462, 1480],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "9ea72521bb264298b341981b7bfdb269",
+        "type": "Light Tank Type 1990",
+        "owner": "Soviet Union",
+        "health": 5000,
+        "max_health": 5000,
+        "speed": 3,
+        "attack": 2000,
+        "defense": 250,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory", "Military Factory"],
     "cores": ["Germany"],
@@ -23388,7 +23507,24 @@
     "center": [3188, 431],
     "neighbors": [1310, 1311, 1370, 1402, 1434, 1480, 1504],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "460770c083a3470182c65052a06c23b3",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Luxembourg"],
@@ -23508,7 +23644,24 @@
     "center": [3488, 433],
     "neighbors": [1332, 1357, 1428, 1448, 1518, 1519],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "baa3649a279049f28f573675d5409538",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
@@ -28056,7 +28209,24 @@
     "center": [3500, 465],
     "neighbors": [1569, 1637, 1708, 1779, 1785],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "b0afeca7403048ea90c426cc61cda04f",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
@@ -31393,7 +31563,24 @@
     "center": [3377, 486],
     "neighbors": [1784, 1846, 1859, 1969],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "47637bedb1964957872ff40a1340e368",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Austria"],
@@ -31406,7 +31593,24 @@
     "center": [3468, 486],
     "neighbors": [1728, 1758, 1881, 1891, 1997, 2016],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "14bd9e1b52cc4c13a21c85ea8aa4677f",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Hungary"],
@@ -36501,7 +36705,24 @@
     "center": [3699, 520],
     "neighbors": [2059, 2110, 2122, 2459],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "f2fc22ce1ed340998591f17cb543ab9c",
+        "type": "Destroyer Type 1990",
+        "owner": "Soviet Union",
+        "health": 12000,
+        "max_health": 12000,
+        "speed": 1,
+        "attack": 4000,
+        "defense": 650,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": true
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory", "Dockyard"],
     "cores": ["Ukraine", "Soviet Union"],
@@ -37434,7 +37655,24 @@
     "center": [3516, 528],
     "neighbors": [2109, 2142, 2251, 2318, 2345, 2351],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "01c55f3e0d0b4dc98cb0b998d1673235",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Romania"],
@@ -37730,7 +37968,40 @@
     "center": [3559, 529],
     "neighbors": [2120, 2151, 2189, 2235, 2281, 2352],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "06d251a12620403ba665108c5004f946",
+        "type": "Armored Car Type 1990",
+        "owner": "Soviet Union",
+        "health": 3000,
+        "max_health": 3000,
+        "speed": 4,
+        "attack": 1000,
+        "defense": 250,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      },
+      {
+        "unit_id": "719df34f3d6341279a1da0307be53748",
+        "type": "Light Tank Type 1990",
+        "owner": "Soviet Union",
+        "health": 5000,
+        "max_health": 5000,
+        "speed": 3,
+        "attack": 2000,
+        "defense": 250,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory"],
     "cores": ["Romania"],
@@ -38004,7 +38275,24 @@
     "center": [3599, 531],
     "neighbors": [2121, 2143, 2210, 2319, 2485],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "9ede670e509f47acb394e494eef7c799",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Dockyard"],
     "cores": ["Romania"],
@@ -40685,7 +40973,24 @@
     "center": [3035, 549],
     "neighbors": [2106, 2421, 2438, 2512],
     "owner": "Spain",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "731583d45ce94663a9e974da9bd56a0b",
+        "type": "Destroyer Type 1990",
+        "owner": "Spain",
+        "health": 12000,
+        "max_health": 12000,
+        "speed": 1,
+        "attack": 4000,
+        "defense": 650,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": true
+      }
+    ],
     "orders": [],
     "buildings": ["Military Factory", "Dockyard"],
     "cores": ["Spain"],
@@ -42494,7 +42799,24 @@
     "center": [3088, 561],
     "neighbors": [2423, 2458, 2482, 2570, 2584, 2644],
     "owner": "Spain",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "63c7f15b18a544c7a7ffcc8cc9dac539",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Spain",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Spain"],
@@ -44297,7 +44619,24 @@
     "center": [3119, 573],
     "neighbors": [2506, 2584, 2585, 2586, 2727, 3067],
     "owner": "Spain",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "f915d78138024495b9c7eab6913898e5",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Spain",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Spain"],
@@ -44666,7 +45005,24 @@
     "center": [3476, 575],
     "neighbors": [2538, 2605, 2681, 2728],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "3744d8c6a3bd40d3a926179296bade3c",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Military Factory"],
     "cores": ["Yugoslavia"],
@@ -48185,7 +48541,40 @@
     "center": [3014, 598],
     "neighbors": [2689, 2690, 2766, 2838, 2905, 2956, 2972],
     "owner": "Spain",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "25895bbebb394f98baf0cd6b5a55c929",
+        "type": "Armored Car Type 1990",
+        "owner": "Spain",
+        "health": 3000,
+        "max_health": 3000,
+        "speed": 4,
+        "attack": 1000,
+        "defense": 250,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      },
+      {
+        "unit_id": "f92a209d44b24e1c8b6b1f06d1ccc00a",
+        "type": "Light Tank Type 1990",
+        "owner": "Spain",
+        "health": 5000,
+        "max_health": 5000,
+        "speed": 3,
+        "attack": 2000,
+        "defense": 250,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory"],
     "cores": ["Spain"],
@@ -50653,7 +51042,24 @@
     "center": [3459, 614],
     "neighbors": [2790, 2872, 2894, 3017, 3124, 3191],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "b74afeca8293455e9e03676e2b52f489",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Greece"],
@@ -51818,7 +52224,24 @@
     "center": [1709, 622],
     "neighbors": [2902, 2993, 2994, 3100, 3147, 3315],
     "owner": "Hudson Republic",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "ccbb291e2e3243fdaaa6087c4f8ef2bd",
+        "type": "Destroyer Type 1990",
+        "owner": "Hudson Republic",
+        "health": 12000,
+        "max_health": 12000,
+        "speed": 1,
+        "attack": 4000,
+        "defense": 650,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": true
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Hudson Republic"],
@@ -53804,6 +54227,22 @@
         },
         "naval_unit": false,
         "custom_name": "7th Infantry Division (1990)"
+      },
+      {
+        "unit_id": "000d88330b404c9dadda73d998f12421",
+        "type": "Armored Car Type 1990",
+        "owner": "Soviet Union",
+        "health": 3000,
+        "max_health": 3000,
+        "speed": 4,
+        "attack": 1000,
+        "defense": 250,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
       }
     ],
     "orders": [],
@@ -54445,7 +54884,24 @@
     "center": [3478, 643],
     "neighbors": [3256, 3316, 3419],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "626a6dcdf40f435c98424ee8caecffc2",
+        "type": "Destroyer Type 1990",
+        "owner": "Soviet Union",
+        "health": 12000,
+        "max_health": 12000,
+        "speed": 1,
+        "attack": 4000,
+        "defense": 650,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": true
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Greece"],
@@ -69811,7 +70267,24 @@
     "center": [1602, 758],
     "neighbors": [3903, 3919, 4038, 4127, 4173],
     "owner": "Georgia Republic",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "a9ea685807cc463d8c6f53faf408e96b",
+        "type": "Destroyer Type 1990",
+        "owner": "Georgia Republic",
+        "health": 12000,
+        "max_health": 12000,
+        "speed": 1,
+        "attack": 4000,
+        "defense": 650,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": true
+      }
+    ],
     "orders": [],
     "buildings": ["Dockyard"],
     "cores": ["Georgia Republic"],
@@ -72485,7 +72958,24 @@
     "center": [3667, 776],
     "neighbors": [3982, 4124, 4253, 4275],
     "owner": "Egypt",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "cb9ef281d4e54d96b0f75474a57351f2",
+        "type": "Destroyer Type 1990",
+        "owner": "Egypt",
+        "health": 12000,
+        "max_health": 12000,
+        "speed": 1,
+        "attack": 4000,
+        "defense": 650,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": true
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Egypt"],
@@ -74976,7 +75466,24 @@
     "center": [1341, 802],
     "neighbors": [4192, 4204, 4265, 4387, 4434, 4561],
     "owner": "Republic of Tejas",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "771b0dbbb1994f078fc36bdb44266a7f",
+        "type": "Destroyer Type 1990",
+        "owner": "Republic of Tejas",
+        "health": 12000,
+        "max_health": 12000,
+        "speed": 1,
+        "attack": 4000,
+        "defense": 650,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": true
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Dockyard"],
     "cores": ["Republic of Tejas"],
