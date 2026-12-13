@@ -38,7 +38,7 @@ UNIT_ROW_HEIGHT = 27
 ROW_ACTION_SIZE = 21
 ROW_ACTION_GAP = 3
 ACTION_ICON_INSET = 2
-ORDER_STATUS_ICONS = {"MOVE": "Triangle", "DISBAND": "Disbanding"}
+ORDER_STATUS_ICONS = {"MOVE": "Triangle"}
 UNIT_HEALTH_COLOR = (174, 146, 90)
 UNIT_ORG_COLOR = (107, 157, 136)
 UNIT_METER_TRACK_COLOR = (22, 28, 28)
@@ -168,12 +168,19 @@ class UnitCommandControls:
             sound_effects.play_ui_sound(kind)
         return changed
 
-    def _finish_batch_command(self, label, count):
-        if not count:
-            self.map_screen.show_feedback(f"No selected units can {label.lower()} now.")
+    def _disband(self, choices):
+        """Disband these (unit, province) pairs now (unit_actions.disband_units)."""
+        map_screen = self.map_screen
+        if map_screen.session.world_busy:
+            map_screen.show_feedback("You cannot command this unit right now.")
+            return
+        try:
+            unit_actions.disband_units(map_screen, map_screen.session.player_country, choices)
+        except ValueError as error:
+            map_screen.show_feedback(str(error))
             return
         self._mark_draft_changed()
-        self.map_screen.show_feedback(f"{label} ordered for {count} selected unit{'s' if count != 1 else ''}.")
+        map_screen.show_feedback(f"Disbanded {len(choices)} unit{'s' if len(choices) != 1 else ''}")
         self.refresh_ui()
 
     def _command_blocked_silent(self, unit):
@@ -205,8 +212,6 @@ class UnitCommandControls:
         return self.action_icons[key]
 
     def _unit_menu_buttons(self, rect, index, unit, province):
-        order = unit.get("order")
-        order_type = order.get("type") if isinstance(order, dict) else None
         buttons = []
 
         def add(label, help_text, callback, *, enabled=True, danger=False, sound_kind="click"):
@@ -219,14 +224,10 @@ class UnitCommandControls:
             buttons.append(button)
 
         add("Rename", "Rename unit", lambda: self.start_renaming(unit))
-        if order_type == "DISBAND":
-            add("Cancel disband", "Cancel disband order",
-                lambda: self.cancel_unit_order(index, province), sound_kind=None)
-        else:
-            country = self.map_screen.world.nation_data.get(unit["owner"])
-            allowed = queries.can_disband_units(country)
-            help_text = "Disband unit" if allowed else unit_actions.DISBAND_BLOCKED_MESSAGE
-            add("Disband", help_text, lambda: self.disband_unit(index, province), enabled=allowed, danger=True)
+        country = self.map_screen.world.nation_data.get(unit["owner"])
+        allowed = queries.can_disband_units(country)
+        help_text = "Disband unit" if allowed else unit_actions.DISBAND_BLOCKED_MESSAGE
+        add("Disband", help_text, lambda: self.disband_unit(index, province), enabled=allowed, danger=True)
         return buttons
 
     def start_renaming(self, unit):
@@ -248,35 +249,12 @@ class UnitCommandControls:
         self._mark_draft_changed()
         self.refresh_ui()
 
-    def _completion_label(self, days):
-        tm = getattr(getattr(self.map_screen, "world", None), "time_manager", None)
-        if tm is not None:
-            return tm.date_string_in_days(days)
-        return f"{days}d"
-
-    def _apply_maintenance(self, index, province, order, feedback):
+    def disband_unit(self, index, province=None):
         province = province or self.target_province
         units = province.get("units", [])
-        if not 0 <= index < len(units):
+        if not 0 <= index < len(units) or self._command_blocked(units[index]):
             return
-        unit = units[index]
-        if self._command_blocked(unit):
-            return
-        try:
-            result = unit_actions.apply_action(self.map_screen, unit["owner"], province, unit, order)
-        except ValueError as error:
-            self.map_screen.show_feedback(str(error))
-            return
-        self._mark_draft_changed()
-        self.map_screen.show_feedback(feedback(unit, result.order))
-        self.refresh_ui()
-
-    def disband_unit(self, index, province=None):
-        def feedback(unit, order):
-            name = queries.get_unit_display_name(unit.get("type"), self.unit_library)
-            return f"Disbanding {name} ({self._completion_label(order['days_left'])})"
-
-        self._apply_maintenance(index, province, {"type": "DISBAND"}, feedback)
+        self._disband([(units[index], province)])
 
     def cancel_unit_order(self, index, province=None):
         province = province or self.target_province
@@ -466,10 +444,6 @@ class UnitCommandControls:
             return f"Move: {len(path)} {step_word} to P{path[-1]}"
 
         order_type = order.get("type", "")
-        days = order.get("days_left")
-        day_suffix = f" | {days}d" if days is not None else ""
-        if order_type == "DISBAND":
-            return f"Disbanding{day_suffix}"
         return order_type.title() if order_type else "Order queued"
 
     def _unit_row_rect(self, display_index):

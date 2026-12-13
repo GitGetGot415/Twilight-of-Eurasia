@@ -138,11 +138,6 @@ def _enemies(context, country):
     return sorted(enemy for enemy in enemies if enemy in world_state.nation_data)
 
 
-def _busy(unit):
-    order = unit.get("order")
-    return isinstance(order, dict) and order.get("type") in c.MULTI_DAY_ORDER_TYPES
-
-
 def _apply(context, country, province, unit, order):
     """Give an order through the shared order owner; False when the rules refuse it."""
     try:
@@ -537,7 +532,7 @@ def _escort(context, country, plan, target, port, units):
     zone = min(seas, key=lambda province_id: (math.dist(id_to_province[province_id]["center"], origin["center"]),
                                               province_id))
     for unit, province in units:
-        if (unit.get("health", 0) <= 0 or _busy(unit)
+        if (unit.get("health", 0) <= 0
                 or not queries.is_warship(unit.get("type", ""), context=context)
                 or queries.is_nation_in_combat_here(country, province, nation_data)):
             continue
@@ -661,7 +656,7 @@ def _navy(context, world, country, units, present, threat, own, escorts):
              if province.get("is_coastal") and not queries.is_water_province(province)]
     free = []
     for unit, province in units:
-        if (unit.get("health", 0) <= 0 or _busy(unit)
+        if (unit.get("health", 0) <= 0
                 or not queries.is_warship(unit.get("type", ""), context=context)
                 or queries.is_nation_in_combat_here(country, province, nation_data)):
             continue

@@ -9,7 +9,6 @@ from ui.rendering.font_manager import fonts
 from map_logic.system32 import combat_forecast
 
 ICON_TRAINING = "Training"
-ICON_DISBANDING = "Disbanding"
 OVERLAY_STATUS_ICON_SCALE = 0.6
 OVERLAY_STATUS_ICON_ALPHA = 180  # 0 to 255 transparency scale
 UNIT_BOX_WIDTH = 80
@@ -611,7 +610,7 @@ def draw_overlay_content(map_screen, surface, draw_combat=True, *, draw_routes=F
                 # and the map tools both build provinces without it.
                 #
                 # Filtered once per province: a hidden submarine must not
-                # trip any per-unit indicator (disband, conversion, the "?"
+                # trip any per-unit indicator (training, conversion, the "?"
                 # blip) even in an otherwise fully-visible province -- full
                 # province visibility and per-submarine visibility are
                 # separate layers.
@@ -637,13 +636,6 @@ def draw_overlay_content(map_screen, surface, draw_combat=True, *, draw_routes=F
                     if training_sym:
                         rect = training_sym.get_rect(center=(sx, sy))
                         surface.blit(training_sym, rect)
-
-                # --- Disband Indicator ---
-                if not is_partial and any(u.get("order", {}).get("type") == "DISBAND" for u in display_units):
-                    disband_sym = status_icon(map_screen, ICON_DISBANDING)
-                    if disband_sym:
-                        rect = disband_sym.get_rect(center=(sx, sy))
-                        surface.blit(disband_sym, rect)
 
     draw_army_group_transition_units(map_screen, surface, transition_units)
     draw_compact_army_groups(map_screen, surface, faded_groups)

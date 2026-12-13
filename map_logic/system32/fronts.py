@@ -28,7 +28,6 @@ import collections
 import heapq
 import math
 
-import data.constants as c
 from data import queries
 from data.state_access import world_for
 from map_logic.actions import unit_actions
@@ -144,13 +143,10 @@ def update_ownership(world, previous_owners):
 
 
 def is_division(context, unit):
-    """Whether a unit is a land division a front can place: alive, on its feet,
-    and not busy with an order that keeps it where it is."""
-    order = unit.get("order")
+    """Whether a unit is a land division a front can place: alive and on its feet."""
     return not (unit.get("health", 0) <= 0
                 or queries.is_naval_unit(unit.get("type", ""), context=context)
-                or queries.unit_travel_speeds(context, unit)[0] <= 0
-                or (isinstance(order, dict) and order.get("type") in c.MULTI_DAY_ORDER_TYPES))
+                or queries.unit_travel_speeds(context, unit)[0] <= 0)
 
 
 def _divisions(context, index, country, army):

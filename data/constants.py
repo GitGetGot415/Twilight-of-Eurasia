@@ -372,7 +372,6 @@ CONVOY_SPEED = 1
 # rethink its movement; these are the ones it must NOT wipe, or the order is
 # destroyed before the day processor ever sees it. A unit doing any of
 # these cannot also move.
-MULTI_DAY_ORDER_TYPES = ("DISBAND",)
 
 # ==========================================
 # STAT ICONS

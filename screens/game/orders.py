@@ -373,58 +373,19 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
             map_screen.show_feedback("Army disbanded")
             self.refresh_ui()
 
-    def _batch_command_candidates(self, command, records=None):
-        """Return selected units which can use one batch command.
-
-        Disband replaces current orders.
-        """
-        if command == "DISBAND":
-            country = self.map_screen.world.nation_data.get(self.map_screen.session.player_country)
-            if not queries.can_disband_units(country):
-                return []
-        candidates = []
+    def _disband_candidates(self, records=None):
+        """The selected units the player may disband now."""
+        country = self.map_screen.world.nation_data.get(self.map_screen.session.player_country)
+        if not queries.can_disband_units(country):
+            return []
         if records is None:
             records = self.map_screen.selected_unit_records()
-        for unit, province in records:
-            if (unit.get("owner") != self.map_screen.session.player_country
-                    or self._command_blocked_silent(unit)):
-                continue
-            if command == "DISBAND":
-                candidates.append((unit, province))
-        return candidates
-
-    def _selected_units_with_order(self, order_type, records=None):
-        """Selected commandable units currently carrying one named order."""
-        if records is None:
-            records = self.map_screen.selected_unit_records()
-        return [
-            (unit, province)
-            for unit, province in records
-            if (unit.get("owner") == self.map_screen.session.player_country
-                and not self._command_blocked_silent(unit)
-                and isinstance(unit.get("order"), dict)
-                and unit["order"].get("type") == order_type)
-        ]
-
-    def cancel_selected_batch_orders(self, order_type):
-        """Cancel one matching order across the current selection at once."""
-        ordered_units = self._selected_units_with_order(order_type)
-        if not ordered_units:
-            return
-        results = unit_actions.apply_batch(self.map_screen, self.map_screen.session.player_country,
-                                 [(unit, province, None) for unit, province in ordered_units])
-        self._play_order_sound("cancel_orders", results)
-        self._mark_draft_changed()
-        self.map_screen.show_feedback(
-            f"Cancelled {order_type.lower()} for {len(ordered_units)} selected "
-            f"unit{'s' if len(ordered_units) != 1 else ''}.")
-        self.refresh_ui()
+        return [(unit, province) for unit, province in records
+                if unit.get("owner") == self.map_screen.session.player_country
+                and not self._command_blocked_silent(unit)]
 
     def disband_selected_units(self):
-        candidates = self._batch_command_candidates("DISBAND")
-        unit_actions.apply_batch(self.map_screen, self.map_screen.session.player_country,
-            [(unit, province, {"type": "DISBAND"}) for unit, province in candidates])
-        self._finish_batch_command("Disband", len(candidates))
+        self._disband(self._disband_candidates())
 
     def _visible_rows(self, selected_records=None):
         """Selected units plus their army peers in each army's saved order."""
@@ -582,24 +543,9 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
         return y + COMMAND_HEIGHT
 
     def _add_batch_commands(self, command, can_manage):
-        for glyph, label, kind, start_order in (
-                ("\u2212", "Disband", "DISBAND", self.disband_selected_units),):
-            active = self._selected_units_with_order(kind, self._selected_display_records)
-            candidates = self._batch_command_candidates(kind, self._selected_display_records)
-            active_ids = {id(unit) for unit, _province in active}
-            # Offer batch cancel once every unit this action covers has that order.
-            can_cancel = bool(active_ids) and all(id(candidate[0]) in active_ids for candidate in candidates)
-            count = len(active) if can_cancel else len(candidates)
-            if can_cancel:
-                callback = lambda action=kind: self.cancel_selected_batch_orders(action)
-                help_text = f"Cancel {label.lower()} for {count} selected units."
-            else:
-                callback = start_order
-                help_text = f"{label} {count} eligible selected units, replacing their current orders."
-            command(None, help_text, callback, label=f"{glyph} {count}", width=44,
-                    selected=can_cancel, enabled=can_manage and bool(count),
-                    danger=kind == "DISBAND" and not can_cancel,
-                    sound_kind=None if can_cancel else "click")
+        count = len(self._disband_candidates(self._selected_display_records))
+        command(None, f"Disband {count} eligible selected units.", self.disband_selected_units,
+                label=f"\u2212 {count}", width=44, enabled=can_manage and bool(count), danger=True)
 
     def refresh_ui(self):
         self._close_row_menu()

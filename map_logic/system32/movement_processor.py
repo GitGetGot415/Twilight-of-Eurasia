@@ -48,66 +48,6 @@ def process_dead_nations(context):
             from map_logic.diplomacy.puppet_actions import break_puppet_link
             break_puppet_link(world_state.nation_data, master, nation)
 
-def process_unit_maintenance_orders(context, order_types=None):
-    """Process disband timers.
-
-    Consolidates the individual maintenance passes into a single sweep over provinces and units.
-    """
-    world_state = world_for(context)
-    unit_library = queries.get_unit_library(context)
-    allowed_types = {"DISBAND"}
-    if order_types is not None:
-        allowed_types.intersection_update(order_types)
-
-    for province in queries.occupied_provinces(world_state.map_data):
-        units_to_keep = []
-        for unit in province.get("units", []):
-            order = unit.get("order")
-            if not isinstance(order, dict):
-                units_to_keep.append(unit)
-                continue
-
-            order_type = order.get("type")
-            if order_type not in allowed_types or "days_left" not in order:
-                units_to_keep.append(unit)
-                continue
-
-            # 1. Validation & pre-decrement checks
-            if (order_type == "DISBAND"
-                    and not queries.can_disband_units(world_state.nation_data.get(unit.get("owner")))):
-                unit.pop("order", None)
-                units_to_keep.append(unit)
-                continue
-
-            # 2. Timer decrement
-            order["days_left"] -= 1
-
-            if order["days_left"] <= 0:
-                # 3. Completion execution
-                country = world_state.nation_data.get(unit.get("owner"), {})
-                if order_type == "DISBAND":
-                    # The unit's equipment and manpower return, as much as its health has left.
-                    _return_to_stockpile(country, unit, unit_library)
-                    continue
-
-            units_to_keep.append(unit)
-
-        province["units"] = units_to_keep
-
-
-def _return_to_stockpile(country, unit, unit_library):
-    """A unit's equipment, and its manpower, back to its owner in proportion to its health."""
-    unit_type = queries.get_base_unit_type(unit)
-    share = max(0.0, min(1.0, unit.get("health", 0) / max(1, unit.get("max_health", 1))))
-    stockpile = country.setdefault("stockpile", {})
-    if unit.get("equipment_requirements"):
-        for model, amount in unit["equipment"].items():
-            stockpile[model] = stockpile.get(model, 0) + amount
-    else:
-        stockpile[unit_type] = stockpile.get(unit_type, 0) + share
-    country["manpower"] = country.get("manpower", 0) + share * unit_library.get(unit_type, {}).get("cost_manpower", 0)
-
-
 def arrive(context, arriving):
     """Move units into the first province of their paths under the normal
     movement rules. Each unit's "_current_province_id" names the province it

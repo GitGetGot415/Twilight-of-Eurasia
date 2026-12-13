@@ -150,8 +150,6 @@ def _resolve_day(context):
     focus_trees.start_queued(context)
     world_state.time_manager.next_day()
 
-    movement_processor.process_unit_maintenance_orders(context)
-
     # Construction, production and deployments, so new units can defend
     industry_processor.process_day(context)
 

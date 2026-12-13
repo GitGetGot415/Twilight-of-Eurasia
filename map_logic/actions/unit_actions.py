@@ -42,14 +42,6 @@ def prepare_action(context, country_id, province, unit, order):
     if unit.get("owner") != country_id:
         raise ValueError("Players may only order their own units.")
     existing = unit.get("order")
-    if isinstance(existing, dict) and isinstance(order, dict) and order:
-        kind = order.get("type")
-        if not isinstance(kind, str):
-            raise ValueError("Invalid unit order type.")
-        if existing.get("type") == kind == "DISBAND":
-            # Progress belongs to the existing order.
-            canonical_order(context, country_id, province, unit, order)
-            return UnitActionResult(copy.deepcopy(existing), False)
     canonical = canonical_order(context, country_id, province, unit, order)
     return UnitActionResult(canonical, canonical != existing)
 
@@ -137,8 +129,37 @@ def canonical_order(context, country_id, province, unit, order):
                 raise ValueError("That unit cannot move at its current speed.")
             previous = destination
         return {"type": "MOVE", "path": list(path)}
-    if kind == "DISBAND":
-        if not queries.can_disband_units(world_state.nation_data.get(country_id)):
-            raise ValueError(DISBAND_BLOCKED_MESSAGE)
-        return {"type": "DISBAND", "days_left": 1}
     raise ValueError("Unknown unit order.")
+
+
+def disband_units(context, country_id, choices, *, authority="player"):
+    """Disband units at once. Each one's equipment, and its manpower, go back to
+    its owner in proportion to its health. Every unit is checked before any is
+    removed. choices: [(unit, province)]."""
+    world_state = world_for(context)
+    country = world_state.nation_data.get(country_id)
+    if not queries.can_disband_units(country):
+        raise ValueError(DISBAND_BLOCKED_MESSAGE)
+    for unit, province in choices:
+        if not unit_permission(context, country_id, unit, authority=authority):
+            raise ValueError("You cannot command that unit.")
+        if not any(current is unit for current in province.get("units", [])):
+            raise ValueError("The unit is no longer in that province.")
+    library = queries.get_unit_library(context)
+    for unit, province in choices:
+        _return_to_stockpile(country, unit, library)
+        units = province["units"]
+        del units[next(index for index, current in enumerate(units) if current is unit)]
+    queries.prune_armies(world_state.nation_data, world_state.map_data)
+
+
+def _return_to_stockpile(country, unit, unit_library):
+    unit_type = queries.get_base_unit_type(unit)
+    share = max(0.0, min(1.0, unit.get("health", 0) / max(1, unit.get("max_health", 1))))
+    stockpile = country.setdefault("stockpile", {})
+    if unit.get("equipment_requirements"):
+        for model, amount in unit["equipment"].items():
+            stockpile[model] = stockpile.get(model, 0) + amount
+    else:
+        stockpile[unit_type] = stockpile.get(unit_type, 0) + share
+    country["manpower"] = country.get("manpower", 0) + share * unit_library.get(unit_type, {}).get("cost_manpower", 0)

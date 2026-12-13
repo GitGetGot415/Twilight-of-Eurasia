@@ -20,8 +20,6 @@ def plan_unit_move_orders(context, records, destination, append=False):
     choices = []
     for unit, origin in records:
         order = unit.get("order", {})
-        if isinstance(order, dict) and order.get("type") in c.MULTI_DAY_ORDER_TYPES:
-            raise ValueError("Cannot move units with a blocking order.")
         old_path = (list(order.get("path", [])) if append and isinstance(order, dict)
                     and order.get("type") == "MOVE" else [])
         start = context.world.id_to_province.get(old_path[-1]) if old_path else origin
