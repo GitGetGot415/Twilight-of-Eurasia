@@ -67,9 +67,12 @@ def _import_project_modules():
     global ConsoleWindow, console_commands
     global diplomatic_popups
 
-    # A frozen build keeps its assets next to the executable.
+    # A frozen build keeps its assets next to the executable, or in a macOS app's Resources folder.
     if getattr(sys, 'frozen', False):
-        os.chdir(os.path.dirname(sys.executable))
+        game_dir = os.path.dirname(sys.executable)
+        if sys.platform == 'darwin':
+            game_dir = os.path.join(game_dir, '..', 'Resources')
+        os.chdir(game_dir)
 
     import platform
     import pygame
