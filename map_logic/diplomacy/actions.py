@@ -206,12 +206,15 @@ def _check_join_request(world, country, target):
 
 def _check_leave(world, country, _target):
     nation_data = world.nation_data
-    if not queries.get_country_faction(country, nation_data):
+    faction = queries.get_country_faction(country, nation_data)
+    if not faction:
         return "the country is not in a faction"
     if not queries.can_choose_own_faction(country, nation_data):
         return "a puppet follows its master's faction"
     if queries.is_faction_leader(country, nation_data):
         return "a faction leader disbands its faction instead"
+    if queries.is_faction_at_war(faction, nation_data):
+        return "the faction is at war"
     return ""
 
 
@@ -396,7 +399,7 @@ ACTIONS = {
     "WAR_DECLARATION": Action("Declare War", _check_war, declare_war, cost=50),
     "FACTION_INVITE": Action("Invite to Faction", _check_invite, lambda context, country, target: _join(context, country, target), asks="target", cost=25),
     "JOIN_FACTION_REQ": Action("Ask to Join Faction", _check_join_request, lambda context, country, target: _join(context, target, country), asks="leader", cost=25),
-    "LEAVE_FACTION": Action("Leave Faction", _check_leave, _leave),
+    "LEAVE_FACTION": Action("Leave Faction", _check_leave, _leave, cost=25),
     "KICK_FACTION_MEMBER": Action("Expel from Faction", _check_kick, _kick, cost=25),
     "DISBAND_FACTION": Action("Disband Faction", _check_disband, _disband),
     "GUARANTEE": Action("Guarantee Independence", _check_guarantee, _guarantee, cost=50),
@@ -410,9 +413,11 @@ ACTIONS = {
     "TAKE_PUPPETS": Action("Take Puppets", _check_subject(True), _take_puppets),
 }
 
-#: The actions a country chooses itself (take()), as the Diplomacy panel lists
-#: them. Of a pair, the second shows in place of the first while it is allowed:
-#: a ceasefire while at war, revoking a guarantee while there is one.
+#: The actions a country chooses itself (take()) towards another country, as the
+#: Diplomacy panel lists them. Leaving and disbanding its own faction are in the
+#: Politics panel's Manage faction window instead. Of a pair, the second shows
+#: in place of the first while it is allowed: a ceasefire while at war, revoking
+#: a guarantee while there is one.
 TAKEN = (
     ("WAR_DECLARATION", "CEASEFIRE"),
     ("GUARANTEE", "REVOKE_GUARANTEE"),

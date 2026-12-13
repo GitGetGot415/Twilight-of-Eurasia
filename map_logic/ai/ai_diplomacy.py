@@ -22,7 +22,8 @@ wait for the scenario's diplomacy conditions and cost political power:
   * as a faction leader, it invites a neighbour it likes (opinion FRIENDLY or
     more) that is in no faction; outside a faction, it asks to join the faction
     of a neighbour it likes when it is threatened: a stronger neighbour holds
-    claims on its cores;
+    claims on its cores; as a member, it leaves its faction when its opinion of
+    the leader falls below the ai_faction_leave_opinion scenario rule;
   * it guarantees a neighbour it likes when a country it likes less, and is no
     weaker than, threatens that neighbour;
   * after STALEMATE_DAYS days of war, it offers a ceasefire when its current
@@ -194,6 +195,13 @@ def _threatened_by(world, country):
 
 def _factions(context, world, country):
     nation_data = world.nation_data
+    faction = queries.get_country_faction(country, nation_data)
+    leader = queries.get_faction_leader(faction, nation_data) if faction else None
+    if leader and leader != country:
+        limit = queries.scenario_rule(world.scenario_settings, "ai_faction_leave_opinion")
+        if world.relation(country, leader) < limit and _can(context, country, leader, "LEAVE_FACTION"):
+            _take(context, world, country, leader, "LEAVE_FACTION")
+        return
     if queries.is_faction_leader(country, nation_data):
         for neighbor in sorted(world.neighbors[country]):
             if (world.relation(country, neighbor) >= FRIENDLY

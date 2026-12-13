@@ -6,7 +6,8 @@ on the player's own country a brush in the portrait's corner opens the
 leader's name, title and portrait for editing (ui/panels/leader_editor.py);
 beside it come the national focus, the national spirits (the country's
 modifiers) and the faction. A row of buttons opens the faction's territories,
-the subjects and the faction's rename, each greyed when it does not apply.
+the subjects and the Manage faction window (rename, leave or disband the
+faction), each greyed when it does not apply.
 Under them, sections with a header each: the country's relations as rows of an
 icon and flags, then its Military and Economy cards. Clicking a country's flag
 opens the Diplomacy panel on it (screens/game/diplomacy.py), which builds on
@@ -17,9 +18,10 @@ import pygame
 import data.constants as c
 from data import queries
 from map_logic import decisions, focus_trees, modifiers
-from map_logic.diplomacy import faction_actions, guarantees, peace
+from map_logic.diplomacy import actions, faction_actions, guarantees, peace
 from screens.game.country_summary import CountrySummary
 from ui import dialogs, sound_effects
+from ui.dialogs.base import DialogScreen, open_dialog
 from ui.bars import resource_hud
 from ui.information import tooltip
 from ui.navigation import screen_runner
@@ -135,6 +137,52 @@ class FocusBox(Button):
             surface.blit(days, days.get_rect(midleft=(bar.right + 6, bar.centery)))
 
 
+class FactionDialog(DialogScreen):
+    """The Manage faction window: rename, leave or disband the country's faction,
+    as rows of the Diplomacy panel's actions column. A row is greyed while it is
+    not allowed, and hovering it says why. Answers with the row's key: RENAME or
+    the diplomatic action."""
+    BOX_MAX_W = 320
+    #: The first row's top, below the box top.
+    ROWS_DY = 60
+
+    def __init__(self, surface, map_screen, country):
+        # Imported here: the Diplomacy panel builds on this module.
+        from screens.game.diplomacy import ACTION_GAP, ACTION_HEIGHT, ActionButton
+
+        world = map_screen.world
+        leader = queries.is_faction_leader(country, world.nation_data)
+        rows = [("RENAME", "Rename Faction", 0, not leader, "" if leader else "only a faction leader may rename it")]
+        for action in ("LEAVE_FACTION", "DISBAND_FACTION"):
+            definition = actions.ACTIONS[action]
+            blocked = actions.locked_reason(world, country) or actions.check(map_screen, country, country, action)
+            rows.append((action, definition.label, definition.cost, bool(blocked),
+                         actions.take_reason(map_screen, country, country, action)))
+        super().__init__(surface, "Faction", "", extra_h=len(rows) * (ACTION_HEIGHT + ACTION_GAP))
+        self.reasons = []
+        x = self.panel_rect.x + self.TEXT_MARGIN
+        y = self.panel_rect.y + self.ROWS_DY
+        for key, label, cost, blocked, reason in rows:
+            button = ActionButton(pygame.Rect(x, y, self.panel_rect.width - 2 * self.TEXT_MARGIN, ACTION_HEIGHT),
+                                  label, cost, blocked, lambda key=key: self.answer(key))
+            button.disabled = bool(reason)
+            self.elements.append(button)
+            if reason:
+                self.reasons.append((button.rect, reason[0].upper() + reason[1:]))
+            y = button.rect.bottom + ACTION_GAP
+        self.add_button(pygame.Rect(self.panel_rect.centerx - 60, self.panel_rect.bottom - 55, 120, 40), "Back",
+                        (0, 100, 150), (0, 140, 190), self.cancel, sound_kind="back")
+
+    def draw(self, surface):
+        super().draw(surface)
+        position = pygame.mouse.get_pos()
+        reason = next((reason for rect, reason in self.reasons if rect.collidepoint(position)), None)
+        if reason:
+            font = fonts.get("small")
+            tooltip.draw_text_tooltip(surface, [tooltip.render_segments(font, ((reason, c.UI_TEXT_LIGHT),))],
+                                      position)
+
+
 class PoliticsScreen(DockedPanelScreen):
     STATE = "POLITICS"
     exit_on_province_selection = True
@@ -248,12 +296,11 @@ class PoliticsScreen(DockedPanelScreen):
             self.static.append((icon, icon.get_rect(midleft=(x + 8, self.faction_rect.centery))))
         self.static.append((text, text.get_rect(midleft=(text_x, self.faction_rect.centery))))
 
-        # The faction's territories, the subjects and the faction's name; greyed when they do not apply.
+        # The faction's territories, the subjects and the faction; greyed when they do not apply.
         y = self.banner_rect.bottom + pad
         buttons = (("Territories", lambda: self.go_to("FACTION_TERRITORIES"), bool(faction), "click"),
                    ("Manage subjects", lambda: self.go_to("PUPPETS"), bool(nation.get("puppets")), "puppets"),
-                   ("Rename faction", self.start_rename,
-                    bool(faction) and queries.is_faction_leader(self.country_id, nation_data), "click"))
+                   ("Manage faction", self.manage_faction, bool(faction), "click"))
         button_width = (self.panel_rect.width - 2 * pad - (len(buttons) - 1) * ITEM_GAP) // len(buttons)
         for index, (label, action, enabled, sound_kind) in enumerate(buttons):
             button = HudButton(pad + index * (button_width + ITEM_GAP), y, (button_width, BUTTON_ROW_HEIGHT),
@@ -458,7 +505,7 @@ class PoliticsScreen(DockedPanelScreen):
         return lines
 
     # ------------------------------------------------------------------ #
-    #                         FACTION RENAME                             #
+    #                  THE LEADER AND THE FACTION                        #
     # ------------------------------------------------------------------ #
 
     def edit_leader(self):
@@ -471,6 +518,29 @@ class PoliticsScreen(DockedPanelScreen):
         screen = LeaderEditScreen(self.map_screen, "Leader", lambda: world.nation_data[country_id], LEADER_FIELDS,
                                   draw_behind)
         screen_runner.run_screen(screen, on_done=self.refresh_ui, map_screen=self.map_screen)
+
+    def manage_faction(self):
+        """Opens the Manage faction window: rename, leave or disband the faction."""
+        open_dialog(lambda surface: FactionDialog(surface, self.map_screen, self.country_id),
+                            self.confirm_manage)
+
+    def confirm_manage(self, choice):
+        """Carries out the Manage faction window's choice. Leaving and disbanding
+        are the country's own diplomatic actions, as the AI takes them."""
+        if choice == "RENAME":
+            self.start_rename()
+            return
+        if choice is None:
+            return
+        session = self.map_screen.session
+        if session.world_busy or session.is_saving:
+            return
+        _done, message = actions.take(self.map_screen, self.country_id, self.country_id, choice)
+        self.map_screen.show_feedback(message)
+        self.map_screen.invalidate_map_presentation_cache()
+        self.map_screen.refresh_diplomacy_maps()
+        self.body_stamp = None
+        self.refresh_ui()
 
     def start_rename(self):
         """Opens the popup that asks for a new faction name."""

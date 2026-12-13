@@ -13,6 +13,7 @@
         "ai_war_sea_days": 5,
         "ai_war_prep_days": 60,
         "ai_queue_days": 30,
+        "ai_faction_leave_opinion": 0,
         "war_notice_days": 2,
         "diplomacy_locked_text": "",
         "war_locked_text": "",
