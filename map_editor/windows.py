@@ -1220,7 +1220,7 @@ class DecisionsWindow(Window):
         """The default categories, which a country's decisions may also go in."""
         if self.country is None:
             return {}
-        return (self.app.world.meta.get("default_decisions") or queries.get_default_decisions()).get("categories", {})
+        return (self.app.world.meta.get("default_decisions") or {}).get("categories", {})
 
     def _all_categories(self):
         """The categories this window's decisions may go in: its own over the default ones."""

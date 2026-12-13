@@ -14,7 +14,6 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 # Data & Constants
 import data.constants as c
 from data import queries
-from ui.dialogs import pickers
 from ui.dialogs import file_exchange
 from data.state_access import StateAccess
 from data.game_state import SessionState, WorldState
@@ -29,7 +28,7 @@ from screens.game import map_buttons, map_input
 # Game Logic & Rendering Submodules
 from ui.bars import resource_hud
 from ui import sound_effects
-from ui.widgets.ui_elements import Button
+from ui.widgets.ui_elements import Button, copy_to_clipboard
 from ui.panels import diplomatic_popups, army_panel, dock
 from ui.camera.camera_handler import MapCamera
 from ui.camera import camera_handler
@@ -748,7 +747,7 @@ class Map(StateAccess, Screen):
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 btn_rect = pygame.Rect(c.SCREEN_WIDTH - 240, c.SCREEN_HEIGHT - 80, 220, 60)
                 if btn_rect.collidepoint(event.pos):
-                    if pickers.copy_to_clipboard(self.session.thread_error):
+                    if copy_to_clipboard(self.session.thread_error):
                         self.error_copied = True
             return # Block all other map events!
 

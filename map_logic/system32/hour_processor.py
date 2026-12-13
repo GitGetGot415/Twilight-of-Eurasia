@@ -34,7 +34,7 @@ HOUR = 1 / HOURS_PER_DAY
 def _occupied(world_state):
     """The provinces with units in them, the only ones an hour's battles and
     movement look at."""
-    return {province["id"]: province for province in world_state.map_data.values() if province.get("units")}
+    return {province["id"]: province for province in queries.occupied_provinces(world_state.map_data)}
 
 
 def _restore_province_order(world, occupied):

@@ -624,9 +624,8 @@ def _tick_relations(record):
     for mods in record.get("temp_modifiers", {}).values():
         for name in list(mods):
             entry = mods[name]
-            value = queries.modifier_exact_value(entry)
-            decay = queries.modifier_decay(entry) / DAYS_PER_MONTH
-            days = queries.modifier_days(entry)
+            value, days = entry["value"], entry["days"]
+            decay = entry["decay"] / DAYS_PER_MONTH
             # Fade toward zero by `decay` a month. A decay of 0 is a grudge
             # that does not soften on its own: it ends when its `days` run
             # out, or never.
@@ -635,11 +634,9 @@ def _tick_relations(record):
                 days -= 1
             if value == 0 or (days is not None and days <= 0):
                 del mods[name]
-            elif isinstance(entry, dict):
+            else:
                 entry["value"] = value
                 entry["days"] = days
-            else:
-                mods[name] = value
 
     truces = record.get("truces", {})
     for other in list(truces):

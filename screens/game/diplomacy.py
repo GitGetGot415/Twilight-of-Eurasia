@@ -61,7 +61,7 @@ def _relation_factor_text(world, kind, detail):
     if kind == "temporary":
         name, entry = detail
         label = TEMPORARY_RELATION_FACTORS.get(name, "Other opinion modifier")
-        decay, days = queries.modifier_decay(entry), queries.modifier_days(entry)
+        decay, days = entry["decay"], entry["days"]
         timing = []
         if decay:
             timing.append(f"fades {decay}/30d")

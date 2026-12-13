@@ -181,7 +181,7 @@ def _deploy(context, country_id, country, counters, library, templates, models):
 def _reinforce(context, library, models):
     """Deliver independent replacements to land units resting on friendly land."""
     world = world_for(context)
-    occupied = [province for province in world.map_data.values() if province.get("units")]
+    occupied = queries.occupied_provinces(world.map_data)
     fighting = set()
     for province in occupied:
         if queries.is_water_province(province):

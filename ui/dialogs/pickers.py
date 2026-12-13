@@ -1,11 +1,7 @@
-"""Dialog, clipboard, and click-sound helpers for screens and panels.
+"""Dialog helpers for screens and panels.
 
 Dialog screens call these helpers back, so each function imports its screen locally.
 """
-
-import pygame
-import subprocess
-import sys
 
 
 def open_listbox_selector(game_state, title, prompt, items, on_confirm_callback, *, is_enabled=None,
@@ -46,33 +42,3 @@ def open_file_browser(game_state, title, start_dir=None, mode="open_file", exten
     run_file_browser(title, start_dir, mode=mode, extensions=extensions,
                      game_state=game_state, on_result=_on_result,
                      initial_name=initial_name)
-
-
-def copy_to_clipboard(text):
-    """Push text to the OS clipboard, including macOS SDL fallback builds."""
-    try:
-        if not pygame.scrap.get_init():
-            pygame.scrap.init()
-        pygame.scrap.put(pygame.SCRAP_TEXT, text.encode("utf-8"))
-        return True
-    except Exception as e:
-        # pygame.scrap is unavailable in a number of macOS packaged builds.
-        # pbcopy is part of macOS itself and gives reconnect/invite copying the
-        # same reliable fallback as text-input paste uses through pbpaste.
-        if sys.platform == "darwin":
-            try:
-                subprocess.run(["/usr/bin/pbcopy"], input=str(text).encode("utf-8"),
-                               check=True, timeout=2)
-                return True
-            except (OSError, subprocess.SubprocessError):
-                pass
-        print(f"Failed to copy to clipboard: {e}")
-        return False
-
-
-def play_click_sound():
-    """Plays the UI click sound."""
-    from ui import sound_effects
-    sound_effects.play_ui_sound("click")
-
-

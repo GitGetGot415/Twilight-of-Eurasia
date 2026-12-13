@@ -100,13 +100,14 @@ def _show_hours(context, now):
     session_state.map_refreshed_at = now
 
 
-async def _run_day(context):
+def _run_day(context):
     """Background body of a day: the simulation, then the map layers it changed."""
     session_state = session_for(context)
     try:
-        await day_processor.run_day(context)
+        day_processor.run_day(context)
         session_state.world_busy = False
         context.rebuild_map_layers_after_day()
+        day_processor.lap("map layers")  # TEMPORARY [DAY TIME] timer
     except Exception:
         session_state.thread_error = traceback.format_exc()
         print(f"BACKGROUND CRASH CAUGHT:\n{session_state.thread_error}")
@@ -124,3 +125,6 @@ def _finish_day(context):
         return
     context.invalidate_map_presentation_cache()
     context.refresh_country_labels()
+    # TEMPORARY [DAY TIME] timer: the frame that shows the finished day.
+    day_processor.lap("day end frame")
+    day_processor.print_laps()

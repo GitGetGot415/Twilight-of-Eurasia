@@ -85,7 +85,7 @@ def check_for_post_combat_captures(context, provinces=None):
     """Assigns province ownership to units standing in an undefended enemy province."""
     world_state = world_for(context)
     if provinces is None:
-        provinces = world_state.map_data.values()
+        provinces = queries.occupied_provinces(world_state.map_data)
     for province in provinces:
         if not province.get("units") or queries.is_water_province(province):
             continue

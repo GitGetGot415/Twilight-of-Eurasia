@@ -20,8 +20,8 @@ OPERATION_MODES = {"timed": "Timed", "linear": "Linear decay", "permanent": "Per
 
 
 def default_catalog(world):
-    """The decisions every country has: the map's, else the game's defaults."""
-    return world.default_decisions if getattr(world, "default_decisions", None) else queries.get_default_decisions()
+    """The decisions every country has: the map's default decisions."""
+    return world.default_decisions
 
 
 def category_group(default_categories, cat_id, cat):
@@ -385,8 +385,9 @@ def tick(context):
             if cooldowns[dec_id] <= 0:
                 cooldowns.pop(dec_id, None)
 
-        catalog = catalog_for(world, country_id)["decisions"]
         active = progress.get("active", {})
+        # Most countries have no timed decision running, and need no catalog.
+        catalog = catalog_for(world, country_id)["decisions"] if active else {}
         for dec_id in list(active):
             if dec_id not in catalog:
                 active.pop(dec_id, None)
@@ -471,7 +472,7 @@ def restore_decisions(world, save_meta):
     default = save_meta.get("default_decisions", {})
     if default:
         validate_catalog(default)
-    default_categories = (default or queries.get_default_decisions()).get("categories", {})
+    default_categories = default.get("categories", {})
     for country_id, country in world.nation_data.items():
         if not isinstance(country, dict):
             continue

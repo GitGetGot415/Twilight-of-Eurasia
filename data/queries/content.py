@@ -14,7 +14,6 @@ _JSON_CACHE = {
     "settings": {"path": c.SETTINGS_CONFIG_PATH, "data": None, "default": "settings"},
     "unit_library": {"path": None, "data": None},
     "building_library": {"path": c.BUILDING_DATA_PATH, "data": None},
-    "default_decisions": {"path": c.DEFAULT_DECISIONS_PATH, "data": None},
     "tech_tree": {"path": c.RESEARCH_TEMPLATE_PATH, "data": None},
 }
 
@@ -89,9 +88,6 @@ def get_building_library(context=None): return _game_library("building_library",
 
 
 def get_tech_tree(context=None): return _game_library("tech_tree", context)
-
-
-def get_default_decisions(): return _load_cached_json("default_decisions")
 
 
 #: Image files the game reads: flags, portraits and album covers.

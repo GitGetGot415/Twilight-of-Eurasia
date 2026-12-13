@@ -1048,7 +1048,7 @@ class TextField:
             self._place_caret(lines[row][int(key == pygame.K_END)], row, extend=extend)
         else:
             if shortcut and key in (pygame.K_c, pygame.K_x):
-                if start == end or not _copy_to_clipboard(self.text[start:end]) or key == pygame.K_c:
+                if start == end or not copy_to_clipboard(self.text[start:end]) or key == pygame.K_c:
                     return "TYPING"
                 inserted = ""
             elif key in (pygame.K_BACKSPACE, pygame.K_DELETE):
@@ -1110,13 +1110,26 @@ class TextField:
             draw_text_box(surface, self.rect, self.text, active=self.active,
                           font=fonts.get(self.font_preset), pad_x=self.pad_x, text_color=text_color)
 
-def _copy_to_clipboard(text):
+def copy_to_clipboard(text):
+    """Push text to the OS clipboard, including macOS SDL fallback builds."""
     try:
-        pygame.scrap.put_text(text)
-    except (AttributeError, pygame.error):
-        # Clipboard access is optional on SDL targets without pygame.scrap.
+        if not pygame.scrap.get_init():
+            pygame.scrap.init()
+        pygame.scrap.put(pygame.SCRAP_TEXT, text.encode("utf-8"))
+        return True
+    except Exception as e:
+        # pygame.scrap is unavailable in a number of macOS packaged builds.
+        # pbcopy is part of macOS itself and gives copying the same reliable
+        # fallback as text-input paste uses through pbpaste.
+        if sys.platform == "darwin":
+            try:
+                subprocess.run(["/usr/bin/pbcopy"], input=str(text).encode("utf-8"),
+                               check=True, timeout=2)
+                return True
+            except (OSError, subprocess.SubprocessError):
+                pass
+        print(f"Failed to copy to clipboard: {e}")
         return False
-    return True
 
 
 def _clipboard_text():

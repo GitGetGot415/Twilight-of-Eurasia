@@ -1,5 +1,4 @@
 from data.state_access import world_for
-import asyncio
 from map_logic.diplomacy import actions, guarantees, peace, war_actions
 from map_logic.ai import (ai_armies, ai_research, ai_construction, ai_decisions, ai_diplomacy,
                           scripted_events, ai_world)
@@ -14,6 +13,21 @@ from map_logic.system32 import (
 )
 from map_logic import decisions, focus_trees, modifiers
 from data import queries
+import time
+
+
+# TEMPORARY [DAY TIME] timer: how long each phase of a day takes. Remove when done.
+_laps = []
+
+
+def lap(name):
+    _laps.append((name, time.perf_counter()))
+
+
+def print_laps():
+    parts = [f"{name} {1000 * (end - start):.0f}" for (_, start), (name, end) in zip(_laps, _laps[1:])]
+    total = 1000 * (_laps[-1][1] - _laps[0][1]) if _laps else 0
+    print(f"[DAY TIME] {total:.0f} ms: " + ", ".join(parts))
 
 
 def run_hour(context):
@@ -52,7 +66,7 @@ def _resolve_hour(context):
         fronts.update_ownership(world_state, changes)
 
 
-async def run_day(context):
+def run_day(context):
     """Run the last hour of a day and the next day's start.
 
     The hour's battles and movement run first. Then the AI decides: each AI
@@ -62,15 +76,17 @@ async def run_day(context):
     diplomacy, research, focuses, capitulation, manpower,
     construction, production, deployments and reinforcement run every day.
 
-    Runs on its own thread through run_background (data/platform.py). The
-    `await asyncio.sleep(0)` calls between phases are harmless there.
+    Runs on its own thread through run_background (data/platform.py).
     The countries alive are worked out once, and again only after a province
     changes hands (queries.living_nations_snapshot).
     """
+    _laps.clear()
+    lap("start")
     with queries.living_nations_snapshot():
         _resolve_hour(context)
-        await _prepare_day(context)
-        await _resolve_day(context)
+        lap("hour")
+        _prepare_day(context)
+        _resolve_day(context)
 
 
 def _planners(world_state, nations):
@@ -82,7 +98,7 @@ def _planners(world_state, nations):
     return [name for name in nations if places[name] % AI_PLAN_INTERVAL_DAYS == today]
 
 
-async def _prepare_day(context):
+def _prepare_day(context):
     """Phase 1: the AI's decisions, then scripted events and diplomacy upkeep."""
     world_state = world_for(context)
 
@@ -100,23 +116,25 @@ async def _prepare_day(context):
         # every AI pass below would otherwise re-derive per nation, per target.
         # It is torn down in the finally so nothing can read a stale one tomorrow.
         context.ai_world = ai_world.build(context)
+        lap("ai world")
 
         try:
             if planners:
                 ai_diplomacy.process_planners(context, planners)
-                await asyncio.sleep(0)
+                lap("ai diplomacy")
 
                 ai_research.process_ai_research(context, countries=planners)
                 focus_trees.select_ai_focuses(context, planners)
-                await asyncio.sleep(0)
+                lap("ai research+focus")
 
                 ai_construction.process_ai_economy_decisions(context, countries=planners)
+                lap("ai economy")
                 ai_decisions.process_ai_decisions(context, countries=planners)
-                await asyncio.sleep(0)
+                lap("ai decisions")
 
 
             ai_armies.process_ai_unit_orders(context, countries=unit_nations)
-            await asyncio.sleep(0)
+            lap("ai units")
         finally:
 
             # Every AI pass is done. Scripted events below can hand provinces
@@ -125,30 +143,29 @@ async def _prepare_day(context):
             context.ai_world = None
 
     ai_diplomacy.create_factions(context, nations)
+    lap("ai factions")
 
     # --- Process Scripted Events ---
     # After the AI, so it can't immediately issue orders to units spawned by events today
     scripted_events.process_scripted_events(context)
-    await asyncio.sleep(0)
 
     # Editor changes and scripted events can write wars and guarantees directly.
     guarantees.reconcile(world_state.nation_data)
     war_actions.reconcile_military_access(world_state.nation_data)
-    await asyncio.sleep(0)
+    lap("events+diplomacy")
 
 
 
-async def _resolve_day(context):
+def _resolve_day(context):
     """Phase 2: the date, maintenance, the day's economy, research and
     focuses (no map refreshes). Movement and battles run hourly (run_hour).
-
-    Yields with `await asyncio.sleep(0)` between the major sub-phases -- see
-    run_day's docstring for why.
     """
     world_state = world_for(context)
 
-    # Snapshot original owners for capture logic
-    for prov in world_state.map_data.values():
+    # Snapshot original owners for capture logic. Every owner change is listed
+    # in owner_changes (ownership.conquer_province), so the other provinces
+    # already match.
+    for prov in world_state.owner_changes:
         prov["_hour_start_owner"] = prov.get("owner", "Unclaimed")
 
     # Ghost War Cleanup
@@ -160,18 +177,19 @@ async def _resolve_day(context):
     world_state.time_manager.next_day()
 
     movement_processor.process_unit_maintenance_orders(context)
-    await asyncio.sleep(0)
+    lap("maintenance")
 
     # Construction, production and deployments, so new units can defend
     industry_processor.process_day(context)
-    await asyncio.sleep(0)
+    lap("industry")
 
     combat_processor.check_for_post_combat_captures(context)
-    await asyncio.sleep(0)
+    lap("captures")
 
     # Outside war a state is whole: its city's holder takes the rest of it.
     # Before the stranded units, so units left on land that changed hands go home today.
     peace.consolidate_states(context)
+    lap("consolidate")
 
     # Exile any units left standing on foreign soil without a legal right to be there
     movement_processor.process_stranded_units(context)
@@ -179,6 +197,7 @@ async def _resolve_day(context):
     # ...and re-embark anything left standing in the sea, which is the other way
     # a unit ends the day somewhere it could never legally have moved to.
     movement_processor.process_beached_units(context)
+    lap("stranded+beached")
 
     # Re-sync the owner snapshot to the now-settled owner. It must stay stale
     # (pre-capture) through combat/stranding above so order-of-execution doesn't
@@ -186,14 +205,17 @@ async def _resolve_day(context):
     # evaluate entry against a province's owner from before it was captured for
     # the following hours -- e.g. blocking a legal war-time move into a
     # newly-conquered province because the pre-conquest owner isn't an enemy.
-    for prov in world_state.map_data.values():
+    for prov in world_state.owner_changes:
         prov["_hour_start_owner"] = prov.get("owner", "Unclaimed")
     world_state.owner_changes.clear()
 
     # Kill orphaned units and ghost wars
     movement_processor.process_dead_nations(context)
+    lap("dead nations")
     actions.tick_day(context)
+    lap("relations")
     peace.check_capitulations(context)
+    lap("capitulations")
     # Disbands, combat losses, captures, and nation death can all change the
     # set of live units.  Armies are organizational metadata, so prune their
     # membership only after the day's resolution has settled.
@@ -201,11 +223,15 @@ async def _resolve_day(context):
     # Each day idle army members walk back to their target area, and armies
     # with a front take their places along it and go on with their offensives.
     queries.queue_idle_army_defense_orders(context)
+    lap("army defense")
     fronts.order_all_armies(context)
-    await asyncio.sleep(0)
+    lap("fronts")
 
     research_processor.process_national_research(context)
+    lap("research")
     modifiers.tick_day(context)
     decisions.tick(context)
+    lap("modifiers+decisions")
     focus_trees.tick(context)
+    lap("focus")
 

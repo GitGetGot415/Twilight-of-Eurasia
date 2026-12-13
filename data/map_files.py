@@ -1,6 +1,5 @@
 """Map folders: reading and writing their JSON files, loading a map into a world, and saving one."""
 
-import asyncio
 import copy
 from datetime import datetime
 import json
@@ -354,8 +353,8 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
 
 # --- Saving ---
 
-async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None, geometry=None):
-    """Saves logical data and visual state. Runs as a background coroutine (see
+def save_map_data(self, save_name=None, *, overwrite=False, save_path=None, geometry=None):
+    """Saves logical data and visual state. Runs on a background thread (see
     data.platform.run_background) so a 'Saving...' screen can be shown instead
     of freezing the window while the files and images are written."""
     try:
@@ -374,11 +373,9 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
 
         save_dict = queries.build_save_dict(self)
         self.session.save_stage = 1
-        await asyncio.sleep(0)
 
         write_json(save_path, "meta.json", save_dict)
         self.session.save_stage = 2
-        await asyncio.sleep(0)
 
         # Structural map and current province state, so the save is self-contained.
         if geometry is None:
@@ -386,7 +383,6 @@ async def save_map_data(self, save_name=None, *, overwrite=False, save_path=None
         provinces, id_map = geometry
         write_json(save_path, "map_data.json", provinces)
         self.session.save_stage = 3
-        await asyncio.sleep(0)
 
         # Terrain, political, and cores surfaces are derived from map/province data
         # and regenerated during Map initialization, so only id_map.png is saved.

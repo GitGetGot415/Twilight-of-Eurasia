@@ -65,7 +65,7 @@ def effect_source(name):
 
 def _meter_drifts(world):
     """Names of the variables that are some decision category meter's daily change."""
-    catalogs = [getattr(world, "default_decisions", None) or queries.get_default_decisions()]
+    catalogs = [world.default_decisions]
     catalogs += [country.get("decisions") or {} for country in world.nation_data.values() if isinstance(country, dict)]
     return {cat["meter"]["daily"] for catalog in catalogs for cat in catalog.get("categories", {}).values()
             if (cat.get("meter") or {}).get("daily")}

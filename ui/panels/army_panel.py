@@ -11,13 +11,12 @@ from data import queries
 from map_logic.actions import unit_actions
 from map_logic.system32 import fronts
 from ui.background_styles import ARMY_EDITOR_STYLES, ARMY_BUTTON_STYLES
-from ui.dialogs import pickers
 from ui.information import tooltip
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.panels.army_order_editor import ArmyOrderEditor
 from ui.panels.general_picker import GeneralPickerScreen, draw_general_stats
-from ui.widgets.ui_elements import process_text_input
+from ui.widgets.ui_elements import copy_to_clipboard, process_text_input
 from ui.widgets import ui_elements
 
 from ui.navigation import screen_runner
@@ -371,7 +370,7 @@ def _handle_editor_event(map_screen, event, cancel_editor):
         elif event.key == pygame.K_a and event.mod & (pygame.KMOD_CTRL | pygame.KMOD_GUI):
             state["name"] = ""
         elif event.key == pygame.K_c and event.mod & (pygame.KMOD_CTRL | pygame.KMOD_GUI):
-            pickers.copy_to_clipboard(state["name"])
+            copy_to_clipboard(state["name"])
         else:
             state["name"], _ = process_text_input(event, state["name"], max_length=80)
         return True

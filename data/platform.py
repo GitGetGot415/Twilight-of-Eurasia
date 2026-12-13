@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import asyncio
 import threading
 
 
@@ -26,11 +25,5 @@ def downloads_dir():
 
 
 def run_background(fn, *args, **kwargs):
-    """Run `fn` on a daemon thread so the render loop keeps drawing.
-
-    A coroutine function runs in the thread's own event loop.
-    """
-    if asyncio.iscoroutinefunction(fn):
-        threading.Thread(target=lambda: asyncio.run(fn(*args, **kwargs)), daemon=True).start()
-    else:
-        threading.Thread(target=fn, args=args, kwargs=kwargs, daemon=True).start()
+    """Run `fn` on a daemon thread so the render loop keeps drawing."""
+    threading.Thread(target=fn, args=args, kwargs=kwargs, daemon=True).start()

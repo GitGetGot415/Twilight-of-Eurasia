@@ -495,7 +495,6 @@ SOUND_SLIDER_PATH = "assets/sounds/Info.mp3"
 # JSON Data
 RESEARCH_TEMPLATE_PATH = "data/json/research_template.json"
 BUILDING_DATA_PATH = "data/json/building_data.json"
-DEFAULT_DECISIONS_PATH = "data/json/default_decisions.json"
 MENU_LINKS_PATH = "data/json/menu_links.json"
 SETTINGS_CONFIG_PATH = "data/json/settings.local.json"
 

@@ -1,6 +1,5 @@
 import random
 
-import asyncio
 import gc
 import os
 import sys
@@ -11,6 +10,11 @@ KEY_REPEAT_INTERVAL = 40
 # frames leave it more of the interpreter, so the day finishes sooner.
 DAY_RUNNING_FPS = 30
 TARGET_FPS = 60
+# How often (seconds) a thread hands the interpreter lock over. Often while the
+# hours run, so the map draws smoothly; Python's default while a day's thread
+# runs, so the day finishes sooner.
+SWITCH_INTERVAL = 0.0005
+DAY_SWITCH_INTERVAL = 0.005
 
 
 def _relaunch_with_project_venv():
@@ -505,15 +509,29 @@ class Controller:
         # Clear any accumulated KEYDOWN events (like F11 being held) that queued up while display was resetting
         pygame.event.clear(pygame.KEYDOWN)
 
-    async def run(self):
+    @staticmethod
+    def _camera_view(map_screen):
+        if map_screen is None:
+            return None
+        camera = map_screen.camera
+        return camera.zoom, camera.pos.x, camera.pos.y
+
+    def _day_frame_unchanged(self, map_screen, events, camera):
+        """While a day runs on its thread the clock stands still, so a frame on
+        the map with no input and no camera motion would show the same picture.
+        It is not drawn, and the day's thread gets that time instead."""
+        return (map_screen is not None and map_screen.session.day_running and not events
+                and (self.active_state is map_screen or isinstance(self.active_state, LiveMapScreen))
+                and self._camera_view(map_screen) == camera)
+
+    def run(self):
         startup_music_pending = True
         while True:
             # --- THE MAGIC CPU FIX ---
-            fps = TARGET_FPS
             map_screen = self.states["MAP"]
-            if map_screen is not None and map_screen.session.day_running:
-                fps = DAY_RUNNING_FPS
-            self.clock.tick(fps)
+            day_running = map_screen is not None and map_screen.session.day_running
+            sys.setswitchinterval(DAY_SWITCH_INTERVAL if day_running else SWITCH_INTERVAL)
+            self.clock.tick(DAY_RUNNING_FPS if day_running else TARGET_FPS)
 
             # A superevent appearing on the map switches to another song, from its start.
             shown = map_screen is not None and diplomatic_popups.superevent_open(map_screen)
@@ -541,7 +559,7 @@ class Controller:
                     if self.active_state == self.states.get("MUSIC_PLAYER"):
                         self.states["MUSIC_PLAYER"].refresh_ui()
 
-            events = pygame.event.get()
+            events = received = pygame.event.get()
 
             for event in events:
                 if event.type == pygame.QUIT:
@@ -551,7 +569,7 @@ class Controller:
             # MODAL STACK: dialogs/prompts/sub-screens (ui/navigation/modal_stack.py) take over
             # events/update/draw from active_state while any are open, instead of
             # running their own nested blocking loop (see modal_stack.py's docstring
-            # for why -- a nested loop never yields back to asyncio.sleep(0) below).
+            # for why).
             top_modal = modal_stack.active()
 
             # FULLSCREEN toggles the display itself, not an action routed to
@@ -608,15 +626,23 @@ class Controller:
                     self.flip_state()
                     top_modal = modal_stack.active()
 
+                unchanged = False
                 if top_modal is not None:
                     top_modal.update()
                     top_modal.draw(self.screen)
                 else:
+                    camera = self._camera_view(map_screen)
                     self.active_state.update()
-                    self.active_state.draw(self.screen)
+                    unchanged = self._day_frame_unchanged(map_screen, received, camera)
+                    if not unchanged:
+                        self.active_state.draw(self.screen)
 
                     if self.active_state.done:
                         self.flip_state()
+                        unchanged = False
+
+            if unchanged:
+                continue
 
             if self.show_fps:
                 fps_surface = self.fps_font.render(f"FPS: {int(self.clock.get_fps())}", True, (255, 255, 255))
@@ -628,14 +654,12 @@ class Controller:
                 startup_music_pending = False
                 if self.now_playing == "None":
                     self.play_startup_song()
-            await asyncio.sleep(0)
 
-async def _run_game():
+
+def _run_game():
     # The real-time clock runs each day on a background thread
-    # (map_logic/system32/clock.py). Handing the interpreter lock over
-    # more often than the default 5 ms keeps the map drawing smoothly meanwhile,
-    # at some cost to how fast the day finishes.
-    sys.setswitchinterval(0.0005)
+    # (map_logic/system32/clock.py). The main loop sets how often the
+    # interpreter lock is handed over (SWITCH_INTERVAL).
     _import_project_modules()
     from screens.game import map_launch
 
@@ -654,7 +678,7 @@ async def _run_game():
             menu.start_scenario(requested_scenario)
 
     screen_runner.run_loading(map_launch.prepare_scenario_steps(c.SCENARIO_PATH), on_done=open_menu)
-    await game.run()
+    game.run()
 
 
 def _write_crash_log(crash_log_path=None):
@@ -737,7 +761,7 @@ def _write_crash_log(crash_log_path=None):
 
 if __name__ == "__main__":
     try:
-        asyncio.run(_run_game())
+        _run_game()
     except Exception:
         _write_crash_log()
         raise

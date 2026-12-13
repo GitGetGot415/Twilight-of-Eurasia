@@ -13,6 +13,11 @@ from data.queries import equipment
 from data.state_access import world_for
 
 
+def occupied_provinces(map_data):
+    """The provinces with units in them, in map order."""
+    return [province for province in map_data.values() if province.get("units")]
+
+
 def is_in_transport(unit):
     """Return True if this unit is currently aboard a convoy."""
     return isinstance(unit, dict) and "original_type" in unit

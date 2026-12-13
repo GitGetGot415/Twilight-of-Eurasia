@@ -250,16 +250,22 @@ def _hold(context, world_state, index, country, divisions, front, shares):
     routes = []
     # Sea routes by (province, unit type): divisions of a type in one province share them.
     by_sea = {}
+    # Land routes by (owner, province): divisions of one owner in one province share them.
+    by_land = {}
+    wanted = [province_id for province_id in sorted(room) if room[province_id] > 0]
     for unit, province in unplaced:
-        wanted = [province_id for province_id in sorted(room) if room[province_id] > 0]
         if unit.get("type", "").startswith("Convoy") or queries.is_in_transport(unit):
             # A convoy already at sea can land and walk to the front.
             paths = queries.find_unit_move_paths_to_destinations(
                 unit, province, wanted, world_state.id_to_province, nation_data,
                 context=context, allow_embark=False)
+            paths = {province_id: path for province_id, path in paths.items() if safe(path)}
         else:
-            paths = _land_paths(index, world_state, queries.get_unit_combat_owner(unit), province, wanted)
-        paths = {province_id: path for province_id, path in paths.items() if safe(path)}
+            key = (queries.get_unit_combat_owner(unit), province["id"])
+            if key not in by_land:
+                found = _land_paths(index, world_state, key[0], province, wanted)
+                by_land[key] = {province_id: path for province_id, path in found.items() if safe(path)}
+            paths = by_land[key]
         if not paths and wanted and not (unit.get("type", "").startswith("Convoy") or queries.is_in_transport(unit)):
             # No way over land: embark at a port, as a move the player gives does.
             key = (province["id"], unit.get("type"))
@@ -273,16 +279,20 @@ def _hold(context, world_state, index, country, divisions, front, shares):
             routes.append((unit, province, paths, days))
 
     # The closest division to any province still wanting one goes first, so
-    # nearby divisions are not used up on far provinces.
-    while routes:
-        choices = [(days, province_id, index)
-                   for index, (_, _, _, times) in enumerate(routes)
-                   for province_id, days in times.items() if room[province_id] > 0]
-        if not choices:
-            break
-        _length, province_id, index = min(choices)
-        unit, province, paths, _ = routes.pop(index)
-        if unit_actions.apply_army_move(context, country, province, unit, paths[province_id]):
+    # nearby divisions are not used up on far provinces. Ties go to the
+    # province with the lower id, then to the division listed first.
+    choices = [(days, province_id, order)
+               for order, (_, _, _, times) in enumerate(routes)
+               for province_id, days in times.items()]
+    heapq.heapify(choices)
+    used = set()
+    while choices:
+        _length, province_id, order = heapq.heappop(choices)
+        if order in used or room[province_id] <= 0:
+            continue
+        used.add(order)
+        unit, province, paths, _ = routes[order]
+        if unit_actions.apply_army_move(context, country, province, unit, list(paths[province_id])):
             room[province_id] -= 1
     return standing
 

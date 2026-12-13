@@ -88,53 +88,18 @@ def _relation_factors(nation_a, nation_b, nation_data, disputes):
         yield "temporary", modifier_value(entry), (name, entry)
 
 
-# A relation modifier is stored either as a bare number -- the common case --
-# or as a dict carrying how fast it fades and how long it lasts:
-#
-#     -40                                              fades MODIFIER_DECAY a month
-#     {"value": -40, "decay": 0, "days": 900, ...}     durable: 900 days, no fade
-#
-# It fades a little every day (actions.tick_day), so its value is a float.
-#
-# Nothing migrates in place. An int keeps behaving exactly as it always has, for
-# as long as it exists, and a mixed dict is fine. Grudges that actually last are
-# what make a betrayal cost something later.
+# A relation modifier is {"value": -40, "decay": 2, "days": 900, "reason": ""}.
+# It fades `decay` toward zero a month (0: never), a little every day
+# (actions.tick_day), so its value is a float; with `days` it also ends when
+# they run out (None: no expiry). Grudges that actually last are what make a
+# betrayal cost something later.
 #: How much a modifier fades toward zero in a month (30 days) unless it says otherwise.
 MODIFIER_DECAY = 2
 
 
-def modifier_exact_value(entry):
-    """The modifier's value with the fraction it has faded so far."""
-    raw = entry.get("value", 0) if isinstance(entry, dict) else entry
-    try:
-        return float(raw)
-    except (TypeError, ValueError):
-        return 0.0
-
-
 def modifier_value(entry):
-    """The score contribution of a modifier, in either storage form."""
-    return round(modifier_exact_value(entry))
-
-
-def modifier_decay(entry):
-    """How much this modifier fades toward zero in a month. 0 means never."""
-    if isinstance(entry, dict):
-        try:
-            return max(0, int(entry.get("decay", MODIFIER_DECAY)))
-        except (TypeError, ValueError):
-            return MODIFIER_DECAY
-    return MODIFIER_DECAY
-
-
-def modifier_days(entry):
-    """Days left before it expires outright, or None for no expiry."""
-    if isinstance(entry, dict) and entry.get("days") is not None:
-        try:
-            return int(entry["days"])
-        except (TypeError, ValueError):
-            return None
-    return None
+    """The score contribution of a modifier."""
+    return round(entry["value"])
 
 
 def add_temporary_modifier(nation_a, nation_b, mod_name, value, nation_data,
@@ -143,14 +108,9 @@ def add_temporary_modifier(nation_a, nation_b, mod_name, value, nation_data,
     if nation_a not in nation_data: return
     mods = nation_data.setdefault(nation_a, {}).setdefault("temp_modifiers", {}).setdefault(nation_b, {})
 
-    if mod_name == "general":
-        value = modifier_exact_value(mods.get("general", 0)) + value
-
-    if decay == MODIFIER_DECAY and days is None and not reason:
-        # Plain form for a plain modifier, so saves stay readable.
-        mods[mod_name] = value
-    else:
-        mods[mod_name] = {"value": value, "decay": decay, "days": days, "reason": reason}
+    if mod_name == "general" and "general" in mods:
+        value += mods["general"]["value"]
+    mods[mod_name] = {"value": value, "decay": decay, "days": days, "reason": reason}
 
 
 def lerp_color(c1, c2, t):

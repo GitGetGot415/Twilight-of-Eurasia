@@ -24,7 +24,7 @@ def process_dead_nations(context):
         world_state.map_data, world_state.nation_data)
 
     # 1. Disband units whose owners are genuinely defunct.
-    for province in world_state.map_data.values():
+    for province in queries.occupied_provinces(world_state.map_data):
         surviving_units = []
         for unit in province.get("units", []):
             owner = unit.get("owner")
@@ -59,7 +59,7 @@ def process_unit_maintenance_orders(context, order_types=None):
     if order_types is not None:
         allowed_types.intersection_update(order_types)
 
-    for province in world_state.map_data.values():
+    for province in queries.occupied_provinces(world_state.map_data):
         units_to_keep = []
         for unit in province.get("units", []):
             order = unit.get("order")
@@ -311,11 +311,11 @@ def process_beached_units(context):
     world_state = world_for(context)
     unit_library = queries.get_unit_library(context)
 
-    for province in world_state.map_data.values():
+    for province in queries.occupied_provinces(world_state.map_data):
         if not queries.is_water_province(province):
             continue
 
-        for unit in province.get("units", []):
+        for unit in province["units"]:
             if not is_land_unit(unit, unit_library):
                 continue
 

@@ -22,9 +22,7 @@ PUPPET_TYPES = (c.PUPPET_TYPE_AUTONOMOUS, c.PUPPET_TYPE_INTEGRATED)
 
 def _format_modifier_entry(entry):
     value = queries.modifier_value(entry)
-    decay = queries.modifier_decay(entry)
-    days = queries.modifier_days(entry)
-    reason = entry.get("reason", "") if isinstance(entry, dict) else ""
+    decay, days, reason = entry["decay"], entry["days"], entry["reason"]
     parts = [f"{value:+d}", f"decay {decay}/30d"]
     if days is not None:
         parts.append(f"{days}d left")
@@ -398,11 +396,7 @@ class DiplomacyDraft:
         if days is not None and days < 1:
             raise ValueError("Expiry days must be at least 1 (or 0 for permanent).")
         mods = self.nations[country]["temp_modifiers"].setdefault(target, {})
-        reason = reason.strip()
-        if decay == queries.MODIFIER_DECAY and days is None and not reason:
-            mods[key] = int(value)
-        else:
-            mods[key] = {"value": int(value), "decay": int(decay), "days": days, "reason": reason}
+        mods[key] = {"value": int(value), "decay": int(decay), "days": days, "reason": reason.strip()}
 
     def remove_opinion_modifier(self, country, target, key):
         self._require_playable(country)
@@ -944,12 +938,10 @@ class DiplomacyWindow(Window):
         self.mod_key.delete(0, "end")
         self.mod_key.insert(0, key)
         self.mod_value.set(queries.modifier_value(entry))
-        self.mod_decay.set(queries.modifier_decay(entry))
-        days = queries.modifier_days(entry)
-        self.mod_days.set(0 if days is None else days)
+        self.mod_decay.set(entry["decay"])
+        self.mod_days.set(0 if entry["days"] is None else entry["days"])
         self.mod_reason.delete(0, "end")
-        if isinstance(entry, dict) and entry.get("reason"):
-            self.mod_reason.insert(0, entry["reason"])
+        self.mod_reason.insert(0, entry["reason"])
 
     def _set_opinion_modifier(self):
         target = self.mod_target.get()
