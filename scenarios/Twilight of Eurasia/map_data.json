@@ -13773,6 +13773,22 @@
         },
         "naval_unit": false,
         "custom_name": "4th Light Tank Division (1990)"
+      },
+      {
+        "unit_id": "fc0e185184754899b65b2b296b32de28",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
       }
     ],
     "orders": [],
@@ -13829,7 +13845,24 @@
     "center": [3315, 350],
     "neighbors": [684, 864, 886, 915, 926],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "48de5cfdc2064af3814eb947a9826361",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
@@ -14897,7 +14930,24 @@
     "center": [3223, 360],
     "neighbors": [815, 924, 977, 988],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "9e9c0e72d07b43a5934de25d72d393c0",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Germany"],
@@ -16520,6 +16570,22 @@
         },
         "naval_unit": false,
         "custom_name": "2nd Armored Car Division (1990)"
+      },
+      {
+        "unit_id": "c5951e8f00c34b819b0b9c4724cd69d8",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
       }
     ],
     "orders": [],
@@ -17362,6 +17428,22 @@
         },
         "naval_unit": false,
         "custom_name": "9th Infantry Division (1990)"
+      },
+      {
+        "unit_id": "12b0b70f34ea40eaa0f8945edbf9603f",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
       }
     ],
     "orders": [],
@@ -17658,6 +17740,22 @@
         },
         "naval_unit": false,
         "custom_name": "10th Infantry Division (1990)"
+      },
+      {
+        "unit_id": "24af4edb5ed14da589dea68c9c930b2e",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
       }
     ],
     "orders": [],
@@ -18716,7 +18814,24 @@
     "center": [3357, 393],
     "neighbors": [1065, 1083, 1124, 1196, 1197],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "64e139f7e3fa4125b67143145caeac3e",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Poland"],
@@ -19063,7 +19178,72 @@
     "center": [3093, 395],
     "neighbors": [1071, 1082, 1122, 1210, 1220, 1285],
     "owner": "United Kingdom",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "e270142488d2487298162ca5034b34d9",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "United Kingdom",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      },
+      {
+        "unit_id": "3d1988d3d42e49e3bbcfc01a6ae8ce2a",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "United Kingdom",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      },
+      {
+        "unit_id": "fa8ad0e67665477788669c94865634a8",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "United Kingdom",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      },
+      {
+        "unit_id": "86139f2caa714525a7a24e8c1a847822",
+        "type": "Destroyer Type 1990",
+        "owner": "United Kingdom",
+        "health": 12000,
+        "max_health": 12000,
+        "speed": 1,
+        "attack": 4000,
+        "defense": 650,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": true
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Civilian Factory", "Military Factory", "Military Factory", "Military Factory", "Dockyard", "Dockyard"],
     "cores": ["United Kingdom"],
@@ -21065,6 +21245,22 @@
           "path": []
         },
         "naval_unit": false
+      },
+      {
+        "unit_id": "d7654636731c4ca68fd41c6b454c6913",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
       }
     ],
     "orders": [],
@@ -22853,6 +23049,22 @@
           "path": []
         },
         "naval_unit": false
+      },
+      {
+        "unit_id": "a6c9d0ba97f94a63b2e567b512a4dd81",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
       }
     ],
     "orders": [],
@@ -23336,6 +23548,22 @@
         "max_health": 5000,
         "speed": 3,
         "attack": 2000,
+        "defense": 250,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      },
+      {
+        "unit_id": "f915946d041f48acb51cea2a93b1aba5",
+        "type": "Armored Car Type 1990",
+        "owner": "Soviet Union",
+        "health": 3000,
+        "max_health": 3000,
+        "speed": 4,
+        "attack": 1000,
         "defense": 250,
         "level": 0,
         "order": {
@@ -24830,7 +25058,24 @@
     "center": [3352, 441],
     "neighbors": [1381, 1446, 1463, 1536, 1544, 1626, 1649],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "cd8f0cd4329645b99f490c8e8ca35f6a",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Czechoslovakia"],
@@ -26672,6 +26917,22 @@
         },
         "naval_unit": false,
         "custom_name": "28th Infantry Division (1990)"
+      },
+      {
+        "unit_id": "f49df330eeed4757bfad54a08360534b",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
       }
     ],
     "orders": [],
@@ -31267,7 +31528,24 @@
     "center": [3535, 485],
     "neighbors": [1717, 1795, 1900, 1998, 2020],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "3a60ec5472f44d5e9d4b06ef2e7d8a98",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Romania"],
@@ -34111,6 +34389,22 @@
         },
         "naval_unit": false,
         "custom_name": "7th Infantry Division (1990)"
+      },
+      {
+        "unit_id": "7554535362d444d6a06f6fe797ada0b3",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
       }
     ],
     "orders": [],
@@ -39553,7 +39847,24 @@
     "center": [3531, 541],
     "neighbors": [2234, 2251, 2281, 2351, 2396, 2450],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "7dddf72084e5495e8c761eb8dd4d8dd3",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Bulgaria"],
