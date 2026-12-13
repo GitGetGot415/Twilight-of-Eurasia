@@ -29,8 +29,6 @@ KEYBINDS_COLUMN_WIDTH = KEYBINDS_BUTTON_SIZE[0] + KEYBINDS_REMOVE_GAP_X + KEYBIN
 KEYBIND_ACTIONS = (
     ("FULLSCREEN", "Fullscreen"),
     ("BACK", "Back"),
-    ("ORDERS", "Orders"),
-    ("PRODUCTION", "Production"),
     ("CLEAR_ORDERS", "Clear Orders"),
     ("PAUSE", "Pause"),
     ("SPEED_UP", "Faster"),
@@ -45,6 +43,15 @@ MAP_PANNING_KEYBIND_ACTIONS = (
     ("PAN_DOWN", "Pan Down"),
 )
 
+# Keys that open the menu row's screens, as a click on its button does.
+MENU_KEYBIND_ACTIONS = (
+    ("DECISIONS", "Decisions"),
+    ("RESEARCH", "Research"),
+    ("CONSTRUCTION", "Construction"),
+    ("PRODUCTION", "Production"),
+    ("DEPLOYMENT", "Deployment"),
+)
+
 # Keyboard mouse clicks head the left column.
 MOUSE_CLICK_KEYBIND_ACTIONS = (
     ("MOUSE_LEFT_CLICK", "Left Click"),
@@ -52,12 +59,13 @@ MOUSE_CLICK_KEYBIND_ACTIONS = (
     ("MOUSE_RIGHT_CLICK", "Right Click"),
 )
 
-ALL_KEYBIND_ACTIONS = (MOUSE_CLICK_KEYBIND_ACTIONS
-                       + MAP_PANNING_KEYBIND_ACTIONS + KEYBIND_ACTIONS)
+ALL_KEYBIND_ACTIONS = (MOUSE_CLICK_KEYBIND_ACTIONS + MAP_PANNING_KEYBIND_ACTIONS
+                       + MENU_KEYBIND_ACTIONS + KEYBIND_ACTIONS)
 
 # Columns, left to right, each a list of (heading, actions) sections, top to bottom.
 KEYBIND_COLUMNS = (
     (("Mouse Clicks", MOUSE_CLICK_KEYBIND_ACTIONS), ("Map Panning", MAP_PANNING_KEYBIND_ACTIONS)),
+    (("Menus", MENU_KEYBIND_ACTIONS),),
     (("Other Keybinds", KEYBIND_ACTIONS),),
 )
 

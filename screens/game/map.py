@@ -23,7 +23,7 @@ from data import map_files
 from data.platform import LoadingSteps, run_background
 
 # Core Game State & Global UI Elements
-from ui.navigation.screen import Screen, dispatch_global_keys
+from ui.navigation.screen import Screen, dispatch_global_keys, press_menu_button
 from map_logic.system32 import clock
 from screens.game import map_buttons, map_input
 # Game Logic & Rendering Submodules
@@ -1034,16 +1034,6 @@ class Map(StateAccess, Screen):
         else:
             map_buttons.set_system_menu_open(self, True)
 
-    def handle_orders_key(self):
-        """Q. Open Orders for the selected tile -- see screens.game.map_input.open_orders_keybind.
-
-        Not gated on owning anything here: both screens read a province you have
-        no units in, and refuse to edit units you do not command.
-        """
-        if self.session.selection_mode:
-            return
-        map_input.open_orders_keybind(self)
-
     def handle_pause_key(self):
         clock.toggle_pause(self)
         map_buttons.update_button_states(self)
@@ -1052,11 +1042,11 @@ class Map(StateAccess, Screen):
         clock.change_speed(self, step)
         map_buttons.update_button_states(self)
 
-    def handle_production_key(self):
-        """W. Open national Production."""
+    def handle_menu_key(self, attr):
+        """A menu keybind: a click on that menu row button."""
         if self.session.selection_mode:
             return
-        map_input.open_production_keybind(self)
+        press_menu_button(self, attr)
 
     def draw_background(self, surface):
         # Recomputed here (not just in update()) so callers that draw this

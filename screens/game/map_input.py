@@ -422,60 +422,6 @@ def handle_map_events(map_screen, event):
         _select_map_province(map_screen, event.pos)
 
 
-def open_production_keybind(map_screen, origin=None):
-    """Open national Production from the active screen, with the Production button's sound."""
-    origin = origin or map_screen
-    sound_effects.play_ui_sound("puppets")
-    player = map_screen.session.player_country
-    if player == "Spectator" or queries.is_playable(player, map_screen.world.nation_data):
-        if origin is map_screen:
-            map_screen.change_state("PRODUCTION")
-        elif getattr(origin, "STATE", None) != "PRODUCTION":
-            origin.go_to("PRODUCTION")
-
-
-def open_orders_keybind(map_screen, origin=None):
-    """Open Orders for the selected province, or return to the map when none is open.
-
-    Transitions are issued against the active screen, which owns next_state/done.
-    """
-    origin = origin or map_screen
-    sound_effects.play_ui_sound("select_view")
-    province = map_screen.selected_province
-
-    def to_map():
-        if origin is not map_screen:
-            origin.go_to("MAP")
-
-    def to(state_name):
-        if origin is map_screen:
-            map_screen.change_state(state_name)
-        else:
-            origin.go_to(state_name)
-
-    if not province or not queries.is_province_visible(map_screen, province["id"]):
-        to_map()
-        return
-
-    if queries.is_province_in_active_combat(map_screen, province):
-        # Orders is the single entry point for every province under attack.
-        # The Orders panel opens the battle panel beside it, so
-        # retreat and battle controls live together.
-        # Clicking Orders while already there is a no-op rather than a
-        # self-transition that would reset the selected unit and scroll.
-        # The import is deferred here because the shared unit commands
-        # import this module. Every command screen
-        # already exists by the time a user can click this control.
-        from ui.panels.unit_commands import UnitCommandControls
-        if not isinstance(origin, UnitCommandControls):
-            to(orders_state(map_screen))
-    else:
-        # OrdersScreen already renders fine with nothing to show -- an
-        # empty unit list just skips the panel -- so an empty tile still
-        # opens it rather than bouncing back to the map.
-        to(orders_state(map_screen))
-
-
 # Battle management is intentionally reached from Orders, so the map never
 # skips over the order controls on a contested tile.
 

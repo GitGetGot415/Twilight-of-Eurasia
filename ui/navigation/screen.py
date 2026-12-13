@@ -90,6 +90,28 @@ def keyboard_input_is_captured(state):
     return bool(getattr(state, "text_input_active", False))
 
 
+# Rebindable keys that open the menu row's screens: (keybind action, map screen button attribute).
+MENU_KEYBINDS = (
+    ("DECISIONS", "btn_gp_decisions"),
+    ("RESEARCH", "btn_gp_research"),
+    ("CONSTRUCTION", "btn_gp_construction"),
+    ("PRODUCTION", "btn_gp_production"),
+    ("DEPLOYMENT", "btn_gp_deployment"),
+)
+
+
+def press_menu_button(map_screen, attr):
+    """Act as a click on a menu row button: its sound, then its action. False
+    when the button is hidden or disabled."""
+    button = getattr(map_screen, attr, None)
+    if button is None or not button.visible or button.disabled:
+        return False
+    if button.sound_kind:
+        play_ui_sound(button.sound_kind)
+    button.callback()
+    return True
+
+
 def dispatch_global_keys(state, event):
     """Routes rebindable key presses to a state's matching handlers.
 
@@ -115,12 +137,9 @@ def dispatch_global_keys(state, event):
         return
     if event.key == back_key:
         state.handle_back_key()
-    elif event.key == get_keybind("ORDERS"):
-        if hasattr(state, "handle_orders_key"):
-            state.handle_orders_key()
-    elif event.key == get_keybind("PRODUCTION"):
-        if hasattr(state, "handle_production_key"):
-            state.handle_production_key()
+    elif menu_button := next((attr for action, attr in MENU_KEYBINDS if event.key == get_keybind(action)), None):
+        if hasattr(state, "handle_menu_key"):
+            state.handle_menu_key(menu_button)
     elif event.key == get_keybind("CLEAR_ORDERS"):
         if hasattr(state, "handle_clear_orders_key"):
             state.handle_clear_orders_key()
@@ -750,6 +769,15 @@ class LiveMapScreen(Screen):
 
     def handle_speed_key(self, step):
         self.map_screen.handle_speed_key(step)
+
+    def handle_menu_key(self, attr):
+        """A menu keybind: a click on that menu row button. Its own screen's key closes it."""
+        map_screen = self.map_screen
+        if not press_menu_button(map_screen, attr) or not map_screen.done:
+            return
+        target = map_screen.next_state
+        map_screen.done, map_screen.next_state = False, None
+        self.go_to("MAP" if target == self.STATE else target)
 
     @property
     def live_content_busy(self):

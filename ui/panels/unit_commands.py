@@ -157,14 +157,6 @@ class UnitCommandControls:
         self.battle_screen.cancel_pointer_input()
         self.battle_screen.slide.close(-self.battle_screen.panel_rect.width)
 
-    def handle_orders_key(self):
-        """Q. Open Orders -- see screens.game.map_input.open_orders_keybind."""
-        map_input.open_orders_keybind(self.map_screen, origin=self)
-
-    def handle_production_key(self):
-        """W. Open Production -- see screens.game.map_input.open_production_keybind."""
-        map_input.open_production_keybind(self.map_screen, origin=self)
-
     @staticmethod
     def _play_order_sound(kind, results):
         """Play one effect when a player action changes at least one order.

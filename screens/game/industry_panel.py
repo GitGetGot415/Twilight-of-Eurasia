@@ -1,6 +1,5 @@
 from data import queries
 from map_logic.actions import production_actions
-from screens.game import map_input
 from ui.dialogs import pickers
 from ui.navigation.screen import DockedPanelScreen
 from ui.panels import dock
@@ -55,12 +54,6 @@ class CountryIndustryPanel(DockedPanelScreen):
 
     def can_edit(self):
         return self.country_id is not None and production_actions.production_permission(self.map_screen, self.country_id)
-
-    def handle_orders_key(self):
-        map_input.open_orders_keybind(self.map_screen, origin=self)
-
-    def handle_production_key(self):
-        map_input.open_production_keybind(self.map_screen, origin=self)
 
     def apply_industry_action(self, action, *args, feedback=None):
         session = self.map_screen.session
