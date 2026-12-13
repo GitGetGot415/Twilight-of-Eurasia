@@ -212,7 +212,7 @@ def _build_menu_row(map_screen):
 
     # Left to right. update_button_states closes the row up around hidden buttons.
     menu_row = (
-        ("btn_gp_decisions", "Decisions", "decisions", lambda: map_screen.change_state("DECISIONS"), "click"),
+        ("btn_gp_decisions", "Decisions", "decisions", lambda: map_screen.change_state("DECISIONS"), "paper"),
         ("btn_gp_research", "Research", "research", research_callback, "research"),
         ("btn_gp_construction", "Construction", "industry",
          spectator_or(spectator_controls.open_spectator_economy_editor, "CONSTRUCTION"), "click"),
@@ -233,7 +233,8 @@ def _build_menu_row(map_screen):
 
     # As in HoI4, an alert shows only while there is something to do.
     alerts = (
-        ("btn_decisions_alert", "Decisions available", "decisions", lambda: map_screen.change_state("DECISIONS"), "click"),
+        ("btn_decisions_alert", "Decisions available", "decisions", lambda: map_screen.change_state("DECISIONS"),
+         "paper"),
         ("btn_focus_alert", "No focus", "focus", open_focus_tree, "click"),
         ("btn_research_alert", "Free research slot", "research", research_callback, "research"),
         ("btn_civilian_alert", "Idle civilian factories", "industry",
