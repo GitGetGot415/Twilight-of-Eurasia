@@ -355,6 +355,11 @@ def _release_nations(context, country_id, give_units=False):
         queries.normalize_armies(world.nation_data, world.map_data)
     queries.set_population_manpower(world.map_data, world.nation_data,
                                     {country_id, *(nation for _province, nation in moves)})
+    from map_logic.diplomacy import actions
+    for nation in dict.fromkeys(nation for _province, nation in moves):
+        actions.announce(context, nation, f"{queries.get_country_display_name(nation, world.nation_data)} "
+                         f"has become independent from {queries.get_country_display_name(country_id, world.nation_data)}.",
+                         country_id)
     return ""
 
 

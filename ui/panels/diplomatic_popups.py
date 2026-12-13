@@ -38,11 +38,12 @@ SUPEREVENT_BUTTON_HEIGHT = 40
 SUPEREVENT_BUTTON_MIN_WIDTH = 160
 SUPEREVENT_TITLE_COLOR = c.COLOR_GOLD_HIGHLIGHT
 
-# War and annexation notices all appear at the same spot in the bottom-right
-# corner above the map-mode box, each newer one in front. Their bar fills over
-# the war_notice_days rule, then they go. A left drag moves one (and brings it
-# to the front); a right click removes one. Those about the player's own
-# country (its wars, and annexations it takes part in) are popups instead.
+# Diplomatic notices (wars, annexations, new factions and every other
+# diplomatic event, actions.announce) all appear at the same spot in the
+# bottom-right corner above the map-mode box, each newer one in front. Their
+# bar fills over the war_notice_days rule, then they go. A left drag moves one
+# (and brings it to the front); a right click removes one. Those about the
+# player's own country are popups instead.
 NOTICE_WIDTH = 340
 NOTICE_PAD = 10
 NOTICE_GAP = 6
@@ -53,10 +54,10 @@ NOTICE_NAME_COLOR = c.COLOR_GOLD_HIGHLIGHT
 NOTICE_WAR_COLOR = c.COLOR_DANGER_RED
 NOTICE_BAR_COLOR = (80, 150, 70)
 NOTICE_TITLES = {actions.WAR_DECLARED: "War declared", actions.WAR_JOINED: "New war participant",
-                 actions.ANNEXED: "Country annexed"}
-# The titles of popups that are not transmissions: the notices', and a new
-# faction's, which every viewer sees as a popup.
-POPUP_TITLES = {**NOTICE_TITLES, actions.FACTION_CREATED: "Faction created"}
+                 actions.ANNEXED: "Country annexed", actions.FACTION_CREATED: "Faction created",
+                 actions.DIPLOMATIC_EVENT: "Diplomacy"}
+# The titles of popups that are not transmissions: the notices'.
+POPUP_TITLES = NOTICE_TITLES
 
 
 class DiplomaticPopup:
@@ -200,7 +201,7 @@ def _wrap_colored(parts, font, max_width):
 class WarNotice:
     """A corner card for a war declaration or annexation, like HoI4's notifications."""
 
-    def __init__(self, kind, sender, about, nation_data, start_hour):
+    def __init__(self, kind, sender, about, nation_data, start_hour, content=""):
         self.has_appeared = False
         font = fonts.get("normal")
         name = lambda nation: queries.get_country_display_name(nation, nation_data)
@@ -213,10 +214,13 @@ class WarNotice:
             parts = [("We have joined ", c.HUD_TEXT_COLOR), (name(sender), NOTICE_NAME_COLOR),
                      ("'s ", c.HUD_TEXT_COLOR), ("war", NOTICE_WAR_COLOR), (" on ", c.HUD_TEXT_COLOR),
                      (name(about), NOTICE_NAME_COLOR), (".", c.HUD_TEXT_COLOR)]
-        else:
+        elif kind == actions.WAR_DECLARED:
             parts = [(name(sender), NOTICE_NAME_COLOR), (" has ", c.HUD_TEXT_COLOR),
                      ("declared war", NOTICE_WAR_COLOR), (" on ", c.HUD_TEXT_COLOR),
                      (name(about), NOTICE_NAME_COLOR), ("!", c.HUD_TEXT_COLOR)]
+        else:
+            # A new faction or another diplomatic event: its message.
+            parts = [(content, c.HUD_TEXT_COLOR)]
         title_width = NOTICE_WIDTH - 2 * (2 * NOTICE_PAD + NOTICE_FLAG_SIZE[0])
         self.title = [font.render(line, True, c.HUD_TEXT_COLOR)
                       for line in text_utils.wrap_text(NOTICE_TITLES[kind], font, title_width)]
@@ -235,7 +239,9 @@ class WarNotice:
             size = tuple(max(1, int(dimension * scale)) for dimension in body.get_size())
             body = pygame.transform.smoothscale(body, size)
         self.body = body
-        self.flags = [flag_icons.flag_surface(nation, nation_data, NOTICE_FLAG_SIZE) for nation in (sender, about)]
+        # One flag for an event about the sender alone.
+        self.flags = [flag_icons.flag_surface(nation, nation_data, NOTICE_FLAG_SIZE)
+                      for nation in dict.fromkeys((sender, about)) if nation is not None]
         self.title_height = max(NOTICE_FLAG_SIZE[1], 2 * line_height)
         height = 2 * NOTICE_PAD + self.title_height + 2 * NOTICE_GAP + self.body_height + NOTICE_BAR_HEIGHT
         self.start_hour = start_hour
@@ -271,21 +277,23 @@ def _notice_hours(map_screen):
 
 
 def _concerns_player(map_screen, message, about, nation_data):
-    """Whether a war or annexation notice is about the player's country: it joined
-    an ally's war, or is a side of the declared war or the annexation, itself or
-    by faction."""
+    """Whether a notice is about the player's country: it joined an ally's war,
+    or is a side of the declared war, the annexation or the new faction, itself
+    or by faction. actions.announce already sent the countries in any other
+    event their own message, so its notices never are."""
     player = map_screen.session.human_country
-    if not player:
+    kind = message.get("type")
+    if not player or kind == actions.DIPLOMATIC_EVENT:
         return False
-    if message.get("type") not in (actions.WAR_DECLARED, actions.ANNEXED):
+    if kind not in (actions.WAR_DECLARED, actions.ANNEXED, actions.FACTION_CREATED):
         return True
     return any(nation == player or queries.are_in_same_faction(player, nation, nation_data)
                for nation in (message.get("sender"), about) if nation)
 
 
 def _add_message(map_screen, message, about, nation_data):
-    """A war declaration or annexation becomes a corner notice, unless it is about
-    the player's country; it and any other message, a new faction too, become a popup."""
+    """A diplomatic notice becomes a corner card, unless it is about the player's
+    country; it and any other message become a popup."""
     kind = message.get("type")
     if kind == actions.SUPEREVENT:
         session = map_screen.session
@@ -296,7 +304,8 @@ def _add_message(map_screen, message, about, nation_data):
         map_screen.diplomatic_popups.append(SuperEventPopup(
             message.get("title", ""), message.get("content", ""), message.get("button", "OK")))
     elif kind in NOTICE_TITLES and not _concerns_player(map_screen, message, about, nation_data):
-        notice = WarNotice(kind, message.get("sender", ""), about, nation_data, _game_hour(map_screen))
+        notice = WarNotice(kind, message.get("sender", ""), about, nation_data, _game_hour(map_screen),
+                           message.get("content", ""))
         tray = map_screen.map_mode_rect
         notice.rect.bottomright = (tray.right, tray.top - NOTICE_GAP)
         map_screen.war_notices.append(notice)
