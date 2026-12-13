@@ -5,8 +5,11 @@ land border contacts saved as "front_edges" on the army record.
 Every day its land divisions are spread over those provinces, more of them
 where more of the other side's strength
 stands across the border, and each walks to the province it is given. A
-division already on the front, or on its way there, keeps its place while that
-province still wants it, so the line does not reshuffle every day.
+division with no way there over land goes by sea instead, by the route a move
+the player gives would take: it embarks at a port as a convoy and lands on
+the front. A division already on the front, or on its way there, keeps its
+place while that province still wants it, so the line does not reshuffle
+every day.
 
 An army with an active offensive ("offensive": target provinces) attacks too, while
 its country is at war with the front's country: every division standing on the
@@ -245,6 +248,8 @@ def _hold(context, world_state, index, country, divisions, front, shares):
         return not any(hostile(step) for step in path[:-1])
 
     routes = []
+    # Sea routes by (province, unit type): divisions of a type in one province share them.
+    by_sea = {}
     for unit, province in unplaced:
         wanted = [province_id for province_id in sorted(room) if room[province_id] > 0]
         if unit.get("type", "").startswith("Convoy") or queries.is_in_transport(unit):
@@ -255,6 +260,14 @@ def _hold(context, world_state, index, country, divisions, front, shares):
         else:
             paths = _land_paths(index, world_state, queries.get_unit_combat_owner(unit), province, wanted)
         paths = {province_id: path for province_id, path in paths.items() if safe(path)}
+        if not paths and wanted and not (unit.get("type", "").startswith("Convoy") or queries.is_in_transport(unit)):
+            # No way over land: embark at a port, as a move the player gives does.
+            key = (province["id"], unit.get("type"))
+            if key not in by_sea:
+                found = queries.find_unit_move_paths_to_destinations(
+                    unit, province, wanted, world_state.id_to_province, nation_data, context=context)
+                by_sea[key] = {province_id: path for province_id, path in found.items() if safe(path)}
+            paths = by_sea[key]
         if paths:
             days = {pid: queries.move_route_days(context, unit, province, path) for pid, path in paths.items()}
             routes.append((unit, province, paths, days))
