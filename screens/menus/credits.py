@@ -15,6 +15,17 @@ CREDITS_LEFT_X = 120
 # A person without info, links, or images is plain, non-clickable text.
 CREDITS_DATA = [
     {
+        "main_text": "Forked from: ",
+        "people": [
+            {
+                "link_text": "Greater Diplomacy 5",
+                "info": "The original project this was forked from",
+                "align": "left",
+                "links": [{"text": "GitHub", "url": "https://github.com/GitGetGot415/Greater-Diplomacy-5"}]
+            }
+        ]
+    },
+    {
         "main_text": "Lead Developer: ",
         "people": [
             {
@@ -26,7 +37,7 @@ CREDITS_DATA = [
         ]
     },
     {
-        "main_text": "GitHub Contributors: ",
+        "main_text": "GitHub Contributors (from GD5): ",
         "people": [
             {
                 "link_text": "litbrb",
@@ -47,29 +58,6 @@ CREDITS_DATA = [
                 "align": "left",
                 "links": [{"text": "GitHub", "url": "https://github.com/litbrb"}]
             },
-        ]
-    },
-    {
-        "main_text": "Music: ",
-        "people": [
-            {
-                "link_text": "GitGetGot415",
-                "info": (
-                    "Albums Created:"
-                ),
-                """
-                "images": [
-                        {"path": "assets/music/Greater Diplomacy 1/icon.png", "text": "Greater Diplomacy 1"},
-                        {"path": "assets/music/Greater Diplomacy 2/icon.png", "text": "Greater Diplomacy 2"},
-                        {"path": "assets/music/Greater Diplomacy 3/icon.png", "text": "Greater Diplomacy 3"},
-                        {"path": "assets/music/Greater Diplomacy 4/icon.png", "text": "Greater Diplomacy 4"},
-                        {"path": "assets/music/Greater Diplomacy 5/icon.png", "text": "Greater Diplomacy 5"},
-                        {"path": "assets/music/Experimental/icon.png", "text": "Experimental"},
-                ],
-                """
-                "align": "left",
-                "links": [{"text": "GitHub", "url": "https://github.com/GitGetGot415"}]
-            }
         ]
     },
     {
