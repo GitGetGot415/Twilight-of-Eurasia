@@ -34,6 +34,8 @@ CARD_STATUS_HEIGHT = 22
 CARD_GAP = 5
 CARD_FOOTER_HEIGHT = 22
 CARD_BUTTON_SIZE = 22
+#: The scrollbar under the cards, when they are too many to fit.
+SCROLLBAR_HEIGHT = 12
 ORDER_BUTTON_SIZE = 32
 ORDER_GAP = 6
 ORDER_BUTTON_GAP = 4
@@ -621,20 +623,33 @@ def _armies(map_screen):
 
 def _layout(map_screen, show_create=False):
     """The bar centred along the bottom of the screen, as wide as its cards up
-    to the room left clear of the map-mode box; scrolls sideways."""
+    to the room left clear of the map-mode box; scrolls sideways, with a
+    scrollbar under the cards."""
     armies = _armies(map_screen)
     card_count = len(armies) + int(show_create)
     max_half = map_screen.map_mode_rect.left - BAR_GAP - c.SCREEN_WIDTH // 2
     room = max(CARD_WIDTH + 2 * BAR_PAD, 2 * max_half)
     content_width = card_count * (CARD_WIDTH + CARD_GAP) - CARD_GAP
     height = CARD_HEIGHT + CARD_STATUS_HEIGHT + 2 * BAR_PAD
+    if content_width > room - 2 * BAR_PAD:
+        height += SCROLLBAR_HEIGHT + BAR_PAD
     bottom = c.SCREEN_HEIGHT - BAR_GAP
     width = min(room, max(CARD_WIDTH, content_width) + 2 * BAR_PAD)
     bar = pygame.Rect((c.SCREEN_WIDTH - width) // 2, bottom - height, width, height)
-    scroll = map_screen.scroll_state("army_panel")
+    scroll = _scroll(map_screen)
     scroll.limit = min(0, bar.width - 2 * BAR_PAD - content_width)
     scroll.value = max(scroll.limit, min(0, scroll.value))
     return bar, armies
+
+
+def _scroll(map_screen):
+    return map_screen.scroll_state("army_panel", axis="x")
+
+
+def _scrollbar_track(bar):
+    """Where the scrollbar lies: along the bottom of the bar, under the cards."""
+    return pygame.Rect(bar.x + BAR_PAD, bar.bottom - BAR_PAD - SCROLLBAR_HEIGHT,
+                       bar.width - 2 * BAR_PAD, SCROLLBAR_HEIGHT)
 
 
 def _card_rect(bar, index, scroll_x=0):
@@ -853,7 +868,7 @@ def _assignment_target_at(map_screen, position, bar, armies, orders_screen):
     if (orders_screen is None or not bar.collidepoint(position)
             or not _orders_can_use_selection(map_screen, orders_screen)):
         return None
-    scroll_x = map_screen.scroll_state("army_panel").value
+    scroll_x = _scroll(map_screen).value
     return next((army for index, army in enumerate(armies)
                  if army["id"] != c.UNASSIGNED_ARMY_ID
                  and _card_rect(bar, index, scroll_x).collidepoint(position)), None)
@@ -927,7 +942,7 @@ def _reorder_dragged_army(map_screen, bar, armies, drag):
     drag_index = next((i for i, item in enumerate(armies) if item["id"] == drag["army_id"]), None)
     if drag_index is None or drag_index < first or len(armies) - first < 2:
         return
-    scroll_x = map_screen.scroll_state("army_panel").value
+    scroll_x = _scroll(map_screen).value
     drag_cx = drag["mouse_pos"][0] - drag["offset_x"] + CARD_WIDTH / 2
     step = CARD_WIDTH + CARD_GAP
     first_cx = _card_rect(bar, first, scroll_x).centerx
@@ -967,6 +982,9 @@ def handle_event(map_screen, event, orders_screen=None, *, docked=False):
             if orders_screen is not None:
                 orders_screen.refresh_ui()
             return True
+    # A grabbed scrollbar follows the pointer until release, wherever it goes.
+    if _scroll(map_screen).bar_drag and event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONUP):
+        return _scroll(map_screen).handle_scrollbar(event)
     if not map_screen.can_select_map_units():
         return False
     show_create = orders_screen is not None
@@ -977,9 +995,12 @@ def handle_event(map_screen, event, orders_screen=None, *, docked=False):
     editor = None if docked else active_order_editor(map_screen, orders_screen, army)
     if editor and _handle_order_editor(map_screen, editor, event):
         return True
-    scroll = map_screen.scroll_state("army_panel")
+    scroll = _scroll(map_screen)
     if event.type == pygame.MOUSEWHEEL and bar.collidepoint(pygame.mouse.get_pos()):
         scroll.value = max(scroll.limit, min(0, scroll.value + (event.y - event.x) * 40))
+        return True
+    if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and scroll.limit < 0
+            and bar.collidepoint(event.pos) and scroll.handle_scrollbar(event)):
         return True
     if event.type != pygame.MOUSEBUTTONDOWN:
         return False
@@ -1159,7 +1180,7 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None, *, docked=F
         return
     selected_ids = _selected_ids(map_screen, selected_ids)
     ui_elements.draw_hud_frame(surface, bar)
-    scroll = map_screen.scroll_state("army_panel")
+    scroll = _scroll(map_screen)
     clip = surface.get_clip()
     card_area = bar.inflate(-2, -2).clip(clip)
     surface.set_clip(card_area)
@@ -1218,12 +1239,8 @@ def draw(map_screen, surface, orders_screen=None, selected_ids=None, *, docked=F
             if not active_drag and card_area.collidepoint(position) and create_rect.collidepoint(position):
                 hover_lines = ("Create a group from selected units",)
     surface.set_clip(clip)
-    if scroll.limit < 0:
-        track = pygame.Rect(bar.x + 4, bar.bottom - 4, bar.width - 8, 3)
-        content = bar.width - scroll.limit
-        handle_w = max(18, int(track.width * bar.width / content))
-        handle_x = track.x + int((track.width - handle_w) * scroll.value / scroll.limit)
-        ui_elements.draw_slider(surface, track, pygame.Rect(handle_x, track.y, handle_w, track.height))
+    track = _scrollbar_track(bar)
+    scroll.draw_scrollbar(surface, track.x, track.y, track.width, SCROLLBAR_HEIGHT)
     army = focused_army(armies, selected_ids)
     if army is not None and not docked:
         editor = active_order_editor(map_screen, orders_screen, army)
