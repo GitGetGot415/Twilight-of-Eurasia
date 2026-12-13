@@ -4584,7 +4584,13 @@
               "building": "Military Factory"
             }
           ],
-          "prerequisites": ["3c30f9711aa4428a960f15b96bff3ecd"]
+          "prerequisites": ["3c30f9711aa4428a960f15b96bff3ecd"],
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Tokyo"]
+            }
+          ]
         },
         "3c30f9711aa4428a960f15b96bff3ecd": {
           "name": "Korea Secured",
