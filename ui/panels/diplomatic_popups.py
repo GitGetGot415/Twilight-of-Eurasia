@@ -54,6 +54,9 @@ NOTICE_WAR_COLOR = c.COLOR_DANGER_RED
 NOTICE_BAR_COLOR = (80, 150, 70)
 NOTICE_TITLES = {actions.WAR_DECLARED: "War declared", actions.WAR_JOINED: "New war participant",
                  actions.ANNEXED: "Country annexed"}
+# The titles of popups that are not transmissions: the notices', and a new
+# faction's, which every viewer sees as a popup.
+POPUP_TITLES = {**NOTICE_TITLES, actions.FACTION_CREATED: "Faction created"}
 
 
 class DiplomaticPopup:
@@ -83,6 +86,8 @@ class DiplomaticPopup:
         self.flags = [(flag_icons.flag_surface(nation, nation_data, POPUP_FLAG_SIZE), (x, flag_y)) for nation, x in (
             (sender, rect.x + POPUP_FLAG_INSET),
             (about, rect.right - POPUP_FLAG_INSET - POPUP_FLAG_SIZE[0])) if nation is not None]
+        # One flag for a message about the sender itself.
+        self.flags = self.flags[:1] if about == sender else self.flags
         self.body_top = self.title_rect.bottom + POPUP_BODY_GAP
         self.ok_rect = pygame.Rect(0, 0, *POPUP_OK_SIZE)
         self.ok_rect.midbottom = (rect.centerx, rect.bottom - POPUP_OK_BOTTOM)
@@ -280,7 +285,7 @@ def _concerns_player(map_screen, message, about, nation_data):
 
 def _add_message(map_screen, message, about, nation_data):
     """A war declaration or annexation becomes a corner notice, unless it is about
-    the player's country; it and any other message become a popup."""
+    the player's country; it and any other message, a new faction too, become a popup."""
     kind = message.get("type")
     if kind == actions.SUPEREVENT:
         session = map_screen.session
@@ -298,7 +303,7 @@ def _add_message(map_screen, message, about, nation_data):
     else:
         map_screen.diplomatic_popups.append(DiplomaticPopup(
             message.get("sender", ""), about, message.get("content", ""), nation_data,
-            title=NOTICE_TITLES.get(kind)))
+            title=POPUP_TITLES.get(kind)))
 
 
 def spawn_popups(map_screen):

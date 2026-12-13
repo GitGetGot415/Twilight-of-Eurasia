@@ -424,6 +424,9 @@ def create_faction(context, country):
 
     faction_actions.finalize_create_faction(world.map_data, nations, country)
     world.diplomacy_revision += 1
+    # Imported here: the diplomacy actions reach this module through scripted events.
+    from map_logic.diplomacy import actions
+    actions.announce_faction(context, country)
     return ""
 
 

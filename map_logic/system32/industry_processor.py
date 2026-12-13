@@ -9,7 +9,7 @@ from data.queries import equipment
 from data.state_access import session_for, world_for
 from map_logic.actions import production_actions
 from map_logic.ai import ai_construction
-from map_logic.diplomacy import faction_actions
+from map_logic.diplomacy import actions, faction_actions
 from map_logic.system32 import combat_rules
 from map_logic.territory import ownership
 
@@ -105,7 +105,7 @@ def _construct(context, country_id, country, industry):
         if building == c.FACTION_PROJECT:
             faction_actions.finalize_create_faction(world.map_data, world.nation_data, country_id)
             world.diplomacy_revision += 1
-            _feedback(context, country_id, f"Founded {queries.get_country_faction(country_id, world.nation_data)}")
+            actions.announce_faction(context, country_id)
             continue
         province = world.id_to_province[project["province"]]
         if building == c.CORE_PROJECT:

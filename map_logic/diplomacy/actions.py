@@ -64,6 +64,7 @@ INBOX_LIMIT = 50
 WAR_DECLARED = "WAR_DECLARED"
 WAR_JOINED = "WAR_JOINED"
 ANNEXED = "ANNEXED"
+FACTION_CREATED = "FACTION_CREATED"
 #: A world event every viewer sees as a large popup (announce_superevent).
 SUPEREVENT = "SUPEREVENT"
 
@@ -161,6 +162,17 @@ def declare_war(context, country, target):
 
 
 # --- Factions ---
+
+def announce_faction(context, country):
+    """Every new faction is announced, as a declaration of war is."""
+    world = world_for(context)
+    faction = queries.get_country_faction(country, world.nation_data)
+    announcement = f"{_name(world, country)} has formed {faction}."
+    player = session_for(context).human_country
+    if player in world.nation_data:
+        notify(context, player, country, announcement, country, FACTION_CREATED)
+    notify_spectator(context, country, announcement, country, FACTION_CREATED)
+
 
 def _check_invite(world, country, target):
     nation_data = world.nation_data
