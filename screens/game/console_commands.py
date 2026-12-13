@@ -15,7 +15,7 @@ import shlex
 from data import queries
 from data.queries import equipment
 from map_logic import focus_trees, modifiers
-from map_logic.diplomacy import faction_actions, puppet_actions, war_actions
+from map_logic.diplomacy import faction_actions, peace, puppet_actions, war_actions
 from map_logic.scenario_options import grant_equipment, update_script_variable
 from screens.setup import player_setup
 from ui.panels import dock
@@ -303,6 +303,7 @@ def _peace(map_screen, words, default):
     if not queries.are_at_war(first, second, world.nation_data):
         raise CommandError("They are not at war.")
     war_actions.finalize_neutral(world.nation_data, first, second)
+    peace.consolidate_states(map_screen)
     return [f"Peace: {_name(map_screen, first)} and {_name(map_screen, second)}"]
 
 

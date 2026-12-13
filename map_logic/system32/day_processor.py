@@ -167,6 +167,10 @@ async def _resolve_day(context):
     combat_processor.check_for_post_combat_captures(context)
     await asyncio.sleep(0)
 
+    # Outside war a state is whole: its city's holder takes the rest of it.
+    # Before the stranded units, so units left on land that changed hands go home today.
+    peace.consolidate_states(context)
+
     # Exile any units left standing on foreign soil without a legal right to be there
     movement_processor.process_stranded_units(context)
 

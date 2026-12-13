@@ -346,8 +346,12 @@ def _check_ceasefire(world, country, target):
 
 
 def _ceasefire(context, country, target):
+    # peace imports this module.
+    from map_logic.diplomacy import peace
+
     world = world_for(context)
     war_actions.finalize_neutral(world.nation_data, country, target)
+    peace.consolidate_states(context)
     notify(context, target, country, f"Ceasefire with {_name(world, country)}.")
     notify(context, country, target, f"Ceasefire with {_name(world, target)}.")
     notify_spectator(context, country, f"{_name(world, country)} and {_name(world, target)} agreed to a ceasefire.", target)

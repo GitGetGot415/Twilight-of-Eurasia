@@ -9,7 +9,13 @@ one point instead. Checked every day (check_capitulations).
 The lead victor is the enemy holding most of the loser's victory points.
 Every victor keeps the loser's land it holds, the loser hands back what it
 holds of the victors' pre-war land, and the lead victor annexes the rest.
+
+Outside war a state is never split: whoever holds a state's city holds all of
+it (consolidate_states). Only while the city's holder or a province's holder is
+at war, with anyone, can that province stay in other hands.
 """
+
+import data.constants as c
 
 from data import queries
 from data.state_access import world_for
@@ -78,6 +84,36 @@ def check_capitulations(context):
         pre_war = faction_records.pre_war_index(nation_data)
 
 
+def consolidate_states(context):
+    """Give every land province to the holder of its state's city, unless either
+    of them is at war with anyone. Checked every day and after each peace.
+    Returns how many provinces moved."""
+    world = world_for(context)
+    nation_data = world.nation_data
+    at_war = {}
+
+    def fighting(country):
+        if country not in at_war:
+            at_war[country] = bool(country in nation_data and queries.get_enemies(country, nation_data))
+        return at_war[country]
+
+    moved = 0
+    for province in list(world.map_data.values()):
+        state = province.get("state")
+        if not state or queries.is_water_province(province):
+            continue
+        city = queries.get_state_city(context, state)
+        if city is None:
+            continue
+        holder, owner = city.get("owner"), province.get("owner", "Unclaimed")
+        if (owner == holder or holder in c.UNPLAYABLE_NATIONS or holder not in nation_data
+                or fighting(holder) or fighting(owner)):
+            continue
+        _transfer(context, province, holder)
+        moved += 1
+    return moved
+
+
 def _transfer(context, province, recipient):
     ownership.transfer_scenario_province(context, province, recipient, settlement=True)
 
@@ -113,6 +149,7 @@ def conclude(context, loser, lead):
     for province in list(world.map_data.values()):
         if province.get("owner") == loser:
             _transfer(context, province, lead)
+    consolidate_states(context)
 
     # actions imports this module.
     from map_logic.diplomacy.actions import notify, notify_spectator, ANNEXED
