@@ -48,7 +48,6 @@ The AI sees what fog of war lets it see.
 import collections
 import heapq
 import math
-import time
 
 import data.constants as c
 from data import queries
@@ -81,14 +80,10 @@ SEA_TRIP_DAYS = 60
 def process_ai_unit_orders(context, *, countries=None):
     """Give the units of these AI countries (every active one by default) their orders."""
     world_state = world_for(context)
-    start = time.perf_counter()  # TEMPORARY [AI UNITS] timer
-    _times.clear()
-    by_country = []
     countries = queries.get_active_ai_nations(context) if countries is None else countries
     world = ai_world.for_screen(context)
     queries.ensure_unit_ids(world_state.map_data)
     index = fronts.Index(world_state)
-    setup = time.perf_counter() - start
     with queries.diplomacy_snapshot():
         for country in countries:
             if queries.movement_rate(world_state.nation_data.get(country, {})) <= 0:
@@ -96,7 +91,6 @@ def process_ai_unit_orders(context, *, countries=None):
             units = list(world.units_by_owner.get(country, ()))
             if not units:
                 continue
-            country_start = time.perf_counter()
             enemies = _enemies(context, country)
             present, threat, own = (_sea_threat(context, world, country) if enemies
                                     else (collections.Counter(), collections.Counter(), collections.Counter()))
@@ -109,9 +103,6 @@ def process_ai_unit_orders(context, *, countries=None):
                            if army.get("invasion") for unit_id in army["invasion"].get("escorts", ())}
                 _navy(context, world, country, units, present, threat, own, escorts)
             _landings(context, index, country, units, danger)
-            by_country.append((time.perf_counter() - country_start, country, len(units),
-                               len(world_state.nation_data[country].get("at_war_with", []))))
-    _print_times(start, setup, by_country)
 
 
 def _assign_generals(world_state, country):
@@ -724,41 +715,3 @@ def _landings(context, index, country, units, danger):
             _apply(context, country, province, unit,
                    {"type": "MOVE", "path": min(paths.values(),
                                                key=lambda path: queries.move_route_days(context, unit, province, path))})
-
-
-# TEMPORARY [AI UNITS] timer: the time of each part of the AI's unit orders and
-# the slowest countries. A part's time includes the parts it calls (for example
-# _organize_armies includes _sail, _plan_invasion, _front_armies and _plan_ferry).
-# Remove when done.
-_times = collections.Counter()
-_calls = collections.Counter()
-
-
-def _timed(name):
-    function = globals()[name]
-
-    def timed(*args, **kwargs):
-        start = time.perf_counter()
-        try:
-            return function(*args, **kwargs)
-        finally:
-            _times[name] += time.perf_counter() - start
-            _calls[name] += 1
-
-    globals()[name] = timed
-
-
-for _name in ("_sea_threat", "_organize_armies", "_sail", "_plan_invasion", "_Land", "_facing_strength",
-              "_rivals", "_front_armies", "_plan_ferry", "_assign_generals", "_navy", "_landings"):
-    _timed(_name)
-
-
-def _print_times(start, setup, by_country):
-    total = 1000 * (time.perf_counter() - start)
-    parts = [f"{name.strip('_')} {1000 * seconds:.0f} ({_calls[name]})"
-             for name, seconds in _times.most_common() if seconds >= 0.0005]
-    slowest = [f"{country} {1000 * seconds:.0f} ({units} units, {wars} wars)"
-               for seconds, country, units, wars in sorted(by_country, reverse=True)[:3]]
-    print(f"[AI UNITS] {total:.0f} ms, {len(by_country)} countries: setup {1000 * setup:.0f}, "
-          + ", ".join(parts) + " | slowest: " + ", ".join(slowest))
-    _calls.clear()
