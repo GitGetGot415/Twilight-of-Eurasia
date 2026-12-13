@@ -163,6 +163,27 @@ def declare_war(context, country, target):
 
 # --- Factions ---
 
+def announce_annexation(context, country, annexer):
+    """Every annexation is announced to every player, as a declaration of war is.
+    Several steps of one annexation can report it on the same day: it is announced once."""
+    world = world_for(context)
+    nation_data = world.nation_data
+    if country not in nation_data or annexer not in nation_data or annexer == country:
+        return
+    announcement = f"{_name(world, country)} has been annexed by {_name(world, annexer)}."
+    date = world.time_manager.get_date_string()
+
+    def announced(messages, recipient=None):
+        return any(message.get("type") == ANNEXED and message.get("date") == date
+                   and message.get("about", recipient) == country for message in messages)
+
+    player = session_for(context).human_country
+    if player in nation_data and not announced(nation_data[player].get("inbox", ()), player):
+        notify(context, player, annexer, announcement, country, ANNEXED)
+    if not announced(session_for(context).spectator_diplomatic_alerts):
+        notify_spectator(context, annexer, announcement, country, ANNEXED)
+
+
 def announce_faction(context, country):
     """Every new faction is announced, as a declaration of war is."""
     world = world_for(context)

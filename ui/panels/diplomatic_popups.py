@@ -272,12 +272,12 @@ def _notice_hours(map_screen):
 
 def _concerns_player(map_screen, message, about, nation_data):
     """Whether a war or annexation notice is about the player's country: it joined
-    an ally's war, took part in the annexation (only the loser and the victors
-    hear of one), or is on a side of the declared war, itself or by faction."""
+    an ally's war, or is a side of the declared war or the annexation, itself or
+    by faction."""
     player = map_screen.session.human_country
     if not player:
         return False
-    if message.get("type") != actions.WAR_DECLARED:
+    if message.get("type") not in (actions.WAR_DECLARED, actions.ANNEXED):
         return True
     return any(nation == player or queries.are_in_same_faction(player, nation, nation_data)
                for nation in (message.get("sender"), about) if nation)

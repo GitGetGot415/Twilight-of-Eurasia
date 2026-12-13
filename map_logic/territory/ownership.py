@@ -76,7 +76,7 @@ def conquer_province(context, province, new_owner, *, refresh_visuals=True, chec
             landless = not any(p.get("owner") == old_owner
                                for p in world_state.map_data.values())
             if landless:
-                retire_landless_nation(context, old_owner)
+                retire_landless_nation(context, old_owner, annexer=new_owner)
 
 
 def transfer_scenario_province(context, province, recipient, *, settlement=False, expected_owner=None, required_controller=None):
@@ -116,14 +116,27 @@ def retire_exhausted_factions(context):
     for _faction, members in dissolved:
         for member in members:
             if member in world_state.nation_data:
-                retire_landless_nation(context, member)
+                retire_landless_nation(context, member, annexer=_largest_core_holder(world_state, member))
     return dissolved
 
 
-def retire_landless_nation(context, nation, *, force=False):
+def _largest_core_holder(world_state, nation):
+    """The country holding most of nation's cores: who annexed a faction member
+    that had been in exile since its land was taken. None when nobody does."""
+    held = {}
+    for province in world_state.map_data.values():
+        owner = province.get("owner")
+        if nation in province.get("cores", ()) and owner in world_state.nation_data and owner != nation:
+            held[owner] = held.get(owner, 0) + 1
+    return max(sorted(held), key=held.get) if held else None
+
+
+def retire_landless_nation(context, nation, *, force=False, annexer=None):
     """Retires a landless nation unless its faction sustains it in exile.
 
     force=True permits spectator annexation to end a faction-backed exile.
+    annexer, the country that took its last land, is announced as annexing it
+    (actions.announce_annexation).
 
     Two jobs used to be one, behind a gate that only opened for a puppet the
     player had created. Everything else -- an
@@ -188,6 +201,11 @@ def retire_landless_nation(context, nation, *, force=False):
     borders = faction_records.pre_war_map(world_state.nation_data, fac)
     if borders is not None:
         borders.pop(nation, None)
+
+    if annexer is not None:
+        # actions imports this module.
+        from map_logic.diplomacy import actions
+        actions.announce_annexation(context, nation, annexer)
 
 def get_mixed_core_color(cores, nation_data):
     """Helper function to average the colors of all cores on a tile."""

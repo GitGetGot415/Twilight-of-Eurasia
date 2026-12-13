@@ -175,7 +175,7 @@ def finalize_annexation(map_data, nation_data, master, puppet, context, *, force
     # loser once its last one changes hands -- but a puppet that already held
     # nothing never enters that loop, and used to stay on its faction's roster
     # for the rest of the game.
-    retire_landless_nation(context, puppet, force=force)
+    retire_landless_nation(context, puppet, force=force, annexer=master)
 
     break_puppet_link(nation_data, master, puppet)
 

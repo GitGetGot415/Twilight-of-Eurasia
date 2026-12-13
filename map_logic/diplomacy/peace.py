@@ -166,12 +166,10 @@ def conclude(context, loser, lead):
             _transfer(context, province, lead)
     consolidate_states(context)
 
-    # actions imports this module.
-    from map_logic.diplomacy.actions import notify, notify_spectator, ANNEXED
-    announcement = (f"{queries.get_country_display_name(loser, nation_data)} "
-                    f"has been annexed by {queries.get_country_display_name(lead, nation_data)}.")
-    for country in {loser, *victors}:
-        if country in nation_data:
-            notify(context, country, lead, announcement, loser, ANNEXED)
-    notify_spectator(context, lead, announcement, loser, ANNEXED)
+    # The loser's last province changing hands announces the annexation
+    # (ownership.retire_landless_nation). A government in exile has none left.
+    if not returned:
+        # actions imports this module.
+        from map_logic.diplomacy.actions import announce_annexation
+        announce_annexation(context, loser, lead)
     world.diplomacy_revision += 1
