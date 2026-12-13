@@ -104,6 +104,11 @@ CELL_BORDER_COLOR = (90, 90, 90)
 CELL_HOVER_COLOR = (255, 255, 255)
 EFFICIENCY_COLOR = (200, 150, 60)
 NEXT_BAR_COLOR = (80, 160, 80)
+# A line making more than one item a day shows a full bar with stripes moving left to right.
+STRIPE_COLOR = (255, 255, 255, 70)
+STRIPE_PERIOD = 16
+STRIPE_WIDTH = 7
+STRIPE_SPEED = 24
 # A line card's outline: green for land equipment, blue for ships.
 LAND_LINE_COLOR = c.COLOR_SUCCESS_GREEN
 NAVAL_LINE_COLOR = c.UI_ACCENT_BLUE
@@ -180,6 +185,26 @@ def _cell_rect(card_rect, slot):
     return pygame.Rect(card_rect.x + GRID_X + column * (GRID_CELL + GRID_GAP),
                        card_rect.y + _header_height(card_rect) + CARD_PAD + row * (GRID_CELL + GRID_GAP),
                        GRID_CELL, GRID_CELL)
+
+
+@lru_cache(maxsize=4)
+def _stripes(size):
+    """Diagonal stripes one period wider than size, to slide under a clip."""
+    width, height = size
+    surface = pygame.Surface((width + STRIPE_PERIOD, height), pygame.SRCALPHA)
+    for x in range(-height, width + STRIPE_PERIOD, STRIPE_PERIOD):
+        pygame.draw.polygon(surface, STRIPE_COLOR, ((x, height), (x + STRIPE_WIDTH, height),
+                                                    (x + STRIPE_WIDTH + height, 0), (x + height, 0)))
+    return surface
+
+
+def _draw_stripes(surface, rect):
+    """Stripes over rect, moved by the clock so they run left to right."""
+    offset = pygame.time.get_ticks() * STRIPE_SPEED // 1000 % STRIPE_PERIOD
+    old_clip = surface.get_clip()
+    surface.set_clip(old_clip.clip(rect))
+    surface.blit(_stripes(rect.size), (rect.x - STRIPE_PERIOD + offset, rect.y))
+    surface.set_clip(old_clip)
 
 
 @lru_cache(maxsize=16)
@@ -815,10 +840,14 @@ class ProductionScreen(CountryIndustryPanel):
         label = str(int(stock)) + (f" / -{shortage:.0f}" if shortage >= 0.5 else "")
         stock = font.render(label, True, c.COLOR_GOLD_HIGHLIGHT)
         surface.blit(stock, stock.get_rect(topright=(art.right - CARD_PAD, art.y + 3)))
-        progress = min(1, line["progress"] / cost) if cost else 0
+        # More than one item a day: the bar stays full, with moving stripes.
+        many = output > 1
+        progress = 1 if many else min(1, line["progress"] / cost) if cost else 0
         next_bar = pygame.Rect(art.x + CARD_PAD, art.bottom - NEXT_BAR_SPACE, art.width - 2 * CARD_PAD,
                                NEXT_BAR_HEIGHT)
         ui_elements.draw_progress_bar(surface, next_bar, progress, NEXT_BAR_COLOR, border_color=BAR_BORDER_COLOR)
+        if many:
+            _draw_stripes(surface, next_bar.inflate(-4, -4))
 
         icon = symbol_loader.get_symbol(c.MILITARY_FACTORY, 1,
                                         fit_size=(GRID_ICON_SIZE, GRID_ICON_SIZE))
