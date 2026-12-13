@@ -4677,6 +4677,35 @@
               "duration": 360
             }
           ]
+        },
+        "d9ac7ef0922b4de48c0d10521fa1b3da": {
+          "name": "Obtain Tanks",
+          "days": 30,
+          "position": [0, 3],
+          "prerequisites": ["jp_night_landing"],
+          "effects": [
+            {
+              "kind": "add_units",
+              "states": ["Tokyo"],
+              "country": "Japanese Empire",
+              "unit_type": "Main Battle Tank Type 1990",
+              "quantity": 1
+            },
+            {
+              "kind": "add_units",
+              "states": ["Tokyo"],
+              "country": "Japanese Empire",
+              "unit_type": "Light Tank Type 1990",
+              "quantity": 1
+            }
+          ],
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Tokyo"]
+            }
+          ],
+          "description": "Armies are good, but you know what would make them even better? Tanks."
         }
       },
       "generals": {
