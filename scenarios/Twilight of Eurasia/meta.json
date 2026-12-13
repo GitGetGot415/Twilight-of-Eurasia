@@ -4996,7 +4996,8 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      }
+      },
+      "flag_data": "Mexico.png"
     },
     "Purepecha Republic": {
       "name": "Pur\u00e9pecha Republic",
@@ -5190,7 +5191,8 @@
       "adjective": "Comanche",
       "at_war_with": [],
       "armies": [],
-      "color": [176, 70, 48]
+      "color": [176, 70, 48],
+      "flag_data": "New Mexico.png"
     },
     "Republic of Tejas": {
       "name": "Republic of Tejas",
