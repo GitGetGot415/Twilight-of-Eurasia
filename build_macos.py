@@ -10,6 +10,8 @@ import sys
 from tempfile import TemporaryDirectory
 import venv
 
+from data.game_version import release_version
+
 
 PROJECT = Path(__file__).resolve().parent
 GAME_NAME = "Twilight of Eurasia"
@@ -38,7 +40,7 @@ def main():
 
     dist = PROJECT / "dist" / "macos"
     dist.mkdir(parents=True, exist_ok=True)
-    release_zip = dist / f"{GAME_NAME} macOS {platform.machine()}.zip"
+    release_zip = dist / f"{GAME_NAME} {release_version()} macOS {platform.machine()}.zip"
 
     with TemporaryDirectory(prefix="macos-build-", dir=dist) as folder:
         build = Path(folder)

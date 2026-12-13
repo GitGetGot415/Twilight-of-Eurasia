@@ -9,6 +9,9 @@ import sys
 import sysconfig
 from tempfile import TemporaryDirectory
 import venv
+import zipfile
+
+from data.game_version import release_version
 
 
 PROJECT = Path(__file__).resolve().parent
@@ -38,7 +41,9 @@ def main():
 
     dist = PROJECT / "dist" / "windows"
     dist.mkdir(parents=True, exist_ok=True)
-    release_zip = dist / f"{GAME_NAME} Windows x64.zip"
+    # The version names the ZIP and the game folder in it, as in "Twilight of Eurasia v2".
+    release = f"{GAME_NAME} {release_version()}"
+    release_zip = dist / f"{release} Windows x64.zip"
 
     with TemporaryDirectory(prefix="windows-build-", dir=dist) as folder:
         build = Path(folder)
@@ -59,8 +64,12 @@ def main():
                         ignore=shutil.ignore_patterns("settings.local.json"))
         shutil.copy2(PROJECT / "LICENSE", game / "LICENSE")
 
-        archive = shutil.make_archive(str(build / "release"), "zip", root_dir=bundle, base_dir=GAME_NAME)
-        Path(archive).replace(release_zip)
+        # Written file by file, as the folder can't be renamed while Windows still scans the new .exe.
+        archive = build / "release.zip"
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as release_archive:
+            for path in sorted(game.rglob("*")):
+                release_archive.write(path, Path(release) / path.relative_to(game))
+        archive.replace(release_zip)
 
     print(f"Built {release_zip}")
 

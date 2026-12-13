@@ -14,6 +14,8 @@ import sys
 from tempfile import TemporaryDirectory
 import zipfile
 
+from data.game_version import release_version
+
 
 PROJECT = Path(__file__).resolve().parent
 GAME_NAME = "Twilight of Eurasia"
@@ -61,7 +63,8 @@ def serve(release_zip):
 def main():
     dist = PROJECT / "dist" / "web"
     dist.mkdir(parents=True, exist_ok=True)
-    release_zip = dist / f"{GAME_NAME} Web.zip"
+    # A website needs index.html at the top of the ZIP, so only the ZIP has the version.
+    release_zip = dist / f"{GAME_NAME} {release_version()} Web.zip"
 
     with TemporaryDirectory(prefix="web-build-", dir=dist) as folder:
         game = Path(folder) / "game"

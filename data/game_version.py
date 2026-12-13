@@ -60,6 +60,13 @@ def version_number(version):
     return number
 
 
+def release_version():
+    """The installed version, for the names of release files. A build needs a valid one."""
+    version = read_build_version()[0]
+    version_number(version)
+    return version
+
+
 def check_save_version(meta):
     """Refuse a save that a newer build wrote. Saves have the build's version in
     "version" (queries.build_save_dict); a scenario has none and always opens."""
