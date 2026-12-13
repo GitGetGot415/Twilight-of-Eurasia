@@ -88,6 +88,9 @@ NAME_WIDTH = EFFICIENCY_X - NAME_X - 8
 ART_WIDTH = GRID_X - CARD_PAD
 ART_BOX = (ART_WIDTH - 2 * CARD_PAD, CARD_BODY_HEIGHT - 24)
 NEXT_BAR_HEIGHT = 4
+# The gear button on the bottom-left of a line's picture picks another version of its equipment.
+VERSION_BUTTON_SIZE = (22, 22)
+VERSION_ICON_SIZE = 16
 SUMMARY_ICON_SIZE = 24
 
 CARD_HEADER_COLOR = (34, 34, 34)
@@ -414,11 +417,21 @@ class ProductionScreen(CountryIndustryPanel):
             if line.get("convert"):
                 old = self.products.get(line["convert"])
                 name = f"{self._product_name(old) if old else line['convert']} > {name}"
-            # Clicking the picture makes another version of the same equipment.
             versions = ([] if line.get("convert")
                         else equipment.product_versions(line["product"], researched, self.unit_library))
-            self._add_bar("LINE", {"line": line, "index": index, "versions": versions,
-                                   "name_lines": wrap_text(name, fonts.get("small"), NAME_WIDTH)})
+            name_lines = wrap_text(name, fonts.get("small"), NAME_WIDTH)
+            art = _art_rect(pygame.Rect(LIST_X, top, CARD_WIDTH,
+                                        _wrapped_height(name_lines, fonts.get("small"), CARD_HEADER_HEIGHT, 8)
+                                        + CARD_BODY_HEIGHT))
+            gear = symbol_loader.get_symbol(ui_elements.ICON_PRODUCTION, 1,
+                                            fit_size=(VERSION_ICON_SIZE, VERSION_ICON_SIZE))
+            version = self._add_scroll_button(art.x + CARD_PAD,
+                                              art.bottom - NEXT_BAR_HEIGHT - CARD_PAD - VERSION_BUTTON_SIZE[1],
+                                              "green", "", lambda i=index: self.choose_version(i),
+                                              size=VERSION_BUTTON_SIZE, image=gear)
+            version.show_text = False
+            version.disabled = not editable or not versions
+            self._add_bar("LINE", {"line": line, "index": index, "versions": versions, "name_lines": name_lines})
 
     def assigned_factories(self):
         return sum(line["factories"] for line in self.country_data().get("production", []))
@@ -531,18 +544,14 @@ class ProductionScreen(CountryIndustryPanel):
         self.apply_industry_action(production_actions.remove_production_line, index, feedback="Production line removed")
 
     def _slot_at(self, pos):
-        """(line index, slot number from 1) of the factory slot at this screen point,
-        (line index, 0) on the picture of a line with other versions, or None."""
+        """(line index, slot number from 1) of the factory slot at this screen point, or None."""
         if not self.scroll.content_rect.collidepoint(pos):
             return None
         for base_rect, card, bar_type in self.active_bars:
             if bar_type == "LINE":
-                card_rect = base_rect.move(0, int(self.scroll_y))
                 for slot in range(c.LINE_MAX_FACTORIES):
-                    if _cell_rect(card_rect, slot).collidepoint(pos):
+                    if _cell_rect(base_rect.move(0, int(self.scroll_y)), slot).collidepoint(pos):
                         return card["index"], slot + 1
-                if card["versions"] and _art_rect(card_rect).collidepoint(pos):
-                    return card["index"], 0
         return None
 
     def click_slot(self, index, slot):
@@ -625,10 +634,7 @@ class ProductionScreen(CountryIndustryPanel):
         if event.type == pygame.MOUSEBUTTONDOWN:
             self.factory_slot_press = line, slot
         elif pressed and pressed[0] is line and pressed[1] == slot:
-            if slot:
-                self.click_slot(index, slot)
-            else:
-                self.choose_version(index)
+            self.click_slot(index, slot)
 
     def cancel_pointer_input(self):
         super().cancel_pointer_input()
@@ -800,8 +806,6 @@ class ProductionScreen(CountryIndustryPanel):
                                         fit_size=(GRID_ICON_SIZE, GRID_ICON_SIZE))
         mouse = pygame.mouse.get_pos()
         hover = self.can_edit() and self.scroll.content_rect.collidepoint(mouse)
-        if hover and card["versions"] and art.collidepoint(mouse):
-            pygame.draw.rect(surface, CELL_HOVER_COLOR, art, 1)
         for slot in range(c.LINE_MAX_FACTORIES):
             cell = _cell_rect(rect, slot)
             filled = slot < line["factories"]
