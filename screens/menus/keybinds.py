@@ -15,7 +15,7 @@ KEYBINDS_ROW_GAP_Y = 42
 KEYBINDS_RESET_Y = c.SCREEN_HEIGHT - 70
 # A section's heading sits this far above its first row; a later section in a
 # column starts this far below the last row of the one before it.
-KEYBINDS_HEADING_OFFSET_Y = 35
+KEYBINDS_HEADING_OFFSET_Y = 20
 KEYBINDS_SECTION_GAP_Y = 50
 KEYBINDS_WARNING_TOP_Y = 600
 KEYBINDS_WARNING_SIDE_MARGIN = 55
