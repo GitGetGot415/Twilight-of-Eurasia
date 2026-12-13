@@ -131,8 +131,13 @@ def _assign_generals(world_state, country):
                   key=lambda general_id: (-sum(generals[general_id][stat] for stat in c.GENERAL_STATS), general_id))
     waiting = sorted((army for army in armies if not army.get("general_id")),
                      key=lambda army: (-len(army.get("unit_ids", ())), army["id"]))
+    assigned = False
     for army, general_id in zip(waiting, free):
-        queries.assign_army_general(country, army["id"], general_id, nation_data, map_data)
+        # The armies were made in this pass, so they need no full repair
+        # (queries.assign_army_general, the player's choice, does one first).
+        assigned |= queries.set_army_general(country, army, general_id, nation_data)
+    if assigned:
+        queries.refresh_general_units(nation_data)
 
 
 def _enemies(context, country):

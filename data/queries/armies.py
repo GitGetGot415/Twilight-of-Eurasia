@@ -615,22 +615,29 @@ def _editable_army(country_id, army_id, nation_data, map_data):
 
 
 def assign_army_general(country_id, army_id, general_id, nation_data, map_data):
-    """Put an active general in command of the army, taking them from any other
-    army, or release the army's general with None."""
+    """The player's choice of general for an army (set_army_general), after the
+    full army repair."""
     army = _editable_army(country_id, army_id, nation_data, map_data)
-    if army is None:
+    if army is None or not set_army_general(country_id, army, general_id, nation_data):
         return None
-    if general_id is None:
-        army.pop("general_id", None)
-    else:
-        if active_general(country_id, general_id, nation_data) is None:
-            return None
-        for other in get_armies(country_id, nation_data, map_data):
-            if other.get("general_id") == general_id:
-                other.pop("general_id")
-        army["general_id"] = general_id
     refresh_general_units(nation_data)
     return army
+
+
+def set_army_general(country_id, army, general_id, nation_data):
+    """Put an active general in command of the army, taking them from any other
+    army, or release the army's general with None. Returns whether it was done.
+    The caller then calls refresh_general_units."""
+    if general_id is None:
+        army.pop("general_id", None)
+        return True
+    if active_general(country_id, general_id, nation_data) is None:
+        return False
+    for other in get_armies(country_id, nation_data, None):
+        if other.get("general_id") == general_id:
+            other.pop("general_id")
+    army["general_id"] = general_id
+    return True
 
 
 def pause_army_offensive(country_id, army, map_data):
