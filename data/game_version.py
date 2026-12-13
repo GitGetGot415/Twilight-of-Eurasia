@@ -1,4 +1,5 @@
-"""Read the installed build and check its published version on GitHub."""
+"""Read the installed build, check its published version on GitHub, and refuse
+saves that a newer build wrote."""
 
 import json
 from pathlib import Path
@@ -57,6 +58,14 @@ def version_number(version):
     if not number:
         raise ValueError("Use a version like v1 or v2.")
     return number
+
+
+def check_save_version(meta):
+    """Refuse a save that a newer build wrote. Saves have the build's version in
+    "version" (queries.build_save_dict); a scenario has none and always opens."""
+    saved, installed = meta.get("version"), read_build_version()[0]
+    if saved and installed and version_number(saved) > version_number(installed):
+        raise ValueError(f"Needs game version {saved} (this is {installed}).")
 
 
 def validate_repository(repository):

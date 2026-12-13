@@ -725,6 +725,11 @@ def _write_crash_log(crash_log_path=None):
         f"Python: {sys.version}",
     ]
     try:
+        from data import game_version
+        header_lines.append(f"Version: {game_version.read_build_version()[0]}")
+    except Exception:
+        pass
+    try:
         header_lines.append(f"Pygame: {sys.modules['pygame'].version.ver}")
     except Exception:
         pass

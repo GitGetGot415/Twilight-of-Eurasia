@@ -11,7 +11,7 @@ import traceback
 import pygame
 
 import data.constants as c
-from data import queries
+from data import game_version, queries
 from data import starting_defaults
 from data.platform import LoadingSteps
 from data.runtime_rules import rebuild
@@ -298,6 +298,7 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
     # 2. Read the save before any of it is used.
     yield "Reading Game Data..."
     save_meta, raw_map_data = read_map_files(load_path)
+    game_version.check_save_version(save_meta)
     yield "Preparing Game Data..."
     restore_scenario_metadata(context, save_meta)
 

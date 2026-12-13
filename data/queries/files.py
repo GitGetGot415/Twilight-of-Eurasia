@@ -8,7 +8,7 @@ import shutil
 import zipfile
 from data.queries.countries import get_country_display_name
 from data.queries.saves import normalized_scenario_metadata
-from data import map_files
+from data import game_version, map_files
 from data.game_state import format_date
 
 
@@ -24,6 +24,7 @@ def read_saved_content_summary(directory):
         meta = map_files.read_metadata(directory)
         if not isinstance(meta, dict):
             raise ValueError("meta.json must contain an object.")
+        game_version.check_save_version(meta)
         metadata = normalized_scenario_metadata(meta.get("scenario_metadata", {}))
     except (OSError, ValueError) as error:
         result["error"] = f"Cannot open this item: {error}"

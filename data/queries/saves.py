@@ -2,6 +2,7 @@
 
 import copy
 from datetime import datetime
+from data import game_version
 from data.state_access import session_for, world_for
 from data.queries.countries import INTERESTING_COUNTRY_RANKS
 
@@ -55,6 +56,7 @@ def build_save_dict(context):
 
     save_dict = {
         "generated_at": datetime.now().isoformat(),
+        "version": game_version.read_build_version()[0],
         "date": {
             "hour": world_state.time_manager.hour,
             "day": world_state.time_manager.day,
