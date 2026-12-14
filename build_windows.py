@@ -43,7 +43,7 @@ def main():
     dist.mkdir(parents=True, exist_ok=True)
     # The version names the ZIP and the game folder in it, as in "Twilight of Eurasia v2".
     release = f"{GAME_NAME} {release_version()}"
-    release_zip = dist / f"{release} Windows x64.zip"
+    release_zip = dist / f"{release.upper()} WINDOWS.zip"
 
     with TemporaryDirectory(prefix="windows-build-", dir=dist) as folder:
         build = Path(folder)

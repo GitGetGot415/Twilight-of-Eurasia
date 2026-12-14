@@ -64,7 +64,7 @@ def main():
     dist = PROJECT / "dist" / "web"
     dist.mkdir(parents=True, exist_ok=True)
     # A website needs index.html at the top of the ZIP, so only the ZIP has the version.
-    release_zip = dist / f"{GAME_NAME} {release_version()} Web.zip"
+    release_zip = dist / f"{GAME_NAME.upper()} {release_version().upper()} WEB.zip"
 
     with TemporaryDirectory(prefix="web-build-", dir=dist) as folder:
         game = Path(folder) / "game"

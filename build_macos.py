@@ -3,7 +3,6 @@
 from importlib.metadata import PackageNotFoundError, version
 import os
 from pathlib import Path
-import platform
 import shutil
 import subprocess
 import sys
@@ -40,7 +39,7 @@ def main():
 
     dist = PROJECT / "dist" / "macos"
     dist.mkdir(parents=True, exist_ok=True)
-    release_zip = dist / f"{GAME_NAME} {release_version()} macOS {platform.machine()}.zip"
+    release_zip = dist / f"{GAME_NAME.upper()} {release_version().upper()} MACOS.zip"
 
     with TemporaryDirectory(prefix="macos-build-", dir=dist) as folder:
         build = Path(folder)
