@@ -193,7 +193,7 @@ class Menu(Screen):
             elif current_number > published_number:
                 status = f"{installed} · Dev (latest {published})", c.UI_ACCENT_BLUE
             else:
-                status = f"{installed} · Update {published}", (255, 100, 100)
+                status = f"{installed} · Outdated! (latest {published})", (255, 100, 100)
         self.version_status = status
 
     def start_game(self):
