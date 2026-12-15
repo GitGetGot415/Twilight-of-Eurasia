@@ -12,6 +12,10 @@ from data import game_version, map_files
 from data.game_state import format_date
 
 
+_INVALID_FOLDER_CHARACTERS = '<>:"/\\|?*'
+_RESERVED_FOLDER_NAMES = r"CON|PRN|AUX|NUL|(?:COM|LPT)[1-9]"
+
+
 def read_saved_content_summary(directory):
     """Read browser details without loading map geometry or images."""
     result = {"details": [], "error": "", "author": "", "description": ""}
@@ -59,12 +63,23 @@ def validated_scenario_name(name, label="Scenario Name"):
     if not name:
         return ""
     if (name in (".", "..") or name.endswith(".")
-            or any(char in '<>:"/\\|?*' or ord(char) < 32 for char in name)):
+            or any(char in _INVALID_FOLDER_CHARACTERS or ord(char) < 32 for char in name)):
         raise ValueError(f'{label} cannot contain <>:"/\\|?*, control characters, or end with a period.')
     base = name.split(".", 1)[0].upper()
-    if base in ("CON", "PRN", "AUX", "NUL") or re.fullmatch(r"(?:COM|LPT)[1-9]", base):
+    if re.fullmatch(_RESERVED_FOLDER_NAMES, base):
         raise ValueError(f"{label} is reserved by the operating system. Choose another name.")
     return name
+
+
+def portable_save_name(name):
+    """Remove invalid characters from a save file or folder name."""
+    corrected = "".join(
+        char for char in name if char not in _INVALID_FOLDER_CHARACTERS and ord(char) >= 32
+    ).lstrip().rstrip(" .") or "Save"
+    base = corrected.split(".", 1)[0].rstrip(" ").upper()
+    if re.fullmatch(_RESERVED_FOLDER_NAMES + r"|CONIN\$|CONOUT\$|(?:COM|LPT)[¹²³]", base):
+        corrected = "_" + corrected
+    return corrected
 
 
 def _album_directory(album):
