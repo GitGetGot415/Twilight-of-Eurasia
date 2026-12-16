@@ -6868,7 +6868,13 @@
       "days": 60,
       "position": [1, 4],
       "prerequisites": ["0eababcaf724467ab006c47e0a83f892"],
-      "description": "Well, since we were able to get a destroyer so easily, surely it's reasonable to assume we could also scrounge up a submarine..."
+      "description": "Well, since we were able to get a destroyer so easily, surely it's reasonable to assume we could also scrounge up a submarine...",
+      "conditions": [
+        {
+          "kind": "has_coast",
+          "subject": ""
+        }
+      ]
     }
   },
   "default_decisions": {
