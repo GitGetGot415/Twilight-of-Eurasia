@@ -254,6 +254,17 @@ def _load_provinces(context, raw_map_data, save_meta, disabled_units):
         world_state.id_to_province[v["id"]] = v
 
 
+def _check_capitals(context):
+    """A new game needs a capital for every country: a state with a city. The map
+    editor does not check this, so a map in progress still opens there."""
+    cities = queries.get_cities(context)
+    missing = sorted(country for country, record in world_for(context).nation_data.items()
+                     if isinstance(record, dict) and country not in c.UNPLAYABLE_NATIONS
+                     and record.get("capital") not in cities)
+    if missing:
+        raise ValueError("Missing capital: " + ", ".join(missing))
+
+
 def _load_factions(context, save_meta):
     world_state = world_for(context)
     # Runs before the pre-war maps below, which are built off the rosters.
@@ -321,6 +332,8 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
 
     yield "Loading Provinces..."
     _load_provinces(context, raw_map_data, save_meta, disabled_units)
+    if session_state.selection_mode:
+        _check_capitals(context)
     world_state.movement_geometry = queries.MovementGeometry(world_state)
 
     # Set time-appropriate research only for a fresh scenario. Refresh unit
