@@ -1,7 +1,8 @@
-"""City markers: a shape with one side per victory point, at least 3 (a star for a country's capital), and name
-on each state's city while City Names is on. A city's victory points put it in a tier, which sets
-how far out its shape shows and, nearer in, its name. Capitals show at every zoom. Names may
-overlap; larger cities are drawn over smaller ones.
+"""City markers: a shape with one side per victory point, at least 3 (a star for a country's capital
+while that country holds it), and name on each state's city while City Names is on. A city's victory
+points put it in a tier, which sets how far out its shape shows and, nearer in, its name. Capitals
+show at every zoom; a capital held by another country is a plain city. Names may overlap; larger
+cities are drawn over smaller ones.
 
 Cities are geography, so they show through fog of war in every map mode.
 """
@@ -24,7 +25,7 @@ CITY_TIERS = (
 CAPITAL_NAME_MIN_ZOOM = 0.6
 STAR_RADIUS = 7
 MARKER_COLOR = (235, 235, 235)
-#: A capital's star while its own country holds it; held by another country, it is MARKER_COLOR.
+#: A capital's star.
 CAPITAL_COLOR = (255, 210, 40)
 OUTLINE_COLOR = (20, 20, 20)
 # A name is drawn this far below its marker.
@@ -66,12 +67,17 @@ def draw_cities(map_screen, surface):
     width, height = surface.get_size()
     capitals = queries.get_capital_states(world.nation_data)
     zoom = map_screen.camera.zoom
-    # Smallest first, capitals last, so a larger city's square and name cover a smaller one's.
+
+    def is_capital(province):
+        # A capital held by another country is a plain city.
+        return province.get("owner") in capitals.get(province["state"], ())
+
+    # Smallest first, capitals last, so a larger city's shape and name cover a smaller one's.
     cities = sorted(queries.get_cities(map_screen).values(),
-                    key=lambda province: (province["state"] in capitals, queries.get_victory_points(province)))
+                    key=lambda province: (is_capital(province), queries.get_victory_points(province)))
     for province in cities:
-        capital_of = capitals.get(province["state"])
-        if capital_of:
+        capital = is_capital(province)
+        if capital:
             show_name = zoom >= CAPITAL_NAME_MIN_ZOOM
         else:
             victory_points = queries.get_victory_points(province)
@@ -84,10 +90,9 @@ def draw_cities(map_screen, surface):
             if not (-CULL_MARGIN < sx < width + CULL_MARGIN and -CULL_MARGIN < sy < height + CULL_MARGIN):
                 continue
             sx, sy = int(sx), int(sy)
-            if capital_of:
+            if capital:
                 points = queries.star_points(sx, sy, STAR_RADIUS)
-                held = province.get("owner") in capital_of
-                marker = pygame.draw.polygon(surface, CAPITAL_COLOR if held else MARKER_COLOR, points)
+                marker = pygame.draw.polygon(surface, CAPITAL_COLOR, points)
                 pygame.draw.polygon(surface, OUTLINE_COLOR, points, 1)
             else:
                 shape = _shape_points(sx, sy, size, victory_points)

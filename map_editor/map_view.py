@@ -450,13 +450,12 @@ class MapView(tk.Canvas):
 
     def _draw_city(self, province, x, y, font, capital_of):
         """A city dot, or a star for a country's capital, with a name and victory points while editing cities.
-        capital_of: the countries that name this state as their capital; the star is
-        yellow while one of them holds it."""
+        capital_of: the countries that name this state as their capital; held by another
+        country, it is a plain dot."""
         half = 2 * self.scale
-        if capital_of:
+        if capital_of and province["owner"] in capital_of:
             points = star_points(x, y, half * 2.5)
-            fill = "#ffd228" if province["owner"] in capital_of else "white"
-            self.create_polygon(*(value for point in points for value in point), fill=fill, outline="black",
+            self.create_polygon(*(value for point in points for value in point), fill="#ffd228", outline="black",
                                 tags="overlay")
             half *= 2.5
         else:
