@@ -420,7 +420,8 @@
       "adjective": "Beninean",
       "at_war_with": [],
       "armies": [],
-      "color": [100, 200, 0]
+      "color": [100, 200, 0],
+      "capital": "Cotonou"
     },
     "Bhutan": {
       "name": "Bhutan",
@@ -3191,7 +3192,8 @@
       "adjective": "The Bahaman",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 255, 255]
+      "color": [0, 255, 255],
+      "capital": "San Andros"
     },
     "The Gambia": {
       "name": "The Gambia",

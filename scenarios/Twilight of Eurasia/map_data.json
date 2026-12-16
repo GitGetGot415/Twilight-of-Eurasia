@@ -107278,9 +107278,9 @@
     "buildings": ["Civilian Factory", "Military Factory", "Dockyard"],
     "cores": ["Benin"],
     "state": "Cotonou",
-    "victory_points": 2,
+    "population": 1314628,
     "building_slots": 4,
-    "population": 1314628
+    "victory_points": 2
   },
   "(23, 149, 0)": {
     "id": 6037,
