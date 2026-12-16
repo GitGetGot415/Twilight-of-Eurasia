@@ -349,6 +349,8 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
             for unit in province.get("units", ()):
                 if "equipment" not in unit:
                     equipment.fit_unit(unit, queries.get_base_unit_type(unit), unit_lib)
+        # A country the scenario gives no capital takes its largest city for this game.
+        queries.assign_missing_capitals(context)
     decisions.start_meter_histories(world_state)
 
 
