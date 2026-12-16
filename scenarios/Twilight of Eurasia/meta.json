@@ -5173,7 +5173,8 @@
         "submarine": 1
       },
       "military_access": [],
-      "flag_data": "Philadelphia.png"
+      "flag_data": "Philadelphia.png",
+      "capital": "New York"
     },
     "Carolina Federation": {
       "name": "Carolina Federation",
@@ -5331,7 +5332,8 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "flag_data": "Mexico.png"
+      "flag_data": "Mexico.png",
+      "capital": "Mexico City"
     },
     "Purepecha Republic": {
       "name": "Pur\u00e9pecha Republic",
@@ -6431,7 +6433,8 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      }
+      },
+      "capital": "Boston"
     },
     "Sonora": {
       "name": "Republic of Sonora",
