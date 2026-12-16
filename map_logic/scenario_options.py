@@ -215,6 +215,14 @@ def _at_any_war(world, country, subject=""):
     return bool(queries.get_enemies(_subject(country, subject), world.nation_data))
 
 
+def _has_coast(world, country, subject=""):
+    """Whether the country holds a state's city on the coast: the cities that
+    can have dockyards and deploy ships."""
+    country = _subject(country, subject)
+    return any(city.get("owner") == country and city.get("is_coastal", False)
+               for city in queries.get_cities(world).values())
+
+
 def _occupying_core(world, country, country_of_core):
     return any(province.get("owner") == country and country_of_core in province.get("cores", [])
                for province in world.map_data.values())
@@ -544,6 +552,8 @@ CONDITIONS = {
     "faction_leader": Rule("Is Faction Leader", ("subject",), "{subject} leads a faction",
                            lambda world, actor, subject="": bool(queries.is_faction_leader(_subject(actor, subject), world.nation_data)),
                            optional_fields=("subject",)),
+    "has_coast": Rule("Has Coast", ("subject",), "{subject} has a city on the coast", _has_coast,
+                      optional_fields=("subject",)),
     "in_faction_with": _country_relationship("In Faction With", "Share a faction with {country}",
                                             lambda world, actor, country: queries.are_in_same_faction(actor, country, world.nation_data)),
     "has_truce": _country_relationship("Has Truce With", "Have a truce with {country}",
