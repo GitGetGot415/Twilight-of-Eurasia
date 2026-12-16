@@ -1,22 +1,24 @@
-"""City markers: a square (a star for a country's capital) and name on each state's city while
-City Names is on. A city's victory points put it in a tier, which sets how far out its square
-shows and, nearer in, its name. Capitals show at every zoom. Names may overlap; larger cities
-are drawn over smaller ones.
+"""City markers: a shape with one side per victory point, at least 3 (a star for a country's capital), and name
+on each state's city while City Names is on. A city's victory points put it in a tier, which sets
+how far out its shape shows and, nearer in, its name. Capitals show at every zoom. Names may
+overlap; larger cities are drawn over smaller ones.
 
 Cities are geography, so they show through fog of war in every map mode.
 """
+
+import math
 
 import pygame
 
 from data import queries
 from ui.rendering.font_manager import fonts
 
-#: (lowest victory points, square from this zoom in, name from this zoom in, square size),
+#: (lowest victory points, shape from this zoom in, name from this zoom in, shape size),
 #: largest cities first.
 CITY_TIERS = (
-    (5, 0.5, 1.0, 8),
+    (5, 0.5, 1.0, 7),
     (3, 1.0, 1.5, 6),
-    (1, 2.0, 3.0, 4),
+    (1, 2.0, 3.0, 5),
 )
 #: A capital's star shows at every zoom; its name from this zoom in.
 CAPITAL_NAME_MIN_ZOOM = 0.6
@@ -25,7 +27,7 @@ MARKER_COLOR = (235, 235, 235)
 #: A capital's star while its own country holds it; held by another country, it is MARKER_COLOR.
 CAPITAL_COLOR = (255, 210, 40)
 OUTLINE_COLOR = (20, 20, 20)
-# A name is drawn this far below its square.
+# A name is drawn this far below its marker.
 NAME_GAP = 2
 # Centers this far off screen are skipped; a name hangs below and beside its center.
 CULL_MARGIN = 120
@@ -46,6 +48,16 @@ def _tier(points):
     return next((tier for tier in CITY_TIERS if points >= tier[0]), CITY_TIERS[-1])
 
 
+def _shape_points(x, y, size, points):
+    """A city's marker: a regular polygon with one side per victory point, at least 3
+    (up to 3 VP is a triangle, 4 a square), as wide as a square of this size, with a flat bottom."""
+    sides = max(3, points)
+    radius = size / math.sqrt(2)
+    start = 0 if sides % 2 else math.pi / sides
+    return [(x + radius * math.sin(start + 2 * math.pi * i / sides),
+             y - radius * math.cos(start + 2 * math.pi * i / sides)) for i in range(sides)]
+
+
 def draw_cities(map_screen, surface):
     if not map_screen.show_city_names:
         return
@@ -62,8 +74,9 @@ def draw_cities(map_screen, surface):
         if capital_of:
             show_name = zoom >= CAPITAL_NAME_MIN_ZOOM
         else:
-            _points, square_zoom, name_zoom, size = _tier(queries.get_victory_points(province))
-            if zoom < square_zoom:
+            victory_points = queries.get_victory_points(province)
+            _points, shape_zoom, name_zoom, size = _tier(victory_points)
+            if zoom < shape_zoom:
                 continue
             show_name = zoom >= name_zoom
         for offset in offsets:
@@ -77,9 +90,9 @@ def draw_cities(map_screen, surface):
                 marker = pygame.draw.polygon(surface, CAPITAL_COLOR if held else MARKER_COLOR, points)
                 pygame.draw.polygon(surface, OUTLINE_COLOR, points, 1)
             else:
-                marker = pygame.Rect(sx - size // 2, sy - size // 2, size, size)
-                pygame.draw.rect(surface, MARKER_COLOR, marker)
-                pygame.draw.rect(surface, OUTLINE_COLOR, marker, 1)
+                shape = _shape_points(sx, sy, size, victory_points)
+                marker = pygame.draw.polygon(surface, MARKER_COLOR, shape)
+                pygame.draw.polygon(surface, OUTLINE_COLOR, shape, 1)
             if show_name:
                 text, shadow = _name_surfaces(province["state"])
                 rect = text.get_rect(midtop=(marker.centerx, marker.bottom + NAME_GAP))
