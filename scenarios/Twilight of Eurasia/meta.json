@@ -5284,26 +5284,6 @@
       },
       "capital": "Winnipeg"
     },
-    "Laurentian Republic": {
-      "name": "Laurentian Republic",
-      "adjective": "Laurentian",
-      "color": [57, 87, 176],
-      "is_playable": true,
-      "manpower": 0,
-      "leader_name": "David Peterson",
-      "leader_title": "Premier",
-      "at_war_with": [],
-      "armies": [],
-      "research": {
-        "infantry_type": 1,
-        "armored_car": 1,
-        "light_tank": 1,
-        "main_battle_tank": 1,
-        "destroyer": 1,
-        "submarine": 1
-      },
-      "capital": "Montr\u00e9al"
-    },
     "Pacific Republic": {
       "name": "Pacific Republic",
       "adjective": "Pacific",

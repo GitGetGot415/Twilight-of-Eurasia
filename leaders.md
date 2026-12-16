@@ -221,7 +221,6 @@ These take over when the Soviet Union collapses.
 - **Mario Cuomo** (Hudson Republic): Governor of New York from 1983 to 1994.
 - **Roland Crowe** (Iron Confederacy): Plains Cree leader and Chief of the Federation of Saskatchewan Indian Nations around 1990.
 - **Michael Manley** (Jamaica): Prime Minister of Jamaica from 1989 to 1992.
-- **David Peterson** (Laurentian Republic): Premier of Ontario from 1985 to October 1990.
 - **John Buchanan** (Maritime Federation): Premier of Nova Scotia from 1978 to September 1990.
 - **Patrocinio González Garrido** (Maya Federation): Governor of Chiapas from 1988 to 1993.
 - **Manuel Camacho Solís** (Mexica Federation): Head of the Federal District (Mexico City) from 1988 to 1993.
