@@ -3648,6 +3648,12 @@
               "states": ["London"],
               "building": "Dockyard"
             }
+          ],
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["London"]
+            }
           ]
         }
       },
@@ -4126,7 +4132,13 @@
               "quantity": 3
             }
           ],
-          "description": "By stationing more units in Moscow, we further ensure it remains safe ans secure."
+          "description": "By stationing more units in Moscow, we further ensure it remains safe ans secure.",
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Moscow"]
+            }
+          ]
         }
       },
       "scripted_events": [
