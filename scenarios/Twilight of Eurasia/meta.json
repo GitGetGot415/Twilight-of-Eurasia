@@ -983,6 +983,31 @@
               "building": "Civilian Factory"
             }
           ]
+        },
+        "a27ca68a9e9449c3933e2fee48ca2374": {
+          "name": "Tibetian Factories",
+          "days": 60,
+          "position": [3, 4],
+          "prerequisites": ["9ae4ae01a5734256a245efff6ab838f3"],
+          "description": "Can't forget about Tibet!",
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Gar", "Xigaz\u00ea", "Nagqu", "Lhasa"]
+            }
+          ],
+          "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Gar", "Xigaz\u00ea", "Nagqu", "Lhasa"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Gar", "Xigaz\u00ea", "Nagqu", "Lhasa"],
+              "building": "Civilian Factory"
+            }
+          ]
         }
       },
       "capital": "Beijing"
@@ -3459,21 +3484,21 @@
               "states": ["Plymouth"]
             }
           ],
-          "start_effects": [
+          "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
+          "description": "Another destroyer for the Royal Navy, coming right up!",
+          "effects": [
             {
               "kind": "add_units",
               "states": ["Plymouth"],
-              "country": "United Kingdom",
+              "country": "Afghanistan",
               "unit_type": "Destroyer Type 1990",
               "quantity": 1
             }
-          ],
-          "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
-          "description": "Another destroyer for the Royal Navy, coming right up!"
+          ]
         },
         "uk_industrial_contracts": {
           "name": "Industrial Contracts",
-          "days": 30,
+          "days": 60,
           "position": [2, 1],
           "conditions": [
             {
@@ -3490,6 +3515,16 @@
             {
               "kind": "add_building",
               "states": ["Liverpool"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Liverpool"],
+              "building": "Civilian Factory"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Liverpool"],
               "building": "Civilian Factory"
             }
           ],
@@ -3498,7 +3533,7 @@
         },
         "uk_expand_arms_production": {
           "name": "Expand Arms Production",
-          "days": 30,
+          "days": 60,
           "position": [2, 2],
           "prerequisites": ["uk_industrial_contracts"],
           "conditions": [
@@ -3512,6 +3547,16 @@
               "kind": "add_building",
               "states": ["Birmingham"],
               "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Birmingham"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Birmingham"],
+              "building": "Military Factory"
             },
             {
               "kind": "add_building",
@@ -3575,6 +3620,35 @@
             }
           ],
           "description": "More trucks to supply our faster moving units!"
+        },
+        "a6f5af49d8be4c2f9373de268f6f5e64": {
+          "name": "Further Naval Production",
+          "days": 60,
+          "position": [2, 3],
+          "prerequisites": ["uk_expand_arms_production"],
+          "description": "Brittania rules the waves, but in order to ensure we dominate, we need more dockyards.",
+          "effects": [
+            {
+              "kind": "add_building",
+              "states": ["London"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["London"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["London"],
+              "building": "Dockyard"
+            },
+            {
+              "kind": "add_building",
+              "states": ["London"],
+              "building": "Dockyard"
+            }
+          ]
         }
       },
       "capital": "London"
@@ -3978,8 +4052,8 @@
           ]
         },
         "su_garrison_the_capitals": {
-          "name": "Garrison the Capitals",
-          "description": "Station loyal troops in every republic capital. They'll be ready for whatever happens next.",
+          "name": "Prepare the Army",
+          "description": "Ensure troops remain ready for whatever happens next. They'll need it.",
           "days": 30,
           "position": [4, 2],
           "priority": 50,
@@ -4004,7 +4078,7 @@
         },
         "c8604aa3d4d0434f940cbd82c948a5f9": {
           "name": "Industrialize Moscow",
-          "days": 30,
+          "days": 60,
           "position": [2, 2],
           "prerequisites": ["su_republic_treaty", "su_state_of_emergency"],
           "prerequisite_mode": "any",
@@ -4037,6 +4111,22 @@
             }
           ],
           "description": "If there's anywhere that we know won't be taken from us, it's Moscow. Some industrialization there will be very beneficial for us in the long term."
+        },
+        "91d34450d82f4cfb8e54a1ec6e99fc1e": {
+          "name": "Garrison Moscow",
+          "days": 30,
+          "position": [2, 3],
+          "prerequisites": ["c8604aa3d4d0434f940cbd82c948a5f9"],
+          "effects": [
+            {
+              "kind": "add_units",
+              "states": ["Moscow"],
+              "country": "Soviet Union",
+              "unit_type": "Infantry Type 1990",
+              "quantity": 3
+            }
+          ],
+          "description": "By stationing more units in Moscow, we further ensure it remains safe ans secure."
         }
       },
       "scripted_events": [
@@ -6562,7 +6652,7 @@
     "06cecec2085f4b03a196f31473546ec2": {
       "name": "Requisition Trucks",
       "days": 30,
-      "position": [2, 4],
+      "position": [3, 4],
       "prerequisites": ["be09c29585e74e76a047ff832afc245e"],
       "description": "Trucks are nessecary to supply our faster moving units. Thus, they must be obtained as well.",
       "effects": [
@@ -6576,7 +6666,7 @@
     "e790a9939d64491e86f62ee12657dd30": {
       "name": "Infantry Fighting Vehicles",
       "days": 30,
-      "position": [2, 5],
+      "position": [3, 5],
       "prerequisites": ["06cecec2085f4b03a196f31473546ec2"],
       "effects": [
         {
@@ -6602,7 +6692,8 @@
           "duration": 360
         }
       ],
-      "prerequisites": ["50309f685ca34c1d9380a351548802d8"]
+      "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
+      "priority": 10
     },
     "ceb04b735c604c479cbf0dcbe1efc10b": {
       "name": "Immediate Manpower",
@@ -6638,7 +6729,7 @@
     "1e44ca035a984d44a13684a1c875827d": {
       "name": "Armored Cars",
       "days": 30,
-      "position": [2, 6],
+      "position": [3, 6],
       "prerequisites": ["e790a9939d64491e86f62ee12657dd30"],
       "description": "Infantry Fighting Vehicles aren't fast enough, we need to go faster!",
       "effects": [
@@ -6652,7 +6743,7 @@
     "41108e381d6d429ea381a3dfa98d845e": {
       "name": "Light Tanks",
       "days": 30,
-      "position": [2, 7],
+      "position": [3, 7],
       "prerequisites": ["1e44ca035a984d44a13684a1c875827d"],
       "description": "While Armored Cars are great for speed, they're not great at actually dealing with enemy units. Light tanks are the solution here.",
       "effects": [
@@ -6665,8 +6756,8 @@
     },
     "7d79eb37892343d4b3367d1198b5959f": {
       "name": "Main Battle Tanks",
-      "days": 30,
-      "position": [2, 8],
+      "days": 60,
+      "position": [3, 8],
       "prerequisites": ["41108e381d6d429ea381a3dfa98d845e"],
       "description": "Main Battle Tanks are the best unit in terms of damage output. Procurement of such equipment is paramount.",
       "effects": [
@@ -6692,7 +6783,13 @@
           "duration": 360
         }
       ],
-      "description": "Our coastline, while it does provide nice beaches, does also provide our enemies yet another way of reaching us. We should try to prevent this from happening."
+      "description": "Our coastline, while it does provide nice beaches, does also provide our enemies yet another way of reaching us. We should try to prevent this from happening.",
+      "conditions": [
+        {
+          "kind": "has_coast",
+          "subject": ""
+        }
+      ]
     },
     "0eababcaf724467ab006c47e0a83f892": {
       "name": "Get a Destroyer",
@@ -6705,7 +6802,61 @@
           "equipment": "Destroyer Type 1990",
           "quantity": 1
         }
-      ]
+      ],
+      "conditions": [
+        {
+          "kind": "has_coast",
+          "subject": ""
+        }
+      ],
+      "description": "I'm sure we've got a ship lying around here somewhere we can use..."
+    },
+    "1242230ee00748e3a4d8445d3abe8497": {
+      "name": "Civilian Factory Focus",
+      "days": 30,
+      "position": [2, 2],
+      "prerequisites": ["1438d73867ac4d728dc8b29fe4fd3da0"],
+      "effects": [
+        {
+          "kind": "add_building",
+          "states": ["(Capital)"],
+          "building": "Infrastructure"
+        },
+        {
+          "kind": "add_building",
+          "states": ["(Capital)"],
+          "building": "Civilian Factory"
+        }
+      ],
+      "description": "The backbone of all industry. Without this, we cannot build more industry.",
+      "priority": 10
+    },
+    "aa54d4416abb43a197e3081c031e52e3": {
+      "name": "Military Factory Focus",
+      "days": 30,
+      "position": [2, 3],
+      "prerequisites": ["1242230ee00748e3a4d8445d3abe8497"],
+      "effects": [
+        {
+          "kind": "add_building",
+          "states": ["(Capital)"],
+          "building": "Infrastructure"
+        },
+        {
+          "kind": "add_building",
+          "states": ["(Capital)"],
+          "building": "Military Factory"
+        }
+      ],
+      "description": "The backbone of all military production. Without this, we can't build an army to enforce our will with.",
+      "priority": 10
+    },
+    "d3409c5b3b8046c4a670842fb6352082": {
+      "name": "Get a Submarine",
+      "days": 60,
+      "position": [1, 4],
+      "prerequisites": ["0eababcaf724467ab006c47e0a83f892"],
+      "description": "Well, since we were able to get a destroyer so easily, surely it's reasonable to assume we could also scrounge up a submarine..."
     }
   },
   "default_decisions": {
