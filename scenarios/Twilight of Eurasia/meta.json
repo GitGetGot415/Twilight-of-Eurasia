@@ -6317,7 +6317,7 @@
     "50309f685ca34c1d9380a351548802d8": {
       "name": "Prepare for the Coming Storm",
       "days": 30,
-      "position": [2, 0],
+      "position": [3, 0],
       "description": "While it is unfortunate that we have to use the Generic Focus tree, that doesn't mean we won't be able to play an important role in the chaos to come.",
       "effects": [
         {
@@ -6329,22 +6329,24 @@
     "a79dd3aef4f442a388827352565de6ba": {
       "name": "Recruitment Propaganda",
       "days": 30,
-      "position": [3, 1],
+      "position": [4, 1],
       "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
       "description": "More manpower doesn't hurt.",
       "effects": [
         {
-          "kind": "grant_resources",
-          "resource": "manpower",
-          "quantity": 10000
+          "kind": "add_modifier",
+          "modifier": "Recruitment Propaganda",
+          "stats": {
+            "manpower_factor": 0.25
+          },
+          "duration": 360
         }
       ]
     },
     "be09c29585e74e76a047ff832afc245e": {
       "name": "Obtain Weapons",
       "days": 30,
-      "position": [2, 1],
-      "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
+      "position": [3, 3],
       "effects": [
         {
           "kind": "grant_equipment",
@@ -6352,12 +6354,13 @@
           "quantity": 1000
         }
       ],
-      "description": "Rifles are a very versitile weapon. We must have them."
+      "description": "Rifles are a very versitile weapon. We must have them.",
+      "prerequisites": ["bc501d05828041f0a876bc4624ab267f"]
     },
     "06cecec2085f4b03a196f31473546ec2": {
       "name": "Requisition Trucks",
       "days": 30,
-      "position": [2, 2],
+      "position": [2, 4],
       "prerequisites": ["be09c29585e74e76a047ff832afc245e"],
       "description": "Trucks are nessecary to supply our faster moving units. Thus, they must be obtained as well.",
       "effects": [
@@ -6371,7 +6374,7 @@
     "e790a9939d64491e86f62ee12657dd30": {
       "name": "Infantry Fighting Vehicles",
       "days": 30,
-      "position": [2, 3],
+      "position": [2, 5],
       "prerequisites": ["06cecec2085f4b03a196f31473546ec2"],
       "effects": [
         {
@@ -6385,8 +6388,7 @@
     "1438d73867ac4d728dc8b29fe4fd3da0": {
       "name": "Build Industry",
       "days": 30,
-      "position": [1, 1],
-      "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
+      "position": [2, 1],
       "description": "A strong industry is a necessity for building a strong country. We should get started on that right away.",
       "effects": [
         {
@@ -6396,6 +6398,110 @@
             "construction_speed": 0.25
           },
           "duration": 360
+        }
+      ],
+      "prerequisites": ["50309f685ca34c1d9380a351548802d8"]
+    },
+    "ceb04b735c604c479cbf0dcbe1efc10b": {
+      "name": "Immediate Manpower",
+      "days": 30,
+      "position": [4, 2],
+      "prerequisites": ["a79dd3aef4f442a388827352565de6ba"],
+      "effects": [
+        {
+          "kind": "grant_resources",
+          "resource": "manpower",
+          "quantity": 10000
+        }
+      ],
+      "description": "While a slow trickle of manpower is helpful in the long term, that's not fast enough. We need manpower as soon as possible."
+    },
+    "bc501d05828041f0a876bc4624ab267f": {
+      "name": "Produce Weapons",
+      "days": 30,
+      "position": [3, 2],
+      "prerequisites": ["1438d73867ac4d728dc8b29fe4fd3da0"],
+      "description": "Factories, while not great offensive tools on their own, do produce more conventional means of enforcing our will.",
+      "effects": [
+        {
+          "kind": "add_modifier",
+          "modifier": "Increased Weapons Production",
+          "stats": {
+            "military_factory_output": 0.25
+          },
+          "duration": 360
+        }
+      ]
+    },
+    "1e44ca035a984d44a13684a1c875827d": {
+      "name": "Armored Cars",
+      "days": 30,
+      "position": [2, 6],
+      "prerequisites": ["e790a9939d64491e86f62ee12657dd30"],
+      "description": "Infantry Fighting Vehicles aren't fast enough, we need to go faster!",
+      "effects": [
+        {
+          "kind": "grant_equipment",
+          "equipment": "Armored cars|Armored Car Type 1990",
+          "quantity": 100
+        }
+      ]
+    },
+    "41108e381d6d429ea381a3dfa98d845e": {
+      "name": "Light Tanks",
+      "days": 30,
+      "position": [2, 7],
+      "prerequisites": ["1e44ca035a984d44a13684a1c875827d"],
+      "description": "While Armored Cars are great for speed, they're not great at actually dealing with enemy units. Light tanks are the solution here.",
+      "effects": [
+        {
+          "kind": "grant_equipment",
+          "equipment": "Light tanks|Light Tank Type 1990",
+          "quantity": 100
+        }
+      ]
+    },
+    "7d79eb37892343d4b3367d1198b5959f": {
+      "name": "Main Battle Tanks",
+      "days": 30,
+      "position": [2, 8],
+      "prerequisites": ["41108e381d6d429ea381a3dfa98d845e"],
+      "description": "Main Battle Tanks are the best unit in terms of damage output. Procurement of such equipment is paramount.",
+      "effects": [
+        {
+          "kind": "grant_equipment",
+          "equipment": "MBTs|Main Battle Tank Type 1990",
+          "quantity": 100
+        }
+      ]
+    },
+    "81aee5a12cee4bbd91afb4c7ab224078": {
+      "name": "Produce Ships",
+      "days": 30,
+      "position": [1, 2],
+      "prerequisites": ["1438d73867ac4d728dc8b29fe4fd3da0"],
+      "effects": [
+        {
+          "kind": "add_modifier",
+          "modifier": "Increased Naval Production",
+          "stats": {
+            "dockyard_output": 0.25
+          },
+          "duration": 360
+        }
+      ],
+      "description": "Our coastline, while it does provide nice beaches, does also provide our enemies yet another way of reaching us. We should try to prevent this from happening."
+    },
+    "0eababcaf724467ab006c47e0a83f892": {
+      "name": "Get a Destroyer",
+      "days": 60,
+      "position": [1, 3],
+      "prerequisites": ["81aee5a12cee4bbd91afb4c7ab224078"],
+      "effects": [
+        {
+          "kind": "grant_equipment",
+          "equipment": "Destroyer Type 1990",
+          "quantity": 1
         }
       ]
     }
