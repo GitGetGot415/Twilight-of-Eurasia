@@ -9,7 +9,8 @@ division with no way there over land goes by sea instead, by the route a move
 the player gives would take: it embarks at a port as a convoy and lands on
 the front. A division already on the front, or on its way there, keeps its
 place while that province still wants it, so the line does not reshuffle
-every day.
+every day. A division on a move given by hand is left alone until that move
+ends.
 
 An army with an active offensive ("offensive": target provinces) attacks too, while
 its country is at war with the front's country: every division standing on the
@@ -149,14 +150,22 @@ def is_division(context, unit):
                 or queries.unit_travel_speeds(context, unit)[0] <= 0)
 
 
+def _manual_move(unit):
+    """Whether a unit is still on a move given by hand (not by its army)."""
+    order = unit.get("order")
+    return bool(_route(unit)) and order.get("source") != "army"
+
+
 def _divisions(context, index, country, army):
-    """(unit, province) for the army's land divisions able to take a front order."""
+    """(unit, province) for the army's land divisions able to take a front order.
+    A division on a move given by hand is left to finish it."""
     members = set(army.get("unit_ids", []))
     records = [(unit, province) for unit, province in index.units.get(country, ())
                if unit.get("unit_id") in members]
     if any(queries.unit_group_domain(unit, context=context) != "LAND" for unit, _province in records):
         return []
-    return [(unit, province) for unit, province in records if is_division(context, unit)]
+    return [(unit, province) for unit, province in records
+            if is_division(context, unit) and not _manual_move(unit)]
 
 
 def _threats(world_state, country, enemy, front):
