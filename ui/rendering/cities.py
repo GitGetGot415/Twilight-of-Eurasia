@@ -1,5 +1,7 @@
 """City markers: a square (a star for a country's capital) and name on each state's city while
-City Names is on. Zoomed out, fewer show: every city, then only major cities, then only capitals.
+City Names is on. A city's victory points put it in a tier, which sets how far out its square
+shows and, nearer in, its name. Capitals show at every zoom. Names may overlap; larger cities
+are drawn over smaller ones.
 
 Cities are geography, so they show through fog of war in every map mode.
 """
@@ -9,12 +11,15 @@ import pygame
 from data import queries
 from ui.rendering.font_manager import fonts
 
-#: Every city shows from this zoom in.
-ALL_CITIES_MIN_ZOOM = 2
-#: From this zoom in, cities with MAJOR_CITY_VP or more show too; further out, only capitals.
-MAJOR_CITIES_MIN_ZOOM = 1
-MAJOR_CITY_VP = 3
-MARKER_SIZE = 6
+#: (lowest victory points, square from this zoom in, name from this zoom in, square size),
+#: largest cities first.
+CITY_TIERS = (
+    (5, 0.5, 1.0, 8),
+    (3, 1.0, 1.5, 6),
+    (1, 2.0, 3.0, 4),
+)
+#: A capital's star shows at every zoom; its name from this zoom in.
+CAPITAL_NAME_MIN_ZOOM = 0.6
 STAR_RADIUS = 7
 MARKER_COLOR = (235, 235, 235)
 #: A capital's star while its own country holds it; held by another country, it is MARKER_COLOR.
@@ -37,46 +42,46 @@ def _name_surfaces(name):
     return _names[name]
 
 
+def _tier(points):
+    return next((tier for tier in CITY_TIERS if points >= tier[0]), CITY_TIERS[-1])
+
+
 def draw_cities(map_screen, surface):
     if not map_screen.show_city_names:
         return
     world = map_screen.world
     offsets = (0, -world.map_w, world.map_w) if world.loop_map else (0,)
     width, height = surface.get_size()
-    half = MARKER_SIZE // 2
-    markers = []
-    labels = []
     capitals = queries.get_capital_states(world.nation_data)
     zoom = map_screen.camera.zoom
-    min_points = 0 if zoom >= ALL_CITIES_MIN_ZOOM else MAJOR_CITY_VP if zoom >= MAJOR_CITIES_MIN_ZOOM else None
-    for province in queries.get_cities(map_screen).values():
-        if province["state"] not in capitals and (
-                min_points is None or queries.get_victory_points(province) < min_points):
-            continue
+    # Smallest first, capitals last, so a larger city's square and name cover a smaller one's.
+    cities = sorted(queries.get_cities(map_screen).values(),
+                    key=lambda province: (province["state"] in capitals, queries.get_victory_points(province)))
+    for province in cities:
+        capital_of = capitals.get(province["state"])
+        if capital_of:
+            show_name = zoom >= CAPITAL_NAME_MIN_ZOOM
+        else:
+            _points, square_zoom, name_zoom, size = _tier(queries.get_victory_points(province))
+            if zoom < square_zoom:
+                continue
+            show_name = zoom >= name_zoom
         for offset in offsets:
             sx, sy = queries.world_to_screen(province["center"], map_screen, offset)
             if not (-CULL_MARGIN < sx < width + CULL_MARGIN and -CULL_MARGIN < sy < height + CULL_MARGIN):
                 continue
             sx, sy = int(sx), int(sy)
-            if province["state"] in capitals:
+            if capital_of:
                 points = queries.star_points(sx, sy, STAR_RADIUS)
-                held = province.get("owner") in capitals[province["state"]]
+                held = province.get("owner") in capital_of
                 marker = pygame.draw.polygon(surface, CAPITAL_COLOR if held else MARKER_COLOR, points)
                 pygame.draw.polygon(surface, OUTLINE_COLOR, points, 1)
             else:
-                marker = pygame.Rect(sx - half, sy - half, MARKER_SIZE, MARKER_SIZE)
+                marker = pygame.Rect(sx - size // 2, sy - size // 2, size, size)
                 pygame.draw.rect(surface, MARKER_COLOR, marker)
                 pygame.draw.rect(surface, OUTLINE_COLOR, marker, 1)
-            markers.append(marker)
-            labels.append((province, marker))
-
-    # Keep each marker visible and give higher-value cities room for their names first.
-    for province, marker in sorted(labels, key=lambda item: -queries.get_victory_points(item[0])):
-        text, shadow = _name_surfaces(province["state"])
-        rect = text.get_rect(midtop=(marker.centerx, marker.bottom + NAME_GAP))
-        bounds = rect.union(rect.move(1, 1))
-        if bounds.collidelist(markers) >= 0:
-            continue
-        surface.blit(shadow, rect.move(1, 1))
-        surface.blit(text, rect)
-        markers.append(bounds)
+            if show_name:
+                text, shadow = _name_surfaces(province["state"])
+                rect = text.get_rect(midtop=(marker.centerx, marker.bottom + NAME_GAP))
+                surface.blit(shadow, rect.move(1, 1))
+                surface.blit(text, rect)
