@@ -257,20 +257,6 @@ def get_capital_states(nation_data):
     return capitals
 
 
-def assign_missing_capitals(context):
-    """Give each country without a capital the city it holds with the most victory
-    points, the first one found on a tie. For a new game only: the scenario keeps
-    its own records."""
-    world = world_for(context)
-    cities = {}
-    for city in get_cities(context).values():
-        cities.setdefault(city.get("owner"), []).append(city)
-    for country, record in world.nation_data.items():
-        if (isinstance(record, dict) and not record.get("capital")
-                and country not in c.UNPLAYABLE_NATIONS and country in cities):
-            record["capital"] = max(cities[country], key=get_victory_points)["state"]
-
-
 def star_points(x, y, radius):
     """The corners of a five-pointed star around (x, y), first point up: a capital's marker."""
     inner = radius * 0.45
