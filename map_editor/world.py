@@ -283,9 +283,14 @@ class MapFolder:
             changes.extend(self._move_state_buildings(members + land, city))
         return changes
 
+    def capital_changes(self, old, new):
+        """Countries with state `old` as their capital take `new`; an empty `new` removes it."""
+        return [(record, "capital", new or DELETE) for record in self.nations.values()
+                if isinstance(record, dict) and record.get("capital") == old]
+
     def state_name_changes(self, old, new):
-        """Rules that name state `old` (their "states" lists) name `new` instead."""
-        changes = []
+        """Rules that name state `old` (their "states" lists), and capitals, name `new` instead."""
+        changes = self.capital_changes(old, new)
 
         def visit(value):
             if isinstance(value, dict):
@@ -311,8 +316,7 @@ class MapFolder:
         return next((p for p in self.state_provinces(state) if get_victory_points(p)), None)
 
     #: What a state keeps on its city, besides its points: they move with the city.
-    #: "capital": true marks a capital, drawn as a star.
-    CITY_FIELDS = ("building_slots", "population", "capital")
+    CITY_FIELDS = ("building_slots", "population")
 
     @staticmethod
     def no_city_changes(province):
@@ -342,7 +346,7 @@ class MapFolder:
         changes = []
         if old is not None and old is not province:
             changes = self.no_city_changes(old)
-            # The building limit, the population and the capital move with the city.
+            # The building limit and the population move with the city.
             changes += [(province, key, old[key]) for key in self.CITY_FIELDS if key in old]
         return changes + [(province, "victory_points", points)] + self._move_state_buildings(members, province)
 

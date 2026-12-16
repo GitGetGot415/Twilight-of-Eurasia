@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageTk
 
 import data.constants as c
 from data import queries
-from data.queries.geometry import get_victory_points, star_points
+from data.queries.geometry import get_capital_states, get_victory_points, star_points
 from map_editor.world import TERRAIN_COLORS, country_image, is_water
 from ui.rendering import symbol_loader
 from ui.rendering.factory_map import FACTORY_COLOR_CAP, factory_fill_color
@@ -337,6 +337,7 @@ class MapView(tk.Canvas):
         copies = range(floor(-margin / world_width), ceil((width + margin) / world_width)) if world.loops else (0,)
         font = ("Segoe UI", 8, "bold")
         gap = 9 * self.scale
+        capitals = get_capital_states(world.nations)
         for copy in copies:
             positions_x = screen_x + copy * world_width
             visible = visible_y & (positions_x > -margin) & (positions_x < width + margin)
@@ -353,7 +354,7 @@ class MapView(tk.Canvas):
                 if "Units" in overlays and province["units"]:
                     self._draw_unit_badge(province, x, above, font, anchored_bottom=above < y)
                 if self.show_cities and get_victory_points(province):
-                    self._draw_city(province, x, y, font)
+                    self._draw_city(province, x, y, font, province["state"] in capitals)
 
     def _draw_building_stack(self, buildings, x, y):
         """Draw non-factory building icons and return half the tallest height."""
@@ -447,10 +448,10 @@ class MapView(tk.Canvas):
         self._unit_badges[key] = photo
         return photo
 
-    def _draw_city(self, province, x, y, font):
-        """A city dot, or a star for a capital, with a name and victory points while editing cities."""
+    def _draw_city(self, province, x, y, font, capital):
+        """A city dot, or a star for a country's capital, with a name and victory points while editing cities."""
         half = 2 * self.scale
-        if province.get("capital"):
+        if capital:
             points = star_points(x, y, half * 2.5)
             self.create_polygon(*(value for point in points for value in point), fill="white", outline="black",
                                 tags="overlay")

@@ -30,7 +30,7 @@ TOOL_HINTS = {
     "core_remove": "Click or drag to remove the brush country's core from whole states.",
     "terrain": "Click or drag over provinces to give them the terrain in the Terrain box.",
     "state": "Click or drag to move provinces into a state and give them its owner and cores.",
-    "city": "Click to place a city. Set City VP or Capital in Province or rename it in States.",
+    "city": "Click to place a city. Set City VP in Province or rename it in States.",
     "unit": "Click or drag to add or remove units. Ctrl+click picks a unit from the province.",
     "draw": "Drag to move borders: the brush gives map pixels to the selected province "
             "(Ctrl+click picks it).",

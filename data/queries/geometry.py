@@ -247,6 +247,13 @@ def get_state_city(context, state):
     return get_cities(context).get(state) if state else None
 
 
+def get_capital_states(nation_data):
+    """The states that countries name as their capital ("capital" on a country's
+    record); each one's city is drawn as a star."""
+    return {record["capital"] for record in nation_data.values()
+            if isinstance(record, dict) and record.get("capital")}
+
+
 def star_points(x, y, radius):
     """The corners of a five-pointed star around (x, y), first point up: a capital's marker."""
     inner = radius * 0.45

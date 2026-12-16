@@ -1,4 +1,4 @@
-"""City markers: a square (a star for a capital) and name on each state's city while
+"""City markers: a square (a star for a country's capital) and name on each state's city while
 City Names is on, at every zoom.
 
 Cities are geography, so they show through fog of war in every map mode.
@@ -39,13 +39,14 @@ def draw_cities(map_screen, surface):
     half = MARKER_SIZE // 2
     markers = []
     labels = []
+    capitals = queries.get_capital_states(world.nation_data)
     for province in queries.get_cities(map_screen).values():
         for offset in offsets:
             sx, sy = queries.world_to_screen(province["center"], map_screen, offset)
             if not (-CULL_MARGIN < sx < width + CULL_MARGIN and -CULL_MARGIN < sy < height + CULL_MARGIN):
                 continue
             sx, sy = int(sx), int(sy)
-            if province.get("capital"):
+            if province["state"] in capitals:
                 points = queries.star_points(sx, sy, STAR_RADIUS)
                 marker = pygame.draw.polygon(surface, MARKER_COLOR, points)
                 pygame.draw.polygon(surface, OUTLINE_COLOR, points, 1)
