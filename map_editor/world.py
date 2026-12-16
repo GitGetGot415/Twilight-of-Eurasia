@@ -311,7 +311,8 @@ class MapFolder:
         return next((p for p in self.state_provinces(state) if get_victory_points(p)), None)
 
     #: What a state keeps on its city, besides its points: they move with the city.
-    CITY_FIELDS = ("building_slots", "population")
+    #: "capital": true marks a capital, drawn as a star.
+    CITY_FIELDS = ("building_slots", "population", "capital")
 
     @staticmethod
     def no_city_changes(province):
@@ -341,7 +342,7 @@ class MapFolder:
         changes = []
         if old is not None and old is not province:
             changes = self.no_city_changes(old)
-            # The building limit and the population move with the city.
+            # The building limit, the population and the capital move with the city.
             changes += [(province, key, old[key]) for key in self.CITY_FIELDS if key in old]
         return changes + [(province, "victory_points", points)] + self._move_state_buildings(members, province)
 

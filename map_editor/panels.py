@@ -144,6 +144,10 @@ class ProvincePanel(ttk.Frame):
             widget.grid(row=row, column=1, sticky="w" if widget in narrow else "ew", pady=2)
         ttk.Button(self, text="Set", width=5, command=self._set_state).grid(row=3, column=2, padx=(4, 0))
         ttk.Button(self, text="Set", width=5, command=self._set_city).grid(row=4, column=2, padx=(4, 0))
+        # A capital city is drawn as a star.
+        self.capital = tk.BooleanVar()
+        self.capital_box = ttk.Checkbutton(self, text="Capital", variable=self.capital, command=self._set_capital)
+        self.capital_box.grid(row=4, column=1, sticky="e")
         self.building_slots_set = ttk.Button(self, text="Set", width=5, command=self._set_building_slots)
         self.building_slots_set.grid(row=5, column=2, padx=(4, 0))
         self.population_set = ttk.Button(self, text="Set", width=5, command=self._set_population)
@@ -208,6 +212,9 @@ class ProvincePanel(ttk.Frame):
             if city is not None:
                 entry.insert(0, value())
             entry.configure(state=building_control_state)
+        is_city = province is not None and bool(get_victory_points(province))
+        self.capital.set(is_city and bool(province.get("capital")))
+        self.capital_box.configure(state="normal" if is_city else "disabled")
         self.owner.configure(state="normal" if members else "disabled")
         self.cores.choice.configure(values=countries, state="normal" if members else "disabled")
         if self.cores.choice.get() not in countries:
@@ -284,6 +291,12 @@ class ProvincePanel(ttk.Frame):
             self.app.status.set("Move the city or clear its buildings first.")
             return
         self._edit(self.app.world.city_changes(self.province, points))
+
+    def _set_capital(self):
+        """Make the selected city a capital, or a plain city again."""
+        if self.province is None or not get_victory_points(self.province):
+            return
+        self._edit([(self.province, "capital", True if self.capital.get() else DELETE)])
 
     def _set_building_slots(self):
         """Set the state's building limit on its city; empty goes back to the default."""

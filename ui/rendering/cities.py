@@ -1,4 +1,5 @@
-"""City markers: a square and name on each state's city while City Names is on, at every zoom.
+"""City markers: a square (a star for a capital) and name on each state's city while
+City Names is on, at every zoom.
 
 Cities are geography, so they show through fog of war in every map mode.
 """
@@ -9,6 +10,7 @@ from data import queries
 from ui.rendering.font_manager import fonts
 
 MARKER_SIZE = 6
+STAR_RADIUS = 7
 MARKER_COLOR = (235, 235, 235)
 OUTLINE_COLOR = (20, 20, 20)
 # A name is drawn this far below its square.
@@ -43,9 +45,14 @@ def draw_cities(map_screen, surface):
             if not (-CULL_MARGIN < sx < width + CULL_MARGIN and -CULL_MARGIN < sy < height + CULL_MARGIN):
                 continue
             sx, sy = int(sx), int(sy)
-            marker = pygame.Rect(sx - half, sy - half, MARKER_SIZE, MARKER_SIZE)
-            pygame.draw.rect(surface, MARKER_COLOR, marker)
-            pygame.draw.rect(surface, OUTLINE_COLOR, marker, 1)
+            if province.get("capital"):
+                points = queries.star_points(sx, sy, STAR_RADIUS)
+                marker = pygame.draw.polygon(surface, MARKER_COLOR, points)
+                pygame.draw.polygon(surface, OUTLINE_COLOR, points, 1)
+            else:
+                marker = pygame.Rect(sx - half, sy - half, MARKER_SIZE, MARKER_SIZE)
+                pygame.draw.rect(surface, MARKER_COLOR, marker)
+                pygame.draw.rect(surface, OUTLINE_COLOR, marker, 1)
             markers.append(marker)
             labels.append((province, marker))
 

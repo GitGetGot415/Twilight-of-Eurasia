@@ -247,6 +247,13 @@ def get_state_city(context, state):
     return get_cities(context).get(state) if state else None
 
 
+def star_points(x, y, radius):
+    """The corners of a five-pointed star around (x, y), first point up: a capital's marker."""
+    inner = radius * 0.45
+    return [(x + r * math.sin(i * math.pi / 5), y - r * math.cos(i * math.pi / 5))
+            for i, r in enumerate((radius, inner) * 5)]
+
+
 def get_victory_points(province):
     """A city province's victory points; 0 for any other province."""
     return max(0, province.get("victory_points", 0)) if province.get("state") else 0

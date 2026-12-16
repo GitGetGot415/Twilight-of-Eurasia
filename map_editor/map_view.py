@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageTk
 
 import data.constants as c
 from data import queries
-from data.queries.geometry import get_victory_points
+from data.queries.geometry import get_victory_points, star_points
 from map_editor.world import TERRAIN_COLORS, country_image, is_water
 from ui.rendering import symbol_loader
 from ui.rendering.factory_map import FACTORY_COLOR_CAP, factory_fill_color
@@ -448,10 +448,16 @@ class MapView(tk.Canvas):
         return photo
 
     def _draw_city(self, province, x, y, font):
-        """A city dot with a name and victory points while editing cities."""
+        """A city dot, or a star for a capital, with a name and victory points while editing cities."""
         half = 2 * self.scale
-        self.create_oval(x - half, y - half, x + half, y + half, fill="white", outline="black",
-                         tags="overlay")
+        if province.get("capital"):
+            points = star_points(x, y, half * 2.5)
+            self.create_polygon(*(value for point in points for value in point), fill="white", outline="black",
+                                tags="overlay")
+            half *= 2.5
+        else:
+            self.create_oval(x - half, y - half, x + half, y + half, fill="white", outline="black",
+                             tags="overlay")
         if not self.show_city_names:
             return
         text = f"{province['state']} ({get_victory_points(province)})"
