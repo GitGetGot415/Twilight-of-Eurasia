@@ -103,7 +103,8 @@
       "adjective": "Katangan",
       "at_war_with": [],
       "armies": [],
-      "color": [210, 165, 55]
+      "color": [210, 165, 55],
+      "capital": "Lubumbashi"
     },
     "Unclaimed": {
       "name": "Unclaimed",
@@ -198,7 +199,8 @@
       "adjective": "Algerian",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 0, 255]
+      "color": [255, 0, 255],
+      "capital": "Algiers"
     },
     "Angola": {
       "name": "Angola",
@@ -217,7 +219,8 @@
       "adjective": "Angolan",
       "at_war_with": [],
       "armies": [],
-      "color": [185, 7, 70]
+      "color": [185, 7, 70],
+      "capital": "Luanda"
     },
     "Argentina": {
       "name": "Argentina",
@@ -236,7 +239,8 @@
       "adjective": "Argentine",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 255, 255]
+      "color": [128, 255, 255],
+      "capital": "Buenos Aires"
     },
     "Armenia": {
       "name": "Armenia",
@@ -274,7 +278,8 @@
       "adjective": "Australian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 128, 0]
+      "color": [0, 128, 0],
+      "capital": "Canberra"
     },
     "Austria": {
       "name": "Austria",
@@ -331,7 +336,8 @@
       "adjective": "Bangladeshi",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 150, 0]
+      "color": [0, 150, 0],
+      "capital": "Dhaka"
     },
     "Belarus": {
       "name": "Belarus",
@@ -388,7 +394,8 @@
       "adjective": "Belizian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 0, 255]
+      "color": [0, 0, 255],
+      "capital": "Belmopan"
     },
     "Benin": {
       "name": "Benin",
@@ -426,7 +433,8 @@
       "adjective": "Bhutanese",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 188, 64]
+      "color": [255, 188, 64],
+      "capital": "Thimphu"
     },
     "Bolivia": {
       "name": "Bolivia",
@@ -445,7 +453,8 @@
       "adjective": "Bolivian",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 128, 255]
+      "color": [128, 128, 255],
+      "capital": "La Paz"
     },
     "Botswana": {
       "name": "Botswana",
@@ -483,7 +492,8 @@
       "adjective": "Brazilian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 128, 0]
+      "color": [0, 128, 0],
+      "capital": "Bras\u00edlia"
     },
     "Brunei": {
       "name": "Brunei",
@@ -502,7 +512,8 @@
       "adjective": "Bruneian",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 255, 0]
+      "color": [255, 255, 0],
+      "capital": "Bandar Seri Begawan"
     },
     "Bulgaria": {
       "name": "Bulgaria",
@@ -541,7 +552,8 @@
       "adjective": "Burkina Fasoan",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 200, 0]
+      "color": [0, 200, 0],
+      "capital": "Ouagadougou"
     },
     "Burundi": {
       "name": "Burundi",
@@ -560,7 +572,8 @@
       "adjective": "Burundian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 128, 255]
+      "color": [0, 128, 255],
+      "capital": "Bujumbura"
     },
     "Cambodia": {
       "name": "Cambodia",
@@ -579,7 +592,8 @@
       "adjective": "Cambodian",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 0, 255]
+      "color": [128, 0, 255],
+      "capital": "Phnom Penh"
     },
     "Cameroon": {
       "name": "Cameroon",
@@ -598,7 +612,8 @@
       "adjective": "Cameroonian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 200, 0]
+      "color": [0, 200, 0],
+      "capital": "Yaound\u00e9"
     },
     "Central African Republic": {
       "name": "Central African Republic",
@@ -617,7 +632,8 @@
       "adjective": "Central African",
       "at_war_with": [],
       "armies": [],
-      "color": [100, 200, 0]
+      "color": [100, 200, 0],
+      "capital": "Bangui"
     },
     "Chad": {
       "name": "Chad",
@@ -636,7 +652,8 @@
       "adjective": "Chadean",
       "at_war_with": [],
       "armies": [],
-      "color": [150, 100, 200]
+      "color": [150, 100, 200],
+      "capital": "N'Djamena"
     },
     "Chechnya": {
       "name": "Chechnya",
@@ -674,7 +691,8 @@
       "adjective": "Chilean",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 64, 64]
+      "color": [128, 64, 64],
+      "capital": "Santiago (Chile)"
     },
     "Colombia": {
       "name": "Colombia",
@@ -694,7 +712,8 @@
       "at_war_with": [],
       "armies": [],
       "color": [217, 217, 0],
-      "puppets": ["Panama Canal District"]
+      "puppets": ["Panama Canal District"],
+      "capital": "Bogota"
     },
     "Communist China": {
       "name": "People's Republic of China",
@@ -955,7 +974,8 @@
             }
           ]
         }
-      }
+      },
+      "capital": "Beijing"
     },
     "Costa Rica": {
       "name": "Costa Rica",
@@ -974,7 +994,8 @@
       "adjective": "Costa Rican",
       "at_war_with": [],
       "armies": [],
-      "color": [43, 149, 255]
+      "color": [43, 149, 255],
+      "capital": "San Jos\u00e9"
     },
     "Cuba": {
       "name": "Cuba",
@@ -993,7 +1014,8 @@
       "adjective": "Cuban",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 0, 255]
+      "color": [128, 0, 255],
+      "capital": "Havana"
     },
     "Cyprus": {
       "name": "Cyprus",
@@ -1031,7 +1053,8 @@
       "adjective": "Congolese",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 128, 0]
+      "color": [128, 128, 0],
+      "capital": "Kinshasa"
     },
     "Denmark": {
       "name": "Denmark",
@@ -1069,7 +1092,8 @@
       "adjective": "Djiboutian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 128, 192]
+      "color": [0, 128, 192],
+      "capital": "Djibouti"
     },
     "Dominican Republic": {
       "name": "Dominican Republic",
@@ -1088,7 +1112,8 @@
       "adjective": "Dominican",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 128, 255]
+      "color": [128, 128, 255],
+      "capital": "Santo Domingo"
     },
     "East Timor": {
       "name": "East Timor (UNTAET)",
@@ -1107,7 +1132,8 @@
       "leader_title": "Commander",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 0, 0]
+      "color": [255, 0, 0],
+      "capital": "Dili"
     },
     "Ecuador": {
       "name": "Ecuador",
@@ -1126,7 +1152,8 @@
       "adjective": "Ecuadorian",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 255, 102]
+      "color": [255, 255, 102],
+      "capital": "Quito"
     },
     "Egypt": {
       "name": "Egypt",
@@ -1145,7 +1172,8 @@
       "adjective": "Egyptian",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 172, 89]
+      "color": [255, 172, 89],
+      "capital": "Cairo"
     },
     "El Salvador": {
       "name": "El Salvador",
@@ -1164,7 +1192,8 @@
       "adjective": "Salvadoran",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 255, 64]
+      "color": [0, 255, 64],
+      "capital": "San Salvador"
     },
     "Equatorial Guinea": {
       "name": "Equatorial Guinea",
@@ -1183,7 +1212,8 @@
       "adjective": "Equatorial Guinean",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 255, 0]
+      "color": [128, 255, 0],
+      "capital": "Malabo"
     },
     "Eritrea": {
       "name": "Eritrea",
@@ -1259,7 +1289,8 @@
       "adjective": "Ethiopian",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 0, 255]
+      "color": [128, 0, 255],
+      "capital": "Addis Ababa"
     },
     "Fiji": {
       "name": "Fiji",
@@ -1278,7 +1309,8 @@
       "adjective": "Fijian",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 255, 255]
+      "color": [128, 255, 255],
+      "capital": "Suva"
     },
     "Finland": {
       "name": "Finland",
@@ -1297,7 +1329,8 @@
       "adjective": "Finnish",
       "at_war_with": [],
       "armies": [],
-      "color": [159, 255, 255]
+      "color": [159, 255, 255],
+      "capital": "Helsinki"
     },
     "France": {
       "name": "France",
@@ -1337,7 +1370,8 @@
       "adjective": "Gabonese",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 0, 255]
+      "color": [0, 0, 255],
+      "capital": "Libreville"
     },
     "Georgia": {
       "name": "Georgia",
@@ -1396,7 +1430,8 @@
       "adjective": "Ghanan",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 200, 64]
+      "color": [255, 200, 64],
+      "capital": "Accra"
     },
     "Greece": {
       "name": "Greece",
@@ -1455,7 +1490,8 @@
       "adjective": "Guatemalan",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 128, 255]
+      "color": [128, 128, 255],
+      "capital": "Guatemala City"
     },
     "Guinea": {
       "name": "Guinea",
@@ -1474,7 +1510,8 @@
       "adjective": "Guinean",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 128, 192]
+      "color": [255, 128, 192],
+      "capital": "Conakry"
     },
     "Guinea-Bissau": {
       "name": "Guinea-Bissau",
@@ -1493,7 +1530,8 @@
       "adjective": "Guinea-Bissauean",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 128, 0]
+      "color": [128, 128, 0],
+      "capital": "Bissau"
     },
     "Guyana": {
       "name": "Guyana",
@@ -1512,7 +1550,8 @@
       "adjective": "Guyanan",
       "at_war_with": [],
       "armies": [],
-      "color": [100, 255, 100]
+      "color": [100, 255, 100],
+      "capital": "Georgetown"
     },
     "Haiti": {
       "name": "Haiti",
@@ -1531,7 +1570,8 @@
       "adjective": "Haitian",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 128, 192]
+      "color": [255, 128, 192],
+      "capital": "Port-au-Prince"
     },
     "Honduras": {
       "name": "Honduras",
@@ -1550,7 +1590,8 @@
       "adjective": "Honduran",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 0, 255]
+      "color": [255, 0, 255],
+      "capital": "Tegucigalpa"
     },
     "Hungary": {
       "name": "Hungary",
@@ -1589,7 +1630,8 @@
       "adjective": "Ice",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 255, 255]
+      "color": [128, 255, 255],
+      "capital": "Reykjav\u00edk"
     },
     "India": {
       "name": "India",
@@ -1608,7 +1650,8 @@
       "adjective": "Indian",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 128, 64]
+      "color": [255, 128, 64],
+      "capital": "New Delhi"
     },
     "Indonesia": {
       "name": "Indonesia",
@@ -1627,7 +1670,8 @@
       "adjective": "Indonesian",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 0, 255]
+      "color": [255, 0, 255],
+      "capital": "Jakarta"
     },
     "Iraq": {
       "name": "Republic of Iraq",
@@ -1646,7 +1690,8 @@
       "adjective": "Iraqi",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 64, 64]
+      "color": [128, 64, 64],
+      "capital": "Baghdad"
     },
     "Ireland": {
       "name": "Ireland",
@@ -1665,7 +1710,8 @@
       "adjective": "Irish",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 255, 64]
+      "color": [0, 255, 64],
+      "capital": "Dublin"
     },
     "Israel": {
       "name": "Israel",
@@ -1684,7 +1730,8 @@
       "adjective": "Israeli",
       "at_war_with": [],
       "armies": [],
-      "color": [51, 153, 255]
+      "color": [51, 153, 255],
+      "capital": "Jerusalem"
     },
     "Italy": {
       "name": "Italy",
@@ -1723,7 +1770,8 @@
       "adjective": "Ivorian",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 255, 0]
+      "color": [128, 255, 0],
+      "capital": "Yamoussoukro"
     },
     "Jamaica": {
       "name": "Jamaica",
@@ -1742,7 +1790,8 @@
       "adjective": "Jamaican",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 128, 64]
+      "color": [0, 128, 64],
+      "capital": "Kingston"
     },
     "Jordan": {
       "name": "Jordan",
@@ -1761,7 +1810,8 @@
       "adjective": "Jordinian",
       "at_war_with": [],
       "armies": [],
-      "color": [167, 255, 79]
+      "color": [167, 255, 79],
+      "capital": "Amman"
     },
     "Kazakhstan": {
       "name": "Kazakhstan",
@@ -1799,7 +1849,8 @@
       "adjective": "Kenyan",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 200, 100]
+      "color": [0, 200, 100],
+      "capital": "Nairobi"
     },
     "Kuwait": {
       "name": "Kuwait",
@@ -1818,7 +1869,8 @@
       "adjective": "Kuwaiti",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 128, 255]
+      "color": [128, 128, 255],
+      "capital": "Kuwait City"
     },
     "Kyrgyzstan": {
       "name": "Kyrgyzstan",
@@ -1856,7 +1908,8 @@
       "adjective": "Laotian",
       "at_war_with": [],
       "armies": [],
-      "color": [200, 60, 60]
+      "color": [200, 60, 60],
+      "capital": "Vientiane"
     },
     "Latvia": {
       "name": "Latvia",
@@ -1894,7 +1947,8 @@
       "adjective": "Lebanonese",
       "at_war_with": [],
       "armies": [],
-      "color": [145, 255, 172]
+      "color": [145, 255, 172],
+      "capital": "Beirut"
     },
     "Lesotho": {
       "name": "Lesotho",
@@ -1932,7 +1986,8 @@
       "adjective": "Liberian",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 211, 168]
+      "color": [255, 211, 168],
+      "capital": "Monrovia"
     },
     "Libya": {
       "name": "Libya",
@@ -1951,7 +2006,8 @@
       "adjective": "Libyan",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 128, 0]
+      "color": [0, 128, 0],
+      "capital": "Tripoli"
     },
     "Lithuania": {
       "name": "Lithuania",
@@ -2008,7 +2064,8 @@
       "adjective": "Madagascarian",
       "at_war_with": [],
       "armies": [],
-      "color": [200, 150, 100]
+      "color": [200, 150, 100],
+      "capital": "Antananarivo"
     },
     "Malawi": {
       "name": "Malawi",
@@ -2027,7 +2084,8 @@
       "adjective": "Malawian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 128, 0]
+      "color": [0, 128, 0],
+      "capital": "Lilongwe"
     },
     "Malaysia": {
       "name": "Malaysia",
@@ -2046,7 +2104,8 @@
       "adjective": "Malaysian",
       "at_war_with": [],
       "armies": [],
-      "color": [234, 234, 0]
+      "color": [234, 234, 0],
+      "capital": "Kuala Lumpur"
     },
     "Mali": {
       "name": "Mali Federation",
@@ -2065,7 +2124,8 @@
       "adjective": "Malian",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 128, 64]
+      "color": [128, 128, 64],
+      "capital": "Dakar"
     },
     "Malta": {
       "name": "Malta",
@@ -2122,7 +2182,8 @@
       "adjective": "Mauritian",
       "at_war_with": [],
       "armies": [],
-      "color": [74, 185, 152]
+      "color": [74, 185, 152],
+      "capital": "Port Louis"
     },
     "Moldova": {
       "name": "Moldova",
@@ -2160,7 +2221,8 @@
       "adjective": "Mongolian",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 64, 64]
+      "color": [128, 64, 64],
+      "capital": "Ulaanbaatar"
     },
     "Morocco": {
       "name": "Morocco",
@@ -2179,7 +2241,8 @@
       "adjective": "Moroccan",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 64, 64]
+      "color": [128, 64, 64],
+      "capital": "Rabat"
     },
     "Mozambique": {
       "name": "Mozambique",
@@ -2198,7 +2261,8 @@
       "adjective": "Mozambiquian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 160, 160]
+      "color": [0, 160, 160],
+      "capital": "Maputo"
     },
     "Myanmar": {
       "name": "Myanmar",
@@ -2217,7 +2281,8 @@
       "adjective": "Myanmarian",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 128, 192]
+      "color": [128, 128, 192],
+      "capital": "Yangon"
     },
     "Namibia": {
       "name": "Namibia",
@@ -2255,7 +2320,8 @@
       "adjective": "Nepali",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 0, 0]
+      "color": [128, 0, 0],
+      "capital": "Kathmandu"
     },
     "Netherlands": {
       "name": "Netherlands",
@@ -2293,7 +2359,8 @@
       "adjective": "New Zealand",
       "at_war_with": [],
       "armies": [],
-      "color": [189, 15, 146]
+      "color": [189, 15, 146],
+      "capital": "Wellington"
     },
     "Nicaragua": {
       "name": "Nicaragua",
@@ -2312,7 +2379,8 @@
       "adjective": "Nicaraguan",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 64, 128]
+      "color": [0, 64, 128],
+      "capital": "Managua"
     },
     "Niger": {
       "name": "Niger",
@@ -2331,7 +2399,8 @@
       "adjective": "Nigerian",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 255, 128]
+      "color": [128, 255, 128],
+      "capital": "Niamey"
     },
     "Nigeria": {
       "name": "Nigeria",
@@ -2350,7 +2419,8 @@
       "adjective": "Nigerian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 128, 0]
+      "color": [0, 128, 0],
+      "capital": "Lagos"
     },
     "Norway": {
       "name": "Norway",
@@ -2369,7 +2439,8 @@
       "adjective": "Norwegian",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 0, 0]
+      "color": [255, 0, 0],
+      "capital": "Oslo"
     },
     "Oman": {
       "name": "Oman",
@@ -2388,7 +2459,8 @@
       "adjective": "Omani",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 255, 255]
+      "color": [128, 255, 255],
+      "capital": "Muscat"
     },
     "Pakistan": {
       "name": "Pakistan",
@@ -2407,7 +2479,8 @@
       "adjective": "Pakistani",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 128, 0]
+      "color": [0, 128, 0],
+      "capital": "Islamabad"
     },
     "Palestine": {
       "name": "Palestine",
@@ -2445,7 +2518,8 @@
       "adjective": "Papua New Guinean",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 64, 64]
+      "color": [128, 64, 64],
+      "capital": "Port Moresby"
     },
     "Paraguay": {
       "name": "Paraguay",
@@ -2464,7 +2538,8 @@
       "adjective": "Paraguayan",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 0, 255]
+      "color": [128, 0, 255],
+      "capital": "Asunci\u00f3n"
     },
     "Peru": {
       "name": "Peru",
@@ -2483,7 +2558,8 @@
       "adjective": "Peruvian",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 193, 164]
+      "color": [255, 193, 164],
+      "capital": "Lima"
     },
     "Philippines": {
       "name": "Philippines",
@@ -2502,7 +2578,8 @@
       "adjective": "Filipino",
       "at_war_with": [],
       "armies": [],
-      "color": [105, 0, 210]
+      "color": [105, 0, 210],
+      "capital": "Manila"
     },
     "Poland": {
       "name": "Poland",
@@ -2541,7 +2618,8 @@
       "adjective": "Portuguese",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 128, 0]
+      "color": [0, 128, 0],
+      "capital": "Lisbon"
     },
     "Puerto Rico": {
       "name": "Puerto Rico",
@@ -2579,7 +2657,8 @@
       "adjective": "Qatari",
       "at_war_with": [],
       "armies": [],
-      "color": [183, 0, 91]
+      "color": [183, 0, 91],
+      "capital": "Doha"
     },
     "Republic of South Africa": {
       "name": "Republic of South Africa",
@@ -2598,7 +2677,8 @@
       "adjective": "South African",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 128, 0]
+      "color": [0, 128, 0],
+      "capital": "Pretoria"
     },
     "Republic of the Congo": {
       "name": "Republic of the Congo",
@@ -2617,7 +2697,8 @@
       "adjective": "Congolese",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 255, 128]
+      "color": [0, 255, 128],
+      "capital": "Brazzaville"
     },
     "Romania": {
       "name": "Romania",
@@ -2656,7 +2737,8 @@
       "adjective": "Rwandan",
       "at_war_with": [],
       "armies": [],
-      "color": [217, 217, 0]
+      "color": [217, 217, 0],
+      "capital": "Kigali"
     },
     "Samoa": {
       "name": "Samoa",
@@ -2675,7 +2757,8 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      }
+      },
+      "capital": "Apia"
     },
     "Sao Tome and Principe": {
       "name": "Sao Tome and Principe",
@@ -2694,7 +2777,8 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      }
+      },
+      "capital": "S\u00e3o Tom\u00e9"
     },
     "Saudi Arabia": {
       "name": "Saudi Arabia",
@@ -2713,7 +2797,8 @@
       "adjective": "Saudi Arabian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 128, 0]
+      "color": [0, 128, 0],
+      "capital": "Riyadh"
     },
     "Senegal": {
       "name": "Senegal",
@@ -2751,7 +2836,8 @@
       "adjective": "Sierra Leonean",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 255, 64]
+      "color": [128, 255, 64],
+      "capital": "Freetown"
     },
     "Singapore": {
       "name": "Singapore",
@@ -2770,7 +2856,8 @@
       "adjective": "Singaporian",
       "at_war_with": [],
       "armies": [],
-      "color": [246, 91, 148]
+      "color": [246, 91, 148],
+      "capital": "Singapore"
     },
     "Solomon Islands": {
       "name": "Solomon Islands",
@@ -2789,7 +2876,8 @@
       "adjective": "Solomonian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 150, 150]
+      "color": [0, 150, 150],
+      "capital": "Honiara"
     },
     "Somalia": {
       "name": "Somalia",
@@ -2808,7 +2896,8 @@
       "adjective": "Somalian",
       "at_war_with": [],
       "armies": [],
-      "color": [170, 255, 255]
+      "color": [170, 255, 255],
+      "capital": "Mogadishu"
     },
     "Somaliland": {
       "name": "Somaliland",
@@ -2846,7 +2935,8 @@
       "adjective": "Spanish",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 255, 0]
+      "color": [255, 255, 0],
+      "capital": "Madrid"
     },
     "Sri Lanka": {
       "name": "Sri Lanka",
@@ -2865,7 +2955,8 @@
       "adjective": "Sri Lankan",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 64, 64]
+      "color": [128, 64, 64],
+      "capital": "Colombo"
     },
     "Sudan": {
       "name": "Sudan",
@@ -2884,7 +2975,8 @@
       "adjective": "Sudanese",
       "at_war_with": [],
       "armies": [],
-      "color": [247, 199, 9]
+      "color": [247, 199, 9],
+      "capital": "Khartoum"
     },
     "Sudan People's Liberation Movement": {
       "name": "Sudan People's Liberation Movement",
@@ -2922,7 +3014,8 @@
       "adjective": "Surinamean",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 200, 0]
+      "color": [0, 200, 0],
+      "capital": "Paramaribo"
     },
     "Sweden": {
       "name": "Sweden",
@@ -2941,7 +3034,8 @@
       "adjective": "Swedish",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 128, 255]
+      "color": [0, 128, 255],
+      "capital": "Stockholm"
     },
     "Switzerland": {
       "name": "Switzerland",
@@ -2960,7 +3054,8 @@
       "adjective": "Swiss",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 0, 0]
+      "color": [255, 0, 0],
+      "capital": "Bern"
     },
     "Syria": {
       "name": "Syria",
@@ -2979,7 +3074,8 @@
       "adjective": "Syrian",
       "at_war_with": [],
       "armies": [],
-      "color": [138, 197, 255]
+      "color": [138, 197, 255],
+      "capital": "Damascus"
     },
     "Tajikistan": {
       "name": "Tajikistan",
@@ -3017,7 +3113,8 @@
       "adjective": "Tanzanian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 200, 200]
+      "color": [0, 200, 200],
+      "capital": "Dodoma"
     },
     "Thailand": {
       "name": "Thailand",
@@ -3036,7 +3133,8 @@
       "adjective": "Thai",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 206, 183]
+      "color": [255, 206, 183],
+      "capital": "Bangkok"
     },
     "The Bahamas": {
       "name": "The Bahamas",
@@ -3093,7 +3191,8 @@
       "adjective": "Togan",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 128, 128]
+      "color": [255, 128, 128],
+      "capital": "Lom\u00e9"
     },
     "Trinidad and Tobago": {
       "name": "Trinidad and Tobago",
@@ -3112,7 +3211,8 @@
       "leader_title": "Prime Minister",
       "at_war_with": [],
       "armies": [],
-      "color": [175, 8, 80]
+      "color": [175, 8, 80],
+      "capital": "Port-of-Spain"
     },
     "Tunisia": {
       "name": "Tunisia",
@@ -3131,7 +3231,8 @@
       "adjective": "Tunisian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 255, 255]
+      "color": [0, 255, 255],
+      "capital": "Tunis"
     },
     "Turkey": {
       "name": "Turkey",
@@ -3150,7 +3251,8 @@
       "adjective": "Turkish",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 128, 0]
+      "color": [255, 128, 0],
+      "capital": "Ankara"
     },
     "Turkmenistan": {
       "name": "Turkmenistan",
@@ -3188,7 +3290,8 @@
       "adjective": "Ugandan",
       "at_war_with": [],
       "armies": [],
-      "color": [200, 128, 64]
+      "color": [200, 128, 64],
+      "capital": "Kampala"
     },
     "Ukraine": {
       "name": "Ukraine",
@@ -3226,7 +3329,8 @@
       "adjective": "Arabic",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 128, 255]
+      "color": [128, 128, 255],
+      "capital": "Abu Dhabi"
     },
     "United Kingdom": {
       "name": "United Kingdom",
@@ -3427,7 +3531,8 @@
           ],
           "description": "More trucks to supply our faster moving units!"
         }
-      }
+      },
+      "capital": "London"
     },
     "Uruguay": {
       "name": "Uruguay",
@@ -3446,7 +3551,8 @@
       "adjective": "Uruguayan",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 191, 191]
+      "color": [0, 191, 191],
+      "capital": "Montevideo"
     },
     "Uzbekistan": {
       "name": "Uzbekistan",
@@ -3484,7 +3590,8 @@
       "adjective": "Vanuatuan",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 255, 64]
+      "color": [0, 255, 64],
+      "capital": "Port Vila"
     },
     "Venezuela": {
       "name": "Venezuela",
@@ -3503,7 +3610,8 @@
       "adjective": "Venezuelan",
       "at_war_with": [],
       "armies": [],
-      "color": [128, 64, 64]
+      "color": [128, 64, 64],
+      "capital": "Caracas"
     },
     "Vietnam": {
       "name": "Vietnam",
@@ -3522,7 +3630,8 @@
       "adjective": "Vietnamese",
       "at_war_with": [],
       "armies": [],
-      "color": [191, 0, 0]
+      "color": [191, 0, 0],
+      "capital": "Hanoi"
     },
     "Western Sahara": {
       "name": "Western Sahara",
@@ -3560,7 +3669,8 @@
       "adjective": "Yemeni",
       "at_war_with": [],
       "armies": [],
-      "color": [255, 173, 91]
+      "color": [255, 173, 91],
+      "capital": "Sanaa"
     },
     "Yugoslavia": {
       "name": "Yugoslavia",
@@ -3598,7 +3708,8 @@
       "adjective": "Zambian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 180, 0]
+      "color": [0, 180, 0],
+      "capital": "Lusaka"
     },
     "Zimbabwe": {
       "name": "Rhodesia",
@@ -3617,7 +3728,8 @@
       "adjective": "Rhodesian",
       "at_war_with": [],
       "armies": [],
-      "color": [0, 180, 0]
+      "color": [0, 180, 0],
+      "capital": "Harare"
     },
     "Soviet Union": {
       "name": "Soviet Union",
@@ -4144,7 +4256,8 @@
           "days_remaining": null
         }
       },
-      "diplomacy_locked_text": "We can't do this while our bureaucracy is collapsing"
+      "diplomacy_locked_text": "We can't do this while our bureaucracy is collapsing",
+      "capital": "Moscow"
     },
     "Czechoslovakia": {
       "name": "Czechoslovakia",
@@ -4183,7 +4296,8 @@
       "leader_title": "President",
       "adjective": "Afghan",
       "armies": [],
-      "color": [128, 128, 192]
+      "color": [128, 128, 192],
+      "capital": "Kabul"
     },
     "Japanese Empire": {
       "name": "Japanese Empire",
@@ -4733,7 +4847,8 @@
           "defense": 2,
           "speed": 4
         }
-      }
+      },
+      "capital": "Tokyo"
     },
     "Hawaii": {
       "name": "Hawaii",
@@ -4752,7 +4867,8 @@
         "main_battle_tank": 1,
         "destroyer": 1,
         "submarine": 1
-      }
+      },
+      "capital": "Honolulu"
     },
     "Alaska": {
       "name": "Alaska",
@@ -4791,7 +4907,8 @@
       "leader_name": "Amata Kabua",
       "leader_title": "President",
       "adjective": "Marshallian",
-      "armies": []
+      "armies": [],
+      "capital": "Majuro"
     },
     "Korea": {
       "name": "Korea",
@@ -4810,7 +4927,8 @@
       "leader_name": "Kim Il Sung",
       "leader_title": "Chair of the State Council",
       "adjective": "Korean",
-      "armies": []
+      "armies": [],
+      "capital": "Seoul"
     },
     "Bahrain": {
       "name": "Bahrain",
@@ -4829,7 +4947,8 @@
       "adjective": "Bahrainian",
       "leader_name": "Isa bin Salman Al Khalifa",
       "leader_title": "Emir",
-      "armies": []
+      "armies": [],
+      "capital": "Manama"
     },
     "Cabo Verde": {
       "name": "Cabo Verde",
@@ -4848,7 +4967,8 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "armies": []
+      "armies": [],
+      "capital": "Praia"
     },
     "Comoros": {
       "name": "Comoros",
@@ -4867,7 +4987,8 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "armies": []
+      "armies": [],
+      "capital": "Moroni"
     },
     "Federated States of Micronesia": {
       "name": "Federated States of Micronesia",
@@ -4886,7 +5007,8 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "armies": []
+      "armies": [],
+      "capital": "Palikir"
     },
     "Kiribati": {
       "name": "Kiribati",
@@ -4924,7 +5046,8 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "armies": []
+      "armies": [],
+      "capital": "Yaren"
     },
     "Antigua and Barbuda": {
       "research": {
@@ -4943,7 +5066,8 @@
       "adjective": "Antiguan and Barbudan",
       "leader_name": "Vere Bird",
       "leader_title": "Prime Minister",
-      "armies": []
+      "armies": [],
+      "capital": "Saint John\u2019s"
     },
     "Grenada": {
       "research": {
@@ -4962,7 +5086,8 @@
       "adjective": "Grenadian",
       "leader_name": "Ben Jones",
       "leader_title": "Prime Minister",
-      "armies": []
+      "armies": [],
+      "capital": "Saint George's"
     },
     "Saint Vincent and the Grenadines": {
       "research": {
@@ -4981,7 +5106,8 @@
       "adjective": "Vincentian",
       "leader_name": "James Fitz-Allen Mitchell",
       "leader_title": "Prime Minister",
-      "armies": []
+      "armies": [],
+      "capital": "Kingstown"
     },
     "Hudson Republic": {
       "name": "Hudson Republic",
@@ -6276,7 +6402,8 @@
         "submarine": 1
       },
       "master": "United Kingdom",
-      "puppet_type": "Autonomous"
+      "puppet_type": "Autonomous",
+      "capital": "St. John's"
     },
     "Yucatan": {
       "name": "Yucatan League",
