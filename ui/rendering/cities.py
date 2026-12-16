@@ -1,5 +1,5 @@
 """City markers: a square (a star for a country's capital) and name on each state's city while
-City Names is on, at every zoom.
+City Names is on. Zoomed out, fewer show: every city, then only major cities, then only capitals.
 
 Cities are geography, so they show through fog of war in every map mode.
 """
@@ -9,9 +9,16 @@ import pygame
 from data import queries
 from ui.rendering.font_manager import fonts
 
+#: Every city shows from this zoom in.
+ALL_CITIES_MIN_ZOOM = 2
+#: From this zoom in, cities with MAJOR_CITY_VP or more show too; further out, only capitals.
+MAJOR_CITIES_MIN_ZOOM = 1
+MAJOR_CITY_VP = 3
 MARKER_SIZE = 6
 STAR_RADIUS = 7
 MARKER_COLOR = (235, 235, 235)
+#: A capital's star while its own country holds it; held by another country, it is MARKER_COLOR.
+CAPITAL_COLOR = (255, 210, 40)
 OUTLINE_COLOR = (20, 20, 20)
 # A name is drawn this far below its square.
 NAME_GAP = 2
@@ -40,7 +47,12 @@ def draw_cities(map_screen, surface):
     markers = []
     labels = []
     capitals = queries.get_capital_states(world.nation_data)
+    zoom = map_screen.camera.zoom
+    min_points = 0 if zoom >= ALL_CITIES_MIN_ZOOM else MAJOR_CITY_VP if zoom >= MAJOR_CITIES_MIN_ZOOM else None
     for province in queries.get_cities(map_screen).values():
+        if province["state"] not in capitals and (
+                min_points is None or queries.get_victory_points(province) < min_points):
+            continue
         for offset in offsets:
             sx, sy = queries.world_to_screen(province["center"], map_screen, offset)
             if not (-CULL_MARGIN < sx < width + CULL_MARGIN and -CULL_MARGIN < sy < height + CULL_MARGIN):
@@ -48,7 +60,8 @@ def draw_cities(map_screen, surface):
             sx, sy = int(sx), int(sy)
             if province["state"] in capitals:
                 points = queries.star_points(sx, sy, STAR_RADIUS)
-                marker = pygame.draw.polygon(surface, MARKER_COLOR, points)
+                held = province.get("owner") in capitals[province["state"]]
+                marker = pygame.draw.polygon(surface, CAPITAL_COLOR if held else MARKER_COLOR, points)
                 pygame.draw.polygon(surface, OUTLINE_COLOR, points, 1)
             else:
                 marker = pygame.Rect(sx - half, sy - half, MARKER_SIZE, MARKER_SIZE)

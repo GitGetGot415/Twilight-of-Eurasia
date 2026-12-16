@@ -248,10 +248,13 @@ def get_state_city(context, state):
 
 
 def get_capital_states(nation_data):
-    """The states that countries name as their capital ("capital" on a country's
-    record); each one's city is drawn as a star."""
-    return {record["capital"] for record in nation_data.values()
-            if isinstance(record, dict) and record.get("capital")}
+    """{state: the countries that name it as their capital} ("capital" on a country's
+    record); each one's city is drawn as a star, yellow while one of them holds it."""
+    capitals = {}
+    for country, record in nation_data.items():
+        if isinstance(record, dict) and record.get("capital"):
+            capitals.setdefault(record["capital"], set()).add(country)
+    return capitals
 
 
 def star_points(x, y, radius):

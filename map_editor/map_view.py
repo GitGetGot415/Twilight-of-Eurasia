@@ -354,7 +354,7 @@ class MapView(tk.Canvas):
                 if "Units" in overlays and province["units"]:
                     self._draw_unit_badge(province, x, above, font, anchored_bottom=above < y)
                 if self.show_cities and get_victory_points(province):
-                    self._draw_city(province, x, y, font, province["state"] in capitals)
+                    self._draw_city(province, x, y, font, capitals.get(province["state"]))
 
     def _draw_building_stack(self, buildings, x, y):
         """Draw non-factory building icons and return half the tallest height."""
@@ -448,12 +448,15 @@ class MapView(tk.Canvas):
         self._unit_badges[key] = photo
         return photo
 
-    def _draw_city(self, province, x, y, font, capital):
-        """A city dot, or a star for a country's capital, with a name and victory points while editing cities."""
+    def _draw_city(self, province, x, y, font, capital_of):
+        """A city dot, or a star for a country's capital, with a name and victory points while editing cities.
+        capital_of: the countries that name this state as their capital; the star is
+        yellow while one of them holds it."""
         half = 2 * self.scale
-        if capital:
+        if capital_of:
             points = star_points(x, y, half * 2.5)
-            self.create_polygon(*(value for point in points for value in point), fill="white", outline="black",
+            fill = "#ffd228" if province["owner"] in capital_of else "white"
+            self.create_polygon(*(value for point in points for value in point), fill=fill, outline="black",
                                 tags="overlay")
             half *= 2.5
         else:
