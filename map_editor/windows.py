@@ -56,7 +56,7 @@ def describe_rule(rule, parameters):
     for field in rule.fields:
         value = (parameters or {}).get(field)
         if field == "states":
-            value = ", ".join(value or [])
+            value = ", ".join("Capital" if state == scenario_options.CAPITAL_STATE else state for state in value or [])
         elif field in scenario_options.TOGGLE_FIELDS:
             value = scenario_options.toggle_text(field, value)
         elif value is None and field in ("country", "source_country", "unit_type", "request"):
@@ -388,7 +388,7 @@ class RuleFields:
                 widget = ttk.Spinbox(master, from_=NUMBER_FIELDS[field], to=10 ** 9, width=12)
                 widget.set(value if value is not None else NUMBER_FIELDS[field])
             elif field == "states":
-                widget = StateList(master, app, value or [])
+                widget = StateList(master, app, value or [], capital=True)
             elif field == "stats":
                 widget = StatList(master, app)
                 widget.load(value or {})
@@ -468,9 +468,9 @@ class RuleFields:
 
 class StateList(ttk.Frame):
     """A list of state names. While Pick is down, clicking a state on the map adds it, or
-    takes it off when it is already listed."""
+    takes it off when it is already listed. In a rule, Capital adds or takes off the rule country's capital."""
 
-    def __init__(self, master, app, states):
+    def __init__(self, master, app, states, *, capital=False):
         super().__init__(master)
         self.app, self.states = app, []
         frame, self.box = widgets.list_box(self, 3)
@@ -480,6 +480,10 @@ class StateList(ttk.Frame):
         ttk.Checkbutton(row, text="Pick", style="Toolbutton", variable=self.picking,
                         command=self._toggle_picking).pack(side="left", padx=(0, 4))
         ttk.Button(row, text="Remove", command=self._remove).pack(side="left")
+        if capital:
+            # The capital of the country the rule belongs to, whichever state that is when it runs.
+            ttk.Button(row, text="Capital", command=lambda: self._pick(scenario_options.CAPITAL_STATE)).pack(
+                side="left", padx=(4, 0))
         ttk.Label(row, text="With Pick on, click a province on the map to add or remove its state",
                   foreground="#666").pack(side="left", padx=(6, 0))
         row.pack(anchor="w", pady=(2, 0))

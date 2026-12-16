@@ -16,6 +16,7 @@ from map_logic.actions import production_actions, unit_actions
 from map_logic.diplomacy import guarantees
 from map_logic.system32 import research_processor
 from data.game_state import DAYS_PER_MONTH, MONTHS_PER_YEAR, format_date
+from data.state_access import world_for
 from map_logic.territory import ownership
 
 
@@ -672,6 +673,10 @@ def validate_parameters(rule, parameters):
             raise ValueError(f"{rule.label} has an invalid {FIELD_LABELS[field]}.")
 
 
+#: In a rule's "states", the capital of the country the rule belongs to, whichever state it is then.
+CAPITAL_STATE = "(Capital)"
+
+
 def state_names(parameters):
     """Read the non-empty list of unique state names for a rule."""
     names = parameters.get("states")
@@ -696,6 +701,9 @@ def _apply_target(rule, context_or_world, country, target):
         return rule.apply(context_or_world, country, **target)
     args = dict(target)
     args["state"] = args.pop("states")[0]
+    if args["state"] == CAPITAL_STATE:
+        # The capital of the country the rule belongs to; none acts as an unknown state.
+        args["state"] = world_for(context_or_world).nation_data.get(country, {}).get("capital") or ""
     return rule.apply(context_or_world, country, **args)
 
 
@@ -784,7 +792,7 @@ def describe_parameters(world, rule, parameters):
         year, month, day = parse_date(fields["date"])
         fields["date"] = format_date(year, month - 1, day)
     if "states" in fields:
-        fields["states"] = ", ".join(fields["states"])
+        fields["states"] = ", ".join("Capital" if state == CAPITAL_STATE else state for state in fields["states"])
     if "country" in fields:
         fields["country"] = ("Any Owner" if rule.allow_any_owner and fields["country"] is None
                              else queries.get_country_display_name(fields["country"], world.nation_data))
