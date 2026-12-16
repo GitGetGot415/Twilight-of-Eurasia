@@ -4068,7 +4068,7 @@
           "effects": [
             {
               "kind": "add_modifier",
-              "modifier": "Garrisoned Capitals",
+              "modifier": "Prepared Army",
               "stats": {
                 "combat_attack": 0.05
               },
