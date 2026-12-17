@@ -837,7 +837,7 @@
         },
         "b7c294fe60704f1aac9154c46b4ef5a5": {
           "name": "Guangzhou\n Industry",
-          "days": 30,
+          "days": 60,
           "position": [2, 2],
           "prerequisites": ["f3ec0a78018348b4a1005092b43835ab"],
           "description": "Guangzhou is already somewhat industrialized, but it doesn't hurt to industrialize it a bit more.",
@@ -872,13 +872,18 @@
         },
         "0d999180044b4962b86d7032a3e38af0": {
           "name": "Manchurian Factories",
-          "days": 60,
+          "days": 120,
           "position": [3, 2],
           "prerequisites": ["f3ec0a78018348b4a1005092b43835ab"],
           "conditions": [
             {
               "kind": "owns_state",
               "states": ["Chifeng", "Dalian", "Shenyang", "Changchun", "Harbin"]
+            },
+            {
+              "kind": "owns_building",
+              "building": "Civilian Factory",
+              "quantity": 50
             }
           ],
           "description": "While there aren't many people living here, there is a good amount of resources that could be exploited.",
@@ -904,7 +909,7 @@
               "kind": "add_modifier",
               "modifier": "Industrial Boom",
               "stats": {
-                "construction_speed": 0.5
+                "construction_speed": 0.25
               },
               "duration": 360
             }
@@ -913,7 +918,7 @@
         },
         "24561cbb12254362a87967284592902b": {
           "name": "Shanghai Industry",
-          "days": 30,
+          "days": 60,
           "position": [2, 3],
           "prerequisites": ["b7c294fe60704f1aac9154c46b4ef5a5"],
           "conditions": [
@@ -961,9 +966,9 @@
         },
         "9ae4ae01a5734256a245efff6ab838f3": {
           "name": "Interior Factories",
-          "days": 90,
-          "position": [3, 3],
-          "prerequisites": ["0d999180044b4962b86d7032a3e38af0"],
+          "days": 180,
+          "position": [3, 4],
+          "prerequisites": ["a27ca68a9e9449c3933e2fee48ca2374"],
           "conditions": [
             {
               "kind": "owns_state",
@@ -986,10 +991,10 @@
         },
         "a27ca68a9e9449c3933e2fee48ca2374": {
           "name": "Tibetian Factories",
-          "days": 60,
-          "position": [3, 4],
-          "prerequisites": ["9ae4ae01a5734256a245efff6ab838f3"],
-          "description": "Can't forget about Tibet!",
+          "days": 150,
+          "position": [3, 3],
+          "prerequisites": ["0d999180044b4962b86d7032a3e38af0"],
+          "description": "Simmilar to Manchuria, there aren't a lot of people living here. The fact that it's mountainous makes investing industry into here even more costly. Of course, that doesn't mean it won't be a worthwhile endeavor.",
           "conditions": [
             {
               "kind": "owns_state",
