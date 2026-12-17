@@ -883,7 +883,7 @@
             {
               "kind": "owns_building",
               "building": "Civilian Factory",
-              "quantity": 50
+              "quantity": 40
             }
           ],
           "description": "While there aren't many people living here, there is a good amount of resources that could be exploited.",
@@ -973,9 +973,14 @@
             {
               "kind": "owns_state",
               "states": ["\u00dcr\u00fcmqi", "Shache", "Aksu", "Korla", "Turpan", "Yumen", "Dalain Hob"]
+            },
+            {
+              "kind": "owns_building",
+              "building": "Civilian Factory",
+              "quantity": 60
             }
           ],
-          "description": "Everyone always focuses on the cities to the east, but what about those further to the west?",
+          "description": "Everyone always focuses on the cities to the east, but what about those further to the west? We've already gotten factories into Tibet, so we know it's possible, it just takes time. Plus, since it's so far inland, any external threats from the east will most likely not be able to threaten it.",
           "effects": [
             {
               "kind": "add_building",
@@ -999,6 +1004,11 @@
             {
               "kind": "owns_state",
               "states": ["Gar", "Xigaz\u00ea", "Nagqu", "Lhasa"]
+            },
+            {
+              "kind": "owns_building",
+              "building": "Civilian Factory",
+              "quantity": 50
             }
           ],
           "effects": [
@@ -1013,6 +1023,58 @@
               "building": "Civilian Factory"
             }
           ]
+        },
+        "09a509b4888d4101b144b29af068d7d6": {
+          "name": "Haikou Dockyards",
+          "days": 60,
+          "position": [2, 4],
+          "prerequisites": ["24561cbb12254362a87967284592902b"],
+          "description": "Haikou has great potential as a naval base. We should turn this potential base into an actual base.",
+          "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Haikou"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Haikou"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Haikou"],
+              "building": "Dockyard"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Haikou"],
+              "building": "Dockyard"
+            }
+          ],
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Haikou"]
+            }
+          ]
+        },
+        "f01c33006492446391d00c89a4c087fc": {
+          "name": "Political Research",
+          "days": 30,
+          "position": [1, 4],
+          "prerequisites": ["d4c73fb4614143ee8159799266234630"],
+          "effects": [
+            {
+              "kind": "add_modifier",
+              "modifier": "Politically Subsidized Research",
+              "stats": {
+                "research_speed": 0.25
+              },
+              "duration": 360
+            }
+          ],
+          "description": "Perhaps we can turn this political gain into something more material, maybe by funding research some more this could be acheived?"
         }
       },
       "capital": "Beijing"
