@@ -233,8 +233,7 @@ def remove_country(context, country, annexer=None):
     nation_data, map_data = world_state.nation_data, world_state.map_data
     if not queries.is_playable(country, nation_data):
         return False
-    if annexer is not None and (annexer == country or not queries.is_playable(annexer, nation_data)
-                               or annexer not in queries.get_living_nations(map_data)):
+    if annexer is not None and (annexer == country or not queries.is_playable(annexer, nation_data)):
         return False
     from map_logic.diplomacy import faction_actions
     if annexer is not None:

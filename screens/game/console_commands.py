@@ -376,7 +376,7 @@ def _annex(map_screen, words, default):
         raise CommandError("Usage: annex <target> [country]")
     target, rest = take_country(map_screen, words)
     target = _living(map_screen, target)
-    country = _living(map_screen, _last_country(map_screen, rest, default))
+    country = _last_country(map_screen, rest, default)
     _not_played(map_screen, target)
     if target == country or not puppet_actions.remove_country(map_screen, target, annexer=country):
         raise CommandError("Name two different countries.")
@@ -431,7 +431,8 @@ COMMANDS = {
                        "found, join, leave, or disband a faction", _faction, redraw=True),
     "general": Command(("general add <general> [country]", "general remove <general> [country]"),
                        "add or remove a general", _general),
-    "annex": Command(("annex <target> [country]",), "country takes all of target's land", _annex, redraw=True),
+    "annex": Command(("annex <target> [country]",), "country takes target's land, even with no land of its own",
+                     _annex, redraw=True),
     "delete": Command(("delete <country>",), "remove a country from the map", _delete, redraw=True),
     "var": Command(("var [name] [value]",), "list, show, or set scenario variables", _variable),
     # The console window empties itself (ui/panels/console.py).
