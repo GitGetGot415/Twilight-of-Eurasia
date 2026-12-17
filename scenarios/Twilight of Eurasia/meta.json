@@ -6651,7 +6651,7 @@
     "be09c29585e74e76a047ff832afc245e": {
       "name": "Obtain Weapons",
       "days": 30,
-      "position": [3, 3],
+      "position": [4, 3],
       "effects": [
         {
           "kind": "grant_equipment",
@@ -6660,12 +6660,12 @@
         }
       ],
       "description": "Rifles are a very versitile weapon. We must have them.",
-      "prerequisites": ["bc501d05828041f0a876bc4624ab267f"]
+      "prerequisites": ["ceb04b735c604c479cbf0dcbe1efc10b", "bc501d05828041f0a876bc4624ab267f"]
     },
     "06cecec2085f4b03a196f31473546ec2": {
       "name": "Requisition Trucks",
       "days": 30,
-      "position": [3, 4],
+      "position": [4, 4],
       "prerequisites": ["be09c29585e74e76a047ff832afc245e"],
       "description": "Trucks are nessecary to supply our faster moving units. Thus, they must be obtained as well.",
       "effects": [
@@ -6679,8 +6679,8 @@
     "e790a9939d64491e86f62ee12657dd30": {
       "name": "Infantry Fighting Vehicles",
       "days": 30,
-      "position": [3, 5],
-      "prerequisites": ["06cecec2085f4b03a196f31473546ec2"],
+      "position": [3, 4],
+      "prerequisites": ["be09c29585e74e76a047ff832afc245e"],
       "effects": [
         {
           "kind": "grant_equipment",
@@ -6742,7 +6742,7 @@
     "1e44ca035a984d44a13684a1c875827d": {
       "name": "Armored Cars",
       "days": 30,
-      "position": [3, 6],
+      "position": [3, 5],
       "prerequisites": ["e790a9939d64491e86f62ee12657dd30"],
       "description": "Infantry Fighting Vehicles aren't fast enough, we need to go faster!",
       "effects": [
@@ -6756,7 +6756,7 @@
     "41108e381d6d429ea381a3dfa98d845e": {
       "name": "Light Tanks",
       "days": 30,
-      "position": [3, 7],
+      "position": [4, 6],
       "prerequisites": ["1e44ca035a984d44a13684a1c875827d"],
       "description": "While Armored Cars are great for speed, they're not great at actually dealing with enemy units. Light tanks are the solution here.",
       "effects": [
@@ -6770,8 +6770,8 @@
     "7d79eb37892343d4b3367d1198b5959f": {
       "name": "Main Battle Tanks",
       "days": 60,
-      "position": [3, 8],
-      "prerequisites": ["41108e381d6d429ea381a3dfa98d845e"],
+      "position": [3, 6],
+      "prerequisites": ["1e44ca035a984d44a13684a1c875827d"],
       "description": "Main Battle Tanks are the best unit in terms of damage output. Procurement of such equipment is paramount.",
       "effects": [
         {
@@ -6826,7 +6826,7 @@
     },
     "1242230ee00748e3a4d8445d3abe8497": {
       "name": "Civilian Factory Focus",
-      "days": 30,
+      "days": 60,
       "position": [2, 2],
       "prerequisites": ["1438d73867ac4d728dc8b29fe4fd3da0"],
       "effects": [
@@ -6846,7 +6846,7 @@
     },
     "aa54d4416abb43a197e3081c031e52e3": {
       "name": "Military Factory Focus",
-      "days": 30,
+      "days": 60,
       "position": [2, 3],
       "prerequisites": ["1242230ee00748e3a4d8445d3abe8497"],
       "effects": [
@@ -6874,6 +6874,27 @@
         {
           "kind": "has_coast",
           "subject": ""
+        }
+      ],
+      "effects": [
+        {
+          "kind": "grant_equipment",
+          "equipment": "Submarine Type 1990",
+          "quantity": 1
+        }
+      ]
+    },
+    "fe91ddc9d18c4289b0e87d1a9a450334": {
+      "name": "Infastructure Focus",
+      "days": 60,
+      "position": [3, 3],
+      "prerequisites": ["1242230ee00748e3a4d8445d3abe8497"],
+      "description": "In order to build more factories, we need more space.",
+      "effects": [
+        {
+          "kind": "add_building",
+          "states": ["(Capital)"],
+          "building": "Infrastructure"
         }
       ]
     }
