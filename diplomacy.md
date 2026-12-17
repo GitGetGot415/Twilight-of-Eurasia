@@ -49,6 +49,7 @@ With no shared land border, only step 3 applies.
 
 ## Notes
 
+- In **Politics → Manage subjects**, **Annex** transfers an integrated puppet's land, units, and subjects to its master. This action is available during a scenario's diplomacy lock. Autonomous puppets show **Annex** and the manpower siphon slider as disabled.
 - The AI accepts at opinion 0, but only sends invites and join requests at opinion 20 or more (`FRIENDLY`).
 - The 0, 1.3 and 180 limits are constants in code, not editor rules.
 - To force an answer for one country, use a scripted event that answers the request.

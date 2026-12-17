@@ -159,8 +159,10 @@ def pull_puppets_out_of_faction(master, nation_data):
     apply_to_puppets_recursively(master, nation_data, _clear_fac)
 
 def finalize_annexation(map_data, nation_data, master, puppet, context, *, force=False):
-    """master takes puppet's land, units and subjects. force (remove_country) skips
-    the visual refresh and capture rules of a conquest."""
+    """Transfer the puppet's land, units and subjects to its new owner.
+
+    The console's forced annexation handles its own map refresh.
+    """
     puppets_to_transfer = nation_data.get(puppet, {}).get("puppets", []).copy()
     for child in puppets_to_transfer:
         p_type = nation_data.get(child, {}).get("puppet_type", c.PUPPET_TYPE_AUTONOMOUS)
@@ -171,16 +173,15 @@ def finalize_annexation(map_data, nation_data, master, puppet, context, *, force
         if prov.get("owner") == puppet:
             ownership.conquer_province(
                 context, prov, master, refresh_visuals=not force,
-                check_landless=not force, apply_capture_rules=not force)
+                check_landless=False, apply_capture_rules=False)
+            if not force:
+                prov["_hour_start_owner"] = master
         for unit in prov.get("units", []):
             if unit.get("owner") == puppet:
                 queries.set_unit_owner(unit, master, context=context)
 
-    # Every province above went through conquer_province, which retires the
-    # loser once its last one changes hands -- but a puppet that already held
-    # nothing never enters that loop, and used to stay on its faction's roster
-    # for the rest of the game.
-    retire_landless_nation(context, puppet, force=force, annexer=master)
+    # Annexation ends the puppet's faction membership and any government in exile.
+    retire_landless_nation(context, puppet, force=True, annexer=master)
 
     break_puppet_link(nation_data, master, puppet)
 

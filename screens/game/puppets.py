@@ -1,6 +1,7 @@
 import pygame
 import data.constants as c
 from data import queries
+from map_logic.diplomacy import actions
 from ui.widgets import flag_icons
 from ui.navigation.screen import DockedPanelScreen
 from ui.widgets.ui_elements import Button, Slider
@@ -190,16 +191,35 @@ class PuppetsScreen(DockedPanelScreen):
         self.detail_surface.blit(font.render(info, True, c.COLOR_GOLD_HIGHLIGHT if integrated else c.UI_TEXT_LIGHT),
                                  (0, name_height))
 
+        can_edit_integrated = editable and self.owns_subject(subject, integrated=True)
+        annex = Button(detail.right - 104, detail.top + name_height - self.CONTROL_GAP,
+                       (104, self.CONTROL_HEIGHT), "red", "Annex", lambda: self.annex_subject(subject),
+                       font_preset="normal")
+        annex.apply_state(enabled=can_edit_integrated and not actions.take_reason(
+            self.map_screen, self.player, subject, "ANNEX_PUPPET"), color="red")
+        self.elements.append(annex)
+
+        siphon = queries.get_siphon_rates(data) if integrated else {}
+        for index, resource in enumerate(c.ECON_RESOURCE_KEYS):
+            slider = Slider(detail.left, detail.top + self.resource_top + index * self.RESOURCE_ROW_HEIGHT,
+                            self.SLIDER_WIDTH, resource.title(), min(siphon.get(resource, 0.0), c.MAX_PUPPET_SIPHON),
+                            lambda value, nation=subject, key=resource: self.set_siphon(nation, key, value),
+                            visual_max=c.MAX_PUPPET_SIPHON, allowed_max=c.MAX_PUPPET_SIPHON)
+            slider.disabled = not can_edit_integrated
+            self.elements.append(slider)
         if integrated:
-            siphon = queries.get_siphon_rates(data)
-            for index, resource in enumerate(c.ECON_RESOURCE_KEYS):
-                slider = Slider(detail.left, detail.top + self.resource_top + index * self.RESOURCE_ROW_HEIGHT,
-                                self.SLIDER_WIDTH, resource.title(), min(siphon[resource], c.MAX_PUPPET_SIPHON),
-                                lambda value, nation=subject, key=resource: self.set_siphon(nation, key, value),
-                                visual_max=c.MAX_PUPPET_SIPHON, allowed_max=c.MAX_PUPPET_SIPHON)
-                slider.disabled = not (editable and self.owns_subject(subject, integrated=True))
-                self.elements.append(slider)
             self._prepare_resource_totals()
+
+    def annex_subject(self, subject):
+        game_map = self.map_screen
+        if self.live_content_busy or game_map.session.is_saving or not self.can_edit_subject(subject, integrated=True):
+            return
+        done, message = actions.take(game_map, self.player, subject, "ANNEX_PUPPET")
+        game_map.show_feedback(message)
+        if done:
+            game_map.refresh_diplomacy_maps(land=True)
+            self.scroll.value = 0
+        self.refresh_live_contents()
 
     def _prepare_resource_totals(self):
         # Selection, slider input, and live economy changes invalidate this cache.

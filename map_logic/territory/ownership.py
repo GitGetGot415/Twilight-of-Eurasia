@@ -21,7 +21,7 @@ def conquer_province(context, province, new_owner, *, refresh_visuals=True, chec
                      apply_capture_rules=True):
     """Apply ownership. Batch callers can defer visuals and retirement.
 
-    Spectator country removal can bypass capture rerouting.
+    Direct transfers can bypass capture rerouting.
     """
     world_state = world_for(context)
     session_state = session_for(context)
@@ -135,7 +135,7 @@ def _largest_core_holder(world_state, nation):
 def retire_landless_nation(context, nation, *, force=False, annexer=None):
     """Retires a landless nation unless its faction sustains it in exile.
 
-    force=True permits spectator annexation to end a faction-backed exile.
+    force=True permits annexation to end a faction-backed exile.
     annexer, the country that took its last land, is announced as annexing it
     (actions.announce_annexation).
 

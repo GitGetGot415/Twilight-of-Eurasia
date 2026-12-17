@@ -2,9 +2,9 @@
 
 Scripted events, focuses, and decisions act through perform(), which check()
 validates. A country's own choice, the player's from the Diplomacy panel or an
-AI's (ai_diplomacy.process_planners), goes through take(): it waits until the
-scenario's diplomacy conditions hold for that country (the "diplomacy_conditions"
-scenario rule, set in the editor's Game rules) and costs political power. Some
+AI's (ai_diplomacy.process_planners), goes through take() and pays the action's
+political power cost. The editor's diplomacy conditions apply to actions with
+other countries. Annexing your own integrated puppet is a subject action. Some
 actions need the other side's consent: an AI answers on the spot
 (ai_diplomacy.answer); a player is asked in a popup
 (nation_data[player]["requests"], answered through respond()).
@@ -538,7 +538,8 @@ def locked_reason(world, country, action=None):
 def take_reason(context, country, target, action):
     """Why country may not choose this action against target itself, or "" when it may."""
     world = world_for(context)
-    reason = locked_reason(world, country, action) or check(context, country, target, action)
+    reason = locked_reason(world, country, action) if action != "ANNEX_PUPPET" else ""
+    reason = reason or check(context, country, target, action)
     if reason:
         return reason
     cost = ACTIONS[action].cost
