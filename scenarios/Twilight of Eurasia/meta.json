@@ -6680,7 +6680,7 @@
       "name": "Infantry Fighting Vehicles",
       "days": 30,
       "position": [3, 4],
-      "prerequisites": ["be09c29585e74e76a047ff832afc245e"],
+      "prerequisites": ["be09c29585e74e76a047ff832afc245e", "aa54d4416abb43a197e3081c031e52e3"],
       "effects": [
         {
           "kind": "grant_equipment",
@@ -6801,6 +6801,11 @@
         {
           "kind": "has_coast",
           "subject": ""
+        },
+        {
+          "kind": "owns_building",
+          "building": "Dockyard",
+          "quantity": 1
         }
       ]
     },
@@ -6820,6 +6825,11 @@
         {
           "kind": "has_coast",
           "subject": ""
+        },
+        {
+          "kind": "owns_building",
+          "building": "Dockyard",
+          "quantity": 2
         }
       ],
       "description": "I'm sure we've got a ship lying around here somewhere we can use..."
@@ -6869,11 +6879,16 @@
       "days": 60,
       "position": [1, 4],
       "prerequisites": ["0eababcaf724467ab006c47e0a83f892"],
-      "description": "Well, since we were able to get a destroyer so easily, surely it's reasonable to assume we could also scrounge up a submarine...",
+      "description": "Well, since we were able to get a submarine so easily, surely it's reasonable to assume we could also scrounge up a destroyer...",
       "conditions": [
         {
           "kind": "has_coast",
           "subject": ""
+        },
+        {
+          "kind": "owns_building",
+          "building": "Dockyard",
+          "quantity": 3
         }
       ],
       "effects": [
@@ -6895,6 +6910,23 @@
           "kind": "add_building",
           "states": ["(Capital)"],
           "building": "Infrastructure"
+        }
+      ]
+    },
+    "8621001a18ab458f8cf172a8346d8bb8": {
+      "name": "Internal Focus",
+      "days": 30,
+      "position": [3, 1],
+      "prerequisites": ["50309f685ca34c1d9380a351548802d8"],
+      "description": "Focus our efforts on gaining the support of the people will go a long way in helping us with domestic matters.",
+      "effects": [
+        {
+          "kind": "add_modifier",
+          "modifier": "Internal Focus",
+          "stats": {
+            "pp_gain": 0.25
+          },
+          "duration": 360
         }
       ]
     }

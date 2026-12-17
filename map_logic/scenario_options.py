@@ -195,8 +195,13 @@ def _owns_state(world, country, state):
     return city is not None and city.get("owner") == country
 
 
-def _owns_building(world, country, building):
-    return any(tile.get("owner") == country and building in tile.get("buildings", []) for tile in world.map_data.values())
+def _owns_building(world, country, building, quantity=1):
+    for province in world.map_data.values():
+        if province.get("owner") == country:
+            quantity -= province.get("buildings", ()).count(building)
+            if quantity <= 0:
+                return True
+    return False
 
 
 def _resources(world, country, resource, amount, operator):
@@ -539,7 +544,8 @@ def _remove_modifier(context, actor, modifier):
 CONDITIONS = {
     "research_level": Rule("Research Level", ("technology", "level", "operator"), "{technology} level {operator} {level}", _research_level),
     "owns_state": Rule("Owns State", ("states",), "Own {states}", _owns_state),
-    "owns_building": Rule("Owns Building", ("building",), "Own a province with {building}", _owns_building),
+    "owns_building": Rule("Owns Building", ("building", "quantity"), "Own at least {quantity} × {building}",
+                          _owns_building, optional_fields=("quantity",)),
     "resource_reserve": Rule("Resource Reserve", ("resource", "operator", "amount"), "{resource} {operator} {amount}", _resources),
     "political_power": Rule("Political Power", ("operator", "amount"), "Political Power {operator} {amount}", _political_power),
     "at_war": Rule("At War", ("country",), "Be at war with {country}", lambda ctx, actor, **args: _war_state(ctx, actor, at_war=True, **args)),
@@ -786,6 +792,8 @@ def stat_lines(entry):
 
 def describe_parameters(world, rule, parameters):
     fields = dict(parameters)
+    if "quantity" in rule.optional_fields:
+        fields.setdefault("quantity", NUMBER_MINIMUMS["quantity"])
     if "technology" in fields:
         fields["technology"] = queries.get_tech_display_name(fields["technology"], context=world)
     if parse_date(fields.get("date", "")):

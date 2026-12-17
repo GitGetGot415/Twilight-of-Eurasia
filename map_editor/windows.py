@@ -65,6 +65,8 @@ def describe_rule(rule, parameters):
             value = scenario_options.DIPLOMATIC_ACTIONS.get(value, value)
         elif field == "subject":
             value = value or "This country"
+        elif field == "quantity" and value is None and field in rule.optional_fields:
+            value = NUMBER_FIELDS[field]
         elif field == "equipment":
             value = scenario_options.equipment_label(value)
         values[field] = value
