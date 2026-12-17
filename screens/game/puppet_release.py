@@ -108,7 +108,8 @@ class PuppetReleaseScreen(DockedPanelScreen):
             details += f" · {status}"
             if target in self.queue and order.keep_cores:
                 details += " · Keep Cores"
-            label = "\n".join(part for part in (label, details, preview.error) if part)
+            error = "" if preview.error == self.options.puppet_creation_error else preview.error
+            label = "\n".join(part for part in (label, details, error) if part)
             lines = wrap_text(label, font, text_width)
             height = max(self.CONTROL_HEIGHT, len(lines) * font.get_height() + 10)
             rows.append((target, preview, "\n".join(lines), height))
