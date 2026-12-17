@@ -311,10 +311,10 @@ class PoliticsScreen(DockedPanelScreen):
             create.rect.centery = self.faction_rect.centery
             self.fixed_hovers.append((create.rect, self.create_faction_lines()))
 
-        # The faction's territories, the subjects and the faction; greyed when they do not apply.
+        # Subject management is also available before the country has any subjects.
         y = self.banner_rect.bottom + pad
         buttons = (("Territories", lambda: self.go_to("FACTION_TERRITORIES"), bool(faction), "click"),
-                   ("Manage subjects", lambda: self.go_to("PUPPETS"), bool(nation.get("puppets")), "puppets"),
+                   ("Manage subjects", lambda: self.go_to("PUPPETS"), True, "puppets"),
                    ("Manage faction", self.manage_faction, bool(faction), "click"))
         button_width = (self.panel_rect.width - 2 * pad - (len(buttons) - 1) * ITEM_GAP) // len(buttons)
         for index, (label, action, enabled, sound_kind) in enumerate(buttons):

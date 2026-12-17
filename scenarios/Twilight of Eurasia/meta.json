@@ -4401,7 +4401,8 @@
             "military_factory_output": -1.0,
             "dockyard_output": -1.0,
             "unit_disband_blocked": 1.0,
-            "unit_training_blocked": 1.0
+            "unit_training_blocked": 1.0,
+            "puppet_creation_blocked": 1.0
           },
           "days_remaining": null
         }

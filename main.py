@@ -71,7 +71,7 @@ def _import_project_modules():
     global OrdersScreen, settings_io, symbol_loader, modal_stack, screen_runner
     global ResearchScreen, FocusTreeScreen, PoliticsScreen, DiplomacyScreen, ConstructionScreen, ProductionScreen, DeploymentScreen, DecisionsScreen
     global CountrySelectScreen
-    global FactionTerritoriesScreen, PuppetsScreen
+    global FactionTerritoriesScreen, PuppetsScreen, PuppetReleaseScreen
     global ConsoleWindow, console_commands
     global diplomatic_popups
     global IS_WEB
@@ -122,6 +122,7 @@ def _import_project_modules():
     from screens.game.deployment import DeploymentScreen
     from screens.game.faction_territories import FactionTerritoriesScreen
     from screens.game.puppets import PuppetsScreen
+    from screens.game.puppet_release import PuppetReleaseScreen
     from screens.game import console_commands
     from ui.panels.console import ConsoleWindow
     from ui.panels import diplomatic_popups
@@ -278,6 +279,7 @@ class Controller:
             "CONSTRUCTION": ConstructionScreen(),
             "COUNTRY_SELECT": CountrySelectScreen(),
             "PUPPETS": PuppetsScreen(),
+            "PUPPET_RELEASE": PuppetReleaseScreen(),
             "FACTION_TERRITORIES": FactionTerritoriesScreen(),
         }
         self.active_state = self.states["MENU"]

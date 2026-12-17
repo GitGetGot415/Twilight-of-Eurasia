@@ -81,8 +81,13 @@ def assign_puppet(map_data, nation_data, master, puppet, puppet_type=c.PUPPET_TY
     p_data = nation_data.get(puppet, {})
     m_data = nation_data.get(master, {})
 
-    # Remove from old master if exists so they don't have dual loyalties
     old_master = p_data.get("master", "")
+    # Taking over an existing subject transfers its existing status.
+    already_a_subject = puppet in nation_data.get(old_master, {}).get("puppets", ())
+    if not already_a_subject and not queries.can_create_puppets(m_data):
+        return False
+
+    # Remove from old master if exists so they don't have dual loyalties
     if old_master and old_master in nation_data:
         if puppet in nation_data[old_master].get("puppets", []):
             nation_data[old_master]["puppets"].remove(puppet)

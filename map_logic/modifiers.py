@@ -73,7 +73,7 @@ def tick_day(context):
 
 
 #: Stats that forbid something while above 0, shown by name alone.
-BLOCKING_STATS = ("unit_disband_blocked", "unit_training_blocked")
+BLOCKING_STATS = ("unit_disband_blocked", "unit_training_blocked", "puppet_creation_blocked")
 
 
 def format_stat_change(stat, value):

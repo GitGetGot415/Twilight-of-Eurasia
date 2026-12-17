@@ -96,7 +96,11 @@ class PuppetsScreen(DockedPanelScreen):
     def refresh_ui(self):
         p = self.panel_rect
         close = self.make_close_button()
-        self.elements = [close]
+        title_width = fonts.get("heading2").size(self.PANEL_TITLE)[0]
+        release = Button(p.left + self.PADDING + title_width + self.CONTROL_GAP, close.rect.top,
+                         (136, close.rect.height), "blue", "Release Puppet",
+                         lambda: self.go_to("PUPPET_RELEASE"), font_preset="normal")
+        self.elements = [close, release]
         editable = self.player == self.map_screen.session.player_country
         self.master_label = None
         player_data = self.map_screen.world.nation_data.get(self.player, {})

@@ -22,21 +22,33 @@ def _outline(map_screen, province, whole_state):
         cache = map_screen._outline_cache = {}
     if key not in cache:
         members = queries.get_state_provinces(map_screen, state) if state else [province]
-        ids = {member["id"] for member in members}
-        by_id = map_screen.world.id_to_province
-        outer, inner = [], []
-        for member in members:
-            for neighbor_id in member.get("neighbors", ()):
-                neighbor = by_id.get(neighbor_id)
-                if neighbor is None:
-                    continue
-                if neighbor_id not in ids:
-                    outer.append((member["map_color"], neighbor["map_color"]))
-                elif member["id"] < neighbor_id:
-                    inner.append((member["map_color"], neighbor["map_color"]))
+        outer, inner = _border_pairs(map_screen.world.id_to_province, members)
         segments = border_segments.for_map(map_screen)
         cache[key] = segments.joined_lines(outer), segments.lines(inner)
     return cache[key]
+
+
+def _border_pairs(by_id, provinces):
+    ids = {province["id"] for province in provinces}
+    outer, inner = [], []
+    for province in provinces:
+        for neighbor_id in province.get("neighbors", ()):
+            neighbor = by_id.get(neighbor_id)
+            if neighbor is None:
+                continue
+            if neighbor_id not in ids:
+                outer.append((province["map_color"], neighbor["map_color"]))
+            elif province["id"] < neighbor_id:
+                inner.append((province["map_color"], neighbor["map_color"]))
+    return outer, inner
+
+
+def province_group_outline(map_screen, province_ids):
+    """Trace the outside of precisely these provinces, including partial states."""
+    by_id = map_screen.world.id_to_province
+    provinces = [by_id[province_id] for province_id in province_ids]
+    outer, _ = _border_pairs(by_id, provinces)
+    return border_segments.for_map(map_screen).joined_lines(outer) if outer else ()
 
 
 def province_fill(map_screen, province):
