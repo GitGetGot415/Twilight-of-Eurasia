@@ -29,7 +29,7 @@ class PuppetReleaseScreen(DockedPanelScreen):
     def on_enter(self, app, previous):
         self.open_panel(app.states["MAP"])
         self.country = self.map_screen.session.player_country
-        self.status = c.PUPPET_TYPE_AUTONOMOUS
+        self.status = c.PUPPET_TYPE_INTEGRATED
         self.keep_cores = False
         self.queue = {}
         self.selection = None
