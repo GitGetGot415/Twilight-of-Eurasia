@@ -3722,6 +3722,38 @@
               "states": ["London"]
             }
           ]
+        },
+        "18a02fbde96e4d5daeefddc1adbffd1a": {
+          "name": "Hamilton Naval Base",
+          "days": 30,
+          "position": [2, 4],
+          "prerequisites": ["a6f5af49d8be4c2f9373de268f6f5e64"],
+          "description": "Hamilton, being in the middle of the Atlantic ocean, occupies a rather important position. Investing some industry and troops there might be for the best.",
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Hamilton"]
+            }
+          ],
+          "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Hamilton"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Hamilton"],
+              "building": "Dockyard"
+            },
+            {
+              "kind": "add_units",
+              "states": ["Hamilton"],
+              "country": "United Kingdom",
+              "unit_type": "Infantry Type 1990",
+              "quantity": 1
+            }
+          ]
         }
       },
       "capital": "London"
