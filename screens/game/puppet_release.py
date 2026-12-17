@@ -70,14 +70,16 @@ class PuppetReleaseScreen(DockedPanelScreen):
         }
         self.previews.update(self.queued_previews)
         font = fonts.get("normal")
+        top = keep.rect.bottom + self.GAP
         self.blocked_label = None
-        if not self.options.can_create_puppets:
-            self.blocked_label = render_wrapped_lines(releases.CREATION_BLOCKED, font, width - keep.rect.width - self.GAP,
-                                                      c.UI_TEXT_MUTED)
-            self.blocked_pos = (keep.rect.right + self.GAP, keep.rect.centery - self.blocked_label.get_height() // 2)
+        if self.options.puppet_creation_error:
+            self.blocked_label = render_wrapped_lines(self.options.puppet_creation_error, font,
+                                                      width - keep.rect.width - self.GAP, c.UI_TEXT_MUTED)
+            label_y = max(keep.rect.top, keep.rect.centery - self.blocked_label.get_height() // 2)
+            self.blocked_pos = (keep.rect.right + self.GAP, label_y)
+            top = max(top, label_y + self.blocked_label.get_height() + self.GAP)
 
         footer_y = p.bottom - self.PAD - self.CONTROL_HEIGHT
-        top = keep.rect.bottom + self.GAP
         self.scroll.content_rect = pygame.Rect(left, top, width, footer_y - self.GAP - top)
         self._layout_rows(font)
 

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import data.constants as c
 from data import queries
-from map_logic.diplomacy import puppet_actions
+from map_logic.diplomacy import actions, puppet_actions
 from map_logic.territory import ownership
 
 
@@ -38,13 +38,16 @@ class ReleaseOptions:
     def __init__(self, world, country):
         self.world = world
         self.country = country
-        self.can_create_puppets = queries.can_create_puppets(world.nation_data.get(country))
+        self.puppet_creation_error = ""
         self.active = queries.get_politically_active_nations(world.map_data, world.nation_data)
         self.claims = defaultdict(list)
         self.own_cores = set()
         self.land_count = 0
         if not queries.is_playable(country, world.nation_data):
             return
+        self.puppet_creation_error = actions.locked_reason(world, country)
+        if not self.puppet_creation_error and not queries.can_create_puppets(world.nation_data[country]):
+            self.puppet_creation_error = CREATION_BLOCKED
         for province in world.map_data.values():
             if province.get("owner") != country or queries.is_water_province(province):
                 continue
@@ -80,8 +83,8 @@ class ReleaseOptions:
         elif order.action == RETURN_LAND and order.status != INDEPENDENT:
             error = "Select Independent."
         elif order.action == SPAWN and order.status != INDEPENDENT:
-            if not self.can_create_puppets:
-                error = CREATION_BLOCKED
+            if self.puppet_creation_error:
+                error = self.puppet_creation_error
             elif puppet_actions.would_create_puppet_cycle(self.country, target, self.world.nation_data):
                 error = "Subject relationship is unavailable."
         if not error and not provinces:
