@@ -1,6 +1,7 @@
 """Pull and import Global-Assets from a sibling checkout."""
 
 import argparse
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -9,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from data.assets import GLOBAL_ASSET_FOLDERS, GLOBAL_ASSETS_DIR
+from data.assets import GLOBAL_ASSET_PATHS, GLOBAL_ASSETS_DIR
 
 
 REVISION_FILE = ROOT / f"{GLOBAL_ASSETS_DIR}.commit"
@@ -37,8 +38,13 @@ def sync(repository, revision):
         print(f"Already at Global-Assets commit {current}.")
         return
 
+    diff_paths = (previous, current, "--", *GLOBAL_ASSET_PATHS)
+    deleted = git(repository, "diff", "--no-renames", "--name-only", "--diff-filter=D", "-z", *diff_paths)
+    # Skip upstream deletions for files already absent from the project.
+    excluded = [f":(exclude,literal){path}" for path in os.fsdecode(deleted).split("\0")
+                if path and not os.path.lexists(ROOT / GLOBAL_ASSETS_DIR / path)]
     patch = git(repository, "diff", "--binary", "--no-ext-diff", "--no-textconv", "--no-renames",
-                "--src-prefix=a/", "--dst-prefix=b/", previous, current, "--", *GLOBAL_ASSET_FOLDERS)
+                "--src-prefix=a/", "--dst-prefix=b/", *diff_paths, *excluded)
     if patch:
         git(ROOT, "apply", f"--directory={GLOBAL_ASSETS_DIR}", "--whitespace=nowarn", "-", input_data=patch)
     REVISION_FILE.write_text(f"{current}\n", encoding="ascii", newline="\n")
