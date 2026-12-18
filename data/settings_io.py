@@ -6,7 +6,7 @@ import pygame
 
 import data.constants as c
 from data.platform import sync_persisted
-from data import starting_defaults
+from data import assets, starting_defaults
 from data.queries import content
 
 
@@ -53,6 +53,10 @@ def load_settings():
         keybinds = {action: _key_code(names[action]) for action in default_keys}
         values = {name: saved[name] if saved.get(name) is not None else default
                   for name, default in defaults.items()}
+        values["starting_song"] = assets.music_track_path(values["starting_song"], c.MUSIC_DIR)
+        values["shuffle_disabled_tracks"] = [
+            assets.music_track_path(track, c.MUSIC_DIR) for track in values["shuffle_disabled_tracks"]
+        ]
         return keybinds, values
     except (KeyError, TypeError, ValueError, pygame.error) as error:
         print(f"Error loading settings, resetting them: {error}")
@@ -66,4 +70,8 @@ def save_settings(controller):
         value = getattr(controller, name, None)
         if value is not None:
             values[name] = value
+    values["starting_song"] = assets.music_track_reference(values["starting_song"], c.MUSIC_DIR)
+    values["shuffle_disabled_tracks"] = [
+        assets.music_track_reference(track, c.MUSIC_DIR) for track in values["shuffle_disabled_tracks"]
+    ]
     _write(controller.keybinds, values)

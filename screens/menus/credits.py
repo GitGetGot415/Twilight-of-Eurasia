@@ -1,4 +1,5 @@
 import pygame
+import data.constants as c
 from ui.navigation.screen import Screen
 from ui.widgets.ui_elements import make_back_button
 from ui.rendering.font_manager import fonts
@@ -48,12 +49,12 @@ CREDITS_DATA = [
                     "- Icons for New Game, Load Game, Map Editor, Credits"
                 ),
                 "images": [
-                    {"path": "assets/classic/Submarine.png"},
-                    {"directory": "assets/terrains", "exclude": ["Unknown.png"]},
-                    {"path": "assets/images/New Game.png"},
-                    {"path": "assets/images/Load Game.png"},
-                    {"path": "assets/images/Map Editor.png"},
-                    {"path": "assets/images/Credits.png"},
+                    {"path": f"{c.CLASSIC_UNIT_ART_DIR}/Submarine.png"},
+                    {"directory": c.TERRAINS_DIR, "exclude": ["Unknown.png"]},
+                    {"path": f"{c.ASSETS_DIR}/New Game.png"},
+                    {"path": f"{c.ASSETS_DIR}/Load Game.png"},
+                    {"path": f"{c.ASSETS_DIR}/Map Editor.png"},
+                    {"path": f"{c.ASSETS_DIR}/Credits.png"},
                 ],
                 "align": "left",
                 "links": [{"text": "GitHub", "url": "https://github.com/litbrb"}]
@@ -67,12 +68,12 @@ CREDITS_DATA = [
                     "link_text": "Randomly",
                     "info": "Icons Added:",
                     "images": [
-                        {"path": "assets/symbols/Randomly_King.png"},
-                        {"path": "assets/symbols/Randomly_Queen.png"},
-                        {"path": "assets/symbols/Randomly_Rook.png"},
-                        {"path": "assets/symbols/Randomly_Bishop.png"},
-                        {"path": "assets/symbols/Randomly_Knight.png"},
-                        {"path": "assets/symbols/Randomly_Pawn.png"},
+                        {"path": f"{c.ARMY_SYMBOLS_DIR}/Randomly_King.png"},
+                        {"path": f"{c.ARMY_SYMBOLS_DIR}/Randomly_Queen.png"},
+                        {"path": f"{c.ARMY_SYMBOLS_DIR}/Randomly_Rook.png"},
+                        {"path": f"{c.ARMY_SYMBOLS_DIR}/Randomly_Bishop.png"},
+                        {"path": f"{c.ARMY_SYMBOLS_DIR}/Randomly_Knight.png"},
+                        {"path": f"{c.ARMY_SYMBOLS_DIR}/Randomly_Pawn.png"},
                     ],
                     "align": "left",
                 },
@@ -80,17 +81,17 @@ CREDITS_DATA = [
                     "link_text": "commanderg",
                     "info": "Icons Added:",
                     "images": [
-                        {"path": "assets/symbols/commanderg_Eagle.png"},
-                        {"path": "assets/symbols/commanderg_HammerAndSickle.png"},
-                        {"path": "assets/symbols/commanderg_WizardHat.png"},
-                        {"path": "assets/symbols/commanderg_Skull.png"},
+                        {"path": f"{c.ARMY_SYMBOLS_DIR}/commanderg_Eagle.png"},
+                        {"path": f"{c.ARMY_SYMBOLS_DIR}/commanderg_HammerAndSickle.png"},
+                        {"path": f"{c.ARMY_SYMBOLS_DIR}/commanderg_WizardHat.png"},
+                        {"path": f"{c.ARMY_SYMBOLS_DIR}/commanderg_Skull.png"},
                     ],
                     "align": "left",
                 },
                 {
                     "link_text": "GitGetGot415",
                     "info": "Icons Added:",
-                    "images": [{"directory": "assets/symbols", "exclude": ["Randomly_*.png", "commanderg_*.png"]}],
+                    "images": [{"directory": c.ARMY_SYMBOLS_DIR, "exclude": ["Randomly_*.png", "commanderg_*.png"]}],
                     "align": "left",
                     "links": [{"text": "GitHub", "url": "https://github.com/GitGetGot415"}]
                 },

@@ -45,15 +45,15 @@ EQUIPMENT_ART_BOX = (96, 44)
 EQUIPMENT_NAME_X = 113
 EQUIPMENT_NAME_PAD = 175
 EQUIPMENT_FILTERS = (
-    ((equipment.RIFLES,), "Rifles", ("Assault Rifle.png", "assets/images")),
-    ((equipment.TRUCKS,), "Trucks", ("Truck.png", "assets/classic")),
-    ((equipment.IFVS, equipment.ARMORED_CARS), "Armor", ("Armored.png", "assets/images")),
-    ((equipment.LIGHT_TANKS, equipment.MBTS), "Tanks", ("Land.png", "assets/images")),
-    (("",), "Ships", ("Naval.png", "assets/images")),
+    ((equipment.RIFLES,), "Rifles", ("Assault Rifle.png", c.ASSETS_DIR)),
+    ((equipment.TRUCKS,), "Trucks", ("Truck.png", c.CLASSIC_UNIT_ART_DIR)),
+    ((equipment.IFVS, equipment.ARMORED_CARS), "Armor", ("Armored.png", c.ASSETS_DIR)),
+    ((equipment.LIGHT_TANKS, equipment.MBTS), "Tanks", ("Land.png", c.ASSETS_DIR)),
+    (("",), "Ships", ("Naval.png", c.ASSETS_DIR)),
 )
 # The catalog card below the ships that starts a conversion line.
 CONVERT_CARD = "Convert"
-CONVERT_ART = ("Naval.png", "assets/images")
+CONVERT_ART = ("Naval.png", c.ASSETS_DIR)
 
 # Production line cards: a header strip (priority, name, efficiency, factories)
 # over a body of unit art and the factory grid. Clicking a slot of the grid
@@ -212,9 +212,9 @@ def _equipment_art(filename, directory, box):
 
 def _product_art(product, country, context, box=ART_BOX):
     if product.slot == equipment.RIFLES:
-        return _equipment_art("Assault Rifle.png", "assets/images", box)
+        return _equipment_art("Assault Rifle.png", c.ASSETS_DIR, box)
     if product.slot == equipment.TRUCKS:
-        return _equipment_art("Truck.png", "assets/classic", box)
+        return _equipment_art("Truck.png", c.CLASSIC_UNIT_ART_DIR, box)
     return symbol_loader.get_symbol(queries.get_unit_icon_name(product.source, context=context), 1, fit_size=box)
 
 

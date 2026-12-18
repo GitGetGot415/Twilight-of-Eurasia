@@ -451,7 +451,7 @@ class CountryPanel(ttk.Frame):
             preview = ttk.Label(box)
             preview.pack(anchor="w", pady=2)
             self._previews[field] = preview
-            # A file in assets/flags or assets/portraits, or the country's own.
+            # A flag or portrait file, or the country's own.
             choice = ChoiceBox(box, values=[DEFAULT_IMAGE, *image_files(field)], width=16)
             choice.pack(fill="x")
             choice.bind("<<ComboboxSelected>>", lambda _event, f=field: self._choose_image(f))

@@ -1,3 +1,4 @@
+from data import assets
 from data.starting_defaults import get_starting_value
 
 # Used for logical ownership assignment
@@ -430,12 +431,16 @@ REL_MOD_MAX_DISPUTE_PENALTY = -50
 # ==========================================
 
 # Directories
-ASSETS_ROOT_DIR = "assets"
-ASSETS_DIR = "assets/images"
+ASSETS_ROOT_DIR = assets.asset_source_root(assets.LOCAL_ASSETS_DIR)
+SHARED_ASSETS_ROOT_DIR = assets.asset_source_root(assets.GLOBAL_ASSETS_DIR)
+ASSETS_DIR = f"{ASSETS_ROOT_DIR}/images"
+CLASSIC_UNIT_ART_DIR = f"{ASSETS_ROOT_DIR}/classic"
+BUILDINGS_DIR = f"{ASSETS_ROOT_DIR}/buildings"
+ICON_PATH = f"{ASSETS_ROOT_DIR}/icon/icon.png"
 # Small player-facing emblems used by persistent armies.  They are loaded
 # under an army-specific key, so a generic filename such as ``Star.png``
 # cannot replace normal unit or UI art.
-ARMY_SYMBOLS_DIR = "assets/symbols"
+ARMY_SYMBOLS_DIR = f"{SHARED_ASSETS_ROOT_DIR}/symbols"
 ARMY_SYMBOL_KEY_PREFIX = "Army Symbol "
 DEFAULT_ARMY_SYMBOL_COLOR = (210, 70, 70)
 UNASSIGNED_ARMY_ID = "__unassigned__"
@@ -463,18 +468,23 @@ ARMY_CUSTOM_SYMBOL_SIZE = 20
 ARMY_CUSTOM_SYMBOL_RED = "R"
 ARMY_CUSTOM_SYMBOL_BLACK = "B"
 ARMY_CUSTOM_SYMBOL_EMPTY = "."
-BACKGROUNDS_DIR = "assets/backgrounds"
-FLAGS_DIR = "assets/flags"
-PORTRAITS_DIR = "assets/portraits"
-MUSIC_DIR = "assets/music"
+BACKGROUNDS_DIR = f"{ASSETS_ROOT_DIR}/backgrounds"
+FLAGS_DIR = f"{SHARED_ASSETS_ROOT_DIR}/flags"
+LOCAL_FLAGS_DIR = f"{ASSETS_ROOT_DIR}/flags"
+PORTRAITS_DIR = f"{SHARED_ASSETS_ROOT_DIR}/portraits"
+TERRAINS_DIR = f"{SHARED_ASSETS_ROOT_DIR}/terrains"
+MOUSE_DIR = f"{SHARED_ASSETS_ROOT_DIR}/mouse"
+SOUNDS_DIR = f"{SHARED_ASSETS_ROOT_DIR}/sounds"
+FILE_SYSTEM_ICONS_DIR = f"{SHARED_ASSETS_ROOT_DIR}/file_system"
+MUSIC_DIR = f"{ASSETS_ROOT_DIR}/music"
 # Audio files the game plays from an album folder.
 MUSIC_AUDIO_EXTENSIONS = (".mp3", ".wav", ".ogg")
 # main.py overwrites this at startup with the saves_dir in the settings file.
 SAVES_DIR = get_starting_value("settings", "saves_dir")
 
 # Default Map Assets
-DEFAULT_FLAG_PATH = "assets/flags/default_flag.png"
-DEFAULT_PORTRAIT_PATH = "assets/portraits/default_portrait.png"
+DEFAULT_FLAG_PATH = f"{FLAGS_DIR}/default_flag.png"
+DEFAULT_PORTRAIT_PATH = f"{PORTRAITS_DIR}/default_portrait.png"
 # The portrait of a general without one of their own, in PORTRAITS_DIR.
 GENERIC_PORTRAIT_FILE = "generic_portrait.png"
 
@@ -487,10 +497,10 @@ FLAG_SIZE = (60, 40)
 PORTRAIT_SIZE = (60, 60)
 
 # Fonts & Sounds
-FONT_PATH_DEFAULT = "assets/fonts/unifont.otf"
+FONT_PATH_DEFAULT = f"{ASSETS_ROOT_DIR}/fonts/unifont.otf"
 
-SOUND_CLICK_PATH = "assets/sounds/Slider.wav"
-SOUND_SLIDER_PATH = "assets/sounds/Info.mp3"
+SOUND_CLICK_PATH = f"{SOUNDS_DIR}/Slider.wav"
+SOUND_SLIDER_PATH = f"{SOUNDS_DIR}/Info.mp3"
 
 # JSON Data
 RESEARCH_TEMPLATE_PATH = "data/json/research_template.json"

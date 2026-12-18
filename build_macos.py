@@ -9,6 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 import venv
 
+from data.assets import copy_release_assets
 from data.game_version import release_version
 
 
@@ -55,7 +56,7 @@ def main():
 
         app = bundle / f"{GAME_NAME}.app"
         resources = app / "Contents" / "Resources"
-        shutil.copytree(PROJECT / "assets", resources / "assets", ignore=shutil.ignore_patterns("music"))
+        copy_release_assets(PROJECT, resources / "assets")
         shutil.copytree(PROJECT / "scenarios", resources / "scenarios")
         shutil.copytree(PROJECT / "data" / "json", resources / "data" / "json",
                         ignore=shutil.ignore_patterns("settings.local.json"))

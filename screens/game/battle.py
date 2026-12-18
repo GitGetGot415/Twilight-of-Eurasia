@@ -66,7 +66,7 @@ NEUTRAL_COLOR = (84, 87, 90)
 
 @lru_cache(maxsize=16)
 def _terrain_image(terrain, max_width):
-    image = ui_bars.get_ui_image(f"{terrain}.png", directory=sidebar_info.TERRAINS_DIR)
+    image = ui_bars.get_ui_image(f"{terrain}.png", directory=c.TERRAINS_DIR)
     height = max(1, min(TERRAIN_IMAGE_H, image.get_height(),
                         max_width * image.get_height() // image.get_width()))
     width = max(1, image.get_width() * height // image.get_height())

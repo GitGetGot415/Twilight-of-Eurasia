@@ -20,7 +20,7 @@ import data.constants as c
 from data import map_files
 from data.queries import equipment
 from data.queries.industry import default_building_slots
-from data.queries.images import image_files_in, portrait_files
+from data.queries.images import flag_files, flag_path, portrait_files
 from data.queries.geometry import is_sea_province, province_color_from_key
 from data.queries.industry import count_factories
 from data.queries.saves import serialize_map_provinces
@@ -99,10 +99,6 @@ def _unique(name, taken):
 
 # A country's "flag_data" or "portrait_data" names a file in the folder; without one,
 # the country uses the file named after it. Never an encoded image.
-IMAGE_KINDS = {
-    "flag_data": (c.FLAGS_DIR, c.DEFAULT_FLAG_PATH),
-    "portrait_data": (c.PORTRAITS_DIR, c.DEFAULT_PORTRAIT_PATH),
-}
 #: How the image choices show no file (the country's own).
 DEFAULT_IMAGE = "(default)"
 
@@ -110,15 +106,18 @@ DEFAULT_IMAGE = "(default)"
 def image_files(field):
     """The flag or portrait files to choose from: every portrait, the default one too,
     or the flags but the default flag."""
-    return portrait_files() if field == "portrait_data" else image_files_in(*IMAGE_KINDS[field])
+    return portrait_files() if field == "portrait_data" else flag_files()
 
 
 def country_image(record, country, field):
     """The image the game shows: the file the record names, or without one the
     file named after the country; the default image when there is no such file."""
-    folder, default_path = IMAGE_KINDS[field]
     stored = record.get(field) if record else None
-    path = os.path.join(folder, stored or f"{country}.png")
+    filename = stored or f"{country}.png"
+    if field == "portrait_data":
+        path, default_path = os.path.join(c.PORTRAITS_DIR, filename), c.DEFAULT_PORTRAIT_PATH
+    else:
+        path, default_path = flag_path(filename), c.DEFAULT_FLAG_PATH
     return Image.open(path if os.path.isfile(path) else default_path).convert("RGBA")
 
 

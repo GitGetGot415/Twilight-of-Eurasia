@@ -398,7 +398,7 @@ class RuleFields:
                 widget = ttk.Combobox(master, values=[""] + countries)
                 widget.set(value or "")
             elif field in ("flag", "portrait"):
-                # A file in assets/flags or assets/portraits, as a general's portrait is.
+                # A flag or portrait file, as a general's portrait is.
                 choices = image_files(f"{field}_data")
                 widget = ChoiceBox(master, values=choices)
                 widget.set(value or (choices[0] if choices else ""))
@@ -1489,7 +1489,7 @@ class GeneralsWindow(Window):
         self.active = tk.BooleanVar()
         self.active_box = ttk.Checkbutton(form, text="Starts active", variable=self.active)
         self.active_box.grid(row=len(rows), column=0, columnspan=2, sticky="w", pady=2)
-        # A portrait is one of the files in assets/portraits.
+        # A portrait is one of the files in the portrait library.
         self.portrait_files = image_files("portrait_data")
         self.portrait_var = tk.StringVar()
         ttk.Label(form, text="Portrait").grid(row=len(rows) + 1, column=0, sticky="w", pady=2)

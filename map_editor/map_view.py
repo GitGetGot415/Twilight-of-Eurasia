@@ -38,7 +38,6 @@ OVERLAY_ZOOM = 1.0
 MIN_ZOOM, MAX_ZOOM = 0.1, 16.0
 # A right press that moves less than this many screen pixels is a click, not a pan.
 CLICK_SLOP = 4
-BUILDING_ICONS_DIR = "assets/buildings"
 # The factory kinds of world.state_statistics the Buildings overlay can count, all by default.
 FACTORY_KINDS = ("civilian", "military", "dockyards")
 FACTORY_COLORS = np.array([factory_fill_color(count) for count in range(FACTORY_COLOR_CAP + 1)],
@@ -481,7 +480,7 @@ class MapView(tk.Canvas):
 
 
 def _building_icon(name):
-    return os.path.join(BUILDING_ICONS_DIR, f"{name}.png")
+    return os.path.join(c.BUILDINGS_DIR, f"{name}.png")
 
 
 def _edges(values):

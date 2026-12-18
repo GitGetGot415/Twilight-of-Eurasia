@@ -1,6 +1,6 @@
 """A person's name, title and portrait: the player's leader, from the Politics
 panel's portrait, or a recruited general, from the general picker (no title).
-A searchable list shows the portraits in assets/portraits. Choosing a portrait
+A searchable list shows the available portrait files. Choosing a portrait
 also names the person after it (its file name), and keeps the window open, so
 everything can be changed at once. A name that differs from the portrait's
 shows (CUSTOM) beside it. The default and generic portraits are no one's, so

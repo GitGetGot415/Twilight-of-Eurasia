@@ -14,6 +14,7 @@ import sys
 from tempfile import TemporaryDirectory
 import zipfile
 
+from data.assets import copy_release_assets
 from data.game_version import release_version
 
 
@@ -30,7 +31,7 @@ def stage(folder):
     for package in CODE:
         shutil.copytree(PROJECT / package, folder / package,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "settings.local.json"))
-    shutil.copytree(PROJECT / "assets", folder / "assets", ignore=shutil.ignore_patterns("music"))
+    copy_release_assets(PROJECT, folder / "assets")
     shutil.copytree(PROJECT / "scenarios", folder / "scenarios")
     shutil.copy2(PROJECT / "LICENSE", folder / "LICENSE")
 

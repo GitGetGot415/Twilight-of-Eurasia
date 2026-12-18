@@ -161,7 +161,7 @@ class EditorApp:
                 return None
             image = Path(filename).resolve()
             if image.parent != folder or image.suffix.lower() != ".png":
-                raise ValueError("Choose a PNG in assets/backgrounds.")
+                raise ValueError(f"Choose a PNG in {c.BACKGROUNDS_DIR}.")
             return {"menu_title_image": image.name}
 
         self._edit_appearance_defaults(title, choose_image)

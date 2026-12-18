@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 import venv
 import zipfile
 
+from data.assets import copy_release_assets
 from data.game_version import release_version
 
 
@@ -58,7 +59,7 @@ def main():
         ], cwd=PROJECT, env=dict(os.environ, PYINSTALLER_CONFIG_DIR=str(build / "cache")), check=True)
 
         game = bundle / GAME_NAME
-        shutil.copytree(PROJECT / "assets", game / "assets", ignore=shutil.ignore_patterns("music"))
+        copy_release_assets(PROJECT, game / "assets")
         shutil.copytree(PROJECT / "scenarios", game / "scenarios")
         shutil.copytree(PROJECT / "data" / "json", game / "data" / "json",
                         ignore=shutil.ignore_patterns("settings.local.json"))

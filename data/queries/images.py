@@ -1,4 +1,4 @@
-"""Flag and portrait images: files in assets/flags and assets/portraits, scaled and cached.
+"""Flags and portraits, scaled and cached.
 
 A country's "flag_data" or "portrait_data" names a file in that folder; without one,
 the country uses the file named after it. Images are never stored in
@@ -38,13 +38,27 @@ def image_files_in(folder, default_path=None):
                   if name.lower().endswith(IMAGE_EXTENSIONS) and name != default)
 
 
+def flag_files():
+    """The shared and local flags a country can use."""
+    names = set(image_files_in(c.FLAGS_DIR, c.DEFAULT_FLAG_PATH))
+    if c.LOCAL_FLAGS_DIR != c.FLAGS_DIR and os.path.isdir(c.LOCAL_FLAGS_DIR):
+        names.update(image_files_in(c.LOCAL_FLAGS_DIR, c.DEFAULT_FLAG_PATH))
+    return sorted(names)
+
+
+def flag_path(filename):
+    """Use a local flag when the same name exists in both folders."""
+    local = os.path.join(c.LOCAL_FLAGS_DIR, filename)
+    return local if os.path.isfile(local) else os.path.join(c.FLAGS_DIR, filename)
+
+
 def portrait_files():
-    """The portraits in assets/portraits a leader or general may take, the default one too."""
+    """The portraits a leader or general may take, including the default."""
     return image_files_in(c.PORTRAITS_DIR)
 
 
 def load_portrait_file(file_name, size):
-    """A portrait from its file in assets/portraits, or None when there is no such file."""
+    """A portrait from its file, or None when there is no such file."""
     cache_key = ("portrait file", file_name, size)
     if cache_key not in _dynamic_image_cache:
         _dynamic_image_cache[cache_key] = (_load_and_scale_local_image(os.path.join(c.PORTRAITS_DIR, file_name), size)
@@ -59,9 +73,11 @@ def load_country_image(value, size, is_portrait=False, country_name=None):
     if cache_key in _dynamic_image_cache:
         return _dynamic_image_cache[cache_key]
 
-    folder = c.PORTRAITS_DIR if is_portrait else c.FLAGS_DIR
     file_name = value or (f"{country_name}.png" if country_name else None)
-    scaled = _load_and_scale_local_image(os.path.join(folder, file_name), size) if file_name else None
+    scaled = None
+    if file_name:
+        path = os.path.join(c.PORTRAITS_DIR, file_name) if is_portrait else flag_path(file_name)
+        scaled = _load_and_scale_local_image(path, size)
     if not scaled:
         scaled = _load_and_scale_local_image(c.DEFAULT_PORTRAIT_PATH if is_portrait else c.DEFAULT_FLAG_PATH, size)
     if not scaled:  # Failsafe

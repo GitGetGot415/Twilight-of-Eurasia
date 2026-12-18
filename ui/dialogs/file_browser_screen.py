@@ -37,9 +37,6 @@ from ui.rendering.font_manager import fonts
 
 from ui.navigation import screen_runner
 
-FILE_SYSTEM_ICONS_DIR = "assets/file_system"
-
-
 IS_WINDOWS = os.name == "nt"
 
 # current_dir sentinel for the "This PC" view, which lists mount points rather
@@ -930,7 +927,7 @@ class FileBrowserScreen(ModalScreen):
         """Centers the pixel art at its native size in a fixed square. The icons
         differ in size, and the square keeps the names beside them aligned."""
         if name not in self._icons:
-            art = ui_bars.get_ui_image(name, directory=FILE_SYSTEM_ICONS_DIR)
+            art = ui_bars.get_ui_image(name, directory=c.FILE_SYSTEM_ICONS_DIR)
             icon = pygame.Surface((self.ICON_SIZE, self.ICON_SIZE), pygame.SRCALPHA)
             icon.blit(art, art.get_rect(center=icon.get_rect().center))
             self._icons[name] = icon

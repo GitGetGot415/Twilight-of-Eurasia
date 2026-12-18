@@ -23,7 +23,6 @@ from ui.widgets import flag_icons
 from ui.widgets.text_utils import render_wrapped_lines
 from map_logic.system32 import combat_rules
 
-TERRAINS_DIR = "assets/terrains"
 
 # ==========================================
 # LAYOUT
@@ -103,7 +102,7 @@ def _icon(name):
 
 @lru_cache(maxsize=32)
 def _terrain_picture(terrain):
-    original = ui_bars.get_ui_image(f"{terrain.title()}.png", directory=TERRAINS_DIR)
+    original = ui_bars.get_ui_image(f"{terrain.title()}.png", directory=c.TERRAINS_DIR)
     picture = pygame.transform.smoothscale(original, FOOTER_PICTURE_SIZE)
     pygame.draw.rect(picture, (100, 100, 100), picture.get_rect(), 1)
     return picture

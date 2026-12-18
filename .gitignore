@@ -1,6 +1,6 @@
 __pycache__/
 *.pyc
 /data/json/settings.local.json
-/assets/music
+/assets/local/music
 /saves
 /dist/

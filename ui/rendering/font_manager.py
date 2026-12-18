@@ -23,7 +23,7 @@ class FontManager:
     def init_fonts(self, font_path=None):
         """
         Call this once in main.py after pygame.init().
-        Pass a path like "assets/fonts/myfont.ttf" to use a custom font.
+        Pass the path to a custom font file to use it.
         """
         self.font_path = font_path or c.FONT_PATH_DEFAULT
         self.cache.clear()

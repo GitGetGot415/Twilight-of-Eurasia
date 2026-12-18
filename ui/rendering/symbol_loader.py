@@ -8,12 +8,12 @@ import data.constants as c
 from data import queries
 from data.queries import get_base_item_name
 
-CLASSIC_UNIT_ART_DIR = "assets/classic"
-COMBAT_BUBBLES_DIR = "assets/combat_bubbles"
+CLASSIC_UNIT_ART_DIR = c.CLASSIC_UNIT_ART_DIR
+COMBAT_BUBBLES_DIR = f"{c.ASSETS_ROOT_DIR}/combat_bubbles"
 # Factory building art, kept out of the flat
-# assets/images set since building names/levels multiply fast. Loaded into
+# UI images folder since building names/levels multiply fast. Loaded into
 # the same SYMBOLS name->Surface map as ASSETS_DIR -- see symbol_loader.load_symbols.
-BUILDINGS_DIR = "assets/buildings"
+BUILDINGS_DIR = c.BUILDINGS_DIR
 # Zoom multipliers for map symbols. Unlisted symbols use 1.0.
 SYMBOL_SCALES = {"Motorized Infantry": 0.4}
 # Research-screen icon multipliers, by image filename or wildcard pattern.

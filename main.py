@@ -211,7 +211,7 @@ class Controller:
 
         # 0. Load symbols
         try:
-            icon = pygame.image.load('assets/icon/icon.png')
+            icon = pygame.image.load(c.ICON_PATH)
             pygame.display.set_icon(icon)
         except FileNotFoundError:
             print("Icon not found")
@@ -250,7 +250,7 @@ class Controller:
         self.playlist = []
         self.now_playing = "None"
         self._failed_music_tracks = set()
-        # Each album's volumes.json sets these per track, in the same format as assets/sounds/volumes.json.
+        # Each album's volumes.json sets these per track, in the same format as the sound effects file.
         self.track_start_times = {}
         self.track_volumes = {}
         # Screens can lower music for a moment. Never saved.

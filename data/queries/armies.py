@@ -317,7 +317,7 @@ def get_armies(country_id, nation_data, map_data):
 
 
 def get_generals(country_id, nation_data):
-    """A country's generals by ID: {"name", "portrait" (a file in assets/portraits), "attack",
+    """A country's generals by ID: {"name", "portrait" (a portrait filename), "attack",
     "defense", "speed", "active", "recruited"?}. The map editor sets them; scenario effects
     switch them on and off. Recruited ones (recruit_general) are the country's own: only
     they can be renamed, given a portrait, or fired."""
@@ -334,7 +334,7 @@ def active_general(country_id, general_id, nation_data):
 
 def general_portrait(general, size):
     """A general's portrait, scaled to size, from the file named by their "portrait" in
-    assets/portraits; the generic portrait when they have none or the file is missing."""
+    the portrait library; the generic portrait when they have none or the file is missing."""
     return (queries.load_portrait_file(general.get("portrait"), size)
             or queries.load_portrait_file(c.GENERIC_PORTRAIT_FILE, size))
 
