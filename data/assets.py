@@ -7,9 +7,8 @@ import shutil
 ASSETS_DIR = "assets"
 LOCAL_ASSETS_DIR = f"{ASSETS_DIR}/local"
 GLOBAL_ASSETS_DIR = f"{ASSETS_DIR}/Global-Assets"
-GLOBAL_ASSET_PATHS = (
+GLOBAL_ASSET_FOLDERS = (
     "flags", "portraits", "terrains", "symbols", "mouse", "sounds", "file_system", "credits",
-    "copyright/flags_copyright_status.md", "copyright/portraits_copyright_status.md",
 )
 MUSIC_REFERENCE_DIR = f"{ASSETS_DIR}/music"
 
