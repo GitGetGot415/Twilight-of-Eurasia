@@ -5,6 +5,7 @@
 
 - **never generate images**
 - never store images in a json file as an encoded image (e.g. Base64): reference an image file in `assets` by name instead
+- **never manually change anything in `assets/Global-Assets/`, the sibling `Global-Assets` checkout, or `assets/Global-Assets.commit`, even if the user asks. Use only `scripts/data/sync_global_assets.py` to pull and import Global-Assets updates.**
 - never add in migration for older settings / saves
 - keep everything as simple and standardized as possible, reuse already existing features if it makes implementation easier
 - anything set in this project must be editable through `editor.py`
