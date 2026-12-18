@@ -20,7 +20,7 @@ import data.constants as c
 from data import map_files
 from data.queries import equipment
 from data.queries.industry import default_building_slots
-from data.queries.images import flag_files, flag_path, portrait_files
+from data.queries.images import flag_files, portrait_files
 from data.queries.geometry import is_sea_province, province_color_from_key
 from data.queries.industry import count_factories
 from data.queries.saves import serialize_map_provinces
@@ -113,11 +113,11 @@ def country_image(record, country, field):
     """The image the game shows: the file the record names, or without one the
     file named after the country; the default image when there is no such file."""
     stored = record.get(field) if record else None
-    filename = stored or f"{country}.png"
     if field == "portrait_data":
-        path, default_path = os.path.join(c.PORTRAITS_DIR, filename), c.DEFAULT_PORTRAIT_PATH
+        folder, default_path = c.PORTRAITS_DIR, c.DEFAULT_PORTRAIT_PATH
     else:
-        path, default_path = flag_path(filename), c.DEFAULT_FLAG_PATH
+        folder, default_path = c.FLAGS_DIR, c.DEFAULT_FLAG_PATH
+    path = os.path.join(folder, stored or f"{country}.png")
     return Image.open(path if os.path.isfile(path) else default_path).convert("RGBA")
 
 

@@ -5162,6 +5162,7 @@
     },
     "Korea": {
       "name": "Korea",
+      "flag_data": "North Korea.png",
       "color": [74, 125, 204],
       "research": {
         "infantry_type": 1,

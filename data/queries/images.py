@@ -39,17 +39,8 @@ def image_files_in(folder, default_path=None):
 
 
 def flag_files():
-    """The shared and local flags a country can use."""
-    names = set(image_files_in(c.FLAGS_DIR, c.DEFAULT_FLAG_PATH))
-    if c.LOCAL_FLAGS_DIR != c.FLAGS_DIR and os.path.isdir(c.LOCAL_FLAGS_DIR):
-        names.update(image_files_in(c.LOCAL_FLAGS_DIR, c.DEFAULT_FLAG_PATH))
-    return sorted(names)
-
-
-def flag_path(filename):
-    """Use a local flag when the same name exists in both folders."""
-    local = os.path.join(c.LOCAL_FLAGS_DIR, filename)
-    return local if os.path.isfile(local) else os.path.join(c.FLAGS_DIR, filename)
+    """The shared flags a country can use."""
+    return image_files_in(c.FLAGS_DIR, c.DEFAULT_FLAG_PATH)
 
 
 def portrait_files():
@@ -73,11 +64,9 @@ def load_country_image(value, size, is_portrait=False, country_name=None):
     if cache_key in _dynamic_image_cache:
         return _dynamic_image_cache[cache_key]
 
+    folder = c.PORTRAITS_DIR if is_portrait else c.FLAGS_DIR
     file_name = value or (f"{country_name}.png" if country_name else None)
-    scaled = None
-    if file_name:
-        path = os.path.join(c.PORTRAITS_DIR, file_name) if is_portrait else flag_path(file_name)
-        scaled = _load_and_scale_local_image(path, size)
+    scaled = _load_and_scale_local_image(os.path.join(folder, file_name), size) if file_name else None
     if not scaled:
         scaled = _load_and_scale_local_image(c.DEFAULT_PORTRAIT_PATH if is_portrait else c.DEFAULT_FLAG_PATH, size)
     if not scaled:  # Failsafe
