@@ -1853,6 +1853,8 @@ RULE_SETTINGS = (
     ("faction_cost", "Create faction, political power (0-1000)", int),
     ("faction_factories", "Create faction, civilian factories (1-100)", int),
     ("faction_days", "Create faction, days (1-365)", int),
+    ("faction_refusal_opinion", "Refused faction invite, opinion (-200 to 0)", int),
+    ("faction_refusal_days", "Refused faction invite, days before a new invite (0-365)", int),
     ("general_cost_base", "General cost, first (0-1000)", int),
     ("general_cost_step", "General cost, added per general (0-1000)", int),
     ("diplomacy_locked_text", "Diplomacy locked text (empty: the unmet condition)", str),
@@ -1874,6 +1876,8 @@ RULE_RANGES = {
     "faction_cost": (0, 1000),
     "faction_factories": (1, 100),
     "faction_days": (1, 365),
+    "faction_refusal_opinion": (-200, 0),
+    "faction_refusal_days": (0, 365),
     "general_cost_base": (0, 1000),
     "general_cost_step": (0, 1000),
 }

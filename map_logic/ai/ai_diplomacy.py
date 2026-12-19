@@ -31,7 +31,12 @@ wait for the scenario's diplomacy conditions and cost political power:
   * after STALEMATE_DAYS days of war, it offers a ceasefire when its current
     front gives it little chance to take a core it still claims.
 
-answer() is how an AI replies to a request; actions.perform and actions.take ask it.
+answer_factors() is what decides how an AI replies to a request; actions.answer
+accepts when every factor holds, and the Diplomacy panel lists them on hover.
+An AI accepts a faction invite only with a reason to join: its opinion of the
+inviter is FRIENDLY or more, a stronger neighbour outside the faction holds
+claims on its cores, or it shares an enemy with the faction. The faction must
+also be stronger than it and than that neighbour.
 """
 
 import random
@@ -333,30 +338,60 @@ def process_planners(context, countries):
         _ceasefires(context, world, country)
 
 
-def answer(context, country, asker, action):
-    """(accepted, reason): an AI country's reply to asker's request."""
-    world = ai_world.for_screen(context)
-    if action == "CEASEFIRE":
-        reason = _ceasefire_refusal(world, country, asker)
-        return not reason, reason
+def _faction_of(world, asker):
+    """The members of asker's faction, or asker alone."""
+    nation_data = world.nation_data
+    return queries.get_faction_members(queries.get_country_faction(asker, nation_data), nation_data) or [asker]
+
+
+def _outside_threats(world, country, asker):
+    """The stronger neighbours with claims on country's cores, outside asker's faction."""
+    members = set(_faction_of(world, asker))
+    return [other for other in _threatened_by(world, country) if other not in members]
+
+
+def _join_reason(world, country, asker):
+    """(ok, text): whether country has a reason to join asker's faction."""
     nation_data = world.nation_data
     opinion = world.relation(country, asker)
+    if opinion >= FRIENDLY:
+        return True, f"friendly: opinion of you {opinion:+d} (min {FRIENDLY})"
+    threats = _outside_threats(world, country, asker)
+    if threats:
+        return True, f"threatened by {queries.get_country_display_name(threats[0], nation_data)}"
+    faction_enemies = {enemy for member in _faction_of(world, asker)
+                       for enemy in queries.get_enemies(member, nation_data)}
+    shared = sorted(faction_enemies & set(queries.get_enemies(country, nation_data)))
+    if shared:
+        return True, f"shared enemy: {queries.get_country_display_name(shared[0], nation_data)}"
+    return False, f"no reason to join (opinion {FRIENDLY}+, a threat, or a shared enemy)"
+
+
+def _protection(world, country, asker):
+    """(ok, text): whether asker's side is stronger than country and its strongest threat."""
+    rival = max(_outside_threats(world, country, asker) + [country], key=lambda other: _power(world, other))
+    ours, needed = _power(world, asker), _power(world, rival)
+    name = "us" if rival == country else queries.get_country_display_name(rival, world.nation_data)
+    return ours >= needed, f"stronger than {name}: {ours:.0f} / {needed:.0f}"
+
+
+def answer_factors(context, country, asker, action):
+    """[(ok, text)]: what decides an AI country's reply to asker's request, as
+    HoI4's tooltip lists them. It accepts when every factor is ok."""
+    world = ai_world.for_screen(context)
+    nation_data = world.nation_data
+    if action == "CEASEFIRE":
+        reason = _ceasefire_refusal(world, country, asker)
+        return [(not reason, reason or "the war is at a stalemate")]
+    opinion = world.relation(country, asker)
+    trust = (opinion >= 0, f"opinion of you {opinion:+d} (min 0)")
     if action == "FACTION_INVITE":
-        if opinion < 0:
-            return False, "we do not trust you"
-        if _power(world, asker) < _power(world, country):
-            return False, "your faction is too weak to protect us"
-        return True, ""
+        return [trust, _join_reason(world, country, asker), _protection(world, country, asker)]
     if action == "JOIN_FACTION_REQ":
-        if opinion < 0:
-            return False, "we do not trust you"
-        if queries.get_enemies(asker, nation_data):
-            return False, "we will not be dragged into your wars"
-        return True, ""
+        at_war = bool(queries.get_enemies(asker, nation_data))
+        return [trust, (not at_war, "you are at war" if at_war else "you are at peace")]
     if action == "REQ_MILITARY_ACCESS":
-        if opinion < 0:
-            return False, "we do not trust you"
-        if war_actions.fights_allies_of(asker, country, nation_data):
-            return False, "you are at war with our friends"
-        return True, ""
-    return False, "we have no interest"
+        hostile = war_actions.fights_allies_of(asker, country, nation_data)
+        return [trust, (not hostile, "you are at war with our friends" if hostile
+                        else "you are not at war with our friends")]
+    return [(False, "we have no interest")]

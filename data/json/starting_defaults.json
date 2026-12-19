@@ -17,6 +17,8 @@
         "faction_cost": 100,
         "faction_factories": 15,
         "faction_days": 60,
+        "faction_refusal_opinion": -10,
+        "faction_refusal_days": 90,
         "war_notice_days": 2,
         "diplomacy_locked_text": "",
         "war_locked_text": "",

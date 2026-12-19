@@ -705,6 +705,8 @@ class PoliticsScreen(DockedPanelScreen):
                 lines = next((lines for hit, lines in self.hovers if hit.collidepoint(local)), None)
         else:
             lines = next((lines for hit, lines in self.fixed_hovers if hit.collidepoint(position)), None)
+        if callable(lines):
+            lines = lines()
         if lines:
             font = fonts.get("small")
             tooltip.draw_text_tooltip(surface, [tooltip.render_segments(font, line) for line in lines], position)

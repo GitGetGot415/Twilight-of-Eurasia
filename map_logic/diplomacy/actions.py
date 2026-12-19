@@ -6,8 +6,11 @@ AI's (ai_diplomacy.process_planners), goes through take() and pays the action's
 political power cost. The editor's diplomacy conditions apply to actions with
 other countries. Annexing your own integrated puppet is a subject action. Some
 actions need the other side's consent: an AI answers on the spot
-(ai_diplomacy.answer); a player is asked in a popup
-(nation_data[player]["requests"], answered through respond()).
+(answer_factors); a player is asked in a popup
+(nation_data[player]["requests"], answered through respond()). A refused faction
+invite gives the refusing country the faction_refusal_opinion rule's opinion of
+the inviter for faction_refusal_days days, and the inviter cannot invite it again
+until they end.
 
 Wars: the declarer and its puppets go to war with the target and its puppets
 (war_actions.finalize_war), and the target's guarantors join it. A faction
@@ -58,6 +61,9 @@ def is_human(context, country):
 
 #: How many messages a player's inbox or the spectator's pending feed keeps.
 INBOX_LIMIT = 50
+
+#: The temporary opinion modifier a refused faction invite leaves.
+INVITE_REFUSED = "invite_refused"
 
 
 #: Message types the map shows as corner notices instead of popups.
@@ -227,7 +233,21 @@ def _check_invite(world, country, target):
         return "a puppet follows its master's faction"
     if queries.are_at_war(country, target, nation_data):
         return "the countries are at war"
+    refused = nation_data[target].get("temp_modifiers", {}).get(country, {}).get(INVITE_REFUSED)
+    if refused:
+        return f"the country refused your last invite ({refused['days']}d)"
     return ""
+
+
+def _refuse_invite(world, refuser, inviter):
+    """A refused faction invite: the refuser's opinion of the inviter falls, and
+    the inviter waits faction_refusal_days days to invite it again."""
+    days = queries.scenario_rule(world.scenario_settings, "faction_refusal_days")
+    if days > 0:
+        queries.add_temporary_modifier(
+            refuser, inviter, INVITE_REFUSED,
+            queries.scenario_rule(world.scenario_settings, "faction_refusal_opinion"),
+            world.nation_data, decay=0, days=days)
 
 
 def _join(context, leader, joiner):
@@ -507,15 +527,22 @@ def who_answers(world, country, target, action):
     return None
 
 
-def answer(context, asked, asker, action):
-    """(accepted, reason): how asked replies to asker's request. A scripted event
-    of asked's that answers it decides first, then the AI's own judgement."""
+def answer_factors(context, asked, asker, action):
+    """[(ok, text)]: what decides how asked replies to asker's request. A scripted
+    event of asked's that answers it decides first, then the AI's own judgement."""
     scripted = scripted_events.scripted_event_response_preview(context, asked, asker, action)
     if scripted == "NO":
-        return False, "a scripted event refuses"
+        return [(False, "a scripted event refuses")]
     if scripted == "YES":
-        return True, ""
-    return ai_diplomacy.answer(context, asked, asker, action)
+        return [(True, "a scripted event accepts")]
+    return ai_diplomacy.answer_factors(context, asked, asker, action)
+
+
+def answer(context, asked, asker, action):
+    """(accepted, reason): how asked replies to asker's request. It accepts when
+    every factor of answer_factors holds; the reason is the first that does not."""
+    reason = next((text for ok, text in answer_factors(context, asked, asker, action) if not ok), "")
+    return not reason, reason
 
 
 def locked_reason(world, country, action=None):
@@ -634,6 +661,9 @@ def _send(context, country, target, action):
             return True, f"{_name(world, asked)} has been asked."
         accepted, why = answer(context, asked, country, action)
         if not accepted:
+            if action == "FACTION_INVITE":
+                _refuse_invite(world, asked, country)
+                world.diplomacy_revision += 1
             return False, f"{_name(world, asked)} refuses: {why}."
     message = definition.run(context, country, target)
     world.diplomacy_revision += 1
@@ -648,6 +678,9 @@ def respond(context, country, request, accept):
         requests.remove(request)
     sender, target, action = request["from"], request["target"], request["action"]
     if not accept:
+        if action == "FACTION_INVITE":
+            _refuse_invite(world, country, sender)
+            world.diplomacy_revision += 1
         return f"Declined: {ACTIONS[action].label} from {_name(world, sender)}."
     reason = check(context, sender, target, action)
     if reason:

@@ -8,9 +8,13 @@ player, and the victory points it has lost. The Diplomacy tab shows the leader,
 focus and national spirits, the country's relations as rows of an icon and
 flags, and the actions the player can take towards it (actions.TAKEN); the
 player's own country has neither opinions nor actions. An action shows a cross while it is not allowed,
-else its political power cost; hovering a greyed one says why. The Details tab
-holds the Military and Economy cards.
+else its political power cost; hovering a greyed one says why. Hovering an action
+the other side must agree to says whether it would accept, and each factor of
+its answer (actions.answer_factors), as HoI4 does. The Details tab holds the
+Military and Economy cards.
 """
+from functools import cache
+
 import pygame
 
 import data.constants as c
@@ -36,6 +40,7 @@ TEMPORARY_RELATION_FACTORS = {
     "recent_war": "Recent war",
     "recent_faction": "Recent faction departure",
     "general": "General opinion",
+    actions.INVITE_REFUSED: "Refused faction invite",
 }
 
 HEADER_HEIGHT = 54
@@ -330,9 +335,27 @@ class DiplomacyScreen(politics.PoliticsScreen):
                                   lambda action=action: self.take(action))
             button.disabled = bool(reason)
             self.elements.append(button)
-            if reason:
-                self.fixed_hovers.append((button.rect, [((reason[0].upper() + reason[1:], c.UI_TEXT_LIGHT),)]))
+            lines = [((reason[0].upper() + reason[1:], c.UI_TEXT_LIGHT),)] if reason else []
+            asked = actions.who_answers(world, player, self.country_id, action)
+            if asked not in (None, player) and not actions.is_human(self.map_screen, asked) and not blocked:
+                # The answer is worked out on the first hover, not on every refresh.
+                self.fixed_hovers.append((button.rect, cache(lambda action=action, asked=asked, lines=lines:
+                                                             self._answer_lines(action, asked) + lines)))
+            elif lines:
+                self.fixed_hovers.append((button.rect, lines))
             y += button.rect.height + ACTION_GAP
+
+    def _answer_lines(self, action, asked):
+        """Whether asked would accept the player's action, then each factor of its answer."""
+        player = self.map_screen.session.player_country
+        factors = actions.answer_factors(self.map_screen, asked, player, action)
+        accepted = all(ok for ok, _text in factors)
+        name = queries.get_country_display_name(asked, self.map_screen.world.nation_data)
+        lines = [((f"{name} would {'accept' if accepted else 'refuse'}",
+                   c.COLOR_SUCCESS_GREEN if accepted else c.COLOR_DANGER_RED),)]
+        lines += [((text[0].upper() + text[1:], c.COLOR_SUCCESS_GREEN if ok else c.COLOR_DANGER_RED),)
+                  for ok, text in factors]
+        return lines
 
     def take(self, action):
         session = self.map_screen.session

@@ -1,6 +1,6 @@
 # Diplomacy
 
-How an AI country answers a diplomatic request. The player and the AI send requests the same way. A request has to pass the action's normal check first. The sender pays political power only if the request is accepted, so a refusal costs nothing.
+How an AI country answers a diplomatic request. The player and the AI send requests the same way. A request has to pass the action's normal check first. The sender pays political power only if the request is accepted, so a refusal costs no political power. In the Diplomacy panel, hovering an action that the other country must accept shows if it would accept, and each factor of its answer in green (passes) or red (fails).
 
 **Sources:** [actions.py](map_logic/diplomacy/actions.py) (`take`, `_send`, `who_answers`, `_check_invite`, `_check_join_request`, `_check_access_request`, `_check_ceasefire`).
 
@@ -11,7 +11,7 @@ How an AI country answers a diplomatic request. The player and the AI send reque
 
 A faction join request is answered by the faction leader. Every other request is answered by its target.
 
-**Sources:** [actions.py](map_logic/diplomacy/actions.py) (`answer`), [scripted_events.py](map_logic/ai/scripted_events.py) (`scripted_event_response_preview`), [ai_diplomacy.py](map_logic/ai/ai_diplomacy.py) (`answer`).
+**Sources:** [actions.py](map_logic/diplomacy/actions.py) (`answer`, `answer_factors`), [scripted_events.py](map_logic/ai/scripted_events.py) (`scripted_event_response_preview`), [ai_diplomacy.py](map_logic/ai/ai_diplomacy.py) (`answer_factors`), [diplomacy.py](screens/game/diplomacy.py) (`_answer_lines`).
 
 ## Rules
 
@@ -19,20 +19,29 @@ A faction join request is answered by the faction leader. Every other request is
 
 | Request | Refused when | Reply |
 |---|---|---|
-| Invite to Faction | Opinion below 0 | "we do not trust you" |
-| | Sender's power below its own | "your faction is too weak to protect us" |
-| Ask to Join Faction | Opinion below 0 | "we do not trust you" |
-| | Sender is at war | "we will not be dragged into your wars" |
-| Request Military Access | Opinion below 0 | "we do not trust you" |
+| Invite to Faction | Opinion below 0 | "opinion of you ... (min 0)" |
+| | No reason to join: opinion below 20 (`FRIENDLY`), no threat, and no shared enemy | "no reason to join ..." |
+| | Sender's power below its own, or below its strongest threat's | "stronger than ...: ours / needed" |
+| Ask to Join Faction | Opinion below 0 | "opinion of you ... (min 0)" |
+| | Sender is at war | "you are at war" |
+| Request Military Access | Opinion below 0 | "opinion of you ... (min 0)" |
 | | Either country is at war with the other's friends or puppets | "you are at war with our friends" |
 | Offer Ceasefire | See below | |
 | Anything else | Always | "we have no interest" |
 
 If none of a request's checks fail, it is accepted.
 
+A **threat** is a stronger neighbour that holds cores of the asked country and is not in the sender's faction. A **shared enemy** is a country at war with the asked country and with a member of the sender's faction.
+
+## Refused faction invites
+
+When a country refuses a faction invite (an AI refusal or a player's Decline), its opinion of the inviter changes by the `faction_refusal_opinion` rule (default -10) for `faction_refusal_days` days (default 90). Until those days end, the inviter cannot invite that country again. With 0 days, a refusal has no effect. Both rules are in the map editor's Rules window.
+
+**Sources:** [actions.py](map_logic/diplomacy/actions.py) (`_refuse_invite`, `_check_invite`, `INVITE_REFUSED`).
+
 **Power** = the unit strength of the country, its faction and its puppets, plus its stored manpower × weight / 100.
 
-**Sources:** [ai_diplomacy.py](map_logic/ai/ai_diplomacy.py) (`answer`, `_power`), [ai_world.py](map_logic/ai/ai_world.py) (`relation`, `alliance_strength`, `econ_power`), [war_actions.py](map_logic/diplomacy/war_actions.py) (`fights_allies_of`).
+**Sources:** [ai_diplomacy.py](map_logic/ai/ai_diplomacy.py) (`answer_factors`, `_join_reason`, `_protection`, `_power`), [ai_world.py](map_logic/ai/ai_world.py) (`relation`, `alliance_strength`, `econ_power`), [war_actions.py](map_logic/diplomacy/war_actions.py) (`fights_allies_of`).
 
 ## Ceasefire
 
@@ -50,6 +59,6 @@ With no shared land border, only step 3 applies.
 ## Notes
 
 - In **Politics → Manage subjects**, **Annex** transfers an integrated puppet's land, units, and subjects to its master. This action is available during a scenario's diplomacy lock. Autonomous puppets show **Annex** and the manpower siphon slider as disabled.
-- The AI accepts at opinion 0, but only sends invites and join requests at opinion 20 or more (`FRIENDLY`).
-- The 0, 1.3 and 180 limits are constants in code, not editor rules.
+- The AI only sends invites and join requests at opinion 20 or more (`FRIENDLY`).
+- The 0, 20, 1.3 and 180 limits are constants in code, not editor rules.
 - To force an answer for one country, use a scripted event that answers the request.
