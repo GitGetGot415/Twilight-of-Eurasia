@@ -264,6 +264,34 @@ class MenuLinksDialog(Dialog):
         return links
 
 
+class GeneralNamesDialog(Dialog):
+    """The first and last name lists that recruited generals pick from."""
+
+    def __init__(self, parent, app, name_lists):
+        super().__init__(parent, app, "General names")
+        self.boxes = {}
+        for col, (key, label) in enumerate((("first_names", "First names"),
+                                            ("last_names", "Last names"))):
+            column = ttk.Frame(self.body, padding=(0 if col == 0 else 12, 0, 0, 0))
+            column.grid(row=0, column=col, sticky="nsew")
+            self.body.columnconfigure(col, weight=1)
+            ttk.Label(column, text=label, font=("Segoe UI", 9, "bold")).pack(anchor="w")
+            frame, box = widgets.text_box(column, 16, width=22)
+            frame.pack(fill="both", expand=True)
+            widgets.set_text(box, "\n".join(name_lists[key]))
+            self.boxes[key] = box
+        self.body.rowconfigure(0, weight=1)
+
+    def read(self):
+        result = {}
+        for key, label in (("first_names", "First names"), ("last_names", "Last names")):
+            names = [line.strip() for line in self.boxes[key].get("1.0", "end").splitlines() if line.strip()]
+            if not names:
+                raise ValueError(f"{label}: give at least one.")
+            result[key] = names
+        return result
+
+
 class ConstructionCostsDialog(Dialog):
     def __init__(self, parent, app, costs):
         super().__init__(parent, app, "Construction costs")
@@ -1909,14 +1937,6 @@ class RulesWindow(Window):
         self.disabled_units = box
         ttk.Label(column, text="The selected ones are disabled.", foreground="#666").pack(anchor="w")
 
-        # A recruited general gets one of these names, one a line.
-        column = ttk.Frame(body, padding=(16, 0, 0, 0))
-        column.pack(side="left", fill="both", expand=True)
-        ttk.Label(column, text="General names", font=("Segoe UI", 9, "bold")).pack(anchor="w")
-        frame, self.general_names = widgets.text_box(column, 12, width=24)
-        frame.pack(fill="both", expand=True)
-        widgets.set_text(self.general_names, "\n".join(settings["general_names"]))
-
     def _read(self):
         values = {}
         for key, label, kind in RULE_SETTINGS:
@@ -1936,10 +1956,6 @@ class RulesWindow(Window):
             if not low <= value <= high:
                 raise ValueError(f"{label}: must be from {low} to {high}.")
             values[key] = value
-        names = [line.strip() for line in self.general_names.get("1.0", "end").splitlines() if line.strip()]
-        if not names:
-            raise ValueError("General names: give at least one.")
-        values["general_names"] = names
         return values
 
     def changes(self):

@@ -1,6 +1,7 @@
 """The map editor window: menu, toolbar, map and side tabs."""
 
 import ctypes
+import json
 import os
 from pathlib import Path
 import sys
@@ -127,6 +128,7 @@ class EditorApp:
         edit_menu.add_separator()
         edit_menu.add_command(label="Game version", command=self.edit_game_version)
         edit_menu.add_command(label="Main menu links", command=self.edit_menu_links)
+        edit_menu.add_command(label="General names", command=self.edit_general_names)
         edit_menu.add_command(label="Main menu title image", command=self.edit_menu_title_image)
         edit_menu.add_command(label="Construction costs", command=self.edit_construction_costs)
         edit_menu.add_command(label="Infantry research", command=self.edit_infantry_research)
@@ -148,6 +150,18 @@ class EditorApp:
                 map_files.write_json(path.parent, path.name, links)
         except (OSError, ValueError) as error:
             messagebox.showerror("Main menu links", str(error), parent=self.root)
+
+    def edit_general_names(self):
+        path = Path(c.GENERAL_NAMES_PATH)
+        try:
+            current = map_files.read_json(path)
+            names = windows.GeneralNamesDialog(self.root, self, current).run()
+            if names is not None and names != current:
+                with path.open("w", encoding="utf-8") as stream:
+                    json.dump(names, stream, indent=c.LIBRARY_JSON_INDENT)
+                    stream.write("\n")
+        except (OSError, ValueError, KeyError) as error:
+            messagebox.showerror("General names", str(error), parent=self.root)
 
     def edit_menu_title_image(self):
         title = "Main menu title image"

@@ -9,7 +9,7 @@ from data.state_access import world_for, session_for
 from data.queries.combat_state import get_unit_combat_owner
 from data.queries.units import library_unit_stats
 from data.queries import movement
-from data import queries
+from data import map_files, queries
 from data.queries import equipment
 
 
@@ -412,20 +412,27 @@ def general_recruit_cost(country_id, nation_data):
 
 
 def recruit_general(country_id, nation_data):
-    """Pay for a new general with a name from the general_names rule and random
-    GENERAL_RECRUIT_LEVELS skills. Returns their ID, or None when unaffordable."""
+    """Pay for a new general with a random first and last name from
+    general_names.json and random GENERAL_RECRUIT_LEVELS skills. Returns their
+    ID, or None when unaffordable."""
     country = nation_data.get(country_id)
     cost = general_recruit_cost(country_id, nation_data)
     if not isinstance(country, dict) or country.get("political_power", 0.0) < cost:
         return None
     generals = country.setdefault("generals", {})
-    names = queries.nation_rule(nation_data, "general_names")
+    name_lists = map_files.read_json(c.GENERAL_NAMES_PATH)
+    first_names = name_lists["first_names"]
+    last_names = name_lists["last_names"]
     used = {general["name"] for general in generals.values()}
+    for _ in range(32):
+        name = f"{random.choice(first_names)} {random.choice(last_names)}"
+        if name not in used:
+            break
     number = 1
     while f"recruited_{number}" in generals:
         number += 1
     general_id = f"recruited_{number}"
-    generals[general_id] = {"name": random.choice([name for name in names if name not in used] or names),
+    generals[general_id] = {"name": name,
                             "active": True, "recruited": True,
                             **{stat: random.randint(*c.GENERAL_RECRUIT_LEVELS) for stat in c.GENERAL_STATS}}
     country["political_power"] = country.get("political_power", 0.0) - cost

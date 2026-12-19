@@ -505,6 +505,7 @@ SOUND_SLIDER_PATH = f"{SOUNDS_DIR}/Info.mp3"
 RESEARCH_TEMPLATE_PATH = "data/json/research_template.json"
 BUILDING_DATA_PATH = "data/json/building_data.json"
 MENU_LINKS_PATH = "data/json/menu_links.json"
+GENERAL_NAMES_PATH = "data/json/general_names.json"
 SETTINGS_CONFIG_PATH = "data/json/settings.local.json"
 
 # ==========================================
