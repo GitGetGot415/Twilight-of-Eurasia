@@ -1,8 +1,10 @@
 """A person's name, title and portrait: the player's leader, from the Politics
 panel's portrait, or a recruited general, from the general picker (no title).
 A searchable list shows the available portrait files. Choosing a portrait
-also names the person after it (its file name), and keeps the window open, so
-everything can be changed at once. A name that differs from the portrait's
+also names the person after it (its file name) when the name is blank or
+matches the currently selected portrait, and keeps the window open, so
+everything can be changed at once. The name is grey when a portrait change
+will replace it and white otherwise. A name that differs from the portrait's
 shows (CUSTOM) beside it. The default and generic portraits are no one's, so
 choosing one keeps the name. Each change redraws the screen behind the window, so
 the screen behind shows it at once.
@@ -63,17 +65,25 @@ class LeaderEditScreen(ListSelectScreen):
 
     # --- Changes ------------------------------------------------------------
 
+    def _name_follows_portrait(self):
+        """True when choosing a portrait replaces the name (blank or matching the current portrait)."""
+        name = self.record.get(self.fields["name"], "") or ""
+        if not name.strip():
+            return True
+        portrait = self.record.get(self.fields["portrait"])
+        return bool(portrait) and portrait not in NAMELESS_PORTRAITS and name == _portrait_name(portrait)
+
     def set_portrait(self, file_name):
-        self.record[self.fields["portrait"]] = file_name
-        if file_name not in NAMELESS_PORTRAITS:
+        if file_name not in NAMELESS_PORTRAITS and self._name_follows_portrait():
             self.record[self.fields["name"]] = _portrait_name(file_name)
+        self.record[self.fields["portrait"]] = file_name
         self.selected_value = file_name
 
     def name_label(self):
         """The name, with (CUSTOM) when it is not the portrait's."""
-        name = self.record.get(self.fields["name"], "")
+        name = self.record.get(self.fields["name"], "") or ""
         portrait = self.record.get(self.fields["portrait"])
-        if portrait and portrait not in NAMELESS_PORTRAITS and name != _portrait_name(portrait):
+        if name.strip() and portrait and portrait not in NAMELESS_PORTRAITS and name != _portrait_name(portrait):
             return f"{name} (CUSTOM)"
         return name
 
@@ -108,15 +118,17 @@ class LeaderEditScreen(ListSelectScreen):
         self.elements = [Button(p.right - 44, p.y + 14, (28, 28), "red", "X", self.exit_screen,
                                 font_preset="tiny", sound_kind="back")]
         # The name and any title, each a button that asks for a new one.
-        fields = [(self.fields["name"], self.name_label(), False)]
+        name_color = c.UI_TEXT_MUTED if self._name_follows_portrait() else (255, 255, 255)
+        fields = [(self.fields["name"], self.name_label(), False, name_color)]
         if self.fields["title"]:
-            fields.append((self.fields["title"], self.record.get(self.fields["title"], ""), True))
+            fields.append((self.fields["title"], self.record.get(self.fields["title"], ""), True, (255, 255, 255)))
         width = (p.width - 2 * SIDE_PAD - FIELD_GAP * (len(fields) - 1)) // len(fields)
-        for index, (field, label, allow_empty) in enumerate(fields):
+        for index, (field, label, allow_empty, text_color) in enumerate(fields):
             button = Button(p.x + SIDE_PAD + index * (width + FIELD_GAP), p.y + FIELD_Y, (width, FIELD_HEIGHT),
                             "blue", label or "-",
                             lambda f=field, empty=allow_empty: self.edit_text(f, empty), font_preset="normal")
             button.fit_text = True
+            button.text_color = text_color
             self.elements.append(button)
 
         self.visible_items = self._filtered_items()

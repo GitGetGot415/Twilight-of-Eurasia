@@ -337,6 +337,7 @@ class Button:
         self.is_selected = False
         self.disabled = False
         self.text_align = "center"
+        self.text_color = (255, 255, 255)
         # Opt-in: shrink a plain (image-less) label to fit the button width.
         self.fit_text = False
         # With fit_text: only shrink the font, never wrap, for buttons too short for two lines.
@@ -448,13 +449,13 @@ class Button:
     def _label_lines(self, text, max_width):
         """(text, shadow) surfaces for each line of the fitted label. Kept
         until the text, width or font changes, since buttons draw every frame."""
-        key = (text, max_width, self.font)
+        key = (text, max_width, self.font, self.text_color)
         cached = getattr(self, "_label_cache", None)
         if cached is None or cached[0] != key:
             font = self.font
             if max_width:
                 font, text = self.fit_label(text, max_width)
-            lines = [(font.render(line, True, (255, 255, 255)), font.render(line, True, (0, 0, 0)))
+            lines = [(font.render(line, True, self.text_color), font.render(line, True, (0, 0, 0)))
                      for line in (text.splitlines() if "\n" in text else [text])]
             cached = self._label_cache = (key, lines)
         return cached[1]
