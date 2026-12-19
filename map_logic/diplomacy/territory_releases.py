@@ -38,16 +38,16 @@ class ReleaseOptions:
     def __init__(self, world, country):
         self.world = world
         self.country = country
-        self.puppet_creation_error = ""
+        self.release_error = ""
         self.active = queries.get_politically_active_nations(world.map_data, world.nation_data)
         self.claims = defaultdict(list)
         self.own_cores = set()
         self.land_count = 0
         if not queries.is_playable(country, world.nation_data):
             return
-        self.puppet_creation_error = actions.locked_reason(world, country)
-        if not self.puppet_creation_error and not queries.can_create_puppets(world.nation_data[country]):
-            self.puppet_creation_error = CREATION_BLOCKED
+        self.release_error = actions.locked_reason(world, country)
+        if not self.release_error and not queries.can_create_puppets(world.nation_data[country]):
+            self.release_error = CREATION_BLOCKED
         for province in world.map_data.values():
             if province.get("owner") != country or queries.is_water_province(province):
                 continue
@@ -76,17 +76,18 @@ class ReleaseOptions:
                           if province_id not in reserved
                           and (not order.keep_cores or province_id not in self.own_cores))
         error = ""
-        if order != self.order(target, order.status, order.keep_cores):
+        if self.release_error:
+            # A country that cannot create puppets cannot release anything, independent or not.
+            error = self.release_error
+        elif order != self.order(target, order.status, order.keep_cores):
             error = "Country status changed."
         elif order.status not in RELEASE_TYPES:
             error = "Release type is unavailable."
         elif order.action == RETURN_LAND and order.status != INDEPENDENT:
             error = "Select Independent."
-        elif order.action == SPAWN and order.status != INDEPENDENT:
-            if self.puppet_creation_error:
-                error = self.puppet_creation_error
-            elif puppet_actions.would_create_puppet_cycle(self.country, target, self.world.nation_data):
-                error = "Subject relationship is unavailable."
+        elif (order.action == SPAWN and order.status != INDEPENDENT
+              and puppet_actions.would_create_puppet_cycle(self.country, target, self.world.nation_data)):
+            error = "Subject relationship is unavailable."
         if not error and not provinces:
             error = "No eligible provinces."
         if not error and len(reserved) + len(provinces) >= self.land_count:

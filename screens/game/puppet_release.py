@@ -72,8 +72,8 @@ class PuppetReleaseScreen(DockedPanelScreen):
         font = fonts.get("normal")
         top = keep.rect.bottom + self.GAP
         self.blocked_label = None
-        if self.options.puppet_creation_error:
-            self.blocked_label = render_wrapped_lines(self.options.puppet_creation_error, font,
+        if self.options.release_error:
+            self.blocked_label = render_wrapped_lines(self.options.release_error, font,
                                                       width - keep.rect.width - self.GAP, c.UI_TEXT_MUTED)
             label_y = max(keep.rect.top, keep.rect.centery - self.blocked_label.get_height() // 2)
             self.blocked_pos = (keep.rect.right + self.GAP, label_y)
@@ -108,7 +108,7 @@ class PuppetReleaseScreen(DockedPanelScreen):
             details += f" · {status}"
             if target in self.queue and order.keep_cores:
                 details += " · Keep Cores"
-            error = "" if preview.error == self.options.puppet_creation_error else preview.error
+            error = "" if preview.error == self.options.release_error else preview.error
             label = "\n".join(part for part in (label, details, error) if part)
             lines = wrap_text(label, font, text_width)
             height = max(self.CONTROL_HEIGHT, len(lines) * font.get_height() + 10)
