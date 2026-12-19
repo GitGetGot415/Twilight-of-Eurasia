@@ -52,7 +52,7 @@ STALEMATE_DAYS = 180
 
 def _power(world, country):
     """A country's armies and those of its faction and puppets, plus its economy."""
-    return world.alliance_strength(country) + world.econ_power(country) / 20.0
+    return world.alliance_strength(country) + world.econ_power(country) / 10.0
 
 
 def _attackers(world, country, target):
