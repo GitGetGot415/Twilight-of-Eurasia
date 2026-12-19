@@ -36,9 +36,13 @@ accepts when every factor holds, and the Diplomacy panel lists them on hover.
 An AI accepts a faction invite only with a reason to join: its opinion of the
 inviter is FRIENDLY or more, a stronger neighbour outside the faction holds
 claims on its cores, or it shares an enemy with the faction. The faction must
-also be stronger than it and than that neighbour.
+also be stronger than it and than that neighbour. Distance from the faction
+lowers the opinion both faction answers count (the faction_distance_opinion
+rule, per 100 map pixels to the nearest member; none for a land neighbour of a
+member), so a far country needs a better opinion to join, but is never barred.
 """
 
+import math
 import random
 
 import data.constants as c
@@ -350,12 +354,36 @@ def _outside_threats(world, country, asker):
     return [other for other in _threatened_by(world, country) if other not in members]
 
 
-def _join_reason(world, country, asker):
+def _edge_provinces(world, country):
+    """country's provinces on a coast or a land border, else all of them."""
+    edge = world.coast_tiles[country] | world.land_border_tiles[country]
+    return [world.id_to_province[province_id] for province_id in edge] or world.provs_by_owner[country]
+
+
+def _distance_penalty(context, world, joiner, leader):
+    """The opinion joiner loses for its distance from the nearest member of leader's faction."""
+    rate = queries.scenario_rule(world.scenario_settings, "faction_distance_opinion")
+    members = _faction_of(world, leader)
+    if not rate or world.neighbors[joiner] & set(members):
+        return 0
+    world_state = world_for(context)
+    distance = queries.nearest_center_distance(
+        _edge_provinces(world, joiner), [province for member in members for province in _edge_provinces(world, member)],
+        world_state.map_w, world_state.loop_map)
+    return 0 if distance == math.inf else round(distance * rate / 100)
+
+
+def _opinion_text(opinion, distance, minimum):
+    distance_text = f", distance -{distance}" if distance else ""
+    return f"opinion of you {opinion:+d}{distance_text} (min {minimum})"
+
+
+def _join_reason(world, country, asker, distance):
     """(ok, text): whether country has a reason to join asker's faction."""
     nation_data = world.nation_data
     opinion = world.relation(country, asker)
-    if opinion >= FRIENDLY:
-        return True, f"friendly: opinion of you {opinion:+d} (min {FRIENDLY})"
+    if opinion - distance >= FRIENDLY:
+        return True, f"friendly: {_opinion_text(opinion, distance, FRIENDLY)}"
     threats = _outside_threats(world, country, asker)
     if threats:
         return True, f"threatened by {queries.get_country_display_name(threats[0], nation_data)}"
@@ -364,7 +392,8 @@ def _join_reason(world, country, asker):
     shared = sorted(faction_enemies & set(queries.get_enemies(country, nation_data)))
     if shared:
         return True, f"shared enemy: {queries.get_country_display_name(shared[0], nation_data)}"
-    return False, f"no reason to join (opinion {FRIENDLY}+, a threat, or a shared enemy)"
+    after = " after distance" if distance else ""
+    return False, f"no reason to join (opinion {FRIENDLY}+{after}, a threat, or a shared enemy)"
 
 
 def _protection(world, country, asker):
@@ -384,10 +413,14 @@ def answer_factors(context, country, asker, action):
         reason = _ceasefire_refusal(world, country, asker)
         return [(not reason, reason or "the war is at a stalemate")]
     opinion = world.relation(country, asker)
-    trust = (opinion >= 0, f"opinion of you {opinion:+d} (min 0)")
+    trust = (opinion >= 0, _opinion_text(opinion, 0, 0))
     if action == "FACTION_INVITE":
-        return [trust, _join_reason(world, country, asker), _protection(world, country, asker)]
+        distance = _distance_penalty(context, world, country, asker)
+        trust = (opinion - distance >= 0, _opinion_text(opinion, distance, 0))
+        return [trust, _join_reason(world, country, asker, distance), _protection(world, country, asker)]
     if action == "JOIN_FACTION_REQ":
+        distance = _distance_penalty(context, world, asker, country)
+        trust = (opinion - distance >= 0, _opinion_text(opinion, distance, 0))
         at_war = bool(queries.get_enemies(asker, nation_data))
         return [trust, (not at_war, "you are at war" if at_war else "you are at peace")]
     if action == "REQ_MILITARY_ACCESS":

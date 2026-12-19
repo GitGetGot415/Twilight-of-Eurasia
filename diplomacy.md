@@ -31,6 +31,8 @@ A faction join request is answered by the faction leader. Every other request is
 
 If none of a request's checks fail, it is accepted.
 
+**Distance:** for Invite to Faction and Ask to Join Faction, the opinion the checks use is lowered by the joining country's distance from the faction. The distance is from the joining country to the nearest faction member, in map pixels between province centres. Each 100 pixels removes the `faction_distance_opinion` rule's opinion (default 1, in the map editor's Rules window). A country that borders a member by land has no distance penalty. Distance is never a hard limit: a country far away can still join if its opinion is high enough. The tooltip shows it as "distance -X".
+
 A **threat** is a stronger neighbour that holds cores of the asked country and is not in the sender's faction. A **shared enemy** is a country at war with the asked country and with a member of the sender's faction.
 
 ## Refused faction invites
@@ -41,7 +43,7 @@ When a country refuses a faction invite (an AI refusal or a player's Decline), i
 
 **Power** = the unit strength of the country, its faction and its puppets, plus its stored manpower × weight / 100.
 
-**Sources:** [ai_diplomacy.py](map_logic/ai/ai_diplomacy.py) (`answer_factors`, `_join_reason`, `_protection`, `_power`), [ai_world.py](map_logic/ai/ai_world.py) (`relation`, `alliance_strength`, `econ_power`), [war_actions.py](map_logic/diplomacy/war_actions.py) (`fights_allies_of`).
+**Sources:** [ai_diplomacy.py](map_logic/ai/ai_diplomacy.py) (`answer_factors`, `_join_reason`, `_protection`, `_distance_penalty`, `_power`), [geometry.py](data/queries/geometry.py) (`nearest_center_distance`), [ai_world.py](map_logic/ai/ai_world.py) (`relation`, `alliance_strength`, `econ_power`), [war_actions.py](map_logic/diplomacy/war_actions.py) (`fights_allies_of`).
 
 ## Ceasefire
 

@@ -33,6 +33,22 @@ def get_average_province_center(provinces, loop_map=False, map_width=None):
     return (sum(unwrapped_xs) / len(unwrapped_xs) % map_width, average_y)
 
 
+def nearest_center_distance(provinces_a, provinces_b, map_width=None, loop_map=False):
+    """The map distance between the closest pair of province centres, one from
+    each group, across a map seam too; math.inf when a group has no centre."""
+    import numpy as np
+
+    a = np.array([province["center"] for province in provinces_a if province.get("center")], dtype=float)
+    b = np.array([province["center"] for province in provinces_b if province.get("center")], dtype=float)
+    if not len(a) or not len(b):
+        return math.inf
+    dx = np.abs(a[:, None, 0] - b[None, :, 0])
+    if loop_map and map_width:
+        dx = np.minimum(dx, map_width - dx)
+    dy = a[:, None, 1] - b[None, :, 1]
+    return float(np.sqrt((dx * dx + dy * dy).min()))
+
+
 def _rect_gap(a, b):
     dx = max(0, max(a[0], b[0]) - min(a[1], b[1]))
     dy = max(0, max(a[2], b[2]) - min(a[3], b[3]))

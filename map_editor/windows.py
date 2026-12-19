@@ -1855,6 +1855,7 @@ RULE_SETTINGS = (
     ("faction_days", "Create faction, days (1-365)", int),
     ("faction_refusal_opinion", "Refused faction invite, opinion (-200 to 0)", int),
     ("faction_refusal_days", "Refused faction invite, days before a new invite (0-365)", int),
+    ("faction_distance_opinion", "Faction join, opinion lost per 100 map pixels from the faction (0-100)", float),
     ("general_cost_base", "General cost, first (0-1000)", int),
     ("general_cost_step", "General cost, added per general (0-1000)", int),
     ("diplomacy_locked_text", "Diplomacy locked text (empty: the unmet condition)", str),
@@ -1878,6 +1879,7 @@ RULE_RANGES = {
     "faction_days": (1, 365),
     "faction_refusal_opinion": (-200, 0),
     "faction_refusal_days": (0, 365),
+    "faction_distance_opinion": (0, 100),
     "general_cost_base": (0, 1000),
     "general_cost_step": (0, 1000),
 }

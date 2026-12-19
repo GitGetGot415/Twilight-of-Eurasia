@@ -19,6 +19,7 @@
         "faction_days": 60,
         "faction_refusal_opinion": -10,
         "faction_refusal_days": 90,
+        "faction_distance_opinion": 1.0,
         "war_notice_days": 2,
         "diplomacy_locked_text": "",
         "war_locked_text": "",
