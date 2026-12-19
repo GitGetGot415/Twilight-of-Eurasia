@@ -21,6 +21,7 @@ from ui.widgets import ui_elements
 
 from ui.navigation import screen_runner
 from ui.navigation.modal_screen import ModalScreen
+from ui import sound_effects
 
 
 BAR_BG = c.HUD_PANEL_BG
@@ -47,19 +48,26 @@ CARD_DARKEN = 0.42
 CARD_SELECTED_LIGHTEN = 0.18
 CARD_BORDER_LIGHTEN = 0.35
 EDITOR_BORDER = (125, 175, 240)
-EDITOR_WIDTH = 540
 EDITOR_MIN_HEIGHT = 390
 SYMBOL_TILE_SIZE = 40
 SYMBOL_TILE_GAP = 8
-SYMBOLS_PER_ROW = 10
+SYMBOLS_PER_ROW = 12
 SYMBOL_GRID_X = 35
 SYMBOL_GRID_Y = 118
 SYMBOL_CONTROLS_GAP = 14
-ROTATION_BUTTON_X = 180
+# The editor is as wide as the emblem grid plus equal side margins.
+EDITOR_WIDTH = (2 * SYMBOL_GRID_X + SYMBOLS_PER_ROW * SYMBOL_TILE_SIZE
+                + (SYMBOLS_PER_ROW - 1) * SYMBOL_TILE_GAP)
+SAMPLE_WIDTH = 94
 ROTATION_BUTTON_WIDTH = 56
 ROTATION_BUTTON_GAP = 6
-FLIP_BUTTON_X = 435
 FLIP_BUTTON_WIDTH = 80
+# Preview, Rotation, and Flip form one row centered in the editor.
+CONTROL_ROW_ROTATION_OFFSET = 160
+CONTROL_ROW_FLIP_OFFSET = 415
+CONTROL_ROW_X = (EDITOR_WIDTH - CONTROL_ROW_FLIP_OFFSET - FLIP_BUTTON_WIDTH) // 2
+ROTATION_BUTTON_X = CONTROL_ROW_X + CONTROL_ROW_ROTATION_OFFSET
+FLIP_BUTTON_X = CONTROL_ROW_X + CONTROL_ROW_FLIP_OFFSET
 CUSTOM_SYMBOL_CHOICE = object()
 CUSTOM_DIALOG_WIDTH = 500
 CUSTOM_DIALOG_HEIGHT = 440
@@ -168,7 +176,7 @@ def _color_section_y(rect):
 
 def _sample_rect(rect):
     color_bottom = _color_section_y(rect) + 2 * 33 + 18
-    return pygame.Rect(rect.x + 20, color_bottom + 16, 94, 44)
+    return pygame.Rect(rect.x + CONTROL_ROW_X, color_bottom + 16, SAMPLE_WIDTH, 44)
 
 
 def _rotation_button_rects(rect):
@@ -402,6 +410,7 @@ def _handle_editor_event(map_screen, event, cancel_editor):
             if symbol is CUSTOM_SYMBOL_CHOICE:
                 _open_custom_symbol_editor(map_screen, state)
                 return True
+            sound_effects.play_ui_sound("select_sub_category")
             state["symbol"] = symbol
             state["custom_symbol"] = None
             return True
@@ -412,6 +421,7 @@ def _handle_editor_event(map_screen, event, cancel_editor):
             return True
     for rotation, button in _rotation_button_rects(rect):
         if button.collidepoint(event.pos):
+            sound_effects.play_ui_sound("select_category")
             state["symbol_rotation"] = rotation
             return True
     flip = _flip_button_rect(rect)
@@ -1045,6 +1055,7 @@ def handle_event(map_screen, event, orders_screen=None, *, docked=False):
                 if symbol.collidepoint(event.pos) or general.collidepoint(event.pos):
                     if map_screen.can_select_map_units() and not map_screen.session.world_busy:
                         if symbol.collidepoint(event.pos):
+                            sound_effects.play_ui_sound("select_view")
                             on_done = orders_screen.refresh_ui if orders_screen is not None else None
                             _open_editor(map_screen, army, on_done)
                         else:
