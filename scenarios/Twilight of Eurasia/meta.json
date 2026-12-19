@@ -1823,7 +1823,29 @@
       "at_war_with": [],
       "armies": [],
       "color": [0, 255, 64],
-      "capital": "Dublin"
+      "capital": "Dublin",
+      "scripted_events": [
+        {
+          "fire_once": false,
+          "trigger_type": "AI Only",
+          "conditions": [
+            {
+              "chain": "AND",
+              "kind": "received_request",
+              "country": "United Kingdom",
+              "request": "FACTION_INVITE"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "answer_request",
+              "country": "United Kingdom",
+              "request": "FACTION_INVITE",
+              "accept": true
+            }
+          ]
+        }
+      ]
     },
     "Israel": {
       "name": "Israel",
@@ -5840,7 +5862,29 @@
         "submarine": 1
       },
       "military_access": [],
-      "capital": "Qu\u00e9bec"
+      "capital": "Qu\u00e9bec",
+      "scripted_events": [
+        {
+          "fire_once": false,
+          "trigger_type": "AI Only",
+          "conditions": [
+            {
+              "chain": "AND",
+              "kind": "received_request",
+              "country": "United Kingdom",
+              "request": "FACTION_INVITE"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "answer_request",
+              "country": "United Kingdom",
+              "request": "FACTION_INVITE",
+              "accept": true
+            }
+          ]
+        }
+      ]
     },
     "Sint Maarten": {
       "name": "Sint Maarten",
