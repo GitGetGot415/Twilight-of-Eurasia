@@ -34,6 +34,7 @@ LINK_ARROW_LENGTH = 10
 LINK_ARROW_HALF_WIDTH = 5
 LINK_DASH = (4, 4)  # Dash and gap of a "Require Any" prerequisite's dotted line.
 LINK_TRACK_STEP = 8
+LINK_VERTICAL_TRACK_LIFT = 10
 LINK_CROSSING_GAP = 4  # Half the gap in the interrupted line.
 # The details window is a little brighter than the board, and its dividers brighter again.
 DETAIL_COLOR = ui_elements.lighten(c.FOCUS_TREE_BOARD_COLOR, 16)
@@ -126,7 +127,7 @@ class _PrerequisiteLink:
 
 
 def _prerequisite_paths(parent, focus):
-    """Try the midpoint between facing edges first, then nearby tracks and other ports."""
+    """Try the preferred track first, then nearby tracks and other ports."""
     edges = ((parent.midbottom, focus.midtop) if parent.centery < focus.centery else (parent.midtop, focus.midbottom),
              (parent.midright, focus.midleft) if parent.centerx < focus.centerx else (parent.midleft, focus.midright))
     for port_offset in (0, -2 * LINK_TRACK_STEP, 2 * LINK_TRACK_STEP):
@@ -139,8 +140,10 @@ def _prerequisite_paths(parent, focus):
             direction = 1 if start_along < end_along else -1
             first_track = start_along + direction * LINK_TRACK_STEP
             last_track = end_along - direction * (LINK_ARROW_LENGTH + 2)
-            middle = (start_along + end_along) // 2
-            tracks = (middle, middle - LINK_TRACK_STEP, middle + LINK_TRACK_STEP, first_track, last_track)
+            preferred = (start_along + end_along) // 2
+            if axis == 1:
+                preferred -= LINK_VERTICAL_TRACK_LIFT
+            tracks = (preferred, preferred - LINK_TRACK_STEP, preferred + LINK_TRACK_STEP, first_track, last_track)
             low, high = sorted((first_track, last_track))
 
             def point(along, across):
