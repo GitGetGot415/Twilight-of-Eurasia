@@ -41,8 +41,11 @@ LINK_CROSSING_GAP = 4  # Half the gap in the interrupted line.
 # The details window is a little brighter than the board, and its dividers brighter again.
 DETAIL_COLOR = ui_elements.lighten(c.FOCUS_TREE_BOARD_COLOR, 16)
 DETAIL_DIVIDER_COLOR = ui_elements.lighten(c.FOCUS_TREE_BOARD_COLOR, 40)
-EXCLUSIVE_COLOR = c.UI_COLORS["red"][1]
-EXCLUSIVE_MARK_GAP = 8
+EXCLUSIVE_ARROW_COLOR = c.COLOR_SUCCESS_GREEN
+EXCLUSIVE_MARK_COLOR = c.UI_COLORS["red"][1]
+EXCLUSIVE_MARK_RADIUS = 8
+EXCLUSIVE_MARK_GAP = 10  # From the middle of the link to the base of each middle arrow.
+CHOSEN_STATES = ("queued", "active", "completed")
 STATUS_COLORS = {
     "available": "blue",
     "queued": "orange",
@@ -73,18 +76,32 @@ def _exclusion_edges(first, second):
     return None
 
 
-def _draw_exclusion(surface, first, second):
+def _draw_exclusion(surface, first, second, first_chosen, second_chosen):
+    """Show both choices until one focus is chosen, then point into that focus."""
     edges = _exclusion_edges(first, second)
     if edges is None:
         return
     start, end = map(pygame.Vector2, edges)
+    length = start.distance_to(end)
+    if length <= 2 * LINK_ARROW_LENGTH:
+        return
+    direction = (end - start).normalize()
+    pygame.draw.line(surface, LINK_COLOR, start, end, 2)
+    undecided = not first_chosen and not second_chosen
+    if first_chosen or undecided:
+        _draw_arrow(surface, EXCLUSIVE_ARROW_COLOR, start + direction, -direction)
+    if second_chosen or undecided:
+        _draw_arrow(surface, EXCLUSIVE_ARROW_COLOR, end - direction, direction)
+
     middle = (start + end) / 2
-    if start.distance_to(end) > 2 * EXCLUSIVE_MARK_GAP:
-        gap = (end - start).normalize() * EXCLUSIVE_MARK_GAP
-        pygame.draw.line(surface, EXCLUSIVE_COLOR, start, middle - gap, 2)
-        pygame.draw.line(surface, EXCLUSIVE_COLOR, middle + gap, end, 2)
-    mark = fonts.get_size(18, bold=True).render("!", True, EXCLUSIVE_COLOR)
-    surface.blit(mark, mark.get_rect(center=middle))
+    reach = EXCLUSIVE_MARK_GAP + LINK_ARROW_LENGTH
+    if undecided and length >= 2 * (LINK_ARROW_LENGTH + reach):
+        _draw_arrow(surface, EXCLUSIVE_ARROW_COLOR, middle - direction * reach, -direction)
+        _draw_arrow(surface, EXCLUSIVE_ARROW_COLOR, middle + direction * reach, direction)
+    if undecided and length >= 2 * (LINK_ARROW_LENGTH + EXCLUSIVE_MARK_RADIUS):
+        pygame.draw.circle(surface, c.FOCUS_TREE_BOARD_COLOR, middle, EXCLUSIVE_MARK_RADIUS)
+        mark = fonts.get_size(18, bold=True).render("!", True, EXCLUSIVE_MARK_COLOR)
+        surface.blit(mark, mark.get_rect(center=middle))
 
 
 @dataclass(frozen=True)
@@ -705,7 +722,8 @@ class FocusTreeScreen(LiveMapScreen):
         surface.set_clip(old_clip.clip(self.board))
         offset = pygame.Vector2(self._board_offset())
         for first, second in self.exclusion_pairs:
-            _draw_exclusion(surface, self.nodes[first].rect, self.nodes[second].rect)
+            _draw_exclusion(surface, self.nodes[first].rect, self.nodes[second].rect,
+                            self.states[first][0] in CHOSEN_STATES, self.states[second][0] in CHOSEN_STATES)
         for link in self.focus_links:
             _draw_focus_link(surface, link, offset)
         for button in self.nodes.values():
