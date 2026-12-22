@@ -41,10 +41,8 @@ LINK_CROSSING_GAP = 4  # Half the gap in the interrupted line.
 # The details window is a little brighter than the board, and its dividers brighter again.
 DETAIL_COLOR = ui_elements.lighten(c.FOCUS_TREE_BOARD_COLOR, 16)
 DETAIL_DIVIDER_COLOR = ui_elements.lighten(c.FOCUS_TREE_BOARD_COLOR, 40)
-EXCLUSIVE_ARROW_COLOR = c.COLOR_SUCCESS_GREEN
-EXCLUSIVE_MARK_COLOR = c.UI_COLORS["red"][1]
-EXCLUSIVE_MARK_RADIUS = 8  # The "!" sits on a disc of the board's color that cuts the link.
-CHOSEN_STATES = ("queued", "active", "completed")
+EXCLUSIVE_COLOR = c.UI_COLORS["red"][1]
+EXCLUSIVE_MARK_GAP = 8
 STATUS_COLORS = {
     "available": "blue",
     "queued": "orange",
@@ -60,6 +58,33 @@ def _draw_arrow(surface, color, tip, direction):
     base = tip - direction * LINK_ARROW_LENGTH
     wing = pygame.Vector2(-direction.y, direction.x) * LINK_ARROW_HALF_WIDTH
     pygame.draw.polygon(surface, color, (tip, base + wing, base - wing))
+
+
+def _exclusion_edges(first, second):
+    """Facing edges for the line between two mutually exclusive focuses."""
+    if first.right < second.left:
+        return first.midright, second.midleft
+    if second.right < first.left:
+        return first.midleft, second.midright
+    if first.bottom < second.top:
+        return first.midbottom, second.midtop
+    if second.bottom < first.top:
+        return first.midtop, second.midbottom
+    return None
+
+
+def _draw_exclusion(surface, first, second):
+    edges = _exclusion_edges(first, second)
+    if edges is None:
+        return
+    start, end = map(pygame.Vector2, edges)
+    middle = (start + end) / 2
+    if start.distance_to(end) > 2 * EXCLUSIVE_MARK_GAP:
+        gap = (end - start).normalize() * EXCLUSIVE_MARK_GAP
+        pygame.draw.line(surface, EXCLUSIVE_COLOR, start, middle - gap, 2)
+        pygame.draw.line(surface, EXCLUSIVE_COLOR, middle + gap, end, 2)
+    mark = fonts.get_size(18, bold=True).render("!", True, EXCLUSIVE_COLOR)
+    surface.blit(mark, mark.get_rect(center=middle))
 
 
 @dataclass(frozen=True)
@@ -143,9 +168,11 @@ def _segment_cost(segment, earlier_segments, obstacles):
     start, end = segment.point(segment.low), segment.point(segment.high)
     blocked = sum(bool(rect.clipline(start, end)) for rect in obstacles)
     overlaps = crossings = 0
-    for other, shared_endpoint in earlier_segments:
+    for other, shared_endpoint, same_style in earlier_segments:
         if segment.axis == other.axis:
-            if (not shared_endpoint and abs(segment.track - other.track) < LINK_TRACK_STEP
+            # Solid and dotted branches can share the vertical stem at a focus edge.
+            may_share_track = shared_endpoint and (same_style or segment.axis == 1)
+            if (not may_share_track and abs(segment.track - other.track) < LINK_TRACK_STEP
                     and max(segment.low, other.low) <= min(segment.high, other.high)):
                 overlaps += 1
         elif _link_crossing(segment, other, shared_endpoint) is not None:
@@ -171,7 +198,7 @@ def _mark_link_crossings(link, other, shared_endpoint):
                     cut.gaps.setdefault(piece, set()).add(point[piece.axis])
 
 
-def _route_focus_links(tree, rects, chosen):
+def _route_focus_links(tree, rects):
     connections = []
     for focus_id, node in tree.items():
         prerequisites = node.get("prerequisites", [])
@@ -189,12 +216,6 @@ def _route_focus_links(tree, rects, chosen):
     connections.sort(key=lambda connection: branches_across_row(connection)
                      and rects[connection[1]].midtop in departure_columns)
 
-    # An exclusion points into both focuses until one is chosen.
-    for focus_id in tree:
-        connections.extend((source_id, focus_id, "exclusive")
-                           for source_id in focus_trees.exclusive_nodes(tree, focus_id)
-                           if focus_id in chosen or source_id not in chosen)
-
     if not connections:
         return []
 
@@ -205,7 +226,8 @@ def _route_focus_links(tree, rects, chosen):
     links = []
     for source_id, focus_id, style in connections:
         earlier_links = [(link, link.source_id == source_id or link.focus_id == focus_id) for link in links]
-        earlier_segments = [(segment, shared) for link, shared in earlier_links for segment in link.segments]
+        earlier_segments = [(segment, shared, link.style == style)
+                            for link, shared in earlier_links for segment in link.segments]
         obstacles = [rect for key, rect in rects.items() if key not in (source_id, focus_id)]
 
         @cache
@@ -227,11 +249,9 @@ def _route_focus_links(tree, rects, chosen):
     return links
 
 
-def _draw_focus_link(surface, link, offset, show_exclusive_mark):
+def _draw_focus_link(surface, link, offset):
     dash, gap = LINK_DASH
     period = dash + gap
-    mark_point = None
-    mark_span = 2 * (EXCLUSIVE_MARK_RADIUS + LINK_CROSSING_GAP)
     for segment in link.segments:
         start = segment.low
         gaps = sorted(link.gaps.get(segment, ()))
@@ -248,17 +268,9 @@ def _draw_focus_link(surface, link, offset, show_exclusive_mark):
                 else:
                     pygame.draw.line(surface, LINK_COLOR, offset + segment.point(start),
                                      offset + segment.point(end), 2)
-                if show_exclusive_mark and end - start > mark_span:
-                    mark_point = offset + segment.point((start + end) // 2)
-                    mark_span = end - start
             start = max(start, crossing + LINK_CROSSING_GAP)
 
-    if mark_point is not None:
-        pygame.draw.circle(surface, c.FOCUS_TREE_BOARD_COLOR, mark_point, EXCLUSIVE_MARK_RADIUS)
-        mark = fonts.get_size(18, bold=True).render("!", True, EXCLUSIVE_MARK_COLOR)
-        surface.blit(mark, mark.get_rect(center=mark_point))
-    color = EXCLUSIVE_ARROW_COLOR if link.style == "exclusive" else LINK_COLOR
-    _draw_arrow(surface, color, offset + link.path[-1], pygame.Vector2(0, 1))
+    _draw_arrow(surface, LINK_COLOR, offset + link.path[-1], pygame.Vector2(0, 1))
 
 
 class FocusTreeScreen(LiveMapScreen):
@@ -335,8 +347,9 @@ class FocusTreeScreen(LiveMapScreen):
         self._node_buttons()
         rects = {key: pygame.Rect((x * NODE_STEP[0], y * NODE_STEP[1]), NODE_SIZE)
                  for key, (x, y) in self.positions.items()}
-        self.chosen_focuses = {key for key, (state, _reason) in self.states.items() if state in CHOSEN_STATES}
-        self.focus_links = _route_focus_links(self.tree, rects, self.chosen_focuses)
+        self.focus_links = _route_focus_links(self.tree, rects)
+        self.exclusion_pairs = sorted({tuple(sorted((key, other))) for key, node in self.tree.items()
+                                       for other in node.get("exclusive", []) if other in rects})
         self._detail_panel()
 
     def _set_board_bounds(self):
@@ -691,10 +704,10 @@ class FocusTreeScreen(LiveMapScreen):
         old_clip = surface.get_clip()
         surface.set_clip(old_clip.clip(self.board))
         offset = pygame.Vector2(self._board_offset())
+        for first, second in self.exclusion_pairs:
+            _draw_exclusion(surface, self.nodes[first].rect, self.nodes[second].rect)
         for link in self.focus_links:
-            show_mark = (link.style == "exclusive" and link.focus_id not in self.chosen_focuses
-                         and link.focus_id < link.source_id)
-            _draw_focus_link(surface, link, offset, show_mark)
+            _draw_focus_link(surface, link, offset)
         for button in self.nodes.values():
             button.draw(surface)
         surface.set_clip(old_clip)
