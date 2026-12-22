@@ -4299,11 +4299,51 @@
               "quantity": 3
             }
           ],
-          "description": "By stationing more units in Moscow, we further ensure it remains safe ans secure.",
+          "description": "By stationing more units in Moscow, we further ensure it remains safe and secure.",
           "conditions": [
             {
               "kind": "owns_state",
               "states": ["Moscow"]
+            }
+          ]
+        },
+        "0dd401cd65fa4fa4865c0d2de77761d3": {
+          "name": "Desperate Recruitment",
+          "days": 30,
+          "position": [2, 5],
+          "conditions": [
+            {
+              "kind": "scenario_variable",
+              "variable": "Soviet Phase",
+              "operator": "==",
+              "value": "2"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "grant_resources",
+              "resource": "manpower",
+              "quantity": 100000
+            }
+          ],
+          "description": "Things have not gone well, and given that we've lost a significant portion of our territory we've also lost a significant portion of our manpower. We're going to need a lot more if we are to be able to acomplish anything."
+        },
+        "6b2fa68f79524b418b5947ec210ef384": {
+          "name": "Deploy Stockpiles",
+          "days": 30,
+          "position": [2, 6],
+          "prerequisites": ["0dd401cd65fa4fa4865c0d2de77761d3"],
+          "description": "We have a lot of unused weapons lying around, now would be a great time to use them.",
+          "effects": [
+            {
+              "kind": "grant_equipment",
+              "equipment": "Rifles|Infantry Type 1990",
+              "quantity": 10000
+            },
+            {
+              "kind": "grant_equipment",
+              "equipment": "Trucks",
+              "quantity": 1000
             }
           ]
         }

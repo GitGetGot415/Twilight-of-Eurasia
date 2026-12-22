@@ -103936,7 +103936,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": ["Military Factory", "Civilian Factory"],
     "cores": ["Ethiopia"],
     "state": "Addis Ababa",
     "victory_points": 5,
