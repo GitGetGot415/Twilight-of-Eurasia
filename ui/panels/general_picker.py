@@ -3,13 +3,14 @@ and skills, sorted by name or by a skill and searchable by name, like HoI4's
 commander list. A general who commands another army shows its name and moves
 when chosen; Unassign leaves the army without one. Recruit buys a new general
 for political power; a recruited general's row has a brush on the portrait,
-which edits their name and portrait, and Fire, which deletes them.
+which edits their name and portrait, and Fire, which asks before deleting them.
 """
 
 import pygame
 
 import data.constants as c
 from data import queries
+from ui import dialogs
 from ui.dialogs.list_select_screen import ListSelectScreen
 from ui.navigation import screen_runner
 from ui.navigation.screen import host_map_screen
@@ -105,9 +106,17 @@ class GeneralPickerScreen(ListSelectScreen):
             self.reload()
 
     def fire(self, general_id):
-        if self._can_act():
-            queries.fire_general(self.country_id, general_id, self.map_screen.world.nation_data)
-            self.reload()
+        if not self._can_act():
+            return
+
+        def on_result(confirmed):
+            if confirmed and self._can_act():
+                queries.fire_general(self.country_id, general_id, self.map_screen.world.nation_data)
+                self.reload()
+
+        name = self.generals[general_id]["name"]
+        dialogs.ask_yes_no("Fire General?", f"Fire {name}?\nThis cannot be undone.", on_result,
+                           yes_label="Fire", no_label="Cancel", destructive=True)
 
     def edit(self, general_id):
         """The general's name and portrait; the list shows each change as it is made."""
