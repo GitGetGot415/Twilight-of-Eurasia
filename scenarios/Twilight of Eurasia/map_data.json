@@ -11325,7 +11325,7 @@
     "state": "Copenhagen",
     "victory_points": 3,
     "building_slots": 4,
-    "population": 1157598
+    "population": 1164765
   },
   "(2, 201, 0)": {
     "id": 713,
@@ -11636,10 +11636,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Denmark"],
-    "state": "Sor\u00f8",
-    "victory_points": 2,
-    "building_slots": 1,
-    "population": 7167
+    "state": "Copenhagen"
   },
   "(2, 217, 0)": {
     "id": 729,
@@ -12807,7 +12804,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Denmark"],
-    "state": "Sor\u00f8"
+    "state": "Copenhagen"
   },
   "(3, 23, 0)": {
     "id": 791,
