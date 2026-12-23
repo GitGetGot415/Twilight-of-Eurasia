@@ -5069,7 +5069,7 @@
           "name": "Manchurian Ambitions",
           "description": "After Korea, Manchuria is an obvious next step.",
           "days": 30,
-          "position": [3, 1],
+          "position": [2, 1],
           "priority": 70,
           "prerequisites": ["3c30f9711aa4428a960f15b96bff3ecd"],
           "conditions": [],
@@ -5084,8 +5084,8 @@
         },
         "055bc8474df045c0acf1d09bfb722dc0": {
           "name": "Exploit Korea",
-          "days": 30,
-          "position": [4, 1],
+          "days": 60,
+          "position": [3, 1],
           "description": "With Korea secured, we can now focus on getting as much out of it as we can. This will be useful for later conquests.",
           "effects": [
             {
@@ -5128,7 +5128,7 @@
         "3c30f9711aa4428a960f15b96bff3ecd": {
           "name": "Korea Secured",
           "days": 30,
-          "position": [4, 0],
+          "position": [2, 0],
           "conditions": [
             {
               "kind": "occupying_all_cores",
@@ -5179,6 +5179,25 @@
             }
           ],
           "description": "Armies are good, but you know what would make them even better? Tanks."
+        },
+        "1c8c6bdb08e040a09a239ea82c4f93c5": {
+          "name": "Core Sakhalin Island",
+          "days": 60,
+          "position": [1, 0],
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Yuzhno-Sakhalinsk"]
+            }
+          ],
+          "effects": [
+            {
+              "kind": "grant_core",
+              "states": ["Yuzhno-Sakhalinsk"],
+              "must_control": true
+            }
+          ],
+          "description": "Since we've regained full control over Sakhalin, we should properly integrate it into our country."
         }
       },
       "generals": {

@@ -77203,7 +77203,7 @@
     "state": "Amami",
     "victory_points": 1,
     "building_slots": 1,
-    "population": 1000
+    "population": 41390
   },
   "(17, 0, 34)": {
     "id": 4386,
@@ -79285,7 +79285,24 @@
     "center": [5671, 842],
     "neighbors": [4462],
     "owner": "Japanese Empire",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "bcdfe61e59934b46b37f42763c051236",
+        "type": "Infantry Type 1990",
+        "owner": "Japanese Empire",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Japanese Empire"],
@@ -79497,7 +79514,24 @@
     "center": [5418, 844],
     "neighbors": [4451],
     "owner": "Japanese Empire",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "c9b811ebd01c4a07b932e7520b2a0b47",
+        "type": "Infantry Type 1990",
+        "owner": "Japanese Empire",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Japanese Empire"],
