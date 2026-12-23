@@ -22175,10 +22175,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union", "Kamchatka"],
-    "state": "Severo Kurilsk",
-    "victory_points": 1,
-    "building_slots": 1,
-    "population": 2422
+    "state": "Petropavlovsk-Kamchatsky"
   },
   "(5, 39, 0)": {
     "id": 1319,
@@ -147160,7 +147157,7 @@
     "state": "Hobart",
     "victory_points": 2,
     "building_slots": 2,
-    "population": 217344
+    "population": 219766
   },
   "(32, 246, 0)": {
     "id": 8438,
