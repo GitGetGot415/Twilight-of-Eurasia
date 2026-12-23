@@ -5719,7 +5719,7 @@
     "Midway": {
       "name": "Midway",
       "adjective": "Midway",
-      "color": [161, 148, 80],
+      "color": [75, 151, 170],
       "is_playable": true,
       "manpower": 0,
       "leader_name": "",
@@ -5740,7 +5740,7 @@
     "Wake Island": {
       "name": "Wake Island",
       "adjective": "Wake Island",
-      "color": [75, 151, 170],
+      "color": [161, 148, 80],
       "is_playable": true,
       "manpower": 0,
       "leader_name": "",
