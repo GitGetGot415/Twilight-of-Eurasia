@@ -114897,8 +114897,9 @@
     "orders": [],
     "buildings": [],
     "cores": ["Ecuador"],
-    "state": "Guayaquil",
-    "victory_points": 0
+    "state": "Gal\u00e1pagos",
+    "victory_points": 1,
+    "building_slots": 1
   },
   "(25, 60, 0)": {
     "id": 6460,
