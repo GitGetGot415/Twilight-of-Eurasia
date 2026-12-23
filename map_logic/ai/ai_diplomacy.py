@@ -3,11 +3,13 @@
 Each AI country takes the same actions the player can, through actions.take,
 so they wait for the scenario's diplomacy conditions and cost political power.
 On its planning day (from day_processor._prepare_day):
-  * it may plan a war (the ai_war_chance scenario rule, each planning day) on
-    the weakest neighbour that holds its cores, while its side is at least
-    ai_war_ratio times as strong as the target's. With no such neighbour, it
-    may plan one on the weakest neighbour it is not friendly with, while
-    ai_conquest_ratio times as strong. Neighbours are the countries it borders
+  * it prioritises reclaiming its cores from neighbours it is ready to attack.
+    Eligible claims need the ai_war_ratio strength advantage. If it is not
+    ready for any of them, the ai_war_chance roll applies. With no eligible
+    claim, that same roll can start a plan against a neighbour it is not
+    friendly with, at the ai_conquest_ratio strength advantage. Within each
+    group it picks the weakest eligible target. An ai_war_chance of zero
+    disables new plans. Neighbours are the countries it borders
     by land and those whose coast its convoys reach within ai_war_sea_days days
     (0: land only). Its side is its own army, its puppets' and those of its
     friends bordering the target; the target's side is the target's army, its
@@ -185,7 +187,8 @@ def _advance_war_plan(context, world, country):
 def _plan_war(context, world, country):
     """Choose a target and start preparing the declaration budget."""
     rule = lambda name: queries.scenario_rule(world.scenario_settings, name)
-    if random.random() >= rule("ai_war_chance"):
+    chance = rule("ai_war_chance")
+    if chance <= 0:
         return
     nation_data = world.nation_data
     data = nation_data[country]
@@ -193,7 +196,12 @@ def _plan_war(context, world, country):
     claims = world.core_claim_targets(country) & neighbors
     ratio = rule("ai_war_ratio")
     targets = _war_targets(context, world, country, claims, ratio)
-    if not targets:
+    ready = [target for target in targets if _ready(world, country, target, ratio)]
+    if ready:
+        targets = ready
+    elif random.random() >= chance:
+        return
+    elif not targets:
         master = data.get("master")
         others = {target for target in neighbors - claims
                   if target != master and nation_data.get(target, {}).get("master") != country
