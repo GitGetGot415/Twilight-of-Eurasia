@@ -77597,7 +77597,7 @@
     "buildings": ["Civilian Factory"],
     "cores": ["Pacific Islands Federation"],
     "state": "Sand Island",
-    "victory_points": 3,
+    "victory_points": 2,
     "building_slots": 1,
     "population": 1000
   },
