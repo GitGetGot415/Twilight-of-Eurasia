@@ -5,7 +5,7 @@ from data import queries
 from data.state_access import world_for
 
 
-def add_modifier(country, modifier_id, stats, days=None):
+def add_modifier(country, modifier_id, stats, days=None, *, remove_at_war=False):
     """Attach or refresh a timed or permanent national modifier."""
     if not isinstance(country, dict) or not isinstance(modifier_id, str) or not modifier_id.strip():
         return "Modifier is unavailable."
@@ -17,24 +17,36 @@ def add_modifier(country, modifier_id, stats, days=None):
     if not clean_stats:
         return "Modifier needs at least one stat."
     duration = int(days) if days and int(days) > 0 else None
-    country.setdefault("modifiers", {})[modifier_id.strip()] = {
+    modifier_id = modifier_id.strip()
+    if remove_at_war and country.get("at_war_with"):
+        return remove_modifier(country, modifier_id)
+    entry = {
         "stats": clean_stats,
         "days_remaining": duration,
     }
+    if remove_at_war:
+        entry["remove_at_war"] = True
+    country.setdefault("modifiers", {})[modifier_id] = entry
     return ""
 
 
 def remove_modifier(country, modifier_id):
-    """Remove an active national modifier from a country."""
+    """Ensure a national modifier is absent from a country."""
     if not isinstance(country, dict):
         return "Country is unavailable."
     modifiers = country.get("modifiers")
-    if not isinstance(modifiers, dict) or modifier_id not in modifiers:
-        return "Modifier is not active."
-    modifiers.pop(modifier_id, None)
-    if not modifiers:
-        country.pop("modifiers", None)
+    if isinstance(modifiers, dict):
+        modifiers.pop(modifier_id, None)
+        if not modifiers:
+            country.pop("modifiers", None)
     return ""
+
+
+def remove_wartime_modifiers(country):
+    """Remove national modifiers marked for removal when the country is at war."""
+    for modifier_id, entry in list(country.get("modifiers", {}).items()):
+        if entry.get("remove_at_war"):
+            remove_modifier(country, modifier_id)
 
 
 def grant_political_power(country, amount):
@@ -110,3 +122,5 @@ def validate_country_state(world):
             days = entry.get("days_remaining")
             if days is not None and (type(days) is not int or days < 1):
                 raise ValueError(f"{country_id}: Invalid modifier duration for {mod_id}.")
+            if type(entry.get("remove_at_war", False)) is not bool:
+                raise ValueError(f"{country_id}: Invalid Remove at War setting for {mod_id}.")

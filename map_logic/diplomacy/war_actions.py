@@ -12,6 +12,7 @@ from data.game_state import WorldNations
 from data.state_access import world_for
 import data.constants as c
 
+from map_logic import modifiers
 from map_logic.diplomacy import guarantees
 
 
@@ -63,10 +64,12 @@ def reconcile_retired_military_access(nation_data, active_nations):
 
 def add_enemy(nation_data, country, other):
     """Puts `other` on `country`'s war list. True when it wasn't already there."""
-    enemies = nation_data.setdefault(country, {}).setdefault("at_war_with", [])
+    record = nation_data.setdefault(country, {})
+    enemies = record.setdefault("at_war_with", [])
     if other in enemies:
         return False
     enemies.append(other)
+    modifiers.remove_wartime_modifiers(record)
     if isinstance(nation_data, WorldNations):
         nation_data.world.diplomacy_revision += 1
     return True
@@ -109,11 +112,10 @@ def settle_war_pair(nation_data, a, b):
             truces.pop(other, None)
 
 
-def reconcile_military_access(nation_data):
-    """Remove access grants that contradict a currently recorded war.
+def reconcile_wars(nation_data):
+    """Remove invalid access grants and national modifiers for recorded wars.
 
-    The editor and scripted events can write ``at_war_with`` directly
-    instead of using :func:`link_war` or :func:`finalize_war`.
+    Scenarios and saves can start with wars already recorded.
     """
     enemy_pairs = set()
     for country, data in nation_data.items():
@@ -123,6 +125,8 @@ def reconcile_military_access(nation_data):
 
     for a, b in enemy_pairs:
         sever_military_access(nation_data, a, b)
+    for country in {country for pair in enemy_pairs for country in pair}:
+        modifiers.remove_wartime_modifiers(nation_data[country])
 
 
 def save_own_pre_war_map(map_data, nation_data, nation):

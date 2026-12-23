@@ -556,6 +556,8 @@ class PoliticsScreen(DockedPanelScreen):
         days = entry.get("days_remaining")
         if days is not None:
             lines.append(((f"{days}d", c.UI_TEXT_MUTED),))
+        if entry.get("remove_at_war"):
+            lines.append((("Removed when at war", c.UI_TEXT_MUTED),))
         return lines
 
     # ------------------------------------------------------------------ #

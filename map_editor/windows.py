@@ -1123,18 +1123,34 @@ class NationalModifiersWindow(Window):
         self.choice.set(self.current)
         self.choice.pack(fill="x", pady=(0, 6))
         self.choice.bind("<<ComboboxSelected>>", self._select_modifier)
+        self.remove_at_war = tk.BooleanVar(master=self)
+        ttk.Checkbutton(body, text=scenario_options.FIELD_LABELS["remove_at_war"],
+                        variable=self.remove_at_war).pack(anchor="w", pady=(0, 6))
         self.stats = StatList(body, app)
-        self.stats.load(self.modifiers[self.current]["stats"])
+        self._load_modifier()
         self.stats.pack(fill="both", expand=True)
         ttk.Button(body, text="Apply", command=self._apply).pack(anchor="e", pady=(6, 0))
 
+    def _load_modifier(self):
+        entry = self.modifiers[self.current]
+        self.stats.load(entry["stats"])
+        self.remove_at_war.set(entry.get("remove_at_war", False))
+
+    def _store_modifier(self):
+        entry = self.modifiers[self.current]
+        entry["stats"] = dict(self.stats.stats)
+        if self.remove_at_war.get():
+            entry["remove_at_war"] = True
+        else:
+            entry.pop("remove_at_war", None)
+
     def _select_modifier(self, _event):
-        self.modifiers[self.current]["stats"] = dict(self.stats.stats)
+        self._store_modifier()
         self.current = self.choice.get()
-        self.stats.load(self.modifiers[self.current]["stats"])
+        self._load_modifier()
 
     def changes(self):
-        self.modifiers[self.current]["stats"] = dict(self.stats.stats)
+        self._store_modifier()
         return [(self.record, "modifiers", copy.deepcopy(self.modifiers))]
 
 

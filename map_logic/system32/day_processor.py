@@ -126,7 +126,7 @@ def _prepare_day(context):
 
     # Editor changes and scripted events can write wars and guarantees directly.
     guarantees.reconcile(world_state.nation_data)
-    war_actions.reconcile_military_access(world_state.nation_data)
+    war_actions.reconcile_wars(world_state.nation_data)
 
 
 

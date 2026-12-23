@@ -149,6 +149,7 @@ FIELD_LABELS = {
     "states": "States", "country": "Country", "building": "Building",
     "resource": "Resource", "amount": "Amount", "pp_change": "Political Power",
     "modifier": "Modifier ID", "stats": "Modifier Stats", "duration": "Duration Days (0 = Permanent)",
+    "remove_at_war": "Remove at War",
     "variable": "Scenario Variable", "value": "Value", "date": "Date", "operator": "Operator",
     "quantity": "Amount", "must_control": "Must Control",
     "operation": "Operation", "request": "Diplomatic Action", "message": "Message",
@@ -164,6 +165,7 @@ TOGGLE_FIELDS = {
     "require_leader": (True, ("Leader Only", "Any Member")),
     "give_units": (False, ("Units Too", "Land Only")),
     "accept": (True, ("Accept", "Reject")),
+    "remove_at_war": (False, (" - Remove at War", "")),
 }
 
 
@@ -533,8 +535,9 @@ def _grant_political_power(context, actor, pp_change):
     return modifiers.grant_political_power(context.world.nation_data[actor], pp_change)
 
 
-def _add_modifier(context, actor, modifier, stats, duration=0):
-    return modifiers.add_modifier(context.world.nation_data[actor], modifier, stats, duration)
+def _add_modifier(context, actor, modifier, stats, duration=0, remove_at_war=False):
+    return modifiers.add_modifier(context.world.nation_data[actor], modifier, stats, duration,
+                                  remove_at_war=remove_at_war)
 
 
 def _remove_modifier(context, actor, modifier):
@@ -589,8 +592,9 @@ GRANT_RESOURCES = Rule("Grant Resources", ("resource", "quantity"), "Grant {quan
 REWARDS = {
     "grant_resources": GRANT_RESOURCES,
     "grant_political_power": Rule("Grant Political Power", ("pp_change",), "Grant {pp_change} Political Power", _grant_political_power),
-    "add_modifier": Rule("Add National Modifier", ("modifier", "stats", "duration"),
-                         "Modifier {modifier} ({duration})", _add_modifier, optional_fields=("duration",)),
+    "add_modifier": Rule("Add National Modifier", ("modifier", "stats", "duration", "remove_at_war"),
+                         "Modifier {modifier} ({duration}){remove_at_war}", _add_modifier,
+                         optional_fields=("duration", "remove_at_war")),
     "remove_modifier": Rule("Remove National Modifier", ("modifier",), "Remove modifier {modifier}", _remove_modifier),
     "research_progress": Rule("Research Progress", ("technology", "level", "points"), "Add {points} research points to {technology} level {level}",
                               lambda ctx, actor, technology, level, points: research_processor.grant_research(ctx, actor, technology, level, points)),

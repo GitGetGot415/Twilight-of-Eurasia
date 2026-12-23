@@ -4665,6 +4665,7 @@
       },
       "modifiers": {
         "Collapsing Bureaucracy": {
+          "remove_at_war": true,
           "stats": {
             "movement_speed": -1.0,
             "construction_speed": -1.0,

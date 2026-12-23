@@ -188,12 +188,11 @@ class Map(StateAccess, Screen):
             self.playable_interesting_countries = []
         map_buttons.render_buttons(self)
 
-        # A loaded save may have been written immediately before a faction join
-        # or war was resolved. Reconcile once on load so its UI never advertises
-        # a guarantee or military-access grant that is no longer valid.
+        # Reconcile guarantees, military access and wartime modifiers with the
+        # diplomatic state recorded in the loaded map.
         if prepared is None:
             guarantees.reconcile(self.world.nation_data)
-            war_actions.reconcile_military_access(self.world.nation_data)
+            war_actions.reconcile_wars(self.world.nation_data)
 
         yield "Preparing Country Labels..."
         if prepared is None:

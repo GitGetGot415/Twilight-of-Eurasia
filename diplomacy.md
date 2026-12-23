@@ -60,6 +60,7 @@ With no shared land border, only step 3 applies.
 
 ## Notes
 
+- The **Remove at War** checkbox in the editor's **National modifiers** window removes a national spirit when its country goes to war. The **Add National Modifier** effect also has this checkbox. Twilight of Eurasia enables it for the Soviet Union's **Collapsing Bureaucracy**. Hover over the spirit in **Politics** or **Diplomacy** to see **Removed when at war**.
 - In **Politics → Manage subjects**, **Annex** transfers an integrated puppet's land, units, and subjects to its master. This action is available during a scenario's diplomacy lock. Autonomous puppets show **Annex** and the manpower siphon slider as disabled.
 - The AI only sends invites and join requests at opinion 20 or more (`FRIENDLY`).
 - The 0, 20, 1.3 and 180 limits are constants in code, not editor rules.
