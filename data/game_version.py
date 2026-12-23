@@ -11,8 +11,12 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 
-GAME_DIR = (Path(sys.executable).parent if getattr(sys, "frozen", False)
-            else Path(__file__).resolve().parents[1])
+# A frozen build keeps its data next to the executable, or in a macOS app's Resources folder.
+GAME_DIR = Path(__file__).resolve().parents[1]
+if getattr(sys, "frozen", False):
+    GAME_DIR = Path(sys.executable).parent
+    if sys.platform == "darwin":
+        GAME_DIR = GAME_DIR.parent / "Resources"
 BUILD_VERSION_PATH = GAME_DIR / "data/json/game_version.json"
 PUBLISHED_VERSION_PATH = GAME_DIR / "version.txt"
 
