@@ -3,6 +3,7 @@
 from data import queries
 from data.state_access import world_for
 from map_logic import decisions
+from map_logic.ai import ai_budget
 
 
 def _has_operation_target(world, country_id, category):
@@ -27,7 +28,9 @@ def process_ai_decisions(context, countries=None):
                                           or _has_operation_target(world, country_id, category))
         ]
         available.sort(key=lambda item: (-item[1].get("priority", 0), item[0]))
-        for dec_id, _dec in available:
+        for dec_id, decision in available:
+            if not ai_budget.can_spend(world.nation_data[country_id], decision.get("cost", 0)):
+                continue
             status, _ = decisions.decision_status(world, country_id, dec_id)
             if status != "available":
                 continue

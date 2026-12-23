@@ -3,10 +3,10 @@
 AI values that other systems also read stay in data/constants.py.
 """
 
-# Days between one AI nation's planning passes: its diplomacy, research,
-# focus, economy and the orders of all its units (day_processor._planners).
-# Each nation plans on its own day of the cycle. Nations at war give their
-# units orders every day as well.
+# Days between one AI nation's passes for new diplomatic actions, research,
+# focus, economy and unit orders (day_processor._planners). Each nation plans
+# on its own day of the cycle. Existing war plans and unit orders for nations
+# at war are checked every day.
 AI_PLAN_INTERVAL_DAYS = 15
 
 # ==========================================

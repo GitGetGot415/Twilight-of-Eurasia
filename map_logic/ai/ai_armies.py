@@ -53,7 +53,7 @@ import data.constants as c
 from data import queries
 from data.state_access import world_for
 from map_logic.actions import unit_actions
-from map_logic.ai import ai_world
+from map_logic.ai import ai_budget, ai_world
 from map_logic.system32 import fronts
 
 #: An army attacks once its strength is this many times what faces it...
@@ -114,7 +114,10 @@ def _assign_generals(world_state, country):
     generals = queries.get_generals(country, nation_data)
     waiting = sum(1 for army in armies if not army.get("general_id"))
     free = sum(1 for general_id, general in generals.items() if general.get("active") and general_id not in taken)
-    while free < waiting and queries.recruit_general(country, nation_data) is not None:
+    while free < waiting:
+        cost = queries.general_recruit_cost(country, nation_data)
+        if not ai_budget.can_spend(nation_data[country], cost) or queries.recruit_general(country, nation_data) is None:
+            break
         free += 1
     generals = queries.get_generals(country, nation_data)
     free = sorted((general_id for general_id, general in generals.items()

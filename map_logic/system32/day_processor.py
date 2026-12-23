@@ -87,30 +87,29 @@ def _prepare_day(context):
     ai_disabled = queries.scenario_rule(world_state.scenario_settings, "ai_disabled")
     nations = [] if ai_disabled else queries.get_active_ai_nations(context)
     planners = _planners(world_state, nations)
-    # Planners give all their units orders; the other nations at war replan
-    # theirs every day, and the rest keep following their orders.
-    planning = set(planners)
-    unit_nations = [name for name in nations
-                    if name in planning or queries.get_enemies(name, world_state.nation_data)]
+    nation_data = world_state.nation_data
+    planned_wars = [name for name in nations if nation_data[name].get("war_plan")]
 
-    if unit_nations:
+    if planners or planned_wars or any(queries.get_enemies(name, nation_data) for name in nations):
         # One sweep of the map answers the border/strength/relation questions
         # every AI pass below would otherwise re-derive per nation, per target.
         # It is torn down in the finally so nothing can read a stale one tomorrow.
         context.ai_world = ai_world.build(context)
 
         try:
-            if planners:
-                ai_diplomacy.process_planners(context, planners)
+            ai_diplomacy.process_diplomacy(context, planners, planned_wars)
 
+            if planners:
                 ai_research.process_ai_research(context, countries=planners)
                 focus_trees.select_ai_focuses(context, planners)
 
                 ai_construction.process_ai_economy_decisions(context, countries=planners)
                 ai_decisions.process_ai_decisions(context, countries=planners)
-
-
-            ai_armies.process_ai_unit_orders(context, countries=unit_nations)
+            # Include nations that entered a war during today's diplomacy.
+            planning = set(planners)
+            unit_nations = [name for name in nations if name in planning or queries.get_enemies(name, nation_data)]
+            if unit_nations:
+                ai_armies.process_ai_unit_orders(context, countries=unit_nations)
         finally:
 
             # Every AI pass is done. Scripted events below can hand provinces

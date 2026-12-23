@@ -2,7 +2,7 @@
 
 Scripted events, focuses, and decisions act through perform(), which check()
 validates. A country's own choice, the player's from the Diplomacy panel or an
-AI's (ai_diplomacy.process_planners), goes through take() and pays the action's
+AI's (ai_diplomacy.process_diplomacy), goes through take() and pays the action's
 political power cost. The editor's diplomacy conditions apply to actions with
 other countries. Annexing your own integrated puppet is a subject action. Some
 actions need the other side's consent: an AI answers on the spot

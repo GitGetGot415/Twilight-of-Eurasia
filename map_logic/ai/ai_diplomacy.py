@@ -1,8 +1,8 @@
 """The AI's diplomacy: plain rules on strength and opinion.
 
-On its planning day (process_planners, from day_processor._prepare_day) each AI
-country takes the same actions the player can, through actions.take, so they
-wait for the scenario's diplomacy conditions and cost political power:
+Each AI country takes the same actions the player can, through actions.take,
+so they wait for the scenario's diplomacy conditions and cost political power.
+On its planning day (from day_processor._prepare_day):
   * it may plan a war (the ai_war_chance scenario rule, each planning day) on
     the weakest neighbour that holds its cores, while its side is at least
     ai_war_ratio times as strong as the target's. With no such neighbour, it
@@ -13,23 +13,23 @@ wait for the scenario's diplomacy conditions and cost political power:
     friends bordering the target; the target's side is the target's army, its
     friends' and its guarantors'. A country already at war counts its current
     enemies on the target's side;
-  * it declares a planned war once it is ready: across a land border, when its
-    divisions on that border are at least one per border province and that
-    ratio times as strong as the visible enemy along it; by sea only, when
-    INVASION_MIN divisions wait at the port of its invasion and its warships
-    outweigh those of the target's side. A plan is dropped after the
-    ai_war_prep_days rule's days, or when the ratio no longer holds;
   * as a faction leader, it invites a neighbour it likes (opinion FRIENDLY or
     more) that is in no faction; outside a faction, it asks to join the faction
     of a neighbour it likes when it is threatened: a stronger neighbour holds
     claims on its cores; as a member, it leaves its faction when its opinion of
     the leader falls below the ai_faction_leave_opinion scenario rule;
-  * every day, not only on its planning day, it starts forming a faction of its
-    own as soon as it may (create_factions);
   * it guarantees a neighbour it likes when a country it likes less, and is no
     weaker than, threatens that neighbour;
   * after STALEMATE_DAYS days of war, it offers a ceasefire when its current
     front gives it little chance to take a core it still claims.
+
+Every day it checks existing war plans and reserves the declaration cost while
+it prepares. Across a land border it needs as many divisions as border
+provinces, and the plan's strength ratio against the visible enemy there.
+For an invasion it needs INVASION_MIN divisions at its port and a stronger
+navy than the target's side. It drops a plan that expires, loses the required
+strength ratio, or has a target it can no longer declare war on. It also checks
+each day if it can start forming a faction (create_factions).
 
 answer_factors() is what decides how an AI replies to a request; actions.answer
 accepts when every factor holds, and the Diplomacy panel lists them on hover.
@@ -48,7 +48,7 @@ import random
 import data.constants as c
 from data import queries
 from data.state_access import world_for
-from map_logic.ai import ai_armies, ai_world
+from map_logic.ai import ai_armies, ai_budget, ai_world
 from map_logic.diplomacy import actions, guarantees, war_actions
 
 #: Opinion at which a country counts as a friend.
@@ -97,7 +97,9 @@ def _ratio(world, country, target):
 
 
 def _can(context, country, target, action):
-    return not actions.take_reason(context, country, target, action)
+    return (not actions.take_reason(context, country, target, action)
+            and (action == "WAR_DECLARATION" or ai_budget.can_spend(
+                world_for(context).nation_data[country], actions.ACTIONS[action].cost)))
 
 
 def _take(context, world, country, target, action):
@@ -145,7 +147,7 @@ def _ready(world, country, target, ratio):
 def _war_targets(context, world, country, candidates, ratio):
     return [target for target in candidates
             if _ratio(world, country, target) >= ratio
-            and _can(context, country, target, "WAR_DECLARATION")]
+            and not actions.check(context, country, target, "WAR_DECLARATION")]
 
 
 def _in_reach(context, world, country, days):
@@ -163,25 +165,30 @@ def _in_reach(context, world, country, days):
     return reach
 
 
-def _wars(context, world, country):
-    """Follow the war plan, or make one."""
-    rule = lambda name: queries.scenario_rule(world.scenario_settings, name)
-    nation_data = world.nation_data
-    data = nation_data[country]
+def _advance_war_plan(context, world, country):
+    """Declare when a war plan is ready and funded, or drop it if invalid."""
+    data = world.nation_data[country]
+    plan = data["war_plan"]
+    target, ratio = plan["target"], plan["ratio"]
     today = world_for(context).time_manager.day_number()
-    plan = data.get("war_plan")
-    if plan is not None:
-        target, ratio = plan["target"], plan["ratio"]
-        if (target not in nation_data or queries.are_at_war(country, target, nation_data)
-                or today - plan["day"] > rule("ai_war_prep_days")
-                or _ratio(world, country, target) < ratio):
-            del data["war_plan"]
-        elif _ready(world, country, target, ratio) and _can(context, country, target, "WAR_DECLARATION"):
-            del data["war_plan"]
-            _take(context, world, country, target, "WAR_DECLARATION")
-        return
+    max_days = queries.scenario_rule(world.scenario_settings, "ai_war_prep_days")
+    if (today - plan["day"] > max_days or not world.provs_by_owner.get(target)
+            or actions.check(context, country, target, "WAR_DECLARATION")
+            or _ratio(world, country, target) < ratio):
+        del data["war_plan"]
+    elif (_can(context, country, target, "WAR_DECLARATION")
+          and _ready(world, country, target, ratio)
+          and _take(context, world, country, target, "WAR_DECLARATION")):
+        del data["war_plan"]
+
+
+def _plan_war(context, world, country):
+    """Choose a target and start preparing the declaration budget."""
+    rule = lambda name: queries.scenario_rule(world.scenario_settings, name)
     if random.random() >= rule("ai_war_chance"):
         return
+    nation_data = world.nation_data
+    data = nation_data[country]
     neighbors = _in_reach(context, world, country, rule("ai_war_sea_days"))
     claims = world.core_claim_targets(country) & neighbors
     ratio = rule("ai_war_ratio")
@@ -195,7 +202,7 @@ def _wars(context, world, country):
         targets = _war_targets(context, world, country, others, ratio)
     if targets:
         target = min(sorted(targets), key=lambda target: _defenders_power(world, target))
-        data["war_plan"] = {"target": target, "ratio": ratio, "day": today}
+        data["war_plan"] = {"target": target, "ratio": ratio, "day": world_for(context).time_manager.day_number()}
 
 
 def _threatened_by(world, country):
@@ -315,28 +322,34 @@ def _ceasefires(context, world, country):
 def create_factions(context, countries):
     """Every day, each of these AI countries starts forming a faction as soon as
     it may (actions.create_faction)."""
-    nation_data = world_for(context).nation_data
+    world = world_for(context)
+    nation_data = world.nation_data
+    cost = queries.scenario_rule(world.scenario_settings, "faction_cost")
     factories = None
     for country in countries:
         record = nation_data.get(country)
         # The cheap checks first; the map is counted once, and only when needed.
-        if (record is None or queries.get_country_faction(country, nation_data)
+        if (record is None or not ai_budget.can_spend(record, cost)
+                or queries.get_country_faction(country, nation_data)
                 or not queries.can_choose_own_faction(country, nation_data) or queries.faction_project(record)):
             continue
         if factories is None:
-            factories = queries.count_factories(world_for(context).map_data)
+            factories = queries.count_factories(world.map_data)
         civilian = factories.get(country, {}).get(c.CIVILIAN_FACTORY, 0)
         if not actions.create_faction_reason(context, country, civilian):
             actions.create_faction(context, country, civilian)
 
 
-def process_planners(context, countries):
-    """The diplomacy of the AI countries planning today."""
+def process_diplomacy(context, planners, planned_wars):
+    """Check existing war plans daily and choose new actions on planning days."""
     world = ai_world.for_screen(context)
-    for country in countries:
+    for country in planned_wars:
+        _advance_war_plan(context, world, country)
+    for country in planners:
         if country not in world.nation_data or actions.locked_reason(world_for(context), country):
             continue
-        _wars(context, world, country)
+        if country not in planned_wars:
+            _plan_war(context, world, country)
         _factions(context, world, country)
         _guarantees(context, world, country)
         _ceasefires(context, world, country)
