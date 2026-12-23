@@ -121113,32 +121113,11 @@
     "center": [5939, 1461],
     "neighbors": [6734, 6896],
     "owner": "Solomon Islands",
-    "units": [
-      {
-        "unit_id": "290871b58aee476695b61469b0a1572e",
-        "type": "Infantry Type 1990",
-        "owner": "Solomon Islands",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
-    "buildings": ["Dockyard"],
+    "buildings": [],
     "cores": ["Solomon Islands"],
-    "state": "Taro",
-    "victory_points": 1,
-    "building_slots": 1,
-    "population": 1000
+    "state": "Noro"
   },
   "(26, 0, 148)": {
     "id": 6804,
@@ -122094,10 +122073,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Solomon Islands"],
-    "state": "Buala",
-    "victory_points": 1,
-    "building_slots": 1,
-    "population": 1000
+    "state": "Noro"
   },
   "(26, 195, 0)": {
     "id": 6851,
@@ -122343,9 +122319,26 @@
     "center": [5945, 1483],
     "neighbors": [6896],
     "owner": "Solomon Islands",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "659d618b28e84bc5ade39d47ec29a64e",
+        "type": "Infantry Type 1990",
+        "owner": "Solomon Islands",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": ["Dockyard"],
     "cores": ["Solomon Islands"],
     "state": "Noro",
     "victory_points": 1,
@@ -122878,10 +122871,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Solomon Islands"],
-    "state": "Auki",
-    "victory_points": 1,
-    "building_slots": 1,
-    "population": 1000
+    "state": "Honiara"
   },
   "(26, 0, 244)": {
     "id": 6900,
@@ -123494,11 +123484,11 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Civilian Factory", "Military Factory"],
     "cores": ["Solomon Islands"],
     "state": "Honiara",
-    "victory_points": 1,
-    "building_slots": 1,
+    "victory_points": 3,
+    "building_slots": 2,
     "population": 76328
   },
   "(27, 22, 0)": {
@@ -124382,10 +124372,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Solomon Islands"],
-    "state": "Kirakira",
-    "victory_points": 1,
-    "building_slots": 1,
-    "population": 1000
+    "state": "Honiara"
   },
   "(27, 0, 72)": {
     "id": 6984,
@@ -126762,25 +126749,7 @@
     "center": [6497, 1581],
     "neighbors": [7046],
     "owner": "Samoa",
-    "units": [
-      {
-        "unit_id": "f67ca863da97e74b5eea9a5c05418edf",
-        "type": "Infantry Type 1990",
-        "owner": "Samoa",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "1st Infantry Division (1990)"
-      }
-    ],
+    "units": [],
     "orders": [],
     "buildings": ["Military Factory"],
     "cores": ["Samoa"],
@@ -126994,7 +126963,24 @@
     "center": [6509, 1586],
     "neighbors": [7046, 7235],
     "owner": "Samoa",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "797851394ccc4eab88a3ef52568df130",
+        "type": "Infantry Type 1990",
+        "owner": "Samoa",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Samoa"],
