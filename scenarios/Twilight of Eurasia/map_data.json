@@ -8811,7 +8811,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Dockyard"],
+    "buildings": [],
     "cores": ["Alaska"],
     "state": "Kodiak",
     "victory_points": 2,
@@ -9383,11 +9383,11 @@
     "owner": "Alaska",
     "units": [],
     "orders": [],
-    "buildings": ["Civilian Factory", "Military Factory"],
+    "buildings": ["Civilian Factory", "Military Factory", "Dockyard"],
     "cores": ["Alaska"],
     "state": "Juneau",
     "victory_points": 4,
-    "building_slots": 2,
+    "building_slots": 4,
     "population": 436203
   },
   "(2, 95, 0)": {
@@ -27628,7 +27628,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Communist China"],
-    "state": "Ulanhot"
+    "state": "Hulunbuir"
   },
   "(6, 0, 104)": {
     "id": 1640,
