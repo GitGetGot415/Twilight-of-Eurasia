@@ -3300,7 +3300,24 @@
     "center": [3816, 168],
     "neighbors": [182, 183, 207, 218, 274, 275],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "3c02e13dcccc492089838d0bf7b95612",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Soviet Union"],
@@ -6020,7 +6037,24 @@
     "center": [3911, 239],
     "neighbors": [289, 332, 398, 406, 489, 519],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "d5056e45472342288740f4666236e7e8",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
@@ -10522,7 +10556,24 @@
     "center": [3874, 308],
     "neighbors": [519, 583, 594, 614, 650, 700, 748, 749],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "1fc09975470c463b83b9c9f735f9c6fa",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Military Factory"],
     "cores": ["Soviet Union"],
@@ -11078,7 +11129,24 @@
     "center": [3829, 317],
     "neighbors": [613, 614, 682, 700, 739, 800, 818],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "b888983b6b9c461da571752033ae6056",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Soviet Union"],
@@ -11904,23 +11972,6 @@
         "custom_name": "98th Infantry Division (1990)"
       },
       {
-        "unit_id": "404dab89485749ef9c90d898dc4701d8",
-        "type": "Infantry Fighting Vehicle Type 1990",
-        "owner": "Soviet Union",
-        "health": 3072.0,
-        "max_health": 3072,
-        "speed": 2,
-        "attack": 1470.0,
-        "defense": 294.0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "15th Infantry Fighting Vehicle Division (1990)"
-      },
-      {
         "unit_id": "58e0f1e462c14ac686408a04b24d4e5c",
         "type": "Infantry Type 1990",
         "owner": "Soviet Union",
@@ -11936,6 +11987,54 @@
         },
         "naval_unit": false,
         "custom_name": "66th Infantry Division (1990)"
+      },
+      {
+        "unit_id": "f5f45f6fee734ab3a0ee1a1d2cffbd30",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      },
+      {
+        "unit_id": "33d00eb5b09540cf8e9b4ae1f5c010ec",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      },
+      {
+        "unit_id": "352d56e0d6fc409d8efc4f96f7b1073f",
+        "type": "Infantry Fighting Vehicle Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 2,
+        "attack": 500,
+        "defense": 300,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
       }
     ],
     "orders": [],
@@ -13266,7 +13365,24 @@
     "center": [3915, 343],
     "neighbors": [703, 705, 724, 749, 833, 834, 947, 965],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "c88efd9d647e43f1b0e08a5721fc6dc5",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
@@ -13618,7 +13734,24 @@
     "center": [3744, 347],
     "neighbors": [779, 792, 842, 888, 918],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "3eef632febe44ed2898aa3213ec2b853",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
@@ -13800,7 +13933,24 @@
     "center": [3803, 349],
     "neighbors": [739, 786, 800, 876, 895, 955, 973],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "f4a9288e14404b709e812e2b637110ae",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
@@ -14092,7 +14242,24 @@
     "center": [3770, 352],
     "neighbors": [731, 747, 786, 842, 895, 1009, 1038],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "6529edcec64c4be7857fdd2c4ec721f7",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Soviet Union"],
@@ -17310,7 +17477,24 @@
     "center": [3804, 381],
     "neighbors": [955, 973, 984, 1038, 1055, 1137, 1144],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "09a066610976430a81a29d13e1b5c05b",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Soviet Union"],
@@ -17326,7 +17510,24 @@
     "center": [3838, 381],
     "neighbors": [942, 984, 1054, 1074, 1144, 1180],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "4acbea7d3bb8488bb21c2a51de29e738",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": [],
     "cores": ["Soviet Union"],
@@ -18851,7 +19052,24 @@
     "center": [3792, 393],
     "neighbors": [1038, 1054, 1144, 1203, 1253],
     "owner": "Soviet Union",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "c32d0f6837554560a49b799c3ce45803",
+        "type": "Infantry Type 1990",
+        "owner": "Soviet Union",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Soviet Union"],
