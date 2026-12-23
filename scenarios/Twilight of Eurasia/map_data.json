@@ -77523,74 +77523,6 @@
         },
         "naval_unit": false,
         "custom_name": "1st Infantry Division (1990)"
-      },
-      {
-        "unit_id": "b468e5a615844b629c727e302c6ebbf9",
-        "type": "Infantry Type 1990",
-        "owner": "Pacific Islands Federation",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "2nd Infantry Division (1990)"
-      },
-      {
-        "unit_id": "865d22f31d5e4c6889fae1f0f0e332a1",
-        "type": "Infantry Type 1990",
-        "owner": "Pacific Islands Federation",
-        "health": 3200,
-        "max_health": 3200,
-        "speed": 1,
-        "attack": 980,
-        "defense": 0,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": false,
-        "custom_name": "3rd Infantry Division (1990)"
-      },
-      {
-        "unit_id": "5ac3f362011e4d9abf90c37f48e1cf9d",
-        "type": "Destroyer Type 1990",
-        "owner": "Pacific Islands Federation",
-        "health": 11200,
-        "max_health": 11200,
-        "speed": 1,
-        "attack": 7800,
-        "defense": 640,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "1st Destroyer (1990)"
-      },
-      {
-        "unit_id": "57e4cb97b8494969bb57f41cc23376ef",
-        "type": "Destroyer Type 1990",
-        "owner": "Pacific Islands Federation",
-        "health": 11200,
-        "max_health": 11200,
-        "speed": 1,
-        "attack": 7800,
-        "defense": 640,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "2nd Destroyer (1990)"
       }
     ],
     "orders": [],
@@ -85671,7 +85603,24 @@
     "center": [5158, 921],
     "neighbors": [4805, 4825, 4983],
     "owner": "United Kingdom",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "08d2cfe170a745edac11b0ed41ce937d",
+        "type": "Infantry Type 1990",
+        "owner": "United Kingdom",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory", "Civilian Factory"],
     "cores": ["Communist China"],
@@ -85948,7 +85897,24 @@
     "center": [5144, 926],
     "neighbors": [4840, 4884, 4983],
     "owner": "Portugal",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "10489ea45d904db1a327793e4664ee5d",
+        "type": "Infantry Type 1990",
+        "owner": "Portugal",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Communist China"],
@@ -87356,7 +87322,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory", "Military Factory", "Dockyard"],
+    "buildings": ["Civilian Factory", "Civilian Factory", "Military Factory", "Dockyard"],
     "cores": ["Hawaii"],
     "state": "Honolulu",
     "victory_points": 3,
@@ -88667,7 +88633,24 @@
     "center": [6127, 959],
     "neighbors": [4874, 5148],
     "owner": "Pacific Islands Federation",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "fd8736cbeeb444daa45963955c2b080b",
+        "type": "Infantry Type 1990",
+        "owner": "Pacific Islands Federation",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Military Factory"],
     "cores": ["Pacific Islands Federation"],
@@ -106795,7 +106778,24 @@
     "center": [6158, 1203],
     "neighbors": [6091],
     "owner": "Marshall Islands",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "d084cfdc899547ed9fad7fcfb9cf372e",
+        "type": "Infantry Type 1990",
+        "owner": "Marshall Islands",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Marshall Islands"],
@@ -107129,7 +107129,24 @@
     "center": [5961, 1208],
     "neighbors": [5875, 6141],
     "owner": "Federated States of Micronesia",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "cf418cc4b0fb4867b80ba36def048993",
+        "type": "Infantry Type 1990",
+        "owner": "Federated States of Micronesia",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Federated States of Micronesia"],
@@ -115194,7 +115211,24 @@
     "center": [6263, 1354],
     "neighbors": [6544],
     "owner": "Kiribati",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "93f719a1b71d4e179f7facd26c3d5952",
+        "type": "Infantry Type 1990",
+        "owner": "Kiribati",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Kiribati"],
@@ -116305,7 +116339,24 @@
     "center": [6113, 1371],
     "neighbors": [6458],
     "owner": "Nauru",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "1b43e7964fd545b388dc454bd9d37e3c",
+        "type": "Infantry Type 1990",
+        "owner": "Nauru",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Nauru"],
@@ -123424,7 +123475,24 @@
     "center": [5996, 1508],
     "neighbors": [6999],
     "owner": "Solomon Islands",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "bac3f062f1f54061a1cee3ecc78cacfd",
+        "type": "Infantry Type 1990",
+        "owner": "Solomon Islands",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Solomon Islands"],
@@ -130200,7 +130268,24 @@
     "center": [6146, 1654],
     "neighbors": [7303, 7450],
     "owner": "Vanuatu",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "c8997f36a9f24db4b01d69d7668b7a29",
+        "type": "Infantry Type 1990",
+        "owner": "Vanuatu",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory"],
     "cores": ["Vanuatu"],
@@ -130398,7 +130483,24 @@
     "center": [6324, 1657],
     "neighbors": [7351, 7389, 7403],
     "owner": "Fiji",
-    "units": [],
+    "units": [
+      {
+        "unit_id": "fa65c95c7a13406d908e4631c346f5f4",
+        "type": "Infantry Type 1990",
+        "owner": "Fiji",
+        "health": 2000,
+        "max_health": 2000,
+        "speed": 1,
+        "attack": 250,
+        "defense": 0,
+        "level": 0,
+        "order": {
+          "type": "MOVE",
+          "path": []
+        },
+        "naval_unit": false
+      }
+    ],
     "orders": [],
     "buildings": ["Civilian Factory", "Military Factory"],
     "cores": ["Fiji"],
@@ -132747,12 +132849,9 @@
     "owner": "New Caledonia",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["New Caledonia"],
-    "state": "W\u00e9",
-    "victory_points": 1,
-    "building_slots": 1,
-    "population": 1000
+    "state": "Noum\u00e9a"
   },
   "(29, 0, 70)": {
     "id": 7494,
@@ -133030,7 +133129,7 @@
       {
         "unit_id": "fcebbb51addc4798b8d059e40f334772",
         "type": "Infantry Type 1990",
-        "owner": "Soviet Union",
+        "owner": "New Caledonia",
         "health": 3200,
         "max_health": 3200,
         "speed": 1,
@@ -133043,31 +133142,14 @@
         },
         "naval_unit": false,
         "custom_name": "49th Infantry Division (1990)"
-      },
-      {
-        "unit_id": "ffd6750999f940c8bf2ca5771c6543f6",
-        "type": "Destroyer Type 1990",
-        "owner": "Soviet Union",
-        "health": 11200,
-        "max_health": 11200,
-        "speed": 1,
-        "attack": 7800,
-        "defense": 640,
-        "level": 0,
-        "order": {
-          "type": "MOVE",
-          "path": []
-        },
-        "naval_unit": true,
-        "custom_name": "13th Destroyer (1990)"
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Civilian Factory", "Military Factory"],
     "cores": ["New Caledonia"],
     "state": "Noum\u00e9a",
     "victory_points": 3,
-    "building_slots": 1,
+    "building_slots": 2,
     "population": 93060
   },
   "(29, 0, 87)": {
