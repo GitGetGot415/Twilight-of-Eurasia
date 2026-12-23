@@ -8813,10 +8813,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Alaska"],
-    "state": "Kodiak",
-    "victory_points": 2,
-    "building_slots": 1,
-    "population": 9557
+    "state": "Juneau"
   },
   "(2, 61, 0)": {
     "id": 573,
@@ -9388,7 +9385,7 @@
     "state": "Juneau",
     "victory_points": 4,
     "building_slots": 4,
-    "population": 436203
+    "population": 449349
   },
   "(2, 95, 0)": {
     "id": 607,
@@ -14848,10 +14845,7 @@
     "orders": [],
     "buildings": [],
     "cores": ["Alaska"],
-    "state": "Unalaska",
-    "victory_points": 1,
-    "building_slots": 1,
-    "population": 3589
+    "state": "Juneau"
   },
   "(3, 0, 140)": {
     "id": 908,
