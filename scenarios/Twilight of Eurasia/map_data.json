@@ -137195,8 +137195,9 @@
     "orders": [],
     "buildings": [],
     "cores": ["Chile"],
-    "state": "Santiago (Chile)",
-    "victory_points": 0
+    "state": "Rapa Nui",
+    "victory_points": 1,
+    "population": 2600
   },
   "(30, 0, 96)": {
     "id": 7776,
