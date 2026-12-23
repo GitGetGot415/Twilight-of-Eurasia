@@ -4220,7 +4220,7 @@
               "stats": {
                 "pp_gain": 0.5
               },
-              "duration": 0
+              "duration": 360
             }
           ]
         },
@@ -4239,7 +4239,7 @@
               "stats": {
                 "combat_attack": 0.05
               },
-              "duration": 0
+              "duration": 360
             },
             {
               "kind": "modify_variable",
@@ -4310,7 +4310,7 @@
         "0dd401cd65fa4fa4865c0d2de77761d3": {
           "name": "Desperate Recruitment",
           "days": 30,
-          "position": [2, 5],
+          "position": [3, 3],
           "conditions": [
             {
               "kind": "scenario_variable",
@@ -4331,7 +4331,7 @@
         "6b2fa68f79524b418b5947ec210ef384": {
           "name": "Deploy Stockpiles",
           "days": 30,
-          "position": [2, 6],
+          "position": [2, 4],
           "prerequisites": ["0dd401cd65fa4fa4865c0d2de77761d3"],
           "description": "We have a lot of unused weapons lying around, now would be a great time to use them.",
           "effects": [
@@ -4344,6 +4344,69 @@
               "kind": "grant_equipment",
               "equipment": "Trucks",
               "quantity": 1000
+            }
+          ]
+        },
+        "9b9a6d84b4354b239f1f36e785eac67c": {
+          "name": "Deploy Unused Tanks",
+          "days": 30,
+          "position": [3, 4],
+          "prerequisites": ["0dd401cd65fa4fa4865c0d2de77761d3"],
+          "description": "While in peace we might call these relics, right now it might be more prudent to consider them equipment.",
+          "effects": [
+            {
+              "kind": "grant_equipment",
+              "equipment": "Light tanks|Light Tank Type 1990",
+              "quantity": 500
+            }
+          ]
+        },
+        "82c248135365410bb7b66e9e2ae0b064": {
+          "name": "Tula Factories",
+          "days": 30,
+          "position": [4, 0],
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Tula"]
+            }
+          ],
+          "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Tula"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Tula"],
+              "building": "Civilian Factory"
+            }
+          ],
+          "description": "While not the best candidate for industry, Tula is close to Moscow."
+        },
+        "f4a3fb105c734d27afa78eeb72a8070f": {
+          "name": "Vladimir Factories",
+          "days": 30,
+          "position": [4, 1],
+          "prerequisites": ["82c248135365410bb7b66e9e2ae0b064"],
+          "description": "Simmilarly to Tula, Vladimir is close to Moscow. Industry built here will most likely remain with us.",
+          "effects": [
+            {
+              "kind": "add_building",
+              "states": ["Vladimir"],
+              "building": "Infrastructure"
+            },
+            {
+              "kind": "add_building",
+              "states": ["Vladimir"],
+              "building": "Military Factory"
+            }
+          ],
+          "conditions": [
+            {
+              "kind": "owns_state",
+              "states": ["Vladimir"]
             }
           ]
         }
