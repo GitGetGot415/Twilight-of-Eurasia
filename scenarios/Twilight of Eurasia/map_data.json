@@ -77529,7 +77529,7 @@
     "buildings": ["Civilian Factory"],
     "cores": ["Pacific Islands Federation"],
     "state": "Sand Island",
-    "victory_points": 2,
+    "victory_points": 1,
     "building_slots": 1,
     "population": 1000
   },
@@ -88652,7 +88652,7 @@
       }
     ],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": ["Civilian Factory"],
     "cores": ["Pacific Islands Federation"],
     "state": "Wake Island",
     "victory_points": 1,
@@ -126751,12 +126751,9 @@
     "owner": "Samoa",
     "units": [],
     "orders": [],
-    "buildings": ["Military Factory"],
+    "buildings": [],
     "cores": ["Samoa"],
-    "state": "Asau",
-    "victory_points": 2,
-    "building_slots": 1,
-    "population": 1000
+    "state": "Apia"
   },
   "(27, 0, 215)": {
     "id": 7127,
@@ -126982,11 +126979,11 @@
       }
     ],
     "orders": [],
-    "buildings": ["Civilian Factory"],
+    "buildings": ["Civilian Factory", "Military Factory"],
     "cores": ["Samoa"],
     "state": "Apia",
     "victory_points": 2,
-    "building_slots": 1,
+    "building_slots": 2,
     "population": 74492
   },
   "(27, 0, 231)": {
