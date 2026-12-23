@@ -4212,7 +4212,7 @@
               "kind": "modify_variable",
               "variable": "Union Cohesion",
               "operation": "Subtract",
-              "value": "10"
+              "value": "5"
             },
             {
               "kind": "add_modifier",
@@ -4245,7 +4245,7 @@
               "kind": "modify_variable",
               "variable": "Union Cohesion",
               "operation": "Subtract",
-              "value": "10"
+              "value": "5"
             }
           ]
         },
