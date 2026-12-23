@@ -5722,8 +5722,8 @@
       "color": [75, 151, 170],
       "is_playable": true,
       "manpower": 0,
-      "leader_name": "",
-      "leader_title": "",
+      "leader_name": "Daniel Kealoha",
+      "leader_title": "Council Chair",
       "at_war_with": [],
       "armies": [],
       "research": {
@@ -5743,8 +5743,8 @@
       "color": [161, 148, 80],
       "is_playable": true,
       "manpower": 0,
-      "leader_name": "",
-      "leader_title": "",
+      "leader_name": "Thomas Mercer",
+      "leader_title": "Island Administrator",
       "at_war_with": [],
       "armies": [],
       "research": {

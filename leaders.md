@@ -1,6 +1,6 @@
 # Leaders
 
-Who each named leader and general in Twilight of Eurasia is in real life.
+Background on the named leaders and generals in Twilight of Eurasia. Fictional leaders are marked.
 
 ## Country leaders
 
@@ -102,6 +102,7 @@ These take over when the Soviet Union collapses.
 - **Kamisese Mara** (Fiji): Interim Prime Minister of Fiji from 1987 to 1992.
 - **Ieremia Tabai** (Kiribati): President of Kiribati from 1983 to 1991.
 - **Amata Kabua** (Marshall Islands): President of the Marshall Islands from 1979 to 1996.
+- **Daniel Kealoha** (Midway): Fictional Council Chair.
 - **Bernard Dowiyogo** (Nauru): President of Nauru from 1989 to 1995.
 - **Bernard Grasset** (New Caledonia): High Commissioner of France in New Caledonia in 1990.
 - **Geoffrey Palmer** (New Zealand): Prime Minister of New Zealand from 1989 to September 1990.
@@ -109,6 +110,7 @@ These take over when the Soviet Union collapses.
 - **Tofilau Eti Alesana** (Samoa): Prime Minister of Western Samoa from 1988 to 1998.
 - **Solomon Mamaloni** (Solomon Islands): Prime Minister of the Solomon Islands from 1989 to 1993.
 - **Walter Lini** (Vanuatu): Prime Minister of Vanuatu from 1980 to 1991.
+- **Thomas Mercer** (Wake Island): Fictional Island Administrator.
 
 ### Middle East and North Africa
 
