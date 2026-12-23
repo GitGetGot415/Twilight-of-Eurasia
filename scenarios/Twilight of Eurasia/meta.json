@@ -5716,14 +5716,14 @@
       },
       "capital": "Tuxtla"
     },
-    "Pacific Islands Federation": {
-      "name": "Pacific Islands Federation",
-      "adjective": "Pacific Islander",
+    "Midway": {
+      "name": "Midway",
+      "adjective": "Midway",
       "color": [161, 148, 80],
       "is_playable": true,
       "manpower": 0,
-      "leader_name": "Amata Kabua",
-      "leader_title": "President",
+      "leader_name": "",
+      "leader_title": "",
       "at_war_with": [],
       "armies": [],
       "research": {
@@ -5734,7 +5734,28 @@
         "destroyer": 1,
         "submarine": 1
       },
+      "flag_data": "Midway.png",
       "capital": "Sand Island"
+    },
+    "Wake Island": {
+      "name": "Wake Island",
+      "adjective": "Wake Island",
+      "color": [75, 151, 170],
+      "is_playable": true,
+      "manpower": 0,
+      "leader_name": "",
+      "leader_title": "",
+      "at_war_with": [],
+      "armies": [],
+      "research": {
+        "infantry_type": 1,
+        "armored_car": 1,
+        "light_tank": 1,
+        "main_battle_tank": 1,
+        "destroyer": 1,
+        "submarine": 1
+      },
+      "capital": "Wake Island"
     },
     "Panama Canal District": {
       "name": "Panama Canal District",

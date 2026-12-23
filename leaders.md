@@ -105,7 +105,6 @@ These take over when the Soviet Union collapses.
 - **Bernard Dowiyogo** (Nauru): President of Nauru from 1989 to 1995.
 - **Bernard Grasset** (New Caledonia): High Commissioner of France in New Caledonia in 1990.
 - **Geoffrey Palmer** (New Zealand): Prime Minister of New Zealand from 1989 to September 1990.
-- **Amata Kabua** (Pacific Islands Federation): President of the Marshall Islands (1979–1996), the nearest Micronesian state in the central Pacific.
 - **Rabbie Namaliu** (Papua New Guinea): Prime Minister of Papua New Guinea from 1988 to 1992.
 - **Tofilau Eti Alesana** (Samoa): Prime Minister of Western Samoa from 1988 to 1998.
 - **Solomon Mamaloni** (Solomon Islands): Prime Minister of the Solomon Islands from 1989 to 1993.
