@@ -894,7 +894,9 @@ class Map(StateAccess, Screen):
         """Return selected units with their current provinces, pruning stale IDs.
 
         The army bar asks every frame, so the scan is kept until the units
-        (the presentation revision) or the selection change.
+        (the presentation revision) or the selection change. The clock moves
+        units between two revisions, so an action on the units clears
+        _selected_records_cache first to read where they stand now.
         """
         key = (self._presentation_cache_revision, self.session.player_country,
                frozenset(self.selected_unit_ids))
@@ -917,15 +919,16 @@ class Map(StateAccess, Screen):
         """Atomically give every selected unit its own route to a destination."""
         if not self.can_select_map_units() or not destination:
             return False
+        self._selected_records_cache = None
         records = self.selected_unit_records()
         if not records:
             return False
         try:
             choices = queries.plan_unit_move_orders(self, records, destination, append)
+            unit_actions.apply_batch(self, self.session.player_country, choices)
         except ValueError as exc:
             self.show_feedback(str(exc))
             return False
-        unit_actions.apply_batch(self, self.session.player_country, choices)
         self.invalidate_map_presentation_cache()
         self.show_feedback(f"{len(choices)} unit{'s' if len(choices) != 1 else ''} routed to province {destination['id']}")
         return True

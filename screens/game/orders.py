@@ -385,6 +385,7 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
                 and not self._command_blocked_silent(unit)]
 
     def disband_selected_units(self):
+        self.map_screen._selected_records_cache = None
         self._disband(self._disband_candidates())
 
     def _visible_rows(self, selected_records=None):
