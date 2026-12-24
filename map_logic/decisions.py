@@ -25,12 +25,12 @@ def default_catalog(world):
 
 
 def category_group(default_categories, cat_id, cat):
-    """Where a category is listed: 0 for a shared bar (a default category with a meter, such
-    as Union Cohesion, even where a country's own copy replaces it), 1 for a country's own
-    categories, 2 for the other default categories."""
-    if cat_id not in default_categories:
-        return 1
-    return 0 if cat.get("meter") else 2
+    """List full meter panels first, then country categories, then default categories."""
+    is_default = cat_id in default_categories
+    meter = cat.get("meter")
+    if meter and meter.get("full_panel", is_default):
+        return 0
+    return 2 if is_default else 1
 
 
 def catalog_for(world, country_id):
@@ -418,9 +418,11 @@ def validate_catalog(data, default_categories=()):
             raise ValueError(f"Invalid decision category: {cat_id}.")
         meter = cat.get("meter")
         if meter is not None and (
-                not isinstance(meter, dict) or not set(meter) <= {"variable", "max", "daily", "variation", "operation"}
+                not isinstance(meter, dict)
+                or not set(meter) <= {"variable", "max", "daily", "variation", "operation", "full_panel"}
                 or not isinstance(meter.get("variable"), str) or not meter["variable"].strip()
                 or type(meter.get("max")) is not int or meter["max"] < 1
+                or type(meter.get("full_panel", False)) is not bool
                 or not isinstance(meter.get("daily", ""), str)
                 or type(meter.get("variation", 0)) not in (int, float) or meter.get("variation", 0) < 0):
             raise ValueError(f"{cat['name']}: Invalid meter.")

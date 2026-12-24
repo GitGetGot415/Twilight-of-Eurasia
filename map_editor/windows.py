@@ -1199,6 +1199,7 @@ class DecisionsWindow(Window):
         self.meter_max = ttk.Spinbox(form, from_=1, to=10 ** 6, width=8)
         self.meter_daily = ChoiceBox(form, values=variables)
         self.meter_variation = ttk.Spinbox(form, from_=0, to=10 ** 6, increment=0.01, width=8)
+        self.meter_full_panel = tk.BooleanVar(master=self)
         text_frame, self.cat_description = widgets.text_box(form, 3)
         for row, (label, widget) in enumerate((("Name", self.cat_name), ("Priority", self.cat_priority),
                                                ("Description", text_frame), ("Meter", self.meter_variable),
@@ -1206,7 +1207,9 @@ class DecisionsWindow(Window):
                                                ("Daily variation", self.meter_variation))):
             ttk.Label(form, text=label).grid(row=row, column=0, sticky="nw", pady=2)
             widget.grid(row=row, column=1, sticky="w" if isinstance(widget, ttk.Spinbox) else "ew", pady=2)
-        self.cat_conditions = RuleList(form, app, 7, "Visible when", scenario_options.CONDITIONS)
+        ttk.Checkbutton(form, text="Full meter panel", variable=self.meter_full_panel).grid(
+            row=form.grid_size()[1], column=1, sticky="w", pady=2)
+        self.cat_conditions = RuleList(form, app, form.grid_size()[1], "Visible when", scenario_options.CONDITIONS)
         row = form.grid_size()[1]
         self.operation_mode = ttk.Combobox(form, state="readonly", values=("Disabled", *decisions.OPERATION_MODES.values()))
         self.operation_attack = ttk.Spinbox(form, from_=0.01, to=100, increment=0.5, width=8)
@@ -1279,9 +1282,9 @@ class DecisionsWindow(Window):
     def _refresh_tree(self):
         tree = self.tree
         tree.delete(*tree.get_children())
-        # The game's order: shared bars, then a country's own categories, then the other defaults.
+        # The game's order: full meter panels, then country categories, then other defaults.
         # A default category is listed only while it holds one of this country's decisions.
-        shared = self._default_categories() or self.catalog["categories"]
+        shared = self.catalog["categories"] if self.country is None else self._default_categories()
         used = {dec.get("category") for dec in self.catalog["decisions"].values()}
         listed = {cat_id: cat for cat_id, cat in self._all_categories().items()
                   if cat_id in self.catalog["categories"] or cat_id in used}
@@ -1345,6 +1348,7 @@ class DecisionsWindow(Window):
             self.meter_max.set(meter.get("max", 100))
             self.meter_daily.set(meter.get("daily", ""))
             self.meter_variation.set(f"{meter.get('variation', 0):g}")
+            self.meter_full_panel.set(meter.get("full_panel", self._full_panel_default(key)))
             operation = meter.get("operation", {})
             self.operation_mode.set(decisions.OPERATION_MODES.get(operation.get("mode"), "Disabled"))
             self.operation_attack.set(f"{operation.get('max_attack_percent', 50):g}")
@@ -1370,6 +1374,9 @@ class DecisionsWindow(Window):
             rule_list.load(dec.get(field, []))
         self.decision_form.pack(fill="both", expand=True)
 
+    def _full_panel_default(self, category_id):
+        return self.country is None or category_id in self._default_categories()
+
     def _store_form(self):
         if self.selected is None:
             return
@@ -1384,6 +1391,9 @@ class DecisionsWindow(Window):
             variable = self.meter_variable.get()
             if variable:
                 meter = {"variable": variable, "max": max(1, _whole_number(self.meter_max, 100))}
+                full_panel = self.meter_full_panel.get()
+                if full_panel != self._full_panel_default(key):
+                    meter["full_panel"] = full_panel
                 if self.meter_daily.get():
                     meter["daily"] = self.meter_daily.get()
                     variation = _positive_number(self.meter_variation, (cat.get("meter") or {}).get("variation", 0))

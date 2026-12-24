@@ -4046,7 +4046,28 @@
       "armies": [],
       "color": [128, 0, 0],
       "decisions": {
-        "categories": {},
+        "categories": {
+          "union_cohesion": {
+            "name": "Union Cohesion",
+            "priority": 100,
+            "description": "Collapse at 0",
+            "conditions": [
+              {
+                "kind": "scenario_variable",
+                "variable": "Soviet Phase",
+                "operator": "==",
+                "value": "1"
+              }
+            ],
+            "meter": {
+              "variable": "Union Cohesion",
+              "max": 100,
+              "daily": "Cohesion Drift",
+              "variation": 0.1,
+              "full_panel": true
+            }
+          }
+        },
         "decisions": {
           "su_pay_the_garrisons": {
             "name": "Pay the Garrisons",
@@ -7301,25 +7322,6 @@
         "name": "Recruitment Campaigns",
         "priority": 10,
         "conditions": []
-      },
-      "union_cohesion": {
-        "name": "Union Cohesion",
-        "priority": 100,
-        "description": "Collapse at 0",
-        "conditions": [
-          {
-            "kind": "scenario_variable",
-            "variable": "Soviet Phase",
-            "operator": "==",
-            "value": "1"
-          }
-        ],
-        "meter": {
-          "variable": "Union Cohesion",
-          "max": 100,
-          "daily": "Cohesion Drift",
-          "variation": 0.1
-        }
       }
     },
     "decisions": {

@@ -31,13 +31,12 @@ LIST_SCROLL_RECT = pygame.Rect(LIST_RECT.x, LIST_RECT.y, LIST_RECT.width + 4 + S
 CATEGORY_HEIGHT = 30
 DECISION_HEIGHT = 40
 ROW_GAP = 6
-# Country and general categories fold under group headers. Shared meters have their own top-level headers.
+# Country and general categories fold under group headers. Full meter panels have top-level headers.
 GROUP_NAMES = {2: "General"}  # Group 1 takes the country's name.
 GROUP_INDENT = 12
 # The political power and clock icons beside a decision's cost or timer.
 SIDE_ICON = 14
-# Shared bars (group 0, such as Union Cohesion) stand out: red headers, and opening the category
-# shows the meter panel above its decisions.
+# Full meter panels (group 0) have red headers and open above their decisions.
 CATEGORY_COLORS = {0: "header_red"}
 OPEN_MARKER, CLOSED_MARKER = "▾", "▸"
 METER_PANEL_PAD = 8
