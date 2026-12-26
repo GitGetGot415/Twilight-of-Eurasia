@@ -385,7 +385,7 @@ def sea_routes(world_state, country, ports, targets, reach=SEA_REACH_DAYS, avoid
     wanted = set(targets)
     best, found = {}, {}
     frontier = []
-    convoy = {"owner": country, "type": "Convoy", "speed": c.CONVOY_SPEED}
+    convoy = {"owner": country, "type": "Convoy", "speed": queries.get_unit_data()["convoy"]["speed"]}
     for port_id in sorted(ports):
         best[port_id] = (0.0, port_id)
         heapq.heappush(frontier, (0.0, port_id, port_id))

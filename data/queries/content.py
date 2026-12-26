@@ -12,6 +12,7 @@ from data import queries
 # By mapping the path directly to the cache, we can automate loading and saving!
 _JSON_CACHE = {
     "settings": {"path": c.SETTINGS_CONFIG_PATH, "data": None, "default": "settings"},
+    "unit_data": {"path": c.UNIT_DATA_PATH, "data": None},
     "unit_library": {"path": None, "data": None},
     "building_library": {"path": c.BUILDING_DATA_PATH, "data": None},
     "tech_tree": {"path": c.RESEARCH_TEMPLATE_PATH, "data": None},
@@ -38,7 +39,7 @@ def _load_cached_json(cache_key, *, reload=False):
     if cache_obj["data"] is None or reload:
         if cache_key == "unit_library":
             from data.queries import equipment
-            cache_obj["data"] = equipment.build_unit_library()
+            cache_obj["data"] = equipment.build_unit_library(_load_cached_json("unit_data", reload=reload))
             return cache_obj["data"]
         file_path = cache_obj["path"]
         if reload:
@@ -79,6 +80,11 @@ def _game_library(name, context):
     if context is None or isinstance(context, dict) and not isinstance(context, WorldNations):
         return _load_cached_json(name)
     return for_world(context).libraries[name]
+
+
+def get_unit_data():
+    """The unit numbers of unit_data.json: families, shared equipment and the convoy."""
+    return _load_cached_json("unit_data")
 
 
 def get_unit_library(context=None): return _game_library("unit_library", context)

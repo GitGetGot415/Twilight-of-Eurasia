@@ -347,15 +347,6 @@ COMBAT_WIDTH_PER_DIRECTION = 0.5
 MAX_COMBAT_WIDTH_MULTIPLIER = 2.0
 
 # ==========================================
-# CONVOY LOGIC
-# ==========================================
-
-CONVOY_MAX_HP = 1000
-CONVOY_ATK = 100
-CONVOY_DEF = 0
-CONVOY_SPEED = 1
-
-# ==========================================
 # STAT ICONS
 # ==========================================
 
@@ -478,6 +469,7 @@ SOUND_SLIDER_PATH = f"{SOUNDS_DIR}/Info.mp3"
 # JSON Data
 RESEARCH_TEMPLATE_PATH = "data/json/research_template.json"
 BUILDING_DATA_PATH = "data/json/building_data.json"
+UNIT_DATA_PATH = "data/json/unit_data.json"
 MENU_LINKS_PATH = "data/json/menu_links.json"
 GENERAL_NAMES_PATH = "data/json/general_names.json"
 SETTINGS_CONFIG_PATH = "data/json/settings.local.json"

@@ -208,8 +208,7 @@ def library_unit_stats(stats, *, infantry_bonuses=None):
 
 
 def _convoy_stats():
-    stats = {"health": c.CONVOY_MAX_HP, "attack": c.CONVOY_ATK, "defense": c.CONVOY_DEF, "speed": c.CONVOY_SPEED}
-    return {**library_unit_stats(stats), "naval_unit": True}
+    return {**library_unit_stats(queries.get_unit_data()["convoy"]), "naval_unit": True}
 
 
 def apply_library_stats(unit, unit_library, *, infantry_bonuses=None):
@@ -217,7 +216,7 @@ def apply_library_stats(unit, unit_library, *, infantry_bonuses=None):
 
     Library entries supply the base stats. Unit records hold the effective
     values and refresh after ownership, research, or unit type changes, and on load.
-    A convoy takes its own stats from the shared constants, and its
+    A convoy takes its own stats from unit_data.json, and its
     organization from the unit it carries.
     Return False for a type that is not in the library, and leave the unit unchanged.
     """

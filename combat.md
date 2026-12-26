@@ -60,18 +60,7 @@ The units with the most organization (then the most health) go to the front. The
 - Offensives only send divisions with at least **30** organization.
 - Organization doesn't lower damage. It decides who fights and who breaks.
 
-Base organization by unit type:
-
-| Unit type | Organization |
-|---|---|
-| Infantry | 100 |
-| Motorized infantry | 100 |
-| IFV | 100 |
-| Destroyer | 80 |
-| Armored car | 80 |
-| Light tank | 70 |
-| Submarine | 60 |
-| Main battle tank | 60 |
+The base organization of each unit type is in the map editor's **Edit → Unit stats** window ([unit_data.json](data/json/unit_data.json)).
 
 Infantry research adds +5 per level to infantry, motorized infantry and IFVs. A convoy keeps the organization of the unit it carries.
 

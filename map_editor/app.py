@@ -131,6 +131,7 @@ class EditorApp:
         edit_menu.add_command(label="General names", command=self.edit_general_names)
         edit_menu.add_command(label="Main menu title image", command=self.edit_menu_title_image)
         edit_menu.add_command(label="Construction costs", command=self.edit_construction_costs)
+        edit_menu.add_command(label="Unit stats", command=self.edit_unit_stats)
         edit_menu.add_command(label="Infantry research", command=self.edit_infantry_research)
         edit_menu.add_command(label="Checkerboard defaults", command=self.edit_checkerboard_defaults)
         edit_menu.add_command(label="Focus tree background", command=self.edit_focus_tree_background)
@@ -194,6 +195,16 @@ class EditorApp:
                 map_files.write_json(path.parent, path.name, library)
         except (OSError, ValueError, KeyError) as error:
             messagebox.showerror("Construction costs", str(error), parent=self.root)
+
+    def edit_unit_stats(self):
+        path = Path(c.UNIT_DATA_PATH)
+        try:
+            current = map_files.read_json(path)
+            stats = windows.UnitStatsDialog(self.root, self, current).run()
+            if stats is not None and stats != current:
+                map_files.write_json(path.parent, path.name, stats)
+        except (OSError, ValueError, KeyError) as error:
+            messagebox.showerror("Unit stats", str(error), parent=self.root)
 
     def edit_infantry_research(self):
         path = Path(c.RESEARCH_TEMPLATE_PATH)

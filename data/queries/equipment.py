@@ -21,98 +21,18 @@ MBTS = "MBTs"
 RIFLE_SOURCE_FAMILY = "Infantry"
 IFV_FAMILY = "Infantry Fighting Vehicle"
 
-# Unit definitions: tier years, manpower cost, and per-family base stats + per-tier step.
+# The years of every family's unit types, and what each family is. The numbers are
+# in unit_data.json, which the map editor's Unit stats window edits.
 UNIT_TIERS = (1990, 1992, 1994, 1996, 1998, 2000)
-UNIT_MANPOWER_COST = 10000
 UNIT_FAMILIES = {
-    "Infantry": {
-        "health": (2000, 200),
-        "attack": (250, 50),
-        "defense": (0, 0),
-        "org": 100,
-        "speed": 1,
-        "training_days": 60,
-        "naval_unit": False,
-        "tech": "infantry_type",
-        "production_group": "Infantry",
-    },
-    "Motorized Infantry": {
-        "health": (2000, 200),
-        "attack": (250, 50),
-        "defense": (0, 0),
-        "org": 100,
-        "speed": 2,
-        "training_days": 60,
-        "naval_unit": False,
-        "tech": "infantry_type",
-        "production_group": "Infantry",
-    },
-    "Infantry Fighting Vehicle": {
-        "health": (2000, 200),
-        "attack": (500, 100),
-        "defense": (300, 20),
-        "org": 100,
-        "speed": 2,
-        "training_days": 60,
-        "naval_unit": False,
-        "tech": "infantry_type",
-        "production_group": "Armored",
-    },
-    "Armored Car": {
-        "health": (3000, 200),
-        "attack": (1000, 100),
-        "defense": (250, 10),
-        "org": 80,
-        "speed": 4,
-        "training_days": 80,
-        "naval_unit": False,
-        "tech": "armored_car",
-        "production_group": "Armored",
-    },
-    "Light Tank": {
-        "health": (5000, 200),
-        "attack": (2000, 100),
-        "defense": (250, 10),
-        "org": 70,
-        "speed": 3,
-        "training_days": 100,
-        "naval_unit": False,
-        "tech": "light_tank",
-        "production_group": "Tanks",
-    },
-    "Main Battle Tank": {
-        "health": (10000, 1000),
-        "attack": (4000, 200),
-        "defense": (500, 20),
-        "org": 60,
-        "speed": 2,
-        "training_days": 120,
-        "naval_unit": False,
-        "tech": "main_battle_tank",
-        "production_group": "Tanks",
-    },
-    "Destroyer": {
-        "health": (12000, 200),
-        "attack": (4000, 200),
-        "defense": (650, 10),
-        "org": 80,
-        "speed": 1,
-        "training_days": 120,
-        "naval_unit": True,
-        "tech": "destroyer",
-        "production_group": "Navy",
-    },
-    "Submarine": {
-        "health": (6000, 100),
-        "attack": (2000, 100),
-        "defense": (0, 0),
-        "org": 60,
-        "speed": 1,
-        "training_days": 120,
-        "naval_unit": True,
-        "tech": "submarine",
-        "production_group": "Navy",
-    },
+    "Infantry": {"tech": "infantry_type", "production_group": "Infantry", "naval_unit": False},
+    "Motorized Infantry": {"tech": "infantry_type", "production_group": "Infantry", "naval_unit": False},
+    "Infantry Fighting Vehicle": {"tech": "infantry_type", "production_group": "Armored", "naval_unit": False},
+    "Armored Car": {"tech": "armored_car", "production_group": "Armored", "naval_unit": False},
+    "Light Tank": {"tech": "light_tank", "production_group": "Tanks", "naval_unit": False},
+    "Main Battle Tank": {"tech": "main_battle_tank", "production_group": "Tanks", "naval_unit": False},
+    "Destroyer": {"tech": "destroyer", "production_group": "Navy", "naval_unit": True},
+    "Submarine": {"tech": "submarine", "production_group": "Navy", "naval_unit": True},
 }
 
 VEHICLE_SLOTS = {
@@ -122,23 +42,6 @@ VEHICLE_SLOTS = {
     "Main Battle Tank": MBTS,
 }
 
-# Equipment counts required per division, and cost per item/ship (constant across all year/level variants of a family).
-RIFLES_PER_DIVISION = 1000
-TRUCKS_PER_DIVISION = 100
-VEHICLES_PER_DIVISION = 100
-RIFLE_COST = 1
-TRUCK_COST = 20
-VEHICLE_COSTS = {
-    IFV_FAMILY: 40,
-    "Armored Car": 60,
-    "Light Tank": 80,
-    "Main Battle Tank": 120,
-}
-NAVAL_COSTS = {
-    "Destroyer": 10000,
-    "Submarine": 6000,
-}
-
 # Combat readiness weights when a division carries both rifles and armored vehicles.
 MIXED_RIFLE_WEIGHT = 0.25
 MIXED_ARMOR_WEIGHT = 0.75
@@ -146,22 +49,24 @@ MIXED_ARMOR_WEIGHT = 0.75
 _default_catalog = None
 
 
-def build_unit_library():
-    """Expand UNIT_FAMILIES across UNIT_TIERS into the full unit library dict."""
+def build_unit_library(unit_data):
+    """Expand UNIT_FAMILIES and their unit_data.json numbers across UNIT_TIERS into the full unit library dict."""
     library = {}
     for family, cfg in UNIT_FAMILIES.items():
-        h_base, h_step = cfg["health"]
-        a_base, a_step = cfg["attack"]
-        d_base, d_step = cfg["defense"]
+        numbers = unit_data["families"][family]
+        h_base, h_step = numbers["health"]
+        a_base, a_step = numbers["attack"]
+        d_base, d_step = numbers["defense"]
         for i, year in enumerate(UNIT_TIERS):
             library[f"{family} Type {year}"] = {
                 "health": h_base + h_step * i,
                 "attack": a_base + a_step * i,
                 "defense": d_base + d_step * i,
-                "max_org": cfg["org"],
-                "speed": cfg["speed"],
-                "cost_manpower": UNIT_MANPOWER_COST,
-                "training_days": cfg["training_days"],
+                "max_org": numbers["org"],
+                "speed": numbers["speed"],
+                "cost_manpower": numbers["manpower"],
+                "training_days": numbers["training_days"],
+                "cost": numbers.get("cost", 0),
                 "naval_unit": cfg["naval_unit"],
                 "metadata": {
                     "family": family,
@@ -192,6 +97,7 @@ def catalog(library):
         return runtime.indexes["equipment"]
     if library is defaults and _default_catalog is not None and _default_catalog[0] is defaults:
         return _default_catalog[1]
+    shared = queries.get_unit_data()["equipment"]
     products, templates = {}, {}
     rifles = {}
     for name, stats in (defaults | library).items():
@@ -201,28 +107,28 @@ def catalog(library):
             model = f"{RIFLES}|{name}"
             rifles[tier] = model
             products[model] = Product(RIFLES, f"Rifles {tier}",
-                                      RIFLE_COST, max(1, stats["attack"]), name, tier)
-    products[TRUCKS] = Product(TRUCKS, TRUCKS, TRUCK_COST, 1, "")
+                                      shared["rifle_cost"], max(1, stats["attack"]), name, tier)
+    products[TRUCKS] = Product(TRUCKS, TRUCKS, shared["truck_cost"], 1, "")
 
     for name, stats in library.items():
         meta = stats.get("metadata", {})
         family = meta.get("family")
         if stats.get("naval_unit"):
-            products[name] = Product("", name, NAVAL_COSTS.get(family, 0), 1, name)
+            products[name] = Product("", name, stats["cost"], 1, name)
             continue
         if "Convoy" in (family, name):
             continue
         tier = meta.get("tier_order", 0)
         rifle = rifles[max((year for year in rifles if year <= tier), default=min(rifles))]
-        requirements = {RIFLES: (rifle, RIFLES_PER_DIVISION)}
+        requirements = {RIFLES: (rifle, shared["rifles_per_division"])}
         slot = VEHICLE_SLOTS.get(family)
         if family != RIFLE_SOURCE_FAMILY:
-            requirements[TRUCKS] = (TRUCKS, TRUCKS_PER_DIVISION)
+            requirements[TRUCKS] = (TRUCKS, shared["trucks_per_division"])
         if slot:
             model = f"{slot}|{name}"
-            products[model] = Product(slot, name, VEHICLE_COSTS.get(family, 0),
+            products[model] = Product(slot, name, stats["cost"],
                                       max(1, stats["attack"]), name, tier)
-            requirements[slot] = (model, VEHICLES_PER_DIVISION)
+            requirements[slot] = (model, shared["vehicles_per_division"])
         templates[name] = requirements
 
     result = products, templates

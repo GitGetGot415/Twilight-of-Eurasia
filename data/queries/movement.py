@@ -123,7 +123,7 @@ def unit_travel_speeds(context, unit):
         land_speed = carried.get("speed", c.DEFAULT_UNIT_SPD)
     speed = queries.unit_movement_speed(unit, land_speed=land_speed)
     speed *= 1.0 + queries.unit_general_bonus(unit, nation_data, "speed")
-    return speed * factor, (speed if is_warship(unit_type, context=context) else c.CONVOY_SPEED) * factor
+    return speed * factor, (speed if is_warship(unit_type, context=context) else queries.get_unit_data()["convoy"]["speed"]) * factor
 
 
 def _step_days(world, origin, destination, speeds):

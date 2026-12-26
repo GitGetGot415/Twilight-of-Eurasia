@@ -21,6 +21,7 @@ from PIL import Image, ImageTk
 
 from data import game_version, queries
 from data import starting_defaults
+from data.queries import equipment
 from map_editor import widgets
 from map_editor.widgets import ChoiceBox
 from map_editor.world import DEFAULT_IMAGE, DELETE, image_files
@@ -303,6 +304,74 @@ class ConstructionCostsDialog(Dialog):
         if any(cost < 1 for cost in costs.values()):
             raise ValueError("Enter a positive whole number for each cost.")
         return costs
+
+
+class UnitStatsDialog(Dialog):
+    """A row for each unit family and for convoys, then the equipment that all divisions share."""
+    STATS = (("health", "Health"), ("attack", "Attack"), ("defense", "Defense"), ("org", "Organization"),
+             ("speed", "Speed"), ("training_days", "Training days"), ("manpower", "Manpower"),
+             ("cost", "Vehicle / ship cost"))
+    EQUIPMENT = (("rifle_cost", "Rifle cost"), ("truck_cost", "Truck cost"),
+                 ("rifles_per_division", "Rifles per division"), ("trucks_per_division", "Trucks per division"),
+                 ("vehicles_per_division", "Vehicles per division"))
+    CONVOY = "Convoy"
+    #: The stats that may be 0.
+    ZERO_STATS = ("attack", "defense", "manpower")
+
+    def __init__(self, parent, app, data):
+        super().__init__(parent, app, "Unit stats")
+        table = ttk.Frame(self.body)
+        table.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 8))
+        for column, (_, label) in enumerate(self.STATS, start=1):
+            ttk.Label(table, text=label).grid(row=0, column=column, sticky="w", padx=4)
+        self.rows = {}
+        for row, (name, stats) in enumerate({**data["families"], self.CONVOY: data["convoy"]}.items(), start=1):
+            ttk.Label(table, text=name).grid(row=row, column=0, sticky="w", padx=4)
+            self.rows[name] = {stat: self._add_cell(table, row, column, stats[stat])
+                               for column, (stat, _) in enumerate(self.STATS, start=1) if stat in stats}
+        self.equipment = {key: self.add_entry(row, label, data["equipment"][key])
+                          for row, (key, label) in enumerate(self.EQUIPMENT, start=1)}
+
+    @staticmethod
+    def _add_cell(table, row, column, value):
+        """The entries of a stat: its value, or the first type's value + the increase per type."""
+        cell = ttk.Frame(table)
+        cell.grid(row=row, column=column, sticky="w", padx=4, pady=2)
+        entries = []
+        for part in value if isinstance(value, list) else [value]:
+            if entries:
+                ttk.Label(cell, text="+").pack(side="left", padx=2)
+            entry = ttk.Entry(cell, width=7)
+            entry.insert(0, part)
+            entry.pack(side="left")
+            entries.append(entry)
+        return entries
+
+    @classmethod
+    def _read_cell(cls, name, stat, entries):
+        label = f"{name}: {dict(cls.STATS)[stat]}"
+        try:
+            values = [float(entry.get()) if stat == "speed" else int(entry.get()) for entry in entries]
+        except ValueError:
+            raise ValueError(f"{label} needs a {'' if stat == 'speed' else 'whole '}number.") from None
+        # The first and the last type hold the smallest value.
+        last = values[0] + sum(values[1:]) * (len(equipment.UNIT_TIERS) - 1)
+        smallest = min(values[0], last)
+        if not (0 <= smallest < float("inf") and (smallest or stat in cls.ZERO_STATS)):
+            raise ValueError(f"{label} must be {'0 or more' if stat in cls.ZERO_STATS else 'more than 0'}"
+                             f"{' for every type' if len(values) > 1 else ''}.")
+        if stat == "speed" and values[0].is_integer():
+            values = [int(values[0])]
+        return values if len(values) > 1 else values[0]
+
+    def read(self):
+        rows = {name: {stat: self._read_cell(name, stat, entries) for stat, entries in cells.items()}
+                for name, cells in self.rows.items()}
+        shared = {key: _whole_number(entry, 0) for key, entry in self.equipment.items()}
+        if any(value < 1 for value in shared.values()):
+            raise ValueError("Enter a positive whole number for each equipment cost and amount.")
+        convoy = rows.pop(self.CONVOY)
+        return {"families": rows, "equipment": shared, "convoy": convoy}
 
 
 class InfantryResearchDialog(Dialog):

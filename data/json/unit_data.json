@@ -1,0 +1,95 @@
+{
+  "families": {
+    "Infantry": {
+      "health": [2000, 200],
+      "attack": [250, 50],
+      "defense": [0, 0],
+      "org": 100,
+      "speed": 1,
+      "training_days": 60,
+      "manpower": 10000
+    },
+    "Motorized Infantry": {
+      "health": [2000, 200],
+      "attack": [250, 50],
+      "defense": [0, 0],
+      "org": 100,
+      "speed": 2,
+      "training_days": 60,
+      "manpower": 10000
+    },
+    "Infantry Fighting Vehicle": {
+      "health": [2000, 200],
+      "attack": [500, 100],
+      "defense": [300, 20],
+      "org": 100,
+      "speed": 2,
+      "training_days": 60,
+      "manpower": 10000,
+      "cost": 40
+    },
+    "Armored Car": {
+      "health": [3000, 200],
+      "attack": [1000, 100],
+      "defense": [250, 10],
+      "org": 80,
+      "speed": 4,
+      "training_days": 80,
+      "manpower": 10000,
+      "cost": 60
+    },
+    "Light Tank": {
+      "health": [5000, 200],
+      "attack": [2000, 100],
+      "defense": [250, 10],
+      "org": 70,
+      "speed": 3,
+      "training_days": 100,
+      "manpower": 10000,
+      "cost": 80
+    },
+    "Main Battle Tank": {
+      "health": [10000, 1000],
+      "attack": [4000, 200],
+      "defense": [500, 20],
+      "org": 60,
+      "speed": 2,
+      "training_days": 120,
+      "manpower": 10000,
+      "cost": 120
+    },
+    "Destroyer": {
+      "health": [12000, 200],
+      "attack": [4000, 200],
+      "defense": [650, 10],
+      "org": 80,
+      "speed": 1,
+      "training_days": 120,
+      "manpower": 10000,
+      "cost": 10000
+    },
+    "Submarine": {
+      "health": [6000, 100],
+      "attack": [2000, 100],
+      "defense": [0, 0],
+      "org": 60,
+      "speed": 1,
+      "training_days": 120,
+      "manpower": 10000,
+      "cost": 6000
+    }
+  },
+  "equipment": {
+    "rifle_cost": 1,
+    "truck_cost": 20,
+    "rifles_per_division": 1000,
+    "trucks_per_division": 100,
+    "vehicles_per_division": 100
+  },
+  "convoy": {
+    "health": 1000,
+    "attack": 100,
+    "defense": 0,
+    "speed": 1
+  }
+}
